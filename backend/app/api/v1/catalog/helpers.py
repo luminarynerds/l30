@@ -25,6 +25,7 @@ from ....schemas.catalog import (
     DuplicateCandidate,
     SearchFacets,
 )
+from ....services.catalog_query_parser import parse as parse_catalog_query
 from ....services.catalog_search_service import catalog_search_service
 
 logger = logging.getLogger(__name__)
@@ -161,27 +162,88 @@ async def _execute_catalog_search(
     # unfiltered browse path AND set a flag so the UI can explain.
     query_was_all_stopwords = bool(q and q != "*" and _is_all_stopwords(q))
 
-    if q and q != "*" and not query_was_all_stopwords:
-        # Use FTS for stemmed matching ("learning" -> "learns", "learned")
-        # with ILIKE fallback for ISBN/barcode exact-substring searches
-        cleaned = re.sub(r"[!&|():*<>\\'\"]", " ", q)
-        words = cleaned.split()
-        if words:
-            if len(words) == 1:
-                tsquery_str = f"{words[0]}:*"
-            else:
-                parts = words[:-1] + [f"{words[-1]}:*"]
-                tsquery_str = " & ".join(parts)
-            fts_match = literal_column("search_tsv").op("@@")(
-                func.to_tsquery("english", tsquery_str)
-            )
-            search = f"%{_escape_ilike(q)}%"
-            search_filter = or_(fts_match, CatalogItem.isbn.ilike(search))
-        else:
-            search = f"%{_escape_ilike(q)}%"
-            search_filter = CatalogItem.title.ilike(search)
-        query = query.where(search_filter)
-        count_query = count_query.where(search_filter)
+    # Parse the patron query into ISBN / scoped predicates / FTS residue.
+    # ``websearch_to_tsquery`` natively handles "quoted phrases", OR, and
+    # -negation, so the residue is passed through untouched. See
+    # app.services.catalog_query_parser for the grammar.
+    rank_expr = None
+    parsed = (
+        parse_catalog_query(q)
+        if (q and q != "*" and not query_was_all_stopwords)
+        else None
+    )
+
+    if parsed and not parsed.is_empty:
+        fts_predicate = None
+        isbn_predicate = None
+        scoped_predicates: list = []
+
+        if parsed.residue.strip():
+            tsq = func.websearch_to_tsquery("english", parsed.residue)
+            fts_predicate = literal_column("search_tsv").op("@@")(tsq)
+            rank_expr = func.ts_rank_cd(literal_column("search_tsv"), tsq)
+
+        if parsed.isbn:
+            # Preserves the historical ILIKE-with-hyphens-stripped behavior
+            # so "978-0-446-31078-9" still finds "9780446310789".
+            isbn_predicate = func.replace(
+                func.replace(CatalogItem.isbn, "-", ""), " ", ""
+            ).ilike(f"%{_escape_ilike(parsed.isbn)}%")
+
+        for field_name, values in parsed.scoped.items():
+            for v in values:
+                if not v:
+                    continue
+                if field_name == "title":
+                    scoped_predicates.append(
+                        CatalogItem.title.ilike(f"%{_escape_ilike(v)}%")
+                    )
+                elif field_name == "author":
+                    scoped_predicates.append(
+                        CatalogItem.author.ilike(f"%{_escape_ilike(v)}%")
+                    )
+                elif field_name == "series":
+                    scoped_predicates.append(
+                        CatalogItem.series_name.ilike(f"%{_escape_ilike(v)}%")
+                    )
+                elif field_name == "subject":
+                    # Use the same EXISTS predicate the dedicated subject
+                    # filter uses (see below). The legacy substring column
+                    # is gone; we go through the join table to avoid the
+                    # "Cooking" matching "Bookkeeping for Cooks" regression.
+                    pattern = f"%{_escape_ilike(v)}%"
+                    scoped_predicates.append(
+                        select(literal(1))
+                        .select_from(CatalogItemSubject)
+                        .join(
+                            Subject,
+                            Subject.id == CatalogItemSubject.subject_id,
+                        )
+                        .where(
+                            CatalogItemSubject.catalog_item_id
+                            == CatalogItem.id,
+                            Subject.label.ilike(pattern),
+                        )
+                        .exists()
+                    )
+
+        # FTS-or-ISBN forms one combined predicate so a patron typing a
+        # mixed query (e.g. "9780446310789 mockingbird") still matches an
+        # ISBN row OR a title row. Scoped predicates AND on top.
+        fts_or_isbn: list = []
+        if fts_predicate is not None:
+            fts_or_isbn.append(fts_predicate)
+        if isbn_predicate is not None:
+            fts_or_isbn.append(isbn_predicate)
+
+        if fts_or_isbn:
+            combined = fts_or_isbn[0] if len(fts_or_isbn) == 1 else or_(*fts_or_isbn)
+            query = query.where(combined)
+            count_query = count_query.where(combined)
+
+        for predicate in scoped_predicates:
+            query = query.where(predicate)
+            count_query = count_query.where(predicate)
 
     # Individual field filters
     if title:
@@ -315,9 +377,20 @@ async def _execute_catalog_search(
     elif sort_by == "year":
         sort_column = CatalogItem.publication_year
     elif sort_by == "relevance":
+        # If we built an FTS query, use ts_rank_cd so phrase + field-weighted
+        # matches surface above bag-of-words matches. Fall back to id when
+        # there's no FTS predicate (e.g. pure ISBN or pure scoped query).
         sort_column = CatalogItem.id
 
-    if sort_direction == "asc":
+    if sort_by == "relevance" and rank_expr is not None:
+        # ts_rank_cd is always desc -- higher rank is better. The id tie-
+        # breaker keeps pagination stable across pages.
+        query = (
+            query.offset(offset)
+            .limit(per_page)
+            .order_by(rank_expr.desc(), CatalogItem.id)
+        )
+    elif sort_direction == "asc":
         query = query.offset(offset).limit(per_page).order_by(sort_column.asc())
     else:
         query = query.offset(offset).limit(per_page).order_by(sort_column.desc())
