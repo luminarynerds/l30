@@ -49,7 +49,7 @@ interface CatalogResultsListProps {
   viewMode: 'list' | 'grid'
   isLoading: boolean
   error: Error | null
-  data: { total: number; pages: number; query_was_all_stopwords?: boolean } | undefined
+  data: { total: number; pages: number; per_page?: number; query_was_all_stopwords?: boolean } | undefined
   activeQuery: string
   hasActiveFilters: boolean
   effectiveQuietMode: boolean
@@ -243,13 +243,24 @@ export default function CatalogResultsList({
 
   return (
     <>
-      {/* Loading state */}
-      {isLoading && (
-        <div className="space-y-4">
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">{t('catalog.loadingItems')}</p>
-          {viewMode === 'grid' ? <CatalogItemSkeletonGrid count={8} /> : <CatalogItemSkeletonList count={5} />}
-        </div>
-      )}
+      {/* Loading state — skeleton count mirrors the previous result count so the
+          layout doesn't shift when real results paint. Falls back to the page-size
+          defaults (8 grid / 5 list) on the very first fetch when no prior data exists. */}
+      {isLoading && (() => {
+        const defaultCount = viewMode === 'grid' ? 8 : 5
+        const cap = data?.per_page ?? defaultCount
+        const skeletonCount = data?.total
+          ? Math.max(1, Math.min(data.total, cap))
+          : defaultCount
+        return (
+          <div className="space-y-4">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">{t('catalog.loadingItems')}</p>
+            {viewMode === 'grid'
+              ? <CatalogItemSkeletonGrid count={skeletonCount} />
+              : <CatalogItemSkeletonList count={skeletonCount} />}
+          </div>
+        )
+      })()}
 
       {/* Error state */}
       {error && (
