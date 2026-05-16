@@ -12490,5 +12490,12 @@
   "lexile_preset_aria": "Find {{label}} books, Lexile {{min}} to {{max}}",
   "teen_page_title": "Teen",
   "teen_page_intro": "Books, comics, and resources for teens — find titles at your reading level or explore the full catalog.",
-  "nav_teen": "Teen"
+  "nav_teen": "Teen",
+  "staff_lexile_bulk_title": "Bulk import Lexile measures",
+  "staff_lexile_bulk_intro": "Upload a CSV with two columns: isbn, lexile. Existing values will be overwritten.",
+  "staff_lexile_bulk_upload": "Choose CSV",
+  "staff_lexile_bulk_submit": "Import",
+  "staff_lexile_bulk_result": "{{updated}} updated, {{skipped_invalid}} invalid, {{skipped_no_match}} unmatched",
+  "staff_lexile_bulk_error": "Import failed.",
+  "staff_lexile_bulk_link": "Bulk import Lexile"
 }
