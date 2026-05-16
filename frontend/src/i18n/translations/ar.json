@@ -1232,11 +1232,11 @@
     },
     "hideCovers": "إخفاء الأغلفة",
     "availabilityIndicator": "متاح",
-    "suggestionItemsCount": "{{count}} عنصر",
+    "suggestionItemsCount": "عدد العناصر: {{count}}",
     "card": {
-      "challenged": "مطعون فيه",
-      "ariaLabelFull": "{{title}} للمؤلف {{author}}، {{status}}، {{shelfLabel}}",
-      "ariaLabelNoShelf": "{{title}} للمؤلف {{author}}، {{status}}",
+      "challenged": "كتاب مثير للجدل",
+      "ariaLabelFull": "{{title}}، تأليف {{author}}، {{status}}، {{shelfLabel}}",
+      "ariaLabelNoShelf": "{{title}}، تأليف {{author}}، {{status}}",
       "ariaLabelNoAuthor": "{{title}}، {{status}}، {{shelfLabel}}",
       "ariaLabelMinimal": "{{title}}، {{status}}"
     },
@@ -1245,7 +1245,7 @@
       "added": "تمت إضافة عامل التصفية {{label}}.",
       "removed": "تمت إزالة عامل التصفية {{label}}.",
       "searchCleared": "تم مسح البحث.",
-      "browsing": "تصفح مجموعة {{format}}.",
+      "browsing": "جارٍ تصفح مجموعة {{format}}.",
       "filtered": "تمت التصفية حسب {{group}}: {{value}}.",
       "facetRemoved": "تمت إزالة عامل التصفية {{group}}.",
       "quietModeEnabled": "تم تفعيل الوضع الهادئ."

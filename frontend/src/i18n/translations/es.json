@@ -1280,9 +1280,9 @@
       "quietModeEnabled": "Modo silencioso activado."
     },
     "stopwordBanner": {
-      "title": "Esa palabra es demasiado comun para buscarla sola",
-      "body": "Tu busqueda “{{query}}” es una palabra muy comun en ingles y nuestro catalogo no puede usarla por si sola. Mostrando todos los resultados -- prueba agregar una palabra mas especifica como un autor, titulo o tema.",
-      "clear": "Borrar busqueda"
+      "title": "Esa palabra es demasiado común para buscarla por sí sola",
+      "body": "Su búsqueda «{{query}}» es una palabra muy común en inglés y el catálogo no puede utilizarla por sí sola. Se muestran todos los resultados -- pruebe a añadir una palabra más específica, como un autor, un título o un tema.",
+      "clear": "Borrar búsqueda"
     }
   },
   "catalogItem": {

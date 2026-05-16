@@ -1234,7 +1234,7 @@
     "availabilityIndicator": "Verfügbar",
     "suggestionItemsCount": "{{count}} Einträge",
     "card": {
-      "challenged": "Angefochten",
+      "challenged": "Umstritten",
       "ariaLabelFull": "{{title}} von {{author}}, {{status}}, {{shelfLabel}}",
       "ariaLabelNoShelf": "{{title}} von {{author}}, {{status}}",
       "ariaLabelNoAuthor": "{{title}}, {{status}}, {{shelfLabel}}",
@@ -1245,15 +1245,15 @@
       "added": "Filter {{label}} hinzugefügt.",
       "removed": "Filter {{label}} entfernt.",
       "searchCleared": "Suche zurückgesetzt.",
-      "browsing": "Durchstöbern der Sammlung {{format}}.",
+      "browsing": "Sie durchstöbern die Sammlung {{format}}.",
       "filtered": "Gefiltert nach {{group}}: {{value}}.",
       "facetRemoved": "Filter {{group}} entfernt.",
       "quietModeEnabled": "Stiller Modus aktiviert."
     },
     "stopwordBanner": {
-      "title": "Dieses Wort ist zu haeufig, um allein gesucht zu werden",
-      "body": "Ihre Suche “{{query}}” ist ein sehr haeufiges englisches Wort und unser Katalog kann es nicht allein verwenden. Stattdessen werden alle Ergebnisse angezeigt -- versuchen Sie, ein spezifischeres Wort hinzuzufuegen, z. B. einen Autor, Titel oder ein Thema.",
-      "clear": "Suche loeschen"
+      "title": "Dieses Wort ist zu häufig, um allein gesucht zu werden",
+      "body": "Ihre Suche „{{query}}“ ist ein sehr häufiges englisches Wort und unser Katalog kann es nicht allein verwenden. Stattdessen werden alle Ergebnisse angezeigt -- versuchen Sie, ein spezifischeres Wort hinzuzufügen, z. B. einen Autor, Titel oder ein Thema.",
+      "clear": "Suche löschen"
     }
   },
   "catalogItem": {
