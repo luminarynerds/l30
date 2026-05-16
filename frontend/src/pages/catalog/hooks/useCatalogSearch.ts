@@ -9,7 +9,7 @@ import { useVirtualizer } from '@tanstack/react-virtual'
 import { useSearchParams } from 'react-router-dom'
 import { useQuery, keepPreviousData } from '@tanstack/react-query'
 import { type CatalogSortBy, type CatalogSortDirection } from '@/api/api'
-import { unifiedSearch, type ContentFormat, type ContentSource } from '@/api/domains/catalog/unified-search-api'
+import { unifiedSearch, fetchCatalogFacets, EMPTY_FACETS, type ContentFormat, type ContentSource } from '@/api/domains/catalog/unified-search-api'
 import { type SearchSuggestion } from '@/api/pg-search-api'
 import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
 import { useTranslation } from '@/i18n/I18nContext'
@@ -315,7 +315,7 @@ export function useCatalogSearch() {
       const yearMin = debouncedFilters.year_min ? parseInt(debouncedFilters.year_min) : undefined
       const yearMax = debouncedFilters.year_max ? parseInt(debouncedFilters.year_max) : undefined
 
-      const response = await unifiedSearch(clean({
+      const searchInput = clean({
         query: subjectFilter || activeQuery || '*',
         formats,
         sources,
@@ -353,7 +353,7 @@ export function useCatalogSearch() {
         page: preferPagination ? currentPage : 1,
         per_page: limit,
         pages: Math.ceil(response.total_results / limit),
-        facets: undefined as undefined,
+        facets,
         source_counts: response.source_counts,
         query_was_all_stopwords: response.query_was_all_stopwords ?? false,
       }
