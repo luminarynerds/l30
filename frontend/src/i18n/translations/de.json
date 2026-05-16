@@ -1249,6 +1249,11 @@
       "filtered": "Gefiltert nach {{group}}: {{value}}.",
       "facetRemoved": "Filter {{group}} entfernt.",
       "quietModeEnabled": "Stiller Modus aktiviert."
+    },
+    "stopwordBanner": {
+      "title": "Dieses Wort ist zu haeufig, um allein gesucht zu werden",
+      "body": "Ihre Suche “{{query}}” ist ein sehr haeufiges englisches Wort und unser Katalog kann es nicht allein verwenden. Stattdessen werden alle Ergebnisse angezeigt -- versuchen Sie, ein spezifischeres Wort hinzuzufuegen, z. B. einen Autor, Titel oder ein Thema.",
+      "clear": "Suche loeschen"
     }
   },
   "catalogItem": {

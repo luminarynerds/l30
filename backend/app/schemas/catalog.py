@@ -294,6 +294,16 @@ class CatalogPaginatedResponse(BaseModel):
     per_page: int = Field(..., ge=1, description="Items per page")
     pages: int = Field(..., ge=0, description="Total number of pages")
     facets: Optional[SearchFacets] = Field(None, description="Facet counts for search result filtering")
+    query_was_all_stopwords: bool = Field(
+        False,
+        description=(
+            "True when the patron q= consisted entirely of English FTS "
+            "stopwords (the, of, and, ...). The FTS layer would otherwise "
+            "silently return zero results; instead we fall through to the "
+            "unfiltered browse and let the UI surface a banner explaining "
+            "the query was too common to match on."
+        ),
+    )
 
     model_config = {
         "json_schema_extra": {

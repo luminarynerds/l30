@@ -1299,6 +1299,11 @@
       "filtered": "Filtered by {{group}}: {{value}}.",
       "facetRemoved": "{{group}} filter removed.",
       "quietModeEnabled": "Quiet mode enabled."
+    },
+    "stopwordBanner": {
+      "title": "That word is too common to search on its own",
+      "body": "Your search “{{query}}” is a very common English word and our catalog cannot use it on its own. Showing all results instead -- try adding a more specific word like an author, title, or topic.",
+      "clear": "Clear search"
     }
   },
   "catalogItem": {
