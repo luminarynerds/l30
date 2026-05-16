@@ -276,6 +276,8 @@ class SearchFacets(BaseModel):
     location: list[FacetValue] = Field(default_factory=list, description="Counts by location")
     subject: list[FacetValue] = Field(default_factory=list, description="Counts by subject label (via catalog_item_subjects join)")
     language: list[FacetValue] = Field(default_factory=list, description="Counts by BIBFRAME work language (ISO 639-2/B code; items without a BIBFRAME work omitted)")
+    author: list[FacetValue] = Field(default_factory=list, description="Counts by author (exact-match against CatalogItem.author; NULL/empty excluded)")
+    series: list[FacetValue] = Field(default_factory=list, description="Counts by series_name (exact-match against CatalogItem.series_name; NULL/empty excluded)")
 
 
 # ============================================================================
