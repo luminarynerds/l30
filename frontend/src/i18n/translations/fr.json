@@ -1280,8 +1280,8 @@
       "quietModeEnabled": "Mode calme activé."
     },
     "stopwordBanner": {
-      "title": "Ce mot est trop courant pour etre recherche seul",
-      "body": "Votre recherche “{{query}}” est un mot anglais tres courant et notre catalogue ne peut pas l'utiliser seul. Affichage de tous les resultats -- essayez d'ajouter un mot plus specifique comme un auteur, un titre ou un sujet.",
+      "title": "Ce mot est trop courant pour être recherché seul",
+      "body": "Votre recherche « {{query}} » est un mot anglais très courant et notre catalogue ne peut pas l'utiliser seul. Affichage de tous les résultats -- essayez d'ajouter un mot plus précis, comme un auteur, un titre ou un sujet.",
       "clear": "Effacer la recherche"
     }
   },
