@@ -9,7 +9,7 @@ These tests follow TDD principles - write tests first, implement API second.
 
 import pytest
 from datetime import datetime
-from httpx import AsyncClient
+from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.user import User, UserRole
@@ -42,7 +42,7 @@ class TestNotificationPreferencesAPI:
         test_db.add(prefs)
         await test_db.commit()
 
-        async with AsyncClient(app=app, base_url="http://test") as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             # Login
             login_response = await client.post(
                 "/api/v1/auth/login",
@@ -70,7 +70,7 @@ class TestNotificationPreferencesAPI:
         """Test that user can update their notification preferences"""
         from app.main import app
 
-        async with AsyncClient(app=app, base_url="http://test") as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             # Login
             login_response = await client.post(
                 "/api/v1/auth/login",
@@ -121,7 +121,7 @@ class TestNotificationPreferencesAPI:
         """Test that user can opt out of specific notification types"""
         from app.main import app
 
-        async with AsyncClient(app=app, base_url="http://test") as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             # Login
             login_response = await client.post(
                 "/api/v1/auth/login",
@@ -154,7 +154,7 @@ class TestNotificationPreferencesAPI:
         """Test that default preferences are created if user has none"""
         from app.main import app
 
-        async with AsyncClient(app=app, base_url="http://test") as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             # Login
             login_response = await client.post(
                 "/api/v1/auth/login",
@@ -193,7 +193,7 @@ class TestNotificationPreferencesAPI:
         """Test that preference values are validated"""
         from app.main import app
 
-        async with AsyncClient(app=app, base_url="http://test") as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             # Login
             login_response = await client.post(
                 "/api/v1/auth/login",
@@ -251,7 +251,7 @@ class TestNotificationHistoryAPI:
             history_items.append(history)
         await test_db.commit()
 
-        async with AsyncClient(app=app, base_url="http://test") as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             # Login
             login_response = await client.post(
                 "/api/v1/auth/login",
@@ -292,7 +292,7 @@ class TestNotificationHistoryAPI:
             test_db.add(history)
         await test_db.commit()
 
-        async with AsyncClient(app=app, base_url="http://test") as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             # Login
             login_response = await client.post(
                 "/api/v1/auth/login",
@@ -348,7 +348,7 @@ class TestNotificationHistoryAPI:
                 test_db.add(history)
         await test_db.commit()
 
-        async with AsyncClient(app=app, base_url="http://test") as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             # Login
             login_response = await client.post(
                 "/api/v1/auth/login",
@@ -378,7 +378,7 @@ class TestNotificationAPIAuthentication:
         """Test that accessing preferences requires authentication"""
         from app.main import app
 
-        async with AsyncClient(app=app, base_url="http://test") as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             # Try without authentication
             response = await client.get("/api/v1/notifications/preferences")
 
@@ -389,7 +389,7 @@ class TestNotificationAPIAuthentication:
         """Test that updating preferences requires authentication"""
         from app.main import app
 
-        async with AsyncClient(app=app, base_url="http://test") as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             # Try without authentication
             response = await client.put(
                 "/api/v1/notifications/preferences",
@@ -413,7 +413,7 @@ class TestNotificationAPIAuthentication:
         test_db.add(prefs)
         await test_db.commit()
 
-        async with AsyncClient(app=app, base_url="http://test") as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             # Login as patron
             login_response = await client.post(
                 "/api/v1/auth/login",
@@ -441,7 +441,7 @@ class TestNotificationAPIEdgeCases:
         """Test that empty notification history is handled gracefully"""
         from app.main import app
 
-        async with AsyncClient(app=app, base_url="http://test") as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             # Login
             login_response = await client.post(
                 "/api/v1/auth/login",
@@ -477,7 +477,7 @@ class TestNotificationAPIEdgeCases:
         test_db.add(prefs)
         await test_db.commit()
 
-        async with AsyncClient(app=app, base_url="http://test") as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             # Login
             login_response = await client.post(
                 "/api/v1/auth/login",

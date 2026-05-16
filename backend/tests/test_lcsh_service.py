@@ -8,7 +8,7 @@ These tests follow TDD principles - write tests first, implement service second.
 """
 
 import pytest
-from httpx import AsyncClient
+from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.user import User, UserRole
@@ -223,7 +223,7 @@ class TestLCSHAPI:
         """Test LCSH autocomplete API endpoint"""
         from app.main import app
 
-        async with AsyncClient(app=app, base_url="http://test") as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             # Login as staff
             login_response = await client.post(
                 "/api/v1/auth/login",
@@ -248,7 +248,7 @@ class TestLCSHAPI:
         """Test LCSH validation API endpoint"""
         from app.main import app
 
-        async with AsyncClient(app=app, base_url="http://test") as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             # Login as staff
             login_response = await client.post(
                 "/api/v1/auth/login",
@@ -273,7 +273,7 @@ class TestLCSHAPI:
         """Test LCSH browse API endpoint"""
         from app.main import app
 
-        async with AsyncClient(app=app, base_url="http://test") as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             # Login as staff
             login_response = await client.post(
                 "/api/v1/auth/login",
@@ -298,7 +298,7 @@ class TestLCSHAPI:
         """Test LCSH suggestions API endpoint"""
         from app.main import app
 
-        async with AsyncClient(app=app, base_url="http://test") as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             # Login as staff
             login_response = await client.post(
                 "/api/v1/auth/login",
@@ -327,7 +327,7 @@ class TestLCSHAuthentication:
         """Test that LCSH endpoints require authentication"""
         from app.main import app
 
-        async with AsyncClient(app=app, base_url="http://test") as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             # Try without authentication
             response = await client.get(
                 "/api/v1/catalog/lcsh/autocomplete",
@@ -343,7 +343,7 @@ class TestLCSHAuthentication:
         """Test that patrons can access LCSH autocomplete"""
         from app.main import app
 
-        async with AsyncClient(app=app, base_url="http://test") as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             # Login as patron
             login_response = await client.post(
                 "/api/v1/auth/login",
