@@ -1229,6 +1229,26 @@
     },
     "federatedSearch": {
       "resultCount": "{{count}} results found"
+    },
+    "hideCovers": "隐藏封面",
+    "availabilityIndicator": "可借",
+    "suggestionItemsCount": "{{count}} 项",
+    "card": {
+      "challenged": "受质疑",
+      "ariaLabelFull": "{{title}}，作者 {{author}}，{{status}}，{{shelfLabel}}",
+      "ariaLabelNoShelf": "{{title}}，作者 {{author}}，{{status}}",
+      "ariaLabelNoAuthor": "{{title}}，{{status}}，{{shelfLabel}}",
+      "ariaLabelMinimal": "{{title}}，{{status}}"
+    },
+    "filterAnnouncements": {
+      "allCleared": "已清除所有筛选条件。",
+      "added": "已添加筛选条件 {{label}}。",
+      "removed": "已移除筛选条件 {{label}}。",
+      "searchCleared": "已清除搜索。",
+      "browsing": "正在浏览 {{format}} 馆藏。",
+      "filtered": "已按 {{group}} 筛选：{{value}}。",
+      "facetRemoved": "已移除筛选条件 {{group}}。",
+      "quietModeEnabled": "已启用安静模式。"
     }
   },
   "catalogItem": {

@@ -12,6 +12,7 @@ import { type CatalogSortBy, type CatalogSortDirection } from '@/api/api'
 import { unifiedSearch, type ContentFormat, type ContentSource } from '@/api/domains/catalog/unified-search-api'
 import { type SearchSuggestion } from '@/api/pg-search-api'
 import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
+import { useTranslation } from '@/i18n/I18nContext'
 import { SEARCH_PREFS_KEY } from '@/pages/catalog/utils/catalogPageConstants'
 import { useCatalogDebouncedFilters } from '@/pages/catalog/hooks/useCatalogDebouncedFilters'
 import { FORMAT_LABELS } from '@/pages/catalog/utils/catalogHelpers'
@@ -48,6 +49,7 @@ export function useCatalogSearch() {
     announceToScreenReader,
     updateSetting: updateA11ySetting,
   } = useUnifiedAccessibility()
+  const { t } = useTranslation()
 
   const [searchParams, setSearchParams] = useSearchParams()
   // Read URL params directly from window.location to avoid stale searchParams
@@ -402,7 +404,7 @@ export function useCatalogSearch() {
     setShowNewArrivals(false)
     setShowLargePrintOnly(false)
     setCurrentPage(1)
-    announceToScreenReader('All filters cleared')
+    announceToScreenReader(t('catalog.filterAnnouncements.allCleared'))
   }
 
   const handleClearSearch = () => {
@@ -410,7 +412,7 @@ export function useCatalogSearch() {
     setSubmittedQuery('')
     setCurrentPage(1)
     searchInputRef.current?.focus()
-    announceToScreenReader('Search cleared')
+    announceToScreenReader(t('catalog.filterAnnouncements.searchCleared'))
   }
 
   useEffect(() => {
@@ -426,7 +428,7 @@ export function useCatalogSearch() {
     })
     setShowNewArrivals(false)
     setCurrentPage(1)
-    announceToScreenReader(`Browsing ${FORMAT_LABELS[formatType] || formatType} collection`)
+    announceToScreenReader(t('catalog.filterAnnouncements.browsing', { format: FORMAT_LABELS[formatType] || formatType }))
   }
 
   const handleSpeak = (text: string, itemId: number) => {
@@ -470,10 +472,10 @@ export function useCatalogSearch() {
     setCurrentPage(1)
     announceToScreenReader(
       value
-        ? `Filtered by ${FACET_GROUP_LABELS[group] || group}: ${value}`
-        : `${FACET_GROUP_LABELS[group] || group} filter removed`,
+        ? t('catalog.filterAnnouncements.filtered', { group: FACET_GROUP_LABELS[group] || group, value })
+        : t('catalog.filterAnnouncements.facetRemoved', { group: FACET_GROUP_LABELS[group] || group }),
     )
-  }, [announceToScreenReader, submittedQuery, sortBy])
+  }, [announceToScreenReader, submittedQuery, sortBy, t])
 
   const handleRemoveChip = (key: string, label: string) => {
     if (key === 'new') {
@@ -486,7 +488,7 @@ export function useCatalogSearch() {
       setFilters(prev => ({ ...prev, [key]: '' }))
     }
     setCurrentPage(1)
-    announceToScreenReader(`${label} filter removed`)
+    announceToScreenReader(t('catalog.filterAnnouncements.removed', { label }))
   }
 
   const handleLexileChange = ({ min, max }: { min: number | null; max: number | null }) => {
@@ -498,7 +500,7 @@ export function useCatalogSearch() {
     updateA11ySetting('quietMode', true)
     setShowQuietBanner(false)
     localStorage.setItem(QUIET_BANNER_KEY, 'true')
-    announceToScreenReader('Quiet mode enabled')
+    announceToScreenReader(t('catalog.filterAnnouncements.quietModeEnabled'))
   }
 
   const handleDismissQuietBanner = () => {
