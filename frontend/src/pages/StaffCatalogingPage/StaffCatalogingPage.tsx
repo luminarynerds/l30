@@ -13,6 +13,7 @@ import BulkActionModal from "./BulkActionModal"
 import CatalogQueuePanel from "./CatalogQueuePanel"
 import CsvImportExportPanel from "./CsvImportExportPanel"
 import { t } from '@/i18n'
+import { Link } from 'react-router-dom'
 
 export default function StaffCatalogingPage(): React.ReactElement {
   const cataloging = useStaffCataloging()
@@ -28,6 +29,7 @@ export default function StaffCatalogingPage(): React.ReactElement {
               token={cataloging.token}
               onImportComplete={() => cataloging.handleSearch(1)}
             />
+            <Link to="/staff/cataloging/lexile-import" className="text-sm text-lsc-rose underline">{t('staff_lexile_bulk_link')}</Link>
             <button onClick={cataloging.openAddForm} className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium transition-colors">
               <Plus aria-hidden="true" className="w-4 h-4" />Add Item
             </button>

@@ -661,3 +661,32 @@ async def books_across_lexile_range(test_db):
 
 # Import external service mocking fixtures
 pytest_plugins = ["tests.fixtures.external_services"]
+
+
+@pytest.fixture
+async def books_with_isbns(test_db):
+    """Three books with known ISBNs and no lexile data, for bulk-import tests."""
+    from app.models.catalog import CatalogItem, ItemStatus, CatalogingStatus
+
+    books_data = [
+        ("Bulk Test 1", "9780000000001"),
+        ("Bulk Test 2", "9780000000002"),
+        ("Bulk Test 3", "9780000000003"),
+    ]
+    items = []
+    for title, isbn in books_data:
+        item = CatalogItem(
+            title=title,
+            author="Test Author",
+            isbn=isbn,
+            status=ItemStatus.available,
+            lexile_measure=None,
+            lexile_number=None,
+            cataloging_status=CatalogingStatus.CATALOGED,
+        )
+        test_db.add(item)
+        items.append(item)
+    await test_db.commit()
+    for item in items:
+        await test_db.refresh(item)
+    return items
