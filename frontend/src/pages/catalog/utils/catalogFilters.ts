@@ -16,6 +16,8 @@ export interface CatalogFilters {
   reading_time: string
   access: string
   topic: string
+  min_lexile: number | null
+  max_lexile: number | null
 }
 
 export const EMPTY_FILTERS: CatalogFilters = {
@@ -29,6 +31,8 @@ export const EMPTY_FILTERS: CatalogFilters = {
   reading_time: '',
   access: '',
   topic: '',
+  min_lexile: null,
+  max_lexile: null,
 }
 
 export function buildActiveFilterChips(
@@ -66,6 +70,12 @@ export function buildActiveFilterChips(
   }
   if (filters.topic) {
     chips.push({ key: 'topic', label: `Topic: ${toTitleCaseLabel(filters.topic)}` })
+  }
+  if (filters.min_lexile !== null) {
+    chips.push({ key: "min_lexile", label: `Lexile min: ${filters.min_lexile}` })
+  }
+  if (filters.max_lexile !== null) {
+    chips.push({ key: "max_lexile", label: `Lexile max: ${filters.max_lexile}` })
   }
   if (showNewArrivals) {
     chips.push({ key: 'new', label: 'New Arrivals' })

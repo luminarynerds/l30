@@ -141,6 +141,8 @@ export interface CatalogItem {
   language?: string | null
   pages?: number | null
   content_notes?: string | null
+  lexile_measure?: string | null
+  lexile_number?: number | null
 }
 
 // ==================== Suggestion Types ====================

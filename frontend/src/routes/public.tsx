@@ -43,6 +43,7 @@ const ReleaseRadarPage = lazy(() => import('../pages/ReleaseRadarPage'))
 const StrategicPlanPage = lazy(() => import('../pages/StrategicPlanPage'))
 const AskLibrarianPage = lazy(() => import('../pages/AskLibrarianPage'))
 const YouthPage = lazy(() => import('../pages/YouthPage'))
+const TeenPage = lazy(() => import('../pages/TeenPage'))
 const AnnouncementsPage = lazy(() => import('../pages/AnnouncementsPage'))
 const NotificationsPage = lazy(() => import('../pages/NotificationsPage'))
 const KnowledgeBasePage = lazy(() => import('../pages/KnowledgeBasePage'))
@@ -243,6 +244,7 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="system-status" element={<SystemStatusPage />} />
       {/* Emergency operations routes moved to publicStaffShellRoutes (below) — they use StaffLayout */}
       <Route path="youth" element={withFeature('community_features_enabled', <YouthPage />)} />
+      <Route path="teen" element={withFeature('community_features_enabled', <TeenPage />)} />
       <Route path="youth/homework-help" element={withFeature('community_features_enabled', <YouthHomeworkHelpPage />)} />
       <Route path="youth/coding-tracks" element={withFeature('community_features_enabled', <YouthCodingTracksPage />)} />
       <Route path="youth/teen-mentors" element={withFeature('community_features_enabled', <YouthTeenMentorsPage />)} />
