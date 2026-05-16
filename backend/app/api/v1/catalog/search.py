@@ -229,7 +229,7 @@ async def advanced_catalog_search(
 
     # Build base query — eager load relationships to prevent N+1
     # NOTE: checkouts and holds tables don't exist in current schema
-    query = select(CatalogItem)
+    query = select(CatalogItem).options(selectinload(CatalogItem.images))
     count_query = select(func.count(CatalogItem.id))
 
     # Build search conditions

@@ -617,3 +617,103 @@ class TestSearchEdgeCases:
         )
 
         assert len(results) == 0
+
+
+class TestAdvancedSearchEagerLoadsImages:
+    """Regression: CatalogItemResponse serializes .images. If the advanced-search
+    queries omit selectinload(CatalogItem.images), async ORM access during
+    Pydantic serialization 500s with MissingGreenlet. This has bitten the team
+    three times -- these tests fail fast if the selectinload is removed.
+    """
+
+    @pytest.mark.asyncio
+    async def test_post_advanced_search_with_image_does_not_500(
+        self, test_db: AsyncSession, client
+    ):
+        """POST /api/v1/catalog/advanced-search must serialize items with
+        attached catalog_images rows without raising MissingGreenlet."""
+        from app.models.catalog import CatalogImage
+
+        item = CatalogItem(
+            title="Greenlet Regression Title",
+            author="Test Author",
+            subjects="Regression",
+            item_type=ItemType.book,
+            status=ItemStatus.available,
+        )
+        test_db.add(item)
+        await test_db.flush()
+        test_db.add(
+            CatalogImage(
+                catalog_item_id=item.id,
+                image_url="https://example.invalid/cover.jpg",
+                image_key="test/cover.jpg",
+                is_primary=True,
+                display_order=0,
+            )
+        )
+        await test_db.commit()
+
+        response = await client.post(
+            "/api/v1/catalog/advanced-search",
+            json={
+                "queries": [
+                    {"field": "title", "value": "Greenlet Regression", "operator": "AND"}
+                ]
+            },
+        )
+
+        # The whole point: must NOT 500 with MissingGreenlet.
+        assert response.status_code == 200, response.text
+        data = response.json()
+        assert data["total"] >= 1
+        titles = [row["title"] for row in data["items"]]
+        assert "Greenlet Regression Title" in titles
+        # And the images must round-trip through serialization.
+        match = next(row for row in data["items"] if row["title"] == "Greenlet Regression Title")
+        assert isinstance(match["images"], list)
+        assert len(match["images"]) == 1
+        assert match["images"][0]["image_url"] == "https://example.invalid/cover.jpg"
+
+    @pytest.mark.asyncio
+    async def test_post_search_advanced_with_image_does_not_500(
+        self, test_db: AsyncSession, client
+    ):
+        """POST /api/v1/catalog/search/advanced (simple form, powered by
+        advanced_search_with_count) must also eager-load images."""
+        from app.models.catalog import CatalogImage
+
+        item = CatalogItem(
+            title="Greenlet Simple Title",
+            author="Test Author",
+            subjects="Regression",
+            item_type=ItemType.book,
+            status=ItemStatus.available,
+        )
+        test_db.add(item)
+        await test_db.flush()
+        test_db.add(
+            CatalogImage(
+                catalog_item_id=item.id,
+                image_url="https://example.invalid/simple.jpg",
+                image_key="test/simple.jpg",
+                is_primary=True,
+                display_order=0,
+            )
+        )
+        await test_db.commit()
+
+        response = await client.post(
+            "/api/v1/catalog/search/advanced",
+            json={"title": "Greenlet Simple"},
+        )
+
+        assert response.status_code == 200, response.text
+        data = response.json()
+        assert data["total"] >= 1
+        match = next(
+            row for row in data["results"] if row["title"] == "Greenlet Simple Title"
+        )
+        assert isinstance(match["images"], list)
+        assert len(match["images"]) == 1
+        assert match["images"][0]["image_url"] == "https://example.invalid/simple.jpg"
