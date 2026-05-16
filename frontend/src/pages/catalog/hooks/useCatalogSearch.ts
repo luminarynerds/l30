@@ -87,10 +87,15 @@ export function useCatalogSearch() {
   const [filters, setFilters] = useState<CatalogFilters>(() => {
     const urlType = initialParams.current.get('type') || initialParams.current.get('item_type')
     const urlStatus = initialParams.current.get('status')
+    const rawSubjectFacets = initialParams.current.getAll('subject_facets')
+    const subject_facets = rawSubjectFacets
+      .filter((s) => typeof s === 'string' && s.length > 0)
+      .slice(0, 20)
     return {
       ...EMPTY_FILTERS,
       item_type: urlType || '',
       status: urlStatus && (urlStatus === 'available' || urlStatus === 'all') ? urlStatus : '',
+      subject_facets,
     }
   })
 
@@ -151,7 +156,7 @@ export function useCatalogSearch() {
   // Load saved search preferences (skip if URL has explicit filters)
   useEffect(() => {
     const p = initialParams.current
-    const hasUrlFilters = p.get('type') || p.get('item_type') || p.get('q') || p.get('is_new') || p.get('status') || p.get('year_min') || p.get('year_max') || p.get('sort') || p.get('sort_dir') || p.get('min_lexile') || p.get('max_lexile') || p.get('language')
+    const hasUrlFilters = p.get('type') || p.get('item_type') || p.get('q') || p.get('is_new') || p.get('status') || p.get('year_min') || p.get('year_max') || p.get('sort') || p.get('sort_dir') || p.get('min_lexile') || p.get('max_lexile') || p.get('language') || p.getAll('subject_facets').length > 0
     if (hasUrlFilters) return
 
     try {
@@ -179,6 +184,11 @@ export function useCatalogSearch() {
           language: typeof prefs.filters.language === 'string' ? prefs.filters.language.slice(0, 10) : '',
           min_lexile: typeof prefs.filters.min_lexile === 'number' ? prefs.filters.min_lexile : null,
           max_lexile: typeof prefs.filters.max_lexile === 'number' ? prefs.filters.max_lexile : null,
+          subject_facets: Array.isArray(prefs.filters.subject_facets)
+            ? prefs.filters.subject_facets
+                .filter((s: unknown): s is string => typeof s === 'string' && s.length > 0)
+                .slice(0, 20)
+            : [],
         }
         setFilters(validatedFilters)
       }
@@ -235,6 +245,9 @@ export function useCatalogSearch() {
     if (debouncedFilters.language) params.set('language', debouncedFilters.language)
     if (sortBy !== 'relevance') params.set('sort', sortBy)
     if (sortDirection !== 'desc') params.set('sort_dir', sortDirection)
+    for (const v of debouncedFilters.subject_facets ?? []) {
+      params.append('subject_facets', v)
+    }
 
     setSearchParams(params, { replace: true })
   }, [searchQuery, subjectFilter, debouncedFilters, showNewArrivals, sortBy, sortDirection])
@@ -263,7 +276,7 @@ export function useCatalogSearch() {
   const hasActiveFilters = Object.values(filters).some(v => v) || showNewArrivals || showLargePrintOnly
 
   const { data, isLoading, error, refetch } = useQuery({
-    queryKey: ['catalog-unified', activeQuery, debouncedFilters, showNewArrivals, showLargePrintOnly, currentPage, preferPagination, sortBy, sortDirection],
+    queryKey: ['catalog-unified', activeQuery, debouncedFilters, showNewArrivals, showLargePrintOnly, currentPage, preferPagination, sortBy, sortDirection, [...(debouncedFilters.subject_facets ?? [])].sort()],
     queryFn: async () => {
       const isIndieFilter = debouncedFilters.item_type === 'indie_ebook'
       const isNonBookFilter = debouncedFilters.item_type === 'non-book'
@@ -296,6 +309,9 @@ export function useCatalogSearch() {
         min_lexile: debouncedFilters.min_lexile ?? undefined,
         max_lexile: debouncedFilters.max_lexile ?? undefined,
         language: debouncedFilters.language ? [debouncedFilters.language] : undefined,
+        subject_facets: (debouncedFilters.subject_facets ?? []).length > 0
+          ? debouncedFilters.subject_facets
+          : undefined,
       }))
 
       const items: CatalogDisplayItem[] = response.results.map(toDisplayItem)
@@ -489,6 +505,16 @@ export function useCatalogSearch() {
   }, [announceToScreenReader, submittedQuery, sortBy, t])
 
   const handleRemoveChip = (key: string, label: string) => {
+    if (key.startsWith('subject_facets:')) {
+      const target = key.slice('subject_facets:'.length)
+      setFilters(prev => ({
+        ...prev,
+        subject_facets: (prev.subject_facets ?? []).filter(v => v !== target),
+      }))
+      setCurrentPage(1)
+      announceToScreenReader(t('catalog.filterAnnouncements.removed', { label }))
+      return
+    }
     if (key === 'new') {
       setShowNewArrivals(false)
     } else if (key === 'large_print') {
@@ -506,6 +532,12 @@ export function useCatalogSearch() {
     setFilters(prev => ({ ...prev, min_lexile: min, max_lexile: max }))
     setCurrentPage(1)
   }
+
+  const onSubjectFacetsChange = useCallback(
+    (next: string[]) =>
+      setFilters(prev => ({ ...prev, subject_facets: next.slice(0, 20) })),
+    [],
+  )
 
   const handleEnableQuietFromBanner = () => {
     updateA11ySetting('quietMode', true)
@@ -621,6 +653,7 @@ export function useCatalogSearch() {
     handleFacetSelect,
     handleRemoveChip,
     handleLexileChange,
+    onSubjectFacetsChange,
     handleEnableQuietFromBanner,
     handleDismissQuietBanner,
     handleDidYouMeanClick,

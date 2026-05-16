@@ -168,6 +168,7 @@ export interface UnifiedSearchParams {
   // does not currently filter by language, so when this is set we route
   // through the /catalog fallback path which does.
   language?: string[]
+  subject_facets?: string[]
 }
 
 /**
@@ -239,6 +240,12 @@ export async function unifiedSearch(
     urlParams.set('max_lexile', String(params.max_lexile))
   }
 
+  if (params.subject_facets && params.subject_facets.length > 0) {
+    for (const v of params.subject_facets) {
+      urlParams.append('subject_facets', v)
+    }
+  }
+
   const lexileRequested = params.min_lexile != null || params.max_lexile != null
   const languageRequested = params.language != null && params.language.length > 0
 
@@ -273,6 +280,11 @@ export async function unifiedSearch(
     }
     if (params.sort_by !== undefined) fallbackParams.set('sort_by', params.sort_by)
     if (params.sort_direction !== undefined) fallbackParams.set('sort_direction', params.sort_direction)
+    if (params.subject_facets && params.subject_facets.length > 0) {
+      for (const v of params.subject_facets) {
+        fallbackParams.append('subject_facets', v)
+      }
+    }
 
     const qs = fallbackParams.toString()
     const catalogResponse = await fetchApi<{
