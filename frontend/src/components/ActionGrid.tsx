@@ -24,6 +24,7 @@ const ActionGrid: React.FC = () => {
     const all: ActionItem[] = [
       { icon: Wrench, titleKey: 'home.actionGrid.makerspace', link: '/makerspace', featureFlag: 'makerspace_enabled' },
       { icon: BookOpen, titleKey: 'home.actionGrid.kidsTeens', link: '/youth', featureFlag: 'community_features_enabled' },
+      { icon: BookOpen, titleKey: 'home.actionGrid.teen', link: '/teen', featureFlag: 'community_features_enabled' },
       { icon: Users, titleKey: 'home.actionGrid.bookClubs', link: '/book-clubs', featureFlag: 'book_clubs_enabled' },
       { icon: Scale, titleKey: 'home.actionGrid.legalAid', link: '/legal', featureFlag: 'legal_services_enabled' },
       { icon: Monitor, titleKey: 'home.actionGrid.digitalResources', link: '/digital', featureFlag: 'collection_management_enabled' },

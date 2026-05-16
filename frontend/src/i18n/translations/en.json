@@ -2387,7 +2387,8 @@
       "bookClubs": "Book Clubs",
       "getHelp": "Get Help",
       "legalAid": "Legal Resources",
-      "libraryOfThings": "Library of Things"
+      "libraryOfThings": "Library of Things",
+      "teen": "Teen"
     },
     "quickAnswers": {
       "searchPlaceholder": "Search for help...",
@@ -12479,5 +12480,15 @@
   "lexile_filter_max": "Maximum",
   "lexile_filter_clear": "Clear",
   "lexile_filter_aria_min": "Minimum Lexile, between -400 and 2000",
-  "lexile_filter_aria_max": "Maximum Lexile, between -400 and 2000"
+  "lexile_filter_aria_max": "Maximum Lexile, between -400 and 2000",
+  "lexile_preset_title": "Find a book at your reading level",
+  "lexile_preset_just_starting": "Just starting",
+  "lexile_preset_early_reader": "Early reader",
+  "lexile_preset_confident_reader": "Confident reader",
+  "lexile_preset_strong_reader": "Strong reader",
+  "lexile_preset_advanced": "Advanced",
+  "lexile_preset_aria": "Find {{label}} books, Lexile {{min}} to {{max}}",
+  "teen_page_title": "Teen",
+  "teen_page_intro": "Books, comics, and resources for teens — find titles at your reading level or explore the full catalog.",
+  "nav_teen": "Teen"
 }
