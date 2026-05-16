@@ -402,6 +402,8 @@ async def search_catalog(
     status: ItemStatus | None = Query(None),
     year_min: int | None = Query(None, description="Minimum publication year"),
     year_max: int | None = Query(None, description="Maximum publication year"),
+    min_lexile: int | None = Query(None, ge=-400, le=2000, description="Min Lexile (inclusive)"),
+    max_lexile: int | None = Query(None, ge=-400, le=2000, description="Max Lexile (inclusive)"),
     location: str | None = Query(None, description="Filter by location"),
     cataloging_status: CatalogingStatus | None = Query(None, description="Filter by cataloging status"),
     sensitivity_level: SensitivityLevel | None = Query(None, description="Filter by sensitivity level"),
@@ -431,10 +433,13 @@ async def search_catalog(
     want to surface titles a patron can actually place a hold on, such as
     the event-detail "Bring the book" rail.
     """
+    if min_lexile is not None and max_lexile is not None and min_lexile > max_lexile:
+        raise HTTPException(status_code=400, detail="min_lexile cannot exceed max_lexile")
     return await _execute_catalog_search(
         db=db, q=q, title=title, author=author, subject=subject,
         publication_year=publication_year, item_type=item_type, status=status,
         year_min=year_min, year_max=year_max, location=location,
+        min_lexile=min_lexile, max_lexile=max_lexile,
         cataloging_status=cataloging_status, sensitivity_level=sensitivity_level,
         is_new=is_new, is_large_print=is_large_print,
         available_for_hold=available_for_hold,

@@ -250,6 +250,10 @@ class CatalogItem(Base, TimestampMixin):
     # Large print edition flag
     is_large_print = Column(Boolean, default=False, nullable=False, server_default="false", index=True)
 
+    # Lexile reading level
+    lexile_measure = Column(String(10), nullable=True)
+    lexile_number = Column(Integer, nullable=True, index=True)
+
     # Content notes for neurodivergent/trauma-sensitive patrons
     content_notes = Column(Text, nullable=True)
 
@@ -298,6 +302,10 @@ class CatalogItem(Base, TimestampMixin):
         CheckConstraint(
             "sequence_in_set IS NULL OR sequence_in_set > 0",
             name="ck_catalog_item_sequence_in_set_positive",
+        ),
+        CheckConstraint(
+            "lexile_number IS NULL OR (lexile_number >= -400 AND lexile_number <= 2000)",
+            name="ck_catalog_item_lexile_range",
         ),
         Index("ix_catalog_items_title_author_pubyear", "title", "author", "publication_year"),
         Index("ix_catalog_items_multipart_sequence", "multipart_set_id", "sequence_in_set"),

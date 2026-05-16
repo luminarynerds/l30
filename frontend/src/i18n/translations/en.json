@@ -12466,5 +12466,9 @@
       "reactivated": "Partner organization reactivated",
       "reactivateFailed": "Could not reactivate partner organization"
     }
-  }
+  },
+  "staff_form_lexile_label": "Lexile measure (optional)",
+  "staff_form_lexile_placeholder": "e.g. 750L, AD650L, HL400L, BR200L, NP",
+  "staff_form_lexile_hint": "Parsed: {{numeric}}",
+  "staff_form_lexile_invalid": "Not a valid Lexile (try 750L, AD650L, HL400L, BR200L, NP)"
 }
