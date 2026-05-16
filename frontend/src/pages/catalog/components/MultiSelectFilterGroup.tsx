@@ -47,8 +47,6 @@ export function MultiSelectFilterGroup({
   showMoreLimit = 50,
   announceToScreenReader,
 }: MultiSelectFilterGroupProps) {
-  if (facets.length === 0) return null
-
   const headingId = `msfg-${slugify(label)}-label`
   const [expanded, setExpanded] = useState(facets.length <= showMoreThreshold)
   const lastAnnounceRef = useRef(0)
@@ -80,6 +78,8 @@ export function MultiSelectFilterGroup({
     },
     [selectedValues, onChange, announce, label],
   )
+
+  if (facets.length === 0) return null
 
   const hiddenCount = facets.length - visibleFacets.length
 
