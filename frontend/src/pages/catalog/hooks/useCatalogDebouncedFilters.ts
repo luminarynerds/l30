@@ -14,11 +14,6 @@ interface CatalogFilters {
   location: string
   character: string
   publisher: string
-  reading_time: string
-  access: string
-  topic: string
-  min_lexile: number | null
-  max_lexile: number | null
 }
 
 export function useCatalogDebouncedFilters(searchQuery: string, submittedQuery: string, filters: CatalogFilters) {
@@ -39,12 +34,7 @@ export function useCatalogDebouncedFilters(searchQuery: string, submittedQuery: 
     location: debouncedLocation,
     character: debouncedCharacter,
     publisher: debouncedPublisher,
-    reading_time: filters.reading_time,
-    access: filters.access,
-    topic: filters.topic,
-    min_lexile: filters.min_lexile,
-    max_lexile: filters.max_lexile,
-  }), [filters.item_type, filters.status, debouncedYearMin, debouncedYearMax, debouncedLocation, debouncedCharacter, debouncedPublisher, filters.reading_time, filters.access, filters.topic, filters.min_lexile, filters.max_lexile])
+  }), [filters.item_type, filters.status, debouncedYearMin, debouncedYearMax, debouncedLocation, debouncedCharacter, debouncedPublisher])
 
   return { activeQuery, debouncedFilters, debouncedSearchQuery }
 }
