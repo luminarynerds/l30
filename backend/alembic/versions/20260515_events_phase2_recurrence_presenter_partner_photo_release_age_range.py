@@ -39,41 +39,34 @@ depends_on: Union[str, Sequence[str], None] = None
 def upgrade() -> None:
     # ------------------------------------------------------------------
     # 1. partner_organizations table
+    #
+    # Uses CREATE TABLE IF NOT EXISTS because init_db.py
+    # (scripts/init_schema_async_raw_sql.py) auto-creates new tables from
+    # SQLAlchemy models at backend startup. By the time alembic runs, the
+    # table may already exist. Plain op.create_table() would then raise
+    # DuplicateTableError. See backend/scripts/check_alembic_idempotent.py.
     # ------------------------------------------------------------------
-    op.create_table(
-        "event_partner_organizations",
-        sa.Column("id", sa.Integer(), primary_key=True),
-        sa.Column("name", sa.String(length=200), nullable=False),
-        sa.Column("slug", sa.String(length=200), nullable=False),
-        sa.Column("website", sa.String(length=500), nullable=True),
-        sa.Column("contact_email", sa.String(length=255), nullable=True),
-        sa.Column("contact_phone", sa.String(length=50), nullable=True),
-        sa.Column("notes", sa.Text(), nullable=True),
-        sa.Column(
-            "is_active",
-            sa.Boolean(),
-            nullable=False,
-            server_default=sa.text("true"),
-        ),
-        sa.Column(
-            "created_at",
-            sa.DateTime(timezone=True),
-            nullable=False,
-            server_default=sa.func.now(),
-        ),
-        sa.Column(
-            "updated_at",
-            sa.DateTime(timezone=True),
-            nullable=False,
-            server_default=sa.func.now(),
-        ),
-        sa.UniqueConstraint("name", name="uq_event_partner_organizations_name"),
-        sa.UniqueConstraint("slug", name="uq_event_partner_organizations_slug"),
+    op.execute(
+        """
+        CREATE TABLE IF NOT EXISTS event_partner_organizations (
+            id SERIAL PRIMARY KEY,
+            name VARCHAR(200) NOT NULL,
+            slug VARCHAR(200) NOT NULL,
+            website VARCHAR(500),
+            contact_email VARCHAR(255),
+            contact_phone VARCHAR(50),
+            notes TEXT,
+            is_active BOOLEAN NOT NULL DEFAULT true,
+            created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
+            updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
+            CONSTRAINT uq_event_partner_organizations_name UNIQUE (name),
+            CONSTRAINT uq_event_partner_organizations_slug UNIQUE (slug)
+        )
+        """
     )
-    op.create_index(
-        "ix_event_partner_organizations_is_active",
-        "event_partner_organizations",
-        ["is_active"],
+    op.execute(
+        "CREATE INDEX IF NOT EXISTS ix_event_partner_organizations_is_active "
+        "ON event_partner_organizations(is_active)"
     )
 
     # ------------------------------------------------------------------
