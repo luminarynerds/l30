@@ -216,20 +216,7 @@ export async function unifiedSearch(
     urlParams.set('year_max', String(params.year_max))
   }
 
-  if (params.min_lexile != null) {
-    urlParams.set('min_lexile', String(params.min_lexile))
-  }
-
-  if (params.max_lexile != null) {
-    urlParams.set('max_lexile', String(params.max_lexile))
-  }
-
-  // Force catalog fallback when lexile filtering is requested -- unified
-  // search does not currently support lexile filtering server-side.
-  const lexileRequested = params.min_lexile != null || params.max_lexile != null
-
   try {
-    if (lexileRequested) throw new Error("force catalog fallback for lexile")
     const unified = await fetchApi<UnifiedSearchResponse>(`/search/unified?${urlParams}`)
     // If unified search returns results, use them; otherwise fall back to catalog
     if (unified.total_results > 0) return unified
@@ -250,8 +237,6 @@ export async function unifiedSearch(
     if (params.available_only) fallbackParams.set('status', 'available')
     if (params.year_min !== undefined) fallbackParams.set('year_min', String(params.year_min))
     if (params.year_max !== undefined) fallbackParams.set('year_max', String(params.year_max))
-    if (params.min_lexile != null) fallbackParams.set('min_lexile', String(params.min_lexile))
-    if (params.max_lexile != null) fallbackParams.set('max_lexile', String(params.max_lexile))
     if (params.sort_by !== undefined) fallbackParams.set('sort_by', params.sort_by)
     if (params.sort_direction !== undefined) fallbackParams.set('sort_direction', params.sort_direction)
 
