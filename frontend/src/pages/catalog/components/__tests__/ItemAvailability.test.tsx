@@ -3,7 +3,10 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+// `render` from test-utils wraps with I18nProvider + MemoryRouter +
+// QueryClientProvider + accessibility/branding providers so that
+// ItemAvailability's nested Button (which calls useTranslation) renders.
+import { render, screen } from '../../../../__tests__/utils/test-utils'
 import { ItemAvailability, formatStatusLabel, getLocationDetails } from '../ItemAvailability'
 import type { CatalogItem } from '@/api/api'
 

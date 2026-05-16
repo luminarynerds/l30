@@ -3,8 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { describe, it, expect, vi } from 'vitest'
-import { render } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { render } from '../../../../__tests__/utils/test-utils'
 import CatalogGridCard from '../CatalogGridCard'
 import type { CatalogItem } from '@/api/api'
 
@@ -39,11 +38,10 @@ const baseItem: CatalogItem = {
 } as unknown as CatalogItem
 
 function renderCard(item: CatalogItem) {
-  return render(
-    <MemoryRouter>
-      <CatalogGridCard item={item} />
-    </MemoryRouter>,
-  )
+  // `render` from test-utils auto-wraps with MemoryRouter + I18nProvider +
+  // QueryClientProvider + accessibility/branding providers so the card's
+  // useTranslation() calls work without a per-test provider stack.
+  return render(<CatalogGridCard item={item} />)
 }
 
 describe('CatalogGridCard cover image', () => {
