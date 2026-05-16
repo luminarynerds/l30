@@ -248,7 +248,7 @@ export async function unifiedSearch(
       page: number
       per_page: number
       pages: number
-    }>(`/catalog/search${qs ? `?${qs}` : ''}`)
+    }>(`/catalog/${qs ? `?${qs}` : ''}`)
 
     const results: UnifiedSearchResult[] = catalogResponse.items.map((item) => ({
       id: String(item.id),
