@@ -73,6 +73,7 @@ export interface FormData {
   platform: string; player_count: string; game_genre: string;
   brand: string; model_number: string; dimensions: string; material: string; kit_contents: string;
   safety_certification_required: boolean; certification_name: string; power_source: string; voltage: string; weight_lbs: string; safety_category: string; accessories_included: string; consumables_needed: string; condition_notes: string; replacement_cost: string;
+  lexile_measure?: string;
 }
 
 export const emptyForm: FormData = {
@@ -85,4 +86,5 @@ export const emptyForm: FormData = {
   platform: "", player_count: "", game_genre: "",
   brand: "", model_number: "", dimensions: "", material: "", kit_contents: "",
   safety_certification_required: false, certification_name: "", power_source: "", voltage: "", weight_lbs: "", safety_category: "", accessories_included: "", consumables_needed: "", condition_notes: "", replacement_cost: "",
+  lexile_measure: "",
 }
