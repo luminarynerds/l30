@@ -1254,6 +1254,34 @@
       "title": "Это слово слишком распространённое, чтобы искать его отдельно",
       "body": "Ваш запрос «{{query}}» -- очень распространённое английское слово, и каталог не может использовать его сам по себе. Показаны все результаты -- попробуйте добавить более конкретное слово: автора, название или тему.",
       "clear": "Очистить поиск"
+    },
+    "savedSearches": {
+      "saveButton": "Save this search",
+      "dialog": {
+        "title": "Save this search",
+        "nameLabel": "Name",
+        "namePlaceholder": "e.g. New sci-fi 2024+",
+        "notifyInApp": "Notify me in the app when new items match",
+        "notifyEmail": "Email me when new items match",
+        "noEmailOnFile": "Add an email address to your account to enable email alerts.",
+        "save": "Save",
+        "cancel": "Cancel",
+        "saved": "Saved.",
+        "saveError": "Could not save this search. Please try again."
+      },
+      "panel": {
+        "title": "Saved searches",
+        "empty": "No saved searches yet.",
+        "run": "Run",
+        "rename": "Rename",
+        "delete": "Delete",
+        "confirmDelete": "Delete \"{{name}}\"?",
+        "loadError": "Could not load your saved searches."
+      },
+      "notification": {
+        "subject": "{{count}} new items match your saved search \"{{name}}\"",
+        "body": "We added {{count}} new items that match your saved search. View them in your catalog."
+      }
     }
   },
   "catalogItem": {

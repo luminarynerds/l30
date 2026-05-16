@@ -110,6 +110,7 @@ export const mockOrganizationFeatures = {
   reading_challenges_enabled: false,
   shelf_recommendations_enabled: false,
   shelf_data_export_enabled: true,
+  saved_searches_enabled: false,
   front_desk_enabled: true,
   migration_enabled: true,
   legal_services_enabled: true,
