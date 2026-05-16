@@ -310,6 +310,7 @@ export function useCatalogSearch() {
         pages: Math.ceil(response.total_results / limit),
         facets: undefined as undefined,
         source_counts: response.source_counts,
+        query_was_all_stopwords: response.query_was_all_stopwords ?? false,
       }
     },
     enabled: true,

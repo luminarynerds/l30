@@ -49,7 +49,7 @@ interface CatalogResultsListProps {
   viewMode: 'list' | 'grid'
   isLoading: boolean
   error: Error | null
-  data: { total: number; pages: number } | undefined
+  data: { total: number; pages: number; query_was_all_stopwords?: boolean } | undefined
   activeQuery: string
   hasActiveFilters: boolean
   effectiveQuietMode: boolean

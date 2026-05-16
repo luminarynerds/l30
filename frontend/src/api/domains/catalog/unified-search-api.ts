@@ -76,6 +76,17 @@ export interface UnifiedSearchResponse {
   source_counts: Record<string, number>
   search_time_ms: number
   has_more: boolean
+  /**
+   * True when the user's query consisted entirely of English FTS stopwords
+   * (the, of, and, ...). The backend falls through to an unfiltered browse
+   * in this case; the UI should show a banner explaining the query was
+   * ignored rather than silently surfacing the broader result set.
+   *
+   * Only populated by the /catalog/search fallback path -- the unified
+   * search endpoint does not currently emit this flag, so callers should
+   * treat undefined as false.
+   */
+  query_was_all_stopwords?: boolean
 }
 
 /**
@@ -261,6 +272,7 @@ export async function unifiedSearch(
       page: number
       per_page: number
       pages: number
+      query_was_all_stopwords?: boolean
     }>(`/catalog/search${qs ? `?${qs}` : ''}`)
 
     const results: UnifiedSearchResult[] = catalogResponse.items.map((item) => ({
@@ -297,6 +309,7 @@ export async function unifiedSearch(
       source_counts: { local: catalogResponse.total },
       search_time_ms: 0,
       has_more: catalogResponse.page < catalogResponse.pages,
+      query_was_all_stopwords: catalogResponse.query_was_all_stopwords ?? false,
     }
 }
 
