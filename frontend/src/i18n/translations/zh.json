@@ -1249,6 +1249,11 @@
       "filtered": "已按 {{group}} 筛选：{{value}}。",
       "facetRemoved": "已移除筛选条件 {{group}}。",
       "quietModeEnabled": "已启用安静模式。"
+    },
+    "stopwordBanner": {
+      "title": "该词太常见，无法单独搜索",
+      "body": "您搜索的“{{query}}”是一个非常常见的英文单词，目录无法单独使用它。已改为显示全部结果——请尝试添加更具体的词，如作者、书名或主题。",
+      "clear": "清除搜索"
     }
   },
   "catalogItem": {

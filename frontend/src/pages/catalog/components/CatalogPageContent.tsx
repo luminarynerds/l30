@@ -325,6 +325,35 @@ export default function CatalogPage(): React.ReactElement {
             </div>
           )}
 
+          {/* Stopword banner: every token in the query was an FTS stopword,
+              so the backend fell through to an unfiltered browse instead of
+              returning 0 results. Tell the patron rather than silently
+              expanding their search. */}
+          {data?.query_was_all_stopwords && activeQuery && (
+            <div
+              role="status"
+              className="mb-4 rounded-lg border border-amber-400/60 bg-amber-50 dark:bg-amber-900/20 dark:border-amber-500/40 px-4 py-3 text-sm text-lsc-dark dark:text-lsc-cream"
+              data-testid="catalog-stopword-banner"
+            >
+              <p className="font-semibold mb-1">
+                {t('catalog.stopwordBanner.title', 'That word is too common to search on its own')}
+              </p>
+              <p>
+                {t(
+                  'catalog.stopwordBanner.body',
+                  'Your search “{{query}}” is a very common English word and our catalog cannot use it on its own. Showing all results instead -- try adding a more specific word like an author, title, or topic.',
+                ).replace('{{query}}', activeQuery)}
+              </p>
+              <button
+                type="button"
+                onClick={handleClearSearch}
+                className="mt-2 text-sm font-semibold text-lsc-rose hover:underline"
+              >
+                {t('catalog.stopwordBanner.clear', 'Clear search')}
+              </button>
+            </div>
+          )}
+
           {/* Results or Loading/Error/Empty states */}
           <CatalogResultsList
             filteredItems={filteredItems}

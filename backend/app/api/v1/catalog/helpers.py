@@ -30,6 +30,41 @@ from ....services.catalog_search_service import catalog_search_service
 logger = logging.getLogger(__name__)
 
 
+_FTS_STOPWORDS: frozenset[str] = frozenset({
+    "a", "about", "above", "after", "again", "against", "all", "am", "an",
+    "and", "any", "are", "as", "at", "be", "because", "been", "before",
+    "being", "below", "between", "both", "but", "by", "could", "did", "do",
+    "does", "doing", "down", "during", "each", "few", "for", "from",
+    "further", "had", "has", "have", "having", "he", "her", "here", "hers",
+    "herself", "him", "himself", "his", "how", "i", "if", "in", "into", "is",
+    "it", "its", "itself", "just", "me", "more", "most", "my", "myself", "no",
+    "nor", "not", "now", "of", "off", "on", "once", "only", "or", "other",
+    "our", "ours", "ourselves", "out", "over", "own", "same", "she", "should",
+    "so", "some", "such", "than", "that", "the", "their", "theirs", "them",
+    "themselves", "then", "there", "these", "they", "this", "those",
+    "through", "to", "too", "under", "until", "up", "very", "was", "we",
+    "were", "what", "when", "where", "which", "while", "who", "whom", "why",
+    "will", "with", "would", "you", "your", "yours", "yourself", "yourselves",
+})
+"""English FTS stopwords -- common subset of Postgres english snowball list."""
+
+
+def _is_all_stopwords(q: str) -> bool:
+    """Return True if every token in q is an English FTS stopword.
+
+    Tokenization mirrors the FTS path in _execute_catalog_search: strip
+    operator characters, lowercase, split on whitespace. An empty/whitespace
+    query is NOT treated as all-stopwords (that is the existing browse path).
+    """
+    if not q:
+        return False
+    cleaned = re.sub(r"[!&|():*<>\\'\"]", " ", q).lower()
+    parts = [p for p in cleaned.split() if p]
+    if not parts:
+        return False
+    return all(p in _FTS_STOPWORDS for p in parts)
+
+
 def _escape_ilike(value: str) -> str:
     """Escape SQL ILIKE special characters to prevent injection."""
     import re
@@ -118,8 +153,15 @@ async def _execute_catalog_search(
     query = select(CatalogItem).options(selectinload(CatalogItem.images))
     count_query = select(func.count(CatalogItem.id))
 
-    # Full-text search across multiple fields
-    if q and q != "*":
+    # Full-text search across multiple fields.
+    # Detect all-stopword queries up front: Postgres english FTS config strips
+    # words like the/of/and from to_tsquery, producing an empty tsquery that
+    # matches nothing. Without this branch the patron sees a silent
+    # zero-results state for queries like ?q=the. We fall through to the
+    # unfiltered browse path AND set a flag so the UI can explain.
+    query_was_all_stopwords = bool(q and q != "*" and _is_all_stopwords(q))
+
+    if q and q != "*" and not query_was_all_stopwords:
         # Use FTS for stemmed matching ("learning" -> "learns", "learned")
         # with ILIKE fallback for ISBN/barcode exact-substring searches
         cleaned = re.sub(r"[!&|():*<>\\'\"]", " ", q)
@@ -290,6 +332,7 @@ async def _execute_catalog_search(
         "per_page": per_page,
         "pages": (total + per_page - 1) // per_page,
         "facets": facets_data,
+        "query_was_all_stopwords": query_was_all_stopwords,
     }
 
     await set_cached(cache_key, response_data, ttl_seconds=300)

@@ -1278,6 +1278,11 @@
       "filtered": "Filtrado por {{group}}: {{value}}.",
       "facetRemoved": "Filtro {{group}} eliminado.",
       "quietModeEnabled": "Modo silencioso activado."
+    },
+    "stopwordBanner": {
+      "title": "Esa palabra es demasiado comun para buscarla sola",
+      "body": "Tu busqueda “{{query}}” es una palabra muy comun en ingles y nuestro catalogo no puede usarla por si sola. Mostrando todos los resultados -- prueba agregar una palabra mas especifica como un autor, titulo o tema.",
+      "clear": "Borrar busqueda"
     }
   },
   "catalogItem": {
