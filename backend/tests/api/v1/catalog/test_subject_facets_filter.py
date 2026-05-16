@@ -116,7 +116,7 @@ async def test_subject_facets_length_cap_returns_400(client: AsyncClient):
     params = [("subject_facets", f"S{i}") for i in range(21)]
     resp = await client.get("/api/v1/catalog/search", params=params)
     assert resp.status_code == 400
-    assert "subject_facets" in resp.json()["detail"].lower()
+    assert "subject_facets" in resp.json()["error"]["message"].lower()
 
 
 async def test_legacy_subject_param_still_works(

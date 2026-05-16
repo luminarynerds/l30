@@ -460,14 +460,9 @@ async def search_catalog(
     if len(language) > 20:
         raise HTTPException(status_code=400, detail="language is capped at 20 entries per request")
     if len(subject_facets) > 20:
-        # Return JSONResponse directly so the top-level `detail` key is
-        # preserved. The app-wide HTTPException handler rewrites `detail`
-        # to `error.message`, but the documented contract for this guard
-        # is a flat `{"detail": "..."}` body (see test_subject_facets_filter).
-        from fastapi.responses import JSONResponse
-        return JSONResponse(
+        raise HTTPException(
             status_code=400,
-            content={"detail": "subject_facets is capped at 20 entries per request"},
+            detail="subject_facets is capped at 20 entries per request",
         )
     return await _execute_catalog_search(
         db=db, q=q, title=title, author=author, subject=subject,
