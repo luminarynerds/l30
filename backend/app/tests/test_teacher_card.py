@@ -21,7 +21,7 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from fastapi import HTTPException
 
-from app.api.v1.school_reading_partnerships import require_teacher_or_staff
+from app.api.v1.school_reading._shared import require_teacher_or_staff
 from app.models.user import User, UserRole
 
 
