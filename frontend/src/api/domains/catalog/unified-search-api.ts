@@ -164,6 +164,10 @@ export interface UnifiedSearchParams {
   sort_direction?: string
   min_lexile?: number | null
   max_lexile?: number | null
+  // ISO 639-2/B codes (eng, spa, fre, ...). The /search/unified endpoint
+  // does not currently filter by language, so when this is set we route
+  // through the /catalog fallback path which does.
+  language?: string[]
 }
 
 /**
@@ -236,9 +240,11 @@ export async function unifiedSearch(
   }
 
   const lexileRequested = params.min_lexile != null || params.max_lexile != null
+  const languageRequested = params.language != null && params.language.length > 0
 
   try {
     if (lexileRequested) throw new Error("force catalog fallback for lexile")
+    if (languageRequested) throw new Error("force catalog fallback for language")
     const unified = await fetchApi<UnifiedSearchResponse>(`/search/unified?${urlParams}`)
     // If unified search returns results, use them; otherwise fall back to catalog
     if (unified.total_results > 0) return unified
@@ -261,6 +267,10 @@ export async function unifiedSearch(
     if (params.year_max !== undefined) fallbackParams.set('year_max', String(params.year_max))
     if (params.min_lexile != null) fallbackParams.set('min_lexile', String(params.min_lexile))
     if (params.max_lexile != null) fallbackParams.set('max_lexile', String(params.max_lexile))
+    if (params.language && params.language.length > 0) {
+      // FastAPI list[str] query param: repeat the key
+      for (const code of params.language) fallbackParams.append('language', code)
+    }
     if (params.sort_by !== undefined) fallbackParams.set('sort_by', params.sort_by)
     if (params.sort_direction !== undefined) fallbackParams.set('sort_direction', params.sort_direction)
 

@@ -131,6 +131,12 @@ export function useCatalogSearch() {
       const parsed = parseInt(urlMaxLexile, 10)
       if (!isNaN(parsed)) setFilters(prev => ({ ...prev, max_lexile: parsed }))
     }
+    const urlLanguage = initialParams.current.get('language')
+    if (urlLanguage) {
+      // Single-select string round-trip; backend accepts a list but the
+      // sidebar today picks one at a time (matches item_type behavior).
+      setFilters(prev => ({ ...prev, language: urlLanguage.slice(0, 10) }))
+    }
   }, [])
 
   // Sync type filter from URL when searchParams change (back/forward navigation)
@@ -145,7 +151,7 @@ export function useCatalogSearch() {
   // Load saved search preferences (skip if URL has explicit filters)
   useEffect(() => {
     const p = initialParams.current
-    const hasUrlFilters = p.get('type') || p.get('item_type') || p.get('q') || p.get('is_new') || p.get('status') || p.get('year_min') || p.get('year_max') || p.get('sort') || p.get('sort_dir') || p.get('min_lexile') || p.get('max_lexile')
+    const hasUrlFilters = p.get('type') || p.get('item_type') || p.get('q') || p.get('is_new') || p.get('status') || p.get('year_min') || p.get('year_max') || p.get('sort') || p.get('sort_dir') || p.get('min_lexile') || p.get('max_lexile') || p.get('language')
     if (hasUrlFilters) return
 
     try {
@@ -170,6 +176,7 @@ export function useCatalogSearch() {
           reading_time: typeof prefs.filters.reading_time === 'string' ? prefs.filters.reading_time : '',
           access: typeof prefs.filters.access === 'string' ? prefs.filters.access : '',
           topic: typeof prefs.filters.topic === 'string' ? prefs.filters.topic : '',
+          language: typeof prefs.filters.language === 'string' ? prefs.filters.language.slice(0, 10) : '',
           min_lexile: typeof prefs.filters.min_lexile === 'number' ? prefs.filters.min_lexile : null,
           max_lexile: typeof prefs.filters.max_lexile === 'number' ? prefs.filters.max_lexile : null,
         }
@@ -225,6 +232,7 @@ export function useCatalogSearch() {
     if (showNewArrivals) params.set('is_new', 'true')
     if (debouncedFilters.min_lexile != null) params.set('min_lexile', String(debouncedFilters.min_lexile))
     if (debouncedFilters.max_lexile != null) params.set('max_lexile', String(debouncedFilters.max_lexile))
+    if (debouncedFilters.language) params.set('language', debouncedFilters.language)
     if (sortBy !== 'relevance') params.set('sort', sortBy)
     if (sortDirection !== 'desc') params.set('sort_dir', sortDirection)
 
@@ -287,6 +295,7 @@ export function useCatalogSearch() {
         sort_direction: sortDirection,
         min_lexile: debouncedFilters.min_lexile ?? undefined,
         max_lexile: debouncedFilters.max_lexile ?? undefined,
+        language: debouncedFilters.language ? [debouncedFilters.language] : undefined,
       }))
 
       const items: CatalogDisplayItem[] = response.results.map(toDisplayItem)
@@ -467,7 +476,8 @@ export function useCatalogSearch() {
     } else if (group === 'status') {
       setFilters(prev => ({ ...prev, status: value || null }))
     } else if (group === 'location' || group === 'character' || group === 'publisher'
-      || group === 'reading_time' || group === 'access' || group === 'topic') {
+      || group === 'reading_time' || group === 'access' || group === 'topic'
+      || group === 'language') {
       setFilters(prev => ({ ...prev, [group]: value }))
     }
     setCurrentPage(1)

@@ -16,6 +16,7 @@ export interface CatalogFilters {
   reading_time: string
   access: string
   topic: string
+  language: string
   min_lexile: number | null
   max_lexile: number | null
 }
@@ -31,6 +32,7 @@ export const EMPTY_FILTERS: CatalogFilters = {
   reading_time: '',
   access: '',
   topic: '',
+  language: '',
   min_lexile: null,
   max_lexile: null,
 }
@@ -70,6 +72,12 @@ export function buildActiveFilterChips(
   }
   if (filters.topic) {
     chips.push({ key: 'topic', label: `Topic: ${toTitleCaseLabel(filters.topic)}` })
+  }
+  if (filters.language) {
+    // We don't have access to the patron's UI locale here, so emit the
+    // raw ISO 639-2/B code in the chip. The sidebar resolves it through
+    // Intl.DisplayNames for the in-place label.
+    chips.push({ key: 'language', label: `Language: ${filters.language}` })
   }
   if (filters.min_lexile !== null) {
     chips.push({ key: "min_lexile", label: `Lexile min: ${filters.min_lexile}` })
