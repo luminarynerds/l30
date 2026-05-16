@@ -1,15 +1,14 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Bulk import service with a staged pipeline architecture.
+"""ImportService class: orchestrates the staged bulk-import pipeline.
 
 Pipeline stages:
-  1. Upload   → store file, create ImportJob
-  2. Validate → parse every row, check types/required fields/uniqueness
-  3. Preview  → return first N rows with validation status
-  4. Dry Run  → simulate import, report creates/updates/skips
-  5. Import   → create records in batches, track progress
-  6. Rollback → undo all changes from a given job
+  1. Upload   -> store file, create ImportJob
+  2. Validate -> parse every row, check types/required fields/uniqueness
+  3. Preview  -> return first N rows with validation status
+  4. Dry Run  -> simulate import, report creates/updates/skips
+  5. Import   -> create records in batches, track progress
+  6. Rollback -> undo all changes from a given job
 """
 
 import csv
@@ -19,14 +18,12 @@ import os
 import re
 import uuid
 from datetime import datetime, timezone
-from difflib import SequenceMatcher
 from typing import Any, Optional
 
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
-from app.core.branding import branding
 from app.models.catalog import CatalogItem, ItemStatus, ItemType
 from app.models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from app.models.fine import Fine, FineStatus, FineType
@@ -42,210 +39,16 @@ from app.models.import_job import (
 from app.models.inventory import ItemCopy
 from app.models.user import User, UserRole
 
+from .constants import (
+    BARCODE_PATTERN,
+    EMAIL_PATTERN,
+    ISBN_PATTERN,
+    REQUIRED_FIELDS,
+)
+from .helpers import _detect_file_format, _parse_date, _similarity
+
 logger = logging.getLogger(__name__)
 settings = get_settings()
-
-# ── Field definitions per job type ────────────────────────────────────────
-
-PATRON_REQUIRED_FIELDS = {"name", "email"}
-PATRON_OPTIONAL_FIELDS = {
-    "barcode", "phone", "address", "patron_type", "home_branch",
-    "first_name", "last_name", "library_card",
-}
-PATRON_ALL_FIELDS = PATRON_REQUIRED_FIELDS | PATRON_OPTIONAL_FIELDS
-
-CATALOG_REQUIRED_FIELDS = {"title"}
-CATALOG_OPTIONAL_FIELDS = {
-    "author", "isbn", "lccn", "oclc_number",
-    "publisher", "publication_year", "item_type",
-    "description", "call_number", "edition", "series_name", "series_number",
-    "dewey_decimal", "lc_classification", "subjects",
-}
-CATALOG_ALL_FIELDS = CATALOG_REQUIRED_FIELDS | CATALOG_OPTIONAL_FIELDS
-
-HOLDINGS_REQUIRED_FIELDS = {"item_barcode", "catalog_id"}
-HOLDINGS_OPTIONAL_FIELDS = {
-    "branch", "call_number", "condition", "status", "copy_number",
-    "location", "replacement_cost", "acquisition_source",
-}
-HOLDINGS_ALL_FIELDS = HOLDINGS_REQUIRED_FIELDS | HOLDINGS_OPTIONAL_FIELDS
-
-CIRC_REQUIRED_FIELDS = {"patron_barcode", "item_barcode", "checkout_date"}
-CIRC_OPTIONAL_FIELDS = {"return_date"}
-CIRC_ALL_FIELDS = CIRC_REQUIRED_FIELDS | CIRC_OPTIONAL_FIELDS
-
-FINES_REQUIRED_FIELDS = {"patron_barcode", "amount", "reason"}
-FINES_OPTIONAL_FIELDS = {"date_assessed", "item_barcode", "description"}
-FINES_ALL_FIELDS = FINES_REQUIRED_FIELDS | FINES_OPTIONAL_FIELDS
-
-HOLDS_REQUIRED_FIELDS = {"patron_barcode", "catalog_reference"}
-HOLDS_OPTIONAL_FIELDS = {"hold_date", "position_in_queue", "pickup_branch", "hold_type"}
-HOLDS_ALL_FIELDS = HOLDS_REQUIRED_FIELDS | HOLDS_OPTIONAL_FIELDS
-
-TARGET_FIELDS = {
-    ImportJobType.PATRONS: PATRON_ALL_FIELDS,
-    ImportJobType.CATALOG_ITEMS: CATALOG_ALL_FIELDS,
-    ImportJobType.HOLDINGS: HOLDINGS_ALL_FIELDS,
-    ImportJobType.MARC_RECORDS: CATALOG_ALL_FIELDS,
-    ImportJobType.CIRCULATION_HISTORY: CIRC_ALL_FIELDS,
-    ImportJobType.FINES: FINES_ALL_FIELDS,
-    ImportJobType.HOLDS: HOLDS_ALL_FIELDS,
-}
-
-REQUIRED_FIELDS = {
-    ImportJobType.PATRONS: PATRON_REQUIRED_FIELDS,
-    ImportJobType.CATALOG_ITEMS: CATALOG_REQUIRED_FIELDS,
-    ImportJobType.HOLDINGS: HOLDINGS_REQUIRED_FIELDS,
-    ImportJobType.MARC_RECORDS: set(),  # MARC validation is structural
-    ImportJobType.CIRCULATION_HISTORY: CIRC_REQUIRED_FIELDS,
-    ImportJobType.FINES: FINES_REQUIRED_FIELDS,
-    ImportJobType.HOLDS: HOLDS_REQUIRED_FIELDS,
-}
-
-# Simple ISBN-10/13 pattern (digits, optional hyphens, optional X check digit)
-ISBN_PATTERN = re.compile(
-    r"^(?:\d[\d\-]{8,15}[\dXx]?)$"
-)
-EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
-BARCODE_PATTERN = re.compile(r"^[A-Za-z0-9\-]{3,50}$")
-
-
-# ── CSV template definitions ─────────────────────────────────────────────
-
-TEMPLATES: dict[ImportJobType, dict[str, Any]] = {
-    ImportJobType.PATRONS: {
-        "filename": "patron_import_template.csv",
-        "description": "Import patron accounts with contact information",
-        "columns": [
-            "name", "email", "barcode", "phone", "address",
-            "patron_type", "home_branch",
-        ],
-        "sample_row": {
-            "name": "Jane Doe",
-            "email": "jane.doe@example.com",
-            "barcode": f"{branding.CARD_PREFIX}-1234-5678",
-            "phone": "555-0100",
-            "address": "123 Main St, Anytown, ST 12345",
-            "patron_type": "PATRON",
-            "home_branch": "MAIN",
-        },
-    },
-    ImportJobType.CATALOG_ITEMS: {
-        "filename": "catalog_import_template.csv",
-        "description": "Import catalog / bibliographic records",
-        "columns": [
-            "title", "author", "isbn", "publisher", "publication_year",
-            "item_type", "description", "call_number",
-        ],
-        "sample_row": {
-            "title": "The Great Gatsby",
-            "author": "F. Scott Fitzgerald",
-            "isbn": "978-0-7432-7356-5",
-            "publisher": "Scribner",
-            "publication_year": "1925",
-            "item_type": "book",
-            "description": "A novel set in the Jazz Age",
-            "call_number": "FIC FIT",
-        },
-    },
-    ImportJobType.HOLDINGS: {
-        "filename": "holdings_import_template.csv",
-        "description": "Import physical item copies / holdings",
-        "columns": [
-            "item_barcode", "catalog_id", "branch", "call_number",
-            "condition", "status", "copy_number", "location",
-        ],
-        "sample_row": {
-            "item_barcode": "COPY-0001",
-            "catalog_id": "1",
-            "branch": "MAIN",
-            "call_number": "FIC FIT",
-            "condition": "new",
-            "status": "available",
-            "copy_number": "1",
-            "location": "Fiction A-G",
-        },
-    },
-    ImportJobType.CIRCULATION_HISTORY: {
-        "filename": "circulation_history_template.csv",
-        "description": "Import historical checkout / return records",
-        "columns": [
-            "patron_barcode", "item_barcode", "checkout_date", "return_date",
-        ],
-        "sample_row": {
-            "patron_barcode": f"{branding.CARD_PREFIX}-1234-5678",
-            "item_barcode": "COPY-0001",
-            "checkout_date": "2024-01-15",
-            "return_date": "2024-02-05",
-        },
-    },
-    ImportJobType.FINES: {
-        "filename": "fines_import_template.csv",
-        "description": "Import patron fines and fees",
-        "columns": [
-            "patron_barcode", "amount", "reason", "date_assessed",
-            "item_barcode", "description",
-        ],
-        "sample_row": {
-            "patron_barcode": f"{branding.CARD_PREFIX}-1234-5678",
-            "amount": "5.50",
-            "reason": "overdue",
-            "date_assessed": "2024-03-01",
-            "item_barcode": "COPY-0001",
-            "description": "Overdue fine for 11 days",
-        },
-    },
-    ImportJobType.HOLDS: {
-        "filename": "holds_import_template.csv",
-        "description": "Import patron hold requests",
-        "columns": [
-            "patron_barcode", "catalog_reference", "hold_date",
-            "position_in_queue", "pickup_branch", "hold_type",
-        ],
-        "sample_row": {
-            "patron_barcode": f"{branding.CARD_PREFIX}-1234-5678",
-            "catalog_reference": "978-0-7432-7356-5",
-            "hold_date": "2024-03-01",
-            "position_in_queue": "1",
-            "pickup_branch": "MAIN",
-            "hold_type": "pending",
-        },
-    },
-}
-
-
-def _detect_file_format(filename: str) -> ImportFileFormat:
-    """Detect the file format from the filename extension."""
-    lower = filename.lower()
-    if lower.endswith(".csv"):
-        return ImportFileFormat.CSV
-    if lower.endswith(".mrc") or lower.endswith(".marc"):
-        return ImportFileFormat.MARC21
-    if lower.endswith(".xml") or lower.endswith(".marcxml"):
-        return ImportFileFormat.MARCXML
-    if lower.endswith(".json"):
-        return ImportFileFormat.JSON
-    return ImportFileFormat.CSV
-
-
-def _similarity(a: str, b: str) -> float:
-    """Return a 0-1 similarity score between two strings."""
-    return SequenceMatcher(None, a.lower().strip(), b.lower().strip()).ratio()
-
-
-def _parse_date(value: str) -> Optional[datetime]:
-    """Try common date formats."""
-    for fmt in ("%Y-%m-%d", "%m/%d/%Y", "%d/%m/%Y", "%Y-%m-%dT%H:%M:%S"):
-        try:
-            return datetime.strptime(value.strip(), fmt)
-        except ValueError:
-            continue
-    return None
-
-
-# ═══════════════════════════════════════════════════════════════════════════
-# Import Service
-# ═══════════════════════════════════════════════════════════════════════════
 
 
 class ImportService:
