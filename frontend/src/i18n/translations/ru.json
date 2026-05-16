@@ -2576,7 +2576,8 @@
     "reserveAComputerDesc": "Book a session on a public-use computer",
     "myCheckouts": "Мои выдачи",
     "skipToMobileMenu": "Перейти к мобильному меню",
-    "search": "Поиск"
+    "search": "Поиск",
+    "more": "Ещё"
   },
   "notFound": {
     "backToHome": "Back to Home",

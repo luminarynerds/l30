@@ -2576,7 +2576,8 @@
     "reserveAComputerDesc": "Book a session on a public-use computer",
     "myCheckouts": "我的借阅",
     "skipToMobileMenu": "跳至移动菜单",
-    "search": "搜索"
+    "search": "搜索",
+    "more": "更多"
   },
   "notFound": {
     "backToHome": "Back to Home",

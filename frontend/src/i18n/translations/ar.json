@@ -2576,7 +2576,8 @@
     "reserveAComputerDesc": "Book a session on a public-use computer",
     "myCheckouts": "إعاراتي",
     "skipToMobileMenu": "الانتقال إلى القائمة المتنقلة",
-    "search": "بحث"
+    "search": "بحث",
+    "more": "المزيد"
   },
   "notFound": {
     "backToHome": "Back to Home",
