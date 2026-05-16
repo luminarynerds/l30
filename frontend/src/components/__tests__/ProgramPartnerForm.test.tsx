@@ -5,8 +5,8 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import PartnerOrgForm from '../PartnerOrgForm'
-import type { PartnerOrganization } from '@/api/domains/services/partner-organizations-api'
+import ProgramPartnerForm from '../ProgramPartnerForm'
+import type { EventProgramPartner } from '@/api/domains/services/program-partners-api'
 
 vi.mock('@/i18n', () => ({
   useTranslation: () => ({
@@ -18,7 +18,7 @@ vi.mock('@/i18n', () => ({
   }),
 }))
 
-const EXISTING: PartnerOrganization = {
+const EXISTING: EventProgramPartner = {
   id: 7,
   name: 'Friends of the Library',
   slug: 'friends_of_the_library',
@@ -31,11 +31,11 @@ const EXISTING: PartnerOrganization = {
   updated_at: '2025-05-01T00:00:00Z',
 }
 
-describe('PartnerOrgForm — create mode', () => {
+describe('ProgramPartnerForm — create mode', () => {
   it('blocks submit and surfaces inline name error when name is empty', async () => {
     const user = userEvent.setup()
     const onSubmit = vi.fn().mockResolvedValue(undefined)
-    render(<PartnerOrgForm mode="create" onSubmit={onSubmit} onCancel={() => {}} />)
+    render(<ProgramPartnerForm mode="create" onSubmit={onSubmit} onCancel={() => {}} />)
 
     await user.click(screen.getByRole('button', { name: /Create partner/ }))
 
@@ -46,7 +46,7 @@ describe('PartnerOrgForm — create mode', () => {
   it('rejects invalid website URL with inline error', async () => {
     const user = userEvent.setup()
     const onSubmit = vi.fn().mockResolvedValue(undefined)
-    render(<PartnerOrgForm mode="create" onSubmit={onSubmit} onCancel={() => {}} />)
+    render(<ProgramPartnerForm mode="create" onSubmit={onSubmit} onCancel={() => {}} />)
 
     await user.type(screen.getByLabelText(/Name/, { selector: 'input' }), 'New Partner')
     await user.type(screen.getByLabelText(/Website/, { selector: 'input' }), 'not-a-url')
@@ -59,7 +59,7 @@ describe('PartnerOrgForm — create mode', () => {
   it('rejects invalid contact email with inline error', async () => {
     const user = userEvent.setup()
     const onSubmit = vi.fn().mockResolvedValue(undefined)
-    render(<PartnerOrgForm mode="create" onSubmit={onSubmit} onCancel={() => {}} />)
+    render(<ProgramPartnerForm mode="create" onSubmit={onSubmit} onCancel={() => {}} />)
 
     await user.type(screen.getByLabelText(/Name/, { selector: 'input' }), 'New Partner')
     await user.type(screen.getByLabelText(/Contact email/, { selector: 'input' }), 'nope')
@@ -72,7 +72,7 @@ describe('PartnerOrgForm — create mode', () => {
   it('submits create payload when valid; is_active defaults to true', async () => {
     const user = userEvent.setup()
     const onSubmit = vi.fn().mockResolvedValue(undefined)
-    render(<PartnerOrgForm mode="create" onSubmit={onSubmit} onCancel={() => {}} />)
+    render(<ProgramPartnerForm mode="create" onSubmit={onSubmit} onCancel={() => {}} />)
 
     await user.type(screen.getByLabelText(/Name/, { selector: 'input' }), 'New Partner')
     await user.type(screen.getByLabelText(/Website/, { selector: 'input' }), 'https://np.example')
@@ -91,15 +91,15 @@ describe('PartnerOrgForm — create mode', () => {
   })
 
   it('does NOT show the is_active checkbox in create mode', () => {
-    render(<PartnerOrgForm mode="create" onSubmit={vi.fn()} onCancel={() => {}} />)
+    render(<ProgramPartnerForm mode="create" onSubmit={vi.fn()} onCancel={() => {}} />)
     expect(screen.queryByLabelText(/^Active$/)).not.toBeInTheDocument()
   })
 })
 
-describe('PartnerOrgForm — edit mode', () => {
+describe('ProgramPartnerForm — edit mode', () => {
   it('pre-fills fields from initial values', () => {
     render(
-      <PartnerOrgForm
+      <ProgramPartnerForm
         mode="edit"
         initial={EXISTING}
         onSubmit={vi.fn()}
@@ -118,7 +118,7 @@ describe('PartnerOrgForm — edit mode', () => {
     const user = userEvent.setup()
     const onSubmit = vi.fn().mockResolvedValue(undefined)
     render(
-      <PartnerOrgForm
+      <ProgramPartnerForm
         mode="edit"
         initial={EXISTING}
         onSubmit={onSubmit}

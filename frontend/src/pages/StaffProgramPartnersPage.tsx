@@ -21,20 +21,20 @@ import { useAuth } from '../contexts/AuthContext'
 import { useTranslation } from '@/i18n'
 import { AdminShell } from '../components/shells/AdminShell'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
-import PartnerOrgForm from '../components/PartnerOrgForm'
+import ProgramPartnerForm from '../components/ProgramPartnerForm'
 import {
-  listPartnerOrganizations,
-  createPartnerOrganization,
-  updatePartnerOrganization,
-  deletePartnerOrganization,
-  type PartnerOrganization,
-  type PartnerOrganizationCreate,
-  type PartnerOrganizationUpdate,
-} from '@/api/domains/services/partner-organizations-api'
+  listProgramPartners,
+  createProgramPartner,
+  updateProgramPartner,
+  deleteProgramPartner,
+  type EventProgramPartner,
+  type EventProgramPartnerCreate,
+  type EventProgramPartnerUpdate,
+} from '@/api/domains/services/program-partners-api'
 
 const PER_PAGE = 20
 
-export default function StaffPartnerOrganizationsPage(): React.ReactElement {
+export default function StaffProgramPartnersPage(): React.ReactElement {
   const { t } = useTranslation()
   const { token } = useAuth()
   const queryClient = useQueryClient()
@@ -44,8 +44,8 @@ export default function StaffPartnerOrganizationsPage(): React.ReactElement {
   const [includeInactive, setIncludeInactive] = useState(false)
   const [page, setPage] = useState(1)
   const [showForm, setShowForm] = useState(false)
-  const [editing, setEditing] = useState<PartnerOrganization | null>(null)
-  const [confirmDeactivate, setConfirmDeactivate] = useState<PartnerOrganization | null>(null)
+  const [editing, setEditing] = useState<EventProgramPartner | null>(null)
+  const [confirmDeactivate, setConfirmDeactivate] = useState<EventProgramPartner | null>(null)
 
   useEffect(() => {
     const handle = setTimeout(() => {
@@ -56,7 +56,7 @@ export default function StaffPartnerOrganizationsPage(): React.ReactElement {
   }, [searchInput])
 
   const queryKey = useMemo(
-    () => ['partner-organizations', debouncedSearch, includeInactive, page],
+    () => ['program-partners', debouncedSearch, includeInactive, page],
     [debouncedSearch, includeInactive, page],
   )
 
@@ -70,7 +70,7 @@ export default function StaffPartnerOrganizationsPage(): React.ReactElement {
   } = useQuery({
     queryKey,
     queryFn: () =>
-      listPartnerOrganizations({
+      listProgramPartners({
         search: debouncedSearch || undefined,
         include_inactive: includeInactive || undefined,
         page,
@@ -79,62 +79,62 @@ export default function StaffPartnerOrganizationsPage(): React.ReactElement {
   })
 
   const createMutation = useMutation({
-    mutationFn: (payload: PartnerOrganizationCreate) =>
-      createPartnerOrganization(token!, payload),
+    mutationFn: (payload: EventProgramPartnerCreate) =>
+      createProgramPartner(token!, payload),
     onSuccess: () => {
-      toast.success(t('partnerOrgs.toast.created', 'Partner organization created'))
-      queryClient.invalidateQueries({ queryKey: ['partner-organizations'] })
+      toast.success(t('programPartners.toast.created', 'Partner organization created'))
+      queryClient.invalidateQueries({ queryKey: ['program-partners'] })
       setShowForm(false)
       setEditing(null)
     },
     onError: (e: Error) => {
-      toast.error(e.message || t('partnerOrgs.toast.createFailed', 'Could not create partner organization'))
+      toast.error(e.message || t('programPartners.toast.createFailed', 'Could not create partner organization'))
     },
   })
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, payload }: { id: number; payload: PartnerOrganizationUpdate }) =>
-      updatePartnerOrganization(token!, id, payload),
+    mutationFn: ({ id, payload }: { id: number; payload: EventProgramPartnerUpdate }) =>
+      updateProgramPartner(token!, id, payload),
     onSuccess: () => {
-      toast.success(t('partnerOrgs.toast.updated', 'Partner organization updated'))
-      queryClient.invalidateQueries({ queryKey: ['partner-organizations'] })
+      toast.success(t('programPartners.toast.updated', 'Partner organization updated'))
+      queryClient.invalidateQueries({ queryKey: ['program-partners'] })
       setShowForm(false)
       setEditing(null)
     },
     onError: (e: Error) => {
-      toast.error(e.message || t('partnerOrgs.toast.updateFailed', 'Could not update partner organization'))
+      toast.error(e.message || t('programPartners.toast.updateFailed', 'Could not update partner organization'))
     },
   })
 
   const deactivateMutation = useMutation({
-    mutationFn: (id: number) => deletePartnerOrganization(token!, id, false),
+    mutationFn: (id: number) => deleteProgramPartner(token!, id, false),
     onSuccess: () => {
-      toast.success(t('partnerOrgs.toast.deactivated', 'Partner organization deactivated'))
-      queryClient.invalidateQueries({ queryKey: ['partner-organizations'] })
+      toast.success(t('programPartners.toast.deactivated', 'Partner organization deactivated'))
+      queryClient.invalidateQueries({ queryKey: ['program-partners'] })
       setConfirmDeactivate(null)
     },
     onError: (e: Error) => {
-      toast.error(e.message || t('partnerOrgs.toast.deactivateFailed', 'Could not deactivate partner organization'))
+      toast.error(e.message || t('programPartners.toast.deactivateFailed', 'Could not deactivate partner organization'))
     },
   })
 
   const reactivateMutation = useMutation({
     mutationFn: (id: number) =>
-      updatePartnerOrganization(token!, id, { is_active: true }),
+      updateProgramPartner(token!, id, { is_active: true }),
     onSuccess: () => {
-      toast.success(t('partnerOrgs.toast.reactivated', 'Partner organization reactivated'))
-      queryClient.invalidateQueries({ queryKey: ['partner-organizations'] })
+      toast.success(t('programPartners.toast.reactivated', 'Partner organization reactivated'))
+      queryClient.invalidateQueries({ queryKey: ['program-partners'] })
     },
     onError: (e: Error) => {
-      toast.error(e.message || t('partnerOrgs.toast.reactivateFailed', 'Could not reactivate partner organization'))
+      toast.error(e.message || t('programPartners.toast.reactivateFailed', 'Could not reactivate partner organization'))
     },
   })
 
-  const handleSubmit = async (payload: PartnerOrganizationCreate | PartnerOrganizationUpdate) => {
+  const handleSubmit = async (payload: EventProgramPartnerCreate | EventProgramPartnerUpdate) => {
     if (editing) {
       await updateMutation.mutateAsync({ id: editing.id, payload })
     } else {
-      await createMutation.mutateAsync(payload as PartnerOrganizationCreate)
+      await createMutation.mutateAsync(payload as EventProgramPartnerCreate)
     }
   }
 
@@ -159,8 +159,8 @@ export default function StaffPartnerOrganizationsPage(): React.ReactElement {
 
   return (
     <AdminShell
-      title={t('partnerOrgs.pageTitle', 'Programming Partners')}
-      subtitle={t('partnerOrgs.subtitle', 'Manage partner organizations for library events.')}
+      title={t('programPartners.pageTitle', 'Programming Partners')}
+      subtitle={t('programPartners.subtitle', 'Manage partner organizations for library events.')}
     >
       <div className="max-w-7xl mx-auto px-4 py-6">
         {/* Top bar */}
@@ -171,8 +171,8 @@ export default function StaffPartnerOrganizationsPage(): React.ReactElement {
               type="text"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              placeholder={t('partnerOrgs.searchPlaceholder', 'Search by name...')}
-              aria-label={t('partnerOrgs.searchAria', 'Search partner organizations by name')}
+              placeholder={t('programPartners.searchPlaceholder', 'Search by name...')}
+              aria-label={t('programPartners.searchAria', 'Search partner organizations by name')}
               className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
             />
           </div>
@@ -186,7 +186,7 @@ export default function StaffPartnerOrganizationsPage(): React.ReactElement {
               }}
               className="h-4 w-4"
             />
-            {t('partnerOrgs.showInactive', 'Show inactive')}
+            {t('programPartners.showInactive', 'Show inactive')}
           </label>
           <button
             type="button"
@@ -197,7 +197,7 @@ export default function StaffPartnerOrganizationsPage(): React.ReactElement {
             className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl flex items-center gap-2 transition-colors focus:ring-2 focus:ring-lsc-rose"
           >
             <Plus className="w-5 h-5" />
-            {t('partnerOrgs.addButton', 'Add partner')}
+            {t('programPartners.addButton', 'Add partner')}
           </button>
         </div>
 
@@ -210,7 +210,7 @@ export default function StaffPartnerOrganizationsPage(): React.ReactElement {
             <AlertCircle className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400 mt-0.5" />
             <div className="flex-1">
               <p className="text-status-danger-800 dark:text-status-danger-100 font-medium">
-                {t('partnerOrgs.error.title', 'Could not load partner organizations')}
+                {t('programPartners.error.title', 'Could not load partner organizations')}
               </p>
               {error instanceof Error && (
                 <p className="text-status-danger-700 dark:text-status-danger-200 text-sm mt-1">
@@ -223,12 +223,12 @@ export default function StaffPartnerOrganizationsPage(): React.ReactElement {
               onClick={() => refetch()}
               className="px-3 py-1.5 bg-status-danger-600 hover:bg-status-danger-700 text-white rounded-xl text-sm"
             >
-              {t('partnerOrgs.error.retry', 'Retry')}
+              {t('programPartners.error.retry', 'Retry')}
             </button>
           </div>
         ) : isLoading ? (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl overflow-hidden">
-            <div className="p-4 space-y-3" aria-busy="true" aria-label={t('partnerOrgs.loading', 'Loading partner organizations')}>
+            <div className="p-4 space-y-3" aria-busy="true" aria-label={t('programPartners.loading', 'Loading partner organizations')}>
               {[0, 1, 2, 3, 4].map((i) => (
                 <div
                   key={i}
@@ -241,10 +241,10 @@ export default function StaffPartnerOrganizationsPage(): React.ReactElement {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-10 text-center">
             <Users className="w-12 h-12 text-lsc-dark/70 dark:text-lsc-cream/70 mx-auto mb-3" />
             <p className="text-lsc-dark dark:text-lsc-cream font-medium mb-2">
-              {t('partnerOrgs.empty.title', 'No partner organizations yet')}
+              {t('programPartners.empty.title', 'No partner organizations yet')}
             </p>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mb-4">
-              {t('partnerOrgs.empty.body', 'Add your first programming partner to use them on event records.')}
+              {t('programPartners.empty.body', 'Add your first programming partner to use them on event records.')}
             </p>
             <button
               type="button"
@@ -255,116 +255,116 @@ export default function StaffPartnerOrganizationsPage(): React.ReactElement {
               className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl inline-flex items-center gap-2"
             >
               <Plus className="w-5 h-5" />
-              {t('partnerOrgs.empty.cta', 'Add your first partner')}
+              {t('programPartners.empty.cta', 'Add your first partner')}
             </button>
           </div>
         ) : showNoResults ? (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 text-center">
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
-              {t('partnerOrgs.noResults', 'No partner organizations match your filters.')}
+              {t('programPartners.noResults', 'No partner organizations match your filters.')}
             </p>
           </div>
         ) : (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full" aria-label={t('partnerOrgs.tableAria', 'Partner organizations')}>
+              <table className="w-full" aria-label={t('programPartners.tableAria', 'Partner organizations')}>
                 <thead className="bg-lsc-cream dark:bg-lsc-brown">
                   <tr>
                     <th scope="col" className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
-                      {t('partnerOrgs.col.name', 'Name')}
+                      {t('programPartners.col.name', 'Name')}
                     </th>
                     <th scope="col" className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
-                      {t('partnerOrgs.col.email', 'Contact email')}
+                      {t('programPartners.col.email', 'Contact email')}
                     </th>
                     <th scope="col" className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
-                      {t('partnerOrgs.col.phone', 'Contact phone')}
+                      {t('programPartners.col.phone', 'Contact phone')}
                     </th>
                     <th scope="col" className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
-                      {t('partnerOrgs.col.website', 'Website')}
+                      {t('programPartners.col.website', 'Website')}
                     </th>
                     <th scope="col" className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
-                      {t('partnerOrgs.col.status', 'Status')}
+                      {t('programPartners.col.status', 'Status')}
                     </th>
                     <th scope="col" className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
-                      {t('partnerOrgs.col.updated', 'Last updated')}
+                      {t('programPartners.col.updated', 'Last updated')}
                     </th>
                     <th scope="col" className="px-4 py-3 text-right text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
-                      {t('partnerOrgs.col.actions', 'Actions')}
+                      {t('programPartners.col.actions', 'Actions')}
                     </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
-                  {rows.map((org) => (
-                    <tr key={org.id} className="hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 transition-colors">
+                  {rows.map((partner) => (
+                    <tr key={partner.id} className="hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 transition-colors">
                       <td className="px-4 py-3">
-                        <p className="font-medium text-lsc-dark dark:text-lsc-cream">{org.name}</p>
+                        <p className="font-medium text-lsc-dark dark:text-lsc-cream">{partner.name}</p>
                       </td>
                       <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                        {org.contact_email ? (
-                          <a className="hover:underline" href={`mailto:${org.contact_email}`}>
-                            {org.contact_email}
+                        {partner.contact_email ? (
+                          <a className="hover:underline" href={`mailto:${partner.contact_email}`}>
+                            {partner.contact_email}
                           </a>
                         ) : '-'}
                       </td>
                       <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                        {org.contact_phone || '-'}
+                        {partner.contact_phone || '-'}
                       </td>
                       <td className="px-4 py-3 text-sm">
-                        {org.website ? (
+                        {partner.website ? (
                           <a
-                            href={org.website}
+                            href={partner.website}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-lsc-rose hover:underline inline-flex items-center gap-1"
                           >
-                            {org.website}
+                            {partner.website}
                             <ExternalLink className="w-3 h-3" />
                           </a>
                         ) : '-'}
                       </td>
                       <td className="px-4 py-3">
-                        {org.is_active ? (
+                        {partner.is_active ? (
                           <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium text-lsc-rose dark:text-lsc-rose-light bg-lsc-cream dark:bg-lsc-dark/30">
-                            {t('partnerOrgs.badge.active', 'Active')}
+                            {t('programPartners.badge.active', 'Active')}
                           </span>
                         ) : (
                           <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 bg-lsc-cream dark:bg-earth-800">
-                            {t('partnerOrgs.badge.inactive', 'Inactive')}
+                            {t('programPartners.badge.inactive', 'Inactive')}
                           </span>
                         )}
                       </td>
                       <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                        {formatDateTime(org.updated_at)}
+                        {formatDateTime(partner.updated_at)}
                       </td>
                       <td className="px-4 py-3 text-right">
                         <div className="flex items-center justify-end gap-2">
                           <button
                             type="button"
                             onClick={() => {
-                              setEditing(org)
+                              setEditing(partner)
                               setShowForm(true)
                             }}
                             className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/90 rounded-xl transition-colors"
-                            aria-label={t('partnerOrgs.actions.editAria', { name: org.name })}
+                            aria-label={t('programPartners.actions.editAria', { name: partner.name })}
                           >
                             <Edit2 className="w-4 h-4" />
                           </button>
-                          {org.is_active ? (
+                          {partner.is_active ? (
                             <button
                               type="button"
-                              onClick={() => setConfirmDeactivate(org)}
+                              onClick={() => setConfirmDeactivate(partner)}
                               className="p-2 text-status-danger-600 dark:text-status-danger-400 hover:bg-status-danger-100 dark:hover:bg-status-danger-900/30 rounded-xl transition-colors"
-                              aria-label={t('partnerOrgs.actions.deactivateAria', { name: org.name })}
+                              aria-label={t('programPartners.actions.deactivateAria', { name: partner.name })}
                             >
                               <PowerOff className="w-4 h-4" />
                             </button>
                           ) : (
                             <button
                               type="button"
-                              onClick={() => reactivateMutation.mutate(org.id)}
+                              onClick={() => reactivateMutation.mutate(partner.id)}
                               disabled={reactivateMutation.isPending}
                               className="p-2 text-lsc-rose dark:text-lsc-rose-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/90 rounded-xl transition-colors"
-                              aria-label={t('partnerOrgs.actions.reactivateAria', { name: org.name })}
+                              aria-label={t('programPartners.actions.reactivateAria', { name: partner.name })}
                             >
                               <Power className="w-4 h-4" />
                             </button>
@@ -381,7 +381,7 @@ export default function StaffPartnerOrganizationsPage(): React.ReactElement {
             {pagination && pagination.total_pages > 1 && (
               <div className="flex items-center justify-between px-4 py-3 border-t border-lsc-border dark:border-earth-700">
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                  {t('partnerOrgs.pagination.summary', {
+                  {t('programPartners.pagination.summary', {
                     page: pagination.page,
                     total: pagination.total_pages,
                   })}
@@ -393,7 +393,7 @@ export default function StaffPartnerOrganizationsPage(): React.ReactElement {
                     disabled={!pagination.has_previous || isFetching}
                     className="px-3 py-1.5 border border-lsc-border dark:border-earth-700 rounded-xl text-sm text-lsc-dark dark:text-lsc-cream disabled:opacity-50"
                   >
-                    {t('partnerOrgs.pagination.prev', 'Previous')}
+                    {t('programPartners.pagination.prev', 'Previous')}
                   </button>
                   <button
                     type="button"
@@ -401,7 +401,7 @@ export default function StaffPartnerOrganizationsPage(): React.ReactElement {
                     disabled={!pagination.has_next || isFetching}
                     className="px-3 py-1.5 border border-lsc-border dark:border-earth-700 rounded-xl text-sm text-lsc-dark dark:text-lsc-cream disabled:opacity-50"
                   >
-                    {t('partnerOrgs.pagination.next', 'Next')}
+                    {t('programPartners.pagination.next', 'Next')}
                   </button>
                 </div>
               </div>
@@ -415,28 +415,28 @@ export default function StaffPartnerOrganizationsPage(): React.ReactElement {
           onClose={handleCloseForm}
           title={
             editing
-              ? t('partnerOrgs.form.editTitle', 'Edit partner organization')
-              : t('partnerOrgs.form.createTitle', 'Add partner organization')
+              ? t('programPartners.form.editTitle', 'Edit partner organization')
+              : t('programPartners.form.createTitle', 'Add partner organization')
           }
         >
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-xl w-full" style={{ maxHeight: '90vh', overflowY: 'auto' }}>
             <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700 sticky top-0 bg-lsc-white dark:bg-earth-800 z-10">
               <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                 {editing
-                  ? t('partnerOrgs.form.editTitle', 'Edit partner organization')
-                  : t('partnerOrgs.form.createTitle', 'Add partner organization')}
+                  ? t('programPartners.form.editTitle', 'Edit partner organization')
+                  : t('programPartners.form.createTitle', 'Add partner organization')}
               </h2>
               <button
                 type="button"
                 onClick={handleCloseForm}
                 className="p-1 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full transition-colors"
-                aria-label={t('partnerOrgs.form.closeAria', 'Close form')}
+                aria-label={t('programPartners.form.closeAria', 'Close form')}
               >
                 <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
               </button>
             </div>
             <div className="p-4">
-              <PartnerOrgForm
+              <ProgramPartnerForm
                 mode={editing ? 'edit' : 'create'}
                 initial={editing ?? undefined}
                 onSubmit={handleSubmit}
@@ -451,16 +451,16 @@ export default function StaffPartnerOrganizationsPage(): React.ReactElement {
       {confirmDeactivate && (
         <ModalBackdrop
           onClose={() => setConfirmDeactivate(null)}
-          title={t('partnerOrgs.deactivate.title', 'Deactivate partner organization')}
+          title={t('programPartners.deactivate.title', 'Deactivate partner organization')}
           role="alertdialog"
         >
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
             <div className="p-6">
               <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
-                {t('partnerOrgs.deactivate.title', 'Deactivate partner organization')}
+                {t('programPartners.deactivate.title', 'Deactivate partner organization')}
               </h2>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
-                {t('partnerOrgs.deactivate.body', { name: confirmDeactivate.name })}
+                {t('programPartners.deactivate.body', { name: confirmDeactivate.name })}
               </p>
               <div className="flex gap-3">
                 <button
@@ -469,7 +469,7 @@ export default function StaffPartnerOrganizationsPage(): React.ReactElement {
                   disabled={deactivateMutation.isPending}
                   className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors disabled:opacity-50"
                 >
-                  {t('partnerOrgs.deactivate.cancel', 'Cancel')}
+                  {t('programPartners.deactivate.cancel', 'Cancel')}
                 </button>
                 <button
                   type="button"
@@ -480,10 +480,10 @@ export default function StaffPartnerOrganizationsPage(): React.ReactElement {
                   {deactivateMutation.isPending ? (
                     <>
                       <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
-                      {t('partnerOrgs.deactivate.working', 'Deactivating...')}
+                      {t('programPartners.deactivate.working', 'Deactivating...')}
                     </>
                   ) : (
-                    t('partnerOrgs.deactivate.confirm', 'Deactivate')
+                    t('programPartners.deactivate.confirm', 'Deactivate')
                   )}
                 </button>
               </div>

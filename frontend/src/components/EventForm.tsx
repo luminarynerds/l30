@@ -13,10 +13,10 @@ import { listBranches, type Branch } from '@/api/branch-api'
 export interface Presenter {
   name: string
   bio: string
-  partner_organization_id: number | null
+  program_partner_id: number | null
 }
 
-export interface PartnerOrganizationOption {
+export interface ProgramPartnerOption {
   id: number
   name: string
 }
@@ -66,10 +66,10 @@ interface EventFormProps {
   isSubmitting?: boolean
   availableCategories?: string[]
   availableAudiences?: string[]
-  // Phase 2: list of partner orgs to populate the per-presenter select.
+  // Phase 2: list of program partners to populate the per-presenter select.
   // Pass [] to render only "None"; caller is responsible for fetching from
-  // /partner-organizations.
-  availablePartnerOrganizations?: PartnerOrganizationOption[]
+  // /program-partners.
+  availableProgramPartners?: ProgramPartnerOption[]
 }
 
 interface FormErrors {
@@ -142,7 +142,7 @@ export default function EventForm({
   isSubmitting = false,
   availableCategories = [],
   availableAudiences = [],
-  availablePartnerOrganizations = [],
+  availableProgramPartners = [],
 }: EventFormProps): React.ReactElement {
   const { t } = useTranslation()
   const { user } = useAuth()
@@ -1050,18 +1050,18 @@ export default function EventForm({
                 </label>
                 <select
                   id={`presenter_partner_${idx}`}
-                  value={p.partner_organization_id == null ? '' : String(p.partner_organization_id)}
+                  value={p.program_partner_id == null ? '' : String(p.program_partner_id)}
                   onChange={(e) => {
                     const next = [...formData.presenters]
                     const v = e.target.value
-                    next[idx] = { ...next[idx]!, partner_organization_id: v === '' ? null : Number(v) }
+                    next[idx] = { ...next[idx]!, program_partner_id: v === '' ? null : Number(v) }
                     setFormData({ ...formData, presenters: next })
                   }}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
                 >
                   <option value="">{t('eventForm.presenterPartnerNone', 'None')}</option>
-                  {availablePartnerOrganizations.map((org) => (
-                    <option key={org.id} value={org.id}>{org.name}</option>
+                  {availableProgramPartners.map((partner) => (
+                    <option key={partner.id} value={partner.id}>{partner.name}</option>
                   ))}
                 </select>
               </div>
@@ -1082,7 +1082,7 @@ export default function EventForm({
             onClick={() => {
               setFormData({
                 ...formData,
-                presenters: [...formData.presenters, { name: '', bio: '', partner_organization_id: null }],
+                presenters: [...formData.presenters, { name: '', bio: '', program_partner_id: null }],
               })
             }}
             className="px-3 py-1.5 border border-lsc-border dark:border-earth-700 rounded-xl text-sm hover:bg-lsc-cream dark:hover:bg-lsc-brown"

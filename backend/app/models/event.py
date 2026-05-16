@@ -117,21 +117,21 @@ class Event(Base, TimestampMixin):
         cascade="all, delete-orphan",
     )
 
-    # Inline presenters array: [{name, bio?, fee?, partner_organization_id?}].
+    # Inline presenters array: [{name, bio?, fee?, program_partner_id?}].
     # Kept as JSONB to avoid a separate join table for a low-cardinality list.
     presenters = Column(JSONB, nullable=True)
 
-    # Primary partner organization for the event. SET NULL on delete so the
-    # event survives a partner-org soft/hard delete without cascading.
-    partner_organization_id = Column(
+    # Primary program partner for the event. SET NULL on delete so the
+    # event survives a partner soft/hard delete without cascading.
+    program_partner_id = Column(
         Integer,
-        ForeignKey("event_partner_organizations.id", ondelete="SET NULL"),
+        ForeignKey("event_program_partners.id", ondelete="SET NULL"),
         nullable=True,
     )
-    partner_organization = relationship(
-        "EventPartnerOrganization",
+    program_partner = relationship(
+        "EventProgramPartner",
         back_populates="events",
-        foreign_keys=[partner_organization_id],
+        foreign_keys=[program_partner_id],
     )
 
     # Photo-release: when True, patrons are prompted to consent on registration.

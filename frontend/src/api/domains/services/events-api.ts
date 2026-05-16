@@ -264,8 +264,8 @@ export interface EventBulkCreateRequest extends EventCreate {
   recurrence_rule: string
   dry_run?: boolean
   // Phase 2 fields that EventCreate doesn't yet declare but the bulk endpoint accepts:
-  presenters?: Array<{ name: string; bio?: string; fee?: string; partner_organization_id?: number | null }>
-  partner_organization_id?: number | null
+  presenters?: Array<{ name: string; bio?: string; fee?: string; program_partner_id?: number | null }>
+  program_partner_id?: number | null
   photos_will_be_taken?: boolean
   min_age?: number | null
   max_age?: number | null

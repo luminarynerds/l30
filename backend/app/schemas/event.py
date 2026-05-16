@@ -24,7 +24,7 @@ class PresenterEntry(BaseModel):
     name: str = Field(..., min_length=1, max_length=255)
     bio: Optional[str] = Field(None, max_length=2000)
     fee: Optional[str] = Field(None, max_length=100)
-    partner_organization_id: Optional[int] = None
+    program_partner_id: Optional[int] = None
 
 
 class EventBase(BaseModel):
@@ -72,10 +72,10 @@ class EventBase(BaseModel):
     )
     presenters: Optional[List[PresenterEntry]] = Field(
         None,
-        description="Inline list of presenters; partner_organization_id optional per presenter.",
+        description="Inline list of presenters; program_partner_id optional per presenter.",
     )
-    partner_organization_id: Optional[int] = Field(
-        None, description="Primary partner organization hosting/co-hosting this event."
+    program_partner_id: Optional[int] = Field(
+        None, description="Primary program partner hosting/co-hosting this event."
     )
     photos_will_be_taken: bool = Field(
         default=False,
@@ -173,7 +173,7 @@ class EventUpdate(BaseModel):
     recurrence_rule: Optional[str] = Field(None, max_length=2000)
     parent_event_id: Optional[int] = None
     presenters: Optional[List[PresenterEntry]] = None
-    partner_organization_id: Optional[int] = None
+    program_partner_id: Optional[int] = None
     photos_will_be_taken: Optional[bool] = None
     min_age: Optional[int] = Field(None, ge=0, le=120)
     max_age: Optional[int] = Field(None, ge=0, le=120)

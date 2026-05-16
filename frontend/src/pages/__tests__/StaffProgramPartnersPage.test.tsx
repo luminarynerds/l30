@@ -43,15 +43,15 @@ const mockList = vi.fn()
 const mockCreate = vi.fn()
 const mockUpdate = vi.fn()
 const mockDelete = vi.fn()
-vi.mock('@/api/domains/services/partner-organizations-api', () => ({
-  listPartnerOrganizations: (...args: unknown[]) => mockList(...args),
-  createPartnerOrganization: (...args: unknown[]) => mockCreate(...args),
-  updatePartnerOrganization: (...args: unknown[]) => mockUpdate(...args),
-  deletePartnerOrganization: (...args: unknown[]) => mockDelete(...args),
+vi.mock('@/api/domains/services/program-partners-api', () => ({
+  listProgramPartners: (...args: unknown[]) => mockList(...args),
+  createProgramPartner: (...args: unknown[]) => mockCreate(...args),
+  updateProgramPartner: (...args: unknown[]) => mockUpdate(...args),
+  deleteProgramPartner: (...args: unknown[]) => mockDelete(...args),
 }))
 
 // Import after mocks
-import StaffPartnerOrganizationsPage from '../StaffPartnerOrganizationsPage'
+import StaffProgramPartnersPage from '../StaffProgramPartnersPage'
 
 function emptyResult() {
   return {
@@ -77,8 +77,8 @@ function renderPage() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
     <QueryClientProvider client={qc}>
-      <MemoryRouter initialEntries={['/staff/partner-organizations']}>
-        <StaffPartnerOrganizationsPage />
+      <MemoryRouter initialEntries={['/staff/program-partners']}>
+        <StaffProgramPartnersPage />
       </MemoryRouter>
     </QueryClientProvider>,
   )
@@ -104,7 +104,7 @@ beforeEach(() => {
   mockDelete.mockReset()
 })
 
-describe('StaffPartnerOrganizationsPage', () => {
+describe('StaffProgramPartnersPage', () => {
   it('renders empty state when 0 results and no filters', async () => {
     mockList.mockResolvedValue(emptyResult())
     renderPage()
