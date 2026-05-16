@@ -5,6 +5,7 @@
 import { useState, memo } from 'react'
 import { Link } from 'react-router-dom'
 import { CircleCheck, Clock, Users, Truck, PackageSearch, Shield, MapPin } from 'lucide-react'
+import { useTranslation } from '@/i18n/I18nContext'
 import { type CatalogItem } from '@/api/api'
 import { getSourceLabel } from '@/api/domains/catalog/unified-search-api'
 import { clsx } from '@/utils/helpers'
@@ -60,6 +61,7 @@ interface CatalogGridCardProps {
 }
 
 export default memo(function CatalogGridCard({ item, source, shelfStatus, hasChallengeOrBan }: CatalogGridCardProps) {
+  const { t } = useTranslation()
   const [imageError, setImageError] = useState(false)
   const moods = getMoodTags(item.id, item.subjects ?? null)
   // Prefer primary uploaded image, then first uploaded image, then cover_url
@@ -86,7 +88,15 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, hasCha
         shelfStatus && 'border-t-[3px]',
         shelfBorderClass,
       )}
-      aria-label={`${item.title}${item.author ? ` by ${item.author}` : ''}, ${statusLabel(item.status)}${shelfLabel ? `, ${shelfLabel}` : ''}`}
+      aria-label={
+        item.author && shelfLabel
+          ? t('catalog.card.ariaLabelFull', { title: item.title, author: item.author, status: statusLabel(item.status), shelfLabel })
+          : item.author
+          ? t('catalog.card.ariaLabelNoShelf', { title: item.title, author: item.author, status: statusLabel(item.status) })
+          : shelfLabel
+          ? t('catalog.card.ariaLabelNoAuthor', { title: item.title, status: statusLabel(item.status), shelfLabel })
+          : t('catalog.card.ariaLabelMinimal', { title: item.title, status: statusLabel(item.status) })
+      }
     >
       {/* Cover image with frosted-glass status badge */}
       <div className="relative w-full aspect-[2/3] rounded-xl overflow-hidden bg-lsc-border dark:bg-earth-700 shadow-sm mb-2">
@@ -134,7 +144,7 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, hasCha
         {hasChallengeOrBan && !(source && source !== 'local') && (
           <span className="absolute top-2 right-2 px-2 py-[2px] rounded-lg text-[10px] font-bold backdrop-blur-sm bg-category-100 text-category-800 dark:bg-category-900/60 dark:text-category-200">
             <Shield className="w-3 h-3 inline mr-0.5" aria-hidden="true" />
-            Challenged
+            {t('catalog.card.challenged')}
           </span>
         )}
 

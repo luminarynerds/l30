@@ -1258,6 +1258,26 @@
     },
     "federatedSearch": {
       "resultCount": "{{count}} results found"
+    },
+    "hideCovers": "Ocultar portadas",
+    "availabilityIndicator": "Disponible",
+    "suggestionItemsCount": "{{count}} elementos",
+    "card": {
+      "challenged": "Cuestionado",
+      "ariaLabelFull": "{{title}} de {{author}}, {{status}}, {{shelfLabel}}",
+      "ariaLabelNoShelf": "{{title}} de {{author}}, {{status}}",
+      "ariaLabelNoAuthor": "{{title}}, {{status}}, {{shelfLabel}}",
+      "ariaLabelMinimal": "{{title}}, {{status}}"
+    },
+    "filterAnnouncements": {
+      "allCleared": "Se borraron todos los filtros.",
+      "added": "Filtro {{label}} añadido.",
+      "removed": "Filtro {{label}} eliminado.",
+      "searchCleared": "Búsqueda borrada.",
+      "browsing": "Explorando la colección de {{format}}.",
+      "filtered": "Filtrado por {{group}}: {{value}}.",
+      "facetRemoved": "Filtro {{group}} eliminado.",
+      "quietModeEnabled": "Modo silencioso activado."
     }
   },
   "catalogItem": {

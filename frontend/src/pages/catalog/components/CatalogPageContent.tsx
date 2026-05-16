@@ -300,7 +300,7 @@ export default function CatalogPage(): React.ReactElement {
                   onChange={toggleHideCovers}
                   className="w-3.5 h-3.5 rounded border-lsc-border dark:border-earth-600 text-lsc-rose focus:ring-lsc-rose accent-lsc-rose cursor-pointer"
                 />
-                <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 whitespace-nowrap">Hide covers</span>
+                <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 whitespace-nowrap">{t('catalog.hideCovers')}</span>
               </label>
               <CatalogViewToggle viewMode={resolvedViewMode} onViewChange={setViewMode} disabled={resolvedGridDisabled} />
             </div>
