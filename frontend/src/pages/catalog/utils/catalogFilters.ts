@@ -18,6 +18,7 @@ export interface CatalogFilters {
   language: string
   min_lexile: number | null
   max_lexile: number | null
+  subject_facets: string[]
 }
 
 export const EMPTY_FILTERS: CatalogFilters = {
@@ -33,6 +34,7 @@ export const EMPTY_FILTERS: CatalogFilters = {
   language: '',
   min_lexile: null,
   max_lexile: null,
+  subject_facets: [],
 }
 
 export function buildActiveFilterChips(
@@ -85,6 +87,9 @@ export function buildActiveFilterChips(
   }
   if (showLargePrintOnly) {
     chips.push({ key: 'large_print', label: 'Large Print' })
+  }
+  for (const subject of filters.subject_facets ?? []) {
+    chips.push({ key: `subject_facets:${subject}`, label: `Subject: ${subject}` })
   }
   return chips
 }
