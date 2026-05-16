@@ -24,7 +24,11 @@ import { SHELF_TOP_BORDER_COLORS, SHELF_STATUS_LABELS } from '@/hooks/useShelfSt
 import ShelfBookmark from '@/components/shelf/ShelfBookmark'
 import { AddToListDropdown } from '@/components/reading-lists/AddToListDropdown'
 import { LexileBadge } from '@/components/LexileBadge'
+import { PlaceHoldModal } from './PlaceHoldModal'
+import { useAuth } from '@/contexts/AuthContext'
 import type { ShelfStatus } from '@/api/domains/content/reading-status-api'
+
+const NON_HOLDABLE_STATUSES = new Set(['withdrawn', 'lost', 'damaged'])
 
 // ---------------------------------------------------------------------------
 // CatalogGridCard
@@ -64,6 +68,9 @@ interface CatalogGridCardProps {
 export default memo(function CatalogGridCard({ item, source, shelfStatus, hasChallengeOrBan }: CatalogGridCardProps) {
   const { t } = useTranslation()
   const [imageError, setImageError] = useState(false)
+  const [showHoldModal, setShowHoldModal] = useState(false)
+  const { user } = useAuth()
+  const canPlaceHold = !!user && !NON_HOLDABLE_STATUSES.has(item.status)
   const moods = getMoodTags(item.id, item.subjects ?? null)
   // The backend cover-proxy resolves the actual source (uploaded image or
   // remote ``cover_url``) server-side and serves it from our origin, so we
@@ -87,11 +94,6 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, hasCha
   const titleId = useId()
   const authorId = useId()
   const statusId = useId()
-
-  // Mark `t` as referenced so the lint rule doesn't fire when the older
-  // aria-label branches are gone — `t` is still used below for the
-  // challenged badge.
-  void t
 
   return (
     <Link
@@ -220,6 +222,28 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, hasCha
           <MapPin className="w-3 h-3 flex-shrink-0" aria-hidden="true" />
           {[item.call_number, item.location].filter(Boolean).join(" \u2022 ")}
         </p>
+      )}
+      {canPlaceHold && (
+        <button
+          type="button"
+          className="mt-2 w-full h-8 px-3 flex items-center justify-center rounded-lg text-xs font-semibold border border-lsc-rose text-lsc-rose hover:bg-lsc-rose hover:text-lsc-white transition-colors"
+          onClick={(e) => {
+            e.preventDefault()
+            e.stopPropagation()
+            setShowHoldModal(true)
+          }}
+          aria-label={t('catalog.card.placeHoldFor', 'Place hold on this item')}
+          title={t('catalog.card.placeHold', 'Place hold')}
+        >
+          {t('catalog.card.placeHold', 'Place hold')}
+        </button>
+      )}
+      {showHoldModal && (
+        <PlaceHoldModal
+          item={item}
+          onClose={() => setShowHoldModal(false)}
+          onSuccess={() => setShowHoldModal(false)}
+        />
       )}
     </Link>
   )

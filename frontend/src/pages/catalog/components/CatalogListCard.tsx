@@ -44,7 +44,14 @@ import { SHELF_BORDER_COLORS, SHELF_STATUS_LABELS } from '@/hooks/useShelfStatus
 import ShelfBookmark from '@/components/shelf/ShelfBookmark'
 import { AddToListDropdown } from '@/components/reading-lists/AddToListDropdown'
 import { LexileBadge } from '@/components/LexileBadge'
+import { PlaceHoldModal } from './PlaceHoldModal'
+import { useAuth } from '@/contexts/AuthContext'
+import { useTranslation } from '@/i18n/I18nContext'
 import type { ShelfStatus } from '@/api/domains/content/reading-status-api'
+
+// Statuses where Place Hold is meaningless. PlaceHoldModal's 422 handler
+// catches the server-side business-rule case if anything slips through.
+const NON_HOLDABLE_STATUSES = new Set(['withdrawn', 'lost', 'damaged'])
 
 // Re-export for backwards compat (other files may import from here)
 export { statusColor, statusLabel, FORMAT_LABELS }
@@ -120,6 +127,10 @@ export default memo(function CatalogListCard({
 }: CatalogListCardProps): React.ReactElement {
   const { t } = useTranslation()
   const [imageError, setImageError] = useState(false)
+  const [showHoldModal, setShowHoldModal] = useState(false)
+  const { user } = useAuth()
+  const { t } = useTranslation()
+  const canPlaceHold = !!user && !NON_HOLDABLE_STATUSES.has(item.status)
   const moods = getMoodTags(item.id, item.subjects ?? null)
   // ids for aria-labelledby — keeps the accessible link name narrow
   // (title + status, plus author when present) so SR users still discover
@@ -318,9 +329,31 @@ export default memo(function CatalogListCard({
                 <Volume2 className="w-4 h-4" aria-hidden="true" />
               )}
             </button>
+            {canPlaceHold && (
+              <button
+                type="button"
+                className="h-9 px-3 min-w-[36px] flex items-center justify-center rounded-lg text-xs font-semibold border border-lsc-rose text-lsc-rose hover:bg-lsc-rose hover:text-lsc-white transition-colors"
+                onClick={(e) => {
+                  e.preventDefault()
+                  e.stopPropagation()
+                  setShowHoldModal(true)
+                }}
+                aria-label={t('catalog.card.placeHoldFor', 'Place hold on this item')}
+                title={t('catalog.card.placeHold', 'Place hold')}
+              >
+                {t('catalog.card.placeHold', 'Place hold')}
+              </button>
+            )}
           </div>
         )}
       </div>
+      {showHoldModal && (
+        <PlaceHoldModal
+          item={item}
+          onClose={() => setShowHoldModal(false)}
+          onSuccess={() => setShowHoldModal(false)}
+        />
+      )}
     </Link>
   )
 })
