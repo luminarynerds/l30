@@ -142,6 +142,9 @@ async def test_subject_facets_empty_array_is_noop(
     """Passing no `subject_facets` returns the full set (no filter applied)."""
     await _seed_item(db_session, title="A")
     await db_session.commit()
-    resp = await client.get("/api/v1/catalog/search")
+    resp = await client.get(
+        "/api/v1/catalog/search",
+        params=[("subject_facets", "")],
+    )
     assert resp.status_code == 200
     assert resp.json()["total"] >= 1
