@@ -19,6 +19,7 @@ from sqlalchemy import String, and_, desc, func, literal_column, not_, or_, sele
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from ..models.bibframe import BibframeWork
 from ..models.catalog import CatalogingStatus, CatalogItem, ItemStatus, ItemType
 from ..models.subject import CatalogItemSubject, Subject
 from ..schemas.catalog import FacetValue, SearchFacets
@@ -320,20 +321,40 @@ class CatalogSearchService:
 
         return items, total
 
-    async def _compute_facets(self, db: AsyncSession, base_query) -> SearchFacets:
+    async def _compute_facets(
+        self,
+        db: AsyncSession,
+        base_query,
+        language_base_query=None,
+    ) -> SearchFacets:
         """
         Compute facet counts for the given base query.
 
         Uses a single UNION ALL query to compute all facet dimensions
-        (item_type, status, publication_year, location, subject) in one DB roundtrip.
+        (item_type, status, publication_year, location, subject, language)
+        in one DB roundtrip.
 
         Subject counts are computed via the catalog_item_subjects join
         table (PR for migration subjects_join_001) so values are exact
         labels rather than substrings of the legacy denormalized column.
 
+        Language counts are computed via the bibframe_works join. Items
+        with no BIBFRAME work (or NULL language on the work) are omitted
+        from the language facet so we never surface a misleading bucket
+        as if it were a language.
+
+        ``language_base_query`` is the same shape as ``base_query`` but
+        with the language predicate removed. Pass it when the caller has
+        applied a language filter so the language facet still shows the
+        other languages a patron could pick instead. If omitted (or equal
+        to base_query) the language facet reflects the fully-narrowed
+        result set.
+
         Args:
             db: Database session
             base_query: The base query with all filters applied (before pagination)
+            language_base_query: Optional language-free base query used for
+                the language facet only.
 
         Returns:
             SearchFacets with counts for each dimension
@@ -405,21 +426,44 @@ class CatalogSearchService:
         ).subquery()
         subject_q = select(subject_sub.c.facet, subject_sub.c.val, subject_sub.c.cnt)
 
+        # Language facet -- count distinct catalog_items grouped by the
+        # joined bibframe_works language. Uses a separate base set so the
+        # facet still shows every language even after the patron has
+        # selected one (see docstring).
+        lang_source_query = language_base_query if language_base_query is not None else base_query
+        lang_id_subq = lang_source_query.with_only_columns(CatalogItem.id).subquery()
+        language_sub = (
+            select(
+                literal_column("'language'").label("facet"),
+                BibframeWork.language.label("val"),
+                func.count(func.distinct(BibframeWork.catalog_item_id)).label("cnt"),
+            )
+            .select_from(BibframeWork)
+            .where(
+                BibframeWork.catalog_item_id.in_(select(lang_id_subq.c.id)),
+                BibframeWork.language.isnot(None),
+            )
+            .group_by(BibframeWork.language)
+            .order_by(desc(func.count(func.distinct(BibframeWork.catalog_item_id))))
+            .limit(30)
+        ).subquery()
+        language_q = select(language_sub.c.facet, language_sub.c.val, language_sub.c.cnt)
+
         # Single roundtrip for all facets
-        combined = union_all(item_type_q, status_q, location_q, year_q, subject_q)
+        combined = union_all(item_type_q, status_q, location_q, year_q, subject_q, language_q)
         result = await db.execute(combined)
 
         # Parse results into facet buckets
         buckets: dict[str, list[FacetValue]] = {
-            "item_type": [], "status": [], "location": [], "year": [], "subject": [],
+            "item_type": [], "status": [], "location": [], "year": [], "subject": [], "language": [],
         }
         for row in result.all():
             facet_name = row[0]
             if facet_name in buckets and row[1] is not None:
                 buckets[facet_name].append(FacetValue(value=str(row[1]), count=row[2]))
 
-        # Sort by count desc; year already ordered by year desc, subject
-        # already ordered by count desc inside the limited subquery.
+        # Sort by count desc; year already ordered by year desc, subject + language
+        # already ordered by count desc inside the limited subqueries.
         for key in ("item_type", "status", "location"):
             buckets[key].sort(key=lambda f: f.count, reverse=True)
 
@@ -429,6 +473,7 @@ class CatalogSearchService:
             publication_year=buckets["year"],
             location=buckets["location"],
             subject=buckets["subject"],
+            language=buckets["language"],
         )
 
     async def get_suggestions(

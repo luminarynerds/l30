@@ -17,6 +17,7 @@ interface CatalogFilters {
   reading_time: string
   access: string
   topic: string
+  language: string
   min_lexile: number | null
   max_lexile: number | null
 }
@@ -42,9 +43,10 @@ export function useCatalogDebouncedFilters(searchQuery: string, submittedQuery: 
     reading_time: filters.reading_time,
     access: filters.access,
     topic: filters.topic,
+    language: filters.language,
     min_lexile: filters.min_lexile,
     max_lexile: filters.max_lexile,
-  }), [filters.item_type, filters.status, debouncedYearMin, debouncedYearMax, debouncedLocation, debouncedCharacter, debouncedPublisher, filters.reading_time, filters.access, filters.topic, filters.min_lexile, filters.max_lexile])
+  }), [filters.item_type, filters.status, debouncedYearMin, debouncedYearMax, debouncedLocation, debouncedCharacter, debouncedPublisher, filters.reading_time, filters.access, filters.topic, filters.language, filters.min_lexile, filters.max_lexile])
 
   return { activeQuery, debouncedFilters, debouncedSearchQuery }
 }

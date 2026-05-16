@@ -1106,6 +1106,7 @@
       "readingTime": "Tiempo de lectura",
       "accessSensory": "Accesibilidad y sensorial",
       "topic": "Tema",
+      "language": "Idioma",
       "publicationYear": "Año de publicación"
     },
     "filterOptions": {
