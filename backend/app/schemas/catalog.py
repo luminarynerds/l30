@@ -82,6 +82,11 @@ class CatalogItemBase(BaseModel):
     consumables_needed: str | None = Field(None, max_length=5000)
     condition_notes: str | None = Field(None, max_length=5000)
     replacement_cost: str | None = Field(None, max_length=20)
+    lexile_measure: str | None = Field(
+        default=None,
+        max_length=10,
+        description="Lexile measure, e.g. '750L', 'AD650L', 'HL400L', 'BR200L', 'NP'",
+    )
 
 
 class CatalogItemCreate(CatalogItemBase):
@@ -154,6 +159,7 @@ class CatalogItemUpdate(BaseModel):
     consumables_needed: str | None = Field(None, max_length=5000)
     condition_notes: str | None = Field(None, max_length=5000)
     replacement_cost: str | None = Field(None, max_length=20)
+    lexile_measure: str | None = None
 
 
 class MultiPartSetBase(BaseModel):
@@ -183,6 +189,7 @@ class MultiPartSetResponse(MultiPartSetBase):
     created_at: datetime | None = None
     updated_at: datetime | None = None
 
+    lexile_number: int | None = None
     model_config = {"from_attributes": True}
 
 
@@ -217,6 +224,7 @@ class CatalogItemResponse(CatalogItemBase):
     # Timestamps
     created_at: datetime | None = None
     updated_at: datetime | None = None
+    lexile_number: int | None = None
 
     @computed_field  # type: ignore[prop-decorator]
     @property
@@ -239,6 +247,8 @@ class CatalogSearchParams(BaseModel):
     status: ItemStatus | None = None
     page: int = 1
     per_page: int = 20
+    min_lexile: int | None = Field(default=None, ge=-400, le=2000)
+    max_lexile: int | None = Field(default=None, ge=-400, le=2000)
 
 
 # ============================================================================

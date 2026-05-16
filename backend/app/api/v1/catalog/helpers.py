@@ -48,6 +48,8 @@ async def _execute_catalog_search(
     year_min: int | None = None,
     year_max: int | None = None,
     location: str | None = None,
+    min_lexile: int | None = None,
+    max_lexile: int | None = None,
     cataloging_status: CatalogingStatus | None = None,
     sensitivity_level: SensitivityLevel | None = None,
     is_new: bool = False,
@@ -90,6 +92,8 @@ async def _execute_catalog_search(
         year_min=year_min,
         year_max=year_max,
         location=location,
+        min_lexile=min_lexile,
+        max_lexile=max_lexile,
         cataloging_status=cataloging_status.value if cataloging_status else None,
         sensitivity_level=sensitivity_level.value if sensitivity_level else None,
         is_new=is_new,
@@ -170,6 +174,13 @@ async def _execute_catalog_search(
     if year_max is not None:
         query = query.where(CatalogItem.publication_year <= year_max)
         count_query = count_query.where(CatalogItem.publication_year <= year_max)
+
+    if min_lexile is not None:
+        query = query.where(CatalogItem.lexile_number >= min_lexile)
+        count_query = count_query.where(CatalogItem.lexile_number >= min_lexile)
+    if max_lexile is not None:
+        query = query.where(CatalogItem.lexile_number <= max_lexile)
+        count_query = count_query.where(CatalogItem.lexile_number <= max_lexile)
 
     if location:
         pattern = f"%{_escape_ilike(location)}%"

@@ -351,6 +351,7 @@ export function useStaffCataloging() {
       platform: item.platform || "", player_count: item.player_count || "", game_genre: item.game_genre || "",
       brand: item.brand || "", model_number: item.model_number || "", dimensions: item.dimensions || "",
       material: item.material || "", kit_contents: item.kit_contents || "",
+      lexile_measure: (item as unknown as Record<string, unknown>).lexile_measure as string || "",
     })
     setEditingItem(item)
     setCatalogImages(item.images || [])
@@ -464,6 +465,7 @@ export function useStaffCataloging() {
       if (formData.dimensions.trim()) payload.dimensions = formData.dimensions.trim()
       if (formData.material.trim()) payload.material = formData.material.trim()
       if (formData.kit_contents.trim()) payload.kit_contents = formData.kit_contents.trim()
+      if (formData.lexile_measure?.trim()) payload.lexile_measure = formData.lexile_measure.trim()
 
       if (editingItem) {
         await updateCatalogItem(token, editingItem.id, payload)

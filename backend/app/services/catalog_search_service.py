@@ -58,6 +58,8 @@ class CatalogSearchService:
         year_min: Optional[int] = None,
         year_max: Optional[int] = None,
         location: Optional[str] = None,
+        min_lexile: Optional[int] = None,
+        max_lexile: Optional[int] = None,
         page: int = 1,
         per_page: int = 20,
     ) -> list[CatalogItem]:
@@ -164,6 +166,12 @@ class CatalogSearchService:
         if year_max is not None:
             query = query.where(CatalogItem.publication_year <= year_max)
 
+        # Apply Lexile range filters
+        if min_lexile is not None:
+            query = query.where(CatalogItem.lexile_number >= min_lexile)
+        if max_lexile is not None:
+            query = query.where(CatalogItem.lexile_number <= max_lexile)
+
         # Apply location filter
         if location:
             escaped_location = self._escape_like_value(location)
@@ -194,6 +202,8 @@ class CatalogSearchService:
         year_min: Optional[int] = None,
         year_max: Optional[int] = None,
         location: Optional[str] = None,
+        min_lexile: Optional[int] = None,
+        max_lexile: Optional[int] = None,
         page: int = 1,
         per_page: int = 20,
     ) -> tuple[list[CatalogItem], int]:
@@ -273,6 +283,12 @@ class CatalogSearchService:
             conditions.append(CatalogItem.publication_year >= year_min)
         if year_max is not None:
             conditions.append(CatalogItem.publication_year <= year_max)
+
+        # Lexile range filters
+        if min_lexile is not None:
+            conditions.append(CatalogItem.lexile_number >= min_lexile)
+        if max_lexile is not None:
+            conditions.append(CatalogItem.lexile_number <= max_lexile)
 
         # Location filter
         if location:
