@@ -80,6 +80,11 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
               <>
                 <CatalogCover
                   coverUrl={allImages[safeIndex]!.url}
+                  // Only proxy the single-cover_url case; when the patron is
+                  // paging through uploaded gallery images, those live on our
+                  // own storage already and the proxy would not know which
+                  // index to serve.
+                  {...(!item.images?.length && { itemId: item.id })}
                   alt={allImages[safeIndex]!.alt}
                   title={item.title}
                   itemType={item.item_type}

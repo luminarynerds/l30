@@ -137,12 +137,28 @@ interface CatalogCoverProps extends CatalogItemThumbnailProps {
   alt: string
   imgClassName?: string
   loading?: 'lazy' | 'eager'
+  /**
+   * When set, the rendered `<img>` uses the backend cover-proxy
+   * (`/api/v1/catalog/covers/{itemId}`) instead of `coverUrl` directly.
+   * This keeps patron browsing private (no `Referer` to third-party CDNs)
+   * and gives us a single revalidation point if an upstream goes away.
+   *
+   * `coverUrl` is still used to decide whether there is *any* cover to
+   * render at all -- pass `null`/`undefined` to fall back to the
+   * generative thumbnail without making a wasted request.
+   */
+  itemId?: number
 }
 
 /**
  * Renders the cover image when present, falling back to the generative
  * `CatalogItemThumbnail` if `coverUrl` is missing OR if the image errors
  * (404, network failure, hotlink block, etc.).
+ *
+ * Pass `itemId` to route the image request through the backend cover-proxy;
+ * this is the right choice for any catalog/shelf surface a patron sees.
+ * Direct `coverUrl` rendering is retained for internal/staff contexts where
+ * the URL is known-internal already.
  */
 export function CatalogCover({
   coverUrl,
@@ -154,11 +170,15 @@ export function CatalogCover({
   className = '',
   imgClassName = 'w-full h-full object-cover',
   loading = 'lazy',
+  itemId,
 }: CatalogCoverProps) {
+  const renderedSrc = itemId !== undefined && coverUrl
+    ? `/api/v1/catalog/covers/${itemId}`
+    : coverUrl
   const [failedUrl, setFailedUrl] = useState<string | null>(null)
-  const failed = failedUrl !== null && failedUrl === coverUrl
+  const failed = failedUrl !== null && failedUrl === renderedSrc
 
-  if (!coverUrl || failed) {
+  if (!renderedSrc || failed) {
     return (
       <CatalogItemThumbnail
         title={title}
@@ -172,10 +192,15 @@ export function CatalogCover({
 
   return (
     <img
-      src={coverUrl}
+      src={renderedSrc}
       alt={alt}
+      // The surrounding card/link already conveys title + author + format,
+      // so the cover is decorative for assistive tech. Keeping `alt` as a
+      // prop preserves the option to opt out for contexts where the image
+      // IS the primary identifier (e.g. an image-gallery zoom view).
+      aria-hidden={alt === '' ? 'true' : undefined}
       loading={loading}
-      onError={() => setFailedUrl(coverUrl)}
+      onError={() => setFailedUrl(renderedSrc)}
       className={`${imgClassName} ${className}`.trim()}
     />
   )

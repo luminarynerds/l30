@@ -72,6 +72,7 @@ export default function RecentlyViewedRow({ showImages }: RecentlyViewedRowProps
                   {item.cover_url ? (
                     <CatalogCover
                       coverUrl={item.cover_url}
+                      itemId={item.id}
                       alt=""
                       title={item.title}
                       itemType={item.item_type}

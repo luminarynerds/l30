@@ -1,0 +1,255 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""Cover image proxy.
+
+Replaces direct browser fetches to third-party cover CDNs (images.unsplash.com,
+placehold.co, covers.openlibrary.org, etc.) with a backend-mediated fetch +
+on-disk cache. Two reasons:
+
+1. Patron privacy. Direct CDN fetches leak ``Referer: l30.org/catalog?q=...``
+   to third parties, which violates patron-record confidentiality statutes in
+   most US jurisdictions (and is just bad practice everywhere else).
+2. Reliability. Hotlinked CDNs go away, throttle, or change ToS; caching
+   locally means the catalog keeps looking like a catalog even when an
+   upstream disappears.
+
+The route is intentionally narrow: it only serves covers that match an
+existing :class:`CatalogItem`'s ``cover_url`` (or primary uploaded
+:class:`CatalogImage`). It is NOT a generic URL proxy.
+"""
+from __future__ import annotations
+
+import hashlib
+import logging
+import mimetypes
+import os
+from pathlib import Path
+from urllib.parse import urlparse
+
+import io
+
+import httpx
+from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.responses import FileResponse, RedirectResponse, Response, StreamingResponse
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from ....core.database import get_db
+from ....core.rate_limit import limiter
+from ....models.catalog import CatalogItem, CatalogingStatus, SensitivityLevel
+from ....models.user import User, UserRole
+from ..auth import get_optional_user
+from .helpers import _get_catalog_item_with_images
+
+logger = logging.getLogger(__name__)
+
+router = APIRouter()
+
+# Cache dir. Lives inside the existing l30_uploads volume so it persists
+# across container rebuilds without adding a new volume to compose.
+# Override with COVER_CACHE_DIR if you need to relocate it.
+COVER_CACHE_DIR = Path(os.environ.get("COVER_CACHE_DIR", "/app/uploads/cover_cache"))
+
+# Upstreams we are willing to fetch from. Anything else 404s -- we do not
+# want this to become an open proxy.
+_ALLOWED_UPSTREAM_HOSTS = {
+    "images.unsplash.com",
+    "placehold.co",
+    "covers.openlibrary.org",
+    "openlibrary.org",
+    "books.google.com",
+    "coverartarchive.org",
+    "ia.us.archive.org",
+    "archive.org",
+}
+
+# Sniff a content-type if the upstream does not tell us.
+_EXT_CONTENT_TYPES = {
+    ".jpeg": "image/jpeg",
+    ".jpg": "image/jpeg",
+    ".png": "image/png",
+    ".webp": "image/webp",
+    ".gif": "image/gif",
+    ".avif": "image/avif",
+}
+
+# Reasonable cover ceiling. Real covers are well under this; the cap exists
+# so a misconfigured upstream cannot fill the disk.
+_MAX_COVER_BYTES = 5 * 1024 * 1024
+_FETCH_TIMEOUT_SECONDS = 10.0
+
+
+def _resolve_cover_source(item: CatalogItem) -> str | None:
+    """Return the upstream URL for an item cover, or ``None``.
+
+    Prefers the primary uploaded image, then any uploaded image, then the
+    legacy ``cover_url`` field. Mirrors the frontend selection logic in
+    ``CatalogGridCard`` / ``CatalogListCard``.
+    """
+    images = getattr(item, "images", None) or []
+    primary = next((img for img in images if img.is_primary), None) or (
+        images[0] if images else None
+    )
+    if primary and primary.image_url:
+        return primary.image_url
+    return item.cover_url or None
+
+
+def _is_internal_url(url: str) -> bool:
+    """Internal/static URLs the browser can fetch directly without leaking
+    a referer -- we redirect rather than proxy these."""
+    parsed = urlparse(url)
+    if not parsed.scheme and url.startswith("/"):
+        return True
+    return parsed.scheme == "file"
+
+
+def _cache_path_for(url: str) -> Path:
+    """Stable on-disk path for a given upstream URL.
+
+    SHA-256 of the URL is overkill for collisions but it is cheap and gives
+    us a flat directory we can ``rm -rf`` without thinking.
+    """
+    digest = hashlib.sha256(url.encode("utf-8")).hexdigest()
+    return COVER_CACHE_DIR / digest[:2] / digest[2:4] / digest
+
+
+def _sniff_content_type(url: str, upstream_ct: str | None) -> str:
+    """Trust the upstream content-type when it looks like an image; fall
+    back to extension; fall back to ``application/octet-stream``."""
+    if upstream_ct and upstream_ct.startswith("image/"):
+        return upstream_ct.split(";", 1)[0].strip()
+    parsed = urlparse(url)
+    ext = os.path.splitext(parsed.path)[1].lower()
+    if ext in _EXT_CONTENT_TYPES:
+        return _EXT_CONTENT_TYPES[ext]
+    guessed, _ = mimetypes.guess_type(parsed.path)
+    if guessed and guessed.startswith("image/"):
+        return guessed
+    return "application/octet-stream"
+
+
+async def _fetch_and_cache(url: str, cache_path: Path) -> tuple[bytes, str]:
+    """Download ``url`` once, persist to ``cache_path``, return body + ct."""
+    cache_path.parent.mkdir(parents=True, exist_ok=True)
+    async with httpx.AsyncClient(
+        timeout=_FETCH_TIMEOUT_SECONDS,
+        follow_redirects=True,
+        headers={"User-Agent": "L30-CoverProxy/1.0 (+https://l30.org)"},
+    ) as client:
+        upstream = await client.get(url)
+    if upstream.status_code != 200:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Upstream cover fetch failed: {upstream.status_code}",
+        )
+    body = upstream.content
+    if len(body) > _MAX_COVER_BYTES:
+        raise HTTPException(status_code=502, detail="Upstream cover too large")
+    content_type = _sniff_content_type(url, upstream.headers.get("content-type"))
+    tmp_path = cache_path.with_suffix(".part")
+    tmp_path.write_bytes(body)
+    tmp_path.replace(cache_path)
+    cache_path.with_suffix(".ct").write_text(content_type, encoding="utf-8")
+    return body, content_type
+
+
+def _read_cached_content_type(cache_path: Path, url: str) -> str:
+    ct_path = cache_path.with_suffix(".ct")
+    if ct_path.exists():
+        try:
+            return ct_path.read_text(encoding="utf-8").strip() or _sniff_content_type(url, None)
+        except OSError:
+            pass
+    return _sniff_content_type(url, None)
+
+
+def _weak_etag(item_id: int, url: str) -> str:
+    digest = hashlib.sha256(f"{item_id}:{url}".encode("utf-8")).hexdigest()[:16]
+    return f'W/"cover-{digest}"'
+
+
+def _visibility_ok(item: CatalogItem, user: User | None) -> bool:
+    """Apply the same visibility rules as ``GET /catalog/items/{id}``."""
+    if item.cataloging_status == CatalogingStatus.UNCATALOGED:
+        if not user or user.role not in (UserRole.STAFF, UserRole.ADMIN):
+            return False
+    if user is None:
+        return item.sensitivity_level == SensitivityLevel.PUBLIC
+    if user.role == UserRole.PATRON:
+        return item.sensitivity_level != SensitivityLevel.CONFIDENTIAL
+    return True
+
+
+@router.get("/covers/{item_id}")
+@limiter.limit("300/minute")
+async def get_catalog_cover(
+    request: Request,
+    item_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User | None = Depends(get_optional_user),
+) -> Response:
+    """Serve the cover image for a catalog item via the backend.
+
+    First request: fetch from the allowed upstream, write to the cover cache,
+    return bytes. Subsequent requests: stream from cache. Returns 404 cleanly
+    if the item has no cover or the upstream host is not allowlisted.
+    """
+    item = await _get_catalog_item_with_images(db, item_id)
+    if not _visibility_ok(item, current_user):
+        raise HTTPException(status_code=404, detail="Cover not found")
+
+    source_url = _resolve_cover_source(item)
+    if not source_url:
+        raise HTTPException(status_code=404, detail="Cover not found")
+
+    if _is_internal_url(source_url):
+        return RedirectResponse(url=source_url, status_code=307)
+
+    parsed = urlparse(source_url)
+    if parsed.scheme not in ("http", "https") or parsed.hostname not in _ALLOWED_UPSTREAM_HOSTS:
+        logger.warning(
+            "Cover proxy refusing non-allowlisted upstream for item %d: %s",
+            item_id,
+            parsed.hostname,
+        )
+        raise HTTPException(status_code=404, detail="Cover not found")
+
+    etag = _weak_etag(item.id, source_url)
+    if_none_match = request.headers.get("if-none-match")
+    if if_none_match and if_none_match == etag:
+        return Response(
+            status_code=304,
+            headers={
+                "ETag": etag,
+                "Cache-Control": "public, max-age=86400, immutable",
+            },
+        )
+
+    cache_path = _cache_path_for(source_url)
+    cache_headers = {
+        "Cache-Control": "public, max-age=86400, immutable",
+        "ETag": etag,
+    }
+
+    if cache_path.exists():
+        # FileResponse cooperates with starlette's middleware chain (streams
+        # the file via async chunks), so headers set via constructor survive
+        # the BaseHTTPMiddleware passes that strip them on plain Responses.
+        content_type = _read_cached_content_type(cache_path, source_url)
+        return FileResponse(path=str(cache_path), media_type=content_type, headers=cache_headers)
+
+    try:
+        body, content_type = await _fetch_and_cache(source_url, cache_path)
+    except httpx.HTTPError as exc:
+        logger.warning("Cover proxy upstream error for item %d: %s", item_id, exc)
+        raise HTTPException(status_code=502, detail="Upstream cover fetch failed") from exc
+
+    # Use StreamingResponse: starlette's BaseHTTPMiddleware chain (which the
+    # logging/perf/caching layers all rely on) preserves headers on streaming
+    # responses, but historically drops custom headers attached to a plain
+    # ``Response`` returned from inside the chain.
+    return StreamingResponse(
+        io.BytesIO(body),
+        media_type=content_type,
+        headers=cache_headers,
+    )
