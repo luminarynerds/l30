@@ -20,7 +20,8 @@ describe('MultiSelectFilterGroup', () => {
         onChange={() => {}}
       />,
     )
-    expect(container).toBeEmptyDOMElement()
+    expect(container.firstChild).toBeNull()
+    expect(screen.queryByRole('group')).not.toBeInTheDocument()
   })
 
   it('renders a role=group with aria-labelledby resolving to the visible heading', () => {
@@ -104,9 +105,9 @@ describe('MultiSelectFilterGroup', () => {
         showMoreThreshold={10}
       />,
     )
-    expect(screen.queryByText(/^S20$/)).not.toBeInTheDocument()
+    expect(screen.queryByRole('checkbox', { name: /S20/ })).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /Show .* more/i }))
-    expect(screen.getByText(/^S20$/)).toBeInTheDocument()
+    expect(screen.getByRole('checkbox', { name: /S20/ })).toBeInTheDocument()
   })
 
   it('announces selection changes via the injected announcer', () => {
