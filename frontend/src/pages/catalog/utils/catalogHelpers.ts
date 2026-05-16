@@ -89,6 +89,21 @@ export const FORMAT_LABELS: Record<string, string> = {
   other: 'Other',
 }
 
+/**
+ * Build the backend cover-proxy URL for a catalog item.
+ *
+ * Patron browsing should never leak `Referer: l30.org/catalog?q=...` to
+ * third-party CDNs (Unsplash, placehold.co, Open Library, etc.) -- library
+ * patron-record confidentiality is statutory in most jurisdictions. The
+ * backend route resolves the upstream URL from the cataloged item, caches
+ * the bytes locally, and serves them under our own origin.
+ *
+ * See `backend/app/api/v1/catalog/covers.py` for the server-side route.
+ */
+export function coverProxyUrl(itemId: number): string {
+  return `/api/v1/catalog/covers/${itemId}`
+}
+
 /** Build a descriptive alt text for a catalog item cover image. */
 export function buildCoverAlt(title: string, author?: string | null, itemType?: string | null): string {
   const formatLabel = itemType ? FORMAT_LABELS[itemType] || itemType : null

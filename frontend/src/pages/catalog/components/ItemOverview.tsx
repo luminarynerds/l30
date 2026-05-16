@@ -65,6 +65,7 @@ export function ItemOverview({
           <div className="w-48 h-64 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center shadow-md">
             <CatalogCover
               coverUrl={item.cover_url}
+              itemId={item.id}
               alt={buildCoverAlt(item.title, item.author, item.item_type)}
               title={item.title}
               itemType={item.item_type}

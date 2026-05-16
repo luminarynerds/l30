@@ -15,6 +15,7 @@ import {
   statusLabel,
   statusIcon,
   catalogItemLink,
+  coverProxyUrl,
   FORMAT_LABELS,
 } from '../utils/catalogHelpers'
 import { getMoodTags } from '../utils/catalogItemUtils'
@@ -62,9 +63,14 @@ interface CatalogGridCardProps {
 export default memo(function CatalogGridCard({ item, source, shelfStatus, hasChallengeOrBan }: CatalogGridCardProps) {
   const [imageError, setImageError] = useState(false)
   const moods = getMoodTags(item.id, item.subjects ?? null)
-  // Prefer primary uploaded image, then first uploaded image, then cover_url
+  // The backend cover-proxy resolves the actual source (uploaded image or
+  // remote ``cover_url``) server-side and serves it from our origin, so we
+  // do not leak ``Referer`` to third-party CDNs. The proxy 404s cleanly when
+  // there is nothing to serve, which the ``onError`` handler turns into the
+  // generative thumbnail below.
   const primaryImage = item.images?.find((img) => img.is_primary) ?? item.images?.[0]
-  const coverSrc = primaryImage?.image_url || item.cover_url
+  const hasAnyCover = Boolean(primaryImage?.image_url || item.cover_url)
+  const coverSrc = hasAnyCover ? coverProxyUrl(item.id) : null
   const hasCover = coverSrc && !imageError
   const color = statusColor(item.status)
   // Placeholder icon — the cover image is the primary visual
@@ -94,6 +100,7 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, hasCha
           <img
             src={coverSrc!}
             alt=""
+            aria-hidden="true"
             className="w-full h-full object-cover"
             loading="lazy"
             onError={() => setImageError(true)}
