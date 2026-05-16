@@ -81,6 +81,7 @@ async def _execute_catalog_search(
     title: str | None = None,
     author: str | None = None,
     subject: str | None = None,
+    subject_facets: list[str] | None = None,
     publication_year: int | None = None,
     item_type: ItemType | None = None,
     status: ItemStatus | None = None,
@@ -134,6 +135,11 @@ async def _execute_catalog_search(
         ][:50]
         if not language:
             language = None
+    # Dedupe + strip; case preserved (matches stored Subject.label exactly)
+    if subject_facets:
+        subject_facets = sorted({s.strip() for s in subject_facets if s and s.strip()})
+    else:
+        subject_facets = []
 
     # Build cache key from all parameters
     cache_key = make_cache_key(
@@ -142,6 +148,7 @@ async def _execute_catalog_search(
         title=title,
         author=author,
         subject=subject,
+        subject_facets=tuple(subject_facets),
         publication_year=publication_year,
         item_type=item_type.value if item_type else None,
         status=status.value if status else None,
@@ -296,6 +303,22 @@ async def _execute_catalog_search(
         )
         query = query.where(subject_exists)
         count_query = count_query.where(subject_exists)
+
+    if subject_facets:
+        # Multi-select exact-match through the same join table. OR within group:
+        # an item is included if any of its subjects matches any selected label.
+        facets_exists = (
+            select(literal(1))
+            .select_from(CatalogItemSubject)
+            .join(Subject, Subject.id == CatalogItemSubject.subject_id)
+            .where(
+                CatalogItemSubject.catalog_item_id == CatalogItem.id,
+                Subject.label.in_(subject_facets),
+            )
+            .exists()
+        )
+        query = query.where(facets_exists)
+        count_query = count_query.where(facets_exists)
 
     if publication_year is not None:
         query = query.where(CatalogItem.publication_year == publication_year)
