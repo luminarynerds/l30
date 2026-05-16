@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Lint check: alembic migrations must not use ``op.create_table`` for new tables.
+"""Lint check: alembic migrations must not use ``op.create_table`` or ``op.rename_table``.
 
 L30's ``init_db.py`` (via ``scripts/init_schema_async_raw_sql.py``) auto-creates
 new tables from SQLAlchemy models at backend startup. If a new alembic migration
@@ -9,9 +9,18 @@ then calls ``op.create_table(...)``, that fails with::
 
     DuplicateTableError: relation "..." already exists
 
-The fix is to use raw SQL instead::
+The same trap applies to ``op.rename_table(old, new)``: init_db has already
+pre-created the *destination* table from the renamed SQLAlchemy model, so the
+rename collides with the pre-existing target.
+
+The fix is to use raw SQL instead. For new tables::
 
     op.execute("CREATE TABLE IF NOT EXISTS ... (...)")
+
+For renames::
+
+    op.execute('DROP TABLE IF EXISTS "<new>"')  # remove init_db's pre-created target
+    op.execute('ALTER TABLE "<old>" RENAME TO "<new>"')
 
 Historical migrations that already shipped and ran against existing installs
 are grandfathered via :data:`ALLOWLISTED_REVISIONS`; rewriting them buys nothing
@@ -19,7 +28,7 @@ because their tables already exist on every running install.
 
 Exit codes:
   0 — all checks pass
-  1 — at least one new migration uses ``op.create_table``
+  1 — at least one new migration uses ``op.create_table`` or ``op.rename_table``
 
 Usage:
   python backend/scripts/check_alembic_idempotent.py
@@ -68,6 +77,7 @@ ALLOWLISTED_REVISIONS: frozenset[str] = frozenset({
     "nudges_001",
     "program_family_001",
     "reading_list_requests_001",
+    "rename_event_program_partners_001",
     "rp_event_credit_001",
     "rpt_sched_001",
     "schema_sync_001",
@@ -89,6 +99,19 @@ def _is_op_create_table(node: ast.AST) -> bool:
     if not isinstance(func, ast.Attribute):
         return False
     if func.attr != "create_table":
+        return False
+    value = func.value
+    return isinstance(value, ast.Name) and value.id == "op"
+
+
+def _is_op_rename_table(node: ast.AST) -> bool:
+    """Return True if ``node`` is a call to ``op.rename_table(...)``."""
+    if not isinstance(node, ast.Call):
+        return False
+    func = node.func
+    if not isinstance(func, ast.Attribute):
+        return False
+    if func.attr != "rename_table":
         return False
     value = func.value
     return isinstance(value, ast.Name) and value.id == "op"
@@ -118,12 +141,13 @@ def _extract_revision(tree: ast.Module) -> str | None:
 def find_violations(
     path: Path,
     allowlist: frozenset[str] = ALLOWLISTED_REVISIONS,
-) -> list[tuple[Path, int, str | None]]:
-    """Return ``(file, line, revision)`` for every disallowed ``op.create_table`` call.
+) -> list[tuple[Path, int, str | None, str]]:
+    """Return ``(file, line, revision, op_name)`` for every disallowed call.
 
-    A call is disallowed if it appears in a migration whose revision identifier
-    is NOT in ``allowlist``. Migrations with no detectable revision identifier
-    are conservatively included (so brand-new files get flagged immediately).
+    Detects both ``op.create_table`` and ``op.rename_table`` calls. A call is
+    disallowed if it appears in a migration whose revision identifier is NOT
+    in ``allowlist``. Migrations with no detectable revision identifier are
+    conservatively included (so brand-new files get flagged immediately).
     """
     try:
         source = path.read_text(encoding="utf-8")
@@ -136,19 +160,21 @@ def find_violations(
     revision = _extract_revision(tree)
     if revision is not None and revision in allowlist:
         return []
-    violations: list[tuple[Path, int, str | None]] = []
+    violations: list[tuple[Path, int, str | None, str]] = []
     for node in ast.walk(tree):
         if _is_op_create_table(node):
-            violations.append((path, node.lineno, revision))
+            violations.append((path, node.lineno, revision, "op.create_table"))
+        elif _is_op_rename_table(node):
+            violations.append((path, node.lineno, revision, "op.rename_table"))
     return violations
 
 
 def scan_directory(
     versions_dir: Path,
     allowlist: frozenset[str] = ALLOWLISTED_REVISIONS,
-) -> list[tuple[Path, int, str | None]]:
+) -> list[tuple[Path, int, str | None, str]]:
     """Scan every ``*.py`` in ``versions_dir`` and return all violations."""
-    out: list[tuple[Path, int, str | None]] = []
+    out: list[tuple[Path, int, str | None, str]] = []
     for path in sorted(versions_dir.glob("*.py")):
         out.extend(find_violations(path, allowlist=allowlist))
     return out
@@ -161,9 +187,11 @@ def _default_versions_dir() -> Path:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description=(
-            "Flag alembic migrations using op.create_table() — use "
-            "op.execute(\"CREATE TABLE IF NOT EXISTS ...\") instead so the "
-            "migration is idempotent against init_db.py auto-creation."
+            "Flag alembic migrations using op.create_table() or "
+            "op.rename_table() — use op.execute(\"CREATE TABLE IF NOT "
+            "EXISTS ...\") / op.execute(\"DROP TABLE IF EXISTS ...; "
+            "ALTER TABLE ... RENAME TO ...\") instead so the migration is "
+            "idempotent against init_db.py auto-creation."
         )
     )
     parser.add_argument(
@@ -181,18 +209,24 @@ def main(argv: list[str] | None = None) -> int:
 
     violations = scan_directory(versions_dir)
     if not violations:
-        print(f"OK: no disallowed op.create_table() in {versions_dir}")
+        print(
+            f"OK: no disallowed op.create_table() / op.rename_table() in {versions_dir}"
+        )
         return 0
 
     print(
-        "FAIL: op.create_table() is not allowed in new migrations.\n"
-        "      Use op.execute(\"CREATE TABLE IF NOT EXISTS ...\") instead,\n"
-        "      because init_db.py auto-creates tables from SQLAlchemy models\n"
-        "      at backend startup. See backend/scripts/check_alembic_idempotent.py.\n"
+        "FAIL: op.create_table() and op.rename_table() are not allowed in new migrations.\n"
+        "      For new tables, use op.execute(\"CREATE TABLE IF NOT EXISTS ...\").\n"
+        "      For renames, use:\n"
+        "          op.execute('DROP TABLE IF EXISTS \"<new>\"')\n"
+        "          op.execute('ALTER TABLE \"<old>\" RENAME TO \"<new>\"')\n"
+        "      Both patterns are idempotent against init_db.py, which auto-creates\n"
+        "      tables from SQLAlchemy models at backend startup.\n"
+        "      See backend/scripts/check_alembic_idempotent.py.\n"
     )
-    for path, lineno, revision in violations:
+    for path, lineno, revision, op_name in violations:
         rev_part = f" (revision={revision!r})" if revision else ""
-        print(f"  {path}:{lineno}: op.create_table{rev_part}")
+        print(f"  {path}:{lineno}: {op_name}{rev_part}")
     return 1
 
 
