@@ -235,7 +235,7 @@ export default function CatalogSearchBar({
                   <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 truncate" title={suggestion.author ?? undefined}>{suggestion.author}</p>
                 )}
                 {suggestion.suggestion_type === 'author' && suggestion.book_count && (
-                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">{suggestion.book_count} items</p>
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">{t('catalog.suggestionItemsCount', { count: suggestion.book_count })}</p>
                 )}
               </div>
               {suggestion.item_type && (
@@ -244,7 +244,7 @@ export default function CatalogSearchBar({
                 </span>
               )}
               {suggestion.is_available && (
-                <span className="w-2 h-2 rounded-full bg-status-success-400 flex-shrink-0" aria-label="Available" role="img" />
+                <span className="w-2 h-2 rounded-full bg-status-success-400 flex-shrink-0" aria-label={t('catalog.availabilityIndicator')} role="img" />
               )}
             </button>
           ))}

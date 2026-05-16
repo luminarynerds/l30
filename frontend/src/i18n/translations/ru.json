@@ -1229,6 +1229,26 @@
     },
     "federatedSearch": {
       "resultCount": "{{count}} results found"
+    },
+    "hideCovers": "Скрыть обложки",
+    "availabilityIndicator": "Доступно",
+    "suggestionItemsCount": "{{count}} элементов",
+    "card": {
+      "challenged": "Оспорено",
+      "ariaLabelFull": "{{title}}, автор: {{author}}, {{status}}, {{shelfLabel}}",
+      "ariaLabelNoShelf": "{{title}}, автор: {{author}}, {{status}}",
+      "ariaLabelNoAuthor": "{{title}}, {{status}}, {{shelfLabel}}",
+      "ariaLabelMinimal": "{{title}}, {{status}}"
+    },
+    "filterAnnouncements": {
+      "allCleared": "Все фильтры сброшены.",
+      "added": "Фильтр {{label}} добавлен.",
+      "removed": "Фильтр {{label}} удален.",
+      "searchCleared": "Поиск очищен.",
+      "browsing": "Просмотр коллекции {{format}}.",
+      "filtered": "Отфильтровано по {{group}}: {{value}}.",
+      "facetRemoved": "Фильтр {{group}} удален.",
+      "quietModeEnabled": "Тихий режим включен."
     }
   },
   "catalogItem": {
