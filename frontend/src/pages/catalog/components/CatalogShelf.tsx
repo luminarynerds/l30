@@ -41,7 +41,7 @@ function ShelfCard({ item }: { item: ShelfItem }) {
     >
       <div className="w-full h-[220px] rounded-xl overflow-hidden bg-lsc-border dark:bg-earth-700 shadow-sm mb-2 relative">
         {coverSrc ? (
-          <CatalogCover coverUrl={coverSrc} alt="" title={item.title} itemType={item.item_type} />
+          <CatalogCover coverUrl={coverSrc} itemId={item.id} alt="" title={item.title} itemType={item.item_type} />
         ) : (
           <CatalogItemThumbnail title={item.title} itemType={item.item_type} />
         )}

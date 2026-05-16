@@ -35,6 +35,7 @@ import {
   statusIcon,
   FORMAT_LABELS,
   catalogItemLink,
+  coverProxyUrl,
 } from '@/pages/catalog/utils/catalogHelpers'
 import { getMoodTags } from '@/pages/catalog/utils/catalogItemUtils'
 import { SHELF_BORDER_COLORS, SHELF_STATUS_LABELS } from '@/hooks/useShelfStatusMap'
@@ -119,8 +120,12 @@ export default memo(function CatalogListCard({
   const moods = getMoodTags(item.id, item.subjects ?? null)
 
   const formatLabel = FORMAT_LABELS[item.item_type] || item.item_type
+  // Backend cover-proxy: see CatalogGridCard for the privacy rationale. The
+  // proxy returns 404 when no cover exists, which the onError handler
+  // promotes to the generative thumbnail.
   const primaryImage = item.images?.find((img) => img.is_primary) ?? item.images?.[0]
-  const coverSrc = primaryImage?.image_url || item.cover_url
+  const hasAnyCover = Boolean(primaryImage?.image_url || item.cover_url)
+  const coverSrc = hasAnyCover ? coverProxyUrl(item.id) : null
   const hasCover = coverSrc && !imageError
   const statusText = statusLabel(item.status)
 
@@ -157,6 +162,7 @@ export default memo(function CatalogListCard({
               <img
                 src={coverSrc!}
                 alt=""
+                aria-hidden="true"
                 className="w-full h-full object-cover"
                 loading="lazy"
                 onError={() => setImageError(true)}

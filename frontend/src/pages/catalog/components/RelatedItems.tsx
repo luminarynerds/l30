@@ -84,6 +84,7 @@ export function RelatedItems({ items }: RelatedItemsProps): React.ReactElement {
                 return src ? (
                   <CatalogCover
                     coverUrl={src}
+                    itemId={candidate.id}
                     alt={buildCoverAlt(candidate.title, candidate.author, candidate.item_type)}
                     title={candidate.title}
                     itemType={candidate.item_type}

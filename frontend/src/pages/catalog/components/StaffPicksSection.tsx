@@ -82,6 +82,7 @@ export default function StaffPicksSection({ showImages }: StaffPicksSectionProps
                 {pick.catalog_item.cover_url ? (
                   <CatalogCover
                     coverUrl={pick.catalog_item.cover_url}
+                    itemId={pick.catalog_item.id}
                     alt=""
                     title={pick.catalog_item.title}
                     itemType={pick.catalog_item.item_type}
