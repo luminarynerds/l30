@@ -130,4 +130,29 @@ describe('MultiSelectFilterGroup', () => {
       expect.stringContaining('Fiction'),
     )
   })
+  it('does not violate rules of hooks when facets transitions from empty to populated', () => {
+    const { rerender, container } = render(
+      <MultiSelectFilterGroup
+        label="Subjects"
+        facets={[]}
+        selectedValues={[]}
+        onChange={() => {}}
+      />,
+    )
+    expect(container.firstChild).toBeNull()
+    // This rerender would throw "Rendered more hooks than during the previous render"
+    // if the early null-return came BEFORE the hooks.
+    expect(() =>
+      rerender(
+        <MultiSelectFilterGroup
+          label="Subjects"
+          facets={FACETS}
+          selectedValues={[]}
+          onChange={() => {}}
+        />,
+      ),
+    ).not.toThrow()
+    // After populated, the group renders
+    expect(screen.getByRole('group', { name: 'Subjects' })).toBeInTheDocument()
+  })
 })
