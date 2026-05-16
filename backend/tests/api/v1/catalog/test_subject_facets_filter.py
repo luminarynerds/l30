@@ -96,8 +96,10 @@ async def test_subject_facets_and_across_groups(
     dvd = await _seed_item(
         db_session, title="Dvd", item_type=ItemType.dvd
     )
+    other_book = await _seed_item(db_session, title='OtherBook', author='A', item_type=ItemType.book)
     await _link(db_session, book, fic)
     await _link(db_session, dvd, fic)
+    # other_book intentionally has no subjects -- proves subject_facets is enforced
     await db_session.commit()
 
     resp = await client.get(
