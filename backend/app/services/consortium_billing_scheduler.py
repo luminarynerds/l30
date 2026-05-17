@@ -262,41 +262,10 @@ class ConsortiumBillingScheduler:
     ):
         """Send invoice PDFs to consortium members via email."""
         try:
-            # This would integrate with SendGrid to send emails
-            # For now, just log that we would send them
+            # TODO: implement via app.core.email.send_email() (supports PDF attachments)
             logger.info(
                 f"Would send {len(invoice_records)} invoices to consortium members via email"
             )
-
-            # Example implementation (requires sendgrid integration):
-            # from sendgrid import SendGridAPIClient
-            # from sendgrid.helpers.mail import Mail
-            #
-            # sg = SendGridAPIClient(settings.SENDGRID_API_KEY)
-            # export_service = ConsortiumInvoiceExportService(session)
-            #
-            # for record in invoice_records:
-            #     pdf_bytes = await export_service.generate_pdf_invoice(record)
-            #     member_email = record.billed_member.contact_email
-            #
-            #     message = Mail(
-            #         from_email=settings.FROM_EMAIL,
-            #         to_emails=member_email,
-            #         subject=f"Invoice {record.invoice_number} - {record.total_amount}",
-            #         html_content=f"<p>Please find your invoice attached</p>",
-            #     )
-            #     message.attachment = {
-            #         "filename": f"invoice_{record.invoice_number}.pdf",
-            #         "content": pdf_bytes.decode('latin-1'),
-            #         "type": "application/pdf",
-            #     }
-            #
-            #     try:
-            #         response = sg.send(message)
-            #         logger.info(f"Sent invoice {record.invoice_number} to {member_email}")
-            #     except Exception as e:
-            #         logger.error(f"Failed to send invoice {record.invoice_number}: {e}")
-
         except Exception as e:
             logger.error(f"Error sending invoices to members: {e}", exc_info=True)
 
