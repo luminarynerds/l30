@@ -525,7 +525,6 @@ export const PUBLIC_PAGE_ROUTES = [
   { path: "/legal", name: "LegalResourcesPage" },
   { path: "/community", name: "CommunityResourcesPage" },
   { path: "/about", name: "AboutUsPage" },
-  { path: "/about/our-story", name: "OurStoryPage" },
   { path: "/accessibility", name: "AccessibilityPage" },
   { path: "/contact", name: "ContactPage" },
   { path: "/privacy", name: "PrivacyPage" },
