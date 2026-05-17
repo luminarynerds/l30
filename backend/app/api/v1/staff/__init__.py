@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Staff API sub-routers
 from . import (
+    acquisition_rationales,
     catalog,
     circulation_checkin,
     collection_alerts,
@@ -21,6 +22,7 @@ from . import (
 )
 
 __all__ = [
+    "acquisition_rationales",
     "catalog",
     "circulation_checkin",
     "collection_alerts",
