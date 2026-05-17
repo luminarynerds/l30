@@ -33,6 +33,7 @@ const IndieRoutes = lazy(() => import('../routes/IndieRoutes'))
 const LearnRoutes = lazy(() => import('../routes/LearnRoutes'))
 const SetupWizardPage = lazy(() => import("../pages/SetupWizardPage"))
 const BlogListPage = lazy(() => import("../pages/BlogListPage"))
+const PicksPage = lazy(() => import("../pages/PicksPage"))
 const BlogDetailPage = lazy(() => import("../pages/BlogDetailPage"))
 const BlogFormPage = lazy(() => import("../pages/BlogFormPage"))
 const StaffBlogPage = lazy(() => import("../pages/StaffBlogPage"))
@@ -106,6 +107,9 @@ export default function AppRoutes(): React.ReactElement {
               <Route path="learn/*" element={<RequireFeature feature="learning_platform_enabled"><LearnRoutes /></RequireFeature>} />
 
               {catalogRoutes}
+
+              {/* Curated picks (formerly the FanShelf on the home page) */}
+              <Route path="picks" element={<PicksPage />} />
 
               {/* Blog */}
               <Route path="blog" element={<BlogListPage />} />

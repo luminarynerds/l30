@@ -20,7 +20,10 @@
   --brown-header: #14111A;
   --accent-rose: #8B5E5E;
   --accent-rose-light: #D49898;
-  --accent-rose-rgb: 139 94 94;
+  /* Dark mode token lift: rose RGB raised from 139 94 94 (#8b5e5e ~3:1 on #1e1a24, fails AA)
+     to 224 173 173 (#e0adad ~8:1 on #1e1a24). Authoritative fix replacing per-component
+     `dark:text-lsc-rose-light` swaps from PR #668. Light + high-contrast modes unaffected. */
+  --accent-rose-rgb: 224 173 173;
   --accent-rose-light-rgb: 212 152 152;
   /* Derived accent shade scale (dark mode defaults) */
   --accent-50-rgb: 250 243 243;
@@ -36,7 +39,7 @@
   /* Legacy aliases */
   --accent-rose: var(--accent-rose);
   --accent-rose-light: var(--accent-rose-light);
-  --accent-rose-rgb: 139 94 94;
+  --accent-rose-rgb: 224 173 173;
   --accent-rose-light-rgb: 212 152 152;
   --card-white: #252030;
   --border-light: #3A3540;
