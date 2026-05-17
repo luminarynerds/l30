@@ -78,7 +78,8 @@
     "stat67pct": "of catalog searches ended without a checkout",
     "stats": {
       "cardHolders": "Card Holders",
-      "totalItems": "Total Items"
+      "totalItems": "Total Items",
+      "checkoutsYear": "Книговыдач за год"
     },
     "storyParagraph1": "In 1952, a group of book lovers pooled their personal collections and opened in a donated storefront with 500 books. Over seventy years later, we've become something they never imagined — a place where you can borrow a laptop, consult a lawyer, fix your bike, learn to weld, get your taxes done, print a resume, record a podcast, and yes, still check out a book. But we never lost the spirit of that first lending library: figure it out, make it work, help everyone.",
     "storyParagraph2": "Today we're a living room for democracy, a launchpad for people building new lives, a quiet refuge for minds that work differently, and a workshop where teenagers discover what they're capable of. We're also honest about what we're still figuring out.",
@@ -161,7 +162,12 @@
     "libraryBillOfRights": "Library Bill of Rights",
     "freedomToReadStatement": "Freedom to Read Statement",
     "staffInformationComingSoon": "Visit our branches page to meet the team.",
-    "branchInformationComingSoon": "Visit our branches page for locations and hours."
+    "branchInformationComingSoon": "Visit our branches page for locations and hours.",
+    "emailContactAriaLabel": "Напишите нам",
+    "emailContactFallback": "Напишите нам",
+    "locationAccessibilityAccessible": "Доступный вход, парковка на территории",
+    "locationHoursDefault": "Посмотреть часы работы главного отделения",
+    "locationsIntro": "Мы — система с несколькими филиалами. У каждого свой профиль."
   },
   "aboutUs": {
     "available": "Available",
@@ -4538,7 +4544,10 @@
     "americanLibraryAssociationAla": "American Library Association (ALA) -",
     "alaAccreditedProgramsSearchFor": "ALA-Accredited Programs - Search for MLIS programs near you",
     "libraryJobBoardsExploreOpportunities": "Library Job Boards - Explore opportunities on professional job boards",
-    "informationalInterviewsConnectWithLibrarians": "Informational Interviews - Connect with librarians in your community!"
+    "informationalInterviewsConnectWithLibrarians": "Informational Interviews - Connect with librarians in your community!",
+    "noOpeningsTitle": "Открытые вакансии",
+    "noOpeningsBody": "Сейчас мы не ведём активный набор, но всегда рады познакомиться с теми, кому небезразличны библиотеки. Если хотите представиться или быть рассмотренными для будущих вакансий, напишите нам.",
+    "noOpeningsCta": "Представьтесь"
   },
   "rooms": {
     "title": "Book a Room",
@@ -11525,5 +11534,9 @@
       "reactivated": "Partner organization reactivated",
       "reactivateFailed": "Could not reactivate partner organization"
     }
+  },
+  "a11y": {
+    "skipToContent": "Перейти к основному содержанию",
+    "skipLinks": "Быстрые ссылки"
   }
 }

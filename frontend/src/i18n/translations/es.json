@@ -78,7 +78,8 @@
     "stat67pct": "de las búsquedas en el catálogo terminaban sin un préstamo",
     "stats": {
       "cardHolders": "Titulares de tarjeta",
-      "totalItems": "Artículos totales"
+      "totalItems": "Artículos totales",
+      "checkoutsYear": "Préstamos este año"
     },
     "storyParagraph1": "En 1952, un grupo de amantes de los libros juntó sus colecciones personales y abrió en un local donado con 500 libros. Setenta años después, nos hemos convertido en algo que nunca imaginaron: un lugar donde usted puede pedir prestada una computadora portátil, consultar a un abogado, arreglar su bicicleta, aprender a soldar, hacer sus impuestos, imprimir un currículum, grabar un podcast y, sí, todavía sacar un libro. Pero nunca perdimos el espíritu de esa primera biblioteca de préstamo: descifrar, hacer que funcione, ayudar a todos.",
     "storyParagraph2": "Hoy somos un salón para la democracia, una plataforma de lanzamiento para personas que construyen nuevas vidas, un refugio tranquilo para mentes que funcionan de manera diferente, y un taller donde los adolescentes descubren de lo que son capaces. También somos honestos sobre lo que aún estamos resolviendo.",
@@ -170,7 +171,12 @@
     "roadmapQ2": "Lanzamiento del programa de lectura de verano con socios locales",
     "roadmapQ3": "Programación extracurricular ampliada y espacio creativo para adolescentes",
     "roadmapQ4": "Proyecto de historia oral comunitaria con residentes de larga data",
-    "roadmap2027": "Mejoras de accesibilidad y jardín de lectura al aire libre"
+    "roadmap2027": "Mejoras de accesibilidad y jardín de lectura al aire libre",
+    "emailContactAriaLabel": "Envíanos un correo",
+    "emailContactFallback": "Envíanos un correo",
+    "locationAccessibilityAccessible": "Entrada accesible, estacionamiento en el lugar",
+    "locationHoursDefault": "Consulta el horario de la sede principal",
+    "locationsIntro": "Somos un sistema con varias sedes. Cada una tiene su propio enfoque."
   },
   "aboutUs": {
     "available": "Disponible",
@@ -4616,7 +4622,10 @@
     "americanLibraryAssociationAla": "American Library Association (ALA) -",
     "alaAccreditedProgramsSearchFor": "Programas acreditados por la ALA - Busque programas MLIS cerca de usted",
     "libraryJobBoardsExploreOpportunities": "Bolsas de trabajo bibliotecarias - Explore oportunidades en bolsas de trabajo profesionales",
-    "informationalInterviewsConnectWithLibrarians": "Entrevistas informativas - ¡Conecte con bibliotecarios de su comunidad!"
+    "informationalInterviewsConnectWithLibrarians": "Entrevistas informativas - ¡Conecte con bibliotecarios de su comunidad!",
+    "noOpeningsTitle": "Vacantes actuales",
+    "noOpeningsBody": "No estamos contratando activamente en este momento, pero siempre nos interesa conocer a personas que se preocupan por las bibliotecas. Si quieres presentarte o ser considerado para futuras vacantes, escríbenos.",
+    "noOpeningsCta": "Preséntate"
   },
   "rooms": {
     "title": "Reservar una sala",
@@ -12344,5 +12353,9 @@
       "reactivated": "Partner organization reactivated",
       "reactivateFailed": "Could not reactivate partner organization"
     }
+  },
+  "a11y": {
+    "skipToContent": "Saltar al contenido principal",
+    "skipLinks": "Enlaces para saltar"
   }
 }
