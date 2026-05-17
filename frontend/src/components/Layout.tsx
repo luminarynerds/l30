@@ -5,7 +5,7 @@
 import * as Sentry from "@/lib/sentry-lazy"
 import { useState, useMemo, useCallback, useEffect, useRef, memo, Component, type ReactNode, type ErrorInfo } from 'react'
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom'
-import { BookOpen, Calendar, User, Briefcase, MessageCircle, Compass, CreditCard, Scale, ShoppingCart, GraduationCap, Sparkles, Monitor, BookMarked, Feather, Search, Bookmark, Gavel, Laptop, DoorOpen, MapPin, Wrench, Truck, Phone as PhoneIcon, FileText, Bot, BookOpenCheck, ListChecks, Award, MessageCircleQuestion, Users, MoreHorizontal, HelpCircle } from 'lucide-react'
+import { BookOpen, Calendar, User, Briefcase, MessageCircle, Compass, CreditCard, Sparkles, Search, MapPin, HelpCircle } from 'lucide-react'
 import { useBranding } from '../contexts/BrandingContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 import { useAuth } from '../contexts/AuthContext'
@@ -16,6 +16,8 @@ import { useStickyHeader } from '../hooks/useStickyHeader'
 import AuthModals from './AuthModals'
 import MobileMoreMenu from './MobileMoreMenu'
 import NavDropdown from './NavDropdown'
+import { getNavConfig } from './header/navConfig'
+import MoreOverflow from './header/MoreOverflow'
 import AccountDropdown from './AccountDropdown'
 import Breadcrumbs from './Breadcrumbs'
 import LanguageSwitcher from './LanguageSwitcher'
@@ -171,120 +173,15 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
   }, [isStaffUser, navigate])
 
   // ─────────────────────────────────────────────────────────
-  // NAVIGATION STRUCTURE — 5 top-level items
-  // Based on accessibility & library UX research:
-  // - Task-based grouping (what can I DO?)
-  // - Max 5 items per dropdown (cognitive load research)
-  // - Hours/Locations + Room Reservations now discoverable
-  // - "Get Help" always visible (never breakpoint-gated)
-  // - Essentials Mode shows 4 direct links, no dropdowns
+  // NAVIGATION STRUCTURE
+  // Declarative config lives in `header/navConfig.ts`. `getNavConfig` returns
+  // the fully-filtered NavGroup[] for the current user/feature flags; the
+  // render layer (MoreOverflow) decides what fits inline vs. into "More".
   // ─────────────────────────────────────────────────────────
-
-  // 1. "Services" dropdown - What can the library do for me?
-  // Split into "Library Services" (patron-facing) and "Help & Support"
-  const servicesSections = useMemo(
-    () => [
-      {
-        heading: t('navigation.libraryServices'),
-        items: [
-          ...(isFeatureEnabled('front_desk_enabled') ? [{ to: '/get-started', label: t('navigation.getALibraryCard'), icon: CreditCard, description: t('navigation.getALibraryCardDesc') }] : []),
-          ...(isFeatureEnabled('home_delivery_enabled') ? [{ to: '/home-delivery', label: t('navigation.homeDelivery'), icon: Truck, description: t('navigation.homeDeliveryDesc') }] : []),
-          ...(isFeatureEnabled('meeting_rooms_enabled') ? [{ to: '/rooms', label: t('navigation.reserveARoom'), icon: DoorOpen, description: t('navigation.reserveARoomDesc') }] : []),
-          ...(isFeatureEnabled('tech_services_enabled') ? [{ to: '/computers', label: t('navigation.reserveAComputer', 'Reserve a Computer'), icon: Monitor, description: t('navigation.reserveAComputerDesc', 'Book a session on a public-use computer') }] : []),
-          { to: '/suggest-purchase', label: t('navigation.suggestPurchase'), icon: ShoppingCart, description: t('navigation.suggestPurchaseDesc') },
-        ],
-      },
-      {
-        heading: t('navigation.helpAndSupport'),
-        items: [
-          { to: '/contact', label: t('navigation.contactUs'), icon: PhoneIcon, description: t('navigation.contactUsDesc') },
-          { to: '/get-help', label: t('navigation.getHelp'), icon: MessageCircle, description: t('components.layout.chatEmailOrCallFor') },
-          ...(isFeatureEnabled('legal_services_enabled') ? [{ to: '/legal', label: t('navigation.legalHelp', 'Legal Help'), icon: Scale, description: t('navigation.legalHelpDesc', 'Free legal resources, forms, and aid connections') }] : []),
-          { to: '/tech', label: t('navigation.techSupport'), icon: Laptop, description: t('navigation.techSupportDesc') },
-        ],
-      },
-      {
-        heading: t('navigation.inTheBuilding', 'In the building'),
-        items: [
-          ...(isFeatureEnabled('board_features_enabled') ? [{ to: '/board/meetings', label: t('navigation.boardAndGovernance'), icon: Gavel, description: t('navigation.boardAndGovernanceDesc') }] : []),
-          { to: '/branches', label: t('navigation.hoursAndLocations'), icon: MapPin, description: t('navigation.hoursAndLocationsDesc') },
-          ...(isFeatureEnabled('makerspace_enabled') ? [{ to: '/makerspace', label: t('navigation.makerspace'), icon: Wrench, description: t('navigation.makerspaceDesc') }] : []),
-        ],
-      },
-    ],
-    [t, isFeatureEnabled]
+  const groups = useMemo(
+    () => getNavConfig({ t, isFeatureEnabled, role: user?.role, isAuthenticated }),
+    [t, isFeatureEnabled, user?.role, isAuthenticated]
   )
-  const filteredServicesSections = useMemo(
-    () => servicesSections.map(s => ({ ...s, items: s.items.filter(Boolean) })).filter(s => s.items.length > 0),
-    [servicesSections]
-  )
-
-  // 2. "Explore" dropdown - Browse, discover, learn
-  const exploreSections = useMemo(
-    () => [
-      {
-        heading: t('navigation.exploreReadAndDiscover'),
-        items: [
-          ...(isFeatureEnabled('community_features_enabled') ? [{ to: '/blog', label: t('navigation.blog', 'Blog'), icon: FileText, description: t('navigation.blogDesc', 'Insights on library technology and digital literacy') }] : []),
-          ...(isFeatureEnabled('book_clubs_enabled') ? [{ to: '/book-clubs', label: t('navigation.bookClubs'), icon: BookOpen, description: t('navigation.bookClubsDesc') }] : []),
-          ...(isFeatureEnabled('collection_management_enabled') ? [{ to: '/digital', label: t('navigation.digitalResources'), icon: Monitor, description: t('navigation.digitalResourcesDesc') }] : []),
-          ...(isFeatureEnabled('collection_management_enabled') ? [{ to: '/discover', label: t('navigation.discover', 'Discover'), icon: Compass, description: t('navigation.discoverDesc', 'Staff picks, new arrivals, and what your neighbors are reading') }] : []),
-          ...(isFeatureEnabled('reading_programs_enabled') ? [{ to: '/programs', label: t('navigation.readingPrograms'), icon: Bookmark, description: t('navigation.readingProgramsDesc') }] : []),
-        ],
-      },
-      {
-        heading: t('navigation.exploreLearnAndCreate'),
-        items: [
-          ...(isFeatureEnabled('ai_tools_enabled') ? [{ to: '/ai', label: t('navigation.aiTools'), icon: Sparkles, description: t('navigation.aiToolsDesc') }] : []),
-          ...(isFeatureEnabled('ai_tools_enabled') ? [{ to: '/ai/agents', label: t('navigation.aiAgents'), icon: Bot, description: t('navigation.aiAgentsDesc') }] : []),
-          ...(isFeatureEnabled('banned_books_tracking_enabled') ? [{ to: '/banned-books', label: t('navigation.intellectualFreedom'), icon: Scale, description: t('navigation.intellectualFreedomDesc') }] : []),
-          ...(isFeatureEnabled('learning_platform_enabled') ? [{ to: '/learn', label: t('navigation.learningAndClasses'), icon: GraduationCap, description: t('navigation.learningAndClassesDesc') }] : []),
-          ...(isFeatureEnabled('indie_platform_enabled') ? [{ to: '/indie', label: t('navigation.localAuthors'), icon: Feather, description: t('navigation.localAuthorsDesc') }] : []),
-        ],
-      },
-    ],
-    [t, isFeatureEnabled]
-  )
-  const filteredExploreSections = useMemo(
-    () => exploreSections.map(s => ({ ...s, items: s.items.filter(Boolean) })).filter(s => s.items.length > 0),
-    [exploreSections]
-  )
-
-  // 3. "Visit" — folded into Services as "In the building" section (PR B).
-
-  // 4. "For Teachers" dropdown - patron-side teacher portal (gated by feature flag + auth)
-  // All /teacher/* routes use withFeature('for_teachers_enabled', withAuth(...))
-  // so the dropdown only renders when both gates pass.
-  const teacherSections = useMemo(
-    () => [
-      {
-        heading: t('navigation.forTeachers'),
-        items: [
-          { to: '/teacher/reading-dashboard', label: t('navigation.teacherReadingDashboard'), icon: BookOpenCheck, description: t('navigation.teacherReadingDashboardDesc') },
-          { to: '/teacher/reading-lists', label: t('navigation.teacherReadingLists'), icon: ListChecks, description: t('navigation.teacherReadingListsDesc') },
-          { to: '/teacher/professional-development', label: t('navigation.professionalDevelopment'), icon: Award, description: t('navigation.professionalDevelopmentDesc') },
-          { to: '/teacher/library-consultations', label: t('navigation.librarianConsultations'), icon: MessageCircleQuestion, description: t('navigation.librarianConsultationsDesc') },
-          { to: '/teacher/family-challenges', label: t('navigation.familyReadingChallenges'), icon: Users, description: t('navigation.familyReadingChallengesDesc') },
-          { to: '/teacher/library-visits', label: t('navigation.libraryVisitScheduling'), icon: Calendar, description: t('navigation.libraryVisitSchedulingDesc') },
-        ],
-      },
-    ],
-    [t]
-  )
-  const showTeacherNav = isAuthenticated && isFeatureEnabled('for_teachers_enabled')
-
-  // "More" mega-menu used at lg (1024-1279px) where right-side CTAs leave too
-  // little room for Services / Explore / Teachers / Visit / Ask a Librarian to
-  // render inline. At xl (>=1280px) these render inline as before and the
-  // More dropdown is hidden. Fixes the silent truncation where "Visit" and
-  // "Ask a Librarian" were clipped by the parent nav's `overflow-hidden`.
-  const moreSections = useMemo(() => {
-    const sections: Array<{ heading: string; items: Array<{ to: string; label: string; icon: React.ElementType; description?: string }> }> = []
-    if (filteredServicesSections.length > 0) sections.push(...filteredServicesSections)
-    if (filteredExploreSections.length > 0) sections.push(...filteredExploreSections)
-    if (showTeacherNav && teacherSections.length > 0) sections.push(...teacherSections)
-    return sections
-  }, [filteredServicesSections, filteredExploreSections, teacherSections, showTeacherNav])
 
   // Track viewport width to drop the lowest-priority mobile tile on tiny phones (<360px).
   const [isTinyPhone, setIsTinyPhone] = useState<boolean>(() =>
@@ -322,9 +219,6 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
   // Built from every section we render so prefix collisions (e.g. /staff vs
   // /staff/circulation) get resolved correctly.
   const knownNavPaths = useMemo(() => {
-    const fromSections = (
-      sections: { items: { to: string }[] }[],
-    ): string[] => sections.flatMap((s) => s.items.map((i) => i.to))
     return [
       '/catalog',
       '/events',
@@ -334,11 +228,9 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
       '/ask-librarian',
       '/get-help',
       '/staff',
-      ...fromSections(filteredServicesSections),
-      ...fromSections(filteredExploreSections),
-      ...fromSections(teacherSections),
+      ...groups.flatMap(g => g.sections.flatMap(s => s.items.map(i => i.to))),
     ]
-  }, [filteredServicesSections, filteredExploreSections, teacherSections])
+  }, [groups])
 
   const isActive = useCallback(
     (path: string, exact = false): boolean =>
@@ -467,7 +359,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                   xl+ (>=1280px):    Catalog + Events + Services + Explore + Teachers + Visit + Ask inline. */}
               <nav
                 id="main-navigation"
-                className="hidden lg:flex items-center gap-1 xl:gap-1.5 flex-1 min-w-0 pl-4 overflow-hidden"
+                className="hidden lg:flex items-center gap-1 xl:gap-1.5 flex-1 min-w-0 pl-4"
                 aria-label={t('navigation.mainNavigation')}
               >
                 {/* Essentials Mode: minimal nav — 4 direct links, no dropdowns */}
@@ -520,60 +412,24 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                       </NavLink>
                     )}
 
-                    {/* lg-only: collapsed "More" mega-menu containing Services / Explore /
-                        Teachers (auth-gated) / Visit / Ask a Librarian. Hidden at xl+ where
-                        these render inline below. */}
-                    {moreSections.length > 0 && (
-                      <div className="flex xl:hidden">
+                    {/* Measured fit: MoreOverflow renders as many groups inline as the
+                        available width allows, with any remainder collapsed into a single
+                        "More" dropdown. Replaces the prior breakpoint-binary split, which
+                        clipped items at narrow lg widths (overflow-hidden masked failure). */}
+                    <MoreOverflow
+                      items={groups}
+                      renderItem={(g) => (
                         <NavDropdown
-                          label={t('navigation.more', 'More')}
-                          icon={MoreHorizontal}
-                          sections={moreSections}
+                          label={g.label}
+                          icon={g.icon}
+                          sections={g.sections}
                           isActive={isActive}
-                          align="left"
+                          {...(g.align ? { align: g.align } : {})}
                         />
-                      </div>
-                    )}
-
-                    {/* xl+ inline nav: Services / Explore / Teachers / Visit / Ask a Librarian.
-                        At lg these are folded into the "More" dropdown above. */}
-                    <div className="hidden xl:flex items-center gap-1 xl:gap-1.5">
-                      {/* Services - What can the library do for me? */}
-                      {filteredServicesSections.length > 0 && (
-                      <NavDropdown
-                        label={t('navigation.services')}
-                        icon={Compass}
-                        sections={filteredServicesSections}
-                        isActive={isActive}
-                        align="left"
-                      />
                       )}
-
-                      {/* Explore - Browse, discover, learn */}
-                      {filteredExploreSections.length > 0 && (
-                      <NavDropdown
-                        label={t('navigation.explore')}
-                        icon={BookMarked}
-                        sections={filteredExploreSections}
-                        isActive={isActive}
-                        align="center"
-                      />
-                      )}
-
-                      {/* For Teachers - patron-side teacher portal, auth + feature gated */}
-                      {showTeacherNav && (
-                      <NavDropdown
-                        label={t('navigation.forTeachers')}
-                        icon={GraduationCap}
-                        sections={teacherSections}
-                        isActive={isActive}
-                        align="center"
-                      />
-                      )}
-
-                      {/* Visit — folded into Services as "In the building" section (PR B). */}
-                      {/* Ask a Librarian — demoted to icon button beside HeaderSearch (PR B). */}
-                    </div>
+                      moreLabel={t('navigation.more', 'More')}
+                      isActive={isActive}
+                    />
 
                     {/* Staff - conditional, visible at 2xl+ */}
                     {isStaffUser && (
