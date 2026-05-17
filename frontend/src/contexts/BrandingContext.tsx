@@ -5,6 +5,29 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useState, useEffect, useCallback, useMemo, ReactNode } from 'react'
 import { fetchApi } from '@/lib/api-client'
+import { hexToRgb, hexToHsl, hslToRgbStr, lightenForDarkMode } from '@/lib/colors'
+
+/**
+ * Observe the .dark class on <html> so the branding palette can re-apply
+ * when theme changes. Reading DOM state directly (rather than useThemeToggle)
+ * keeps BrandingProvider decoupled from AccessibilityProvider, which lets
+ * isolated tests mount BrandingProvider alone.
+ */
+function useIsDarkClass(): boolean {
+  const [isDark, setIsDark] = useState(
+    typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
+  )
+  useEffect(() => {
+    if (typeof document === 'undefined') return
+    const root = document.documentElement
+    const update = () => setIsDark(root.classList.contains('dark'))
+    update()
+    const observer = new MutationObserver(update)
+    observer.observe(root, { attributes: true, attributeFilter: ['class'] })
+    return () => observer.disconnect()
+  }, [])
+  return isDark
+}
 
 export interface Branding {
   library_name: string
@@ -83,6 +106,7 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true)
   const [setupComplete, setSetupComplete] = useState(true)
   const [hasAdmin, setHasAdmin] = useState(true)
+  const isDark = useIsDarkClass()
 
   const fetchBranding = useCallback(async () => {
     try {
@@ -115,41 +139,11 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!branding.primary_color) return
-    const hexToRgb = (hex: string) => {
-      const r = parseInt(hex.slice(1, 3), 16)
-      const g = parseInt(hex.slice(3, 5), 16)
-      const b = parseInt(hex.slice(5, 7), 16)
-      return `${r} ${g} ${b}`
-    }
-    const hexToHsl = (hex: string): [number, number, number] => {
-      const r = parseInt(hex.slice(1, 3), 16) / 255
-      const g = parseInt(hex.slice(3, 5), 16) / 255
-      const b = parseInt(hex.slice(5, 7), 16) / 255
-      const max = Math.max(r, g, b), min = Math.min(r, g, b)
-      const l = (max + min) / 2
-      if (max === min) return [0, 0, l * 100]
-      const d = max - min
-      const s = l > 0.5 ? d / (2 - max - min) : d / (max + min)
-      let h = 0
-      if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6
-      else if (max === g) h = ((b - r) / d + 2) / 6
-      else h = ((r - g) / d + 4) / 6
-      return [h * 360, s * 100, l * 100]
-    }
-    const hslToRgbStr = (h: number, s: number, l: number): string => {
-      const s1 = s / 100, l1 = l / 100
-      const c = (1 - Math.abs(2 * l1 - 1)) * s1
-      const x = c * (1 - Math.abs(((h / 60) % 2) - 1))
-      const m = l1 - c / 2
-      let r = 0, g = 0, b = 0
-      if (h < 60) { r = c; g = x }
-      else if (h < 120) { r = x; g = c }
-      else if (h < 180) { g = c; b = x }
-      else if (h < 240) { g = x; b = c }
-      else if (h < 300) { r = x; b = c }
-      else { r = c; b = x }
-      return `${Math.round((r + m) * 255)} ${Math.round((g + m) * 255)} ${Math.round((b + m) * 255)}`
-    }
+    // In dark mode, lift mid-luminance brand colors so text-on-bg clears WCAG AA
+    // against the dark surface (~#1e1a24). Light-mode keeps raw brand colors.
+    const effectivePrimary = isDark ? lightenForDarkMode(branding.primary_color) : branding.primary_color
+    const effectiveAccent = isDark ? lightenForDarkMode(branding.accent_color) : branding.accent_color
+
     const deriveShades = (hex: string): Record<number, string> => {
       const [h, s] = hexToHsl(hex)
       return {
@@ -166,15 +160,15 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
       }
     }
     const root = document.documentElement
-    root.style.setProperty('--accent-rose', branding.primary_color)
-    root.style.setProperty('--accent-rose-rgb', hexToRgb(branding.primary_color))
-    root.style.setProperty('--accent-rose-light', branding.accent_color)
-    root.style.setProperty('--accent-rose-light-rgb', hexToRgb(branding.accent_color))
-    const shades = deriveShades(branding.accent_color)
+    root.style.setProperty('--accent-rose', effectivePrimary)
+    root.style.setProperty('--accent-rose-rgb', hexToRgb(effectivePrimary))
+    root.style.setProperty('--accent-rose-light', effectiveAccent)
+    root.style.setProperty('--accent-rose-light-rgb', hexToRgb(effectiveAccent))
+    const shades = deriveShades(effectiveAccent)
     for (const [shade, rgb] of Object.entries(shades)) {
       root.style.setProperty(`--accent-${shade}-rgb`, rgb)
     }
-  }, [branding.primary_color, branding.accent_color])
+  }, [branding.primary_color, branding.accent_color, isDark])
 
   const contextValue = useMemo(() => ({
     branding,
