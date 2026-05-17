@@ -23,7 +23,7 @@ TEMPLATES: dict[ImportJobType, dict[str, Any]] = {
             "barcode": f"{branding.CARD_PREFIX}-1234-5678",
             "phone": "555-0100",
             "address": "123 Main St, Anytown, ST 12345",
-            "patron_type": "PATRON",
+            "patron_type": "patron",
             "home_branch": "MAIN",
         },
     },

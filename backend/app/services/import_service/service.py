@@ -674,13 +674,13 @@ class ImportService:
         if barcode and not BARCODE_PATTERN.match(barcode):
             errors.append({"field": "barcode", "message": f"Invalid barcode format: '{barcode}'"})
 
-        patron_type = row.get("patron_type", "").strip().upper()
+        patron_type = row.get("patron_type", "").strip().lower()
         if patron_type:
             valid_types = {r.value for r in UserRole}
             if patron_type not in valid_types:
                 warnings.append({
                     "field": "patron_type",
-                    "message": f"Unknown patron type '{patron_type}', will default to PATRON",
+                    "message": f"Unknown patron type '{patron_type}', will default to patron",
                 })
 
         return errors, warnings
@@ -1046,7 +1046,7 @@ class ImportService:
         # Generate a random temporary password for imported patrons
         temp_password = secrets.token_urlsafe(16)
 
-        patron_type_str = data.get("patron_type", "").strip().upper()
+        patron_type_str = data.get("patron_type", "").strip().lower()
         try:
             role = UserRole(patron_type_str) if patron_type_str else UserRole.PATRON
         except ValueError:
