@@ -163,6 +163,22 @@ export default function MoreOverflow({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasResizeObserver, items.length])
 
+  // Defense in depth for `inert`: walk the measurement subtree and force
+  // tabIndex=-1 on every focusable descendant. Modern browsers honor `inert`
+  // (Chrome 102+, Safari 15.5+, FF 112+), but Lighthouse's `aria-hidden-focus`
+  // audit historically still flags descendants unless the focus attribute is
+  // set explicitly. Re-runs whenever items change (NavDropdowns re-render).
+  useEffect(() => {
+    const node = measureRef.current
+    if (!node) return
+    const focusables = node.querySelectorAll<HTMLElement>(
+      'a, button, input, select, textarea, [tabindex]'
+    )
+    focusables.forEach(el => {
+      el.setAttribute('tabindex', '-1')
+    })
+  }, [items])
+
   // Fallback when ResizeObserver is unavailable: keep prior breakpoint behavior.
   // At >= xl, render everything inline; below, collapse everything into More.
   const effectiveVisibleCount = hasResizeObserver ? visibleCount : isXl ? items.length : 0
@@ -181,10 +197,14 @@ export default function MoreOverflow({
     // instantaneous swap, never an animation. NavDropdown internals already
     // gate their own motion behind motion-safe:.
     <div ref={containerRef} className="relative flex items-center gap-1 xl:gap-1.5 flex-1 min-w-0">
-      {/* Off-screen measurement row: renders every group so we can read widths. */}
+      {/* Off-screen measurement row: renders every group so we can read widths.
+          aria-hidden hides from AT; inert + tabIndex=-1 walk removes descendants
+          from the focus order (a11y: aria-hidden-focus, WCAG 4.1.2). */}
       <div
         ref={measureRef}
         aria-hidden="true"
+        // @ts-expect-error inert is a valid HTML attribute; not in React 18 types
+        inert=""
         className="absolute -top-[9999px] left-0 flex items-center gap-1 xl:gap-1.5 pointer-events-none"
       >
         {items.map(group => (
