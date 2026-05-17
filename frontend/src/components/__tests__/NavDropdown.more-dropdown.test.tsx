@@ -95,13 +95,21 @@ describe('NavDropdown as "More" mega-menu', () => {
     expect(screen.getByRole('link', { name: /Ask a Librarian/ })).toBeInTheDocument()
   })
 
-  it('groups items under their section heading for screen readers', async () => {
+  it('renders each section heading as a real <h3> and labels its list', async () => {
     const { user } = renderMore()
     await user.click(screen.getByRole('button', { name: /more/i }))
 
-    // Each section becomes a role=group with the heading as aria-label.
-    const visitGroup = screen.getByRole('group', { name: 'Visit' })
-    expect(within(visitGroup).getByRole('link', { name: /Hours & Locations/ })).toBeInTheDocument()
+    // WCAG 1.3.1 / 2.4.6: real heading elements, not styled spans.
+    const headings = screen.getAllByRole('heading', { level: 3 })
+    const headingText = headings.map((h) => h.textContent)
+    expect(headingText).toEqual(expect.arrayContaining(['Library services', 'Visit', 'Ask a Librarian']))
+
+    // The list for each section is labelled by that heading (aria-labelledby
+    // points at the h3's id), so AT users hear "Visit, list" then the items.
+    const visitHeading = headings.find((h) => h.textContent === 'Visit')!
+    const visitList = document.querySelector(`ul[aria-labelledby="${visitHeading.id}"]`)
+    expect(visitList).not.toBeNull()
+    expect(within(visitList as HTMLElement).getByRole('link', { name: /Hours & Locations/ })).toBeInTheDocument()
   })
 
   it('closes on Escape and returns focus to the trigger', async () => {
@@ -117,6 +125,29 @@ describe('NavDropdown as "More" mega-menu', () => {
     expect(trigger).toHaveFocus()
     // Items must not be tab-reachable after close.
     expect(screen.queryByRole('link', { name: 'Get a Library Card' })).not.toBeInTheDocument()
+  })
+
+  it('threads aria-keyshortcuts onto items that declare a shortcut', async () => {
+    const isActive = vi.fn(() => false)
+    const sectionsWithShortcut = [
+      {
+        heading: 'Library services',
+        items: [
+          { to: '/get-started', label: 'Get a Library Card', icon: BookOpen, shortcut: 'g c' },
+          { to: '/home-delivery', label: 'Home Delivery', icon: BookOpen },
+        ],
+      },
+    ]
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter>
+        <NavDropdown label="More" icon={MoreHorizontal} sections={sectionsWithShortcut} isActive={isActive} />
+      </MemoryRouter>,
+    )
+    await user.click(screen.getByRole('button', { name: /more/i }))
+    expect(screen.getByRole('link', { name: /Get a Library Card/ })).toHaveAttribute('aria-keyshortcuts', 'g c')
+    // Items without a shortcut must NOT emit the attribute.
+    expect(screen.getByRole('link', { name: /Home Delivery/ })).not.toHaveAttribute('aria-keyshortcuts')
   })
 
   it('toggles closed on a second trigger click', async () => {

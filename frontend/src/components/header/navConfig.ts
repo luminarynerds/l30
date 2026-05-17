@@ -50,6 +50,17 @@ export interface NavItem {
   label: string
   icon: IconComponent
   description?: string
+  /**
+   * Optional W3C aria-keyshortcuts value (space-separated keys per spec,
+   * e.g. `"g c"`). Announced by screen readers; does NOT bind the shortcut
+   * — the keydown handler in Layout.tsx remains the binding owner.
+   *
+   * Currently unused at the call site: the existing `g`-prefix chords
+   * (`g c/h/p/r`) target `/staff/*` routes which are not yet part of the
+   * patron nav config. Threaded through the render layer so populating
+   * future items is a one-line change.
+   */
+  shortcut?: string
 }
 
 export interface NavSection {

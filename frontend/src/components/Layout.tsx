@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import * as Sentry from "@/lib/sentry-lazy"
-import { useState, useMemo, useCallback, useEffect, useRef, memo, Component, type ReactNode, type ErrorInfo } from 'react'
+import { useState, useMemo, useCallback, useEffect, useRef, useId, memo, Component, type ReactNode, type ErrorInfo } from 'react'
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom'
 import { BookOpen, Calendar, User, Briefcase, MessageCircle, Compass, CreditCard, Sparkles, Search, MapPin, HelpCircle } from 'lucide-react'
 import { useBranding } from '../contexts/BrandingContext'
@@ -13,6 +13,7 @@ import { useEssentialsMode } from '../contexts/EssentialsModeContext'
 import { useTranslation } from '../i18n/I18nContext'
 import { useAccessibility } from '../features/accessibility/hooks/useAccessibility'
 import { useStickyHeader } from '../hooks/useStickyHeader'
+import { useFocusTrap } from '../hooks/useFocusTrap'
 import AuthModals from './AuthModals'
 import MobileMoreMenu from './MobileMoreMenu'
 import NavDropdown from './NavDropdown'
@@ -53,12 +54,15 @@ const NavLink = memo(function NavLink({
   to,
   isActive,
   icon: Icon,
-  children
+  children,
+  shortcut,
 }: {
   to: string
   isActive: boolean
   icon: React.ElementType
   children: React.ReactNode
+  /** Optional W3C aria-keyshortcuts value (announce-only; bindings live in Layout). */
+  shortcut?: string
 }) {
   return (
     <Link
@@ -68,15 +72,80 @@ const NavLink = memo(function NavLink({
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose',
         isActive
           ? 'nav-active bg-lsc-rose/10 dark:bg-earth-800/20 text-lsc-rose dark:text-lsc-rose-light font-bold'
-          : 'text-[#4D4D4A] dark:text-[#A8A8A2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/15 hover:text-[#111111] dark:hover:text-[#F5F5F0]'
+          : 'text-[#3A3A37] dark:text-[#B8B8B2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/15 hover:text-[#111111] dark:hover:text-[#F5F5F0]'
       )}
       aria-current={isActive ? 'page' : undefined}
+      aria-keyshortcuts={shortcut || undefined}
     >
       <Icon aria-hidden="true" className="w-5 h-5 hidden 2xl:block" />
       {children}
     </Link>
   )
 })
+
+/**
+ * Staff keyboard-shortcut help dialog. Extracted into its own component so
+ * `useFocusTrap` can mount/unmount with the dialog and `previousActiveElement`
+ * captures the trigger before the ref attaches.
+ *
+ * Accessibility contract:
+ *  - role="dialog" + aria-modal="true"
+ *  - aria-labelledby points at the <h2> (no aria-label collision)
+ *  - Focus trapped within panel via useFocusTrap (Tab/Shift-Tab wrap)
+ *  - Escape closes (handled by useFocusTrap.onEscape)
+ *  - On unmount, focus restores to the element that opened the dialog
+ */
+export function ShortcutHelpDialog({ onClose }: { onClose: () => void }): React.ReactElement {
+  const headingId = useId()
+  const focusTrapRef = useFocusTrap<HTMLDivElement>({
+    isActive: true,
+    initialFocus: true,
+    restoreFocus: true,
+    onEscape: onClose,
+  })
+  return (
+    <div
+      className="fixed inset-0 bg-black/50 z-[100] flex items-center justify-center motion-safe:animate-fade-in"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={headingId}
+    >
+      <div
+        ref={focusTrapRef}
+        className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 max-w-md w-full mx-4 p-6"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <h2 id={headingId} className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">Keyboard Shortcuts</h2>
+        <dl className="space-y-2 text-sm">
+          {[
+            ['⌘K / Ctrl+K', 'Open command palette'],
+            ['g c', 'Go to Circulation'],
+            ['g h', 'Go to Holds Shelf'],
+            ['g p', 'Go to Patrons'],
+            ['g r', 'Go to Book Drop'],
+            ['?', 'Toggle this help'],
+            ['Esc', 'Close dialogs'],
+          ].map(([keys, desc]) => (
+            <div key={keys} className="flex items-center justify-between gap-3 py-1">
+              <span className="text-lsc-dark/80 dark:text-lsc-cream/80">{desc}</span>
+              <kbd className="px-2 py-1 text-xs font-mono bg-lsc-cream dark:bg-earth-900 rounded border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream">{keys}</kbd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-4 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+          Shortcuts skip when focus is in an input field.
+        </p>
+        <button
+          onClick={onClose}
+          className="mt-4 w-full px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors"
+        >
+          Close
+        </button>
+      </div>
+    </div>
+  )
+}
 
 interface LayoutProps {
   /**
@@ -616,45 +685,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
 
       {/* Staff keyboard shortcut help overlay (?) */}
       {shortcutHelpOpen && isStaffUser && (
-        <div
-          className="fixed inset-0 bg-black/50 z-[100] flex items-center justify-center motion-safe:animate-fade-in"
-          onClick={() => setShortcutHelpOpen(false)}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Keyboard shortcuts"
-        >
-          <div
-            className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 max-w-md w-full mx-4 p-6"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">Keyboard Shortcuts</h2>
-            <dl className="space-y-2 text-sm">
-              {[
-                ['⌘K / Ctrl+K', 'Open command palette'],
-                ['g c', 'Go to Circulation'],
-                ['g h', 'Go to Holds Shelf'],
-                ['g p', 'Go to Patrons'],
-                ['g r', 'Go to Book Drop'],
-                ['?', 'Toggle this help'],
-                ['Esc', 'Close dialogs'],
-              ].map(([keys, desc]) => (
-                <div key={keys} className="flex items-center justify-between gap-3 py-1">
-                  <span className="text-lsc-dark/80 dark:text-lsc-cream/80">{desc}</span>
-                  <kbd className="px-2 py-1 text-xs font-mono bg-lsc-cream dark:bg-earth-900 rounded border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream">{keys}</kbd>
-                </div>
-              ))}
-            </dl>
-            <p className="mt-4 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
-              Shortcuts skip when focus is in an input field.
-            </p>
-            <button
-              onClick={() => setShortcutHelpOpen(false)}
-              className="mt-4 w-full px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors"
-            >
-              Close
-            </button>
-          </div>
-        </div>
+        <ShortcutHelpDialog onClose={() => setShortcutHelpOpen(false)} />
       )}
     </div>
   )

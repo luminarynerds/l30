@@ -16,6 +16,8 @@ interface NavItem {
   icon: IconComponent
   description?: string
   exact?: boolean
+  /** W3C aria-keyshortcuts value, e.g. "g c" (announce-only; binding lives in Layout.tsx). */
+  shortcut?: string
 }
 
 interface NavSection {
@@ -244,6 +246,7 @@ export default function NavDropdown({
               : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/5 dark:hover:bg-lsc-rose/10'
           )}
           aria-current={isActive(item.to, item.exact) ? 'page' : undefined}
+          aria-keyshortcuts={item.shortcut || undefined}
           onClick={handleItemClick}
         >
           <ItemIcon aria-hidden="true" className="w-5 h-5 flex-shrink-0 mt-0.5" />
@@ -261,18 +264,24 @@ export default function NavDropdown({
   }
 
   const renderSections = () =>
-    sections!.map((section) => (
-      <div key={section.heading} className="py-2">
-        <div className="px-4 pb-1">
-          <span className="text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
-            {section.heading}
-          </span>
+    sections!.map((section, idx) => {
+      const headingId = `${panelId}-section-${idx}-heading`
+      return (
+        <div key={section.heading} className="py-2">
+          <div className="px-4 pb-1">
+            <h3
+              id={headingId}
+              className="m-0 text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70"
+            >
+              {section.heading}
+            </h3>
+          </div>
+          <ul aria-labelledby={headingId}>
+            {section.items.map((item) => renderItem(item))}
+          </ul>
         </div>
-        <ul role="group" aria-label={section.heading}>
-          {section.items.map((item) => renderItem(item))}
-        </ul>
-      </div>
-    ))
+      )
+    })
 
   return (
     <div ref={dropdownRef} className="relative" onKeyDown={handleKeyDown}>
@@ -286,7 +295,7 @@ export default function NavDropdown({
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose',
           hasActiveChild
             ? 'nav-active bg-lsc-rose/10 dark:bg-earth-800/20 text-lsc-rose dark:text-lsc-rose-light font-bold'
-            : 'text-[#4D4D4A] dark:text-[#A8A8A2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/15 hover:text-[#111111] dark:hover:text-[#F5F5F0]'
+            : 'text-[#3A3A37] dark:text-[#B8B8B2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/15 hover:text-[#111111] dark:hover:text-[#F5F5F0]'
         )}
         aria-expanded={isOpen}
         aria-controls={panelId}
@@ -296,8 +305,9 @@ export default function NavDropdown({
         {label}
         <ChevronDown
           aria-hidden="true"
+          strokeWidth={2.5}
           className={clsx(
-            'w-3.5 h-3.5',
+            'w-3.5 h-3.5 text-[#3A3A37] dark:text-[#B8B8B2]',
             'motion-safe:transition-transform motion-safe:duration-200',
             isOpen && 'rotate-180'
           )}
