@@ -54,12 +54,15 @@ const NavLink = memo(function NavLink({
   to,
   isActive,
   icon: Icon,
-  children
+  children,
+  shortcut,
 }: {
   to: string
   isActive: boolean
   icon: React.ElementType
   children: React.ReactNode
+  /** Optional W3C aria-keyshortcuts value (announce-only; bindings live in Layout). */
+  shortcut?: string
 }) {
   return (
     <Link
@@ -72,6 +75,7 @@ const NavLink = memo(function NavLink({
           : 'text-[#3A3A37] dark:text-[#B8B8B2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/15 hover:text-[#111111] dark:hover:text-[#F5F5F0]'
       )}
       aria-current={isActive ? 'page' : undefined}
+      aria-keyshortcuts={shortcut || undefined}
     >
       <Icon aria-hidden="true" className="w-5 h-5 hidden 2xl:block" />
       {children}
