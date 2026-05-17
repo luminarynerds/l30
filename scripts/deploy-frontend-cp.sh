@@ -67,4 +67,34 @@ docker exec "$CONTAINER" sh -ec '
 echo "Reloading nginx in $CONTAINER"
 docker exec "$CONTAINER" nginx -s reload
 
+# Verify with Accept-Encoding: br -- plain curl gets the uncompressed file
+# (which is usually fresh after docker cp) and lies. Real browsers always
+# negotiate br, so if the .br on disk is stale we won't notice without
+# explicitly asking for it. See feedback_l30_stale_compressed_index.md.
+echo "Verifying brotli response against expected last-modified..."
+EXPECTED=$(stat -c "%Y" "$DIST/index.html")
+ACTUAL_LAST_MOD=$(curl -sI -H "Accept-Encoding: br" https://l30.org/ \
+    | awk -F': ' 'tolower($1) == "last-modified" {print $2}' \
+    | tr -d "\r")
+ACTUAL_ENC=$(curl -sI -H "Accept-Encoding: br" https://l30.org/ \
+    | awk -F': ' 'tolower($1) == "content-encoding" {print $2}' \
+    | tr -d "\r")
+EXPECTED_ISO=$(date -u -d "@$EXPECTED" +"%Y-%m-%dT%H:%M:%SZ")
+ACTUAL_TS=$(date -u -d "$ACTUAL_LAST_MOD" +%s 2>/dev/null || echo 0)
+if [ "$ACTUAL_ENC" != "br" ]; then
+    echo "  WARN: brotli not negotiated (content-encoding=$ACTUAL_ENC); brotli_static may have failed silently" >&2
+    exit 2
+fi
+DELTA=$(( EXPECTED - ACTUAL_TS ))
+ABS_DELTA=${DELTA#-}
+if [ "$ABS_DELTA" -gt 120 ]; then
+    echo "  FAIL: served brotli is stale" >&2
+    echo "    expected: $EXPECTED_ISO (dist/index.html mtime)" >&2
+    echo "    actual:   $ACTUAL_LAST_MOD (Last-Modified header)" >&2
+    echo "    delta:    ${DELTA}s -- stale .br/.gz still on disk somewhere" >&2
+    exit 3
+fi
+echo "  OK: serving last-modified=$ACTUAL_LAST_MOD (delta ${DELTA}s within tolerance)"
+echo "Done."
+
 echo "Done."
