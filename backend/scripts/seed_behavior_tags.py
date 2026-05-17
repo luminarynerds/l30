@@ -2,13 +2,17 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Seed the behavior_tags vocabulary.
 
-Idempotent: re-running upserts by slug.
+Idempotent for additions and edits: re-running upserts by slug (label,
+category, sort_order are refreshed). Deactivation and removal are NOT
+handled here — to retire a slug, flip active=False directly in the DB or
+add a separate retirement script.
 """
 import asyncio
 from sqlalchemy import select
 from app.core.database import async_session_maker
 from app.models.acquisition_rationale import BehaviorTag
 
+# Each row: (slug, label, category, sort_order)
 SEED = [
     # life_stage
     ('new_parent', 'New parent', 'life_stage', 10),

@@ -3,6 +3,7 @@
 """Tests for BehaviorTag model."""
 import pytest
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.acquisition_rationale import BehaviorTag
@@ -35,7 +36,7 @@ async def test_behavior_tag_slug_unique(test_db: AsyncSession):
     await test_db.flush()
     test_db.add(BehaviorTag(slug='dup', label='B', category='x'))
     try:
-        with pytest.raises(Exception):
+        with pytest.raises(IntegrityError):
             await test_db.flush()
     finally:
         await test_db.rollback()
