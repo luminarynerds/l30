@@ -290,6 +290,7 @@ export default function NavDropdown({
         )}
         aria-expanded={isOpen}
         aria-controls={panelId}
+        aria-haspopup="true"
       >
         <Icon aria-hidden="true" className="w-5 h-5" />
         {label}
