@@ -107,6 +107,7 @@ from .embedding_jobs import backfill_catalog_embeddings
 from .community_metrics_jobs import generate_community_metrics_snapshots
 from .indie_lending_jobs import expire_overdue_indie_borrows, send_indie_due_soon_notifications
 from .edi_jobs import poll_edi_inbound_messages, process_edi_retries
+from .saved_search_jobs import run_saved_search_notifier
 from ..update_checker import run_scheduled_check
 
 settings = get_settings()
@@ -408,6 +409,17 @@ def init_scheduler() -> None:
         CronTrigger(hour=9, minute=0),
         id="smart_automated_communications",
         name="Smart Automated Patron Communications",
+        replace_existing=True,
+        misfire_grace_time=3600,
+    )
+
+    # Saved-search new-arrival alerts at 6 AM (before staff arrive so
+    # patron inboxes are warm by the morning catalog review)
+    scheduler.add_job(
+        run_saved_search_notifier,
+        CronTrigger(hour=6, minute=0),
+        id="saved_search_new_arrival_notifier",
+        name="Saved Search New-Arrival Notifier",
         replace_existing=True,
         misfire_grace_time=3600,
     )

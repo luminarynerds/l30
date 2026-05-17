@@ -119,6 +119,9 @@ class PatronNotificationCategory(str, Enum):
     # Reference chat
     REFERENCE_CHAT_REPLY = "reference_chat_reply"
 
+    # Catalog saved-search new-arrival alerts (PR #611 backend + this PR notifier)
+    CATALOG_SAVED_SEARCH_MATCH = "catalog_saved_search_match"
+
 
 class Notification(Base):
     """General notification model for internal notification tracking"""
