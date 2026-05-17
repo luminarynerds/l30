@@ -226,7 +226,7 @@ async def send_email(
             if attachments:
                 payload["attachments"] = attachments
             if categories:
-                payload["tags"] = [{"name": "category", "value": c} for c in categories[:5]]
+                payload["tags"] = [{"name": c, "value": "1"} for c in categories[:5]]
 
             api_url = "https://api.resend.com/emails"
             auth_header = f"Bearer {_api_key}"
