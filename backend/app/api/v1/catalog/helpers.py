@@ -22,6 +22,7 @@ from ....models.bibframe import BibframeWork
 from ....models.catalog import CatalogImage, CatalogItem, ItemStatus, ItemType, CatalogingStatus, SensitivityLevel
 from ....models.subject import CatalogItemSubject, Subject
 from ....models.user import User, UserRole
+from ..dependencies import is_staff_or_admin
 from ....schemas.catalog import (
     CatalogItemResponse,
     DuplicateCandidate,
@@ -349,7 +350,7 @@ async def _execute_catalog_search(
         query = query.where(CatalogItem.cataloging_status == cataloging_status)
         count_query = count_query.where(CatalogItem.cataloging_status == cataloging_status)
     else:
-        if not current_user or current_user.role not in [UserRole.STAFF, UserRole.ADMIN]:
+        if not (current_user is not None and is_staff_or_admin(current_user)):
             query = query.where(CatalogItem.cataloging_status == CatalogingStatus.CATALOGED)
             count_query = count_query.where(CatalogItem.cataloging_status == CatalogingStatus.CATALOGED)
 
