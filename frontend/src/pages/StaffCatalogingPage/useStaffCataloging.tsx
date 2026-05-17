@@ -16,6 +16,7 @@ import { CATALOGING_DRAFT_KEY, emptyForm, type FormData } from "./constants"
 import { t } from '@/i18n'
 import { useOptimisticLock } from '../../hooks/useOptimisticLock'
 import { getCatalogItem } from '../../api/catalog-api'
+import { getRationale } from '../../api/acquisitionRationale'
 
 export function useStaffCataloging() {
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
@@ -33,6 +34,7 @@ export function useStaffCataloging() {
   const [editingItem, setEditingItem] = useState<CatalogItem | null>(null)
   const [formData, setFormData] = useState<FormData>(emptyForm)
   const [isSaving, setIsSaving] = useState(false)
+  const [hasRationale, setHasRationale] = useState<boolean>(false)
 
   // Optimistic locking for concurrent edit detection
   const optimisticLock = useOptimisticLock("catalog", editingItem?.id ?? null, editingItem?.updated_at ?? null)
@@ -352,6 +354,7 @@ export function useStaffCataloging() {
       brand: item.brand || "", model_number: item.model_number || "", dimensions: item.dimensions || "",
       material: item.material || "", kit_contents: item.kit_contents || "",
       lexile_measure: (item as unknown as Record<string, unknown>).lexile_measure as string || "",
+      cataloging_status: (item as unknown as Record<string, unknown>).cataloging_status as string || "",
     })
     setEditingItem(item)
     setCatalogImages(item.images || [])
@@ -359,6 +362,8 @@ export function useStaffCataloging() {
     setDuplicates([])
     setShowDuplicateWarning(false)
     setShowAddForm(true)
+    setHasRationale(false)
+    getRationale(item.id).then(r => setHasRationale(r !== null)).catch(() => setHasRationale(false))
   }
 
   const reloadEditingItem = useCallback(async () => {
@@ -416,6 +421,10 @@ export function useStaffCataloging() {
       toast.error(t('toast.acquisition.titleIsRequired'))
       return
     }
+    if (editingItem && formData.cataloging_status === 'cataloged' && !hasRationale) {
+      toast.error(t('acquisitionRationale.requiredBeforeCataloged'))
+      return
+    }
 
     if (duplicates.length > 0 && !showDuplicateWarning) {
       setShowDuplicateWarning(true)
@@ -466,6 +475,7 @@ export function useStaffCataloging() {
       if (formData.material.trim()) payload.material = formData.material.trim()
       if (formData.kit_contents.trim()) payload.kit_contents = formData.kit_contents.trim()
       if (formData.lexile_measure?.trim()) payload.lexile_measure = formData.lexile_measure.trim()
+      if (formData.cataloging_status?.trim()) payload.cataloging_status = formData.cataloging_status.trim()
 
       if (editingItem) {
         await updateCatalogItem(token, editingItem.id, payload)
@@ -578,6 +588,8 @@ export function useStaffCataloging() {
     openAddForm,
     openEditForm,
     closeForm,
+    hasRationale,
+    setHasRationale,
 
     // Delete
     deleteConfirm,

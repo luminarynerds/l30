@@ -4902,7 +4902,11 @@
     "noCandidates": "No matching signal records found",
     "clearSignal": "Clear signal link",
     "selectOption": "--",
-    "errorPrefix": "Error: {{message}}"
+    "errorPrefix": "Error: {{message}}",
+    "requiredBeforeCataloged": "Acquisition rationale required before marking cataloged",
+    "backfillTitle": "Items missing acquisition rationale",
+    "itemsMissing": "{{count}} items have no rationale",
+    "itemLink": "Item #{{id}}"
   },
   "acquisitionVendors": {
     "failedToCreateVendor": "Failed to create vendor",
