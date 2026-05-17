@@ -31,8 +31,11 @@ function setApiBaseFromUrl(url) {
  * sensitive data from persisting in browser storage after logout.
  */
 
-// Cache version - increment to force cache refresh
-const CACHE_VERSION = 'v1.2.0';
+// Cache version - increment to force cache refresh.
+// Bumped to v1.3.0 alongside the navigation-network-first fix so users
+// stuck with old v1.2.0 caches (which served stale HTML cache-first) get
+// a clean slate on next visit. Future: auto-bump from build-time git SHA.
+const CACHE_VERSION = 'v1.3.0';
 
 // Cache names
 const STATIC_CACHE = `lsc-static-${CACHE_VERSION}`;
@@ -208,6 +211,15 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Navigation requests (typed URLs, clicked links, address-bar navigation)
+  // MUST use network-first, otherwise users see stale HTML referencing dead
+  // chunk hashes after every deploy. The cached app shell is the offline
+  // fallback only. See issue #646.
+  if (isNavigationRequest(request)) {
+    event.respondWith(networkFirstNavigationStrategy(request));
+    return;
+  }
+
   // Handle different request types
   if (isStaticAsset(url)) {
     event.respondWith(cacheFirstStrategy(request, STATIC_CACHE));
@@ -320,16 +332,27 @@ function shouldNotCacheResponse(response) {
 }
 
 /**
+ * Check if the request is a navigation (the browser asking for a document).
+ * Catches typed URLs, clicked links, and refreshes — anything where the
+ * user expects the latest HTML, not whatever happened to be cached.
+ */
+function isNavigationRequest(request) {
+  return request.mode === 'navigate' || request.destination === 'document';
+}
+
+/**
  * Check if the request is for a static asset
  */
 function isStaticAsset(url) {
-  const staticExtensions = ['.js', '.css', '.html', '.png', '.jpg', '.jpeg', '.gif', '.svg', '.ico', '.webp'];
+  const staticExtensions = ['.js', '.css', '.png', '.jpg', '.jpeg', '.gif', '.svg', '.ico', '.webp'];
   const pathname = url.pathname;
 
   // Check for Vite/bundled assets
   if (pathname.startsWith('/assets/')) return true;
 
   // Check file extensions
+  // Excludes .html on purpose: HTML is served via the navigation handler
+  // (network-first), never cache-first.
   return staticExtensions.some((ext) => pathname.endsWith(ext));
 }
 
@@ -435,6 +458,33 @@ async function cacheFirstStrategy(request, cacheName) {
  * SECURITY: Respects Cache-Control headers from the server.
  * If response includes no-store/no-cache, it will not be cached.
  */
+/**
+ * Network-first for navigation: always try network so users see fresh HTML
+ * after a deploy. Cache the response into STATIC_CACHE so the cached app
+ * shell can serve when the network is offline. On network failure, fall
+ * back to the cached HTML or to the offline page.
+ *
+ * Caches the *request* under '/' so any future navigation gets the same
+ * fallback, regardless of URL path -- SPA routing means '/' renders
+ * whatever the user wanted anyway.
+ */
+async function networkFirstNavigationStrategy(request) {
+  try {
+    const networkResponse = await fetch(request);
+    if (networkResponse.ok) {
+      const cache = await caches.open(STATIC_CACHE);
+      // Cache under '/' so the offline fallback works for any client-side route
+      cache.put('/', networkResponse.clone());
+    }
+    return networkResponse;
+  } catch (error) {
+    console.warn('[SW] Network failed for navigation; falling back to cached shell:', error);
+    const cached = (await caches.match('/')) || (await caches.match(request));
+    if (cached) return cached;
+    return createOfflineFallbackResponse();
+  }
+}
+
 async function networkFirstStrategy(request) {
   try {
     const networkResponse = await fetch(request);
