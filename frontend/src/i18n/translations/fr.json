@@ -78,7 +78,8 @@
     "stat67pct": "des recherches dans le catalogue se terminaient sans emprunt",
     "stats": {
       "cardHolders": "Titulaires de carte",
-      "totalItems": "Articles au total"
+      "totalItems": "Articles au total",
+      "checkoutsYear": "Prêts cette année"
     },
     "storyParagraph1": "En 1952, un groupe d'amoureux des livres a mis en commun ses collections personnelles et a ouvert dans une devanture donnée avec 500 livres. Soixante-dix ans plus tard, nous sommes devenus quelque chose qu'ils n'avaient jamais imaginé : un endroit où vous pouvez emprunter un ordinateur portable, consulter un avocat, réparer votre vélo, apprendre à souder, faire vos impôts, imprimer un CV, enregistrer un podcast et, oui, toujours emprunter un livre. Mais nous n'avons jamais perdu l'esprit de cette première bibliothèque de prêt : comprendre, faire fonctionner, aider tout le monde.",
     "storyParagraph2": "Aujourd'hui, nous sommes un salon pour la démocratie, un tremplin pour ceux qui construisent de nouvelles vies, un refuge tranquille pour les esprits qui fonctionnent différemment, et un atelier où les adolescents découvrent de quoi ils sont capables. Nous sommes aussi honnêtes sur ce que nous essayons encore de comprendre.",
@@ -170,7 +171,12 @@
     "roadmapQ2": "Lancement du programme de lecture d'été avec des partenaires locaux",
     "roadmapQ3": "Programmation parascolaire élargie et espace créatif pour ados",
     "roadmapQ4": "Projet d'histoire orale communautaire avec les résidents de longue date",
-    "roadmap2027": "Améliorations d'accessibilité et jardin de lecture extérieur"
+    "roadmap2027": "Améliorations d'accessibilité et jardin de lecture extérieur",
+    "emailContactAriaLabel": "Écrivez-nous",
+    "emailContactFallback": "Écrivez-nous",
+    "locationAccessibilityAccessible": "Entrée accessible, stationnement sur place",
+    "locationHoursDefault": "Voir les horaires de la succursale principale",
+    "locationsIntro": "Nous sommes un réseau multi-succursales. Chaque emplacement a sa propre vocation."
   },
   "aboutUs": {
     "available": "Disponible",
@@ -4616,7 +4622,10 @@
     "americanLibraryAssociationAla": "American Library Association (ALA) -",
     "alaAccreditedProgramsSearchFor": "Programmes accrédités par l'ALA - Recherchez des programmes MLIS près de chez vous",
     "libraryJobBoardsExploreOpportunities": "Sites d'emploi en bibliothéconomie - Explorez les opportunités sur des sites d'emploi professionnels",
-    "informationalInterviewsConnectWithLibrarians": "Entretiens informatifs - Connectez-vous avec des bibliothécaires de votre communauté !"
+    "informationalInterviewsConnectWithLibrarians": "Entretiens informatifs - Connectez-vous avec des bibliothécaires de votre communauté !",
+    "noOpeningsTitle": "Postes ouverts",
+    "noOpeningsBody": "Nous ne recrutons pas activement en ce moment, mais nous sommes toujours intéressés à rencontrer des personnes qui s'investissent pour les bibliothèques. Si vous souhaitez vous présenter ou être considéré pour de futurs postes, écrivez-nous.",
+    "noOpeningsCta": "Présentez-vous"
   },
   "rooms": {
     "title": "Réserver une salle",
@@ -12293,5 +12302,9 @@
       "reactivated": "Partner organization reactivated",
       "reactivateFailed": "Could not reactivate partner organization"
     }
+  },
+  "a11y": {
+    "skipToContent": "Aller au contenu principal",
+    "skipLinks": "Liens de navigation rapide"
   }
 }
