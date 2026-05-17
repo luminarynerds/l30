@@ -35,6 +35,7 @@ export function useStaffCataloging() {
   const [formData, setFormData] = useState<FormData>(emptyForm)
   const [isSaving, setIsSaving] = useState(false)
   const [hasRationale, setHasRationale] = useState<boolean>(false)
+  const [statsRefreshKey, setStatsRefreshKey] = useState(0)
 
   // Optimistic locking for concurrent edit detection
   const optimisticLock = useOptimisticLock("catalog", editingItem?.id ?? null, editingItem?.updated_at ?? null)
@@ -486,6 +487,7 @@ export function useStaffCataloging() {
       }
       closeForm()
       handleSearch(currentPage)
+      setStatsRefreshKey((k) => k + 1)
     } catch (_err) {
       toast.error(_err instanceof Error ? _err.message : t('toast.useStaffCataloging.unableToSavePleaseTry'))
     } finally {
@@ -501,6 +503,7 @@ export function useStaffCataloging() {
       toast.success(t('toast.useStaffCataloging.itemDeleted'))
       setDeleteConfirm(null)
       handleSearch(currentPage)
+      setStatsRefreshKey((k) => k + 1)
     } catch (_err) {
       toast.error(_err instanceof Error ? _err.message : t('toast.useStaffCataloging.unableToDeletePleaseTry'))
     } finally {
@@ -518,6 +521,7 @@ export function useStaffCataloging() {
         : { location: bulkModalValue.trim() }
       const result = await bulkUpdateCatalogItems(token, bulkModal.ids, updatePayload)
       await handleSearch(currentPage)
+      setStatsRefreshKey((k) => k + 1)
       if (result.failure_count === 0) {
         toast.success(t('toast.useStaffCataloging.updatedSuccesscountItems', { successcount: result.success_count }))
       } else {
@@ -564,6 +568,9 @@ export function useStaffCataloging() {
     user,
     token,
     authLoading,
+
+    // Workflow status refresh
+    statsRefreshKey,
 
     // Search
     searchQuery,
