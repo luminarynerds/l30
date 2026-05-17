@@ -95,13 +95,21 @@ describe('NavDropdown as "More" mega-menu', () => {
     expect(screen.getByRole('link', { name: /Ask a Librarian/ })).toBeInTheDocument()
   })
 
-  it('groups items under their section heading for screen readers', async () => {
+  it('renders each section heading as a real <h3> and labels its list', async () => {
     const { user } = renderMore()
     await user.click(screen.getByRole('button', { name: /more/i }))
 
-    // Each section becomes a role=group with the heading as aria-label.
-    const visitGroup = screen.getByRole('group', { name: 'Visit' })
-    expect(within(visitGroup).getByRole('link', { name: /Hours & Locations/ })).toBeInTheDocument()
+    // WCAG 1.3.1 / 2.4.6: real heading elements, not styled spans.
+    const headings = screen.getAllByRole('heading', { level: 3 })
+    const headingText = headings.map((h) => h.textContent)
+    expect(headingText).toEqual(expect.arrayContaining(['Library services', 'Visit', 'Ask a Librarian']))
+
+    // The list for each section is labelled by that heading (aria-labelledby
+    // points at the h3's id), so AT users hear "Visit, list" then the items.
+    const visitHeading = headings.find((h) => h.textContent === 'Visit')!
+    const visitList = document.querySelector(`ul[aria-labelledby="${visitHeading.id}"]`)
+    expect(visitList).not.toBeNull()
+    expect(within(visitList as HTMLElement).getByRole('link', { name: /Hours & Locations/ })).toBeInTheDocument()
   })
 
   it('closes on Escape and returns focus to the trigger', async () => {

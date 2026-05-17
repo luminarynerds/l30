@@ -261,18 +261,24 @@ export default function NavDropdown({
   }
 
   const renderSections = () =>
-    sections!.map((section) => (
-      <div key={section.heading} className="py-2">
-        <div className="px-4 pb-1">
-          <span className="text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
-            {section.heading}
-          </span>
+    sections!.map((section, idx) => {
+      const headingId = `${panelId}-section-${idx}-heading`
+      return (
+        <div key={section.heading} className="py-2">
+          <div className="px-4 pb-1">
+            <h3
+              id={headingId}
+              className="m-0 text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70"
+            >
+              {section.heading}
+            </h3>
+          </div>
+          <ul aria-labelledby={headingId}>
+            {section.items.map((item) => renderItem(item))}
+          </ul>
         </div>
-        <ul role="group" aria-label={section.heading}>
-          {section.items.map((item) => renderItem(item))}
-        </ul>
-      </div>
-    ))
+      )
+    })
 
   return (
     <div ref={dropdownRef} className="relative" onKeyDown={handleKeyDown}>
