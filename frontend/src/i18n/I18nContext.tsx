@@ -130,13 +130,14 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     cardPrefix: branding.card_prefix,
   }
 
-  // Translation function - supports params object or string fallback
-  // Branding values are always available as default interpolation params
+  // Translation function - supports params object or string fallback.
+  // String form passes the fallback as defaultValue so getTranslation can
+  // suppress the Sentry "missing key" warning (caller has accepted the miss).
+  // Branding values are always available as default interpolation params.
   const t = useCallback(
     (key: string, paramsOrFallback?: Record<string, unknown> | string) => {
       if (typeof paramsOrFallback === 'string') {
-        const result = getTranslation(key, language, brandingDefaults)
-        return result === key ? paramsOrFallback : result
+        return getTranslation(key, language, brandingDefaults, paramsOrFallback)
       }
       return getTranslation(key, language, { ...brandingDefaults, ...paramsOrFallback })
     },
