@@ -87,7 +87,7 @@ export default function ComputerLabStatus(): React.ReactElement | null {
             </p>
           )}
           {outOfService > 0 && (
-            <p className="text-sm text-earth-700 dark:text-earth-500">
+            <p className="text-sm text-earth-700 dark:text-earth-300">
               {t('computerLab.outOfService', { count: String(outOfService) })}
             </p>
           )}
