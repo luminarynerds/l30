@@ -189,7 +189,7 @@ function FanShelf({ title, subtitle, items, ariaLabel }: ShelfProps): React.Reac
                     {item.title}
                   </p>
                   {item.author && (
-                    <p className="text-xs italic text-lsc-dark/75 line-clamp-1">
+                    <p className="text-xs italic text-lsc-dark line-clamp-1">
                       {item.author}
                     </p>
                   )}
