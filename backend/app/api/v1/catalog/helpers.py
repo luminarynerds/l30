@@ -637,3 +637,56 @@ async def check_for_duplicates(
     duplicates.sort(key=lambda x: x.match_confidence, reverse=True)
 
     return duplicates[:10]  # Limit to top 10
+
+
+def apply_cataloging_workflow_stamps(
+    payload: dict,
+    existing_item: CatalogItem | None,
+    actor_id: int,
+) -> None:
+    """Auto-stamp cataloged_at/cataloged_by_id when status transitions to cataloged.
+
+    Mutates `payload` in place. Stamps only when the resulting cataloging_status
+    is `cataloged` AND the item does not already carry cataloged_at -- we never
+    re-stamp on subsequent edits and we don't clear stamps when status moves
+    away from cataloged (that's a bigger audit decision than this helper).
+
+    Pass existing_item=None for CREATE, the loaded ORM row for UPDATE. The
+    update path uses model_dump(exclude_unset=True), so the helper has to read
+    the prior status off the row to know the post-write state.
+    """
+    from datetime import datetime, timezone
+
+    resulting_status = payload.get("cataloging_status")
+    if resulting_status is None and existing_item is not None:
+        resulting_status = existing_item.cataloging_status
+
+    if resulting_status != CatalogingStatus.CATALOGED and resulting_status != CatalogingStatus.CATALOGED.value:
+        return
+
+    already_stamped = existing_item is not None and existing_item.cataloged_at is not None
+    if already_stamped:
+        return
+
+    payload.setdefault("cataloged_at", datetime.now(timezone.utc))
+    payload.setdefault("cataloged_by_id", actor_id)
+
+
+def raise_for_barcode_conflict(exc: Exception) -> None:
+    """Translate a unique-constraint violation on barcode into a 409.
+
+    Re-raises the original exception if the IntegrityError is from any other
+    constraint, so unrelated bugs aren't masked as duplicate-barcode errors.
+    """
+    from sqlalchemy.exc import IntegrityError
+
+    if isinstance(exc, IntegrityError):
+        msg = str(getattr(exc, "orig", exc))
+        # PG names the constraint catalog_items_barcode_key; SQLite (tests)
+        # reports `catalog_items.barcode`. Accept either.
+        if "catalog_items_barcode_key" in msg or "catalog_items.barcode" in msg:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Barcode already in use",
+            )
+    raise exc

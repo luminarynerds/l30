@@ -90,7 +90,15 @@ class CatalogItemBase(BaseModel):
 
 
 class CatalogItemCreate(CatalogItemBase):
-    pass
+    # Cataloging workflow fields. The staff "Add Item" form submits barcode +
+    # cataloging_status; the model has had these columns the whole time but
+    # they weren't declared on the create schema, so Pydantic silently dropped
+    # them and every new item persisted as barcode=NULL, status=uncataloged.
+    barcode: str | None = Field(None, max_length=50)
+    cataloging_status: CatalogingStatus = CatalogingStatus.UNCATALOGED
+    call_number: str | None = Field(None, max_length=100)
+    dewey_decimal: str | None = Field(None, max_length=50)
+    lc_classification: str | None = Field(None, max_length=50)
 
 
 class CatalogItemUpdate(BaseModel):
@@ -98,6 +106,12 @@ class CatalogItemUpdate(BaseModel):
     author: str | None = Field(None, max_length=255)
     item_type: ItemType | None = None
     status: ItemStatus | None = None
+    # Cataloging workflow fields -- see CatalogItemCreate note.
+    barcode: str | None = Field(None, max_length=50)
+    cataloging_status: CatalogingStatus | None = None
+    call_number: str | None = Field(None, max_length=100)
+    dewey_decimal: str | None = Field(None, max_length=50)
+    lc_classification: str | None = Field(None, max_length=50)
     isbn: str | None = Field(None, max_length=20)
     publisher: str | None = Field(None, max_length=255)
     publication_year: int | None = None
