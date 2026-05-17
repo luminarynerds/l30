@@ -5,7 +5,7 @@
 import * as Sentry from "@/lib/sentry-lazy"
 import { useState, useMemo, useCallback, useEffect, useRef, memo, Component, type ReactNode, type ErrorInfo } from 'react'
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom'
-import { BookOpen, Calendar, User, Briefcase, MessageCircle, Compass, CreditCard, Scale, ShoppingCart, GraduationCap, Sparkles, Monitor, BookMarked, Feather, Search, Bookmark, Gavel, Laptop, DoorOpen, MapPin, Wrench, Truck, Phone as PhoneIcon, FileText, Bot, BookOpenCheck, ListChecks, Award, MessageCircleQuestion, Users, MoreHorizontal } from 'lucide-react'
+import { BookOpen, Calendar, User, Briefcase, MessageCircle, Compass, CreditCard, Scale, ShoppingCart, GraduationCap, Sparkles, Monitor, BookMarked, Feather, Search, Bookmark, Gavel, Laptop, DoorOpen, MapPin, Wrench, Truck, Phone as PhoneIcon, FileText, Bot, BookOpenCheck, ListChecks, Award, MessageCircleQuestion, Users, MoreHorizontal, HelpCircle } from 'lucide-react'
 import { useBranding } from '../contexts/BrandingContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 import { useAuth } from '../contexts/AuthContext'
@@ -203,6 +203,14 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
           { to: '/tech', label: t('navigation.techSupport'), icon: Laptop, description: t('navigation.techSupportDesc') },
         ],
       },
+      {
+        heading: t('navigation.inTheBuilding', 'In the building'),
+        items: [
+          ...(isFeatureEnabled('board_features_enabled') ? [{ to: '/board/meetings', label: t('navigation.boardAndGovernance'), icon: Gavel, description: t('navigation.boardAndGovernanceDesc') }] : []),
+          { to: '/branches', label: t('navigation.hoursAndLocations'), icon: MapPin, description: t('navigation.hoursAndLocationsDesc') },
+          ...(isFeatureEnabled('makerspace_enabled') ? [{ to: '/makerspace', label: t('navigation.makerspace'), icon: Wrench, description: t('navigation.makerspaceDesc') }] : []),
+        ],
+      },
     ],
     [t, isFeatureEnabled]
   )
@@ -242,24 +250,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
     [exploreSections]
   )
 
-  // 3. "Visit" dropdown - Physical library information
-  const visitSections = useMemo(
-    () => [
-      {
-        heading: t('navigation.visit'),
-        items: [
-          ...(isFeatureEnabled('board_features_enabled') ? [{ to: '/board/meetings', label: t('navigation.boardAndGovernance'), icon: Gavel, description: t('navigation.boardAndGovernanceDesc') }] : []),
-          { to: '/branches', label: t('navigation.hoursAndLocations'), icon: MapPin, description: t('navigation.hoursAndLocationsDesc') },
-          ...(isFeatureEnabled('makerspace_enabled') ? [{ to: '/makerspace', label: t('navigation.makerspace'), icon: Wrench, description: t('navigation.makerspaceDesc') }] : []),
-        ],
-      },
-    ],
-    [t, isFeatureEnabled]
-  )
-  const filteredVisitSections = useMemo(
-    () => visitSections.map(s => ({ ...s, items: s.items.filter(Boolean) })).filter(s => s.items.length > 0),
-    [visitSections]
-  )
+  // 3. "Visit" — folded into Services as "In the building" section (PR B).
 
   // 4. "For Teachers" dropdown - patron-side teacher portal (gated by feature flag + auth)
   // All /teacher/* routes use withFeature('for_teachers_enabled', withAuth(...))
@@ -292,15 +283,8 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
     if (filteredServicesSections.length > 0) sections.push(...filteredServicesSections)
     if (filteredExploreSections.length > 0) sections.push(...filteredExploreSections)
     if (showTeacherNav && teacherSections.length > 0) sections.push(...teacherSections)
-    if (filteredVisitSections.length > 0) sections.push(...filteredVisitSections)
-    if (isFeatureEnabled('front_desk_enabled')) {
-      sections.push({
-        heading: t('navigation.askALibrarian'),
-        items: [{ to: '/ask-librarian', label: t('navigation.askALibrarian'), icon: MessageCircle }],
-      })
-    }
     return sections
-  }, [filteredServicesSections, filteredExploreSections, teacherSections, filteredVisitSections, showTeacherNav, isFeatureEnabled, t])
+  }, [filteredServicesSections, filteredExploreSections, teacherSections, showTeacherNav])
 
   // Track viewport width to drop the lowest-priority mobile tile on tiny phones (<360px).
   const [isTinyPhone, setIsTinyPhone] = useState<boolean>(() =>
@@ -352,10 +336,9 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
       '/staff',
       ...fromSections(filteredServicesSections),
       ...fromSections(filteredExploreSections),
-      ...fromSections(filteredVisitSections),
       ...fromSections(teacherSections),
     ]
-  }, [filteredServicesSections, filteredExploreSections, filteredVisitSections, teacherSections])
+  }, [filteredServicesSections, filteredExploreSections, teacherSections])
 
   const isActive = useCallback(
     (path: string, exact = false): boolean =>
@@ -443,6 +426,11 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
           />
         </PanicErrorBoundary>
       )}
+
+      {/* Status banners — rendered ABOVE the sticky header so they persist
+          when the header collapses on scroll-down (PR B). */}
+      <SystemStatusBanner />
+      <LibraryStatusBanner />
 
       {/* Sticky Header Container */}
       <div
@@ -583,27 +571,8 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                       />
                       )}
 
-                      {/* Visit - Physical library information */}
-                      {filteredVisitSections.length > 0 && (
-                      <NavDropdown
-                        label={t('navigation.visit')}
-                        icon={MapPin}
-                        sections={filteredVisitSections}
-                        isActive={isActive}
-                        align="center"
-                      />
-                      )}
-
-                      {/* Ask a Librarian - gated by front desk */}
-                      {isFeatureEnabled('front_desk_enabled') && (
-                      <NavLink
-                        to="/ask-librarian"
-                        isActive={isActive('/ask-librarian')}
-                        icon={MessageCircle}
-                      >
-                        {t('navigation.askALibrarian')}
-                      </NavLink>
-                      )}
+                      {/* Visit — folded into Services as "In the building" section (PR B). */}
+                      {/* Ask a Librarian — demoted to icon button beside HeaderSearch (PR B). */}
                     </div>
 
                     {/* Staff - conditional, visible at 2xl+ */}
@@ -626,6 +595,18 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
               <div className="hidden lg:flex items-center gap-1.5 shrink-0">
                 {isStaffUser && <HeaderSOSButton variant="desktop" />}
                 <HeaderSearch variant="desktop" />
+
+                {/* Ask a Librarian — icon button (PR B: demoted from inline nav). */}
+                {isFeatureEnabled('front_desk_enabled') && (
+                  <Link
+                    to="/ask-librarian"
+                    aria-label={t('navigation.askALibrarian', 'Ask a librarian')}
+                    title={t('navigation.askALibrarian', 'Ask a librarian')}
+                    className="inline-flex items-center justify-center p-2 rounded-lg text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose-light/10 hover:text-lsc-rose dark:hover:text-lsc-rose-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose motion-safe:transition-colors"
+                  >
+                    <HelpCircle aria-hidden="true" className="w-5 h-5" />
+                  </Link>
+                )}
 
                 <QuietModeToggle showLabel={false} className="!px-2 !py-2 !rounded-lg !border-0" />
 
@@ -665,6 +646,16 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
               <div className="flex lg:hidden items-center gap-1">
                 {isStaffUser && <HeaderSOSButton variant="mobile" />}
                 <HeaderSearch variant="mobile" />
+                {isFeatureEnabled('front_desk_enabled') && (
+                  <Link
+                    to="/ask-librarian"
+                    aria-label={t('navigation.askALibrarian', 'Ask a librarian')}
+                    title={t('navigation.askALibrarian', 'Ask a librarian')}
+                    className="inline-flex items-center justify-center p-2 rounded-lg text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose-light/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose"
+                  >
+                    <HelpCircle aria-hidden="true" className="w-5 h-5" />
+                  </Link>
+                )}
                 <LanguageSwitcher />
                 {isAuthenticated && <NotificationsDropdown variant="mobile" />}
               </div>
@@ -672,12 +663,6 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
           </div>
         </header>
 
-
-        {/* System Status Banner - transparent health display */}
-        <SystemStatusBanner />
-
-        {/* Library Status Banner - shows below header */}
-        <LibraryStatusBanner />
 
         {accessibilitySettings.blinders && (
           <div className="bg-lsc-rose border-t border-b border-lsc-rose/80">
