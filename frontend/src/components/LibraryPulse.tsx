@@ -232,7 +232,7 @@ export default function LibraryPulse({
                 <div className="flex items-center gap-3">
                   <Calendar className="w-4 h-4 text-sage-600" />
                   <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream line-clamp-1">
-                    {event.title} <span className="text-earth-700 font-normal ml-1">{countdown}</span>
+                    {event.title} <span className="text-earth-700 dark:text-earth-300 font-normal ml-1">{countdown}</span>
                   </span>
                 </div>
                 <ArrowRight className="w-4 h-4 text-earth-400 group-hover:text-sage-600 motion-safe:group-hover:translate-x-1 transition-all duration-300" />
