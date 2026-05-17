@@ -83,4 +83,29 @@ describe('translations lazy loader', () => {
       expect(typeof fr).toBe('string')
     }
   })
+
+  it('getTranslation returns defaultValue (not the key) when key is missing and one is provided', async () => {
+    const mod = await import('../i18n/translations')
+    await mod.loadLanguage('en')
+    expect(mod.getTranslation('nope.not.here', 'en', undefined, 'Fallback')).toBe('Fallback')
+  })
+
+  it('getTranslation returns the key when missing and no defaultValue is provided', async () => {
+    const mod = await import('../i18n/translations')
+    await mod.loadLanguage('en')
+    expect(mod.getTranslation('still.not.here', 'en')).toBe('still.not.here')
+  })
+
+  it('standalone t() accepts a string fallback as the second arg', async () => {
+    const mod = await import('../i18n/translations')
+    await mod.loadLanguage('en')
+    expect(mod.t('really.not.here', 'Default Text')).toBe('Default Text')
+  })
+
+  it('standalone t() still accepts a params object as the second arg', async () => {
+    const mod = await import('../i18n/translations')
+    await mod.loadLanguage('en')
+    // Missing key + params object (no defaultValue) -> returns the raw key
+    expect(mod.t('missing.key.with.params', { name: 'Sam' })).toBe('missing.key.with.params')
+  })
 })
