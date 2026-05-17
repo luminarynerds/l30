@@ -337,6 +337,12 @@ class CatalogItem(Base, TimestampMixin):
         order_by="CatalogItemSubject.position",
         passive_deletes=True,
     )
+    acquisition_rationale = relationship(
+        "AcquisitionRationale",
+        back_populates="catalog_item",
+        uselist=False,
+        cascade="all, delete-orphan",
+    )
 
 
 class CatalogImage(Base):

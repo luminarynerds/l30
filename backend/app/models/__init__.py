@@ -1498,3 +1498,10 @@ from .indie_content_preference import IndieContentPreference  # noqa: F401
 from .program_family import ProgramFamilyGroup, ProgramFamilyMember, AgeRange  # noqa: F401
 
 from .reading import EventReadingProgramCredit  # noqa: F401
+
+from .acquisition_rationale import (  # noqa: F401
+    BehaviorTag,
+    AcquisitionRationale,
+    SignalType,
+    WeedingCondition,
+)
