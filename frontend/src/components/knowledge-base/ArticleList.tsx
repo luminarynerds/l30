@@ -37,18 +37,17 @@ export default function ArticleList({ searchQuery }: ArticleListProps) {
     queryKey: ['articles', searchQuery, selectedCategory, selectedType],
     queryFn: async () => {
       if (searchQuery.trim()) {
-        const response = await api.get('/staff-knowledge/articles/search', {
+        const response = await api.get<{ results: Article[] }>('/staff-knowledge/articles/search', {
           params: { q: searchQuery },
         });
-        return response.data.results;
+        return response.results;
       } else {
-        const response = await api.get('/staff-knowledge/articles', {
+        return await api.get<Article[]>('/staff-knowledge/articles', {
           params: {
             category: selectedCategory || undefined,
             content_type: selectedType || undefined,
           },
         });
-        return response.data;
       }
     },
   });

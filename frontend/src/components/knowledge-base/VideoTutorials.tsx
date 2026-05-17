@@ -24,8 +24,7 @@ export default function VideoTutorials() {
   const { data: videos, isLoading } = useQuery({
     queryKey: ['video-tutorials'],
     queryFn: async () => {
-      const response = await api.get('/staff-knowledge/video-tutorials');
-      return response.data as Video[];
+      return await api.get<Video[]>('/staff-knowledge/video-tutorials');
     },
   });
 

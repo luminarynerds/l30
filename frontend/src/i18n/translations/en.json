@@ -5265,7 +5265,8 @@
     },
     "adminPublicRecords": {
       "failedToLoadPublicRecords": "Failed to load public records requests",
-      "nameAndDescriptionAreRequired": "Name and description are required",
+      "nameAndDescriptionAreRequired": "Name, description, and date received are required",
+      "descriptionMinLength": "Description must be at least 10 characters",
       "failedToCreateRequest": "Failed to create request",
       "failedToUpdateStatus": "Failed to update status",
       "filterByRequestStatus": "Filter by request status",

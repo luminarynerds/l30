@@ -50,8 +50,7 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
   const { data: article, isLoading } = useQuery({
     queryKey: ['article', articleId],
     queryFn: async () => {
-      const response = await api.get(`/staff-knowledge/articles/${articleId}`);
-      return response.data as Article;
+      return await api.get<Article>(`/staff-knowledge/articles/${articleId}`);
     },
   });
 

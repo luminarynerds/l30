@@ -43,10 +43,10 @@ export default function QuickAnswers() {
   const { data: results, isLoading } = useQuery({
     queryKey: ['quick-answers', activeQuery],
     queryFn: async () => {
-      const response = await api.get('/staff-knowledge/articles/search', {
+      const response = await api.get<{ results: QuickAnswer[] }>('/staff-knowledge/articles/search', {
         params: { q: activeQuery },
       });
-      return response.data.results as QuickAnswer[];
+      return response.results;
     },
     enabled: activeQuery.length >= 2,
   });
