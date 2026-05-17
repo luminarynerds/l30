@@ -224,25 +224,28 @@ function parseICUMessage(message: string, params: Record<string, unknown> = {}):
 
 /**
  * Get translation for a key
- * @param key - Translation key in dot notation (e.g., 'common.save')
- * @param lang - Language code
- * @param params - Optional parameters for ICU message format
- * @returns Translated string or key if not found
+ *
+ * Contract: Sentry warns ONLY when a user actually sees broken text. When a
+ * defaultValue is provided and the key is missing, the caller has signalled
+ * the miss is tolerable and the user is shielded — no warning. When no
+ * defaultValue is provided and the key is missing, the raw dotted-path leaks
+ * to the UI and Sentry warns so the gap can be fixed.
  */
 export function getTranslation(
   key: string,
   lang: string = 'en',
-  params?: Record<string, unknown>
+  params?: Record<string, unknown>,
+  defaultValue?: string,
 ): string {
   const language = lang as Language
 
   // Get translations for language, fallback to English
   const langTranslations = translations[language] || translations.en
 
-  // If no language is loaded yet (pre-mount window), return the key.
-  // main.tsx awaits loadLanguage() before mounting React, so this only
-  // fires from non-render paths called too early.
-  if (!langTranslations) return key
+  // Pre-mount window: language not loaded yet. main.tsx awaits loadLanguage()
+  // before mounting React, so this only fires from non-render paths called
+  // too early. Use defaultValue if provided rather than leaking the raw key.
+  if (!langTranslations) return defaultValue ?? key
 
   // Get the translation value
   let value = getNestedValue(langTranslations, key)
@@ -252,16 +255,19 @@ export function getTranslation(
     value = getNestedValue(translations.en, key)
   }
 
-  // If still not found, return the key
+  // If still not found: defaultValue if caller provided one (silent), else
+  // leak the key and warn so the missing translation gets noticed.
   if (value === undefined) {
-    Sentry.captureMessage(`Translation missing for key: ${key} (language: ${language})`, 'warning')
-    return key
+    if (defaultValue === undefined) {
+      Sentry.captureMessage(`Translation missing for key: ${key} (language: ${language})`, 'warning')
+    }
+    return defaultValue ?? key
   }
 
-  // If value is not a string, return the key
+  // Value present but not a string — schema bug, always warn.
   if (typeof value !== 'string') {
     Sentry.captureMessage(`Translation value is not a string for key: ${key}`, 'warning')
-    return key
+    return defaultValue ?? key
   }
 
   // Parse ICU message format if params provided
@@ -309,9 +315,18 @@ export function setCurrentLanguage(lang: Language): void {
  * Note: Does not trigger re-renders — use useTranslation() in components
  * where language-change reactivity is needed for rendered text.
  * Safe for toasts, ARIA labels, and event handlers.
+ *
+ * Second arg may be either an ICU params object or a defaultValue string;
+ * the string form mirrors the context t() in I18nContext.
  */
-export function t(key: string, params?: Record<string, unknown>): string {
-  return getTranslation(key, currentLanguage, params)
+export function t(
+  key: string,
+  paramsOrFallback?: Record<string, unknown> | string,
+): string {
+  if (typeof paramsOrFallback === 'string') {
+    return getTranslation(key, currentLanguage, undefined, paramsOrFallback)
+  }
+  return getTranslation(key, currentLanguage, paramsOrFallback)
 }
 
 export default {
