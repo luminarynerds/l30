@@ -124,4 +124,26 @@ describe('ComputerLabStatus', () => {
     expect(await screen.findByText(/computerLab\.wait/)).toBeInTheDocument()
     expect(await screen.findByText(/computerLab\.outOfService/)).toBeInTheDocument()
   })
+
+  it('denominator is full fleet, not in-service count (so out-of-service is not hidden)', async () => {
+    // 7 available + 1 maintenance => headline must read "7 of 8", not "7 of 7"
+    ;(getLabMap as ReturnType<typeof vi.fn>).mockResolvedValue({
+      stations: [
+        station({ status: 'available', computer_number: 'PC-1' }),
+        station({ status: 'available', computer_number: 'PC-2' }),
+        station({ status: 'available', computer_number: 'PC-3' }),
+        station({ status: 'available', computer_number: 'PC-4' }),
+        station({ status: 'available', computer_number: 'KIDS-1' }),
+        station({ status: 'available', computer_number: 'KIDS-2' }),
+        station({ status: 'available', computer_number: 'TEEN-1' }),
+        station({ status: 'maintenance', computer_number: 'ADA-1' }),
+      ],
+      generated_at: new Date().toISOString(),
+    })
+    render(wrap(<ComputerLabStatus />))
+    const headline = await screen.findByText(/computerLab\.available/)
+    expect(headline.textContent).toContain('"free":"7"')
+    expect(headline.textContent).toContain('"total":"8"')
+    expect(await screen.findByText(/computerLab\.outOfService/)).toBeInTheDocument()
+  })
 })

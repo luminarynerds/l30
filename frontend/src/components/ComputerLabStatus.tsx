@@ -33,10 +33,13 @@ export default function ComputerLabStatus(): React.ReactElement | null {
   const summary = useMemo(() => {
     if (!data || data.stations.length === 0) return null
     const inService = data.stations.filter(isCountedActive)
-    const total = inService.length
+    // Denominator is the full fleet so out-of-service machines aren't hidden.
+    // Numerator is what's bookable RIGHT NOW (available, in service).
+    const fleetTotal = data.stations.length
+    const inServiceCount = inService.length
     const free = inService.filter(s => s.status === 'available').length
-    const busy = total - free
-    const outOfService = data.stations.length - total
+    const busy = inServiceCount - free
+    const outOfService = fleetTotal - inServiceCount
     const nextFreeMin = busy === 0
       ? null
       : (() => {
@@ -46,17 +49,17 @@ export default function ComputerLabStatus(): React.ReactElement | null {
             .filter((m): m is number => m !== null)
           return candidates.length ? Math.min(...candidates) : null
         })()
-    return { total, free, busy, nextFreeMin, outOfService }
+    return { fleetTotal, inServiceCount, free, busy, nextFreeMin, outOfService }
   }, [data])
 
   if (isLoading || isError || !summary) return null
 
-  const { total, free, busy, nextFreeMin, outOfService } = summary
+  const { fleetTotal, inServiceCount, free, busy, nextFreeMin, outOfService } = summary
 
   const headline =
-    total === 0
+    inServiceCount === 0
       ? t('computerLab.allOutOfService')
-      : t('computerLab.available', { free: String(free), total: String(total) })
+      : t('computerLab.available', { free: String(free), total: String(fleetTotal) })
   const subtitle =
     nextFreeMin !== null && busy > 0
       ? t('computerLab.wait', { minutes: String(nextFreeMin) })
