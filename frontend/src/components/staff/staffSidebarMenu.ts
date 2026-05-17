@@ -101,6 +101,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
       { label: 'Inventory', path: '/staff/inventory', icon: Package },
       { label: 'Mobile Audit', path: '/staff/inventory/mobile-audit', icon: PackageSearch },
       { label: 'Staff Picks', path: '/staff/picks', icon: ListChecks },
+      { label: 'Home Page', path: '/staff/home-page', icon: Home },
       { label: 'Collection Analytics', path: '/staff/collection-analytics', icon: BarChart3 },
       { label: 'Archival Collections', path: '/staff/admin/archival-collections', icon: Archive },
       { label: 'Mood Categories', path: '/staff/admin/mood-categories', icon: Tag },
