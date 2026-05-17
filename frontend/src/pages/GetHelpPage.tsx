@@ -5,6 +5,7 @@
 import { Link } from "react-router-dom"
 import { useOrganizationFeatures } from "@/contexts/OrganizationFeaturesContext"
 import {
+  BookOpen,
   Bot,
   MessageCircle,
   Monitor,
@@ -34,6 +35,18 @@ export default function GetHelpPage(): React.ReactElement {
   usePageTitle(t('getHelp.pageTitle'))
 
   const helpCards: HelpCard[] = [
+    {
+      title: 'How-to Guides',
+      description: 'Step-by-step visual guides for printing, WiFi, library cards, password reset, and more.',
+      to: '/guides',
+      icon: BookOpen,
+    },
+    {
+      title: 'Knowledge Base',
+      description: 'Searchable answers to common questions about the library, accounts, and services.',
+      to: '/help',
+      icon: HelpCircle,
+    },
     {
       title: t('getHelp.askLibrarian.title'),
       description: t('getHelp.askLibrarian.description'),
