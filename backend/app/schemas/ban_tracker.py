@@ -73,13 +73,26 @@ class BanReportUpdate(BaseModel):
 
 
 class BanReportResponse(BanReportBase):
-    """Schema for ban report responses — includes server-generated fields."""
+    """Schema for ban report responses — includes server-generated fields.
+
+    The three ``rationale_*`` fields are populated by route handlers via
+    the acquisition_rationale lookup and are not stored on the BanReport
+    row. They surface to the admin UI as an anticipated/not-anticipated
+    badge so staff can see at-a-glance whether the rationale on file
+    already named this ban's reason_category as a foreseen challenge.
+    """
     id: int
     catalog_match_id: int | None = None
     matched_at: datetime | None = None
     created_by_id: int | None = None
     created_at: datetime | None = None
     updated_at: datetime | None = None
+
+    # Rationale enrichment (added per-row by handlers; defaults to false /
+    # None when no catalog match exists or no rationale is on file)
+    rationale_present: bool = False
+    rationale_anticipated: bool = False
+    rationale_primary_use_case: str | None = None
 
     class Config:
         from_attributes = True

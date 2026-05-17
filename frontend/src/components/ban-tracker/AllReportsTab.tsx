@@ -6,6 +6,7 @@ import { Loader2, Plus, Search, Send, ShieldAlert, X } from 'lucide-react'
 import { useTranslation } from '@/i18n'
 import { BAN_TYPES, US_STATES_LIST, REASON_CATEGORIES, banTypeBadgeClasses, formatSource, formatDate } from './ban-tracker-data'
 import type { AdminBanReport, BanReportFormData } from './types'
+import { BanReportRationaleViewer } from '@/components/admin/BanReportRationaleViewer'
 
 function FormInput({
   label,
@@ -319,6 +320,9 @@ export function AllReportsTab({
                     Source
                   </th>
                   <th className="text-left px-4 py-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
+                    Rationale
+                  </th>
+                  <th className="text-left px-4 py-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
                     Date Reported
                   </th>
                 </tr>
@@ -362,6 +366,18 @@ export function AllReportsTab({
                         </a>
                       ) : (
                         formatSource(report.source)
+                      )}
+                    </td>
+                    <td className="px-4 py-3">
+                      {report.reason_category ? (
+                        <BanReportRationaleViewer
+                          rationalePresent={report.rationale_present ?? false}
+                          rationaleAnticipated={report.rationale_anticipated ?? false}
+                          primaryUseCase={report.rationale_primary_use_case ?? null}
+                          banCategory={report.reason_category}
+                        />
+                      ) : (
+                        <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40">--</span>
                       )}
                     </td>
                     <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/60 whitespace-nowrap">

@@ -4912,6 +4912,11 @@
     "anticipatedYes": "Yes -- {{reason}} was anticipated and documented at acquisition.",
     "notAnticipated": "Not anticipated -- {{reason}} was not in the documented challenge categories."
   },
+  "banReports": {
+    "noRationale": "No rationale on file",
+    "anticipated": "Defense ready ({{reason}} was anticipated)",
+    "notAnticipated": "Re-evaluate -- {{reason}} not in documented categories"
+  },
   "acquisitionVendors": {
     "failedToCreateVendor": "Failed to create vendor",
     "failedToUpdateVendor": "Failed to update vendor",
