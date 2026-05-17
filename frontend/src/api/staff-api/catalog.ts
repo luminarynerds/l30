@@ -25,6 +25,8 @@ export interface CatalogItemCreate {
   series_name?: string
   series_number?: string
   is_large_print?: boolean
+  cataloging_status?: string
+  lexile_measure?: string
 
   // Multimedia fields - DVD/Blu-ray/Video
   director?: string
