@@ -39,6 +39,7 @@ export default function StaffCatalogingPage(): React.ReactElement {
           <CatalogQueuePanel
             activeStatus={cataloging.catalogingStatusFilter}
             onStatusClick={cataloging.setCatalogingStatusFilter}
+            statsRefreshKey={cataloging.statsRefreshKey}
           />
 
           {/* Search */}

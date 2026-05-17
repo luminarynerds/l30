@@ -515,7 +515,7 @@ async def get_catalog_item_by_barcode(
         raise HTTPException(status_code=404, detail="No item matches that barcode. Please check the number and try again.")
 
     # Check visibility based on user role and item properties
-    if item.cataloging_status == CatalogingStatus.UNCATALOGED and not (
+    if item.cataloging_status != CatalogingStatus.CATALOGED and not (
         current_user is not None and is_staff_or_admin(current_user)
     ):
         raise HTTPException(status_code=404, detail="No item matches that barcode. Please check the number and try again.")
@@ -574,7 +574,7 @@ async def get_catalog_item_by_id(
     item = await _get_catalog_item_with_images(db, item_id)
 
     # Check visibility based on user role and item properties
-    if item.cataloging_status == CatalogingStatus.UNCATALOGED and not (
+    if item.cataloging_status != CatalogingStatus.CATALOGED and not (
         current_user is not None and is_staff_or_admin(current_user)
     ):
         raise HTTPException(status_code=404, detail="We couldn't find that item. It may have been removed from the catalog.")
@@ -886,7 +886,7 @@ async def get_catalog_item(
     item = await _get_catalog_item_with_images(db, item_id)
 
     # Check visibility based on user role and item properties
-    if item.cataloging_status == CatalogingStatus.UNCATALOGED and not (
+    if item.cataloging_status != CatalogingStatus.CATALOGED and not (
         current_user is not None and is_staff_or_admin(current_user)
     ):
         raise HTTPException(status_code=404, detail="We couldn't find that item. It may have been removed from the catalog.")
