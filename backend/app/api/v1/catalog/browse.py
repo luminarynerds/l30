@@ -29,6 +29,7 @@ from ....schemas.catalog import (
     SuggestResponse,
 )
 from ..auth import get_current_user, get_optional_user
+from ..dependencies import is_staff_or_admin
 from .helpers import _escape_ilike, _execute_catalog_search, _get_catalog_item_with_images
 
 logger = logging.getLogger(__name__)
@@ -504,14 +505,18 @@ async def get_catalog_item_by_barcode(
     if cached_result:
         return cached_result
 
-    result = await db.execute(select(CatalogItem).where(CatalogItem.barcode == barcode))
+    result = await db.execute(
+        select(CatalogItem)
+        .options(selectinload(CatalogItem.images))
+        .where(CatalogItem.barcode == barcode)
+    )
     item = result.scalar_one_or_none()
     if not item:
         raise HTTPException(status_code=404, detail="No item matches that barcode. Please check the number and try again.")
 
     # Check visibility based on user role and item properties
-    if item.cataloging_status == CatalogingStatus.UNCATALOGED and (
-        not current_user or current_user.role not in [UserRole.STAFF, UserRole.ADMIN]
+    if item.cataloging_status == CatalogingStatus.UNCATALOGED and not (
+        current_user is not None and is_staff_or_admin(current_user)
     ):
         raise HTTPException(status_code=404, detail="No item matches that barcode. Please check the number and try again.")
 
@@ -530,12 +535,12 @@ async def get_catalog_item_by_barcode(
     # Calculate real availability from copies/checkouts instead of stale status field
     total_copies_q = (
         select(func.count(ItemCopy.id))
-        .where(ItemCopy.catalog_item_id == item_id)
+        .where(ItemCopy.catalog_item_id == item.id)
     )
     active_checkouts_q = (
         select(func.count(Checkout.id))
         .join(ItemCopy, Checkout.item_copy_id == ItemCopy.id)
-        .where(ItemCopy.catalog_item_id == item_id)
+        .where(ItemCopy.catalog_item_id == item.id)
         .where(Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]))
     )
     total_copies = (await db.execute(total_copies_q)).scalar() or 0
@@ -569,8 +574,8 @@ async def get_catalog_item_by_id(
     item = await _get_catalog_item_with_images(db, item_id)
 
     # Check visibility based on user role and item properties
-    if item.cataloging_status == CatalogingStatus.UNCATALOGED and (
-        not current_user or current_user.role not in [UserRole.STAFF, UserRole.ADMIN]
+    if item.cataloging_status == CatalogingStatus.UNCATALOGED and not (
+        current_user is not None and is_staff_or_admin(current_user)
     ):
         raise HTTPException(status_code=404, detail="We couldn't find that item. It may have been removed from the catalog.")
 
@@ -881,8 +886,8 @@ async def get_catalog_item(
     item = await _get_catalog_item_with_images(db, item_id)
 
     # Check visibility based on user role and item properties
-    if item.cataloging_status == CatalogingStatus.UNCATALOGED and (
-        not current_user or current_user.role not in [UserRole.STAFF, UserRole.ADMIN]
+    if item.cataloging_status == CatalogingStatus.UNCATALOGED and not (
+        current_user is not None and is_staff_or_admin(current_user)
     ):
         raise HTTPException(status_code=404, detail="We couldn't find that item. It may have been removed from the catalog.")
 
