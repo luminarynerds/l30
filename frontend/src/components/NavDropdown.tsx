@@ -16,6 +16,8 @@ interface NavItem {
   icon: IconComponent
   description?: string
   exact?: boolean
+  /** W3C aria-keyshortcuts value, e.g. "g c" (announce-only; binding lives in Layout.tsx). */
+  shortcut?: string
 }
 
 interface NavSection {
@@ -244,6 +246,7 @@ export default function NavDropdown({
               : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/5 dark:hover:bg-lsc-rose/10'
           )}
           aria-current={isActive(item.to, item.exact) ? 'page' : undefined}
+          aria-keyshortcuts={item.shortcut || undefined}
           onClick={handleItemClick}
         >
           <ItemIcon aria-hidden="true" className="w-5 h-5 flex-shrink-0 mt-0.5" />

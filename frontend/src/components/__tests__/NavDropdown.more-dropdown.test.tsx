@@ -127,6 +127,29 @@ describe('NavDropdown as "More" mega-menu', () => {
     expect(screen.queryByRole('link', { name: 'Get a Library Card' })).not.toBeInTheDocument()
   })
 
+  it('threads aria-keyshortcuts onto items that declare a shortcut', async () => {
+    const isActive = vi.fn(() => false)
+    const sectionsWithShortcut = [
+      {
+        heading: 'Library services',
+        items: [
+          { to: '/get-started', label: 'Get a Library Card', icon: BookOpen, shortcut: 'g c' },
+          { to: '/home-delivery', label: 'Home Delivery', icon: BookOpen },
+        ],
+      },
+    ]
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter>
+        <NavDropdown label="More" icon={MoreHorizontal} sections={sectionsWithShortcut} isActive={isActive} />
+      </MemoryRouter>,
+    )
+    await user.click(screen.getByRole('button', { name: /more/i }))
+    expect(screen.getByRole('link', { name: /Get a Library Card/ })).toHaveAttribute('aria-keyshortcuts', 'g c')
+    // Items without a shortcut must NOT emit the attribute.
+    expect(screen.getByRole('link', { name: /Home Delivery/ })).not.toHaveAttribute('aria-keyshortcuts')
+  })
+
   it('toggles closed on a second trigger click', async () => {
     const { user } = renderMore()
     const trigger = screen.getByRole('button', { name: /more/i })
