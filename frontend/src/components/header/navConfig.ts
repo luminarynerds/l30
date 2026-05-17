@@ -155,6 +155,7 @@ export function getNavConfig({
         ...(isFeatureEnabled('book_clubs_enabled') ? [{ to: '/book-clubs', label: t('navigation.bookClubs'), icon: BookOpen, description: t('navigation.bookClubsDesc') }] : []),
         ...(isFeatureEnabled('collection_management_enabled') ? [{ to: '/digital', label: t('navigation.digitalResources'), icon: Monitor, description: t('navigation.digitalResourcesDesc') }] : []),
         ...(isFeatureEnabled('collection_management_enabled') ? [{ to: '/discover', label: t('navigation.discover', 'Discover'), icon: Compass, description: t('navigation.discoverDesc', 'Staff picks, new arrivals, and what your neighbors are reading') }] : []),
+        { to: '/picks', label: t('navigation.curatedPicks', 'Curated picks'), icon: Sparkles, description: t('navigation.curatedPicksDesc', 'The newest staff-curated reading recommendations') },
         ...(isFeatureEnabled('reading_programs_enabled') ? [{ to: '/programs', label: t('navigation.readingPrograms'), icon: Bookmark, description: t('navigation.readingProgramsDesc') }] : []),
       ],
     },

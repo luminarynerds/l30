@@ -59,7 +59,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
 
       {/* Editorial hero */}
       <div className="mb-16 motion-safe:animate-hero-fade-up-0">
-        <p className="font-mono text-xs tracking-[0.2em] uppercase text-sage-600 dark:text-lsc-rose-light mb-6 motion-safe:animate-hero-fade-up-0">
+        <p className="font-mono text-xs tracking-[0.2em] uppercase text-sage-600 dark:text-lsc-rose mb-6 motion-safe:animate-hero-fade-up-0">
           {t('home.hero.tagline')}
         </p>
 
@@ -70,7 +70,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
                 const emMatch = /^<em>(.*?<\/em>)$/.exec(segment)
                 if (emMatch?.[1]) {
                   return (
-                    <span key={j} className="text-sage-600 dark:text-lsc-rose-light italic">
+                    <span key={j} className="text-sage-600 dark:text-lsc-rose italic">
                       {emMatch[1].replace(/<\/em>$/, '')}
                     </span>
                   )
@@ -153,9 +153,9 @@ const HeroSection: React.FC<HeroSectionProps> = ({
           <Link
             key={item.label}
             to={item.link}
-            className="inline-flex items-center gap-2 text-sm text-earth-700 hover:text-sage-700 dark:text-earth-300 dark:hover:text-lsc-rose-light no-underline motion-safe:transition-colors duration-300"
+            className="inline-flex items-center gap-2 text-sm text-earth-700 hover:text-sage-700 dark:text-earth-300 dark:hover:text-lsc-rose no-underline motion-safe:transition-colors duration-300"
           >
-            <item.icon className="w-4 h-4 text-sage-600 dark:text-lsc-rose-light" aria-hidden="true" />
+            <item.icon className="w-4 h-4 text-sage-600 dark:text-lsc-rose" aria-hidden="true" />
             <span>{item.label}</span>
             <ArrowRight className="w-3 h-3 motion-safe:transition-all duration-300" aria-hidden="true" />
           </Link>
