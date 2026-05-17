@@ -78,7 +78,8 @@
     "stat67pct": "of catalog searches ended without a checkout",
     "stats": {
       "cardHolders": "Card Holders",
-      "totalItems": "Total Items"
+      "totalItems": "Total Items",
+      "checkoutsYear": "Checkouts This Year"
     },
     "storyParagraph1": "In 1952, a group of book lovers pooled their personal collections and opened in a donated storefront with 500 books. Over seventy years later, we’ve become something they never imagined. You can borrow a laptop, consult a lawyer, fix your bike, learn to weld, get your taxes done, print a resume, record a podcast, and yes, still check out a book. The spirit of that first lending library never went anywhere: figure it out, make it work, help everyone.",
     "storyParagraph2": "Today we’re the place where people come to figure things out. A place where every brain can find what it needs, where teenagers discover what they’re capable of, and where newcomers start building a life. We’re also still figuring some things out ourselves.",
@@ -172,7 +173,12 @@
     "roadmapQ4": "Community oral history project with longtime residents",
     "roadmap2027": "Accessibility improvements and outdoor reading garden",
     "enablePresets": "Turn on a preset in your account settings",
-    "sectionNavLabel": "Page sections"
+    "sectionNavLabel": "Page sections",
+    "emailContactAriaLabel": "Email us",
+    "emailContactFallback": "Email us",
+    "locationAccessibilityAccessible": "Accessible entrance, parking on-site",
+    "locationHoursDefault": "See main branch hours",
+    "locationsIntro": "We're a multi-branch system. Each location has its own focus."
   },
   "aboutUs": {
     "available": "Available",
@@ -4667,7 +4673,10 @@
     "americanLibraryAssociationAla": "American Library Association (ALA) -",
     "alaAccreditedProgramsSearchFor": "ALA-Accredited Programs - Search for MLIS programs near you",
     "libraryJobBoardsExploreOpportunities": "Library Job Boards - Explore opportunities on professional job boards",
-    "informationalInterviewsConnectWithLibrarians": "Informational Interviews - Connect with librarians in your community!"
+    "informationalInterviewsConnectWithLibrarians": "Informational Interviews - Connect with librarians in your community!",
+    "noOpeningsTitle": "Current Openings",
+    "noOpeningsBody": "We're not actively hiring right now, but we're always interested in meeting people who care about libraries. If you want to introduce yourself or be considered for future openings, drop us a line.",
+    "noOpeningsCta": "Introduce Yourself"
   },
   "rooms": {
     "title": "Book a Room",
@@ -12564,5 +12573,9 @@
   "staff_lexile_bulk_submit": "Import",
   "staff_lexile_bulk_result": "{{updated}} updated, {{skipped_invalid}} invalid, {{skipped_no_match}} unmatched",
   "staff_lexile_bulk_error": "Import failed.",
-  "staff_lexile_bulk_link": "Bulk import Lexile"
+  "staff_lexile_bulk_link": "Bulk import Lexile",
+  "a11y": {
+    "skipToContent": "Skip to main content",
+    "skipLinks": "Skip links"
+  }
 }
