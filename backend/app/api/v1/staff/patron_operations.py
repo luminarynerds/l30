@@ -1117,6 +1117,8 @@ async def get_patron_detail(
         library_card=patron.library_card,
         phone=patron.phone,
         address=patron.address,
+        email_verified=patron.email_verified,
+        track_reading_history=patron.track_reading_history,
         created_at=patron.created_at,
         checkouts=checkouts,
         holds=holds,
