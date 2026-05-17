@@ -33,7 +33,7 @@ from ...services.knowledge_retention_service import KnowledgeRetentionService
 from ...services.training_pipeline_service import TrainingPipelineService
 from ...models.patron_training_opt_out import PatronTrainingOptOut
 from ...models.training_example import TrainingExample
-from .dependencies import require_admin, require_staff
+from .dependencies import require_admin, require_patron, require_staff
 
 logger = logging.getLogger(__name__)
 
@@ -341,7 +341,7 @@ class PatronOptOutRequest(BaseModel):
 @router.post("/patron-opt-out")
 async def patron_opt_out(
     payload: PatronOptOutRequest,
-    current_user: User = Depends(require_staff),
+    current_user: User = Depends(require_patron),
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, Any]:
     """Opt the current user out of training data capture."""
@@ -365,7 +365,7 @@ async def patron_opt_out(
 
 @router.post("/patron-opt-in")
 async def patron_opt_in(
-    current_user: User = Depends(require_staff),
+    current_user: User = Depends(require_patron),
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, Any]:
     """Opt back in to training data capture."""
@@ -382,7 +382,7 @@ async def patron_opt_in(
 
 @router.get("/patron-opt-out/status")
 async def patron_opt_out_status(
-    current_user: User = Depends(require_staff),
+    current_user: User = Depends(require_patron),
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, Any]:
     """Check opt-out status."""

@@ -294,8 +294,8 @@ async def chat_with_agent(
     await db.refresh(conversation)
 
 
-    # Capture interaction for knowledge pipeline (enabled — anonymization handles PII)
-    if os.getenv("KNOWLEDGE_PIPELINE_CAPTURE_ENABLED", "true").lower() == "true":
+    # Capture interaction for knowledge pipeline (opt-in; default off pending patron consent)
+    if os.getenv("KNOWLEDGE_PIPELINE_CAPTURE_ENABLED", "false").lower() == "true":
         try:
             pipeline = KnowledgePipelineService()
             await pipeline.ingest_patron_interaction(
