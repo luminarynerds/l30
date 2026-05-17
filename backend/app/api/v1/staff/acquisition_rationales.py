@@ -1,0 +1,143 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""Staff API for acquisition rationale CRUD + signal candidate suggestions.
+
+Route ordering note: literal paths (``/catalog-items/missing-rationale``) are
+registered BEFORE parameterised ones (``/catalog-items/{catalog_item_id}/...``)
+so FastAPI dispatch resolves them first. If a sibling staff router ever owns a
+wildcard ``/catalog-items/{id}`` pattern, this router must be included
+*before* it in registry.py to avoid path shadowing.
+"""
+
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from ....core.database import get_db
+from ....models.acquisition_rationale import BehaviorTag
+from ....models.user import User
+from ....schemas.acquisition_rationale import (
+    AcquisitionRationaleCreate,
+    AcquisitionRationaleRead,
+    AcquisitionRationaleUpdate,
+    BehaviorTagRead,
+)
+from ....services.acquisition_rationale_service import RationaleService
+from ....services.signal_link_service import SignalLinkService
+from ..dependencies import require_staff
+
+router = APIRouter(prefix="/staff", tags=["acquisition-rationale"])
+
+
+@router.get("/behavior-tags")
+async def list_behavior_tags(
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Return all active behavior tags ordered by category and sort_order."""
+    result = await db.execute(
+        select(BehaviorTag)
+        .where(BehaviorTag.active.is_(True))
+        .order_by(BehaviorTag.category, BehaviorTag.sort_order)
+    )
+    rows = result.scalars().all()
+    return {"tags": [BehaviorTagRead.model_validate(r).model_dump() for r in rows]}
+
+
+@router.get("/catalog-items/missing-rationale")
+async def list_missing_rationale_items(
+    limit: int = 50,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Backfill helper: catalog items with no acquisition rationale recorded."""
+    svc = RationaleService(db)
+    ids = await svc.list_missing_rationale_items(limit=limit)
+    return {"catalog_item_ids": ids, "count": len(ids)}
+
+
+@router.get(
+    "/catalog-items/{catalog_item_id}/acquisition-rationale",
+    response_model=AcquisitionRationaleRead,
+)
+async def get_rationale(
+    catalog_item_id: int,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    svc = RationaleService(db)
+    rat = await svc.get_by_catalog_item(catalog_item_id)
+    if rat is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No rationale recorded for this item",
+        )
+    return rat
+
+
+@router.post(
+    "/catalog-items/{catalog_item_id}/acquisition-rationale",
+    response_model=AcquisitionRationaleRead,
+    status_code=status.HTTP_201_CREATED,
+)
+async def create_rationale(
+    catalog_item_id: int,
+    data: AcquisitionRationaleCreate,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    svc = RationaleService(db)
+    existing = await svc.get_by_catalog_item(catalog_item_id)
+    if existing is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Rationale already exists; use PUT to update",
+        )
+    rat = await svc.create(catalog_item_id, staff_user.id, data)
+    await db.commit()
+    await db.refresh(rat)
+    return rat
+
+
+@router.put(
+    "/catalog-items/{catalog_item_id}/acquisition-rationale",
+    response_model=AcquisitionRationaleRead,
+)
+async def update_rationale(
+    catalog_item_id: int,
+    data: AcquisitionRationaleUpdate,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    svc = RationaleService(db)
+    updated = await svc.update(catalog_item_id, data)
+    if updated is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No rationale to update",
+        )
+    await db.commit()
+    await db.refresh(updated)
+    return updated
+
+
+@router.get("/catalog-items/{catalog_item_id}/signal-candidates")
+async def signal_candidates(
+    catalog_item_id: int,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Suggest possible signal source records for the given catalog item."""
+    svc = SignalLinkService(db)
+    candidates = await svc.search_candidates_for_item(catalog_item_id, limit=10)
+    return {
+        "candidates": [
+            {
+                "table_name": c.table_name,
+                "record_id": c.record_id,
+                "summary": c.summary,
+                "matched_on": c.matched_on,
+            }
+            for c in candidates
+        ]
+    }
