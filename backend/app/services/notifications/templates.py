@@ -1035,3 +1035,68 @@ def render_staff_reply_email(
     )
 
     return subject, html_body
+
+
+# =============================================================================
+# Saved Search Email Renderers
+# =============================================================================
+
+
+def render_saved_search_alert_email(
+    *,
+    patron_name: str,
+    search_name: str,
+    items: list,
+    new_count: int,
+    catalog_url: str,
+    library_name: str,
+) -> tuple:
+    """Render the new-arrival alert email for a patron's saved search.
+
+    ``items`` is a bounded list of CatalogItem objects (the notifier
+    caps preview at MAX_PREVIEW_ITEMS). ``new_count`` is the *total*
+    new matches -- the email body shows ``count`` and inlines the
+    first N titles.
+
+    Mirrors the i18n keys ``catalog.savedSearches.notification.subject``
+    and ``catalog.savedSearches.notification.body`` from ``en.json``;
+    this server-side copy is the source of truth for outbound email
+    (the React i18n powers the in-app card).
+    """
+    pn = html.escape(patron_name)
+    sn = html.escape(search_name)
+    cu = html.escape(catalog_url, quote=True)
+    ln = html.escape(library_name)
+
+    subject = f"{new_count} new items match your saved search \"{search_name}\""
+
+    rows = []
+    for item in items:
+        title = html.escape(getattr(item, "title", "") or "(untitled)")
+        author = getattr(item, "author", None)
+        if author:
+            rows.append(
+                f"<li><strong>{title}</strong> "
+                f"<span style=\"color:#666\">by {html.escape(author)}</span></li>"
+            )
+        else:
+            rows.append(f"<li><strong>{title}</strong></li>")
+
+    overflow = ""
+    if new_count > len(items):
+        overflow = (
+            f"<p style=\"color:#666\">"
+            f"...and {new_count - len(items)} more.</p>"
+        )
+
+    html_body = (
+        f"<p>Hi {pn},</p>"
+        f"<p>We added {new_count} new items that match your saved search "
+        f"<strong>{sn}</strong>:</p>"
+        f"<ul>{''.join(rows)}</ul>"
+        f"{overflow}"
+        f"<p><a href=\"{cu}\">View them in your catalog</a></p>"
+        f"<p style=\"color:#888;font-size:12px\">-- {ln}</p>"
+    )
+
+    return subject, html_body
