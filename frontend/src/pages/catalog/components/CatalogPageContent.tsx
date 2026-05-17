@@ -16,6 +16,10 @@ import { useShelfStatusMap } from '@/hooks/useShelfStatusMap'
 import { useJourneyTracker } from '@/hooks/useJourneyTracker'
 import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
 import { useChallengedItemIds } from '@/pages/catalog/hooks/useChallengedItemIds'
+import SaveThisSearchButton from '@/pages/catalog/components/SaveThisSearchButton'
+import SavedSearchesPanel from '@/pages/catalog/components/SavedSearchesPanel'
+import { useAuth } from '@/contexts/AuthContext'
+import { fetchSavedSearch } from '@/pages/catalog/hooks/useSavedSearches'
 import { useEffect, useRef, useState } from 'react'
 
 // Re-export for backward compatibility
@@ -123,6 +127,9 @@ export default function CatalogPage(): React.ReactElement {
     handleDismissQuietBanner,
     handleDidYouMeanClick,
     handlePageChange,
+    applySavedSearch,
+    sortBy,
+    sortDirection,
   } = useCatalogSearch()
 
   const { trackStage } = useJourneyTracker({ journeyType: "search_to_hold" })
@@ -148,6 +155,27 @@ export default function CatalogPage(): React.ReactElement {
 
   const { isFeatureEnabled } = useOrganizationFeatures()
   const challengedItemIds = useChallengedItemIds(isFeatureEnabled('banned_books_tracking_enabled'))
+  const { isAuthenticated } = useAuth()
+  const savedSearchesEnabled = isFeatureEnabled('saved_searches_enabled')
+  const showSavedSearchesUi = savedSearchesEnabled && isAuthenticated
+
+  // "Run" handler for the panel — push ?saved=<id> so the URL is shareable,
+  // fetch the row, and replay state via applySavedSearch. The hook strips
+  // `?saved=` from the URL once hydrate is complete.
+  const handleRunSavedSearch = async (id: string): Promise<void> => {
+    try {
+      const url = new URL(window.location.href)
+      url.searchParams.set('saved', id)
+      window.history.replaceState(window.history.state, '', url.toString())
+      const saved = await fetchSavedSearch(id)
+      applySavedSearch(saved)
+      const cleanUrl = new URL(window.location.href)
+      cleanUrl.searchParams.delete('saved')
+      window.history.replaceState(window.history.state, '', cleanUrl.toString())
+    } catch {
+      // Network/auth errors fall through; toast is owned by useSavedSearches.
+    }
+  }
 
   // "Hide covers" toggle — persisted in localStorage for visual sensitivity
   const [hideCovers, setHideCovers] = useState(() => {
@@ -306,6 +334,12 @@ export default function CatalogPage(): React.ReactElement {
             </div>
           </div>
 
+          {/* Saved searches panel (sits above the filter chips so patrons see
+              their saved entries before the active filters of the current run). */}
+          {showSavedSearchesUi && (
+            <SavedSearchesPanel onRun={handleRunSavedSearch} />
+          )}
+
           {/* Active filter chips */}
           {activeFilterChips.length > 0 && (
             <div className="flex flex-wrap gap-2 items-center mb-4" role="region" aria-label={t('catalog.activeFilters')}>
@@ -322,6 +356,43 @@ export default function CatalogPage(): React.ReactElement {
               >
                 {t('catalog.clearAll')}
               </button>
+              {showSavedSearchesUi && (
+                <SaveThisSearchButton
+                  hasActiveContext={!!activeQuery || hasActiveFilters}
+                  snapshot={{
+                    query: activeQuery || '',
+                    filters: {
+                      ...filters,
+                      show_new_arrivals: showNewArrivals,
+                      show_large_print_only: showLargePrintOnly,
+                      sort_direction: sortDirection,
+                    },
+                    sortBy,
+                    viewMode,
+                  }}
+                />
+              )}
+            </div>
+          )}
+
+          {/* When there are no chips yet but a query is active, still offer
+              the save action so a patron can save a bare-query search. */}
+          {showSavedSearchesUi && activeFilterChips.length === 0 && (activeQuery || hasActiveFilters) && (
+            <div className="mb-4">
+              <SaveThisSearchButton
+                hasActiveContext={!!activeQuery || hasActiveFilters}
+                snapshot={{
+                  query: activeQuery || '',
+                  filters: {
+                    ...filters,
+                    show_new_arrivals: showNewArrivals,
+                    show_large_print_only: showLargePrintOnly,
+                    sort_direction: sortDirection,
+                  },
+                  sortBy,
+                  viewMode,
+                }}
+              />
             </div>
           )}
 
