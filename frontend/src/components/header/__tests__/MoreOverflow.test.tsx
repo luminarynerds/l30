@@ -18,10 +18,14 @@ import type { NavGroup } from '../navConfig'
 //   - "More" trigger offsetWidth = 60
 // → budget without More = 250 → ≤ 100*3? no, 300 > 250 so More is shown.
 // → budget with More = 250-60 = 190 → fits 1 item (100), 2nd (200) does not.
+let lastROCallback: ResizeObserverCallback | null = null
 const mockResizeObserver = () => {
   class RO {
     cb: ResizeObserverCallback
-    constructor(cb: ResizeObserverCallback) { this.cb = cb }
+    constructor(cb: ResizeObserverCallback) {
+      this.cb = cb
+      lastROCallback = cb
+    }
     observe() {}
     unobserve() {}
     disconnect() {}
@@ -51,6 +55,7 @@ function makeGroup(key: string, label: string): NavGroup {
 
 describe('MoreOverflow', () => {
   beforeEach(() => {
+    lastROCallback = null
     mockResizeObserver()
     // rAF runs synchronously for determinism
     vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
@@ -167,5 +172,134 @@ describe('MoreOverflow', () => {
       </MemoryRouter>
     )
     expect(screen.queryByRole('button', { name: /More/i })).toBeNull()
+  })
+
+  // --- ND-friendliness: bucket-gated remeasurement ---
+  //
+  // ResizeObserver fires on every pixel of resize. For ND users, that
+  // produces a "breathing" nav row as items pop in/out. We snap fit
+  // calculations to Tailwind breakpoint buckets [640, 768, 1024, 1280,
+  // 1536]: intra-bucket resize is a no-op; cross-bucket triggers a fresh
+  // fit pass.
+
+  function renderHarness(width: number) {
+    const groups = [
+      makeGroup('services', 'Services'),
+      makeGroup('explore', 'Explore'),
+      makeGroup('teachers', 'Teachers'),
+    ]
+    let currentWidth = width
+    Object.defineProperty(HTMLElement.prototype, 'clientWidth', {
+      configurable: true,
+      get() { return currentWidth },
+    })
+    Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
+      configurable: true,
+      get() { return 100 },
+    })
+    render(
+      <MemoryRouter>
+        <MoreOverflow
+          items={groups}
+          renderItem={(g) => (
+            <NavDropdown
+              label={g.label}
+              icon={g.icon}
+              sections={g.sections}
+              isActive={isActive}
+              {...(g.align ? { align: g.align } : {})}
+            />
+          )}
+          moreLabel="More"
+          isActive={isActive}
+        />
+      </MemoryRouter>
+    )
+    return {
+      setWidth(next: number) { currentWidth = next },
+    }
+  }
+
+  it('skips fit calculation when resize stays within the same bucket', async () => {
+    const originalCW = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth')
+    const originalOW = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetWidth')
+    // Mimic real rAF order: return the frame ID first, fire the callback
+    // afterward (via microtask). This ensures the component's
+    // `rafRef.current = rAF(...)` is set before the callback clears it.
+    let rafId = 1
+    const pending: FrameRequestCallback[] = []
+    const rafSpy = vi.fn((cb: FrameRequestCallback) => {
+      pending.push(cb)
+      queueMicrotask(() => {
+        const next = pending.shift()
+        if (next) next(0)
+      })
+      return rafId++ as unknown as number
+    })
+    vi.stubGlobal('requestAnimationFrame', rafSpy)
+
+    try {
+      // Bucket = 1024 (lg). 1100 and 1200 both fall in [1024, 1280).
+      const harness = renderHarness(1100)
+      expect(lastROCallback).not.toBeNull()
+
+      // Initial mount runs measure() directly, not via rAF. Baseline = 0.
+      const baseline = rafSpy.mock.calls.length
+
+      // Fire RO callback at a new width inside the same bucket.
+      harness.setWidth(1200)
+      lastROCallback!([] as unknown as ResizeObserverEntry[], {} as ResizeObserver)
+      await Promise.resolve()
+
+      // Same bucket → scheduleMeasure returns early → no rAF scheduled.
+      expect(rafSpy.mock.calls.length).toBe(baseline)
+
+      // And again, still inside [1024, 1280).
+      harness.setWidth(1279)
+      lastROCallback!([] as unknown as ResizeObserverEntry[], {} as ResizeObserver)
+      await Promise.resolve()
+      expect(rafSpy.mock.calls.length).toBe(baseline)
+    } finally {
+      if (originalCW) Object.defineProperty(HTMLElement.prototype, 'clientWidth', originalCW)
+      if (originalOW) Object.defineProperty(HTMLElement.prototype, 'offsetWidth', originalOW)
+    }
+  })
+
+  it('re-runs fit calculation when resize crosses a bucket boundary', async () => {
+    const originalCW = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth')
+    const originalOW = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetWidth')
+    let rafId = 1
+    const pending: FrameRequestCallback[] = []
+    const rafSpy = vi.fn((cb: FrameRequestCallback) => {
+      pending.push(cb)
+      queueMicrotask(() => {
+        const next = pending.shift()
+        if (next) next(0)
+      })
+      return rafId++ as unknown as number
+    })
+    vi.stubGlobal('requestAnimationFrame', rafSpy)
+
+    try {
+      // Start in bucket 1024.
+      const harness = renderHarness(1100)
+      expect(lastROCallback).not.toBeNull()
+      const baseline = rafSpy.mock.calls.length
+
+      // Cross into bucket 1280 (xl).
+      harness.setWidth(1300)
+      lastROCallback!([] as unknown as ResizeObserverEntry[], {} as ResizeObserver)
+      await Promise.resolve()
+      expect(rafSpy.mock.calls.length).toBe(baseline + 1)
+
+      // Cross into bucket 1536 (2xl).
+      harness.setWidth(1600)
+      lastROCallback!([] as unknown as ResizeObserverEntry[], {} as ResizeObserver)
+      await Promise.resolve()
+      expect(rafSpy.mock.calls.length).toBe(baseline + 2)
+    } finally {
+      if (originalCW) Object.defineProperty(HTMLElement.prototype, 'clientWidth', originalCW)
+      if (originalOW) Object.defineProperty(HTMLElement.prototype, 'offsetWidth', originalOW)
+    }
   })
 })
