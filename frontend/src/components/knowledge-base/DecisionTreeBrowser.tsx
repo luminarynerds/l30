@@ -36,7 +36,7 @@ export default function DecisionTreeBrowser() {
   const { data: trees, isLoading } = useQuery({
     queryKey: ['decision-trees'],
     queryFn: async () => {
-      const response = await api.get('/knowledge/decision-trees');
+      const response = await api.get('/staff-knowledge/decision-trees');
       return response.data as DecisionTree[];
     },
   });
@@ -45,7 +45,7 @@ export default function DecisionTreeBrowser() {
     queryKey: ['decision-tree', selectedTreeId],
     queryFn: async () => {
       if (!selectedTreeId) return null;
-      const response = await api.get(`/knowledge/decision-trees/${selectedTreeId}`);
+      const response = await api.get(`/staff-knowledge/decision-trees/${selectedTreeId}`);
       return response.data as DecisionTree;
     },
     enabled: !!selectedTreeId,

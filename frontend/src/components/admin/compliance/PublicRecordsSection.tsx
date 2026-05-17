@@ -79,6 +79,7 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
     requester_email: "",
     requester_organization: "",
     request_type: "general",
+    jurisdiction: "ohio",
     description: "",
     response_format: "electronic",
   })
@@ -136,6 +137,7 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
           requester_email: newRequest.requester_email || undefined,
           requester_organization: newRequest.requester_organization || undefined,
           request_type: newRequest.request_type,
+          jurisdiction: newRequest.jurisdiction,
           description: newRequest.description,
           response_format: newRequest.response_format,
         }),
@@ -147,6 +149,7 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
         requester_email: "",
         requester_organization: "",
         request_type: "general",
+        jurisdiction: "ohio",
         description: "",
         response_format: "electronic",
       })
@@ -160,8 +163,8 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
   const handleUpdateStatus = async (requestId: number, newStatus: string) => {
     if (!token) return
     try {
-      await fetchApi(`/public-records/requests/${requestId}`, {
-        method: "PATCH",
+      await fetchApi(`/public-records/${requestId}/status`, {
+        method: "POST",
         body: JSON.stringify({ status: newStatus }),
       })
       toast.success(t("toast.adminMaterialCosts.statusUpdated"))
@@ -512,6 +515,30 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
                         <option value="inspect">Inspection Only</option>
                       </select>
                     </div>
+                  </div>
+                  <div>
+                    <label htmlFor="pr-jurisdiction" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                      {t("admin.adminPublicRecords.jurisdiction")} <span className="text-status-danger-500">*</span>
+                    </label>
+                    <select
+                      id="pr-jurisdiction"
+                      value={newRequest.jurisdiction}
+                      onChange={(e) => setNewRequest({ ...newRequest, jurisdiction: e.target.value })}
+                      aria-label={t("admin.adminPublicRecords.jurisdiction")}
+                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    >
+                      <option value="federal">Federal (FOIA)</option>
+                      <option value="california">California</option>
+                      <option value="texas">Texas</option>
+                      <option value="new_york">New York</option>
+                      <option value="florida">Florida</option>
+                      <option value="illinois">Illinois</option>
+                      <option value="pennsylvania">Pennsylvania</option>
+                      <option value="ohio">Ohio</option>
+                      <option value="georgia">Georgia</option>
+                      <option value="michigan">Michigan</option>
+                      <option value="other">Other</option>
+                    </select>
                   </div>
                   <div>
                     <label htmlFor="pr-description" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">

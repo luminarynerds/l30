@@ -52,7 +52,7 @@ export default function PartnershipTierManagementPage() {
 
   const fetchTiers = async () => {
     try {
-      const data = await fetchApi('/partnership-tiers')
+      const data = await fetchApi('/school-partnerships/partnership-tiers')
       setTiers(data.tiers || [])
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
