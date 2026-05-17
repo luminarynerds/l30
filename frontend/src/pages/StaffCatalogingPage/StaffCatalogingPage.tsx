@@ -120,6 +120,8 @@ export default function StaffCatalogingPage(): React.ReactElement {
         onForceSave={cataloging.onForceSave}
         onReloadItem={cataloging.onReloadItem}
         onCancelConflict={cataloging.onCancelConflict}
+        hasRationale={cataloging.hasRationale}
+        setHasRationale={cataloging.setHasRationale}
       />
 
       {/* Delete Confirmation */}

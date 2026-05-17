@@ -12,7 +12,8 @@ import { X, Loader2, Search, Check, AlertCircle, ExternalLink, Image, RefreshCw,
 import { ITEM_TYPES, ITEM_STATUSES, CATALOGING_DRAFT_KEY, emptyForm, type FormData } from "./constants"
 import ConflictWarning from "../../components/catalog/ConflictWarning"
 import type { ConflictData } from "../../hooks/useOptimisticLock"
-import { t } from '@/i18n'
+import { t, useTranslation } from '@/i18n'
+import { AcquisitionRationaleForm } from '@/components/cataloging/AcquisitionRationaleForm'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 import Z3950PreviewPanel from "./Z3950PreviewPanel"
 import { LexileParsePreview } from "../../components/LexileParsePreview"
@@ -64,6 +65,10 @@ interface CatalogItemFormModalProps {
   onForceSave: () => void
   onReloadItem: () => void
   onCancelConflict: () => void
+
+  // Acquisition rationale
+  hasRationale: boolean
+  setHasRationale: (v: boolean) => void
 }
 
 const CatalogItemFormModal: React.FC<CatalogItemFormModalProps> = ({
@@ -101,8 +106,11 @@ const CatalogItemFormModal: React.FC<CatalogItemFormModalProps> = ({
   onForceSave,
   onReloadItem,
   onCancelConflict,
+  hasRationale,
+  setHasRationale,
 // eslint-disable-next-line complexity
 }) => {
+  const { t: tt } = useTranslation()
   const { token } = useAuth()
 
   const isbnRef = useRef<HTMLInputElement>(null)
@@ -525,13 +533,47 @@ const CatalogItemFormModal: React.FC<CatalogItemFormModalProps> = ({
             </>)}
           </div>
 
+          {/* Cataloging Status + Acquisition Rationale (edit mode only) */}
+          {editingItem && (
+            <div className="pt-4 border-t border-lsc-border dark:border-earth-700 space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1" htmlFor="cataloging_status">
+                  Cataloging status
+                </label>
+                <select
+                  id="cataloging_status"
+                  name="cataloging_status"
+                  value={formData.cataloging_status ?? ""}
+                  onChange={onFormChange}
+                  className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
+                >
+                  <option value="">--</option>
+                  <option value="uncataloged">Uncataloged</option>
+                  <option value="in_progress">In progress</option>
+                  <option value="cataloged" disabled={!hasRationale}>Cataloged{!hasRationale ? " (rationale required)" : ""}</option>
+                </select>
+                {formData.cataloging_status === "cataloged" && !hasRationale && (
+                  <p role="alert" className="text-sm text-lsc-rose mt-1">
+                    {tt('acquisitionRationale.requiredBeforeCataloged')}
+                  </p>
+                )}
+              </div>
+
+              <AcquisitionRationaleForm
+                catalogItemId={editingItem.id}
+                mode={hasRationale ? 'edit' : 'create'}
+                onSaved={() => setHasRationale(true)}
+              />
+            </div>
+          )}
+
           {/* Action Buttons */}
           <div className="flex justify-end gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
             <button type="button" onClick={onClose}
               className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl font-medium transition-colors">
               Cancel
             </button>
-            <button type="submit" disabled={isSaving}
+            <button type="submit" disabled={isSaving || (!!editingItem && formData.cataloging_status === "cataloged" && !hasRationale)}
               className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-rose/50 text-white rounded-xl font-medium flex items-center gap-2 transition-colors">
               {isSaving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Check aria-hidden="true" className="w-4 h-4" />}
               {editingItem ? "Update" : "Create"}
