@@ -4,6 +4,23 @@
  */
 import { useState, useEffect, useCallback } from 'react'
 import { Check } from 'lucide-react'
+import { hexToRgb, lightenForDarkMode } from '@/lib/colors'
+
+function useIsDarkClass(): boolean {
+  const [isDark, setIsDark] = useState(
+    typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
+  )
+  useEffect(() => {
+    if (typeof document === 'undefined') return
+    const root = document.documentElement
+    const update = () => setIsDark(root.classList.contains('dark'))
+    update()
+    const observer = new MutationObserver(update)
+    observer.observe(root, { attributes: true, attributeFilter: ['class'] })
+    return () => observer.disconnect()
+  }, [])
+  return isDark
+}
 
 interface SetupConfig {
   library_name: string
@@ -47,26 +64,23 @@ const COLOR_PRESETS: ColorPreset[] = [
   { id: 'navy', name: 'Classic Navy', primary: '#34495E', accent: '#2C3E50' },
 ]
 
-function hexToRgb(hex: string): string {
-  const r = parseInt(hex.slice(1, 3), 16)
-  const g = parseInt(hex.slice(3, 5), 16)
-  const b = parseInt(hex.slice(5, 7), 16)
-  return `${r} ${g} ${b}`
-}
-
 export default function SetupStepColors({ config, onChange, onBack, onNext }: Props): React.ReactElement {
   const [customOpen, setCustomOpen] = useState(false)
+  const isDark = useIsDarkClass()
 
   const selectedPreset = COLOR_PRESETS.find(
     (p) => p.primary === config.primary_color && p.accent === config.accent_color,
   )
 
   useEffect(() => {
-    document.documentElement.style.setProperty('--accent-rose', config.primary_color)
-    document.documentElement.style.setProperty('--accent-rose-rgb', hexToRgb(config.primary_color))
-    document.documentElement.style.setProperty('--accent-rose-light', config.accent_color)
-    document.documentElement.style.setProperty('--accent-rose-light-rgb', hexToRgb(config.accent_color))
-  }, [config.primary_color, config.accent_color])
+    // Match BrandingContext: in dark mode, lift brand colors for WCAG AA contrast.
+    const effectivePrimary = isDark ? lightenForDarkMode(config.primary_color) : config.primary_color
+    const effectiveAccent = isDark ? lightenForDarkMode(config.accent_color) : config.accent_color
+    document.documentElement.style.setProperty('--accent-rose', effectivePrimary)
+    document.documentElement.style.setProperty('--accent-rose-rgb', hexToRgb(effectivePrimary))
+    document.documentElement.style.setProperty('--accent-rose-light', effectiveAccent)
+    document.documentElement.style.setProperty('--accent-rose-light-rgb', hexToRgb(effectiveAccent))
+  }, [config.primary_color, config.accent_color, isDark])
 
   const selectPreset = useCallback(
     (preset: ColorPreset) => {
