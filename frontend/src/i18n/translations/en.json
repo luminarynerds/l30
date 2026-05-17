@@ -52,7 +52,7 @@
     "physicalVsEbook": "When you borrow a physical book, we buy it once and lend it until it falls apart. Simple. When you borrow an ebook through commercial platforms, we're renting access under terms set by publishers who charge libraries 3-5x the consumer price. Some publishers won't sell to libraries at all, or they embargo new releases for months. Pay-per-use models look simpler, but costs add up fast and we have no say in the catalog.",
     "platformControl": "Worse, these platforms control the relationship between our library and our patrons. The reading data, the recommendations, the interface: all of it belongs to a corporation, not to us and not to you. When major platforms changed hands through private equity acquisitions, that made the stakes even clearer. Our patrons' reading habits shouldn't be a line item on a leveraged buyout spreadsheet.",
     "poweredByOpenSource": "Powered by open source",
-    "poweredByOpenSourceText": "L/30 is AGPL-3.0 licensed \u2014 free to use, modify, and share, with the requirement that improvements stay open. Your data and your future belong to you, permanently. No vendor lock-in, no export fees, no surprises.",
+    "poweredByOpenSourceText": "L/30 is AGPL-3.0 licensed — free to use, modify, and share, with the requirement that improvements stay open. Your data and your future belong to you, permanently. No vendor lock-in, no export fees, no surprises.",
     "presetADHD": "ADHD Focus",
     "presetCalm": "Calm Mode",
     "presetDyslexia": "Dyslexia Support",
@@ -81,8 +81,8 @@
       "totalItems": "Total Items",
       "checkoutsYear": "Checkouts This Year"
     },
-    "storyParagraph1": "In 1952, a group of book lovers pooled their personal collections and opened in a donated storefront with 500 books. Over seventy years later, we\u2019ve become something they never imagined. You can borrow a laptop, consult a lawyer, fix your bike, learn to weld, get your taxes done, print a resume, record a podcast, and yes, still check out a book. The spirit of that first lending library never went anywhere: figure it out, make it work, help everyone.",
-    "storyParagraph2": "Today we\u2019re the place where people come to figure things out. A place where every brain can find what it needs, where teenagers discover what they\u2019re capable of, and where newcomers start building a life. We\u2019re also still figuring some things out ourselves.",
+    "storyParagraph1": "In 1952, a group of book lovers pooled their personal collections and opened in a donated storefront with 500 books. Over seventy years later, we’ve become something they never imagined. You can borrow a laptop, consult a lawyer, fix your bike, learn to weld, get your taxes done, print a resume, record a podcast, and yes, still check out a book. The spirit of that first lending library never went anywhere: figure it out, make it work, help everyone.",
+    "storyParagraph2": "Today we’re the place where people come to figure things out. A place where every brain can find what it needs, where teenagers discover what they’re capable of, and where newcomers start building a life. We’re also still figuring some things out ourselves.",
     "testimonial1Name": "Eleanor Chen, 74",
     "testimonial1Text": "\"I used to be afraid of computers. Now I come in three times a week. She helped me find books about my mother's village in Taiwan, books I didn't even know existed. And she never makes me feel slow.\"",
     "testimonial2Name": "Marcus Williams, Parent",
@@ -90,7 +90,7 @@
     "theProblem": "The Problem",
     "theProcess": "The process",
     "thisIsYourLibrary": "This Is Your Library",
-    "thisIsYourLibrarySub": "Stop by with a question, a project, or nothing at all. We\u2019re here.",
+    "thisIsYourLibrarySub": "Stop by with a question, a project, or nothing at all. We’re here.",
     "timeline": {
       "1952": {
         "description": "Opens in a donated storefront on Main Street with 500 books and volunteer staff.",
@@ -124,7 +124,7 @@
     "whatWeWorryAbout": "What we worry about",
     "whatWeWorryAboutText": "Is it perfect? No. We worry about over-reliance on tools our small team has to maintain. We worry that future budget pressures could turn \"staff have more time\" into \"we need fewer staff.\" We worry about the biases we haven't found yet. We publish our scorecard not because we're proud of every number, but because accountability requires sunlight. We'd rather you see where we fall short than trust us blindly.",
     "whyBuiltOwnTools": "Why We Built Our Own Tools",
-    "whyBuiltOwnToolsSub": "And what they can\u2019t do",
+    "whyBuiltOwnToolsSub": "And what they can’t do",
     "whyIndieAuthors": "Why indie authors?",
     "whyIndieAuthorsText": "The Big Five publishers set the terms that make digital lending so expensive. Independent authors, on the other hand, are often thrilled to work with libraries directly. We can negotiate fair prices, get files we truly own, and introduce our patrons to voices they won't find on bestseller lists. It's better for authors (who get a real partnership instead of pennies from Amazon), better for patrons (who get a more diverse catalog), and better for our budget. Every submission goes through automated quality checks and staff review before it reaches the catalog, so the collection stays curated without gatekeeping based on viewpoint or genre.",
     "whyPalaceProject": "Why Palace Project?",
@@ -165,8 +165,8 @@
     "branchInformationComingSoon": "Visit our branches page for locations and hours.",
     "aboutTheLibrary": "About the Library",
     "directorNote": "A Note From the Director",
-    "directorNoteParagraph1": "If you've been here, you already know what this place is. Kids sprawled on the floor with picture books. Regulars saving their favorite chair by the window. Somebody's grandma asking about interlibrary loan for the third time this week (we love her). What started as a shared table and a handful of donated books became this \u2014 a place that belongs to you.",
-    "directorNoteParagraph2": "We\u2019re small, and we like it that way. That means we can say yes to the programs our community actually needs, move fast when something isn\u2019t working, and put every dollar toward the people who walk through our doors.",
+    "directorNoteParagraph1": "If you've been here, you already know what this place is. Kids sprawled on the floor with picture books. Regulars saving their favorite chair by the window. Somebody's grandma asking about interlibrary loan for the third time this week (we love her). What started as a shared table and a handful of donated books became this — a place that belongs to you.",
+    "directorNoteParagraph2": "We’re small, and we like it that way. That means we can say yes to the programs our community actually needs, move fast when something isn’t working, and put every dollar toward the people who walk through our doors.",
     "whatsNext": "Coming Up",
     "roadmapQ2": "Summer reading program launch with local business partners",
     "roadmapQ3": "Expanded after-school programming and teen maker space",
@@ -724,7 +724,7 @@
       "regenerate": "Regenerate codes",
       "currentPassword": "Current password",
       "twoFACode": "6-digit 2FA code",
-      "doneSaved": "Done \u2014 I've saved these codes"
+      "doneSaved": "Done — I've saved these codes"
     },
     "verify": {
       "title": "Two-Factor Authentication",
@@ -1063,7 +1063,7 @@
     "resultsCount": "{count, plural, =0 {No items found} =1 {1 item found} other {# items found}}",
     "searchAriaLabel": "Search for books, audiobooks, and more",
     "searchButton": "Search catalog",
-    "searchOrBrowse": "Search by title, author, or topic \u2014 or browse by format to see what's available right now.",
+    "searchOrBrowse": "Search by title, author, or topic — or browse by format to see what's available right now.",
     "searchPlaceholder": "Search by title, author, ISBN, or keyword...",
     "searchPlaceholderShort": "Search by title, author, ISBN...",
     "sensoryWarnings": "Sensory Warnings",
@@ -1091,7 +1091,7 @@
     "sortYearNewest": "Year (Newest)",
     "sortYearOldest": "Year (Oldest)",
     "stopReading": "Stop",
-    "temporaryIssue": "This is usually a temporary connection issue. Try refreshing the page. If the problem continues after 2\u20133 attempts, please call {phone} for assistance.",
+    "temporaryIssue": "This is usually a temporary connection issue. Try refreshing the page. If the problem continues after 2–3 attempts, please call {phone} for assistance.",
     "tipFilters": "for filters,",
     "tipPrefix": "Tip: press",
     "tipQuietMode": "for quiet mode",
@@ -1155,7 +1155,7 @@
       "allCheckedOut": "Similar titles (all currently checked out)",
       "availableHighlighted": "Available items are highlighted",
       "under2Hours": "Under 2 hours",
-      "2to4Hours": "2\u20134 hours",
+      "2to4Hours": "2–4 hours",
       "over4Hours": "4+ hours",
       "hasAudio": "Has audio version",
       "visualGraphic": "Visual / graphic",
@@ -1195,7 +1195,7 @@
       "formatVisual": "Watch or play",
       "formatAny": "Any format",
       "picksForYou": "Here are some picks for you:",
-      "noExactMatches": "No exact matches \u2014 try different choices!",
+      "noExactMatches": "No exact matches — try different choices!",
       "startOver": "Start over",
       "tryAgain": "Try again",
       "finding": "Finding something for you..."
@@ -1321,7 +1321,7 @@
     },
     "stopwordBanner": {
       "title": "That word is too common to search on its own",
-      "body": "Your search \u201c{{query}}\u201d is a very common English word and our catalog cannot use it on its own. Showing all results instead -- try adding a more specific word like an author, title, or topic.",
+      "body": "Your search “{{query}}” is a very common English word and our catalog cannot use it on its own. Showing all results instead -- try adding a more specific word like an author, title, or topic.",
       "clear": "Clear search"
     },
     "savedSearches": {
@@ -1420,7 +1420,7 @@
     },
     "challengeNotice": {
       "message": "This title has been challenged or banned in some communities.",
-      "learnMore": "Learn more about intellectual freedom \u2192"
+      "learnMore": "Learn more about intellectual freedom →"
     }
   },
   "circulation": {
@@ -1670,8 +1670,8 @@
     "haveAQuestionOrFeedback": "Have a question or feedback? We would love to hear from you. Reach out using any of the methods below.",
     "closedOnStatutoryHolidaysCheck": "Closed on statutory holidays. Check our Events page for special hours.",
     "howCanWeHelpYou": "How can we help you?",
-    "viewHoursAndLocations": "View hours and locations \u2192",
-    "browseHelpCenter": "Browse our Help Center \u2192",
+    "viewHoursAndLocations": "View hours and locations →",
+    "browseHelpCenter": "Browse our Help Center →",
     "fromHighwayBold": "From Highway 7:"
   },
   "dates": {
@@ -1948,7 +1948,7 @@
     "thisWeek": "This Week",
     "ticketsRequired": "Tickets Required",
     "title": "Events",
-    "dropInEvent": "No registration required \u2014 just show up!",
+    "dropInEvent": "No registration required — just show up!",
     "unlimitedCapacity": "Unlimited capacity",
     "upcomingEvents": "Upcoming Events",
     "viewMode": "View mode",
@@ -2059,7 +2059,7 @@
     "collapseSectionsDesc": "Keep footer sections collapsed until you expand them",
     "contact": "Contact",
     "contactUs": "Contact Us",
-    "copyright": "\u00a9 2026 {{libraryName}}",
+    "copyright": "© 2026 {{libraryName}}",
     "days": {
       "friday": "Friday",
       "monday": "Monday",
@@ -2096,8 +2096,8 @@
     "highContrast": "High contrast",
     "highContrastDesc": "Increase text contrast for better readability",
     "hours": "Hours",
-    "hoursFriSat": "Fri\u2013Sat",
-    "hoursMonThu": "Mon\u2013Thu",
+    "hoursFriSat": "Fri–Sat",
+    "hoursMonThu": "Mon–Thu",
     "hoursSunday": "Sunday",
     "instagram": "Instagram",
     "largerText": "Larger text",
@@ -2140,9 +2140,9 @@
     "tagline": "Serving our community since 1952",
     "terms": "Terms of Service",
     "termsOfService": "Terms of Service",
-    "timesFriSat": "10 AM \u2013 6 PM",
-    "timesMonThu": "9 AM \u2013 8 PM",
-    "timesSunday": "9 AM \u2013 8 PM",
+    "timesFriSat": "10 AM – 6 PM",
+    "timesMonThu": "9 AM – 8 PM",
+    "timesSunday": "9 AM – 8 PM",
     "callPhone": "Call {{phone}}",
     "language": "Language",
     "demoNotice": "This is a demo library. The software is real and production-ready -- the community is fictional.",
@@ -2193,7 +2193,7 @@
     "about": {
       "boardMeetings": "Board Meetings",
       "learnMore": "About us",
-      "mission": "{{libraryName}} connects our community to knowledge, opportunity, and each other. Free and open to all \u2014 always.",
+      "mission": "{{libraryName}} connects our community to knowledge, opportunity, and each other. Free and open to all — always.",
       "title": "Your Community Library"
     },
     "announcements": {
@@ -2353,7 +2353,7 @@
       "title": "Library of Things"
     },
     "notSure": {
-      "description": "Tell us what you need \u2014 we'll point you in the right direction.",
+      "description": "Tell us what you need — we'll point you in the right direction.",
       "title": "Not sure where to start?"
     },
     "parentMentors": {
@@ -2499,17 +2499,24 @@
       "title": "Latest from the Blog",
       "viewAll": "View all posts",
       "noPosts": "No blog posts yet.",
-      "subtitle": "Voices from the stacks \u2014 stories, updates, and community highlights."
+      "subtitle": "Voices from the stacks — stories, updates, and community highlights."
     },
     "aria": {
       "servicesSection": "Library services",
       "computerLabSection": "Computer lab availability",
-      "statusSection": "Library status and announcements"
+      "statusSection": "Library status and announcements",
+      "shelvesSection": "Curated reading and recommendations"
     },
     "libraryPulse": {
       "addressLabel": "Address",
       "phoneLabel": "Phone",
       "hoursToday": "Hours today: {range}"
+    },
+    "shelves": {
+      "empty": "Our shelves are being prepared. Check back soon.",
+      "error": "We could not load the home page right now. Please try again.",
+      "adminSetupCta": "Set up your home page",
+      "seeMore": "See more"
     }
   },
   "getStarted": {
@@ -2520,7 +2527,7 @@
     "step1": {
       "actionLabel": "Apply for Card",
       "expectedResult": "You'll receive a confirmation email. Your card is reviewed within 1-2 business days.",
-      "instruction": "Fill out a quick application with your name, email, and address. A library card gives you borrowing privileges at any branch \u2014 books, DVDs, games, and more. It's completely free for local residents.",
+      "instruction": "Fill out a quick application with your name, email, and address. A library card gives you borrowing privileges at any branch — books, DVDs, games, and more. It's completely free for local residents.",
       "title": "Apply for Your Library Card"
     },
     "step2": {
@@ -2737,7 +2744,9 @@
     "myCheckouts": "My Checkouts",
     "skipToMobileMenu": "Skip to mobile menu",
     "search": "Search",
-    "more": "More"
+    "more": "More",
+    "curatedPicks": "Curated picks",
+    "curatedPicksDesc": "The newest staff-curated reading recommendations"
   },
   "notFound": {
     "backToHome": "Back to Home",
@@ -3148,7 +3157,7 @@
     },
     "adminIndieContent": {
       "contentDecisionapproveapproveddecisiondeclinedeclinedreturnedforrevision": "Content {decisionapproveapproveddecisiondeclinedeclinedreturnedforrevision}",
-      "orderOrdernumberPlacedCopiesCopies": "Order {ordernumber} placed \u2014 {copies} copies for ${toFixed2}"
+      "orderOrdernumberPlacedCopiesCopies": "Order {ordernumber} placed — {copies} copies for ${toFixed2}"
     },
     "adminIndieCuration": {
       "curationUpdated": "Curation updated"
@@ -3354,7 +3363,7 @@
       "transactionVoided": "Transaction voided"
     },
     "catalogItem": {
-      "borrowedEbooktitleCheckMyBooks": "Borrowed \"{ebooktitle}\" \u2014 check My Books to download"
+      "borrowedEbooktitleCheckMyBooks": "Borrowed \"{ebooktitle}\" — check My Books to download"
     },
     "certificateVerification": {
       "certificateDownloaded": "Certificate downloaded"
@@ -3517,7 +3526,7 @@
       "volunteerApproved": "Volunteer approved"
     },
     "homeDeliveryReports": {
-      "exportRequestedIdExportidCheck": "Export requested (ID: {exportid}) \u2014 check back shortly"
+      "exportRequestedIdExportidCheck": "Export requested (ID: {exportid}) — check back shortly"
     },
     "homeDeliveryVolunteers": {
       "hoursLoggedSuccessfully": "Hours logged successfully",
@@ -3814,7 +3823,7 @@
       "movedToShelflabelsnewstatus": "Moved to {SHELFLABELSnewStatus}",
       "notesSaved": "Notes saved",
       "removedFromShelves": "Removed from shelves",
-      "title": "\ud83c\udf89 {title}"
+      "title": "🎉 {title}"
     },
     "staff": {
       "assignedSuccesscountItems": "Assigned {successcount} items",
@@ -4366,7 +4375,7 @@
     "dontLikeIt": "Don't like their privacy stance?",
     "tellUs": "Tell us",
     "stopRenting": "Stop Renting Books. Build Yours.",
-    "stopRentingDesc": "Learn how to use these tools strategically\u2014and why some of them are designed to help you keep what you read forever.",
+    "stopRentingDesc": "Learn how to use these tools strategically—and why some of them are designed to help you keep what you read forever.",
     "exploreAIClass": "Explore AI Tools Class",
     "seeAllEvents": "See All Events",
     "questionsTitle": "Have Questions?",
@@ -4593,7 +4602,7 @@
     "memorialAndHonorGifts": "Memorial & Honor Gifts",
     "memorialAndHonorGiftsDescription": "Celebrate a loved one with a gift in their name. We'll place a bookplate in a new book and notify the honoree or family. A meaningful way to support the library while honoring someone special.",
     "fundABook": "Fund-a-Book",
-    "fundABookDescription": "Sponsor a specific book for the collection \u2014 $25-50 adds a new title with a bookplate in your name. Great for birthdays, retirements, or just because you think everyone should read it.",
+    "fundABookDescription": "Sponsor a specific book for the collection — $25-50 adds a new title with a bookplate in your name. Great for birthdays, retirements, or just because you think everyone should read it.",
     "plannedGivingDescription": "Include the library in your will or estate plan to leave a lasting legacy for future generations. Contact us to discuss options.",
     "inKindDonations": "In-Kind Donations",
     "inKindDonationsDescription": "Donate gently used books, technology equipment, or supplies. Please call ahead to confirm we can accept your items.",
@@ -4666,7 +4675,7 @@
     "weBelieveEveryoneDeservesAccess": "We believe everyone deserves access to information and technology, regardless of their background or experience level.",
     "ourLibraryIsAWelcoming": "Our library is a welcoming space for everyone. We value diverse perspectives and experiences on our team.",
     "weEmbraceNewTechnologyNot": "We embrace new technology not for its own sake, but because it helps us better serve our patrons.",
-    "helpUsBuildTheLibrary": "Help us build the library of the future \u2014 where books meet bots and everyone belongs.",
+    "helpUsBuildTheLibrary": "Help us build the library of the future — where books meet bots and everyone belongs.",
     "typicallyYearsOfFullTime": "Typically 2 years of full-time study",
     "someProgramsOfferOnlineOptions": "Some programs offer online options",
     "publicAcademicOrSpecialLibraries": "Public, academic, or special libraries",
@@ -4749,9 +4758,9 @@
     "resultsCount": "{total} result{total, plural, =1 {} other {s}}",
     "searchModes": "Search Modes",
     "hybrid": "Hybrid",
-    "hybridDescription": "AI + keyword \u2014 best for most searches",
+    "hybridDescription": "AI + keyword — best for most searches",
     "semantic": "AI Search",
-    "semanticDescription": "Natural language \u2014 describe what you want",
+    "semanticDescription": "Natural language — describe what you want",
     "crossCollection": "Cross-Collection",
     "crossCollectionDescription": "Search local + Palace Project + Gutenberg together",
     "hiddenGems": "Hidden Gems",
@@ -4862,7 +4871,7 @@
     "masterGardenerWisdomZone": "Master Gardener Wisdom Zone",
     "fromElmdaleSGardeningClub": "From Elmdale's gardening club",
     "preferAHuman": "Prefer a Human?",
-    "preferAHumanBody": "Have questions about AI tools? Our reference staff can help \u2014 reach out and we'll connect you with someone who can walk you through it.",
+    "preferAHumanBody": "Have questions about AI tools? Our reference staff can help — reach out and we'll connect you with someone who can walk you through it.",
     "contactUs": "Contact us"
   },
   "acquisitionFunds": {
@@ -5304,7 +5313,7 @@
       "detailedDescriptionIncludingEffectsTaste": "Detailed description including effects, taste, and growing information"
     },
     "adminSemanticSearch": {
-      "titleAuthorDescriptionSubjectsBest": "Title + author + description + subjects \u2014 best for semantic search",
+      "titleAuthorDescriptionSubjectsBest": "Title + author + description + subjects — best for semantic search",
       "fasterToGenerateUsedFor": "Faster to generate, used for autocomplete",
       "embeddingsForProjectGutenbergPublic": "Embeddings for Project Gutenberg public domain books",
       "newslettersReportsAndOtherUploaded": "Newsletters, reports, and other uploaded document chunks",
@@ -5315,10 +5324,10 @@
       "selectAtLeastOneEntity": "Select at least one entity type",
       "manageEmbeddingGenerationMonitorSystem": "Manage embedding generation, monitor system health, and configure AI-powered search.",
       "noEmbeddingStatisticsAvailableYet": "No embedding statistics available yet.",
-      "embeddingsProcessedPerApiCall": "Embeddings processed per API call (10\u2013500)",
+      "embeddingsProcessedPerApiCall": "Embeddings processed per API call (10–500)",
       "quarterlyNewsletterWithStaffPicks": "Quarterly newsletter with staff picks and upcoming events",
       "pasteTheNewsletterOrReport": "Paste the newsletter or report text here...",
-      "poweredByPgvectorHnswIndex": "Powered by pgvector HNSW index \u00b7 text-embedding-3-small \u00b7 1536 dimensions"
+      "poweredByPgvectorHnswIndex": "Powered by pgvector HNSW index · text-embedding-3-small · 1536 dimensions"
     },
     "adminSettingsHub": {
       "enableOrDisableSystemFeatures": "Enable or disable system features",
@@ -5440,7 +5449,7 @@
         "empty": "No hero picks yet. Create one to feature on the home page.",
         "confirmDelete": "Delete this hero pick? This cannot be undone.",
         "preview": "Preview",
-        "annotationOver": "Over recommended length \u2014 may truncate visually",
+        "annotationOver": "Over recommended length — may truncate visually",
         "search": {
           "placeholder": "Search the catalog..."
         },
@@ -5482,7 +5491,7 @@
           "isActive": "Active"
         },
         "kindHelp": {
-          "staff_picks": "No parameters \u2014 pulls from staff picks.",
+          "staff_picks": "No parameters — pulls from staff picks.",
           "subject": "Matches catalog_items.subjects (comma- and semicolon-delimited subjects both supported by the backend).",
           "format": "Matches catalog_items.media_format enum (lowercase).",
           "circulation_top": "Backend resolver is a stub in PR #670; will populate when circulation data is wired."
@@ -5680,7 +5689,7 @@
     "suspendHoldsForVacation": "Suspend holds for vacation",
     "theMadnessOfCrowds": "The Madness of Crowds",
     "theThursdayMurderClub": "The Thursday Murder Club",
-    "theDeathsOfEvelynHardcastle": "The 7\u00bd Deaths of Evelyn Hardcastle",
+    "theDeathsOfEvelynHardcastle": "The 7½ Deaths of Evelyn Hardcastle",
     "margaretAposSStory": "Margaret&apos;s Story",
     "aYTestsPerBuild": "A11y tests per build",
     "alaPrivacyPrinciplesBuiltIn": "ALA Privacy Principles, Built In",
@@ -5776,7 +5785,7 @@
     "visitIsolatedSeniorsForCompanionship": "Visit isolated seniors for companionship and conversation.",
     "helpMaintainTheCommunityGarden": "Help maintain the community garden and teach gardening skills.",
     "theSafetyNetThatActually": "The Safety Net That Actually Works",
-    "foodHousingHealthLegalHelp": "Food, housing, health, legal help, financial coaching, and crisis support \u2014 all in one place, all free, no judgment.",
+    "foodHousingHealthLegalHelp": "Food, housing, health, legal help, financial coaching, and crisis support — all in one place, all free, no judgment.",
     "freeOneOnOneFinancial": "Free One-on-One Financial Coaching",
     "yourTimeChangesThings": "Your Time Changes Things"
   },
@@ -5870,13 +5879,13 @@
     "tellUsVendorPrivacy": "We negotiate with vendors on your behalf and want to know what matters to you.",
     "metisLibrary": {
       "description": "Indie and open-access eBooks from a shared lending platform built for libraries. Staff-vetted, authors paid directly.",
-      "details": "MetisLibrary is a multi-library ebook lending platform focused on independent authors and open-access content. Every title is reviewed by library staff before it enters the catalog. Authors are paid directly \u2014 no corporate vendors, no inflated licensing fees. Your reads support real writers.",
+      "details": "MetisLibrary is a multi-library ebook lending platform focused on independent authors and open-access content. Every title is reviewed by library staff before it enters the catalog. Authors are paid directly — no corporate vendors, no inflated licensing fees. Your reads support real writers.",
       "timeEstimate": "2 minutes",
       "accountRequirements": "Library card number only",
       "deviceSupport": "Desktop + Mobile + OPDS-compatible readers",
       "feature1": "Shared catalog across participating libraries",
       "feature2": "Every title reviewed by library staff",
-      "feature3": "Authors paid directly \u2014 your reads support real writers",
+      "feature3": "Authors paid directly — your reads support real writers",
       "feature4": "Diverse genres and indie voices you won't find on bestseller lists",
       "feature5": "Works with the free Palace Project reading app",
       "feature6": "No waitlists on most titles",
@@ -5984,7 +5993,7 @@
     "goDeeper": "Go Deeper",
     "goDeeperDesc": "Music you keep forever. Languages you actually learn. Professional skills that get you hired. All free.",
     "goDeeperGrant": "These resources are funded in part by the State Library of Ohio through state and federal grants.",
-    "reassurance": "You don't need to use all of these. Start with one. Or start with a book \u2014 they're still the best technology we've ever invented.",
+    "reassurance": "You don't need to use all of these. Start with one. Or start with a book — they're still the best technology we've ever invented.",
     "aboutOurNumbers": "About our numbers:",
     "aboutOurNumbersText": "We have access to thousands of eBooks through the MetisLibrary shared catalog. eBook licenses are often much more expensive than print copies and can expire after a set number of checkouts or time period, so we can't always buy unlimited access. Some services use monthly checkout limits instead of waitlists. We list these limits so you know what to expect.",
     "whyWeChoseOpenContent": "Why We Chose Open Content",
@@ -6010,7 +6019,7 @@
     "stopRentingDesc": "Why pay monthly for tools you could own? Our hands-on workshops teach you to build custom AI assistants, automate your workflow, and solve real problems with code. No experience needed.",
     "exploreAiToolsClass": "Explore AI Tools Class",
     "seeAllEvents": "See All Events",
-    "chipOffline": "Offline \u2713",
+    "chipOffline": "Offline ✓",
     "chipNoSignup": "No signup",
     "difficulty": {
       "label": "Difficulty",
@@ -6311,7 +6320,7 @@
     "freeGenealogyCoursesForAll": "Free genealogy courses for all skill levels, taught by our expert staff.",
     "browseAndContributeToOur": "Browse and contribute to our growing collection of community historical records.",
     "buildYourFamilyTreeManage": "Build your family tree, manage documents, and collaborate with others.",
-    "startWithWhatYouKnow": "Start with what you know \u2014 family names, birthplaces, and key dates",
+    "startWithWhatYouKnow": "Start with what you know — family names, birthplaces, and key dates",
     "submitAnInquiryToAsk": "Submit an inquiry to ask Marlene any questions you have",
     "exploreOurCommunityArchivesAnd": "Explore our community archives and online databases",
     "shareWhatYouFindBy": "Share what you find by contributing to our community archives"
@@ -6333,7 +6342,7 @@
     "pageSubtitle": "Easy-to-follow guides created by our library staff. Each one walks you through a task with clear steps, helpful tips, and troubleshooting advice.",
     "noTechExperienceNeeded": "No tech experience needed",
     "noTechExperienceDescription": "These guides are written in plain language with screenshots and checkpoints so you can go at your own pace. Ask any staff member if you need extra help.",
-    "searchPlaceholder": "Search guides\u2026",
+    "searchPlaceholder": "Search guides…",
     "searchAriaLabel": "Search guides by title or topic",
     "filterAll": "All guides",
     "filterAriaLabel": "Filter guides by category",
@@ -6356,7 +6365,7 @@
     "cards": {
       "libraryCard": {
         "title": "Get Your Library Card",
-        "description": "Apply online or in person \u2014 it's free and gives you access to everything the library offers."
+        "description": "Apply online or in person — it's free and gives you access to everything the library offers."
       },
       "placingHolds": {
         "title": "Placing a Hold",
@@ -6449,7 +6458,7 @@
     "pleaseEnterARouteName": "Please enter a route name and date"
   },
   "homeDeliveryReports": {
-    "exportStartedDownloadLinkOpened": "Export started \u2014 download link opened",
+    "exportStartedDownloadLinkOpened": "Export started — download link opened",
     "noDeliveryReportData": "No delivery report data",
     "noPatronDataAvailable": "No patron data available",
     "topVolunteersByHours": "Top Volunteers by Hours",
@@ -6528,7 +6537,7 @@
     "pendingReviewTextSingular": "book is currently being reviewed. Patience, friend. Good things take time.",
     "pendingReviewTextPlural": "books are currently being reviewed. Patience, friend. Good things take time.",
     "yourAudiobooks": "Your Audiobooks",
-    "viewAll": "View All \u2192",
+    "viewAll": "View All →",
     "totalAudiobooks": "Total Audiobooks",
     "activeListeners": "Active Listeners",
     "totalHoursListened": "Total Hours Listened",
@@ -6573,8 +6582,8 @@
     "copies": "copies",
     "borrowFor": "Borrow for {days} days",
     "placeHold": "Place Hold",
-    "supportTheAuthor": "Support the Author \u2014 ${price}",
-    "buyNow": "Buy Now \u2014 ${price}",
+    "supportTheAuthor": "Support the Author — ${price}",
+    "buyNow": "Buy Now — ${price}",
     "subscribeForAccess": "Subscribe for ongoing access",
     "signInToBorrow": "Sign in to Borrow",
     "borrowSuccess": "Successfully borrowed!",
@@ -6714,7 +6723,7 @@
     "bookFile": "Book File",
     "fileUploaded": "File uploaded: {format}",
     "fileSizeMB": "{size} MB",
-    "fileSizeWithWords": "{size} MB \u2022 ~{words} words",
+    "fileSizeWithWords": "{size} MB • ~{words} words",
     "noFileUploaded": "No file uploaded yet",
     "uploadInstructions": "Upload your PDF, EPUB, or MOBI file (max 100MB)",
     "replaceFile": "Replace File",
@@ -6926,7 +6935,7 @@
     "storyTimeReadingProgramsBilingual": "Story time, reading programs & bilingual fun",
     "teenProgramsBookClubsGaming": "Teen programs, book clubs & gaming",
     "checkoutsHoldsAccountsLibraryCards": "Checkouts, holds, accounts & library cards",
-    "ourCommunityBranchSmallBut": "Our community branch \u2014 small but mighty",
+    "ourCommunityBranchSmallBut": "Our community branch — small but mighty",
     "markResponseAsHelpful": "Mark response as helpful",
     "markResponseAsNotHelpful": "Mark response as not helpful",
     "searchHoursEventsServices": "Search hours, events, services..."
@@ -7339,8 +7348,8 @@
     "noFaqsFoundTryA": "No FAQs found. Try a different search."
   },
   "semanticSearch": {
-    "aiKeywordBestForMost": "AI + keyword \u2014 best for most searches",
-    "naturalLanguageDescribeWhatYou": "Natural language \u2014 describe what you want",
+    "aiKeywordBestForMost": "AI + keyword — best for most searches",
+    "naturalLanguageDescribeWhatYou": "Natural language — describe what you want",
     "searchLocalPalaceGutenbergTogether": "Search local + Palace + Gutenberg together",
     "discoverUnderratedOverlookedBooks": "Discover underrated, overlooked books",
     "findAuthorsLikeYourFavorites": "Find authors like your favorites",
@@ -7422,7 +7431,7 @@
     "pleaseSelectAPatronFirst2": "Please select a patron first",
     "searchPatronsByNameEmail": "Search patrons by name, email, or card number",
     "searchByNameEmailOr": "Search by name, email, or card number (Ctrl+F)",
-    "useArrowsToNavigateEnter": "Use \u2191\u2193 arrows to navigate, Enter to select",
+    "useArrowsToNavigateEnter": "Use ↑↓ arrows to navigate, Enter to select",
     "clearSelectedPatronEscape": "Clear selected patron (Escape)",
     "scanOrEnterItemBarcode": "Scan or enter item barcode",
     "thisPatronIsBlockedAnd": "This patron is blocked and cannot check out items.",
@@ -7558,7 +7567,7 @@
   "staffMedicalEmergency": {
     "tapShouldersAndShoutAre": "Tap shoulders and shout \"Are you okay?\"",
     "checkForNormalBreathingMax": "Check for normal breathing (max 10 seconds)",
-    "ifNoResponseBeginCpr": "If no response \u2192 begin CPR",
+    "ifNoResponseBeginCpr": "If no response → begin CPR",
     "stepPositionThePerson": "STEP 2: Position the Person",
     "placeOnFirmFlatSurface": "Place on firm, flat surface",
     "ensureAirwayIsClearRemove": "Ensure airway is clear (remove obstructions)",
@@ -8118,9 +8127,9 @@
     "failedToUpdateNote2": "Failed to update note",
     "failedToCreateNote": "Failed to create note",
     "briefTitleForThisNote": "Brief title for this note",
-    "observationWhatYouFound": "Observation \u2013 What you found",
-    "hypothesisTheoryToTest": "Hypothesis \u2013 Theory to test",
-    "brickWallResearchObstacle": "Brick Wall \u2013 Research obstacle",
+    "observationWhatYouFound": "Observation – What you found",
+    "hypothesisTheoryToTest": "Hypothesis – Theory to test",
+    "brickWallResearchObstacle": "Brick Wall – Research obstacle",
     "detailedNoteContentObservationsOr": "Detailed note content, observations, or action items...",
     "documentIdsUrlsOrCitations": "Document IDs, URLs, or citations that support this note",
     "failedToLoadRecordLinks": "Failed to load record links",
@@ -8486,26 +8495,26 @@
       "letUsKnowWhatWe": "Let us know what we can improve..."
     },
     "headerSOSButton": {
-      "cancelAlertFalseAlarm": "Cancel alert \u2014 false alarm",
+      "cancelAlertFalseAlarm": "Cancel alert — false alarm",
       "alertWillBeSentSilently": "Alert will be sent silently",
       "oops": "Oops",
       "help": "Help",
       "needHelp": "Need help?",
       "sendingAlert": "Sending alert...",
-      "otherSendAlert": "Other \u2014 Send Alert",
+      "otherSendAlert": "Other — Send Alert",
       "managersWillBeNotified": "Managers will be notified immediately",
       "reasonLoudDisruptive": "Loud / disruptive",
       "reasonInappropriateContent": "Inappropriate content",
       "reasonThreateningBehavior": "Threatening behavior",
       "reasonMedicalEmergency": "Medical emergency",
       "reasonSuspiciousActivity": "Suspicious activity",
-      "alertSent": "Alert sent \u2014 managers have been notified",
+      "alertSent": "Alert sent — managers have been notified",
       "alertFailed": "Couldn't send alert. Please try again.",
       "alertCancelled": "Alert cancelled",
       "cancelFailed": "Couldn't cancel alert"
     },
     "headerSearch": {
-      "searchingPatronsItemsOrdersAnd": "Searching patrons, items, orders, and events\u2026",
+      "searchingPatronsItemsOrdersAnd": "Searching patrons, items, orders, and events…",
       "noResultsYetTryBarcode": "No results yet. Try barcode, ISBN, patron ID, phone, email, or name.",
       "tipTapTheMicrophoneTo": "Tip: Tap the microphone to search by voice",
       "sitePlaceholder": "Search catalog, events, announcements...",
@@ -8640,8 +8649,8 @@
       "failedToIssueAllClear": "Failed to issue all-clear",
       "activeThreatResponseSystem": "Active Threat Response System",
       "shelterInPlaceLockdown": "Shelter in Place (Lockdown)",
-      "primaryRouteMainExitNorth": "Primary Route: Main Exit \u2192 North Parking Lot",
-      "secondaryRouteEmergencyExitSouth": "Secondary Route: Emergency Exit \u2192 South Parking Lot",
+      "primaryRouteMainExitNorth": "Primary Route: Main Exit → North Parking Lot",
+      "secondaryRouteEmergencyExitSouth": "Secondary Route: Emergency Exit → South Parking Lot",
       "rallyPointsAssemblyLocationMain": "Rally Points: Assembly Location - Main Parking Lot",
       "reunificationProceduresAreActive": "Reunification procedures are active."
     },
@@ -9327,7 +9336,7 @@
       "emotionalSupportPanel": {
         "tradePracticalTipsForTough": "Trade practical tips for tough patron moments, workflow snags, and stress recovery.",
         "newStaffQuestionsChannel": "New staff questions channel",
-        "askAnythingNoPressureNo": "Ask anything. No pressure, no judgement, and no \u201cyou should already know this.\u201d",
+        "askAnythingNoPressureNo": "Ask anything. No pressure, no judgement, and no “you should already know this.”",
         "longTimeStaffPostReal": "Long-time staff post real scripts, checklists, and calm-down tactics that work.",
         "matchWithColleaguesAtOther": "Match with colleagues at other branches to swap ideas and support each other.",
         "exampleDeEscalationConfidenceAt": "Example: de-escalation, confidence at service desk",
@@ -9405,13 +9414,13 @@
         "scheduledDateLabel": "Scheduled date and time",
         "scheduledDateRequired": "Please select a scheduled date.",
         "rejectModalTitle": "Reject visit request",
-        "rejectModalBody": "Provide a reason for rejecting {{teacher}}\u2019s request. This will be shared with the teacher.",
+        "rejectModalBody": "Provide a reason for rejecting {{teacher}}’s request. This will be shared with the teacher.",
         "reasonLabel": "Reason",
         "reasonRequired": "Please provide a reason.",
         "cancel": "Cancel",
         "confirmApprove": "Approve and schedule",
         "confirmReject": "Reject request",
-        "submitting": "Submitting\u2026",
+        "submitting": "Submitting…",
         "approvedToast": "Visit approved and scheduled.",
         "rejectedToast": "Visit request rejected.",
         "approveFailed": "Could not approve this request.",
@@ -9604,7 +9613,7 @@
     "submittedDesc": "Your DMCA takedown notice has been received and will be reviewed by our staff.",
     "referenceId": "Reference ID",
     "submitAnother": "Submit Another Notice",
-    "perjuryWarning": "Under 17 U.S.C. \u00a7 512(f), any person who knowingly materially misrepresents that material or activity is infringing may be subject to liability for damages, including costs and attorneys\u2019 fees.",
+    "perjuryWarning": "Under 17 U.S.C. § 512(f), any person who knowingly materially misrepresents that material or activity is infringing may be subject to liability for damages, including costs and attorneys’ fees.",
     "complainantName": "Your Full Legal Name",
     "complainantEmail": "Email Address",
     "ebookId": "Ebook ID",
@@ -9734,7 +9743,7 @@
     "branch": "Branch",
     "format": "Format",
     "generate": "Generate",
-    "generating": "Generating\u2026",
+    "generating": "Generating…",
     "clearCache": "Clear Cache",
     "clearCacheTitle": "Clear cached reports for the selected type",
     "results": "Report Results",
@@ -9750,10 +9759,10 @@
     "viewJson": "View (JSON)",
     "downloadLargeJson": "JSON result is large ({size}). Download to view.",
     "downloadJson": "Download JSON",
-    "asyncSuggestion": "Large date range detected \u2014 generate in background?",
+    "asyncSuggestion": "Large date range detected — generate in background?",
     "runAsync": "Run in background",
     "asyncProgress": "Generating in background",
-    "asyncComplete": "Ready \u2014 downloading now",
+    "asyncComplete": "Ready — downloading now",
     "asyncFailed": "Background job failed",
     "presetLast7": "Last 7 days",
     "presetMtd": "Month to date",
@@ -9905,7 +9914,7 @@
     },
     "homeVisits": {
       "title": "Home Visits",
-      "subtitle": "We come to you \u2014 at home, on your schedule",
+      "subtitle": "We come to you — at home, on your schedule",
       "schedule": "Schedule Visit",
       "purpose": {
         "intake": "Initial Meeting",
@@ -10806,7 +10815,7 @@
       "backupexamplecom": "backup@example.com",
       "currentPassword": "Current password",
       "egSummerReadingFavorites": "e.g., Summer Reading, Favorites, To Read",
-      "input": "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022",
+      "input": "••••••••",
       "newEmailAddress": "New email address",
       "parentexamplecom": "parent@example.com",
       "typeDelete": "Type DELETE"
@@ -11062,7 +11071,7 @@
       "filterBySubject": "Filter by subject",
       "filterByTitle": "Filter by title",
       "from": "From",
-      "searchTitlesSubjectsPress": "Search titles, subjects\u2026 Press / to focus",
+      "searchTitlesSubjectsPress": "Search titles, subjects… Press / to focus",
       "to": "To"
     },
     "board": {
@@ -12203,7 +12212,7 @@
     "tempCodeMethod": "Generate temporary code",
     "tempCodeMethodDesc": "Create a 6-character code to share in person or by phone (valid 4 hours)",
     "emailSent": "Reset link emailed to {{email}}",
-    "emailFailed": "Could not send reset email \u2014 check email settings or try a temp code",
+    "emailFailed": "Could not send reset email — check email settings or try a temp code",
     "tempCodeReady": "Share this temporary code with the patron. They can enter it on the reset password page.",
     "tempCodeExpiry": "This code expires in 4 hours and can only be used once.",
     "copyCode": "Copy code",
@@ -12300,7 +12309,7 @@
       "maxMinutes": "{{minutes}}min max",
       "softwareLabel": "Software:",
       "softwareMore": "+{{count}} more",
-      "availableNow": "\u2713 Available Now",
+      "availableNow": "✓ Available Now",
       "inUse": "Currently In Use",
       "sessionDuration": "Session Duration",
       "duration30": "30 minutes",
@@ -12664,7 +12673,7 @@
   "lexile_preset_advanced": "Advanced",
   "lexile_preset_aria": "Find {{label}} books, Lexile {{min}} to {{max}}",
   "teen_page_title": "Teen",
-  "teen_page_intro": "Books, comics, and resources for teens \u2014 find titles at your reading level or explore the full catalog.",
+  "teen_page_intro": "Books, comics, and resources for teens — find titles at your reading level or explore the full catalog.",
   "nav_teen": "Teen",
   "staff_lexile_bulk_title": "Bulk import Lexile measures",
   "staff_lexile_bulk_intro": "Upload a CSV with two columns: isbn, lexile. Existing values will be overwritten.",
@@ -12676,5 +12685,10 @@
   "a11y": {
     "skipToContent": "Skip to main content",
     "skipLinks": "Skip links"
+  },
+  "picks": {
+    "pageTitle": "Curated picks",
+    "heading": "Curated picks",
+    "intro": "Our newest curated picks from the staff."
   }
 }

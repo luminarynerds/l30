@@ -39,7 +39,7 @@ export default function UpcomingProgramsStrip({
         </h2>
         <Link
           to="/events"
-          className="group inline-flex items-center gap-2 text-sm font-bold text-sage-600 dark:text-lsc-rose-light hover:text-sage-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2 rounded-sm"
+          className="group inline-flex items-center gap-2 text-sm font-bold text-sage-600 dark:text-lsc-rose hover:text-sage-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2 rounded-sm"
         >
           {t('home.whatsHappening.viewAll')}
           <ArrowRight className="w-4 h-4 motion-safe:group-hover:translate-x-1 motion-safe:transition-transform" />
@@ -58,7 +58,7 @@ export default function UpcomingProgramsStrip({
                 to={`/events/${event.id}`}
                 className="block p-5 space-y-3 h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2 rounded-2xl"
               >
-                <div className="flex items-baseline gap-2 font-mono text-xs uppercase tracking-[0.2em] text-lsc-rose dark:text-lsc-rose-light">
+                <div className="flex items-baseline gap-2 font-mono text-xs uppercase tracking-[0.2em] text-lsc-rose">
                   <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>
                     {day} {date}

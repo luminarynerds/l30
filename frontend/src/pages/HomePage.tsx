@@ -11,6 +11,8 @@ import { getAnnouncements } from '@/api/announcements-api'
 import { getIsOpen, getLibraryHours } from '@/api/domains/content/homepage-content-api'
 import { listBranches } from '@/api/branch-api'
 import { getLibrarySchemaOrg } from '@/api/domains/catalog/linked-data-api'
+import { getHomePage } from '@/api/home'
+import { useAuth } from '@/contexts/AuthContext'
 import { ArrowRight, Heart } from 'lucide-react'
 
 import HeroSection from '../components/HeroSection'
@@ -30,7 +32,8 @@ const EssentialsHomePage = lazy(() => import('@/components/EssentialsHomePage'))
 const ActionGrid = lazy(() => import('@/components/ActionGrid'))
 const ComputerLabStatus = lazy(() => import('@/components/ComputerLabStatus'))
 const BlogCard = lazy(() => import('@/components/BlogCard'))
-const HomeBookShelves = lazy(() => import('@/components/HomeBookShelves'))
+const HeroPick = lazy(() => import('@/components/home/HeroPick'))
+const TopicalShelf = lazy(() => import('@/components/home/TopicalShelf'))
 const UpcomingProgramsStrip = lazy(() => import('@/components/UpcomingProgramsStrip'))
 
 type Quote = { text: string; author: string }
@@ -73,6 +76,8 @@ export default function HomePage(): React.ReactElement {
   const { isEssentialsMode } = useEssentialsMode()
   const { isFeatureEnabled } = useOrganizationFeatures()
   const { setupComplete } = useBrandingContext()
+  const { user } = useAuth()
+  const isAdmin = user?.role === 'admin' || user?.role === 'super_admin' || user?.role === 'director'
 
   // Redirect to setup wizard if setup not complete
   useEffect(() => {
@@ -127,6 +132,13 @@ export default function HomePage(): React.ReactElement {
     enabled: !isEssentialsMode,
   })
 
+  const { data: homePageData, isLoading: homePageLoading, isError: homePageError } = useQuery({
+    queryKey: ['home-page'],
+    queryFn: getHomePage,
+    staleTime: 120_000,
+    enabled: !isEssentialsMode,
+  })
+
   const { data: announcementsData } = useQuery({
     queryKey: ['announcements-homepage'],
     queryFn: () => getAnnouncements({ active_only: true, homepage_only: true, per_page: 5 }),
@@ -175,9 +187,75 @@ export default function HomePage(): React.ReactElement {
       )}
       <HeroSection onSearch={(q) => navigate(`/catalog?q=${encodeURIComponent(q)}`)} />
 
-      <Suspense fallback={null}>
-        <HomeBookShelves />
-      </Suspense>
+      <section
+        aria-label={t('home.aria.shelvesSection', 'Curated reading and recommendations')}
+        className="max-w-6xl mx-auto px-6 space-y-12"
+      >
+        {homePageLoading && (
+          <div className="space-y-12" aria-busy="true" aria-live="polite">
+            <Skeleton variant="card" className="h-72 w-full" />
+            <Skeleton variant="card" className="h-56 w-full" />
+            <Skeleton variant="card" className="h-56 w-full" />
+            <Skeleton variant="card" className="h-56 w-full" />
+          </div>
+        )}
+        {homePageError && !homePageLoading && (
+          <div role="alert" className="rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800/40 p-8 text-center">
+            <p className="text-base text-earth-700 dark:text-earth-300">
+              {t('home.shelves.error', 'We could not load the home page right now. Please try again.')}
+            </p>
+          </div>
+        )}
+        {!homePageLoading && !homePageError && homePageData && (() => {
+          const hero = homePageData.hero
+          const shelves = homePageData.shelves ?? []
+          const config = homePageData.config
+          const hasContent = Boolean(hero) || shelves.length > 0
+          if (!hasContent) {
+            return (
+              <div className="rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800/40 p-12 text-center space-y-4">
+                <p className="text-base text-earth-700 dark:text-earth-300">
+                  {config?.empty_state_message ?? t('home.shelves.empty', 'Our shelves are being prepared. Check back soon.')}
+                </p>
+                {isAdmin && (
+                  <Link
+                    to="/staff/home-page"
+                    className="inline-flex items-center gap-2 text-sm font-bold text-sage-600 dark:text-lsc-rose hover:text-sage-700 transition-colors"
+                  >
+                    {t('home.shelves.adminSetupCta', 'Set up your home page')}
+                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  </Link>
+                )}
+              </div>
+            )
+          }
+          return (
+            <>
+              {hero && (
+                <Suspense fallback={<Skeleton variant="card" className="h-72 w-full" />}>
+                  <HeroPick hero={hero} />
+                </Suspense>
+              )}
+              {shelves.map((shelf) => (
+                <Suspense key={shelf.id} fallback={<Skeleton variant="card" className="h-56 w-full" />}>
+                  <TopicalShelf shelf={shelf} />
+                </Suspense>
+              ))}
+              {config?.picks_link_label && config?.picks_link_href && (
+                <div className="text-center pt-2">
+                  <Link
+                    to={config.picks_link_href}
+                    className="group inline-flex items-center gap-2 text-sm font-bold text-sage-600 dark:text-lsc-rose hover:text-sage-700 transition-colors"
+                  >
+                    {config.picks_link_label}
+                    <ArrowRight className="w-4 h-4 motion-safe:group-hover:translate-x-1 motion-safe:transition-transform" aria-hidden="true" />
+                  </Link>
+                </div>
+              )}
+            </>
+          )
+        })()}
+      </section>
 
       <Suspense fallback={null}>
         <UpcomingProgramsStrip events={eventsData?.data ?? null} />
@@ -216,7 +294,7 @@ export default function HomePage(): React.ReactElement {
                 {t('home.blog.subtitle', 'Voices from the stacks — stories, updates, and community highlights.')}
               </p>
             </div>
-            <Link to="/blog" className="group inline-flex items-center gap-2 text-sm font-bold text-sage-600 dark:text-lsc-rose-light hover:text-sage-700 transition-colors">
+            <Link to="/blog" className="group inline-flex items-center gap-2 text-sm font-bold text-sage-600 dark:text-lsc-rose hover:text-sage-700 transition-colors">
               {t('home.blog.viewAll')} 
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </Link>
@@ -262,7 +340,7 @@ export default function HomePage(): React.ReactElement {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link
               to="/donate"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full border-2 border-lsc-rose/40 hover:border-lsc-rose hover:bg-lsc-rose/5 dark:hover:bg-lsc-rose/10 text-lsc-rose dark:text-lsc-rose-light transition-colors font-semibold text-sm motion-safe:hover:scale-105 motion-safe:transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full border-2 border-lsc-rose/40 hover:border-lsc-rose hover:bg-lsc-rose/5 dark:hover:bg-lsc-rose/10 text-lsc-rose transition-colors font-semibold text-sm motion-safe:hover:scale-105 motion-safe:transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2"
             >
               <Heart className="w-4 h-4" aria-hidden="true" />
               {t('home.support.donateButton')}
