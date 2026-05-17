@@ -63,6 +63,7 @@ export function BranchesPage() {
 
       {/* Branch finder */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-4 sm:p-6">
+        <h2 className="sr-only">{t('branches.branchList', 'Library branches')}</h2>
         <BranchFinder
           {...(selectedFilter === 'bookmobile' ? { branchTypes: ['bookmobile'] as const } : {})}
           onSelectBranch={handleSelectBranch}

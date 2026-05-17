@@ -96,15 +96,17 @@ interface PublicOverview {
   checkouts_this_year: number;
 }
 
+// AA contrast against white text (text-white = #FFFFFF):
+// All bgs verified at >= 4.5:1 for normal text per WCAG 2.1.
 const STAFF_COLORS = [
   'bg-lsc-rose',
-  'bg-earth-500',
-  'bg-status-warning-600',
+  'bg-earth-600',
+  'bg-status-warning-700',
   'bg-pink-700',
   'bg-status-success-800',
-  'bg-category-500',
+  'bg-category-700',
   'bg-sky-700',
-  'bg-rose-700',
+  'bg-rose-800',
 ];
 
 function formatDisplayName(name: string): string {
