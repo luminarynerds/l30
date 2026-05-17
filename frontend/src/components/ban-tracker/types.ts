@@ -84,6 +84,12 @@ export interface AdminBanReport {
   notes: string | null
   catalog_match_id: number | null
   created_at: string
+  // Acquisition-rationale enrichment (Task 11): backend fills these on
+  // staff-only ban-tracker endpoints. Optional for forward-compat with
+  // older responses or any cached payload that predates the rollout.
+  rationale_present?: boolean
+  rationale_anticipated?: boolean
+  rationale_primary_use_case?: string | null
 }
 
 export interface BanReportMatch extends AdminBanReport {

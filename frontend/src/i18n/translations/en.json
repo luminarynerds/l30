@@ -4915,7 +4915,28 @@
     "requiredBeforeCataloged": "Acquisition rationale required before marking cataloged",
     "backfillTitle": "Items missing acquisition rationale",
     "itemsMissing": "{{count}} items have no rationale",
-    "itemLink": "Item #{{id}}"
+    "itemLink": "Item #{{id}}",
+    "noRationaleOnFile": "No acquisition rationale on file for this item.",
+    "challengeAnticipationLabel": "Anticipated this challenge category?",
+    "anticipatedYes": "Yes -- {{reason}} was anticipated and documented at acquisition.",
+    "notAnticipated": "Not anticipated -- {{reason}} was not in the documented challenge categories."
+  },
+  "banReports": {
+    "noRationale": "No rationale on file",
+    "anticipated": "Defense ready ({{reason}} was anticipated)",
+    "notAnticipated": "Re-evaluate -- {{reason}} not in documented categories"
+  },
+  "collectionMemory": {
+    "title": "Collection memory -- annual",
+    "subtitle": "How our collection has accumulated over time, by year, use case, and weeding condition.",
+    "loading": "Loading...",
+    "empty": "No rationale data yet. Items get represented here as staff catalog with rationale.",
+    "colYear": "Year",
+    "colUseCase": "Use case",
+    "colWeeding": "Weeding condition",
+    "colItems": "Items",
+    "colAnticipated": "Anticipated challenge",
+    "colPatronVisible": "Patron-visible"
   },
   "acquisitionVendors": {
     "failedToCreateVendor": "Failed to create vendor",

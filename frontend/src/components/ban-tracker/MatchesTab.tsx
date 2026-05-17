@@ -5,6 +5,7 @@
 import { BookOpen, Eye, Loader2, MapPin, RefreshCw } from 'lucide-react'
 import { banTypeBadgeClasses, formatReason, formatDate } from './ban-tracker-data'
 import type { BanReportMatch } from './types'
+import { BanReportRationaleViewer } from '@/components/admin/BanReportRationaleViewer'
 
 export function MatchesTab({
   matches,
@@ -96,6 +97,14 @@ export function MatchesTab({
                   <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 bg-earth-100 dark:bg-earth-700 px-2 py-0.5 rounded-full">
                     {formatReason(match.reason_category)}
                   </span>
+                )}
+                {match.reason_category && (
+                  <BanReportRationaleViewer
+                    rationalePresent={match.rationale_present ?? false}
+                    rationaleAnticipated={match.rationale_anticipated ?? false}
+                    primaryUseCase={match.rationale_primary_use_case ?? null}
+                    banCategory={match.reason_category}
+                  />
                 )}
                 <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
                   {formatDate(match.date_reported)}

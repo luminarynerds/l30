@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { fetchApi, isApiError } from '@/lib/api-client'
+import type { AcquisitionRationale } from '@/types/acquisitionRationale'
 
 // ==================== Book Challenges Types ====================
 
@@ -36,6 +37,9 @@ export interface BookChallengeDetail extends BookChallenge {
   public_summary: string | null
   lessons_learned: string | null
   notes: BookChallengeNote[]
+  // M3: auto-loaded by the backend GET handler. Null when the challenge
+  // has no catalog_item_id link or no rationale exists for the item.
+  acquisition_rationale: AcquisitionRationale | null
 }
 
 export interface BookChallengePublic {

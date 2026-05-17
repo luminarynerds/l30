@@ -30,6 +30,7 @@ from ...schemas.ban_tracker import (
     PaginatedBanReports,
     PaginatedPublicBanReports,
 )
+from ...services.acquisition_rationale_service import RationaleService
 from ...services.ban_tracker_service import BanAlertService, BanTrackerService
 from ...services.civic_api_service import CivicApiService
 from ...services.pen_america_sync_service import PenAmericaSyncService
@@ -47,6 +48,41 @@ def _ensure_staff(current_user: User) -> None:
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Staff or admin access required",
         )
+
+
+async def _serialize_with_rationale(
+    report: BanReport, rat_svc: RationaleService,
+) -> BanReportResponse:
+    """Serialize a single ban report and enrich it with rationale fields.
+
+    Anticipation logic: the ban's ``reason_category`` must be present in
+    the rationale's ``anticipated_challenge_reasons`` array. If either
+    the catalog match is missing or there is no rationale on file, all
+    three rationale fields stay at their defaults (False / None).
+    """
+    base = BanReportResponse.model_validate(report)
+    if report.catalog_match_id is None:
+        return base
+    rationale = await rat_svc.get_by_catalog_item(report.catalog_match_id)
+    if rationale is None:
+        return base
+    anticipated = bool(
+        report.reason_category
+        and report.reason_category
+        in (rationale.anticipated_challenge_reasons or [])
+    )
+    return base.model_copy(update={
+        "rationale_present": True,
+        "rationale_anticipated": anticipated,
+        "rationale_primary_use_case": rationale.primary_use_case_slug,
+    })
+
+
+async def _serialize_reports_with_rationale(
+    reports: list[BanReport], db: AsyncSession,
+) -> list[BanReportResponse]:
+    rat_svc = RationaleService(db)
+    return [await _serialize_with_rationale(r, rat_svc) for r in reports]
 
 
 # ============================================================================
@@ -181,7 +217,7 @@ async def list_catalog_matched_reports(
         per_page=per_page,
     )
     return PaginatedBanReports(
-        items=[BanReportResponse.model_validate(r) for r in reports],
+        items=await _serialize_reports_with_rationale(reports, db),
         total=total,
         page=page,
         per_page=per_page,
@@ -214,7 +250,7 @@ async def list_reports(
         per_page=per_page,
     )
     return PaginatedBanReports(
-        items=[BanReportResponse.model_validate(r) for r in reports],
+        items=await _serialize_reports_with_rationale(reports, db),
         total=total,
         page=page,
         per_page=per_page,
@@ -247,7 +283,7 @@ async def get_report(
     report = await BanTrackerService.get_report(db, report_id)
     if not report:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ban report not found")
-    return BanReportResponse.model_validate(report)
+    return await _serialize_with_rationale(report, RationaleService(db))
 
 
 @router.put("/reports/{report_id}", response_model=BanReportResponse)

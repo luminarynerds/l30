@@ -32,6 +32,7 @@ import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 import { t } from '@/i18n'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
+import { ChallengeRationaleViewer } from '@/components/challenges/ChallengeRationaleViewer'
 
 const STATUS_OPTIONS: ChallengeStatus[] = [
   'received', 'under_review', 'committee_review', 'board_review',
@@ -628,6 +629,14 @@ function ChallengeDetailModal({
                 <div><strong>Complaint:</strong> {challenge.challenger_complaint}</div>
               )}
             </div>
+          </div>
+
+          {/* M3: Acquisition rationale (anti-banning defense surface) */}
+          <div className="bg-lsc-cream dark:bg-earth-700 rounded-lg p-4 text-sm">
+            <ChallengeRationaleViewer
+              rationale={challenge.acquisition_rationale}
+              challengeReason={challenge.primary_reason as ChallengeReason}
+            />
           </div>
 
           {/* Resolution Summary */}
