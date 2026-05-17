@@ -47,7 +47,7 @@ export function FooterAddress() {
       <div className="flex items-center gap-2 mt-2">
         <Link
           to="/branches#hours"
-          className="group inline-flex items-center gap-1.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose"
+          className="group inline-flex items-center gap-1.5 rounded min-h-[44px] min-w-[44px] px-2 -mx-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose"
           aria-label={t('footer.viewHours')}
         >
           <span
@@ -69,7 +69,7 @@ export function FooterAddress() {
         <p className="text-xs text-[#908F89] mt-1 font-mono">
           <a
             href={phoneHref}
-            className="hover:text-white transition-colors"
+            className="inline-flex items-center min-h-[44px] min-w-[44px] hover:text-white transition-colors"
             aria-label={t('footer.callPhone', { phone: branding.phone })}
           >
             {branding.phone}
