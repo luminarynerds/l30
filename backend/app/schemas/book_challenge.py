@@ -140,9 +140,6 @@ class BookChallengeDetailResponse(BookChallengeResponse):
     # M3: acquisition rationale defense - auto-loaded by GET handler.
     acquisition_rationale: AcquisitionRationaleRead | None = None
 
-    class Config:
-        from_attributes = True
-
 
 # ============================================================================
 # Book Challenge Note Schemas
