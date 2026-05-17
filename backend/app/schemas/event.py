@@ -109,8 +109,10 @@ class EventBase(BaseModel):
         if self.end_time is not None and self.end_time <= self.start_time:
             raise ValueError("end_time must be after start_time")
 
-        if self.is_virtual and not self.virtual_link:
-            raise ValueError("virtual_link is required when is_virtual is true")
+        # NOTE: is_virtual/virtual_link consistency is enforced on input
+        # schemas (EventCreate, EventUpdate, EventBulkCreateRequest) only.
+        # EventResponse inherits from EventBase and must stay lenient so a
+        # single historical bad row does not 500 the entire list endpoint.
 
         if bool(self.series_id) != bool(self.series_name):
             raise ValueError("series_id and series_name must be provided together")
@@ -130,7 +132,11 @@ class EventBase(BaseModel):
 
 
 class EventCreate(EventBase):
-    pass
+    @model_validator(mode="after")
+    def validate_virtual_link(self) -> "EventCreate":
+        if self.is_virtual and not self.virtual_link:
+            raise ValueError("virtual_link is required when is_virtual is true")
+        return self
 
 
 class EventUpdate(BaseModel):
@@ -310,6 +316,12 @@ class EventBulkCreateRequest(EventBase):
         default=False,
         description="If true, return the expansion preview without writing to the DB.",
     )
+
+    @model_validator(mode="after")
+    def validate_virtual_link(self) -> "EventBulkCreateRequest":
+        if self.is_virtual and not self.virtual_link:
+            raise ValueError("virtual_link is required when is_virtual is true")
+        return self
 
 
 class EventBulkInstancePreview(BaseModel):
