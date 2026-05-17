@@ -4917,6 +4917,18 @@
     "anticipated": "Defense ready ({{reason}} was anticipated)",
     "notAnticipated": "Re-evaluate -- {{reason}} not in documented categories"
   },
+  "collectionMemory": {
+    "title": "Collection memory -- annual",
+    "subtitle": "How our collection has accumulated over time, by year, use case, and weeding condition.",
+    "loading": "Loading...",
+    "empty": "No rationale data yet. Items get represented here as staff catalog with rationale.",
+    "colYear": "Year",
+    "colUseCase": "Use case",
+    "colWeeding": "Weeding condition",
+    "colItems": "Items",
+    "colAnticipated": "Anticipated challenge",
+    "colPatronVisible": "Patron-visible"
+  },
   "acquisitionVendors": {
     "failedToCreateVendor": "Failed to create vendor",
     "failedToUpdateVendor": "Failed to update vendor",

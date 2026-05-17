@@ -16,6 +16,7 @@ const StaffHoldShelfPage = lazy(() => import('../pages/staff/hold-shelf/StaffHol
 const StaffLexileBulkImportPage = lazy(() => import('../pages/staff/StaffLexileBulkImportPage'))
 const StaffCatalogingPage = lazy(() => import('../pages/StaffCatalogingPage'))
 const AdminRationaleBackfillPage = lazy(() => import('../pages/AdminRationaleBackfillPage'))
+const AdminCollectionMemoryPage = lazy(() => import('../pages/AdminCollectionMemoryPage'))
 const StaffMangaCatalogingPage = lazy(() => import('../pages/StaffMangaCatalogingPage'))
 const StaffComicCatalogingPage = lazy(() => import('../pages/StaffComicCatalogingPage'))
 const StaffAcquisitionPage = lazy(() => import('../pages/StaffAcquisitionPage'))
@@ -402,6 +403,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="admin/annual-reports" element={<RequireFeature feature="board_features_enabled"><RequireAuth requiredRoles={['admin', 'director', 'staff']}><AnnualReportsPage /></RequireAuth></RequireFeature>} />
       <Route path="admin/acquisition" element={<RequireFeature feature="acquisition_enabled"><Auth><AcquisitionManagementPage /></Auth></RequireFeature>} />
       <Route path="admin/rationale-backfill" element={<AdminAuth><AdminRationaleBackfillPage /></AdminAuth>} />
+      <Route path="admin/collection-memory" element={<AdminAuth><AdminCollectionMemoryPage /></AdminAuth>} />
       <Route path="admin/databases" element={<Auth><AdminDatabasesPage /></Auth>} />
       <Route path="admin/migration" element={<RequireFeature feature="migration_enabled"><AdminAuth><AdminMigrationWizardPage /></AdminAuth></RequireFeature>} />
       <Route path="admin/migration-project" element={<RequireFeature feature="migration_enabled"><AdminAuth><MigrationProjectPage /></AdminAuth></RequireFeature>} />
