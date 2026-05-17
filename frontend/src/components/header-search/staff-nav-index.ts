@@ -331,6 +331,13 @@ export const staffNavIndex: StaffNavEntry[] = [
     category: 'tools',
   },
   {
+    title: 'Home Page',
+    description: 'Edit hero pick, shelves, and patron home-page chrome',
+    route: '/staff/home-page',
+    keywords: ['home', 'hero', 'shelves', 'landing', 'front page', 'page'],
+    category: 'tools',
+  },
+  {
     title: 'Panic Alerts',
     description: 'Emergency alert and safety system',
     route: '/staff/panic-alerts',

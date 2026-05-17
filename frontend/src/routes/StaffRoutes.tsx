@@ -42,6 +42,7 @@ const StaffLostDamagedPage = lazy(() => import('../pages/StaffLostDamagedPage'))
 const StaffPicksPage = lazy(() => import('../pages/StaffPicksPage'))
 const AdminReadingListsPage = lazy(() => import('../pages/AdminReadingListsPage'))
 const AdminCuratedShelvesPage = lazy(() => import('../pages/AdminCuratedShelvesPage'))
+const AdminHomePage = lazy(() => import('../pages/AdminHomePage'))
 const StaffRoomsPage = lazy(() => import('../pages/staff/rooms/StaffRoomsPage'))
 const StaffPatronSegmentationPage = lazy(() => import('../pages/StaffPatronSegmentationPage'))
 const CohortAnalysisPage = lazy(() => import("../pages/staff/CohortAnalysisPage"))
@@ -263,6 +264,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="picks" element={<Auth><StaffPicksPage /></Auth>} />
       <Route path="reading-lists" element={<Auth><AdminReadingListsPage /></Auth>} />
       <Route path="curated-shelves" element={<Auth><AdminCuratedShelvesPage /></Auth>} />
+      <Route path="home-page" element={<Auth><AdminHomePage /></Auth>} />
       <Route path="rooms" element={<RequireFeature feature="meeting_rooms_enabled"><Auth><StaffRoomsPage /></Auth></RequireFeature>} />
       <Route path="patron-segmentation" element={<Auth><StaffPatronSegmentationPage /></Auth>} />
       <Route path="audit-logs" element={<Auth><StaffAuditLogPage /></Auth>} />
