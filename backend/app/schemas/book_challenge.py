@@ -7,6 +7,8 @@ from typing import List
 
 from pydantic import BaseModel, Field, field_validator
 
+from .acquisition_rationale import AcquisitionRationaleRead
+
 
 # ============================================================================
 # Book Challenge Schemas
@@ -135,6 +137,8 @@ class BookChallengeDetailResponse(BookChallengeResponse):
     public_summary: str | None = None
     lessons_learned: str | None = None
     notes: List["BookChallengeNoteResponse"] = []
+    # M3: acquisition rationale defense - auto-loaded by GET handler.
+    acquisition_rationale: AcquisitionRationaleRead | None = None
 
     class Config:
         from_attributes = True

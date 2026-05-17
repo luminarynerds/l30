@@ -4906,7 +4906,11 @@
     "requiredBeforeCataloged": "Acquisition rationale required before marking cataloged",
     "backfillTitle": "Items missing acquisition rationale",
     "itemsMissing": "{{count}} items have no rationale",
-    "itemLink": "Item #{{id}}"
+    "itemLink": "Item #{{id}}",
+    "noRationaleOnFile": "No acquisition rationale on file for this item.",
+    "challengeAnticipationLabel": "Anticipated this challenge category?",
+    "anticipatedYes": "Yes -- {{reason}} was anticipated and documented at acquisition.",
+    "notAnticipated": "Not anticipated -- {{reason}} was not in the documented challenge categories."
   },
   "acquisitionVendors": {
     "failedToCreateVendor": "Failed to create vendor",

@@ -3,6 +3,7 @@
 """API endpoints for book challenges and intellectual freedom resources."""
 
 import logging
+from datetime import date
 from math import ceil
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -11,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
 from ...models.user import User, UserRole
+from ...schemas.acquisition_rationale import AcquisitionRationaleRead
 from ...schemas.book_challenge import (
     BookChallengeCreate, BookChallengeUpdate, BookChallengeResponse,
     BookChallengeDetailResponse, BookChallengePublicResponse,
@@ -20,6 +22,7 @@ from ...schemas.book_challenge import (
     IntellectualFreedomResourceCreate, IntellectualFreedomResourceUpdate,
     IntellectualFreedomResourceResponse
 )
+from ...services.acquisition_rationale_service import RationaleService
 from ...services.book_challenge_service import (
     BookChallengeService, IntellectualFreedomService
 )
@@ -251,7 +254,11 @@ async def get_challenge(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """Get a specific book challenge with full details (staff only)."""
+    """Get a specific book challenge with full details (staff only).
+
+    Includes acquisition_rationale (or null) so staff can defend the item
+    against the challenge using the original acquisition reasoning.
+    """
     await _check_banned_books_feature(db)
     _ensure_staff(current_user)
 
@@ -264,7 +271,21 @@ async def get_challenge(
             detail="Book challenge not found",
         )
 
-    return BookChallengeDetailResponse.model_validate(challenge)
+    response = BookChallengeDetailResponse.model_validate(challenge)
+
+    # M3: auto-load acquisition rationale (anti-banning defense surface).
+    # Lookup is keyed by catalog_item_id; staff-entered challenges without
+    # a catalog link return null.
+    if challenge.catalog_item_id is not None:
+        rationale = await RationaleService(db).get_by_catalog_item(
+            challenge.catalog_item_id
+        )
+        if rationale is not None:
+            response.acquisition_rationale = (
+                AcquisitionRationaleRead.model_validate(rationale)
+            )
+
+    return response
 
 
 @router.put("/{challenge_id}", response_model=BookChallengeResponse)
@@ -274,19 +295,61 @@ async def update_challenge(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """Update a book challenge (staff only)."""
+    """Update a book challenge (staff only).
+
+    M3: When lessons_learned is included and the challenge points at a
+    catalog item with an existing acquisition rationale, the lesson is
+    appended to rationale.weeding_signal_note with a timestamped prefix
+    so future weeding/defense workflows pick up what we learned.
+    """
     await _check_banned_books_feature(db)
     _ensure_staff(current_user)
 
+    payload = update_data.model_dump(exclude_unset=True)
+    lessons_learned = payload.get("lessons_learned")
+
     challenge = await BookChallengeService.update_challenge(
-        db, challenge_id, update_data.model_dump(exclude_unset=True),
-        resolved_by=current_user
+        db, challenge_id, payload, resolved_by=current_user
     )
     if not challenge:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Book challenge not found",
         )
+
+    # M3 writeback: append lessons_learned to the rationale's weeding signal
+    # note when both exist. Skipped when no catalog link, no rationale, or
+    # no lessons text. Failure here must not break the challenge update,
+    # so we log and continue.
+    if lessons_learned and challenge.catalog_item_id is not None:
+        try:
+            svc = RationaleService(db)
+            rat = await svc.get_by_catalog_item(challenge.catalog_item_id)
+            if rat is not None:
+                outcome_label = (
+                    challenge.outcome.value
+                    if hasattr(challenge.outcome, "value")
+                    else str(challenge.outcome)
+                )
+                prefix = (
+                    f"[Challenge #{challenge.id} ({outcome_label}, "
+                    f"{date.today().isoformat()})]: "
+                )
+                prior = rat.weeding_signal_note or ""
+                appended = (
+                    (prior + "\n" if prior else "")
+                    + prefix
+                    + lessons_learned.strip()
+                ).strip()
+                rat.weeding_signal_note = appended
+                await db.commit()
+                await db.refresh(rat)
+        except Exception:
+            logger.exception(
+                "Failed to write back challenge lessons to acquisition rationale "
+                "(challenge_id=%s, catalog_item_id=%s)",
+                challenge.id, challenge.catalog_item_id,
+            )
 
     return BookChallengeResponse.model_validate(challenge)
 
