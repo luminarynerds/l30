@@ -20,11 +20,16 @@
   --brown-header: #14111A;
   --accent-rose: #8B5E5E;
   --accent-rose-light: #D49898;
-  /* Dark mode token lift: rose RGB raised from 139 94 94 (#8b5e5e ~3:1 on #1e1a24, fails AA)
-     to 224 173 173 (#e0adad ~8:1 on #1e1a24). Authoritative fix replacing per-component
-     `dark:text-lsc-rose-light` swaps from PR #668. Light + high-contrast modes unaffected. */
-  --accent-rose-rgb: 224 173 173;
+  /* Rose RGB stays at unlifted brand value (139 94 94 = #8b5e5e). The lifted
+     value is only applied to `--accent-rose-text-rgb` (text utilities) so
+     `bg-lsc-rose` keeps 4.5:1 contrast with white text. PR #677 over-lifted
+     the bg color; this split is the surgical fix. */
+  --accent-rose-rgb: 139 94 94;
   --accent-rose-light-rgb: 212 152 152;
+  /* Text-only lifted vars (dark mode default — overridden in .light / .high-contrast).
+     Used exclusively by `text-*` Tailwind utilities via tailwind.config.js textColor. */
+  --accent-rose-text-rgb: 224 173 173;
+  --accent-rose-light-text-rgb: 212 152 152;
   /* Derived accent shade scale (dark mode defaults) */
   --accent-50-rgb: 250 243 243;
   --accent-100-rgb: 242 224 224;
@@ -39,7 +44,7 @@
   /* Legacy aliases */
   --accent-rose: var(--accent-rose);
   --accent-rose-light: var(--accent-rose-light);
-  --accent-rose-rgb: 224 173 173;
+  --accent-rose-rgb: 139 94 94;
   --accent-rose-light-rgb: 212 152 152;
   --card-white: #252030;
   --border-light: #3A3540;
@@ -125,6 +130,9 @@ h1, h2, h3, h4, h5, h6 {
   --accent-rose-light: #8B5050;
   --accent-rose-rgb: 122 64 64;
   --accent-rose-light-rgb: 139 80 80;
+  /* Light mode: text-rgb matches rgb (no dark-mode lift needed). */
+  --accent-rose-text-rgb: 122 64 64;
+  --accent-rose-light-text-rgb: 139 80 80;
   /* Derived accent shade scale (light mode -- darker for white bg contrast) */
   --accent-50-rgb: 250 243 243;
   --accent-100-rgb: 237 214 214;
@@ -175,6 +183,9 @@ h1, h2, h3, h4, h5, h6 {
   --accent-rose-light: #CC3333;
   --accent-rose-rgb: 178 34 34;
   --accent-rose-light-rgb: 204 51 51;
+  /* High contrast: text-rgb matches rgb. */
+  --accent-rose-text-rgb: 178 34 34;
+  --accent-rose-light-text-rgb: 204 51 51;
   /* Derived accent shade scale (high contrast -- maximum distinction) */
   --accent-50-rgb: 255 240 240;
   --accent-100-rgb: 255 204 204;
@@ -697,6 +708,8 @@ textarea:focus-visible,
     --accent-rose: #FFB4B4;
     --accent-rose-rgb: 255 180 180;
     --accent-rose-light-rgb: 255 200 200;
+    --accent-rose-text-rgb: 255 180 180;
+    --accent-rose-light-text-rgb: 255 200 200;
     --accent-rose: var(--accent-rose);
     --accent-rose-rgb: 255 180 180;
     --accent-rose-light-rgb: 255 200 200;
