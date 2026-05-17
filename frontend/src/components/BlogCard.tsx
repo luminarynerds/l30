@@ -25,7 +25,7 @@ export default function BlogCard({ post, variant = "default" }: BlogCardProps): 
   if (variant === "compact") {
     return (
       <article className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden hover:border-lsc-rose/40 transition-colors h-full">
-        <Link to={`/blog/${post.slug}`} className="flex gap-4 p-4 h-full">
+        <Link to={`/blog/${post.slug}`} className="flex gap-3 p-3 h-full">
           <div className="w-20 h-20 flex-shrink-0 rounded-lg overflow-hidden bg-lsc-cream dark:bg-earth-700">
             {post.featured_image ? (
               <img src={post.featured_image} alt="" loading="lazy" className="w-full h-full object-cover" />
