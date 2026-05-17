@@ -73,13 +73,20 @@ export default function SetupStepColors({ config, onChange, onBack, onNext }: Pr
   )
 
   useEffect(() => {
-    // Match BrandingContext: in dark mode, lift brand colors for WCAG AA contrast.
-    const effectivePrimary = isDark ? lightenForDarkMode(config.primary_color) : config.primary_color
-    const effectiveAccent = isDark ? lightenForDarkMode(config.accent_color) : config.accent_color
-    document.documentElement.style.setProperty('--accent-rose', effectivePrimary)
-    document.documentElement.style.setProperty('--accent-rose-rgb', hexToRgb(effectivePrimary))
-    document.documentElement.style.setProperty('--accent-rose-light', effectiveAccent)
-    document.documentElement.style.setProperty('--accent-rose-light-rgb', hexToRgb(effectiveAccent))
+    // Match BrandingContext: bg/border tokens use raw brand colors; text-only
+    // tokens get the dark-mode lift so `bg-lsc-rose` retains 4.5:1 contrast
+    // with white text while `text-lsc-rose` stays legible on dark surfaces.
+    const rawPrimary = config.primary_color
+    const rawAccent = config.accent_color
+    const textPrimary = isDark ? lightenForDarkMode(rawPrimary) : rawPrimary
+    const textAccent = isDark ? lightenForDarkMode(rawAccent) : rawAccent
+    const root = document.documentElement
+    root.style.setProperty('--accent-rose', rawPrimary)
+    root.style.setProperty('--accent-rose-rgb', hexToRgb(rawPrimary))
+    root.style.setProperty('--accent-rose-light', rawAccent)
+    root.style.setProperty('--accent-rose-light-rgb', hexToRgb(rawAccent))
+    root.style.setProperty('--accent-rose-text-rgb', hexToRgb(textPrimary))
+    root.style.setProperty('--accent-rose-light-text-rgb', hexToRgb(textAccent))
   }, [config.primary_color, config.accent_color, isDark])
 
   const selectPreset = useCallback(

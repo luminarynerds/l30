@@ -9,6 +9,24 @@ export default {
   darkMode: 'class',
   theme: {
     extend: {
+      // Text-only override: rose family text utilities use the lifted
+      // `--accent-rose-text-rgb` variable (set by BrandingContext in dark
+      // mode), while bg/border/ring/etc. continue to use the unlifted
+      // `--accent-rose-rgb`. This split keeps `text-lsc-rose` on dark
+      // surfaces legible without crushing white-text-on-bg contrast for
+      // `bg-lsc-rose` callouts. See PR #677 regression notes.
+      textColor: {
+        'lsc-rose': 'rgb(var(--accent-rose-text-rgb) / <alpha-value>)',
+        'lsc-rose-light': 'rgb(var(--accent-rose-light-text-rgb) / <alpha-value>)',
+        'lsc-primary': 'rgb(var(--accent-rose-text-rgb) / <alpha-value>)',
+        'lsc-accent': 'rgb(var(--accent-rose-text-rgb) / <alpha-value>)',
+        'brand-accent': 'rgb(var(--accent-rose-text-rgb) / <alpha-value>)',
+        'brand-accent-light': 'rgb(var(--accent-rose-light-text-rgb) / <alpha-value>)',
+        brand: {
+          DEFAULT: 'rgb(var(--accent-rose-text-rgb) / <alpha-value>)',
+          500: 'rgb(var(--accent-rose-text-rgb) / <alpha-value>)',
+        },
+      },
       colors: {
         // L/30 — Nordic Cultural Institution palette
         // Deep plum base with dusty rose accent
