@@ -185,16 +185,16 @@ function FanShelf({ title, subtitle, items, ariaLabel }: ShelfProps): React.Reac
                   <ShelfCover src={item.cover_url} />
                 </div>
                 <div className="mt-3 space-y-0.5">
-                  <p className="font-serif text-sm font-bold text-lsc-dark leading-snug line-clamp-2">
+                  <p className="font-serif text-sm font-bold text-lsc-dark dark:text-lsc-cream leading-snug line-clamp-2">
                     {item.title}
                   </p>
                   {item.author && (
-                    <p className="text-xs italic text-lsc-dark line-clamp-1">
+                    <p className="text-xs italic text-lsc-dark dark:text-lsc-cream/85 line-clamp-1">
                       {item.author}
                     </p>
                   )}
                   {item.note && (
-                    <p className="text-xs text-lsc-dark/85 line-clamp-2 italic leading-relaxed pt-1">
+                    <p className="text-xs text-lsc-dark/85 dark:text-lsc-cream/80 line-clamp-2 italic leading-relaxed pt-1">
                       &ldquo;{item.note}&rdquo;
                     </p>
                   )}
