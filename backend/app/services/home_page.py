@@ -12,7 +12,6 @@ Any admin write to home tables must call :func:`bust_home_page_cache`.
 
 from __future__ import annotations
 
-import json
 import logging
 from datetime import datetime, timezone
 from typing import List, Optional
