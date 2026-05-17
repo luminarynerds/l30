@@ -200,10 +200,10 @@ describe("Layout Component", () => {
       // Catalog is a direct link
       expect(within(desktopNav).getByRole("link", { name: /catalog/i })).toBeInTheDocument()
 
-      // Dropdown buttons for consolidated categories (Services / Explore / Visit)
+      // Dropdown buttons for consolidated categories (Services / Explore).
+      // Visit was folded into Services as "In the building" in PR B.
       expect(within(desktopNav).getByRole("button", { name: /services/i })).toBeInTheDocument()
       expect(within(desktopNav).getByRole("button", { name: /explore/i })).toBeInTheDocument()
-      expect(within(desktopNav).getByRole("button", { name: /visit/i })).toBeInTheDocument()
     })
 
     it("should render Catalog link pointing to /catalog", () => {
