@@ -22,7 +22,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ..core.cache import get_redis
-from ..models.catalog import CatalogItem
+from ..models.catalog import CatalogingStatus, CatalogItem, SensitivityLevel
 from ..models.home import (
     HomeHeroPick,
     HomePageConfig,
@@ -104,6 +104,30 @@ async def bust_home_page_cache() -> None:
 # ---------------------------------------------------------------------------
 
 
+def _is_public_item(item: CatalogItem) -> bool:
+    """Whether a catalog item is safe to surface on the anon-visible home page.
+
+    Mirrors the visibility rules enforced by the public catalog detail endpoint
+    and the cover proxy (``api/v1/catalog/covers.py``): only ``cataloged``
+    items with ``public`` sensitivity. Uncataloged and in_progress records,
+    and anything more sensitive than ``public``, are staff-only and must not
+    appear on the home page (otherwise the cover proxy returns 404 for anon
+    visitors while the title still renders -- broken jacket covers).
+    """
+    return (
+        item.cataloging_status == CatalogingStatus.CATALOGED
+        and item.sensitivity_level == SensitivityLevel.PUBLIC
+    )
+
+
+def _apply_public_filter(stmt):
+    """Add the anon-visibility WHERE clauses to a CatalogItem select."""
+    return stmt.where(
+        CatalogItem.cataloging_status == CatalogingStatus.CATALOGED,
+        CatalogItem.sensitivity_level == SensitivityLevel.PUBLIC,
+    )
+
+
 def _to_item_card(item: CatalogItem) -> HomeItemCard:
     return HomeItemCard(
         id=item.id,
@@ -129,6 +153,10 @@ async def _resolve_hero(db: AsyncSession) -> Optional[HeroPickRead]:
     pick = res.scalars().first()
     if pick is None or pick.item is None:
         return None
+    if not _is_public_item(pick.item):
+        # Active hero references a non-public item (uncataloged or sensitive);
+        # treat as "no hero" rather than render a card with a broken cover.
+        return None
     return HeroPickRead(
         id=pick.id,
         item=_to_item_card(pick.item),
@@ -150,7 +178,10 @@ async def _resolve_shelf_items(
     """
     params = shelf.query_params or {}
     limit = max(1, min(shelf.max_items or 6, 24))
-    base = select(CatalogItem)
+    # Restrict every shelf to anon-visible items (cataloged + public).
+    # Without this, uncataloged/sensitive records leak into the public home
+    # page and the cover proxy 404s their jackets while titles still render.
+    base = _apply_public_filter(select(CatalogItem))
 
     kind = shelf.query_kind
     if isinstance(kind, str):
