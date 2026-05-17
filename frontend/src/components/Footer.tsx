@@ -113,7 +113,7 @@ export default function Footer() {
 
           <div className="border-t border-[#2A2A28] pt-6 flex flex-wrap items-center justify-between gap-2">
             <p className="text-xs text-[#908F89] font-mono">{t('footer.copyright')}</p>
-            <div className="flex items-center gap-3">
+            <div className="dark flex items-center gap-3">
               <LanguageSwitcher />
               <FooterCarbonBadge />
             </div>
