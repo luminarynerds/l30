@@ -701,7 +701,7 @@ export default function AboutLibraryContent(): React.ReactElement {
 
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm leading-relaxed max-w-3xl">
             {t('about.alaStatement')}{' '}
-            <a href={`mailto:${branding.contact_email}`} aria-label={t("about.emailContactAriaLabel", "Email us")} className="text-lsc-rose hover:underline">{branding.contact_email || t("about.emailContactFallback", "Email us")}</a>.
+            <a href={`mailto:${branding.contact_email}`} className="text-lsc-rose hover:underline">{branding.contact_email || t("about.emailContactFallback", "Email us")}</a>.
           </p>
         </div>
       </section>
@@ -881,7 +881,7 @@ export default function AboutLibraryContent(): React.ReactElement {
           </div>
 
           <div className="flex items-center justify-center gap-6 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-            <a href={`mailto:${branding.contact_email}`} aria-label={t("about.emailContactAriaLabel", "Email us")} className="flex items-center gap-2 hover:text-lsc-rose hover:underline transition-colors">
+            <a href={`mailto:${branding.contact_email}`} className="flex items-center gap-2 hover:text-lsc-rose hover:underline transition-colors">
               <Mail className="w-4 h-4" aria-hidden="true" />
               {branding.contact_email || t("about.emailContactFallback", "Email us")}
             </a>

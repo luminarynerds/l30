@@ -188,7 +188,7 @@ export default function LibraryHoursHero({
                 <CreditCard className="w-5 h-5" aria-hidden="true" />
                 <span>
                   <span className="block text-base font-semibold">Get a library card</span>
-                  <span className="block text-xs text-white/80">Free for anyone in our service area</span>
+                  <span className="block text-xs text-white">Free for anyone in our service area</span>
                 </span>
               </span>
               <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
