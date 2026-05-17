@@ -28,7 +28,9 @@ from ....schemas.catalog import (
 from ..dependencies import require_staff
 from .helpers import (
     _get_catalog_item_with_images,
+    apply_cataloging_workflow_stamps,
     check_for_duplicates,
+    raise_for_barcode_conflict,
 )
 from ....services.catalog_bibframe_sync import CatalogBibframeSync
 from ....services.lexile import parse_lexile
@@ -246,6 +248,7 @@ async def create_catalog_item(
     """Create a new catalog item. Requires staff or admin role."""
     data = item_in.model_dump()
     _apply_lexile(data)
+    apply_cataloging_workflow_stamps(data, existing_item=None, actor_id=current_user.id)
     item = CatalogItem(**data)
     db.add(item)
     try:
@@ -258,8 +261,9 @@ async def create_catalog_item(
         await invalidate_collection_reports()
     except HTTPException:
         raise
-    except Exception:
+    except Exception as exc:
         await db.rollback()
+        raise_for_barcode_conflict(exc)
         logger.exception("Failed to create catalog item")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
@@ -289,10 +293,16 @@ async def update_catalog_item(
 
     update_data = item_in.model_dump(exclude_unset=True)
     _apply_lexile(update_data)
+    apply_cataloging_workflow_stamps(update_data, existing_item=item, actor_id=current_user.id)
     for field, value in update_data.items():
         setattr(item, field, value)
 
-    await db.commit()
+    try:
+        await db.commit()
+    except Exception as exc:
+        await db.rollback()
+        raise_for_barcode_conflict(exc)
+        raise
     # Re-fetch with images eagerly loaded to avoid MissingGreenlet
     item = await _get_catalog_item_with_images(db, item_id)
 
