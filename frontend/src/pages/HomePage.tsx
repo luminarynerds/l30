@@ -328,7 +328,7 @@ export default function HomePage(): React.ReactElement {
           <p className="font-serif text-3xl md:text-4xl lg:text-5xl font-bold text-gradient-warm leading-snug italic tracking-tight pb-3">
             "{libraryQuotes[quoteIndex]?.text}"
           </p>
-          <cite className="block text-sm text-earth-500 font-mono uppercase tracking-[0.2em] not-italic">
+          <cite className="block text-sm text-earth-700 dark:text-earth-300 font-mono uppercase tracking-[0.2em] not-italic">
             - {libraryQuotes[quoteIndex]?.author}
           </cite>
         </blockquote>
