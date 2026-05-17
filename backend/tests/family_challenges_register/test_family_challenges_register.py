@@ -17,7 +17,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 from fastapi import HTTPException
 
-from app.api.v1.school_reading_partnerships import register_family_in_challenge
+from app.api.v1.school_reading.family_engagement import register_family_in_challenge
 from app.models.reading import (
     FamilyChallengeRegistration,
     FamilyReadingChallenge,
