@@ -24,7 +24,11 @@ from ....models.user import User
 from ....schemas.catalog import CatalogItemCreate, CatalogItemResponse, CatalogItemUpdate
 from ....services.marc_enhancement_service import marc_enhancement_service
 from ..dependencies import require_staff
-from ..catalog.helpers import _escape_ilike
+from ..catalog.helpers import (
+    _escape_ilike,
+    apply_cataloging_workflow_stamps,
+    raise_for_barcode_conflict,
+)
 
 router = APIRouter(prefix="/staff", tags=["staff-catalog"])
 
@@ -189,9 +193,16 @@ async def staff_create_catalog_item(
     db: AsyncSession = Depends(get_db),
 ):
     """Create a new catalog item (staff only)."""
-    item = CatalogItem(**item_in.model_dump())
+    data = item_in.model_dump()
+    apply_cataloging_workflow_stamps(data, existing_item=None, actor_id=staff_user.id)
+    item = CatalogItem(**data)
     db.add(item)
-    await db.commit()
+    try:
+        await db.commit()
+    except Exception as exc:
+        await db.rollback()
+        raise_for_barcode_conflict(exc)
+        raise
     await db.refresh(item)
     # Eagerly load images relationship for response serialization
     result = await db.execute(
@@ -277,10 +288,16 @@ async def staff_update_catalog_item(
     item = await get_or_404(db, CatalogItem, item_id, "Item not found")
 
     update_data = item_in.model_dump(exclude_unset=True)
+    apply_cataloging_workflow_stamps(update_data, existing_item=item, actor_id=staff_user.id)
     for field, value in update_data.items():
         setattr(item, field, value)
 
-    await db.commit()
+    try:
+        await db.commit()
+    except Exception as exc:
+        await db.rollback()
+        raise_for_barcode_conflict(exc)
+        raise
     await db.refresh(item)
     result = await db.execute(
         select(CatalogItem).where(CatalogItem.id == item.id).options(selectinload(CatalogItem.images))
