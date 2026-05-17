@@ -13,6 +13,14 @@
  * Now: we render every group, measure each child, and move whatever does
  * not fit into a "More" NavDropdown. ResizeObserver drives updates; an old
  * Safari fallback splits at the previous 1280px breakpoint.
+ *
+ * ND-friendliness: continuous remeasurement on every pixel of resize is
+ * disorienting for users with vestibular / attention sensitivities (the
+ * row appears to "breathe" as items pop in and out). We snap to Tailwind
+ * breakpoint buckets [640, 768, 1024, 1280, 1536] so reflow only happens
+ * when the container crosses a meaningful threshold. We also honor
+ * prefers-reduced-motion at the CSS layer (no transitions on the visible
+ * row; NavDropdown children already use motion-safe:).
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { MoreHorizontal } from 'lucide-react'
@@ -28,6 +36,19 @@ interface MoreOverflowProps {
 }
 
 const SAFE_RIGHT_PADDING = 8
+
+// Tailwind sm/md/lg/xl/2xl. Below 640 the mobile nav takes over and
+// MoreOverflow is not rendered, so 0 is a valid "pre-sm" bucket marker.
+const SNAP_POINTS = [640, 768, 1024, 1280, 1536] as const
+
+function bucketFor(width: number): number {
+  let bucket = 0
+  for (const point of SNAP_POINTS) {
+    if (width >= point) bucket = point
+    else break
+  }
+  return bucket
+}
 
 function useMinWidth(query: string): boolean {
   const get = () =>
@@ -63,6 +84,10 @@ export default function MoreOverflow({
 
   // visibleCount = number of items rendered inline; the rest go into More.
   const [visibleCount, setVisibleCount] = useState<number>(items.length)
+
+  // Last bucket the fit calculation was run against. Initialized to -1 so the
+  // first measure always runs (bucket 0 is a real value: "below sm").
+  const lastBucketRef = useRef<number>(-1)
 
   const measure = () => {
     const container = containerRef.current
@@ -103,8 +128,18 @@ export default function MoreOverflow({
   }
 
   // rAF-debounced measure: coalesces back-to-back ResizeObserver callbacks.
+  // Bucket-gated: within the same Tailwind breakpoint bucket, RO callbacks
+  // return early before scheduling a measure. This stabilizes the layout
+  // against intra-bucket resize jitter (the ND-friendliness mitigation).
   const rafRef = useRef<number | null>(null)
   const scheduleMeasure = () => {
+    const container = containerRef.current
+    if (container) {
+      const width = container.clientWidth
+      const bucket = bucketFor(width)
+      if (bucket === lastBucketRef.current) return
+      lastBucketRef.current = bucket
+    }
     if (rafRef.current !== null) return
     rafRef.current = requestAnimationFrame(() => {
       rafRef.current = null
@@ -114,9 +149,13 @@ export default function MoreOverflow({
 
   useLayoutEffect(() => {
     if (!hasResizeObserver) return
+    // Initial measure: prime the bucket so the first RO callback at the same
+    // width is correctly skipped, but always run the fit calculation once.
+    const container = containerRef.current
+    if (container) lastBucketRef.current = bucketFor(container.clientWidth)
     measure()
     const ro = new ResizeObserver(scheduleMeasure)
-    if (containerRef.current) ro.observe(containerRef.current)
+    if (container) ro.observe(container)
     return () => {
       ro.disconnect()
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current)
@@ -138,6 +177,9 @@ export default function MoreOverflow({
   )
 
   return (
+    // No transition on the visible row itself: any item show/hide is an
+    // instantaneous swap, never an animation. NavDropdown internals already
+    // gate their own motion behind motion-safe:.
     <div ref={containerRef} className="relative flex items-center gap-1 xl:gap-1.5 flex-1 min-w-0">
       {/* Off-screen measurement row: renders every group so we can read widths. */}
       <div
