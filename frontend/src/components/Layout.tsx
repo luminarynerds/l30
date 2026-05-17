@@ -190,7 +190,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
           ...(isFeatureEnabled('front_desk_enabled') ? [{ to: '/get-started', label: t('navigation.getALibraryCard'), icon: CreditCard, description: t('navigation.getALibraryCardDesc') }] : []),
           ...(isFeatureEnabled('home_delivery_enabled') ? [{ to: '/home-delivery', label: t('navigation.homeDelivery'), icon: Truck, description: t('navigation.homeDeliveryDesc') }] : []),
           ...(isFeatureEnabled('meeting_rooms_enabled') ? [{ to: '/rooms', label: t('navigation.reserveARoom'), icon: DoorOpen, description: t('navigation.reserveARoomDesc') }] : []),
-          ...(isFeatureEnabled('tech_services_enabled') ? [{ to: '/computers', label: t('navigation.reserveAComputer') || 'Reserve a Computer', icon: Monitor, description: t('navigation.reserveAComputerDesc') || 'Book a session on a public-use computer' }] : []),
+          ...(isFeatureEnabled('tech_services_enabled') ? [{ to: '/computers', label: t('navigation.reserveAComputer', 'Reserve a Computer'), icon: Monitor, description: t('navigation.reserveAComputerDesc', 'Book a session on a public-use computer') }] : []),
           { to: '/suggest-purchase', label: t('navigation.suggestPurchase'), icon: ShoppingCart, description: t('navigation.suggestPurchaseDesc') },
         ],
       },
@@ -199,7 +199,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
         items: [
           { to: '/contact', label: t('navigation.contactUs'), icon: PhoneIcon, description: t('navigation.contactUsDesc') },
           { to: '/get-help', label: t('navigation.getHelp'), icon: MessageCircle, description: t('components.layout.chatEmailOrCallFor') },
-          ...(isFeatureEnabled('legal_services_enabled') ? [{ to: '/legal', label: t('navigation.legalHelp') || 'Legal Help', icon: Scale, description: t('navigation.legalHelpDesc') || 'Free legal resources, forms, and aid connections' }] : []),
+          ...(isFeatureEnabled('legal_services_enabled') ? [{ to: '/legal', label: t('navigation.legalHelp', 'Legal Help'), icon: Scale, description: t('navigation.legalHelpDesc', 'Free legal resources, forms, and aid connections') }] : []),
           { to: '/tech', label: t('navigation.techSupport'), icon: Laptop, description: t('navigation.techSupportDesc') },
         ],
       },
@@ -399,37 +399,39 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
           instead. The footer link is suppressed in the staff shell, which does
           not render <Footer />. */}
       <nav aria-label={t('a11y.skipLinks', 'Skip links')}>
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:bg-lsc-rose focus:text-lsc-cream focus:rounded-lg focus:shadow-lg focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2"
-        >
-          {t('a11y.skipToContent', 'Skip to main content')}
-        </a>
-        {isLargeScreen ? (
+        <div className="absolute left-4 top-4 z-[100] flex gap-2 focus-within:pointer-events-auto pointer-events-none">
           <a
-            href="#main-navigation"
-            className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-48 focus:z-[100] focus:px-4 focus:py-2 focus:bg-lsc-rose focus:text-lsc-cream focus:rounded-lg focus:shadow-lg focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2"
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:px-4 focus:py-2 focus:bg-lsc-rose focus:text-lsc-cream focus:rounded-lg focus:shadow-lg focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2"
           >
-            {t('navigation.skipToNavigation', 'Skip to navigation')}
+            {t('a11y.skipToContent', 'Skip to main content')}
           </a>
-        ) : (
-          !staffShell && (
+          {isLargeScreen ? (
             <a
-              href="#mobile-bottom-nav"
-              className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-48 focus:z-[100] focus:px-4 focus:py-2 focus:bg-lsc-rose focus:text-lsc-cream focus:rounded-lg focus:shadow-lg focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2"
+              href="#main-navigation"
+              className="sr-only focus:not-sr-only focus:px-4 focus:py-2 focus:bg-lsc-rose focus:text-lsc-cream focus:rounded-lg focus:shadow-lg focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2"
             >
-              {t('navigation.skipToMobileMenu', 'Skip to mobile menu')}
+              {t('navigation.skipToNavigation', 'Skip to navigation')}
             </a>
-          )
-        )}
-        {!staffShell && (
-          <a
-            href="#footer"
-            className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-80 focus:z-[100] focus:px-4 focus:py-2 focus:bg-lsc-rose focus:text-lsc-cream focus:rounded-lg focus:shadow-lg focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2"
-          >
-            {t('footer.skipToFooter', 'Skip to footer')}
-          </a>
-        )}
+          ) : (
+            !staffShell && (
+              <a
+                href="#mobile-bottom-nav"
+                className="sr-only focus:not-sr-only focus:px-4 focus:py-2 focus:bg-lsc-rose focus:text-lsc-cream focus:rounded-lg focus:shadow-lg focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2"
+              >
+                {t('navigation.skipToMobileMenu', 'Skip to mobile menu')}
+              </a>
+            )
+          )}
+          {!staffShell && (
+            <a
+              href="#footer"
+              className="sr-only focus:not-sr-only focus:px-4 focus:py-2 focus:bg-lsc-rose focus:text-lsc-cream focus:rounded-lg focus:shadow-lg focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2"
+            >
+              {t('footer.skipToFooter', 'Skip to footer')}
+            </a>
+          )}
+        </div>
       </nav>
 
       {/* Panic Alert System - keyboard shortcut only */}
@@ -508,10 +510,10 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                       onClick={() => toggleEssentialsMode()}
                       disabled={isEssentialsLoading}
                       className="ml-auto inline-flex items-center gap-1.5 shrink-0 px-2.5 py-2 rounded-xl text-sm font-medium text-lsc-rose dark:text-lsc-rose-light border border-lsc-rose/40 dark:border-lsc-rose-light/40 hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose-light/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose motion-safe:transition-colors disabled:opacity-50"
-                      aria-label={t('header.switchToFullMode') || 'Switch to full view'}
+                      aria-label={t('header.switchToFullMode', 'Switch to full view')}
                     >
                       <Sparkles aria-hidden="true" className="w-4 h-4" />
-                      <span>{t('header.switchToFullMode') || 'Full view'}</span>
+                      <span>{t('header.switchToFullMode', 'Full view')}</span>
                     </button>
                   </>
                 ) : (
@@ -733,7 +735,6 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                     ? 'nav-active text-lsc-rose dark:text-lsc-rose-light font-bold'
                     : 'text-lsc-dark hover:text-lsc-rose dark:text-lsc-cream dark:hover:text-lsc-rose active:bg-lsc-border/30 dark:active:bg-lsc-dark/30'
                 )}
-                aria-label={label}
                 aria-current={isActive(to) ? 'page' : undefined}
               >
                 {/* Active indicator bar (absolute — no layout shift) */}
