@@ -286,7 +286,7 @@ export default function NavDropdown({
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose',
           hasActiveChild
             ? 'nav-active bg-lsc-rose/10 dark:bg-earth-800/20 text-lsc-rose dark:text-lsc-rose-light font-bold'
-            : 'text-[#4D4D4A] dark:text-[#A8A8A2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/15 hover:text-[#111111] dark:hover:text-[#F5F5F0]'
+            : 'text-[#3A3A37] dark:text-[#B8B8B2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/15 hover:text-[#111111] dark:hover:text-[#F5F5F0]'
         )}
         aria-expanded={isOpen}
         aria-controls={panelId}
@@ -296,8 +296,9 @@ export default function NavDropdown({
         {label}
         <ChevronDown
           aria-hidden="true"
+          strokeWidth={2.5}
           className={clsx(
-            'w-3.5 h-3.5',
+            'w-3.5 h-3.5 text-[#3A3A37] dark:text-[#B8B8B2]',
             'motion-safe:transition-transform motion-safe:duration-200',
             isOpen && 'rotate-180'
           )}
