@@ -1289,7 +1289,8 @@
         "subject": "{{count}} new items match your saved search \"{{name}}\"",
         "body": "We added {{count}} new items that match your saved search. View them in your catalog."
       }
-    }
+    },
+    "showResults": "Ergebnisse anzeigen"
   },
   "catalogItem": {
     "backToCatalog": "Back to Catalog",
@@ -4729,7 +4730,10 @@
     "donTRecommendBooksWe": "Don't recommend books we don't carry without noting it",
     "localEventsSchoolSchedulesReading": "Local events, school schedules, reading group themes, what's popular at the farmers market",
     "masterGardenerWisdomZone": "Master Gardener Wisdom Zone",
-    "fromElmdaleSGardeningClub": "From Elmdale's gardening club"
+    "fromElmdaleSGardeningClub": "From Elmdale's gardening club",
+    "preferAHuman": "Lieber mit einem Menschen sprechen?",
+    "preferAHumanBody": "Fragen zu KI-Werkzeugen? Unser Auskunftsteam hilft gerne — schreiben Sie uns, und wir vermitteln Sie an jemanden, der Sie Schritt für Schritt begleitet.",
+    "contactUs": "Kontaktieren Sie uns"
   },
   "acquisitionFunds": {
     "failedToCreateFund": "Fehler beim create fund",
