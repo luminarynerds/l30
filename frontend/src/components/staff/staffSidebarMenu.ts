@@ -12,7 +12,7 @@ import {
   MessageCircle, Sparkles, BrainCircuit, Bot, HeartHandshake, PhoneOff, BatteryLow, Baby, MapPin, BookOpen, Mail, Gift, MessageSquare,
   Receipt, Calculator, Banknote, UserCheck, Rocket, ShieldCheck, Database,
   Archive, Monitor, Network, Tag, MessageSquareText, Upload, Files, LineChart,
-  FileDown, Wand2, BookKey, PackageSearch, TestTube, Flag, Truck, BellOff, Compass, School} from 'lucide-react'
+  FileDown, Wand2, BookKey, PackageSearch, TestTube, Flag, Truck, BellOff, Compass, School, HelpCircle} from 'lucide-react'
 import type { OrganizationFeatures } from '../../contexts/OrganizationFeaturesContext'
 
 export type FeatureFlag = keyof OrganizationFeatures
@@ -47,13 +47,13 @@ export interface MenuCategory {
 // ---------------------------------------------------------------------------
 
 export const ROLE_SIDEBAR_ACCESS: Record<string, string[]> = {
-  super_admin: ['dashboard', 'front_desk', 'collection', 'library', 'board', 'reports', 'admin'],
-  admin:       ['dashboard', 'front_desk', 'collection', 'library', 'board', 'reports', 'admin'],
-  director:    ['dashboard', 'front_desk', 'collection', 'library', 'board', 'reports', 'admin'],
-  legal:       ['dashboard', 'front_desk', 'collection', 'library', 'board', 'reports'],
-  staff:       ['dashboard', 'front_desk', 'collection', 'library', 'reports'],
-  bookmobile:  ['dashboard', 'front_desk', 'collection', 'library', 'reports'],
-  homebond:    ['dashboard', 'front_desk', 'collection', 'library', 'reports'],
+  super_admin: ['help', 'dashboard', 'front_desk', 'collection', 'library', 'board', 'reports', 'admin'],
+  admin:       ['help', 'dashboard', 'front_desk', 'collection', 'library', 'board', 'reports', 'admin'],
+  director:    ['help', 'dashboard', 'front_desk', 'collection', 'library', 'board', 'reports', 'admin'],
+  legal:       ['help', 'dashboard', 'front_desk', 'collection', 'library', 'board', 'reports'],
+  staff:       ['help', 'dashboard', 'front_desk', 'collection', 'library', 'reports'],
+  bookmobile:  ['help', 'dashboard', 'front_desk', 'collection', 'library', 'reports'],
+  homebond:    ['help', 'dashboard', 'front_desk', 'collection', 'library', 'reports'],
 }
 
 // ---------------------------------------------------------------------------
@@ -254,6 +254,17 @@ export const MENU_CATEGORIES: MenuCategory[] = [
       { label: 'AI Training', path: '/staff/admin/ai/training', icon: GraduationCap, featureFlag: 'ai_tools_enabled' },
       { label: 'Feature Flags', path: '/staff/feature-flags', icon: Flag },
       { label: 'RFID Simulator', path: '/staff/rfid/simulator', icon: TestTube },
+    ],
+  },
+  {
+    id: 'help',
+    label: 'Help & Training',
+    icon: HelpCircle,
+    access: ['help'],
+    items: [
+      { label: 'Staff Knowledge Base', path: '/staff/knowledge-base', icon: BookOpen },
+      { label: 'Patron Help Center', path: '/help', icon: HelpCircle },
+      { label: 'Training', path: '/staff/training', icon: GraduationCap, featureFlag: 'training_modules_enabled' },
     ],
   },
 ]
