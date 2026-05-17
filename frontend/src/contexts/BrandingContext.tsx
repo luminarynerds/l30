@@ -111,7 +111,8 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
   const fetchBranding = useCallback(async () => {
     try {
       setLoading(true)
-      const response = await fetchApi<Branding>('/branding')
+      // /branding sends max-age=3600; bust the browser cache so admin edits show up.
+      const response = await fetchApi<Branding>(`/branding?_=${Date.now()}`)
       setBranding({ ...DEFAULT_BRANDING, ...response })
     } catch (_err) {
       // Fall back to defaults -- branding endpoint may not be available yet
