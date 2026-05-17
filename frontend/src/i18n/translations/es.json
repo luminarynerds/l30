@@ -5181,7 +5181,8 @@
       "failedToCreateRequest": "Failed to create request",
       "failedToUpdateStatus": "Failed to update status",
       "filterByRequestStatus": "Filter by request status",
-      "describeTheRecordsBeingRequested": "Describe the records being requested..."
+      "describeTheRecordsBeingRequested": "Describe the records being requested...",
+      "jurisdiction": "Jurisdiction"
     },
     "adminReadingPrograms": {
       "staffOrAdminAccessRequired": "Staff or admin access required",

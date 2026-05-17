@@ -84,7 +84,7 @@ export default function ArticleViewer({ articleId, onBack }: ArticleViewerProps)
 
   const helpfulMutation = useMutation({
     mutationFn: async (helpful: boolean) => {
-      await api.post(`/staff-knowledge/articles/${articleId}/helpful`, { helpful });
+      await api.post(`/staff-knowledge/articles/${articleId}/helpful?helpful=${helpful}`);
     },
   });
 
