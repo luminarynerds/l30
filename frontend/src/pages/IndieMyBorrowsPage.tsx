@@ -452,9 +452,6 @@ export function IndieBorrowsTab() {
     onSuccess: () => {
       toast.success(t('toast.indieMyBorrows.bookReturned'))
       queryClient.invalidateQueries({ queryKey: ['indie-my-borrows'] })
-      setReturningId(null)
-      setReturnRating(0)
-      setReturnReviewText('')
     },
     onError: (err: unknown) => {
       toast.error(err instanceof Error ? err.message : t('toast.indieMyBorrows.failedToReturnBook'))
