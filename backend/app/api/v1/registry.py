@@ -153,6 +153,13 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     seo_meta = _lazy_import('app.api.v1.seo_meta')
     app.include_router(seo_meta.router, prefix="/api/v1")
 
+    # --- Home page (data-driven hero + shelves; public + admin) ---
+    home_page_routes = _lazy_import('app.api.v1.home_page')
+    # Public router first so literal `/page` registers before any `/{id}` could
+    # shadow it per [[feedback_l30_fastapi_router_shadowing]].
+    app.include_router(home_page_routes.router, prefix="/api/v1")
+    app.include_router(home_page_routes.admin_router, prefix="/api/v1")
+
     # --- Patron validation (third-party vendor auth, no toggle) ---
     patron_validation = _lazy_import("app.api.v1.patron_validation")
     app.include_router(patron_validation.router, prefix="/api/v1")

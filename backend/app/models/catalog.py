@@ -228,6 +228,12 @@ class CatalogItem(Base, TimestampMixin):
     location = Column(String(100), nullable=True, index=True)
     barcode = Column(String(50), unique=True, nullable=True)
 
+    # Home-page curation (see app/models/home.py + alembic home_page_001).
+    # `staff_pick=True` exposes an item to the staff_picks shelf; `featured_at`
+    # is the sort key (most-recently-featured first).
+    staff_pick = Column(Boolean, nullable=False, server_default="false", default=False)
+    featured_at = Column(DateTime(timezone=True), nullable=True)
+
     # Enhanced cataloging fields
     call_number = Column(String(100), nullable=True)  # e.g., "813.54 SMI" or "F SMI"
     dewey_decimal = Column(String(50), nullable=True)  # DDC classification
