@@ -139,10 +139,14 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!branding.primary_color) return
-    // In dark mode, lift mid-luminance brand colors so text-on-bg clears WCAG AA
-    // against the dark surface (~#1e1a24). Light-mode keeps raw brand colors.
-    const effectivePrimary = isDark ? lightenForDarkMode(branding.primary_color) : branding.primary_color
-    const effectiveAccent = isDark ? lightenForDarkMode(branding.accent_color) : branding.accent_color
+    // The bg/border tokens always use the raw brand color (so `bg-lsc-rose` with
+    // white text retains 4.5:1 contrast). Only the text-only tokens get the
+    // dark-mode lift, applied via `--accent-rose-text-rgb` and consumed by the
+    // `textColor` namespace overrides in tailwind.config.js. See PR #677 regression.
+    const rawPrimary = branding.primary_color
+    const rawAccent = branding.accent_color
+    const textPrimary = isDark ? lightenForDarkMode(rawPrimary) : rawPrimary
+    const textAccent = isDark ? lightenForDarkMode(rawAccent) : rawAccent
 
     const deriveShades = (hex: string): Record<number, string> => {
       const [h, s] = hexToHsl(hex)
@@ -160,11 +164,16 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
       }
     }
     const root = document.documentElement
-    root.style.setProperty('--accent-rose', effectivePrimary)
-    root.style.setProperty('--accent-rose-rgb', hexToRgb(effectivePrimary))
-    root.style.setProperty('--accent-rose-light', effectiveAccent)
-    root.style.setProperty('--accent-rose-light-rgb', hexToRgb(effectiveAccent))
-    const shades = deriveShades(effectiveAccent)
+    // Bg/border tokens: always raw brand color.
+    root.style.setProperty('--accent-rose', rawPrimary)
+    root.style.setProperty('--accent-rose-rgb', hexToRgb(rawPrimary))
+    root.style.setProperty('--accent-rose-light', rawAccent)
+    root.style.setProperty('--accent-rose-light-rgb', hexToRgb(rawAccent))
+    // Text-only tokens: lifted in dark mode, raw otherwise.
+    root.style.setProperty('--accent-rose-text-rgb', hexToRgb(textPrimary))
+    root.style.setProperty('--accent-rose-light-text-rgb', hexToRgb(textAccent))
+    // Palette shades stay brand-accurate (used by gradients / bg patterns).
+    const shades = deriveShades(rawAccent)
     for (const [shade, rgb] of Object.entries(shades)) {
       root.style.setProperty(`--accent-${shade}-rgb`, rgb)
     }
