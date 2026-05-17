@@ -64,7 +64,7 @@ export default function EventReviewForm({ event, onClose, onSuccess: _onSuccess 
 
             {/* Form temporarily disabled */}
             <div className="text-center py-6">
-              <CheckCircle aria-hidden="true" className="w-16 h-16 text-earth-600 mx-auto mb-4" />
+              <CheckCircle aria-hidden="true" className="w-16 h-16 text-earth-600 dark:text-earth-300 mx-auto mb-4" />
               <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                 {t('events.review.thankYou')}
               </h3>
