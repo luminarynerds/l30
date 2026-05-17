@@ -102,12 +102,12 @@ function Shelf({ title, subtitle, items, ariaLabel, fullWidth = false }: ShelfPr
 }
 
 const FAN_TINTS = [
-  'bg-lsc-rose',
-  'bg-lsc-orange',
-  'bg-lsc-gold',
-  'bg-lsc-rose-light',
-  'bg-lsc-green',
-  'bg-lsc-orange/80',
+  'bg-lsc-rose/20',
+  'bg-lsc-gold/15',
+  'bg-lsc-gold/20',
+  'bg-lsc-rose-light/30',
+  'bg-lsc-green/20',
+  'bg-lsc-green/15',
 ]
 
 function FanShelf({ title, subtitle, items, ariaLabel }: ShelfProps): React.ReactElement {
