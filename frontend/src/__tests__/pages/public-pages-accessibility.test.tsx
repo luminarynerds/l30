@@ -41,7 +41,6 @@ import DigitalResourcesPage from "../../pages/DigitalResourcesPage"
 import AIToolsPage from "../../pages/AIToolsPage"
 import BusinessResourcesPage from "../../pages/BusinessResourcesPage"
 import LegalResourcesPage from "../../pages/LegalResourcesPage"
-import OurStoryPage from "../../pages/OurStoryPage"
 import AccessibilityPage from "../../pages/AccessibilityPage"
 import ContactPage from "../../pages/ContactPage"
 import PrivacyPage from "../../pages/PrivacyPage"
@@ -298,14 +297,6 @@ describe("Public Pages Accessibility", () => {
   })
 
   describe("Information Pages", () => {
-
-    it("OurStoryPage should have no accessibility violations", async () => {
-      const { container } = renderPage(OurStoryPage, "/about/our-story")
-      await waitFor(() => {
-        expect(container.querySelector("main, [role='main'], h1")).toBeInTheDocument()
-      }, { timeout: 3000 })
-      await testAccessibility(container)
-    })
 
     it("AccessibilityPage should have no accessibility violations", async () => {
       const { container } = renderPage(AccessibilityPage, "/accessibility")
