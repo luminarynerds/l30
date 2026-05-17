@@ -19,9 +19,10 @@ const STATUS_ORDER = ["uncataloged", "in_progress", "cataloged"]
 interface CatalogQueuePanelProps {
   activeStatus: string | null
   onStatusClick: (status: string | null) => void
+  statsRefreshKey?: number
 }
 
-export default function CatalogQueuePanel({ activeStatus, onStatusClick }: CatalogQueuePanelProps) {
+export default function CatalogQueuePanel({ activeStatus, onStatusClick, statsRefreshKey = 0 }: CatalogQueuePanelProps) {
   const [stats, setStats] = useState<CatalogStatsResponse | null>(null)
   const [loading, setLoading] = useState(true)
 
@@ -32,7 +33,7 @@ export default function CatalogQueuePanel({ activeStatus, onStatusClick }: Catal
       .catch(() => { /* silent fail */ })
       .finally(() => { if (!cancelled) setLoading(false) })
     return () => { cancelled = true }
-  }, [])
+  }, [statsRefreshKey])
 
   if (loading) {
     return (

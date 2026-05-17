@@ -91,6 +91,23 @@ async def uncataloged_book(test_db):
     return item
 
 
+@pytest.fixture
+async def in_progress_book(test_db):
+    item = CatalogItem(
+        title="Browse Handler - In Progress",
+        author="Test Author",
+        item_type=ItemType.book,
+        status=ItemStatus.available,
+        cataloging_status=CatalogingStatus.IN_PROGRESS,
+        sensitivity_level=SensitivityLevel.PUBLIC,
+        barcode="TEST-BARCODE-INPROGRESS-003",
+    )
+    test_db.add(item)
+    await test_db.commit()
+    await test_db.refresh(item)
+    return item
+
+
 # ------------------- Bug 2: barcode handler regression -------------------
 
 
@@ -165,3 +182,71 @@ async def test_get_by_id_uncataloged_200_for_super_admin(test_db, uncataloged_bo
         assert response.json()["title"] == uncataloged_book.title
     finally:
         app.dependency_overrides.clear()
+
+
+# ------------- Follow-up: in_progress also hidden from public -------------
+
+
+@pytest.mark.asyncio
+async def test_barcode_lookup_in_progress_404_for_anonymous(test_db, in_progress_book):
+    """in_progress items must not be visible to anonymous users (consistency with /catalog list)."""
+    ac = await _client_as(test_db, None)
+    try:
+        async with ac as client:
+            response = await client.get(f"/api/v1/catalog/barcode/{in_progress_book.barcode}")
+        assert response.status_code == 404, response.text
+    finally:
+        app.dependency_overrides.clear()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "role,email",
+    [
+        (UserRole.STAFF, "staff-ip@browse-fix.test"),
+        (UserRole.ADMIN, "admin-ip@browse-fix.test"),
+        (UserRole.SUPER_ADMIN, "super-ip@browse-fix.test"),
+        (UserRole.DIRECTOR, "director-ip@browse-fix.test"),
+    ],
+)
+async def test_barcode_lookup_in_progress_200_for_staff_or_above(
+    test_db, in_progress_book, role, email
+):
+    user = await _make_user(test_db, role, email)
+    ac = await _client_as(test_db, user)
+    try:
+        async with ac as client:
+            response = await client.get(f"/api/v1/catalog/barcode/{in_progress_book.barcode}")
+        assert response.status_code == 200, f"role={role.value}: {response.text}"
+        assert response.json()["title"] == in_progress_book.title
+    finally:
+        app.dependency_overrides.clear()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("path_template", ["/api/v1/catalog/items/{id}", "/api/v1/catalog/{id}"])
+async def test_get_by_id_in_progress_404_for_anonymous(test_db, in_progress_book, path_template):
+    ac = await _client_as(test_db, None)
+    try:
+        async with ac as client:
+            response = await client.get(path_template.format(id=in_progress_book.id))
+        assert response.status_code == 404, f"path={path_template}: {response.text}"
+    finally:
+        app.dependency_overrides.clear()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("path_template", ["/api/v1/catalog/items/{id}", "/api/v1/catalog/{id}"])
+async def test_get_by_id_in_progress_200_for_super_admin(test_db, in_progress_book, path_template):
+    user = await _make_user(
+        test_db, UserRole.SUPER_ADMIN, f"super-ip-{path_template.count(chr(0x69)+chr(0x74)+chr(0x65)+chr(0x6d)+chr(0x73))}@browse-fix.test"
+    )
+    ac = await _client_as(test_db, user)
+    try:
+        async with ac as client:
+            response = await client.get(path_template.format(id=in_progress_book.id))
+        assert response.status_code == 200, f"path={path_template}: {response.text}"
+        assert response.json()["title"] == in_progress_book.title
+    finally:
+        app.dependency_overrides.clear()
+
