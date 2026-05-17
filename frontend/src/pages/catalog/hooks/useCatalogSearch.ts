@@ -27,6 +27,7 @@ import { buildActiveFilterChips, EMPTY_FILTERS, type CatalogFilters } from '@/pa
 import { useCatalogKeyboardShortcuts } from '@/pages/catalog/hooks/useCatalogKeyboardShortcuts'
 import { useCatalogSuggestions } from '@/pages/catalog/hooks/useCatalogSuggestions'
 import { useCatalogLandingData } from '@/pages/catalog/hooks/useCatalogLandingData'
+import { fetchSavedSearch, type SavedSearch } from '@/pages/catalog/hooks/useSavedSearches'
 
 // Re-export the public API consumed by other modules.
 export { QUIET_BANNER_KEY, SORT_OPTIONS } from '@/pages/catalog/utils/catalogSearchConstants'
@@ -238,6 +239,97 @@ export function useCatalogSearch() {
 
     setSearchParams(params, { replace: true })
   }, [searchQuery, subjectFilter, debouncedFilters, showNewArrivals, sortBy, sortDirection])
+
+  // -----------------------------------------------------------------------
+  // Saved-search hydration
+  // -----------------------------------------------------------------------
+
+  /**
+   * Populate state from a fetched SavedSearch row.
+   *
+   * Exposed so the SavedSearchesPanel "Run" button can replay state without a
+   * page navigation; also used by the `?saved=<id>` mount-time hydrate below.
+   * Single-select filter shape is preserved (see
+   * [[feedback_l30_sidebar_filters_single_select]]) — extra array values get
+   * dropped on the floor rather than crashing the sidebar.
+   */
+  const applySavedSearch = useCallback((saved: SavedSearch) => {
+    const f = (saved.filters_json || {}) as Record<string, unknown>
+    const pickStr = (v: unknown): string => (typeof v === 'string' ? v : '')
+    const pickNum = (v: unknown): number | null =>
+      typeof v === 'number' && Number.isFinite(v) ? v : null
+
+    const nextFilters: CatalogFilters = {
+      ...EMPTY_FILTERS,
+      item_type: pickStr(f.item_type),
+      status: pickStr(f.status),
+      year_min: pickStr(f.year_min),
+      year_max: pickStr(f.year_max),
+      location: pickStr(f.location).slice(0, 50),
+      character: pickStr(f.character).slice(0, 100),
+      publisher: pickStr(f.publisher).slice(0, 100),
+      reading_time: pickStr(f.reading_time),
+      access: pickStr(f.access),
+      topic: pickStr(f.topic),
+      language: pickStr(f.language).slice(0, 10),
+      min_lexile: pickNum(f.min_lexile),
+      max_lexile: pickNum(f.max_lexile),
+    }
+    setFilters(nextFilters)
+
+    const q = saved.query ?? ''
+    setSearchQuery(q)
+    setSubmittedQuery(q)
+
+    if (typeof f.show_new_arrivals === 'boolean') {
+      setShowNewArrivals(f.show_new_arrivals)
+    } else {
+      setShowNewArrivals(false)
+    }
+    if (typeof f.show_large_print_only === 'boolean') {
+      setShowLargePrintOnly(f.show_large_print_only)
+    } else {
+      setShowLargePrintOnly(false)
+    }
+
+    if (saved.sort_by && ['relevance', 'title', 'author', 'year'].includes(saved.sort_by)) {
+      setSortBy(saved.sort_by as CatalogSortBy)
+    }
+    const sortDir = pickStr(f.sort_direction)
+    if (sortDir === 'asc' || sortDir === 'desc') setSortDirection(sortDir)
+
+    setCurrentPage(1)
+  }, [])
+
+  // Mount-only: if URL contains `?saved=<id>`, fetch the saved search,
+  // populate state, and strip the `saved` param so the URL becomes a clean
+  // bookmarkable filter URL. Failures are silent — a bad/expired id should
+  // not break the catalog page; we just fall through to the normal URL state.
+  useEffect(() => {
+    const savedId = initialParams.current.get('saved')
+    if (!savedId) return
+
+    let cancelled = false
+    fetchSavedSearch(savedId)
+      .then((saved) => {
+        if (cancelled) return
+        applySavedSearch(saved)
+        // Strip `?saved=<id>` via history.replaceState so the back button
+        // works naturally and the URL becomes shareable as a regular filter
+        // URL. We can't use setSearchParams here because the filter-sync
+        // effect will rewrite the URL on next tick with the right shape.
+        const url = new URL(window.location.href)
+        url.searchParams.delete('saved')
+        window.history.replaceState(window.history.state, '', url.toString())
+      })
+      .catch((err: unknown) => {
+        Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [applySavedSearch])
 
   // -----------------------------------------------------------------------
   // Keyboard shortcuts
@@ -625,5 +717,6 @@ export function useCatalogSearch() {
     handleDismissQuietBanner,
     handleDidYouMeanClick,
     handlePageChange,
+    applySavedSearch,
   }
 }
