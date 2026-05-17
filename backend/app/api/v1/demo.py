@@ -208,31 +208,6 @@ def _notify_demo_signup(library_name: str, admin_name: str, admin_email: str, li
         "🎉 NEW DEMO SIGNUP | Library: %s | Contact: %s <%s> | Size: %s | Token: %s",
         library_name, admin_name, admin_email, library_size, demo_token,
     )
-    # Future: send email via SendGrid, Slack webhook, etc.
-    try:
-        from app.core.config import get_settings
-        settings = get_settings()
-        if settings.sendgrid_api_key:
-            import sendgrid
-            from sendgrid.helpers.mail import Mail
-            sg = sendgrid.SendGridAPIClient(api_key=settings.sendgrid_api_key)
-            message = Mail(
-                from_email=settings.from_email,
-                to_emails="hello@l30.org",
-                subject=f"🎉 New L30 Demo: {library_name}",
-                html_content=f"""
-                <h2>New Demo Signup</h2>
-                <p><strong>Library:</strong> {library_name}</p>
-                <p><strong>Contact:</strong> {admin_name} &lt;{admin_email}&gt;</p>
-                <p><strong>Size:</strong> {library_size}</p>
-                <p><strong>Token:</strong> {demo_token}</p>
-                <p><a href="https://l30.org/demo/dashboard?token={demo_token}">View their dashboard</a></p>
-                """,
-            )
-            sg.send(message)
-            logger.info("📧 Demo signup notification sent to hello@l30.org")
-    except Exception as e:
-        logger.warning("Could not send demo notification email: %s", e)
 
 
 async def _get_tenant(demo_token: str, db: AsyncSession) -> DemoTenant:
