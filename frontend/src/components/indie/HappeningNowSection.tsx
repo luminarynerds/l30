@@ -20,6 +20,7 @@ import type {
   HappeningNowResponse,
   AuthorUpdateResponse,
 } from '@/api/indie-engagement-api'
+import { generateSlug } from '@/api/indie-catalog-api'
 import { t } from '@/i18n'
 
 interface HappeningNowSectionProps {
