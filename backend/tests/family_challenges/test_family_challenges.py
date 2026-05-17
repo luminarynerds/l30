@@ -103,7 +103,7 @@ def _make_registration(reg_id=1, challenge=None, parent_user_id=42, child_user_i
 
 @pytest.mark.asyncio
 async def test_list_family_challenges_returns_wrapped_list_with_frontend_shape():
-    from app.api.v1.school_reading_partnerships import list_family_challenges_for_school
+    from app.api.v1.school_reading.family_engagement import list_family_challenges_for_school
 
     school = MagicMock(id=10, name="Elementary")
     challenge = _make_challenge(challenge_id=1, name="Read Together", goal_type="minutes", goal_value=600)
@@ -141,7 +141,7 @@ async def test_list_family_challenges_returns_wrapped_list_with_frontend_shape()
 
 @pytest.mark.asyncio
 async def test_list_family_challenges_returns_empty_wrapped_when_no_challenges():
-    from app.api.v1.school_reading_partnerships import list_family_challenges_for_school
+    from app.api.v1.school_reading.family_engagement import list_family_challenges_for_school
 
     db = AsyncMock()
     db.get.return_value = MagicMock(id=10)
@@ -158,7 +158,7 @@ async def test_list_family_challenges_returns_empty_wrapped_when_no_challenges()
 
 @pytest.mark.asyncio
 async def test_list_family_challenges_books_goal_maps_to_goalBooks_not_goalMinutes():
-    from app.api.v1.school_reading_partnerships import list_family_challenges_for_school
+    from app.api.v1.school_reading.family_engagement import list_family_challenges_for_school
 
     challenge = _make_challenge(challenge_id=2, name="Book Sprint", goal_type="books", goal_value=12)
 
@@ -181,7 +181,7 @@ async def test_list_family_challenges_books_goal_maps_to_goalBooks_not_goalMinut
 @pytest.mark.asyncio
 async def test_list_family_challenges_404_when_school_missing():
     from fastapi import HTTPException
-    from app.api.v1.school_reading_partnerships import list_family_challenges_for_school
+    from app.api.v1.school_reading.family_engagement import list_family_challenges_for_school
 
     db = AsyncMock()
     db.get.return_value = None  # school missing
@@ -200,7 +200,7 @@ async def test_list_family_challenges_404_when_school_missing():
 
 @pytest.mark.asyncio
 async def test_list_registrations_returns_wrapped_list_for_current_user():
-    from app.api.v1.school_reading_partnerships import (
+    from app.api.v1.school_reading.family_engagement import (
         list_family_challenge_registrations_for_school,
     )
 
@@ -237,7 +237,7 @@ async def test_list_registrations_returns_wrapped_list_for_current_user():
 
 @pytest.mark.asyncio
 async def test_list_registrations_returns_empty_wrapped_when_none():
-    from app.api.v1.school_reading_partnerships import (
+    from app.api.v1.school_reading.family_engagement import (
         list_family_challenge_registrations_for_school,
     )
 
@@ -255,7 +255,7 @@ async def test_list_registrations_returns_empty_wrapped_when_none():
 
 @pytest.mark.asyncio
 async def test_list_registrations_marks_completed_when_progress_at_or_above_goal():
-    from app.api.v1.school_reading_partnerships import (
+    from app.api.v1.school_reading.family_engagement import (
         list_family_challenge_registrations_for_school,
     )
 
@@ -280,7 +280,7 @@ async def test_list_registrations_marks_completed_when_progress_at_or_above_goal
 @pytest.mark.asyncio
 async def test_list_registrations_404_when_school_missing():
     from fastapi import HTTPException
-    from app.api.v1.school_reading_partnerships import (
+    from app.api.v1.school_reading.family_engagement import (
         list_family_challenge_registrations_for_school,
     )
 
@@ -302,7 +302,7 @@ async def test_list_registrations_404_when_school_missing():
 
 @pytest.mark.asyncio
 async def test_get_family_challenge_by_id_returns_challenge():
-    from app.api.v1.school_reading_partnerships import get_family_challenge
+    from app.api.v1.school_reading.family_engagement import get_family_challenge
 
     challenge = _make_challenge(challenge_id=7, name="Old Path")
 

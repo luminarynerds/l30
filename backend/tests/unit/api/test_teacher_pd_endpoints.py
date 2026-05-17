@@ -93,7 +93,7 @@ def _make_cert(user_id=42, partner_id=10):
 
 @pytest.mark.asyncio
 async def test_list_training_completions_returns_user_completions_for_school():
-    from app.api.v1.school_reading_partnerships import list_training_completions
+    from app.api.v1.school_reading.family_engagement import list_training_completions
 
     user = _make_user()
     module = _make_module(module_id=1, partner_id=10, title="Module A")
@@ -118,7 +118,7 @@ async def test_list_training_completions_returns_user_completions_for_school():
 
 @pytest.mark.asyncio
 async def test_list_training_certificates_returns_user_certs_for_school():
-    from app.api.v1.school_reading_partnerships import list_training_certificates
+    from app.api.v1.school_reading.family_engagement import list_training_certificates
 
     user = _make_user()
     cert = _make_cert(user_id=user.id, partner_id=10)
@@ -142,7 +142,7 @@ async def test_list_training_certificates_returns_user_certs_for_school():
 
 @pytest.mark.asyncio
 async def test_complete_training_module_marks_completed_and_records_score():
-    from app.api.v1.school_reading_partnerships import (
+    from app.api.v1.school_reading.family_engagement import (
         complete_training_module,
         CompleteTrainingModuleRequest,
     )
@@ -175,7 +175,7 @@ async def test_complete_training_module_marks_completed_and_records_score():
 @pytest.mark.asyncio
 async def test_complete_training_module_404_when_module_missing():
     from fastapi import HTTPException
-    from app.api.v1.school_reading_partnerships import (
+    from app.api.v1.school_reading.family_engagement import (
         complete_training_module,
         CompleteTrainingModuleRequest,
     )
@@ -196,7 +196,7 @@ async def test_complete_training_module_404_when_module_missing():
 @pytest.mark.asyncio
 async def test_complete_training_module_404_when_no_prior_start():
     from fastapi import HTTPException
-    from app.api.v1.school_reading_partnerships import (
+    from app.api.v1.school_reading.family_engagement import (
         complete_training_module,
         CompleteTrainingModuleRequest,
     )
@@ -221,7 +221,7 @@ async def test_complete_training_module_404_when_no_prior_start():
 
 @pytest.mark.asyncio
 async def test_complete_training_module_records_failing_score():
-    from app.api.v1.school_reading_partnerships import (
+    from app.api.v1.school_reading.family_engagement import (
         complete_training_module,
         CompleteTrainingModuleRequest,
     )
