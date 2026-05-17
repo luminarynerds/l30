@@ -1499,4 +1499,9 @@ from .program_family import ProgramFamilyGroup, ProgramFamilyMember, AgeRange  #
 
 from .reading import EventReadingProgramCredit  # noqa: F401
 
-from .acquisition_rationale import BehaviorTag  # noqa: F401
+from .acquisition_rationale import (  # noqa: F401
+    BehaviorTag,
+    AcquisitionRationale,
+    SignalType,
+    WeedingCondition,
+)
