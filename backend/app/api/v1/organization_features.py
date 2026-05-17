@@ -20,6 +20,7 @@ from ...models.organization_features import OrganizationFeatures
 from ...services.organization_features_service import \
     OrganizationFeaturesService
 from .auth import get_current_user
+from .feature_guards import FEATURE_REGISTRY
 
 # All boolean field names on the OrganizationFeatures model
 _BOOLEAN_FIELDS = [
@@ -224,3 +225,13 @@ async def check_feature_enabled(
     """
     is_enabled = await OrganizationFeaturesService.is_feature_enabled(db, feature_name)
     return {"feature_name": feature_name, "enabled": is_enabled}
+
+
+@router.get("/registry")
+async def get_feature_registry() -> list[dict[str, str]]:
+    """Return the catalog of toggleable features (key + human label).
+
+    Drives the admin UI so every declared `_make_feature_guard` shows up as a
+    toggle without hardcoding. Public — no sensitive data.
+    """
+    return FEATURE_REGISTRY

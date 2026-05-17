@@ -3,32 +3,18 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import * as Sentry from "@/lib/sentry-lazy"
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import toast from 'react-hot-toast'
 import { Settings, Save, RefreshCw, ChevronDown } from 'lucide-react'
-import type { AgeGroupLimits, AgeGroupLimitConfig } from '@/api/organization-features-api'
-import { applyFeaturePreset } from '@/api/organization-features-api'
+import type { AgeGroupLimits, AgeGroupLimitConfig, FeatureRegistryEntry } from '@/api/organization-features-api'
+import { applyFeaturePreset, getFeatureRegistry } from '@/api/organization-features-api'
 import { useTranslation } from '@/i18n'
 import ConfirmDialog from '@/components/ConfirmDialog'
 import { SettingsCard, SettingsGrid, NumberField, ToggleRow, InfoBanner } from '@/components/admin'
 import { useOrganizationFeaturesFields } from '@/hooks/useOrganizationFeaturesFields'
 import { SectionShell } from '../ai-settings/SectionShell'
 
-interface FeaturesFormData extends Record<string, unknown> {
-  gamification_enabled: boolean
-  reading_programs_enabled: boolean
-  board_features_enabled: boolean
-  training_modules_enabled: boolean
-  community_features_enabled: boolean
-  email_notifications_enabled: boolean
-  banned_books_tracking_enabled: boolean
-  patron_portal_enabled: boolean
-  self_checkout_enabled: boolean
-  default_daily_goal_minutes: number
-  max_holds_per_patron: number
-  max_checkouts_per_patron: number
-  age_group_limits: AgeGroupLimits | null
-}
+type FeaturesFormData = Record<string, unknown>
 
 const DEFAULT_AGE_GROUP_LIMITS: AgeGroupLimits = {
   juvenile: { max_checkouts: 5, max_holds: 3, checkout_duration_days: 14 },
@@ -37,16 +23,7 @@ const DEFAULT_AGE_GROUP_LIMITS: AgeGroupLimits = {
   senior: { max_checkouts: 10, max_holds: 10, checkout_duration_days: 28 },
 }
 
-const DEFAULTS: FeaturesFormData = {
-  gamification_enabled: false,
-  reading_programs_enabled: false,
-  board_features_enabled: false,
-  training_modules_enabled: false,
-  community_features_enabled: false,
-  email_notifications_enabled: false,
-  banned_books_tracking_enabled: false,
-  patron_portal_enabled: false,
-  self_checkout_enabled: false,
+const NON_TOGGLE_DEFAULTS: FeaturesFormData = {
   default_daily_goal_minutes: 30,
   max_holds_per_patron: 10,
   max_checkouts_per_patron: 10,
@@ -63,9 +40,54 @@ interface OrganizationFeaturesSectionProps {
 }
 
 export function OrganizationFeaturesSection({ onBack }: OrganizationFeaturesSectionProps) {
+  const [registry, setRegistry] = useState<FeatureRegistryEntry[] | null>(null)
+  const [registryError, setRegistryError] = useState(false)
+
+  useEffect(() => {
+    let cancelled = false
+    getFeatureRegistry()
+      .then((entries) => {
+        if (cancelled) return
+        const sorted = [...entries].sort((a, b) => a.label.localeCompare(b.label))
+        setRegistry(sorted)
+      })
+      .catch((error: unknown) => {
+        if (cancelled) return
+        Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
+        setRegistryError(true)
+        setRegistry([])
+      })
+    return () => { cancelled = true }
+  }, [])
+
+  if (registry === null) return null
+
+  return (
+    <OrganizationFeaturesSectionInner
+      registry={registry}
+      registryError={registryError}
+      onBack={onBack}
+    />
+  )
+}
+
+interface InnerProps {
+  registry: FeatureRegistryEntry[]
+  registryError: boolean
+  onBack: () => void
+}
+
+function OrganizationFeaturesSectionInner({ registry, registryError, onBack }: InnerProps) {
   const { t } = useTranslation()
+
+  const defaults = useMemo<FeaturesFormData>(() => {
+    const out: FeaturesFormData = { ...NON_TOGGLE_DEFAULTS }
+    registry.forEach((feature) => { out[feature.key] = false })
+    return out
+  }, [registry])
+
   const { value: formData, setField, loading, saving, save, refresh } =
-    useOrganizationFeaturesFields<FeaturesFormData>(DEFAULTS, {
+    useOrganizationFeaturesFields<FeaturesFormData>(defaults, {
       successMessage: t('admin.adminOrganizationFeatures.organizationFeaturesUpdatedSuccessfully'),
       errorMessage: t('toast.adminOrganizationFeatures.failedToUpdateOrganizationFeatures'),
     })
@@ -107,7 +129,7 @@ export function OrganizationFeaturesSection({ onBack }: OrganizationFeaturesSect
     setReason('')
   }
 
-  const ageGroupLimits = formData.age_group_limits ?? DEFAULT_AGE_GROUP_LIMITS
+  const ageGroupLimits = (formData.age_group_limits as AgeGroupLimits | null) ?? DEFAULT_AGE_GROUP_LIMITS
 
   const updateAgeGroup = (group: keyof AgeGroupLimits, field: keyof AgeGroupLimitConfig, value: number) => {
     const updated = { ...ageGroupLimits, [group]: { ...ageGroupLimits[group], [field]: value } }
@@ -141,16 +163,20 @@ export function OrganizationFeaturesSection({ onBack }: OrganizationFeaturesSect
                 ))}
               </div>
               <SettingsCard title="Feature Toggles">
+                {registryError && (
+                  <InfoBanner tone="danger">
+                    <p>Could not load the feature registry. Toggles unavailable until the page is reloaded.</p>
+                  </InfoBanner>
+                )}
                 <div className="space-y-3">
-                  <ToggleRow label="Gamification" description="Badges, points, and achievements" checked={formData.gamification_enabled} onChange={(v) => setField('gamification_enabled', v)} />
-                  <ToggleRow label="Reading Programs" description="Summer reading, reading challenges" checked={formData.reading_programs_enabled} onChange={(v) => setField('reading_programs_enabled', v)} />
-                  <ToggleRow label="Board Features" description="Board meeting tools, motions, voting" checked={formData.board_features_enabled} onChange={(v) => setField('board_features_enabled', v)} />
-                  <ToggleRow label="Training Modules" description="Staff training and certification tracking" checked={formData.training_modules_enabled} onChange={(v) => setField('training_modules_enabled', v)} />
-                  <ToggleRow label="Community Features" description="Community resources and events" checked={formData.community_features_enabled} onChange={(v) => setField('community_features_enabled', v)} />
-                  <ToggleRow label="Email Notifications" description="Automated email notices to patrons" checked={formData.email_notifications_enabled} onChange={(v) => setField('email_notifications_enabled', v)} />
-                  <ToggleRow label="Banned Books Tracking" description="Track book challenges and bans" checked={formData.banned_books_tracking_enabled} onChange={(v) => setField('banned_books_tracking_enabled', v)} />
-                  <ToggleRow label="Patron Portal" description="Self-service patron account portal" checked={formData.patron_portal_enabled} onChange={(v) => setField('patron_portal_enabled', v)} />
-                  <ToggleRow label="Self-Checkout" description="Patron self-checkout kiosk support" checked={formData.self_checkout_enabled} onChange={(v) => setField('self_checkout_enabled', v)} />
+                  {registry.map((feature) => (
+                    <ToggleRow
+                      key={feature.key}
+                      label={feature.label}
+                      checked={Boolean(formData[feature.key])}
+                      onChange={(v) => setField(feature.key, v)}
+                    />
+                  ))}
                 </div>
               </SettingsCard>
             </>
@@ -160,9 +186,9 @@ export function OrganizationFeaturesSection({ onBack }: OrganizationFeaturesSect
             <>
               <SettingsCard title="Limits & Defaults">
                 <SettingsGrid cols={3}>
-                  <NumberField label="Daily Reading Goal (minutes)" value={formData.default_daily_goal_minutes} onChange={(v) => setField('default_daily_goal_minutes', v)} min={5} max={120} />
-                  <NumberField label="Max Holds Per Patron" value={formData.max_holds_per_patron} onChange={(v) => setField('max_holds_per_patron', v)} min={1} max={50} />
-                  <NumberField label="Max Checkouts Per Patron" value={formData.max_checkouts_per_patron} onChange={(v) => setField('max_checkouts_per_patron', v)} min={1} max={200} />
+                  <NumberField label="Daily Reading Goal (minutes)" value={formData.default_daily_goal_minutes as number} onChange={(v) => setField('default_daily_goal_minutes', v)} min={5} max={120} />
+                  <NumberField label="Max Holds Per Patron" value={formData.max_holds_per_patron as number} onChange={(v) => setField('max_holds_per_patron', v)} min={1} max={50} />
+                  <NumberField label="Max Checkouts Per Patron" value={formData.max_checkouts_per_patron as number} onChange={(v) => setField('max_checkouts_per_patron', v)} min={1} max={200} />
                 </SettingsGrid>
               </SettingsCard>
 
