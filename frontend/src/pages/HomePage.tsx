@@ -216,7 +216,7 @@ export default function HomePage(): React.ReactElement {
                 {t('home.blog.subtitle', 'Voices from the stacks — stories, updates, and community highlights.')}
               </p>
             </div>
-            <Link to="/blog" className="group inline-flex items-center gap-2 text-sm font-bold text-sage-600 dark:text-lsc-rose hover:text-sage-700 transition-colors">
+            <Link to="/blog" className="group inline-flex items-center gap-2 text-sm font-bold text-sage-600 dark:text-lsc-rose-light hover:text-sage-700 transition-colors">
               {t('home.blog.viewAll')} 
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </Link>
