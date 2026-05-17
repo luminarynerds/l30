@@ -98,6 +98,11 @@ export interface FeatureCheckResponse {
   enabled: boolean
 }
 
+export interface FeatureRegistryEntry {
+  key: string
+  label: string
+}
+
 // ==================== Public Endpoints ====================
 
 /**
@@ -110,6 +115,21 @@ export async function getOrganizationFeatures(): Promise<OrganizationFeatures> {
   } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to load organization features')
+    }
+    throw error
+  }
+}
+
+/**
+ * Get the catalog of toggleable features (key + human label).
+ * Public endpoint - drives dynamic admin toggle rendering.
+ */
+export async function getFeatureRegistry(): Promise<FeatureRegistryEntry[]> {
+  try {
+    return await fetchApi<FeatureRegistryEntry[]>('/organization-features/registry')
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to load feature registry')
     }
     throw error
   }
