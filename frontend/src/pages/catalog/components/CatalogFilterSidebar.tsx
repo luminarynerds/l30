@@ -406,7 +406,8 @@ function FilterContent({
   // Build translated topic options
   const topicKeyMap: Record<string, string> = {
     fiction: 'fiction', nonfiction: 'nonfiction', scifi: 'sciFi', memoir: 'memoir',
-    poetry: 'poetry', lgbtq: 'lgbtq', neurodiversity: 'neurodiversity', ya: 'youngAdult',
+    poetry: 'poetry', lgbtq: 'lgbtq', neurodiversity: 'neurodiversity',
+    middle_grade: 'middleGrade', young_adult: 'youngAdult',
     stem: 'stemScience', health: 'healthWellness', home: 'homeGarden',
   }
   const translatedTopics = TOPIC_FILTERS.map(tp => ({
