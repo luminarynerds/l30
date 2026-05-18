@@ -1304,6 +1304,8 @@
     "suggestionItemsCount": "{{count}} items",
     "card": {
       "challenged": "Challenged",
+      "staffPick": "Staff Pick",
+      "staffPickAria": "Staff pick",
       "ariaLabelFull": "{{title}} by {{author}}, {{status}}, {{shelfLabel}}",
       "ariaLabelNoShelf": "{{title}} by {{author}}, {{status}}",
       "ariaLabelNoAuthor": "{{title}}, {{status}}, {{shelfLabel}}",

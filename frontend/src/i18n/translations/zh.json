@@ -1242,6 +1242,8 @@
     "suggestionItemsCount": "{{count}} 项",
     "card": {
       "challenged": "受质疑",
+      "staffPick": "馆员推荐",
+      "staffPickAria": "馆员推荐",
       "ariaLabelFull": "{{title}}，作者 {{author}}，{{status}}，{{shelfLabel}}",
       "ariaLabelNoShelf": "{{title}}，作者 {{author}}，{{status}}",
       "ariaLabelNoAuthor": "{{title}}，{{status}}，{{shelfLabel}}",

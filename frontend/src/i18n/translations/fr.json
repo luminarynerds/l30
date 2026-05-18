@@ -1271,6 +1271,8 @@
     "suggestionItemsCount": "{{count}} éléments",
     "card": {
       "challenged": "Contesté",
+      "staffPick": "Coup de cœur du personnel",
+      "staffPickAria": "Coup de cœur du personnel",
       "ariaLabelFull": "{{title}} par {{author}}, {{status}}, {{shelfLabel}}",
       "ariaLabelNoShelf": "{{title}} par {{author}}, {{status}}",
       "ariaLabelNoAuthor": "{{title}}, {{status}}, {{shelfLabel}}",

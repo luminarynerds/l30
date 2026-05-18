@@ -1242,6 +1242,8 @@
     "suggestionItemsCount": "{{count}} элементов",
     "card": {
       "challenged": "Оспаривается",
+      "staffPick": "Выбор библиотекаря",
+      "staffPickAria": "Выбор библиотекаря",
       "ariaLabelFull": "{{title}}, автор: {{author}}, {{status}}, {{shelfLabel}}",
       "ariaLabelNoShelf": "{{title}}, автор: {{author}}, {{status}}",
       "ariaLabelNoAuthor": "{{title}}, {{status}}, {{shelfLabel}}",

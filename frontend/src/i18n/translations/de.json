@@ -1242,6 +1242,8 @@
     "suggestionItemsCount": "{{count}} Einträge",
     "card": {
       "challenged": "Umstritten",
+      "staffPick": "Empfehlung des Teams",
+      "staffPickAria": "Empfehlung des Teams",
       "ariaLabelFull": "{{title}} von {{author}}, {{status}}, {{shelfLabel}}",
       "ariaLabelNoShelf": "{{title}} von {{author}}, {{status}}",
       "ariaLabelNoAuthor": "{{title}}, {{status}}, {{shelfLabel}}",

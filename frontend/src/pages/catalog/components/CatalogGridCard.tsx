@@ -4,7 +4,7 @@
  */
 import { useState, memo } from 'react'
 import { Link } from 'react-router-dom'
-import { CircleCheck, Clock, Users, Truck, PackageSearch, Shield, MapPin } from 'lucide-react'
+import { CircleCheck, Clock, Users, Truck, PackageSearch, Shield, MapPin, Award } from 'lucide-react'
 import { useTranslation } from '@/i18n/I18nContext'
 import { type CatalogItem } from '@/api/api'
 import { getSourceLabel } from '@/api/domains/catalog/unified-search-api'
@@ -176,6 +176,16 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, hasCha
         <span>{FORMAT_LABELS[item.item_type] || item.item_type}</span>
         {item.is_large_print && <span className="text-[10px] font-medium text-status-warning-600 dark:text-status-warning-400">(LP)</span>}
       </div>
+      {item.staff_pick && (
+        <span
+          className="inline-flex items-center gap-1 mt-1 px-2 py-[2px] rounded-full text-[10px] font-semibold bg-category-50 text-category-700 dark:bg-category-900/30 dark:text-category-300 border border-category-200 dark:border-category-800/30"
+          title={t('catalog.card.staffPick', 'Staff Pick')}
+          aria-label={t('catalog.card.staffPickAria', 'Staff pick')}
+        >
+          <Award className="w-3 h-3" aria-hidden="true" />
+          {t('catalog.card.staffPick', 'Staff Pick')}
+        </span>
+      )}
       {moods.length > 0 && (
         <p className="text-[10px] text-category-500 dark:text-category-400 truncate mt-0.5" title={moods.join(' · ')}>
           {moods.join(' · ')}
