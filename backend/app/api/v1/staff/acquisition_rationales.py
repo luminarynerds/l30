@@ -11,7 +11,7 @@ wildcard ``/catalog-items/{id}`` pattern, this router must be included
 
 import logging
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -181,3 +181,23 @@ async def signal_candidates(
             for c in candidates
         ]
     }
+
+
+@router.get("/acquisition-rationale/similar")
+async def find_similar_rationales(
+    query: str = Query(..., min_length=1),
+    limit: int = Query(5, ge=1, le=25),
+    staff_user: User = Depends(require_staff),
+):
+    """Semantic search across emitted rationale AKUs in librarian-kb.
+
+    Returns an empty list if librarian-agent is unreachable or returns no
+    hits. Never raises — the underlying client is best-effort.
+
+    Literal path ``/acquisition-rationale/similar`` does not collide with the
+    ``/catalog-items/{id}/acquisition-rationale`` parameterised routes above
+    because the prefix segments differ.
+    """
+    client = LibrarianAgentClient(get_settings())
+    hits = await client.search_similar_rationales(query=query, limit=limit)
+    return {"hits": hits, "query": query}
