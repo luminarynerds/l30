@@ -149,6 +149,7 @@ export default function AdminSettingsHubPage() {
       searchPlaceholder={t("placeholder.adminSettingsHub.searchSettings")}
       columns={3}
       itemNoun={{ singular: t("adminSettingsHub.itemNounSingular"), plural: t("adminSettingsHub.itemNounPlural") }}
+      favorites={{ hubSlug: "admin-settings-hub" }}
       persistExpansion
       showStatChips
       hubSlug="admin-settings-hub"

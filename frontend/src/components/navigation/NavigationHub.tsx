@@ -4,13 +4,14 @@
  */
 import { useState, useMemo, useEffect, useRef, useCallback, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { Search, ChevronRight, ChevronDown } from "lucide-react";
+import { Search, ChevronRight, ChevronDown, Star } from "lucide-react";
 import { AdminShell } from "../shells";
 import { useOrganizationFeatures, type OrganizationFeatures } from "../../contexts/OrganizationFeaturesContext";
 import { useTranslation } from "@/i18n";
 // --- Wave 3B: inline header stat chips ---
 import HubStatChips from "./HubStatChips";
 // --- end Wave 3B ---
+import { useHubFavorites } from "../../hooks/useHubFavorites";
 
 // --- Jump-list thresholds (auto-applies when EITHER is met) ---
 const JUMP_LIST_MIN_CATEGORIES = 6;
@@ -59,6 +60,8 @@ export interface HubItem {
   featureFlag?: keyof OrganizationFeatures;
   /** Reserved for future role-based filtering (no current consumer). */
   roleAllowList?: string[];
+  /** Extra search-only tokens; never displayed. */
+  keywords?: string[];
 }
 
 export interface HubCategory {
@@ -88,6 +91,17 @@ export interface NavigationHubProps {
   itemSlot?: (item: HubItem) => ReactNode;
   /** Noun used in count strings (e.g. "tool"/"tools", "setting"/"settings"). Default "item"/"items". */
   itemNoun?: { singular: string; plural: string };
+  /**
+   * When set, render a star toggle next to each item that calls into the
+   * server-side hub-favorites API for the given `hubSlug`. When the user has
+   * starred items, render a "Favorites" section above the category grid
+   * (toggleable via `showFavoritesSection`, defaults to true). Patron-role
+   * pages that aren't authenticated render the stars as inert (toggle no-ops).
+   */
+  favorites?: {
+    hubSlug: string;
+    showFavoritesSection?: boolean;
+  };
   /**
    * When true, persist which categories are expanded to the URL (`?open=a,b`)
    * via history.replaceState. Initial state hydrates from the URL if present.
@@ -128,8 +142,21 @@ export default function NavigationHub({
   showStatChips = false,
   hubSlug,
   // --- end Wave 3B ---
+  favorites,
 }: NavigationHubProps) {
   const { t } = useTranslation();
+  // Always call useHubFavorites so the hook order is stable across renders.
+  // When no `favorites` prop is set we pass an empty slug; the hook treats
+  // unauthenticated/empty as "no favorites".
+  const favoritesHubSlug = favorites?.hubSlug ?? "";
+  const {
+    favorites: favoriteSet,
+    toggle: toggleFavorite,
+    isFavorite,
+  } = useHubFavorites(favoritesHubSlug);
+  const favoritesEnabled = Boolean(favorites && favorites.hubSlug);
+  const showFavoritesSection =
+    favoritesEnabled && (favorites?.showFavoritesSection ?? true);
   // Default item noun translates here, not at module scope, so it follows the
   // active language. Callers may still pass an explicit `itemNoun`.
   const resolvedItemNoun = itemNoun ?? {
@@ -168,21 +195,44 @@ export default function NavigationHub({
       .filter((cat) => cat.items.length > 0);
   }, [categories, isFeatureEnabled]);
 
+  const matchesQuery = useCallback(
+    (item: HubItem, categoryTitle: string, query: string): boolean => {
+      return (
+        item.label.toLowerCase().includes(query) ||
+        (item.description?.toLowerCase().includes(query) ?? false) ||
+        categoryTitle.toLowerCase().includes(query) ||
+        (item.keywords?.some((kw) => kw.toLowerCase().includes(query)) ?? false)
+      );
+    },
+    [],
+  );
+
   const filteredCategories = useMemo<HubCategory[]>(() => {
     if (!isSearching) return enabledCategories;
     const query = searchQuery.toLowerCase();
     return enabledCategories
       .map((category) => ({
         ...category,
-        items: category.items.filter(
-          (item) =>
-            item.label.toLowerCase().includes(query) ||
-            (item.description?.toLowerCase().includes(query) ?? false) ||
-            category.title.toLowerCase().includes(query),
-        ),
+        items: category.items.filter((item) => matchesQuery(item, category.title, query)),
       }))
       .filter((category) => category.items.length > 0);
-  }, [searchQuery, isSearching, enabledCategories]);
+  }, [searchQuery, isSearching, enabledCategories, matchesQuery]);
+
+  // Favorite items, flattened across enabled categories so search filtering
+  // mirrors the main grid.
+  const favoriteItems = useMemo<HubItem[]>(() => {
+    if (!showFavoritesSection || favoriteSet.size === 0) return [];
+    const query = searchQuery.toLowerCase();
+    const all: HubItem[] = [];
+    for (const cat of enabledCategories) {
+      for (const item of cat.items) {
+        if (!favoriteSet.has(item.to)) continue;
+        if (isSearching && !matchesQuery(item, cat.title, query)) continue;
+        all.push(item);
+      }
+    }
+    return all;
+  }, [showFavoritesSection, favoriteSet, enabledCategories, isSearching, searchQuery, matchesQuery]);
 
   const totalItems = enabledCategories.reduce((sum, c) => sum + c.items.length, 0);
   const filteredItems = filteredCategories.reduce((sum, c) => sum + c.items.length, 0);
@@ -235,6 +285,101 @@ export default function NavigationHub({
     columns === 3
       ? "grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"
       : "grid grid-cols-1 md:grid-cols-2 gap-4";
+
+  // Render a default item row with optional star button when favorites are
+  // enabled. Pages can still pass an `itemSlot` to fully replace this row.
+  const renderDefaultRow = (item: HubItem): ReactNode => {
+    const ItemIcon = item.icon;
+    const fav = favoritesEnabled && isFavorite(item.to);
+    return (
+      <Link
+        to={item.to}
+        className="flex items-center justify-between px-5 py-3 hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 transition-colors group"
+      >
+        <div className="flex items-center gap-3 min-w-0">
+          {ItemIcon && (
+            <ItemIcon className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40 flex-shrink-0" />
+          )}
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-rose transition-colors">
+              {item.label}
+              {item.badge && (
+                <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-lsc-rose/10 text-lsc-rose">
+                  {item.badge}
+                </span>
+              )}
+            </p>
+            {item.description && (
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 truncate">
+                {item.description}
+              </p>
+            )}
+          </div>
+        </div>
+        <div className="flex items-center gap-1 flex-shrink-0 ml-2">
+          {favoritesEnabled && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                void toggleFavorite(item.to);
+              }}
+              aria-label={
+                fav
+                  ? t("navigationHub.removeFavoriteAria", { label: item.label })
+                  : t("navigationHub.addFavoriteAria", { label: item.label })
+              }
+              aria-pressed={fav}
+              className="p-1 rounded hover:bg-lsc-cream dark:hover:bg-earth-600 transition-colors"
+            >
+              <Star
+                className={`w-4 h-4 transition-colors ${fav ? "fill-status-warning-400 text-status-warning-400" : "text-lsc-dark/20 dark:text-lsc-cream/20 group-hover:text-lsc-dark/40 dark:group-hover:text-lsc-cream/40"}`}
+              />
+            </button>
+          )}
+          <ChevronRight className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/60 group-hover:text-lsc-rose transition-colors" />
+        </div>
+      </Link>
+    );
+  };
+
+  const renderFavoritesSection = (): ReactNode => {
+    if (!showFavoritesSection || favoriteItems.length === 0) return null;
+    return (
+      <div
+        data-testid="hub-favorites-section"
+        className="mb-4 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden"
+      >
+        <div className="px-5 py-4 flex items-center gap-3">
+          <div className="bg-status-warning-100 dark:bg-status-warning-900/30 p-2 rounded-lg flex-shrink-0">
+            <Star className="w-5 h-5 fill-status-warning-400 text-status-warning-400" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+              {t("navigationHub.favoritesSectionTitle")}
+            </h2>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">
+              {favoriteItems.length === 1
+                ? t("navigationHub.favoritesSavedOne", {
+                    itemNoun: resolvedItemNoun.singular,
+                  })
+                : t("navigationHub.favoritesSavedOther", {
+                    count: favoriteItems.length,
+                    itemNoun: resolvedItemNoun.plural,
+                  })}
+            </p>
+          </div>
+        </div>
+        <ul className="border-t border-lsc-border dark:border-earth-700 divide-y divide-lsc-border/50 dark:divide-earth-700/50">
+          {favoriteItems.map((item) => {
+            const slot = itemSlot?.(item);
+            return <li key={`fav-${item.to}`}>{slot ?? renderDefaultRow(item)}</li>;
+          })}
+        </ul>
+      </div>
+    );
+  };
 
   return (
     <AdminShell title={title} subtitle={computedSubtitle} icon={icon} actions={headerAction}>
@@ -307,7 +452,9 @@ export default function NavigationHub({
             </button>
           </div>
         ) : (
-          <div className={gridClass}>
+          <>
+            {renderFavoritesSection()}
+            <div className={gridClass}>
             {filteredCategories.map((category) => {
               const CategoryIcon = category.icon;
               const isOpen = isSearching || expanded.has(category.id);
@@ -344,39 +491,8 @@ export default function NavigationHub({
                     <ul className="border-t border-lsc-border dark:border-earth-700 divide-y divide-lsc-border/50 dark:divide-earth-700/50">
                       {category.items.map((item) => {
                         const slot = itemSlot?.(item);
-                        if (slot) {
-                          return <li key={item.to}>{slot}</li>;
-                        }
-                        const ItemIcon = item.icon;
                         return (
-                          <li key={item.to}>
-                            <Link
-                              to={item.to}
-                              className="flex items-center justify-between px-5 py-3 hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 transition-colors group"
-                            >
-                              <div className="flex items-center gap-3 min-w-0">
-                                {ItemIcon && (
-                                  <ItemIcon className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40 flex-shrink-0" />
-                                )}
-                                <div className="min-w-0">
-                                  <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-rose transition-colors">
-                                    {item.label}
-                                    {item.badge && (
-                                      <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-lsc-rose/10 text-lsc-rose">
-                                        {item.badge}
-                                      </span>
-                                    )}
-                                  </p>
-                                  {item.description && (
-                                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 truncate">
-                                      {item.description}
-                                    </p>
-                                  )}
-                                </div>
-                              </div>
-                              <ChevronRight className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/60 group-hover:text-lsc-rose flex-shrink-0 ml-2 transition-colors" />
-                            </Link>
-                          </li>
+                          <li key={item.to}>{slot ?? renderDefaultRow(item)}</li>
                         );
                       })}
                     </ul>
@@ -384,7 +500,8 @@ export default function NavigationHub({
                 </div>
               );
             })}
-          </div>
+            </div>
+          </>
         )}
       </div>
     </AdminShell>
