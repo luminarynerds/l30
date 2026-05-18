@@ -8,8 +8,10 @@ import {
   ArrowRightLeft, Users, Package, Wallet, FileText, Shield,
 } from "lucide-react";
 import { useTranslation } from "@/i18n";
-import NavigationHub, { type HubCategory } from "../components/navigation/NavigationHub";
+import NavigationHub, { type HubCategory, type HubItem } from "../components/navigation/NavigationHub";
 
+import HubShortcutsRail from "../components/navigation/HubShortcutsRail";
+import { logHubVisit } from "../components/navigation/hubVisits";
 export default function FrontDeskHubPage() {
   const { t } = useTranslation();
 
@@ -53,6 +55,8 @@ export default function FrontDeskHubPage() {
       persistExpansion
       showStatChips
       hubSlug="front-desk-hub"
+      onItemClick={(item: HubItem) => logHubVisit("front-desk-hub", item.to)}
+      beforeGrid={<HubShortcutsRail hubSlug="front-desk-hub" />}
     />
   );
 }

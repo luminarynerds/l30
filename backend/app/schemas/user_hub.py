@@ -56,3 +56,21 @@ class HubStatsResponse(BaseModel):
 class HubVisitCreate(BaseModel):
     hub_slug: str = Field(..., min_length=1, max_length=64)
     item_path: str = Field(..., min_length=1, max_length=512)
+
+
+# ---------- Hub usage shortcuts ----------
+
+
+class ShortcutEntry(BaseModel):
+    """One aggregated visit-count row for a (user, hub, item) triple."""
+
+    item_path: str
+    visit_count: int
+    last_visited_at: datetime
+
+
+class HubShortcutsResponse(BaseModel):
+    """Top-N most-visited items for the current user within a hub (last 14 days)."""
+
+    hub_slug: str
+    shortcuts: List[ShortcutEntry]

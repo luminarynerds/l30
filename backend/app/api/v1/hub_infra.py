@@ -140,3 +140,59 @@ async def log_hub_visit(
     db.add(visit)
     await db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+# ============================================================================
+# Hub usage shortcuts (read-side of visit logging)
+# ============================================================================
+
+
+from datetime import datetime, timedelta, timezone  # noqa: E402
+from sqlalchemy import desc, func  # noqa: E402
+
+from ...schemas.user_hub import HubShortcutsResponse, ShortcutEntry  # noqa: E402
+
+_SHORTCUTS_WINDOW_DAYS = 14
+_SHORTCUTS_DEFAULT_LIMIT = 5
+_SHORTCUTS_MAX_LIMIT = 10
+
+
+@router.get("/hub-shortcuts/{hub_slug}", response_model=HubShortcutsResponse)
+async def hub_shortcuts(
+    hub_slug: str,
+    limit: int = Query(_SHORTCUTS_DEFAULT_LIMIT, ge=1, le=_SHORTCUTS_MAX_LIMIT),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Top-N item_paths in this hub for the current user, last 14 days, by visit count.
+
+    Tie-breaker is most-recent visit. Returns an empty list (not 404) for users
+    with no visits in the window so callers can render unconditionally.
+    """
+    cutoff = datetime.now(timezone.utc) - timedelta(days=_SHORTCUTS_WINDOW_DAYS)
+    stmt = (
+        select(
+            UserHubVisit.item_path.label("item_path"),
+            func.count().label("visit_count"),
+            func.max(UserHubVisit.visited_at).label("last_visited_at"),
+        )
+        .where(
+            UserHubVisit.user_id == current_user.id,
+            UserHubVisit.hub_slug == hub_slug,
+            UserHubVisit.visited_at > cutoff,
+        )
+        .group_by(UserHubVisit.item_path)
+        .order_by(desc("visit_count"), desc("last_visited_at"))
+        .limit(limit)
+    )
+    result = await db.execute(stmt)
+    rows = result.all()
+    shortcuts = [
+        ShortcutEntry(
+            item_path=row.item_path,
+            visit_count=row.visit_count,
+            last_visited_at=row.last_visited_at,
+        )
+        for row in rows
+    ]
+    return HubShortcutsResponse(hub_slug=hub_slug, shortcuts=shortcuts)
