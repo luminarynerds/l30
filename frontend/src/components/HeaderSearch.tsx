@@ -21,6 +21,7 @@ import { searchCatalog } from '../api/catalog-api'
 import { getPurchaseOrders } from '../api/acquisition-po-api'
 import { getEvents } from '@/api/events-api'
 import { getSearchSuggestions, type SearchSuggestion } from '../api/pg-search-api'
+import { siteSearch, type SiteSearchResultItem } from '../api/site-search-api'
 import { searchStaffNav, type StaffNavEntry } from './header-search/staff-nav-index'
 import {
   type StaffSearchEntityType,
@@ -119,6 +120,8 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
   const [catalogSuggestions, setCatalogSuggestions] = useState<SearchSuggestion[]>([])
   const [isFetchingSuggestions, setIsFetchingSuggestions] = useState(false)
   const [catalogFacetFilter, setCatalogFacetFilter] = useState<string | null>(null)
+  const [siteSuggestions, setSiteSuggestions] = useState<SiteSearchResultItem[]>([])
+  const [isFetchingSiteSuggestions, setIsFetchingSiteSuggestions] = useState(false)
   const speechSupported = checkSpeechSupport()
   const [_isLargeScreen, setIsLargeScreen] = useState(() => window.matchMedia('(min-width: 1024px)').matches)
   // Combobox state (catalog scope listbox)
@@ -320,6 +323,31 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
     }
   }, [query, searchScope])
 
+  // Fetch live site-search results as user types.
+  useEffect(() => {
+    if (searchScope !== 'site' || query.trim().length < 2) {
+      setSiteSuggestions([])
+      return
+    }
+
+    setIsFetchingSiteSuggestions(true)
+    const timer = window.setTimeout(async () => {
+      try {
+        const response = await siteSearch(query.trim(), { perPage: 8 })
+        setSiteSuggestions(response.results)
+      } catch {
+        setSiteSuggestions([])
+      } finally {
+        setIsFetchingSiteSuggestions(false)
+      }
+    }, 200)
+
+    return () => {
+      window.clearTimeout(timer)
+      setIsFetchingSiteSuggestions(false)
+    }
+  }, [query, searchScope])
+
   // Reset active option whenever the suggestion set changes.
   useEffect(() => {
     setActiveOptionIndex(-1)
@@ -379,6 +407,7 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
 
     setQuery('')
     setCatalogSuggestions([])
+    setSiteSuggestions([])
     setCatalogFacetFilter(null)
     setIsExpanded(false)
   }, [query, searchScope, isStaffUser, filteredStaffResults, navigate, catalogFacetFilter])
@@ -411,6 +440,7 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
     setStaffResults([])
     setNavResults([])
     setCatalogSuggestions([])
+    setSiteSuggestions([])
     setCatalogFacetFilter(null)
     inputRef.current?.focus()
   }
@@ -420,6 +450,7 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
     setStaffResults([])
     setNavResults([])
     setCatalogSuggestions([])
+    setSiteSuggestions([])
     setCatalogFacetFilter(null)
     setIsExpanded(false)
     stopListening()
@@ -443,6 +474,14 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
     setCatalogSuggestions([])
     setIsExpanded(false)
   }, [navigate])
+
+  const handleSiteSuggestionClick = useCallback((result: SiteSearchResultItem) => {
+    saveRecentSearch(query.trim() || result.title)
+    navigate(result.url)
+    setQuery('')
+    setSiteSuggestions([])
+    setIsExpanded(false)
+  }, [navigate, query])
 
   const handleInputKeyDown = useCallback((e: React.KeyboardEvent<HTMLInputElement>) => {
     // Combobox keyboard model applies only when catalog suggestions are visible.
@@ -873,10 +912,79 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
                   </div>
                 )}
 
+                {searchScope === 'site' && query && (
+                  <div className="space-y-3">
+                    {siteSuggestions.length > 0 && (
+                      <ul className="space-y-1" aria-label={t('aria.headerSearch.siteSearchResults', 'Site search results')}>
+                        {siteSuggestions.map((result) => (
+                          <li key={`${result.entity_type}-${result.id}`}>
+                            <button
+                              type="button"
+                              onClick={() => handleSiteSuggestionClick(result)}
+                              className="w-full text-left px-3 py-2 rounded-lg flex items-start gap-3 bg-[#2A2A28] hover:bg-[#333] transition-colors"
+                            >
+                              <BookOpen aria-hidden="true" className="w-4 h-4 text-[#888] shrink-0 mt-0.5" />
+                              <div className="flex-1 min-w-0">
+                                <p className="text-[#F5F5F0] font-medium truncate" title={result.title}>{result.title}</p>
+                                {result.snippet && (
+                                  <p className="text-xs text-[#888] truncate" title={result.snippet}>{result.snippet}</p>
+                                )}
+                              </div>
+                              <span className="text-xs uppercase tracking-wider text-[#666] shrink-0">
+                                {t(
+                                  `components.headerSearch.siteType.${result.entity_type}`,
+                                  ({
+                                    catalog: 'Catalog',
+                                    ebook: 'Ebook',
+                                    event: 'Event',
+                                    page: 'Page',
+                                    announcement: 'Announcement',
+                                    indie_author: 'Indie author',
+                                  } as Record<string, string>)[result.entity_type] ?? result.entity_type
+                                )}
+                              </span>
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+
+                    {!isFetchingSiteSuggestions && siteSuggestions.length === 0 && query.trim().length >= 2 && (
+                      <p className="text-xs text-[#888]">
+                        {t('components.headerSearch.siteNoLiveResults', 'No quick matches. Press Enter to run a full search.')}
+                      </p>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => handleSubmit()}
+                      className="w-full flex items-center gap-3 px-4 py-3 bg-[#2A2A28] rounded-lg text-[#E2E2DE] hover:bg-[#333] transition-colors"
+                    >
+                      <Search aria-hidden="true" className="w-5 h-5" />
+                      <span>
+                        {siteSuggestions.length > 0
+                          ? t('components.headerSearch.seeAllSiteResultsFor', 'See all results for')
+                          : t('components.headerSearch.searchSiteFor', 'Search site for')}
+                        {' '}&ldquo;{query}&rdquo;
+                      </span>
+                    </button>
+
+                    {isFetchingSiteSuggestions && (
+                      <p className="text-xs text-[#888]">{t('components.headerSearch.loadingSuggestions', 'Loading suggestions...')}</p>
+                    )}
+                  </div>
+                )}
+
                 {!query && recentSearches.length === 0 && (
                   <div className="text-center text-[#888] mt-8">
                     <Search aria-hidden="true" className="w-12 h-12 mx-auto mb-3 opacity-30" />
-                    <p className="text-sm">{searchScope === 'staff' ? t('components.headerSearch.staffEmptyState', 'Find anything in under 5 seconds.') : t('catalog.searchPlaceholder')}</p>
+                    <p className="text-sm">
+                      {searchScope === 'staff'
+                        ? t('components.headerSearch.staffEmptyState', 'Find anything in under 5 seconds.')
+                        : searchScope === 'site'
+                          ? t('components.headerSearch.siteEmptyState', 'Search the catalog, events, pages, and announcements.')
+                          : t('catalog.searchPlaceholder')}
+                    </p>
                     {speechSupported && <p className="text-xs mt-2 text-[#888]">{t('components.headerSearch.tipTapTheMicrophoneTo')}</p>}
                   </div>
                 )}

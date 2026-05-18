@@ -490,7 +490,7 @@ class SiteSearchService:
                     entity_type="event",
                     title=row.title,
                     snippet=_truncate(snippet),
-                    url="/events",
+                    url=f"/events/detail/{row.id}",
                     score=0.6 + _score_text(query, row.title, row.description),
                     source="events",
                 )
