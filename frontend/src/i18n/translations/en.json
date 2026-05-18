@@ -1301,6 +1301,11 @@
       "resultCount": "{{count}} results found"
     },
     "hideCovers": "Hide covers",
+    "dataSaver": {
+      "message": "Covers hidden to save data.",
+      "showCovers": "Show covers",
+      "dismiss": "Dismiss data saver notice"
+    },
     "availabilityIndicator": "Available",
     "suggestionItemsCount": "{{count}} items",
     "card": {

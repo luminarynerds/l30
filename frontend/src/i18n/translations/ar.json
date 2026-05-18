@@ -1239,6 +1239,11 @@
       "resultCount": "{{count}} results found"
     },
     "hideCovers": "إخفاء الأغلفة",
+    "dataSaver": {
+      "message": "تم إخفاء الأغلفة لتوفير البيانات.",
+      "showCovers": "إظهار الأغلفة",
+      "dismiss": "إخفاء إشعار توفير البيانات"
+    },
     "availabilityIndicator": "متاح",
     "suggestionItemsCount": "عدد العناصر: {{count}}",
     "card": {
