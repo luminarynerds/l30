@@ -15,6 +15,7 @@ isn't available.
 """
 
 import base64
+import binascii
 import re
 import json
 import logging
@@ -146,7 +147,9 @@ def _decode_cursor(cursor: str | None) -> tuple[float, str] | None:
         raw = base64.urlsafe_b64decode((cursor + padding).encode()).decode()
         data = json.loads(raw)
         return float(data["s"]), str(data["id"])
-    except Exception:
+    except (binascii.Error, json.JSONDecodeError, UnicodeDecodeError, ValueError, TypeError, KeyError) as exc:
+        fingerprint = f"len={len(cursor)} prefix={cursor[:8]!r}"
+        logger.warning("Malformed site-search cursor (%s): %s; falling back to page 1", type(exc).__name__, fingerprint)
         return None
 
 

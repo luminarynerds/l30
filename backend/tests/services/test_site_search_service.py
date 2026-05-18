@@ -407,3 +407,69 @@ class TestFeatureFlagGating:
         ), patch.object(service, "_search_pages", AsyncMock(return_value=[])):
             await service.search("anything")
         events_mock.assert_not_called()
+
+
+# ---- Cursor decoding ----
+
+
+class TestDecodeCursor:
+    """Tests for _decode_cursor: narrow exception handling + logging.
+
+    The cursor is base64(json({"s": <float>, "id": <str>})) with "=" padding
+    stripped. Malformed input must degrade to None (page 1) AND emit a warning.
+    """
+
+    def test_valid_cursor_round_trips(self):
+        """Happy path: encode -> decode returns the same (score, id)."""
+        from app.services.site_search_service import _encode_cursor, _decode_cursor
+
+        token = _encode_cursor(0.875432, "catalog:123")
+        result = _decode_cursor(token)
+
+        assert result is not None
+        score, result_id = result
+        assert score == pytest.approx(0.875432, abs=1e-6)
+        assert result_id == "catalog:123"
+
+    def test_malformed_base64_returns_none_and_logs(self, caplog):
+        """Garbage base64 (non-b64 chars) degrades to None and emits a warning."""
+        import logging
+        from app.services.site_search_service import _decode_cursor
+
+        with caplog.at_level(logging.WARNING, logger="app.services.site_search_service"):
+            result = _decode_cursor("!!!not-valid-base64$$$")
+
+        assert result is None
+        assert any(
+            r.levelno == logging.WARNING and "cursor" in r.message.lower()
+            for r in caplog.records
+        ), f"expected a warning mentioning cursor, got: {[r.message for r in caplog.records]}"
+
+    def test_valid_base64_invalid_json_returns_none_and_logs(self, caplog):
+        """Valid base64 wrapping non-JSON bytes degrades to None and logs."""
+        import base64
+        import logging
+        from app.services.site_search_service import _decode_cursor
+
+        bogus = base64.urlsafe_b64encode(b"this is not json at all").decode().rstrip("=")
+        with caplog.at_level(logging.WARNING, logger="app.services.site_search_service"):
+            result = _decode_cursor(bogus)
+
+        assert result is None
+        assert any(r.levelno == logging.WARNING for r in caplog.records)
+
+    def test_valid_json_wrong_shape_returns_none(self, caplog):
+        """JSON that decodes but lacks the expected keys degrades to None."""
+        import base64
+        import json
+        import logging
+        from app.services.site_search_service import _decode_cursor
+
+        wrong_shape = base64.urlsafe_b64encode(
+            json.dumps({"unrelated": "field"}).encode()
+        ).decode().rstrip("=")
+
+        with caplog.at_level(logging.WARNING, logger="app.services.site_search_service"):
+            result = _decode_cursor(wrong_shape)
+
+        assert result is None
