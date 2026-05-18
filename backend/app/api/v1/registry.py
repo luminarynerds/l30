@@ -1004,6 +1004,7 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     link_health = _lazy_import('app.api.v1.link_health')
     meta_tags = _lazy_import('app.api.v1.meta_tags')
     favorites = _lazy_import('app.api.v1.favorites')
+    hub_infra = _lazy_import('app.api.v1.hub_infra')
     support = _lazy_import('app.api.v1.support')
     work_relationships = _lazy_import('app.api.v1.work_relationships')
     series_management = _lazy_import('app.api.v1.series_management')
@@ -1020,6 +1021,7 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(link_health.router, prefix="/api/v1")
     app.include_router(meta_tags.router, prefix="/api/v1")
     app.include_router(favorites.router, prefix="/api/v1")
+    app.include_router(hub_infra.router, prefix="/api/v1")
     app.include_router(support.router, prefix="/api/v1")
 
     # --- Admin: integrations status (read-only diagnostics) ---
