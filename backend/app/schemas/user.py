@@ -19,21 +19,28 @@ from pydantic import BaseModel, EmailStr, Field, field_validator, BeforeValidato
 from ..models.user import UserRole
 
 
+# RFC 2606 reserves these TLDs for testing/documentation. The email-validator
+# library rejects them by default, but real L30 prod data (seeded users,
+# imported migrations) carries addresses on these TLDs. Bypass the strict
+# check for any of them so response serialization doesn't 500.
+_RFC2606_RESERVED_TLDS = (".test", ".example", ".invalid", ".localhost")
+
+
 def validate_email_allow_test(value: str) -> str:
-    """Validate email but allow .test domain for testing."""
+    """Validate email but allow RFC 2606 reserved TLDs (.test, .example, .invalid, .localhost)."""
     import re
     from email_validator import validate_email, EmailNotValidError
 
-    # Check if this is a .test domain - bypass email-validator for these
-    if '.test' in value.lower():
+    lower = value.lower()
+    if any(tld in lower for tld in _RFC2606_RESERVED_TLDS):
         # Do basic email format validation with regex
         email_pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
         if not re.match(email_pattern, value):
             raise ValueError(f"Invalid email format: {value}")
-        return value.lower()
+        return lower
 
     try:
-        # For non-test emails, use format validation only (no DNS deliverability check)
+        # For non-reserved TLDs, use format validation only (no DNS deliverability check)
         validated = validate_email(value, check_deliverability=False)
         return validated.normalized
     except EmailNotValidError as e:
