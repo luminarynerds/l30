@@ -29,7 +29,7 @@ interface BulkMessagePayload {
 interface UseBulkOperationsReturn {
   handleBulkBlock: (ids: number[]) => Promise<BulkOperationResult>
   handleBulkUnblock: (ids: number[]) => Promise<BulkOperationResult>
-  handleBulkWaiveFines: (ids: number[]) => Promise<BulkOperationResult>
+  handleBulkWaiveFines: (ids: number[], reason: string) => Promise<BulkOperationResult>
   handleBulkExport: (ids: number[]) => Promise<BulkOperationResult>
   handleBulkMessage: (payload: BulkMessagePayload) => Promise<BulkMessageResponse>
 }
@@ -84,11 +84,23 @@ export function useBulkOperations({
   )
 
   const handleBulkWaiveFines = useCallback(
-    async (ids: number[]): Promise<BulkOperationResult> => {
+    async (ids: number[], reason: string): Promise<BulkOperationResult> => {
       if (!token) throw new Error("Not authenticated")
+      const trimmed = (reason ?? "").trim()
+      if (trimmed.length < 5) {
+        const msg = "A reason of at least 5 characters is required to waive fines in bulk."
+        toast.error(msg)
+        return {
+          success: false,
+          successCount: 0,
+          failureCount: ids.length,
+          message: msg,
+          failedIds: ids,
+        }
+      }
       const result = await bulkWaiveFines(token, {
         patron_ids: ids,
-        reason: "Bulk waiver by staff",
+        reason: trimmed,
       })
       if (result.success) {
         toast.success(`Waived ${result.fines_waived} fines totaling $${result.total_amount_waived.toFixed(2)}`)

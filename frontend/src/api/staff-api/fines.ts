@@ -405,17 +405,65 @@ export async function getPatronPayments(
   }
 }
 
+// ==================== Fine Waiver Types ====================
+
+export type FineWaiverStatus = 'waived' | 'pending_approval' | 'rejected'
+
+export interface FineWaiveRequest {
+  reason: string
+  /** Defaults to the fine's full outstanding balance on the server. */
+  amount?: string | number
+  /** Force the waiver into pending_approval regardless of amount. */
+  requires_approval?: boolean
+}
+
+export interface FineWaiverResponse {
+  waiver_id: number
+  fine_id: number
+  amount_waived: string
+  remaining_balance: string
+  status: FineWaiverStatus
+  waived_by: number | null
+  waived_at: string | null
+  approved_by: number | null
+  approved_at: string | null
+  reason: string
+}
+
+export interface PendingWaiverListItem {
+  waiver_id: number
+  fine_id: number
+  patron_id: number | null
+  patron_name: string | null
+  fine_amount: string
+  amount_waived: string
+  reason: string
+  status: FineWaiverStatus
+  waived_by_user_id: number | null
+  waived_by_name: string | null
+  waived_at: string | null
+  requested_at: string
+}
+
+export interface PendingWaiverListResponse {
+  waivers: PendingWaiverListItem[]
+  total_count: number
+}
+
 /**
- * Waive a fine with mandatory reason
+ * Waive a fine with mandatory reason.
+ *
  * POST /staff/fines/{fine_id}/waive
+ * Returns a waiver envelope; check `status` to distinguish auto-waived
+ * from pending_approval. The fine balance only changes when status === 'waived'.
  */
 export async function waiveFine(
   token: string,
   fineId: number,
-  data: { reason: string }
-): Promise<Fine> {
+  data: FineWaiveRequest
+): Promise<FineWaiverResponse> {
   try {
-    return await fetchApi<Fine>(`/staff/fines/${fineId}/waive`, {
+    return await fetchApi<FineWaiverResponse>(`/staff/fines/${fineId}/waive`, {
       method: 'POST',
       token,
       body: data,
@@ -425,13 +473,61 @@ export async function waiveFine(
       if (error.status === 404) {
         throw new Error('Fine not found')
       }
+      if (error.status === 409) {
+        throw new Error(error.detail || 'Fine is already paid or fully waived')
+      }
       if (error.status === 400) {
-        throw new Error(error.detail || 'Fine cannot be waived (already paid or waived)')
+        throw new Error(error.detail || 'Invalid waive request')
       }
       throw new Error(error.detail || 'Failed to waive fine')
     }
     throw error
   }
+}
+
+/** GET /staff/fine-waivers/pending — admin/director/super_admin only. */
+export async function listPendingWaivers(
+  token: string,
+  opts: { limit?: number; offset?: number } = {}
+): Promise<PendingWaiverListResponse> {
+  const params = new URLSearchParams()
+  if (opts.limit != null) params.set('limit', String(opts.limit))
+  if (opts.offset != null) params.set('offset', String(opts.offset))
+  const qs = params.toString()
+  const path = `/staff/fine-waivers/pending${qs ? `?${qs}` : ''}`
+  return fetchApi<PendingWaiverListResponse>(path, { method: 'GET', token })
+}
+
+/** POST /staff/fine-waivers/{waiver_id}/approve — admin+. */
+export async function approveFineWaiver(
+  token: string,
+  waiverId: number,
+  notes?: string
+): Promise<FineWaiverResponse> {
+  return fetchApi<FineWaiverResponse>(
+    `/staff/fine-waivers/${waiverId}/approve`,
+    {
+      method: 'POST',
+      token,
+      body: notes ? { notes } : {},
+    }
+  )
+}
+
+/** POST /staff/fine-waivers/{waiver_id}/reject — admin+. */
+export async function rejectFineWaiver(
+  token: string,
+  waiverId: number,
+  notes?: string
+): Promise<FineWaiverResponse> {
+  return fetchApi<FineWaiverResponse>(
+    `/staff/fine-waivers/${waiverId}/reject`,
+    {
+      method: 'POST',
+      token,
+      body: notes ? { notes } : {},
+    }
+  )
 }
 
 // ==================== Fine Detail Types ====================

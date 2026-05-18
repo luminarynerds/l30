@@ -34,6 +34,7 @@ from .circulation_policy import CirculationPolicy, BookBinding
 from .community_resource import CommunityResourceLink
 from .z3950_source import Z3950Source
 from .fine import Fine, FineStatus, FineType
+from .fine_waiver import FineWaiver, FineWaiverStatus
 from .favorite import Favorite
 from .reading_status import ReadingStatus, ShelfStatus
 from .reading_progress import ReadingProgress
@@ -1043,6 +1044,7 @@ __all__ = [
     'Checkout', 'Hold', 'CheckoutStatus', 'HoldStatus',
     # Fines
     'Fine', 'FineStatus', 'FineType',
+    'FineWaiver', 'FineWaiverStatus',
     # Reading Progress & Shelf Dashboard
     'ReadingProgress',
     'ReadingActivity',

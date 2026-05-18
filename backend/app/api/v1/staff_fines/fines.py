@@ -17,6 +17,7 @@ from ....core.exceptions import InternalServerError
 from ....core.error_codes import ErrorCode
 from ....core.shortcuts import get_or_404
 from ....core.rate_limit import limiter
+from ....core.pii_audit import log_pii_access
 from ....models.audit_log import AuditAction
 from ....models.circulation import Checkout
 from ....models.fine import (
@@ -25,6 +26,13 @@ from ....models.fine import (
     FineStatus,
     PaymentMethod,
 )
+from ....models.fine_waiver import FineWaiver, FineWaiverStatus
+
+
+def _enum_value(v):
+    """SQLite roundtrips enum columns as raw strings; PostgreSQL gives enum
+    instances. Tolerate both for response serialization."""
+    return v.value if hasattr(v, "value") else str(v)
 from ....models.user import User
 from ....schemas.fine import (
     FineCreate,
@@ -35,9 +43,13 @@ from ....schemas.fine import (
     FinePaymentDetail,
     FineResponse,
     FineWaive,
+    FineWaiverDecision,
+    FineWaiverListItem,
+    FineWaiverListResponse,
+    FineWaiverResponse,
 )
 from ..auth import get_current_user
-from ..dependencies import require_staff
+from ..dependencies import require_admin, require_staff
 from .helpers import (
     _track_payment,
     create_fine_audit_log,
@@ -200,7 +212,47 @@ async def create_fine(
     )
 
 
-@router.post("/fines/{fine_id}/waive", response_model=FineResponse, status_code=status.HTTP_200_OK)
+# Self-approval auto-waive threshold. Above this, staff requests go to an
+# admin queue. Admin+ can still be subject to the same gate when they ask for
+# `requires_approval=true` explicitly.
+_AUTO_WAIVE_LIMIT = Decimal("5.00")
+
+
+def _client_ip(request: Request) -> str | None:
+    return request.client.host if request.client else None
+
+
+def _is_admin_or_above(user: User) -> bool:
+    from ....models.user import UserRole
+    return user.role in (UserRole.ADMIN, UserRole.DIRECTOR, UserRole.SUPER_ADMIN)
+
+
+async def _apply_waiver_to_fine(
+    *, db: AsyncSession, fine: Fine, amount: Decimal, actor: User, reason: str
+) -> None:
+    """Mutate fine in-place: bump amount_paid by waived amount and set status.
+
+    Caller must have FOR UPDATE-locked `fine`.
+    """
+    fine.amount_paid = (fine.amount_paid or Decimal("0.00")) + amount
+    fine.waived_at = datetime.now(timezone.utc)
+    fine.waived_by_id = actor.id
+    if fine.amount_paid >= fine.amount:
+        fine.status = FineStatus.waived
+    else:
+        # Partial waiver still leaves a balance; record stays unpaid/partial
+        fine.status = FineStatus.partial
+    fine.notes = (fine.notes or "") + (
+        f"\n[{fine.waived_at.strftime('%Y-%m-%d %H:%M:%S')}] "
+        f"Waived ${amount}: {reason}"
+    )
+
+
+@router.post(
+    "/fines/{fine_id}/waive",
+    response_model=FineWaiverResponse,
+    status_code=status.HTTP_200_OK,
+)
 @limiter.limit("30/minute")
 async def waive_fine(
     request: Request,
@@ -209,161 +261,451 @@ async def waive_fine(
     staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
-    """CRITICAL ENDPOINT: Waive a fine with full audit trail.
+    """Waive part or all of a fine, with audit trail + optional approval gate.
 
-    Staff members can waive outstanding or partially paid fines with a mandatory reason.
-    This creates an audit trail for compliance and accountability.
+    Behavior:
+    - Auto-waive when actor is staff-level, amount <= $5, and
+      `requires_approval=false`. Fine balance is reduced immediately.
+    - Otherwise the request lands in `pending_approval` and the fine is NOT
+      modified until an admin+ approves via
+      `POST /staff/fine-waivers/{waiver_id}/approve`.
+    - Admin+ actors can self-auto-waive at any amount (the gate exists for
+      staff who can't approve their own large waivers).
 
-    Args:
-        request: HTTP request for audit logging (IP, user agent)
-        fine_id: ID of the fine to waive
-        waive_data: Waive reason and details
-        staff_user: Authenticated staff member performing the action
-        db: Database session
-
-    Returns:
-        FineResponse with updated fine status (status=waived, balance=0)
-
-    Raises:
-        404: Fine not found
-        400: Fine is already paid or waived
-        500: Database or audit log failure
-
-    Security:
-        - Rate limited to 30 requests/minute to prevent abuse
-        - Requires staff role (enforced by require_staff dependency)
-        - Concurrent access protected with FOR UPDATE row lock
-
-    Validation:
-        - Fine must exist
-        - Fine must be unpaid or partially paid (not already waived/paid)
-        - Waive reason is required and validated by schema
-
-    Audit Trail:
-        - Records action as FEE_WAIVED in AuditLog
-        - Captures staff member ID, patron ID, waive reason
-        - Includes IP address and user agent for security review
-        - Timestamp set by database server for consistency
+    Idempotency:
+    - 409 if the fine is already fully paid or already fully waived.
+    - 400 if the requested amount exceeds the outstanding balance.
     """
-    # Lock fine to prevent concurrent waive/payment race conditions
-    # This ensures only one operation can modify this fine at a time
+    # Lock fine row to prevent concurrent waive/payment races.
     result = await db.execute(
         select(Fine).where(Fine.id == fine_id).with_for_update()
     )
     fine = result.scalar_one_or_none()
 
     if not fine:
-        logger.warning(f"Waive fine attempt on non-existent fine {fine_id} by staff {staff_user.id}")
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Fine {fine_id} not found"
+            detail=f"Fine {fine_id} not found",
         )
 
-    # Validate fine status - can only waive unpaid or partial fines
-    if fine.status == FineStatus.paid:
-        logger.warning(
-            f"Waive attempt on already-paid fine {fine_id} "
-            f"(amount={fine.amount}, paid={fine.amount_paid}) by staff {staff_user.id}"
-        )
+    outstanding = (fine.amount or Decimal("0.00")) - (
+        fine.amount_paid or Decimal("0.00")
+    )
+
+    if fine.status == FineStatus.paid or outstanding <= Decimal("0.00"):
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Cannot waive fine {fine_id}: fine is already paid in full"
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Fine {fine_id} is already paid in full",
         )
 
     if fine.status == FineStatus.waived:
-        logger.warning(f"Duplicate waive attempt on already-waived fine {fine_id} by staff {staff_user.id}")
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Fine {fine_id} is already fully waived",
+        )
+
+    requested = (waive_data.amount or outstanding).quantize(Decimal("0.01"))
+    if requested <= Decimal("0.00"):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Cannot waive fine {fine_id}: fine is already waived"
+            detail="Waive amount must be greater than zero",
+        )
+    if requested > outstanding:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=(
+                f"Requested waive ${requested} exceeds outstanding balance "
+                f"${outstanding}"
+            ),
         )
 
-    # Get patron info for audit and response
-    patron_result = await db.execute(select(User).where(User.id == fine.user_id))
+    patron_result = await db.execute(
+        select(User).where(User.id == fine.user_id)
+    )
     patron = patron_result.scalar_one_or_none()
 
-    # Capture state before update for audit log
-    amount_waived = fine.amount - fine.amount_paid
-    prev_status = fine.status
+    over_threshold = requested > _AUTO_WAIVE_LIMIT
+    needs_approval = (
+        waive_data.requires_approval
+        or (over_threshold and not _is_admin_or_above(staff_user))
+    )
 
-    # Update fine status
-    fine.status = FineStatus.waived
-    fine.waived_at = datetime.now(timezone.utc)
-    fine.waived_by_id = staff_user.id
-    fine.notes = (fine.notes or "") + f"\n[{fine.waived_at.strftime('%Y-%m-%d %H:%M:%S')}] Waived: {waive_data.reason}"
+    now = datetime.now(timezone.utc)
+    waiver = FineWaiver(
+        fine_id=fine.id,
+        amount_waived=requested,
+        reason=waive_data.reason,
+        waived_by_user_id=staff_user.id,
+    )
 
     try:
-        # Create audit log entry before commit so it's in the same transaction
-        audit_details = {
-            "fine_id": fine.id,
-            "fine_type": str(fine.fine_type),
-            "amount_waived": str(amount_waived),
-            "previous_status": str(prev_status),
-            "new_status": FineStatus.waived.value,
-            "waive_reason": waive_data.reason,
-            "patron_id": patron.id if patron else None,
-            "patron_name": f"{patron.first_name} {patron.last_name}" if patron else "Unknown",
-        }
-        await create_fine_audit_log(
+        if needs_approval:
+            waiver.status = FineWaiverStatus.pending_approval
+            db.add(waiver)
+            await db.flush()
+            remaining = outstanding  # fine untouched
+        else:
+            waiver.status = FineWaiverStatus.waived
+            waiver.waived_at = now
+            waiver.approved_by_user_id = staff_user.id
+            waiver.approved_at = now
+            db.add(waiver)
+            await db.flush()
+            await _apply_waiver_to_fine(
+                db=db,
+                fine=fine,
+                amount=requested,
+                actor=staff_user,
+                reason=waive_data.reason,
+            )
+
+            await create_fine_audit_log(
+                db=db,
+                action=AuditAction.FEE_WAIVED,
+                staff_user=staff_user,
+                patron_user=patron or User(id=fine.user_id),
+                fine=fine,
+                details={
+                    "waiver_id": waiver.id,
+                    "fine_id": fine.id,
+                    "amount_waived": str(requested),
+                    "reason": waive_data.reason,
+                    "auto_waived": True,
+                },
+                request=request,
+            )
+            remaining = outstanding - requested
+
+        # PII access log: a waive reads patron-financial PII (amount, reason).
+        await log_pii_access(
             db=db,
-            action=AuditAction.FEE_WAIVED,
-            staff_user=staff_user,
-            patron_user=patron or User(id=fine.user_id),
-            fine=fine,
-            details=audit_details,
-            request=request,
+            user_id=staff_user.id,
+            user_role=staff_user.role,
+            endpoint=str(request.url.path),
+            fields_accessed=["fine.amount", "fine.reason"],
+            fields_redacted=[],
+            patron_ids_accessed=[fine.user_id] if fine.user_id else None,
+            ip_address=_client_ip(request),
+            additional_context={
+                "event_type": "fine.waive",
+                "waiver_id": waiver.id,
+                "fine_id": fine.id,
+                "status": _enum_value(waiver.status),
+            },
         )
 
-        # Commit fine update and audit log together
         await db.commit()
-        await db.refresh(fine)
-        _track_payment("waiver", amount_waived, staff_user.id)
+        await db.refresh(waiver)
+
+        if not needs_approval:
+            _track_payment("waiver", requested, staff_user.id)
 
         logger.info(
-            f"Fine {fine_id} waived by staff {staff_user.id}: "
-            f"amount_waived=${amount_waived}, reason={waive_data.reason}"
+            "Fine %s waiver %s created by staff %s: amount=$%s status=%s",
+            fine_id,
+            waiver.id,
+            staff_user.id,
+            requested,
+            _enum_value(waiver.status),
         )
 
-        # Check for waiver-shopping pattern (fraud detection)
-        if patron:
+        # Best-effort fraud check on full auto-waivers.
+        if not needs_approval and patron:
             try:
-                from ....services.fraud_detection_service import check_waiver_frequency
-                await check_waiver_frequency(patron.id, db, staff_id=staff_user.id)
+                from ....services.fraud_detection_service import (
+                    check_waiver_frequency,
+                )
+
+                await check_waiver_frequency(
+                    patron.id, db, staff_id=staff_user.id
+                )
                 await db.commit()
             except Exception as wf_err:
-                logger.debug(f"Waiver frequency check failed (non-critical): {wf_err}")
+                logger.debug(
+                    "Waiver frequency check failed (non-critical): %s", wf_err
+                )
 
     except HTTPException:
-        # Re-raise audit log failures
         raise
-    except Exception as e:
+    except Exception:
         await db.rollback()
-        logger.error(
-            f"Error waiving fine {fine_id}: {str(e)}",
-            exc_info=True
-        )
+        logger.exception("Error waiving fine %s", fine_id)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to waive fine due to database error"
+            detail="Failed to waive fine due to database error",
         )
 
-    return FineResponse(
-        id=fine.id,
-        user_id=fine.user_id,
-        checkout_id=fine.checkout_id,
-        fine_type=fine.fine_type,
-        status=fine.status,
-        amount=fine.amount,
-        amount_paid=fine.amount_paid,
-        balance=Decimal("0.00"),  # After waive, balance is zero
-        description=fine.description,
-        notes=fine.notes,
-        created_at=fine.created_at,
-        paid_at=fine.paid_at,
-        waived_at=fine.waived_at,
-        waived_by_id=fine.waived_by_id,
-        patron_name=f"{patron.first_name} {patron.last_name}" if patron else None,
-        patron_email=patron.email if patron else None,
-        patron_library_card=patron.library_card if patron else None,
+    return FineWaiverResponse(
+        waiver_id=waiver.id,
+        fine_id=fine.id,
+        amount_waived=requested,
+        remaining_balance=remaining,
+        status=waiver.status,
+        waived_by=waiver.waived_by_user_id,
+        waived_at=waiver.waived_at,
+        approved_by=waiver.approved_by_user_id,
+        approved_at=waiver.approved_at,
+        reason=waiver.reason,
+    )
+
+
+@router.get(
+    "/fine-waivers/pending",
+    response_model=FineWaiverListResponse,
+)
+async def list_pending_waivers(
+    limit: int = Query(100, ge=1, le=500),
+    offset: int = Query(0, ge=0),
+    admin_user: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    """Approval queue: all waivers awaiting admin/director decision."""
+    base = (
+        select(FineWaiver, Fine, User)
+        .join(Fine, FineWaiver.fine_id == Fine.id)
+        .outerjoin(User, FineWaiver.waived_by_user_id == User.id)
+        .where(FineWaiver.status == FineWaiverStatus.pending_approval)
+    )
+    count_result = await db.execute(
+        select(func.count(FineWaiver.id)).where(
+            FineWaiver.status == FineWaiverStatus.pending_approval
+        )
+    )
+    total = count_result.scalar() or 0
+
+    rows_result = await db.execute(
+        base.order_by(FineWaiver.created_at.asc()).limit(limit).offset(offset)
+    )
+    rows = rows_result.all()
+
+    # Fetch patron names in one query.
+    patron_ids = {f.user_id for _, f, _ in rows if f.user_id}
+    patrons: dict[int, User] = {}
+    if patron_ids:
+        patron_rows = await db.execute(
+            select(User).where(User.id.in_(patron_ids))
+        )
+        patrons = {p.id: p for p in patron_rows.scalars()}
+
+    items = []
+    for waiver, fine, requester in rows:
+        patron = patrons.get(fine.user_id) if fine.user_id else None
+        items.append(
+            FineWaiverListItem(
+                waiver_id=waiver.id,
+                fine_id=fine.id,
+                patron_id=fine.user_id,
+                patron_name=(
+                    f"{patron.first_name} {patron.last_name}"
+                    if patron
+                    else None
+                ),
+                fine_amount=fine.amount,
+                amount_waived=waiver.amount_waived,
+                reason=waiver.reason,
+                status=waiver.status,
+                waived_by_user_id=waiver.waived_by_user_id,
+                waived_by_name=(
+                    f"{requester.first_name} {requester.last_name}"
+                    if requester
+                    else None
+                ),
+                waived_at=waiver.waived_at,
+                requested_at=waiver.created_at,
+            )
+        )
+
+    return FineWaiverListResponse(waivers=items, total_count=total)
+
+
+async def _decide_waiver(
+    *,
+    db: AsyncSession,
+    request: Request,
+    waiver_id: int,
+    approver: User,
+    approve: bool,
+    notes: str | None,
+) -> FineWaiverResponse:
+    """Shared approve/reject path. Approver must already be admin+."""
+    result = await db.execute(
+        select(FineWaiver).where(FineWaiver.id == waiver_id).with_for_update()
+    )
+    waiver = result.scalar_one_or_none()
+    if not waiver:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Waiver {waiver_id} not found",
+        )
+
+    if waiver.status != FineWaiverStatus.pending_approval:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=(
+                f"Waiver {waiver_id} is already {_enum_value(waiver.status)}; "
+                "cannot decide again"
+            ),
+        )
+
+    fine_result = await db.execute(
+        select(Fine).where(Fine.id == waiver.fine_id).with_for_update()
+    )
+    fine = fine_result.scalar_one_or_none()
+    if not fine:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Underlying fine not found",
+        )
+
+    outstanding = (fine.amount or Decimal("0.00")) - (
+        fine.amount_paid or Decimal("0.00")
+    )
+    now = datetime.now(timezone.utc)
+    waiver.approved_by_user_id = approver.id
+    waiver.approved_at = now
+
+    if approve:
+        # Re-validate amount against latest outstanding (in case payments
+        # landed between request and approval).
+        amount = waiver.amount_waived
+        if amount > outstanding:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=(
+                    f"Waiver amount ${amount} now exceeds outstanding "
+                    f"balance ${outstanding}; reject and recreate."
+                ),
+            )
+        waiver.status = FineWaiverStatus.waived
+        waiver.waived_at = now
+        await _apply_waiver_to_fine(
+            db=db,
+            fine=fine,
+            amount=amount,
+            actor=approver,
+            reason=waiver.reason,
+        )
+        remaining = outstanding - amount
+        event_type = "fine.waive_approve"
+        audit_action = AuditAction.FEE_WAIVED
+    else:
+        waiver.status = FineWaiverStatus.rejected
+        remaining = outstanding
+        event_type = "fine.waive_reject"
+        audit_action = AuditAction.FEE_WAIVED  # closest existing action
+
+    patron_result = await db.execute(
+        select(User).where(User.id == fine.user_id)
+    )
+    patron = patron_result.scalar_one_or_none()
+
+    try:
+        await create_fine_audit_log(
+            db=db,
+            action=audit_action,
+            staff_user=approver,
+            patron_user=patron or User(id=fine.user_id),
+            fine=fine,
+            details={
+                "waiver_id": waiver.id,
+                "fine_id": fine.id,
+                "amount_waived": str(waiver.amount_waived),
+                "decision": "approved" if approve else "rejected",
+                "approver_notes": notes,
+                "reason": waiver.reason,
+            },
+            request=request,
+        )
+        await log_pii_access(
+            db=db,
+            user_id=approver.id,
+            user_role=approver.role,
+            endpoint=str(request.url.path),
+            fields_accessed=["fine.amount", "fine.reason"],
+            fields_redacted=[],
+            patron_ids_accessed=[fine.user_id] if fine.user_id else None,
+            ip_address=_client_ip(request),
+            additional_context={
+                "event_type": event_type,
+                "waiver_id": waiver.id,
+                "fine_id": fine.id,
+            },
+        )
+        await db.commit()
+        await db.refresh(waiver)
+        if approve:
+            _track_payment("waiver", waiver.amount_waived, approver.id)
+    except HTTPException:
+        raise
+    except Exception:
+        await db.rollback()
+        logger.exception("Error deciding waiver %s", waiver_id)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to record waiver decision",
+        )
+
+    return FineWaiverResponse(
+        waiver_id=waiver.id,
+        fine_id=fine.id,
+        amount_waived=waiver.amount_waived,
+        remaining_balance=remaining,
+        status=waiver.status,
+        waived_by=waiver.waived_by_user_id,
+        waived_at=waiver.waived_at,
+        approved_by=waiver.approved_by_user_id,
+        approved_at=waiver.approved_at,
+        reason=waiver.reason,
+    )
+
+
+@router.post(
+    "/fine-waivers/{waiver_id}/approve",
+    response_model=FineWaiverResponse,
+    status_code=status.HTTP_200_OK,
+)
+@limiter.limit("30/minute")
+async def approve_waiver(
+    request: Request,
+    waiver_id: int,
+    decision: FineWaiverDecision | None = None,
+    admin_user: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    """Approve a pending fine-waiver. Admin / director / super_admin only."""
+    notes = decision.notes if decision else None
+    return await _decide_waiver(
+        db=db,
+        request=request,
+        waiver_id=waiver_id,
+        approver=admin_user,
+        approve=True,
+        notes=notes,
+    )
+
+
+@router.post(
+    "/fine-waivers/{waiver_id}/reject",
+    response_model=FineWaiverResponse,
+    status_code=status.HTTP_200_OK,
+)
+@limiter.limit("30/minute")
+async def reject_waiver(
+    request: Request,
+    waiver_id: int,
+    decision: FineWaiverDecision | None = None,
+    admin_user: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    """Reject a pending fine-waiver. Admin / director / super_admin only."""
+    notes = decision.notes if decision else None
+    return await _decide_waiver(
+        db=db,
+        request=request,
+        waiver_id=waiver_id,
+        approver=admin_user,
+        approve=False,
+        notes=notes,
     )
 
 
