@@ -306,7 +306,7 @@ export default function CustomReportBuilderPage(): React.ReactElement {
   const handleSourceChange = useCallback((src: DataSource) => {
     setDataSource(src)
     const available = METRICS_BY_SOURCE[src]
-    setMetrics(available.length > 0 ? [available[0].value] : [])
+    setMetrics(available[0] ? [available[0].value] : [])
   }, [])
 
   const toggleMetric = useCallback((m: string) => {

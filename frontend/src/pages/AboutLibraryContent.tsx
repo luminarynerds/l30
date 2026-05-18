@@ -112,7 +112,7 @@ const STAFF_COLORS = [
 function formatDisplayName(name: string): string {
   const parts = name.trim().split(/\s+/);
   if (parts.length <= 1) return name;
-  return parts[0] + " " + (parts[parts.length - 1][0] || "").toUpperCase() + ".";
+  return parts[0] + " " + (parts[parts.length - 1]?.[0] || "").toUpperCase() + ".";
 }
 
 function formatNumber(n: number): string {

@@ -90,7 +90,7 @@ export function BatchCheckinSection({
       if (!token || !trimmed || !isValidBarcodeFormat(trimmed)) return
 
       // Prevent duplicate consecutive scans
-      if (items.length > 0 && items[items.length - 1].barcode === trimmed) {
+      if (items.length > 0 && items[items.length - 1]?.barcode === trimmed) {
         setBarcode("")
         return
       }

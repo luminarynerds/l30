@@ -24,7 +24,7 @@ interface Template {
   body: string
 }
 
-const TEMPLATES: Template[] = [
+const TEMPLATES: readonly [Template, ...Template[]] = [
   {
     type: "overdue_notice",
     label: "Items Overdue",

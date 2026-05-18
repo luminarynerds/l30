@@ -40,7 +40,7 @@ describe('filterMenuItems', () => {
   it('filters by label substring case-insensitive', () => {
     const result = filterMenuItems(sampleCategories as any, 'cata')
     expect(result).toHaveLength(1)
-    expect(result[0].label).toBe('Cataloging')
+    expect(result[0]?.label).toBe('Cataloging')
   })
 
   it('returns empty array when nothing matches', () => {

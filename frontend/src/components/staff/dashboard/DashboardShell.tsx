@@ -12,7 +12,6 @@ import RoleSwitcher from './RoleSwitcher'
 import DashboardSettings from './DashboardSettings'
 import StaffMessages from './panels/StaffMessages'
 import MyCourses from './panels/MyCourses'
-import LibraryHeartbeat from './panels/LibraryHeartbeat'
 import TodayCard from './panels/TodayCard'
 
 const FrontDeskDashboard = lazy(() => import('./dashboards/FrontDeskDashboard'))

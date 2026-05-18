@@ -58,7 +58,7 @@ const FUTURE_CHALLENGE = {
 }
 
 function mockFetchSequence() {
-  const fetchMock = vi.fn().mockImplementation((url: string, init?: RequestInit) => {
+  const fetchMock = vi.fn().mockImplementation((url: string, _init?: RequestInit) => {
     if (typeof url === 'string' && url.endsWith('/school-partnerships/schools')) {
       return Promise.resolve({
         ok: true,
