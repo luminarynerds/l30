@@ -9,11 +9,35 @@ the SPA shell.
 from datetime import datetime, timedelta, timezone
 import json
 import re
+from pathlib import Path
 
 import pytest
 
 from app.core.config import get_settings
 from app.models.board import BoardMeeting
+
+
+@pytest.fixture(autouse=True)
+def _stub_ssr_index_html(monkeypatch):
+    """Make SSR tests use the real frontend/index.html template.
+
+    Production seo_meta.py fetches http://frontend:80/ when running inside
+    the backend container; on the host pytest runs from, that URL is not
+    the L30 frontend. We monkeypatch the cache + the fetch function so
+    tests see the actual source template that production string-replaces
+    against.
+    """
+    import app.api.v1.seo_meta as seo_meta_module
+
+    template_path = Path(__file__).resolve().parents[4] / "frontend" / "index.html"
+    template = template_path.read_text()
+
+    async def _stubbed_get_index_html() -> str:
+        return template
+
+    monkeypatch.setattr(seo_meta_module, "_get_index_html", _stubbed_get_index_html)
+    monkeypatch.setattr(seo_meta_module, "_INDEX_HTML", None)
+    yield
 
 
 @pytest.fixture
