@@ -68,6 +68,7 @@ const PUBLIC_PAGES: PageDef[] = [
 
   // AI & Tech
   { path: "/ai", name: "AI Tools", category: "tech" },
+  { path: "/ai/how-it-works", name: "AI How It Works", category: "tech" },
   { path: "/ai/agents", name: "AI Agents", category: "tech" },
   { path: "/tech", name: "Tech Support", category: "tech" },
   { path: "/makerspace", name: "Makerspace", category: "tech" },
