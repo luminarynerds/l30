@@ -29,8 +29,7 @@ export default function BookmarkedArticles() {
   const { data: articles, isLoading } = useQuery({
     queryKey: ['bookmarks'],
     queryFn: async () => {
-      const response = await api.get('/staff-knowledge/bookmarks');
-      return response.data as Article[];
+      return await api.get<Article[]>('/staff-knowledge/bookmarks');
     },
   });
 

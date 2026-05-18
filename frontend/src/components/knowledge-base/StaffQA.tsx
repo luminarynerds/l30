@@ -42,10 +42,9 @@ export default function StaffQA() {
   const { data: questions, isLoading } = useQuery({
     queryKey: ['staff-qa', filterAnswered],
     queryFn: async () => {
-      const response = await api.get('/staff-knowledge/qa', {
+      return await api.get<Question[]>('/staff-knowledge/qa', {
         params: { answered_only: filterAnswered },
       });
-      return response.data as Question[];
     },
   });
 
