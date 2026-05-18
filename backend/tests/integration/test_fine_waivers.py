@@ -24,14 +24,25 @@ from httpx import AsyncClient
 from sqlalchemy import select
 
 from app.core.pii_audit import PIIAccessLog
-from app.core.security import create_access_token
+import time
+from app.core.security import _TOKEN_VERIFY_CACHE, _get_token_hash, create_access_token
 from app.models.fine import Fine, FineStatus, FineType
 from app.models.fine_waiver import FineWaiver, FineWaiverStatus
 from app.models.user import User
 
 
 def _auth(user: User) -> dict[str, str]:
-    token = create_access_token(subject=user.email, user_id=user.id)
+    # subject = user.id is what get_current_user expects; email/role go in
+    # their dedicated claims.
+    token = create_access_token(
+        subject=str(user.id),
+        email=user.email,
+        role=user.role.value if hasattr(user.role, "value") else str(user.role),
+    )
+    # Redis is unavailable in the test environment, so is_token_revoked falls
+    # back to an in-memory cache and rejects unknown tokens fail-secure.
+    # Pre-warm the cache so the freshly-minted test token verifies.
+    _TOKEN_VERIFY_CACHE[_get_token_hash(token)] = time.monotonic()
     return {"Authorization": f"Bearer {token}"}
 
 

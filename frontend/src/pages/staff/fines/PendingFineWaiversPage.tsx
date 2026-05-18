@@ -4,14 +4,14 @@
  */
 import { useCallback, useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
-import { AdminShell } from '../../components/shells/AdminShell'
-import { useAuth } from '../../contexts/AuthContext'
+import { AdminShell } from '../../../components/shells/AdminShell'
+import { useAuth } from '../../../contexts/AuthContext'
 import {
   approveFineWaiver,
   listPendingWaivers,
   rejectFineWaiver,
   type PendingWaiverListItem,
-} from '../../api/staff-api'
+} from '../../../api/staff-api'
 
 const ADMIN_ROLES = new Set(['admin', 'director', 'super_admin'])
 

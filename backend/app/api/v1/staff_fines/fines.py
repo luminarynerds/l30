@@ -27,6 +27,12 @@ from ....models.fine import (
     PaymentMethod,
 )
 from ....models.fine_waiver import FineWaiver, FineWaiverStatus
+
+
+def _enum_value(v):
+    """SQLite roundtrips enum columns as raw strings; PostgreSQL gives enum
+    instances. Tolerate both for response serialization."""
+    return v.value if hasattr(v, "value") else str(v)
 from ....models.user import User
 from ....schemas.fine import (
     FineCreate,
@@ -384,7 +390,7 @@ async def waive_fine(
                 "event_type": "fine.waive",
                 "waiver_id": waiver.id,
                 "fine_id": fine.id,
-                "status": waiver.status.value,
+                "status": _enum_value(waiver.status),
             },
         )
 
@@ -400,7 +406,7 @@ async def waive_fine(
             waiver.id,
             staff_user.id,
             requested,
-            waiver.status.value,
+            _enum_value(waiver.status),
         )
 
         # Best-effort fraud check on full auto-waivers.
@@ -536,7 +542,7 @@ async def _decide_waiver(
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail=(
-                f"Waiver {waiver_id} is already {waiver.status.value}; "
+                f"Waiver {waiver_id} is already {_enum_value(waiver.status)}; "
                 "cannot decide again"
             ),
         )

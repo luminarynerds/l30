@@ -38,3 +38,7 @@ export {
   payFine,
   waiveFine,
 } from './staff-fines-api'
+
+// FineWaiveRequest collision: new waiver shape (with optional amount + requires_approval)
+// lives in staff-api and supersedes the legacy {reason}-only shape in staff-fines-api.
+export type { FineWaiveRequest } from '../../staff-api'

@@ -24,6 +24,7 @@ export function BulkWaiveReasonModal({
   const [reason, setReason] = useState('')
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional reset on open
     if (isOpen) setReason('')
   }, [isOpen])
 
