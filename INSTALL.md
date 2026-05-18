@@ -70,7 +70,7 @@ no build step. Check that everything is running:
 docker compose -f docker-compose.dist.yml ps
 ```
 
-You should see 5 services: database, redis, backend, frontend, nginx.
+You should see 5 services: database, redis, l30-backend, frontend, nginx.
 Wait until all show "healthy" (2-3 minutes after startup).
 
 Now skip to [Step 7: Set up SSL](#step-7-set-up-ssl-https) to configure
@@ -216,7 +216,7 @@ Check that all containers are running:
 docker compose -f docker-compose.prod.yml ps
 ```
 
-You should see 5 services: database, redis, backend, frontend, nginx.
+You should see 5 services: database, redis, l30-backend, frontend, nginx.
 Wait until all show "healthy" (this can take 2-3 minutes after startup).
 
 ## Step 7: Set up SSL (HTTPS)
@@ -336,7 +336,7 @@ Check the logs:
 
 ```
 # Backend logs
-docker compose -f docker-compose.prod.yml logs backend --tail 50
+docker compose -f docker-compose.prod.yml logs l30-backend --tail 50
 
 # All logs
 docker compose -f docker-compose.prod.yml logs --tail 50

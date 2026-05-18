@@ -81,7 +81,7 @@ get_docker_metrics() {
   echo "# HELP docker_container_status Container status (0=stopped, 1=running)"
   echo "# TYPE docker_container_status gauge"
 
-  for service in database redis backend frontend nginx; do
+  for service in database redis l30-backend frontend nginx; do
     STATUS=$(docker-compose -f "$DOCKER_COMPOSE_FILE" ps --filter "service=$service" --format "{{.State}}" 2>/dev/null || echo "unknown")
     if [ "$STATUS" = "running" ]; then
       echo "docker_container_status{service=\"$service\"} 1"
@@ -226,7 +226,7 @@ check_health() {
   local checks_total=0
 
   # Check Docker services
-  for service in database redis backend frontend nginx; do
+  for service in database redis l30-backend frontend nginx; do
     ((checks_total++))
     STATUS=$(docker-compose -f "$DOCKER_COMPOSE_FILE" ps --filter "service=$service" --format "{{.State}}" 2>/dev/null || echo "unknown")
     if [ "$STATUS" = "running" ]; then
@@ -341,7 +341,7 @@ log() {
 check_and_restart_services() {
   cd "$PROJECT_DIR"
 
-  for service in database redis backend frontend nginx; do
+  for service in database redis l30-backend frontend nginx; do
     STATUS=$(docker-compose -f "$DOCKER_COMPOSE_FILE" ps --filter "service=$service" --format "{{.State}}" 2>/dev/null || echo "unknown")
 
     if [ "$STATUS" != "running" ]; then

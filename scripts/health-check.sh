@@ -74,7 +74,7 @@ else
 fi
 
 # Check each service
-for service in database redis backend frontend nginx; do
+for service in database redis l30-backend frontend nginx; do
   STATUS=$(docker-compose -f "$DOCKER_COMPOSE_FILE" ps --filter "service=$service" --format "{{.State}}" 2>/dev/null || echo "unknown")
   if [ "$STATUS" = "running" ]; then
     success "Service $service: $STATUS"
@@ -90,7 +90,7 @@ echo "2. Container Health Status"
 echo "---"
 
 # Check health status for services with health checks
-for service in database redis backend frontend nginx; do
+for service in database redis l30-backend frontend nginx; do
   HEALTH=$(docker inspect lsc-${service}-prod --format='{{.State.Health.Status}}' 2>/dev/null || echo "no health check")
 
   if [ "$HEALTH" = "healthy" ]; then
@@ -269,7 +269,7 @@ echo "8. Log Analysis"
 echo "---"
 
 # Check for recent errors
-RECENT_ERRORS=$(docker-compose -f "$DOCKER_COMPOSE_FILE" logs --since 1h backend 2>/dev/null | grep -i "error" | wc -l || echo 0)
+RECENT_ERRORS=$(docker-compose -f "$DOCKER_COMPOSE_FILE" logs --since 1h l30-backend 2>/dev/null | grep -i "error" | wc -l || echo 0)
 
 if [ "$RECENT_ERRORS" -eq 0 ]; then
   success "No errors in last hour"
@@ -280,7 +280,7 @@ else
 
   # Show sample errors
   echo "Sample errors:"
-  docker-compose -f "$DOCKER_COMPOSE_FILE" logs --since 1h backend 2>/dev/null | grep -i "error" | tail -3 || true
+  docker-compose -f "$DOCKER_COMPOSE_FILE" logs --since 1h l30-backend 2>/dev/null | grep -i "error" | tail -3 || true
 fi
 
 echo ""

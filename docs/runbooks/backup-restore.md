@@ -102,7 +102,7 @@ Do NOT run `docker compose down`. On this VPS we stop only what needs stopping s
 
 ```bash
 cd /opt/l30
-docker compose -f docker-compose.prod.yml -p l30 stop backend nginx
+docker compose -f docker-compose.prod.yml -p l30 stop l30-backend nginx
 ```
 Stop the backend (so no writes hit the DB during restore) and nginx (so users see a clean upstream-down page rather than partial data). The `database` and `redis` containers stay running.
 
@@ -159,7 +159,7 @@ docker exec l30-database psql -U "$DB_USER" -d "$DB_NAME" -c \
 Confirm the Alembic head matches the schema you expect.
 
 ```bash
-docker compose -f docker-compose.prod.yml -p l30 start backend
+docker compose -f docker-compose.prod.yml -p l30 start l30-backend
 sleep 10
 curl -sk https://l30.org/api/v1/healthz
 ```
@@ -175,8 +175,8 @@ After the backend is up, do a UI sanity check:
 ### 2.8 Restart services and tail logs
 
 ```bash
-docker compose -f docker-compose.prod.yml -p l30 start backend nginx
-docker compose -f docker-compose.prod.yml -p l30 logs --tail=200 -f backend nginx
+docker compose -f docker-compose.prod.yml -p l30 start l30-backend nginx
+docker compose -f docker-compose.prod.yml -p l30 logs --tail=200 -f l30-backend nginx
 ```
 Start the remaining services and tail logs. Watch for a clean startup: backend runs Alembic migrations on boot. If the restored backup is from an older schema head, Alembic will apply pending migrations automatically. Stop tailing with Ctrl-C once you see `Application startup complete` (backend) and `start worker processes` (nginx).
 
@@ -186,9 +186,9 @@ If you restored because a migration corrupted the data, the backend startup in 2
 
 - Restore a pre-migration `.dump` and stamp Alembic to the prior head. Find the head in the restored DB (`SELECT version_num FROM alembic_version`), then stamp Alembic to that revision before backend starts:
   ```bash
-  docker compose -f docker-compose.prod.yml -p l30 stop backend
-  docker compose -f docker-compose.prod.yml -p l30 run --rm backend alembic stamp <previous_revision>
-  docker compose -f docker-compose.prod.yml -p l30 start backend
+  docker compose -f docker-compose.prod.yml -p l30 stop l30-backend
+  docker compose -f docker-compose.prod.yml -p l30 run --rm l30-backend alembic stamp <previous_revision>
+  docker compose -f docker-compose.prod.yml -p l30 start l30-backend
   ```
 - Pin the Alembic head by reverting the bad migration in code, then redeploy. See `runbooks/code-rollback.md` for the code-rollback procedure.
 
@@ -199,11 +199,11 @@ See `docs/audit-alembic-2026-05-12.md` for the project's Alembic conventions.
 Use the pre-restore snapshot you captured in 2.4.
 
 ```bash
-docker compose -f docker-compose.prod.yml -p l30 stop backend nginx
+docker compose -f docker-compose.prod.yml -p l30 stop l30-backend nginx
 docker exec -i l30-database pg_restore -U "$DB_USER" -d "$DB_NAME" \
   --clean --if-exists --no-owner \
   < /opt/l30-backups/pre-restore-<timestamp>.dump
-docker compose -f docker-compose.prod.yml -p l30 start backend nginx
+docker compose -f docker-compose.prod.yml -p l30 start l30-backend nginx
 ```
 Same shape as 2.6b. Re-run the verification in 2.7.
 

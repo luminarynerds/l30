@@ -52,7 +52,7 @@ Log shows `ValueError: PII_ENCRYPTION_KEY must be set` or similar.
 - Cause: `.env.prod` is missing a required var, or a value is invalid (bad Fernet key, etc.).
 - Action: read the error message — it tells you which var. Fix `/opt/l30/.env.prod`. Restart:
   ```
-  docker compose -f docker-compose.prod.yml -p l30 up -d --no-deps backend
+  docker compose -f docker-compose.prod.yml -p l30 up -d --no-deps l30-backend
   /opt/l30/scripts/reconnect-network.sh
   ```
 
@@ -303,7 +303,7 @@ If the script doesn't restore the alias, reconnect manually:
 ```bash
 docker network disconnect l30_l30_network l30-database
 docker network connect --alias l30-db --alias database l30_l30_network l30-database
-docker compose -f docker-compose.prod.yml -p l30 restart backend
+docker compose -f docker-compose.prod.yml -p l30 restart l30-backend
 ```
 
 ### 6.3 Pool exhaustion
