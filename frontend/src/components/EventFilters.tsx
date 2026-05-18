@@ -120,12 +120,10 @@ export default function EventFilters({
     setExpandedSections(prev => ({ ...prev, [section]: !prev[section] }))
   }
 
-  const activeFilterCount = [
-    filters.category,
-    filters.audience,
-    filters.search,
-    filters.tag,
-  ].filter(Boolean).length
+  const selectedAudiences = filters.audiences ?? []
+  const activeFilterCount =
+    [filters.category, filters.search, filters.tag].filter(Boolean).length +
+    (selectedAudiences.length > 0 ? 1 : 0)
 
   const handleClearFilters = () => {
     onChange({})
@@ -142,12 +140,22 @@ export default function EventFilters({
   }
 
   const handleAudienceClick = (audience: string) => {
+    const current = filters.audiences ?? []
+    const next = current.includes(audience)
+      ? current.filter(a => a !== audience)
+      : [...current, audience]
     const rest = { ...filters }
-    if (filters.audience === audience) {
-      delete rest.audience
+    if (next.length === 0) {
+      delete rest.audiences
     } else {
-      rest.audience = audience
+      rest.audiences = next
     }
+    onChange(rest)
+  }
+
+  const handleClearAudiences = () => {
+    const rest = { ...filters }
+    delete rest.audiences
     onChange(rest)
   }
 
@@ -171,7 +179,7 @@ export default function EventFilters({
     onChange(rest)
   }
 
-  const clearFilter = (filterKey: 'category' | 'audience' | 'tag' | 'search') => {
+  const clearFilter = (filterKey: 'category' | 'tag' | 'search') => {
     const rest = { ...filters }
     delete rest[filterKey]
     onChange(rest)
@@ -242,19 +250,22 @@ export default function EventFilters({
               </button>
             </span>
           )}
-          {filters.audience && (
-            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300">
+          {selectedAudiences.map((aud) => (
+            <span
+              key={aud}
+              className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300"
+            >
               <Users className="w-3 h-3" aria-hidden="true" />
-              {filters.audience}
+              {aud}
               <button
-                onClick={() => clearFilter('audience')}
+                onClick={() => handleAudienceClick(aud)}
                 className="ml-1 hover:bg-status-success-200 dark:bg-status-success-900/40 dark:hover:bg-status-success-800/50 rounded-full p-0.5"
-                aria-label={`Remove audience filter: ${filters.audience}`}
+                aria-label={`Remove audience filter: ${aud}`}
               >
                 <X className="w-3 h-3" />
               </button>
             </span>
-          )}
+          ))}
           {filters.tag && (
             <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300">
               <Tag className="w-3 h-3" aria-hidden="true" />
@@ -315,23 +326,33 @@ export default function EventFilters({
           </div>
         </FilterSection>
 
-        {/* Audience & Skill Level Section */}
+        {/* Audience & Skill Level Section - multi-select with OR semantics */}
         <FilterSection
           title={t('events.filters.filterByAudience')}
           icon={<Users className="w-4 h-4" />}
           isExpanded={expandedSections.audience ?? false}
           onToggle={() => toggleSection('audience')}
-          hasActiveFilter={!!filters.audience}
+          hasActiveFilter={selectedAudiences.length > 0}
         >
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {availableAudiences.map((audience) => (
               <FilterChip
                 key={audience}
                 label={audience}
-                isSelected={filters.audience === audience}
+                isSelected={selectedAudiences.includes(audience)}
                 onClick={() => handleAudienceClick(audience)}
               />
             ))}
+            {selectedAudiences.length > 0 && (
+              <button
+                onClick={handleClearAudiences}
+                className="ml-1 inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium text-lsc-rose dark:text-lsc-rose-light hover:bg-lsc-rose/10 focus:outline-none focus:ring-2 focus:ring-lsc-rose"
+                aria-label={t('events.filters.clearAudiences', 'Clear all audience filters')}
+              >
+                <X className="w-3 h-3" aria-hidden="true" />
+                {t('events.filters.clearAudiences', 'Clear')}
+              </button>
+            )}
           </div>
         </FilterSection>
 

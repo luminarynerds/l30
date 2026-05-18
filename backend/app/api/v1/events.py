@@ -291,6 +291,14 @@ async def list_events(
     upcoming: bool = Query(True, description="Only show upcoming events"),
     category: str | None = Query(None),
     audience: str | None = Query(None),
+    audiences: list[str] | None = Query(
+        None,
+        description=(
+            "Filter by one or more audiences (OR semantics). When supplied, "
+            "overrides the singular `audience` param. Repeat the query "
+            "parameter: `?audiences=children&audiences=teens`."
+        ),
+    ),
     tag: str | None = Query(None, description="Filter by tag"),
     featured_only: bool = Query(False, description="Only show featured events"),
     series_id: str | None = Query(None, description="Filter by series ID"),
@@ -331,7 +339,11 @@ async def list_events(
         query = query.where(Event.category == category)
         count_query = count_query.where(Event.category == category)
 
-    if audience:
+    if audiences:
+        # Multi-select OR: match any audience in the list.
+        query = query.where(Event.audience.in_(audiences))
+        count_query = count_query.where(Event.audience.in_(audiences))
+    elif audience:
         query = query.where(Event.audience == audience)
         count_query = count_query.where(Event.audience == audience)
 

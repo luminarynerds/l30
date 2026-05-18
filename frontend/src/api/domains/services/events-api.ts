@@ -203,7 +203,12 @@ export interface EventReviewEditRequest {
 export interface EventFilters {
   upcoming?: boolean
   category?: string
-  audience?: string
+  /**
+   * Multi-select audience filter with OR semantics: an event matches if its
+   * `audience` value is in this list. Sent as repeated `audiences` query
+   * params, e.g. `?audiences=children&audiences=teens`.
+   */
+  audiences?: string[]
   tag?: string
   featured_only?: boolean
   series_id?: string
@@ -325,7 +330,9 @@ export async function getEvents(filters: EventFilters = {}): Promise<EventsResul
     params.set('upcoming', String(filters.upcoming !== undefined ? filters.upcoming : true))
 
     if (filters.category) params.set('category', filters.category)
-    if (filters.audience) params.set('audience', filters.audience)
+    if (filters.audiences && filters.audiences.length > 0) {
+      for (const a of filters.audiences) params.append('audiences', a)
+    }
     if (filters.tag) params.set('tag', filters.tag)
     if (filters.featured_only) params.set('featured_only', 'true')
     if (filters.series_id) params.set('series_id', filters.series_id)
