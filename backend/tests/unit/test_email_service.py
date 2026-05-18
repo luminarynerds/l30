@@ -616,3 +616,115 @@ class TestEmailSecurityAndCompliance:
             call_args = mock_post.call_args
             payload = call_args.kwargs["json"]
             assert payload["personalizations"][0]["to"][0]["email"] == recipient
+
+
+@pytest.mark.unit
+class TestSendEmailBodyInspection:
+    """Test that 2xx responses with error bodies are detected as failures.
+
+    Both SendGrid and Resend can return a 2xx status code with a JSON body
+    that signals failure (SendGrid: ``{"errors": [...]}``, Resend: rarer but
+    possible). A status-only check therefore silently swallows real send
+    failures. Send-side callers retry on False; without this detection,
+    transactional email can fail without any visible signal.
+    """
+
+    @pytest.mark.asyncio
+    async def test_returns_false_on_sendgrid_200_with_errors_array(self):
+        with patch("app.core.email.settings") as mock_settings, \
+             patch("httpx.AsyncClient.post", new_callable=AsyncMock) as mock_post:
+            mock_settings.resend_api_key = None
+            mock_settings.sendgrid_api_key = "sg-test"
+            mock_settings.from_email = "noreply@library.local"
+            mock_settings.app_name = "Test Library"
+            mock_settings.environment = "production"
+
+            mock_post.return_value.status_code = 200
+            mock_post.return_value.json = MagicMock(
+                return_value={"errors": [{"message": "Invalid sender domain"}]}
+            )
+            mock_post.return_value.text = '{"errors":[{"message":"Invalid sender domain"}]}'
+
+            result = await send_email(
+                to_email="test@example.com",
+                subject="Test",
+                html_content="<p>Test</p>",
+            )
+
+            assert result is False
+
+    @pytest.mark.asyncio
+    async def test_returns_false_on_resend_200_with_embedded_4xx_statusCode(self):
+        with patch("app.core.email.settings") as mock_settings, \
+             patch("httpx.AsyncClient.post", new_callable=AsyncMock) as mock_post:
+            mock_settings.resend_api_key = "re-test"
+            mock_settings.sendgrid_api_key = None
+            mock_settings.from_email = "noreply@library.local"
+            mock_settings.app_name = "Test Library"
+            mock_settings.environment = "production"
+
+            mock_post.return_value.status_code = 200
+            mock_post.return_value.json = MagicMock(
+                return_value={
+                    "statusCode": 422,
+                    "name": "validation_error",
+                    "message": "Missing required field",
+                }
+            )
+            mock_post.return_value.text = (
+                '{"statusCode":422,"name":"validation_error","message":"Missing required field"}'
+            )
+
+            result = await send_email(
+                to_email="test@example.com",
+                subject="Test",
+                html_content="<p>Test</p>",
+            )
+
+            assert result is False
+
+    @pytest.mark.asyncio
+    async def test_returns_true_on_resend_200_with_id(self):
+        with patch("app.core.email.settings") as mock_settings, \
+             patch("httpx.AsyncClient.post", new_callable=AsyncMock) as mock_post:
+            mock_settings.resend_api_key = "re-test"
+            mock_settings.sendgrid_api_key = None
+            mock_settings.from_email = "noreply@library.local"
+            mock_settings.app_name = "Test Library"
+            mock_settings.environment = "production"
+
+            mock_post.return_value.status_code = 200
+            mock_post.return_value.json = MagicMock(
+                return_value={"id": "550e8400-e29b-41d4-a716-446655440000"}
+            )
+            mock_post.return_value.text = '{"id":"550e8400-e29b-41d4-a716-446655440000"}'
+
+            result = await send_email(
+                to_email="test@example.com",
+                subject="Test",
+                html_content="<p>Test</p>",
+            )
+
+            assert result is True
+
+    @pytest.mark.asyncio
+    async def test_returns_true_on_sendgrid_202_with_empty_body(self):
+        with patch("app.core.email.settings") as mock_settings, \
+             patch("httpx.AsyncClient.post", new_callable=AsyncMock) as mock_post:
+            mock_settings.resend_api_key = None
+            mock_settings.sendgrid_api_key = "sg-test"
+            mock_settings.from_email = "noreply@library.local"
+            mock_settings.app_name = "Test Library"
+            mock_settings.environment = "production"
+
+            mock_post.return_value.status_code = 202
+            mock_post.return_value.json = MagicMock(side_effect=ValueError("empty body"))
+            mock_post.return_value.text = ""
+
+            result = await send_email(
+                to_email="test@example.com",
+                subject="Test",
+                html_content="<p>Test</p>",
+            )
+
+            assert result is True
