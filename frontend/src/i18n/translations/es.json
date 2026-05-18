@@ -1272,6 +1272,8 @@
     "suggestionItemsCount": "{{count}} elementos",
     "card": {
       "challenged": "Cuestionado",
+      "staffPick": "Recomendado por el personal",
+      "staffPickAria": "Recomendado por el personal",
       "ariaLabelFull": "{{title}} de {{author}}, {{status}}, {{shelfLabel}}",
       "ariaLabelNoShelf": "{{title}} de {{author}}, {{status}}",
       "ariaLabelNoAuthor": "{{title}}, {{status}}, {{shelfLabel}}",
