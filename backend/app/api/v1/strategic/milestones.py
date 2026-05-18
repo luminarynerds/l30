@@ -17,6 +17,7 @@ from app.schemas.strategic import (
 )
 from app.services import strategic_service as svc
 from ..auth import get_current_user, get_current_user_optional
+from ..dependencies import is_staff_or_admin
 from .common import require_staff, require_admin
 
 router = APIRouter(prefix="/strategic", tags=["strategic-milestones"])
@@ -32,9 +33,7 @@ async def list_milestones(
     db: AsyncSession = Depends(get_db),
 ):
     """List milestones for a plan with pagination."""
-    is_staff = bool(
-        current_user and current_user.role in ["STAFF", "ADMIN", "SUPER_ADMIN"]
-    )
+    is_staff = bool(current_user and is_staff_or_admin(current_user))
     data = await svc.list_milestones(
         db, plan_id,
         page=page, per_page=per_page,

@@ -18,7 +18,7 @@ from ...core.config import get_settings
 from ...core.database import get_db
 from ...core.shortcuts import get_or_404
 from .auth import get_current_user, get_current_user_optional
-from .dependencies import require_staff
+from .dependencies import is_admin, is_staff_or_admin, require_staff
 from ...models.usage_statistics import QuestionType, ReferenceQuestion
 from ...models.branch import Branch
 from ...models.ai_agents import (
@@ -672,7 +672,7 @@ async def create_agent(
     current_user: User = Depends(get_current_user),
 ):
     """Create a new library agent (admin only)."""
-    if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
+    if not is_admin(current_user):
         raise HTTPException(status_code=403, detail="Admin access required")
 
     # Generate system prompt
@@ -699,7 +699,7 @@ async def update_agent(
     current_user: User = Depends(get_current_user),
 ):
     """Update an agent (admin only)."""
-    if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
+    if not is_admin(current_user):
         raise HTTPException(status_code=403, detail="Admin access required")
 
     agent = await get_or_404(db, LibraryAgent, agent_id, "Agent not found")
@@ -721,7 +721,7 @@ async def add_knowledge(
     current_user: User = Depends(get_current_user),
 ):
     """Add knowledge base entry (staff only)."""
-    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN", "DIRECTOR"]:
+    if not is_staff_or_admin(current_user):
         raise HTTPException(status_code=403, detail="Staff access required")
 
     kb_entry = AgentKnowledgeBase(

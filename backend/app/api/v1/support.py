@@ -18,7 +18,7 @@ from ...core.database import get_db
 from ...models.support_ticket import SupportTicket, SupportTicketStatus, SupportTicketContactMethod
 from ...models.user import User
 from .auth import get_current_user, get_optional_user
-from .dependencies import require_admin
+from .dependencies import is_admin, require_admin
 
 router = APIRouter(prefix="/support", tags=["support"])
 
@@ -238,7 +238,7 @@ async def get_support_ticket(
         )
 
     # Check permissions - users can only view their own tickets
-    if current_user.role not in ["ADMIN", "SUPER_ADMIN"] and ticket.email != current_user.email:
+    if not is_admin(current_user) and ticket.email != current_user.email:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="You don't have permission to view this ticket",
