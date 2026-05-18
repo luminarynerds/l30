@@ -3,7 +3,6 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { fetchApi } from "@/lib/api-client"
-import { API_BASE } from "@/api/types"
 
 export interface PIIAccessLogEntry {
   id: number
@@ -47,7 +46,7 @@ export async function fetchPiiAccessLog(
     }
   }
   const qs = params.toString()
-  const url = `${API_BASE}/staff/pii-access-log${qs ? `?${qs}` : ""}`
+  const url = `/staff/pii-access-log${qs ? `?${qs}` : ""}`
   return fetchApi<PIIAccessLogListResponse>(url, {
     method: "GET",
     headers: { Authorization: `Bearer ${token}` },
