@@ -923,4 +923,50 @@ describe("NavigationHub", () => {
       expect(screen.queryByText("Unrelated")).not.toBeInTheDocument();
     });
   });
+
+  describe("onItemClick", () => {
+    it("calls onItemClick with the item when an item link is clicked", async () => {
+      const user = userEvent.setup();
+      const handleClick = vi.fn();
+      const cats: HubCategory[] = [
+        {
+          id: "alpha",
+          title: "Alpha",
+          icon: Folder,
+          items: [
+            { to: "/alpha/one", label: "Alpha One", icon: Book },
+            { to: "/alpha/two", label: "Alpha Two", icon: Book },
+          ],
+          defaultOpen: true,
+        },
+      ];
+      wrap(<NavigationHub title="Hub" categories={cats} onItemClick={handleClick} />);
+
+      const link = screen.getByRole("link", { name: /Alpha One/i });
+      await user.click(link);
+
+      expect(handleClick).toHaveBeenCalledTimes(1);
+      const arg = handleClick.mock.calls[0]?.[0];
+      expect(arg).toMatchObject({ to: "/alpha/one", label: "Alpha One" });
+    });
+
+    it("is optional -- clicking an item without onItemClick does not throw", async () => {
+      const user = userEvent.setup();
+      const cats: HubCategory[] = [
+        {
+          id: "alpha",
+          title: "Alpha",
+          icon: Folder,
+          items: [{ to: "/alpha/one", label: "Alpha One", icon: Book }],
+          defaultOpen: true,
+        },
+      ];
+      wrap(<NavigationHub title="Hub" categories={cats} />);
+
+      const link = screen.getByRole("link", { name: /Alpha One/i });
+      await user.click(link);
+      // No exception -- click handled gracefully.
+      expect(link).toBeInTheDocument();
+    });
+  });
 });

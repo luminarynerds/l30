@@ -9,7 +9,9 @@ import {
   ListChecks, BookMarked, BookOpen, ClipboardCheck, Leaf, Wrench,
 } from "lucide-react";
 import { useTranslation } from "@/i18n";
-import NavigationHub, { type HubCategory } from "../components/navigation/NavigationHub";
+import NavigationHub, { type HubCategory, type HubItem } from "../components/navigation/NavigationHub";
+import HubShortcutsRail from "../components/navigation/HubShortcutsRail";
+import { logHubVisit } from "../components/navigation/hubVisits";
 import UnifiedCollectionSearch from "../components/collection/UnifiedCollectionSearch";
 
 export default function CollectionHubPage() {
@@ -52,11 +54,17 @@ export default function CollectionHubPage() {
       title={t("collectionHub.title")}
       icon={<Library className="w-7 h-7 text-lsc-rose" />}
       categories={categories}
-      beforeGrid={<UnifiedCollectionSearch />}
+      beforeGrid={
+        <>
+          <UnifiedCollectionSearch />
+          <HubShortcutsRail hubSlug="collection-hub" />
+        </>
+      }
       favorites={{ hubSlug: "collection-hub" }}
       persistExpansion
       showStatChips
       hubSlug="collection-hub"
+      onItemClick={(item: HubItem) => logHubVisit("collection-hub", item.to)}
     />
   );
 }

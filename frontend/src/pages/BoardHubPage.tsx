@@ -16,8 +16,10 @@ import {
   ClipboardCheck,
 } from "lucide-react";
 import { useTranslation } from "@/i18n";
-import NavigationHub, { type HubCategory } from "../components/navigation/NavigationHub";
+import NavigationHub, { type HubCategory, type HubItem } from "../components/navigation/NavigationHub";
 
+import HubShortcutsRail from "../components/navigation/HubShortcutsRail";
+import { logHubVisit } from "../components/navigation/hubVisits";
 export default function BoardHubPage() {
   const { t } = useTranslation();
 
@@ -74,6 +76,8 @@ export default function BoardHubPage() {
       persistExpansion
       showStatChips
       hubSlug="board-hub"
+      onItemClick={(item: HubItem) => logHubVisit("board-hub", item.to)}
+      beforeGrid={<HubShortcutsRail hubSlug="board-hub" />}
     />
   );
 }

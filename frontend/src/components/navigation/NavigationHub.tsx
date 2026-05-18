@@ -119,6 +119,11 @@ export interface NavigationHubProps {
   /** Stable hub identifier passed to GET /api/v1/hub-stats/{hubSlug}. Required when showStatChips. */
   hubSlug?: string;
   // --- end Wave 3B ---
+  /**
+   * Fired after the user clicks an item link. Use for fire-and-forget visit
+   * logging or analytics; do not block navigation.
+   */
+  onItemClick?: (item: HubItem) => void;
 }
 
 function pluralize(count: number, noun: { singular: string; plural: string }): string {
@@ -143,6 +148,7 @@ export default function NavigationHub({
   hubSlug,
   // --- end Wave 3B ---
   favorites,
+  onItemClick,
 }: NavigationHubProps) {
   const { t } = useTranslation();
   // Always call useHubFavorites so the hook order is stable across renders.
@@ -294,6 +300,7 @@ export default function NavigationHub({
     return (
       <Link
         to={item.to}
+        onClick={() => onItemClick?.(item)}
         className="flex items-center justify-between px-5 py-3 hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 transition-colors group"
       >
         <div className="flex items-center gap-3 min-w-0">
