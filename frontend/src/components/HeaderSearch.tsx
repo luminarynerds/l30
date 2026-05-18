@@ -5,31 +5,23 @@
 /**
  * HeaderSearch Component
  *
- * Global search entrypoint that supports both patron catalog search and
- * advanced staff search across patrons, items, purchase orders, and events.
+ * Global search entrypoint. Owns the modal shell, search input, voice input,
+ * recent searches, empty state, and scope tabs. Delegates per-scope results
+ * rendering and the scope-specific keyboard / submit behavior to the panel
+ * components in ./header-search/.
  */
 
-import { useState, useRef, useEffect, useCallback, useMemo, useId } from 'react'
+import { useState, useRef, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Search, X, ArrowLeft, Clock, Mic, MicOff, Trash2, Sparkles, BookOpen, User, Filter } from 'lucide-react'
+import { Search, X, ArrowLeft, Clock, Mic, MicOff, Trash2 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import { useTranslation} from '../i18n/I18nContext'
 import { useAuth } from '../contexts/AuthContext'
-import { getAccessToken } from '../utils/tokenStore'
-import { searchPatrons, listStaff } from '@/api/staff-api'
-import { searchCatalog } from '../api/catalog-api'
-import { getPurchaseOrders } from '../api/acquisition-po-api'
-import { getEvents } from '@/api/events-api'
-import { getSearchSuggestions, type SearchSuggestion } from '../api/pg-search-api'
-import { siteSearch, type SiteSearchResultItem } from '../api/site-search-api'
-import { searchStaffNav, type StaffNavEntry } from './header-search/staff-nav-index'
-import {
-  type StaffSearchEntityType,
-  type StaffSearchResult,
-  buildDidYouMean,
-  rankStaffSearchResults,
-} from './header-search/staff-search-utils'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
+import CatalogSearchPanel, { type CatalogComboboxState } from './header-search/CatalogSearchPanel'
+import SiteSearchPanel from './header-search/SiteSearchPanel'
+import StaffSearchPanel from './header-search/StaffSearchPanel'
+import { STAFF_TYPE_FILTERS, type StaffSearchEntityType } from './header-search/staff-search-utils'
 
 interface HeaderSearchProps {
   className?: string
@@ -84,25 +76,6 @@ const checkSpeechSupport = (): boolean => {
   return !!(window.SpeechRecognition || window.webkitSpeechRecognition)
 }
 
-const typeLabels: Record<StaffSearchEntityType | 'page', string> = {
-  patron: 'Patron',
-  staff: 'Staff Member',
-  item: 'Item',
-  order: 'Order',
-  event: 'Event',
-  page: 'Page',
-}
-
-const typeFilters: Array<{ value: 'all' | StaffSearchEntityType; label: string }> = [
-  { value: 'all', label: 'All' },
-  { value: 'page' as StaffSearchEntityType, label: 'Pages & Tools' },
-  { value: 'patron', label: 'Patrons' },
-  { value: 'staff', label: 'Staff' },
-  { value: 'item', label: 'Items' },
-  { value: 'order', label: 'Orders' },
-  { value: 'event', label: 'Events' },
-]
-
 export default function HeaderSearch({ className, variant }: HeaderSearchProps): React.ReactElement {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -113,27 +86,22 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
   const [recentSearches, setRecentSearches] = useState<string[]>(getRecentSearches)
   const [isListening, setIsListening] = useState(false)
   const [searchScope, setSearchScope] = useState<'catalog' | 'site' | 'staff'>('catalog')
-  const [staffResults, setStaffResults] = useState<StaffSearchResult[]>([])
-  const [navResults, setNavResults] = useState<StaffNavEntry[]>([])
-  const [isStaffSearching, setIsStaffSearching] = useState(false)
   const [staffFilter, setStaffFilter] = useState<'all' | StaffSearchEntityType>('all')
-  const [catalogSuggestions, setCatalogSuggestions] = useState<SearchSuggestion[]>([])
-  const [isFetchingSuggestions, setIsFetchingSuggestions] = useState(false)
   const [catalogFacetFilter, setCatalogFacetFilter] = useState<string | null>(null)
-  const [siteSuggestions, setSiteSuggestions] = useState<SiteSearchResultItem[]>([])
-  const [isFetchingSiteSuggestions, setIsFetchingSiteSuggestions] = useState(false)
   const speechSupported = checkSpeechSupport()
   const [_isLargeScreen, setIsLargeScreen] = useState(() => window.matchMedia('(min-width: 1024px)').matches)
-  // Combobox state (catalog scope listbox)
-  const listboxId = useId()
-  const optionIdPrefix = useId()
-  const [activeOptionIndex, setActiveOptionIndex] = useState(-1)
+  // Combobox a11y state populated by the active panel (catalog only).
+  const [comboboxState, setComboboxState] = useState<CatalogComboboxState | null>(null)
+  // sr-only live region text populated by the active panel (catalog only).
   const [suggestionAnnouncement, setSuggestionAnnouncement] = useState('')
+
   const inputRef = useRef<HTMLInputElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const recognitionRef = useRef<SpeechRecognition | null>(null)
-  const optionId = useCallback((index: number) => `${optionIdPrefix}option-${index}`, [optionIdPrefix])
-  const activeOptionId = activeOptionIndex >= 0 ? optionId(activeOptionIndex) : undefined
+  // Active panel registers its keydown + submit handlers here so the shared
+  // input/form can delegate scope-specific behavior.
+  const panelKeyHandlerRef = useRef<((e: React.KeyboardEvent<HTMLInputElement>) => void) | null>(null)
+  const panelSubmitHandlerRef = useRef<(() => void) | null>(null)
 
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 1024px)')
@@ -176,7 +144,6 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
     return () => document.removeEventListener('keydown', handleGlobalKeyDown)
   }, [isExpanded])
 
-
   useEffect(() => {
     if (isExpanded) {
       document.body.style.overflow = 'hidden'
@@ -193,224 +160,6 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
       }
     }
   }, [])
-
-  const runStaffSearch = useCallback(async (searchQuery: string) => {
-    const token = getAccessToken()
-    if (!token || !isStaffUser || searchQuery.trim().length < 2) {
-      setStaffResults([])
-      setNavResults([])
-      return
-    }
-
-    setIsStaffSearching(true)
-
-    // Search navigation index (instant, no API call)
-    setNavResults(searchStaffNav(searchQuery))
-
-    try {
-      const [patronsResult, staffResult, itemsResult, ordersResult, eventsResult] = await Promise.allSettled([
-        searchPatrons(token, searchQuery, 1),
-        listStaff(token, 1, 25, { search: searchQuery }),
-        searchCatalog({ query: searchQuery, page: 1, per_page: 25 }),
-        getPurchaseOrders({ page: 1, per_page: 100 }),
-        getEvents({ search: searchQuery, page: 1, per_page: 50, upcoming: false }),
-      ])
-
-      const patrons = patronsResult.status === 'fulfilled' ? patronsResult.value : { patrons: [], total: 0, page: 1, per_page: 20 }
-      const staffMembers = staffResult.status === 'fulfilled' ? staffResult.value : { staff: [], total: 0, page: 1, per_page: 25 }
-      const items = itemsResult.status === 'fulfilled' ? itemsResult.value : { items: [], total: 0, page: 1, per_page: 25, pages: 0 }
-      const orders = ordersResult.status === 'fulfilled' ? ordersResult.value : { items: [], total: 0, page: 1, per_page: 100 }
-      const events = eventsResult.status === 'fulfilled' ? eventsResult.value : { data: [], pagination: { page: 1, per_page: 50, total: 0, total_pages: 0, has_next: false, has_previous: false } }
-
-      const patronResults: StaffSearchResult[] = patrons.patrons.map((patron) => ({
-        id: `patron-${patron.id}`,
-        type: 'patron',
-        title: `${patron.first_name} ${patron.last_name}`,
-        subtitle: `${patron.library_card ?? 'No card'} • ${patron.email}`,
-        route: '/staff/patrons',
-        searchableText: `${patron.email} ${patron.phone ?? ''} ${patron.library_card ?? ''}`,
-      }))
-
-      const staffResults: StaffSearchResult[] = staffMembers.staff.map((member) => ({
-        id: `staff-${member.id}`,
-        type: 'staff',
-        title: `${member.first_name} ${member.last_name}`,
-        subtitle: `${member.role} • ${member.email}`,
-        route: '/staff/directory',
-        searchableText: `${member.email} ${member.department ?? ''} ${member.role}`,
-      }))
-
-      const itemResults: StaffSearchResult[] = items.items.map((item) => ({
-        id: `item-${item.id}`,
-        type: 'item',
-        title: item.title,
-        subtitle: `${item.author ?? 'Unknown author'} • ${item.barcode ?? item.isbn ?? 'No barcode/ISBN'}`,
-        route: '/catalog',
-        searchableText: `${item.isbn ?? ""} ${item.barcode ?? ""} ${item.publisher ?? ""} ${item.subjects ?? ""} ${(item.description ?? "").slice(0, 200)}`,
-      }))
-
-      const filteredOrders = orders.items.filter((order) => {
-        const haystack = `${order.po_number} ${order.vendor_name ?? ''} ${order.fund_name ?? ''} ${order.status}`.toLowerCase()
-        return haystack.includes(searchQuery.toLowerCase())
-      })
-
-      const orderResults: StaffSearchResult[] = filteredOrders.map((order) => ({
-        id: `order-${order.id}`,
-        type: 'order',
-        title: order.po_number,
-        subtitle: `${order.vendor_name ?? 'Unknown vendor'} • ${order.status}`,
-        route: '/staff/acquisition',
-        searchableText: `${order.fund_name ?? ''} ${order.total_amount}`,
-      }))
-
-      const eventResults: StaffSearchResult[] = events.data.map((event) => ({
-        id: `event-${event.id}`,
-        type: 'event',
-        title: event.title,
-        subtitle: `${event.category ?? 'General'} • ${event.location ?? (event.is_virtual ? 'Virtual' : 'TBD')}`,
-        route: '/staff/admin/events',
-        searchableText: `${event.description ?? ''} ${event.tags?.join(' ') ?? ''}`,
-      }))
-
-      const ranked = rankStaffSearchResults(searchQuery, [
-        ...patronResults,
-        ...staffResults,
-        ...itemResults,
-        ...orderResults,
-        ...eventResults,
-      ])
-      setStaffResults(ranked)
-    } catch (err) {
-      console.error("[StaffSearch] error:", err)
-      setStaffResults([])
-    } finally {
-      setIsStaffSearching(false)
-    }
-  }, [isStaffUser])
-
-  useEffect(() => {
-    if (searchScope !== 'staff') return
-
-    const timer = window.setTimeout(() => {
-      runStaffSearch(query)
-    }, 250)
-
-    return () => window.clearTimeout(timer)
-  }, [query, searchScope, runStaffSearch])
-
-  // Fetch catalog search suggestions (trigram similarity) as user types
-  useEffect(() => {
-    if (searchScope !== 'catalog' || query.trim().length < 2) {
-      setCatalogSuggestions([])
-      return
-    }
-
-    setIsFetchingSuggestions(true)
-    const timer = window.setTimeout(async () => {
-      try {
-        const response = await getSearchSuggestions(query.trim(), 8)
-        setCatalogSuggestions(response.suggestions)
-      } catch {
-        setCatalogSuggestions([])
-      } finally {
-        setIsFetchingSuggestions(false)
-      }
-    }, 200)
-
-    return () => {
-      window.clearTimeout(timer)
-      setIsFetchingSuggestions(false)
-    }
-  }, [query, searchScope])
-
-  // Fetch live site-search results as user types.
-  useEffect(() => {
-    if (searchScope !== 'site' || query.trim().length < 2) {
-      setSiteSuggestions([])
-      return
-    }
-
-    setIsFetchingSiteSuggestions(true)
-    const timer = window.setTimeout(async () => {
-      try {
-        const response = await siteSearch(query.trim(), { perPage: 8 })
-        setSiteSuggestions(response.results)
-      } catch {
-        setSiteSuggestions([])
-      } finally {
-        setIsFetchingSiteSuggestions(false)
-      }
-    }, 200)
-
-    return () => {
-      window.clearTimeout(timer)
-      setIsFetchingSiteSuggestions(false)
-    }
-  }, [query, searchScope])
-
-  // Reset active option whenever the suggestion set changes.
-  useEffect(() => {
-    setActiveOptionIndex(-1)
-  }, [catalogSuggestions])
-
-  // Polite sr-only announcement of suggestion count, debounced 300ms.
-  useEffect(() => {
-    if (searchScope !== 'catalog' || !query.trim()) {
-      setSuggestionAnnouncement('')
-      return
-    }
-    const timer = window.setTimeout(() => {
-      const n = catalogSuggestions.length
-      setSuggestionAnnouncement(
-        n === 0
-          ? t('components.headerSearch.noSuggestions', 'No suggestions.')
-          : t('components.headerSearch.suggestionsCount', `${n} suggestions available.`)
-              .replace('{count}', String(n))
-      )
-    }, 300)
-    return () => window.clearTimeout(timer)
-  }, [catalogSuggestions, query, searchScope, t])
-
-  const filteredNavResults = useMemo(() => {
-    if (staffFilter !== 'all' && staffFilter !== ('page' as StaffSearchEntityType)) return []
-    return navResults
-  }, [staffFilter, navResults])
-
-  const filteredStaffResults = useMemo(() => {
-    if (staffFilter === ('page' as StaffSearchEntityType)) return []
-    if (staffFilter === 'all') return staffResults
-    return staffResults.filter((result) => result.type === staffFilter)
-  }, [staffFilter, staffResults])
-
-  const didYouMean = useMemo(() => buildDidYouMean(query, filteredStaffResults), [query, filteredStaffResults])
-
-  const handleSubmit = useCallback((e?: React.FormEvent) => {
-    e?.preventDefault()
-    if (!query.trim()) return
-
-    saveRecentSearch(query.trim())
-
-    if (searchScope === 'staff' && isStaffUser) {
-      if (filteredNavResults[0]) {
-        navigate(filteredNavResults[0].route)
-      } else if (filteredStaffResults[0]) {
-        navigate(filteredStaffResults[0].route)
-      }
-    } else if (searchScope === 'site') {
-      const params = new URLSearchParams({ q: query.trim() })
-      navigate(`/search?${params.toString()}`)
-    } else {
-      const params = new URLSearchParams({ q: query.trim() })
-      if (catalogFacetFilter) params.set('item_type', catalogFacetFilter)
-      navigate(`/catalog?${params.toString()}`)
-    }
-
-    setQuery('')
-    setCatalogSuggestions([])
-    setSiteSuggestions([])
-    setCatalogFacetFilter(null)
-    setIsExpanded(false)
-  }, [query, searchScope, isStaffUser, filteredStaffResults, navigate, catalogFacetFilter])
 
   const handleRecentSearchClick = useCallback((searchQuery: string) => {
     saveRecentSearch(searchQuery)
@@ -435,107 +184,47 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
     setRecentSearches([])
   }, [])
 
-  const handleClear = () => {
+  const stopListening = useCallback(() => {
+    if (recognitionRef.current) {
+      recognitionRef.current.stop()
+      setIsListening(false)
+    }
+  }, [])
+
+  const handleClear = useCallback(() => {
     setQuery('')
-    setStaffResults([])
-    setNavResults([])
-    setCatalogSuggestions([])
-    setSiteSuggestions([])
     setCatalogFacetFilter(null)
     inputRef.current?.focus()
-  }
+  }, [])
 
-  const handleClose = () => {
+  const handleConsumeQuery = useCallback(() => {
     setQuery('')
-    setStaffResults([])
-    setNavResults([])
-    setCatalogSuggestions([])
-    setSiteSuggestions([])
+  }, [])
+
+  const handleClose = useCallback(() => {
+    setQuery('')
     setCatalogFacetFilter(null)
     setIsExpanded(false)
     stopListening()
-  }
+  }, [stopListening])
 
-  const handleSuggestionClick = useCallback((suggestion: SearchSuggestion) => {
-    const searchText = suggestion.suggestion_type === 'author'
-      ? suggestion.title ?? ''
-      : suggestion.title ?? ''
-    saveRecentSearch(searchText)
-
-    if (suggestion.suggestion_type === 'author') {
-      navigate(`/catalog?q=${encodeURIComponent(searchText)}`)
-    } else if (suggestion.id) {
-      navigate(`/catalog/${suggestion.id}`)
-    } else {
-      navigate(`/catalog?q=${encodeURIComponent(searchText)}`)
-    }
-
-    setQuery('')
-    setCatalogSuggestions([])
-    setIsExpanded(false)
-  }, [navigate])
-
-  const handleSiteSuggestionClick = useCallback((result: SiteSearchResultItem) => {
-    saveRecentSearch(query.trim() || result.title)
-    navigate(result.url)
-    setQuery('')
-    setSiteSuggestions([])
-    setIsExpanded(false)
-  }, [navigate, query])
+  const handleSubmit = useCallback((e?: React.FormEvent) => {
+    e?.preventDefault()
+    if (!query.trim()) return
+    panelSubmitHandlerRef.current?.()
+  }, [query])
 
   const handleInputKeyDown = useCallback((e: React.KeyboardEvent<HTMLInputElement>) => {
-    // Combobox keyboard model applies only when catalog suggestions are visible.
-    if (searchScope !== 'catalog' || catalogSuggestions.length === 0) {
-      if (e.key === 'Escape') {
-        if (query) {
-          e.preventDefault()
-          handleClear()
-        }
-      }
-      return
-    }
+    panelKeyHandlerRef.current?.(e)
+  }, [])
 
-    if (e.key === 'ArrowDown') {
-      e.preventDefault()
-      setActiveOptionIndex(prev => (prev + 1) % catalogSuggestions.length)
-      return
-    }
-    if (e.key === 'ArrowUp') {
-      e.preventDefault()
-      setActiveOptionIndex(prev =>
-        prev <= 0 ? catalogSuggestions.length - 1 : prev - 1
-      )
-      return
-    }
-    if (e.key === 'Home') {
-      e.preventDefault()
-      setActiveOptionIndex(0)
-      return
-    }
-    if (e.key === 'End') {
-      e.preventDefault()
-      setActiveOptionIndex(catalogSuggestions.length - 1)
-      return
-    }
-    if (e.key === 'Enter' && activeOptionIndex >= 0) {
-      const suggestion = catalogSuggestions[activeOptionIndex]
-      if (suggestion) {
-        e.preventDefault()
-        handleSuggestionClick(suggestion)
-      }
-      return
-    }
-    if (e.key === 'Escape') {
-      e.preventDefault()
-      if (activeOptionIndex >= 0) {
-        setActiveOptionIndex(-1)
-      } else if (query) {
-        handleClear()
-      } else {
-        handleClose()
-      }
-    }
-  }, [searchScope, catalogSuggestions, activeOptionIndex, query, handleSuggestionClick, handleClose])
+  const registerKeyHandler = useCallback((handler: ((e: React.KeyboardEvent<HTMLInputElement>) => void) | null) => {
+    panelKeyHandlerRef.current = handler
+  }, [])
+
+  const registerSubmitHandler = useCallback((handler: (() => void) | null) => {
+    panelSubmitHandlerRef.current = handler
+  }, [])
 
   const startListening = () => {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
@@ -563,16 +252,29 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
     recognition.start()
   }
 
-  const stopListening = () => {
-    if (recognitionRef.current) {
-      recognitionRef.current.stop()
-      setIsListening(false)
-    }
-  }
-
   const toggleVoice = () => {
     if (isListening) stopListening()
     else startListening()
+  }
+
+  const placeholderForScope = (): string => {
+    if (searchScope === 'staff') {
+      return t('components.headerSearch.staffPlaceholder', 'Search barcode, ISBN, patron ID, phone, email, name...')
+    }
+    if (searchScope === 'site') {
+      return t('components.headerSearch.sitePlaceholder', 'Search catalog, events, announcements...')
+    }
+    return t('catalog.searchPlaceholder')
+  }
+
+  const emptyStatePlaceholder = (): string => {
+    if (searchScope === 'staff') {
+      return t('components.headerSearch.staffEmptyState', 'Find anything in under 5 seconds.')
+    }
+    if (searchScope === 'site') {
+      return t('components.headerSearch.siteEmptyState', 'Search the catalog, events, pages, and announcements.')
+    }
+    return t('catalog.searchPlaceholder')
   }
 
   return (
@@ -627,21 +329,17 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
                       onKeyDown={handleInputKeyDown}
-                      placeholder={searchScope === 'staff'
-                        ? t('components.headerSearch.staffPlaceholder', 'Search barcode, ISBN, patron ID, phone, email, name...')
-                        : searchScope === 'site'
-                          ? t('components.headerSearch.sitePlaceholder', 'Search catalog, events, announcements...')
-                          : t('catalog.searchPlaceholder')}
+                      placeholder={placeholderForScope()}
                       className={clsx(
                         'w-full pl-10 py-3 bg-[#2A2A28] text-[#F5F5F0] placeholder:text-[#888] text-base rounded-lg focus:outline-none focus:ring-2 focus:ring-[#A86060] min-h-[44px]',
                         query ? 'pr-10' : 'pr-12'
                       )}
                       aria-label={t('catalog.searchButton')}
                       role="combobox"
-                      aria-expanded={searchScope === 'catalog' && catalogSuggestions.length > 0}
-                      aria-controls={listboxId}
+                      aria-expanded={searchScope === 'catalog' && (comboboxState?.expanded ?? false)}
+                      aria-controls={comboboxState?.listboxId}
                       aria-autocomplete="list"
-                      aria-activedescendant={activeOptionId}
+                      aria-activedescendant={searchScope === 'catalog' ? comboboxState?.activeOptionId : undefined}
                       autoFocus
                     />
                     {query ? (
@@ -698,7 +396,7 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
 
               {searchScope === 'staff' && (
                 <div className="px-4 py-2 border-b border-[#333] flex gap-2 flex-wrap">
-                  {typeFilters.map((filter) => (
+                  {STAFF_TYPE_FILTERS.map((filter) => (
                     <button
                       key={filter.value}
                       type="button"
@@ -745,246 +443,53 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
                   </div>
                 )}
 
-                {searchScope === 'staff' && query && (
-                  <div className="space-y-3">
-                    {didYouMean && (
-                      <button type="button" onClick={() => setQuery(didYouMean)} className="flex items-center gap-2 text-sm text-[#CCC] hover:text-white">
-                        <Sparkles className="w-4 h-4 text-[#A86060]" aria-hidden="true" />
-                        {t('components.headerSearch.didYouMean', 'Did you mean')} <span className="font-semibold">{didYouMean}</span>?
-                      </button>
-                    )}
-
-                    {/* Navigation / Pages results */}
-                    {filteredNavResults.length > 0 && (
-                      <div className="mb-4">
-                        <h4 className="text-xs font-medium text-[#888] uppercase tracking-wider mb-2">{t('components.headerSearch.pagesAndTools', 'Pages & Tools')}</h4>
-                        <ul className="space-y-1">
-                          {filteredNavResults.slice(0, 5).map((nav) => (
-                            <li key={nav.route}>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  saveRecentSearch(query)
-                                  navigate(nav.route)
-                                  setIsExpanded(false)
-                                }}
-                                className="w-full text-left px-3 py-2 bg-[#2A2A28] hover:bg-[#333] rounded-lg"
-                              >
-                                <p className="text-[#F5F5F0] font-medium">{nav.title}</p>
-                                <p className="text-xs text-[#999]">{t('components.headerSearch.resultTypePage', 'Page')} &bull; {nav.description}</p>
-                              </button>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-
-                    {/* Data results */}
-                    {isStaffSearching ? (
-                      <p className="text-sm text-[#999]">{t('components.headerSearch.searchingPatronsItemsOrdersAnd')}</p>
-                    ) : filteredStaffResults.length > 0 ? (
-                      <ul className="space-y-2">
-                        {filteredStaffResults.slice(0, 20).map((result) => (
-                          <li key={result.id}>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                saveRecentSearch(query)
-                                navigate(result.route)
-                                setIsExpanded(false)
-                              }}
-                              className="w-full text-left px-3 py-2 bg-[#2A2A28] hover:bg-[#333] rounded-lg"
-                            >
-                              <p className="text-[#F5F5F0] font-medium">{result.title}</p>
-                              <p className="text-xs text-[#999]">{t(`components.headerSearch.typeLabel.${result.type}`, typeLabels[result.type])} • {result.subtitle}</p>
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : filteredNavResults.length === 0 ? (
-                      <p className="text-sm text-[#999]">{t('components.headerSearch.noResultsYetTryBarcode')}</p>
-                    ) : null}
-                  </div>
+                {searchScope === 'catalog' && (
+                  <CatalogSearchPanel
+                    query={query}
+                    facetFilter={catalogFacetFilter}
+                    setFacetFilter={setCatalogFacetFilter}
+                    onClose={handleClose}
+                    onClearQuery={handleClear}
+                    onConsumeQuery={handleConsumeQuery}
+                    saveRecentSearch={saveRecentSearch}
+                    onComboboxStateChange={setComboboxState}
+                    onAnnouncementChange={setSuggestionAnnouncement}
+                    registerKeyHandler={registerKeyHandler}
+                    registerSubmitHandler={registerSubmitHandler}
+                  />
                 )}
 
-                {searchScope === 'catalog' && query && (
-                  <div className="space-y-3">
-                    {/* Facet filter pills */}
-                    <div className="flex gap-2 flex-wrap">
-                      {[
-                        { value: null, label: 'All' },
-                        { value: 'book', label: 'Books' },
-                        { value: 'ebook', label: 'eBooks' },
-                        { value: 'audiobook', label: 'Audiobooks' },
-                        { value: 'dvd', label: 'DVDs' },
-                        { value: 'cd', label: 'CDs' },
-                        { value: 'magazine', label: 'Magazines' },
-                        { value: 'game', label: 'Games' },
-                        { value: 'kit', label: 'Kits' },
-                        { value: 'equipment', label: 'Equipment' },
-                      ].map((facet) => (
-                        <button
-                          key={facet.value ?? 'all'}
-                          type="button"
-                          onClick={() => setCatalogFacetFilter(facet.value)}
-                          className={clsx(
-                            'px-2.5 py-1 rounded-lg text-xs flex items-center gap-1',
-                            catalogFacetFilter === facet.value
-                              ? 'bg-[#A86060] text-white'
-                              : 'bg-[#2A2A28] text-[#AAA] hover:bg-[#333]'
-                          )}
-                        >
-                          <Filter aria-hidden="true" className="w-3 h-3" />
-                          {t(`components.headerSearch.facet.${facet.label.toLowerCase()}`, facet.label)}
-                        </button>
-                      ))}
-                    </div>
-
-                    {/* Search suggestions from trigram similarity */}
-                    {catalogSuggestions.length > 0 && (
-                      <ul
-                        id={listboxId}
-                        className="space-y-1"
-                        role="listbox"
-                        aria-label={t('aria.headerSearch.searchSuggestions')}
-                      >
-                        {catalogSuggestions.map((suggestion, idx) => (
-                          <li
-                            key={suggestion.id ?? `sug-${idx}`}
-                            id={optionId(idx)}
-                            role="option"
-                            aria-selected={activeOptionIndex === idx}
-                          >
-                            <button
-                              type="button"
-                              onClick={() => handleSuggestionClick(suggestion)}
-                              tabIndex={-1}
-                              className={clsx(
-                                'w-full text-left px-3 py-2 rounded-lg flex items-center gap-3 transition-colors',
-                                activeOptionIndex === idx
-                                  ? 'bg-[#333] ring-2 ring-[#A86060]'
-                                  : 'bg-[#2A2A28] hover:bg-[#333]'
-                              )}
-                            >
-                              {suggestion.suggestion_type === 'author' ? (
-                                <User aria-hidden="true" className="w-4 h-4 text-[#A86060] shrink-0" />
-                              ) : (
-                                <BookOpen aria-hidden="true" className="w-4 h-4 text-[#888] shrink-0" />
-                              )}
-                              <div className="flex-1 min-w-0">
-                                <p className="text-[#F5F5F0] font-medium truncate" title={suggestion.title ?? ''}>{suggestion.title}</p>
-                                {suggestion.suggestion_type === 'title' && suggestion.author && (
-                                  <p className="text-xs text-[#888] truncate" title={suggestion.author ?? ''}>{suggestion.author}</p>
-                                )}
-                                {suggestion.suggestion_type === 'author' && suggestion.book_count && (
-                                  <p className="text-xs text-[#888]">{suggestion.book_count} {t('components.headerSearch.itemsLabel', 'items')}</p>
-                                )}
-                              </div>
-                              {suggestion.item_type && (
-                                <span className="text-xs uppercase tracking-wider text-[#666] shrink-0">
-                                  {suggestion.item_type}
-                                </span>
-                              )}
-                              {suggestion.is_available && (
-                                <span className="w-2 h-2 rounded-full bg-status-success-400 shrink-0" title={t('components.headerSearch.availableTitle', 'Available')} />
-                              )}
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-
-                    {/* Full search action button */}
-                    <button
-                      onClick={() => handleSubmit()}
-                      className="w-full flex items-center gap-3 px-4 py-3 bg-[#2A2A28] rounded-lg text-[#E2E2DE] hover:bg-[#333] transition-colors"
-                    >
-                      <Search aria-hidden="true" className="w-5 h-5" />
-                      <span>
-                        {t('components.headerSearch.searchCatalogFor', 'Search catalog for')} &ldquo;{query}&rdquo;
-                        {catalogFacetFilter && <span className="text-[#A86060] ml-1">{t('components.headerSearch.in', 'in')} {catalogFacetFilter}s</span>}
-                      </span>
-                    </button>
-
-                    {isFetchingSuggestions && (
-                      <p className="text-xs text-[#888]">{t('components.headerSearch.loadingSuggestions', 'Loading suggestions...')}</p>
-                    )}
-                  </div>
+                {searchScope === 'site' && (
+                  <SiteSearchPanel
+                    query={query}
+                    onClose={handleClose}
+                    onClearQuery={handleClear}
+                    onConsumeQuery={handleConsumeQuery}
+                    saveRecentSearch={saveRecentSearch}
+                    registerKeyHandler={registerKeyHandler}
+                    registerSubmitHandler={registerSubmitHandler}
+                  />
                 )}
 
-                {searchScope === 'site' && query && (
-                  <div className="space-y-3">
-                    {siteSuggestions.length > 0 && (
-                      <ul className="space-y-1" aria-label={t('aria.headerSearch.siteSearchResults', 'Site search results')}>
-                        {siteSuggestions.map((result) => (
-                          <li key={`${result.entity_type}-${result.id}`}>
-                            <button
-                              type="button"
-                              onClick={() => handleSiteSuggestionClick(result)}
-                              className="w-full text-left px-3 py-2 rounded-lg flex items-start gap-3 bg-[#2A2A28] hover:bg-[#333] transition-colors"
-                            >
-                              <BookOpen aria-hidden="true" className="w-4 h-4 text-[#888] shrink-0 mt-0.5" />
-                              <div className="flex-1 min-w-0">
-                                <p className="text-[#F5F5F0] font-medium truncate" title={result.title}>{result.title}</p>
-                                {result.snippet && (
-                                  <p className="text-xs text-[#888] truncate" title={result.snippet}>{result.snippet}</p>
-                                )}
-                              </div>
-                              <span className="text-xs uppercase tracking-wider text-[#666] shrink-0">
-                                {t(
-                                  `components.headerSearch.siteType.${result.entity_type}`,
-                                  ({
-                                    catalog: 'Catalog',
-                                    ebook: 'Ebook',
-                                    event: 'Event',
-                                    page: 'Page',
-                                    announcement: 'Announcement',
-                                    indie_author: 'Indie author',
-                                  } as Record<string, string>)[result.entity_type] ?? result.entity_type
-                                )}
-                              </span>
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-
-                    {!isFetchingSiteSuggestions && siteSuggestions.length === 0 && query.trim().length >= 2 && (
-                      <p className="text-xs text-[#888]">
-                        {t('components.headerSearch.siteNoLiveResults', 'No quick matches. Press Enter to run a full search.')}
-                      </p>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={() => handleSubmit()}
-                      className="w-full flex items-center gap-3 px-4 py-3 bg-[#2A2A28] rounded-lg text-[#E2E2DE] hover:bg-[#333] transition-colors"
-                    >
-                      <Search aria-hidden="true" className="w-5 h-5" />
-                      <span>
-                        {siteSuggestions.length > 0
-                          ? t('components.headerSearch.seeAllSiteResultsFor', 'See all results for')
-                          : t('components.headerSearch.searchSiteFor', 'Search site for')}
-                        {' '}&ldquo;{query}&rdquo;
-                      </span>
-                    </button>
-
-                    {isFetchingSiteSuggestions && (
-                      <p className="text-xs text-[#888]">{t('components.headerSearch.loadingSuggestions', 'Loading suggestions...')}</p>
-                    )}
-                  </div>
+                {searchScope === 'staff' && (
+                  <StaffSearchPanel
+                    query={query}
+                    setQuery={setQuery}
+                    isStaffUser={isStaffUser}
+                    staffFilter={staffFilter}
+                    onClose={handleClose}
+                    onClearQuery={handleClear}
+                    onConsumeQuery={handleConsumeQuery}
+                    saveRecentSearch={saveRecentSearch}
+                    registerKeyHandler={registerKeyHandler}
+                    registerSubmitHandler={registerSubmitHandler}
+                  />
                 )}
 
                 {!query && recentSearches.length === 0 && (
                   <div className="text-center text-[#888] mt-8">
                     <Search aria-hidden="true" className="w-12 h-12 mx-auto mb-3 opacity-30" />
-                    <p className="text-sm">
-                      {searchScope === 'staff'
-                        ? t('components.headerSearch.staffEmptyState', 'Find anything in under 5 seconds.')
-                        : searchScope === 'site'
-                          ? t('components.headerSearch.siteEmptyState', 'Search the catalog, events, pages, and announcements.')
-                          : t('catalog.searchPlaceholder')}
-                    </p>
+                    <p className="text-sm">{emptyStatePlaceholder()}</p>
                     {speechSupported && <p className="text-xs mt-2 text-[#888]">{t('components.headerSearch.tipTapTheMicrophoneTo')}</p>}
                   </div>
                 )}
