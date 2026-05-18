@@ -53,6 +53,7 @@ export default function CollectionHubPage() {
       icon={<Library className="w-7 h-7 text-lsc-rose" />}
       categories={categories}
       beforeGrid={<UnifiedCollectionSearch />}
+      favorites={{ hubSlug: "collection-hub" }}
       persistExpansion
       showStatChips
       hubSlug="collection-hub"

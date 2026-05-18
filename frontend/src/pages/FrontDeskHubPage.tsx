@@ -49,6 +49,7 @@ export default function FrontDeskHubPage() {
       categories={categories}
       searchPlaceholder={t("frontDeskHub.searchPlaceholder")}
       itemNoun={{ singular: t("frontDeskHub.itemNounSingular"), plural: t("frontDeskHub.itemNounPlural") }}
+      favorites={{ hubSlug: "front-desk-hub" }}
       persistExpansion
       showStatChips
       hubSlug="front-desk-hub"
