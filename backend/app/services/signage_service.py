@@ -477,12 +477,51 @@ class SignageScheduleService:
     async def get_active_content_for_display(
         self, display_id: int
     ) -> Optional[SignageContent]:
-        """Get the currently active content for a display."""
-        now = datetime.now()
+        """Get the currently active content for a display.
 
-        # Get all active schedules for this display
+        Resolution order:
+        1. Active emergency message scoped to this display or all displays
+           wins over any scheduled content. Returned as a transient
+           SignageContent (not persisted) so callers see one shape.
+        2. Otherwise, the highest-priority active schedule whose linked
+           content is approved.
+        """
+        # 1. Emergency override has top priority. Predicate matches
+        # SignageEmergencyService.get_active_emergency_messages.
+        emergency_stmt = (
+            select(SignageEmergencyMessage)
+            .where(
+                and_(
+                    SignageEmergencyMessage.is_active == True,
+                    or_(
+                        SignageEmergencyMessage.display_id == display_id,
+                        SignageEmergencyMessage.applies_to_all_displays == True,
+                    ),
+                )
+            )
+            .order_by(SignageEmergencyMessage.activated_at.desc())
+            .limit(1)
+        )
+        emergency_result = await self.db.execute(emergency_stmt)
+        emergency = emergency_result.scalars().first()
+
+        if emergency:
+            # Transient SignageContent shaped for the current-content endpoint.
+            # Not added to the session, never flushed.
+            return SignageContent(
+                id=emergency.id,
+                title=emergency.message_title,
+                html_content=emergency.message_content,
+                content_type=SignageContentType.emergency.value,
+                display_duration_seconds=60,
+                approval_status=SignageApprovalStatus.approved.value,
+            )
+
+        # 2. Schedules: only return content that is approved.
+        now = datetime.now()
         stmt = (
-            select(SignageSchedule)
+            select(SignageContent)
+            .join(SignageSchedule, SignageSchedule.content_id == SignageContent.id)
             .where(
                 and_(
                     SignageSchedule.display_id == display_id,
@@ -492,6 +531,8 @@ class SignageScheduleService:
                         SignageSchedule.end_datetime == None,
                         SignageSchedule.end_datetime >= now,
                     ),
+                    SignageContent.approval_status
+                    == SignageApprovalStatus.approved.value,
                 )
             )
             .order_by(SignageSchedule.display_priority.asc())
@@ -499,12 +540,7 @@ class SignageScheduleService:
         )
 
         result = await self.db.execute(stmt)
-        schedule = result.scalars().first()
-
-        if schedule:
-            return await self.db.get(SignageContent, schedule.content_id)
-
-        return None
+        return result.scalars().first()
 
     async def list_schedules_for_display(
         self, display_id: int, is_active: Optional[bool] = None
