@@ -21,26 +21,26 @@ export default function ReadyToTrySection(): React.ReactElement {
           "Come to the library and ask any staff member. We'll show you around.",
         )}
       </p>
-      <div className="flex flex-col sm:flex-row gap-4 justify-center">
+      <div className="flex flex-col items-center gap-3">
         <Link
-          to="/digital"
+          to="/branches"
           className={clsx(
             'inline-flex items-center justify-center px-6 py-3 bg-lsc-rose text-lsc-white rounded-xl font-semibold hover:bg-lsc-rose/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2',
             MAGNETIC_HOVER,
           )}
         >
-          {t('aITools.allDigitalResources', 'All Digital Resources')}
+          {t('aITools.comeInAndTry', 'Come in and try it')}
           <ArrowRight aria-hidden="true" className="w-5 h-5 ml-2" />
         </Link>
-        <Link
-          to="/contact"
-          className={clsx(
-            'inline-flex items-center justify-center px-6 py-3 bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-rose dark:text-lsc-rose-light rounded-xl font-semibold hover:bg-lsc-cream/80 dark:hover:bg-lsc-dark/50 border border-lsc-rose focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2',
-            MAGNETIC_HOVER,
-          )}
-        >
-          {t('aITools.getInTouch', 'Get in Touch')}
-        </Link>
+        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+          {t('aITools.orExploreDigital', 'Or explore our')}{' '}
+          <Link
+            to="/digital"
+            className="font-medium text-lsc-rose dark:text-lsc-rose-light hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2 rounded"
+          >
+            {t('aITools.allDigitalResources', 'all digital resources')}
+          </Link>
+        </p>
       </div>
     </section>
   )

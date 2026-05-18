@@ -5604,7 +5604,12 @@
     "fromElmdaleSGardeningClub": "From Elmdale's gardening club",
     "preferAHuman": "Prefer a Human?",
     "preferAHumanBody": "Have questions about AI tools? Our reference staff can help — reach out and we'll connect you with someone who can walk you through it.",
-    "contactUs": "Contact us"
+    "contactUs": "Contact us",
+    "readyHeading": "Ready to Try It?",
+    "readyBody": "Come to the library and ask any staff member. We'll show you around.",
+    "comeInAndTry": "Come in and try it",
+    "orExploreDigital": "Or explore our",
+    "allDigitalResources": "all digital resources"
   },
   "acquisitionFunds": {
     "failedToCreateFund": "Failed to create fund",
