@@ -90,6 +90,10 @@ class OrganizationFeatures(Base, TimestampMixin):
     reading_programs_booklist_enabled = Column(Boolean, nullable=False, default=False)
     reading_programs_paper_log_enabled = Column(Boolean, nullable=False, default=False)
 
+    # Printable + emailable post-checkout slip toolbar at the staff
+    # circulation desk. Default ON: fundamental library workflow.
+    circulation_print_slip_enabled = Column(Boolean, nullable=False, default=True)
+
     # Array Configurations (stored as JSONB arrays)
     enabled_focus_modes = Column(JSONB, nullable=False, default=list)
     enabled_themes = Column(JSONB, nullable=False, default=list)

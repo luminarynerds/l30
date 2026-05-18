@@ -40,6 +40,7 @@ export interface OrganizationFeatures {
   reading_goals_enabled: boolean
   shelf_data_export_enabled: boolean
   saved_searches_enabled: boolean
+  circulation_print_slip_enabled: boolean
   // Array configurations
   enabled_focus_modes: string[]
   enabled_themes: string[]
@@ -73,6 +74,7 @@ export interface OrganizationFeaturesUpdate {
   reading_goals_enabled?: boolean
   shelf_data_export_enabled?: boolean
   saved_searches_enabled?: boolean
+  circulation_print_slip_enabled?: boolean
   // Array configurations
   enabled_focus_modes?: string[]
   enabled_themes?: string[]

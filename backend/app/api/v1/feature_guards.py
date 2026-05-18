@@ -210,6 +210,10 @@ require_saved_searches_enabled = _make_feature_guard(
     "saved_searches_enabled", "Saved catalog searches"
 )
 
+require_circulation_print_slip_enabled = _make_feature_guard(
+    "circulation_print_slip_enabled", "Printable checkout slip"
+)
+
 require_migration_enabled = _make_feature_guard(
     "migration_enabled", "Migration"
 )

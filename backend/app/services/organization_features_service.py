@@ -154,6 +154,7 @@ class OrganizationFeaturesService:
             reading_goals_enabled=False,
             reading_shelf_enabled=True,
             shelf_data_export_enabled=True,
+            circulation_print_slip_enabled=True,
             enabled_focus_modes=["pomodoro", "zen", "timed"],
             enabled_themes=["light", "dark", "high-contrast"],
             enabled_fonts=["default", "dyslexia-friendly", "large"],
