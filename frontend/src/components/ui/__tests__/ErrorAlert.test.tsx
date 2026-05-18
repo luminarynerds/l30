@@ -2,7 +2,8 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { describe, it, expect, vi } from 'vitest'
+import { beforeAll, describe, it, expect, vi } from 'vitest'
+import { loadLanguage } from '@/i18n/translations'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
@@ -33,6 +34,14 @@ function renderAlert(props: Partial<React.ComponentProps<typeof ErrorAlert>> = {
     </MemoryRouter>
   )
 }
+
+
+// Preload English translations. vitest setup.ts does not preload i18n,
+// and t() returns raw dotted-path keys when no language is loaded,
+// breaking assertions that match resolved English strings.
+beforeAll(async () => {
+  await loadLanguage('en')
+})
 
 describe('ErrorAlert contact support', () => {
   it('opens the escalation modal with error context when clicked', async () => {

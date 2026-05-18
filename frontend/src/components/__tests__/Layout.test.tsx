@@ -13,7 +13,7 @@
  * - Bottom navigation
  */
 
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeAll, beforeEach } from 'vitest'
 import { render } from "@testing-library/react"
 import { screen, within } from "@testing-library/react"
 import { axe } from 'jest-axe'
@@ -136,8 +136,16 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
 
 import React from 'react'
 import { t } from '@/i18n'
+import { loadLanguage } from '@/i18n/translations'
 
 describe('Layout Component', () => {
+  // Preload English translations. vitest setup.ts does not preload i18n,
+  // and t() returns raw dotted-path keys (e.g. aria.__tests__.mobileNavigation)
+  // when no language is loaded — breaking getByRole({ name: 'Mobile navigation' }).
+  beforeAll(async () => {
+    await loadLanguage('en')
+  })
+
   beforeEach(() => {
     // Reset window size
     Object.defineProperty(window, 'innerWidth', {
