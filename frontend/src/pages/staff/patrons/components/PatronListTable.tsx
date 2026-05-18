@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useRef } from "react"
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react"
  
 import { useVirtualizer } from "@tanstack/react-virtual"
 import {
@@ -109,6 +109,66 @@ export function PatronListTable({
   const allPatronIds = filteredPatrons.map((p) => p.id)
   const pagePatronIds = filteredPatrons.slice(0, 10).map((p) => p.id)
 
+  // Roving tabindex: only one row's select button is in the tab order at a time.
+  // Arrow keys move within the list; Tab leaves the list. This avoids forcing
+  // keyboard users to tab through every row before reaching the detail pane.
+  const [activeIndex, setActiveIndex] = useState(0)
+
+  // Clamp activeIndex when the filtered list shrinks.
+  useEffect(() => {
+    if (activeIndex > 0 && activeIndex >= filteredPatrons.length) {
+      setActiveIndex(Math.max(0, filteredPatrons.length - 1))
+    }
+  }, [filteredPatrons.length, activeIndex])
+
+  const focusRow = useCallback((index: number) => {
+    const container = patronListRef.current
+    if (!container) return
+    const target = container.querySelector<HTMLButtonElement>(
+      `[data-patron-row="${index}"]`
+    )
+    if (target) target.focus()
+  }, [])
+
+  const handleListKeyDown = useCallback(
+    (e: KeyboardEvent<HTMLDivElement>) => {
+      if (filteredPatrons.length === 0) return
+      const last = filteredPatrons.length - 1
+      let next = activeIndex
+      switch (e.key) {
+        case "ArrowDown":
+          next = Math.min(last, activeIndex + 1)
+          break
+        case "ArrowUp":
+          next = Math.max(0, activeIndex - 1)
+          break
+        case "Home":
+          next = 0
+          break
+        case "End":
+          next = last
+          break
+        default:
+          return
+      }
+      e.preventDefault()
+      if (next === activeIndex) {
+        // Re-focus the current row (covers focus loss after re-render).
+        focusRow(next)
+        return
+      }
+      setActiveIndex(next)
+      // For the virtualized branch, scroll the target into the rendered window
+      // before focusing. The DOM node may not exist yet, so retry on the next
+      // frame after the virtualizer renders it.
+      if (shouldVirtualizePatrons) {
+        patronVirtualizer.scrollToIndex(next, { align: "auto" })
+      }
+      requestAnimationFrame(() => focusRow(next))
+    },
+    [activeIndex, filteredPatrons.length, focusRow, patronVirtualizer, shouldVirtualizePatrons]
+  )
+
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
       <div className="p-4 border-b border-lsc-border dark:border-earth-700">
@@ -174,21 +234,34 @@ export function PatronListTable({
         {onSortChange && (
           <div className="mt-3 flex items-center gap-1 flex-wrap">
             <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mr-1">{t('patronListTable.sort.label')}</span>
-            {SORT_OPTIONS.map(({ field, label }) => (
-              <button
-                key={field}
-                onClick={() => onSortChange(field)}
-                className={`flex items-center gap-1 px-2.5 py-1 text-xs rounded-lg transition-colors ${
-                  sortBy === field
-                    ? "bg-lsc-rose/10 dark:bg-lsc-rose/20 text-lsc-rose dark:text-lsc-rose-light font-medium"
-                    : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
-                }`}
-                aria-label={t('patronListTable.sort.ariaLabel', { label, direction: sortBy === field ? (sortDirection === "asc" ? t('patronListTable.sort.ascending') : t('patronListTable.sort.descending')) : '' })}
-              >
-                {label}
-                <SortIcon field={field} {...(sortBy ? { activeField: sortBy } : {})} {...(sortDirection ? { direction: sortDirection } : {})} />
-              </button>
-            ))}
+            {SORT_OPTIONS.map(({ field, label }) => {
+              const isActive = sortBy === field
+              const directionLabel = isActive
+                ? sortDirection === "asc"
+                  ? t('patronListTable.sort.ascending')
+                  : t('patronListTable.sort.descending')
+                : ''
+              return (
+                <button
+                  key={field}
+                  onClick={() => onSortChange(field)}
+                  className={`flex items-center gap-1 px-2.5 py-1 text-xs rounded-lg transition-colors ${
+                    isActive
+                      ? "bg-lsc-rose/10 dark:bg-lsc-rose/20 text-lsc-rose dark:text-lsc-rose-light font-medium"
+                      : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
+                  }`}
+                  aria-pressed={isActive}
+                  aria-label={
+                    isActive
+                      ? t('patronListTable.sort.ariaLabelActive', { label, direction: directionLabel })
+                      : t('patronListTable.sort.ariaLabelInactive', { label })
+                  }
+                >
+                  {label}
+                  <SortIcon field={field} {...(sortBy ? { activeField: sortBy } : {})} {...(sortDirection ? { direction: sortDirection } : {})} />
+                </button>
+              )
+            })}
           </div>
         )}
       </div>
@@ -214,7 +287,13 @@ export function PatronListTable({
         </div>
       ) : shouldVirtualizePatrons ? (
         /* Virtualized patron list for large datasets */
-        <div ref={patronListRef} className="h-[400px] overflow-auto" role="list" aria-label={t('patronListTable.patronList')}>
+        <div
+          ref={patronListRef}
+          className="h-[400px] overflow-auto"
+          role="list"
+          aria-label={t('patronListTable.patronList')}
+          onKeyDown={handleListKeyDown}
+        >
           <div
             style={{
               height: `${patronVirtualizer.getTotalSize()}px`,
@@ -274,6 +353,11 @@ export function PatronListTable({
                     className="flex-1 flex items-center gap-3 min-w-0"
                     disabled={isBulkMode}
                     aria-label={`Select patron ${patron.first_name} ${patron.last_name}`}
+                    data-patron-row={index}
+                    tabIndex={index === activeIndex ? 0 : -1}
+                    onFocus={() => {
+                      if (index !== activeIndex) setActiveIndex(index)
+                    }}
                   >
                     <div
                       className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${
@@ -327,10 +411,17 @@ export function PatronListTable({
         </div>
       ) : (
         /* Standard patron list for small datasets */
-        <div className="divide-y divide-lsc-border dark:divide-earth-700">
+        <div
+          ref={patronListRef}
+          className="divide-y divide-lsc-border dark:divide-earth-700"
+          role="list"
+          aria-label={t('patronListTable.patronList')}
+          onKeyDown={handleListKeyDown}
+        >
           {filteredPatrons.map((patron, index) => (
             <div
               key={patron.id}
+              role="listitem"
               className={`w-full flex items-center gap-3 p-4 text-left transition-colors ${
                 selectedPatron?.id === patron.id
                   ? "bg-lsc-cream dark:bg-lsc-brown/30"
@@ -366,6 +457,11 @@ export function PatronListTable({
                 className="flex-1 flex items-center gap-3 min-w-0"
                 disabled={isBulkMode}
                 aria-label={`Select patron ${patron.first_name} ${patron.last_name}`}
+                data-patron-row={index}
+                tabIndex={index === activeIndex ? 0 : -1}
+                onFocus={() => {
+                  if (index !== activeIndex) setActiveIndex(index)
+                }}
               >
                 <div
                   className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${
