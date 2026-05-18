@@ -2,12 +2,14 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect, useCallback, useRef } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { AdminShell } from '../components/shells/AdminShell'
 import { useBulkSelection, type BulkAction, SendNotificationModal } from "../components/staff"
+import BulkMessageModal from "../components/staff/BulkMessageModal"
+import type { BulkOperationResult } from "../components/staff"
 import { PatronStatisticsDashboard, PatronFinesTab, PatronHistoryTab } from "../components/staff/patrons"
 import { CardScanModal } from "../components/staff/patrons/CardScanModal"
 import AddPatronModal from "../components/staff/AddPatronModal"
@@ -60,6 +62,13 @@ export default function StaffPatronsPage(): React.ReactElement {
 
   // Send notification modal state
   const [isNotificationModalOpen, setIsNotificationModalOpen] = useState(false)
+
+  // Bulk message modal state. The modal-driven action awaits a promise that
+  // resolves when the modal's Send button fires its API call -- mirrors the
+  // promise-resolver pattern in BulkPatronOperations.tsx for waive-fines.
+  const [isBulkMessageOpen, setIsBulkMessageOpen] = useState(false)
+  const [bulkMessageIds, setBulkMessageIds] = useState<number[]>([])
+  const bulkMessageResolverRef = useRef<((result: BulkOperationResult) => void) | null>(null)
 
   // Detail tabs
   const [activeTab, setActiveTab] = useState<"profile" | "checkouts" | "holds" | "fines" | "history" | "communication">(
@@ -152,7 +161,7 @@ export default function StaffPatronsPage(): React.ReactElement {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, selectedPatron?.id, activeTab, activityPage, activityTypeFilter])
 
-  const { handleBulkBlock, handleBulkUnblock, handleBulkWaiveFines, handleBulkExport } = useBulkOperations({
+  const { handleBulkBlock, handleBulkUnblock, handleBulkWaiveFines, handleBulkExport, handleBulkMessage } = useBulkOperations({
     token,
     onOperationComplete: () => {
       handleSearch({ preventDefault: () => {} } as React.FormEvent)
@@ -288,7 +297,26 @@ export default function StaffPatronsPage(): React.ReactElement {
       variant: "default",
       onExecute: async (ids: number[]) => await handleBulkExport(ids),
     },
+    {
+      id: "message",
+      label: t('staffPatrons.bulk.messageSelected'),
+      variant: "default",
+      onExecute: (ids: number[]) => new Promise<BulkOperationResult>((resolve) => {
+        setBulkMessageIds(ids)
+        bulkMessageResolverRef.current = resolve
+        setIsBulkMessageOpen(true)
+      }),
+    },
   ]
+
+  const closeBulkMessage = (result?: BulkOperationResult) => {
+    setIsBulkMessageOpen(false)
+    if (bulkMessageResolverRef.current) {
+      bulkMessageResolverRef.current(result ?? { success: true, successCount: 0, failureCount: 0, message: "Cancelled" })
+      bulkMessageResolverRef.current = null
+    }
+    setBulkMessageIds([])
+  }
 
   const handleAlertClick = (filter: "none" | "overdue" | "fines" | "inactive") => {
     setActiveAlertFilter(filter)
@@ -686,6 +714,30 @@ export default function StaffPatronsPage(): React.ReactElement {
             subject: data.subject || data.message.substring(0, 100),
             body: data.message,
           })
+        }}
+      />
+
+      <BulkMessageModal
+        isOpen={isBulkMessageOpen}
+        onClose={() => closeBulkMessage()}
+        recipientCount={bulkMessageIds.length}
+        onSend={async ({ subject, body, channels }) => {
+          const response = await handleBulkMessage({
+            patron_ids: bulkMessageIds,
+            subject,
+            body,
+            channels,
+          })
+          if (bulkMessageResolverRef.current) {
+            bulkMessageResolverRef.current({
+              success: response.failed === 0,
+              successCount: response.sent,
+              failureCount: response.failed + response.capped,
+              message: `${response.sent} sent, ${response.capped} capped, ${response.failed} failed`,
+            })
+            bulkMessageResolverRef.current = null
+          }
+          return response
         }}
       />
       </div>
