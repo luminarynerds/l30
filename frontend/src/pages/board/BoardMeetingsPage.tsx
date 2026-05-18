@@ -4,7 +4,7 @@
  */
 import * as Sentry from "@/lib/sentry-lazy"
 import { useEffect, useRef, useState, useCallback, useSyncExternalStore } from "react";
-import { Calendar, ListChecks, MapPin, Video, Clock, Search, X, XCircle, Filter, Rss } from "lucide-react";
+import { Calendar, ListChecks, MapPin, Video, Clock, Search, X, XCircle, Filter, Rss, FileText, MessageSquare } from "lucide-react";
 import api from "../../api/api";
 import { searchMeetings } from "../../api/board-api";
 import type { MeetingSearchParams } from "../../api/board-api";
@@ -31,7 +31,13 @@ interface BoardMeeting {
   virtual_meeting_url?: string;
   is_cancelled: boolean;
   agenda_preview?: AgendaPreviewItem[];
+  minutes_approved?: boolean | null;
+  public_comment_instructions?: string | null;
+  public_comment_enabled?: boolean;
 }
+
+const DEFAULT_PUBLIC_COMMENT_INSTRUCTIONS =
+  "Three minutes per speaker. Sign in at the door, or submit written comment to the board clerk before the meeting.";
 
 type MeetingListResponse =
   | BoardMeeting[]
@@ -287,7 +293,45 @@ export default function BoardMeetingsPage() {
             </ul>
           </div>
         )}
-        <a href={"/board/meetings/" + meeting.id} aria-label={`View details for ${meeting.title}`} className="inline-block mt-2 px-4 py-2 border border-lsc-border dark:border-earth-700 rounded text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown">View Details</a>
+        {(meeting.public_comment_enabled ?? true) && (
+          <div className="mt-3 flex items-start gap-2">
+            <MessageSquare className="h-4 w-4 mt-0.5 text-lsc-dark/70 dark:text-lsc-cream/70 shrink-0" aria-hidden="true" />
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/90">
+              <span className="font-medium text-lsc-dark dark:text-lsc-cream">How to comment:</span>{" "}
+              {meeting.public_comment_instructions || DEFAULT_PUBLIC_COMMENT_INSTRUCTIONS}
+            </p>
+          </div>
+        )}
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          {/* Minutes artifact badge.
+              true   -> approved; link to detail page where minutes content surfaces
+              false  -> past meeting awaiting board approval; disabled with tooltip
+              null   -> upcoming; render nothing
+              Recording/agenda-packet badges intentionally omitted: API does not
+              expose recording_url, agenda_packet_url, or agenda_published_at
+              on the list endpoint in current production data. */}
+          {meeting.minutes_approved === true && (
+            <a
+              href={"/board/meetings/" + meeting.id}
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium bg-sage-50 dark:bg-sage-900/20 text-sage-800 dark:text-sage-200 border border-sage-200 dark:border-sage-700 hover:bg-sage-100 dark:hover:bg-sage-900/40"
+              aria-label={`View minutes for ${meeting.title}`}
+            >
+              <FileText className="h-3 w-3" aria-hidden="true" />
+              View Minutes
+            </a>
+          )}
+          {meeting.minutes_approved === false && (
+            <span
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium bg-lsc-cream/60 dark:bg-earth-700/40 text-lsc-dark/60 dark:text-lsc-cream/60 border border-lsc-border/60 dark:border-earth-700/60 cursor-not-allowed"
+              title="Minutes pending board approval"
+              aria-label="Minutes pending board approval"
+            >
+              <FileText className="h-3 w-3" aria-hidden="true" />
+              Minutes pending approval
+            </span>
+          )}
+          <a href={"/board/meetings/" + meeting.id} aria-label={`View details for ${meeting.title}`} className="inline-block px-4 py-2 border border-lsc-border dark:border-earth-700 rounded text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown">View Details</a>
+        </div>
       </div>
     </div>
   );
@@ -417,16 +461,13 @@ export default function BoardMeetingsPage() {
             />
           </div>
 
-          {/* Has recording */}
-          <label className="flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream cursor-pointer self-end pb-2">
-            <input
-              type="checkbox"
-              checked={hasRecording}
-              onChange={(e) => setHasRecording(e.target.checked)}
-              className="rounded border-lsc-border accent-lsc-brown h-4 w-4"
-            />
-            Has Recording
-          </label>
+          {/* "Has Recording" filter hidden: no meeting in current production
+              data exposes a recording_url, so the affordance promises something
+              that never delivers. Re-enable here once recording URLs are
+              surfaced on the list endpoint and rendered as artifact badges on
+              MeetingCard above. State (`hasRecording`/`setHasRecording`) is
+              retained so the search effect still honors `?has_recording=true`
+              via URL if it ever returns. */}
 
           {/* Clear filters */}
           {isSearchActive && (
@@ -529,8 +570,9 @@ export default function BoardMeetingsPage() {
       <div className="mt-12 bg-lsc-cream dark:bg-earth-800 rounded-xl p-6">
         <h2 className="font-serif text-lg font-semibold mb-4 text-lsc-dark dark:text-lsc-cream">Meeting Information</h2>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/90 mb-2">
-          Regular board meetings are held on the second Monday of each month at
-          6:00 PM at the {branding.library_name}.
+          Regular board meetings are typically held on the third Wednesday of
+          each month at the {branding.library_name}. See the schedule above for
+          exact dates, times, and any cancellations or special meetings.
         </p>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/90">
           Meeting agendas are posted 72 hours before each meeting. Meeting
