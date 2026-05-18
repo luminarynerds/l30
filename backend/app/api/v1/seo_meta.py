@@ -14,12 +14,14 @@ from typing import Optional
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
 from ...core.config import get_settings
 from ...services.metislib_client import get_metislib_client
 from ...services.metislib_errors import MetisLibError
+from ...models.board import BoardMeeting
 
 logger = logging.getLogger(__name__)
 
@@ -142,3 +144,17 @@ async def seo_ebook_detail(ebook_id: int, db: AsyncSession = Depends(get_db)):
             pass
 
     return HTMLResponse(await _get_index_html())
+
+
+@router.get("/seo/board/meetings/{meeting_id}", response_class=HTMLResponse)
+async def seo_board_meeting_detail(meeting_id: int, db: AsyncSession = Depends(get_db)):
+    """Return index.html with board-meeting-specific meta tags for crawlers."""
+    stmt = select(BoardMeeting).where(BoardMeeting.id == meeting_id)
+    result = await db.execute(stmt)
+    meeting = result.scalar_one_or_none()
+    if meeting is None:
+        return HTMLResponse(await _get_index_html(), status_code=404)
+
+    title = f"{meeting.title} — Board meeting — l/30"
+    description = meeting.description or f"L/30 board meeting on {meeting.scheduled_date.strftime('%B %d, %Y')}"
+    return HTMLResponse(await _inject_meta(title, description[:200]))
