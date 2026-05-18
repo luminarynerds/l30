@@ -25,7 +25,7 @@ from app.models.unified_compliance_audit import (
     AccessType, ComplianceIncident, ComplianceReport,
     UnifiedComplianceRequirement as ComplianceRequirement,
     ComplianceViolation, DataCategory, ImmutableAuditEntry, IncidentCategory,
-    IncidentSeverity, IncidentStatus, RegulationType, ReportStatus, ReportType,
+    ComplianceIncidentSeverity, IncidentStatus, RegulationType, ReportStatus, ReportType,
     RequirementStatus, RetentionAction, RetentionPolicyRule, StaffAccessLog,
     VerificationMethod, ViolationSeverity, ViolationStatus,
 )
@@ -380,7 +380,7 @@ class TestIncidentManagement:
             organization_id=1,
             reported_by_id=5,
             category=IncidentCategory.data_breach,
-            severity=IncidentSeverity.critical,
+            severity=ComplianceIncidentSeverity.critical,
             title="Unauthorized patron data access",
             description="Staff exported patron records without authorization",
         )
@@ -389,7 +389,7 @@ class TestIncidentManagement:
         assert kw["incident_number"].startswith("INC-")
         assert kw["status"] == IncidentStatus.reported
         assert kw["category"] == IncidentCategory.data_breach
-        assert kw["severity"] == IncidentSeverity.critical
+        assert kw["severity"] == ComplianceIncidentSeverity.critical
         assert kw["reported_by_id"] == 5
         db.add.assert_called_once()
 
@@ -406,7 +406,7 @@ class TestIncidentManagement:
             organization_id=1,
             reported_by_id=5,
             category=IncidentCategory.data_breach,
-            severity=IncidentSeverity.critical,
+            severity=ComplianceIncidentSeverity.critical,
             title="Data breach detected",
             description="PII exposed",
         )
@@ -433,7 +433,7 @@ class TestIncidentManagement:
             organization_id=1,
             reported_by_id=5,
             category=IncidentCategory.training_lapse,
-            severity=IncidentSeverity.minor,
+            severity=ComplianceIncidentSeverity.minor,
             title="Staff training overdue",
             description="COPPA training not completed",
         )
