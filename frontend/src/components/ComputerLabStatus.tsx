@@ -31,7 +31,7 @@ export default function ComputerLabStatus(): React.ReactElement | null {
   })
 
   const summary = useMemo(() => {
-    if (!data || data.stations.length === 0) return null
+    if (!data || !Array.isArray(data.stations) || data.stations.length === 0) return null
     const inService = data.stations.filter(isCountedActive)
     // Denominator is the full fleet so out-of-service machines aren't hidden.
     // Numerator is what's bookable RIGHT NOW (available, in service).
