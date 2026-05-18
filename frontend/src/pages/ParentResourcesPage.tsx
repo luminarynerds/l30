@@ -85,6 +85,7 @@ export default function ParentResourcesPage() {
   }
 
   return (
+    <AdminShell title="Parent Resources">
     <div className="max-w-4xl mx-auto p-6 space-y-6">
       {/* Header */}
       <div className="text-center space-y-2 print:mb-8">
@@ -130,8 +131,7 @@ export default function ParentResourcesPage() {
           {sections.map((section) => {
             const isExpanded = expandedSections.has(section.id)
             return (
-
-    <AdminShell title="Parent Resources">              <div
+              <div
                 key={section.id}
                 className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden print:border-none print:shadow-none"
               >
@@ -226,11 +226,11 @@ export default function ParentResourcesPage() {
                   </div>
                 )}
               </div>
-            </AdminShell>
-  )
+            )
           })}
         </div>
       )}
     </div>
+    </AdminShell>
   )
 }
