@@ -21,6 +21,7 @@ import SavedSearchesPanel from '@/pages/catalog/components/SavedSearchesPanel'
 import { useAuth } from '@/contexts/AuthContext'
 import { fetchSavedSearch } from '@/pages/catalog/hooks/useSavedSearches'
 import { getInitialHideCovers } from '@/pages/catalog/utils/networkAwareDefaults'
+import { useCatalogPageStateRestore } from '@/pages/catalog/hooks/useCatalogPageStateRestore'
 import { X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
@@ -153,11 +154,21 @@ export default function CatalogPage(): React.ReactElement {
     }
   }, [data]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Restore scroll/drawer/viewMode on back-navigation (sessionStorage, per-route).
+  // Scroll restore waits until results are in the DOM so the page is tall enough.
+  useCatalogPageStateRestore({
+    resultsReady: !isLoading && data !== undefined,
+    isDrawerOpen,
+    setIsDrawerOpen,
+    viewMode,
+    setViewMode,
+  })
+
   const shelfStatusMap = useShelfStatusMap()
 
   const { isFeatureEnabled } = useOrganizationFeatures()
   const challengedItemIds = useChallengedItemIds(isFeatureEnabled('banned_books_tracking_enabled'))
-  const { isAuthenticated } = useAuth()
+  const { isAuthenticated, user } = useAuth()
   const savedSearchesEnabled = isFeatureEnabled('saved_searches_enabled')
   const showSavedSearchesUi = savedSearchesEnabled && isAuthenticated
 
@@ -492,6 +503,8 @@ export default function CatalogPage(): React.ReactElement {
             onBrowseFormat={handleBrowseFormat}
             shelfStatusMap={shelfStatusMap}
             challengedItemIds={challengedItemIds}
+            languageFilter={filters.language}
+            currentUserRole={user?.role}
           />
 
           {/* Landing state: no query, no filters */}

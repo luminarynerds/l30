@@ -1360,7 +1360,13 @@
         "body": "We added {{count}} new items that match your saved search. View them in your catalog."
       }
     },
-    "showResults": "Show Results"
+    "showResults": "Show Results",
+    "zeroResults": {
+      "translationCta": {
+        "heading": "Looking for titles in {{language}}?",
+        "button": "Request a title in {{language}}"
+      }
+    }
   },
   "catalogItem": {
     "backToCatalog": "Back to Catalog",
