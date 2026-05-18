@@ -227,6 +227,35 @@ class ESLEnrollmentResponse(BaseModel):
         from_attributes = True
 
 
+class ESLEnrollmentWithPatronResponse(BaseModel):
+    """ESL enrollment with joined patron identity for staff roster views."""
+    id: int
+    esl_class_id: int
+    patron_id: int
+    patron_first_name: Optional[str] = None
+    patron_last_name: Optional[str] = None
+    patron_email: Optional[str] = None
+    enrollment_date: date
+    completion_date: Optional[date]
+    status: str
+    attendance_count: int
+    certificate_earned: bool
+    assessment_score: Optional[float]
+    notes: Optional[str]
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+    class Config:
+        from_attributes = True
+
+
+class ESLEnrollmentWithPatronListResponse(BaseModel):
+    """List wrapper for class-roster enrollments."""
+    items: List[ESLEnrollmentWithPatronResponse]
+    total: int
+    limit: int
+    offset: int
+
+
 # ============================================================================
 # Conversation Circles Schemas
 # ============================================================================
