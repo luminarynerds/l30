@@ -1510,3 +1510,5 @@ from .acquisition_rationale import (  # noqa: F401
     SignalType,
     WeedingCondition,
 )
+
+from .user_hub import UserHubFavorite, UserHubVisit  # noqa: F401

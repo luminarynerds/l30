@@ -1,0 +1,58 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""Pydantic schemas for hub favorites, hub stats, and hub visits."""
+
+from __future__ import annotations
+
+from datetime import datetime
+from typing import List, Optional
+from uuid import UUID
+
+from pydantic import BaseModel, Field
+
+
+# ---------- Hub favorites ----------
+
+
+class HubFavoriteBase(BaseModel):
+    hub_slug: str = Field(..., min_length=1, max_length=64)
+    item_path: str = Field(..., min_length=1, max_length=512)
+
+
+class HubFavoriteCreate(HubFavoriteBase):
+    pass
+
+
+class HubFavoriteDelete(HubFavoriteBase):
+    pass
+
+
+class HubFavoriteResponse(HubFavoriteBase):
+    id: UUID
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+# ---------- Hub stats ----------
+
+
+class HubStat(BaseModel):
+    key: str
+    value: int
+    label: str
+    urgent: bool = False
+
+
+class HubStatsResponse(BaseModel):
+    hub_slug: str
+    stats: List[HubStat]
+
+
+# ---------- Hub visits ----------
+
+
+class HubVisitCreate(BaseModel):
+    hub_slug: str = Field(..., min_length=1, max_length=64)
+    item_path: str = Field(..., min_length=1, max_length=512)
