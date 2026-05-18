@@ -19,6 +19,7 @@ from ...models.knowledge_base import (
 from ...models.user import User
 from ...services.faq_chatbot_service import FAQChatbotService
 from .auth import get_current_user, get_optional_user
+from .dependencies import is_admin, is_staff_or_admin
 
 router = APIRouter(prefix="/faq-chatbot", tags=["faq-chatbot"])
 
@@ -222,7 +223,7 @@ async def get_signage_suggestions(
     frequently and have the lowest satisfaction rates.
     """
     # Verify staff access
-    if user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN", "DIRECTOR"]:
+    if not is_staff_or_admin(user):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
     service = FAQChatbotService()
@@ -257,7 +258,7 @@ async def get_patron_context(
     - Current unresolved question
     """
     # Verify staff access
-    if user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN", "DIRECTOR"]:
+    if not is_staff_or_admin(user):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
     service = FAQChatbotService()
@@ -333,7 +334,7 @@ async def create_faq_pattern(
     - keyword: Match based on keywords
     - semantic: Semantic similarity (future)
     """
-    if user.role not in ["ADMIN", "SUPER_ADMIN"]:
+    if not is_admin(user):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
     # Verify FAQ exists
@@ -393,7 +394,7 @@ async def get_top_questions(
     Shows which questions are asked most frequently and their
     satisfaction rates. Used for identifying improvement areas.
     """
-    if user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN", "DIRECTOR"]:
+    if not is_staff_or_admin(user):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
     stmt = select(FAQAnalytics).where(

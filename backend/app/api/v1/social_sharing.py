@@ -21,7 +21,7 @@ from ...models import (
 from ...models.social_sharing import SocialSharingConfig
 from ...models.user import User, UserRole
 from .auth import get_current_user
-from .dependencies import require_staff
+from .dependencies import is_admin, require_staff
 
 
 class SocialSharingConfigUpdate(BaseModel):
@@ -109,7 +109,7 @@ async def update_sharing_config(
     """
     Update the social sharing configuration. Requires admin role.
     """
-    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+    if not is_admin(current_user):
         raise HTTPException(status_code=403, detail="Admin access required")
 
     config = (await db.execute(select(SocialSharingConfig))).scalars().first()
@@ -311,7 +311,7 @@ async def get_aggregate_share_stats(
     Get aggregate share statistics for the admin dashboard.
     Requires authentication.
     """
-    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+    if not is_admin(current_user):
         raise HTTPException(status_code=403, detail="Admin access required")
 
     from datetime import datetime, timedelta, timezone

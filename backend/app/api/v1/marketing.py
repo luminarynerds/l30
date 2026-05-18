@@ -41,6 +41,7 @@ from ...models.marketing import (
 from ...models.user import User
 from ...services.unsubscribe_service import unsubscribe_service
 from .auth import get_current_user, get_optional_user
+from .dependencies import is_admin
 
 router = APIRouter(prefix="/marketing", tags=["marketing"])
 settings = get_settings()
@@ -870,7 +871,7 @@ async def get_admin_interests(
     """List all interest categories (admin only)."""
     from ...models.user import UserRole
 
-    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+    if not is_admin(current_user):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Admin access required",
@@ -899,7 +900,7 @@ async def create_interest_category(
     """Create a new interest category (admin only)."""
     from ...models.user import UserRole
 
-    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+    if not is_admin(current_user):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Admin access required",
@@ -942,7 +943,7 @@ async def get_marketing_analytics(
 
     from ...models.user import UserRole
 
-    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+    if not is_admin(current_user):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Admin access required",

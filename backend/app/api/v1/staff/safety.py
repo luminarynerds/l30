@@ -25,7 +25,7 @@ from ....models.staff_safety import (
 from ....models.user import User, UserRole
 from ....services.staff_safety_service import StaffSafetyService
 from ..auth import get_current_user
-from ..dependencies import require_staff
+from ..dependencies import is_staff_or_admin, require_staff
 
 router = APIRouter(prefix="/staff", tags=["staff-safety"])
 
@@ -161,7 +161,7 @@ async def activate_panic_alert(
     Staff member can activate their own panic alert.
     Immediately notifies responders.
     """
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.DIRECTOR]:
+    if not is_staff_or_admin(current_user):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only staff can activate panic alerts"
