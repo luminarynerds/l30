@@ -181,7 +181,7 @@ def test_fine_status_enum_values():
 def test_fine_type_enum_values():
     """Test that FineType enum has expected values."""
     assert FineType.overdue
-    assert FineType.replacement
+    assert FineType.lost_item
 
 
 def test_checkout_status_enum_values():
