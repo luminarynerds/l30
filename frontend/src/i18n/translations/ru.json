@@ -1239,6 +1239,11 @@
       "resultCount": "{{count}} results found"
     },
     "hideCovers": "Скрыть обложки",
+    "dataSaver": {
+      "message": "Обложки скрыты для экономии трафика.",
+      "showCovers": "Показать обложки",
+      "dismiss": "Закрыть уведомление об экономии трафика"
+    },
     "availabilityIndicator": "Доступно",
     "suggestionItemsCount": "{{count}} элементов",
     "card": {

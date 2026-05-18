@@ -1268,6 +1268,11 @@
       "resultCount": "{{count}} results found"
     },
     "hideCovers": "Ocultar portadas",
+    "dataSaver": {
+      "message": "Portadas ocultas para ahorrar datos.",
+      "showCovers": "Mostrar portadas",
+      "dismiss": "Descartar aviso de ahorro de datos"
+    },
     "availabilityIndicator": "Disponible",
     "suggestionItemsCount": "{{count}} elementos",
     "card": {
