@@ -9,6 +9,7 @@ import {
   getMyPresence,
   updatePresenceStatus,
   getMyOpenShifts,
+  getTimesheetToday,
   type StaffStatus,
   type OpenShiftEntry,
 } from "@/api/domains/staff/staff-presence-api"
@@ -36,10 +37,8 @@ export default function ClockInOutButton() {
 
   useEffect(() => {
     Promise.all([
-      getMyPresence().then(p => {
-        setStatus(p.status)
-        setShiftStartedAt(p.shift_started_at)
-      }),
+      getMyPresence().then(p => setStatus(p.status)),
+      getTimesheetToday().then(t => setShiftStartedAt(t.clock_in)).catch(() => {}),
       getMyOpenShifts(7).then(setOpenShifts).catch(() => {}),
     ])
       .catch(() => setErr("Couldn't load shift status"))
@@ -56,7 +55,7 @@ export default function ClockInOutButton() {
       const next: StaffStatus = isClockedIn ? "off_duty" : "available"
       const updated = await updatePresenceStatus(next)
       setStatus(updated.status)
-      setShiftStartedAt(updated.shift_started_at)
+      getTimesheetToday().then(t => setShiftStartedAt(t.clock_in)).catch(() => {})
       getMyOpenShifts(7).then(setOpenShifts).catch(() => {})
     } catch {
       setErr("Couldn't update shift status")
