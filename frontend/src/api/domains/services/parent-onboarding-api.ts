@@ -561,8 +561,6 @@ export async function updateHomeVisitStatus(id: number, data: {
   resources_delivered?: string[];
   follow_up_needed?: boolean;
   follow_up_date?: string;
-  cancelled_reason?: string;
-  rescheduled_to?: string;
 }): Promise<ParentHomeVisit> {
   return api.post<ParentHomeVisit>(`${API_BASE}/parent-onboarding/home-visits/${id}/status`, data);
 }
