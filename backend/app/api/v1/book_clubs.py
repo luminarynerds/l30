@@ -52,7 +52,7 @@ from ...schemas.book_club import (
 )
 from ...services import book_club_service
 from .auth import get_current_user
-from .dependencies import require_staff
+from .dependencies import is_admin, require_staff
 
 
 router = APIRouter(prefix="/book-clubs", tags=["book-clubs"])
@@ -162,11 +162,11 @@ async def update_book_club(
         )
 
     # Check admin permission
-    is_admin = any(
+    is_club_admin = any(
         m.user_id == current_user.id and m.role == BookClubRole.admin
         for m in club.members
     )
-    if not is_admin and current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+    if not is_club_admin and not is_admin(current_user):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only club admins can update the club",
@@ -212,11 +212,11 @@ async def add_club_member(
         )
 
     # Check admin permission
-    is_admin = any(
+    is_club_admin = any(
         m.user_id == current_user.id and m.role == BookClubRole.admin
         for m in club.members
     )
-    if not is_admin and current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+    if not is_club_admin and not is_admin(current_user):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only club admins can add members",

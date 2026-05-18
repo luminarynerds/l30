@@ -25,7 +25,7 @@ from ...services.strategic_service import (
     update_plan as update_plan_svc,
 )
 from .auth import get_current_user, get_current_user_optional
-from .dependencies import check_admin_access
+from .dependencies import check_admin_access, is_staff_or_admin
 
 router = APIRouter(prefix="/strategic", tags=["strategic-plans"])
 
@@ -154,7 +154,7 @@ async def list_plans(
     count_query = select(func.count(StrategicPlan.id))
 
     # Non-authenticated or regular users only see active plans
-    if not current_user or current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN", "DIRECTOR"]:
+    if not current_user or not is_staff_or_admin(current_user):
         query = query.where(StrategicPlan.status == PlanStatus.ACTIVE)
         count_query = count_query.where(StrategicPlan.status == PlanStatus.ACTIVE)
     elif plan_status:

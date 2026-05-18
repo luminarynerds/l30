@@ -22,6 +22,7 @@ from app.schemas.strategic import (
 )
 from app.services import strategic_service as svc
 from ..auth import get_current_user, get_current_user_optional
+from ..dependencies import is_admin
 from .common import require_staff, require_admin
 
 router = APIRouter(prefix="/strategic", tags=["strategic-collaboration"])
@@ -160,8 +161,8 @@ async def delete_comment(
     db: AsyncSession = Depends(get_db),
 ):
     """Delete a comment (owner or admin)."""
-    is_admin = current_user.role in ["ADMIN", "SUPER_ADMIN"]
-    await svc.delete_comment(comment_id, current_user.id, is_admin, db)
+    user_is_admin = is_admin(current_user)
+    await svc.delete_comment(comment_id, current_user.id, user_is_admin, db)
     return {"message": "Comment deleted"}
 
 

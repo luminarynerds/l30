@@ -30,7 +30,7 @@ from ...schemas.review_response import (
     EventReviewResponseUpdate, ReviewResponseApprovalRequest,
 )
 from .auth import get_current_user
-from .dependencies import require_staff
+from .dependencies import is_staff_or_admin, require_staff
 
 logger = logging.getLogger(__name__)
 
@@ -56,7 +56,7 @@ async def create_event_review_response(
     await get_or_404(db, EventReview, review_id, "Review not found")
 
     # Check authorization - only staff or event organizer can respond
-    is_staff = current_user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]
+    is_staff = is_staff_or_admin(current_user)
     if not is_staff:
         raise HTTPException(
             status_code=403,
@@ -123,7 +123,7 @@ async def update_event_review_response(
     response = await get_or_404(db, EventReviewResponse, response_id, "Response not found")
 
     # Check authorization
-    is_staff = current_user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]
+    is_staff = is_staff_or_admin(current_user)
     if response.author_id != current_user.id and not is_staff:
         raise HTTPException(status_code=403, detail="Not authorized to update this response")
 
@@ -151,7 +151,7 @@ async def delete_event_review_response(
     response = await get_or_404(db, EventReviewResponse, response_id, "Response not found")
 
     # Check authorization
-    is_staff = current_user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]
+    is_staff = is_staff_or_admin(current_user)
     if response.author_id != current_user.id and not is_staff:
         raise HTTPException(status_code=403, detail="Not authorized to delete this response")
 

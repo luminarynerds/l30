@@ -41,7 +41,7 @@ from ....services.hold_service import (
 )
 from ....services.smart_hold_shelf_service import auto_assign_slot_and_qr
 from ..auth import get_current_user
-from ..dependencies import require_staff
+from ..dependencies import is_staff_or_admin, require_staff
 from ..lifecycle import create_lifecycle_event
 from .helpers import check_hold_limit, get_user_hold_expiry, validate_pickup_location
 
@@ -367,7 +367,7 @@ async def cancel_hold(
         )
 
     # Authorization: patrons can only cancel their own holds
-    is_staff = current_user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]
+    is_staff = is_staff_or_admin(current_user)
     if hold.user_id != current_user.id and not is_staff:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
