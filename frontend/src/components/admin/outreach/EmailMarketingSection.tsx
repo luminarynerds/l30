@@ -2,7 +2,8 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { Key, Globe, Send, Save, RefreshCw } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Key, Globe, Send, Save, RefreshCw, AlertTriangle } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from '@/i18n'
 import {
@@ -40,6 +41,72 @@ const DEFAULT_MAILCHIMP_CONFIG: MailchimpConfig = {
   email_daily_send_cap: 500,
   email_dedup_window_hours: 24,
   email_alert_threshold: 100,
+}
+
+interface EmailStats {
+  daily_count: number
+  daily_cap: number
+  hourly_count?: number
+  cap_skipped_today?: number
+  status?: string
+}
+
+/**
+ * Live banner showing today's daily-cap status.
+ *
+ * Surfaces `cap_skipped_today` so admins notice silent suppressions instead
+ * of only learning about them via backend logs. Failure-tolerant: if the
+ * stats fetch fails, render nothing -- the rest of the page still works.
+ */
+function EmailSafeguardStatusBanner() {
+  const [stats, setStats] = useState<EmailStats | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    const load = async () => {
+      try {
+        const res = await fetch('/api/v1/health/detailed', { credentials: 'include' })
+        if (!res.ok) return
+        const data = await res.json()
+        if (!cancelled && data?.checks?.email) {
+          setStats(data.checks.email as EmailStats)
+        }
+      } catch {
+        // ignore -- banner is best-effort
+      }
+    }
+    void load()
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  if (!stats) return null
+  const skipped = stats.cap_skipped_today ?? 0
+  if (skipped <= 0) {
+    return (
+      <InfoBanner tone="info">
+        Today: {stats.daily_count} of {stats.daily_cap} emails sent. No daily-cap
+        suppressions.
+      </InfoBanner>
+    )
+  }
+  return (
+    <div
+      role="alert"
+      className="rounded-lg border border-amber-300 bg-amber-50 p-4 dark:border-amber-700 dark:bg-amber-950"
+    >
+      <div className="flex items-start gap-3">
+        <AlertTriangle className="w-5 h-5 mt-0.5 text-amber-700 dark:text-amber-300" aria-hidden="true" />
+        <div className="text-sm text-amber-900 dark:text-amber-100">
+          <strong>{skipped} email{skipped === 1 ? '' : 's'} suppressed by daily cap today.</strong>{' '}
+          {stats.daily_count} of {stats.daily_cap} sent. Suppressed messages are recorded in the
+          notification dead-letter queue but are NOT automatically re-delivered (content is not
+          stored). Raise the cap below and re-send affected notifications manually if needed.
+        </div>
+      </div>
+    </div>
+  )
 }
 
 interface EmailMarketingSectionProps {
@@ -163,6 +230,8 @@ export function EmailMarketingSection({ onBack }: EmailMarketingSectionProps) {
               />
             </SettingsGrid>
           </SettingsCard>
+
+          <EmailSafeguardStatusBanner />
 
           <SettingsCard title="Email Safeguards" icon={Globe}>
             <SettingsGrid cols={3}>

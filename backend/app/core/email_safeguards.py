@@ -168,6 +168,47 @@ async def increment_daily_count() -> int:
         return -1
 
 
+async def increment_cap_skipped() -> int:
+    """Increment the daily cap-skipped counter and return the new count.
+
+    Tracks how many emails were suppressed by the daily cap today.
+    Surfaced in :func:`get_email_stats` and in the admin UI so cap-hits
+    are visible to operators (previously they were only in backend logs).
+
+    Returns:
+        The new cap-skipped count, or -1 if Redis is unavailable.
+    """
+    try:
+        client = await _get_redis_client()
+        if client is None:
+            return -1
+
+        key = f"email:cap_skipped:{_today_key()}"
+        new_count = await client.incr(key)
+        if new_count == 1:
+            await client.expire(key, 48 * 3600)  # 48-hour TTL for auto-cleanup
+        return new_count
+    except Exception as e:
+        logger.warning(
+            "Email safeguards: increment_cap_skipped failed",
+            extra={"error": str(e), "error_type": type(e).__name__},
+        )
+        return -1
+
+
+async def get_cap_skipped_today() -> int:
+    """Return today's cap-skipped count, or 0 if Redis unavailable / unset."""
+    try:
+        client = await _get_redis_client()
+        if client is None:
+            return 0
+        key = f"email:cap_skipped:{_today_key()}"
+        raw = await client.get(key)
+        return int(raw) if raw is not None else 0
+    except Exception:
+        return 0
+
+
 async def check_dedup(patron_id: int, notification_type: str) -> bool:
     """Check whether a duplicate notification was recently sent.
 
@@ -265,17 +306,21 @@ async def get_email_stats() -> dict:
                 "daily_count": -1,
                 "daily_cap": await get_daily_send_cap(),
                 "hourly_count": -1,
+                "cap_skipped_today": -1,
                 "status": "unknown",
                 "message": "Redis unavailable - safeguards failing open",
             }
 
         daily_key = f"email:daily_count:{_today_key()}"
         hourly_key = f"email:hourly_count:{_current_hour_key()}"
+        cap_skipped_key = f"email:cap_skipped:{_today_key()}"
 
         daily_count_raw = await client.get(daily_key)
         hourly_count_raw = await client.get(hourly_key)
+        cap_skipped_raw = await client.get(cap_skipped_key)
         daily_count = int(daily_count_raw) if daily_count_raw is not None else 0
         hourly_count = int(hourly_count_raw) if hourly_count_raw is not None else 0
+        cap_skipped_today = int(cap_skipped_raw) if cap_skipped_raw is not None else 0
 
         cap = await get_daily_send_cap()
         alert_threshold = await get_alert_threshold()
@@ -294,6 +339,7 @@ async def get_email_stats() -> dict:
             "usage_percent": round(usage_pct, 1),
             "hourly_count": hourly_count,
             "alert_threshold": alert_threshold,
+            "cap_skipped_today": cap_skipped_today,
             "status": email_status,
         }
     except Exception as e:
@@ -309,6 +355,7 @@ async def get_email_stats() -> dict:
             "daily_count": -1,
             "daily_cap": fallback_cap,
             "hourly_count": -1,
+            "cap_skipped_today": -1,
             "status": "unknown",
             "message": f"Error retrieving stats: {str(e)}",
         }

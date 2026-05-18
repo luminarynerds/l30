@@ -146,14 +146,44 @@ async def send_email(
 
     # --- Email safeguard checks (fail-open if Redis unavailable) ---
     try:
-        from .email_safeguards import check_daily_cap, check_dedup, increment_daily_count, mark_sent
+        from .email_safeguards import (
+            check_daily_cap,
+            check_dedup,
+            increment_cap_skipped,
+            increment_daily_count,
+            mark_sent,
+        )
 
         # Check daily send cap
         if not await check_daily_cap():
             logger.warning(
                 "Email suppressed by daily cap",
-                extra={"to_email": to_email, "subject": subject},
+                extra={"to_email": to_email, "subject": subject, "template": _template},
             )
+            # Route to DLQ + counter so cap-hits are visible to admins.
+            # NOTE: notification_retry_job does NOT replay content -- this provides
+            # visibility and escalation tracking, but not auto-redelivery. The DLQ
+            # row will progress to ABANDONED on retry. v2: content/template-param
+            # registry for true replay.
+            try:
+                await increment_cap_skipped()
+                from .notification_tracker import track_notification
+                await track_notification(
+                    channel="email",
+                    template_name=_template,
+                    recipient=to_email,
+                    success=False,
+                    error="daily cap reached",
+                    error_type="daily_cap_exceeded",
+                    subject=subject,
+                )
+            except Exception:
+                # Tracking must never block the caller's return path.
+                logger.warning(
+                    "Failed to record daily-cap suppression in DLQ",
+                    extra={"to_email": to_email, "subject": subject},
+                    exc_info=True,
+                )
             return False
 
         # Check per-patron deduplication if patron context is available
