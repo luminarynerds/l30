@@ -149,6 +149,7 @@ export default function CommunityOutcomesDashboardPage() {
       for (const cat of Object.keys(CATEGORY_CONFIG)) {
         const trends = await getCommunityTrends(cat, 12, branchId)
         const config = CATEGORY_CONFIG[cat]
+        if (!config) continue
         results[cat] = trends.map((t) => ({
           period: t.period,
           value: (t.metrics[config.headline] as number) ?? 0,

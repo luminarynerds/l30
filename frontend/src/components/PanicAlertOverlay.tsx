@@ -71,7 +71,9 @@ export default function PanicAlertOverlay() {
       if (!muted) startAlarm()
 
       // Fetch full alert record for situation_notes (list endpoint omits it)
-      const latestId = activeAlerts[0].id
+      const firstAlert = activeAlerts[0]
+      if (!firstAlert) return
+      const latestId = firstAlert.id
       const showNotification = (body: string) => {
         if ('Notification' in window && Notification.permission === 'granted') {
           navigator.serviceWorker?.ready.then((reg) => {
@@ -120,10 +122,11 @@ export default function PanicAlertOverlay() {
   }, [])
 
   const handleAcknowledge = async () => {
-    if (activeAlerts.length === 0) return
+    const firstAlert = activeAlerts[0]
+    if (!firstAlert) return
     setAcknowledging(true)
     try {
-      await acknowledgePanicAlert(activeAlerts[0].id)
+      await acknowledgePanicAlert(firstAlert.id)
       stopAlarm()
       setShowBanner(false)
       setDismissed(true)
@@ -159,6 +162,7 @@ export default function PanicAlertOverlay() {
   }
 
   const latest = activeAlerts[0]
+  if (!latest) return null
   const reduceMotion = settings.reduceMotion
 
   return (

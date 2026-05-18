@@ -167,6 +167,7 @@ export default function BookClubDetailPage(): React.ReactElement {
           else return
           e.preventDefault()
           const nextTab = tabs[next]
+          if (!nextTab) return
           setActiveTab(nextTab.id)
           document.getElementById(`tab-${nextTab.id}`)?.focus()
         }}

@@ -12,7 +12,7 @@ function formatRelativeTime(timeStr: string, tone: 'calm' | 'standard' | 'full')
 
   // Parse time like "11:00 AM - 12:00 PM" or "4:00 PM - 5:00 PM"
   const match = timeStr.match(/(\d{1,2}):(\d{2})\s*(AM|PM)/i)
-  if (!match) return null
+  if (!match || !match[1] || !match[2] || !match[3]) return null
 
   const now = new Date()
   const hours = parseInt(match[1]) + (match[3].toUpperCase() === 'PM' && match[1] !== '12' ? 12 : 0)

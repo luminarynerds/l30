@@ -132,7 +132,7 @@ describe('UnifiedReportsPage', () => {
       expect(mockGenerateJsonReport).toHaveBeenCalledTimes(2)
     })
     // Second call should disable cache.
-    expect(mockGenerateJsonReport.mock.calls[1][0]).toMatchObject({ use_cache: false })
+    expect(mockGenerateJsonReport.mock.calls[1]?.[0]).toMatchObject({ use_cache: false })
   })
 
   it('surfaces a persistent error panel when generation fails', async () => {

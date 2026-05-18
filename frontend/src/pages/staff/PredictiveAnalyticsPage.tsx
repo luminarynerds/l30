@@ -43,6 +43,8 @@ function detectAnomalies(data: CirculationTrend[]): Anomaly[] {
 
   // Build rolling stats for each day starting from index windowSize
   for (let i = windowSize; i < data.length; i++) {
+    const current = data[i]
+    if (!current) continue
     const window = data.slice(i - windowSize, i)
     const mean = window.reduce((s, d) => s + d.checkouts, 0) / windowSize
     const variance =
@@ -51,13 +53,13 @@ function detectAnomalies(data: CirculationTrend[]): Anomaly[] {
 
     if (stdDev === 0) continue
 
-    const actual = data[i].checkouts
+    const actual = current.checkouts
     const zScore = (actual - mean) / stdDev
 
     if (Math.abs(zScore) > 2) {
       const pctChange = mean > 0 ? Math.round(((actual - mean) / mean) * 100) : 0
       anomalies.push({
-        date: data[i].date,
+        date: current.date,
         actual,
         average: Math.round(mean),
         deviation: pctChange,
@@ -463,9 +465,9 @@ const PredictiveAnalyticsPage: React.FC = () => {
           )}
           {overdueBuckets.length > 0 && (
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-              Projected upcoming returns: {overdueBuckets[0].count} items due within 3 days,{' '}
-              {overdueBuckets[1].count} items due in 4-7 days,{' '}
-              {overdueBuckets[2].count} items due in 8-14 days.
+              Projected upcoming returns: {overdueBuckets[0]?.count ?? 0} items due within 3 days,{' '}
+              {overdueBuckets[1]?.count ?? 0} items due in 4-7 days,{' '}
+              {overdueBuckets[2]?.count ?? 0} items due in 8-14 days.
             </p>
           )}
         </section>
