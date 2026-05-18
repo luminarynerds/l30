@@ -159,4 +159,39 @@ describe('BoardMeetingsPage cards', () => {
     expect(screen.queryByText(/second monday/i)).toBeNull()
     expect(screen.queryByText(/6:00 PM/i)).toBeNull()
   })
+
+  it('renders upcoming meetings in ascending date order (next meeting first) regardless of API order', async () => {
+    // API returns scheduled_date DESC; June 16 must NOT render before May 20.
+    mockGet.mockResolvedValue([
+      {
+        ...baseMeeting,
+        id: 9,
+        title: 'June Regular Meeting',
+        scheduled_date: '2099-06-16T22:00:00Z',
+      },
+      {
+        ...baseMeeting,
+        id: 8,
+        title: 'May Regular Meeting',
+        scheduled_date: '2099-05-20T22:00:00Z',
+      },
+      {
+        ...baseMeeting,
+        id: 10,
+        title: 'May Special Meeting',
+        scheduled_date: '2099-05-08T21:00:00Z',
+      },
+    ])
+    render(<BoardMeetingsPage />)
+    await screen.findByRole('heading', { name: /upcoming meetings/i })
+    const titles = await screen.findAllByRole('heading', { level: 3 })
+    const meetingTitles = titles
+      .map((h) => h.textContent || '')
+      .filter((t) => t.includes('Meeting'))
+    expect(meetingTitles).toEqual([
+      'May Special Meeting',
+      'May Regular Meeting',
+      'June Regular Meeting',
+    ])
+  })
 })

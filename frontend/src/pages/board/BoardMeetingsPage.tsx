@@ -140,6 +140,17 @@ export default function BoardMeetingsPage() {
             return meetingDate === null || meetingDate < now || m.is_cancelled;
           }
         );
+        // The list endpoint returns scheduled_date DESC. That's right for past
+        // meetings (most recent first) but wrong for upcoming, which should
+        // read nearest-first. Sort client-side so the order is explicit either
+        // way and not contingent on backend default.
+        const byDateAsc = (a: BoardMeeting, b: BoardMeeting) => {
+          const da = getMeetingDate(a)?.getTime() ?? Number.POSITIVE_INFINITY;
+          const db = getMeetingDate(b)?.getTime() ?? Number.POSITIVE_INFINITY;
+          return da - db;
+        };
+        upcoming.sort(byDateAsc);
+        past.sort((a, b) => -byDateAsc(a, b));
         setUpcomingMeetings(upcoming);
         setPastMeetings(past.slice(0, 10));
       } catch (_err) {
