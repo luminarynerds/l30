@@ -199,3 +199,34 @@ async def test_missing_meeting_title_is_specific(client):
     m = re.search(r"<title>([^<]+)</title>", resp.text)
     assert m is not None
     assert "Meeting not found" in m.group(1)
+
+
+@pytest.mark.asyncio
+async def test_html_special_chars_are_escaped_in_meta_tags(client, test_db):
+    """Title/description with HTML metacharacters are escaped in all tag values."""
+    spicy = BoardMeeting(
+        meeting_type="regular",
+        title='"Q&A" Session <with> the Director',
+        description='Topics: budget & governance; goals <2030>; "open mic" segment',
+        scheduled_date=datetime.now(timezone.utc) + timedelta(days=7),
+        is_cancelled=False,
+    )
+    test_db.add(spicy)
+    await test_db.commit()
+    await test_db.refresh(spicy)
+
+    resp = await client.get(f"/api/v1/seo/board/meetings/{spicy.id}")
+    assert resp.status_code == 200
+
+    title_match = re.search(r"<title>([^<]+)</title>", resp.text)
+    assert title_match is not None
+    title = title_match.group(1)
+    assert "&amp;" in title
+    assert "&quot;" in title
+    assert "&lt;" in title and "&gt;" in title
+    assert '"Q&A"' not in title
+
+    assert re.search(
+        r'og:description" content="[^"]*&amp;[^"]*"',
+        resp.text,
+    ), "ampersand must be escaped in og:description"
