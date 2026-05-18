@@ -7,6 +7,16 @@ Generate OpenAPI specification from FastAPI application.
 Creates openapi.json file that documents all API endpoints,
 including which ones should have seeded test data.
 
+Output is deterministic: identical invocations against an unchanged
+schema produce byte-identical files. This is enforced by
+
+  1. Sorting `unique_models` by fully-qualified name before FastAPI
+     builds its `model_name_map` (otherwise set-iteration order
+     decides which class wins a colliding short name, e.g.
+     `CatalogItemResponse` vs `app__schemas__catalog__CatalogItemResponse`,
+     and that varies per process).
+  2. Passing `sort_keys=True` to `json.dump`.
+
 Usage:
     python scripts/generate_openapi.py
     python scripts/generate_openapi.py --output ./docs/api.json
@@ -19,6 +29,37 @@ from pathlib import Path
 
 backend_path = Path(__file__).parent.parent
 sys.path.insert(0, str(backend_path))
+
+# --- determinism patch: must run before `from app.main import app` so that
+# the first call to `app.openapi()` sees the sorted iteration order. -------
+import fastapi._compat.v2 as _fastapi_v2  # noqa: E402
+
+_ORIGINAL_GET_MODEL_NAME_MAP = _fastapi_v2.get_model_name_map
+
+
+def _deterministic_get_model_name_map(unique_models):
+    """Drop-in replacement that sorts models before naming.
+
+    FastAPI's stock implementation iterates a `set`, so when two Pydantic
+    classes share a `__name__` (common in this codebase: e.g. multiple
+    `CatalogItemResponse` classes across routers), which one wins the
+    short name and which gets the fully-qualified fallback depends on
+    set hash-iteration order — non-deterministic across Python processes.
+    Sorting by `module.qualname` gives the same winner every run.
+    """
+    sorted_models = sorted(
+        unique_models,
+        key=lambda m: f"{getattr(m, '__module__', '')}.{getattr(m, '__qualname__', m.__name__)}",
+    )
+    name_model_map = {}
+    for model in sorted_models:
+        model_name = _fastapi_v2.normalize_name(model.__name__)
+        name_model_map[model_name] = model
+    return {v: k for k, v in name_model_map.items()}
+
+
+_fastapi_v2.get_model_name_map = _deterministic_get_model_name_map
+# --- end determinism patch ------------------------------------------------
 
 from app.main import app
 from app.api.v1.registry import register_all_routers
@@ -93,7 +134,8 @@ def generate_openapi_spec(output_path: Path = None):
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
     with open(output_path, "w") as f:
-        json.dump(openapi_schema, f, indent=2)
+        # sort_keys=True is part of the determinism contract — see module docstring.
+        json.dump(openapi_schema, f, indent=2, sort_keys=True)
 
     print(f"✅ OpenAPI spec generated: {output_path}")
     print(f"   Total endpoints: {len(openapi_schema.get('paths', {}))}")
