@@ -8137,7 +8137,8 @@
       "memberDate": "Member Since",
       "finesBalance": "Fines",
       "checkoutCount": "Checkouts",
-      "ariaLabel": "Sort by {{label}} {{direction}}",
+      "ariaLabelActive": "Sort by {{label}}, {{direction}}",
+      "ariaLabelInactive": "Sort by {{label}}",
       "ascending": "ascending",
       "descending": "descending"
     }
