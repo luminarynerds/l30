@@ -71,7 +71,7 @@ export default function SafetyTransparencySection(): React.ReactElement {
       title: t('aITools.guardrailVendorTitle', 'Age-appropriate by design'),
       body: t(
         'aITools.allToolsComplyWithVendor',
-        'Age restrictions enforced (COPPA-aligned); staff review tools and prompts before they go live for public programming. No third-party AI vendor terms apply to the tools on this page because nothing leaves our network.',
+        'Age restrictions enforced (COPPA-aligned); staff review tools and prompts before they go live for public programming. The patron-facing tools on this page run locally on library hardware — no patron data flows to a third-party AI vendor. Staff and admin tools that use Anthropic or OpenAI are listed in the data-flow matrix above; their use complies with each vendor\'s Terms of Service and COPPA where applicable.',
       ),
     },
     {
