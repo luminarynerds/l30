@@ -248,7 +248,7 @@ async def list_books(
 
     # Pagination
     offset = (page - 1) * per_page
-    query = query.offset(offset).limit(per_page).order_by(CatalogItem.title)
+    query = query.offset(offset).limit(per_page).order_by(CatalogItem.title.collate("und-x-icu"))
 
     result = await db.execute(query)
     items = result.scalars().all()
@@ -379,7 +379,7 @@ async def list_materials(
 
     # Pagination
     offset = (page - 1) * per_page
-    query = query.offset(offset).limit(per_page).order_by(CatalogItem.title)
+    query = query.offset(offset).limit(per_page).order_by(CatalogItem.title.collate("und-x-icu"))
 
     result = await db.execute(query)
     items = result.scalars().all()
@@ -658,7 +658,7 @@ async def get_item_branch_availability(
             Branch.status == BranchStatus.ACTIVE,
         )
         .group_by(Branch.id, Branch.name)
-        .order_by(Branch.name)
+        .order_by(Branch.name.collate("und-x-icu"))
     )
 
     rows = (await db.execute(branch_query)).all()

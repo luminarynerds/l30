@@ -333,9 +333,9 @@ async def advanced_catalog_search(
     total_result = await db.execute(count_query)
     total = total_result.scalar() or 0
 
-    # Pagination
+    # Pagination. ICU collation for locale-aware title sort across scripts.
     offset = (page - 1) * per_page
-    query = query.offset(offset).limit(per_page).order_by(CatalogItem.title)
+    query = query.offset(offset).limit(per_page).order_by(CatalogItem.title.collate("und-x-icu"))
 
     result = await db.execute(query)
     items = result.scalars().all()
