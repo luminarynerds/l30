@@ -49,12 +49,14 @@ interface PublicRecordsRequest {
 }
 
 interface PublicRecordsStats {
+  year: number
   total_requests: number
   pending: number
-  in_progress: number
   completed: number
-  overdue: number
-  this_month: number
+  denied: number
+  partially_denied: number
+  withdrawn: number
+  appealed: number
 }
 
 interface PublicRecordsSectionProps {
@@ -74,12 +76,14 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
   const [totalPages, setTotalPages] = useState(1)
   const [statusFilter, setStatusFilter] = useState<string>("")
   const [showCreateModal, setShowCreateModal] = useState(false)
+  const todayISO = () => new Date().toISOString().slice(0, 10)
   const [newRequest, setNewRequest] = useState({
     requester_name: "",
     requester_email: "",
     requester_organization: "",
     request_type: "general",
     jurisdiction: "ohio",
+    date_received: todayISO(),
     description: "",
     response_format: "electronic",
   })
@@ -96,7 +100,7 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
       })
       if (statusFilter) params.set("status", statusFilter)
 
-      const data = await fetchApi(`/public-records/requests?${params}`)
+      const data = await fetchApi(`/public-records?${params}`)
       setRequests(data.items || [])
       setTotalPages(Math.ceil((data.total || 0) / pageSize))
     } catch (_error: unknown) {
@@ -110,7 +114,8 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
   const fetchStats = useCallback(async () => {
     if (!token) return
     try {
-      const data = await fetchApi('/public-records/stats')
+      const year = new Date().getFullYear()
+      const data = await fetchApi(`/public-records/statistics/${year}`)
       setStats(data)
     } catch (error: unknown) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
@@ -125,12 +130,16 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
   }, [token, fetchRequests, fetchStats])
 
   const handleCreateRequest = async () => {
-    if (!token || !newRequest.requester_name || !newRequest.description) {
+    if (!token || !newRequest.requester_name || !newRequest.description || !newRequest.date_received) {
       toast.error(t("admin.adminPublicRecords.nameAndDescriptionAreRequired"))
       return
     }
+    if (newRequest.description.trim().length < 10) {
+      toast.error(t("admin.adminPublicRecords.descriptionMinLength"))
+      return
+    }
     try {
-      await fetchApi('/public-records/requests', {
+      await fetchApi('/public-records', {
         method: "POST",
         body: JSON.stringify({
           requester_name: newRequest.requester_name,
@@ -138,8 +147,9 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
           requester_organization: newRequest.requester_organization || undefined,
           request_type: newRequest.request_type,
           jurisdiction: newRequest.jurisdiction,
+          date_received: new Date(newRequest.date_received).toISOString(),
           description: newRequest.description,
-          response_format: newRequest.response_format,
+          preferred_format: newRequest.response_format,
         }),
       })
       toast.success(t("toast.adminLawEnforcement.requestCreatedSuccessfully"))
@@ -150,6 +160,7 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
         requester_organization: "",
         request_type: "general",
         jurisdiction: "ohio",
+        date_received: todayISO(),
         description: "",
         response_format: "electronic",
       })
@@ -241,11 +252,11 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
 
           {/* Stats Grid */}
           {stats && (
-            <div className="grid grid-cols-2 lg:grid-cols-6 gap-4">
+            <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
                 <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                   <FileText className="w-4 h-4" />
-                  <span className="text-xs font-semibold">Total</span>
+                  <span className="text-xs font-semibold">Total ({stats.year})</span>
                 </div>
                 <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
                   {stats.total_requests}
@@ -262,15 +273,6 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
               </div>
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
                 <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
-                  <Search className="w-4 h-4" />
-                  <span className="text-xs font-semibold">In progress</span>
-                </div>
-                <p className="text-2xl font-bold text-lsc-rose dark:text-lsc-rose-light">
-                  {stats.in_progress}
-                </p>
-              </div>
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                   <CheckCircle className="w-4 h-4" />
                   <span className="text-xs font-semibold">Completed</span>
                 </div>
@@ -281,19 +283,19 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
                 <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                   <AlertCircle className="w-4 h-4" />
-                  <span className="text-xs font-semibold">Overdue</span>
+                  <span className="text-xs font-semibold">Denied</span>
                 </div>
-                <p className={`text-2xl font-bold ${stats.overdue > 0 ? "text-status-danger-600 dark:text-status-danger-400" : "text-lsc-dark dark:text-lsc-cream"}`}>
-                  {stats.overdue}
+                <p className="text-2xl font-bold text-status-danger-600 dark:text-status-danger-400">
+                  {stats.denied + stats.partially_denied}
                 </p>
               </div>
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
                 <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
-                  <Calendar className="w-4 h-4" />
-                  <span className="text-xs font-semibold">This month</span>
+                  <Search className="w-4 h-4" />
+                  <span className="text-xs font-semibold">Appealed</span>
                 </div>
-                <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
-                  {stats.this_month}
+                <p className="text-2xl font-bold text-lsc-rose dark:text-lsc-rose-light">
+                  {stats.appealed}
                 </p>
               </div>
             </div>
@@ -541,6 +543,18 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
                     </select>
                   </div>
                   <div>
+                    <label htmlFor="pr-date-received" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                      Date Received <span className="text-status-danger-500">*</span>
+                    </label>
+                    <input
+                      id="pr-date-received"
+                      type="date"
+                      value={newRequest.date_received}
+                      onChange={(e) => setNewRequest({ ...newRequest, date_received: e.target.value })}
+                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    />
+                  </div>
+                  <div>
                     <label htmlFor="pr-description" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                       Description <span className="text-status-danger-500">*</span>
                     </label>
@@ -549,9 +563,14 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
                       value={newRequest.description}
                       onChange={(e) => setNewRequest({ ...newRequest, description: e.target.value })}
                       rows={4}
+                      minLength={10}
                       placeholder={t("admin.adminPublicRecords.describeTheRecordsBeingRequested")}
+                      aria-describedby="pr-description-hint"
                       className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                     />
+                    <p id="pr-description-hint" className="mt-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                      Minimum 10 characters.
+                    </p>
                   </div>
                 </div>
                 <div className="p-4 border-t border-lsc-border dark:border-earth-700 flex justify-end gap-3">

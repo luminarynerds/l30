@@ -48,10 +48,9 @@ export default function ContentFlagsReview() {
   const { data: flags, isLoading } = useQuery({
     queryKey: ['content-flags', statusFilter],
     queryFn: async () => {
-      const response = await api.get('/staff-knowledge/flags', {
+      return await api.get<ContentFlag[]>('/staff-knowledge/flags', {
         params: { status: statusFilter || undefined },
       });
-      return response.data as ContentFlag[];
     },
   });
 

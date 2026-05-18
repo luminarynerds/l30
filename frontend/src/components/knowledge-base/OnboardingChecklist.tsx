@@ -40,8 +40,7 @@ export default function OnboardingChecklist() {
     queryKey: ['onboarding-checklists', userId],
     queryFn: async () => {
       if (!userId) return [];
-      const response = await api.get(`/staff-knowledge/onboarding-checklists/user/${userId}`);
-      return response.data as Checklist[];
+      return await api.get<Checklist[]>(`/staff-knowledge/onboarding-checklists/user/${userId}`);
     },
     enabled: !!userId,
   });
