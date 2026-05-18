@@ -20,6 +20,8 @@ import SaveThisSearchButton from '@/pages/catalog/components/SaveThisSearchButto
 import SavedSearchesPanel from '@/pages/catalog/components/SavedSearchesPanel'
 import { useAuth } from '@/contexts/AuthContext'
 import { fetchSavedSearch } from '@/pages/catalog/hooks/useSavedSearches'
+import { getInitialHideCovers } from '@/pages/catalog/utils/networkAwareDefaults'
+import { X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 // Re-export for backward compatibility
@@ -177,16 +179,26 @@ export default function CatalogPage(): React.ReactElement {
     }
   }
 
-  // "Hide covers" toggle — persisted in localStorage for visual sensitivity
-  const [hideCovers, setHideCovers] = useState(() => {
-    try { return localStorage.getItem('catalog-hide-covers') === 'true' } catch { return false }
-  })
+  // "Hide covers" toggle — persisted in localStorage for visual sensitivity.
+  // When no localStorage value exists, seed from Save-Data / 2g effectiveType
+  // so mobile-data patrons aren't forced to discover the setting first.
+  const [hideCoversInit] = useState(getInitialHideCovers)
+  const [hideCovers, setHideCovers] = useState(hideCoversInit.value)
+  const [dataSaverNoticeDismissed, setDataSaverNoticeDismissed] = useState(false)
   const toggleHideCovers = () => {
     setHideCovers((prev) => {
       const next = !prev
       try { localStorage.setItem('catalog-hide-covers', String(next)) } catch {}
       return next
     })
+    // Explicit toggle is now the patron's choice; banner is no longer relevant.
+    setDataSaverNoticeDismissed(true)
+  }
+  const showDataSaverNotice = hideCoversInit.autoApplied && hideCovers && !dataSaverNoticeDismissed
+  const handleShowCoversFromNotice = () => {
+    setHideCovers(false)
+    try { localStorage.setItem('catalog-hide-covers', 'false') } catch {}
+    setDataSaverNoticeDismissed(true)
   }
   const resolvedShowImages = effectiveShowImages && !hideCovers
   const resolvedViewMode = hideCovers ? 'list' as const : viewMode
@@ -259,6 +271,32 @@ export default function CatalogPage(): React.ReactElement {
       {showQuietBanner && !effectiveQuietMode && (
         <div className="max-w-[1200px] mx-auto px-6 pt-4">
           <QuietModeBanner onEnable={handleEnableQuietFromBanner} onDismiss={handleDismissQuietBanner} />
+        </div>
+      )}
+
+      {showDataSaverNotice && (
+        <div className="max-w-[1200px] mx-auto px-6 pt-4">
+          <div
+            className="flex items-center gap-3 px-4 py-3 mb-4 rounded-xl bg-lsc-cream dark:bg-earth-800 border border-lsc-border dark:border-earth-700"
+            role="status"
+          >
+            <p className="text-sm text-lsc-dark dark:text-lsc-cream flex-1">
+              {t('catalog.dataSaver.message')}
+            </p>
+            <button
+              onClick={handleShowCoversFromNotice}
+              className="px-3 py-1.5 text-sm font-semibold bg-lsc-dark dark:bg-lsc-cream text-white dark:text-lsc-dark rounded-lg hover:bg-lsc-dark/80 dark:hover:bg-lsc-cream/80 flex-shrink-0"
+            >
+              {t('catalog.dataSaver.showCovers')}
+            </button>
+            <button
+              onClick={() => setDataSaverNoticeDismissed(true)}
+              className="p-1.5 text-lsc-dark/70 dark:text-lsc-cream/50 hover:text-lsc-dark dark:hover:text-lsc-cream flex-shrink-0"
+              aria-label={t('catalog.dataSaver.dismiss')}
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       )}
 

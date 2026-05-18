@@ -1238,6 +1238,11 @@
       "resultCount": "{{count}} results found"
     },
     "hideCovers": "Cover ausblenden",
+    "dataSaver": {
+      "message": "Cover ausgeblendet, um Daten zu sparen.",
+      "showCovers": "Cover anzeigen",
+      "dismiss": "Hinweis zum Datensparen ausblenden"
+    },
     "availabilityIndicator": "Verfügbar",
     "suggestionItemsCount": "{{count}} Einträge",
     "card": {

@@ -1267,6 +1267,11 @@
       "resultCount": "{{count}} results found"
     },
     "hideCovers": "Masquer les couvertures",
+    "dataSaver": {
+      "message": "Couvertures masquées pour économiser les données.",
+      "showCovers": "Afficher les couvertures",
+      "dismiss": "Masquer l'avis d'économiseur de données"
+    },
     "availabilityIndicator": "Disponible",
     "suggestionItemsCount": "{{count}} éléments",
     "card": {

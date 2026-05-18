@@ -1238,6 +1238,11 @@
       "resultCount": "{{count}} results found"
     },
     "hideCovers": "隐藏封面",
+    "dataSaver": {
+      "message": "已隐藏封面以节省流量。",
+      "showCovers": "显示封面",
+      "dismiss": "关闭省流量提示"
+    },
     "availabilityIndicator": "可借",
     "suggestionItemsCount": "{{count}} 项",
     "card": {
