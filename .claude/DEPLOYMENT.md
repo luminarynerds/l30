@@ -66,14 +66,14 @@ docker compose logs -f --tail=50
 ### View Logs
 ```bash
 docker compose logs frontend --tail=50
-docker compose logs backend --tail=50
+docker compose logs l30-backend --tail=50
 docker compose logs nginx --tail=50
 ```
 
 ### Restart Services
 ```bash
 docker compose restart frontend
-docker compose restart backend
+docker compose restart l30-backend
 docker compose restart nginx
 ```
 

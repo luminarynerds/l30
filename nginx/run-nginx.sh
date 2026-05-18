@@ -26,8 +26,8 @@ while [ $attempt -lt $max_attempts ]; do
   frontend_ready=0
 
   # Test backend connectivity (port + HTTP health check)
-  if nc -z backend 8000 2>/dev/null; then
-    if curl -sf --max-time 2 -H "Host: localhost" http://backend:8000/health >/dev/null 2>&1; then
+  if nc -z l30-backend 8000 2>/dev/null; then
+    if curl -sf --max-time 2 -H "Host: localhost" http://l30-backend:8000/health >/dev/null 2>&1; then
       backend_ready=1
     fi
   fi

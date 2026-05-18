@@ -47,7 +47,7 @@ docker compose -f docker-compose.prod.yml up -d --build
 The backend entrypoint handles database initialization, migrations, and seed data automatically on first boot. Watch the logs to confirm:
 
 ```bash
-docker compose -f docker-compose.prod.yml logs -f backend
+docker compose -f docker-compose.prod.yml logs -f l30-backend
 ```
 
 The application will be available on port 8081 (localhost only). You need a reverse proxy (nginx, Caddy, etc.) in front for SSL termination and public access.
@@ -133,7 +133,7 @@ These only run on the first `docker compose up` when the data volume is empty.
 If you need to run migrations manually (e.g., after pulling an update):
 
 ```bash
-docker compose -f docker-compose.prod.yml exec backend alembic upgrade head
+docker compose -f docker-compose.prod.yml exec l30-backend alembic upgrade head
 ```
 
 ### Backups

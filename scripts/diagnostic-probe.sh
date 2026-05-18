@@ -97,8 +97,8 @@ probe_http \
 if [ "$layer1_ok" = false ]; then
     echo ""
     echo "${RED}${BOLD}HALT: Backend not reachable. Fix infrastructure first.${NC}"
-    echo "  Check: docker compose ps | grep backend"
-    echo "  Check: docker compose logs backend --tail 50"
+    echo "  Check: docker compose ps | grep l30-backend"
+    echo "  Check: docker compose logs l30-backend --tail 50"
     exit 1
 fi
 
@@ -335,7 +335,7 @@ if [ "$fail_count" -eq 0 ]; then
 elif [ "$broken" -gt 0 ]; then
     echo "    ${RED}Server errors detected in domain endpoints.${NC}"
     echo "    → Investigate the 5xx domains listed above"
-    echo "    → Check: docker compose logs backend --tail 100 2>&1 | grep ERROR"
+    echo "    → Check: docker compose logs l30-backend --tail 100 2>&1 | grep ERROR"
 else
     echo "    Some probes failed but no 5xx server errors in domain sweep."
     echo "    → Likely auth/routing issues, not infrastructure problems"

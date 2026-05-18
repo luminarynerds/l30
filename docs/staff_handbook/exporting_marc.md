@@ -77,7 +77,7 @@ For libraries that want a nightly or weekly cron job feeding a state catalog, th
 The command shape is:
 
 ```
-docker compose exec backend python -m app.cli.export_marc --format marc21 --since 2026-01-01 > export.mrc
+docker compose exec l30-backend python -m app.cli.export_marc --format marc21 --since 2026-01-01 > export.mrc
 ```
 
 The flags map directly to the UI: `--format` chooses MARC21 or MARCXML, `--since` filters to records changed after a date, and the result is written to standard output, which you redirect into a file. From there you can SFTP the file to the consortium or hand it to whatever upload tool your destination uses.

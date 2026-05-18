@@ -37,7 +37,7 @@ DB_USER="l30"
 DB_NAME="l30_library"
 
 # Containers to stop during rollback (leave database and redis running)
-APP_SERVICES="backend frontend nginx"
+APP_SERVICES="l30-backend frontend nginx"
 
 ################################################################################
 # Helper Functions
@@ -619,7 +619,7 @@ done
 
 if [ "$BACKEND_HEALTHY" = false ]; then
     log_error "Backend health check failed after $MAX_RETRIES attempts"
-    log_warning "Check backend logs: $COMPOSE_CMD -f $COMPOSE_FILE logs backend"
+    log_warning "Check backend logs: $COMPOSE_CMD -f $COMPOSE_FILE logs l30-backend"
 fi
 
 # Frontend health check

@@ -140,5 +140,5 @@ The Docker nginx config is `nginx/nginx.prod.conf` (not `nginx.conf` — that's 
 - Backend port: 8804 (direct), 8081 (through nginx)
 - Database: `l30` user, `l30_library` database, port 5435 (dev) / 5434 (prod)
 - Redis: port 6381 (dev) / 6379 (prod)
-- Rebuild after code changes: `docker compose up -d --build backend`
+- Rebuild after code changes: `docker compose up -d --build l30-backend`
 - Health check: `curl http://localhost:8081/api/v1/health`
