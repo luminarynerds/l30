@@ -70,6 +70,11 @@ export const StaffFeatureFlagsPage: React.FC = () => {
           description: 'Recommended reads (curated booklist) tab on program detail',
         },
         {
+          key: 'reading_programs_paper_log_enabled' as const,
+          label: 'Reading Programs: Paper Log',
+          description: 'Printable paper reading log with kiosk/desk claim-code redemption',
+        },
+        {
           key: 'training_modules_enabled' as const,
           label: 'Training Modules',
           description: t('components.staff.staffFeatureFlags.onlineCoursesAndTrainingContent'),

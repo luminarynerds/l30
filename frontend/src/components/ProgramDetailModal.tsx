@@ -12,6 +12,10 @@ import { t } from '@/i18n'
 import { parseDate } from '@/utils/format-utils'
 import { getProgramBooklist } from '@/api/domains/content/reading-programs-api'
 import BooklistItemCard from '@/components/programs/BooklistItemCard'
+import { downloadPaperLogPdf } from '@/api/domains/content/reading-programs-api'
+import { useAuth } from '@/contexts/AuthContext'
+import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
+import { Printer } from 'lucide-react'
 
 interface ProgramDetailModalProps {
   program: ReadingProgram
@@ -31,6 +35,24 @@ export default function ProgramDetailModal({
   isRegistered,
 }: ProgramDetailModalProps): React.ReactElement {
   const [activeTab, setActiveTab] = useState<TabKey>('overview')
+  const [printing, setPrinting] = useState(false)
+  const [printError, setPrintError] = useState<string | null>(null)
+  const { token } = useAuth()
+  const { features } = useOrganizationFeatures()
+  const paperLogEnabled = features?.reading_programs_paper_log_enabled === true
+
+  const handlePrintLog = async () => {
+    if (!registration || !token) return
+    setPrintError(null)
+    setPrinting(true)
+    try {
+      await downloadPaperLogPdf(token, program.id, registration.id)
+    } catch (err) {
+      setPrintError(err instanceof Error ? err.message : 'Failed to download log')
+    } finally {
+      setPrinting(false)
+    }
+  }
 
   // Probe booklist to decide whether to show the tab. Cheap GET; cached.
   const { data: booklistData } = useQuery({
@@ -166,6 +188,27 @@ export default function ProgramDetailModal({
                   <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Pages</div>
                 </div>
               </div>
+            </div>
+          )}
+
+          {isRegistered && registration && paperLogEnabled && (
+            <div className="flex flex-col gap-2">
+              <button
+                type="button"
+                onClick={handlePrintLog}
+                disabled={printing}
+                className="flex items-center justify-center gap-2 px-4 py-3 min-h-[48px] border-2 border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-all font-medium shadow-sm hover:shadow disabled:opacity-60 touch-manipulation"
+              >
+                <Printer className="w-4 h-4" aria-hidden="true" />
+                {printing
+                  ? (t('programs.printLog.generating') || "Preparing log...")
+                  : (t('programs.printLog.button') || "Print reading log")}
+              </button>
+              {printError && (
+                <div role="alert" className="text-sm text-status-error-600 dark:text-status-error-400">
+                  {printError}
+                </div>
+              )}
             </div>
           )}
 

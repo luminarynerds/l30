@@ -1,0 +1,153 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""Paper-log / kiosk claim-code service.
+
+Patrons (or staff on their behalf) generate a printable reading log via the
+reading-programs API. The PDF carries an 8-char claim code; later, staff at
+the desk or a patron at a kiosk redeems the code to bulk-credit reading log
+entries to the registration.
+
+Spec: docs/superpowers/specs/2026-05-18-l30-programs-printable-paper-log.md
+"""
+from __future__ import annotations
+
+import secrets
+from datetime import datetime, timezone
+from typing import List, Tuple
+
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from ..models.reading import (
+    ReadingLogEntry,
+    ReadingProgram,
+    ReadingRegistration,
+)
+
+
+CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # avoid 0/O/1/I confusion
+CODE_LEN = 8
+
+
+def _generate_code() -> str:
+    return "".join(secrets.choice(CODE_ALPHABET) for _ in range(CODE_LEN))
+
+
+async def generate_or_get_code(
+    db: AsyncSession, registration: ReadingRegistration
+) -> str:
+    """Return the existing un-redeemed code, or mint a new one.
+
+    Idempotent: a second call with no redemption in between returns the same
+    code. Once redeemed, the next call mints a fresh code (so a patron can
+    print a new sheet for the second half of the program).
+    """
+    if (
+        registration.paper_log_code
+        and registration.paper_log_code_redeemed_at is None
+    ):
+        return registration.paper_log_code
+
+    # Retry-on-collision; partial unique index enforces uniqueness across
+    # all unredeemed codes.
+    for _ in range(8):
+        candidate = _generate_code()
+        registration.paper_log_code = candidate
+        registration.paper_log_code_generated_at = datetime.now(timezone.utc)
+        registration.paper_log_code_redeemed_at = None
+        try:
+            await db.commit()
+            await db.refresh(registration)
+            return candidate
+        except IntegrityError:
+            await db.rollback()
+            # re-fetch to keep session clean
+            await db.refresh(registration)
+    raise RuntimeError("Failed to allocate unique paper log code after 8 attempts")
+
+
+async def force_regenerate_code(
+    db: AsyncSession, registration: ReadingRegistration
+) -> str:
+    """Staff override: clear any existing code/redemption state and mint a new one."""
+    registration.paper_log_code = None
+    registration.paper_log_code_generated_at = None
+    registration.paper_log_code_redeemed_at = None
+    await db.commit()
+    await db.refresh(registration)
+    return await generate_or_get_code(db, registration)
+
+
+async def redeem_code(
+    db: AsyncSession,
+    code: str,
+    entries: List[dict],
+) -> Tuple[ReadingRegistration, ReadingProgram, List[ReadingLogEntry]]:
+    """Redeem a code and bulk-insert log entries.
+
+    Raises ``ValueError`` with a token (``"not_found"``, ``"already_redeemed"``,
+    ``"expired"``, ``"invalid_entry"``) for the route layer to map to HTTP.
+
+    The caller is responsible for validating per-entry constraints not enforced
+    by the schema (date inside program window). Entries are passed as dicts of
+    ``PaperLogRedeemEntry.model_dump()``.
+    """
+    code_norm = (code or "").strip().upper()
+    if len(code_norm) != CODE_LEN:
+        raise ValueError("not_found")
+
+    result = await db.execute(
+        select(ReadingRegistration).where(
+            ReadingRegistration.paper_log_code == code_norm
+        )
+    )
+    registration = result.scalar_one_or_none()
+    if registration is None:
+        raise ValueError("not_found")
+
+    if registration.paper_log_code_redeemed_at is not None:
+        raise ValueError("already_redeemed")
+
+    program = await db.get(ReadingProgram, registration.program_id)
+    if program is None:
+        raise ValueError("not_found")
+
+    # Expiry: program end + 30d.
+    from datetime import date as _date, timedelta
+
+    expiry_cutoff = program.end_date + timedelta(days=30)
+    if _date.today() > expiry_cutoff:
+        raise ValueError("expired")
+
+    # Validate entry dates against program window.
+    for e in entries:
+        d = e["entry_date"]
+        if d < program.start_date or d > program.end_date:
+            raise ValueError("invalid_entry")
+        if e.get("minutes_read", 0) > 120:
+            raise ValueError("invalid_entry")
+
+    created: List[ReadingLogEntry] = []
+    for e in entries:
+        row = ReadingLogEntry(
+            registration_id=registration.id,
+            books_read=e.get("books_read", 0) or 0,
+            minutes_read=e.get("minutes_read", 0) or 0,
+            pages_read=e.get("pages_read", 0) or 0,
+            title=e.get("title"),
+            author=e.get("author"),
+            notes=e.get("notes"),
+            source="paper_log",
+        )
+        # logged_at defaults via server_default; entry_date is a paper-log
+        # concept we surface in notes if needed (model has no separate column).
+        db.add(row)
+        created.append(row)
+
+    registration.paper_log_code_redeemed_at = datetime.now(timezone.utc)
+    await db.commit()
+    for row in created:
+        await db.refresh(row)
+    await db.refresh(registration)
+    return registration, program, created

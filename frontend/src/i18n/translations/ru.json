@@ -11719,6 +11719,28 @@
       "checkedOut": "Checked out",
       "available": "Available",
       "holdPlaced": "Hold placed"
+    },
+    "printLog": {
+      "button": "Print reading log",
+      "generating": "Preparing log..."
+    },
+    "redeem": {
+      "title": "Redeem a paper reading log",
+      "codeLabel": "Claim code",
+      "entryDate": "Date",
+      "entryTitle": "Title",
+      "entryAuthor": "Author",
+      "entryQuantity": "Books / Minutes / Pages",
+      "addEntry": "Add another entry",
+      "submit": "Submit reading log",
+      "success": "Reading log credited",
+      "entriesCreated": "entries added.",
+      "goalPercent": "Goal progress",
+      "newAchievements": "new badge(s) earned!",
+      "signInRequired": "Please sign in to redeem a code.",
+      "alreadyRedeemed": "Code already redeemed.",
+      "codeNotFound": "Code not found.",
+      "codeExpired": "Code expired."
     }
   }
 }

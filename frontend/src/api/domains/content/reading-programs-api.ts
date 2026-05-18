@@ -445,3 +445,73 @@ export async function reorderProgramBooklist(
     throw error
   }
 }
+
+// ==================== Paper Log / Kiosk Claim Code ====================
+
+export interface PaperLogRedeemEntry {
+  entry_date: string
+  title?: string | null
+  author?: string | null
+  books_read?: number
+  minutes_read?: number
+  pages_read?: number
+  notes?: string | null
+}
+
+export interface PaperLogRedeemRequest {
+  code: string
+  entries: PaperLogRedeemEntry[]
+}
+
+export interface PaperLogRedeemResponse {
+  registration_id: number
+  program_id: number
+  entries_created: number
+  new_achievements: number
+  total_books: number
+  total_minutes: number
+  total_pages: number
+  goal_percent: number
+}
+
+/** Trigger a paper-log PDF download (auth-bearing fetch + blob anchor click). */
+export async function downloadPaperLogPdf(
+  token: string,
+  programId: number,
+  registrationId: number,
+): Promise<void> {
+  const API_BASE = (import.meta as unknown as { env: Record<string, string | undefined> }).env.VITE_API_BASE || "/api/v1"
+  const url = `${API_BASE}/reading-programs/programs/${programId}/registrations/${registrationId}/log.pdf`
+  const res = await fetch(url, {
+    credentials: "include",
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  })
+  if (!res.ok) {
+    throw new Error(`Failed to download reading log (status ${res.status})`)
+  }
+  const blob = await res.blob()
+  const objectUrl = URL.createObjectURL(blob)
+  const a = document.createElement("a")
+  a.href = objectUrl
+  a.download = `reading-log-${registrationId}.pdf`
+  document.body.appendChild(a)
+  a.click()
+  document.body.removeChild(a)
+  setTimeout(() => URL.revokeObjectURL(objectUrl), 1000)
+}
+
+export async function redeemPaperLog(
+  token: string,
+  payload: PaperLogRedeemRequest,
+): Promise<PaperLogRedeemResponse> {
+  try {
+    return await fetchApi<PaperLogRedeemResponse>("/reading-programs/redeem", {
+      method: "POST",
+      token,
+      body: payload,
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) throw error
+    throw error
+  }
+}
