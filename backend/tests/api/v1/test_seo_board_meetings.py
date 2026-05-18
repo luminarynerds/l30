@@ -91,3 +91,92 @@ async def test_og_type_is_article_for_meetings(client, sample_meeting):
     assert 'og:type" content="article"' in resp.text
     assert 'og:type" content="website"' not in resp.text
 
+
+
+@pytest.mark.asyncio
+async def test_jsonld_event_present_and_parses(client, sample_meeting):
+    """Response must include a schema.org Event JSON-LD <script> with valid JSON."""
+    resp = await client.get(f"/api/v1/seo/board/meetings/{sample_meeting.id}")
+    assert resp.status_code == 200
+
+    m = re.search(
+        r'<script type="application/ld\+json">(.*?)</script>',
+        resp.text,
+        re.DOTALL,
+    )
+    assert m is not None, "No JSON-LD script tag found"
+    payload = json.loads(m.group(1).replace("<\\/", "</"))  # un-escape closing-tag protection
+    assert payload["@context"] == "https://schema.org"
+    assert payload["@type"] == "Event"
+    assert payload["name"] == sample_meeting.title
+    assert "startDate" in payload
+    assert payload["eventStatus"] == "https://schema.org/EventScheduled"
+    assert payload["eventAttendanceMode"] == "https://schema.org/OfflineEventAttendanceMode"
+    assert payload["organizer"]["@type"] == "GovernmentOrganization"
+
+
+@pytest.mark.asyncio
+async def test_jsonld_cancelled_meeting_emits_cancelled_status(client, test_db):
+    """Cancelled meetings get EventCancelled, not EventScheduled."""
+    cancelled = BoardMeeting(
+        meeting_type="regular",
+        title="Cancelled Meeting",
+        scheduled_date=datetime.now(timezone.utc) + timedelta(days=7),
+        is_cancelled=True,
+    )
+    test_db.add(cancelled)
+    await test_db.commit()
+    await test_db.refresh(cancelled)
+
+    resp = await client.get(f"/api/v1/seo/board/meetings/{cancelled.id}")
+    assert resp.status_code == 200
+    m = re.search(r'<script type="application/ld\+json">(.*?)</script>', resp.text, re.DOTALL)
+    payload = json.loads(m.group(1).replace("<\\/", "</"))
+    assert payload["eventStatus"] == "https://schema.org/EventCancelled"
+
+
+@pytest.mark.asyncio
+async def test_jsonld_virtual_meeting_emits_virtual_location(client, test_db):
+    """Virtual meetings get VirtualLocation with the meeting URL."""
+    virtual = BoardMeeting(
+        meeting_type="regular",
+        title="Virtual Meeting",
+        scheduled_date=datetime.now(timezone.utc) + timedelta(days=7),
+        is_virtual=True,
+        virtual_meeting_url="https://zoom.us/j/123456789",
+    )
+    test_db.add(virtual)
+    await test_db.commit()
+    await test_db.refresh(virtual)
+
+    resp = await client.get(f"/api/v1/seo/board/meetings/{virtual.id}")
+    assert resp.status_code == 200
+    m = re.search(r'<script type="application/ld\+json">(.*?)</script>', resp.text, re.DOTALL)
+    payload = json.loads(m.group(1).replace("<\\/", "</"))
+    assert payload["eventAttendanceMode"] == "https://schema.org/OnlineEventAttendanceMode"
+    assert payload["location"]["@type"] == "VirtualLocation"
+    assert payload["location"]["url"] == "https://zoom.us/j/123456789"
+
+
+@pytest.mark.asyncio
+async def test_jsonld_xss_safe_closing_script_tag(client, test_db):
+    """A meeting title containing </script> must not break out of the JSON-LD block."""
+    sneaky = BoardMeeting(
+        meeting_type="regular",
+        title="Evil Meeting </script><script>alert(1)</script>",
+        scheduled_date=datetime.now(timezone.utc) + timedelta(days=7),
+        is_cancelled=False,
+    )
+    test_db.add(sneaky)
+    await test_db.commit()
+    await test_db.refresh(sneaky)
+
+    resp = await client.get(f"/api/v1/seo/board/meetings/{sneaky.id}")
+    assert resp.status_code == 200
+
+    # The raw closing-script sequence must NOT appear inside the JSON-LD payload region.
+    m = re.search(r'<script type="application/ld\+json">(.*?)</script>', resp.text, re.DOTALL)
+    assert m is not None
+    assert "</script>" not in m.group(1), "JSON-LD payload contains an unescaped </script>"
+    # And the escape form must be present
+    assert "<\\/script>" in m.group(1)

@@ -173,6 +173,54 @@ def _summarize_for_card(meeting: BoardMeeting) -> str:
     cut = raw[:200].rsplit(" ", 1)[0]
     return f"{cut}\u2026"
 
+def _meeting_event_jsonld(meeting: BoardMeeting) -> dict:
+    """Build a schema.org Event payload mirroring the client-side injection
+    from MeetingDetailPage.tsx (PR #784). Field-for-field parity so crawlers
+    that index either copy see the same data.
+    """
+    start = meeting.start_time or meeting.scheduled_date
+    end = meeting.end_time or meeting.start_time or meeting.scheduled_date
+
+    payload: dict = {
+        "@context": "https://schema.org",
+        "@type": "Event",
+        "name": meeting.title,
+        "startDate": start.isoformat() if start else None,
+        "endDate": end.isoformat() if end else None,
+        "eventStatus": (
+            "https://schema.org/EventCancelled"
+            if meeting.is_cancelled
+            else "https://schema.org/EventScheduled"
+        ),
+        "eventAttendanceMode": (
+            "https://schema.org/OnlineEventAttendanceMode"
+            if meeting.is_virtual
+            else "https://schema.org/OfflineEventAttendanceMode"
+        ),
+        "organizer": {
+            "@type": "GovernmentOrganization",
+            "name": "L/30 Community Library",
+            "url": "https://l30.org",
+        },
+    }
+    if meeting.is_virtual:
+        if meeting.virtual_meeting_url:
+            payload["location"] = {
+                "@type": "VirtualLocation",
+                "url": meeting.virtual_meeting_url,
+            }
+    else:
+        if meeting.location:
+            payload["location"] = {
+                "@type": "Place",
+                "name": meeting.location,
+                "address": meeting.location,
+            }
+    if meeting.description:
+        payload["description"] = meeting.description
+    return payload
+
+
 
 @router.get("/seo/ebooks/{ebook_id}", response_class=HTMLResponse)
 async def seo_ebook_detail(ebook_id: int, db: AsyncSession = Depends(get_db)):
@@ -233,5 +281,6 @@ async def seo_board_meeting_detail(meeting_id: int, db: AsyncSession = Depends(g
             description=description,
             canonical_url=canonical_url,
             og_type="article",
+            json_ld=_meeting_event_jsonld(meeting),
         )
     )
