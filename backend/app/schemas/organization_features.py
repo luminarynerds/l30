@@ -91,11 +91,9 @@ class OrganizationFeaturesBase(BaseModel):
     migration_enabled: bool = True
     parent_onboarding_enabled: bool = True
     processing_queue_enabled: bool = True
-    reading_challenges_enabled: bool = True
     reading_goals_enabled: bool = True
     reading_shelf_enabled: bool = True
     shelf_data_export_enabled: bool = True
-    shelf_recommendations_enabled: bool = True
     saved_searches_enabled: bool = False
 
     # Array configurations
@@ -187,11 +185,9 @@ class OrganizationFeaturesUpdate(BaseModel):
     migration_enabled: Optional[bool] = None
     parent_onboarding_enabled: Optional[bool] = None
     processing_queue_enabled: Optional[bool] = None
-    reading_challenges_enabled: Optional[bool] = None
     reading_goals_enabled: Optional[bool] = None
     reading_shelf_enabled: Optional[bool] = None
     shelf_data_export_enabled: Optional[bool] = None
-    shelf_recommendations_enabled: Optional[bool] = None
     saved_searches_enabled: Optional[bool] = None
 
     # Array configurations
