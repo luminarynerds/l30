@@ -248,6 +248,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
       { label: 'Computers', path: '/staff/admin/computers', icon: Monitor },
       { label: 'Consortium', path: '/staff/admin/consortium', icon: Network, featureFlag: 'outreach_enabled' },
       { label: 'Support', path: '/staff/support/tickets', icon: Ticket, featureFlag: 'ai_tools_enabled' },
+      { label: 'Support triage', path: '/staff/support/triage', icon: MessageSquare },
       { label: 'AI Tickets', path: '/staff/support/ai-tickets', icon: Bot, featureFlag: 'ai_tools_enabled' },
       { label: 'AI Settings', path: '/staff/admin/ai', icon: BrainCircuit, featureFlag: 'ai_tools_enabled' },
       { label: 'AI Agents', path: '/staff/admin/ai/agents', icon: Bot, featureFlag: 'ai_tools_enabled' },
