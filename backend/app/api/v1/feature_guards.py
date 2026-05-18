@@ -209,3 +209,7 @@ require_community_outcomes_enabled = _make_feature_guard(
 require_saved_searches_enabled = _make_feature_guard(
     "saved_searches_enabled", "Saved catalog searches"
 )
+
+require_migration_enabled = _make_feature_guard(
+    "migration_enabled", "Migration"
+)
