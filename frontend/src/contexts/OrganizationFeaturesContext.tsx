@@ -39,6 +39,7 @@ export interface OrganizationFeatures {
   shelf_data_export_enabled: boolean;
   saved_searches_enabled: boolean;
   reading_programs_booklist_enabled: boolean;
+  reading_programs_paper_log_enabled: boolean;
   front_desk_enabled: boolean;
   migration_enabled: boolean;
   legal_services_enabled: boolean;
@@ -117,6 +118,7 @@ const DEFAULT_FEATURES: OrganizationFeatures = {
   shelf_data_export_enabled: true,
   saved_searches_enabled: false,
   reading_programs_booklist_enabled: false,
+  reading_programs_paper_log_enabled: false,
   front_desk_enabled: true,
   migration_enabled: true,
   legal_services_enabled: true,

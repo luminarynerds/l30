@@ -227,6 +227,13 @@ class ReadingRegistration(Base):
         Integer, nullable=True
     )  # Personal goal (can override program default)
 
+    # Paper log / kiosk claim code. Single-use 8-char code printed on
+    # patron paper logs; staff or kiosk redemption credits log entries.
+    # See spec 2026-05-18-l30-programs-printable-paper-log.
+    paper_log_code = Column(String(8), unique=True, nullable=True, index=True)
+    paper_log_code_generated_at = Column(DateTime(timezone=True), nullable=True)
+    paper_log_code_redeemed_at = Column(DateTime(timezone=True), nullable=True)
+
     # Relationships
     user = relationship("User", backref="reading_program_registrations")
     program = relationship("ReadingProgram", back_populates="registrations")
