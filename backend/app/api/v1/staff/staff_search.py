@@ -15,6 +15,7 @@ from ....services.staff_search_service import (
     get_staff_search_service,
     get_recent_searches,
 )
+from .patrons_schemas import CardStatusFilter
 
 router = APIRouter(prefix="/staff/search", tags=["staff-search"])
 
@@ -51,6 +52,14 @@ async def unified_search(
     page: int = Query(1, ge=1, description="Page number"),
     per_page: int = Query(20, ge=1, le=100, description="Results per page"),
     types: Optional[str] = Query(None, description="Comma-separated entity types to filter by"),
+    card_status: CardStatusFilter = Query(
+        CardStatusFilter.any,
+        alias="cardStatus",
+        description=(
+            "Restrict patron results to a library-card expiration band. "
+            "Same semantics as /staff/patrons?cardStatus. No effect on non-patron entity types."
+        ),
+    ),
     staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
@@ -73,6 +82,7 @@ async def unified_search(
         page=page,
         per_page=per_page,
         entity_types=entity_types,
+        card_status=card_status,
     )
     return result.to_dict()
 
