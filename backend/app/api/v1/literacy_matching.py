@@ -52,7 +52,7 @@ async def create_match(
     )
 
     await db.commit()
-    return MatchResponse.from_orm(match)
+    return MatchResponse.model_validate(match)
 
 
 @router.get("/matches/{match_id}", response_model=MatchResponse)
@@ -65,7 +65,7 @@ async def get_match(
     if not match:
         raise HTTPException(status_code=404, detail="Match not found")
 
-    return MatchResponse.from_orm(match)
+    return MatchResponse.model_validate(match)
 
 
 @router.post("/matches/{match_id}/activate")

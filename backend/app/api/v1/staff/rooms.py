@@ -1063,7 +1063,7 @@ async def get_equipment__equipment_id_(
     if not equipment:
         raise HTTPException(status_code=404, detail="Equipment not found")
 
-    return EquipmentResponse.from_orm(equipment)
+    return EquipmentResponse.model_validate(equipment)
 
 
 # ============================================================================

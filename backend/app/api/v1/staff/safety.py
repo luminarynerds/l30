@@ -173,7 +173,7 @@ async def activate_panic_alert(
         location=request.location
     )
 
-    return PanicAlertResponse.from_orm(alert)
+    return PanicAlertResponse.model_validate(alert)
 
 
 @router.get("/panic-alerts", response_model=List[PanicAlertResponse])
@@ -190,7 +190,7 @@ async def get_panic_alerts(
     service = StaffSafetyService(db)
     alerts = await service.get_staff_panic_alerts(current_user.id)
 
-    return [PanicAlertResponse.from_orm(alert) for alert in alerts]
+    return [PanicAlertResponse.model_validate(alert) for alert in alerts]
 
 
 # ==================== INCIDENT REPORTING ====================
@@ -234,7 +234,7 @@ async def file_incident_report(
     # Log access for confidentiality audit
     await service.log_incident_access(report.id, current_user.id)
 
-    return IncidentReportResponse.from_orm(report)
+    return IncidentReportResponse.model_validate(report)
 
 
 @router.get("/incident-reports", response_model=List[IncidentReportResponse])
@@ -263,7 +263,7 @@ async def get_incident_reports(
     for report in reports:
         await service.log_incident_access(report.id, current_user.id)
 
-    return [IncidentReportResponse.from_orm(report) for report in reports]
+    return [IncidentReportResponse.model_validate(report) for report in reports]
 
 
 @router.get("/incident-reports/{report_id}", response_model=IncidentReportResponse)
@@ -297,7 +297,7 @@ async def get_incident_report(
     # Log access
     await service.log_incident_access(report_id, current_user.id)
 
-    return IncidentReportResponse.from_orm(report)
+    return IncidentReportResponse.model_validate(report)
 
 
 # ==================== SUPPORT RESOURCES ====================
@@ -320,7 +320,7 @@ async def get_support_resources(
     service = StaffSafetyService(db)
     resources = await service.get_support_resources(resource_type)
 
-    return [StaffSupportResourceResponse.from_orm(r) for r in resources]
+    return [StaffSupportResourceResponse.model_validate(r) for r in resources]
 
 
 # ==================== RETALIATION PREVENTION POLICIES ====================
@@ -338,7 +338,7 @@ async def get_retaliation_policies(
     service = StaffSafetyService(db)
     policies = await service.get_retaliation_policies()
 
-    return [RetaliationPolicyResponse.from_orm(p) for p in policies]
+    return [RetaliationPolicyResponse.model_validate(p) for p in policies]
 
 
 # ==================== INCIDENT PATTERNS (ADMIN ONLY) ====================
@@ -364,7 +364,7 @@ async def get_incident_patterns(
     service = StaffSafetyService(db)
     patterns = await service.get_incident_patterns(days_back)
 
-    return [AnonymousPatternResponse.from_orm(p) for p in patterns]
+    return [AnonymousPatternResponse.model_validate(p) for p in patterns]
 
 
 # ==================== HEALTH CHECK ====================

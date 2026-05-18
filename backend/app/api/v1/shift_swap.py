@@ -72,7 +72,7 @@ async def create_listing(
         )
         await db.commit()
 
-        return ShiftSwapListingResponse.from_orm(created_listing)
+        return ShiftSwapListingResponse.model_validate(created_listing)
     except Exception as e:
         await db.rollback()
         raise HTTPException(status_code=400, detail=str(e))
@@ -121,7 +121,7 @@ async def get_listings(
 
         enriched = []
         for l in listings:
-            base = ShiftSwapListingResponse.from_orm(l).dict()
+            base = ShiftSwapListingResponse.model_validate(l).dict()
             user_full_name = None
             if getattr(l, "user", None) is not None:
                 user_full_name = f"{l.user.first_name or ''} {l.user.last_name or ''}".strip() or None
@@ -176,7 +176,7 @@ async def get_listing(
             user_full_name = f"{listing.user.first_name or ''} {listing.user.last_name or ''}".strip() or None
 
         return {
-            **ShiftSwapListingResponse.from_orm(listing).dict(),
+            **ShiftSwapListingResponse.model_validate(listing).dict(),
             "user_name": user_full_name,
             "branch_name": branch.name if branch else None,
             "claims_count": len(claims),
@@ -215,7 +215,7 @@ async def update_listing(
         listing.updated_at = datetime.now()
         await db.commit()
 
-        return ShiftSwapListingResponse.from_orm(listing)
+        return ShiftSwapListingResponse.model_validate(listing)
     except HTTPException:
         raise
     except Exception as e:
@@ -235,7 +235,7 @@ async def withdraw_listing(
         listing = await service.withdraw_listing(listing_id, current_user.id)
         await db.commit()
 
-        return ShiftSwapListingResponse.from_orm(listing)
+        return ShiftSwapListingResponse.model_validate(listing)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
@@ -266,7 +266,7 @@ async def claim_shift(
         )
         await db.commit()
 
-        result = ShiftSwapClaimResponse.from_orm(created_claim)
+        result = ShiftSwapClaimResponse.model_validate(created_claim)
         result.claimer_name = current_user.first_name + " " + current_user.last_name
         return result
     except ValueError as e:
@@ -297,7 +297,7 @@ async def get_listing_claims(
 
         return [
             {
-                **ShiftSwapClaimResponse.from_orm(c).dict(),
+                **ShiftSwapClaimResponse.model_validate(c).dict(),
                 "claimer_name": c.claimer.first_name + " " + c.claimer.last_name,
             }
             for c in claims
@@ -325,7 +325,7 @@ async def approve_claim(
         )
         await db.commit()
 
-        result = ShiftSwapClaimResponse.from_orm(claim)
+        result = ShiftSwapClaimResponse.model_validate(claim)
         result.claimer_name = claim.claimer.first_name + " " + claim.claimer.last_name
         return result
     except ValueError as e:
@@ -352,7 +352,7 @@ async def reject_claim(
         )
         await db.commit()
 
-        result = ShiftSwapClaimResponse.from_orm(claim)
+        result = ShiftSwapClaimResponse.model_validate(claim)
         result.claimer_name = claim.claimer.first_name + " " + claim.claimer.last_name
         return result
     except ValueError as e:
@@ -375,7 +375,7 @@ async def get_preference_profile(
     try:
         service = ShiftSwapService(db)
         profile = await service.get_or_create_preference_profile(current_user.id)
-        return StaffPreferenceProfileResponse.from_orm(profile)
+        return StaffPreferenceProfileResponse.model_validate(profile)
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 
@@ -394,7 +394,7 @@ async def create_preference_profile(
             **preferences.dict()
         )
         await db.commit()
-        return StaffPreferenceProfileResponse.from_orm(profile)
+        return StaffPreferenceProfileResponse.model_validate(profile)
     except Exception as e:
         await db.rollback()
         raise HTTPException(status_code=400, detail=str(e))
@@ -414,7 +414,7 @@ async def update_preference_profile(
             **preferences.dict(exclude_unset=True)
         )
         await db.commit()
-        return StaffPreferenceProfileResponse.from_orm(profile)
+        return StaffPreferenceProfileResponse.model_validate(profile)
     except Exception as e:
         await db.rollback()
         raise HTTPException(status_code=400, detail=str(e))
@@ -434,7 +434,7 @@ async def get_reliability_score(
     try:
         service = ShiftSwapService(db)
         score = await service.get_or_create_reliability_score(user_id)
-        return SwapperReliabilityScoreResponse.from_orm(score)
+        return SwapperReliabilityScoreResponse.model_validate(score)
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 
@@ -448,7 +448,7 @@ async def get_my_reliability_score(
     try:
         service = ShiftSwapService(db)
         score = await service.get_or_create_reliability_score(current_user.id)
-        return SwapperReliabilityScoreResponse.from_orm(score)
+        return SwapperReliabilityScoreResponse.model_validate(score)
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 
@@ -476,7 +476,7 @@ async def get_notifications(
         unread = sum(1 for n in notifications if not n.is_read)
 
         return ShiftSwapNotificationBatch(
-            notifications=[ShiftSwapNotificationResponse.from_orm(n) for n in notifications],
+            notifications=[ShiftSwapNotificationResponse.model_validate(n) for n in notifications],
             total=total,
             unread_count=unread,
         )
@@ -495,7 +495,7 @@ async def mark_notification_read(
         service = ShiftSwapService(db)
         notification = await service.mark_notification_read(notification_id, current_user.id)
         await db.commit()
-        return ShiftSwapNotificationResponse.from_orm(notification)
+        return ShiftSwapNotificationResponse.model_validate(notification)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
@@ -519,10 +519,10 @@ async def get_my_matches(
         return {
             "matches": [
                 {
-                    **ShiftSwapMatchResponse.from_orm(m).dict(),
-                    "giver_listing": ShiftSwapListingResponse.from_orm(m.giver_listing).dict()
+                    **ShiftSwapMatchResponse.model_validate(m).dict(),
+                    "giver_listing": ShiftSwapListingResponse.model_validate(m.giver_listing).dict()
                     if m.giver_listing else None,
-                    "taker_listing": ShiftSwapListingResponse.from_orm(m.taker_listing).dict()
+                    "taker_listing": ShiftSwapListingResponse.model_validate(m.taker_listing).dict()
                     if m.taker_listing else None,
                 }
                 for m in matches
@@ -544,7 +544,7 @@ async def accept_match(
         service = ShiftSwapService(db)
         match = await service.accept_match(match_id, current_user.id)
         await db.commit()
-        return ShiftSwapMatchResponse.from_orm(match)
+        return ShiftSwapMatchResponse.model_validate(match)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
@@ -563,7 +563,7 @@ async def reject_match(
         service = ShiftSwapService(db)
         match = await service.reject_match(match_id, current_user.id)
         await db.commit()
-        return ShiftSwapMatchResponse.from_orm(match)
+        return ShiftSwapMatchResponse.model_validate(match)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
@@ -616,7 +616,7 @@ async def get_dashboard(
         # Get preference profile
         try:
             preferences = await service.get_or_create_preference_profile(current_user.id)
-            pref_response = StaffPreferenceProfileResponse.from_orm(preferences)
+            pref_response = StaffPreferenceProfileResponse.model_validate(preferences)
         except Exception as e:
             logger.warning(
                 f"Failed to load preference profile for user {current_user.id}: {e}",
@@ -636,8 +636,8 @@ async def get_dashboard(
 
         return ShiftSwapDashboardResponse(
             user_summary=summary,
-            recent_listings=[ShiftSwapListingResponse.from_orm(l) for l in user_listings],
-            recent_notifications=[ShiftSwapNotificationResponse.from_orm(n) for n in notifications],
+            recent_listings=[ShiftSwapListingResponse.model_validate(l) for l in user_listings],
+            recent_notifications=[ShiftSwapNotificationResponse.model_validate(n) for n in notifications],
             recent_matches=[],  # Would populate with actual matches
             preference_profile=pref_response,
         )

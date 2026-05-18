@@ -178,7 +178,7 @@ async def submit_print_job(
         release_code = await service.generate_release_code(job.id)
         job.release_code = release_code
 
-        return PrintJobResponse.from_orm(job)
+        return PrintJobResponse.model_validate(job)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception:
@@ -203,7 +203,7 @@ async def get_print_job(
     if job.user_id and job.user_id != current_user.id and current_user.role != "staff":
         raise HTTPException(status_code=403, detail="Access denied")
 
-    return PrintJobResponse.from_orm(job)
+    return PrintJobResponse.model_validate(job)
 
 
 @router.get("/my-jobs", response_model=List[PrintJobResponse])
@@ -225,7 +225,7 @@ async def get_my_print_jobs(
         offset=offset,
     )
 
-    return [PrintJobResponse.from_orm(job) for job in jobs]
+    return [PrintJobResponse.model_validate(job) for job in jobs]
 
 
 # ============================================================================
@@ -380,7 +380,7 @@ async def get_print_quota(
     service = PrintService(db)
     quota = await service.get_user_quota(current_user.id)
 
-    return PrintQuotaResponse.from_orm(quota)
+    return PrintQuotaResponse.model_validate(quota)
 
 
 @router.post("/quota/reset")
@@ -451,7 +451,7 @@ async def list_printers(
     service = PrinterManagementService(db)
     printers = await service.get_all_printers(only_enabled=True)
 
-    return [PrinterResponse.from_orm(p) for p in printers]
+    return [PrinterResponse.model_validate(p) for p in printers]
 
 
 @router.post("/printers")
@@ -476,7 +476,7 @@ async def register_printer(
             ipp_endpoint=ipp_endpoint,
         )
 
-        return PrinterResponse.from_orm(printer)
+        return PrinterResponse.model_validate(printer)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 

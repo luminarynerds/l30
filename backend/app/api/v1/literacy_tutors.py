@@ -79,7 +79,7 @@ async def get_tutor(
     if not tutor:
         raise HTTPException(status_code=404, detail="Tutor not found")
 
-    return TutorResponse.from_orm(tutor)
+    return TutorResponse.model_validate(tutor)
 
 
 @router.put("/{tutor_id}")
@@ -104,7 +104,7 @@ async def update_tutor(
             setattr(tutor, field, value)
 
     await db.commit()
-    return TutorResponse.from_orm(tutor)
+    return TutorResponse.model_validate(tutor)
 
 
 @router.post("/{tutor_id}/qualifications")

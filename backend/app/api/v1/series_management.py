@@ -75,7 +75,7 @@ async def get_series_reading_order(
             detail=f"Series '{series_title}' not found"
         )
 
-    return [SeriesReadingOrderResponse.from_orm(b) for b in books]
+    return [SeriesReadingOrderResponse.model_validate(b) for b in books]
 
 
 @router.get("/{series_title}/info", response_model=SeriesInfoResponse)
@@ -108,7 +108,7 @@ async def get_series_info(
         )
         completion = result.scalars().first()
         if completion:
-            patron_progress = SeriesCompletionResponse.from_orm(completion)
+            patron_progress = SeriesCompletionResponse.model_validate(completion)
             patron_progress.completion_percentage = await service.get_series_completion_percentage(
                 current_user.id, series_title
             )
@@ -126,8 +126,8 @@ async def get_series_info(
     return SeriesInfoResponse(
         series_title=series_title,
         total_books=len(books),
-        books=[SeriesReadingOrderResponse.from_orm(b) for b in books],
-        starting_points=[SeriesReadingOrderResponse.from_orm(b) for b in starting_points],
+        books=[SeriesReadingOrderResponse.model_validate(b) for b in books],
+        starting_points=[SeriesReadingOrderResponse.model_validate(b) for b in starting_points],
         patron_progress=patron_progress,
         patron_on_waitlist=patron_on_waitlist
     )
@@ -157,7 +157,7 @@ async def add_book_to_series(
         is_recommended_start=data.is_recommended_starting_point
     )
 
-    return SeriesReadingOrderResponse.from_orm(entry)
+    return SeriesReadingOrderResponse.model_validate(entry)
 
 
 # ============================================================================
@@ -182,7 +182,7 @@ async def log_book_read(
         format_read=data.format_read
     )
 
-    return PatronReadingHistoryResponse.from_orm(history)
+    return PatronReadingHistoryResponse.model_validate(history)
 
 
 @router.get("/reading-history", response_model=List[PatronReadingHistoryResponse])
@@ -196,7 +196,7 @@ async def get_reading_history(
     history = await service.get_patron_reading_history(current_user.id)
 
     return [
-        PatronReadingHistoryResponse.from_orm(h)
+        PatronReadingHistoryResponse.model_validate(h)
         for h in history[:limit]
     ]
 
@@ -211,7 +211,7 @@ async def get_reading_history_for_series(
     service = SeriesManagementService(db)
     history = await service.get_patron_books_in_series(current_user.id, series_title)
 
-    return [PatronReadingHistoryResponse.from_orm(h) for h in history]
+    return [PatronReadingHistoryResponse.model_validate(h) for h in history]
 
 
 @router.post("/reading-history/{work_id}/favorite", response_model=PatronReadingHistoryResponse)
@@ -224,7 +224,7 @@ async def mark_as_favorite(
     service = SeriesManagementService(db)
     history = await service.mark_book_as_favorite(current_user.id, work_id)
 
-    return PatronReadingHistoryResponse.from_orm(history)
+    return PatronReadingHistoryResponse.model_validate(history)
 
 
 # ============================================================================
@@ -242,7 +242,7 @@ async def get_series_completion(
     service = SeriesManagementService(db)
     completion = await service.track_series_progress(current_user.id, series_title)
 
-    response = SeriesCompletionResponse.from_orm(completion)
+    response = SeriesCompletionResponse.model_validate(completion)
     response.completion_percentage = await service.get_series_completion_percentage(
         current_user.id, series_title
     )
@@ -261,7 +261,7 @@ async def get_all_series_progress(
 
     results = []
     for completion in completions:
-        response = SeriesCompletionResponse.from_orm(completion)
+        response = SeriesCompletionResponse.model_validate(completion)
         response.completion_percentage = await service.get_series_completion_percentage(
             current_user.id, completion.series_title
         )
@@ -300,7 +300,7 @@ async def update_series_completion(
     await db.flush()
     await db.refresh(completion)
 
-    response = SeriesCompletionResponse.from_orm(completion)
+    response = SeriesCompletionResponse.model_validate(completion)
     service = SeriesManagementService(db)
     response.completion_percentage = await service.get_series_completion_percentage(
         current_user.id, series_title
@@ -330,7 +330,7 @@ async def add_to_waitlist(
         notification_method=data.notification_method
     )
 
-    return SeriesWaitlistResponse.from_orm(entry)
+    return SeriesWaitlistResponse.model_validate(entry)
 
 
 @router.get("/waitlist", response_model=List[SeriesWaitlistResponse])
@@ -342,7 +342,7 @@ async def get_my_waitlist(
     service = SeriesManagementService(db)
     entries = await service.get_active_waitlist_entries(current_user.id)
 
-    return [SeriesWaitlistResponse.from_orm(e) for e in entries]
+    return [SeriesWaitlistResponse.model_validate(e) for e in entries]
 
 
 @router.delete("/waitlist/{waitlist_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -392,7 +392,7 @@ async def get_my_recommendations(
         await service.generate_recommendations_for_patron(current_user.id)
         recommendations = await service.get_patron_recommendations(current_user.id, limit)
 
-    return [SeriesRecommendationResponse.from_orm(r) for r in recommendations]
+    return [SeriesRecommendationResponse.model_validate(r) for r in recommendations]
 
 
 @router.post("/recommendations/{rec_id}/view", response_model=SeriesRecommendationResponse)
@@ -411,7 +411,7 @@ async def track_recommendation_view(
             detail="Recommendation not found"
         )
 
-    return SeriesRecommendationResponse.from_orm(rec)
+    return SeriesRecommendationResponse.model_validate(rec)
 
 
 @router.post("/recommendations/{rec_id}/click", response_model=SeriesRecommendationResponse)
@@ -430,7 +430,7 @@ async def track_recommendation_click(
             detail="Recommendation not found"
         )
 
-    return SeriesRecommendationResponse.from_orm(rec)
+    return SeriesRecommendationResponse.model_validate(rec)
 
 
 # ============================================================================
@@ -454,7 +454,7 @@ async def create_notification_rule(
         frequency=data.frequency
     )
 
-    return SeriesNotificationRuleResponse.from_orm(rule)
+    return SeriesNotificationRuleResponse.model_validate(rule)
 
 
 @router.get("/notifications/rules", response_model=List[SeriesNotificationRuleResponse])
@@ -466,7 +466,7 @@ async def get_my_notification_rules(
     service = SeriesManagementService(db)
     rules = await service.get_active_notification_rules(current_user.id)
 
-    return [SeriesNotificationRuleResponse.from_orm(r) for r in rules]
+    return [SeriesNotificationRuleResponse.model_validate(r) for r in rules]
 
 
 @router.patch("/notifications/rules/{rule_id}", response_model=SeriesNotificationRuleResponse)
@@ -501,7 +501,7 @@ async def update_notification_rule(
     await db.flush()
     await db.refresh(rule)
 
-    return SeriesNotificationRuleResponse.from_orm(rule)
+    return SeriesNotificationRuleResponse.model_validate(rule)
 
 
 @router.delete("/notifications/rules/{rule_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -580,7 +580,7 @@ async def get_series_popularity(
     service = SeriesManagementService(db)
     popularity = await service.update_series_popularity(series_title)
 
-    return SeriesPopularityResponse.from_orm(popularity)
+    return SeriesPopularityResponse.model_validate(popularity)
 
 
 @router.get("/trending", response_model=List[SeriesPopularityResponse])
@@ -592,7 +592,7 @@ async def get_trending_series(
     service = SeriesManagementService(db)
     trending = await service.get_trending_series(limit)
 
-    return [SeriesPopularityResponse.from_orm(t) for t in trending]
+    return [SeriesPopularityResponse.model_validate(t) for t in trending]
 
 
 @router.get("/popular", response_model=List[SeriesPopularityResponse])
@@ -604,7 +604,7 @@ async def get_popular_series(
     service = SeriesManagementService(db)
     popular = await service.get_popular_series(limit)
 
-    return [SeriesPopularityResponse.from_orm(p) for p in popular]
+    return [SeriesPopularityResponse.model_validate(p) for p in popular]
 
 
 # ============================================================================
@@ -659,6 +659,6 @@ async def get_series_analytics(
         average_completion_percentage=avg_completion,
         favorite_series=favorite,
         current_reading=await service.get_patron_series_progress(current_user.id),
-        trending_series=[SeriesPopularityResponse.from_orm(t) for t in trending],
-        recommended_series=[SeriesRecommendationResponse.from_orm(r) for r in recommendations]
+        trending_series=[SeriesPopularityResponse.model_validate(t) for t in trending],
+        recommended_series=[SeriesRecommendationResponse.model_validate(r) for r in recommendations]
     )
