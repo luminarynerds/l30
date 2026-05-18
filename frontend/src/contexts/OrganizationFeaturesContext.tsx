@@ -40,6 +40,7 @@ export interface OrganizationFeatures {
   saved_searches_enabled: boolean;
   reading_programs_booklist_enabled: boolean;
   reading_programs_paper_log_enabled: boolean;
+  circulation_print_slip_enabled: boolean;
   front_desk_enabled: boolean;
   migration_enabled: boolean;
   legal_services_enabled: boolean;
@@ -119,6 +120,7 @@ const DEFAULT_FEATURES: OrganizationFeatures = {
   saved_searches_enabled: false,
   reading_programs_booklist_enabled: false,
   reading_programs_paper_log_enabled: false,
+  circulation_print_slip_enabled: true,
   front_desk_enabled: true,
   migration_enabled: true,
   legal_services_enabled: true,

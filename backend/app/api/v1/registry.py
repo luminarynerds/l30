@@ -638,6 +638,8 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(staff_patron_messages.router, prefix="/api/v1")
     app.include_router(staff_pii_access_log.router, prefix="/api/v1")
     app.include_router(staff_circulation_checkin.router, prefix="/api/v1")
+    staff_circulation_slip = _lazy_import('app.api.v1.staff.circulation_slip')
+    app.include_router(staff_circulation_slip.router, prefix="/api/v1")
     app.include_router(unified_reports.router, prefix="/api/v1")
     app.include_router(report_schedules.router, prefix="/api/v1")
     app.include_router(community_outcomes.router, prefix="/api/v1", dependencies=[Depends(require_community_outcomes_enabled)])

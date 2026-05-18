@@ -134,6 +134,11 @@ export const StaffFeatureFlagsPage: React.FC = () => {
           label: 'For Teachers',
           description: 'Patron-side teacher portal: reading dashboard, reading lists, PD, consultations, family challenges, library visits',
         },
+        {
+          key: 'circulation_print_slip_enabled' as const,
+          label: 'Checkout Slip',
+          description: 'Printable + emailable receipt toolbar after a staff-desk checkout.',
+        },
       ],
     },
   ];
