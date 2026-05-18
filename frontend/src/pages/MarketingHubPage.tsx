@@ -2,8 +2,12 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useState, useId } from 'react'
-import { Sparkles, Clock, Mail, BarChart3, AlertCircle } from 'lucide-react'
+import { useState, useId, useMemo } from 'react'
+import { Link } from 'react-router-dom'
+import {
+  Sparkles, Clock, Mail, BarChart3, AlertCircle,
+  LayoutGrid, Megaphone, Heart, Users, TrendingUp, ChevronRight,
+} from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import AIContentGenerator from '@/components/marketing/AIContentGenerator'
 import { useTranslation } from '@/i18n'
@@ -12,27 +16,75 @@ import StatsHeader from '@/components/marketing-hub/StatsHeader'
 import { HistoryTab } from '@/components/marketing-hub/HistoryTab'
 import { CampaignsTab } from '@/components/marketing-hub/CampaignsTab'
 import { AnalyticsTab } from '@/components/marketing-hub/AnalyticsTab'
+import {
+  useOrganizationFeatures,
+  type OrganizationFeatures,
+} from '@/contexts/OrganizationFeaturesContext'
 
-type TabId = 'create' | 'history' | 'campaigns' | 'analytics'
+type TabId = 'create' | 'history' | 'campaigns' | 'analytics' | 'directory'
 
 interface Tab {
   id: TabId
-  label: string
+  labelKey: string
+  fallback: string
   icon: React.ElementType
 }
 
+interface DirectoryItem {
+  label: string
+  path: string
+  description: string
+  icon: React.ElementType
+  featureFlag?: keyof OrganizationFeatures
+}
+
+interface DirectoryCategory {
+  title: string
+  items: DirectoryItem[]
+}
+
+// Links migrated from MarketingHubNavigationPage (removed 2026-05-18).
+// The self-link "Marketing Hub" → /staff/marketing-hub was dropped since this
+// IS the Marketing Hub page now.
+const DIRECTORY_CATEGORIES: DirectoryCategory[] = [
+  {
+    title: 'Campaigns',
+    items: [
+      { label: 'Campaigns', path: '/staff/marketing', description: 'Create and track marketing campaigns', icon: Megaphone, featureFlag: 'outreach_enabled' },
+      { label: 'Outreach', path: '/staff/outreach', description: 'Community engagement and partnerships', icon: Heart, featureFlag: 'outreach_enabled' },
+      { label: 'Social Sharing', path: '/staff/admin/social-sharing', description: 'Social media configuration', icon: Users },
+    ],
+  },
+  {
+    title: 'Analytics',
+    items: [
+      { label: 'Sharing Analytics', path: '/staff/admin/analytics/sharing', description: 'Content sharing metrics and trends', icon: BarChart3 },
+      { label: 'Journey Analytics', path: '/staff/admin/analytics/journeys', description: 'Patron journey funnel analysis', icon: TrendingUp, featureFlag: 'outreach_enabled' },
+    ],
+  },
+]
+
 const tabs: Tab[] = [
-  { id: 'create', label: 'Create', icon: Sparkles },
-  { id: 'history', label: 'History', icon: Clock },
-  { id: 'campaigns', label: 'Campaigns', icon: Mail },
-  { id: 'analytics', label: 'Analytics', icon: BarChart3 },
+  { id: 'create', labelKey: 'marketingHub.tabs.create', fallback: 'Create', icon: Sparkles },
+  { id: 'history', labelKey: 'marketingHub.tabs.history', fallback: 'History', icon: Clock },
+  { id: 'campaigns', labelKey: 'marketingHub.tabs.campaigns', fallback: 'Campaigns', icon: Mail },
+  { id: 'analytics', labelKey: 'marketingHub.tabs.analytics', fallback: 'Analytics', icon: BarChart3 },
+  { id: 'directory', labelKey: 'marketingHub.tabs.directory', fallback: 'Directory', icon: LayoutGrid },
 ]
 
 export default function MarketingHubPage(): React.ReactElement {
   const { t } = useTranslation()
   const { user, token } = useAuth()
+  const { isFeatureEnabled } = useOrganizationFeatures()
   const [activeTab, setActiveTab] = useState<TabId>('create')
   const tablistId = useId()
+
+  const directoryCategories = useMemo(() => {
+    return DIRECTORY_CATEGORIES.map((cat) => ({
+      ...cat,
+      items: cat.items.filter((item) => !item.featureFlag || isFeatureEnabled(item.featureFlag)),
+    })).filter((cat) => cat.items.length > 0)
+  }, [isFeatureEnabled])
 
   if (!user || !token || !['admin', 'super_admin', 'staff'].includes(user.role)) {
     return (
@@ -79,7 +131,7 @@ export default function MarketingHubPage(): React.ReactElement {
                 }`}
               >
                 <tab.icon aria-hidden="true" className="w-4 h-4" />
-                {tab.label}
+                {t(tab.labelKey, tab.fallback)}
               </button>
             )
           })}
@@ -101,6 +153,63 @@ export default function MarketingHubPage(): React.ReactElement {
           {activeTab === 'history' && <HistoryTab token={token} />}
           {activeTab === 'campaigns' && <CampaignsTab token={token} />}
           {activeTab === 'analytics' && <AnalyticsTab token={token} />}
+          {activeTab === 'directory' && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {directoryCategories.map((category) => (
+                <section
+                  key={category.title}
+                  aria-labelledby={`${tablistId}-dir-${category.title}`}
+                  className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden"
+                >
+                  <header className="px-5 py-4 flex items-center gap-3 border-b border-lsc-border dark:border-earth-700">
+                    <div className="bg-lsc-rose/10 dark:bg-lsc-rose/20 p-2 rounded-lg flex-shrink-0">
+                      <Megaphone aria-hidden="true" className="w-5 h-5 text-lsc-rose" />
+                    </div>
+                    <div className="min-w-0">
+                      <h2
+                        id={`${tablistId}-dir-${category.title}`}
+                        className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream"
+                      >
+                        {category.title}
+                      </h2>
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">
+                        {category.items.length} tool{category.items.length !== 1 ? 's' : ''}
+                      </p>
+                    </div>
+                  </header>
+                  <ul className="divide-y divide-lsc-border/50 dark:divide-earth-700/50">
+                    {category.items.map((item) => {
+                      const Icon = item.icon
+                      return (
+                        <li key={item.path}>
+                          <Link
+                            to={item.path}
+                            className="flex items-center justify-between px-5 py-3 hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 transition-colors group focus:outline-none focus:ring-2 focus:ring-inset focus:ring-lsc-rose"
+                          >
+                            <div className="flex items-center gap-3 min-w-0">
+                              <Icon aria-hidden="true" className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40 flex-shrink-0" />
+                              <div className="min-w-0">
+                                <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-rose transition-colors">
+                                  {item.label}
+                                </p>
+                                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 truncate">
+                                  {item.description}
+                                </p>
+                              </div>
+                            </div>
+                            <ChevronRight
+                              aria-hidden="true"
+                              className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/60 group-hover:text-lsc-rose flex-shrink-0 ml-2 transition-colors"
+                            />
+                          </Link>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </section>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </StaffLayout>
