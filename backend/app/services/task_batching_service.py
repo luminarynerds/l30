@@ -19,7 +19,7 @@ from app.models.task_batching import (
     TaskBatchType,
     TaskPriorityLevel,
 )
-from app.core.datetime_utils import utc_now
+from app.core.datetime_utils import utc_now, ensure_utc
 
 
 class TaskBatchingService:
@@ -372,7 +372,11 @@ class TaskBatchingService:
         session.tasks_completed = tasks_completed
 
         if session.started_at:
-            duration = (session.completed_at - session.started_at).total_seconds() / 60
+            # completed_at column is naive DateTime; started_at is DateTime(timezone=True).
+            # Mixing the two raises TypeError in Postgres on first non-NULL completion.
+            # Normalize both to tz-aware UTC at compute time so the subtraction is safe
+            # regardless of how the driver materializes the columns.
+            duration = (ensure_utc(session.completed_at) - ensure_utc(session.started_at)).total_seconds() / 60
             session.actual_duration_minutes = int(duration)
 
             if session.estimated_time_minutes:
