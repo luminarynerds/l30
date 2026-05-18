@@ -123,7 +123,7 @@ const DEFAULT_FEATURES: OrganizationFeatures = {
   migration_enabled: true,
   legal_services_enabled: true,
   strategic_planning_enabled: true,
-  literacy_programs_enabled: true,
+  literacy_programs_enabled: false,
   tech_services_enabled: true,
   emergency_services_enabled: true,
   compliance_enabled: true,
