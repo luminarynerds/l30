@@ -8,6 +8,10 @@ import { useTranslation } from '@/i18n'
 import { aiTools } from './ai-tools/data/ai-tools-data'
 import { useExpandedSet } from './ai-tools/useExpandedSet'
 import TableOfContents, { type TocEntry } from './ai-tools/components/TableOfContents'
+import SensoryQuietEntry from './ai-tools/sections/SensoryQuietEntry'
+import TrustStatsRibbon from './ai-tools/sections/TrustStatsRibbon'
+import PlainLanguageSummary from './ai-tools/sections/PlainLanguageSummary'
+import TryOneNowStrip from './ai-tools/sections/TryOneNowStrip'
 import AIPromiseSection from './ai-tools/sections/AIPromiseSection'
 import BoardPolicyQuote from './ai-tools/sections/BoardPolicyQuote'
 import AllToolsSection from './ai-tools/sections/AllToolsSection'
@@ -45,9 +49,25 @@ export default function AIToolsPage(): React.ReactElement {
   return (
     <StandardPageLayout
       title={t('aITools.aiAtTheLibrary', 'AI at the Library')}
-      subtitle={t('aITools.smartToolsThatRunLocally', 'Smart tools that run locally, respect your privacy, and actually help.')}
+      subtitle={t(
+        'aITools.heroSubtitle',
+        'Runs on a server in our back room. Nothing leaves the building. Built by Stevie, our systems librarian, so Marlene can spend her thirty years of reader\'s advisory on the patrons who need it.',
+      )}
       icon={Cpu}
     >
+      {/* Sensory Quiet Mode entry — first interactive element on the page,
+          immediately after the global skip-to-main-content link. */}
+      <SensoryQuietEntry />
+
+      {/* Trust stats ribbon — promoted summary of MetricsSection headline numbers. */}
+      <TrustStatsRibbon />
+
+      {/* Plain-language orientation block. */}
+      <PlainLanguageSummary />
+
+      {/* Two patron-ready, from-home tools, given prominent launch cards. */}
+      <TryOneNowStrip />
+
       <div className="lg:grid lg:grid-cols-[1fr_14rem] lg:gap-10">
         <div className="space-y-8 lg:order-1 min-w-0">
           {/* Track 1: Use It */}
