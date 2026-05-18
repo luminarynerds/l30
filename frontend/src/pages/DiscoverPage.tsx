@@ -263,7 +263,7 @@ export default function DiscoverPage(): React.ReactElement {
                 <FeaturedSlide
                   key={item.id}
                   item={item}
-                  color={SLIDE_COLORS[i % SLIDE_COLORS.length]}
+                  color={SLIDE_COLORS[i % SLIDE_COLORS.length] ?? ''}
                 />
               ))}
             </div>

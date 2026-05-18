@@ -280,7 +280,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
 
         {/* Create/Edit Modal */}
         {showModal && (
-          <ModalBackdrop onClose={handleSubmit} title="Dialog">
+          <ModalBackdrop onClose={() => { setShowModal(false); setEditingVendor(null) }} title="Dialog">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-lg w-full max-h-[90vh] overflow-hidden">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">

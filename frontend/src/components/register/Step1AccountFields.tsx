@@ -15,10 +15,10 @@ export interface Step1FormData {
 }
 
 interface FieldRefs {
-  first_name: RefObject<HTMLInputElement | null>
-  last_name: RefObject<HTMLInputElement | null>
-  email: RefObject<HTMLInputElement | null>
-  password: RefObject<HTMLInputElement | null>
+  first_name: RefObject<HTMLInputElement>
+  last_name: RefObject<HTMLInputElement>
+  email: RefObject<HTMLInputElement>
+  password: RefObject<HTMLInputElement>
 }
 
 interface Props {
@@ -31,7 +31,7 @@ interface Props {
   duplicateError: string | null
   duplicateChecking: boolean
   error: string
-  errorRef: RefObject<HTMLDivElement | null>
+  errorRef: RefObject<HTMLDivElement>
   showPassword: boolean
   onChange: (field: string, value: string) => void
   onBlur: (field: string) => void

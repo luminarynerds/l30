@@ -14,7 +14,7 @@ import { Listing } from '../../pages/ShiftSwapBoard'
 import { useTranslation } from '@/i18n'
 import { parseDate } from '@/utils/format-utils'
 
-interface ClaimSubmitPayload {
+export interface ClaimSubmitPayload {
   swap_shift_date?: string | null
   swap_shift_start_time?: string | null
   swap_shift_end_time?: string | null

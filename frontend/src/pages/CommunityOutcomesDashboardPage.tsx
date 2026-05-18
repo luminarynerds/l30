@@ -130,7 +130,7 @@ export default function CommunityOutcomesDashboardPage() {
 
   const { data: branches } = useQuery({
     queryKey: ['branches'],
-    queryFn: listBranches,
+    queryFn: () => listBranches(),
   })
 
   const { data: dashboard, isLoading } = useQuery({

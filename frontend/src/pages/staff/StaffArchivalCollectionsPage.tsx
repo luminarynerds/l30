@@ -491,7 +491,7 @@ export default function StaffArchivalCollectionsPage() {
   }, [selected, draft])
 
   return (
-    <AdminShell title="Archival collections" description="Hierarchical, DACS-aligned collection cataloging.">
+    <AdminShell title="Archival collections" subtitle="Hierarchical, DACS-aligned collection cataloging.">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <aside className="lg:col-span-4 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-3">
           <div className="flex items-center justify-between mb-3">

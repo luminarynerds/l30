@@ -79,7 +79,7 @@ function parseCsvLine(line: string): string[] {
 function parseCsv(text: string): { headers: string[]; rows: Record<string, string>[] } {
   const lines = text.split(/\r?\n/).filter((l) => l.trim())
   if (lines.length === 0) return { headers: [], rows: [] }
-  const headers = parseCsvLine(lines[0]).map((h) => h.toLowerCase().replace(/\s+/g, "_"))
+  const headers = parseCsvLine(lines[0] ?? '').map((h) => h.toLowerCase().replace(/\s+/g, "_"))
   const rows = lines.slice(1).map((line) => {
     const values = parseCsvLine(line)
     const row: Record<string, string> = {}

@@ -74,7 +74,7 @@ export default function AuthorUpdateCard({
   const [reactionCount, setReactionCount] = useState(update.reaction_count)
 
   const typeIcon = useMemo(() => {
-    const Icon = getUpdateIcon(update.update_type.icon)
+    const Icon = getUpdateIcon(update.update_type.icon ?? null)
     // eslint-disable-next-line react-hooks/static-components -- Icon is a stable module-level component from getUpdateIcon
     return <Icon className="w-3 h-3" aria-hidden="true" />
   }, [update.update_type.icon])

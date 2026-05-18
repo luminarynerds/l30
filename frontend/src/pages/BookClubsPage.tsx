@@ -103,7 +103,7 @@ export default function BookClubsPage(): React.ReactElement {
             else if (e.key === 'End') next = all.length - 1
             else return
             e.preventDefault()
-            setSelectedGenre(all[next])
+            setSelectedGenre(all[next] ?? null)
             const target = all[next]
             const id = target === null ? 'genre-chip-all' : `genre-chip-${target}`
             document.getElementById(id)?.focus()

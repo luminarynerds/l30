@@ -88,7 +88,7 @@ function StepRow({
         value={knownTargets.includes(target) ? target : ""}
         onChange={(e) => {
           const [tag, subfield] = e.target.value.split("$")
-          onChange({ ...step, tag, subfield })
+          onChange({ ...step, tag: tag ?? '', subfield: subfield ?? '' })
         }}
       >
         {!knownTargets.includes(target) && <option value="">— pick a field —</option>}

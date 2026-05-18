@@ -13,7 +13,7 @@ interface PromptTemplatesProps {
   setShowSaveTemplate: (show: boolean) => void
   newTemplateLabel: string
   setNewTemplateLabel: (label: string) => void
-  newTemplateLabelRef: React.RefObject<HTMLInputElement | null>
+  newTemplateLabelRef: React.RefObject<HTMLInputElement>
   onApplyTemplate: (template: PromptTemplate) => void
   onSaveTemplate: () => void
   onDeleteTemplate: (template: PromptTemplate) => void
