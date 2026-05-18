@@ -39,8 +39,14 @@ for c in "${SERVICES[@]}"; do
         continue
     fi
     short="${c#l30-}"
-    echo "fix:  $c -> connecting to $NET with aliases [$short, $c]"
-    docker network connect --alias "$short" --alias "$c" "$NET" "$c"
+    # l30-database has an additional compose-declared alias ("l30-db")
+    # that the legacy backend DATABASE_URL points at; preserve it on reconnect.
+    extra_aliases=()
+    if [[ "$c" == "l30-database" ]]; then
+        extra_aliases=(--alias l30-db)
+    fi
+    echo "fix:  $c -> connecting to $NET with aliases [$short, $c${extra_aliases:+, l30-db}]"
+    docker network connect --alias "$short" --alias "$c" "${extra_aliases[@]}" "$NET" "$c"
     reconnected=$((reconnected + 1))
 done
 
