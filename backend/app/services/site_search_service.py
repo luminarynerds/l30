@@ -536,7 +536,7 @@ class SiteSearchService:
                     entity_type="announcement",
                     title=row.title,
                     snippet=_truncate(row.content),
-                    url="/announcements",
+                    url=f"/announcements#announcement-{row.id}",
                     score=0.5 + _score_text(query, row.title, row.content),
                     source="announcements",
                 )
