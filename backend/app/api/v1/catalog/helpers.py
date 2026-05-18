@@ -417,12 +417,15 @@ async def _execute_catalog_search(
 
     offset = (page - 1) * per_page
 
-    # Sorting
-    sort_column = CatalogItem.title
+    # Sorting. String sorts use the ICU "und-x-icu" collation so non-ASCII
+    # scripts (Arabic, CJK, accented Latin) sort by locale rules instead of
+    # raw byte order — which would otherwise sink them to the bottom of A-Z
+    # lists. Numeric sorts (publication_year, id) stay uncollated.
+    sort_column = CatalogItem.title.collate("und-x-icu")
     if sort_by == "title":
-        sort_column = CatalogItem.title
+        sort_column = CatalogItem.title.collate("und-x-icu")
     elif sort_by == "author":
-        sort_column = CatalogItem.author
+        sort_column = CatalogItem.author.collate("und-x-icu")
     elif sort_by == "year":
         sort_column = CatalogItem.publication_year
     elif sort_by == "relevance":
