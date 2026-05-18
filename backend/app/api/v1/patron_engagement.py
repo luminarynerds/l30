@@ -17,6 +17,7 @@ from ...models.user import User, UserRole
 from ...services.patron_engagement_service import PatronEngagementService
 from ...schemas.common import MessageResponse
 from .auth import get_current_user
+from .dependencies import is_staff_or_admin
 
 logger = logging.getLogger(__name__)
 
@@ -47,8 +48,7 @@ async def celebrate_100th_checkout(
     Returns notification status.
     """
     # Authorization: staff or the user themselves
-    if (current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.DIRECTOR]
-            and current_user.id != user_id):
+    if not is_staff_or_admin(current_user) and current_user.id != user_id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="You can only check your own milestones",
@@ -91,8 +91,7 @@ async def celebrate_card_anniversary(
     Returns notification status.
     """
     # Authorization: staff or the user themselves
-    if (current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.DIRECTOR]
-            and current_user.id != user_id):
+    if not is_staff_or_admin(current_user) and current_user.id != user_id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="You can only check your own milestones",
@@ -141,8 +140,7 @@ async def send_event_thank_you(
     - attendee_name (optional): Attendee name for personalization
     """
     # Authorization: staff or the user themselves
-    if (current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.DIRECTOR]
-            and current_user.id != user_id):
+    if not is_staff_or_admin(current_user) and current_user.id != user_id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="You can only send thank you on your own behalf",

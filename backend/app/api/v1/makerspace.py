@@ -57,6 +57,7 @@ from ...services.makerspace_service import (
     ReservationService, JobQueueService, MakerspacePaymentService
 )
 from .auth import get_current_user, get_current_user_optional
+from .dependencies import is_staff_or_admin
 
 logger = logging.getLogger(__name__)
 
@@ -397,9 +398,7 @@ async def get_reservation(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reservation not found")
 
     # Only allow user to see their own reservations (or staff)
-    if reservation.user_id != current_user.id and current_user.role not in [
-        UserRole.STAFF, UserRole.ADMIN
-    ]:
+    if reservation.user_id != current_user.id and not is_staff_or_admin(current_user):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized")
 
     r_dict = ReservationResponse.model_validate(reservation).model_dump()
@@ -633,9 +632,7 @@ async def get_job(
     if not job:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Job not found")
 
-    if job.user_id != current_user.id and current_user.role not in [
-        UserRole.STAFF, UserRole.ADMIN
-    ]:
+    if job.user_id != current_user.id and not is_staff_or_admin(current_user):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized")
 
     j_dict = JobResponse.model_validate(job).model_dump()
@@ -659,9 +656,7 @@ async def get_job_by_number(
     if not job:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Job not found")
 
-    if job.user_id != current_user.id and current_user.role not in [
-        UserRole.STAFF, UserRole.ADMIN
-    ]:
+    if job.user_id != current_user.id and not is_staff_or_admin(current_user):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized")
 
     j_dict = JobResponse.model_validate(job).model_dump()
