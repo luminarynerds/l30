@@ -21,6 +21,10 @@ export * from './domains/reference'
 export * from './domains/operations'
 export * from './domains/notifications'
 
+// Disambiguate: both makerspace and learning export `WaitlistStatus`.
+// Prefer the makerspace string-union; learning's interface is available via direct import.
+export type { WaitlistStatus } from './domains/makerspace/makerspace-api'
+
 // Core/shared APIs.
 export * from './auth-api'
 export * from './organization-features-api'

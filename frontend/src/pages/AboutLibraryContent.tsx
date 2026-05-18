@@ -743,7 +743,7 @@ export default function AboutLibraryContent(): React.ReactElement {
                   <StaffAvatar
                     name={member.staff_name}
                     photoUrl={member.photo_url}
-                    colorClass={STAFF_COLORS[index % STAFF_COLORS.length]}
+                    colorClass={STAFF_COLORS[index % STAFF_COLORS.length] ?? ''}
                   />
                   <h3 className="font-bold text-lsc-dark dark:text-lsc-cream text-sm">
                     {formatDisplayName(member.staff_name)}

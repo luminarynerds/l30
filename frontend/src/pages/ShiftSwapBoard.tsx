@@ -22,7 +22,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { shiftSwapApi } from '../api/shift-swap-api'
 import ShiftSwapBoardView from '../components/shift-swap/ShiftSwapBoardView'
 import CreateListingModal from '../components/shift-swap/CreateListingModal'
-import ListingDetailsModal from '../components/shift-swap/ListingDetailsModal'
+import ListingDetailsModal, { type ClaimSubmitPayload } from '../components/shift-swap/ListingDetailsModal'
 import ShiftSwapNotifications from '../components/shift-swap/ShiftSwapNotifications'
 import PreferencesPanel from '../components/shift-swap/PreferencesPanel'
 import ReliabilityScore from '../components/shift-swap/ReliabilityScore'
@@ -167,7 +167,7 @@ export const ShiftSwapBoard: React.FC = () => {
     }
   }
 
-  const handleClaimShift = async (listingId: number, claimData: Record<string, unknown>) => {
+  const handleClaimShift = async (listingId: number, claimData: ClaimSubmitPayload) => {
     try {
       await shiftSwapApi.claimShift(listingId, claimData)
       setShowListingDetails(false)

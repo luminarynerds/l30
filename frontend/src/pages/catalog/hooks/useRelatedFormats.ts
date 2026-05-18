@@ -101,6 +101,8 @@ export function useRelatedFormats(item: CatalogItem | undefined) {
             location: best.location,
             label: FORMAT_LABELS[best.item_type] || best.item_type,
             isCurrent: false,
+            page_count: best.page_count ?? null,
+            runtime_minutes: best.runtime_minutes ?? null,
           })
         }
       }

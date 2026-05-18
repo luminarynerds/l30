@@ -83,7 +83,9 @@ export function CurationPanel({ itemId, onClose }: CurationPanelProps) {
     const newIndex = direction === "up" ? index - 1 : index + 1
     if (newIndex < 0 || newIndex >= ids.length) return
     const swap = ids[index]
-    ids[index] = ids[newIndex]
+    const target = ids[newIndex]
+    if (swap === undefined || target === undefined) return
+    ids[index] = target
     ids[newIndex] = swap
     reorderMutation.mutate(ids)
   }

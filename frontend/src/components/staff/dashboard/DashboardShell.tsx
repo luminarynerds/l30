@@ -21,7 +21,7 @@ const ShelverDashboard = lazy(() => import('./dashboards/ShelverDashboard'))
 const MarketingDashboard = lazy(() => import('./dashboards/MarketingDashboard'))
 const KidsDashboard = lazy(() => import('./dashboards/KidsDashboard'))
 
-const DASHBOARD_COMPONENTS: Record<DashboardFunction, React.LazyExoticComponent<() => React.JSX.Element>> = {
+const DASHBOARD_COMPONENTS: Record<DashboardFunction, React.LazyExoticComponent<() => React.JSX.Element | null>> = {
   front_desk: FrontDeskDashboard,
   board_ops: BoardOpsDashboard,
   board_president: BoardPresidentDashboard,
@@ -178,7 +178,7 @@ export default function DashboardShell() {
   const handleSettingsSave = useCallback(async (newFunctions: DashboardFunction[], newTone: DashboardTone) => {
     await saveProfile({ dashboard_functions: newFunctions, dashboard_tone: newTone })
     if (!newFunctions.includes(currentFunction)) {
-      setActiveFunction(newFunctions[0])
+      setActiveFunction(newFunctions[0] ?? null)
     }
   }, [saveProfile, currentFunction])
 

@@ -62,7 +62,11 @@ function summarizeWeek(weekly: DayHours[]): string | null {
     const range = formatRange(startDay)
     if (!range) { i++; continue }
     let j = i
-    while (j + 1 < days.length && formatRange(days[j + 1]) === range) j++
+    while (j + 1 < days.length) {
+      const nextDay = days[j + 1]
+      if (!nextDay || formatRange(nextDay) !== range) break
+      j++
+    }
     const endDay = days[j]
     if (!endDay) { i = j + 1; continue }
     const startLabel = DAY_NAMES[startDay.day_of_week]

@@ -10,14 +10,14 @@ import {
   Save,
   Loader2,
 } from 'lucide-react'
-import type { GenerateContentResponse } from '@/api/marketing-hub-api'
+import type { GenerateContentResponse, SavedContent } from '@/api/marketing-hub-api'
 import type { UseMutationResult } from '@tanstack/react-query'
 
 interface GenerationResultProps {
   result: GenerateContentResponse
   copied: boolean
   generateMutation: UseMutationResult<GenerateContentResponse, Error, void, unknown>
-  saveMutation: UseMutationResult<void, Error, void, unknown>
+  saveMutation: UseMutationResult<SavedContent, Error, void, unknown>
   onCopy: () => void
   onRegenerate: () => void
 }

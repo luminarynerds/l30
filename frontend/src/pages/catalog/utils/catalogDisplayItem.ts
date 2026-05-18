@@ -27,6 +27,7 @@ export function toDisplayItem(r: UnifiedSearchResult): CatalogDisplayItem {
     location: null,
     barcode: null,
     created_at: '',
+    updated_at: null,
     is_large_print: false,
     images: [],
     series_name: null,
