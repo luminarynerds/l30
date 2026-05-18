@@ -19,6 +19,7 @@ import MyCourses from "../panels/MyCourses"
 import MyHoursPanel from "../panels/MyHoursPanel"
 import ClockInOutButton from "../panels/ClockInOutButton"
 import { fairSchedulingApi } from "@/api/fair-scheduling-api"
+import { getMyPresence } from "@/api/domains/staff/staff-presence-api"
 
 const LIBRARY_TIMEZONE = "America/New_York"
 const HANDOFF_WINDOW_MIN = 30
@@ -69,6 +70,13 @@ function CollapsibleSection({ label, defaultOpen = false, children }: { label: s
 
 export default function FrontDeskDashboard() {
   const isNearShiftEnd = useNearShiftEnd()
+  const { data: presence } = useQuery({
+    queryKey: ["staff-presence", "me"],
+    queryFn: getMyPresence,
+    staleTime: 60_000,
+  })
+  const isClockedIn = presence?.status != null && presence.status !== "off_duty"
+  const shiftOpen = isNearShiftEnd || isClockedIn
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:gap-6">
@@ -105,7 +113,7 @@ export default function FrontDeskDashboard() {
 
       <details
         className="group motion-safe:animate-dashboard-enter-3 rounded-xl bg-lsc-white/50 dark:bg-earth-800/50 border border-lsc-border dark:border-earth-700"
-        open={isNearShiftEnd}
+        open={shiftOpen}
       >
         <summary className="cursor-pointer list-none flex items-center justify-between px-4 py-3 text-sm font-medium text-lsc-dark dark:text-lsc-cream">
           <span>Shift{isNearShiftEnd ? " -- ending soon" : ""}</span>
