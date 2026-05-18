@@ -12,6 +12,7 @@ import {
 function formatTime(raw: string | null): string {
   if (!raw) return ''
   const [h, m] = raw.split(':').map(Number)
+  if (h === undefined || m === undefined) return ''
   const suffix = h >= 12 ? 'PM' : 'AM'
   const hour = h % 12 || 12
   return `${hour}:${String(m).padStart(2, '0')} ${suffix}`

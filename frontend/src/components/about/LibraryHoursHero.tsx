@@ -57,12 +57,16 @@ function summarizeWeek(weekly: DayHours[]): string | null {
   const segments: string[] = []
   let i = 0
   while (i < days.length) {
-    const range = formatRange(days[i])
+    const startDay = days[i]
+    if (!startDay) { i++; continue }
+    const range = formatRange(startDay)
     if (!range) { i++; continue }
     let j = i
     while (j + 1 < days.length && formatRange(days[j + 1]) === range) j++
-    const startLabel = DAY_NAMES[days[i].day_of_week]
-    const endLabel = DAY_NAMES[days[j].day_of_week]
+    const endDay = days[j]
+    if (!endDay) { i = j + 1; continue }
+    const startLabel = DAY_NAMES[startDay.day_of_week]
+    const endLabel = DAY_NAMES[endDay.day_of_week]
     segments.push(j === i ? `${startLabel} ${range}` : `${startLabel}-${endLabel} ${range}`)
     i = j + 1
   }

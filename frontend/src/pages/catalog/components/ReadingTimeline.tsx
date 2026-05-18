@@ -18,6 +18,7 @@ interface MyActivityResponse {
   events: ActivityEvent[]
 }
 
+const DEFAULT_EVENT_CONFIG = { icon: BookOpen, color: 'text-status-info-500 dark:text-status-info-400' }
 const EVENT_CONFIG: Record<string, { icon: typeof BookOpen; color: string }> = {
   checkout: { icon: BookOpen, color: 'text-status-info-500 dark:text-status-info-400' },
   return: { icon: RotateCcw, color: 'text-status-success-600 dark:text-status-success-400' },
@@ -74,7 +75,7 @@ export function ReadingTimeline({ itemId }: ReadingTimelineProps): React.ReactEl
         </summary>
         <ul className="mt-3 space-y-3 pl-2" role="list">
           {events.map((event, idx) => {
-            const config = EVENT_CONFIG[event.type] || EVENT_CONFIG.checkout
+            const config = EVENT_CONFIG[event.type] ?? DEFAULT_EVENT_CONFIG
             const Icon = config.icon
             return (
               <li key={idx} className="flex items-start gap-3 relative">

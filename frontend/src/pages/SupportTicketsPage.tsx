@@ -33,7 +33,7 @@ const STATUS_COLORS: Record<string, string> = {
 
 function summarize(ticket: SupportTicket): string {
   const issue = ticket.issue_description?.trim() ?? ''
-  const firstLine = issue.split('\n')[0]
+  const firstLine = issue.split('\n')[0] ?? ''
   if (firstLine.length > 120) return `${firstLine.slice(0, 117)}...`
   return firstLine || ticket.guide_title || ticket.ticket_number
 }

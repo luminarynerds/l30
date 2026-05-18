@@ -197,6 +197,7 @@ export default function CsvImportExportPanel({
 
     for (let i = 0; i < validRows.length; i++) {
       const row = validRows[i]
+      if (!row) continue
       try {
         const payload: CatalogItemCreate = {
           title: row.data.title.trim(),

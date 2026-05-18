@@ -368,7 +368,7 @@ export default function IndieCatalogPage(): React.ReactElement {
   useEffect(() => {
     if (!heroRef.current) return
     const observer = new IntersectionObserver(
-      ([entry]) => setShowStickySearch(!entry.isIntersecting),
+      ([entry]) => setShowStickySearch(!entry?.isIntersecting),
       { threshold: 0 }
     )
     observer.observe(heroRef.current)

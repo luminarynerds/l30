@@ -97,7 +97,7 @@ export default function MobileAuditPage(): React.ReactElement {
       .then((data) => {
         const active = data.items.filter((a) => !a.completed_at)
         setAudits(active)
-        if (active.length === 1) setSelectedAuditId(active[0].id)
+        if (active.length === 1 && active[0]) setSelectedAuditId(active[0].id)
       })
       .catch(() => toast.error('Failed to load audits'))
       .finally(() => setLoadingAudits(false))
