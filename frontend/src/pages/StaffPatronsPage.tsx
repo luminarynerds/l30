@@ -67,6 +67,7 @@ import {
   PatronAccountSettingsModal,
 } from "./staff/patrons/components"
 import { usePatronFilterPresets, type PresetFilters } from "./staff/patrons/hooks/usePatronFilterPresets"
+import { BulkWaiveReasonModal } from "../components/staff/patrons/BulkWaiveReasonModal"
 import { PatronEmptyState } from "./staff/patrons/components/PatronEmptyState"
 import { PatronRecentNotesStrip } from "./staff/patrons/components/PatronRecentNotesStrip"
 import { recordRecentPatron } from "./staff/patrons/utils/recentPatrons"
@@ -254,6 +255,9 @@ export default function StaffPatronsPage(): React.ReactElement {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, selectedPatron?.id, activeTab, activityPage, activityTypeFilter])
 
+  const [bulkWaiveModalOpen, setBulkWaiveModalOpen] = useState(false)
+  const bulkWaivePendingRef = useRef<{ ids: number[]; resolve: (r: BulkOperationResult) => void } | null>(null)
+
   const { handleBulkBlock, handleBulkUnblock, handleBulkWaiveFines, handleBulkExport, handleBulkMessage } = useBulkOperations({
     token,
     onOperationComplete: () => {
@@ -382,7 +386,11 @@ export default function StaffPatronsPage(): React.ReactElement {
       id: "waive_fines",
       label: t('staffPatrons.bulk.waiveFines'),
       variant: "warning",
-      onExecute: async (ids: number[]) => await handleBulkWaiveFines(ids, t('staffPatrons.bulk.defaultWaiveReason')),
+      onExecute: (ids: number[]) =>
+        new Promise<BulkOperationResult>((resolve) => {
+          bulkWaivePendingRef.current = { ids, resolve }
+          setBulkWaiveModalOpen(true)
+        }),
     },
     {
       id: "export",
@@ -841,6 +849,28 @@ export default function StaffPatronsPage(): React.ReactElement {
         onSetMergeOptions={setMergeOptions}
       />
 
+      <BulkWaiveReasonModal
+        isOpen={bulkWaiveModalOpen}
+        patronCount={bulkWaivePendingRef.current?.ids.length ?? 0}
+        onCancel={() => {
+          bulkWaivePendingRef.current?.resolve({
+            success: true,
+            successCount: 0,
+            failureCount: 0,
+            message: t('staffPatrons.bulk.waiveCancelled'),
+          })
+          bulkWaivePendingRef.current = null
+          setBulkWaiveModalOpen(false)
+        }}
+        onSubmit={async (reason) => {
+          const pending = bulkWaivePendingRef.current
+          if (!pending) return
+          setBulkWaiveModalOpen(false)
+          const result = await handleBulkWaiveFines(pending.ids, reason)
+          pending.resolve(result)
+          bulkWaivePendingRef.current = null
+        }}
+      />
       <LibraryCardPrintModal
         isOpen={showCardPreviewModal}
         onClose={() => setShowCardPreviewModal(false)}
