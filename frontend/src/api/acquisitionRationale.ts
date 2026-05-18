@@ -82,3 +82,35 @@ export async function listMissingRationale(limit = 50): Promise<number[]> {
   )
   return body.catalog_item_ids
 }
+
+export interface SimilarRationaleHit {
+  aku_id?: string
+  title?: string
+  body?: string
+  tags?: string[]
+  score?: number
+  // Server may include additional fields; treat as open shape.
+  [key: string]: unknown
+}
+
+interface SimilarRationalesResponse {
+  hits: SimilarRationaleHit[]
+  query: string
+}
+
+/**
+ * Semantic search across previously-emitted acquisition rationales.
+ *
+ * Backend is best-effort: returns `{hits: [], query}` when librarian-agent is
+ * unreachable or unconfigured. Callers should still wrap in try/catch for
+ * the rare case of a real 500 (e.g. router misconfig).
+ */
+export async function findSimilarRationales(
+  query: string,
+  limit = 5,
+): Promise<SimilarRationalesResponse> {
+  return api.get<SimilarRationalesResponse>(
+    `${BASE}/acquisition-rationale/similar`,
+    { params: { query, limit } },
+  )
+}
