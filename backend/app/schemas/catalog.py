@@ -88,6 +88,11 @@ class CatalogItemBase(BaseModel):
         description="Lexile measure, e.g. '750L', 'AD650L', 'HL400L', 'BR200L', 'NP'",
     )
 
+    # Staff-pick flag: surfaces a per-card badge and is the data hook the
+    # future awards/booklist facet will join in alongside. Detail and list
+    # responses both inherit this field via CatalogItemBase.
+    staff_pick: bool = False
+
 
 class CatalogItemCreate(CatalogItemBase):
     # Cataloging workflow fields. The staff "Add Item" form submits barcode +

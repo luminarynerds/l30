@@ -24,7 +24,9 @@ import {
   AlertTriangle,
   Shield,
   MapPin,
+  Award,
 } from 'lucide-react'
+import { useTranslation } from '@/i18n/I18nContext'
 import { type CatalogItem } from '@/api/api'
 import { getSourceLabel } from '@/api/domains/catalog/unified-search-api'
 import { clsx } from '@/utils/helpers'
@@ -116,6 +118,7 @@ export default memo(function CatalogListCard({
   shelfStatus,
   hasChallengeOrBan,
 }: CatalogListCardProps): React.ReactElement {
+  const { t } = useTranslation()
   const [imageError, setImageError] = useState(false)
   const moods = getMoodTags(item.id, item.subjects ?? null)
 
@@ -223,6 +226,16 @@ export default memo(function CatalogListCard({
               <span className="inline-flex items-center gap-1 px-2 py-[2px] rounded-lg text-xs font-semibold bg-category-50 text-category-700 dark:bg-category-900/30 dark:text-category-300">
                 <Shield className="w-3 h-3" aria-hidden="true" />
                 Challenged
+              </span>
+            )}
+            {item.staff_pick && (
+              <span
+                className="inline-flex items-center gap-1 px-2 py-[2px] rounded-lg text-xs font-semibold bg-category-50 text-category-700 dark:bg-category-900/30 dark:text-category-300"
+                title={t('catalog.card.staffPick', 'Staff Pick')}
+                aria-label={t('catalog.card.staffPickAria', 'Staff pick')}
+              >
+                <Award className="w-3 h-3" aria-hidden="true" />
+                {t('catalog.card.staffPick', 'Staff Pick')}
               </span>
             )}
           </div>

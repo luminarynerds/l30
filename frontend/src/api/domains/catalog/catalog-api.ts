@@ -143,6 +143,9 @@ export interface CatalogItem {
   content_notes?: string | null
   lexile_measure?: string | null
   lexile_number?: number | null
+
+  // Recognition flag — surfaces a "Staff Pick" badge on catalog cards.
+  staff_pick?: boolean
 }
 
 // ==================== Suggestion Types ====================
