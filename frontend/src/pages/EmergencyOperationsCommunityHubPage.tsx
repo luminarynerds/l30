@@ -432,15 +432,21 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
 
       {/* Create Hub Modal */}
       {showCreateModal && (
-        <ModalBackdrop onClose={() => setShowCreateModal(false)} title="Dialog">
+        <ModalBackdrop
+          onClose={() => setShowCreateModal(false)}
+          labelledBy="create-hub-modal-title"
+        >
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-lg w-full mx-4 p-6 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-2xl font-serif font-bold flex items-center gap-2">
-                <Users className="w-6 h-6 text-status-success-600" />
+              <h2 id="create-hub-modal-title" className="text-2xl font-serif font-bold flex items-center gap-2">
+                <Users aria-hidden="true" className="w-6 h-6 text-status-success-600" />
                 Create Community Hub
               </h2>
-              <button onClick={() => setShowCreateModal(false)}>
-                <X className="w-6 h-6" />
+              <button
+                onClick={() => setShowCreateModal(false)}
+                aria-label="Close Create Community Hub dialog"
+              >
+                <X aria-hidden="true" className="w-6 h-6" />
               </button>
             </div>
 
@@ -574,19 +580,26 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
 
       {/* Activate Hub Modal */}
       {showActivateModal && selectedHub && (
-        <ModalBackdrop onClose={() => setShowActivateModal(false)} title="Dialog">
+        <ModalBackdrop
+          onClose={() => setShowActivateModal(false)}
+          labelledBy="activate-hub-modal-title"
+          describedBy="activate-hub-modal-desc"
+        >
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg max-w-lg w-full mx-4 p-6">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-2xl font-serif font-bold flex items-center gap-2">
-                <Power className="w-6 h-6 text-status-success-600" />
+              <h2 id="activate-hub-modal-title" className="text-2xl font-serif font-bold flex items-center gap-2">
+                <Power aria-hidden="true" className="w-6 h-6 text-status-success-600" />
                 Activate Hub
               </h2>
-              <button onClick={() => setShowActivateModal(false)}>
-                <X className="w-6 h-6" />
+              <button
+                onClick={() => setShowActivateModal(false)}
+                aria-label="Close Activate Hub dialog"
+              >
+                <X aria-hidden="true" className="w-6 h-6" />
               </button>
             </div>
 
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
+            <p id="activate-hub-modal-desc" className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
               Activating <strong>{selectedHub.hub_name}</strong> as an emergency community resource hub.
             </p>
 

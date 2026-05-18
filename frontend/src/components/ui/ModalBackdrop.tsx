@@ -10,6 +10,17 @@ interface ModalBackdropProps {
   onClose?: () => void
   /** Title text for aria-labelledby. Pass the same string shown in your <h2>. */
   title?: string
+  /**
+   * ID of an existing element (typically the visible heading) to use as
+   * the accessible name. Takes precedence over `title`. Preferred — avoids
+   * the duplicate sr-only span.
+   */
+  labelledBy?: string
+  /**
+   * ID of an existing element providing supplementary description (e.g.
+   * a subtitle paragraph). Maps to aria-describedby.
+   */
+  describedBy?: string
   /** Set to false to prevent Escape from closing. */
   dismissible?: boolean
   className?: string
@@ -26,6 +37,8 @@ export function ModalBackdrop({
   children,
   onClose,
   title,
+  labelledBy,
+  describedBy,
   dismissible = true,
   className = '',
   role: dialogRole = 'dialog',
@@ -73,11 +86,12 @@ export function ModalBackdrop({
         className={`fixed inset-0 z-50 flex items-center justify-center motion-safe:backdrop-blur-md bg-black/50 p-4 ${className}`}
         role={dialogRole}
         aria-modal="true"
-        aria-labelledby={title ? titleId : undefined}
+        aria-labelledby={labelledBy ?? (title ? titleId : undefined)}
+        aria-describedby={describedBy}
         onClick={handleBackdropClick}
         onKeyDown={handleKeyDown}
       >
-        {title && <span id={titleId} className="sr-only">{title}</span>}
+        {!labelledBy && title && <span id={titleId} className="sr-only">{title}</span>}
         {children}
       </div>
     </FocusTrap>
