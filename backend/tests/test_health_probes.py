@@ -242,6 +242,85 @@ class TestRootHealthEndpoint:
         assert "version" in data
 
 
+class TestHealthTrustedHostExempt:
+    """Regression tests: /health must accept any Host header.
+
+    Docker/orchestrator health probes legitimately arrive with Host headers
+    like `backend:8000` (compose service name) or other internal aliases
+    that aren't in TRUSTED_HOSTS. Same for sibling Docker stacks
+    co-attached on shared networks (metislib_default).
+
+    Prior to the fix, every such probe hit Starlette's TrustedHostMiddleware
+    and got `400 Invalid host header`, flooding logs and leaving the
+    container stuck in `starting` state.
+    """
+
+    def _isolated_app(self, trusted_hosts: str = "l30.org,localhost,l30-nginx"):
+        """Spin up an app with realistic TRUSTED_HOSTS.
+
+        Uses monkeypatched settings so we don't depend on the test env's
+        TRUSTED_HOSTS being narrow.
+        """
+        # Force the production-style TRUSTED_HOSTS list into settings before
+        # importing main, then reload to rebuild the middleware stack.
+        import importlib
+        import os
+
+        os.environ["TRUSTED_HOSTS"] = trusted_hosts
+        # Bust the lru_cache on get_settings so the new env is picked up
+        from app.core import config as _config
+
+        _config.get_settings.cache_clear()
+
+        import app.main as _main
+
+        importlib.reload(_main)
+
+        from fastapi.testclient import TestClient
+
+        return TestClient(_main.app)
+
+    def test_health_accepts_compose_service_host(self):
+        """Host: backend:8000 (the compose service name) must return 200.
+
+        This is the exact Host header used by docker-compose healthchecks
+        and by sibling stacks doing service-name lookups across networks.
+        """
+        client = self._isolated_app()
+        r = client.get("/health", headers={"Host": "backend:8000"})
+        assert r.status_code == 200, (
+            f"expected 200 for Host=backend:8000, got {r.status_code}: {r.text}"
+        )
+        assert r.json()["status"] == "healthy"
+
+    def test_health_accepts_arbitrary_host(self):
+        """Any Host should reach /health — the endpoint is Host-agnostic."""
+        client = self._isolated_app()
+        r = client.get("/health", headers={"Host": "evil.example"})
+        assert r.status_code == 200, (
+            f"expected 200 for arbitrary Host, got {r.status_code}: {r.text}"
+        )
+
+    def test_api_v1_health_also_exempt(self):
+        """/api/v1/health gets the same exemption."""
+        client = self._isolated_app()
+        r = client.get("/api/v1/health", headers={"Host": "backend:8000"})
+        assert r.status_code == 200, (
+            f"expected 200 for /api/v1/health with stray Host, got "
+            f"{r.status_code}: {r.text}"
+        )
+
+    def test_other_paths_still_check_host(self):
+        """Non-health paths must still reject untrusted hosts (regression guard)."""
+        client = self._isolated_app()
+        # /openapi.json is unauthenticated but should still be Host-gated.
+        r = client.get("/openapi.json", headers={"Host": "evil.example"})
+        assert r.status_code == 400, (
+            f"expected 400 for non-health path with bad Host, got "
+            f"{r.status_code}: {r.text}"
+        )
+
+
 class TestOverallStatusHelper:
     """Tests for the _overall_status helper function."""
 
