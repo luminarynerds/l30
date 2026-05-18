@@ -38,8 +38,6 @@ export interface OrganizationFeatures {
   self_checkout_enabled: boolean
   reading_shelf_enabled: boolean
   reading_goals_enabled: boolean
-  reading_challenges_enabled: boolean
-  shelf_recommendations_enabled: boolean
   shelf_data_export_enabled: boolean
   saved_searches_enabled: boolean
   // Array configurations
@@ -73,8 +71,6 @@ export interface OrganizationFeaturesUpdate {
   self_checkout_enabled?: boolean
   reading_shelf_enabled?: boolean
   reading_goals_enabled?: boolean
-  reading_challenges_enabled?: boolean
-  shelf_recommendations_enabled?: boolean
   shelf_data_export_enabled?: boolean
   saved_searches_enabled?: boolean
   // Array configurations
