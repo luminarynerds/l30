@@ -573,8 +573,28 @@ def _score_text(query: str, title: Optional[str], body: Optional[str]) -> float:
     if query_lower in title_lower:
         return 0.7
     if query_lower in body_lower:
-        return 0.45
+        return _score_body_match(body_lower)
     return 0.2
+
+
+# Body-match scoring: short focused bodies score higher than long ones with
+# the same hit. Caps at 0.45 (preserving title-match dominance: any title
+# hit is >= 0.7). Decays as 1/sqrt(words/_BODY_REFERENCE_WORDS), floored at
+# 0.225 so a long-body hit still outranks a no-match (0.2).
+_BODY_REFERENCE_WORDS = 50  # ~paragraph; bodies at/below this score the cap
+_BODY_SCORE_FLOOR = 0.225
+_BODY_SCORE_CAP = 0.45
+
+
+def _score_body_match(body_lower: str) -> float:
+    import math
+
+    word_count = len(body_lower.split()) or 1
+    ratio = word_count / _BODY_REFERENCE_WORDS
+    if ratio <= 1.0:
+        return _BODY_SCORE_CAP
+    decayed = _BODY_SCORE_FLOOR + (_BODY_SCORE_CAP - _BODY_SCORE_FLOOR) / math.sqrt(ratio)
+    return max(_BODY_SCORE_FLOOR, min(_BODY_SCORE_CAP, decayed))
 
 
 def _build_tsquery(query: str) -> str:
