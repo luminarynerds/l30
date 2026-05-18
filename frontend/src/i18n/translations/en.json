@@ -7972,7 +7972,6 @@
       "waiveFines": "Waive Fines",
       "exportSelected": "Export Selected",
       "messageSelected": "Send Message",
-      "defaultWaiveReason": "Bulk waiver by staff",
       "waiveCancelled": "Bulk waive cancelled"
     },
     "presets": {
