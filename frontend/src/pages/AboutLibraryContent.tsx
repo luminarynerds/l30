@@ -513,7 +513,7 @@ export default function AboutLibraryContent(): React.ReactElement {
                   <Lightbulb className="w-4 h-4 text-lsc-rose" aria-hidden="true" />
                   {t('about.transparent')}
                 </h4>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t("about.everyFeatureIncludesPlainLanguage")} <Link to="/ai" className="text-lsc-rose underline underline-offset-2 hover:no-underline">View the scorecard</Link>.</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t("about.everyFeatureIncludesPlainLanguage")} <Link to="/ai/how-it-works#rubric" className="text-lsc-rose underline underline-offset-2 hover:no-underline">View the scorecard</Link>.</p>
               </div>
             </div>
           </div>

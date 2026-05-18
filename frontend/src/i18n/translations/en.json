@@ -5646,7 +5646,11 @@
     "wrongnessCorrectionLabel": "What is true:",
     "wrongnessResponseLabel": "What we changed:",
     "wrongnessEmpty": "No incidents to report yet. When we find a mistake worth correcting, we will list it here with the date, the tool, what was wrong, and what we changed.",
-    "wrongnessReviewedPrefix": "Page reviewed:"
+    "wrongnessReviewedPrefix": "Page reviewed:",
+    "howItWorksTitle": "How AI works at l/30",
+    "howItWorksSubtitle": "The long version. Philosophy, receipts, and the eight questions we ask before we deploy anything.",
+    "howItWorksCtaSubtitle": "The long version: policy, the eight questions we ask, the hardware, and what we got wrong.",
+    "backToAiTools": "Back to AI tools"
   },
   "acquisitionFunds": {
     "failedToCreateFund": "Failed to create fund",
