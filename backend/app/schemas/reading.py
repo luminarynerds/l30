@@ -837,3 +837,68 @@ class ReadingListRequestReject(_ReadingListRequestCamelModel):
     """Staff rejection payload."""
 
     reason: str = Field(..., min_length=1, max_length=1000)
+
+
+# ============================================================================
+# Program Booklist (Recommended Reads per Program)
+# ============================================================================
+
+
+class BooklistCatalogItem(BaseModel):
+    """Catalog item summary embedded in a booklist response."""
+
+    id: int
+    title: str
+    author: Optional[str] = None
+    cover_url: Optional[str] = None
+    status: str
+    available_for_hold: bool
+
+    class Config:
+        from_attributes = True
+
+
+class ProgramBooklistItemCreate(BaseModel):
+    """Payload for staff adding a catalog item to a program booklist."""
+
+    catalog_item_id: int
+    display_order: int = 0
+    note: Optional[str] = Field(None, max_length=500)
+
+
+class ProgramBooklistItemUpdate(BaseModel):
+    """Partial update for a booklist row (note + display_order)."""
+
+    display_order: Optional[int] = None
+    note: Optional[str] = Field(None, max_length=500)
+
+
+class ProgramBooklistItemResponse(BaseModel):
+    """A single booklist row, with embedded catalog summary."""
+
+    id: int
+    program_id: int
+    display_order: int
+    note: Optional[str] = None
+    added_at: datetime
+    catalog_item: BooklistCatalogItem
+
+    class Config:
+        from_attributes = True
+
+
+class ProgramBooklistResponse(BaseModel):
+    """Wrapper response for GET booklist."""
+
+    items: List[ProgramBooklistItemResponse]
+
+
+class ProgramBooklistReorderEntry(BaseModel):
+    item_id: int
+    display_order: int
+
+
+class ProgramBooklistReorderRequest(BaseModel):
+    """Bulk reorder payload."""
+
+    order: List[ProgramBooklistReorderEntry]

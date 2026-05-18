@@ -87,6 +87,7 @@ class OrganizationFeatures(Base, TimestampMixin):
     # Patron saved catalog searches + new-arrival alerts.
     # Default off — rolls out per-library once notifier delivery is verified.
     saved_searches_enabled = Column(Boolean, nullable=False, default=False)
+    reading_programs_booklist_enabled = Column(Boolean, nullable=False, default=False)
 
     # Array Configurations (stored as JSONB arrays)
     enabled_focus_modes = Column(JSONB, nullable=False, default=list)

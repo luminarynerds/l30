@@ -55,6 +55,7 @@ const FEATURE_GROUPS: FeatureGroup[] = [
     label: 'Programs',
     features: [
       { key: 'reading_programs_enabled', label: 'Reading Programs' },
+      { key: 'reading_programs_booklist_enabled', label: 'Reading Programs: Booklist' },
       { key: 'book_clubs_enabled', label: 'Book Clubs' },
       { key: 'storytime_enabled', label: 'Storytime' },
       { key: 'learning_platform_enabled', label: 'Learning Platform' },
