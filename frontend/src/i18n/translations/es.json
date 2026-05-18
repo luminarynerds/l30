@@ -5376,6 +5376,42 @@
         "list": "Lista",
         "arrange": "Organizar mapa"
       }
+    },
+    "homepageQuotes": {
+      "title": "Citas de la página principal",
+      "subtitle": "Cura las citas literarias que se muestran en la página principal",
+      "addNew": "Añadir cita",
+      "editTitle": "Editar cita",
+      "quoteText": "Texto de la cita",
+      "attribution": "Atribución",
+      "localeLabel": "Idioma",
+      "displayOrder": "Orden",
+      "active": "Activa",
+      "actions": "Acciones",
+      "edit": "Editar",
+      "delete": "Eliminar",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "deleteConfirm": "¿Eliminar esta cita?",
+      "empty": "Aún no hay citas configuradas para este idioma.",
+      "created": "Cita añadida",
+      "updated": "Cita actualizada",
+      "deleted": "Cita eliminada",
+      "createError": "Error al añadir la cita",
+      "updateError": "Error al actualizar la cita",
+      "deleteError": "Error al eliminar la cita",
+      "loadError": "Error al cargar las citas",
+      "yes": "Sí",
+      "no": "No",
+      "locale": {
+        "en": "Inglés",
+        "es": "Español",
+        "fr": "Francés",
+        "de": "Alemán",
+        "zh": "Chino",
+        "ar": "Árabe",
+        "ru": "Ruso"
+      }
     }
   },
   "advocacy": {

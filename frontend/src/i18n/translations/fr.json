@@ -5376,6 +5376,42 @@
         "list": "Liste",
         "arrange": "Organiser le plan"
       }
+    },
+    "homepageQuotes": {
+      "title": "Citations de la page d'accueil",
+      "subtitle": "Sélectionnez les citations littéraires affichées sur la page d'accueil",
+      "addNew": "Ajouter une citation",
+      "editTitle": "Modifier la citation",
+      "quoteText": "Texte de la citation",
+      "attribution": "Attribution",
+      "localeLabel": "Langue",
+      "displayOrder": "Ordre d'affichage",
+      "active": "Active",
+      "actions": "Actions",
+      "edit": "Modifier",
+      "delete": "Supprimer",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "deleteConfirm": "Supprimer cette citation ?",
+      "empty": "Aucune citation configurée pour cette langue.",
+      "created": "Citation ajoutée",
+      "updated": "Citation mise à jour",
+      "deleted": "Citation supprimée",
+      "createError": "Échec de l'ajout de la citation",
+      "updateError": "Échec de la mise à jour",
+      "deleteError": "Échec de la suppression",
+      "loadError": "Échec du chargement des citations",
+      "yes": "Oui",
+      "no": "Non",
+      "locale": {
+        "en": "Anglais",
+        "es": "Espagnol",
+        "fr": "Français",
+        "de": "Allemand",
+        "zh": "Chinois",
+        "ar": "Arabe",
+        "ru": "Russe"
+      }
     }
   },
   "advocacy": {

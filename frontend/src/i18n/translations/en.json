@@ -5586,6 +5586,42 @@
         "reorderFailed": "Reorder failed",
         "searchFailed": "Search failed"
       }
+    },
+    "homepageQuotes": {
+      "title": "Homepage Quotes",
+      "subtitle": "Curate the literary quotes shown on the patron home page",
+      "addNew": "Add quote",
+      "editTitle": "Edit quote",
+      "quoteText": "Quote text",
+      "attribution": "Attribution",
+      "localeLabel": "Locale",
+      "displayOrder": "Display order",
+      "active": "Active",
+      "actions": "Actions",
+      "edit": "Edit",
+      "delete": "Delete",
+      "save": "Save",
+      "cancel": "Cancel",
+      "deleteConfirm": "Delete this quote?",
+      "empty": "No quotes configured for this locale yet.",
+      "created": "Quote added",
+      "updated": "Quote updated",
+      "deleted": "Quote deleted",
+      "createError": "Failed to add quote",
+      "updateError": "Failed to update quote",
+      "deleteError": "Failed to delete quote",
+      "loadError": "Failed to load quotes",
+      "yes": "Yes",
+      "no": "No",
+      "locale": {
+        "en": "English",
+        "es": "Spanish",
+        "fr": "French",
+        "de": "German",
+        "zh": "Chinese",
+        "ar": "Arabic",
+        "ru": "Russian"
+      }
     }
   },
   "advocacy": {

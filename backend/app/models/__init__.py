@@ -35,6 +35,7 @@ from .community_resource import CommunityResourceLink
 from .z3950_source import Z3950Source
 from .fine import Fine, FineStatus, FineType
 from .fine_waiver import FineWaiver, FineWaiverStatus
+from .homepage_quote import HomepageQuote
 from .favorite import Favorite
 from .reading_status import ReadingStatus, ShelfStatus
 from .reading_progress import ReadingProgress

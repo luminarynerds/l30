@@ -5295,6 +5295,42 @@
         "list": "列表",
         "arrange": "布置地图"
       }
+    },
+    "homepageQuotes": {
+      "title": "首页引言",
+      "subtitle": "管理在读者首页上显示的文学引言",
+      "addNew": "添加引言",
+      "editTitle": "编辑引言",
+      "quoteText": "引言内容",
+      "attribution": "出处",
+      "localeLabel": "语言",
+      "displayOrder": "显示顺序",
+      "active": "启用",
+      "actions": "操作",
+      "edit": "编辑",
+      "delete": "删除",
+      "save": "保存",
+      "cancel": "取消",
+      "deleteConfirm": "确定删除此引言吗？",
+      "empty": "此语言暂无引言。",
+      "created": "已添加引言",
+      "updated": "已更新引言",
+      "deleted": "已删除引言",
+      "createError": "添加引言失败",
+      "updateError": "更新引言失败",
+      "deleteError": "删除引言失败",
+      "loadError": "加载引言失败",
+      "yes": "是",
+      "no": "否",
+      "locale": {
+        "en": "英语",
+        "es": "西班牙语",
+        "fr": "法语",
+        "de": "德语",
+        "zh": "中文",
+        "ar": "阿拉伯语",
+        "ru": "俄语"
+      }
     }
   },
   "advocacy": {

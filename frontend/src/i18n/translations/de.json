@@ -5298,6 +5298,42 @@
         "list": "Liste",
         "arrange": "Plan anordnen"
       }
+    },
+    "homepageQuotes": {
+      "title": "Zitate auf der Startseite",
+      "subtitle": "Verwalten Sie die literarischen Zitate auf der Startseite",
+      "addNew": "Zitat hinzufügen",
+      "editTitle": "Zitat bearbeiten",
+      "quoteText": "Zitat",
+      "attribution": "Quelle",
+      "localeLabel": "Sprache",
+      "displayOrder": "Reihenfolge",
+      "active": "Aktiv",
+      "actions": "Aktionen",
+      "edit": "Bearbeiten",
+      "delete": "Löschen",
+      "save": "Speichern",
+      "cancel": "Abbrechen",
+      "deleteConfirm": "Dieses Zitat löschen?",
+      "empty": "Für diese Sprache sind noch keine Zitate konfiguriert.",
+      "created": "Zitat hinzugefügt",
+      "updated": "Zitat aktualisiert",
+      "deleted": "Zitat gelöscht",
+      "createError": "Fehler beim Hinzufügen",
+      "updateError": "Fehler beim Aktualisieren",
+      "deleteError": "Fehler beim Löschen",
+      "loadError": "Zitate konnten nicht geladen werden",
+      "yes": "Ja",
+      "no": "Nein",
+      "locale": {
+        "en": "Englisch",
+        "es": "Spanisch",
+        "fr": "Französisch",
+        "de": "Deutsch",
+        "zh": "Chinesisch",
+        "ar": "Arabisch",
+        "ru": "Russisch"
+      }
     }
   },
   "advocacy": {
