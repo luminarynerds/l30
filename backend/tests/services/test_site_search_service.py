@@ -19,6 +19,7 @@ from app.services.site_search_service import (
     SiteSearchService,
     SiteSearchResult,
     SiteSearchResponse,
+    _score_text,
 )
 
 
@@ -473,3 +474,57 @@ class TestDecodeCursor:
             result = _decode_cursor(wrong_shape)
 
         assert result is None
+# ---- Body-length-aware scoring ----
+
+
+class TestScoreText:
+    """Body-match scoring must differentiate by body length: a short body that
+    mentions the query is more topical than a long body that mentions it once
+    in passing. Title-match dominance must be preserved."""
+
+    def test_short_body_outscores_long_body_on_substring_hit(self):
+        """A ~50-word body containing the query once must score strictly
+        higher than a ~5000-word body containing the query once."""
+        query = "garden"
+        # ~50-word body, one "garden" occurrence
+        short_body = "garden " + " ".join(f"word{i}" for i in range(49))
+        # ~5000-word body, one "garden" occurrence
+        long_body = "garden " + " ".join(f"word{i}" for i in range(4999))
+        assert short_body.lower().count(query) == 1
+        assert long_body.lower().count(query) == 1
+        assert len(short_body.split()) == 50
+        assert len(long_body.split()) == 5000
+
+        short_score = _score_text(query, title="Unrelated", body=short_body)
+        long_score = _score_text(query, title="Unrelated", body=long_body)
+
+        assert short_score > long_score, (
+            f"short body ({short_score}) must outscore long body "
+            f"({long_score}) on substring hit"
+        )
+
+    def test_title_match_still_dominates_any_body_match(self):
+        """Title-only hits (>=0.7) must still outscore any body-only hit,
+        regardless of body length, after normalization."""
+        query = "garden"
+        title_substring = _score_text(query, title="The Garden Path", body=None)
+        body_short = _score_text(query, title="Unrelated", body="A garden here.")
+        body_huge = _score_text(
+            query, title="Unrelated", body="garden " + ("x " * 10_000)
+        )
+
+        assert title_substring >= 0.7
+        assert title_substring > body_short
+        assert title_substring > body_huge
+
+    def test_body_match_still_beats_no_match(self):
+        """Even a very long body that mentions the query once must score
+        strictly higher than a body with no match at all."""
+        query = "garden"
+        long_body_with_hit = "garden " + ("filler " * 5_000)
+        no_match_body = "filler " * 50
+
+        hit_score = _score_text(query, title="Unrelated", body=long_body_with_hit)
+        no_match_score = _score_text(query, title="Unrelated", body=no_match_body)
+
+        assert hit_score > no_match_score
