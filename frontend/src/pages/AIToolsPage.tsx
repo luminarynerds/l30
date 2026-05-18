@@ -30,6 +30,7 @@ import SystemPromptsSection from './ai-tools/sections/SystemPromptsSection'
 import LocalKnowledgeSection from './ai-tools/sections/LocalKnowledgeSection'
 import LegalNoteSection from './ai-tools/sections/LegalNoteSection'
 import ReadyToTrySection from './ai-tools/sections/ReadyToTrySection'
+import WrongnessLogSection from './ai-tools/sections/WrongnessLogSection'
 
 export default function AIToolsPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -46,6 +47,7 @@ export default function AIToolsPage(): React.ReactElement {
     { id: 'safety', label: t('aITools.tocSafety', 'Safety & transparency') },
     { id: 'hardware', label: t('aITools.tocHardware', 'The hardware') },
     { id: 'system-prompts', label: t('aITools.tocSystemPrompts', 'How we steer it') },
+    { id: 'wrongness', label: t('aITools.tocWrongness', 'When we were wrong') },
   ]
 
   return (
@@ -103,6 +105,7 @@ export default function AIToolsPage(): React.ReactElement {
           <HardwareSection />
           <SystemPromptsSection />
           <LocalKnowledgeSection />
+          <WrongnessLogSection />
           <LegalNoteSection />
           <ReadyToTrySection />
         </div>
