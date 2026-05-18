@@ -59,6 +59,7 @@ import {
   PatronCheckoutsTab,
   PatronHoldsTab,
   PatronCommunicationTab,
+  PatronPIIAccessTab,
   PatronMergeDialogs,
   LibraryCardPrintModal,
   EstateManagementPanel,
@@ -99,7 +100,7 @@ export default function StaffPatronsPage(): React.ReactElement {
   const bulkMessageResolverRef = useRef<((result: BulkOperationResult) => void) | null>(null)
 
   // Detail tabs
-  const [activeTab, setActiveTab] = useState<"profile" | "checkouts" | "holds" | "fines" | "history" | "communication">(
+  const [activeTab, setActiveTab] = useState<"profile" | "checkouts" | "holds" | "fines" | "history" | "communication" | "pii-access">(
     "profile"
   )
 
@@ -634,6 +635,9 @@ export default function StaffPatronsPage(): React.ReactElement {
                         { id: "fines", label: t('staffPatrons.tabs.fines') },
                         { id: "history", label: t('staffPatrons.tabs.history') },
                         { id: "communication", label: t('staffPatrons.tabs.communication') },
+                        ...((user?.role === "super_admin" || user?.role === "director" || user?.role === "legal")
+                          ? [{ id: "pii-access", label: t('staffPatrons.tabs.piiAccess') }]
+                          : []),
                       ].map((tab) => (
                         <button
                           key={tab.id}
@@ -700,6 +704,10 @@ export default function StaffPatronsPage(): React.ReactElement {
 
                     {activeTab === "communication" && (
                       <PatronCommunicationTab patronId={selectedPatron.id} />
+                    )}
+
+                    {activeTab === "pii-access" && (
+                      <PatronPIIAccessTab patronId={selectedPatron.id} />
                     )}
                   </div>
 
