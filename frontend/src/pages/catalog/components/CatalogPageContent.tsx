@@ -168,7 +168,7 @@ export default function CatalogPage(): React.ReactElement {
 
   const { isFeatureEnabled } = useOrganizationFeatures()
   const challengedItemIds = useChallengedItemIds(isFeatureEnabled('banned_books_tracking_enabled'))
-  const { isAuthenticated } = useAuth()
+  const { isAuthenticated, user } = useAuth()
   const savedSearchesEnabled = isFeatureEnabled('saved_searches_enabled')
   const showSavedSearchesUi = savedSearchesEnabled && isAuthenticated
 
@@ -503,6 +503,8 @@ export default function CatalogPage(): React.ReactElement {
             onBrowseFormat={handleBrowseFormat}
             shelfStatusMap={shelfStatusMap}
             challengedItemIds={challengedItemIds}
+            languageFilter={filters.language}
+            currentUserRole={user?.role}
           />
 
           {/* Landing state: no query, no filters */}

@@ -1295,7 +1295,13 @@
         "body": "We added {{count}} new items that match your saved search. View them in your catalog."
       }
     },
-    "showResults": "Ergebnisse anzeigen"
+    "showResults": "Ergebnisse anzeigen",
+    "zeroResults": {
+      "translationCta": {
+        "heading": "Suchen Sie Titel auf {{language}}?",
+        "button": "Titel auf {{language}} anfragen"
+      }
+    }
   },
   "catalogItem": {
     "backToCatalog": "Back to Catalog",

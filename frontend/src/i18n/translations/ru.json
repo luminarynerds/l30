@@ -1295,7 +1295,13 @@
         "body": "We added {{count}} new items that match your saved search. View them in your catalog."
       }
     },
-    "showResults": "Показать результаты"
+    "showResults": "Показать результаты",
+    "zeroResults": {
+      "translationCta": {
+        "heading": "Ищете книги на языке {{language}}?",
+        "button": "Запросить книгу на языке {{language}}"
+      }
+    }
   },
   "catalogItem": {
     "backToCatalog": "Back to Catalog",

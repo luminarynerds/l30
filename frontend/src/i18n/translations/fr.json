@@ -1324,7 +1324,13 @@
         "body": "We added {{count}} new items that match your saved search. View them in your catalog."
       }
     },
-    "showResults": "Afficher les résultats"
+    "showResults": "Afficher les résultats",
+    "zeroResults": {
+      "translationCta": {
+        "heading": "Vous cherchez des titres en {{language}} ?",
+        "button": "Demander un titre en {{language}}"
+      }
+    }
   },
   "catalogItem": {
     "backToCatalog": "Retour au catalogue",

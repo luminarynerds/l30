@@ -1295,7 +1295,13 @@
         "body": "We added {{count}} new items that match your saved search. View them in your catalog."
       }
     },
-    "showResults": "显示结果"
+    "showResults": "显示结果",
+    "zeroResults": {
+      "translationCta": {
+        "heading": "正在查找{{language}}的书籍？",
+        "button": "申请{{language}}书籍"
+      }
+    }
   },
   "catalogItem": {
     "backToCatalog": "Back to Catalog",

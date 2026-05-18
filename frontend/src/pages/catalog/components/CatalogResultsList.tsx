@@ -13,6 +13,9 @@ import { CatalogItemSkeletonList, CatalogItemSkeletonGrid } from '@/components/s
 import { FORMAT_LABELS } from '@/pages/catalog/utils/catalogHelpers'
 import CatalogListCard from '@/pages/catalog/components/CatalogListCard'
 import CatalogGridCard from '@/pages/catalog/components/CatalogGridCard'
+import ZeroResultsLanguageCTA from '@/pages/catalog/components/ZeroResultsLanguageCTA'
+
+const STAFF_ROLES = new Set(['staff', 'admin', 'super_admin', 'director', 'legal', 'bookmobile', 'homebond'])
 
 // ---------------------------------------------------------------------------
 // Copy & helpers (kept local to preserve exact behavior)
@@ -73,6 +76,10 @@ interface CatalogResultsListProps {
   shelfStatusMap: Map<number, string>
   /** Set of catalog item IDs that have been challenged or banned. */
   challengedItemIds?: Set<number>
+  /** Current language filter value (ISO 639-2/B code). */
+  languageFilter: string
+  /** Current viewer's role, used to suppress the patron-facing translation CTA for staff. */
+  currentUserRole?: string
 }
 
 export default function CatalogResultsList({
@@ -102,6 +109,8 @@ export default function CatalogResultsList({
   onRetry,
   shelfStatusMap,
   challengedItemIds,
+  languageFilter,
+  currentUserRole,
 }: CatalogResultsListProps) {
   const { t } = useTranslation()
   const [searchParams] = useSearchParams()
@@ -388,6 +397,10 @@ export default function CatalogResultsList({
           >
             {hasActiveFilters ? t('catalog.clearAllFilters', 'Clear all filters') : t('catalog.clearSearch', 'Clear search')}
           </button>
+
+          {data.total === 0 && languageFilter && !(currentUserRole && STAFF_ROLES.has(currentUserRole)) && (
+            <ZeroResultsLanguageCTA languageCode={languageFilter} />
+          )}
 
           {!effectiveQuietMode && !effectiveSimplifiedView && (
             <div className="pt-6 border-t border-lsc-border dark:border-earth-700">
