@@ -6,16 +6,22 @@ interface StatCardProps {
   title: string
   value: number | string
   icon: React.ElementType
-  color: 'green' | 'blue' | 'amber' | 'purple' | 'red'
+  color: 'green' | 'blue' | 'amber' | 'purple' | 'red' | 'accent' | 'success' | 'warning' | 'danger' | 'category'
 }
 
 export function StatCard({ title, value, icon: Icon, color }: StatCardProps): React.ReactElement {
-  const colorClasses = {
+  const colorClasses: Record<StatCardProps['color'], string> = {
     green: 'bg-status-success-50 dark:bg-status-success-900/20 text-status-success-600 dark:text-status-success-400',
     blue: 'bg-earth-50 dark:bg-earth-800/20 text-lsc-rose dark:text-lsc-rose-light',
     amber: 'bg-status-warning-50 dark:bg-status-warning-900/20 text-status-warning-600 dark:text-status-warning-400',
     purple: 'bg-category-50 dark:bg-category-900/20 text-category-600 dark:text-category-400',
     red: 'bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-600 dark:text-status-danger-400',
+    // Semantic aliases
+    accent: 'bg-earth-50 dark:bg-earth-800/20 text-lsc-rose dark:text-lsc-rose-light',
+    success: 'bg-status-success-50 dark:bg-status-success-900/20 text-status-success-600 dark:text-status-success-400',
+    warning: 'bg-status-warning-50 dark:bg-status-warning-900/20 text-status-warning-600 dark:text-status-warning-400',
+    danger: 'bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-600 dark:text-status-danger-400',
+    category: 'bg-category-50 dark:bg-category-900/20 text-category-600 dark:text-category-400',
   }
 
   return (

@@ -70,7 +70,7 @@ export interface BoardMeeting {
   is_cancelled: boolean
 }
 
-interface MinutesFormData {
+export interface MinutesFormData {
   meeting_id: number | string
   status: string
   sections?: MinutesSection[]

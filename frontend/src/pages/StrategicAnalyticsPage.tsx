@@ -156,16 +156,21 @@ function SummaryCard({
   title: string;
   value: string | number;
   icon: React.ElementType;
-  color?: 'warning' | 'green' | 'yellow' | 'red' | 'blue' | 'purple';
+  color?: 'warning' | 'green' | 'yellow' | 'red' | 'blue' | 'purple' | 'success' | 'accent' | 'danger' | 'category';
   subtitle?: string;
 }) {
-  const colorClasses = {
+  const colorClasses: Record<NonNullable<typeof color>, string> = {
     warning: "bg-lsc-rose/10 text-lsc-rose",
     green: "bg-status-success-100 text-status-success-600 dark:bg-status-success-900/30 dark:text-status-success-400",
     yellow: "bg-status-warning-100 text-status-warning-600 dark:bg-status-warning-900/30 dark:text-status-warning-400",
     red: "bg-status-danger-100 text-status-danger-600 dark:bg-status-danger-900/30 dark:text-status-danger-400",
     blue: "bg-earth-100 text-lsc-rose dark:text-lsc-rose-light dark:bg-earth-800/30 dark:text-lsc-rose-light",
     purple: "bg-category-100 text-category-600 dark:bg-category-900/30 dark:text-category-400",
+    // Semantic aliases
+    success: "bg-status-success-100 text-status-success-600 dark:bg-status-success-900/30 dark:text-status-success-400",
+    accent: "bg-earth-100 text-lsc-rose dark:text-lsc-rose-light dark:bg-earth-800/30 dark:text-lsc-rose-light",
+    danger: "bg-status-danger-100 text-status-danger-600 dark:bg-status-danger-900/30 dark:text-status-danger-400",
+    category: "bg-category-100 text-category-600 dark:bg-category-900/30 dark:text-category-400",
   };
 
   return (
