@@ -22,6 +22,7 @@ from ....models.board import (
 )
 from ....models.user import User, UserRole
 from ..auth import get_current_user
+from ..dependencies import is_admin
 
 router = APIRouter(prefix="/board/export", tags=["board-export"])
 
@@ -216,7 +217,7 @@ async def full_board_export(
     db: AsyncSession = Depends(get_db),
 ):
     """Export ALL board records as a ZIP archive."""
-    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+    if not is_admin(current_user):
         raise HTTPException(status_code=403, detail="Admin access required")
 
     buf = io.BytesIO()

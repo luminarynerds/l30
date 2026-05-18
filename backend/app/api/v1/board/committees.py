@@ -20,6 +20,7 @@ from ....schemas.board import (
     CommitteeMemberCreate, CommitteeMemberUpdate, CommitteeMemberRemove, CommitteeMemberResponse,
 )
 from ..auth import get_current_user
+from ..dependencies import is_admin
 
 router = APIRouter(prefix="/board/committees", tags=["board-committees"])
 
@@ -137,7 +138,7 @@ async def create_committee(
     db: AsyncSession = Depends(get_db),
 ):
     """Create a new committee (admin only)."""
-    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+    if not is_admin(current_user):
         raise HTTPException(status_code=403, detail="Admin access required")
 
     # Validate parent committee if provided
@@ -175,7 +176,7 @@ async def update_committee(
     db: AsyncSession = Depends(get_db),
 ):
     """Update a committee (admin only)."""
-    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+    if not is_admin(current_user):
         raise HTTPException(status_code=403, detail="Admin access required")
 
     db_committee = await get_or_404(db, Committee, committee_id, "Committee not found")
@@ -206,7 +207,7 @@ async def dissolve_committee(
     db: AsyncSession = Depends(get_db),
 ):
     """Dissolve a committee (admin only)."""
-    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+    if not is_admin(current_user):
         raise HTTPException(status_code=403, detail="Admin access required")
 
     db_committee = await get_or_404(db, Committee, committee_id, "Committee not found")
@@ -281,7 +282,7 @@ async def add_committee_member(
     db: AsyncSession = Depends(get_db),
 ):
     """Add a member to a committee (admin only)."""
-    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+    if not is_admin(current_user):
         raise HTTPException(status_code=403, detail="Admin access required")
 
     # Verify committee exists and is active
@@ -370,7 +371,7 @@ async def update_committee_member(
     db: AsyncSession = Depends(get_db),
 ):
     """Update a committee member (admin only)."""
-    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+    if not is_admin(current_user):
         raise HTTPException(status_code=403, detail="Admin access required")
 
     result = await db.execute(
@@ -426,7 +427,7 @@ async def remove_committee_member(
     db: AsyncSession = Depends(get_db),
 ):
     """Remove a member from a committee (admin only)."""
-    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+    if not is_admin(current_user):
         raise HTTPException(status_code=403, detail="Admin access required")
 
     result = await db.execute(
