@@ -44,6 +44,30 @@ export interface SupportTicketResponse {
   status: string
   reference_number: string
   message: string
+  // Populated for patron-contact-page submissions; undefined for escalation
+  // modal submissions where no category was provided.
+  category?: string | null
+  response_route?: string | null
+  sla_business_days?: number | null
+}
+
+// Payload shape accepted by submitContactMessage(). Mirrors the patron
+// contact page form. Fields are optional to support anonymous / under-13 /
+// no-reply paths; server enforces per-method requirements.
+export interface ContactSubmissionData {
+  name?: string
+  email?: string
+  phone?: string
+  issueDescription: string
+  contactMethod: 'email' | 'phone' | 'visit' | 'none'
+  category: string
+  isAnonymous: boolean
+  subjectLine?: string
+  // Honeypot pass-through. Real submissions leave this undefined; the
+  // form populates it when a bot fills the hidden field. The server
+  // logs the IP and returns a fake ack without persisting.
+  websiteUrl?: string
+  timestamp: string
 }
 
 // ----- Triage types ----------------------------------------------------------
@@ -124,6 +148,36 @@ export async function createSupportTicket(
     category: data.category,
     timestamp: data.timestamp,
     website_url: data.website_url,
+  }
+
+  return fetchApi<SupportTicketResponse>('/support/tickets', {
+    method: 'POST',
+    body: payload,
+    ...(token ? { token } : {}),
+  })
+}
+
+/**
+ * Submit a patron-contact-page message. Wraps the same POST /support/tickets
+ * endpoint as createSupportTicket() but with the contact-form payload shape
+ * (camelCase categories, optional identifiers for anonymous paths).
+ */
+export async function submitContactMessage(
+  data: ContactSubmissionData
+): Promise<SupportTicketResponse> {
+  const token = getAccessToken()
+
+  const payload = {
+    name: data.name,
+    email: data.email,
+    phone: data.phone,
+    issue_description: data.issueDescription,
+    contact_method: data.contactMethod,
+    category: data.category,
+    subject_line: data.subjectLine,
+    is_anonymous: data.isAnonymous,
+    website_url: data.websiteUrl,
+    timestamp: data.timestamp,
   }
 
   return fetchApi<SupportTicketResponse>('/support/tickets', {

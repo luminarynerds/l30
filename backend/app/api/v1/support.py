@@ -104,18 +104,83 @@ def sla_for_category(category: Optional[str]) -> int:
 _VALID_CATEGORIES = {c.value for c in SupportTicketCategory}
 
 
-class SupportTicketBase(BaseModel):
-    """Base support ticket fields"""
+# The patron contact page uses friendly camelCase category keys for its
+# 2-step taxonomy. Map them to the canonical SupportTicketCategory enum
+# values so the stored ``category`` column keeps a single namespace that
+# the staff triage UI + SLA lookups already understand.
+PATRON_CATEGORY_TO_ENUM: dict[str, str] = {
+    "referenceHelp": SupportTicketCategory.REFERENCE.value,
+    "accountCard": SupportTicketCategory.CIRCULATION.value,
+    "programsEvents": SupportTicketCategory.PROGRAMS_EVENTS.value,
+    "youthFamily": SupportTicketCategory.YOUTH.value,
+    "teens": SupportTicketCategory.TEEN.value,
+    "suggestPurchase": SupportTicketCategory.ACQUISITIONS.value,
+    "interlibraryLoan": SupportTicketCategory.ILL.value,
+    "accessibility": SupportTicketCategory.ACCESSIBILITY.value,
+    "discrimination": SupportTicketCategory.DISCRIMINATION.value,
+    "bookConcern": SupportTicketCategory.BOOK_CONCERN.value,
+    "recordsRequest": SupportTicketCategory.RECORDS_REQUEST.value,
+    "board": SupportTicketCategory.BOARD.value,
+    "donation": SupportTicketCategory.DONATION.value,
+    "websiteBug": SupportTicketCategory.WEBSITE_BUG.value,
+    "other": SupportTicketCategory.GENERAL.value,
+}
 
-    name: str = Field(..., min_length=1, max_length=255)
-    email: EmailStr
+
+# Routing destination string stored on the ticket for staff triage filtering.
+# Keyed by the enum value (snake_case) so both patron-form submissions and
+# staff-edited categories produce a consistent route.
+SUPPORT_CATEGORY_ROUTES: dict[str, str] = {
+    SupportTicketCategory.REFERENCE.value: "reference",
+    SupportTicketCategory.CIRCULATION.value: "circulation",
+    SupportTicketCategory.PROGRAMS_EVENTS.value: "programs",
+    SupportTicketCategory.YOUTH.value: "youth_services",
+    SupportTicketCategory.TEEN.value: "youth_services",
+    SupportTicketCategory.ACQUISITIONS.value: "acquisitions",
+    SupportTicketCategory.ILL.value: "ill_desk",
+    SupportTicketCategory.ACCESSIBILITY.value: "ada_coordinator",
+    SupportTicketCategory.DISCRIMINATION.value: "title_vi_coordinator",
+    SupportTicketCategory.BOOK_CONCERN.value: "reconsideration_committee",
+    SupportTicketCategory.RECORDS_REQUEST.value: "records_officer",
+    SupportTicketCategory.BOARD.value: "board_secretary",
+    SupportTicketCategory.DONATION.value: "development",
+    SupportTicketCategory.WEBSITE_BUG.value: "systems",
+    SupportTicketCategory.GENERAL.value: "general",
+}
+
+
+def _resolve_patron_category(raw: Optional[str]) -> Optional[str]:
+    """Normalize an inbound category string to a SupportTicketCategory enum
+    value. Accepts both the patron-form camelCase keys and the already-
+    canonical snake_case enum values. Returns ``None`` if the value can't
+    be resolved (callers may treat as invalid)."""
+    if not raw:
+        return None
+    if raw in _VALID_CATEGORIES:
+        return raw
+    return PATRON_CATEGORY_TO_ENUM.get(raw)
+
+
+class SupportTicketBase(BaseModel):
+    """Base support ticket fields.
+
+    name/email are optional to support anonymous + COPPA-safe under-13 +
+    "no reply needed" submissions from the patron contact page. The
+    escalation modal continues to send both. Server enforces per-method
+    requirements in create_support_ticket().
+    """
+
+    name: Optional[str] = Field(default=None, max_length=255)
+    email: Optional[EmailStr] = None
     phone: Optional[str] = Field(default=None, max_length=20)
     guide_title: Optional[str] = Field(default=None, max_length=255)
     step_number: Optional[int] = None
     total_steps: Optional[int] = None
     issue_description: str = Field(..., min_length=1)
-    contact_method: str = Field(..., pattern="^(email|phone|visit)$")
+    contact_method: str = Field(..., pattern="^(email|phone|visit|none)$")
     category: Optional[str] = Field(default=None, max_length=64)
+    subject_line: Optional[str] = Field(default=None, max_length=255)
+    is_anonymous: bool = False
 
 
 class SupportTicketCreate(SupportTicketBase):
@@ -141,12 +206,21 @@ class SupportTicketUpdate(BaseModel):
 
 
 class SupportTicketResponseSchema(BaseModel):
-    """Response when creating a support ticket"""
+    """Response when creating a support ticket.
+
+    ``category`` / ``response_route`` / ``sla_business_days`` are populated
+    on patron-contact-page submissions so the receipt can show "we'll reply
+    in N business days via the records officer". Escalation modal callers
+    that don't supply a category get these as ``None``.
+    """
 
     ticket_id: str
     status: str
     reference_number: str
     message: str
+    category: Optional[str] = None
+    response_route: Optional[str] = None
+    sla_business_days: Optional[int] = None
 
     class Config:
         from_attributes = True
@@ -157,8 +231,8 @@ class SupportTicketDetail(BaseModel):
 
     id: int
     ticket_number: str
-    name: str
-    email: str
+    name: Optional[str] = None
+    email: Optional[str] = None
     phone: Optional[str]
     guide_title: Optional[str]
     step_number: Optional[int]
@@ -167,6 +241,9 @@ class SupportTicketDetail(BaseModel):
     contact_method: str
     status: str
     category: Optional[str] = None
+    subject_line: Optional[str] = None
+    is_anonymous: bool = False
+    response_route: Optional[str] = None
     submitted_at: datetime
     updated_at: datetime
     resolved_at: Optional[datetime]
@@ -347,34 +424,90 @@ async def create_support_ticket(
             message=f"Your support request has been received. Reference number: {fake}.",
         )
 
-    try:
-        SupportTicketContactMethod(ticket_data.contact_method)
-    except ValueError:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Invalid contact method. Must be one of: email, phone, visit",
-        )
+    # Contact method. ``none`` is a contact-form path (under-13 / "no reply
+    # needed") that the DB enum doesn't have. We store it as EMAIL with
+    # email=None; triage UI keys off ``is_anonymous`` / null email instead
+    # of contact_method to suppress reply UI.
+    requested_method = ticket_data.contact_method
+    if requested_method == "none":
+        stored_method = SupportTicketContactMethod.EMAIL
+    else:
+        try:
+            stored_method = SupportTicketContactMethod(requested_method)
+        except ValueError:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid contact method. Must be one of: email, phone, visit, none",
+            )
 
-    category = ticket_data.category
-    if category and category not in _VALID_CATEGORIES:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Invalid category. Must be one of: {sorted(_VALID_CATEGORIES)}",
-        )
+    # Resolve the patron camelCase or canonical snake_case category to a
+    # single canonical value. Unknown values 400 rather than silently
+    # storing garbage.
+    raw_category = ticket_data.category
+    resolved_category: Optional[str] = None
+    if raw_category:
+        resolved_category = _resolve_patron_category(raw_category)
+        if resolved_category is None:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=(
+                    "Invalid category. Must be a SupportTicketCategory enum "
+                    f"value or a known patron-form key. Got: {raw_category!r}"
+                ),
+            )
+
+    # Anonymous enforcement: strip identifiers server-side regardless of
+    # what the client sent. This is defense-in-depth — the frontend already
+    # omits these fields when the toggle is on.
+    is_anonymous = bool(ticket_data.is_anonymous)
+
+    submitted_name = (
+        None if is_anonymous else (ticket_data.name.strip() if ticket_data.name else None)
+    )
+    submitted_email = (
+        None
+        if is_anonymous
+        else (ticket_data.email.lower().strip() if ticket_data.email else None)
+    )
+    submitted_phone = (
+        None if is_anonymous else (ticket_data.phone.strip() if ticket_data.phone else None)
+    )
+
+    # Per-method validation when not anonymous: a return channel requires
+    # the matching contact info. visit / none collect no identifiers, so
+    # only check email + phone/text.
+    if not is_anonymous:
+        if requested_method == "email" and not submitted_email:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Email required when contact method is email.",
+            )
+        if requested_method == "phone" and not submitted_phone:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Phone required when contact method is phone.",
+            )
+
+    response_route = (
+        SUPPORT_CATEGORY_ROUTES.get(resolved_category) if resolved_category else None
+    )
 
     ticket_number = generate_ticket_number()
 
     new_ticket = SupportTicket(
         ticket_number=ticket_number,
-        name=ticket_data.name.strip(),
-        email=ticket_data.email.lower().strip(),
-        phone=ticket_data.phone.strip() if ticket_data.phone else None,
+        name=submitted_name,
+        email=submitted_email,
+        phone=submitted_phone,
         guide_title=ticket_data.guide_title,
         step_number=ticket_data.step_number,
         total_steps=ticket_data.total_steps,
         issue_description=ticket_data.issue_description.strip(),
-        contact_method=SupportTicketContactMethod(ticket_data.contact_method),
-        category=category,
+        contact_method=stored_method,
+        category=resolved_category,
+        subject_line=ticket_data.subject_line,
+        is_anonymous=is_anonymous,
+        response_route=response_route,
         status=SupportTicketStatus.OPEN,
         submitted_at=datetime.fromisoformat(ticket_data.timestamp),
     )
@@ -391,15 +524,19 @@ async def create_support_ticket(
     )
     await db.commit()
 
+    sla_days = sla_for_category(resolved_category)
+
     return SupportTicketResponseSchema(
         ticket_id=str(new_ticket.id),
         status=str(new_ticket.status),
         reference_number=new_ticket.ticket_number,
         message=(
             f"Your support request has been received. Reference number: "
-            f"{new_ticket.ticket_number}. We'll contact you via "
-            f"{new_ticket.contact_method} soon."
+            f"{new_ticket.ticket_number}."
         ),
+        category=resolved_category,
+        response_route=response_route,
+        sla_business_days=sla_days,
     )
 
 
