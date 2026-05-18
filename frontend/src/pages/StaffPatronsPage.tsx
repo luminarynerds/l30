@@ -453,6 +453,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                               toast.success(t("staffPatrons.cardCopied", "Card number copied"))
                             }}
                             className="ml-0.5 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors"
+                            aria-label="Copy card number"
                             title="Copy card number"
                           >
                             <Copy className="w-3 h-3" />
