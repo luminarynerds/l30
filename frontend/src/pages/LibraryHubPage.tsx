@@ -91,6 +91,7 @@ export default function LibraryHubPage() {
       icon={<Heart className="w-7 h-7 text-lsc-rose" />}
       categories={categories}
       searchPlaceholder={t("libraryHub.searchPlaceholder")}
+      favorites={{ hubSlug: "library-hub" }}
       persistExpansion
       beforeGrid={<HubStatusStrip hubSlug="library-hub" className="mb-2" />}
       showStatChips

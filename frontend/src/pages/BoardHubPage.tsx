@@ -70,6 +70,7 @@ export default function BoardHubPage() {
       categories={categories}
       searchPlaceholder={t("boardHub.searchPlaceholder")}
       columns={3}
+      favorites={{ hubSlug: "board-hub" }}
       persistExpansion
       showStatChips
       hubSlug="board-hub"

@@ -2710,7 +2710,12 @@
     "resultCountOne": "1 result",
     "resultCountOther": "{{count}} results",
     "noMatchesFor": "No {{itemNoun}} match “{{query}}”",
-    "clearSearch": "Clear search"
+    "clearSearch": "Clear search",
+    "addFavoriteAria": "Add {{label}} to favorites",
+    "removeFavoriteAria": "Remove {{label}} from favorites",
+    "favoritesSectionTitle": "Favorites",
+    "favoritesSavedOne": "1 saved {{itemNoun}}",
+    "favoritesSavedOther": "{{count}} saved {{itemNoun}}"
   },
   "libraryHub": {
     "title": "Library Hub",
@@ -3153,6 +3158,173 @@
       "dataExport": {
         "label": "Data Export",
         "description": "Download a portable archive of your library system — wipe can be requested after"
+      }
+    }
+  },
+  "reportHub": {
+    "title": "Report Hub",
+    "searchPlaceholder": "Search reports...",
+    "itemNounSingular": "report",
+    "itemNounPlural": "reports",
+    "scheduleReport": "Schedule report",
+    "categories": {
+      "circulation": "Circulation",
+      "financial": "Financial",
+      "patrons": "Patrons",
+      "collection": "Collection",
+      "operations": "Operations",
+      "compliance": "Compliance & State Reporting",
+      "board": "Board Reporting",
+      "strategic": "Strategic & Performance"
+    },
+    "items": {
+      "circulationReports": {
+        "label": "Circulation Reports",
+        "description": "Checkouts, returns, and transaction trends"
+      },
+      "overdueLostDamaged": {
+        "label": "Overdue & Lost/Damaged",
+        "description": "Overdue items, lost materials, and damage claims"
+      },
+      "streamingReports": {
+        "label": "Streaming Reports",
+        "description": "Digital streaming usage and engagement"
+      },
+      "unifiedReports": {
+        "label": "Unified Reports",
+        "description": "Cross-module consolidated reporting"
+      },
+      "financialReports": {
+        "label": "Financial Reports",
+        "description": "Revenue, expenses, and budget tracking"
+      },
+      "fineManagement": {
+        "label": "Fine Management",
+        "description": "Fine assessment, waivers, and collection rates"
+      },
+      "treasurerDashboard": {
+        "label": "Treasurer Dashboard",
+        "description": "Cash management and reconciliation"
+      },
+      "patronSegmentation": {
+        "label": "Patron Segmentation",
+        "description": "Demographic and usage cohort breakdowns"
+      },
+      "usageStatistics": {
+        "label": "Usage Statistics",
+        "description": "Patron activity and engagement metrics"
+      },
+      "journeyAnalytics": {
+        "label": "Journey Analytics",
+        "description": "Patron journey mapping and touchpoints"
+      },
+      "cohortAnalysis": {
+        "label": "Cohort Analysis",
+        "description": "Retention and engagement by patron cohort"
+      },
+      "sharingAnalytics": {
+        "label": "Sharing Analytics",
+        "description": "Social shares, referrals, and outbound links"
+      },
+      "predictiveAnalytics": {
+        "label": "Predictive Analytics",
+        "description": "Forecasts for circulation, demand, and engagement"
+      },
+      "inventoryReports": {
+        "label": "Inventory Reports",
+        "description": "Inventory counts, discrepancies, and status"
+      },
+      "weedingAnalysis": {
+        "label": "Weeding Analysis",
+        "description": "Collection maintenance and deselection criteria"
+      },
+      "collectionAnalytics": {
+        "label": "Collection Analytics",
+        "description": "Format, subject, and turnover analysis"
+      },
+      "collectionDashboard": {
+        "label": "Collection Dashboard",
+        "description": "Overview of collection health and gaps"
+      },
+      "homeDeliveryReports": {
+        "label": "Home Delivery Reports",
+        "description": "Delivery routes, volumes, and volunteer stats"
+      },
+      "roomReservationReports": {
+        "label": "Room Reservation Reports",
+        "description": "Meeting room utilization and booking trends"
+      },
+      "makerspaceReports": {
+        "label": "Makerspace Reports",
+        "description": "Equipment usage, project counts, and safety logs"
+      },
+      "customReportBuilder": {
+        "label": "Custom Report Builder",
+        "description": "Build ad-hoc reports across modules"
+      },
+      "reportAuditLog": {
+        "label": "Report Audit Log",
+        "description": "Who ran what report, when, and exports issued"
+      },
+      "complianceDashboard": {
+        "label": "Compliance Dashboard",
+        "description": "Unified compliance status, violations, and deadlines"
+      },
+      "stateCompliance": {
+        "label": "State Compliance",
+        "description": "State library deadlines, statutes, and required reports"
+      },
+      "cipaCompliance": {
+        "label": "CIPA Compliance",
+        "description": "Filtering status, bypasses, and CIPA reporting"
+      },
+      "publicRecords": {
+        "label": "Public Records",
+        "description": "Open records requests and disclosure tracking"
+      },
+      "annualReports": {
+        "label": "Annual Reports",
+        "description": "Year-end summaries for stakeholders and funders"
+      },
+      "boardReports": {
+        "label": "Board Reports",
+        "description": "Board meeting packets and governance reports"
+      },
+      "boardReportTemplates": {
+        "label": "Board Report Templates",
+        "description": "Reusable narrative and data templates"
+      },
+      "boardReportSchedules": {
+        "label": "Board Report Schedules",
+        "description": "Automated board report delivery cadence"
+      },
+      "strategicAnalytics": {
+        "label": "Strategic Analytics",
+        "description": "Strategic plan KPIs and goal tracking"
+      },
+      "analyticsDashboard": {
+        "label": "Analytics Dashboard",
+        "description": "System-wide analytics and data overview"
+      },
+      "staffAnalytics": {
+        "label": "Staff Analytics",
+        "description": "Staff performance and workload metrics"
+      },
+      "schoolImpact": {
+        "label": "School Impact",
+        "description": "School partnership outcomes and literacy impact"
+      },
+      "learningAnalytics": {
+        "label": "Learning Analytics",
+        "description": "Course completions, learner progress, and outcomes"
+      },
+      "websiteAnalytics": {
+        "label": "Website Analytics",
+        "description": "Public site traffic, sessions, and content performance"
+      },
+      "communityOutcomes": {
+        "label": "Community Outcomes",
+        "description": "Community impact outcomes and trends dashboard"
       }
     }
   },

@@ -77,6 +77,27 @@ vi.mock("@/utils/tokenStore", () => ({
   getAccessToken: () => null,
 }));
 
+// Mock the favorites hook so tests can control its return value without
+// hitting the api-client / AuthContext stack. Default = empty favorites,
+// toggle is a spy.
+const mockFavoritesState: {
+  favorites: Set<string>;
+  toggle: ReturnType<typeof vi.fn>;
+  isLoading: boolean;
+} = {
+  favorites: new Set<string>(),
+  toggle: vi.fn(),
+  isLoading: false,
+};
+vi.mock("../../../hooks/useHubFavorites", () => ({
+  useHubFavorites: () => ({
+    favorites: mockFavoritesState.favorites,
+    isLoading: mockFavoritesState.isLoading,
+    toggle: mockFavoritesState.toggle,
+    isFavorite: (p: string) => mockFavoritesState.favorites.has(p),
+  }),
+}));
+
 function wrap(ui: React.ReactElement) {
   return render(
     <I18nProvider>
@@ -115,6 +136,9 @@ beforeAll(async () => {
 beforeEach(() => {
   mockIsFeatureEnabled.mockReset();
   mockIsFeatureEnabled.mockReturnValue(true);
+  mockFavoritesState.favorites = new Set<string>();
+  mockFavoritesState.isLoading = false;
+  mockFavoritesState.toggle = vi.fn();
 });
 
 describe("NavigationHub", () => {
@@ -728,6 +752,175 @@ describe("NavigationHub", () => {
       // Defensive: no namespace prefix leaked anywhere
       expect(heading.textContent ?? "").not.toMatch(/libraryHub\./);
       expect(heading.textContent ?? "").not.toMatch(/navigationHub\./);
+    });
+  });
+
+  // -----------------------------------------------------------------
+  // Server-side favorites (Wave 2A)
+  // -----------------------------------------------------------------
+  describe("favorites", () => {
+    it("does NOT render the favorites section when favorites prop is omitted", async () => {
+      const user = userEvent.setup();
+      wrap(<NavigationHub title="Test Hub" categories={baseCategories} />);
+      expect(screen.queryByTestId("hub-favorites-section")).not.toBeInTheDocument();
+
+      // Star button also not rendered next to items.
+      await user.click(screen.getByRole("button", { name: /Alpha/i }));
+      expect(
+        screen.queryByRole("button", { name: /Add Alpha One to favorites/i }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("renders a star button on each item when favorites prop is set", async () => {
+      const user = userEvent.setup();
+      wrap(
+        <NavigationHub
+          title="Test Hub"
+          categories={baseCategories}
+          favorites={{ hubSlug: "test-hub" }}
+        />,
+      );
+      await user.click(screen.getByRole("button", { name: /Alpha/i }));
+
+      expect(
+        screen.getByRole("button", { name: /Add Alpha One to favorites/i }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: /Add Alpha Two to favorites/i }),
+      ).toBeInTheDocument();
+    });
+
+    it("renders favorites section ABOVE the category grid when hook returns favorites", () => {
+      mockFavoritesState.favorites = new Set(["/alpha/one"]);
+
+      wrap(
+        <NavigationHub
+          title="Test Hub"
+          categories={baseCategories}
+          favorites={{ hubSlug: "test-hub" }}
+        />,
+      );
+
+      const section = screen.getByTestId("hub-favorites-section");
+      expect(section).toBeInTheDocument();
+      // Section contains the favorited item.
+      expect(section.textContent).toContain("Alpha One");
+      // The favorited item should also appear in the section even though its
+      // home category is collapsed.
+      expect(screen.getAllByText("Alpha One").length).toBeGreaterThanOrEqual(1);
+    });
+
+    it("favorites section is hidden when no favorites exist", () => {
+      mockFavoritesState.favorites = new Set();
+      wrap(
+        <NavigationHub
+          title="Test Hub"
+          categories={baseCategories}
+          favorites={{ hubSlug: "test-hub" }}
+        />,
+      );
+      expect(screen.queryByTestId("hub-favorites-section")).not.toBeInTheDocument();
+    });
+
+    it("favorites section can be opted out via showFavoritesSection=false", () => {
+      mockFavoritesState.favorites = new Set(["/alpha/one"]);
+      wrap(
+        <NavigationHub
+          title="Test Hub"
+          categories={baseCategories}
+          favorites={{ hubSlug: "test-hub", showFavoritesSection: false }}
+        />,
+      );
+      expect(screen.queryByTestId("hub-favorites-section")).not.toBeInTheDocument();
+    });
+
+    it("clicking the star calls toggle(itemPath)", async () => {
+      const user = userEvent.setup();
+      wrap(
+        <NavigationHub
+          title="Test Hub"
+          categories={baseCategories}
+          favorites={{ hubSlug: "test-hub" }}
+        />,
+      );
+      await user.click(screen.getByRole("button", { name: /Alpha/i }));
+      await user.click(
+        screen.getByRole("button", { name: /Add Alpha One to favorites/i }),
+      );
+
+      expect(mockFavoritesState.toggle).toHaveBeenCalledTimes(1);
+      expect(mockFavoritesState.toggle).toHaveBeenCalledWith("/alpha/one");
+    });
+
+    it("star uses 'Remove ...' aria-label when item is already favorited", async () => {
+      mockFavoritesState.favorites = new Set(["/alpha/one"]);
+      const user = userEvent.setup();
+      wrap(
+        <NavigationHub
+          title="Test Hub"
+          categories={baseCategories}
+          favorites={{ hubSlug: "test-hub" }}
+        />,
+      );
+      // Open Alpha category (item is also surfaced in the favorites section).
+      // Match the accordion header (it sets aria-expanded), not the star button.
+      await user.click(
+        screen
+          .getAllByRole("button", { name: /Alpha/ })
+          .find((b) => b.hasAttribute("aria-expanded"))!,
+      );
+
+      // At least one "Remove..." button exists (favorites section + main grid).
+      expect(
+        screen.getAllByRole("button", { name: /Remove Alpha One from favorites/i }).length,
+      ).toBeGreaterThanOrEqual(1);
+    });
+
+    it("favorites section filters with active search", async () => {
+      mockFavoritesState.favorites = new Set(["/alpha/one", "/beta/one"]);
+      const user = userEvent.setup();
+      wrap(
+        <NavigationHub
+          title="Test Hub"
+          categories={baseCategories}
+          searchPlaceholder="Search..."
+          favorites={{ hubSlug: "test-hub" }}
+        />,
+      );
+
+      // Before search: both favorites visible in the favorites section.
+      const sectionBefore = screen.getByTestId("hub-favorites-section");
+      expect(sectionBefore.textContent).toContain("Alpha One");
+      expect(sectionBefore.textContent).toContain("Beta One");
+
+      // Type a query that only matches the alpha item.
+      await user.type(screen.getByPlaceholderText("Search..."), "Alpha One");
+
+      const sectionAfter = screen.getByTestId("hub-favorites-section");
+      expect(sectionAfter.textContent).toContain("Alpha One");
+      expect(sectionAfter.textContent).not.toContain("Beta One");
+    });
+
+    it("search also matches against item.keywords", async () => {
+      const user = userEvent.setup();
+      const cats: HubCategory[] = [
+        {
+          id: "cat",
+          title: "Cat",
+          icon: Folder,
+          items: [
+            { to: "/a", label: "Weeding", icon: Book, keywords: ["deselect"] },
+            { to: "/b", label: "Unrelated", icon: Book },
+          ],
+        },
+      ];
+      wrap(
+        <NavigationHub title="Test Hub" categories={cats} searchPlaceholder="Search..." />,
+      );
+      // Search using a keyword that isn't in label/description.
+      await user.type(screen.getByPlaceholderText("Search..."), "deselect");
+      expect(screen.getByText("Weeding")).toBeInTheDocument();
+      expect(screen.queryByText("Unrelated")).not.toBeInTheDocument();
     });
   });
 });
