@@ -7190,7 +7190,12 @@
   },
   "marketingHub": {
     "staffOrAdminAccessRequired": "Staff or admin access required",
-    "failedToCopyToClipboard": "Failed to copy to clipboard"
+    "failedToCopyToClipboard": "Failed to copy to clipboard",
+    "tabCreate": "Create",
+    "tabHistory": "History",
+    "tabCampaigns": "Campaigns",
+    "tabAnalytics": "Analytics",
+    "tabDirectory": "Directory"
   },
   "materialCostComparison": {
     "estTotalCostRange": "Est. total cost range",

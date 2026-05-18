@@ -219,8 +219,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
     access: ['reports'],
     featureFlag: 'marketing_enabled',
     items: [
-      { label: 'Marketing Dashboard', path: '/staff/marketing-nav', icon: Megaphone },
-      { label: 'AI Marketing Hub', path: '/staff/marketing-hub', icon: Sparkles, featureFlag: 'ai_tools_enabled' },
+      { label: 'Marketing Hub', path: '/staff/marketing-hub', icon: Sparkles },
       { label: 'Campaigns', path: '/staff/marketing', icon: Megaphone, featureFlag: 'outreach_enabled' },
       { label: 'Email Marketing', path: '/staff/admin/email-marketing', icon: Mail, featureFlag: 'outreach_enabled' },
       { label: 'Event Marketing', path: '/staff/admin/event-marketing', icon: Ticket, featureFlag: 'outreach_enabled' },
