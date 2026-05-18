@@ -145,6 +145,21 @@ class BoardMeetingResponse(BoardMeetingBase):
         from_attributes = True
 
 
+class BoardMeetingListItem(BoardMeetingResponse):
+    """List-endpoint shape: adds artifact URLs so meeting cards can render
+    minutes / recording / agenda-packet badges without a follow-up fetch.
+
+    Populated in `get_public_meetings`; other meeting serializers are unchanged.
+    """
+    # Relative deep link to the detail page's minutes section when approved minutes exist.
+    minutes_url: Optional[str] = None
+    # Whatever is on BoardMinutes.recording_url (typically an external Zoom/YouTube URL).
+    recording_url: Optional[str] = None
+    # No agenda-packet FK on BoardMeeting today — always None until a follow-up adds one
+    # (or surfaces it via the polymorphic BoardDocument relationship).
+    agenda_packet_url: Optional[str] = None
+
+
 # ============ Meeting Search Schemas ============
 
 
