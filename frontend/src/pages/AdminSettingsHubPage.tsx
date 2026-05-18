@@ -150,6 +150,8 @@ export default function AdminSettingsHubPage() {
       columns={3}
       itemNoun={{ singular: t("adminSettingsHub.itemNounSingular"), plural: t("adminSettingsHub.itemNounPlural") }}
       persistExpansion
+      showStatChips
+      hubSlug="admin-settings-hub"
     />
   );
 }

@@ -8,6 +8,9 @@ import { Search, ChevronRight, ChevronDown } from "lucide-react";
 import { AdminShell } from "../shells";
 import { useOrganizationFeatures, type OrganizationFeatures } from "../../contexts/OrganizationFeaturesContext";
 import { useTranslation } from "@/i18n";
+// --- Wave 3B: inline header stat chips ---
+import HubStatChips from "./HubStatChips";
+// --- end Wave 3B ---
 
 // --- Jump-list thresholds (auto-applies when EITHER is met) ---
 const JUMP_LIST_MIN_CATEGORIES = 6;
@@ -96,6 +99,12 @@ export interface NavigationHubProps {
    * Default false (auto-renders when categories>=6 OR totalItems>=30).
    */
   hideJumpList?: boolean;
+  // --- Wave 3B: inline header stat chips (see HubStatChips) ---
+  /** When true, renders <HubStatChips hubSlug={hubSlug} /> in the header area. */
+  showStatChips?: boolean;
+  /** Stable hub identifier passed to GET /api/v1/hub-stats/{hubSlug}. Required when showStatChips. */
+  hubSlug?: string;
+  // --- end Wave 3B ---
 }
 
 function pluralize(count: number, noun: { singular: string; plural: string }): string {
@@ -115,6 +124,10 @@ export default function NavigationHub({
   itemNoun,
   persistExpansion = false,
   hideJumpList = false,
+  // --- Wave 3B: inline header stat chips ---
+  showStatChips = false,
+  hubSlug,
+  // --- end Wave 3B ---
 }: NavigationHubProps) {
   const { t } = useTranslation();
   // Default item noun translates here, not at module scope, so it follows the
@@ -225,6 +238,9 @@ export default function NavigationHub({
 
   return (
     <AdminShell title={title} subtitle={computedSubtitle} icon={icon} actions={headerAction}>
+      {/* --- Wave 3B: inline header stat chips --- */}
+      {showStatChips && hubSlug && <HubStatChips hubSlug={hubSlug} className="mb-4" />}
+      {/* --- end Wave 3B --- */}
       {searchEnabled && (
         <div className="mb-6 relative max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/60" />
