@@ -4,12 +4,11 @@
  */
 import { Phone } from 'lucide-react'
 import { useBranding } from '@/contexts/BrandingContext'
+import { useTranslation } from '@/i18n'
 
 interface QuickContactCardProps {
   variant?: 'full' | 'compact'
 }
-
-
 
 const CRISIS_NUMBERS = [
   { label: '211', description: 'Community services', tel: '211' },
@@ -19,13 +18,13 @@ const CRISIS_NUMBERS = [
 
 export default function QuickContactCard({ variant = 'full' }: QuickContactCardProps) {
   const branding = useBranding()
+  const { t } = useTranslation()
   const phoneTel = branding.phone.replace(/\D/g, '')
   const PHONE_NUMBERS = [
     { label: 'Main Line', number: branding.phone, tel: phoneTel },
     { label: 'Tech Help', number: `${branding.phone} ext. 5`, tel: `${phoneTel},5` },
     { label: "Children's", number: `${branding.phone} ext. 3`, tel: `${phoneTel},3` },
     { label: 'Reference', number: `${branding.phone} ext. 2`, tel: `${phoneTel},2` },
-    { label: 'TTY', number: '(555) 123-4568', tel: '5551234568' },
   ]
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
@@ -46,6 +45,21 @@ export default function QuickContactCard({ variant = 'full' }: QuickContactCardP
           </a>
         ))}
       </div>
+
+      {/* 711 / Ohio Relay -- replaces the hardcoded fake TTY number. */}
+      {branding.phone && (
+        <div className="border-t border-lsc-border dark:border-earth-700 pt-3 mt-3 bg-earth-50 dark:bg-earth-800/30 rounded-lg -mx-2 px-3 py-2">
+          <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            {t('contact.relay711Heading')}
+          </p>
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+            {t('contact.relay711Body', { phone: branding.phone })}
+          </p>
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+            {t('contact.relayVrsBody', { phone: branding.phone })}
+          </p>
+        </div>
+      )}
 
       {variant === 'full' && (
         <div className="border-t border-lsc-border dark:border-earth-700 pt-3 mt-3">

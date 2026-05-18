@@ -7,8 +7,9 @@ Manages support tickets and escalations from guides and support requests
 
 from enum import Enum
 from datetime import datetime, timezone
-from sqlalchemy import Column, Index, Integer, String, Text, DateTime, Enum as SQLEnum
+from sqlalchemy import Boolean, Column, Index, Integer, String, Text, DateTime, Enum as SQLEnum
 from sqlalchemy import ForeignKey
+from sqlalchemy import text as sa_text
 from sqlalchemy.orm import relationship
 
 from ..core.database import Base
@@ -80,8 +81,12 @@ class SupportTicket(Base):
     ticket_number = Column(String(50), unique=True, index=True, nullable=False)
 
     # Patron information
-    name = Column(String(255), nullable=False)
-    email = Column(String(255), nullable=False, index=True)
+    # name/email relaxed to nullable for anonymous + COPPA-safe under-13 +
+    # "no reply needed" submissions from the patron contact page. The
+    # escalation modal still supplies both; see contact_form_fields_001
+    # migration.
+    name = Column(String(255), nullable=True)
+    email = Column(String(255), nullable=True, index=True)
     phone = Column(String(20), nullable=True)
 
     # Guide/context information
@@ -96,6 +101,18 @@ class SupportTicket(Base):
     # adding new categories does not require a migration to ALTER the enum
     # type. Validate via SupportTicketCategory at the schema layer.
     category = Column(String(64), nullable=True, index=True)
+
+    # Patron-supplied short subject (optional). Free-text for the staff list view.
+    subject_line = Column(String(255), nullable=True)
+
+    # When true, server strips identifying fields (name/email/phone) on insert
+    # and triage UI suppresses them in the timeline. See create_support_ticket.
+    is_anonymous = Column(Boolean, nullable=False, default=False, server_default=sa_text("false"))
+
+    # Routing destination string derived from category at submit time, e.g.
+    # "ada_coordinator", "records_officer", "circulation". Stored so triage
+    # can filter without re-deriving from category.
+    response_route = Column(String(64), nullable=True)
 
     # Contact preference
     contact_method = Column(SQLEnum(SupportTicketContactMethod, values_callable=lambda x: [e.value for e in x]), nullable=False)
