@@ -84,3 +84,13 @@ export function buildDidYouMean(query: string, results: StaffSearchResult[]): st
   if (!best.score || best.score >= 0.9) return null
   return best.title
 }
+
+export const STAFF_TYPE_FILTERS: Array<{ value: 'all' | StaffSearchEntityType; label: string }> = [
+  { value: 'all', label: 'All' },
+  { value: 'page' as StaffSearchEntityType, label: 'Pages & Tools' },
+  { value: 'patron', label: 'Patrons' },
+  { value: 'staff', label: 'Staff' },
+  { value: 'item', label: 'Items' },
+  { value: 'order', label: 'Orders' },
+  { value: 'event', label: 'Events' },
+]
