@@ -3,8 +3,9 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import * as Sentry from "@/lib/sentry-lazy"
-import { useEffect, useRef, useState, useCallback, useSyncExternalStore } from "react";
-import { Calendar, ListChecks, MapPin, Video, Clock, Search, X, XCircle, Filter, Rss, FileText, MessageSquare } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, useCallback, useSyncExternalStore } from "react";
+import { useSearchParams } from "react-router-dom";
+import { Calendar, ListChecks, MapPin, Video, Clock, Search, X, XCircle, Filter, Rss, FileText, MessageSquare, Megaphone, AlertCircle, CalendarPlus, Mic } from "lucide-react";
 import api from "../../api/api";
 import { searchMeetings } from "../../api/board-api";
 import type { MeetingSearchParams } from "../../api/board-api";
@@ -16,6 +17,13 @@ import { useBranding } from '@/contexts/BrandingContext'
 interface AgendaPreviewItem {
   title: string;
   item_number: string;
+}
+
+interface NoticePostingLocation {
+  location: string;
+  url?: string | null;
+  posted_at?: string | null;
+  notes?: string | null;
 }
 
 interface BoardMeeting {
@@ -34,6 +42,13 @@ interface BoardMeeting {
   minutes_approved?: boolean | null;
   public_comment_instructions?: string | null;
   public_comment_enabled?: boolean;
+  agenda_published_at?: string | null;
+  notice_posted_at?: string | null;
+  notice_posting_locations?: NoticePostingLocation[] | null;
+  notice_status?: string | null;
+  notice_lead_days_required?: number | null;
+  accessibility_info?: string | null;
+  quorum_met?: boolean | null;
 }
 
 const DEFAULT_PUBLIC_COMMENT_INSTRUCTIONS =
@@ -74,10 +89,13 @@ const MEETING_STATUSES = [
 ];
 
 const DEBOUNCE_MS = 300;
+const MS_PER_DAY = 86_400_000;
 
 export default function BoardMeetingsPage() {
   const branding = useBranding()
   const { t } = useTranslation()
+  const [searchParams] = useSearchParams();
+  const yearParam = searchParams.get("year");
   const [upcomingMeetings, setUpcomingMeetings] = useState<BoardMeeting[]>([]);
   const [pastMeetings, setPastMeetings] = useState<BoardMeeting[]>([]);
   const [searchResults, setSearchResults] = useState<BoardMeeting[]>([]);
@@ -152,7 +170,8 @@ export default function BoardMeetingsPage() {
         upcoming.sort(byDateAsc);
         past.sort((a, b) => -byDateAsc(a, b));
         setUpcomingMeetings(upcoming);
-        setPastMeetings(past.slice(0, 10));
+        // Year-grouping below handles arbitrary depth; no longer cap at 10.
+        setPastMeetings(past);
       } catch (_err) {
         setError("Unable to load meetings");
         Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)));
@@ -231,6 +250,35 @@ export default function BoardMeetingsPage() {
     });
   };
 
+  // Compact "Mon Day" for badge faces.
+  const formatShortDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+    });
+  };
+
+  const formatShortDateTime = (dateString: string) => {
+    const d = new Date(dateString);
+    const date = d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    const time = d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+    return `${date}, ${time}`;
+  };
+
+  // Group past meetings by calendar year (descending). Each entry: { year, meetings }.
+  const pastByYear = useMemo(() => {
+    const groups = new Map<number, BoardMeeting[]>();
+    for (const m of pastMeetings) {
+      const d = m.scheduled_date ? new Date(m.scheduled_date) : null;
+      const y = d && !Number.isNaN(d.getTime()) ? d.getFullYear() : 0;
+      if (!groups.has(y)) groups.set(y, []);
+      groups.get(y)!.push(m);
+    }
+    return Array.from(groups.entries())
+      .sort((a, b) => b[0] - a[0])
+      .map(([year, meetings]) => ({ year, meetings }));
+  }, [pastMeetings]);
+
   const density = useSyncExternalStore(
     (cb) => {
       const observer = new MutationObserver(cb);
@@ -240,7 +288,22 @@ export default function BoardMeetingsPage() {
     () => (document.documentElement.dataset.density as string) || "comfortable"
   );
 
-  const MeetingCard = ({ meeting }: { meeting: BoardMeeting }) => (
+  const MeetingCard = ({ meeting }: { meeting: BoardMeeting }) => {
+    const meetingDate = meeting.scheduled_date ? new Date(meeting.scheduled_date) : null;
+    const now = new Date();
+    const isUpcoming =
+      meetingDate !== null && !Number.isNaN(meetingDate.getTime()) && meetingDate >= now && !meeting.is_cancelled;
+    const locations = meeting.notice_posting_locations ?? [];
+    const hasNoticeProvenance = Boolean(meeting.notice_posted_at) || locations.length > 0;
+    const leadDaysRequired = meeting.notice_lead_days_required ?? 2;
+    const daysUntilMeeting =
+      meetingDate && !Number.isNaN(meetingDate.getTime())
+        ? (meetingDate.getTime() - now.getTime()) / MS_PER_DAY
+        : Number.POSITIVE_INFINITY;
+    const noticeOverdue =
+      isUpcoming && !hasNoticeProvenance && daysUntilMeeting < leadDaysRequired;
+
+    return (
     <div className={"bg-lsc-white dark:bg-earth-800 rounded-xl shadow " + (density === "compact" ? "p-4 " : density === "spacious" ? "p-8 " : "p-6 ") + (meeting.is_cancelled ? "bg-status-danger-50/30 dark:bg-status-danger-900/10 border border-status-danger-200/50 dark:border-status-danger-800/30" : "")}>
       <div className="pb-2">
         <div className="flex justify-between items-start">
@@ -304,6 +367,34 @@ export default function BoardMeetingsPage() {
             </ul>
           </div>
         )}
+        {/* Public-notice provenance: governance evidence that the meeting
+            was noticed per open-meetings rules. Quiet caption when present;
+            red badge if the notice deadline has lapsed without a posting. */}
+        {hasNoticeProvenance && (
+          <div className="mt-3 flex items-start gap-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+            <Megaphone className="h-3.5 w-3.5 mt-0.5 shrink-0" aria-hidden="true" />
+            <p>
+              Public notice posted
+              {meeting.notice_posted_at && ` ${formatShortDateTime(meeting.notice_posted_at)}`}
+              {locations.length > 0 && (
+                <>
+                  {" "}at: <span className="italic">{locations.map((l) => l.location).join(" · ")}</span>
+                </>
+              )}.
+            </p>
+          </div>
+        )}
+        {noticeOverdue && (
+          <div className="mt-3">
+            <span
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-700 dark:text-status-danger-300 border border-status-danger-200 dark:border-status-danger-800"
+              aria-label="Public notice not yet posted"
+            >
+              <AlertCircle className="h-3 w-3" aria-hidden="true" />
+              Notice not yet posted
+            </span>
+          </div>
+        )}
         {(meeting.public_comment_enabled ?? true) && (
           <div className="mt-3 flex items-start gap-2">
             <MessageSquare className="h-4 w-4 mt-0.5 text-lsc-dark/70 dark:text-lsc-cream/70 shrink-0" aria-hidden="true" />
@@ -314,13 +405,33 @@ export default function BoardMeetingsPage() {
           </div>
         )}
         <div className="mt-3 flex flex-wrap items-center gap-2">
+          {/* Agenda badge.
+              published timestamp -> "Agenda posted [Mon Day]" link
+              null + upcoming     -> faded "Agenda pending" with tooltip
+              null + past         -> render nothing */}
+          {meeting.agenda_published_at ? (
+            <a
+              href={"/board/meetings/" + meeting.id}
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium bg-sage-50 dark:bg-sage-900/20 text-sage-800 dark:text-sage-200 border border-sage-200 dark:border-sage-700 hover:bg-sage-100 dark:hover:bg-sage-900/40"
+              aria-label={`View agenda for ${meeting.title}`}
+            >
+              <FileText className="h-3 w-3" aria-hidden="true" />
+              Agenda posted {formatShortDate(meeting.agenda_published_at)}
+            </a>
+          ) : isUpcoming ? (
+            <span
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium bg-lsc-cream/60 dark:bg-earth-700/40 text-lsc-dark/60 dark:text-lsc-cream/60 border border-lsc-border/60 dark:border-earth-700/60 cursor-help"
+              title="Agenda typically posted 72 hours before the meeting."
+              aria-label="Agenda pending; typically posted 72 hours before the meeting"
+            >
+              <FileText className="h-3 w-3" aria-hidden="true" />
+              Agenda pending
+            </span>
+          ) : null}
           {/* Minutes artifact badge.
               true   -> approved; link to detail page where minutes content surfaces
               false  -> past meeting awaiting board approval; disabled with tooltip
-              null   -> upcoming; render nothing
-              Recording/agenda-packet badges intentionally omitted: API does not
-              expose recording_url, agenda_packet_url, or agenda_published_at
-              on the list endpoint in current production data. */}
+              null   -> upcoming; render nothing */}
           {meeting.minutes_approved === true && (
             <a
               href={"/board/meetings/" + meeting.id}
@@ -345,7 +456,106 @@ export default function BoardMeetingsPage() {
         </div>
       </div>
     </div>
-  );
+    );
+  };
+
+  // Hero block: countdown copy for the next upcoming meeting.
+  const NextMeetingHero = ({ meeting }: { meeting: BoardMeeting }) => {
+    const meetingDate = new Date(meeting.scheduled_date);
+    const now = new Date();
+    const startOfMeetingDay = new Date(
+      meetingDate.getFullYear(),
+      meetingDate.getMonth(),
+      meetingDate.getDate(),
+    );
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const dayDiff = Math.round(
+      (startOfMeetingDay.getTime() - startOfToday.getTime()) / MS_PER_DAY,
+    );
+    let countdown: string;
+    if (dayDiff <= 0) countdown = "Today";
+    else if (dayDiff === 1) countdown = "Tomorrow";
+    else countdown = `In ${dayDiff} days`;
+    const formattedDate = meetingDate.toLocaleDateString("en-US", {
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+    });
+    const formattedTime = meeting.start_time
+      ? new Date(meeting.start_time).toLocaleTimeString("en-US", {
+          hour: "numeric",
+          minute: "2-digit",
+        })
+      : null;
+    return (
+      <section
+        aria-label="Next meeting"
+        className="mb-8 rounded-xl bg-sage-50 dark:bg-sage-900/20 border border-sage-200 dark:border-sage-800 p-6"
+      >
+        <p className="text-xs uppercase tracking-wide font-semibold text-sage-800 dark:text-sage-300">
+          Next meeting
+        </p>
+        <h2 className="font-serif text-2xl font-semibold text-lsc-dark dark:text-lsc-cream mt-1">
+          {meeting.title}
+        </h2>
+        <p className="mt-2 text-lsc-dark dark:text-lsc-cream">
+          <span className="font-medium">{countdown}</span>
+          <span className="text-lsc-dark/70 dark:text-lsc-cream/80">
+            {" "}&middot; {formattedDate}
+            {formattedTime && `, ${formattedTime}`}
+          </span>
+        </p>
+        <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
+          {meeting.is_virtual ? (
+            <span className="inline-flex items-center gap-1">
+              <Video className="h-4 w-4" aria-hidden="true" />
+              Virtual
+            </span>
+          ) : meeting.location ? (
+            <span className="inline-flex items-center gap-1">
+              <MapPin className="h-4 w-4" aria-hidden="true" />
+              {meeting.location}
+            </span>
+          ) : null}
+        </div>
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <a
+            href={`${API_BASE}/board/meetings/calendar.ics`}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium bg-lsc-rose text-white hover:bg-lsc-rose/90"
+          >
+            <CalendarPlus className="h-4 w-4" aria-hidden="true" />
+            Add to calendar
+          </a>
+          {meeting.agenda_published_at ? (
+            <a
+              href={`/board/meetings/${meeting.id}`}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium border border-sage-300 dark:border-sage-700 text-sage-900 dark:text-sage-100 hover:bg-sage-100 dark:hover:bg-sage-900/40"
+            >
+              <FileText className="h-4 w-4" aria-hidden="true" />
+              Read agenda
+            </a>
+          ) : (
+            <span
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium border border-lsc-border/60 dark:border-earth-700/60 text-lsc-dark/50 dark:text-lsc-cream/50 cursor-not-allowed"
+              title="Agenda not yet posted"
+              aria-label="Read agenda: agenda not yet posted"
+              aria-disabled="true"
+            >
+              <FileText className="h-4 w-4" aria-hidden="true" />
+              Read agenda
+            </span>
+          )}
+          <a
+            href="#how-to-speak"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium border border-sage-300 dark:border-sage-700 text-sage-900 dark:text-sage-100 hover:bg-sage-100 dark:hover:bg-sage-900/40"
+          >
+            <Mic className="h-4 w-4" aria-hidden="true" />
+            How to speak at a meeting
+          </a>
+        </div>
+      </section>
+    );
+  };
 
   if (loading) {
     return (
@@ -393,6 +603,28 @@ export default function BoardMeetingsPage() {
       </div>
 
       <ActiveCommentPeriodBanner />
+
+      {upcomingMeetings[0] && <NextMeetingHero meeting={upcomingMeetings[0]} />}
+
+      {/* Persistent "How to speak" module. Independent of any active comment
+          period — always rendered so the answer is one anchor link away. */}
+      <section
+        id="how-to-speak"
+        aria-labelledby="how-to-speak-heading"
+        className="mb-8 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 p-6"
+      >
+        <h2
+          id="how-to-speak-heading"
+          className="font-serif text-xl font-semibold text-lsc-dark dark:text-lsc-cream"
+        >
+          How to speak at a meeting
+        </h2>
+        <ol className="mt-4 space-y-3 text-sm text-lsc-dark/80 dark:text-lsc-cream/90 list-decimal pl-5">
+          <li>Sign in at the door, or email board@l30.org at least 48 hours ahead.</li>
+          <li>You'll have 3 minutes.</li>
+          <li>Comments are recorded in the minutes and become part of the public record.</li>
+        </ol>
+      </section>
 
       {/* Search & Filter Panel */}
       <div className="mb-8 bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-5 space-y-4">
@@ -565,13 +797,36 @@ export default function BoardMeetingsPage() {
             )}
           </section>
 
-          {pastMeetings.length > 0 && (
+          {pastByYear.length > 0 && (
             <section aria-label="Past meetings">
               <h2 className="font-serif text-2xl font-semibold mb-4 text-lsc-dark dark:text-lsc-cream">Past Meetings</h2>
-              <div className="grid gap-4">
-                {pastMeetings.map((meeting) => (
-                  <MeetingCard key={meeting.id} meeting={meeting} />
-                ))}
+              <div className="space-y-3">
+                {pastByYear.map(({ year, meetings }, idx) => {
+                  // Most recent year open by default; older years collapsed.
+                  // ?year=YYYY overrides to open that year on initial load.
+                  const yearParamOpen = yearParam !== null && yearParam === String(year);
+                  const defaultOpen = idx === 0;
+                  const open = yearParam !== null ? yearParamOpen : defaultOpen;
+                  return (
+                    <details
+                      key={year}
+                      open={open}
+                      className="rounded-xl bg-lsc-white dark:bg-earth-800 shadow"
+                    >
+                      <summary className="cursor-pointer list-none px-5 py-3 flex items-center justify-between font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                        <span>
+                          {year || "Undated"} <span className="text-sm font-normal text-lsc-dark/60 dark:text-lsc-cream/60">&middot; {meetings.length} {meetings.length === 1 ? "meeting" : "meetings"}</span>
+                        </span>
+                        <span aria-hidden="true" className="text-lsc-dark/60 dark:text-lsc-cream/60">+</span>
+                      </summary>
+                      <div className="grid gap-4 p-4 pt-2">
+                        {meetings.map((meeting) => (
+                          <MeetingCard key={meeting.id} meeting={meeting} />
+                        ))}
+                      </div>
+                    </details>
+                  );
+                })}
               </div>
             </section>
           )}

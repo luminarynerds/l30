@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 
 // Mock i18n so we don't need loadLanguage('en'); page only uses t() for
@@ -15,6 +15,13 @@ vi.mock('@/i18n', () => ({
 // cadence footer can render without a real BrandingProvider.
 vi.mock('@/contexts/BrandingContext', () => ({
   useBranding: () => ({ library_name: 'Test Library' }),
+}))
+
+// react-router-dom: stub useSearchParams to a controllable mock so individual
+// tests can simulate `?year=YYYY`. Default = empty params.
+const mockSearchParams = { value: new URLSearchParams() }
+vi.mock('react-router-dom', () => ({
+  useSearchParams: () => [mockSearchParams.value, vi.fn()],
 }))
 
 // The page fetches /board/meetings on mount via the shared api client.
@@ -54,6 +61,7 @@ const baseMeeting = {
 describe('BoardMeetingsPage cards', () => {
   beforeEach(() => {
     mockGet.mockReset()
+    mockSearchParams.value = new URLSearchParams()
   })
 
   it('renders the View Minutes link when minutes_approved=true and the disabled pending badge when false', async () => {
@@ -92,9 +100,7 @@ describe('BoardMeetingsPage cards', () => {
       screen.getByLabelText(/minutes pending board approval/i),
     ).toBeInTheDocument()
 
-    // Upcoming card must NOT render either minutes affordance.
-    const upcomingCard = screen.getByText('Upcoming Meeting').closest('div')
-    expect(upcomingCard).not.toBeNull()
+    // Upcoming card must NOT render the View Minutes link.
     expect(
       screen.queryByRole('link', { name: /view minutes for upcoming meeting/i }),
     ).toBeNull()
@@ -183,8 +189,8 @@ describe('BoardMeetingsPage cards', () => {
       },
     ])
     render(<BoardMeetingsPage />)
-    await screen.findByRole('heading', { name: /upcoming meetings/i })
-    const titles = await screen.findAllByRole('heading', { level: 3 })
+    const upcomingSection = await screen.findByRole('region', { name: /^upcoming meetings$/i })
+    const titles = within(upcomingSection).getAllByRole('heading', { level: 3 })
     const meetingTitles = titles
       .map((h) => h.textContent || '')
       .filter((t) => t.includes('Meeting'))
@@ -193,5 +199,202 @@ describe('BoardMeetingsPage cards', () => {
       'May Regular Meeting',
       'June Regular Meeting',
     ])
+  })
+})
+
+describe('BoardMeetingsPage UX pack additions', () => {
+  beforeEach(() => {
+    mockGet.mockReset()
+    mockSearchParams.value = new URLSearchParams()
+  })
+
+  it('renders "Agenda posted" badge when agenda_published_at is set, and "Agenda pending" pill when upcoming + null', async () => {
+    mockGet.mockResolvedValue([
+      {
+        ...baseMeeting,
+        id: 20,
+        title: 'Agenda Posted Upcoming',
+        scheduled_date: '2099-07-01T22:00:00Z',
+        agenda_published_at: '2099-06-28T10:00:00Z',
+      },
+      {
+        ...baseMeeting,
+        id: 21,
+        title: 'Agenda Pending Upcoming',
+        scheduled_date: '2099-08-01T22:00:00Z',
+        agenda_published_at: null,
+      },
+      {
+        ...baseMeeting,
+        id: 22,
+        title: 'Past With No Agenda',
+        scheduled_date: '2024-01-01T22:00:00Z',
+        agenda_published_at: null,
+      },
+    ])
+    render(<BoardMeetingsPage />)
+    expect(
+      await screen.findByRole('link', { name: /view agenda for agenda posted upcoming/i }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByLabelText(/agenda pending; typically posted 72 hours before/i),
+    ).toBeInTheDocument()
+    // Past meeting with null agenda gets no pill.
+    const pastCard = screen.getByText('Past With No Agenda').closest('div')
+    expect(pastCard).not.toBeNull()
+    expect(within(pastCard!).queryByText(/agenda pending/i)).toBeNull()
+  })
+
+  it('renders the public notice provenance caption when notice_posted_at / locations are populated', async () => {
+    mockGet.mockResolvedValue([
+      {
+        ...baseMeeting,
+        id: 30,
+        title: 'Properly Noticed Meeting',
+        scheduled_date: '2099-09-01T22:00:00Z',
+        notice_posted_at: '2099-08-25T14:00:00Z',
+        notice_posting_locations: [
+          { location: 'Library lobby' },
+          { location: 'City Hall bulletin board' },
+        ],
+      },
+    ])
+    render(<BoardMeetingsPage />)
+    const caption = await screen.findByText(/public notice posted/i)
+    expect(caption.textContent).toMatch(/library lobby/i)
+    expect(caption.textContent).toMatch(/city hall bulletin board/i)
+  })
+
+  it('renders "Notice not yet posted" badge when an upcoming meeting is within lead-days and notice is missing', async () => {
+    const soon = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString() // 1 day out
+    mockGet.mockResolvedValue([
+      {
+        ...baseMeeting,
+        id: 40,
+        title: 'Imminent Unnoticed',
+        scheduled_date: soon,
+        notice_lead_days_required: 3,
+        notice_posted_at: null,
+        notice_posting_locations: [],
+      },
+    ])
+    render(<BoardMeetingsPage />)
+    expect(
+      await screen.findByLabelText(/public notice not yet posted/i),
+    ).toBeInTheDocument()
+  })
+
+  it('groups past meetings by year in collapsible details, most recent year open by default', async () => {
+    mockGet.mockResolvedValue([
+      {
+        ...baseMeeting,
+        id: 50,
+        title: '2026 Past Meeting',
+        scheduled_date: '2026-01-15T22:00:00Z',
+      },
+      {
+        ...baseMeeting,
+        id: 51,
+        title: '2025 Past Meeting',
+        scheduled_date: '2025-12-15T22:00:00Z',
+      },
+      {
+        ...baseMeeting,
+        id: 52,
+        title: '2024 Past Meeting',
+        scheduled_date: '2024-06-15T22:00:00Z',
+      },
+    ])
+    render(<BoardMeetingsPage />)
+    const pastSection = await screen.findByRole('region', { name: /^past meetings$/i })
+    // One <details> per year; verify all three rendered as collapsible groups.
+    const summaries = pastSection.querySelectorAll('summary')
+    expect(summaries).toHaveLength(3)
+    expect(summaries[0]?.textContent).toMatch(/2026/)
+    expect(summaries[1]?.textContent).toMatch(/2025/)
+    expect(summaries[2]?.textContent).toMatch(/2024/)
+    // 2026 group is open by default → the card inside is rendered.
+    expect(screen.getByText('2026 Past Meeting')).toBeInTheDocument()
+  })
+
+  it('opens the year matching ?year= URL param', async () => {
+    mockSearchParams.value = new URLSearchParams('year=2024')
+    mockGet.mockResolvedValue([
+      {
+        ...baseMeeting,
+        id: 60,
+        title: '2026 Past Meeting',
+        scheduled_date: '2026-01-15T22:00:00Z',
+      },
+      {
+        ...baseMeeting,
+        id: 61,
+        title: '2024 Past Meeting',
+        scheduled_date: '2024-06-15T22:00:00Z',
+      },
+    ])
+    render(<BoardMeetingsPage />)
+    await screen.findByRole('region', { name: /^past meetings$/i })
+    // The 2024 <details> should be `open`; its title is rendered.
+    const card2024 = screen.getByText('2024 Past Meeting')
+    const details2024 = card2024.closest('details')
+    expect(details2024).not.toBeNull()
+    expect(details2024).toHaveAttribute('open')
+    // The 2026 <details> should not be open.
+    const card2026 = screen.getByText('2026 Past Meeting').closest('details')
+    expect(card2026?.hasAttribute('open')).toBe(false)
+  })
+
+  it('renders the next-meeting hero with countdown, CTAs and Add-to-calendar link', async () => {
+    mockGet.mockResolvedValue([
+      {
+        ...baseMeeting,
+        id: 70,
+        title: 'June Hero Meeting',
+        scheduled_date: '2099-06-16T22:00:00Z',
+        start_time: '2099-06-16T22:00:00Z',
+        location: 'Main Branch',
+      },
+    ])
+    render(<BoardMeetingsPage />)
+    const hero = await screen.findByRole('region', { name: /^next meeting$/i })
+    expect(within(hero).getByText('June Hero Meeting')).toBeInTheDocument()
+    expect(within(hero).getByText(/in \d+ days/i)).toBeInTheDocument()
+    expect(
+      within(hero).getByRole('link', { name: /add to calendar/i }),
+    ).toHaveAttribute('href', expect.stringContaining('/board/meetings/calendar.ics'))
+    // Read agenda is disabled when agenda_published_at is null.
+    expect(
+      within(hero).getByLabelText(/read agenda: agenda not yet posted/i),
+    ).toBeInTheDocument()
+    expect(
+      within(hero).getByRole('link', { name: /how to speak at a meeting/i }),
+    ).toHaveAttribute('href', '#how-to-speak')
+  })
+
+  it('omits the hero when no upcoming meetings exist', async () => {
+    mockGet.mockResolvedValue([
+      {
+        ...baseMeeting,
+        id: 80,
+        title: 'Already Past',
+        scheduled_date: '2024-01-01T22:00:00Z',
+      },
+    ])
+    render(<BoardMeetingsPage />)
+    await screen.findByRole('heading', { name: /board meetings/i })
+    expect(screen.queryByRole('region', { name: /^next meeting$/i })).toBeNull()
+  })
+
+  it('always renders the persistent How to speak module with anchor and 3 steps', async () => {
+    mockGet.mockResolvedValue([])
+    render(<BoardMeetingsPage />)
+    const heading = await screen.findByRole('heading', { name: /how to speak at a meeting/i })
+    const section = heading.closest('section')
+    expect(section).not.toBeNull()
+    expect(section).toHaveAttribute('id', 'how-to-speak')
+    expect(within(section!).getByText(/sign in at the door/i)).toBeInTheDocument()
+    expect(within(section!).getByText(/you'll have 3 minutes/i)).toBeInTheDocument()
+    expect(within(section!).getByText(/recorded in the minutes/i)).toBeInTheDocument()
   })
 })
