@@ -98,7 +98,7 @@ const AVAILABLE_FONTS: OptionConfig[] = [
   {
     id: 'dyslexia-friendly',
     value: 'dyslexia-friendly',
-    description: 'OpenDyslexic font designed for dyslexic users',
+    description: 'Atkinson Hyperlegible font for clearer letterforms',
     preview: (
       <div className="flex items-center justify-center h-16 bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded">
         <span className="text-earth-900 dark:text-lsc-rose-light/80">Aa Dyslexia-Friendly</span>

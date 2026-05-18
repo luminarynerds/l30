@@ -105,7 +105,7 @@ const ONBOARDING_STEPS: OnboardingStep[] = [
       {
         id: 'dyslexia',
         question: 'Would a dyslexia-friendly font help?',
-        helpText: 'OpenDyslexic font with extra letter spacing',
+        helpText: 'Atkinson Hyperlegible font with extra letter spacing',
         options: [
           { label: 'Standard fonts', settings: { dyslexiaFont: false } },
           { label: 'Yes, use dyslexia font', settings: { dyslexiaFont: true, letterSpacingBody: 'wide' } },
