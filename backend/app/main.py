@@ -80,10 +80,36 @@ app.add_middleware(
     allow_headers=["Authorization", "Content-Type", "Accept", "Origin", "X-Requested-With", "X-Request-ID"],
 )
 
-# Trusted host validation (prevents host header attacks)
+# Trusted host validation (prevents host header attacks).
+#
+# Exempts /health and /api/v1/health from the Host check because:
+#   1. Docker/orchestrator health probes legitimately arrive with
+#      Host: backend:8000 (the compose service name) or other internal
+#      aliases that we don't enumerate in TRUSTED_HOSTS.
+#   2. Sibling Docker stacks co-attached on shared networks
+#      (e.g. metislib_default) resolve `backend` DNS to *this* container
+#      and probe its /health, producing a flood of 400s in logs.
+#   3. The health endpoints return no Host-derived content, so the Host
+#      check there is pure deployment friction.
+class _HealthExemptTrustedHost(TrustedHostMiddleware):
+    """TrustedHostMiddleware that bypasses the Host check for /health.
+
+    See note above. Narrowly scoped to /health and /api/v1/health; every
+    other path still goes through the normal allowed_hosts gate.
+    """
+
+    _EXEMPT_PATHS = frozenset({"/health", "/api/v1/health"})
+
+    async def __call__(self, scope, receive, send):  # type: ignore[override]
+        if scope.get("type") == "http" and scope.get("path") in self._EXEMPT_PATHS:
+            await self.app(scope, receive, send)
+            return
+        await super().__call__(scope, receive, send)
+
+
 _trusted = [h.strip() for h in settings.trusted_hosts.split(",") if h.strip()]
 if _trusted and _trusted != ["*"]:
-    app.add_middleware(TrustedHostMiddleware, allowed_hosts=_trusted)
+    app.add_middleware(_HealthExemptTrustedHost, allowed_hosts=_trusted)
 
 # Proxy headers: trust X-Forwarded-Proto so redirects use https
 app.add_middleware(ProxyHeadersMiddleware, trusted_hosts=["*"])
