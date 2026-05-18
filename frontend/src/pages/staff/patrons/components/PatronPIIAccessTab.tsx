@@ -98,7 +98,7 @@ export function PatronPIIAccessTab({ patronId }: PatronPIIAccessTabProps) {
           onChange={(e) => setEndpoint(e.target.value)}
           placeholder={t("staffPatrons.piiAccess.filters.endpointPlaceholder")}
           aria-label={t("staffPatrons.piiAccess.filters.endpoint")}
-          className="px-3 py-2 rounded-md border border-lsc-border bg-white dark:bg-earth-900 text-sm"
+          className="px-3 py-2 rounded-lg border border-lsc-border bg-white dark:bg-earth-900 text-sm"
         />
         <input
           type="number"
@@ -106,28 +106,28 @@ export function PatronPIIAccessTab({ patronId }: PatronPIIAccessTabProps) {
           onChange={(e) => setActorId(e.target.value)}
           placeholder={t("staffPatrons.piiAccess.filters.actorPlaceholder")}
           aria-label={t("staffPatrons.piiAccess.filters.actor")}
-          className="px-3 py-2 rounded-md border border-lsc-border bg-white dark:bg-earth-900 text-sm"
+          className="px-3 py-2 rounded-lg border border-lsc-border bg-white dark:bg-earth-900 text-sm"
         />
         <input
           type="date"
           value={since}
           onChange={(e) => setSince(e.target.value)}
           aria-label={t("staffPatrons.piiAccess.filters.since")}
-          className="px-3 py-2 rounded-md border border-lsc-border bg-white dark:bg-earth-900 text-sm"
+          className="px-3 py-2 rounded-lg border border-lsc-border bg-white dark:bg-earth-900 text-sm"
         />
         <input
           type="date"
           value={until}
           onChange={(e) => setUntil(e.target.value)}
           aria-label={t("staffPatrons.piiAccess.filters.until")}
-          className="px-3 py-2 rounded-md border border-lsc-border bg-white dark:bg-earth-900 text-sm"
+          className="px-3 py-2 rounded-lg border border-lsc-border bg-white dark:bg-earth-900 text-sm"
         />
       </div>
       <div>
         <button
           type="button"
           onClick={onApplyFilters}
-          className="px-3 py-1.5 rounded-md bg-lsc-rose text-white text-sm hover:bg-lsc-rose-dark"
+          className="px-3 py-1.5 rounded-lg bg-lsc-rose text-white text-sm hover:bg-lsc-rose-dark"
         >
           {t("staffPatrons.piiAccess.applyFilters")}
         </button>
@@ -141,7 +141,7 @@ export function PatronPIIAccessTab({ patronId }: PatronPIIAccessTabProps) {
       )}
 
       {error && (
-        <div role="alert" className="p-3 rounded-md bg-red-50 dark:bg-red-900/20 text-red-800 dark:text-red-200 text-sm">
+        <div role="alert" className="p-3 rounded-lg bg-red-50 dark:bg-red-900/20 text-red-800 dark:text-red-200 text-sm">
           {error}
         </div>
       )}
