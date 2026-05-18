@@ -144,6 +144,31 @@ async def require_super_admin(
     return current_user
 
 
+async def require_library_admin(
+    current_user: User = Depends(get_current_user),
+) -> User:
+    """
+    Dependency that requires LIBRARY_ADMIN role specifically.
+
+    A library-scoped admin role for enhancements like connection-group
+    lifecycle CRUD, childcare session management, and similar branch/library
+    administrative surfaces. Distinct from system-level ADMIN: this is for
+    staff who run a single library's programmatic offerings, not the
+    deployment as a whole.
+
+    Use for:
+    - Connection Groups lifecycle CRUD
+    - Childcare session management
+    - Library-scoped enhancement endpoints
+    """
+    if current_user.role != UserRole.LIBRARY_ADMIN:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="library_admin role required",
+        )
+    return current_user
+
+
 # =============================================================================
 # Helper Functions for In-Endpoint Authorization
 # =============================================================================

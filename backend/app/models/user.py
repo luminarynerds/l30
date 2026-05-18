@@ -28,6 +28,7 @@ class UserRole(str, Enum):
     ADMIN = "admin"
     DIRECTOR = "director"  # Library Director - access to sensitive operations
     LEGAL = "legal"  # Legal counsel - access to law enforcement requests
+    LIBRARY_ADMIN = "library_admin"  # Library-scoped admin (e.g., connection groups, childcare session mgmt)
     STAFF = "staff"
     PATRON = "patron"
     TEACHER = "teacher"
