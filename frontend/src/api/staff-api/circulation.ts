@@ -67,11 +67,13 @@ export async function staffCheckoutItem(token: string, patronId: number, barcode
 
 export async function staffCheckinItem(token: string, barcode: string): Promise<{ message: string; checkout: Checkout }> {
   try {
-    const checkout = await fetchApi<Checkout>(`/staff/checkin-barcode?barcode=${encodeURIComponent(barcode)}`, {
-      method: 'POST',
-      token,
-    })
-    return { message: 'Item checked in successfully', checkout }
+    return await fetchApi<{ message: string; checkout: Checkout }>(
+      `/staff/checkin-barcode?barcode=${encodeURIComponent(barcode)}`,
+      {
+        method: 'POST',
+        token,
+      }
+    )
   } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Check-in failed')
