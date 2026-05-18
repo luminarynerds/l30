@@ -23,8 +23,10 @@ import {
   Clock,
 } from "lucide-react";
 import { useTranslation } from "@/i18n";
-import NavigationHub, { type HubCategory } from "../components/navigation/NavigationHub";
+import NavigationHub, { type HubCategory, type HubItem } from "../components/navigation/NavigationHub";
 import HubStatusStrip from "../components/navigation/HubStatusStrip";
+import HubShortcutsRail from "../components/navigation/HubShortcutsRail";
+import { logHubVisit } from "../components/navigation/hubVisits";
 
 export default function LibraryHubPage() {
   const { t } = useTranslation();
@@ -93,9 +95,15 @@ export default function LibraryHubPage() {
       searchPlaceholder={t("libraryHub.searchPlaceholder")}
       favorites={{ hubSlug: "library-hub" }}
       persistExpansion
-      beforeGrid={<HubStatusStrip hubSlug="library-hub" className="mb-2" />}
       showStatChips
       hubSlug="library-hub"
+      onItemClick={(item: HubItem) => logHubVisit("library-hub", item.to)}
+      beforeGrid={
+        <>
+          <HubStatusStrip hubSlug="library-hub" className="mb-2" />
+          <HubShortcutsRail hubSlug="library-hub" />
+        </>
+      }
     />
   );
 }
