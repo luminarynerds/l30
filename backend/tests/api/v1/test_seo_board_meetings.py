@@ -71,3 +71,23 @@ async def test_meeting_title_appears_in_html_title(client, sample_meeting):
     m = re.search(r"<title>([^<]+)</title>", resp.text)
     assert m is not None
     assert sample_meeting.title in m.group(1)
+
+@pytest.mark.asyncio
+async def test_og_url_and_canonical_are_meeting_specific(client, sample_meeting):
+    """og:url, twitter:url-equivalent, and <link rel='canonical'> must point at the meeting."""
+    settings = get_settings()
+    expected_url = f"{settings.frontend_url.rstrip('/')}/board/meetings/{sample_meeting.id}"
+    resp = await client.get(f"/api/v1/seo/board/meetings/{sample_meeting.id}")
+    assert resp.status_code == 200
+    assert f'og:url" content="{expected_url}"' in resp.text
+    assert f'canonical" href="{expected_url}"' in resp.text
+
+
+@pytest.mark.asyncio
+async def test_og_type_is_article_for_meetings(client, sample_meeting):
+    """Meeting pages should declare og:type=article so unfurlers use the larger card."""
+    resp = await client.get(f"/api/v1/seo/board/meetings/{sample_meeting.id}")
+    assert resp.status_code == 200
+    assert 'og:type" content="article"' in resp.text
+    assert 'og:type" content="website"' not in resp.text
+
