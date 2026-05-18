@@ -166,7 +166,7 @@ async def generate_schedule(
             generated_by_id=current_user.id,
             config=request.solver_config,
         )
-        return ScheduleGenerationResponse.from_orm(generation)
+        return ScheduleGenerationResponse.model_validate(generation)
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 
@@ -189,7 +189,7 @@ async def list_generations(
         stmt.order_by(ScheduleGeneration.created_at.desc()).limit(limit)
     )
     generations = result.scalars().all()
-    return [ScheduleGenerationResponse.from_orm(g) for g in generations]
+    return [ScheduleGenerationResponse.model_validate(g) for g in generations]
 
 
 @router.get("/generations/{generation_id}", response_model=ScheduleGenerationResponse, dependencies=[Depends(require_staff)])
@@ -207,7 +207,7 @@ async def get_generation(
     gen = result.scalar_one_or_none()
     if not gen:
         raise HTTPException(status_code=404, detail="Generation not found")
-    return ScheduleGenerationResponse.from_orm(gen)
+    return ScheduleGenerationResponse.model_validate(gen)
 
 
 @router.post("/generations/{generation_id}/publish", response_model=ScheduleGenerationResponse, dependencies=[Depends(require_staff)])
@@ -232,7 +232,7 @@ async def publish_schedule(
     gen.published_at = datetime.now()
     gen.published_by_id = current_user.id
     await db.commit()
-    return ScheduleGenerationResponse.from_orm(gen)
+    return ScheduleGenerationResponse.model_validate(gen)
 
 
 # ============================================================================
@@ -255,7 +255,7 @@ async def get_schedule_explanations(
 
     result = await db.execute(stmt)
     explanations = result.scalars().all()
-    return [ScheduleExplanationResponse.from_orm(e) for e in explanations]
+    return [ScheduleExplanationResponse.model_validate(e) for e in explanations]
 
 
 @router.get("/explanations/staff/{staff_id}", response_model=StaffScheduleExplanation, dependencies=[Depends(require_staff)])
@@ -317,7 +317,7 @@ async def get_staff_schedule_explanation(
         total_shifts=len(explanations),
         total_hours=round(total_hours, 1),
         fairness_score=metrics.overall_fairness_score if metrics else 0,
-        explanations=[ScheduleExplanationResponse.from_orm(e) for e in explanations],
+        explanations=[ScheduleExplanationResponse.model_validate(e) for e in explanations],
         preference_honor_rate=round(pref_honored / max(len(explanations), 1), 2),
         top_factors=top_factors,
     )
@@ -341,7 +341,7 @@ async def learn_staff_preferences(
             staff_id=request.staff_id,
             lookback_days=request.lookback_days,
         )
-        return [LearnedPreferenceResponse.from_orm(p) for p in prefs]
+        return [LearnedPreferenceResponse.model_validate(p) for p in prefs]
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 
@@ -356,7 +356,7 @@ async def get_learned_preferences(
     from ...services.preference_learning_service import PreferenceLearningService
     service = PreferenceLearningService(db)
     prefs = await service.get_staff_preferences(staff_id)
-    return [LearnedPreferenceResponse.from_orm(p) for p in prefs]
+    return [LearnedPreferenceResponse.model_validate(p) for p in prefs]
 
 
 @router.post("/preferences/{preference_id}/confirm", response_model=LearnedPreferenceResponse, dependencies=[Depends(require_staff)])
@@ -376,7 +376,7 @@ async def confirm_learned_preference(
     )
     if not pref:
         raise HTTPException(status_code=404, detail="Preference not found or not yours")
-    return LearnedPreferenceResponse.from_orm(pref)
+    return LearnedPreferenceResponse.model_validate(pref)
 
 
 # ============================================================================
@@ -400,7 +400,7 @@ async def create_callout(
             callout_reason=request.callout_reason,
             handled_by_id=current_user.id,
         )
-        return CalloutCoverageResponse.from_orm(result)
+        return CalloutCoverageResponse.model_validate(result)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
@@ -415,7 +415,7 @@ async def get_open_callouts(
     from ...services.callout_coverage_service import CalloutCoverageService
     service = CalloutCoverageService(db)
     requests = await service.get_open_requests(branch_id)
-    return [CalloutCoverageResponse.from_orm(r) for r in requests]
+    return [CalloutCoverageResponse.model_validate(r) for r in requests]
 
 
 @router.get("/callout/{request_id}/candidates", response_model=list, dependencies=[Depends(require_staff)])
@@ -450,7 +450,7 @@ async def assign_callout_coverage(
             covering_staff_id=request.covering_staff_id,
             notes=request.notes,
         )
-        return CalloutCoverageResponse.from_orm(result)
+        return CalloutCoverageResponse.model_validate(result)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
@@ -472,7 +472,7 @@ async def respond_to_callout(
             response=response.response,
             reason=response.reason,
         )
-        return CalloutCoverageResponse.from_orm(result)
+        return CalloutCoverageResponse.model_validate(result)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
@@ -492,7 +492,7 @@ async def get_staff_fatigue(
         from ...services.exhaustion_tracking_service import ExhaustionTrackingService
         service = ExhaustionTrackingService(db)
         record = await service.calculate_fatigue(staff_id)
-        return FatigueRecordResponse.from_orm(record)
+        return FatigueRecordResponse.model_validate(record)
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 
@@ -508,7 +508,7 @@ async def get_fatigue_history(
     from ...services.exhaustion_tracking_service import ExhaustionTrackingService
     service = ExhaustionTrackingService(db)
     records = await service.get_fatigue_history(staff_id, days)
-    return [FatigueRecordResponse.from_orm(r) for r in records]
+    return [FatigueRecordResponse.model_validate(r) for r in records]
 
 
 @router.get("/fatigue/team/{branch_id}", response_model=TeamFatigueResponse, dependencies=[Depends(require_staff)])
@@ -558,7 +558,7 @@ async def generate_payroll(
         from ...services.payroll_integration_service import PayrollIntegrationService
         service = PayrollIntegrationService(db)
         records = await service.generate_payroll_records(branch_id, pay_period_start, pay_period_end)
-        return [PayrollRecordResponse.from_orm(r) for r in records]
+        return [PayrollRecordResponse.model_validate(r) for r in records]
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 
@@ -643,7 +643,7 @@ async def create_scheduling_profile(
     new_profile = StaffSchedulingProfile(**profile.dict())
     db.add(new_profile)
     await db.commit()
-    return StaffSchedulingProfileResponse.from_orm(new_profile)
+    return StaffSchedulingProfileResponse.model_validate(new_profile)
 
 
 @router.get("/profiles/{staff_id}", response_model=StaffSchedulingProfileResponse, dependencies=[Depends(require_staff)])
@@ -661,7 +661,7 @@ async def get_scheduling_profile(
     profile = result.scalar_one_or_none()
     if not profile:
         raise HTTPException(status_code=404, detail="Profile not found")
-    return StaffSchedulingProfileResponse.from_orm(profile)
+    return StaffSchedulingProfileResponse.model_validate(profile)
 
 
 @router.put("/profiles/{staff_id}", response_model=StaffSchedulingProfileResponse, dependencies=[Depends(require_staff)])
@@ -686,7 +686,7 @@ async def update_scheduling_profile(
             setattr(profile, key, value)
 
     await db.commit()
-    return StaffSchedulingProfileResponse.from_orm(profile)
+    return StaffSchedulingProfileResponse.model_validate(profile)
 
 
 # ============================================================================
@@ -799,11 +799,11 @@ async def get_fair_scheduling_dashboard(
     }
 
     return FairSchedulingDashboardResponse(
-        current_generation=ScheduleGenerationResponse.from_orm(latest_gen) if latest_gen else None,
+        current_generation=ScheduleGenerationResponse.model_validate(latest_gen) if latest_gen else None,
         overall_fairness_score=round(overall_fairness, 1),
         staff_fairness=staff_fairness,
         fatigue_summary=fatigue_summary,
-        open_callouts=[CalloutCoverageResponse.from_orm(c) for c in open_callouts],
+        open_callouts=[CalloutCoverageResponse.model_validate(c) for c in open_callouts],
         preference_insights=preference_insights,
         payroll_status=payroll_status,
         upcoming_highlights=[],

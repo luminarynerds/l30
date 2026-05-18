@@ -109,7 +109,7 @@ async def get_available_walkin_rooms_endpoint(
 ) -> list[WalkInRoomResponse]:
     """Get all rooms currently available for walk-in booking."""
     rooms = await get_available_walkin_rooms(db)
-    return [WalkInRoomResponse.from_orm(room) for room in rooms]
+    return [WalkInRoomResponse.model_validate(room) for room in rooms]
 
 
 @router.post("/reservations", response_model=WalkInReservationResponse)

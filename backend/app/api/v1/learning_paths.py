@@ -72,7 +72,7 @@ async def list_learning_paths(
         db=db, status=status, is_public=is_public, skip=skip, limit=limit
     )
 
-    return [LearningPathResponse.from_orm(p) for p in paths]
+    return [LearningPathResponse.model_validate(p) for p in paths]
 
 
 @router.get("/{path_id}", response_model=LearningPathDetail)
@@ -108,7 +108,7 @@ async def get_learning_path_detail(
             )
 
     # Build detailed response
-    response = LearningPathDetail.from_orm(path)
+    response = LearningPathDetail.model_validate(path)
 
     # Get enrollment info if user is logged in
     enrollment = None
@@ -142,7 +142,7 @@ async def get_learning_path_detail(
             continue
 
         course_detail = PathCourseWithDetails(
-            **PathCourseResponse.from_orm(path_course).dict(),
+            **PathCourseResponse.model_validate(path_course).dict(),
             course_title=course.title,
             course_thumbnail=course.thumbnail_url,
             course_estimated_minutes=course.estimated_minutes,
@@ -248,7 +248,7 @@ async def enroll_in_path(
                         )
 
     enrollment = await LearningPathService.enroll_user(db, current_user.id, path_id)
-    return PathEnrollmentResponse.from_orm(enrollment)
+    return PathEnrollmentResponse.model_validate(enrollment)
 
 
 @router.get("/enrollments/my", response_model=List[PathEnrollmentDetail])
@@ -314,7 +314,7 @@ async def get_my_enrollments(
                         break
 
         detail = PathEnrollmentDetail(
-            **PathEnrollmentResponse.from_orm(enrollment).dict(),
+            **PathEnrollmentResponse.model_validate(enrollment).dict(),
             path_title=path.title,
             path_thumbnail=path.thumbnail_url,
             path_description=path.description,
@@ -349,7 +349,7 @@ async def update_course_progress(
             detail="Enrollment not found. Please enroll first.",
         )
 
-    return PathEnrollmentResponse.from_orm(enrollment)
+    return PathEnrollmentResponse.model_validate(enrollment)
 
 
 # ===== ADMIN ENDPOINTS =====
@@ -370,7 +370,7 @@ async def create_learning_path(
         db=db, data=payload.dict(), created_by=current_user
     )
 
-    return LearningPathResponse.from_orm(path)
+    return LearningPathResponse.model_validate(path)
 
 
 @router.put("/{path_id}", response_model=LearningPathResponse)
@@ -392,7 +392,7 @@ async def update_learning_path(
             status_code=status.HTTP_404_NOT_FOUND, detail="Learning path not found"
         )
 
-    return LearningPathResponse.from_orm(path)
+    return LearningPathResponse.model_validate(path)
 
 
 @router.delete("/{path_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -430,7 +430,7 @@ async def add_course_to_path(
         db=db, path_id=path_id, course_data=payload.dict()
     )
 
-    return PathCourseResponse.from_orm(path_course)
+    return PathCourseResponse.model_validate(path_course)
 
 
 @router.put("/courses/{path_course_id}", response_model=PathCourseResponse)
@@ -452,7 +452,7 @@ async def update_path_course(
             status_code=status.HTTP_404_NOT_FOUND, detail="Path course not found"
         )
 
-    return PathCourseResponse.from_orm(path_course)
+    return PathCourseResponse.model_validate(path_course)
 
 
 @router.delete("/courses/{path_course_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -486,7 +486,7 @@ async def get_courses__path_course_id_(
             status_code=status.HTTP_404_NOT_FOUND, detail="Path course not found"
         )
 
-    return PathCourseResponse.from_orm(path_course)
+    return PathCourseResponse.model_validate(path_course)
 
 
 

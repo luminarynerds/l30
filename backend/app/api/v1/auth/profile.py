@@ -73,4 +73,4 @@ async def update_ui_mode(
     await db.commit()
     await db.refresh(current_user)
 
-    return PatronResponse.from_orm(current_user)
+    return PatronResponse.model_validate(current_user)

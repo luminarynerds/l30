@@ -373,8 +373,8 @@ def _serialize_detail(ticket: SupportTicket) -> SupportTicketDetail:
         and age > sla
         and status_value not in ("resolved", "closed")
     )
-    base = SupportTicketDetail.from_orm(ticket)
-    return base.copy(
+    base = SupportTicketDetail.model_validate(ticket)
+    return base.model_copy(
         update={
             "sla_business_days": sla,
             "age_business_days": age,
@@ -720,7 +720,7 @@ async def list_ticket_events(
         .order_by(asc(SupportTicketEvent.created_at))
     )
     events = result.scalars().all()
-    return [SupportTicketEventOut.from_orm(e) for e in events]
+    return [SupportTicketEventOut.model_validate(e) for e in events]
 
 
 @router.patch("/tickets/{ticket_id}", response_model=SupportTicketDetail)
