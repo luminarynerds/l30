@@ -2,12 +2,14 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { Book, Folder, Star } from "lucide-react";
 import NavigationHub, { type HubCategory } from "../NavigationHub";
+import { I18nProvider } from "@/i18n/I18nContext";
+import { loadLanguage } from "@/i18n/translations";
 
 // Mock AdminShell to avoid pulling StaffLayout into the test render graph.
 vi.mock("../../shells", () => ({
@@ -48,8 +50,39 @@ vi.mock("../../../contexts/OrganizationFeaturesContext", async () => {
   };
 });
 
+// Mock BrandingContext so I18nProvider's branding-defaults lookup doesn't
+// require mounting BrandingProvider + its async fetch.
+vi.mock("@/contexts/BrandingContext", () => ({
+  useBrandingContext: () => ({
+    branding: {
+      library_name: "Library",
+      library_short_name: "Library",
+      contact_email: "",
+      privacy_email: "",
+      giving_email: "",
+      phone: "",
+      address_line1: "",
+      address_line2: "",
+      card_prefix: "",
+    },
+    loading: false,
+    setupComplete: true,
+    hasAdmin: true,
+    refetch: vi.fn(),
+  }),
+}));
+
+// Mock token store so I18nProvider's API call short-circuits.
+vi.mock("@/utils/tokenStore", () => ({
+  getAccessToken: () => null,
+}));
+
 function wrap(ui: React.ReactElement) {
-  return render(<MemoryRouter>{ui}</MemoryRouter>);
+  return render(
+    <I18nProvider>
+      <MemoryRouter>{ui}</MemoryRouter>
+    </I18nProvider>,
+  );
 }
 
 const baseCategories: HubCategory[] = [
@@ -71,6 +104,13 @@ const baseCategories: HubCategory[] = [
     ],
   },
 ];
+
+// vitest setup.ts doesn't preload i18n. NavigationHub now uses useTranslation
+// for default item-noun, search placeholder result count, jump-list aria-labels
+// and the empty-state copy, so English must be loaded before any render.
+beforeAll(async () => {
+  await loadLanguage("en");
+});
 
 beforeEach(() => {
   mockIsFeatureEnabled.mockReset();
@@ -121,8 +161,8 @@ describe("NavigationHub", () => {
 
     it("renders a defaultOpen category as expanded on first render", () => {
       const cats: HubCategory[] = [
-        { ...baseCategories[0], defaultOpen: true },
-        baseCategories[1],
+        { ...baseCategories[0]!, defaultOpen: true },
+        baseCategories[1]!,
       ];
       wrap(<NavigationHub title="Test Hub" categories={cats} />);
       expect(screen.getByText("Alpha One")).toBeInTheDocument();
@@ -622,6 +662,72 @@ describe("NavigationHub", () => {
       } finally {
         window.matchMedia = originalMatchMedia;
       }
+    });
+  });
+
+  // -----------------------------------------------------------------
+  // i18n coverage: assert NavigationHub-internal strings come from t()
+  // and not raw keys leaking to the UI. Three deliberate cases per the
+  // i18n sweep deliverable.
+  // -----------------------------------------------------------------
+  describe("i18n", () => {
+    it("renders the translated search placeholder when provided (no raw key leak)", () => {
+      wrap(
+        <NavigationHub
+          title="Test Hub"
+          categories={baseCategories}
+          searchPlaceholder="Search test..."
+        />,
+      );
+      // The page passes a translated literal; here we just sanity-check that
+      // the placeholder reaches the DOM unchanged and no raw key prefix leaks
+      // through (e.g. "navigationHub.").
+      const input = screen.getByPlaceholderText("Search test...") as HTMLInputElement;
+      expect(input.placeholder).toBe("Search test...");
+      expect(input.placeholder).not.toMatch(/^navigationHub\./);
+    });
+
+    it("renders the translated empty-state copy (not the raw key)", async () => {
+      const user = userEvent.setup();
+      wrap(
+        <NavigationHub
+          title="Test Hub"
+          categories={baseCategories}
+          searchPlaceholder="Search..."
+        />,
+      );
+      await user.type(screen.getByPlaceholderText("Search..."), "zzzzz-nothing");
+
+      // English copy of navigationHub.noMatchesFor
+      const emptyMsg = screen.getByText(/No items match/);
+      expect(emptyMsg).toBeInTheDocument();
+      // Curly quotes from translation, not raw key
+      expect(emptyMsg.textContent ?? "").toContain("“");
+      expect(emptyMsg.textContent ?? "").not.toMatch(/navigationHub\./);
+
+      // Translated "Clear search" button (not raw key)
+      const clearBtn = screen.getByRole("button", { name: /Clear search/i });
+      expect(clearBtn.textContent ?? "").not.toMatch(/navigationHub\./);
+    });
+
+    it("renders translated category titles passed in by callers as-is (no raw-key leak)", () => {
+      // Simulates a page that called t('libraryHub.categories.programs') and
+      // got back "Programs". NavigationHub must not transform or wrap that.
+      const cats: HubCategory[] = [
+        {
+          id: "programs",
+          title: "Programs",
+          icon: Folder,
+          items: [{ to: "/p/1", label: "Events", icon: Book }],
+        },
+      ];
+      wrap(<NavigationHub title="Library Hub" categories={cats} />);
+
+      const heading = screen.getByRole("heading", { name: "Programs" });
+      expect(heading).toBeInTheDocument();
+      // Defensive: no namespace prefix leaked anywhere
+      expect(heading.textContent ?? "").not.toMatch(/libraryHub\./);
+      expect(heading.textContent ?? "").not.toMatch(/navigationHub\./);
     });
   });
 });
