@@ -132,6 +132,38 @@ else
 fi
 
 # =============================================================================
+# Frontend TypeScript gate (staged files only, via tsc-files)
+# =============================================================================
+# Why only staged files: full repo `tsc --noEmit` OOMs the VPS. tsc-files
+# runs the compiler scoped to staged files, completing in ~5s with bounded
+# memory. Bypass with `git commit --no-verify` when intentional.
+echo ""
+echo "🔎 Type-checking staged frontend TS files..."
+
+STAGED_TS=$(git diff --cached --name-only --diff-filter=ACM \
+  | grep -E '^frontend/src/.*\.(ts|tsx)$' || true)
+
+if [ -z "$STAGED_TS" ]; then
+  echo "⏭️  No staged frontend .ts/.tsx files"
+else
+  if [ ! -d "frontend/node_modules" ]; then
+    echo "⏭️  Skipping tsc-files (frontend/node_modules missing on host)"
+  else
+    # Strip the leading "frontend/" so paths resolve from inside frontend/.
+    REL_TS=$(echo "$STAGED_TS" | sed 's|^frontend/||')
+    ( cd frontend && npx --no-install tsc-files --noEmit $REL_TS )
+    TSC_FILES_EXIT=$?
+    if [ $TSC_FILES_EXIT -ne 0 ]; then
+      echo "❌ tsc-files reported type errors in staged files"
+      echo "    Fix them, or bypass once with: git commit --no-verify"
+      CHECKS_FAILED=1
+    else
+      echo "✅ Staged TS files type-check clean"
+    fi
+  fi
+fi
+
+# =============================================================================
 # Summary
 # =============================================================================
 echo ""
@@ -144,5 +176,6 @@ else
   echo "Please fix the issues above and try again:"
   echo "  - Frontend accessibility: npm run test:a11y -- --run"
   echo "  - Backend routes: python analyze_routes.py"
+  echo "  - Frontend types:        cd frontend && npx tsc-files --noEmit <files>"
   exit 1
 fi
