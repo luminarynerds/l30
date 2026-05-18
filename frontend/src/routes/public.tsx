@@ -19,6 +19,7 @@ const ReadingMinutesPage = lazy(() => import('../pages/ReadingMinutesPage'))
 const TeacherReadingDashboardPage = lazy(() => import('../pages/TeacherReadingDashboardPage'))
 const DigitalResourcesPage = lazyWithRetry(() => import('../pages/DigitalResourcesPage'), 'digital-resources-page')
 const AIToolsPage = lazy(() => import('../pages/AIToolsPage'))
+const AIToolsHowItWorksPage = lazy(() => import('../pages/AIToolsHowItWorksPage'))
 const AccountPage = lazy(() => import('../pages/AccountPage'))
 const BusinessResourcesPage = lazy(() => import('../pages/BusinessResourcesPage'))
 // CommunityResourcesPage merged into LifeSituationsPage - redirect below
@@ -177,6 +178,7 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="databases" element={withFeature('collection_management_enabled', <DatabasesPage />)} />
       <Route path="gutenberg" element={withFeature('free_ebooks_enabled', <GutenbergPage />)} />
       <Route path="ai" element={withFeature('ai_tools_enabled', <AIToolsPage />)} />
+      <Route path="ai/how-it-works" element={withFeature('ai_tools_enabled', <AIToolsHowItWorksPage />)} />
       <Route path="ai/legal" element={withFeature('ai_tools_enabled', <AiLegalPage />)} />
       <Route path="ai/agents" element={withFeature('ai_tools_enabled', <LibraryAgentsPage />)} />
       <Route path="accessibility" element={<AccessibilityPage />} />
