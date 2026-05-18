@@ -1988,6 +1988,11 @@
       "walkInFailed": "Failed to add walk-in",
       "openRoster": "Roster",
       "openRosterAria": "Open roster for {{title}}"
+    },
+    "yourEvents": {
+      "title": "Tus eventos",
+      "expand": "Mostrar",
+      "collapse": "Ocultar"
     }
   },
   "faq": {
