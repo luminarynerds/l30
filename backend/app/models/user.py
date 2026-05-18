@@ -344,6 +344,18 @@ class User(Base):
         cascade="all, delete-orphan",
         lazy="select"
     )
+    hub_favorites = relationship(
+        "UserHubFavorite",
+        back_populates="user",
+        cascade="all, delete-orphan",
+        lazy="select",
+    )
+    hub_visits = relationship(
+        "UserHubVisit",
+        back_populates="user",
+        cascade="all, delete-orphan",
+        lazy="select",
+    )
     reading_statuses = relationship("ReadingStatus", back_populates="user", cascade="all, delete-orphan")
     reviews = relationship("Review", back_populates="user", cascade="all, delete-orphan")
     # NOTE: Commented out - ReadingList model doesn't exist
