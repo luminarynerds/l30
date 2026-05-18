@@ -25,6 +25,7 @@ const CirculationReportsPage = lazy(() => import('../pages/CirculationReportsPag
 const StaffAnalyticsPage = lazy(() => import('../pages/StaffAnalyticsPage'))
 const ReadingLogsReviewPage = lazy(() => import('../pages/ReadingLogsReview'))
 const StaffPatronsPage = lazyWithRetry(() => import('../pages/StaffPatronsPage'), 'staff-patrons')
+const PendingFineWaiversPage = lazyWithRetry(() => import('../pages/staff/fines/PendingFineWaiversPage'), 'pending-fine-waivers')
 const StaffCardApplicationsPage = lazy(() => import('../pages/StaffCardApplicationsPage'))
 const StaffTrainingDashboard = lazy(() => import('../pages/StaffTrainingDashboard'))
 const StaffStrategicPage = lazy(() => import('../pages/StaffStrategicPage'))
@@ -338,6 +339,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="repair-queue" element={<Auth><RepairQueuePage /></Auth>} />
       <Route path="processing" element={<RequireFeature feature="processing_queue_enabled"><Auth><StaffProcessingQueuePage /></Auth></RequireFeature>} />
       <Route path="fines" element={<RequireFeature feature="financial_reports_enabled"><Auth><StaffFineManagementPage /></Auth></RequireFeature>} />
+      <Route path="fines/pending-waivers" element={<RequireFeature feature="financial_reports_enabled"><Auth><PendingFineWaiversPage /></Auth></RequireFeature>} />
       <Route path="inventory/scan" element={<Auth><MobileInventoryScanPage /></Auth>} />
       <Route path="inventory/mobile-audit" element={<Auth><MobileAuditPage /></Auth>} />
       <Route path="message-board" element={<Auth><StaffMessageBoardPage /></Auth>} />
