@@ -7765,7 +7765,8 @@
       "unblockSelected": "Unblock Selected",
       "waiveFines": "Waive Fines",
       "exportSelected": "Export Selected",
-      "messageSelected": "Send Message"
+      "messageSelected": "Send Message",
+      "defaultWaiveReason": "Bulk waiver by staff"
     },
     "presets": {
       "region": "Saved patron views",

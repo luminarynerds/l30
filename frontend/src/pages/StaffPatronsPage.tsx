@@ -356,7 +356,7 @@ export default function StaffPatronsPage(): React.ReactElement {
       id: "waive_fines",
       label: t('staffPatrons.bulk.waiveFines'),
       variant: "warning",
-      onExecute: async (ids: number[]) => await handleBulkWaiveFines(ids),
+      onExecute: async (ids: number[]) => await handleBulkWaiveFines(ids, t('staffPatrons.bulk.defaultWaiveReason')),
     },
     {
       id: "export",
