@@ -87,7 +87,7 @@ export function PatronSearchSection({
           {visibleResults.map((patron, index) => (
             <button key={patron.id} onClick={() => selectPatron(patron)} role="option" aria-selected={index === selectedResultIndex} className={`w-full flex items-center gap-3 p-3 rounded-xl transition-colors text-left ${index === selectedResultIndex ? "bg-lsc-rose/20 dark:bg-lsc-rose/10 ring-2 ring-lsc-rose" : "bg-lsc-cream dark:bg-lsc-brown/50 hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/30"}`}>
               <div className="w-8 h-8 md:w-10 md:h-10 bg-lsc-cream dark:bg-lsc-brown/30 rounded-full flex items-center justify-center flex-shrink-0"><User aria-hidden="true" className="w-4 h-4 md:w-5 md:h-5 text-lsc-rose dark:text-lsc-rose-light" /></div>
-              <div className="flex-1 min-w-0"><p className="font-medium text-lsc-dark dark:text-lsc-cream text-sm md:text-base truncate" title={`${patron.first_name} ${patron.last_name}`}>{patron.first_name} {patron.last_name}</p><p className="text-xs md:text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={patron.email}>{patron.email}</p></div>
+              <div className="flex-1 min-w-0"><p className="font-medium text-lsc-dark dark:text-lsc-cream text-sm md:text-base truncate" title={`${patron.first_name} ${patron.last_name}`}>{patron.first_name} {patron.last_name}</p><p className="text-xs md:text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={patron.email ?? patron.email_masked ?? undefined}>{patron.email ?? patron.email_masked ?? ""}</p></div>
               <StatusBadge patron={patron} />
               <span className="text-xs font-mono text-lsc-dark/70 dark:text-lsc-cream/70 hidden sm:block">{patron.library_card}</span>
             </button>
