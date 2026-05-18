@@ -4919,7 +4919,13 @@
     "noRationaleOnFile": "No acquisition rationale on file for this item.",
     "challengeAnticipationLabel": "Anticipated this challenge category?",
     "anticipatedYes": "Yes -- {{reason}} was anticipated and documented at acquisition.",
-    "notAnticipated": "Not anticipated -- {{reason}} was not in the documented challenge categories."
+    "notAnticipated": "Not anticipated -- {{reason}} was not in the documented challenge categories.",
+    "similar": {
+      "title": "Similar past rationales",
+      "searching": "Searching past rationales...",
+      "empty": "No similar rationales yet -- this looks like a new collecting direction.",
+      "primaryUseCase": "Primary use: {{slug}}"
+    }
   },
   "banReports": {
     "noRationale": "No rationale on file",
@@ -8393,13 +8399,7 @@
     "overdueYes": "Has Overdue",
     "overdueNo": "No Overdue",
     "memberSince": "Member Since",
-    "memberBefore": "Member Before",
-    "cardStatusLabel": "Card Status",
-    "cardStatusAny": "Any",
-    "cardStatusActive": "Active",
-    "cardStatusExpiring30d": "Expiring within 30 days",
-    "cardStatusExpiring90d": "Expiring within 90 days",
-    "cardStatusExpired": "Expired"
+    "memberBefore": "Member Before"
   },
   "patronListTable": {
     "patrons": "Patrons",
@@ -9441,7 +9441,13 @@
       "patronStatisticsDashboard": {
         "clickToFilterList": "Click to filter list",
         "clickToFilterList2": "Click to filter list",
-        "clickToFilterList3": "Click to filter list"
+        "clickToFilterList3": "Click to filter list",
+        "expiringCardsTitle": "Expiring & Lapsed Cards",
+        "expiringCardsNestedNote": "(bands are nested: 90d includes 30d)",
+        "expiringWithin30d": "Expiring within 30 days",
+        "expiringWithin90d": "Expiring within 90 days",
+        "expiredCards": "Already expired",
+        "expiringClickHint": "Click to filter list"
       },
       "waiveFine": {
         "pleaseProvideAReasonFor": "Please provide a reason for waiving the fine",
