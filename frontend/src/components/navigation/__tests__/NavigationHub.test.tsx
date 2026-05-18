@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
@@ -350,6 +350,278 @@ describe("NavigationHub", () => {
       const link = screen.getByRole("link", { name: /Iconless/i });
       expect(link).toBeInTheDocument();
       expect(link).toHaveAttribute("href", "/x");
+    });
+  });
+
+  describe("persistExpansion (URL hash sync)", () => {
+    const originalReplaceState = window.history.replaceState;
+    let replaceStateSpy: ReturnType<typeof vi.fn>;
+
+    beforeEach(() => {
+      // Reset URL to a clean path for each test.
+      window.history.replaceState({}, "", "/test-hub");
+      replaceStateSpy = vi.fn(originalReplaceState.bind(window.history));
+      window.history.replaceState = replaceStateSpy as unknown as typeof window.history.replaceState;
+    });
+
+    afterEach(() => {
+      window.history.replaceState = originalReplaceState;
+      window.history.replaceState({}, "", "/");
+    });
+
+    it("does not sync to URL when persistExpansion is false (default)", async () => {
+      const user = userEvent.setup();
+      wrap(<NavigationHub title="Test Hub" categories={baseCategories} />);
+
+      await user.click(screen.getByRole("button", { name: /Alpha/i }));
+
+      // No ?open= param written
+      expect(window.location.search).toBe("");
+    });
+
+    it("hydrates expanded state from ?open= on mount", () => {
+      window.history.replaceState({}, "", "/test-hub?open=beta");
+
+      wrap(
+        <NavigationHub title="Test Hub" categories={baseCategories} persistExpansion />,
+      );
+
+      // Beta is open: its items are visible
+      expect(screen.getByText("Beta One")).toBeInTheDocument();
+      // Alpha is still closed
+      expect(screen.queryByText("Alpha One")).not.toBeInTheDocument();
+    });
+
+    it("hydrates multiple categories from comma-separated ?open=", () => {
+      window.history.replaceState({}, "", "/test-hub?open=alpha,beta");
+
+      wrap(
+        <NavigationHub title="Test Hub" categories={baseCategories} persistExpansion />,
+      );
+
+      expect(screen.getByText("Alpha One")).toBeInTheDocument();
+      expect(screen.getByText("Beta One")).toBeInTheDocument();
+    });
+
+    it("URL hydration overrides defaultOpen", () => {
+      window.history.replaceState({}, "", "/test-hub?open=beta");
+      const cats: HubCategory[] = [
+        { ...baseCategories[0]!, defaultOpen: true },
+        baseCategories[1]!,
+      ];
+
+      wrap(<NavigationHub title="Test Hub" categories={cats} persistExpansion />);
+
+      // defaultOpen alpha is overridden -> closed; beta from URL -> open
+      expect(screen.queryByText("Alpha One")).not.toBeInTheDocument();
+      expect(screen.getByText("Beta One")).toBeInTheDocument();
+    });
+
+    it("ignores unknown category ids in ?open=", () => {
+      window.history.replaceState({}, "", "/test-hub?open=alpha,bogus");
+
+      wrap(
+        <NavigationHub title="Test Hub" categories={baseCategories} persistExpansion />,
+      );
+
+      expect(screen.getByText("Alpha One")).toBeInTheDocument();
+      expect(screen.queryByText("Beta One")).not.toBeInTheDocument();
+    });
+
+    it("falls back to defaultOpen when ?open= is missing", () => {
+      const cats: HubCategory[] = [
+        { ...baseCategories[0]!, defaultOpen: true },
+        baseCategories[1]!,
+      ];
+
+      wrap(<NavigationHub title="Test Hub" categories={cats} persistExpansion />);
+
+      expect(screen.getByText("Alpha One")).toBeInTheDocument();
+    });
+
+    it("writes ?open= via replaceState when user toggles a category", async () => {
+      const user = userEvent.setup();
+      wrap(
+        <NavigationHub title="Test Hub" categories={baseCategories} persistExpansion />,
+      );
+
+      await user.click(screen.getByRole("button", { name: /Alpha/i }));
+
+      const params = new URLSearchParams(window.location.search);
+      expect(params.get("open")).toBe("alpha");
+
+      // replaceState was used (not pushState)
+      expect(replaceStateSpy).toHaveBeenCalled();
+    });
+
+    it("removes ?open= when user collapses the last expanded category", async () => {
+      const user = userEvent.setup();
+      window.history.replaceState({}, "", "/test-hub?open=alpha");
+
+      wrap(
+        <NavigationHub title="Test Hub" categories={baseCategories} persistExpansion />,
+      );
+
+      // Sanity: hydrated open
+      expect(screen.getByText("Alpha One")).toBeInTheDocument();
+
+      // User collapses
+      await user.click(screen.getByRole("button", { name: /Alpha/i }));
+
+      expect(new URLSearchParams(window.location.search).has("open")).toBe(false);
+    });
+
+    it("preserves unrelated query params when writing ?open=", async () => {
+      const user = userEvent.setup();
+      window.history.replaceState({}, "", "/test-hub?ref=email");
+
+      wrap(
+        <NavigationHub title="Test Hub" categories={baseCategories} persistExpansion />,
+      );
+
+      await user.click(screen.getByRole("button", { name: /Alpha/i }));
+
+      const params = new URLSearchParams(window.location.search);
+      expect(params.get("ref")).toBe("email");
+      expect(params.get("open")).toBe("alpha");
+    });
+
+    it("search-triggered expansion does NOT pollute ?open=", async () => {
+      const user = userEvent.setup();
+      wrap(
+        <NavigationHub
+          title="Test Hub"
+          categories={baseCategories}
+          searchPlaceholder="Search..."
+          persistExpansion
+        />,
+      );
+
+      const input = screen.getByPlaceholderText("Search...");
+      await user.type(input, "Alpha");
+
+      // Alpha is visually expanded by search...
+      expect(screen.getByText("Alpha One")).toBeInTheDocument();
+      // ...but ?open= is NOT set
+      expect(new URLSearchParams(window.location.search).has("open")).toBe(false);
+    });
+  });
+
+  describe("Jump-to-category list", () => {
+    function makeCats(n: number, itemsPer = 1): HubCategory[] {
+      return Array.from({ length: n }, (_, i) => ({
+        id: `cat-${i}`,
+        title: `Cat ${i}`,
+        icon: Folder,
+        items: Array.from({ length: itemsPer }, (_, j) => ({
+          to: `/c${i}/${j}`,
+          label: `Item ${i}-${j}`,
+          icon: Book,
+        })),
+      }));
+    }
+
+    beforeEach(() => {
+      // Ensure scrollIntoView exists on Element prototype (jsdom omits it).
+      Element.prototype.scrollIntoView = vi.fn();
+    });
+
+    it("does NOT render when below both thresholds", () => {
+      wrap(<NavigationHub title="Test Hub" categories={baseCategories} />);
+      expect(screen.queryByTestId("hub-jump-list")).not.toBeInTheDocument();
+    });
+
+    it("renders when categories >= 6", () => {
+      wrap(<NavigationHub title="Test Hub" categories={makeCats(6, 1)} />);
+      expect(screen.getByTestId("hub-jump-list")).toBeInTheDocument();
+    });
+
+    it("renders when totalItems >= 30 (categories < 6)", () => {
+      // 3 categories x 10 items = 30 items
+      wrap(<NavigationHub title="Test Hub" categories={makeCats(3, 10)} />);
+      expect(screen.getByTestId("hub-jump-list")).toBeInTheDocument();
+    });
+
+    it("does NOT render when hideJumpList=true even if thresholds met", () => {
+      wrap(<NavigationHub title="Test Hub" categories={makeCats(8, 1)} hideJumpList />);
+      expect(screen.queryByTestId("hub-jump-list")).not.toBeInTheDocument();
+    });
+
+    it("is hidden during active search", async () => {
+      const user = userEvent.setup();
+      wrap(
+        <NavigationHub
+          title="Test Hub"
+          categories={makeCats(6, 1)}
+          searchPlaceholder="Search..."
+        />,
+      );
+      expect(screen.getByTestId("hub-jump-list")).toBeInTheDocument();
+      await user.type(screen.getByPlaceholderText("Search..."), "Cat 0");
+      expect(screen.queryByTestId("hub-jump-list")).not.toBeInTheDocument();
+    });
+
+    it("each anchor has descriptive aria-label with title and item count", () => {
+      wrap(<NavigationHub title="Test Hub" categories={makeCats(6, 3)} />);
+      const anchor = screen.getByRole("button", { name: /Jump to Cat 0 \(3 items\)/i });
+      expect(anchor).toBeInTheDocument();
+    });
+
+    it("clicking an anchor expands the target category AND calls scrollIntoView", async () => {
+      const user = userEvent.setup();
+      const scrollSpy = vi.fn();
+      Element.prototype.scrollIntoView = scrollSpy;
+
+      wrap(<NavigationHub title="Test Hub" categories={makeCats(6, 1)} />);
+
+      // Item 3-0 not visible (cat-3 starts collapsed)
+      expect(screen.queryByText("Item 3-0")).not.toBeInTheDocument();
+
+      await user.click(screen.getByRole("button", { name: /Jump to Cat 3/i }));
+
+      // Category expanded
+      expect(screen.getByText("Item 3-0")).toBeInTheDocument();
+      // scrollIntoView called
+      expect(scrollSpy).toHaveBeenCalled();
+    });
+
+    it("uses smooth scroll by default", async () => {
+      const user = userEvent.setup();
+      const scrollSpy = vi.fn();
+      Element.prototype.scrollIntoView = scrollSpy;
+
+      wrap(<NavigationHub title="Test Hub" categories={makeCats(6, 1)} />);
+      await user.click(screen.getByRole("button", { name: /Jump to Cat 1/i }));
+
+      expect(scrollSpy).toHaveBeenCalledWith(expect.objectContaining({ behavior: "smooth" }));
+    });
+
+    it("uses non-smooth scroll when prefers-reduced-motion is set", async () => {
+      const user = userEvent.setup();
+      const scrollSpy = vi.fn();
+      Element.prototype.scrollIntoView = scrollSpy;
+
+      // Override the matchMedia mock for this test only.
+      const originalMatchMedia = window.matchMedia;
+      window.matchMedia = vi.fn().mockImplementation((q: string) => ({
+        matches: q.includes("prefers-reduced-motion: reduce"),
+        media: q,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      })) as unknown as typeof window.matchMedia;
+
+      try {
+        wrap(<NavigationHub title="Test Hub" categories={makeCats(6, 1)} />);
+        await user.click(screen.getByRole("button", { name: /Jump to Cat 1/i }));
+
+        expect(scrollSpy).toHaveBeenCalledWith(expect.objectContaining({ behavior: "auto" }));
+      } finally {
+        window.matchMedia = originalMatchMedia;
+      }
     });
   });
 });

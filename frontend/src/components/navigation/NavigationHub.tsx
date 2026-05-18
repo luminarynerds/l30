@@ -2,11 +2,48 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useState, useMemo, type ReactNode } from "react";
+import { useState, useMemo, useEffect, useRef, useCallback, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Search, ChevronRight, ChevronDown } from "lucide-react";
 import { AdminShell } from "../shells";
 import { useOrganizationFeatures, type OrganizationFeatures } from "../../contexts/OrganizationFeaturesContext";
+
+// --- Jump-list thresholds (auto-applies when EITHER is met) ---
+const JUMP_LIST_MIN_CATEGORIES = 6;
+const JUMP_LIST_MIN_ITEMS = 30;
+
+// --- URL persistence helpers ---
+const EXPANSION_URL_PARAM = "open";
+
+function readExpansionFromUrl(validIds: Set<string>): Set<string> | null {
+  if (typeof window === "undefined") return null;
+  const params = new URLSearchParams(window.location.search);
+  if (!params.has(EXPANSION_URL_PARAM)) return null;
+  const raw = params.get(EXPANSION_URL_PARAM) ?? "";
+  const ids = raw
+    .split(",")
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0 && validIds.has(s));
+  return new Set(ids);
+}
+
+function writeExpansionToUrl(expanded: Set<string>): void {
+  if (typeof window === "undefined") return;
+  const params = new URLSearchParams(window.location.search);
+  if (expanded.size === 0) {
+    params.delete(EXPANSION_URL_PARAM);
+  } else {
+    params.set(EXPANSION_URL_PARAM, Array.from(expanded).join(","));
+  }
+  const query = params.toString();
+  const next = `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`;
+  window.history.replaceState(window.history.state, "", next);
+}
+
+function prefersReducedMotion(): boolean {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return false;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
 
 export interface HubItem {
   to: string;
@@ -47,6 +84,17 @@ export interface NavigationHubProps {
   itemSlot?: (item: HubItem) => ReactNode;
   /** Noun used in count strings (e.g. "tool"/"tools", "setting"/"settings"). Default "item"/"items". */
   itemNoun?: { singular: string; plural: string };
+  /**
+   * When true, persist which categories are expanded to the URL (`?open=a,b`)
+   * via history.replaceState. Initial state hydrates from the URL if present.
+   * Default false.
+   */
+  persistExpansion?: boolean;
+  /**
+   * When true, suppress the jump-to-category anchor list even if thresholds are met.
+   * Default false (auto-renders when categories>=6 OR totalItems>=30).
+   */
+  hideJumpList?: boolean;
 }
 
 function pluralize(count: number, noun: { singular: string; plural: string }): string {
@@ -64,12 +112,26 @@ export default function NavigationHub({
   beforeGrid,
   itemSlot,
   itemNoun = { singular: "item", plural: "items" },
+  persistExpansion = false,
+  hideJumpList = false,
 }: NavigationHubProps) {
   const [searchQuery, setSearchQuery] = useState("");
-  const [expanded, setExpanded] = useState<Set<string>>(
-    () => new Set(categories.filter((c) => c.defaultOpen).map((c) => c.id)),
-  );
+  const [expanded, setExpanded] = useState<Set<string>>(() => {
+    if (persistExpansion) {
+      const validIds = new Set(categories.map((c) => c.id));
+      const fromUrl = readExpansionFromUrl(validIds);
+      if (fromUrl) return fromUrl;
+    }
+    return new Set(categories.filter((c) => c.defaultOpen).map((c) => c.id));
+  });
   const { isFeatureEnabled } = useOrganizationFeatures();
+
+  // --- Refs for jump-to-category scroll targets ---
+  const categoryRefs = useRef<Map<string, HTMLElement>>(new Map());
+  const setCategoryRef = useCallback((id: string, node: HTMLElement | null) => {
+    if (node) categoryRefs.current.set(id, node);
+    else categoryRefs.current.delete(id);
+  }, []);
 
   const searchEnabled = typeof searchPlaceholder === "string";
   const isSearching = searchEnabled && searchQuery.trim().length > 0;
@@ -115,6 +177,33 @@ export default function NavigationHub({
     });
   };
 
+  // --- Persist `expanded` -> URL whenever the user toggles (not during search,
+  // which never mutates `expanded`). ---
+  useEffect(() => {
+    if (!persistExpansion) return;
+    writeExpansionToUrl(expanded);
+  }, [expanded, persistExpansion]);
+
+  // --- Jump-list visibility + handler ---
+  const showJumpList =
+    !hideJumpList &&
+    !isSearching &&
+    (enabledCategories.length >= JUMP_LIST_MIN_CATEGORIES || totalItems >= JUMP_LIST_MIN_ITEMS);
+
+  const jumpToCategory = (id: string) => {
+    setExpanded((prev) => {
+      if (prev.has(id)) return prev;
+      const next = new Set(prev);
+      next.add(id);
+      return next;
+    });
+    const node = categoryRefs.current.get(id);
+    if (node) {
+      const behavior: ScrollBehavior = prefersReducedMotion() ? "auto" : "smooth";
+      node.scrollIntoView({ behavior, block: "start" });
+    }
+  };
+
   const gridClass =
     columns === 3
       ? "grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"
@@ -142,6 +231,28 @@ export default function NavigationHub({
 
       {beforeGrid}
 
+      {/* --- Jump-to-category anchor list (logic-only; minimal text content) --- */}
+      {showJumpList && (
+        <nav
+          aria-label="Jump to category"
+          data-testid="hub-jump-list"
+          className="mb-4 flex flex-wrap gap-2"
+        >
+          {enabledCategories.map((category) => (
+            <button
+              key={`jump-${category.id}`}
+              type="button"
+              onClick={() => jumpToCategory(category.id)}
+              aria-label={`Jump to ${category.title} (${category.items.length} ${pluralize(category.items.length, itemNoun)})`}
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-lsc-cream/60 dark:bg-earth-700 border border-lsc-border dark:border-earth-600 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10 hover:border-lsc-rose/40 hover:text-lsc-rose dark:hover:bg-lsc-rose/20 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose/50"
+            >
+              <span>{category.title}</span>
+              <span className="text-lsc-dark/60 dark:text-lsc-cream/60">{category.items.length}</span>
+            </button>
+          ))}
+        </nav>
+      )}
+
       <div>
         {searchEnabled && filteredCategories.length === 0 ? (
           <div className="text-center py-12">
@@ -164,6 +275,7 @@ export default function NavigationHub({
               return (
                 <div
                   key={category.id}
+                  ref={(node) => setCategoryRef(category.id, node)}
                   className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden"
                 >
                   <button

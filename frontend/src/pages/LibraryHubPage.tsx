@@ -83,6 +83,7 @@ export default function LibraryHubPage() {
       icon={<Heart className="w-7 h-7 text-lsc-rose" />}
       categories={LIBRARY_CATEGORIES}
       searchPlaceholder="Search library..."
+      persistExpansion
     />
   );
 }
