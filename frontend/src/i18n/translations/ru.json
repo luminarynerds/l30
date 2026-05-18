@@ -11686,5 +11686,12 @@
   "a11y": {
     "skipToContent": "Перейти к основному содержанию",
     "skipLinks": "Быстрые ссылки"
+  },
+  "loginPrompt": {
+    "title": "Sign in to join",
+    "description": "Create a free account or log in to join reading programs and track your progress.",
+    "logIn": "Log in",
+    "createAccount": "Create account",
+    "cancel": "Cancel"
   }
 }

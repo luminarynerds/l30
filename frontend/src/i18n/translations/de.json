@@ -11686,5 +11686,12 @@
   "a11y": {
     "skipToContent": "Zum Hauptinhalt springen",
     "skipLinks": "Sprunglinks"
+  },
+  "loginPrompt": {
+    "title": "Sign in to join",
+    "description": "Create a free account or log in to join reading programs and track your progress.",
+    "logIn": "Log in",
+    "createAccount": "Create account",
+    "cancel": "Cancel"
   }
 }

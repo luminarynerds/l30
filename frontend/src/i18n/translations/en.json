@@ -13624,5 +13624,12 @@
     "pageTitle": "Curated picks",
     "heading": "Curated picks",
     "intro": "Our newest curated picks from the staff."
+  },
+  "loginPrompt": {
+    "title": "Sign in to join",
+    "description": "Create a free account or log in to join reading programs and track your progress.",
+    "logIn": "Log in",
+    "createAccount": "Create account",
+    "cancel": "Cancel"
   }
 }

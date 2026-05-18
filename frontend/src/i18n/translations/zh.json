@@ -11683,5 +11683,12 @@
   "a11y": {
     "skipToContent": "跳至主要内容",
     "skipLinks": "跳转链接"
+  },
+  "loginPrompt": {
+    "title": "Sign in to join",
+    "description": "Create a free account or log in to join reading programs and track your progress.",
+    "logIn": "Log in",
+    "createAccount": "Create account",
+    "cancel": "Cancel"
   }
 }
