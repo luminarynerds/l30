@@ -59,7 +59,7 @@ export function QuickCheckoutSection({
         </div>
       </div>
       <div className="space-y-1.5 md:space-y-2 text-xs md:text-sm">
-        <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={selectedPatron.email}><Mail aria-hidden="true" className="w-4 h-4 flex-shrink-0" /><span className="truncate">{selectedPatron.email}</span></div>
+        <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={selectedPatron.email ?? selectedPatron.email_masked ?? undefined}><Mail aria-hidden="true" className="w-4 h-4 flex-shrink-0" /><span className="truncate">{selectedPatron.email ?? selectedPatron.email_masked ?? ""}</span></div>
         {selectedPatron.phone && <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70"><Phone aria-hidden="true" className="w-4 h-4 flex-shrink-0" />{selectedPatron.phone}</div>}
         {selectedPatron.library_card && <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70"><CreditCard aria-hidden="true" className="w-4 h-4 flex-shrink-0" /><span className="font-mono">{selectedPatron.library_card}</span></div>}
       </div>

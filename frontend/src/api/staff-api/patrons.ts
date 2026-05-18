@@ -14,7 +14,9 @@ export type PatronStatus = 'active' | 'suspended' | 'blocked' | 'deceased'
 
 export interface Patron {
   id: number
-  email: string
+  email: string | null
+  /** Masked email (e.g. j***@example.com) populated by the PII filter when the caller is below SENSITIVE clearance. */
+  email_masked?: string | null
   first_name: string
   last_name: string
   role: string

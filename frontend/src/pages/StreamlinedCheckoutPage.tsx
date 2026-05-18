@@ -159,7 +159,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
       setPatronInfo({
         id: patron.id,
         name: [patron.first_name, patron.last_name].filter(Boolean).join(' ') || 'Unknown Patron',
-        email: patron.email,
+        email: patron.email ?? "",
         checkoutCount: checkouts.length,
         fineBalance: totalUnpaidFines,
         cardExpiry: patron.card_expires_at || null
@@ -233,7 +233,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
       setPatronInfo({
         id: patron.id,
         name: [patron.first_name, patron.last_name].filter(Boolean).join(' ') || 'Unknown Patron',
-        email: patron.email,
+        email: patron.email ?? "",
         checkoutCount: checkouts.length,
         fineBalance: totalUnpaidFines,
         cardExpiry: patron.card_expires_at || null
@@ -628,7 +628,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
                         className="w-full text-left p-4 bg-earth-50 dark:bg-earth-700 border-2 border-lsc-border dark:border-earth-700 rounded-lg hover:border-accent-rose transition-colors disabled:opacity-50"
                       >
                         <p className="font-bold text-earth-800 dark:text-earth-100">{[patron.first_name, patron.last_name].filter(Boolean).join(' ') || 'Unknown Patron'}</p>
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{patron.email}</p>
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{patron.email ?? patron.email_masked ?? ""}</p>
                       </button>
                     ))}
                   </div>
