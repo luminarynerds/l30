@@ -114,7 +114,7 @@ async def list_book_clubs(
 
     return BookClubListResponse(
         total=total,
-        book_clubs=[BookClubResponse.model_validate(club) for club in clubs],
+        clubs=[BookClubResponse.model_validate(club) for club in clubs],
     )
 
 

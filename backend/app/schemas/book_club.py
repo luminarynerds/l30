@@ -67,7 +67,7 @@ class BookClubResponse(BaseModel):
 class BookClubListResponse(BaseModel):
     """Book club list response"""
     total: int
-    book_clubs: List[BookClubResponse]
+    clubs: List[BookClubResponse]
 
 
 # ======================== KIT SCHEMAS ========================
