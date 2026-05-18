@@ -180,3 +180,22 @@ async def test_jsonld_xss_safe_closing_script_tag(client, test_db):
     assert "</script>" not in m.group(1), "JSON-LD payload contains an unescaped </script>"
     # And the escape form must be present
     assert "<\\/script>" in m.group(1)
+
+
+@pytest.mark.asyncio
+async def test_missing_meeting_returns_404_with_noindex(client):
+    """Crawler hitting a non-existent meeting ID gets 404 + robots=noindex."""
+    resp = await client.get("/api/v1/seo/board/meetings/99999999")
+    assert resp.status_code == 404
+    assert 'name="robots" content="noindex,follow"' in resp.text
+    assert "Meeting not found" in resp.text
+
+
+@pytest.mark.asyncio
+async def test_missing_meeting_title_is_specific(client):
+    """The 404 page <title> should not be the generic site title."""
+    resp = await client.get("/api/v1/seo/board/meetings/99999999")
+    assert resp.status_code == 404
+    m = re.search(r"<title>([^<]+)</title>", resp.text)
+    assert m is not None
+    assert "Meeting not found" in m.group(1)
