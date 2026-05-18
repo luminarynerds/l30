@@ -5609,7 +5609,19 @@
     "readyBody": "Come to the library and ask any staff member. We'll show you around.",
     "comeInAndTry": "Come in and try it",
     "orExploreDigital": "Or explore our",
-    "allDigitalResources": "all digital resources"
+    "allDigitalResources": "all digital resources",
+    "heroSubtitle": "Runs on a server in our back room. Nothing leaves the building. Built by Stevie, our systems librarian, so Marlene can spend her thirty years of reader's advisory on the patrons who need it.",
+    "sensoryQuietEntry": "Looking for the calm version of this page? Switch to Sensory Quiet Mode.",
+    "trustStatsAriaLabel": "Trust statistics summary",
+    "plainSummaryHeading": "In plain language",
+    "plainSummaryBody": "These are free tools anyone with a library card can use. They help you find books, write a letter, or ask a quick question. They run on a server in our back room. Nothing you type leaves the building. We do not save your questions, and your session is wiped when you close the tab. Prefer to talk to a person? Call us or come in. Staff is always the first choice.",
+    "tryOneNowHeading": "Try one now",
+    "tryAskErnieTitle": "Ask Ernie",
+    "tryAskErnieScenario": "Hours, events, your account, quick reference. Ernie judges silently.",
+    "tryAskErnieCta": "Open Ernie",
+    "tryReadNextTitle": "What Should I Read Next?",
+    "tryReadNextScenario": "Tell us what you liked. We will suggest something off our own shelves.",
+    "tryReadNextCta": "Find a book"
   },
   "acquisitionFunds": {
     "failedToCreateFund": "Failed to create fund",
