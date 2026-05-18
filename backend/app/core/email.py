@@ -264,6 +264,22 @@ async def send_email(
             )
             sent_ok = response.status_code in (200, 201, 202)
 
+            # 2xx with an error body is a silent failure mode -- SendGrid
+            # returns {"errors": [...]} and some Resend variants embed
+            # a statusCode field. Without this check, callers think
+            # transactional email was delivered when it was not.
+            if sent_ok:
+                try:
+                    body = response.json()
+                except Exception:
+                    body = None
+                if isinstance(body, dict):
+                    if body.get('errors'):
+                        sent_ok = False
+                    elif isinstance(body.get('statusCode'), int) and body['statusCode'] >= 400:
+                        sent_ok = False
+
+
             if not sent_ok:
                 error_detail = ""
                 try:
