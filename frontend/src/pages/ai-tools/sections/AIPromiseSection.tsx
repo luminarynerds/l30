@@ -12,7 +12,7 @@ export default function AIPromiseSection(): React.ReactElement {
     {
       icon: Server,
       title: t('aITools.runsOnOurComputersTitle', 'Runs on our computers'),
-      body: t('aITools.runsOnOurComputersBody', 'All AI tools run on a server in our building. Your data never leaves our network.'),
+      body: t('aITools.runsOnOurComputersBody', 'The AI tools on this page run on Llama 3.2 via Ollama on a Dell PowerEdge R720 in our building. No prompt, no answer, no question leaves our network.'),
     },
     {
       icon: ShieldCheck,

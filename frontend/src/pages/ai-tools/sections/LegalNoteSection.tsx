@@ -14,7 +14,7 @@ export default function LegalNoteSection(): React.ReactElement {
       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
         {t(
           'aITools.legalNote',
-          'AI tools are statistical models, not experts. Content may not be copyrightable under current US guidance. All vendor integrations comply with COPPA and Terms of Service.',
+          'AI tools are statistical models, not experts. Content may not be copyrightable under current US guidance. The AI tools on this page run locally on library hardware, so no AI vendor terms apply; if that ever changes we will update this page.',
         )}{' '}
         <Link
           to="/ai/legal"

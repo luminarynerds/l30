@@ -23,7 +23,7 @@ export default function HardwareSection(): React.ReactElement {
       label: t('aITools.hardwareModel', 'Model'),
       value: t(
         'aITools.llamaViaOllamaOpenaiWhisper',
-        'Llama 3.2 via Ollama + OpenAI Whisper for meeting transcription - open source, runs locally',
+        'Llama 3.2 via Ollama. Open-weights, runs locally on the R720. No cloud API calls for any tool on this page.',
       ),
     },
     {
