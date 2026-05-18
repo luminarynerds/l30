@@ -68,10 +68,10 @@ export default function SafetyTransparencySection(): React.ReactElement {
       body: t('aITools.complexQuestionsGetRoutedTo', 'Complex questions get routed to staff'),
     },
     {
-      title: t('aITools.guardrailVendorTitle', 'Vendor compliance'),
+      title: t('aITools.guardrailVendorTitle', 'Age-appropriate by design'),
       body: t(
         'aITools.allToolsComplyWithVendor',
-        'All tools comply with vendor Terms of Service and age restrictions (COPPA, etc.) verified by staff for public programming',
+        'Age restrictions enforced (COPPA-aligned); staff review tools and prompts before they go live for public programming. No third-party AI vendor terms apply to the tools on this page because nothing leaves our network.',
       ),
     },
     {
