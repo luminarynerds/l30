@@ -80,7 +80,7 @@ describe.skip('BulkPatronOperations', () => {
 
       mockPatrons.forEach((patron) => {
         expect(screen.getByText(`${patron.first_name} ${patron.last_name}`)).toBeInTheDocument()
-        expect(screen.getByText(patron.email)).toBeInTheDocument()
+        expect(screen.getByText(patron.email!)).toBeInTheDocument()
       })
     })
 

@@ -236,6 +236,11 @@ def filter_patron_data(
     filtered: dict[str, Any] = {}
     fields_redacted: list[str] = []
 
+    # Keys that the maskable branch will populate (e.g. ``email_masked``).
+    # In the in-clearance branch below, never overwrite a value the filter
+    # already wrote when iterating a sibling input key (e.g. ``email``).
+    masked_output_keys = {out for (_, out) in _MASKABLE_FIELDS.values()}
+
     for key, value in patron_dict.items():
         sensitivity = FIELD_SENSITIVITY.get(key)
 
@@ -245,7 +250,10 @@ def filter_patron_data(
             continue
 
         if sensitivity <= max_vis:
-            # User is allowed to see this field
+            # User is allowed to see this field, but don't clobber a masked
+            # value that the maskable branch already produced for a sibling.
+            if key in masked_output_keys and key in filtered:
+                continue
             filtered[key] = value
             continue
 
@@ -257,7 +265,12 @@ def filter_patron_data(
             filtered[output_key] = mask_field(value, mask_type)
             # Don't include the raw field
         else:
-            filtered[key] = REDACTED
+            # Set to None (not "[REDACTED]" sentinel) so typed Pydantic
+            # response models -- e.g. date_of_birth: date | None -- don't
+            # 500 at response serialization. The redaction signal is
+            # preserved via the fields_redacted accumulator returned by
+            # filter_report_response.
+            filtered[key] = None
 
     # Inject last-4 of card when the full card was masked/redacted
     for card_key in ("patron_library_card", "library_card"):

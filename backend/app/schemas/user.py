@@ -124,7 +124,8 @@ class LoginRequest(BaseModel):
 
 class UserResponse(BaseModel):
     id: int
-    email: TestableEmail  # Use TestableEmail instead of EmailStr to allow .test domains
+    email: TestableEmail | None = None  # may be redacted by PII filter for low-clearance roles
+    email_masked: str | None = None  # populated by PII filter when raw email is above the caller's clearance
     first_name: str
     last_name: str
     role: UserRole
