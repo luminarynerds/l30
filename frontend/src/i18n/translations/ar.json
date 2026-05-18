@@ -2424,6 +2424,16 @@
       "spotsLeft": "متبقي {count} مقعد",
       "title": "ما يحدث هذا الأسبوع",
       "viewAll": "عرض كل الفعاليات"
+    },
+    "today": {
+      "title": "اليوم في المكتبة",
+      "openUntil": "مفتوحة حتى {{time}}",
+      "opensAt": "تفتح في {{time}}",
+      "closedToday": "مغلقة اليوم",
+      "computersFree": "{{count}} حاسوب متاح",
+      "computersAllBusy": "جميع الحواسيب مشغولة",
+      "eventAt": "{{title}} في {{time}}",
+      "walkInPlaceholder": "مساعدة تقنية بدون موعد بعد الظهر"
     }
   },
   "getStarted": {

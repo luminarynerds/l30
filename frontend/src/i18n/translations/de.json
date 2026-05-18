@@ -2424,6 +2424,16 @@
       "spotsLeft": "Noch {count} Plätze",
       "title": "Was diese Woche los ist",
       "viewAll": "Alle Veranstaltungen ansehen"
+    },
+    "today": {
+      "title": "Heute in der Bibliothek",
+      "openUntil": "Geöffnet bis {{time}}",
+      "opensAt": "Öffnet um {{time}}",
+      "closedToday": "Heute geschlossen",
+      "computersFree": "{{count}} Computer frei",
+      "computersAllBusy": "Alle Computer belegt",
+      "eventAt": "{{title}} um {{time}}",
+      "walkInPlaceholder": "Technik-Hilfe ohne Anmeldung am Nachmittag"
     }
   },
   "getStarted": {

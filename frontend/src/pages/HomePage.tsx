@@ -17,6 +17,7 @@ import { ArrowRight, Heart } from 'lucide-react'
 
 import HeroSection from '../components/HeroSection'
 import LibraryPulse from '@/components/LibraryPulse'
+import TodayStrip from '@/components/home/TodayStrip'
 import SectionDivider from '@/components/SectionDivider'
 import Skeleton from '@/components/Skeleton'
 
@@ -186,6 +187,12 @@ export default function HomePage(): React.ReactElement {
         />
       )}
       <HeroSection onSearch={(q) => navigate(`/catalog?q=${encodeURIComponent(q)}`)} />
+
+      <TodayStrip
+        openStatus={openStatus ?? null}
+        events={eventsData?.data ?? null}
+        todayHoursLabel={todayHoursLabel}
+      />
 
       <section
         aria-label={t('home.aria.shelvesSection', 'Curated reading and recommendations')}

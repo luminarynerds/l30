@@ -2424,6 +2424,16 @@
       "spotsLeft": "Осталось мест: {count}",
       "title": "Что происходит на этой неделе",
       "viewAll": "Все мероприятия"
+    },
+    "today": {
+      "title": "Сегодня в библиотеке",
+      "openUntil": "Открыта до {{time}}",
+      "opensAt": "Откроется в {{time}}",
+      "closedToday": "Сегодня закрыта",
+      "computersFree": "{{count}} компьютеров свободно",
+      "computersAllBusy": "Все компьютеры заняты",
+      "eventAt": "{{title}} в {{time}}",
+      "walkInPlaceholder": "Помощь с техникой без записи после обеда"
     }
   },
   "getStarted": {

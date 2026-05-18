@@ -2485,6 +2485,16 @@
       "addressLabel": "Adresse",
       "phoneLabel": "Téléphone",
       "hoursToday": "Horaires d'aujourd'hui : {range}"
+    },
+    "today": {
+      "title": "Aujourd'hui à la bibliothèque",
+      "openUntil": "Ouvert jusqu'à {{time}}",
+      "opensAt": "Ouvre à {{time}}",
+      "closedToday": "Fermée aujourd'hui",
+      "computersFree": "{{count}} ordinateurs disponibles",
+      "computersAllBusy": "Tous les ordinateurs sont occupés",
+      "eventAt": "{{title}} à {{time}}",
+      "walkInPlaceholder": "Aide informatique sans rendez-vous cet après-midi"
     }
   },
   "getStarted": {
