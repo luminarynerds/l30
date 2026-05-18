@@ -13,11 +13,15 @@ import {
   AlertTriangle,
   Activity,
   UserX,
+  CalendarClock,
 } from "lucide-react"
 import { PatronStatistics } from "../../../api/api"
+import type { CardStatusFilter } from "@/api/staff-api/patrons"
 import { useTranslation } from '@/i18n'
 
 type AlertFilter = "none" | "overdue" | "fines" | "inactive"
+
+export type ExpiringCardBand = Extract<CardStatusFilter, 'expiring_30d' | 'expiring_90d' | 'expired'>
 
 interface PatronStatisticsDashboardProps {
   statistics: PatronStatistics | null
@@ -27,6 +31,7 @@ interface PatronStatisticsDashboardProps {
   activeAlertFilter: AlertFilter
   onAlertFilterChange: (filter: AlertFilter) => void
   onAlertClick: (filter: AlertFilter) => void
+  onExpiringCardsClick?: (band: ExpiringCardBand) => void
   formatDate: (date: string) => string
 }
 
@@ -38,6 +43,7 @@ export function PatronStatisticsDashboard({
   activeAlertFilter,
   onAlertFilterChange,
   onAlertClick,
+  onExpiringCardsClick,
   formatDate,
 }: PatronStatisticsDashboardProps) {
   const { t } = useTranslation()
@@ -226,6 +232,87 @@ export function PatronStatisticsDashboard({
                   </div>
                 </div>
               </div>
+
+              {/* Expiring / Lapsed Cards Tile */}
+              {statistics.expiring_cards_counts && (
+                statistics.expiring_cards_counts.expiring_within_30d > 0 ||
+                statistics.expiring_cards_counts.expiring_within_90d > 0 ||
+                statistics.expiring_cards_counts.expired > 0
+              ) && (
+                <div className="border-t border-lsc-border dark:border-earth-700 pt-4">
+                  <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
+                    <CalendarClock className="w-4 h-4 text-status-info-500 dark:text-status-info-400" />
+                    {t('components.staff.patronStatisticsDashboard.expiringCardsTitle')}
+                    <span className="text-xs font-normal text-lsc-dark/70 dark:text-lsc-cream/70">
+                      {t('components.staff.patronStatisticsDashboard.expiringCardsNestedNote')}
+                    </span>
+                  </h3>
+                  <div
+                    className="grid grid-cols-1 md:grid-cols-3 gap-4"
+                    data-testid="expiring-cards-tile"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => onExpiringCardsClick?.("expiring_30d")}
+                      disabled={!onExpiringCardsClick}
+                      className="text-left p-4 rounded-xl border-2 border-transparent bg-status-warning-50/50 dark:bg-status-warning-900/10 hover:border-status-warning-300 dark:hover:border-status-warning-700 transition-all disabled:cursor-default"
+                      data-testid="expiring-cards-tile-30d"
+                    >
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="font-medium text-status-warning-700 dark:text-status-warning-400">
+                          {t('components.staff.patronStatisticsDashboard.expiringWithin30d')}
+                        </span>
+                        <span className="px-2 py-0.5 text-sm font-bold bg-status-warning-100 dark:bg-status-warning-900/40 text-status-warning-700 dark:text-status-warning-400 rounded-full">
+                          {statistics.expiring_cards_counts.expiring_within_30d}
+                        </span>
+                      </div>
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+                        {t('components.staff.patronStatisticsDashboard.expiringClickHint')}
+                      </p>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => onExpiringCardsClick?.("expiring_90d")}
+                      disabled={!onExpiringCardsClick}
+                      className="text-left p-4 rounded-xl border-2 border-transparent bg-status-info-50/50 dark:bg-status-info-900/10 hover:border-status-info-300 dark:hover:border-status-info-700 transition-all disabled:cursor-default"
+                      data-testid="expiring-cards-tile-90d"
+                    >
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="font-medium text-status-info-700 dark:text-status-info-400">
+                          {t('components.staff.patronStatisticsDashboard.expiringWithin90d')}
+                        </span>
+                        <span className="px-2 py-0.5 text-sm font-bold bg-status-info-100 dark:bg-status-info-900/40 text-status-info-700 dark:text-status-info-400 rounded-full">
+                          {statistics.expiring_cards_counts.expiring_within_90d}
+                        </span>
+                      </div>
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+                        {t('components.staff.patronStatisticsDashboard.expiringClickHint')}
+                      </p>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => onExpiringCardsClick?.("expired")}
+                      disabled={!onExpiringCardsClick}
+                      className="text-left p-4 rounded-xl border-2 border-transparent bg-status-danger-50/50 dark:bg-status-danger-900/10 hover:border-status-danger-300 dark:hover:border-status-danger-700 transition-all disabled:cursor-default"
+                      data-testid="expiring-cards-tile-expired"
+                    >
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="font-medium text-status-danger-700 dark:text-status-danger-400">
+                          {t('components.staff.patronStatisticsDashboard.expiredCards')}
+                        </span>
+                        <span className="px-2 py-0.5 text-sm font-bold bg-status-danger-100 dark:bg-status-danger-900/40 text-status-danger-700 dark:text-status-danger-400 rounded-full">
+                          {statistics.expiring_cards_counts.expired}
+                        </span>
+                      </div>
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+                        {t('components.staff.patronStatisticsDashboard.expiringClickHint')}
+                      </p>
+                    </button>
+                  </div>
+                </div>
+              )}
 
               {/* At-Risk Alerts Panel */}
               {(statistics.at_risk_counts.patrons_with_many_overdue > 0 ||

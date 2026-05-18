@@ -9443,7 +9443,13 @@
       "patronStatisticsDashboard": {
         "clickToFilterList": "Click to filter list",
         "clickToFilterList2": "Click to filter list",
-        "clickToFilterList3": "Click to filter list"
+        "clickToFilterList3": "Click to filter list",
+        "expiringCardsTitle": "Expiring & Lapsed Cards",
+        "expiringCardsNestedNote": "(bands are nested: 90d includes 30d)",
+        "expiringWithin30d": "Expiring within 30 days",
+        "expiringWithin90d": "Expiring within 90 days",
+        "expiredCards": "Already expired",
+        "expiringClickHint": "Click to filter list"
       },
       "waiveFine": {
         "pleaseProvideAReasonFor": "Please provide a reason for waiving the fine",
