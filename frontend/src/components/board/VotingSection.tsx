@@ -18,23 +18,30 @@ import VotingForm from './VotingForm'
 import VotingDetailModal from './VotingDetailModal'
 import api from '../../api/api'
 import { useTranslation} from '@/i18n'
+import type { components } from '@/api/generated/schema'
 
-// Synced from backend BoardVote model 2026-05-17
-export interface VoteItem {
-  id: number
-  title: string
-  description?: string
+// Backend-sourced base type (generated from BoardVoteResponse Pydantic schema).
+// Refresh with `npm run codegen` after backend schema changes.
+type BoardVoteResponse = components['schemas']['BoardVoteResponse']
+
+// VoteItem is a UI view-model. Backend fields (id/title/description/vote_type/
+// opens_at/closes_at/quorum_required) are tightened to the generated type;
+// the remaining fields are derived in the component (tally counts, user_vote,
+// created_date alias, due_date) and stay hand-written.
+//
+// `status` is narrowed to the three values this component handles. Backend
+// BoardVoteResponse types it as `string`; if backend adds a new state, tsc
+// won't catch it here — that's deliberate, the component only renders these.
+export interface VoteItem
+  extends Omit<BoardVoteResponse, 'status'> {
   status: 'open' | 'closed' | 'pending'
+  // Derived/UI-only fields
   created_date: string
   due_date?: string
   votes_for?: number
   votes_against?: number
   votes_abstain?: number
   user_vote?: 'FOR' | 'AGAINST' | 'ABSTAIN' | null
-  vote_type?: 'simple_majority' | 'two_thirds' | 'unanimous'
-  opens_at?: string
-  closes_at?: string
-  quorum_required?: number
 }
 
 interface VotingSectionProps {
