@@ -209,7 +209,7 @@ class PolicyOverride(TimestampMixin, Base):
     # Financial impact (if applicable)
     financial_impact = Column(Float, nullable=True)
 
-    # Timestamps, server_default=func.now(), nullable=False)
+    # Timestamps provided by TimestampMixin
 
     # Relationships
     staff = relationship("User", foreign_keys=[staff_id])
@@ -226,7 +226,7 @@ class PolicyOverride(TimestampMixin, Base):
 # Committee Management
 # ============================================================================
 
-class StaffCommittee(Base):
+class StaffCommittee(TimestampMixin, Base):
     """
     Library committees that staff may voluntarily join.
 
@@ -258,7 +258,7 @@ class StaffCommittee(Base):
     focus_areas = Column(JSONB, default=list)  # Array of focus area strings
     expected_outcomes = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now(), nullable=False)
+    # Timestamps provided by TimestampMixin
 
     # Relationships
     proposed_by = relationship("User", foreign_keys=[proposed_by_id])
@@ -271,7 +271,7 @@ class StaffCommittee(Base):
     )
 
 
-class StaffCommitteeMember(Base):
+class StaffCommitteeMember(TimestampMixin, Base):
     """
     Tracks voluntary committee membership.
 
@@ -301,7 +301,7 @@ class StaffCommitteeMember(Base):
     # Contributions
     contributions_summary = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now(), nullable=False)
+    # Timestamps provided by TimestampMixin
 
     # Relationships
     committee = relationship("StaffCommittee", back_populates="members")
@@ -317,7 +317,7 @@ class StaffCommitteeMember(Base):
 # Project Leadership
 # ============================================================================
 
-class StaffProject(Base):
+class StaffProject(TimestampMixin, Base):
     """
     Staff-led project proposals and tracking.
 
@@ -369,7 +369,7 @@ class StaffProject(Base):
     # Tags for categorization
     tags = Column(JSONB, default=list)
 
-    # Timestamps, server_default=func.now(), nullable=False)
+    # Timestamps provided by TimestampMixin
 
     # Relationships
     lead = relationship("User", foreign_keys=[lead_id])
@@ -386,7 +386,7 @@ class StaffProject(Base):
 # Policy Feedback & Voice
 # ============================================================================
 
-class PolicyFeedback(Base):
+class PolicyFeedback(TimestampMixin, Base):
     """
     Staff voice in policy changes.
 
@@ -431,7 +431,7 @@ class PolicyFeedback(Base):
     led_to_change = Column(Boolean, default=False)
     change_description = Column(Text, nullable=True)
 
-    # Timestamps, server_default=func.now(), nullable=False)
+    # Timestamps provided by TimestampMixin
 
     # Relationships
     submitted_by = relationship("User", foreign_keys=[submitted_by_id])
@@ -448,7 +448,7 @@ class PolicyFeedback(Base):
 # Expertise Recognition
 # ============================================================================
 
-class StaffExpertise(Base):
+class StaffExpertise(TimestampMixin, Base):
     """
     Staff expertise registry.
 
@@ -481,7 +481,7 @@ class StaffExpertise(Base):
     # Visibility
     is_public = Column(Boolean, default=True)  # Visible in staff directory
 
-    # Timestamps, server_default=func.now(), nullable=False)
+    # Timestamps provided by TimestampMixin
 
     # Relationships
     staff = relationship("User", foreign_keys=[staff_id])
@@ -494,7 +494,7 @@ class StaffExpertise(Base):
     )
 
 
-class ExpertiseRecognition(Base):
+class ExpertiseRecognition(TimestampMixin, Base):
     """
     Peer and organizational recognition of staff expertise.
 
@@ -528,7 +528,7 @@ class ExpertiseRecognition(Base):
     event_date = Column(DateTime(timezone=True), nullable=True)
     external_url = Column(String(500), nullable=True)  # Link to publication, presentation, etc.
 
-    # Timestamps, server_default=func.now(), nullable=False)
+    # Timestamps provided by TimestampMixin
 
     # Relationships
     staff = relationship("User", foreign_keys=[staff_id])
@@ -545,7 +545,7 @@ class ExpertiseRecognition(Base):
 # Professional Development Choice
 # ============================================================================
 
-class ProfessionalDevelopmentPlan(Base):
+class ProfessionalDevelopmentPlan(TimestampMixin, Base):
     """
     Staff-created professional development plan.
 
@@ -576,7 +576,7 @@ class ProfessionalDevelopmentPlan(Base):
     last_review_date = Column(DateTime(timezone=True), nullable=True)
     review_notes = Column(Text, nullable=True)  # Staff's own notes from review
 
-    # Timestamps, server_default=func.now(), nullable=False)
+    # Timestamps provided by TimestampMixin
 
     # Relationships
     staff = relationship("User", foreign_keys=[staff_id])
@@ -590,7 +590,7 @@ class ProfessionalDevelopmentPlan(Base):
     )
 
 
-class ProfessionalDevelopmentActivity(Base):
+class ProfessionalDevelopmentActivity(TimestampMixin, Base):
     """
     Individual professional development activities.
 
@@ -633,7 +633,7 @@ class ProfessionalDevelopmentActivity(Base):
     external_url = Column(String(500), nullable=True)
     certificate_earned = Column(Boolean, default=False)
 
-    # Timestamps, server_default=func.now(), nullable=False)
+    # Timestamps provided by TimestampMixin
 
     # Relationships
     plan = relationship("ProfessionalDevelopmentPlan", back_populates="activities")

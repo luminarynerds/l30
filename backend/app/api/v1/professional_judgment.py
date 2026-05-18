@@ -32,7 +32,7 @@ from ...models.professional_judgment import (
     StaffExpertise,
     StaffProject,
 )
-from ...models.user import User
+from ...models.user import User, UserRole
 from ...schemas.professional_judgment import (
     CommitteeCreate,
     CommitteeMemberCreate,
@@ -72,6 +72,25 @@ from .dependencies import require_staff
 router = APIRouter(prefix="/professional-judgment", tags=["professional-judgment"])
 
 
+_ADMIN_ROLES = {UserRole.SUPER_ADMIN, UserRole.ADMIN}
+
+
+def _require_org_id(user: User) -> int:
+    """Return the user's organization_id or raise 400.
+
+    Replaces the prior silent fallback to org 1, which leaked records across
+    tenants when the attribute was missing.
+    """
+    org_id = getattr(user, "organization_id", None)
+    if org_id is None:
+        raise HTTPException(status_code=400, detail="User has no organization")
+    return org_id
+
+
+def _is_admin(user: User) -> bool:
+    return getattr(user, "role", None) in _ADMIN_ROLES
+
+
 # ============================================================================
 # Policy Override Endpoints
 # ============================================================================
@@ -90,7 +109,7 @@ async def create_policy_override(
     standard policy by providing a clear rationale.
     """
     override = PolicyOverride(
-        organization_id=getattr(current_user, "organization_id", 1),
+        organization_id=_require_org_id(current_user),
         staff_id=current_user.id,
         policy_area=data.policy_area,
         standard_policy=data.standard_policy,
@@ -141,8 +160,15 @@ async def update_policy_override(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff),
 ):
-    """Update a policy override (outcome, review, status)."""
+    """Update a policy override (outcome, review, status).
+
+    Only the original author or an admin may edit. A policy override is a
+    record of the staff member's own reasoning; peers must not rewrite it.
+    """
     override = await get_or_404(db, PolicyOverride, override_id, "Override not found")
+
+    if override.staff_id != current_user.id and not _is_admin(current_user):
+        raise HTTPException(status_code=403, detail="Only the author or an admin may edit this override")
 
     update_data = data.model_dump(exclude_unset=True)
     if "review_notes" in update_data:
@@ -174,7 +200,7 @@ async def create_committee(
     and expected outcomes.
     """
     committee = Committee(
-        organization_id=getattr(current_user, "organization_id", 1),
+        organization_id=_require_org_id(current_user),
         name=data.name,
         purpose=data.purpose,
         meeting_frequency=data.meeting_frequency,
@@ -329,7 +355,7 @@ async def propose_project(
     Any staff member can propose a project aligned with library goals.
     """
     project = StaffProject(
-        organization_id=getattr(current_user, "organization_id", 1),
+        organization_id=_require_org_id(current_user),
         title=data.title,
         description=data.description,
         expected_impact=data.expected_impact,
@@ -440,7 +466,7 @@ async def submit_policy_feedback(
     concerns. Anonymous submission is supported.
     """
     feedback = PolicyFeedback(
-        organization_id=getattr(current_user, "organization_id", 1),
+        organization_id=_require_org_id(current_user),
         submitted_by_id=None if data.is_anonymous else current_user.id,
         is_anonymous=data.is_anonymous,
         policy_name=data.policy_name,
@@ -532,7 +558,7 @@ async def register_expertise(
     """
     expertise = StaffExpertise(
         staff_id=current_user.id,
-        organization_id=getattr(current_user, "organization_id", 1),
+        organization_id=_require_org_id(current_user),
         domain=data.domain,
         description=data.description,
         level=data.level,
@@ -624,7 +650,7 @@ async def recognize_expertise(
     publications, and mentorship can all be formally recognized.
     """
     recognition = ExpertiseRecognition(
-        organization_id=getattr(current_user, "organization_id", 1),
+        organization_id=_require_org_id(current_user),
         staff_id=data.staff_id,
         recognition_type=data.recognition_type,
         title=data.title,
@@ -675,7 +701,7 @@ async def create_development_plan(
     """
     plan = ProfessionalDevelopmentPlan(
         staff_id=current_user.id,
-        organization_id=getattr(current_user, "organization_id", 1),
+        organization_id=_require_org_id(current_user),
         title=data.title,
         career_goals=data.career_goals,
         focus_areas=data.focus_areas,
