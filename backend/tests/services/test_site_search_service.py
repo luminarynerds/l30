@@ -278,7 +278,7 @@ class TestSearchAnnouncements:
         r = results[0]
         assert r.id == "announcement:5"
         assert r.entity_type == "announcement"
-        assert r.url == "/announcements"
+        assert r.url == "/announcements#announcement-5"
         assert r.source == "announcements"
 
 
