@@ -4,7 +4,7 @@
  */
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { BookOpen, Plus, Edit2, Trash2, Loader2, Users, TrendingUp, AlertCircle, X } from 'lucide-react'
+import { BookOpen, Plus, Edit2, Trash2, Loader2, Users, TrendingUp, AlertCircle, X, List } from 'lucide-react'
 import {
   getReadingPrograms,
   createReadingProgram,
@@ -21,6 +21,8 @@ import toast from 'react-hot-toast'
 import { useTranslation} from '@/i18n'
 import { parseDate } from '@/utils/format-utils'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
+import AdminProgramBooklistManager from '@/components/programs/AdminProgramBooklistManager'
+import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
 
 export default function AdminReadingProgramsPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -30,6 +32,9 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
   const [showForm, setShowForm] = useState(false)
   const [editingProgram, setEditingProgram] = useState<ReadingProgram | null>(null)
   const [deleteConfirm, setDeleteConfirm] = useState<number | null>(null)
+  const [booklistManagerProgram, setBooklistManagerProgram] = useState<ReadingProgram | null>(null)
+  const { isFeatureEnabled } = useOrganizationFeatures()
+  const booklistEnabled = isFeatureEnabled('reading_programs_booklist_enabled')
 
 // Auth check moved below hooks (React rules of hooks)
 
@@ -187,6 +192,7 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
                     setShowForm(true)
                   }}
                   onDelete={setDeleteConfirm}
+                  onManageBooklist={booklistEnabled ? setBooklistManagerProgram : undefined}
                 />
               </div>
             )}
@@ -206,10 +212,19 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
                     setDeleteConfirm(null)
                   }}
                   onDelete={setDeleteConfirm}
+                  onManageBooklist={booklistEnabled ? setBooklistManagerProgram : undefined}
                 />
               </div>
             )}
           </>
+        )}
+
+        {booklistManagerProgram && (
+          <AdminProgramBooklistManager
+            programId={booklistManagerProgram.id}
+            programName={booklistManagerProgram.name}
+            onClose={() => setBooklistManagerProgram(null)}
+          />
         )}
 
         {/* Delete confirmation */}
@@ -286,10 +301,12 @@ function ProgramsTable({
   programs,
   onEdit,
   onDelete,
+  onManageBooklist,
 }: {
   programs: ReadingProgram[]
   onEdit: (program: ReadingProgram) => void
   onDelete: (id: number) => void
+  onManageBooklist?: (program: ReadingProgram) => void
 }): React.ReactElement {
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl overflow-hidden border border-lsc-border dark:border-earth-700">
@@ -347,6 +364,15 @@ function ProgramsTable({
                 </td>
                 <td className="px-6 py-4 text-right">
                   <div className="flex items-center justify-end gap-2">
+                    {onManageBooklist && (
+                      <button
+                        onClick={() => onManageBooklist(program)}
+                        className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 rounded-lg transition-colors"
+                        aria-label={`Manage booklist for ${program.name}`}
+                      >
+                        <List className="w-4 h-4" />
+                      </button>
+                    )}
                     <button
                       onClick={() => onEdit(program)}
                       className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 rounded-lg transition-colors"

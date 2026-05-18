@@ -1450,3 +1450,46 @@ class LeaderboardHistory(Base):
         Index("ix_leaderboard_history_user_date", "user_id", "snapshot_date"),
         Index("ix_leaderboard_history_leaderboard_date", "leaderboard_id", "snapshot_date"),
     )
+
+
+# ============================================================================
+# Program Booklist (Recommended Reads per Program)
+# ============================================================================
+
+
+class ProgramBooklistItem(Base):
+    """A curated catalog item attached to a reading program."""
+
+    __tablename__ = "program_booklist"
+
+    id = Column(Integer, primary_key=True, index=True)
+    program_id = Column(
+        Integer,
+        ForeignKey("reading_programs.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    catalog_item_id = Column(
+        Integer,
+        ForeignKey("catalog_items.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    display_order = Column(Integer, nullable=False, default=0)
+    note = Column(String(500), nullable=True)
+    added_by_user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    added_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+    program = relationship("ReadingProgram", lazy="raise")
+    catalog_item = relationship("CatalogItem", lazy="raise")
+    added_by = relationship("User", lazy="raise")
+
+    __table_args__ = (
+        UniqueConstraint(
+            "program_id", "catalog_item_id", name="uq_program_booklist_item"
+        ),
+    )
