@@ -208,19 +208,21 @@ async def get_public_meetings(
 
 @router.get("/calendar.ics")
 async def meetings_ical_feed(db: AsyncSession = Depends(get_db)):
-    """iCal feed of upcoming board meetings (next 6 months)."""
-    from datetime import timedelta
+    """iCal feed of board meetings (all non-cancelled, past and future).
+
+    Subscribers (trustees, public, open-meetings retention) expect the full
+    record, not a rolling window.
+    """
     from fastapi.responses import Response
+    from ....core.config import get_settings
 
     now = datetime.now(timezone.utc)
-    six_months = now + timedelta(days=180)
+    base = (getattr(get_settings(), "frontend_url", None) or "https://l30.org").rstrip("/")
 
     query = (
         select(BoardMeeting)
         .where(
             or_(BoardMeeting.is_cancelled == False, BoardMeeting.is_cancelled.is_(None)),
-            BoardMeeting.scheduled_date >= now,
-            BoardMeeting.scheduled_date <= six_months,
         )
         .order_by(BoardMeeting.scheduled_date)
     )
@@ -262,7 +264,7 @@ async def meetings_ical_feed(db: AsyncSession = Depends(get_db)):
             lines.append(f"LOCATION:{escape_ical(m.location)}")
         if m.description:
             lines.append(f"DESCRIPTION:{escape_ical(m.description)}")
-        lines.append(f"URL:/board/meetings/{m.id}")
+        lines.append(f"URL:{base}/board/meetings/{m.id}")
         lines.append("END:VEVENT")
 
     lines.append("END:VCALENDAR")
@@ -273,22 +275,20 @@ async def meetings_ical_feed(db: AsyncSession = Depends(get_db)):
 
 @router.get("/feed.xml")
 async def meetings_rss_feed(db: AsyncSession = Depends(get_db)):
-    """RSS feed of board meetings (last 3 months + next 3 months)."""
-    from datetime import timedelta
+    """RSS feed of board meetings (50 most-recent non-cancelled, by scheduled date)."""
     from fastapi.responses import Response
+    from ....core.config import get_settings
 
     now = datetime.now(timezone.utc)
-    three_months_ago = now - timedelta(days=90)
-    three_months_ahead = now + timedelta(days=90)
+    base = (getattr(get_settings(), "frontend_url", None) or "https://l30.org").rstrip("/")
 
     query = (
         select(BoardMeeting)
         .where(
             or_(BoardMeeting.is_cancelled == False, BoardMeeting.is_cancelled.is_(None)),
-            BoardMeeting.scheduled_date >= three_months_ago,
-            BoardMeeting.scheduled_date <= three_months_ahead,
         )
         .order_by(BoardMeeting.scheduled_date.desc())
+        .limit(50)
     )
     result = await db.execute(query)
     meetings = result.scalars().all()
@@ -311,7 +311,7 @@ async def meetings_rss_feed(db: AsyncSession = Depends(get_db)):
         items_xml += (
             "    <item>\n"
             f"      <title>{escape_xml(m.title)}</title>\n"
-            f"      <link>/board/meetings/{m.id}</link>\n"
+            f"      <link>{base}/board/meetings/{m.id}</link>\n"
             f'      <guid isPermaLink="false">meeting-{m.id}</guid>\n'
             f"      <pubDate>{rfc822(m.scheduled_date)}</pubDate>\n"
             f"      <description>{desc}</description>\n"
@@ -323,7 +323,7 @@ async def meetings_rss_feed(db: AsyncSession = Depends(get_db)):
         '<rss version="2.0">\n'
         "  <channel>\n"
         "    <title>L30 Board Meetings</title>\n"
-        "    <link>/board/meetings</link>\n"
+        f"    <link>{base}/board/meetings</link>\n"
         "    <description>Board meeting schedule for the l/30 Community Library</description>\n"
         f"    <lastBuildDate>{rfc822(now)}</lastBuildDate>\n"
         f"{items_xml}"
