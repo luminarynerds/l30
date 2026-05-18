@@ -4919,7 +4919,13 @@
     "noRationaleOnFile": "No acquisition rationale on file for this item.",
     "challengeAnticipationLabel": "Anticipated this challenge category?",
     "anticipatedYes": "Yes -- {{reason}} was anticipated and documented at acquisition.",
-    "notAnticipated": "Not anticipated -- {{reason}} was not in the documented challenge categories."
+    "notAnticipated": "Not anticipated -- {{reason}} was not in the documented challenge categories.",
+    "similar": {
+      "title": "Similar past rationales",
+      "searching": "Searching past rationales...",
+      "empty": "No similar rationales yet -- this looks like a new collecting direction.",
+      "primaryUseCase": "Primary use: {{slug}}"
+    }
   },
   "banReports": {
     "noRationale": "No rationale on file",

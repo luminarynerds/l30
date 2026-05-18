@@ -378,6 +378,13 @@ class Settings(BaseSettings):
     demo_public: bool = Field(default=False, alias="DEMO_PUBLIC")
     update_check: bool = Field(default=True, alias="UPDATE_CHECK")
 
+    # ============ librarian-agent KB service ============
+    # When base_url is empty, all emit/search calls are silently skipped
+    # (dev/test default). API key header is omitted when api_key is empty.
+    librarian_agent_base_url: str = Field(default="", alias="LIBRARIAN_AGENT_BASE_URL")
+    librarian_agent_library_slug: str = Field(default="l30", alias="LIBRARIAN_AGENT_LIBRARY_SLUG")
+    librarian_agent_api_key: str = Field(default="", alias="LIBRARIAN_AGENT_API_KEY")
+
     class Config:
         env_file = (".env", "/secrets/.env.generated")
         extra = "ignore"

@@ -9,12 +9,16 @@ wildcard ``/catalog-items/{id}`` pattern, this router must be included
 *before* it in registry.py to avoid path shadowing.
 """
 
-from fastapi import APIRouter, Depends, HTTPException, status
+import logging
+
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from ....core.config import get_settings
 from ....core.database import get_db
-from ....models.acquisition_rationale import BehaviorTag
+from ....models.acquisition_rationale import AcquisitionRationale, BehaviorTag
+from ....models.catalog import CatalogItem
 from ....models.user import User
 from ....schemas.acquisition_rationale import (
     AcquisitionRationaleCreate,
@@ -23,10 +27,44 @@ from ....schemas.acquisition_rationale import (
     BehaviorTagRead,
 )
 from ....services.acquisition_rationale_service import RationaleService
+from ....services.librarian_agent_client import LibrarianAgentClient
 from ....services.signal_link_service import SignalLinkService
 from ..dependencies import require_staff
 
+logger = logging.getLogger(__name__)
+
 router = APIRouter(prefix="/staff", tags=["acquisition-rationale"])
+
+
+async def _emit_rationale_to_kb(
+    db: AsyncSession,
+    catalog_item_id: int,
+    rat: AcquisitionRationale,
+) -> None:
+    """Best-effort: emit a saved rationale to librarian-agent as an AKU.
+
+    Called AFTER db.commit() so the user's save is durable regardless of KB
+    availability. Catches all exceptions to ensure save-path responses are not
+    affected by KB outages (network error, HTTPException from settings access,
+    db.get failure, etc.).
+
+    Re-fetches CatalogItem fresh rather than accepting it as a param so the
+    emit payload reflects the latest title even if the item was renamed in a
+    concurrent transaction between the route handler's earlier fetch and this
+    call. The extra DB round-trip is negligible compared to the network call.
+    """
+    try:
+        catalog_item = await db.get(CatalogItem, catalog_item_id)
+        if catalog_item is None:
+            # Save succeeded but item was concurrently deleted — nothing to emit.
+            return
+        client = LibrarianAgentClient(get_settings())
+        await client.emit_rationale_aku(catalog_item=catalog_item, rationale=rat)
+    except Exception as e:
+        logger.warning(
+            "librarian-agent emit failed for rationale %s: %s",
+            getattr(rat, "id", "?"), e,
+        )
 
 
 @router.get("/behavior-tags")
@@ -96,6 +134,7 @@ async def create_rationale(
     rat = await svc.create(catalog_item_id, staff_user.id, data)
     await db.commit()
     await db.refresh(rat)
+    await _emit_rationale_to_kb(db, catalog_item_id, rat)
     return rat
 
 
@@ -118,6 +157,7 @@ async def update_rationale(
         )
     await db.commit()
     await db.refresh(updated)
+    await _emit_rationale_to_kb(db, catalog_item_id, updated)
     return updated
 
 
@@ -141,3 +181,28 @@ async def signal_candidates(
             for c in candidates
         ]
     }
+
+
+@router.get("/acquisition-rationale/similar")
+async def find_similar_rationales(
+    query: str = Query(..., min_length=1),
+    limit: int = Query(5, ge=1, le=25),
+    staff_user: User = Depends(require_staff),
+):
+    """Semantic search across emitted rationale AKUs in librarian-kb.
+
+    Returns an empty list if librarian-agent is unreachable or returns no
+    hits. Never raises — the underlying client is best-effort.
+
+    Literal path ``/acquisition-rationale/similar`` does not collide with the
+    ``/catalog-items/{id}/acquisition-rationale`` parameterised routes above
+    because the prefix segments differ.
+    """
+    client = LibrarianAgentClient(get_settings())
+    hits = await client.search_similar_rationales(query=query, limit=limit)
+    if not hits:
+        logger.info(
+            "rationale similar: 0 hits for query=%r limit=%d staff=%s",
+            query[:80], limit, staff_user.id,
+        )
+    return {"hits": hits, "query": query}

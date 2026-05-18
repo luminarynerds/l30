@@ -17,6 +17,7 @@ import type {
   ChallengeReason,
 } from '@/types/acquisitionRationale'
 import { SignalLinkSelector } from './SignalLinkSelector'
+import { SimilarRationalesPanel } from './SimilarRationalesPanel'
 
 const SIGNAL_TYPES: SignalType[] = [
   'desk_question',
@@ -319,6 +320,13 @@ export function AcquisitionRationaleForm({
           />
         </label>
       )}
+
+      <SimilarRationalesPanel
+        query={
+          (publicSummary || '').trim() ||
+          [signalNote, primaryUseCase].filter(Boolean).join(' ').trim()
+        }
+      />
 
       {error && <p role="alert">{error}</p>}
 
