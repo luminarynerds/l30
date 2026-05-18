@@ -46,6 +46,7 @@ export default function CollectionHubPage() {
       icon={<Library className="w-7 h-7 text-lsc-rose" />}
       categories={COLLECTION_CATEGORIES}
       beforeGrid={<UnifiedCollectionSearch />}
+      persistExpansion
     />
   );
 }

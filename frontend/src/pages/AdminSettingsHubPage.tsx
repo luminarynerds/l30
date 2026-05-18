@@ -143,6 +143,7 @@ export default function AdminSettingsHubPage() {
       searchPlaceholder={t("placeholder.adminSettingsHub.searchSettings")}
       columns={3}
       itemNoun={{ singular: "setting", plural: "settings" }}
+      persistExpansion
     />
   );
 }
