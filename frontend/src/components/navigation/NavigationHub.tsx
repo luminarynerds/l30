@@ -1,0 +1,241 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+import { useState, useMemo, type ReactNode } from "react";
+import { Link } from "react-router-dom";
+import { Search, ChevronRight, ChevronDown } from "lucide-react";
+import { AdminShell } from "../shells";
+import { useOrganizationFeatures, type OrganizationFeatures } from "../../contexts/OrganizationFeaturesContext";
+
+export interface HubItem {
+  to: string;
+  label: string;
+  description?: string;
+  icon?: React.ComponentType<{ className?: string }>;
+  badge?: string;
+  /** Hide item when this organization feature flag is false. */
+  featureFlag?: keyof OrganizationFeatures;
+  /** Reserved for future role-based filtering (no current consumer). */
+  roleAllowList?: string[];
+}
+
+export interface HubCategory {
+  id: string;
+  title: string;
+  icon: React.ComponentType<{ className?: string }>;
+  items: HubItem[];
+  defaultOpen?: boolean;
+}
+
+export interface NavigationHubProps {
+  title: string;
+  /** Optional subtitle; if omitted, auto-computed from counts + itemNoun. */
+  subtitle?: string;
+  /** Icon shown in the AdminShell page header. */
+  icon?: ReactNode;
+  categories: HubCategory[];
+  /** Renders the built-in search input when provided. Omit to disable search entirely. */
+  searchPlaceholder?: string;
+  /** Action element rendered to the right of the page title (AdminShell `actions`). */
+  headerAction?: ReactNode;
+  /** Grid column count at xl breakpoint. Default 2. */
+  columns?: 2 | 3;
+  /** Optional content rendered above the grid (e.g. a custom search widget). */
+  beforeGrid?: ReactNode;
+  /** Future hook for badges/favorites. Return null to fall back to default item row. */
+  itemSlot?: (item: HubItem) => ReactNode;
+  /** Noun used in count strings (e.g. "tool"/"tools", "setting"/"settings"). Default "item"/"items". */
+  itemNoun?: { singular: string; plural: string };
+}
+
+function pluralize(count: number, noun: { singular: string; plural: string }): string {
+  return count === 1 ? noun.singular : noun.plural;
+}
+
+export default function NavigationHub({
+  title,
+  subtitle,
+  icon,
+  categories,
+  searchPlaceholder,
+  headerAction,
+  columns = 2,
+  beforeGrid,
+  itemSlot,
+  itemNoun = { singular: "item", plural: "items" },
+}: NavigationHubProps) {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [expanded, setExpanded] = useState<Set<string>>(
+    () => new Set(categories.filter((c) => c.defaultOpen).map((c) => c.id)),
+  );
+  const { isFeatureEnabled } = useOrganizationFeatures();
+
+  const searchEnabled = typeof searchPlaceholder === "string";
+  const isSearching = searchEnabled && searchQuery.trim().length > 0;
+
+  // Filter by feature flags first.
+  const enabledCategories = useMemo<HubCategory[]>(() => {
+    return categories
+      .map((cat) => ({
+        ...cat,
+        items: cat.items.filter((item) => !item.featureFlag || isFeatureEnabled(item.featureFlag)),
+      }))
+      .filter((cat) => cat.items.length > 0);
+  }, [categories, isFeatureEnabled]);
+
+  const filteredCategories = useMemo<HubCategory[]>(() => {
+    if (!isSearching) return enabledCategories;
+    const query = searchQuery.toLowerCase();
+    return enabledCategories
+      .map((category) => ({
+        ...category,
+        items: category.items.filter(
+          (item) =>
+            item.label.toLowerCase().includes(query) ||
+            (item.description?.toLowerCase().includes(query) ?? false) ||
+            category.title.toLowerCase().includes(query),
+        ),
+      }))
+      .filter((category) => category.items.length > 0);
+  }, [searchQuery, isSearching, enabledCategories]);
+
+  const totalItems = enabledCategories.reduce((sum, c) => sum + c.items.length, 0);
+  const filteredItems = filteredCategories.reduce((sum, c) => sum + c.items.length, 0);
+
+  const computedSubtitle =
+    subtitle ?? `${totalItems} ${pluralize(totalItems, itemNoun)} across ${enabledCategories.length} categories`;
+
+  const toggleCategory = (id: string) => {
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const gridClass =
+    columns === 3
+      ? "grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"
+      : "grid grid-cols-1 md:grid-cols-2 gap-4";
+
+  return (
+    <AdminShell title={title} subtitle={computedSubtitle} icon={icon} actions={headerAction}>
+      {searchEnabled && (
+        <div className="mb-6 relative max-w-md">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/60" />
+          <input
+            type="text"
+            placeholder={searchPlaceholder}
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-10 pr-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/70 dark:placeholder:text-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-lsc-rose/50"
+          />
+          {isSearching && (
+            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-lsc-dark/70 dark:text-lsc-cream/50">
+              {filteredItems} result{filteredItems !== 1 ? "s" : ""}
+            </span>
+          )}
+        </div>
+      )}
+
+      {beforeGrid}
+
+      <div>
+        {searchEnabled && filteredCategories.length === 0 ? (
+          <div className="text-center py-12">
+            <Search className="w-12 h-12 mx-auto text-lsc-dark/20 dark:text-lsc-cream/20" />
+            <p className="mt-4 text-lsc-dark/70 dark:text-lsc-cream/60">
+              No {itemNoun.plural} match &ldquo;{searchQuery}&rdquo;
+            </p>
+            <button
+              onClick={() => setSearchQuery("")}
+              className="mt-2 text-lsc-rose hover:underline text-sm"
+            >
+              Clear search
+            </button>
+          </div>
+        ) : (
+          <div className={gridClass}>
+            {filteredCategories.map((category) => {
+              const CategoryIcon = category.icon;
+              const isOpen = isSearching || expanded.has(category.id);
+              return (
+                <div
+                  key={category.id}
+                  className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden"
+                >
+                  <button
+                    type="button"
+                    onClick={() => toggleCategory(category.id)}
+                    className="w-full px-5 py-4 flex items-center gap-3 hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30 transition-colors text-left"
+                    aria-expanded={isOpen}
+                  >
+                    <div className="bg-lsc-rose/10 dark:bg-lsc-rose/20 p-2 rounded-lg flex-shrink-0">
+                      <CategoryIcon className="w-5 h-5 text-lsc-rose" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+                        {category.title}
+                      </h2>
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">
+                        {category.items.length} {pluralize(category.items.length, itemNoun)}
+                      </p>
+                    </div>
+                    {isOpen ? (
+                      <ChevronDown className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40 flex-shrink-0" />
+                    ) : (
+                      <ChevronRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40 flex-shrink-0" />
+                    )}
+                  </button>
+                  {isOpen && (
+                    <ul className="border-t border-lsc-border dark:border-earth-700 divide-y divide-lsc-border/50 dark:divide-earth-700/50">
+                      {category.items.map((item) => {
+                        const slot = itemSlot?.(item);
+                        if (slot) {
+                          return <li key={item.to}>{slot}</li>;
+                        }
+                        const ItemIcon = item.icon;
+                        return (
+                          <li key={item.to}>
+                            <Link
+                              to={item.to}
+                              className="flex items-center justify-between px-5 py-3 hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 transition-colors group"
+                            >
+                              <div className="flex items-center gap-3 min-w-0">
+                                {ItemIcon && (
+                                  <ItemIcon className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40 flex-shrink-0" />
+                                )}
+                                <div className="min-w-0">
+                                  <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-rose transition-colors">
+                                    {item.label}
+                                    {item.badge && (
+                                      <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-lsc-rose/10 text-lsc-rose">
+                                        {item.badge}
+                                      </span>
+                                    )}
+                                  </p>
+                                  {item.description && (
+                                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 truncate">
+                                      {item.description}
+                                    </p>
+                                  )}
+                                </div>
+                              </div>
+                              <ChevronRight className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/60 group-hover:text-lsc-rose flex-shrink-0 ml-2 transition-colors" />
+                            </Link>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </AdminShell>
+  );
+}
