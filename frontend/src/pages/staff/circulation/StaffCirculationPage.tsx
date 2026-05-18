@@ -26,6 +26,8 @@ import { PatronSearchSection } from "./components/PatronSearchSection"
 import { QuickCheckoutSection } from "./components/QuickCheckoutSection"
 import { QuickCheckinSection } from "./components/QuickCheckinSection"
 import { CurrentCheckoutsList } from "./components/CurrentCheckoutsList"
+import { CheckoutSlip } from "./components/CheckoutSlip"
+import { useOrganizationFeatures } from "@/contexts/OrganizationFeaturesContext"
 
 export default function StaffCirculationPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -48,6 +50,8 @@ export default function StaffCirculationPage(): React.ReactElement {
   const checkout = useCheckout(token)
   const checkin = useCheckin(token)
   const renewal = useRenewal(token)
+  const { isFeatureEnabled } = useOrganizationFeatures()
+  const slipEnabled = isFeatureEnabled('circulation_print_slip_enabled')
   const { trackStage } = useJourneyTracker({ journeyType: 'staff_checkin' })
 
   // Wire up selectPatron to load checkouts and auto-focus
@@ -230,16 +234,26 @@ export default function StaffCirculationPage(): React.ReactElement {
               />
 
               {search.selectedPatron && (
-                <QuickCheckoutSection
-                  selectedPatron={search.selectedPatron}
-                  itemBarcode={checkout.itemBarcode}
-                  setItemBarcode={checkout.setItemBarcode}
-                  isCheckingOut={checkout.isCheckingOut}
-                  checkoutSuccess={checkout.checkoutSuccess}
-                  handleCheckout={(e) => checkout.handleCheckout(e, search.selectedPatron!.id, handleCheckoutRefresh)}
-                  clearPatron={handleClearPatron}
-                  checkoutInputRef={checkoutInputRef}
-                />
+                <>
+                  <QuickCheckoutSection
+                    selectedPatron={search.selectedPatron}
+                    itemBarcode={checkout.itemBarcode}
+                    setItemBarcode={checkout.setItemBarcode}
+                    isCheckingOut={checkout.isCheckingOut}
+                    checkoutSuccess={checkout.checkoutSuccess}
+                    handleCheckout={(e) => checkout.handleCheckout(e, search.selectedPatron!.id, handleCheckoutRefresh)}
+                    clearPatron={handleClearPatron}
+                    checkoutInputRef={checkoutInputRef}
+                  />
+                  {slipEnabled && checkout.lastCheckout &&
+                    checkout.lastCheckout.user_id === search.selectedPatron.id && (
+                    <CheckoutSlip
+                      checkout={checkout.lastCheckout}
+                      patron={search.selectedPatron}
+                      token={token}
+                    />
+                  )}
+                </>
               )}
             </div>}
 

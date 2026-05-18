@@ -4,6 +4,7 @@
  */
 import { useState, useCallback } from "react"
 import { staffCheckoutItem } from "@/api/api"
+import type { Checkout } from "@/api/api"
 import toast from "react-hot-toast"
 import { useTranslation } from "@/i18n"
 import type { CheckoutError, CheckoutErrorType } from "../components/InlineErrorDisplay"
@@ -25,6 +26,11 @@ interface UseCheckoutReturn {
   handleCheckout: (e: React.FormEvent, patronId: number, onComplete: (patronId: number) => void) => void
   handleRetryCheckout: (patronId: number, onComplete: (patronId: number) => void) => void
   clearProblemModal: () => void
+  // Most-recent successful checkout (used by the print/email slip toolbar).
+  // Persists past the 1.5s checkoutSuccess pulse so staff can still send a
+  // slip after the success state has cleared.
+  lastCheckout: Checkout | null
+  clearLastCheckout: () => void
 }
 
 /**
@@ -101,6 +107,7 @@ export function useCheckout(token: string | null): UseCheckoutReturn {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [problemModal, setProblemModal] = useState<any>(null)
   const [showProblemModal, setShowProblemModal] = useState(false)
+  const [lastCheckout, setLastCheckout] = useState<Checkout | null>(null)
 
   const openProblemModal = useCallback(() => {
     if (problemModal) setShowProblemModal(true)
@@ -122,7 +129,8 @@ export function useCheckout(token: string | null): UseCheckoutReturn {
     setCheckoutError(null)
     setPendingBarcode(itemBarcode)
     try {
-      await staffCheckoutItem(token, patronId, itemBarcode)
+      const result = await staffCheckoutItem(token, patronId, itemBarcode)
+      setLastCheckout(result)
       toast.success(t('staffCirculation.itemCheckedOut'))
       setCheckoutSuccess(true)
       setTimeout(() => setCheckoutSuccess(false), 1500)
@@ -145,7 +153,8 @@ export function useCheckout(token: string | null): UseCheckoutReturn {
     setIsCheckingOut(true)
     setCheckoutError(null)
     try {
-      await staffCheckoutItem(token!, patronId, pendingBarcode)
+      const result = await staffCheckoutItem(token!, patronId, pendingBarcode)
+      setLastCheckout(result)
       toast.success(t('staffCirculation.itemCheckedOut'))
       setCheckoutSuccess(true)
       setTimeout(() => setCheckoutSuccess(false), 1500)
@@ -168,6 +177,8 @@ export function useCheckout(token: string | null): UseCheckoutReturn {
     setPendingBarcode("")
   }
 
+  const clearLastCheckout = useCallback(() => setLastCheckout(null), [])
+
   return {
     itemBarcode,
     setItemBarcode,
@@ -183,5 +194,7 @@ export function useCheckout(token: string | null): UseCheckoutReturn {
     handleCheckout,
     handleRetryCheckout,
     clearProblemModal,
+    lastCheckout,
+    clearLastCheckout,
   }
 }

@@ -34,7 +34,7 @@ const FEATURE_TOGGLE_KEYS = [
   'gamification_enabled', 'reading_programs_enabled', 'board_features_enabled',
   'training_modules_enabled', 'community_features_enabled', 'email_notifications_enabled',
   'banned_books_tracking_enabled',
-  'patron_portal_enabled', 'self_checkout_enabled',
+  'patron_portal_enabled', 'self_checkout_enabled', 'circulation_print_slip_enabled',
 ] as const
 
 interface LibraryConfigDashboardProps {
