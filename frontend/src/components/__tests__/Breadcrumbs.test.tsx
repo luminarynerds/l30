@@ -2,7 +2,8 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { describe, it, expect } from 'vitest'
+import { beforeAll, describe, it, expect } from 'vitest'
+import { loadLanguage } from '@/i18n/translations'
 import { render } from "@testing-library/react"
 import { screen } from '@testing-library/dom'
 import { axe } from 'jest-axe'
@@ -51,6 +52,14 @@ const Breadcrumbs = ({ items }: BreadcrumbsProps) => {
 const renderWithRouter = (ui: React.ReactElement) => {
   return render(<BrowserRouter>{ui}</BrowserRouter>)
 }
+
+
+// Preload English translations. vitest setup.ts does not preload i18n,
+// and t() returns raw dotted-path keys when no language is loaded,
+// breaking assertions that match resolved English strings.
+beforeAll(async () => {
+  await loadLanguage('en')
+})
 
 describe('Breadcrumbs Accessibility', () => {
   const basicBreadcrumbs: BreadcrumbItem[] = [

@@ -2,7 +2,8 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest'
+import { loadLanguage } from '@/i18n/translations'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
@@ -88,6 +89,13 @@ const patronUser = {
 }
 
 describe('AccountDropdown', () => {
+  // Preload English translations. vitest setup.ts does not preload i18n,
+  // and assertions like getByRole('menuitem', { name: /sign in/i }) fail
+  // when the rendered DOM still contains raw keys (e.g. navigation.account).
+  beforeAll(async () => {
+    await loadLanguage('en')
+  })
+
   beforeEach(() => {
     mockState.auth.isAuthenticated = false
     mockState.auth.user = null
