@@ -84,6 +84,7 @@ export default function StaffKnowledgeBase() {
   ];
 
   return (
+    <AdminShell title="Staff Knowledge Base">
     <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
       {/* Header */}
       <div className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700">
@@ -145,8 +146,7 @@ export default function StaffKnowledgeBase() {
               const Icon = tab.icon;
               const badge = 'badge' in tab ? tab.badge : undefined;
               return (
-
-    <AdminShell title="Staff Knowledge Base">                <button
+                <button
                   key={tab.id}
                   onClick={() => {
                     setActiveTab(tab.id);
@@ -167,8 +167,7 @@ export default function StaffKnowledgeBase() {
                     </span>
                   )}
                 </button>
-              </AdminShell>
-  );
+              );
             })}
           </nav>
         </div>
@@ -186,5 +185,6 @@ export default function StaffKnowledgeBase() {
         {activeTab === 'flags' && isStaff && <ContentFlagsReview />}
       </div>
     </div>
+    </AdminShell>
   );
 }

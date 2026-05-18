@@ -117,6 +117,7 @@ export default function ParentHomeVisitsPage() {
   )
 
   return (
+    <AdminShell title="Parent Home Visits">
     <div className="max-w-4xl mx-auto p-6 space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
@@ -227,8 +228,7 @@ export default function ParentHomeVisitsPage() {
                 {pastVisits.map((visit: ParentHomeVisit) => {
                   const config = STATUS_CONFIG[visit.status]
                   return (
-
-    <AdminShell title="Parent Home Visits">                    <div
+                    <div
                       key={visit.id}
                       className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4 opacity-80"
                     >
@@ -264,8 +264,7 @@ export default function ParentHomeVisitsPage() {
                         </div>
                       )}
                     </div>
-                  </AdminShell>
-  )
+                  )
                 })}
               </div>
             </div>
@@ -273,5 +272,6 @@ export default function ParentHomeVisitsPage() {
         </>
       )}
     </div>
+    </AdminShell>
   )
 }

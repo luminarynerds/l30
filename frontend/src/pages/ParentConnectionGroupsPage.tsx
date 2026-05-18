@@ -118,6 +118,7 @@ export default function ParentConnectionGroupsPage() {
   const groups = data?.groups ?? []
 
   return (
+    <AdminShell title="Parent Connection Groups">
     <div className="max-w-5xl mx-auto p-6 space-y-6">
       {/* Header */}
       <div>
@@ -168,8 +169,7 @@ export default function ParentConnectionGroupsPage() {
           {groups.map((group: ParentConnectionGroup) => {
             const hasAvailability = group.current_members < group.max_members
             return (
-
-    <AdminShell title="Parent Connection Groups">              <div
+              <div
                 key={group.id}
                 className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5 flex flex-col"
               >
@@ -270,11 +270,11 @@ export default function ParentConnectionGroupsPage() {
                   </button>
                 </div>
               </div>
-            </AdminShell>
-  )
+            )
           })}
         </div>
       )}
     </div>
+    </AdminShell>
   )
 }

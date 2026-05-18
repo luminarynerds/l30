@@ -146,6 +146,7 @@ export default function ChildcarePage() {
   const sessions = data?.sessions ?? []
 
   return (
+    <AdminShell title="Childcare Services">
     <div className="max-w-5xl mx-auto p-6 space-y-6">
       {/* Header */}
       <div>
@@ -169,8 +170,7 @@ export default function ChildcarePage() {
             const spotsLeft = session.capacity - session.registered_count
             const isFull = session.status === 'full' || spotsLeft <= 0
             return (
-
-    <AdminShell title="Childcare Services">              <div
+              <div
                 key={session.id}
                 className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5 flex flex-col"
               >
@@ -233,8 +233,7 @@ export default function ChildcarePage() {
                   )}
                 </div>
               </div>
-            </AdminShell>
-  )
+            )
           })}
         </div>
       )}
@@ -345,5 +344,6 @@ export default function ChildcarePage() {
         </ModalBackdrop>
       )}
     </div>
+    </AdminShell>
   )
 }
