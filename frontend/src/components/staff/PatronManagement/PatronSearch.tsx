@@ -97,7 +97,7 @@ export const PatronSearch: React.FC<PatronSearchProps> = ({
    
    
 
-  // eslint-disable-next-line react-compiler/react-compiler
+  // eslint-disable-next-line react-hooks/incompatible-library
   const patronVirtualizer = useVirtualizer({
     count: filteredPatrons.length,
     getScrollElement: () => patronListRef.current,
