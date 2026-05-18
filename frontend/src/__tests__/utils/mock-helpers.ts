@@ -107,8 +107,6 @@ export const mockOrganizationFeatures = {
   ama_enabled: false,
   reading_shelf_enabled: true,
   reading_goals_enabled: false,
-  reading_challenges_enabled: false,
-  shelf_recommendations_enabled: false,
   shelf_data_export_enabled: true,
   saved_searches_enabled: false,
   front_desk_enabled: true,

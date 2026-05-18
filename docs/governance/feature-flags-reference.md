@@ -289,12 +289,6 @@ Almost all flags are non-destructive: turning a flag off then on later restores 
 - **Mid-day:** Yes.
 - **Recovery:** Re-enable.
 
-### `reading_challenges_enabled`
-- **Gates:** Patron reading challenges (1-book-a-week, genre bingo, etc.).
-- **Default:** **Off** (opt-in).
-- **Mid-day:** Yes. Active challenges hide; progress is retained.
-- **Recovery:** Re-enable; progress reappears.
-
 ### `reading_goals_enabled`
 - **Gates:** Personal reading-goal tracking (books/year, minutes/day).
 - **Default:** **Off** (opt-in).
@@ -336,12 +330,6 @@ Almost all flags are non-destructive: turning a flag off then on later restores 
 - **Gates:** Patron's ability to export their own shelf data (CSV/JSON).
 - **Default:** On.
 - **Privacy note:** This is a patron right-of-access feature; keep enabled unless legal counsel advises otherwise.
-- **Mid-day:** Yes.
-- **Recovery:** Re-enable.
-
-### `shelf_recommendations_enabled`
-- **Gates:** Recommendation surface based on patron's shelf.
-- **Default:** **Off** (opt-in).
 - **Mid-day:** Yes.
 - **Recovery:** Re-enable.
 

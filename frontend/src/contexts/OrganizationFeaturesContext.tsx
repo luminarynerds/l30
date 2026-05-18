@@ -36,8 +36,6 @@ export interface OrganizationFeatures {
   ama_enabled: boolean;
   reading_shelf_enabled: boolean;
   reading_goals_enabled: boolean;
-  reading_challenges_enabled: boolean;
-  shelf_recommendations_enabled: boolean;
   shelf_data_export_enabled: boolean;
   saved_searches_enabled: boolean;
   front_desk_enabled: boolean;
@@ -115,8 +113,6 @@ const DEFAULT_FEATURES: OrganizationFeatures = {
   ama_enabled: false,
   reading_shelf_enabled: true,
   reading_goals_enabled: false,
-  reading_challenges_enabled: false,
-  shelf_recommendations_enabled: false,
   shelf_data_export_enabled: true,
   saved_searches_enabled: false,
   front_desk_enabled: true,
