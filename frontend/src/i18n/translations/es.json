@@ -1853,7 +1853,8 @@
       "searchPlaceholder": "Buscar eventos...",
       "showPastEvents": "Mostrar eventos pasados",
       "showingPastEvents": "Mostrando eventos pasados",
-      "title": "Filtros"
+      "title": "Filtros",
+      "clearAudiences": "Borrar públicos"
     },
     "freeEvent": "Evento gratuito",
     "happeningToday": "Hoy",

@@ -112,12 +112,23 @@ describe('Events API', () => {
       expect(apiClient.fetchApi).toHaveBeenCalledWith(expect.stringContaining('category=Programs'))
     })
 
-    it('should support audience filter', async () => {
+    it('should support multi-select audiences filter (OR semantics)', async () => {
       vi.mocked(apiClient.fetchApi).mockResolvedValue({ items: [], total: 0, page: 1, per_page: 20 })
 
-      await getEvents({ audience: 'Adults' })
+      await getEvents({ audiences: ['Adults', 'Teens'] })
 
-      expect(apiClient.fetchApi).toHaveBeenCalledWith(expect.stringContaining('audience=Adults'))
+      const call = vi.mocked(apiClient.fetchApi).mock.calls[0]![0] as string
+      expect(call).toContain('audiences=Adults')
+      expect(call).toContain('audiences=Teens')
+    })
+
+    it('should omit audiences param when array is empty', async () => {
+      vi.mocked(apiClient.fetchApi).mockResolvedValue({ items: [], total: 0, page: 1, per_page: 20 })
+
+      await getEvents({ audiences: [] })
+
+      const call = vi.mocked(apiClient.fetchApi).mock.calls[0]![0] as string
+      expect(call).not.toContain('audiences=')
     })
 
     it('should support tag filter', async () => {
