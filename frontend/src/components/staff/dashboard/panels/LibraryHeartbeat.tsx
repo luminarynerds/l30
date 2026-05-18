@@ -9,7 +9,7 @@ import { dashboardApi } from '@/services/dashboardApi'
 interface PulseData {
   checkouts: number
   returns: number
-  holds: number
+  overdue: number
   activePatrons: number
 }
 
@@ -26,7 +26,7 @@ export default function LibraryHeartbeat() {
         setData({
           checkouts: comp.checkouts_today,
           returns: comp.returns_today,
-          holds: circ.active_holds,
+          overdue: circ.overdue_items,
           activePatrons: patrons.active_today,
         })
       }).catch(() => {})
@@ -41,7 +41,7 @@ export default function LibraryHeartbeat() {
   const stats = [
     { value: data.checkouts, label: 'Checked out' },
     { value: data.returns, label: 'Returned' },
-    { value: data.holds, label: 'Active holds' },
+    { value: data.overdue, label: 'Overdue' },
     { value: data.activePatrons, label: 'Patrons today' },
   ]
 

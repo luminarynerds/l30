@@ -15,8 +15,10 @@ interface StatusItem {
 
 const HOLDS_PULL_THRESHOLD = 20
 
-function plural(count: number, word: string): string {
-  return `${count} ${word}${count === 1 ? "" : "s"}`
+function holdsExpireLabel(count: number, when: string): string {
+  const noun = count === 1 ? "hold" : "holds"
+  const verb = count === 1 ? "expires" : "expire"
+  return `${count} ${noun} ${verb} ${when}`
 }
 
 export default function FrontDeskStatusLine() {
@@ -31,11 +33,8 @@ export default function FrontDeskStatusLine() {
   if (!state) return null
 
   const items: StatusItem[] = []
-  if (state.holds_expiring_tonight > 0) {
-    items.push({ text: `${plural(state.holds_expiring_tonight, "hold")} expire tonight`, level: "urgent" })
-  }
   if (state.holds_expiring_today > 0) {
-    items.push({ text: `${plural(state.holds_expiring_today, "hold")} expire today`, level: "urgent" })
+    items.push({ text: holdsExpireLabel(state.holds_expiring_today, "today"), level: "urgent" })
   }
   if (state.holds_to_pull > HOLDS_PULL_THRESHOLD) {
     items.push({ text: `${state.holds_to_pull} holds to pull`, level: "attention" })
