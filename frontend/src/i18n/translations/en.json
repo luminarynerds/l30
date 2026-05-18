@@ -10818,6 +10818,50 @@
       "complete": "Complete Session",
       "familyNotes": "Family Situation Notes"
     },
+    "sessionPage": {
+      "pageTitle": "Onboarding Session",
+      "heading": "Onboarding Session #{id}",
+      "patronFallback": "Patron #{id}",
+      "back": "Back",
+      "edit": "Edit",
+      "save": "Save",
+      "cancel": "Cancel",
+      "markComplete": "Mark Complete",
+      "unassigned": "Unassigned",
+      "notSet": "Not set",
+      "noNotes": "No notes",
+      "minutes": "{count} min",
+      "detailsHeading": "Session Details",
+      "outcomesHeading": "Session Outcomes",
+      "loadError": "Failed to load session",
+      "delimiterHint": "Separate multiple entries with the pipe character |",
+      "fields": {
+        "patron": "Patron",
+        "coordinator": "Coordinator",
+        "date": "Date",
+        "duration": "Duration",
+        "location": "Location",
+        "sessionType": "Session Type",
+        "notes": "Notes",
+        "status": "Status",
+        "outcomes": "Outcomes",
+        "resources": "Resources Provided",
+        "referrals": "Referrals Made",
+        "followUpDate": "Follow-up Date",
+        "additionalNotes": "Additional Notes"
+      },
+      "placeholders": {
+        "outcomes": "Describe the session outcomes...",
+        "resources": "Pipe-separated list of resources provided",
+        "referrals": "Pipe-separated list of referrals"
+      },
+      "toast": {
+        "updateSuccess": "Session updated",
+        "updateError": "Failed to update session",
+        "completeSuccess": "Session completed",
+        "completeError": "Failed to complete session"
+      }
+    },
     "care": {
       "title": "Care Coordination",
       "assignCoordinator": "Assign Coordinator",
