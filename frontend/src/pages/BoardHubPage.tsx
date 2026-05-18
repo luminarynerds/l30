@@ -63,6 +63,7 @@ export default function BoardHubPage() {
       categories={BOARD_CATEGORIES}
       searchPlaceholder="Search board..."
       columns={3}
+      persistExpansion
     />
   );
 }

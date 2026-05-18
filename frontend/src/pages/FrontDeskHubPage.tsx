@@ -42,6 +42,7 @@ export default function FrontDeskHubPage() {
       categories={FRONT_DESK_CATEGORIES}
       searchPlaceholder="Search front desk..."
       itemNoun={{ singular: "tool", plural: "tools" }}
+      persistExpansion
     />
   );
 }
