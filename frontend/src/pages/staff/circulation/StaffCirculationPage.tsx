@@ -247,6 +247,9 @@ export default function StaffCirculationPage(): React.ReactElement {
                     handleCheckout={(e) => checkout.handleCheckout(e, search.selectedPatron!.id, handleCheckoutRefresh)}
                     clearPatron={handleClearPatron}
                     checkoutInputRef={checkoutInputRef}
+                    checkoutError={checkout.checkoutError}
+                    onDismissError={checkout.clearCheckoutError}
+                    onShowErrorDetails={checkout.openProblemModal}
                   />
                   {slipEnabled && checkout.lastCheckout &&
                     checkout.lastCheckout.user_id === search.selectedPatron.id && (
@@ -260,7 +263,7 @@ export default function StaffCirculationPage(): React.ReactElement {
               )}
             </div>}
 
-            {(activeTab === "all" || activeTab === "checkin" || activeTab === "renew") && <div className="space-y-4 md:space-y-6">
+            {(activeTab === "all" || activeTab === "checkin") && <div className="space-y-4 md:space-y-6">
               <QuickCheckinSection
                 checkinBarcode={checkin.checkinBarcode}
                 setCheckinBarcode={checkin.setCheckinBarcode}
