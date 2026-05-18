@@ -41,6 +41,7 @@ from .feature_guards import (
     require_makerspace_enabled,
     require_marketing_enabled,
     require_meeting_rooms_enabled,
+    require_migration_enabled,
     require_notifications_enabled,
     require_outreach_enabled,
     require_parent_onboarding_enabled,
@@ -769,8 +770,8 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(cache_dashboard.router, prefix="/api/v1")
     app.include_router(health_router_mod.router, prefix="/api/v1")
     app.include_router(import_routes.router, prefix="/api/v1")
-    app.include_router(migration_wizard.router, prefix="/api/v1")
-    app.include_router(migration_project.router, prefix="/api/v1")
+    app.include_router(migration_wizard.router, prefix="/api/v1", dependencies=[Depends(require_migration_enabled)])
+    app.include_router(migration_project.router, prefix="/api/v1", dependencies=[Depends(require_migration_enabled)])
     app.include_router(task_batching.router, prefix="/api/v1")
     app.include_router(library_documents.router, prefix="/api/v1")
     app.include_router(professional_judgment.router, prefix="/api/v1")

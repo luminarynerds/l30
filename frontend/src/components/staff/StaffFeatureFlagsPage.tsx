@@ -27,7 +27,7 @@ export const StaffFeatureFlagsPage: React.FC = () => {
         {
           key: 'front_desk_enabled' as const,
           label: 'Front Desk',
-          description: 'Circulation, patrons, holds, book drop, cash drawer',
+          description: 'Public-facing entry (get-a-card CTA, branches/hours, mobile menu). UI-only — staff circulation endpoints stay live.',
         },
         {
           key: 'collection_management_enabled' as const,
