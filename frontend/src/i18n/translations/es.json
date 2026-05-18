@@ -8473,7 +8473,20 @@
       "searchCatalogFor": "Buscar en el catálogo",
       "in": "en",
       "loadingSuggestions": "Cargando sugerencias...",
-      "staffEmptyState": "Encuentra cualquier cosa en menos de 5 segundos."
+      "staffEmptyState": "Encuentra cualquier cosa en menos de 5 segundos.",
+      "searchSiteFor": "Search site for",
+      "seeAllSiteResultsFor": "See all results for",
+      "siteSearchHint": "Press Enter to search the catalog, events, pages, and announcements.",
+      "siteNoLiveResults": "No quick matches. Press Enter to run a full search.",
+      "siteEmptyState": "Search the catalog, events, pages, and announcements.",
+      "siteType": {
+        "catalog": "Catalog",
+        "ebook": "Ebook",
+        "event": "Event",
+        "page": "Page",
+        "announcement": "Announcement",
+        "indie_author": "Indie author"
+      }
     },
     "holdOnCheckin": {
       "holdsReadyForPickup": "Reservas listas para recoger"
@@ -10236,7 +10249,8 @@
       "emergencyAlert": "[ES] Emergency alert"
     },
     "headerSearch": {
-      "searchSuggestions": "Buscar suggestions"
+      "searchSuggestions": "Buscar suggestions",
+      "siteSearchResults": "Site search results"
     },
     "homeDeliveryManagement": {
       "searchPatrons": "Buscar patrons"
