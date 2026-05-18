@@ -7,7 +7,7 @@ Manages support tickets and escalations from guides and support requests
 
 from enum import Enum
 from datetime import datetime, timezone
-from sqlalchemy import Column, Integer, String, Text, DateTime, Enum as SQLEnum
+from sqlalchemy import Column, Index, Integer, String, Text, DateTime, Enum as SQLEnum
 from sqlalchemy import ForeignKey
 from sqlalchemy.orm import relationship
 
@@ -29,6 +29,43 @@ class SupportTicketContactMethod(str, Enum):
     EMAIL = "email"
     PHONE = "phone"
     VISIT = "visit"
+
+
+class SupportTicketCategory(str, Enum):
+    """Routing category for a support ticket.
+
+    Values map to a real owning desk and an SLA. See SLA_BY_CATEGORY in
+    api/v1/support_admin.py.
+    """
+
+    REFERENCE = "reference"
+    CIRCULATION = "circulation"
+    PROGRAMS_EVENTS = "programs_events"
+    YOUTH = "youth"
+    TEEN = "teen"
+    ACQUISITIONS = "acquisitions"
+    ILL = "ill"
+    ACCESSIBILITY = "accessibility"
+    DISCRIMINATION = "discrimination"
+    BOOK_CONCERN = "book_concern"
+    RECORDS_REQUEST = "records_request"
+    BOARD = "board"
+    DONATION = "donation"
+    WEBSITE_BUG = "website_bug"
+    GENERAL = "general"
+
+
+class SupportTicketEventType(str, Enum):
+    """Triage events recorded against a ticket for audit/history."""
+
+    CREATED = "created"
+    STATUS_CHANGED = "status_changed"
+    ASSIGNED = "assigned"
+    UNASSIGNED = "unassigned"
+    CATEGORY_CHANGED = "category_changed"
+    NOTE_ADDED = "note_added"
+    RESPONSE_SENT = "response_sent"
+    HONEYPOT_REJECTED = "honeypot_rejected"
 
 
 class SupportTicket(Base):
@@ -55,6 +92,11 @@ class SupportTicket(Base):
     # Issue details
     issue_description = Column(Text, nullable=False)
 
+    # Routing category. Stored as a plain string (not a postgres enum) so
+    # adding new categories does not require a migration to ALTER the enum
+    # type. Validate via SupportTicketCategory at the schema layer.
+    category = Column(String(64), nullable=True, index=True)
+
     # Contact preference
     contact_method = Column(SQLEnum(SupportTicketContactMethod, values_callable=lambda x: [e.value for e in x]), nullable=False)
 
@@ -72,3 +114,51 @@ class SupportTicket(Base):
 
     def __repr__(self) -> str:
         return f"<SupportTicket(id={self.id}, ticket_number={self.ticket_number}, status={self.status})>"
+
+
+class SupportTicketEvent(Base):
+    """Append-only audit/history row for a support ticket.
+
+    Every status change, assignment, note add, and outbound response is
+    recorded here so the triage drawer can render a timeline and so we can
+    answer "who closed this and when" without parsing free-text notes.
+    """
+
+    __tablename__ = "support_ticket_events"
+    __table_args__ = (
+        Index("ix_support_ticket_events_ticket", "ticket_id", "created_at"),
+        Index("ix_support_ticket_events_type", "event_type", "created_at"),
+    )
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    ticket_id = Column(
+        Integer,
+        ForeignKey("support_tickets.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    event_type = Column(String(40), nullable=False)
+
+    actor_user_id = Column(
+        Integer,
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    # Denormalized identifier so the event row survives a user deletion.
+    actor_identifier = Column(String(255), nullable=True)
+
+    # For status/assignment/category transitions; free-form note for responses.
+    from_value = Column(String(255), nullable=True)
+    to_value = Column(String(255), nullable=True)
+    note = Column(Text, nullable=True)
+
+    created_at = Column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False,
+    )
+
+    def __repr__(self) -> str:
+        return (
+            f"<SupportTicketEvent(id={self.id}, ticket_id={self.ticket_id}, "
+            f"event_type={self.event_type})>"
+        )
