@@ -14442,5 +14442,14 @@
       "close": "Close"
     },
     "editAdvisory": "Increasing capacity may auto-promote patrons from the waitlist."
+  },
+  "home_visit": {
+    "status": {
+      "scheduled": "Scheduled",
+      "confirmed": "Confirmed",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "rescheduled": "Rescheduled"
+    }
   }
 }
