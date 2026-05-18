@@ -224,6 +224,8 @@ export default function StaffCirculationPage(): React.ReactElement {
                 recentPatrons={search.recentPatrons}
                 handlePatronSearch={search.handlePatronSearch}
                 selectPatron={handleSelectPatron}
+                handleNavigateUp={search.handleNavigateUp}
+                handleNavigateDown={search.handleNavigateDown}
                 searchInputRef={searchInputRef}
               />
 
