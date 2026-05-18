@@ -37,11 +37,41 @@ from app.core.database import Base
 # Test Fixtures
 @pytest.fixture
 async def db():
-    """Create in-memory SQLite database for testing."""
+    """Create in-memory SQLite database for testing.
+
+    Creates only the tables this file touches. The full Base.metadata
+    create_all fails on sqlite because unrelated models use Postgres-only
+    column types (e.g. ARRAY in acquisition_rationale, comic_cataloging).
+    """
     engine = create_async_engine("sqlite+aiosqlite:///:memory:")
 
+    # Import here so the table objects are registered on Base.metadata.
+    from app.models.signage import (
+        SignageDisplay as _Display,
+        SignageContent as _Content,
+        SignageTemplate as _Template,
+        SignageSchedule as _Schedule,
+        SignageEmergencyMessage as _Emergency,
+        SignageAnalytics as _Analytics,
+        signage_content_display,
+        signage_display_branch,
+    )
+    from app.models.user import User as _User
+
+    tables = [
+        _User.__table__,
+        _Template.__table__,
+        _Display.__table__,
+        _Content.__table__,
+        signage_content_display,
+        signage_display_branch,
+        _Schedule.__table__,
+        _Emergency.__table__,
+        _Analytics.__table__,
+    ]
+
     async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
+        await conn.run_sync(lambda sync_conn: Base.metadata.create_all(sync_conn, tables=tables))
 
     async_session = sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 
@@ -261,6 +291,9 @@ class TestSignageScheduleService:
             display_type="wall_mounted",
         )
 
+        # Approve before scheduling: resolver only returns approved content.
+        await content_service.approve_content(content.id, reviewer_id=1)
+
         await service.schedule_content(
             display_id=display.id,
             content_id=content.id,
@@ -272,6 +305,65 @@ class TestSignageScheduleService:
 
         assert active is not None
         assert active.id == content.id
+
+    @pytest.mark.asyncio
+    async def test_emergency_overrides_scheduled_content(self, db: AsyncSession):
+        """An active emergency message wins over any scheduled content."""
+        schedule_service = SignageScheduleService(db)
+        content_service = SignageContentService(db)
+        display_service = SignageService(db)
+        emergency_service = SignageEmergencyService(db)
+
+        display = await display_service.create_display(
+            name="Lobby", location_description="Lobby", display_type="wall_mounted"
+        )
+        content = await content_service.create_content(
+            title="Regular Hours", content_type="hours", html_content="<p>9-5</p>"
+        )
+        await content_service.approve_content(content.id, reviewer_id=1)
+        await schedule_service.schedule_content(
+            display_id=display.id,
+            content_id=content.id,
+            start_datetime=datetime.now() - timedelta(minutes=5),
+        )
+
+        await emergency_service.create_emergency_message(
+            message_title="CLOSING EARLY",
+            message_content="Severe weather. Closing at 2pm.",
+            display_id=display.id,
+        )
+
+        active = await schedule_service.get_active_content_for_display(display.id)
+
+        assert active is not None
+        assert active.title == "CLOSING EARLY"
+        assert active.html_content == "Severe weather. Closing at 2pm."
+
+    @pytest.mark.asyncio
+    async def test_unapproved_scheduled_content_is_skipped(self, db: AsyncSession):
+        """Scheduled content that is not approved must not be served."""
+        schedule_service = SignageScheduleService(db)
+        content_service = SignageContentService(db)
+        display_service = SignageService(db)
+
+        display = await display_service.create_display(
+            name="Kiosk", location_description="Kiosk", display_type="kiosk"
+        )
+        content = await content_service.create_content(
+            title="Draft Content",
+            content_type="announcement",
+            html_content="<p>not ready</p>",
+        )
+        # Leave in draft (default) -- do NOT approve.
+        await schedule_service.schedule_content(
+            display_id=display.id,
+            content_id=content.id,
+            start_datetime=datetime.now() - timedelta(minutes=5),
+        )
+
+        active = await schedule_service.get_active_content_for_display(display.id)
+
+        assert active is None
 
     @pytest.mark.asyncio
     async def test_deactivate_expired_schedules(self, db: AsyncSession):
