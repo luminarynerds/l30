@@ -98,6 +98,7 @@ class OrganizationFeaturesBase(BaseModel):
     reading_programs_booklist_enabled: bool = False
     reading_programs_paper_log_enabled: bool = False
     circulation_print_slip_enabled: bool = True
+    circulation_hold_trap_card_enabled: bool = True
 
     # Array configurations
     enabled_focus_modes: List[str] = Field(default_factory=list)
@@ -195,6 +196,7 @@ class OrganizationFeaturesUpdate(BaseModel):
     reading_programs_booklist_enabled: Optional[bool] = None
     reading_programs_paper_log_enabled: Optional[bool] = None
     circulation_print_slip_enabled: Optional[bool] = None
+    circulation_hold_trap_card_enabled: Optional[bool] = None
 
     # Array configurations
     enabled_focus_modes: Optional[List[str]] = None

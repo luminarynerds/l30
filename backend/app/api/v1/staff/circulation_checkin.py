@@ -32,9 +32,13 @@ async def staff_checkin_by_barcode(
     from ....services.unified_circulation_service import checkin_by_barcode
 
     try:
-        checkout_response, item = await checkin_by_barcode(barcode=barcode, db=db)
+        checkout_response, item, next_hold = await checkin_by_barcode(barcode=barcode, db=db)
         await db.commit()
-        return {"message": f"Checked in {item.title}", "checkout": checkout_response}
+        return {
+            "message": f"Checked in {item.title}",
+            "checkout": checkout_response,
+            "next_hold": next_hold,
+        }
     except Exception as e:
         await db.rollback()
         raise HTTPException(status_code=400, detail=str(e))
