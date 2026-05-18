@@ -13,6 +13,7 @@ import TrustStatsRibbon from './ai-tools/sections/TrustStatsRibbon'
 import PlainLanguageSummary from './ai-tools/sections/PlainLanguageSummary'
 import TryOneNowStrip from './ai-tools/sections/TryOneNowStrip'
 import AIPromiseSection from './ai-tools/sections/AIPromiseSection'
+import DataFlowMatrix from './ai-tools/sections/DataFlowMatrix'
 import BoardPolicyQuote from './ai-tools/sections/BoardPolicyQuote'
 import AllToolsSection from './ai-tools/sections/AllToolsSection'
 import PreferHumanSection from './ai-tools/sections/PreferHumanSection'
@@ -36,6 +37,7 @@ export default function AIToolsPage(): React.ReactElement {
 
   const tocEntries: TocEntry[] = [
     { id: 'promise', label: t('aITools.tocPromise', 'Our promise') },
+    { id: 'data-flow', label: t('aITools.tocDataFlow', 'Per-tool data flow') },
     { id: 'tools', label: t('aITools.tocTools', 'All tools') },
     { id: 'faq', label: t('aITools.tocFaq', 'FAQ') },
     { id: 'why', label: t('aITools.tocWhy', 'Why we did it') },
@@ -72,6 +74,7 @@ export default function AIToolsPage(): React.ReactElement {
         <div className="space-y-8 lg:order-1 min-w-0">
           {/* Track 1: Use It */}
           <AIPromiseSection />
+          <DataFlowMatrix />
           <BoardPolicyQuote />
           <AllToolsSection tools={aiTools} expanded={expanded} onToggle={toggle} />
           <PreferHumanSection />
