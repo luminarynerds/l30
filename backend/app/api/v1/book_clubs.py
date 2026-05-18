@@ -64,21 +64,28 @@ router = APIRouter(prefix="/book-clubs", tags=["book-clubs"])
 @router.post("/", response_model=BookClubResponse, status_code=status.HTTP_201_CREATED)
 async def create_book_club(
     request: BookClubCreate,
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ) -> BookClubResponse:
-    """Create a new book club."""
+    """Create a new book club. Staff-only operation."""
     club = await book_club_service.create_book_club(
         name=request.name,
         description=request.description,
-        created_by=current_user,
+        created_by=staff_user,
         max_members=request.max_members,
         is_public=request.is_public,
         meeting_frequency=request.meeting_frequency,
         db=db,
     )
     await db.commit()
-    await db.refresh(club)
+    # Re-fetch with relationships eagerly loaded to avoid MissingGreenlet
+    # during Pydantic serialization (members/meetings are required by response).
+    result = await db.execute(
+        select(BookClub)
+        .where(BookClub.id == club.id)
+        .options(selectinload(BookClub.members), selectinload(BookClub.meetings))
+    )
+    club = result.scalar_one()
     return BookClubResponse.model_validate(club)
 
 
@@ -253,10 +260,10 @@ async def list_club_members(
 async def create_kit(
     club_id: int,
     request: BookClubKitCreate,
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ) -> BookClubKitResponse:
-    """Create a book club kit."""
+    """Create a book club kit. Staff-only operation."""
     # Verify club exists
     result = await db.execute(
         select(BookClub).where(BookClub.id == club_id)
@@ -393,10 +400,10 @@ async def return_kit(
 @router.post("/guides", response_model=DiscussionGuideResponse, status_code=status.HTTP_201_CREATED)
 async def create_discussion_guide(
     request: DiscussionGuideCreate,
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ) -> DiscussionGuideResponse:
-    """Create a discussion guide."""
+    """Create a discussion guide. Staff-only operation."""
     guide = await book_club_service.create_discussion_guide(
         catalog_item_id=request.catalog_item_id,
         title=request.title,
