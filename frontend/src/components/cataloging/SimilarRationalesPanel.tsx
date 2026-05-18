@@ -17,15 +17,25 @@ export interface SimilarRationalesPanelProps {
 }
 
 /**
- * Extract the primary use case slug from a tag list. Tags follow the shape
- * `[ 'rationale', '<use-case-slug>' ]` as emitted by LibrarianAgentClient.
+ * Extract the primary use case slug from a hit. Prefers structured
+ * `metadata.primary_use_case`, then falls back to the namespaced tag prefix
+ * `meta:primary_use_case:<slug>` emitted by LibrarianAgentClient. Robust to
+ * tag ordering changes.
  */
-function pickPrimaryUseCase(tags: string[] | undefined): string | null {
-  if (!tags) return null
-  for (const tag of tags) {
-    if (tag !== 'rationale' && tag.trim() !== '') return tag
-  }
-  return null
+function pickPrimaryUseCase(hit: {
+  metadata?: Record<string, unknown>
+  tags?: string[]
+}): string | undefined {
+  // Prefer structured metadata if present (cleaner contract)
+  const mp = hit.metadata?.primary_use_case
+  if (typeof mp === 'string' && mp.length > 0) return mp
+
+  // Fall back to namespaced tag prefix (durable across tag-order changes)
+  const META_PREFIX = 'meta:primary_use_case:'
+  const fromMeta = (hit.tags ?? []).find((t) => t.startsWith(META_PREFIX))
+  if (fromMeta) return fromMeta.slice(META_PREFIX.length)
+
+  return undefined
 }
 
 export function SimilarRationalesPanel({
@@ -47,7 +57,7 @@ export function SimilarRationalesPanel({
 
     let cancelled = false
     setLoading(true)
-    findSimilarRationales(trimmed, 5)
+    findSimilarRationales(trimmed)
       .then((resp) => {
         if (cancelled) return
         setHits(Array.isArray(resp?.hits) ? resp.hits : [])
@@ -75,7 +85,7 @@ export function SimilarRationalesPanel({
   if (trimmedDebounced.length < MIN_QUERY_CHARS) return null
 
   return (
-    <section aria-label={t('acquisitionRationale.similar.title')}>
+    <section aria-live="polite" aria-busy={loading}>
       <h3>{t('acquisitionRationale.similar.title')}</h3>
 
       {loading && <p>{t('acquisitionRationale.similar.searching')}</p>}
@@ -87,7 +97,7 @@ export function SimilarRationalesPanel({
       {!loading && hits.length > 0 && (
         <ul>
           {hits.map((hit, idx) => {
-            const useCase = pickPrimaryUseCase(hit.tags)
+            const useCase = pickPrimaryUseCase(hit)
             const key = hit.aku_id ?? `hit-${idx}`
             return (
               <li key={key}>

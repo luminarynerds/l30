@@ -42,17 +42,20 @@ describe('SimilarRationalesPanel', () => {
       query: 'cyber thrillers for commute readers',
       hits: [
         {
+          // Structured-metadata path: primary_use_case comes from metadata.
           aku_id: 'rationale-1',
           title: 'Acquisition rationale: Cyber Thriller A',
           body: 'Bought because patrons keep asking.',
-          tags: ['rationale', 'commute'],
+          tags: ['rationale', 'meta:primary_use_case:commute'],
+          metadata: { primary_use_case: 'commute' },
           score: 0.91,
         },
         {
+          // Tag-prefix fallback path: metadata absent, slug derived from tag.
           aku_id: 'rationale-2',
           title: 'Acquisition rationale: Cyber Thriller B',
           body: 'Gap in collection identified.',
-          tags: ['rationale', 'bedtime'],
+          tags: ['rationale', 'meta:primary_use_case:bedtime'],
           score: 0.83,
         },
       ],
@@ -70,7 +73,6 @@ describe('SimilarRationalesPanel', () => {
     expect(screen.getByText(/Primary use: bedtime/i)).toBeInTheDocument()
     expect(findSimilarRationales).toHaveBeenCalledWith(
       'cyber thrillers for commute readers',
-      5,
     )
   })
 

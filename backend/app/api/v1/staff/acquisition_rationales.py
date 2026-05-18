@@ -200,4 +200,9 @@ async def find_similar_rationales(
     """
     client = LibrarianAgentClient(get_settings())
     hits = await client.search_similar_rationales(query=query, limit=limit)
+    if not hits:
+        logger.info(
+            "rationale similar: 0 hits for query=%r limit=%d staff=%s",
+            query[:80], limit, staff_user.id,
+        )
     return {"hits": hits, "query": query}
