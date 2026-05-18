@@ -217,3 +217,7 @@ require_migration_enabled = _make_feature_guard(
 require_reading_programs_booklist_enabled = _make_feature_guard(
     "reading_programs_booklist_enabled", "Reading programs booklist"
 )
+
+require_reading_programs_paper_log_enabled = _make_feature_guard(
+    "reading_programs_paper_log_enabled", "Reading programs paper log"
+)

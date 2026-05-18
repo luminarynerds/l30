@@ -902,3 +902,48 @@ class ProgramBooklistReorderRequest(BaseModel):
     """Bulk reorder payload."""
 
     order: List[ProgramBooklistReorderEntry]
+
+
+# ============================================================================
+# Paper Log / Kiosk Claim Code
+# ============================================================================
+
+
+class PaperLogRedeemEntry(BaseModel):
+    """A single reading entry transcribed from a paper log."""
+
+    entry_date: date
+    title: Optional[str] = Field(None, max_length=500)
+    author: Optional[str] = Field(None, max_length=200)
+    books_read: int = Field(0, ge=0)
+    minutes_read: int = Field(0, ge=0, le=120)
+    pages_read: int = Field(0, ge=0)
+    notes: Optional[str] = Field(None, max_length=2000)
+
+
+class PaperLogRedeemRequest(BaseModel):
+    """Redeem a paper log claim code with one or more transcribed entries."""
+
+    code: str = Field(..., min_length=8, max_length=8)
+    entries: List[PaperLogRedeemEntry] = Field(..., min_length=1, max_length=50)
+
+
+class PaperLogRedeemResponse(BaseModel):
+    """Redemption result + post-redeem progress summary."""
+
+    registration_id: int
+    program_id: int
+    entries_created: int
+    new_achievements: int
+    total_books: int
+    total_minutes: int
+    total_pages: int
+    goal_percent: float
+
+
+class PaperLogCodeResponse(BaseModel):
+    """Response after staff force-regenerates a claim code."""
+
+    registration_id: int
+    paper_log_code: str
+    paper_log_code_generated_at: datetime
