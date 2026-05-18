@@ -7108,7 +7108,8 @@
       "blockSelected": "Block Selected",
       "unblockSelected": "Unblock Selected",
       "waiveFines": "Waive Fines",
-      "exportSelected": "Export Selected"
+      "exportSelected": "Export Selected",
+      "messageSelected": "Send Message"
     }
   },
   "staffPicks": {

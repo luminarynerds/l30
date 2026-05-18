@@ -4,7 +4,14 @@
  */
 import { useCallback } from "react"
 import toast from "react-hot-toast"
-import { bulkBlockPatrons, bulkWaiveFines, exportPatrons } from "../../../../api/staff-api"
+import {
+  bulkBlockPatrons,
+  bulkMessagePatrons,
+  bulkWaiveFines,
+  exportPatrons,
+  type BulkMessageChannel,
+  type BulkMessageResponse,
+} from "../../../../api/staff-api"
 import { BulkOperationResult } from "../../../../components/staff"
 
 interface UseBulkOperationsProps {
@@ -12,11 +19,19 @@ interface UseBulkOperationsProps {
   onOperationComplete?: () => void
 }
 
+interface BulkMessagePayload {
+  patron_ids: number[]
+  subject: string | null
+  body: string
+  channels: BulkMessageChannel[]
+}
+
 interface UseBulkOperationsReturn {
   handleBulkBlock: (ids: number[]) => Promise<BulkOperationResult>
   handleBulkUnblock: (ids: number[]) => Promise<BulkOperationResult>
   handleBulkWaiveFines: (ids: number[]) => Promise<BulkOperationResult>
   handleBulkExport: (ids: number[]) => Promise<BulkOperationResult>
+  handleBulkMessage: (payload: BulkMessagePayload) => Promise<BulkMessageResponse>
 }
 
 export function useBulkOperations({
@@ -115,10 +130,28 @@ export function useBulkOperations({
     [token]
   )
 
+  const handleBulkMessage = useCallback(
+    async (payload: BulkMessagePayload): Promise<BulkMessageResponse> => {
+      if (!token) throw new Error("Not authenticated")
+      const result = await bulkMessagePatrons(token, payload)
+      // Always surface a status toast; the modal renders the per-recipient detail.
+      const summary = `${result.sent} sent, ${result.capped} capped, ${result.failed} failed`
+      if (result.failed === 0 && result.capped === 0) {
+        toast.success(summary)
+      } else {
+        toast(summary, { icon: result.failed > 0 ? "warning" : "info" })
+      }
+      onOperationComplete?.()
+      return result
+    },
+    [token, onOperationComplete]
+  )
+
   return {
     handleBulkBlock,
     handleBulkUnblock,
     handleBulkWaiveFines,
     handleBulkExport,
+    handleBulkMessage,
   }
 }
