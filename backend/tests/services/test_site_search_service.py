@@ -528,3 +528,36 @@ class TestScoreText:
         no_match_score = _score_text(query, title="Unrelated", body=no_match_body)
 
         assert hit_score > no_match_score
+
+
+
+# ---- _is_postgres dialect detection ----
+
+
+class TestIsPostgres:
+    """_is_postgres must NOT default to True when db.bind is None.
+
+    History: half-constructed services (no bound engine) silently flipped
+    to the FTS branch and then blew up downstream on a Postgres-specific
+    tsquery. The safe default is False → ILIKE fallback, which works on
+    every supported dialect.
+    """
+
+    def test_returns_false_when_db_bind_is_none(self):
+        """Unbound session → graceful ILIKE fallback, never an FTS attempt."""
+        db = MagicMock()
+        db.bind = None
+        service = SiteSearchService(db)
+        assert service._is_postgres is False
+
+    def test_returns_true_for_postgresql_dialect(self):
+        db = MagicMock()
+        db.bind.dialect.name = "postgresql"
+        service = SiteSearchService(db)
+        assert service._is_postgres is True
+
+    def test_returns_false_for_sqlite_dialect(self):
+        db = MagicMock()
+        db.bind.dialect.name = "sqlite"
+        service = SiteSearchService(db)
+        assert service._is_postgres is False
