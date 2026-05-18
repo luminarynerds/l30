@@ -2517,6 +2517,16 @@
       "error": "We could not load the home page right now. Please try again.",
       "adminSetupCta": "Set up your home page",
       "seeMore": "See more"
+    },
+    "today": {
+      "title": "Today at the library",
+      "openUntil": "Open until {{time}}",
+      "opensAt": "Opens at {{time}}",
+      "closedToday": "Closed today",
+      "computersFree": "{{count}} computers free",
+      "computersAllBusy": "All computers in use",
+      "eventAt": "{{title}} at {{time}}",
+      "walkInPlaceholder": "Walk-in tech help this afternoon"
     }
   },
   "getStarted": {
