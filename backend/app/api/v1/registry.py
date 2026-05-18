@@ -270,6 +270,12 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     announcements = _lazy_import('app.api.v1.announcements')
     app.include_router(announcements.router, prefix="/api/v1", dependencies=[Depends(require_notifications_enabled)])
 
+    # --- Homepage curated quotes (public read + admin CRUD) ---
+    homepage_quotes = _lazy_import("app.api.v1.homepage_quotes")
+    admin_homepage_quotes = _lazy_import("app.api.v1.admin_homepage_quotes")
+    app.include_router(homepage_quotes.router, prefix="/api/v1")
+    app.include_router(admin_homepage_quotes.router, prefix="/api/v1")
+
     # --- Community ---
     community = _lazy_import('app.api.v1.community')
     app.include_router(community.router, prefix="/api/v1", dependencies=[Depends(require_community_features_enabled)])

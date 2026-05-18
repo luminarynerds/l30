@@ -198,6 +198,7 @@ const FrontDeskHubPage = lazy(() => import("../pages/FrontDeskHubPage"))
 const MarketingHubNavigationPage = lazy(() => import("../pages/MarketingHubNavigationPage"))
 const AdminSIP2SettingsPage = lazy(() => import('../pages/AdminSIP2SettingsPage'))
 const AdminHomeDeliverySettingsPage = lazy(() => import('../pages/AdminHomeDeliverySettingsPage'))
+const AdminHomepageQuotesPage = lazy(() => import("../pages/AdminHomepageQuotesPage"))
 const AdminSearchEngineSettingsPage = lazy(() => import('../pages/AdminSearchEngineSettingsPage'))
 const AdminZ3950SettingsPage = lazy(() => import("../pages/AdminZ3950SettingsPage"))
 const AdminMigrationWizardPage = lazy(() => import('../pages/AdminMigrationWizardPage'))
@@ -461,6 +462,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="admin/sip2" element={<RequireFeature feature="sip2_rfid_enabled"><AdminAuth><AdminSIP2SettingsPage /></AdminAuth></RequireFeature>} />
       <Route path="admin/z3950" element={<AdminAuth><AdminZ3950SettingsPage /></AdminAuth>} />
       <Route path="admin/home-delivery-settings" element={<RequireFeature feature="home_delivery_enabled"><AdminAuth><AdminHomeDeliverySettingsPage /></AdminAuth></RequireFeature>} />
+      <Route path="admin/homepage-quotes" element={<AdminAuth><AdminHomepageQuotesPage /></AdminAuth>} />
       <Route path="admin/email-marketing" element={<Navigate to="/staff/admin/outreach#email-marketing" replace />} />
       <Route path="admin/virus-scan" element={<Navigate to="/staff/admin/system#virus-scan" replace />} />
       <Route path="admin/search-engine" element={<AdminAuth><AdminSearchEngineSettingsPage /></AdminAuth>} />

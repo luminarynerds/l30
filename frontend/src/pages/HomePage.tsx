@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { getEvents } from '@/api/api'
@@ -22,6 +22,7 @@ import SectionDivider from '@/components/SectionDivider'
 import Skeleton from '@/components/Skeleton'
 
 import { useTranslation } from '@/i18n/I18nContext'
+import { useHomepageQuotes } from "@/hooks/useHomepageQuotes"
 import { useOnboarding } from '@/contexts/OnboardingContext'
 import { useEssentialsMode } from '@/contexts/EssentialsModeContext'
 import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
@@ -37,42 +38,31 @@ const HeroPick = lazy(() => import('@/components/home/HeroPick'))
 const TopicalShelf = lazy(() => import('@/components/home/TopicalShelf'))
 const UpcomingProgramsStrip = lazy(() => import('@/components/UpcomingProgramsStrip'))
 
-type Quote = { text: string; author: string }
-
-const LIBRARY_QUOTES_BY_LANG: Record<string, Quote[]> = {
-  en: [
-    { text: "Nah, who gave yall a whole building full of free books?\nThat is wild.", author: "Druski" },
-    { text: "The library is the worst group of people ever assembled in history. They're mean, conniving, rude, and extremely well-read, which makes them dangerous.", author: "Leslie Knope" },
-    { text: "I've been to this library before. I spent a lot of time here as a kid, hiding from bullies. You know what's a good book? Everything by Roald Dahl.", author: "Andy Dwyer" },
-    { text: "I am not a bookworm. I am a book dragon.", author: "Matilda Wormwood" },
-    { text: "A room without books is like a body without a soul.", author: "The Doctor" },
-    { text: "When you read a book as a child, it becomes a part of your identity in a way that no other reading in your whole life does.", author: "Meg Ryan, You've Got Mail" },
-    { text: "I declare after all there is no enjoyment like reading! How much sooner one tires of any thing than of a book!", author: "Caroline Bingley, Pride and Prejudice" },
-    { text: "So many books, so little time.", author: "Frank Zappa" },
-    { text: "I love libraries. They're very accepting places.", author: "J.K. Rowling" },
-  ],
-  es: [
-    { text: "Siempre imaginé que el Paraíso sería algún tipo de biblioteca.", author: "Jorge Luis Borges" },
-    { text: "El libro es la fuerza, es el valor, es el poder, es el alimento; antorcha del pensamiento y manantial del amor.", author: "Federico García Lorca" },
-    { text: "El que lee mucho y anda mucho, ve mucho y sabe mucho.", author: "Miguel de Cervantes, Don Quijote" },
-    { text: "Los libros son espejos: sólo se ve en ellos lo que uno ya lleva dentro.", author: "Carlos Ruiz Zafón, La Sombra del Viento" },
-    { text: "Yo no estudio para escribir, ni menos para enseñar, sino sólo por ver si con estudiar ignoro menos.", author: "Sor Juana Inés de la Cruz" },
-  ],
-  fr: [
-    { text: "Lire, c'est boire et manger. L'esprit qui ne lit pas maigrit comme le corps qui ne mange pas.", author: "Victor Hugo" },
-    { text: "La lecture est au seuil de la vie spirituelle ; elle peut nous y introduire : elle ne la constitue pas.", author: "Marcel Proust, Sur la lecture" },
-    { text: "L'étude a été pour moi le souverain remède contre les dégoûts de la vie, n'ayant jamais eu de chagrin qu'une heure de lecture n'ait dissipé.", author: "Montesquieu, Mes Pensées" },
-    { text: "J'ai commencé ma vie comme je la finirai sans doute : au milieu des livres.", author: "Jean-Paul Sartre, Les Mots" },
-    { text: "Fonder des bibliothèques, c'est encore construire des greniers publics, amasser des réserves contre un hiver de l'esprit.", author: "Marguerite Yourcenar, Mémoires d'Hadrien" },
-  ],
-}
 
 export default function HomePage(): React.ReactElement {
   usePageTitle('')
   const navigate = useNavigate()
   const { t, language } = useTranslation()
-  const libraryQuotes: Quote[] = LIBRARY_QUOTES_BY_LANG[language] ?? LIBRARY_QUOTES_BY_LANG.en!
-  const [quoteIndex] = useState(() => Math.floor(Math.random() * libraryQuotes.length))
+  const { data: libraryQuotes = [] } = useHomepageQuotes(language)
+  const todaysQuote = useMemo(() => {
+    if (libraryQuotes.length === 0) return null
+    const today = new Date().toISOString().slice(0, 10)
+    const storageKey = `lsc-homepage-quote-${language}-${today}`
+    let pick: number
+    try {
+      const cached = sessionStorage.getItem(storageKey)
+      const cachedNum = cached === null ? NaN : parseInt(cached, 10)
+      if (Number.isInteger(cachedNum) && cachedNum >= 0 && cachedNum < libraryQuotes.length) {
+        pick = cachedNum
+      } else {
+        pick = Math.floor(Math.random() * libraryQuotes.length)
+        sessionStorage.setItem(storageKey, String(pick))
+      }
+    } catch {
+      pick = Math.floor(Math.random() * libraryQuotes.length)
+    }
+    return libraryQuotes[pick] ?? null
+  }, [libraryQuotes, language])
   const { shouldShowPatronOnboarding } = useOnboarding()
   const { isEssentialsMode } = useEssentialsMode()
   const { isFeatureEnabled } = useOrganizationFeatures()
@@ -331,14 +321,18 @@ export default function HomePage(): React.ReactElement {
       </div>
 
       <section className="py-24 md:py-32 text-center max-w-3xl mx-auto px-6 space-y-16 motion-safe:animate-hero-fade-up-3">
-        <blockquote className="space-y-10">
-          <p className="font-serif text-3xl md:text-4xl lg:text-5xl font-bold text-gradient-warm leading-snug italic tracking-tight pb-3">
-            "{libraryQuotes[quoteIndex]?.text}"
-          </p>
-          <cite className="block text-sm text-earth-700 dark:text-earth-300 font-mono uppercase tracking-[0.2em] not-italic">
-            - {libraryQuotes[quoteIndex]?.author}
-          </cite>
-        </blockquote>
+        {todaysQuote && (
+          <blockquote className="space-y-10">
+            <p className="font-serif text-3xl md:text-4xl lg:text-5xl font-bold text-gradient-warm leading-snug italic tracking-tight pb-3">
+              "{todaysQuote.quote_text}"
+            </p>
+            {todaysQuote.attribution && (
+              <cite className="block text-sm text-earth-700 dark:text-earth-300 font-mono uppercase tracking-[0.2em] not-italic">
+                - {todaysQuote.attribution}
+              </cite>
+            )}
+          </blockquote>
+        )}
         
         <div className="flex flex-col items-center gap-6">
           <p className="text-sm text-earth-700 dark:text-earth-300 max-w-md text-center">
