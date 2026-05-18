@@ -874,6 +874,51 @@ export async function bulkSendNotification(token: string, data: BulkNotification
   }
 }
 
+// ===== Bulk patron messaging (5th bulk action on StaffPatronsPage) =====
+
+export type BulkMessageChannel = 'email' | 'in_app' | 'sms'
+
+export interface BulkMessageRequest {
+  patron_ids: number[]
+  template_id?: number | null
+  subject?: string | null
+  body: string
+  channels: BulkMessageChannel[]
+}
+
+export interface BulkMessageRecipientResult {
+  patron_id: number
+  status: 'sent' | 'capped' | 'failed' | 'skipped'
+  channels_sent: string[]
+  reason?: string | null
+}
+
+export interface BulkMessageResponse {
+  sent: number
+  failed: number
+  capped: number
+  skipped: number
+  per_recipient: BulkMessageRecipientResult[]
+}
+
+export async function bulkMessagePatrons(
+  token: string,
+  data: BulkMessageRequest
+): Promise<BulkMessageResponse> {
+  try {
+    return await fetchApi<BulkMessageResponse>('/staff/patrons/messages/bulk', {
+      method: 'POST',
+      token,
+      body: data,
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Bulk message send failed')
+    }
+    throw error
+  }
+}
+
 export async function exportPatrons(
   token: string,
   options?: {

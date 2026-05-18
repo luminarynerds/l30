@@ -621,6 +621,11 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(staff_analytics.router, prefix="/api/v1")
     app.include_router(staff_lost_damaged.router, prefix="/api/v1")
     app.include_router(staff_picks.router, prefix="/api/v1")
+    # bulk_router (prefix /staff/patrons/messages) must mount BEFORE
+    # staff_patron_operations.router (prefix /staff/patrons) so that
+    # /staff/patrons/messages/bulk is not shadowed by /staff/patrons/{patron_id}.
+    # See feedback_l30_fastapi_router_shadowing.
+    app.include_router(staff_patron_messages.bulk_router, prefix="/api/v1")
     app.include_router(staff_patron_operations.router, prefix="/api/v1")
     app.include_router(staff_patron_messages.router, prefix="/api/v1")
     app.include_router(staff_circulation_checkin.router, prefix="/api/v1")
