@@ -9,12 +9,16 @@ wildcard ``/catalog-items/{id}`` pattern, this router must be included
 *before* it in registry.py to avoid path shadowing.
 """
 
+import logging
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from ....core.config import get_settings
 from ....core.database import get_db
-from ....models.acquisition_rationale import BehaviorTag
+from ....models.acquisition_rationale import AcquisitionRationale, BehaviorTag
+from ....models.catalog import CatalogItem
 from ....models.user import User
 from ....schemas.acquisition_rationale import (
     AcquisitionRationaleCreate,
@@ -23,10 +27,40 @@ from ....schemas.acquisition_rationale import (
     BehaviorTagRead,
 )
 from ....services.acquisition_rationale_service import RationaleService
+from ....services.librarian_agent_client import LibrarianAgentClient
 from ....services.signal_link_service import SignalLinkService
 from ..dependencies import require_staff
 
+logger = logging.getLogger(__name__)
+
 router = APIRouter(prefix="/staff", tags=["acquisition-rationale"])
+
+
+async def _emit_rationale_to_kb(
+    db: AsyncSession,
+    catalog_item_id: int,
+    rat: AcquisitionRationale,
+) -> None:
+    """Best-effort mirror a saved rationale to librarian-agent KB.
+
+    Called AFTER ``db.commit()`` — failures here MUST NOT roll back the save
+    or surface to the user. The client itself swallows network/HTTP errors,
+    but we wrap in a final try/except as a safety net (e.g. db.get failure,
+    settings access error) to guarantee the user's save isn't broken by
+    KB-side issues.
+    """
+    try:
+        catalog_item = await db.get(CatalogItem, catalog_item_id)
+        if catalog_item is None:
+            # Save succeeded but item was concurrently deleted — nothing to emit.
+            return
+        client = LibrarianAgentClient(get_settings())
+        await client.emit_rationale_aku(catalog_item=catalog_item, rationale=rat)
+    except Exception as e:
+        logger.warning(
+            "librarian-agent emit failed for rationale %s: %s",
+            getattr(rat, "id", "?"), e,
+        )
 
 
 @router.get("/behavior-tags")
@@ -96,6 +130,7 @@ async def create_rationale(
     rat = await svc.create(catalog_item_id, staff_user.id, data)
     await db.commit()
     await db.refresh(rat)
+    await _emit_rationale_to_kb(db, catalog_item_id, rat)
     return rat
 
 
@@ -118,6 +153,7 @@ async def update_rationale(
         )
     await db.commit()
     await db.refresh(updated)
+    await _emit_rationale_to_kb(db, catalog_item_id, updated)
     return updated
 
 
