@@ -873,6 +873,24 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
                   </div>
                 )}
 
+                {searchScope === 'site' && query && (
+                  <div className="space-y-3">
+                    <button
+                      type="button"
+                      onClick={() => handleSubmit()}
+                      className="w-full flex items-center gap-3 px-4 py-3 bg-[#2A2A28] rounded-lg text-[#E2E2DE] hover:bg-[#333] transition-colors"
+                    >
+                      <Search aria-hidden="true" className="w-5 h-5" />
+                      <span>
+                        {t('components.headerSearch.searchSiteFor', 'Search site for')} &ldquo;{query}&rdquo;
+                      </span>
+                    </button>
+                    <p className="text-xs text-[#888]">
+                      {t('components.headerSearch.siteSearchHint', 'Press Enter to search the catalog, events, pages, and announcements.')}
+                    </p>
+                  </div>
+                )}
+
                 {!query && recentSearches.length === 0 && (
                   <div className="text-center text-[#888] mt-8">
                     <Search aria-hidden="true" className="w-12 h-12 mx-auto mb-3 opacity-30" />
