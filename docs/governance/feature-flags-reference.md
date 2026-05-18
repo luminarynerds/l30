@@ -160,9 +160,9 @@ Almost all flags are non-destructive: turning a flag off then on later restores 
 - **Recovery:** Re-enable.
 
 ### `front_desk_enabled`
-- **Gates:** Front-desk dashboard view in staff sidebar.
+- **Gates (UI only):** Public-facing entry points for library card signup (`/get-started`), branches/hours pages, and circulation-related navigation (header CTAs, sidebar link, mobile menu, hero highlights). Backend circulation endpoints stay live so staff can keep working.
 - **Default:** On.
-- **Wiring note:** This flag has a sidebar entry but no `require_front_desk_enabled` backend guard found in the API layer (as of 2026-05-17). Disabling it hides the menu link but underlying endpoints remain reachable to users who know the URL. See "Wiring-questionable flags" below.
+- **Note:** This is a UI-only toggle by design — hiding patron-facing entry surfaces without disabling circulation operations. There is intentionally no `require_front_desk_enabled` backend guard; staff must be able to circulate items regardless of whether the public CTAs are shown.
 - **Mid-day:** Yes.
 - **Recovery:** Re-enable.
 
@@ -417,8 +417,8 @@ As of 2026-05-17, the following flags exist in the `OrganizationFeatures` model 
 
 | Flag | Backend `require_*` guard? | Sidebar entry? | Notes |
 |------|----------------------------|----------------|-------|
-| `migration_enabled` | No | No | Defined in the model but no observed UI surface or API guard. Treat as inert until wired. |
-| `front_desk_enabled` | No | Yes | Hides the sidebar link but the underlying endpoints aren't dependency-guarded. URL-deep-linking still works for users with the link. Tighten with a `require_front_desk_enabled` dependency. |
+| `migration_enabled` | Yes | Admin-only routes (`/staff/admin/migration`, `/staff/admin/migration-project`) | Gates the migration wizard + multi-phase migration project routers. Admin-only. |
+| `front_desk_enabled` | No (by design) | Yes | UI-only toggle — hides public-facing entry surfaces (get-a-card CTA, branches/hours nav, mobile menu) without disabling circulation. Staff endpoints must stay live regardless. See section above. |
 
 If you find another flag where toggling has no observable effect, file a bug — that's a wiring gap, not your imagination.
 
