@@ -2424,6 +2424,16 @@
       "spotsLeft": "还剩 {count} 个名额",
       "title": "本周精彩活动",
       "viewAll": "查看所有活动"
+    },
+    "today": {
+      "title": "今日图书馆",
+      "openUntil": "开放至 {{time}}",
+      "opensAt": "{{time}} 开放",
+      "closedToday": "今日闭馆",
+      "computersFree": "{{count}} 台电脑可用",
+      "computersAllBusy": "所有电脑都在使用中",
+      "eventAt": "{{title}} {{time}}",
+      "walkInPlaceholder": "下午有免预约技术帮助"
     }
   },
   "getStarted": {
