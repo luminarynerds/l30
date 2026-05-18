@@ -134,7 +134,7 @@ const TOGGLE_REGISTRY: Record<string, {
   },
   dyslexiaFont: {
     label: 'Dyslexia Font',
-    description: 'Uses OpenDyslexic for easier reading',
+    description: 'Uses Atkinson Hyperlegible for clearer letterforms',
     icon: <BookOpen className="w-4 h-4" />,
     settingKey: 'dyslexiaFont',
   },

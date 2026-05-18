@@ -31,7 +31,7 @@ export function ReadingVisionSection({ preferences, onPreferenceChange, saving }
     >
       <SettingToggle
         label="Dyslexia-Friendly Font"
-        description="Use OpenDyslexic font which is designed to be easier to read for people with dyslexia. Letters are weighted at the bottom to help anchor them."
+        description="Switches to Atkinson Hyperlegible, a typeface designed for character differentiation (b/d, 1/l/I, 0/O) and recommended by the British Dyslexia Association."
         checked={preferences.dyslexia_font}
         onChange={(checked) => onPreferenceChange('dyslexia_font', checked)}
         icon={<Type className="w-4 h-4" />}
