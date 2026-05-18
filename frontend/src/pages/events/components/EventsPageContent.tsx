@@ -279,41 +279,84 @@ export default function EventsPage(): React.ReactElement {
         />
       )}
 
-      {/* Personalized Sections - only show when not viewing past events */}
-      {!showPastEvents && !isLoading && data && (
-        <div className="space-y-6">
-          {/* My Events Section - shows registered events */}
-          <MyEventsSection
-            registrations={personalization.registrations}
-            events={data.data}
-            onCancelRegistration={handleCancelRegistration}
-            onViewEvent={setDetailEvent}
-            userEmail={personalization.userEmail}
-          />
+      {/* Personalized Sections - only show when not viewing past events.
+          The three rails (Upcoming/Saved/Recommended) are collapsed inside a
+          single "Your events" disclosure to keep the main list near the top
+          of the page. Default-open only when the patron has any personalization
+          data (registrations, bookmarks, or preferences). */}
+      {!showPastEvents && !isLoading && data && (() => {
+        const hasMyEvents = personalization.registrations.some(
+          r => new Date(r.eventStartTime) > new Date() && r.status !== 'cancelled'
+        )
+        const hasSaved = personalization.bookmarksCount > 0
+        const hasRecommended =
+          personalization.preferences.categories.length > 0 ||
+          personalization.preferences.audiences.length > 0
+        const hasAny = hasMyEvents || hasSaved || hasRecommended
+        if (!hasAny) return null
+        return (
+          <details
+            open={hasAny}
+            className="bg-lsc-cream/40 dark:bg-earth-800/40 rounded-xl border-2 border-lsc-border dark:border-earth-700 group"
+          >
+            <summary
+              className="cursor-pointer list-none flex items-center justify-between gap-3 p-4 sm:p-5 rounded-xl focus:outline-none focus:ring-2 focus:ring-lsc-rose touch-manipulation"
+              aria-label={t('events.yourEvents.title', 'Your events')}
+            >
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-lsc-rose/15 dark:bg-lsc-rose/25 rounded-xl">
+                  <Bookmark
+                    aria-hidden="true"
+                    className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light"
+                  />
+                </div>
+                <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+                  {t('events.yourEvents.title', 'Your events')}
+                </h2>
+              </div>
+              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 group-open:hidden">
+                {t('events.yourEvents.expand', 'Show')}
+              </span>
+              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hidden group-open:inline">
+                {t('events.yourEvents.collapse', 'Hide')}
+              </span>
+            </summary>
 
-          {/* Recommended Events Section - based on preferences */}
-          <RecommendedEventsSection
-            preferences={personalization.preferences}
-            matchesPreferences={personalization.matchesPreferences}
-            onToggleBookmark={personalization.toggleBookmark}
-            isBookmarked={personalization.isBookmarked}
-            onViewEvent={setDetailEvent}
-            onRegister={setSelectedEvent}
-            isRegistered={personalization.isRegistered}
-            onOpenPreferences={() => setShowPreferencesModal(true)}
-          />
+            <div className="px-4 sm:px-5 pb-4 sm:pb-5 space-y-6">
+              {/* Saved (bookmarked) events */}
+              <SavedEventsSection
+                bookmarkedEventIds={personalization.bookmarks}
+                onToggleBookmark={personalization.toggleBookmark}
+                onRemoveBookmark={personalization.removeBookmark}
+                onViewEvent={setDetailEvent}
+                onRegister={setSelectedEvent}
+                isRegistered={personalization.isRegistered}
+              />
 
-          {/* Saved Events Section - bookmarked events */}
-          <SavedEventsSection
-            bookmarkedEventIds={personalization.bookmarks}
-            onToggleBookmark={personalization.toggleBookmark}
-            onRemoveBookmark={personalization.removeBookmark}
-            onViewEvent={setDetailEvent}
-            onRegister={setSelectedEvent}
-            isRegistered={personalization.isRegistered}
-          />
-        </div>
-      )}
+              {/* Upcoming registrations */}
+              <MyEventsSection
+                registrations={personalization.registrations}
+                events={data.data}
+                onCancelRegistration={handleCancelRegistration}
+                onViewEvent={setDetailEvent}
+                userEmail={personalization.userEmail}
+              />
+
+              {/* Recommended events (only when preferences are set) */}
+              <RecommendedEventsSection
+                preferences={personalization.preferences}
+                matchesPreferences={personalization.matchesPreferences}
+                onToggleBookmark={personalization.toggleBookmark}
+                isBookmarked={personalization.isBookmarked}
+                onViewEvent={setDetailEvent}
+                onRegister={setSelectedEvent}
+                isRegistered={personalization.isRegistered}
+                onOpenPreferences={() => setShowPreferencesModal(true)}
+              />
+            </div>
+          </details>
+        )
+      })()}
 
       {/* Screen reader announcement for event results and filter changes */}
       <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">

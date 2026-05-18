@@ -1952,6 +1952,11 @@
       "walkInFailed": "Failed to add walk-in",
       "openRoster": "Roster",
       "openRosterAria": "Open roster for {{title}}"
+    },
+    "yourEvents": {
+      "title": "您的活动",
+      "expand": "展开",
+      "collapse": "收起"
     }
   },
   "faq": {
