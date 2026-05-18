@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import * as Sentry from "@/lib/sentry-lazy"
 import {
@@ -23,15 +23,20 @@ import {
   type ChildcareSession,
   type ChildcareSessionStatus,
 } from '@/api/parent-onboarding-api'
-import { useTranslation} from '@/i18n'
+import { useTranslation, useLanguage } from '@/i18n'
 import { AdminShell } from '../components/shells/AdminShell'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 import { parseDate } from '@/utils/format-utils'
 
-function formatDate(d: string): string {
+function formatDate(d: string, locale: string): string {
   const parsed = parseDate(d)
   if (!parsed) return '-'
-  return parsed.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
+  try {
+    return parsed.toLocaleDateString(locale, { weekday: 'short', month: 'short', day: 'numeric' })
+  } catch {
+    // Fallback if locale tag is unsupported by the runtime
+    return parsed.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })
+  }
 }
 
 function SessionStatusBadge({ status }: { status: ChildcareSessionStatus }) {
@@ -50,8 +55,17 @@ function SessionStatusBadge({ status }: { status: ChildcareSessionStatus }) {
   )
 }
 
+// Fields that can produce inline validation errors in the register-modal.
+type FieldKey =
+  | 'childName'
+  | 'childAge'
+  | 'emergencyContactName'
+  | 'emergencyContactPhone'
+type FieldErrors = Partial<Record<FieldKey, string>>
+
 export default function ChildcarePage() {
   const { t } = useTranslation()
+  const { language } = useLanguage()
   const queryClient = useQueryClient()
 
   const [showRegisterModal, setShowRegisterModal] = useState(false)
@@ -62,6 +76,21 @@ export default function ChildcarePage() {
   const [emergencyContactName, setEmergencyContactName] = useState('')
   const [emergencyContactPhone, setEmergencyContactPhone] = useState('')
   const [allergies, setAllergies] = useState('')
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
+
+  // useId() gives a stable, SSR-safe id per render; suffixes give us one
+  // per input. This keeps label htmlFor / input id pairs unique even if the
+  // page is ever mounted twice.
+  const formId = useId()
+  const ids = {
+    childName: `${formId}-child-name`,
+    childAge: `${formId}-child-age`,
+    emergencyContactName: `${formId}-ec-name`,
+    emergencyContactPhone: `${formId}-ec-phone`,
+    allergies: `${formId}-allergies`,
+    specialNeeds: `${formId}-special-needs`,
+    modalTitle: `${formId}-modal-title`,
+  }
 
   const {
     data,
@@ -95,10 +124,30 @@ export default function ChildcarePage() {
     setEmergencyContactName('')
     setEmergencyContactPhone('')
     setAllergies('')
+    setFieldErrors({})
+  }
+
+  function validate(): FieldErrors {
+    const errs: FieldErrors = {}
+    const requiredMsg = t('forms.requiredField')
+    if (!childName.trim()) errs.childName = requiredMsg
+    if (!childAge.trim()) {
+      errs.childAge = requiredMsg
+    } else if (!/^\d+$/.test(childAge.trim())) {
+      errs.childAge = t('forms.invalidFormat')
+    }
+    if (!emergencyContactName.trim()) errs.emergencyContactName = requiredMsg
+    if (!emergencyContactPhone.trim()) errs.emergencyContactPhone = requiredMsg
+    return errs
   }
 
   function handleRegister() {
-    if (!selectedSessionId || !childName || !childAge || !emergencyContactName || !emergencyContactPhone) {
+    if (!selectedSessionId) return
+    const errs = validate()
+    setFieldErrors(errs)
+    if (Object.keys(errs).length > 0) {
+      // Keep the toast as a backup signal for screen-reader users who
+      // dismissed inline errors and for sighted-but-distracted patrons.
       toast.error(t('Please fill in all required fields'))
       return
     }
@@ -144,6 +193,12 @@ export default function ChildcarePage() {
   }
 
   const sessions = data?.sessions ?? []
+  const selectedSession = sessions.find((s: ChildcareSession) => s.id === selectedSessionId) ?? null
+
+  // sr-only word for the visual "*" indicator. Reuses contact.requiredSrLabel
+  // ("required" in en, already translated in all 7 locales) to avoid adding
+  // a parallel key. If a shared forms.requiredSrLabel is ever added, swap to it.
+  const requiredSrLabel = t('contact.requiredSrLabel')
 
   return (
     <AdminShell title="Childcare Services">
@@ -190,7 +245,7 @@ export default function ChildcarePage() {
                 <div className="space-y-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 flex-1">
                   <div className="flex items-center gap-2">
                     <Calendar className="w-3.5 h-3.5 text-lsc-dark/70 dark:text-lsc-cream/50" />
-                    {formatDate(session.date)}
+                    {formatDate(session.date, language)}
                   </div>
                   <div className="flex items-center gap-2">
                     <Clock className="w-3.5 h-3.5 text-lsc-dark/70 dark:text-lsc-cream/50" />
@@ -240,11 +295,13 @@ export default function ChildcarePage() {
 
       {/* Registration Modal */}
       {showRegisterModal && (
-        <ModalBackdrop onClose={resetForm} title="Dialog">
+        <ModalBackdrop onClose={resetForm} labelledBy={ids.modalTitle}>
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 w-full max-w-lg p-6">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
-                {t('Register for Childcare')}
+              <h2 id={ids.modalTitle} className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                {selectedSession
+                  ? `${t('Register for Childcare')}: ${selectedSession.name}`
+                  : t('Register for Childcare')}
               </h2>
               <button onClick={resetForm} className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg" aria-label={t('aria.authModals.close')}>
                 <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60" aria-hidden="true" />
@@ -252,57 +309,154 @@ export default function ChildcarePage() {
             </div>
 
             <div className="space-y-4">
+              {/* Child Name */}
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                  {t('Child Name')} *
+                <label
+                  htmlFor={ids.childName}
+                  className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1"
+                >
+                  {t('Child Name')}{' '}
+                  <span className="text-status-danger-500">
+                    <span className="sr-only">{requiredSrLabel}</span>*
+                  </span>
                 </label>
                 <input
+                  id={ids.childName}
                   type="text"
+                  required
+                  aria-required="true"
+                  aria-invalid={Boolean(fieldErrors.childName)}
+                  aria-describedby={fieldErrors.childName ? `${ids.childName}-err` : undefined}
                   value={childName}
                   onChange={(e) => setChildName(e.target.value)}
                   className="w-full text-sm border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 />
+                {fieldErrors.childName && (
+                  <p
+                    id={`${ids.childName}-err`}
+                    role="alert"
+                    className="text-xs text-status-danger-700 dark:text-status-danger-300 mt-1"
+                  >
+                    {fieldErrors.childName}
+                  </p>
+                )}
               </div>
+
+              {/* Child Age */}
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                  {t('Child Age')} *
+                <label
+                  htmlFor={ids.childAge}
+                  className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1"
+                >
+                  {t('Child Age')}{' '}
+                  <span className="text-status-danger-500">
+                    <span className="sr-only">{requiredSrLabel}</span>*
+                  </span>
                 </label>
                 <input
-                  type="number"
-                  min="0"
-                  max="18"
+                  id={ids.childAge}
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  required
+                  aria-required="true"
+                  aria-invalid={Boolean(fieldErrors.childAge)}
+                  aria-describedby={fieldErrors.childAge ? `${ids.childAge}-err` : undefined}
                   value={childAge}
                   onChange={(e) => setChildAge(e.target.value)}
                   className="w-full text-sm border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 />
+                {fieldErrors.childAge && (
+                  <p
+                    id={`${ids.childAge}-err`}
+                    role="alert"
+                    className="text-xs text-status-danger-700 dark:text-status-danger-300 mt-1"
+                  >
+                    {fieldErrors.childAge}
+                  </p>
+                )}
               </div>
+
+              {/* Emergency Contact Name */}
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                  {t('Emergency Contact Name')} *
+                <label
+                  htmlFor={ids.emergencyContactName}
+                  className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1"
+                >
+                  {t('Emergency Contact Name')}{' '}
+                  <span className="text-status-danger-500">
+                    <span className="sr-only">{requiredSrLabel}</span>*
+                  </span>
                 </label>
                 <input
+                  id={ids.emergencyContactName}
                   type="text"
+                  required
+                  aria-required="true"
+                  aria-invalid={Boolean(fieldErrors.emergencyContactName)}
+                  aria-describedby={
+                    fieldErrors.emergencyContactName ? `${ids.emergencyContactName}-err` : undefined
+                  }
                   value={emergencyContactName}
                   onChange={(e) => setEmergencyContactName(e.target.value)}
                   className="w-full text-sm border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 />
+                {fieldErrors.emergencyContactName && (
+                  <p
+                    id={`${ids.emergencyContactName}-err`}
+                    role="alert"
+                    className="text-xs text-status-danger-700 dark:text-status-danger-300 mt-1"
+                  >
+                    {fieldErrors.emergencyContactName}
+                  </p>
+                )}
               </div>
+
+              {/* Emergency Contact Phone */}
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                  {t('Emergency Contact Phone')} *
+                <label
+                  htmlFor={ids.emergencyContactPhone}
+                  className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1"
+                >
+                  {t('Emergency Contact Phone')}{' '}
+                  <span className="text-status-danger-500">
+                    <span className="sr-only">{requiredSrLabel}</span>*
+                  </span>
                 </label>
                 <input
+                  id={ids.emergencyContactPhone}
                   type="tel"
+                  required
+                  aria-required="true"
+                  aria-invalid={Boolean(fieldErrors.emergencyContactPhone)}
+                  aria-describedby={
+                    fieldErrors.emergencyContactPhone ? `${ids.emergencyContactPhone}-err` : undefined
+                  }
                   value={emergencyContactPhone}
                   onChange={(e) => setEmergencyContactPhone(e.target.value)}
                   className="w-full text-sm border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 />
+                {fieldErrors.emergencyContactPhone && (
+                  <p
+                    id={`${ids.emergencyContactPhone}-err`}
+                    role="alert"
+                    className="text-xs text-status-danger-700 dark:text-status-danger-300 mt-1"
+                  >
+                    {fieldErrors.emergencyContactPhone}
+                  </p>
+                )}
               </div>
+
+              {/* Allergies (optional) */}
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                <label
+                  htmlFor={ids.allergies}
+                  className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1"
+                >
                   {t('Allergies')}
                 </label>
                 <input
+                  id={ids.allergies}
                   type="text"
                   value={allergies}
                   onChange={(e) => setAllergies(e.target.value)}
@@ -310,11 +464,17 @@ export default function ChildcarePage() {
                   placeholder={t('List any allergies')}
                 />
               </div>
+
+              {/* Special Needs (optional) */}
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                <label
+                  htmlFor={ids.specialNeeds}
+                  className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1"
+                >
                   {t('Special Needs')}
                 </label>
                 <textarea
+                  id={ids.specialNeeds}
                   value={specialNeeds}
                   onChange={(e) => setSpecialNeeds(e.target.value)}
                   rows={2}
