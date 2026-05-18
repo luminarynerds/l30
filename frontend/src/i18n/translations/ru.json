@@ -1954,6 +1954,11 @@
       "walkInFailed": "Failed to add walk-in",
       "openRoster": "Roster",
       "openRosterAria": "Open roster for {{title}}"
+    },
+    "yourEvents": {
+      "title": "Ваши события",
+      "expand": "Показать",
+      "collapse": "Скрыть"
     }
   },
   "faq": {
