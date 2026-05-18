@@ -197,7 +197,6 @@ const CollectionHubPage = lazy(() => import("../pages/CollectionHubPage"))
 const CollectionAnalyticsPage = lazy(() => import("../pages/staff/CollectionAnalyticsPage"))
 const CollectionDashboardPage = lazy(() => import("../pages/staff/CollectionDashboardPage"))
 const FrontDeskHubPage = lazy(() => import("../pages/FrontDeskHubPage"))
-const MarketingHubNavigationPage = lazy(() => import("../pages/MarketingHubNavigationPage"))
 const AdminSIP2SettingsPage = lazy(() => import('../pages/AdminSIP2SettingsPage'))
 const AdminHomeDeliverySettingsPage = lazy(() => import('../pages/AdminHomeDeliverySettingsPage'))
 const AdminHomepageQuotesPage = lazy(() => import("../pages/AdminHomepageQuotesPage"))
@@ -283,7 +282,8 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="reports/makerspace" element={<RequireFeature feature="makerspace_enabled"><Auth><MakerspaceReportsPage /></Auth></RequireFeature>} />
       <Route path="reports/rooms" element={<RequireFeature feature="meeting_rooms_enabled"><Auth><RoomReservationReportsPage /></Auth></RequireFeature>} />
       <Route path="marketing" element={<RequireFeature feature="outreach_enabled"><Auth><MarketingCampaignsPage /></Auth></RequireFeature>} />
-      <Route path="marketing-hub" element={<RequireFeature feature="ai_tools_enabled"><Auth><MarketingHubPage /></Auth></RequireFeature>} />
+      {/* marketing-hub now serves both AI and non-AI surfaces; the page hides the Create/History tabs when ai_tools_enabled is off. */}
+      <Route path="marketing-hub" element={<RequireFeature feature="marketing_enabled"><Auth><MarketingHubPage /></Auth></RequireFeature>} />
       <Route path="equipment" element={<Auth><StaffEquipmentPage /></Auth>} />
       <Route path="lifecycle" element={<Auth><StaffLifecycleManagementPage /></Auth>} />
       <Route path="outreach" element={<RequireFeature feature="outreach_enabled"><Auth><StaffOutreachPage /></Auth></RequireFeature>} />
@@ -368,7 +368,8 @@ export default function StaffRoutes(): React.ReactElement {
 
       <Route path="collection-dashboard" element={<RequireFeature feature="collection_management_enabled"><Auth><CollectionDashboardPage /></Auth></RequireFeature>} />
       <Route path="front-desk-hub" element={<RequireFeature feature="front_desk_enabled"><Auth><FrontDeskHubPage /></Auth></RequireFeature>} />
-      <Route path="marketing-nav" element={<RequireFeature feature="marketing_enabled"><Auth><MarketingHubNavigationPage /></Auth></RequireFeature>} />
+      {/* marketing-nav folded into MarketingHubPage (Directory tab) 2026-05-18; redirect preserves old bookmarks. */}
+      <Route path="marketing-nav" element={<Navigate to="/staff/marketing-hub" replace />} />
       <Route path="admin/system" element={<AdminAuth><AdminSystemDashboardPage /></AdminAuth>} />
       <Route path="admin/outreach" element={<Auth><AdminOutreachDashboardPage /></Auth>} />
       <Route path="admin/circulation-policy" element={<AdminAuth><AdminCirculationPolicyDashboardPage /></AdminAuth>} />
