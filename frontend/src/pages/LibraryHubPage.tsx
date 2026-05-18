@@ -22,6 +22,7 @@ import {
   Clock,
 } from "lucide-react";
 import NavigationHub, { type HubCategory } from "../components/navigation/NavigationHub";
+import HubStatusStrip from "../components/navigation/HubStatusStrip";
 
 const LIBRARY_CATEGORIES: HubCategory[] = [
   {
@@ -84,6 +85,7 @@ export default function LibraryHubPage() {
       categories={LIBRARY_CATEGORIES}
       searchPlaceholder="Search library..."
       persistExpansion
+      beforeGrid={<HubStatusStrip hubSlug="library-hub" className="mb-2" />}
     />
   );
 }
