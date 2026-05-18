@@ -4,7 +4,7 @@
  */
 import { useState, useCallback } from "react"
 import { staffCheckinItem } from "@/api/api"
-import { reportCheckinCondition } from "@/api/staff-api/circulation"
+import { reportCheckinCondition, type NextHoldInfo } from "@/api/staff-api/circulation"
 import toast from "react-hot-toast"
 import { useTranslation } from "@/i18n"
 
@@ -22,6 +22,8 @@ interface UseCheckinReturn {
   checkinSuccess: boolean
   handleCheckin: (e: React.FormEvent, onComplete?: () => void) => void
   lastCheckinResult: LastCheckinResult | null
+  lastNextHold: NextHoldInfo | null
+  dismissNextHold: () => void
   showConditionPanel: boolean
   setShowConditionPanel: (show: boolean) => void
   isSubmittingCondition: boolean
@@ -36,6 +38,7 @@ export function useCheckin(token: string | null): UseCheckinReturn {
   const [isCheckingIn, setIsCheckingIn] = useState(false)
   const [checkinSuccess, setCheckinSuccess] = useState(false)
   const [lastCheckinResult, setLastCheckinResult] = useState<LastCheckinResult | null>(null)
+  const [lastNextHold, setLastNextHold] = useState<NextHoldInfo | null>(null)
   const [showConditionPanel, setShowConditionPanel] = useState(false)
   const [isSubmittingCondition, setIsSubmittingCondition] = useState(false)
   const [conditionSubmitted, setConditionSubmitted] = useState(false)
@@ -46,6 +49,7 @@ export function useCheckin(token: string | null): UseCheckinReturn {
     setIsCheckingIn(true)
     setCheckinSuccess(false)
     setLastCheckinResult(null)
+    setLastNextHold(null)
     setShowConditionPanel(false)
     setConditionSubmitted(false)
     try {
@@ -56,6 +60,7 @@ export function useCheckin(token: string | null): UseCheckinReturn {
         checkoutId: result.checkout.id,
         itemTitle: result.checkout.item_title ?? null,
       })
+      setLastNextHold(result.next_hold ?? null)
       setTimeout(() => setCheckinSuccess(false), 3000)
       setCheckinBarcode("")
       if (onComplete) onComplete()
@@ -82,6 +87,10 @@ export function useCheckin(token: string | null): UseCheckinReturn {
     setConditionSubmitted(false)
   }, [])
 
+  const dismissNextHold = useCallback(() => {
+    setLastNextHold(null)
+  }, [])
+
   return {
     checkinBarcode,
     setCheckinBarcode,
@@ -89,6 +98,8 @@ export function useCheckin(token: string | null): UseCheckinReturn {
     checkinSuccess,
     handleCheckin,
     lastCheckinResult,
+    lastNextHold,
+    dismissNextHold,
     showConditionPanel,
     setShowConditionPanel,
     isSubmittingCondition,

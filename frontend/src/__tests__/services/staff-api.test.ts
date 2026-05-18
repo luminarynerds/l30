@@ -436,18 +436,47 @@ describe('Staff API', () => {
   })
 
   describe('staffCheckinItem', () => {
-    it('should checkin item by barcode', async () => {
+    it('should checkin item by barcode (legacy shape: no next_hold field)', async () => {
+      // Old backends returned a bare Checkout; the helper now normalises it
+      // into {message, checkout, next_hold:null} for FE consumers.
       const mockCheckout = { id: 1, status: 'returned', returned_at: '2024-01-15T10:00:00Z' }
       const backendResponse = { message: 'Checked in Book Title', checkout: mockCheckout }
       vi.mocked(apiClient.fetchApi).mockResolvedValue(backendResponse)
 
       const result = await staffCheckinItem('auth-token', '123456')
 
-      expect(result).toEqual(backendResponse)
+      expect(result).toEqual({
+        message: 'Checked in Book Title',
+        checkout: mockCheckout,
+        next_hold: null,
+      })
       expect(apiClient.fetchApi).toHaveBeenCalledWith('/staff/checkin-barcode?barcode=123456', {
         method: 'POST',
         token: 'auth-token',
       })
+    })
+
+    it('surfaces next_hold when backend returns structured response', async () => {
+      const mockCheckout = { id: 2, status: 'returned' }
+      const nextHold = {
+        hold_id: 7,
+        patron_first_name: 'Felicity',
+        patron_last_initial: 'T.',
+        shelf_slot: 'A-12',
+        expires_at: '2026-06-01T00:00:00Z',
+        item_title: 'Sample Title',
+      }
+      vi.mocked(apiClient.fetchApi).mockResolvedValue({
+        message: 'Checked in Sample Title',
+        checkout: mockCheckout,
+        next_hold: nextHold,
+      })
+
+      const result = await staffCheckinItem('auth-token', '999')
+
+      expect(result.next_hold).toEqual(nextHold)
+      expect(result.checkout).toEqual(mockCheckout)
+      expect(result.message).toBe('Checked in Sample Title')
     })
 
     it('should throw error when barcode not found', async () => {

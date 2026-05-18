@@ -94,6 +94,10 @@ class OrganizationFeatures(Base, TimestampMixin):
     # circulation desk. Default ON: fundamental library workflow.
     circulation_print_slip_enabled = Column(Boolean, nullable=False, default=True)
 
+    # Surface a hold-trap card on the staff check-in success path when the
+    # returned item is the next available copy for an active hold.
+    circulation_hold_trap_card_enabled = Column(Boolean, nullable=False, default=True)
+
     # Array Configurations (stored as JSONB arrays)
     enabled_focus_modes = Column(JSONB, nullable=False, default=list)
     enabled_themes = Column(JSONB, nullable=False, default=list)

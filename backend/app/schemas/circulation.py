@@ -35,6 +35,20 @@ class CheckoutReturn(BaseModel):
     checkout_id: int
 
 
+class NextHoldInfo(BaseModel):
+    """Subset of the next-up hold surfaced in the staff checkin response.
+
+    Built inside the service so Pydantic never touches the Hold ORM
+    relationship (avoids async greenlet trap on serialization).
+    """
+    hold_id: int
+    patron_first_name: str
+    patron_last_initial: str
+    shelf_slot: str | None = None
+    expires_at: datetime | None = None
+    item_title: str | None = None
+
+
 class HoldCreate(BaseModel):
     item_id: int
     pickup_location_id: int | None = None
