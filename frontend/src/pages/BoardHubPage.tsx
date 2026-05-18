@@ -71,6 +71,8 @@ export default function BoardHubPage() {
       searchPlaceholder={t("boardHub.searchPlaceholder")}
       columns={3}
       persistExpansion
+      showStatChips
+      hubSlug="board-hub"
     />
   );
 }

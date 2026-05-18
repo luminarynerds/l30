@@ -54,6 +54,8 @@ export default function CollectionHubPage() {
       categories={categories}
       beforeGrid={<UnifiedCollectionSearch />}
       persistExpansion
+      showStatChips
+      hubSlug="collection-hub"
     />
   );
 }
