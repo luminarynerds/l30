@@ -1820,7 +1820,8 @@
       "searchPlaceholder": "Search events...",
       "showPastEvents": "Show Past Events",
       "showingPastEvents": "Showing Past Events",
-      "title": "Filters"
+      "title": "Filters",
+      "clearAudiences": "Clear audiences"
     },
     "freeEvent": "Free Event",
     "happeningToday": "Happening Today",
