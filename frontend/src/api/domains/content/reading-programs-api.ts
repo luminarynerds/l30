@@ -326,3 +326,122 @@ export async function deleteReadingProgram(token: string, programId: number): Pr
     throw error
   }
 }
+
+
+// ==================== Program Booklist (Recommended Reads) ====================
+
+export interface BooklistCatalogItem {
+  id: number
+  title: string
+  author: string | null
+  cover_url: string | null
+  status: string
+  available_for_hold: boolean
+}
+
+export interface ProgramBooklistItem {
+  id: number
+  program_id: number
+  display_order: number
+  note: string | null
+  added_at: string
+  catalog_item: BooklistCatalogItem
+}
+
+export interface ProgramBooklistResponse {
+  items: ProgramBooklistItem[]
+}
+
+export interface ProgramBooklistItemCreate {
+  catalog_item_id: number
+  display_order?: number
+  note?: string | null
+}
+
+export interface ProgramBooklistItemUpdate {
+  display_order?: number
+  note?: string | null
+}
+
+export interface ProgramBooklistReorderEntry {
+  item_id: number
+  display_order: number
+}
+
+export async function getProgramBooklist(programId: number): Promise<ProgramBooklistResponse> {
+  try {
+    return await fetchApi<ProgramBooklistResponse>(
+      `/reading-programs/programs/${programId}/booklist`,
+    )
+  } catch {
+    throw new Error('Failed to fetch program booklist')
+  }
+}
+
+export async function addProgramBooklistItem(
+  token: string,
+  programId: number,
+  data: ProgramBooklistItemCreate,
+): Promise<ProgramBooklistItem> {
+  try {
+    return await fetchApi<ProgramBooklistItem>(
+      `/reading-programs/programs/${programId}/booklist`,
+      { method: 'POST', token, body: data },
+    )
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      if (error.status === 409) throw new Error('Item already on this booklist')
+      throw new Error(error.detail || 'Failed to add to booklist')
+    }
+    throw error
+  }
+}
+
+export async function updateProgramBooklistItem(
+  token: string,
+  programId: number,
+  itemId: number,
+  data: ProgramBooklistItemUpdate,
+): Promise<ProgramBooklistItem> {
+  try {
+    return await fetchApi<ProgramBooklistItem>(
+      `/reading-programs/programs/${programId}/booklist/${itemId}`,
+      { method: 'PATCH', token, body: data },
+    )
+  } catch (error: unknown) {
+    if (isApiError(error)) throw new Error(error.detail || 'Failed to update booklist item')
+    throw error
+  }
+}
+
+export async function deleteProgramBooklistItem(
+  token: string,
+  programId: number,
+  itemId: number,
+): Promise<void> {
+  try {
+    await fetchApi<void>(
+      `/reading-programs/programs/${programId}/booklist/${itemId}`,
+      { method: 'DELETE', token, skipJsonParse: true },
+    )
+  } catch (error: unknown) {
+    if (isApiError(error)) throw new Error(error.detail || 'Failed to remove booklist item')
+    throw error
+  }
+}
+
+export async function reorderProgramBooklist(
+  token: string,
+  programId: number,
+  order: ProgramBooklistReorderEntry[],
+): Promise<ProgramBooklistResponse> {
+  try {
+    return await fetchApi<ProgramBooklistResponse>(
+      `/reading-programs/programs/${programId}/booklist/reorder`,
+      { method: 'PUT', token, body: { order } },
+    )
+  } catch (error: unknown) {
+    if (isApiError(error)) throw new Error(error.detail || 'Failed to reorder booklist')
+    throw error
+  }
+}

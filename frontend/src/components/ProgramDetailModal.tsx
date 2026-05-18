@@ -3,12 +3,15 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import FocusTrap from 'focus-trap-react'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { BookOpen, Clock, TrendingUp, Users, X } from 'lucide-react'
 import { ReadingProgram, ReadingRegistration } from '@/api/api'
 import { getProgramTypeConfig } from '@/config/program-types'
 import { t } from '@/i18n'
 import { parseDate } from '@/utils/format-utils'
+import { getProgramBooklist } from '@/api/domains/content/reading-programs-api'
+import BooklistItemCard from '@/components/programs/BooklistItemCard'
 
 interface ProgramDetailModalProps {
   program: ReadingProgram
@@ -18,6 +21,8 @@ interface ProgramDetailModalProps {
   isRegistered: boolean
 }
 
+type TabKey = 'overview' | 'booklist'
+
 export default function ProgramDetailModal({
   program,
   registration,
@@ -25,6 +30,18 @@ export default function ProgramDetailModal({
   onRegister,
   isRegistered,
 }: ProgramDetailModalProps): React.ReactElement {
+  const [activeTab, setActiveTab] = useState<TabKey>('overview')
+
+  // Probe booklist to decide whether to show the tab. Cheap GET; cached.
+  const { data: booklistData } = useQuery({
+    queryKey: ['program-booklist', program.id],
+    queryFn: () => getProgramBooklist(program.id),
+    staleTime: 60_000,
+    retry: false,
+  })
+  const booklistItems = booklistData?.items ?? []
+  const hasBooklist = booklistItems.length > 0
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
@@ -43,7 +60,7 @@ export default function ProgramDetailModal({
   const isEndingSoon = daysRemaining > 0 && daysRemaining <= 7
 
   return (
-     
+
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={onClose}>
       <FocusTrap active={true} focusTrapOptions={{ escapeDeactivates: true }}>
@@ -62,6 +79,52 @@ export default function ProgramDetailModal({
           </button>
         </div>
 
+        {hasBooklist && (
+          <div
+            role="tablist"
+            aria-label={t('programs.booklist.tablistLabel') || 'Program detail tabs'}
+            className="flex border-b border-lsc-border dark:border-earth-700 px-4 bg-lsc-white dark:bg-earth-800"
+          >
+            <button
+              role="tab"
+              type="button"
+              aria-selected={activeTab === 'overview'}
+              onClick={() => setActiveTab('overview')}
+              className={`px-4 py-2 min-h-[44px] text-sm font-medium border-b-2 ${
+                activeTab === 'overview'
+                  ? 'border-lsc-rose text-lsc-dark dark:text-lsc-cream'
+                  : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70'
+              }`}
+            >
+              {t('programs.booklist.tabOverview') || 'Overview'}
+            </button>
+            <button
+              role="tab"
+              type="button"
+              aria-selected={activeTab === 'booklist'}
+              onClick={() => setActiveTab('booklist')}
+              data-testid="booklist-tab"
+              className={`px-4 py-2 min-h-[44px] text-sm font-medium border-b-2 ${
+                activeTab === 'booklist'
+                  ? 'border-lsc-rose text-lsc-dark dark:text-lsc-cream'
+                  : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70'
+              }`}
+            >
+              {t('programs.booklist.tab') || 'Suggested reads'}
+            </button>
+          </div>
+        )}
+
+        {activeTab === 'booklist' && hasBooklist ? (
+          <div className="p-6 space-y-3">
+            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">
+              {t('programs.booklist.tab') || 'Suggested reads'}
+            </h3>
+            {booklistItems.map((it) => (
+              <BooklistItemCard key={it.id} item={it} />
+            ))}
+          </div>
+        ) : (
         <div className="p-6 space-y-5">
           {isEndingSoon && program.is_active && (
             <div className="px-4 py-3 bg-status-warning-50 dark:bg-status-warning-900/20 text-status-warning-700 dark:text-status-warning-400 text-sm font-medium rounded-xl flex items-center gap-2">
@@ -186,6 +249,7 @@ export default function ProgramDetailModal({
             })()}
           </div>
         </div>
+        )}
       </div>
       </FocusTrap>
     </div>

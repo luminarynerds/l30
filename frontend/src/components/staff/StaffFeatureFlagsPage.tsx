@@ -65,6 +65,11 @@ export const StaffFeatureFlagsPage: React.FC = () => {
           description: t('components.staff.staffFeatureFlags.patronReadingChallengesAndProgress'),
         },
         {
+          key: 'reading_programs_booklist_enabled' as const,
+          label: 'Reading Programs: Booklist',
+          description: 'Recommended reads (curated booklist) tab on program detail',
+        },
+        {
           key: 'training_modules_enabled' as const,
           label: 'Training Modules',
           description: t('components.staff.staffFeatureFlags.onlineCoursesAndTrainingContent'),

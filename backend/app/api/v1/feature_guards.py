@@ -213,3 +213,7 @@ require_saved_searches_enabled = _make_feature_guard(
 require_migration_enabled = _make_feature_guard(
     "migration_enabled", "Migration"
 )
+
+require_reading_programs_booklist_enabled = _make_feature_guard(
+    "reading_programs_booklist_enabled", "Reading programs booklist"
+)

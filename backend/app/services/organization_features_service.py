@@ -143,6 +143,7 @@ class OrganizationFeaturesService:
             printing_enabled=True,
             ama_enabled=False,
             saved_searches_enabled=False,
+            reading_programs_booklist_enabled=False,
             community_outcomes_enabled=True,
             front_desk_enabled=True,
             serials_enabled=True,
