@@ -118,7 +118,11 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
       const target = direction === 'up' ? index - 1 : index + 1
       if (target < 0 || target >= prev.length) return prev
       const next = [...prev]
-      ;[next[index], next[target]] = [next[target], next[index]]
+      const a = next[index]
+      const b = next[target]
+      if (a === undefined || b === undefined) return prev
+      next[index] = b
+      next[target] = a
       return next
     })
   }, [setFavoritePaths])

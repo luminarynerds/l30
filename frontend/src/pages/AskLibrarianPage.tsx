@@ -31,7 +31,7 @@ const AVATAR_HEX_BY_CLASS: Record<string, string> = {
 };
 function resolveAvatarColor(raw: string | null | undefined): string {
   if (!raw) return AVATAR_FALLBACK_HEX;
-  if (raw in AVATAR_HEX_BY_CLASS) return AVATAR_HEX_BY_CLASS[raw];
+  if (raw in AVATAR_HEX_BY_CLASS) return AVATAR_HEX_BY_CLASS[raw] ?? AVATAR_FALLBACK_HEX;
   if (raw.startsWith("#") || raw.startsWith("rgb") || raw.startsWith("hsl")) return raw;
   return AVATAR_FALLBACK_HEX;
 }

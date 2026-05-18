@@ -276,6 +276,7 @@ export default function CatalogPage(): React.ReactElement {
             reading_time: filters.reading_time,
             access: filters.access,
             topic: filters.topic,
+            language: filters.language,
             year_min: filters.year_min,
             year_max: filters.year_max,
           }}

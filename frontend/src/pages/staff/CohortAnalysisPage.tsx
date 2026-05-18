@@ -97,7 +97,7 @@ const COHORT_PRESETS: CohortConfig[] = [
 
 function parseRangeMin(range: string): number {
   const m = range.match(/(\d+)/)
-  return m ? parseInt(m[1], 10) : 0
+  return m ? parseInt(m[1] ?? '0', 10) : 0
 }
 
 function buildEngagementTiers(
@@ -589,8 +589,8 @@ export default function CohortAnalysisPage() {
     const start = new Date()
     start.setDate(start.getDate() - 90)
     return {
-      startDate: start.toISOString().split('T')[0],
-      endDate: end.toISOString().split('T')[0],
+      startDate: start.toISOString().split('T')[0] ?? '',
+      endDate: end.toISOString().split('T')[0] ?? '',
     }
   }, [])
 

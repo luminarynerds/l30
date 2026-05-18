@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, keepPreviousData } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { ClipboardList, ChevronLeft, ChevronRight, ArrowUpDown, Zap, Clock } from 'lucide-react'
 import { AdminShell } from '@/components/shells/AdminShell'
@@ -123,7 +123,7 @@ export default function ReportAuditLogPage() {
         limit: PAGE_SIZE,
         offset,
       }),
-    keepPreviousData: true,
+    placeholderData: keepPreviousData,
   })
 
   const totalPages = data ? Math.ceil(data.total / PAGE_SIZE) : 0

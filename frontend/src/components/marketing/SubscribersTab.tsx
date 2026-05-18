@@ -45,7 +45,7 @@ export function SubscribersTab({ token }: { token: string }): React.ReactElement
         </div>
         <select
           value={filterStatus}
-          onChange={(e) => setFilterStatus(e.target.value)}
+          onChange={(e) => setFilterStatus(e.target.value as SubscriptionStatus | 'all')}
           className="px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
         >
           <option value="all">All Statuses</option>

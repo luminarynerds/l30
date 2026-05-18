@@ -136,9 +136,9 @@ export default function AdminAboutUsPage() {
     }
   }
 
-  const handleCreate = async (data: StaffBioCreate) => {
+  const handleCreate = async (data: StaffBioCreate | StaffBioUpdate) => {
     try {
-      await createStaffBio(token!, data)
+      await createStaffBio(token!, data as StaffBioCreate)
       toast.success("Staff bio added")
       setShowForm(false)
       fetchBios()

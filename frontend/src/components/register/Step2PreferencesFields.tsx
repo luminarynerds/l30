@@ -26,7 +26,7 @@ interface Props {
   setShowAddressSuggestions: (show: boolean) => void
   selectAddressSuggestion: (suggestion: AddressSuggestion) => void
   error: string
-  errorRef: RefObject<HTMLDivElement | null>
+  errorRef: RefObject<HTMLDivElement>
   isLoading: boolean
   onChange: (field: string, value: string) => void
   onBlur: (field: string) => void

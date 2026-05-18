@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+import type { LucideIcon } from 'lucide-react';
 import type { LibraryAgent } from '../../api/library-agents-api';
 
 export interface ChatMessage {
@@ -18,7 +19,7 @@ export interface ChatMessage {
 export interface LibraryZone {
   id: string
   name: string
-  icon: React.ElementType
+  icon: LucideIcon
   description: string
   colors: {
     accent: string

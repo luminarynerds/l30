@@ -78,7 +78,7 @@ function buildPresetConfig(preset: AlertSoundPreset): PresetConfig {
           const baseGain = master.gain.value
           const chime = () => {
             const now = ctx.currentTime
-            osc.frequency.setValueAtTime(tones[i % 2], now)
+            osc.frequency.setValueAtTime(tones[i % 2] ?? tones[0] ?? 440, now)
             master.gain.cancelScheduledValues(now)
             master.gain.setValueAtTime(0.0, now)
             master.gain.linearRampToValueAtTime(baseGain, now + 0.15)
@@ -173,7 +173,7 @@ function buildPresetConfig(preset: AlertSoundPreset): PresetConfig {
           const baseGain = master.gain.value
           const chime = () => {
             const now = ctx.currentTime
-            osc.frequency.setValueAtTime(tones[i % 2], now)
+            osc.frequency.setValueAtTime(tones[i % 2] ?? tones[0] ?? 440, now)
             master.gain.cancelScheduledValues(now)
             master.gain.setValueAtTime(0.0, now)
             master.gain.linearRampToValueAtTime(baseGain, now + 0.15)

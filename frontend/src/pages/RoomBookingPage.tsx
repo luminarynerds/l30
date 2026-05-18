@@ -142,7 +142,7 @@ export default function RoomBookingPage() {
   // Auto-fill contact info from logged-in user
   useEffect(() => {
     if (user) {
-      if (!name) setName(user.display_name || user.full_name || '')
+      if (!name) setName(user.full_name || '')
       if (!email) setEmail(user.email || '')
     }
   }, [user]) // eslint-disable-line react-hooks/exhaustive-deps
