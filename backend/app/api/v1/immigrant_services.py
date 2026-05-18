@@ -38,6 +38,7 @@ from ...schemas.immigrant_services import (
     CitizenshipResourceListResponse,
     ESLClassCreate, ESLClassUpdate, ESLClassResponse, ESLClassListResponse,
     ESLEnrollmentCreate, ESLEnrollmentUpdate, ESLEnrollmentResponse,
+    ESLEnrollmentWithPatronResponse, ESLEnrollmentWithPatronListResponse,
     ConversationCircleCreate, ConversationCircleUpdate, ConversationCircleResponse,
     ConversationCircleListResponse,
     CulturalProgramCreate, CulturalProgramUpdate, CulturalProgramResponse,
@@ -57,7 +58,7 @@ from ...schemas.immigrant_services import (
     ImpactStoryCreate, ImpactStoryUpdate, ImpactStoryResponse,
     ImpactStoryListResponse,
 )
-from .auth import get_current_user
+from .dependencies import require_staff
 from ...models.user import User
 
 router = APIRouter(prefix="/immigrant-services", tags=["immigrant-services"])
@@ -71,7 +72,7 @@ router = APIRouter(prefix="/immigrant-services", tags=["immigrant-services"])
 async def create_citizenship_resource(
     resource_data: CitizenshipResourceCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Create a new citizenship resource."""
     resource = CitizenshipResource(**resource_data.model_dump())
@@ -136,7 +137,7 @@ async def update_citizenship_resource(
     resource_id: int,
     resource_data: CitizenshipResourceUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Update a citizenship resource."""
     resource = await db.get(CitizenshipResource, resource_id)
@@ -155,7 +156,7 @@ async def update_citizenship_resource(
 async def delete_citizenship_resource(
     resource_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Delete a citizenship resource."""
     resource = await db.get(CitizenshipResource, resource_id)
@@ -174,7 +175,7 @@ async def delete_citizenship_resource(
 async def create_esl_class(
     class_data: ESLClassCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Create a new ESL class."""
     esl_class = ESLClass(**class_data.model_dump())
@@ -230,7 +231,7 @@ async def update_esl_class(
     class_id: int,
     class_data: ESLClassUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Update an ESL class."""
     esl_class = await db.get(ESLClass, class_id)
@@ -249,7 +250,7 @@ async def update_esl_class(
 async def delete_esl_class(
     class_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Delete an ESL class."""
     esl_class = await db.get(ESLClass, class_id)
@@ -268,7 +269,7 @@ async def delete_esl_class(
 async def create_esl_enrollment(
     enrollment_data: ESLEnrollmentCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Create a new ESL enrollment."""
     enrollment = ESLEnrollment(**enrollment_data.model_dump())
@@ -283,7 +284,7 @@ async def update_esl_enrollment(
     enrollment_id: int,
     enrollment_data: ESLEnrollmentUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Update an ESL enrollment."""
     enrollment = await db.get(ESLEnrollment, enrollment_id)
@@ -298,6 +299,70 @@ async def update_esl_enrollment(
     return enrollment
 
 
+@router.get(
+    "/esl-classes/{class_id}/enrollments",
+    response_model=ESLEnrollmentWithPatronListResponse,
+)
+async def list_esl_class_enrollments(
+    class_id: int,
+    limit: int = Query(50, ge=1, le=200),
+    offset: int = Query(0, ge=0),
+    status_filter: Optional[str] = Query(None, alias="status"),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
+):
+    """List enrollments for a given ESL class, joined with patron identity (staff roster view)."""
+    esl_class = await db.get(ESLClass, class_id)
+    if not esl_class:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Class not found")
+
+    query = (
+        select(ESLEnrollment, User)
+        .join(User, User.id == ESLEnrollment.patron_id)
+        .where(ESLEnrollment.esl_class_id == class_id)
+    )
+    count_query = select(func.count(ESLEnrollment.id)).where(ESLEnrollment.esl_class_id == class_id)
+
+    if status_filter:
+        query = query.where(ESLEnrollment.status == status_filter)
+        count_query = count_query.where(ESLEnrollment.status == status_filter)
+
+    total = await db.scalar(count_query)
+
+    result = await db.execute(
+        query.order_by(desc(ESLEnrollment.enrollment_date)).limit(limit).offset(offset)
+    )
+    rows = result.all()
+
+    items = [
+        ESLEnrollmentWithPatronResponse(
+            id=enrollment.id,
+            esl_class_id=enrollment.esl_class_id,
+            patron_id=enrollment.patron_id,
+            patron_first_name=patron.first_name,
+            patron_last_name=patron.last_name,
+            patron_email=patron.email,
+            enrollment_date=enrollment.enrollment_date,
+            completion_date=enrollment.completion_date,
+            status=enrollment.status,
+            attendance_count=enrollment.attendance_count,
+            certificate_earned=enrollment.certificate_earned,
+            assessment_score=enrollment.assessment_score,
+            notes=enrollment.notes,
+            created_at=enrollment.created_at,
+            updated_at=enrollment.updated_at,
+        )
+        for enrollment, patron in rows
+    ]
+
+    return ESLEnrollmentWithPatronListResponse(
+        items=items,
+        total=total or 0,
+        limit=limit,
+        offset=offset,
+    )
+
+
 # ============================================================================
 # Conversation Circles Routes
 # ============================================================================
@@ -306,7 +371,7 @@ async def update_esl_enrollment(
 async def create_conversation_circle(
     circle_data: ConversationCircleCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Create a new conversation circle."""
     circle = ConversationCircle(**circle_data.model_dump())
@@ -360,7 +425,7 @@ async def update_conversation_circle(
     circle_id: int,
     circle_data: ConversationCircleUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Update a conversation circle."""
     circle = await db.get(ConversationCircle, circle_id)
@@ -383,7 +448,7 @@ async def update_conversation_circle(
 async def create_cultural_program(
     program_data: CulturalProgramCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Create a new cultural program."""
     program = CulturalProgram(**program_data.model_dump())
@@ -439,7 +504,7 @@ async def update_cultural_program(
     program_id: int,
     program_data: CulturalProgramUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Update a cultural program."""
     program = await db.get(CulturalProgram, program_id)
@@ -462,7 +527,7 @@ async def update_cultural_program(
 async def create_translation_service(
     service_data: TranslationServiceCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Create a new translation service."""
     service = TranslationService(**service_data.model_dump())
@@ -519,7 +584,7 @@ async def update_translation_service(
     service_id: int,
     service_data: TranslationServiceUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Update a translation service."""
     service = await db.get(TranslationService, service_id)
@@ -542,7 +607,7 @@ async def update_translation_service(
 async def create_translation_request(
     request_data: TranslationRequestCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Create a new translation request."""
     from datetime import date
@@ -587,7 +652,7 @@ async def update_translation_request(
     request_id: int,
     request_data: TranslationRequestUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Update a translation request."""
     translation_request = await db.get(TranslationRequest, request_id)
@@ -610,7 +675,7 @@ async def update_translation_request(
 async def create_community_liaison_contact(
     contact_data: CommunityLiaisonContactCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Create a new community liaison contact."""
     contact = CommunityLiaisonContact(**contact_data.model_dump())
@@ -664,7 +729,7 @@ async def update_community_liaison_contact(
     contact_id: int,
     contact_data: CommunityLiaisonContactUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Update a community liaison contact."""
     contact = await db.get(CommunityLiaisonContact, contact_id)
@@ -687,7 +752,7 @@ async def update_community_liaison_contact(
 async def create_multilingual_resource(
     resource_data: MultilingualResourceCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Create a new multilingual resource."""
     resource = MultilingualResource(**resource_data.model_dump())
@@ -744,7 +809,7 @@ async def update_multilingual_resource(
     resource_id: int,
     resource_data: MultilingualResourceUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Update a multilingual resource."""
     resource = await db.get(MultilingualResource, resource_id)
@@ -767,7 +832,7 @@ async def update_multilingual_resource(
 async def create_welcome_packet(
     packet_data: WelcomePacketCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Create a new welcome packet."""
     from datetime import date
@@ -825,7 +890,7 @@ async def update_welcome_packet(
     packet_id: int,
     packet_data: WelcomePacketUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Update a welcome packet."""
     packet = await db.get(WelcomePacket, packet_id)
@@ -848,7 +913,7 @@ async def update_welcome_packet(
 async def create_partner_organization(
     org_data: PartnerOrganizationCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Create a new partner organization."""
     org = PartnerOrganization(**org_data.model_dump())
@@ -901,7 +966,7 @@ async def update_partner_organization(
     org_id: int,
     org_data: PartnerOrganizationUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Update a partner organization."""
     org = await db.get(PartnerOrganization, org_id)
@@ -924,7 +989,7 @@ async def update_partner_organization(
 async def create_impact_story(
     story_data: ImpactStoryCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Create a new impact story."""
     from datetime import date
@@ -987,7 +1052,7 @@ async def update_impact_story(
     story_id: int,
     story_data: ImpactStoryUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Update an impact story."""
     story = await db.get(ImpactStory, story_id)
