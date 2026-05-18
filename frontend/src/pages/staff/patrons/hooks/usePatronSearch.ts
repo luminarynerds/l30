@@ -42,7 +42,11 @@ interface UsePatronSearchReturn {
   updatePatronInList: (patronId: number, updates: Partial<Patron>) => void
 }
 
-export function usePatronSearch(token: string | null, isAuthenticated: boolean): UsePatronSearchReturn {
+export function usePatronSearch(
+  token: string | null,
+  isAuthenticated: boolean,
+  initialAdvancedFilters: PatronAdvancedFilters = {}
+): UsePatronSearchReturn {
   const [patrons, setPatrons] = useState<Patron[]>([])
   const [totalPatrons, setTotalPatrons] = useState(0)
   const [currentPage, setCurrentPage] = useState(1)
@@ -52,7 +56,7 @@ export function usePatronSearch(token: string | null, isAuthenticated: boolean):
   const [isSearching, setIsSearching] = useState(false)
   const [sortBy, setSortBy] = useState<PatronSortField>("name")
   const [sortDirection, setSortDirection] = useState<SortDirection>("asc")
-  const [advancedFilters, setAdvancedFilters] = useState<PatronAdvancedFilters>({})
+  const [advancedFilters, setAdvancedFilters] = useState<PatronAdvancedFilters>(initialAdvancedFilters)
   const hasSearchedRef = useRef(false)
   const lastExecutedQueryRef = useRef("")
 
@@ -153,6 +157,7 @@ export function usePatronSearch(token: string | null, isAuthenticated: boolean):
     if (advancedFilters.finesMax !== undefined) count++
     if (advancedFilters.checkoutCountMin !== undefined) count++
     if (advancedFilters.hasOverdue && advancedFilters.hasOverdue !== "all") count++
+    if (advancedFilters.cardStatus && advancedFilters.cardStatus !== "any") count++
     if (advancedFilters.memberSinceFrom) count++
     if (advancedFilters.memberSinceTo) count++
     return count

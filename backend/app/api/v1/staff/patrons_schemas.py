@@ -48,6 +48,35 @@ class OverdueFilter(str, Enum):
     no_overdue = "no_overdue"
 
 
+class CardStatusFilter(str, Enum):
+    """Library-card expiration filter options.
+
+    Semantics (UTC, "today" = server now date):
+    - any: no filter applied (default)
+    - active: card_expires_at >= today, OR card_expires_at IS NULL (no expiry)
+    - expiring_30d: today <= card_expires_at <= today + 30d (inclusive of today)
+    - expiring_90d: today <= card_expires_at <= today + 90d (covers the 30d window too)
+    - expired: card_expires_at < today
+    """
+    any = "any"
+    active = "active"
+    expiring_30d = "expiring_30d"
+    expiring_90d = "expiring_90d"
+    expired = "expired"
+
+
+class ExpiringCardsCounts(BaseModel):
+    """Counts of patrons by card-expiration band, for the dashboard tile.
+
+    Note: expiring_within_30d and expiring_within_90d are nested windows -
+    a card expiring in 15d is counted in both. The UI should communicate
+    this (e.g. via a tooltip).
+    """
+    expiring_within_30d: int = 0
+    expiring_within_90d: int = 0
+    expired: int = 0
+
+
 # =============================================================================
 # Patron Detail Schemas
 # =============================================================================
@@ -125,6 +154,7 @@ class PatronStatisticsResponse(BaseModel):
     total_fines_outstanding: Decimal
     total_overdue_items: int
     at_risk_counts: AtRiskCounts
+    expiring_cards_counts: ExpiringCardsCounts = ExpiringCardsCounts()
     patrons_with_many_overdue: list[AtRiskPatron] = []
     patrons_with_high_fines: list[AtRiskPatron] = []
     inactive_patrons: list[AtRiskPatron] = []

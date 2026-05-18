@@ -7,18 +7,53 @@ with fuzzy matching, suggestions, and performance optimization.
 """
 
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 from difflib import SequenceMatcher
 
 from sqlalchemy import and_, or_, select, func, cast, String
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from ..api.v1.staff.patrons_schemas import CardStatusFilter
 from ..models.user import User, PatronStatus, UserRole
 from ..models.catalog import CatalogItem, ItemStatus
 from ..models.circulation import Checkout, CheckoutStatus
 from ..models.event import Event
 from ..models.recent_search import RecentSearch
+
+
+def _card_status_clause(card_status: CardStatusFilter, now: Optional[datetime] = None):
+    """Build a SQLAlchemy WHERE clause for a CardStatusFilter value.
+
+    Mirrors the semantics used by the patron list endpoint so unified search and
+    list return the same set when given the same cardStatus value. Returns None
+    for `any`.
+    """
+    if card_status == CardStatusFilter.any:
+        return None
+    anchor = now or datetime.now(timezone.utc)
+    today_date = anchor.date()
+    today_start = datetime.combine(today_date, datetime.min.time(), tzinfo=timezone.utc)
+    plus_30d_end = datetime.combine(today_date + timedelta(days=30), datetime.max.time(), tzinfo=timezone.utc)
+    plus_90d_end = datetime.combine(today_date + timedelta(days=90), datetime.max.time(), tzinfo=timezone.utc)
+    if card_status == CardStatusFilter.expired:
+        return User.card_expires_at < today_start
+    if card_status == CardStatusFilter.expiring_30d:
+        return and_(
+            User.card_expires_at >= today_start,
+            User.card_expires_at <= plus_30d_end,
+        )
+    if card_status == CardStatusFilter.expiring_90d:
+        return and_(
+            User.card_expires_at >= today_start,
+            User.card_expires_at <= plus_90d_end,
+        )
+    if card_status == CardStatusFilter.active:
+        return or_(
+            User.card_expires_at >= today_start,
+            User.card_expires_at.is_(None),
+        )
+    return None
 
 
 @dataclass
@@ -123,6 +158,7 @@ class StaffSearchService:
         page: int = 1,
         per_page: int = 20,
         entity_types: list[str] | None = None,
+        card_status: CardStatusFilter = CardStatusFilter.any,
     ) -> StaffSearchResponse:
         """Search across all staff-relevant entities.
 
@@ -132,6 +168,8 @@ class StaffSearchService:
             page: Page number for pagination
             per_page: Results per page
             entity_types: Filter by specific types ('patron', 'staff', 'item', 'checkout', 'event')
+            card_status: Restrict patron results to a card-expiration band
+                (same semantics as the patron list endpoint).
 
         Returns:
             StaffSearchResponse with results and suggestions
@@ -162,7 +200,7 @@ class StaffSearchService:
 
         # Run parallel searches
         patron_results = (
-            await self._search_patrons(query, limit=per_page * 2)
+            await self._search_patrons(query, limit=per_page * 2, card_status=card_status)
             if search_patrons
             else []
         )
@@ -214,7 +252,13 @@ class StaffSearchService:
             suggestions=suggestions,
         )
 
-    async def _search_patrons(self, query: str, *, limit: int) -> list[StaffSearchResult]:
+    async def _search_patrons(
+        self,
+        query: str,
+        *,
+        limit: int,
+        card_status: CardStatusFilter = CardStatusFilter.any,
+    ) -> list[StaffSearchResult]:
         """Search patrons by name, email, phone, patron ID, and address fields."""
         search_normalized = query.strip().lower()
         safe_search = _escape_ilike(search_normalized)
@@ -239,6 +283,14 @@ class StaffSearchService:
                 _normalized_contact_search(User.library_card, compact_search),
             ])
 
+        where_clauses = [
+            User.role == UserRole.PATRON,
+            or_(*text_filters),
+        ]
+        card_clause = _card_status_clause(card_status)
+        if card_clause is not None:
+            where_clauses.append(card_clause)
+
         stmt = (
             select(
                 User.id,
@@ -249,12 +301,7 @@ class StaffSearchService:
                 User.library_card,
                 User.patron_status,
             )
-            .where(
-                and_(
-                    User.role == UserRole.PATRON,
-                    or_(*text_filters),
-                )
-            )
+            .where(and_(*where_clauses))
             .limit(limit)
         )
         rows = (await self.db.execute(stmt)).all()

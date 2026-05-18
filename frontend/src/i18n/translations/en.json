@@ -8393,7 +8393,13 @@
     "overdueYes": "Has Overdue",
     "overdueNo": "No Overdue",
     "memberSince": "Member Since",
-    "memberBefore": "Member Before"
+    "memberBefore": "Member Before",
+    "cardStatusLabel": "Card Status",
+    "cardStatusAny": "Any",
+    "cardStatusActive": "Active",
+    "cardStatusExpiring30d": "Expiring within 30 days",
+    "cardStatusExpiring90d": "Expiring within 90 days",
+    "cardStatusExpired": "Expired"
   },
   "patronListTable": {
     "patrons": "Patrons",

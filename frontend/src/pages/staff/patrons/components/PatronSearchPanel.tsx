@@ -6,7 +6,7 @@ import { useState, useEffect, useRef } from "react"
 import { Search, Filter, Loader2, ChevronDown, ChevronUp, X } from "lucide-react"
 import { useAdaptiveDebounce } from "../../../../hooks/useAdaptiveDebounce"
 import type { StatusFilter } from "../types"
-import type { PatronAdvancedFilters, OverdueFilter } from "@/api/staff-api/patrons"
+import type { PatronAdvancedFilters, OverdueFilter, CardStatusFilter } from "@/api/staff-api/patrons"
 import { useTranslation} from '@/i18n'
 
 interface PatronSearchPanelProps {
@@ -223,6 +223,28 @@ export function PatronSearchPanel({
               <option value="all">{t('patronSearchPanel.overdueAll')}</option>
               <option value="has_overdue">{t('patronSearchPanel.overdueYes')}</option>
               <option value="no_overdue">{t('patronSearchPanel.overdueNo')}</option>
+            </select>
+          </div>
+
+          {/* Card Status */}
+          <div>
+            <label className={labelClasses} htmlFor="patron-card-status-filter">
+              {t('patronSearchPanel.cardStatusLabel')}
+            </label>
+            <select
+              id="patron-card-status-filter"
+              value={advancedFilters.cardStatus ?? "any"}
+              onChange={(e) => {
+                const val = e.target.value as CardStatusFilter
+                updateFilter("cardStatus", val === "any" ? undefined : val)
+              }}
+              className={inputClasses}
+            >
+              <option value="any">{t('patronSearchPanel.cardStatusAny')}</option>
+              <option value="active">{t('patronSearchPanel.cardStatusActive')}</option>
+              <option value="expiring_30d">{t('patronSearchPanel.cardStatusExpiring30d')}</option>
+              <option value="expiring_90d">{t('patronSearchPanel.cardStatusExpiring90d')}</option>
+              <option value="expired">{t('patronSearchPanel.cardStatusExpired')}</option>
             </select>
           </div>
 

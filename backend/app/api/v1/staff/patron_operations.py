@@ -63,6 +63,8 @@ from .patrons_schemas import (
     BulkNotificationResponse,
     BulkWaiveFinesRequest,
     BulkWaiveFinesResponse,
+    CardStatusFilter,
+    ExpiringCardsCounts,
     LinkedAccountInfo,
     OverdueFilter,
     PatronActivityListResponse,
@@ -115,6 +117,48 @@ def _normalized_contact_search(column, search_text: str):
         ".",
         "",
     ).ilike(f"%{safe_text}%")
+
+
+def _card_status_today_bounds(now: Optional[datetime] = None):
+    """Return (today_start, plus_30d_end, plus_90d_end) as tz-aware UTC datetimes.
+
+    "Today" = current UTC date. Bounds use min/max time of day so a card
+    expiring at any time during the bound day is included.
+    """
+    anchor = now or datetime.now(timezone.utc)
+    today_date = anchor.date()
+    today_start = datetime.combine(today_date, datetime.min.time(), tzinfo=timezone.utc)
+    plus_30d_end = datetime.combine(today_date + timedelta(days=30), datetime.max.time(), tzinfo=timezone.utc)
+    plus_90d_end = datetime.combine(today_date + timedelta(days=90), datetime.max.time(), tzinfo=timezone.utc)
+    return today_start, plus_30d_end, plus_90d_end
+
+
+def _card_status_clause(card_status: CardStatusFilter, now: Optional[datetime] = None):
+    """Build a SQLAlchemy WHERE clause for a CardStatusFilter value.
+
+    Returns None for `any` (no filter to apply).
+    """
+    if card_status == CardStatusFilter.any:
+        return None
+    today_start, plus_30d_end, plus_90d_end = _card_status_today_bounds(now)
+    if card_status == CardStatusFilter.expired:
+        return User.card_expires_at < today_start
+    if card_status == CardStatusFilter.expiring_30d:
+        return and_(
+            User.card_expires_at >= today_start,
+            User.card_expires_at <= plus_30d_end,
+        )
+    if card_status == CardStatusFilter.expiring_90d:
+        return and_(
+            User.card_expires_at >= today_start,
+            User.card_expires_at <= plus_90d_end,
+        )
+    if card_status == CardStatusFilter.active:
+        return or_(
+            User.card_expires_at >= today_start,
+            User.card_expires_at.is_(None),
+        )
+    return None
 
 
 def _build_patron_search_filter(search: str):
@@ -214,6 +258,7 @@ class PatronStatisticsResponse(BaseModel):
     total_fines_outstanding: Decimal
     total_overdue_items: int
     at_risk_counts: AtRiskCounts
+    expiring_cards_counts: ExpiringCardsCounts = ExpiringCardsCounts()
     # Lists of at-risk patrons (limited to top 10 each)
     patrons_with_many_overdue: list[AtRiskPatron] = []
     patrons_with_high_fines: list[AtRiskPatron] = []
@@ -342,6 +387,16 @@ async def list_patrons(
     has_overdue: Optional[OverdueFilter] = Query(
         None, description="Filter by overdue items status"
     ),
+    card_status: CardStatusFilter = Query(
+        CardStatusFilter.any,
+        alias="cardStatus",
+        description=(
+            "Filter by library-card expiration status. "
+            "Bands are nested: expiring_90d includes the expiring_30d window. "
+            "`active` includes patrons with no expiry set (NULL). "
+            "All comparisons in UTC."
+        ),
+    ),
     # Sorting
     sort_by: PatronSortField = Query(
         PatronSortField.name, description="Field to sort by"
@@ -382,6 +437,12 @@ async def list_patrons(
     if is_active is not None:
         query = query.where(User.is_active == is_active)
         count_query = count_query.where(User.is_active == is_active)
+
+    # Card-status (expiration band) filter
+    card_status_clause = _card_status_clause(card_status)
+    if card_status_clause is not None:
+        query = query.where(card_status_clause)
+        count_query = count_query.where(card_status_clause)
 
     # Member since date range filter
     if member_since_from:
@@ -553,6 +614,8 @@ async def list_patrons(
         fuzzy_base_query = select(User).where(_cardholder_filter())
         if is_active is not None:
             fuzzy_base_query = fuzzy_base_query.where(User.is_active == is_active)
+        if card_status_clause is not None:
+            fuzzy_base_query = fuzzy_base_query.where(card_status_clause)
 
         candidate_query = fuzzy_base_query.where(
             or_(
@@ -762,6 +825,40 @@ async def get_patron_statistics(
     )
     inactive_patrons_count = inactive_count_result.scalar() or 0
 
+    # Card-expiration band counts for the dashboard tile. Bands are nested:
+    # a card expiring in 15d is in both expiring_within_30d and expiring_within_90d.
+    today_start, plus_30d_end, plus_90d_end = _card_status_today_bounds(now)
+    cardholder_filter = _cardholder_filter()
+
+    expiring_30d_count_result = await db.execute(
+        select(func.count(User.id)).where(
+            cardholder_filter,
+            User.card_expires_at.isnot(None),
+            User.card_expires_at >= today_start,
+            User.card_expires_at <= plus_30d_end,
+        )
+    )
+    expiring_within_30d = expiring_30d_count_result.scalar() or 0
+
+    expiring_90d_count_result = await db.execute(
+        select(func.count(User.id)).where(
+            cardholder_filter,
+            User.card_expires_at.isnot(None),
+            User.card_expires_at >= today_start,
+            User.card_expires_at <= plus_90d_end,
+        )
+    )
+    expiring_within_90d = expiring_90d_count_result.scalar() or 0
+
+    expired_count_result = await db.execute(
+        select(func.count(User.id)).where(
+            cardholder_filter,
+            User.card_expires_at.isnot(None),
+            User.card_expires_at < today_start,
+        )
+    )
+    expired_count = expired_count_result.scalar() or 0
+
     return PatronStatisticsResponse(
         total_patrons=total_patrons,
         active_patrons=active_patrons,
@@ -774,6 +871,11 @@ async def get_patron_statistics(
             patrons_with_many_overdue=patrons_with_many_overdue_count,
             patrons_with_high_fines=patrons_with_high_fines_count,
             inactive_patrons=inactive_patrons_count,
+        ),
+        expiring_cards_counts=ExpiringCardsCounts(
+            expiring_within_30d=expiring_within_30d,
+            expiring_within_90d=expiring_within_90d,
+            expired=expired_count,
         ),
         patrons_with_many_overdue=[
             AtRiskPatron(

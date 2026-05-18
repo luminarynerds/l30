@@ -2,9 +2,9 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect, useCallback, useRef } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { useNavigate } from "react-router-dom"
+import { useNavigate, useSearchParams } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { AdminShell } from '../components/shells/AdminShell'
 import { useBulkSelection, type BulkAction, SendNotificationModal } from "../components/staff"
@@ -15,6 +15,23 @@ import { PatronPagination } from "./staff-patrons/PatronPagination"
 import { sendPatronMessage } from "../api/domains/patron/patron-communication-api"
 import { getPatronStatistics, renewCheckout, returnItem, cancelHold } from "../api/api"
 import { getPatronActivity, type PatronActivityListResponse, type PatronActivityType, getPatronCheckouts, getPatronHolds } from "../api/staff-api"
+import type { CardStatusFilter, PatronAdvancedFilters } from "@/api/staff-api/patrons"
+import type { ExpiringCardBand } from "../components/staff/patrons/PatronStatisticsDashboard"
+
+const VALID_CARD_STATUS: ReadonlySet<CardStatusFilter> = new Set([
+  "any",
+  "active",
+  "expiring_30d",
+  "expiring_90d",
+  "expired",
+])
+
+function parseCardStatusParam(raw: string | null): CardStatusFilter | undefined {
+  if (!raw) return undefined
+  return VALID_CARD_STATUS.has(raw as CardStatusFilter) && raw !== "any"
+    ? (raw as CardStatusFilter)
+    : undefined
+}
 import { Barcode, Bell, RefreshCw, Loader2, CreditCard, Calendar, Clock, Copy, Shield, UserPlus } from "lucide-react"
 import toast from "react-hot-toast"
 import { filterPatronsByAlertStatus } from "./staff/patrons/utils/patronFilters"
@@ -51,6 +68,15 @@ export default function StaffPatronsPage(): React.ReactElement {
   const { t } = useTranslation()
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
+
+  // Seed advanced filters from URL on first mount so deep-links like
+  // ?cardStatus=expired land you on the filtered view immediately.
+  const initialAdvancedFiltersRef = useRef<PatronAdvancedFilters>({
+    ...(parseCardStatusParam(searchParams.get("cardStatus")) && {
+      cardStatus: parseCardStatusParam(searchParams.get("cardStatus")),
+    }),
+  })
 
   // Card scan modal state
   const [isCardScanOpen, setIsCardScanOpen] = useState(false)
@@ -116,7 +142,29 @@ export default function StaffPatronsPage(): React.ReactElement {
     activeFilterCount,
     setAdvancedFilters,
     clearAdvancedFilters,
-  } = usePatronSearch(token, isAuthenticated)
+  } = usePatronSearch(token, isAuthenticated, initialAdvancedFiltersRef.current)
+
+  // Keep ?cardStatus= URL param in sync with the active filter so the view is
+  // shareable / refreshable. Empty value removes the param.
+  useEffect(() => {
+    const next = new URLSearchParams(searchParams)
+    const current = advancedFilters.cardStatus
+    if (current && current !== "any") {
+      if (next.get("cardStatus") !== current) {
+        next.set("cardStatus", current)
+        setSearchParams(next, { replace: true })
+      }
+    } else if (next.has("cardStatus")) {
+      next.delete("cardStatus")
+      setSearchParams(next, { replace: true })
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [advancedFilters.cardStatus])
+
+  const handleExpiringCardsClick = useCallback((band: ExpiringCardBand) => {
+    setAdvancedFilters({ ...advancedFilters, cardStatus: band })
+    setCurrentPage(1)
+  }, [advancedFilters, setAdvancedFilters, setCurrentPage])
 
   // Debounced search callback - triggers search when debounced query changes
   const handleDebouncedSearch = useCallback((_query: string) => {
@@ -342,6 +390,7 @@ export default function StaffPatronsPage(): React.ReactElement {
             activeAlertFilter={activeAlertFilter}
             onAlertFilterChange={setActiveAlertFilter}
             onAlertClick={handleAlertClick}
+            onExpiringCardsClick={handleExpiringCardsClick}
             formatDate={formatDate}
           />
 

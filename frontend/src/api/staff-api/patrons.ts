@@ -67,6 +67,7 @@ export interface PatronSearchResult {
 export type PatronSortField = components['schemas']['PatronSortField'];
 export type SortDirection = components['schemas']['SortDirection'];
 export type OverdueFilter = components['schemas']['OverdueFilter'];
+export type CardStatusFilter = 'any' | 'active' | 'expiring_30d' | 'expiring_90d' | 'expired'
 export interface PatronAdvancedFilters {
   memberSinceFrom?: string  // ISO date string
   memberSinceTo?: string    // ISO date string
@@ -74,6 +75,7 @@ export interface PatronAdvancedFilters {
   finesMax?: number
   checkoutCountMin?: number
   hasOverdue?: OverdueFilter
+  cardStatus?: CardStatusFilter
   sortBy?: PatronSortField
   sortDirection?: SortDirection
 }
@@ -99,6 +101,12 @@ export interface AtRiskCounts {
   inactive_patrons: number
 }
 
+export interface ExpiringCardsCounts {
+  expiring_within_30d: number
+  expiring_within_90d: number
+  expired: number
+}
+
 export interface AtRiskPatron {
   id: number
   first_name: string
@@ -119,6 +127,7 @@ export interface PatronStatistics {
   total_fines_outstanding: number
   total_overdue_items: number
   at_risk_counts: AtRiskCounts
+  expiring_cards_counts?: ExpiringCardsCounts
   patrons_with_many_overdue: AtRiskPatron[]
   patrons_with_high_fines: AtRiskPatron[]
   inactive_patrons: AtRiskPatron[]
@@ -668,6 +677,9 @@ export async function searchPatrons(
       }
       if (advancedFilters.hasOverdue && advancedFilters.hasOverdue !== 'all') {
         params.set('has_overdue', advancedFilters.hasOverdue)
+      }
+      if (advancedFilters.cardStatus && advancedFilters.cardStatus !== 'any') {
+        params.set('cardStatus', advancedFilters.cardStatus)
       }
       if (advancedFilters.sortBy) {
         params.set('sort_by', advancedFilters.sortBy)
