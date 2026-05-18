@@ -18,13 +18,56 @@
  */
 
 /* ===============================================
+   ATKINSON HYPERLEGIBLE FONT FACES
+   Self-hosted woff2 (OFL 1.1, Braille Institute of America).
+   Loaded statically so the font is available the instant
+   [data-dyslexia-mode="true"] lands on <html>.
+   See /public/fonts/atkinson-hyperlegible/OFL.txt for the license.
+   =============================================== */
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/atkinson-hyperlegible/AtkinsonHyperlegible-Regular.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/atkinson-hyperlegible/AtkinsonHyperlegible-Bold.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/atkinson-hyperlegible/AtkinsonHyperlegible-Italic.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/atkinson-hyperlegible/AtkinsonHyperlegible-BoldItalic.woff2') format('woff2');
+}
+
+/* ===============================================
    DYSLEXIA-FRIENDLY BASE TYPOGRAPHY
    Applied when [data-dyslexia-mode="true"] is set on <html>
    =============================================== */
 
 [data-dyslexia-mode="true"] {
-  /* Use OpenDyslexic as primary font with Atkinson Hyperlegible fallback */
-  font-family: 'OpenDyslexic', 'Atkinson Hyperlegible', system-ui, sans-serif;
+  /* Atkinson Hyperlegible: designed for character differentiation,
+     recommended by the British Dyslexia Association. Evidence base
+     for OpenDyslexic is weak (Wery & Diliberto 2017; Marinus et al 2016)
+     so it was removed entirely on 2026-05-18. */
+  font-family: 'Atkinson Hyperlegible', system-ui, sans-serif;
 
   /* Font size is handled by html.font-size-* rules in index.css.
      The 18px BDA minimum is enforced by:
@@ -58,7 +101,7 @@
 [data-dyslexia-mode="true"] pre,
 [data-dyslexia-mode="true"] kbd,
 [data-dyslexia-mode="true"] samp {
-  font-family: 'Atkinson Hyperlegible', 'OpenDyslexic', system-ui, sans-serif !important;
+  font-family: 'Atkinson Hyperlegible', system-ui, sans-serif !important;
 
   /* Avoid hyphenation which disrupts word recognition */
   hyphens: none;

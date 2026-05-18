@@ -72,11 +72,18 @@ export const ADHD_FOCUS_PRESET: AccessibilityPreset = {
  */
 export const DYSLEXIA_SUPPORT_PRESET: AccessibilityPreset = {
   id: 'dyslexia-support',
-  name: 'Dyslexia Support',
-  description: 'Easier reading with specialized fonts and guides',
+  // NOTE: id remains 'dyslexia-support' for localStorage backcompat with
+  // settings saved before the 2026-05-18 rename. The display label changed
+  // because the evidence base for OpenDyslexic is weak (Wery & Diliberto 2017;
+  // Marinus et al 2016) while Atkinson Hyperlegible is designed for character
+  // differentiation and recommended by the British Dyslexia Association.
+  name: 'Hyperlegible Reading',
+  description: 'Clearer letterforms, generous spacing, reading guide',
   helpText:
-    'Enables OpenDyslexic font, bionic reading (bold word beginnings), ' +
-    'line focus guide, increased letter and line spacing, and larger text.',
+    'Switches to Atkinson Hyperlegible, a typeface designed to make ' +
+    'similar characters (like b/d, 1/l/I, 0/O) easier to tell apart. ' +
+    'Adds bionic reading (bold word starts), a line focus guide, ' +
+    'wider letter and line spacing, and larger text.',
   icon: 'BookOpen',
   color: 'green',
   settings: {

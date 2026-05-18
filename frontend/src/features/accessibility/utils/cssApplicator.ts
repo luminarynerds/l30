@@ -13,7 +13,15 @@ import { loadTheme } from '@/utils/themeLoader';
 
 // Cache for theme application to avoid unnecessary DOM operations
 let themeCache: string | null = null;
-import { isTheme } from '../types/accessibility.types';
+import {
+  isTheme,
+  isFontSize,
+  isLineSpacing,
+  isLetterSpacing,
+  isColorBlindMode,
+  isFontWeight,
+  isEnhancedFocusOpacity,
+} from '../types/accessibility.types';
 import {
   FONT_SIZE_CLASSES,
   FONT_SCALE_VALUES,
@@ -311,9 +319,36 @@ export function validateAndMergeSettings(
     ...filtered,
   };
 
-  // Validate theme - if invalid, fall back to defaults
+  // Validate every enum-typed field. Stale localStorage values
+  // (e.g. an old `fontSize: 'x-large'` from before the enum was
+  // tightened) would otherwise land on <html> as literal class
+  // names like `font-size-undefined`. Fall back to default per-field.
   if (!isTheme(merged.theme)) {
     merged.theme = defaults.theme;
+  }
+  if (!isFontSize(merged.fontSize)) {
+    merged.fontSize = defaults.fontSize;
+  }
+  if (!isLineSpacing(merged.lineSpacing)) {
+    merged.lineSpacing = defaults.lineSpacing;
+  }
+  if (!isLetterSpacing(merged.letterSpacing)) {
+    merged.letterSpacing = defaults.letterSpacing;
+  }
+  if (!isLetterSpacing(merged.letterSpacingBody)) {
+    merged.letterSpacingBody = defaults.letterSpacingBody;
+  }
+  if (!isLetterSpacing(merged.letterSpacingHeaders)) {
+    merged.letterSpacingHeaders = defaults.letterSpacingHeaders;
+  }
+  if (!isColorBlindMode(merged.colorBlindMode)) {
+    merged.colorBlindMode = defaults.colorBlindMode;
+  }
+  if (!isFontWeight(merged.fontWeight)) {
+    merged.fontWeight = defaults.fontWeight;
+  }
+  if (!isEnhancedFocusOpacity(merged.enhancedFocusOpacity)) {
+    merged.enhancedFocusOpacity = defaults.enhancedFocusOpacity;
   }
 
   return merged;
