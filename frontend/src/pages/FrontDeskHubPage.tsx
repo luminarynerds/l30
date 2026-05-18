@@ -50,6 +50,8 @@ export default function FrontDeskHubPage() {
       searchPlaceholder={t("frontDeskHub.searchPlaceholder")}
       itemNoun={{ singular: t("frontDeskHub.itemNounSingular"), plural: t("frontDeskHub.itemNounPlural") }}
       persistExpansion
+      showStatChips
+      hubSlug="front-desk-hub"
     />
   );
 }

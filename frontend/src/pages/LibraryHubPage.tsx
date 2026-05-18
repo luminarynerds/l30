@@ -93,6 +93,8 @@ export default function LibraryHubPage() {
       searchPlaceholder={t("libraryHub.searchPlaceholder")}
       persistExpansion
       beforeGrid={<HubStatusStrip hubSlug="library-hub" className="mb-2" />}
+      showStatChips
+      hubSlug="library-hub"
     />
   );
 }
