@@ -27,11 +27,14 @@ interface BookClubListResponse {
   clubs: BookClub[]
 }
 
-const STATUS_COLORS: Record<string, string> = {
+// Keys must match BookClubStatus enum in backend/app/models/book_club.py.
+export const STATUS_COLORS: Record<string, string> = {
   active: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300',
-  draft: 'bg-earth-100 text-earth-600 dark:bg-earth-800 dark:text-earth-400',
+  inactive: 'bg-earth-100 text-earth-600 dark:bg-earth-800 dark:text-earth-400',
   archived: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300',
 }
+
+export const STATUS_COLOR_FALLBACK = STATUS_COLORS.inactive
 
 function ClubRow({ club, onEdit }: { club: BookClub; onEdit: (club: BookClub) => void }) {
   const memberCount = club.members?.length ?? 0
@@ -48,7 +51,7 @@ function ClubRow({ club, onEdit }: { club: BookClub; onEdit: (club: BookClub) =>
         )}
       </td>
       <td className="px-4 py-3">
-        <span className={`text-xs font-medium px-2 py-1 rounded-full ${STATUS_COLORS[club.status] ?? STATUS_COLORS.draft}`}>
+        <span className={`text-xs font-medium px-2 py-1 rounded-full ${STATUS_COLORS[club.status] ?? STATUS_COLOR_FALLBACK}`}>
           {club.status}
         </span>
         {!club.is_public && (
