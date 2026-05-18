@@ -63,16 +63,24 @@ class LibrarianAgentClient:
             return summary
 
         # Fallback composition — keep terse, KB ranker will embed it.
-        # Use raw enum value if SQLEnum returns the enum object.
+        # Only include clauses with real values so we don't render dangling
+        # em-dash placeholders (e.g. "Signal: foo — ." when signal_note empty).
         signal_type = getattr(rationale.signal_type, "value", rationale.signal_type)
-        primary = rationale.primary_use_case_slug or "—"
-        signal_note = (rationale.signal_note or "").strip() or "—"
-        policy = (rationale.policy_clause or "").strip() or "—"
-        return (
-            f"Primary use case: {primary}. "
-            f"Signal: {signal_type} — {signal_note}. "
-            f"Policy: {policy}."
-        )
+        primary = (rationale.primary_use_case_slug or "").strip()
+        signal_note = (rationale.signal_note or "").strip()
+        policy = (rationale.policy_clause or "").strip()
+
+        parts: list[str] = []
+        if primary:
+            parts.append(f"Primary use case: {primary}")
+        if signal_type:
+            if signal_note:
+                parts.append(f"Signal: {signal_type} — {signal_note}")
+            else:
+                parts.append(f"Signal: {signal_type}")
+        if policy:
+            parts.append(f"Policy: {policy}")
+        return ". ".join(parts) + ("." if parts else "")
 
     @staticmethod
     def _tags(rationale: AcquisitionRationale) -> list[str]:
@@ -97,7 +105,7 @@ class LibrarianAgentClient:
                 "catalog_item_id": rationale.catalog_item_id,
                 "rationale_id": rationale.id,
                 "primary_use_case": rationale.primary_use_case_slug,
-                "signal_summary": (rationale.signal_note or ""),
+                "signal_note": (rationale.signal_note or ""),
                 "policy_clause": rationale.policy_clause,
                 "anticipated_challenge_reasons": list(
                     rationale.anticipated_challenge_reasons or []

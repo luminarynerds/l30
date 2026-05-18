@@ -114,6 +114,7 @@ async def test_emit_happy_path_posts_correct_url_headers_payload():
     assert body["metadata"]["rationale_id"] == 7
     assert body["metadata"]["primary_use_case"] == "commute"
     assert body["metadata"]["signal_type"] == "purchase_request"
+    assert body["metadata"]["signal_note"] == "Three reference-desk asks this month"
     assert body["metadata"]["behavior_tags"] == ["bedtime"]
     assert body["tags"] == ["rationale", "commute"]
 
