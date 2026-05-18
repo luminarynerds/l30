@@ -1,7 +1,7 @@
 """hub_favorites_stats_visits
 
 Revision ID: b2f65b0b98e1
-Revises: d99fa3f4a50d
+Revises: eb50ff2536d6
 Create Date: 2026-05-18 16:11:43.229945+00:00
 
 Creates two user-scoped tables for the hub infrastructure wave:
@@ -26,7 +26,7 @@ import sqlalchemy as sa
 
 # revision identifiers, used by Alembic.
 revision: str = "b2f65b0b98e1"
-down_revision: Union[str, None] = "d99fa3f4a50d"
+down_revision: Union[str, None] = "eb50ff2536d6"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
