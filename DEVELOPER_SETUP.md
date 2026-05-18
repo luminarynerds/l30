@@ -28,7 +28,7 @@ Get the L30 library system running locally for code review and testing.
     curl http://localhost:8000/health    # Backend API
     open http://localhost:8080            # Frontend app
 
-All five containers should be healthy within 60 seconds: database, redis, backend, frontend, nginx.
+All five containers should be healthy within 60 seconds: database, redis, l30-backend, frontend, nginx.
 
 ## Environment Variables
 
@@ -82,7 +82,7 @@ In the L30 production instance, this is `l30.org`.
 ## Useful Commands
 
     # Logs
-    docker compose logs -f backend     # API request/response logs
+    docker compose logs -f l30-backend # API request/response logs
     docker compose logs -f frontend    # Build and serve logs
     docker compose logs -f nginx       # Request routing logs
     docker compose logs -f database    # PostgreSQL logs (slow queries >500ms)
@@ -91,7 +91,7 @@ In the L30 production instance, this is `l30.org`.
     docker compose exec database psql -U l30 l30_library
 
     # Run backend tests
-    docker compose exec backend pytest -v
+    docker compose exec l30-backend pytest -v
 
     # Run frontend unit tests
     docker compose exec frontend npm test
@@ -100,7 +100,7 @@ In the L30 production instance, this is `l30.org`.
     npx playwright test
 
     # Rebuild after code changes
-    docker compose up -d --build backend   # Backend only
+    docker compose up -d --build l30-backend  # Backend only
     docker compose up -d --build frontend  # Frontend only
     docker compose up -d --build           # Everything
 

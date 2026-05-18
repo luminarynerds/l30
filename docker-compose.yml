@@ -127,7 +127,7 @@ services:
         max-size: "50m"
         max-file: "5"
 
-  backend:
+  l30-backend:
     build:
       context: ./backend
       dockerfile: Dockerfile.prod
@@ -230,7 +230,7 @@ services:
     environment:
       - NODE_ENV=production
     depends_on:
-      - backend
+      - l30-backend
     healthcheck:
       test: ["CMD", "curl", "-f", "http://127.0.0.1:80/"]
       interval: 30s
@@ -274,7 +274,7 @@ services:
     depends_on:
       frontend:
         condition: service_healthy
-      backend:
+      l30-backend:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost/health"]

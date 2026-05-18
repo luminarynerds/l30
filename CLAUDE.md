@@ -43,7 +43,7 @@ Host nginx config: `/etc/nginx/sites-available/l30` → proxies to `127.0.0.1:80
 
 - **Canonical compose network is `l30_l30_network`**. After every `docker compose up -d --build`, verify with `docker network inspect l30_l30_network`. If a container drops off, reconnect with `docker network connect --alias <name> l30_l30_network <container>`.
 - **Backend recreate drops the `l30-db` DNS alias** on the database container. Before restarting backend after a `db` recreate, run `docker network connect --alias l30-db l30_l30_network l30-database` — that's the alias the backend resolves.
-- **Compose service names ≠ container names.** `backend` is the compose service; `l30-backend` is the container. Use the compose name for `docker compose <verb> backend`; the container name for `docker exec`, `docker logs`, `docker network connect`.
+- **Compose service name = container name.** Both are `l30-backend` (renamed from compose service `backend` in 2026-05; the unified name eliminates the cross-project DNS collision with MetisLib's `backend` service on `metislib_default`). Use `l30-backend` for both `docker compose <verb>` and `docker exec`/`docker logs`/`docker network connect`.
 - **Never `docker compose down` on prod.** It tears down volumes/networks. Use `docker compose stop`/`start`, or recreate individual services with `docker compose up -d --build <service>`.
 - **Worktree bind-mount shadow.** `docker-compose.prod.yml` uses RELATIVE paths for some bind mounts. Running `docker compose` from a worktree (`/opt/l30-wt-*`) silently swaps the prod container's mount path for the worktree's. Always run compose from `/opt/l30`.
 - **Backend image bakes `app/`, no bind mount.** Editing `/opt/l30/backend/` does not affect the running container — that's the #1 mistake. Use `docker cp` for hot-fix iteration, or rebuild for the durable change.
@@ -206,8 +206,8 @@ running containers. The containers have their own copy at `/app/`. You MUST rebu
 to pick up changes:
 
 - Editing host files + restarting containers = **changes not applied** (this is the #1 mistake)
-- `docker compose exec backend sed -i ...` = applies to container but **lost on next rebuild**
-- `docker compose up -d --build backend` = the correct way to deploy backend changes
+- `docker compose exec l30-backend sed -i ...` = applies to container but **lost on next rebuild**
+- `docker compose up -d --build l30-backend` = the correct way to deploy backend changes
 - `docker compose up -d --build frontend` = the correct way to deploy frontend changes
 
 ```bash
@@ -215,7 +215,7 @@ to pick up changes:
 cd /opt/l30 && docker compose up -d --build frontend
 
 # Backend: same pattern
-cd /opt/l30 && docker compose up -d --build backend
+cd /opt/l30 && docker compose up -d --build l30-backend
 
 # Verify
 docker compose ps

@@ -84,8 +84,8 @@ L30 prod runs from a baked image (no bind mount for `app/`). A code revert in `g
 
 ```bash
 cd /opt/l30
-docker compose -f docker-compose.prod.yml -p l30 build backend
-docker compose -f docker-compose.prod.yml -p l30 up -d --no-deps backend
+docker compose -f docker-compose.prod.yml -p l30 build l30-backend
+docker compose -f docker-compose.prod.yml -p l30 up -d --no-deps l30-backend
 ```
 
 `--no-deps` keeps other services running. After recreate, the backend may land on the wrong Docker network (the well-known `l30-db` DNS alias issue — see `docs/l30-architecture-brief.md`, "Operational baseline"). Reconnect:
