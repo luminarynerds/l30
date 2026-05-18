@@ -2,9 +2,9 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo, useEffect, useCallback } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import toast from 'react-hot-toast'
+import { useSearchParams } from 'react-router-dom'
 import { BookOpen, BookMarked, Info, Trophy, Filter, X, Flame } from 'lucide-react'
 import StandardPageLayout from '@/components/StandardPageLayout'
 import { getReadingPrograms, type ReadingProgramFilters } from '@/api/api'
@@ -16,20 +16,24 @@ import ProgramDetailModal from '@/components/ProgramDetailModal'
 import { getMyRegistrations, type ReadingProgram, type ReadingRegistration } from '@/api/api'
 import { ProgramCardSkeletonGrid } from '@/components/skeletons/ProgramCardSkeleton'
 import { useTranslation} from '@/i18n'
+import LoginPromptModal from '@/components/LoginPromptModal'
 
 export default function ReadingProgramsPage(): React.ReactElement {
   const { t } = useTranslation()
   const { token, isAuthenticated } = useAuth()
+  const [searchParams, setSearchParams] = useSearchParams()
   const [filters, setFilters] = useState<ReadingProgramFilters>({ active_only: true })
-  const [searchQuery, setSearchQuery] = useState('')
+  const [searchQuery, setSearchQuery] = useState(() => searchParams.get('q') ?? '')
+  const [debouncedQuery, setDebouncedQuery] = useState(() => searchParams.get('q') ?? '')
   const [sortBy, setSortBy] = useState<SortOption>('popular')
   const [selectedProgram, setSelectedProgram] = useState<ReadingProgram | null>(null)
   const [detailProgram, setDetailProgram] = useState<ReadingProgram | null>(null)
   const [showMobileFilters, setShowMobileFilters] = useState(false)
+  const [showLoginPrompt, setShowLoginPrompt] = useState(false)
   const [infoBannerDismissed, setInfoBannerDismissed] = useState(
     () => localStorage.getItem('programs-info-dismissed') === '1'
   )
-  const [selectedAgeGroup, setSelectedAgeGroup] = useState<string | null>(null)
+  const [selectedAgeGroup, setSelectedAgeGroup] = useState<string | null>(() => searchParams.get('age') ?? null)
 
   // Close mobile filter drawer on Escape
   useEffect(() => {
@@ -40,6 +44,22 @@ export default function ReadingProgramsPage(): React.ReactElement {
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
   }, [showMobileFilters])
+
+  // Debounce search query
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedQuery(searchQuery), 200)
+    return () => clearTimeout(timer)
+  }, [searchQuery])
+
+  // Sync debounced query + age group to URL
+  useEffect(() => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev)
+      if (debouncedQuery) next.set('q', debouncedQuery); else next.delete('q')
+      if (selectedAgeGroup) next.set('age', selectedAgeGroup); else next.delete('age')
+      return next
+    }, { replace: true })
+  }, [debouncedQuery, selectedAgeGroup, setSearchParams])
 
   // Fetch programs
   const { data: programsData, isLoading: isLoadingPrograms, error: programsError } = useQuery({
@@ -74,8 +94,8 @@ export default function ReadingProgramsPage(): React.ReactElement {
     })) : []
 
     // Apply search filter
-    if (searchQuery.trim()) {
-      const query = searchQuery.toLowerCase()
+    if (debouncedQuery.trim()) {
+      const query = debouncedQuery.toLowerCase()
       filtered = filtered.filter((p) => p.name.toLowerCase().includes(query) || p.description?.toLowerCase().includes(query))
     }
 
@@ -109,7 +129,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
     })
 
     return filtered
-  }, [programsData, registeredProgramIds, searchQuery, sortBy, selectedAgeGroup])
+  }, [programsData, registeredProgramIds, debouncedQuery, sortBy, selectedAgeGroup])
 
   const activePrograms = programs.filter((p) => !p.isUserRegistered)
   const joinedPrograms = programs.filter((p) => p.isUserRegistered)
@@ -130,6 +150,8 @@ export default function ReadingProgramsPage(): React.ReactElement {
     const active = activePrograms.filter((p) => p.is_active && p.registration_count >= 5)
     return active.sort((a, b) => b.registration_count - a.registration_count)[0]
   }, [activePrograms])
+
+  const openLoginPrompt = useCallback(() => setShowLoginPrompt(true), [])
 
   return (
     <StandardPageLayout
@@ -188,10 +210,10 @@ export default function ReadingProgramsPage(): React.ReactElement {
 
       {/* Featured program */}
       {featuredProgram && !joinedPrograms.some((p) => p.id === featuredProgram.id) && (
-        <div className="space-y-3">
+        <section aria-labelledby="featured-programs-heading" className="space-y-3">
           <div className="flex items-center gap-2">
             <Flame className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
-            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h2 id="featured-programs-heading" className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
               Featured Program
             </h2>
           </div>
@@ -201,12 +223,12 @@ export default function ReadingProgramsPage(): React.ReactElement {
             onRegister={
               isAuthenticated
                 ? setSelectedProgram
-                : () => toast.error(t('readingPrograms.pleaseLogInToJoin'))
+                : openLoginPrompt
             }
             onClick={() => setDetailProgram(featuredProgram)}
             isFeatured={true}
           />
-        </div>
+        </section>
       )}
 
       {/* Mobile filter toggle */}
@@ -246,10 +268,10 @@ export default function ReadingProgramsPage(): React.ReactElement {
           <div className="space-y-8">
             {/* Joined programs section */}
             {joinedPrograms.length > 0 && (
-              <div>
+              <section aria-labelledby="your-programs-heading">
                 <div className="flex items-center gap-2 mb-4">
                   <Trophy className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
-                  <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <h2 id="your-programs-heading" className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                     Your Programs ({joinedPrograms.length})
                   </h2>
                 </div>
@@ -266,21 +288,21 @@ export default function ReadingProgramsPage(): React.ReactElement {
                     </div>
                   ))}
                 </div>
-              </div>
+              </section>
             )}
 
             {/* Available programs section */}
-            <div>
+            <section aria-labelledby="available-programs-heading">
               <div className="flex items-center justify-between gap-2 mb-4">
                 <div className="flex items-center gap-2">
                   <BookOpen className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
-                  <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <h2 id="available-programs-heading" className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                     Available Programs {activePrograms.length > 0 && `(${activePrograms.length})`}
                   </h2>
                 </div>
-                {searchQuery && (
+                {debouncedQuery && (
                   <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                    Searching for "{searchQuery}"
+                    Searching for "{debouncedQuery}"
                   </span>
                 )}
               </div>
@@ -308,8 +330,9 @@ export default function ReadingProgramsPage(): React.ReactElement {
                 ))}
               </div>
 
+              <div aria-live="polite" aria-busy={isLoadingPrograms}>
               {isLoadingPrograms ? (
-                <div className="space-y-4">
+                <div role="status" className="space-y-4">
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Loading programs...</p>
                   <ProgramCardSkeletonGrid count={4} />
                 </div>
@@ -330,7 +353,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
                         onRegister={
                           isAuthenticated
                             ? setSelectedProgram
-                            : () => toast.error(t('readingPrograms.pleaseLogInToJoin2'))
+                            : openLoginPrompt
                         }
                         onClick={() => setDetailProgram(program)}
                       />
@@ -340,8 +363,8 @@ export default function ReadingProgramsPage(): React.ReactElement {
                 <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
                   <BookOpen className="w-16 h-16 mx-auto mb-4 opacity-50" aria-hidden="true" />
                   <p className="mb-2">
-                    {searchQuery
-                      ? `No programs found matching "${searchQuery}"`
+                    {debouncedQuery
+                      ? `No programs found matching "${debouncedQuery}"`
                       : 'No programs available matching your filters.'}
                   </p>
                   <button
@@ -356,7 +379,8 @@ export default function ReadingProgramsPage(): React.ReactElement {
                   </button>
                 </div>
               )}
-            </div>
+              </div>
+            </section>
           </div>
         </div>
       </div>
@@ -369,9 +393,9 @@ export default function ReadingProgramsPage(): React.ReactElement {
             onClick={() => setShowMobileFilters(false)}
             aria-hidden="true"
           />
-          <div className="absolute right-0 top-0 bottom-0 w-full max-w-sm bg-lsc-white dark:bg-earth-800 shadow-lg overflow-y-auto">
+          <section aria-labelledby="mobile-filters-heading" className="absolute right-0 top-0 bottom-0 w-full max-w-sm bg-lsc-white dark:bg-earth-800 shadow-lg overflow-y-auto">
             <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 p-4 flex items-center justify-between">
-              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+              <h2 id="mobile-filters-heading" className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                 Filters & Search
               </h2>
               <button
@@ -400,7 +424,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
                 Apply Filters
               </button>
             </div>
-          </div>
+          </section>
         </div>
       )}
 
@@ -423,12 +447,13 @@ export default function ReadingProgramsPage(): React.ReactElement {
             if (isAuthenticated) {
               setSelectedProgram(program)
             } else {
-              toast.error(t('readingPrograms.pleaseLogInToJoin3'))
+              setShowLoginPrompt(true)
             }
           }}
           isRegistered={registeredProgramIds.has(detailProgram.id)}
         />
       )}
+      {showLoginPrompt && <LoginPromptModal onClose={() => setShowLoginPrompt(false)} />}
     </StandardPageLayout>
   )
 }
