@@ -7758,7 +7758,35 @@
       "holds": "Holds",
       "fines": "Fines",
       "history": "History",
-      "communication": "Communication"
+      "communication": "Communication",
+      "piiAccess": "PII Access"
+    },
+    "piiAccess": {
+      "intro": "Events where staff or system accessed this patron's PII. Visible to super_admin, director, and legal roles only.",
+      "authRequired": "Authentication required",
+      "loading": "Loading PII access events…",
+      "empty": "No PII access events for this patron in the selected range.",
+      "applyFilters": "Apply filters",
+      "filters": {
+        "endpoint": "Endpoint filter",
+        "endpointPlaceholder": "Endpoint contains…",
+        "actor": "Actor user id",
+        "actorPlaceholder": "Actor user id",
+        "since": "Since date",
+        "until": "Until date"
+      },
+      "cols": {
+        "when": "When",
+        "actor": "Actor",
+        "endpoint": "Endpoint",
+        "fields": "Fields",
+        "context": "Context"
+      },
+      "pagination": {
+        "prev": "Prev",
+        "next": "Next",
+        "showing": "Showing {{from}}–{{to}} of {{total}}"
+      }
     },
     "bulk": {
       "blockSelected": "Block Selected",
