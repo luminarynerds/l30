@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import {
   MessageSquare,
   StickyNote,
@@ -40,22 +40,59 @@ import { useTranslation} from '@/i18n'
 
 interface PatronCommunicationTabProps {
   patronId: number
+  // Set by the page when a recent-notes strip item is clicked; the tab will
+  // switch to the notes sub-tab, scroll the note into view, and call
+  // onScrollComplete to clear the pending request.
+  scrollToNoteId?: number | null
+  onScrollComplete?: () => void
+  // Incremented by the page after a note is created from the strip so this
+  // tab refetches if it's currently mounted.
+  refreshNonce?: number
 }
 
-export function PatronCommunicationTab({ patronId }: PatronCommunicationTabProps) {
+export function PatronCommunicationTab({
+  patronId,
+  scrollToNoteId,
+  onScrollComplete,
+  refreshNonce,
+}: PatronCommunicationTabProps) {
   const { t } = useTranslation()
   const { token } = useAuth()
   const comm = useCommunication()
   const [expandedMessageId, setExpandedMessageId] = useState<number | null>(null)
   const [confirmDeleteNoteId, setConfirmDeleteNoteId] = useState<number | null>(null)
+  const noteRefs = useRef<Map<number, HTMLDivElement | null>>(new Map())
 
-  // Load data on mount
+  // Load data on mount + whenever the page signals a refresh (e.g. after
+  // the recent-notes strip created a new note).
   useEffect(() => {
     if (token && patronId) {
       comm.loadCommunicationData(token, patronId)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token, patronId])
+  }, [token, patronId, refreshNonce])
+
+  // If the page asked us to jump to a specific note, switch to the notes
+  // sub-tab and scroll once the note exists in the DOM.
+  useEffect(() => {
+    if (!scrollToNoteId) return
+    comm.setCommunicationSubTab("notes")
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scrollToNoteId])
+
+  useEffect(() => {
+    if (!scrollToNoteId) return
+    if (comm.communicationSubTab !== "notes") return
+    if (comm.isLoadingCommunication) return
+    const el = noteRefs.current.get(scrollToNoteId)
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "center" })
+      el.classList.add("ring-2", "ring-lsc-rose")
+      setTimeout(() => el.classList.remove("ring-2", "ring-lsc-rose"), 1500)
+      onScrollComplete?.()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scrollToNoteId, comm.communicationSubTab, comm.isLoadingCommunication, comm.patronNotes, onScrollComplete])
 
   if (!token) {
     return (
@@ -204,7 +241,9 @@ export function PatronCommunicationTab({ patronId }: PatronCommunicationTabProps
               {comm.patronNotes.map((note) => (
                 <div
                   key={note.id}
-                  className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700"
+                  ref={(el) => { noteRefs.current.set(note.id, el) }}
+                  data-note-id={note.id}
+                  className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 transition-shadow"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex-1 min-w-0">
