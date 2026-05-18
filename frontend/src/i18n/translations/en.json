@@ -5638,7 +5638,15 @@
     "matrixColOptOut": "Opt-out",
     "matrixLeavesNo": "No",
     "matrixLeavesYes": "Yes",
-    "matrixLeavesPlanned": "Not yet built"
+    "matrixLeavesPlanned": "Not yet built",
+    "tocWrongness": "When we were wrong",
+    "wrongnessHeading": "When the AI was wrong",
+    "wrongnessLead": "We publish what our AI got wrong, what is actually true, and what we changed in response. New entries appear here when we find them.",
+    "wrongnessSummaryLabel": "What it got wrong:",
+    "wrongnessCorrectionLabel": "What is true:",
+    "wrongnessResponseLabel": "What we changed:",
+    "wrongnessEmpty": "No incidents to report yet. When we find a mistake worth correcting, we will list it here with the date, the tool, what was wrong, and what we changed.",
+    "wrongnessReviewedPrefix": "Page reviewed:"
   },
   "acquisitionFunds": {
     "failedToCreateFund": "Failed to create fund",
