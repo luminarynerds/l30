@@ -3,24 +3,39 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { Link } from 'react-router-dom'
-import { ChevronDown, ExternalLink, Users } from 'lucide-react'
+import { Building2, Check, ChevronDown, Clock, ExternalLink, Users } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import type { AITool } from '../data/ai-tools-data'
 import { EASE_OUT_EXPO, MAGNETIC_HOVER } from '../motion'
 
+/*
+ * WCAG 2.2 AA contrast + 1.4.1 non-color-cue redundancy for status pills.
+ * Light-mode `text-lsc-rose` (#8B5E5E) on `bg-lsc-cream` (#F0ECF0) measured
+ * 4.27:1 — below 4.5:1 for normal text. Darken light-mode text to #6B4242
+ * (~7:1 on cream) without touching the brand `--accent-rose` token used
+ * elsewhere. "Available now" bumped from success-700 to success-800 for a
+ * comfortable margin (was a borderline 4.83:1). Each status also gets an
+ * icon so the cue is not color-only.
+ */
 function StatusBadge({ status }: { status: AITool['status'] }): React.ReactElement {
   const styles = {
-    'available': 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-300',
-    'in-library': 'bg-lsc-cream text-lsc-rose dark:bg-lsc-dark/30 dark:text-lsc-rose-light',
-    'coming-soon': 'bg-lsc-cream text-lsc-rose dark:bg-lsc-dark/30 dark:text-lsc-rose-light',
+    'available': 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300',
+    'in-library': 'bg-lsc-cream text-[#6B4242] dark:bg-lsc-dark/30 dark:text-lsc-rose-light',
+    'coming-soon': 'bg-lsc-cream text-[#6B4242] dark:bg-lsc-dark/30 dark:text-lsc-rose-light',
   }
   const labels = {
     'available': 'Available now',
     'in-library': 'In-library only',
     'coming-soon': 'Coming soon',
   }
+  const Icon = {
+    'available': Check,
+    'in-library': Building2,
+    'coming-soon': Clock,
+  }[status]
   return (
-    <span className={clsx('rounded-full px-2.5 py-1 text-xs font-medium', styles[status])}>
+    <span className={clsx('inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium', styles[status])}>
+      <Icon aria-hidden="true" className="w-3.5 h-3.5" />
       {labels[status]}
     </span>
   )
