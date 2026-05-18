@@ -78,7 +78,7 @@ def _serialize_features(features: OrganizationFeatures) -> OrganizationFeaturesR
     `sendgrid_api_key_source` ('env' | 'db' | 'none'). The frontend uses
     `_source` to render the input as read-only when env is the truth.
     """
-    response = OrganizationFeaturesResponse.from_orm(features)
+    response = OrganizationFeaturesResponse.model_validate(features)
     config = response.configuration
     if not isinstance(config, dict):
         config = {}

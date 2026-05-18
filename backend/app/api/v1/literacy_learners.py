@@ -65,7 +65,7 @@ async def create_learner(
     )
 
     await db.commit()
-    return LearnerResponse.from_orm(learner)
+    return LearnerResponse.model_validate(learner)
 
 
 @router.get("/{learner_id}", response_model=LearnerResponse)
@@ -80,7 +80,7 @@ async def get_learner(
     if not learner:
         raise HTTPException(status_code=404, detail="Learner not found")
 
-    return LearnerResponse.from_orm(learner)
+    return LearnerResponse.model_validate(learner)
 
 
 @router.get("", response_model=dict)
@@ -106,7 +106,7 @@ async def list_learners(
     )
 
     return {
-        "learners": [LearnerResponse.from_orm(l) for l in learners],
+        "learners": [LearnerResponse.model_validate(l) for l in learners],
         "total": total,
         "limit": limit,
         "offset": offset
@@ -178,7 +178,7 @@ async def update_learner(
     learner = await service.update_learner_profile(learner_id, request)
 
     await db.commit()
-    return LearnerResponse.from_orm(learner)
+    return LearnerResponse.model_validate(learner)
 
 
 @router.post("/{learner_id}/goals")
@@ -201,7 +201,7 @@ async def create_goal(
     db.add(goal)
     await db.commit()
 
-    return GoalResponse.from_orm(goal)
+    return GoalResponse.model_validate(goal)
 
 
 @router.get("/{learner_id}/goals")
@@ -217,4 +217,4 @@ async def list_learner_goals(
         select(LiteracyGoal).where(LiteracyGoal.learner_id == learner_id)
     )
 
-    return [GoalResponse.from_orm(g) for g in goals]
+    return [GoalResponse.model_validate(g) for g in goals]
