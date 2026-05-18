@@ -1298,7 +1298,13 @@
         "body": "We added {{count}} new items that match your saved search. View them in your catalog."
       }
     },
-    "showResults": "عرض النتائج"
+    "showResults": "عرض النتائج",
+    "zeroResults": {
+      "translationCta": {
+        "heading": "هل تبحث عن عناوين باللغة {{language}}؟",
+        "button": "اطلب عنوانًا باللغة {{language}}"
+      }
+    }
   },
   "catalogItem": {
     "backToCatalog": "Back to Catalog",
