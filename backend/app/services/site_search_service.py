@@ -158,7 +158,10 @@ class SiteSearchService:
 
     def __init__(self, db: AsyncSession):
         self.db = db
-        self._is_postgres = db.bind.dialect.name == "postgresql" if db.bind else True
+        # Default False when the engine is not bound yet: the FTS branch issues
+        # Postgres-specific tsquery SQL, while ILIKE is dialect-portable. Graceful
+        # degradation matches the module-level contract.
+        self._is_postgres = bool(db.bind) and db.bind.dialect.name == "postgresql"
 
     async def search(
         self,
