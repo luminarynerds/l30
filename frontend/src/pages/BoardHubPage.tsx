@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+import { useMemo } from "react";
 import {
   Building2,
   Users,
@@ -14,54 +15,60 @@ import {
   Target,
   ClipboardCheck,
 } from "lucide-react";
+import { useTranslation } from "@/i18n";
 import NavigationHub, { type HubCategory } from "../components/navigation/NavigationHub";
 
-const BOARD_CATEGORIES: HubCategory[] = [
-  {
-    id: "public-governance",
-    title: "Public Governance",
-    icon: Building2,
-    items: [
-      { label: "Members", to: "/board/members", description: "Board member directory and bios", icon: Users },
-      { label: "Meetings", to: "/board/meetings", description: "Upcoming and past board meetings", icon: Calendar },
-      { label: "Minutes", to: "/board/minutes", description: "Approved meeting minutes", icon: ScrollText },
-      { label: "Motions", to: "/board/motions", description: "Motions, votes, and resolutions", icon: Gavel },
-      { label: "Committees", to: "/board/committees", description: "Standing and ad hoc committees", icon: Building2 },
-      { label: "Documents", to: "/board/documents", description: "Policies, bylaws, and public documents", icon: FileText },
-      { label: "Public Comments", to: "/board/public-comments", description: "Community feedback on board items", icon: MessageSquare },
-    ],
-  },
-  {
-    id: "administration",
-    title: "Administration",
-    icon: Building2,
-    items: [
-      { label: "Board Management", to: "/staff/admin/board", description: "Manage members, terms, and roles", icon: Building2 },
-      { label: "Treasurer", to: "/staff/admin/board-treasurer", description: "Treasury, fund oversight, and financial controls", icon: Wallet },
-      { label: "Strategic Planning", to: "/staff/admin/strategic", description: "Goals, initiatives, and progress tracking", icon: Target },
-      { label: "Financial Reports", to: "/staff/admin/financial", description: "Budget and financial data", icon: FileText },
-      { label: "Annual Reports", to: "/staff/admin/annual-reports", description: "Yearly performance summaries", icon: FileText },
-    ],
-  },
-  {
-    id: "reports",
-    title: "Reports",
-    icon: Building2,
-    items: [
-      { label: "Report Generator", to: "/board/reports", description: "Build custom board reports", icon: ClipboardCheck },
-      { label: "Templates", to: "/board/reports/templates", description: "Reusable report templates", icon: FileText },
-      { label: "Schedules", to: "/board/reports/schedules", description: "Automated report delivery schedules", icon: Calendar },
-    ],
-  },
-];
-
 export default function BoardHubPage() {
+  const { t } = useTranslation();
+
+  const categories = useMemo<HubCategory[]>(
+    () => [
+      {
+        id: "public-governance",
+        title: t("boardHub.categories.publicGovernance"),
+        icon: Building2,
+        items: [
+          { label: t("boardHub.items.members.label"), to: "/board/members", description: t("boardHub.items.members.description"), icon: Users },
+          { label: t("boardHub.items.meetings.label"), to: "/board/meetings", description: t("boardHub.items.meetings.description"), icon: Calendar },
+          { label: t("boardHub.items.minutes.label"), to: "/board/minutes", description: t("boardHub.items.minutes.description"), icon: ScrollText },
+          { label: t("boardHub.items.motions.label"), to: "/board/motions", description: t("boardHub.items.motions.description"), icon: Gavel },
+          { label: t("boardHub.items.committees.label"), to: "/board/committees", description: t("boardHub.items.committees.description"), icon: Building2 },
+          { label: t("boardHub.items.documents.label"), to: "/board/documents", description: t("boardHub.items.documents.description"), icon: FileText },
+          { label: t("boardHub.items.publicComments.label"), to: "/board/public-comments", description: t("boardHub.items.publicComments.description"), icon: MessageSquare },
+        ],
+      },
+      {
+        id: "administration",
+        title: t("boardHub.categories.administration"),
+        icon: Building2,
+        items: [
+          { label: t("boardHub.items.boardManagement.label"), to: "/staff/admin/board", description: t("boardHub.items.boardManagement.description"), icon: Building2 },
+          { label: t("boardHub.items.treasurer.label"), to: "/staff/admin/board-treasurer", description: t("boardHub.items.treasurer.description"), icon: Wallet },
+          { label: t("boardHub.items.strategicPlanning.label"), to: "/staff/admin/strategic", description: t("boardHub.items.strategicPlanning.description"), icon: Target },
+          { label: t("boardHub.items.financialReports.label"), to: "/staff/admin/financial", description: t("boardHub.items.financialReports.description"), icon: FileText },
+          { label: t("boardHub.items.annualReports.label"), to: "/staff/admin/annual-reports", description: t("boardHub.items.annualReports.description"), icon: FileText },
+        ],
+      },
+      {
+        id: "reports",
+        title: t("boardHub.categories.reports"),
+        icon: Building2,
+        items: [
+          { label: t("boardHub.items.reportGenerator.label"), to: "/board/reports", description: t("boardHub.items.reportGenerator.description"), icon: ClipboardCheck },
+          { label: t("boardHub.items.templates.label"), to: "/board/reports/templates", description: t("boardHub.items.templates.description"), icon: FileText },
+          { label: t("boardHub.items.schedules.label"), to: "/board/reports/schedules", description: t("boardHub.items.schedules.description"), icon: Calendar },
+        ],
+      },
+    ],
+    [t],
+  );
+
   return (
     <NavigationHub
-      title="Board Hub"
+      title={t("boardHub.title")}
       icon={<Building2 className="w-7 h-7 text-lsc-rose" />}
-      categories={BOARD_CATEGORIES}
-      searchPlaceholder="Search board..."
+      categories={categories}
+      searchPlaceholder={t("boardHub.searchPlaceholder")}
       columns={3}
       persistExpansion
     />

@@ -7,6 +7,7 @@ import { Link } from "react-router-dom";
 import { Search, ChevronRight, ChevronDown } from "lucide-react";
 import { AdminShell } from "../shells";
 import { useOrganizationFeatures, type OrganizationFeatures } from "../../contexts/OrganizationFeaturesContext";
+import { useTranslation } from "@/i18n";
 
 // --- Jump-list thresholds (auto-applies when EITHER is met) ---
 const JUMP_LIST_MIN_CATEGORIES = 6;
@@ -111,10 +112,18 @@ export default function NavigationHub({
   columns = 2,
   beforeGrid,
   itemSlot,
-  itemNoun = { singular: "item", plural: "items" },
+  itemNoun,
   persistExpansion = false,
   hideJumpList = false,
 }: NavigationHubProps) {
+  const { t } = useTranslation();
+  // Default item noun translates here, not at module scope, so it follows the
+  // active language. Callers may still pass an explicit `itemNoun`.
+  const resolvedItemNoun = itemNoun ?? {
+    singular: t("navigationHub.defaultItemSingular"),
+    plural: t("navigationHub.defaultItemPlural"),
+  };
+
   const [searchQuery, setSearchQuery] = useState("");
   const [expanded, setExpanded] = useState<Set<string>>(() => {
     if (persistExpansion) {
@@ -166,7 +175,12 @@ export default function NavigationHub({
   const filteredItems = filteredCategories.reduce((sum, c) => sum + c.items.length, 0);
 
   const computedSubtitle =
-    subtitle ?? `${totalItems} ${pluralize(totalItems, itemNoun)} across ${enabledCategories.length} categories`;
+    subtitle ??
+    t("navigationHub.subtitle", {
+      count: totalItems,
+      itemNoun: pluralize(totalItems, resolvedItemNoun),
+      categories: enabledCategories.length,
+    });
 
   const toggleCategory = (id: string) => {
     setExpanded((prev) => {
@@ -223,7 +237,9 @@ export default function NavigationHub({
           />
           {isSearching && (
             <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-lsc-dark/70 dark:text-lsc-cream/50">
-              {filteredItems} result{filteredItems !== 1 ? "s" : ""}
+              {filteredItems === 1
+                ? t("navigationHub.resultCountOne")
+                : t("navigationHub.resultCountOther", { count: filteredItems })}
             </span>
           )}
         </div>
@@ -234,7 +250,7 @@ export default function NavigationHub({
       {/* --- Jump-to-category anchor list (logic-only; minimal text content) --- */}
       {showJumpList && (
         <nav
-          aria-label="Jump to category"
+          aria-label={t("navigationHub.jumpListAriaLabel")}
           data-testid="hub-jump-list"
           className="mb-4 flex flex-wrap gap-2"
         >
@@ -243,7 +259,11 @@ export default function NavigationHub({
               key={`jump-${category.id}`}
               type="button"
               onClick={() => jumpToCategory(category.id)}
-              aria-label={`Jump to ${category.title} (${category.items.length} ${pluralize(category.items.length, itemNoun)})`}
+              aria-label={t("navigationHub.jumpToCategoryAria", {
+                title: category.title,
+                count: category.items.length,
+                itemNoun: pluralize(category.items.length, resolvedItemNoun),
+              })}
               className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-lsc-cream/60 dark:bg-earth-700 border border-lsc-border dark:border-earth-600 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10 hover:border-lsc-rose/40 hover:text-lsc-rose dark:hover:bg-lsc-rose/20 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose/50"
             >
               <span>{category.title}</span>
@@ -258,13 +278,16 @@ export default function NavigationHub({
           <div className="text-center py-12">
             <Search className="w-12 h-12 mx-auto text-lsc-dark/20 dark:text-lsc-cream/20" />
             <p className="mt-4 text-lsc-dark/70 dark:text-lsc-cream/60">
-              No {itemNoun.plural} match &ldquo;{searchQuery}&rdquo;
+              {t("navigationHub.noMatchesFor", {
+                itemNoun: resolvedItemNoun.plural,
+                query: searchQuery,
+              })}
             </p>
             <button
               onClick={() => setSearchQuery("")}
               className="mt-2 text-lsc-rose hover:underline text-sm"
             >
-              Clear search
+              {t("navigationHub.clearSearch")}
             </button>
           </div>
         ) : (
@@ -292,7 +315,7 @@ export default function NavigationHub({
                         {category.title}
                       </h2>
                       <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">
-                        {category.items.length} {pluralize(category.items.length, itemNoun)}
+                        {category.items.length} {pluralize(category.items.length, resolvedItemNoun)}
                       </p>
                     </div>
                     {isOpen ? (
