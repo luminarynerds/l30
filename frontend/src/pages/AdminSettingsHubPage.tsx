@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+import { useMemo } from "react";
 import {
   Settings,
   Cpu,
@@ -13,136 +14,141 @@ import {
   Megaphone,
   Plug,
 } from "lucide-react";
-import { t } from "@/i18n";
+import { useTranslation } from "@/i18n";
 import NavigationHub, { type HubCategory } from "../components/navigation/NavigationHub";
 
-const SETTINGS_CATEGORIES: HubCategory[] = [
-  {
-    id: "library-operations",
-    title: "Library Operations",
-    icon: Building2,
-    items: [
-      { label: "Circulation & Policy", to: "/staff/admin/circulation-policy", description: "Borrowing rules, fines, patron types, and staff policies" },
-      { label: "Library Configuration", to: "/staff/admin/library-config", description: "Site settings, feature toggles, and community resources" },
-      { label: "User Management", to: "/staff/admin/users", description: "Patron accounts and roles" },
-      { label: "Staff Management", to: "/staff/admin/staff", description: "Staff accounts and permissions" },
-    ],
-  },
-  {
-    id: "technology-ai",
-    title: "Technology & AI",
-    icon: Cpu,
-    items: [
-      { label: "AI Settings", to: "/staff/admin/ai", description: "All AI features, models, and controls in one place" },
-      { label: "Search Engine", to: "/staff/admin/search-engine", description: "Catalog search backend (PostgreSQL or Elasticsearch)" },
-    ],
-  },
-  {
-    id: "outreach-communications",
-    title: "Outreach & Communications",
-    icon: Megaphone,
-    items: [
-      { label: "Outreach Dashboard", to: "/staff/admin/outreach", description: "Email, SMS, campaigns, and patron communication tools" },
-      { label: "Meta Tags", to: "/staff/admin/meta-tags", description: "SEO and metadata settings" },
-      { label: "Social Sharing", to: "/staff/admin/social-sharing", description: "Social media sharing config" },
-      { label: "Personalization", to: "/staff/admin/personalization", description: "Patron experience customization" },
-    ],
-  },
-  {
-    id: "content-programs",
-    title: "Content & Programs",
-    icon: BookOpen,
-    items: [
-      { label: "Learning Paths", to: "/staff/admin/learning-paths", description: "Guided learning sequences" },
-      { label: "Courses", to: "/staff/admin/courses", description: "Course catalog management" },
-      { label: "Sessions", to: "/staff/admin/sessions", description: "Schedule and manage learning sessions" },
-      { label: "Events", to: "/staff/admin/events", description: "Create and manage library events" },
-      { label: "Databases", to: "/staff/admin/databases", description: "Database subscriptions and access" },
-      { label: "Reading Programs", to: "/staff/admin/reading-programs", description: "Reading challenges and tracking" },
-      { label: "EDI Settings", to: "/staff/admin/edi", description: "Electronic data interchange" },
-      { label: "Legal Resources", to: "/staff/admin/legal", description: "Legal aid clinics, providers, forms, and guides for patrons" },
-    ],
-  },
-  {
-    id: "web-seo",
-    title: "Web & SEO",
-    icon: Globe,
-    items: [
-      { label: "About Us Page", to: "/staff/admin/about", description: "Public about page content" },
-      { label: "Link Health", to: "/staff/admin/link-health", description: "Broken link detection" },
-    ],
-  },
-  {
-    id: "compliance-legal",
-    title: "Compliance & Legal",
-    icon: Shield,
-    items: [
-      { label: "Compliance Dashboard", to: "/staff/admin/compliance", description: "All compliance requirements, deadlines, and action items in one place" },
-      { label: "Legal Resources", to: "/staff/admin/legal", description: "Legal aid clinics, providers, forms, and guides for patrons" },
-    ],
-  },
-  {
-    id: "analytics-reports",
-    title: "Analytics & Reports",
-    icon: BarChart3,
-    items: [
-      { label: "Analytics Dashboard", to: "/staff/admin/analytics", description: "Usage statistics, sharing, and trends" },
-      { label: "Financial Reports", to: "/staff/admin/financial", description: "Budget and financial data" },
-      { label: "Annual Reports", to: "/staff/admin/annual-reports", description: "Yearly performance reports" },
-    ],
-  },
-  {
-    id: "board-finance",
-    title: "Board & Finance",
-    icon: Settings,
-    items: [
-      { label: "Board Management", to: "/staff/admin/board", description: "Board members and meetings" },
-      { label: "Strategic Planning", to: "/staff/admin/strategic", description: "Strategic goals and initiatives" },
-      { label: "Treasury", to: "/staff/admin/treasurer", description: "Treasury, fund management, and oversight" },
-    ],
-  },
-  {
-    id: "system-monitoring",
-    title: "System & Monitoring",
-    icon: Cpu,
-    items: [
-      { label: "System Dashboard", to: "/staff/admin/system", description: "Server health, cache, storage, and background jobs in one place" },
-      { label: "System Integrations", to: "/staff/admin/integrations", description: "Status and test buttons for external services (email, SMS, payments, backups, etc.)" },
-    ],
-  },
-  {
-    id: "integrations",
-    title: "Integrations",
-    icon: Plug,
-    items: [
-      { label: "SIP2 Self-Checkout", to: "/staff/admin/sip2", description: "Self-checkout kiosk protocol" },
-      { label: "Z39.50", to: "/staff/admin/z3950", description: "Bibliographic record import protocol" },
-      { label: "EDI", to: "/staff/admin/edi", description: "Electronic data interchange for vendors" },
-      { label: "Acquisitions", to: "/staff/admin/acquisition", description: "Vendors, funds, purchase orders" },
-      { label: "Home Delivery", to: "/staff/admin/home-delivery-settings", description: "Home delivery service config" },
-      { label: "Library Migration", to: "/staff/admin/migration-project", description: "Migrate from another ILS" },
-      { label: "Audiobooks", to: "/staff/admin/audiobooks", description: "Audiobook provider integration" },
-    ],
-  },
-  {
-    id: "offboarding",
-    title: "Offboarding",
-    icon: Shield,
-    items: [
-      { label: "Data Export", to: "/staff/admin/data-export", description: "Download a portable archive of your library system — wipe can be requested after" },
-    ],
-  },
-];
-
 export default function AdminSettingsHubPage() {
+  const { t } = useTranslation();
+
+  const categories = useMemo<HubCategory[]>(
+    () => [
+      {
+        id: "library-operations",
+        title: t("adminSettingsHub.categories.libraryOperations"),
+        icon: Building2,
+        items: [
+          { label: t("adminSettingsHub.items.circulationPolicy.label"), to: "/staff/admin/circulation-policy", description: t("adminSettingsHub.items.circulationPolicy.description") },
+          { label: t("adminSettingsHub.items.libraryConfiguration.label"), to: "/staff/admin/library-config", description: t("adminSettingsHub.items.libraryConfiguration.description") },
+          { label: t("adminSettingsHub.items.userManagement.label"), to: "/staff/admin/users", description: t("adminSettingsHub.items.userManagement.description") },
+          { label: t("adminSettingsHub.items.staffManagement.label"), to: "/staff/admin/staff", description: t("adminSettingsHub.items.staffManagement.description") },
+        ],
+      },
+      {
+        id: "technology-ai",
+        title: t("adminSettingsHub.categories.technologyAi"),
+        icon: Cpu,
+        items: [
+          { label: t("adminSettingsHub.items.aiSettings.label"), to: "/staff/admin/ai", description: t("adminSettingsHub.items.aiSettings.description") },
+          { label: t("adminSettingsHub.items.searchEngine.label"), to: "/staff/admin/search-engine", description: t("adminSettingsHub.items.searchEngine.description") },
+        ],
+      },
+      {
+        id: "outreach-communications",
+        title: t("adminSettingsHub.categories.outreachCommunications"),
+        icon: Megaphone,
+        items: [
+          { label: t("adminSettingsHub.items.outreachDashboard.label"), to: "/staff/admin/outreach", description: t("adminSettingsHub.items.outreachDashboard.description") },
+          { label: t("adminSettingsHub.items.metaTags.label"), to: "/staff/admin/meta-tags", description: t("adminSettingsHub.items.metaTags.description") },
+          { label: t("adminSettingsHub.items.socialSharing.label"), to: "/staff/admin/social-sharing", description: t("adminSettingsHub.items.socialSharing.description") },
+          { label: t("adminSettingsHub.items.personalization.label"), to: "/staff/admin/personalization", description: t("adminSettingsHub.items.personalization.description") },
+        ],
+      },
+      {
+        id: "content-programs",
+        title: t("adminSettingsHub.categories.contentPrograms"),
+        icon: BookOpen,
+        items: [
+          { label: t("adminSettingsHub.items.learningPaths.label"), to: "/staff/admin/learning-paths", description: t("adminSettingsHub.items.learningPaths.description") },
+          { label: t("adminSettingsHub.items.courses.label"), to: "/staff/admin/courses", description: t("adminSettingsHub.items.courses.description") },
+          { label: t("adminSettingsHub.items.sessions.label"), to: "/staff/admin/sessions", description: t("adminSettingsHub.items.sessions.description") },
+          { label: t("adminSettingsHub.items.events.label"), to: "/staff/admin/events", description: t("adminSettingsHub.items.events.description") },
+          { label: t("adminSettingsHub.items.databases.label"), to: "/staff/admin/databases", description: t("adminSettingsHub.items.databases.description") },
+          { label: t("adminSettingsHub.items.readingPrograms.label"), to: "/staff/admin/reading-programs", description: t("adminSettingsHub.items.readingPrograms.description") },
+          { label: t("adminSettingsHub.items.ediSettings.label"), to: "/staff/admin/edi", description: t("adminSettingsHub.items.ediSettings.description") },
+          { label: t("adminSettingsHub.items.legalResources.label"), to: "/staff/admin/legal", description: t("adminSettingsHub.items.legalResources.description") },
+        ],
+      },
+      {
+        id: "web-seo",
+        title: t("adminSettingsHub.categories.webSeo"),
+        icon: Globe,
+        items: [
+          { label: t("adminSettingsHub.items.aboutUsPage.label"), to: "/staff/admin/about", description: t("adminSettingsHub.items.aboutUsPage.description") },
+          { label: t("adminSettingsHub.items.linkHealth.label"), to: "/staff/admin/link-health", description: t("adminSettingsHub.items.linkHealth.description") },
+        ],
+      },
+      {
+        id: "compliance-legal",
+        title: t("adminSettingsHub.categories.complianceLegal"),
+        icon: Shield,
+        items: [
+          { label: t("adminSettingsHub.items.complianceDashboard.label"), to: "/staff/admin/compliance", description: t("adminSettingsHub.items.complianceDashboard.description") },
+          { label: t("adminSettingsHub.items.legalResources.label"), to: "/staff/admin/legal", description: t("adminSettingsHub.items.legalResources.description") },
+        ],
+      },
+      {
+        id: "analytics-reports",
+        title: t("adminSettingsHub.categories.analyticsReports"),
+        icon: BarChart3,
+        items: [
+          { label: t("adminSettingsHub.items.analyticsDashboard.label"), to: "/staff/admin/analytics", description: t("adminSettingsHub.items.analyticsDashboard.description") },
+          { label: t("adminSettingsHub.items.financialReports.label"), to: "/staff/admin/financial", description: t("adminSettingsHub.items.financialReports.description") },
+          { label: t("adminSettingsHub.items.annualReports.label"), to: "/staff/admin/annual-reports", description: t("adminSettingsHub.items.annualReports.description") },
+        ],
+      },
+      {
+        id: "board-finance",
+        title: t("adminSettingsHub.categories.boardFinance"),
+        icon: Settings,
+        items: [
+          { label: t("adminSettingsHub.items.boardManagement.label"), to: "/staff/admin/board", description: t("adminSettingsHub.items.boardManagement.description") },
+          { label: t("adminSettingsHub.items.strategicPlanning.label"), to: "/staff/admin/strategic", description: t("adminSettingsHub.items.strategicPlanning.description") },
+          { label: t("adminSettingsHub.items.treasury.label"), to: "/staff/admin/treasurer", description: t("adminSettingsHub.items.treasury.description") },
+        ],
+      },
+      {
+        id: "system-monitoring",
+        title: t("adminSettingsHub.categories.systemMonitoring"),
+        icon: Cpu,
+        items: [
+          { label: t("adminSettingsHub.items.systemDashboard.label"), to: "/staff/admin/system", description: t("adminSettingsHub.items.systemDashboard.description") },
+          { label: t("adminSettingsHub.items.systemIntegrations.label"), to: "/staff/admin/integrations", description: t("adminSettingsHub.items.systemIntegrations.description") },
+        ],
+      },
+      {
+        id: "integrations",
+        title: t("adminSettingsHub.categories.integrations"),
+        icon: Plug,
+        items: [
+          { label: t("adminSettingsHub.items.sip2.label"), to: "/staff/admin/sip2", description: t("adminSettingsHub.items.sip2.description") },
+          { label: t("adminSettingsHub.items.z3950.label"), to: "/staff/admin/z3950", description: t("adminSettingsHub.items.z3950.description") },
+          { label: t("adminSettingsHub.items.edi.label"), to: "/staff/admin/edi", description: t("adminSettingsHub.items.edi.description") },
+          { label: t("adminSettingsHub.items.acquisitions.label"), to: "/staff/admin/acquisition", description: t("adminSettingsHub.items.acquisitions.description") },
+          { label: t("adminSettingsHub.items.homeDelivery.label"), to: "/staff/admin/home-delivery-settings", description: t("adminSettingsHub.items.homeDelivery.description") },
+          { label: t("adminSettingsHub.items.libraryMigration.label"), to: "/staff/admin/migration-project", description: t("adminSettingsHub.items.libraryMigration.description") },
+          { label: t("adminSettingsHub.items.audiobooks.label"), to: "/staff/admin/audiobooks", description: t("adminSettingsHub.items.audiobooks.description") },
+        ],
+      },
+      {
+        id: "offboarding",
+        title: t("adminSettingsHub.categories.offboarding"),
+        icon: Shield,
+        items: [
+          { label: t("adminSettingsHub.items.dataExport.label"), to: "/staff/admin/data-export", description: t("adminSettingsHub.items.dataExport.description") },
+        ],
+      },
+    ],
+    [t],
+  );
+
   return (
     <NavigationHub
-      title="Settings Hub"
+      title={t("adminSettingsHub.title")}
       icon={<Settings className="w-7 h-7 text-lsc-rose" />}
-      categories={SETTINGS_CATEGORIES}
+      categories={categories}
       searchPlaceholder={t("placeholder.adminSettingsHub.searchSettings")}
       columns={3}
-      itemNoun={{ singular: "setting", plural: "settings" }}
+      itemNoun={{ singular: t("adminSettingsHub.itemNounSingular"), plural: t("adminSettingsHub.itemNounPlural") }}
       persistExpansion
     />
   );

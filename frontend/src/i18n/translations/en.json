@@ -2701,6 +2701,461 @@
     "podOrders": "My Print Orders",
     "verification": "Verification"
   },
+  "navigationHub": {
+    "defaultItemSingular": "item",
+    "defaultItemPlural": "items",
+    "subtitle": "{{count}} {{itemNoun}} across {{categories}} categories",
+    "jumpListAriaLabel": "Jump to category",
+    "jumpToCategoryAria": "Jump to {{title}} ({{count}} {{itemNoun}})",
+    "resultCountOne": "1 result",
+    "resultCountOther": "{{count}} results",
+    "noMatchesFor": "No {{itemNoun}} match “{{query}}”",
+    "clearSearch": "Clear search"
+  },
+  "libraryHub": {
+    "title": "Library Hub",
+    "searchPlaceholder": "Search library...",
+    "categories": {
+      "programs": "Programs",
+      "services": "Services",
+      "team": "Team",
+      "learningPlatform": "Learning Platform"
+    },
+    "items": {
+      "events": {
+        "label": "Events",
+        "description": "Browse and manage library events"
+      },
+      "readingPrograms": {
+        "label": "Reading Programs",
+        "description": "Reading challenges and tracking"
+      },
+      "authorAmas": {
+        "label": "Author AMAs",
+        "description": "Author Q&A sessions"
+      },
+      "bookClubs": {
+        "label": "Book Clubs",
+        "description": "Club management and scheduling"
+      },
+      "storytime": {
+        "label": "Storytime",
+        "description": "Storytime sessions and planning"
+      },
+      "programPlanning": {
+        "label": "Program Planning",
+        "description": "Plan and coordinate programs"
+      },
+      "partnershipTiers": {
+        "label": "Partnership Tiers",
+        "description": "Community partner levels"
+      },
+      "readingAmbassadors": {
+        "label": "Reading Ambassadors",
+        "description": "Volunteer reader program"
+      },
+      "readingBundles": {
+        "label": "Reading Bundles",
+        "description": "Curated book bundles"
+      },
+      "eventManagement": {
+        "label": "Event Management",
+        "description": "Admin event configuration"
+      },
+      "homeDelivery": {
+        "label": "Home Delivery",
+        "description": "Homebound patron delivery service"
+      },
+      "interlibraryLoan": {
+        "label": "Interlibrary Loan",
+        "description": "Borrow and lend between libraries"
+      },
+      "makerspace": {
+        "label": "Makerspace",
+        "description": "Equipment and workshop scheduling"
+      },
+      "rooms": {
+        "label": "Rooms",
+        "description": "Meeting room reservations"
+      },
+      "legalHelp": {
+        "label": "Legal Help",
+        "description": "Legal aid clinics and resources"
+      },
+      "training": {
+        "label": "Training",
+        "description": "Staff training modules"
+      },
+      "myGoals": {
+        "label": "My Goals",
+        "description": "Personal strategic goals"
+      },
+      "messageBoard": {
+        "label": "Message Board",
+        "description": "Internal staff communication"
+      },
+      "shiftSwap": {
+        "label": "Shift Swap",
+        "description": "Trade shifts with colleagues"
+      },
+      "learningPaths": {
+        "label": "Learning Paths",
+        "description": "Guided learning sequences"
+      },
+      "courses": {
+        "label": "Courses",
+        "description": "Course catalog management"
+      },
+      "sessions": {
+        "label": "Sessions",
+        "description": "Schedule learning sessions"
+      }
+    }
+  },
+  "collectionHub": {
+    "title": "Collection Hub",
+    "categories": {
+      "catalog": "Catalog",
+      "management": "Management"
+    },
+    "items": {
+      "cataloging": {
+        "label": "Cataloging",
+        "description": "Create and edit bibliographic records"
+      },
+      "acquisitions": {
+        "label": "Acquisitions",
+        "description": "Vendors, funds, and purchase orders"
+      },
+      "inventory": {
+        "label": "Inventory",
+        "description": "Barcode scanning and inventory counts"
+      },
+      "shelfReading": {
+        "label": "Shelf Reading",
+        "description": "Verify shelf order accuracy"
+      },
+      "itemLifecycle": {
+        "label": "Item Lifecycle",
+        "description": "Track items from acquisition to withdrawal"
+      },
+      "serials": {
+        "label": "Serials",
+        "description": "Magazine and journal subscriptions"
+      },
+      "staffPicks": {
+        "label": "Staff Picks",
+        "description": "Curate staff recommendation displays"
+      },
+      "readingLists": {
+        "label": "Reading Lists",
+        "description": "Themed reading lists for patrons"
+      },
+      "curatedShelves": {
+        "label": "Curated Shelves",
+        "description": "Rotating display collections"
+      },
+      "processingQueue": {
+        "label": "Processing Queue",
+        "description": "New items awaiting processing"
+      },
+      "weeding": {
+        "label": "Weeding",
+        "description": "Collection maintenance and deselection"
+      },
+      "repairQueue": {
+        "label": "Repair Queue",
+        "description": "Damaged item triage with cost-benefit analysis"
+      }
+    }
+  },
+  "frontDeskHub": {
+    "title": "Front Desk Hub",
+    "searchPlaceholder": "Search front desk...",
+    "itemNounSingular": "tool",
+    "itemNounPlural": "tools",
+    "categories": {
+      "circulation": "Circulation",
+      "operations": "Operations"
+    },
+    "items": {
+      "circulation": {
+        "label": "Circulation",
+        "description": "Check out, return, and renew items"
+      },
+      "fastCheckout": {
+        "label": "Fast Checkout",
+        "description": "Streamlined barcode-scan checkout"
+      },
+      "patrons": {
+        "label": "Patrons",
+        "description": "Look up and manage patron accounts"
+      },
+      "holdsShelf": {
+        "label": "Holds Shelf",
+        "description": "Items ready for patron pickup"
+      },
+      "bookDrop": {
+        "label": "Book Drop",
+        "description": "Process returned items"
+      },
+      "cashDrawer": {
+        "label": "Cash Drawer",
+        "description": "Payment processing and reconciliation"
+      },
+      "blog": {
+        "label": "Blog",
+        "description": "Create and manage blog posts"
+      },
+      "lostAndFound": {
+        "label": "Lost & Found",
+        "description": "Track found patron items"
+      },
+      "panicAlert": {
+        "label": "Panic Alert",
+        "description": "Staff safety alert system"
+      }
+    }
+  },
+  "boardHub": {
+    "title": "Board Hub",
+    "searchPlaceholder": "Search board...",
+    "categories": {
+      "publicGovernance": "Public Governance",
+      "administration": "Administration",
+      "reports": "Reports"
+    },
+    "items": {
+      "members": {
+        "label": "Members",
+        "description": "Board member directory and bios"
+      },
+      "meetings": {
+        "label": "Meetings",
+        "description": "Upcoming and past board meetings"
+      },
+      "minutes": {
+        "label": "Minutes",
+        "description": "Approved meeting minutes"
+      },
+      "motions": {
+        "label": "Motions",
+        "description": "Motions, votes, and resolutions"
+      },
+      "committees": {
+        "label": "Committees",
+        "description": "Standing and ad hoc committees"
+      },
+      "documents": {
+        "label": "Documents",
+        "description": "Policies, bylaws, and public documents"
+      },
+      "publicComments": {
+        "label": "Public Comments",
+        "description": "Community feedback on board items"
+      },
+      "boardManagement": {
+        "label": "Board Management",
+        "description": "Manage members, terms, and roles"
+      },
+      "treasurer": {
+        "label": "Treasurer",
+        "description": "Treasury, fund oversight, and financial controls"
+      },
+      "strategicPlanning": {
+        "label": "Strategic Planning",
+        "description": "Goals, initiatives, and progress tracking"
+      },
+      "financialReports": {
+        "label": "Financial Reports",
+        "description": "Budget and financial data"
+      },
+      "annualReports": {
+        "label": "Annual Reports",
+        "description": "Yearly performance summaries"
+      },
+      "reportGenerator": {
+        "label": "Report Generator",
+        "description": "Build custom board reports"
+      },
+      "templates": {
+        "label": "Templates",
+        "description": "Reusable report templates"
+      },
+      "schedules": {
+        "label": "Schedules",
+        "description": "Automated report delivery schedules"
+      }
+    }
+  },
+  "adminSettingsHub": {
+    "title": "Settings Hub",
+    "itemNounSingular": "setting",
+    "itemNounPlural": "settings",
+    "categories": {
+      "libraryOperations": "Library Operations",
+      "technologyAi": "Technology & AI",
+      "outreachCommunications": "Outreach & Communications",
+      "contentPrograms": "Content & Programs",
+      "webSeo": "Web & SEO",
+      "complianceLegal": "Compliance & Legal",
+      "analyticsReports": "Analytics & Reports",
+      "boardFinance": "Board & Finance",
+      "systemMonitoring": "System & Monitoring",
+      "integrations": "Integrations",
+      "offboarding": "Offboarding"
+    },
+    "items": {
+      "circulationPolicy": {
+        "label": "Circulation & Policy",
+        "description": "Borrowing rules, fines, patron types, and staff policies"
+      },
+      "libraryConfiguration": {
+        "label": "Library Configuration",
+        "description": "Site settings, feature toggles, and community resources"
+      },
+      "userManagement": {
+        "label": "User Management",
+        "description": "Patron accounts and roles"
+      },
+      "staffManagement": {
+        "label": "Staff Management",
+        "description": "Staff accounts and permissions"
+      },
+      "aiSettings": {
+        "label": "AI Settings",
+        "description": "All AI features, models, and controls in one place"
+      },
+      "searchEngine": {
+        "label": "Search Engine",
+        "description": "Catalog search backend (PostgreSQL or Elasticsearch)"
+      },
+      "outreachDashboard": {
+        "label": "Outreach Dashboard",
+        "description": "Email, SMS, campaigns, and patron communication tools"
+      },
+      "metaTags": {
+        "label": "Meta Tags",
+        "description": "SEO and metadata settings"
+      },
+      "socialSharing": {
+        "label": "Social Sharing",
+        "description": "Social media sharing config"
+      },
+      "personalization": {
+        "label": "Personalization",
+        "description": "Patron experience customization"
+      },
+      "learningPaths": {
+        "label": "Learning Paths",
+        "description": "Guided learning sequences"
+      },
+      "courses": {
+        "label": "Courses",
+        "description": "Course catalog management"
+      },
+      "sessions": {
+        "label": "Sessions",
+        "description": "Schedule and manage learning sessions"
+      },
+      "events": {
+        "label": "Events",
+        "description": "Create and manage library events"
+      },
+      "databases": {
+        "label": "Databases",
+        "description": "Database subscriptions and access"
+      },
+      "readingPrograms": {
+        "label": "Reading Programs",
+        "description": "Reading challenges and tracking"
+      },
+      "ediSettings": {
+        "label": "EDI Settings",
+        "description": "Electronic data interchange"
+      },
+      "legalResources": {
+        "label": "Legal Resources",
+        "description": "Legal aid clinics, providers, forms, and guides for patrons"
+      },
+      "aboutUsPage": {
+        "label": "About Us Page",
+        "description": "Public about page content"
+      },
+      "linkHealth": {
+        "label": "Link Health",
+        "description": "Broken link detection"
+      },
+      "complianceDashboard": {
+        "label": "Compliance Dashboard",
+        "description": "All compliance requirements, deadlines, and action items in one place"
+      },
+      "analyticsDashboard": {
+        "label": "Analytics Dashboard",
+        "description": "Usage statistics, sharing, and trends"
+      },
+      "financialReports": {
+        "label": "Financial Reports",
+        "description": "Budget and financial data"
+      },
+      "annualReports": {
+        "label": "Annual Reports",
+        "description": "Yearly performance reports"
+      },
+      "boardManagement": {
+        "label": "Board Management",
+        "description": "Board members and meetings"
+      },
+      "strategicPlanning": {
+        "label": "Strategic Planning",
+        "description": "Strategic goals and initiatives"
+      },
+      "treasury": {
+        "label": "Treasury",
+        "description": "Treasury, fund management, and oversight"
+      },
+      "systemDashboard": {
+        "label": "System Dashboard",
+        "description": "Server health, cache, storage, and background jobs in one place"
+      },
+      "systemIntegrations": {
+        "label": "System Integrations",
+        "description": "Status and test buttons for external services (email, SMS, payments, backups, etc.)"
+      },
+      "sip2": {
+        "label": "SIP2 Self-Checkout",
+        "description": "Self-checkout kiosk protocol"
+      },
+      "z3950": {
+        "label": "Z39.50",
+        "description": "Bibliographic record import protocol"
+      },
+      "edi": {
+        "label": "EDI",
+        "description": "Electronic data interchange for vendors"
+      },
+      "acquisitions": {
+        "label": "Acquisitions",
+        "description": "Vendors, funds, purchase orders"
+      },
+      "homeDelivery": {
+        "label": "Home Delivery",
+        "description": "Home delivery service config"
+      },
+      "libraryMigration": {
+        "label": "Library Migration",
+        "description": "Migrate from another ILS"
+      },
+      "audiobooks": {
+        "label": "Audiobooks",
+        "description": "Audiobook provider integration"
+      },
+      "dataExport": {
+        "label": "Data Export",
+        "description": "Download a portable archive of your library system — wipe can be requested after"
+      }
+    }
+  },
   "navigation": {
     "account": "Account",
     "acquisitions": "Acquisitions",
