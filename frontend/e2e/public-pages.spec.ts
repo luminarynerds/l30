@@ -23,6 +23,7 @@ const publicPages = [
   { path: "/releases", name: "Release Radar" },
   { path: "/digital", name: "Digital Resources" },
   { path: "/ai", name: "AI Tools" },
+  { path: "/ai/how-it-works", name: "AI How It Works" },
   { path: "/business", name: "Business Resources" },
   { path: "/legal", name: "Legal Resources" },
   { path: "/community", name: "Community Resources" },

@@ -22,6 +22,7 @@ const pagesToCheck = [
   "/programs",
   "/digital",
   "/ai",
+  "/ai/how-it-works",
   "/about",
   "/about/our-story",
   "/contact",
