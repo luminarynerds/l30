@@ -10,6 +10,11 @@ redacted for them, and when.
 The log is written both to Python's standard logging (structured JSON) and to
 the ``pii_access_log`` database table so it can be queried for compliance
 reviews.
+
+The same table also stores granular per-record events written from the
+frontend hook -- those rows populate ``patron_id`` / ``subject_type`` /
+``subject_id`` / ``action`` / ``reason`` instead of (or alongside) the
+existing batched fields.
 """
 
 from __future__ import annotations
@@ -19,7 +24,7 @@ import logging
 from datetime import datetime, timezone
 from typing import Any, Sequence
 
-from sqlalchemy import Column, DateTime, Integer, String, Text
+from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.dialects.postgresql import ARRAY, JSON
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.sql import func
@@ -35,7 +40,22 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 
 class PIIAccessLog(Base):
-    """Persistent audit trail for PII access on report endpoints."""
+    """Persistent audit trail for PII access on report endpoints.
+
+    Two write paths populate this table:
+
+    1. Middleware / staff endpoint flow (``log_pii_access``):
+       writes ``endpoint``, ``fields_accessed``, ``fields_redacted``,
+       ``patron_ids_accessed`` (JSON array). One row per request.
+
+    2. Per-record granular flow (``pii_access_log_service.log_access``):
+       writes ``patron_id``, ``subject_type``, ``subject_id``, ``action``,
+       and optionally ``reason``. One row per individual PII access event,
+       typically initiated by a staff-facing frontend surface.
+
+    Either set of fields can be present (or both); reviewers filter by
+    whichever they're investigating.
+    """
 
     __tablename__ = "pii_access_log"
 
@@ -54,6 +74,18 @@ class PIIAccessLog(Base):
     patron_ids_accessed = Column(JSON, nullable=True, default=list)
     ip_address = Column(String(45), nullable=True)
     additional_context = Column(JSON, nullable=True)
+
+    # Granular per-record fields (added by pii_access_log_002).
+    # Nullable so the existing batched flow keeps writing rows without them.
+    patron_id = Column(
+        Integer,
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    subject_type = Column(String(64), nullable=True)
+    subject_id = Column(Integer, nullable=True)
+    action = Column(String(32), nullable=True)
+    reason = Column(Text, nullable=True)
 
 
 # ---------------------------------------------------------------------------
