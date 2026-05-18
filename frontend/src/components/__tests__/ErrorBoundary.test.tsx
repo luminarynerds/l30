@@ -2,7 +2,8 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { beforeAll, describe, it, expect, vi, beforeEach } from 'vitest'
+import { loadLanguage } from '@/i18n/translations'
 import { render } from "@testing-library/react"
 import { screen, waitFor } from "@testing-library/react"
 import { axe } from 'jest-axe'
@@ -146,6 +147,14 @@ const ThrowError = ({ shouldThrow = false, message = 'Test error' }: {
   }
   return <div>Working component</div>
 }
+
+
+// Preload English translations. vitest setup.ts does not preload i18n,
+// and t() returns raw dotted-path keys when no language is loaded,
+// breaking assertions that match resolved English strings.
+beforeAll(async () => {
+  await loadLanguage('en')
+})
 
 describe('ErrorBoundary Accessibility', () => {
   // Suppress console.error during tests

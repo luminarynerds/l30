@@ -13,12 +13,13 @@
  * - Terms acceptance
  */
 
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeAll, beforeEach } from 'vitest'
 import { render, screen, waitFor } from '../utils/test-utils'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import RegisterPage from '@/pages/RegisterPage'
 import { mockUser } from '../utils/mock-helpers'
+import { loadLanguage } from '@/i18n/translations'
 
 // Mock the auth context (hoisted for vi.mock factory compatibility)
 const { mockRegister, mockUseAuth } = vi.hoisted(() => {
@@ -66,6 +67,13 @@ vi.mock('../../contexts/AuthContext', async () => {
 })
 
 describe('RegisterPage', () => {
+  // Preload English translations. vitest setup.ts does not preload i18n,
+  // and assertions like getByText(/Join Our Library/i) / getByLabelText(/First Name/i)
+  // only succeed when the English copy is in the module-level cache.
+  beforeAll(async () => {
+    await loadLanguage('en')
+  })
+
   beforeEach(() => {
     vi.clearAllMocks()
   })

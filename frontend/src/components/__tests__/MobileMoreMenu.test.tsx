@@ -9,7 +9,8 @@
  * Ensures proper functionality, accessibility, keyboard navigation, and focus management
  */
 
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { beforeAll, describe, it, expect, vi, beforeEach } from 'vitest'
+import { loadLanguage } from '@/i18n/translations'
 import { render } from "@testing-library/react"
 import { screen, waitFor } from "@testing-library/react"
 import userEvent from '@testing-library/user-event'
@@ -138,6 +139,14 @@ const MobileMoreMenu = ({
 // Add React import for the mock component
 import React from 'react'
 import { t } from '@/i18n'
+
+
+// Preload English translations. vitest setup.ts does not preload i18n,
+// and t() returns raw dotted-path keys when no language is loaded,
+// breaking assertions that match resolved English strings.
+beforeAll(async () => {
+  await loadLanguage('en')
+})
 
 describe('MobileMoreMenu Component', () => {
   beforeEach(() => {
