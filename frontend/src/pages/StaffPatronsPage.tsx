@@ -53,6 +53,7 @@ import {
 // Import all components
 import {
   PatronSearchPanel,
+  PatronFilterPresetsRow,
   PatronListTable,
   PatronProfileTab,
   PatronCheckoutsTab,
@@ -64,6 +65,7 @@ import {
   DeletionManagementPanel,
   PatronAccountSettingsModal,
 } from "./staff/patrons/components"
+import { usePatronFilterPresets, type PresetFilters } from "./staff/patrons/hooks/usePatronFilterPresets"
 import { useTranslation } from '@/i18n'
 
 export default function StaffPatronsPage(): React.ReactElement {
@@ -184,6 +186,23 @@ export default function StaffPatronsPage(): React.ReactElement {
 
     performSearch({ page: 1 })
   }, [currentPage, setCurrentPage, performSearch])
+
+  // Saved-views (FilterPreset) row — localStorage-only, per-user.
+  const presets = usePatronFilterPresets(user?.id)
+  const handleApplyPreset = useCallback((id: string, filters: PresetFilters) => {
+    const { statusFilter: nextStatus, ...rest } = filters
+    clearAdvancedFilters()
+    setAdvancedFilters(rest)
+    setStatusFilter(nextStatus ?? "all")
+    setCurrentPage(1)
+    presets.applyPreset(id, filters)
+  }, [clearAdvancedFilters, setAdvancedFilters, setStatusFilter, setCurrentPage, presets])
+  const handleClearActivePreset = useCallback(() => {
+    clearAdvancedFilters()
+    setStatusFilter("all")
+    setCurrentPage(1)
+    presets.clearActivePreset()
+  }, [clearAdvancedFilters, setStatusFilter, setCurrentPage, presets])
 
   const {
     selectedPatron,
@@ -420,6 +439,18 @@ export default function StaffPatronsPage(): React.ReactElement {
             onAlertClick={handleAlertClick}
             onExpiringCardsClick={handleExpiringCardsClick}
             formatDate={formatDate}
+          />
+
+          {/* Saved-view presets */}
+          <PatronFilterPresetsRow
+            userPresets={presets.userPresets}
+            activePresetId={presets.activePresetId}
+            currentFilters={advancedFilters}
+            currentStatusFilter={statusFilter}
+            onApply={handleApplyPreset}
+            onClearActive={handleClearActivePreset}
+            onSavePreset={presets.saveCurrentAsPreset}
+            onDeleteUserPreset={presets.deleteUserPreset}
           />
 
           {/* Search Panel */}

@@ -7,6 +7,7 @@
  */
 
 export { PatronSearchPanel } from "./PatronSearchPanel"
+export { PatronFilterPresetsRow } from "./PatronFilterPresetsRow"
 export { PatronListTable } from "./PatronListTable"
 export { PatronProfileTab } from "./PatronProfileTab"
 export { PatronCheckoutsTab } from "./PatronCheckoutsTab"

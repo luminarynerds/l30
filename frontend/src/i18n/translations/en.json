@@ -7766,6 +7766,23 @@
       "waiveFines": "Waive Fines",
       "exportSelected": "Export Selected",
       "messageSelected": "Send Message"
+    },
+    "presets": {
+      "region": "Saved patron views",
+      "label": "Quick views",
+      "saveCurrent": "Save current view",
+      "saveCurrentDisabled": "Apply filters first to save a view",
+      "namePlaceholder": "Name this view",
+      "nameAria": "Name for this preset",
+      "confirmSave": "Save",
+      "cancelSaveAria": "Cancel saving preset",
+      "deleteAria": "Delete preset {{name}}",
+      "builtin": {
+        "hasOverdue": "Has overdue items",
+        "finesOver5": "Fines over $5",
+        "blocked": "Blocked accounts",
+        "newThisMonth": "New this month"
+      }
     }
   },
   "staffPicks": {
