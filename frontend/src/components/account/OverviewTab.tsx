@@ -32,6 +32,33 @@ type UnifiedCheckoutItem =
   | { type: 'indie'; data: EbookBorrow }
   | { type: 'metislib'; data: MetisLibCheckout }
 
+// Per-variant accessors so callers don't have to repeat narrowing logic.
+// MetisLibCheckout uses `expires_at` (not due_at) and `access_id` (not id), and
+// `title` (not ebook_title).
+function getCheckoutDueDate(item: UnifiedCheckoutItem): string | null | undefined {
+  switch (item.type) {
+    case 'library': return item.data.due_date
+    case 'indie':   return item.data.due_at
+    case 'metislib': return item.data.expires_at
+  }
+}
+
+function getCheckoutKey(item: UnifiedCheckoutItem): string {
+  switch (item.type) {
+    case 'library': return `lib-${item.data.id}`
+    case 'indie':   return `indie-${item.data.id}`
+    case 'metislib': return `metislib-${item.data.access_id}`
+  }
+}
+
+function getCheckoutTitle(item: UnifiedCheckoutItem): string {
+  switch (item.type) {
+    case 'library': return item.data.item_title ?? ''
+    case 'indie':   return item.data.ebook_title
+    case 'metislib': return item.data.title
+  }
+}
+
 function getDaysUntilDue(dueDate: string | null | undefined): number {
   if (!dueDate) return Infinity
   const due = new Date(dueDate)
@@ -87,14 +114,13 @@ export function OverviewTab({
   // Items due in the next 7 days (and overdue), sorted by urgency
   const dueSoonItems = unifiedCheckouts
     .filter(item => {
-      const dueDate = item.type === 'library' ? item.data.due_date : item.data.due_at
-      const days = getDaysUntilDue(dueDate)
+      const days = getDaysUntilDue(getCheckoutDueDate(item))
       return days <= 7
     })
     .sort((a, b) => {
-      const dateA = a.type === 'library' ? a.data.due_date : a.data.due_at
-      const dateB = b.type === 'library' ? b.data.due_date : b.data.due_at
-      return new Date(dateA).getTime() - new Date(dateB).getTime()
+      const dateA = getCheckoutDueDate(a)
+      const dateB = getCheckoutDueDate(b)
+      return new Date(dateA ?? 0).getTime() - new Date(dateB ?? 0).getTime()
     })
 
   return (
@@ -160,8 +186,8 @@ export function OverviewTab({
         {/* -- Items Due Soon Card -- */}
         <div className={`rounded-xl border-2 p-4 ${
           dueSoonItems.some(item => {
-            const d = item.type === 'library' ? item.data.due_date : item.data.due_at
-            return isOverdue(d)
+            const d = getCheckoutDueDate(item)
+            return d ? isOverdue(d) : false
           })
             ? 'border-status-danger-300 dark:border-status-danger-700 bg-status-danger-50/50 dark:bg-status-danger-900/10'
             : dueSoonItems.length > 0
@@ -186,9 +212,9 @@ export function OverviewTab({
             <div className="space-y-2">
               {dueSoonItems.slice(0, 4).map(item => {
                 const isLibrary = item.type === 'library'
-                const key = isLibrary ? `lib-${item.data.id}` : `indie-${item.data.id}`
-                const title = isLibrary ? item.data.item_title : item.data.ebook_title
-                const dueDate = isLibrary ? item.data.due_date : item.data.due_at
+                const key = getCheckoutKey(item)
+                const title = getCheckoutTitle(item)
+                const dueDate = getCheckoutDueDate(item)
                 const days = getDaysUntilDue(dueDate)
                 const overdue = days < 0
                 const dueToday = days === 0

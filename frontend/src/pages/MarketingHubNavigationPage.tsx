@@ -9,14 +9,14 @@ import {
   Sparkles, Heart, Users, BarChart3, TrendingUp,
 } from "lucide-react";
 import { AdminShell } from '../components/shells';
-import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext';
+import { useOrganizationFeatures, type OrganizationFeatures } from '../contexts/OrganizationFeaturesContext';
 
 interface HubItem {
   label: string;
   path: string;
   description: string;
   icon: React.ElementType;
-  featureFlag?: string;
+  featureFlag?: keyof OrganizationFeatures;
 }
 
 interface HubCategory {

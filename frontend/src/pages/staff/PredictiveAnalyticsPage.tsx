@@ -158,14 +158,19 @@ function StatCard({
   value: string | number
   subtitle?: string
   icon: React.ElementType
-  color?: 'earth' | 'red' | 'blue' | 'amber' | 'green'
+  color?: 'earth' | 'red' | 'blue' | 'amber' | 'green' | 'success' | 'accent' | 'warning' | 'danger'
 }) {
-  const colors = {
+  const colors: Record<NonNullable<typeof color>, string> = {
     earth: 'bg-earth-100 dark:bg-earth-800 text-earth-700 dark:text-earth-300',
     red: 'bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-700 dark:text-status-danger-300',
     blue: 'bg-status-info-50 dark:bg-status-info-900/20 text-status-info-700 dark:text-status-info-300',
     amber: 'bg-status-warning-50 dark:bg-status-warning-900/20 text-status-warning-700 dark:text-status-warning-300',
     green: 'bg-status-success-50 dark:bg-status-success-900/20 text-status-success-700 dark:text-status-success-300',
+    // Semantic aliases
+    success: 'bg-status-success-50 dark:bg-status-success-900/20 text-status-success-700 dark:text-status-success-300',
+    accent: 'bg-status-info-50 dark:bg-status-info-900/20 text-status-info-700 dark:text-status-info-300',
+    warning: 'bg-status-warning-50 dark:bg-status-warning-900/20 text-status-warning-700 dark:text-status-warning-300',
+    danger: 'bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-700 dark:text-status-danger-300',
   }
 
   return (
