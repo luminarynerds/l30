@@ -298,7 +298,7 @@ class EndOfDayService:
         result = await db.execute(
             select(func.count(Hold.id)).where(
                 and_(
-                    Hold.status == HoldStatus.READY,
+                    Hold.status == HoldStatus.ready,
                     Hold.pickup_location_id == session.branch_id,
                 )
             )
@@ -321,7 +321,7 @@ class EndOfDayService:
         result = await db.execute(
             select(func.count(Checkout.id)).where(
                 and_(
-                    Checkout.status == CheckoutStatus.ACTIVE,
+                    Checkout.status == CheckoutStatus.active,
                     Checkout.due_date < datetime.now(timezone.utc),
                 )
             )
@@ -419,8 +419,8 @@ class EndOfDayService:
         checkouts_result = await db.execute(
             select(func.count(Checkout.id)).where(
                 and_(
-                    Checkout.created_at >= datetime.combine(today, datetime.min.time()).replace(tzinfo=timezone.utc),
-                    Checkout.created_at <= datetime.combine(today, datetime.max.time()).replace(tzinfo=timezone.utc),
+                    Checkout.checked_out_at >= datetime.combine(today, datetime.min.time()).replace(tzinfo=timezone.utc),
+                    Checkout.checked_out_at <= datetime.combine(today, datetime.max.time()).replace(tzinfo=timezone.utc),
                 )
             )
         )
@@ -429,9 +429,9 @@ class EndOfDayService:
         checkins_result = await db.execute(
             select(func.count(Checkout.id)).where(
                 and_(
-                    Checkout.status == CheckoutStatus.RETURNED,
-                    Checkout.updated_at >= datetime.combine(today, datetime.min.time()).replace(tzinfo=timezone.utc),
-                    Checkout.updated_at <= datetime.combine(today, datetime.max.time()).replace(tzinfo=timezone.utc),
+                    Checkout.status == CheckoutStatus.returned,
+                    Checkout.returned_at >= datetime.combine(today, datetime.min.time()).replace(tzinfo=timezone.utc),
+                    Checkout.returned_at <= datetime.combine(today, datetime.max.time()).replace(tzinfo=timezone.utc),
                 )
             )
         )
@@ -443,7 +443,7 @@ class EndOfDayService:
                 and_(
                     Fine.created_at >= datetime.combine(today, datetime.min.time()).replace(tzinfo=timezone.utc),
                     Fine.created_at <= datetime.combine(today, datetime.max.time()).replace(tzinfo=timezone.utc),
-                    Fine.status == FineStatus.UNPAID,
+                    Fine.status == FineStatus.unpaid,
                 )
             )
         )
@@ -519,7 +519,7 @@ class EndOfDayService:
         result = await db.execute(
             select(Hold).where(
                 and_(
-                    Hold.status == HoldStatus.READY,
+                    Hold.status == HoldStatus.ready,
                     Hold.pickup_location_id == session.branch_id,
                 )
             ).options(selectinload(Hold.item))
