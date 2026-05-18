@@ -25,6 +25,7 @@ import { useRenewal } from "./hooks/useRenewal"
 import { PatronSearchSection } from "./components/PatronSearchSection"
 import { QuickCheckoutSection } from "./components/QuickCheckoutSection"
 import { QuickCheckinSection } from "./components/QuickCheckinSection"
+import { HoldTrapCard } from "./components/HoldTrapCard"
 import { CurrentCheckoutsList } from "./components/CurrentCheckoutsList"
 import { CheckoutSlip } from "./components/CheckoutSlip"
 import { useOrganizationFeatures } from "@/contexts/OrganizationFeaturesContext"
@@ -52,6 +53,8 @@ export default function StaffCirculationPage(): React.ReactElement {
   const renewal = useRenewal(token)
   const { isFeatureEnabled } = useOrganizationFeatures()
   const slipEnabled = isFeatureEnabled('circulation_print_slip_enabled')
+  // Default ON: flag absent or context still loading → still render the card.
+  const holdTrapCardEnabled = isFeatureEnabled("circulation_hold_trap_card_enabled")
   const { trackStage } = useJourneyTracker({ journeyType: 'staff_checkin' })
 
   // Wire up selectPatron to load checkouts and auto-focus
@@ -266,6 +269,13 @@ export default function StaffCirculationPage(): React.ReactElement {
                 handleCheckin={(e) => checkin.handleCheckin(e, handleCheckinComplete)}
                 checkinInputRef={checkinInputRef}
               />
+
+              {holdTrapCardEnabled && checkin.lastNextHold && (
+                <HoldTrapCard
+                  nextHold={checkin.lastNextHold}
+                  onDismiss={checkin.dismissNextHold}
+                />
+              )}
 
               {search.selectedPatron && (
                 <CurrentCheckoutsList

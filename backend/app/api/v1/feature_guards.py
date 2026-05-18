@@ -224,4 +224,10 @@ require_reading_programs_booklist_enabled = _make_feature_guard(
 
 require_reading_programs_paper_log_enabled = _make_feature_guard(
     "reading_programs_paper_log_enabled", "Reading programs paper log"
+# Registry-only declaration: this flag gates a frontend-only UI surface
+# (the hold-trap card on the staff check-in success path), so no router
+# attaches this guard. Declared here so the admin Feature Toggles page
+# (registry-driven) renders the switch automatically.
+require_circulation_hold_trap_card_enabled = _make_feature_guard(
+    "circulation_hold_trap_card_enabled", "Hold-trap card at check-in"
 )

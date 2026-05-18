@@ -41,7 +41,7 @@ from ..models.inventory import ItemCopy
 from ..models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ..models.multi_branch import Branch
 from ..models.user import User
-from ..schemas.circulation import CheckoutResponse, HoldResponse
+from ..schemas.circulation import CheckoutResponse, HoldResponse, NextHoldInfo
 from .checkout_problem_resolution import CheckoutProblemResolver, problem_details_to_dict
 from app.core.datetime_utils import utc_now
 
@@ -449,7 +449,7 @@ async def checkin_by_barcode(
     barcode: str,
     db: AsyncSession,
     send_notifications: bool = True,
-) -> Tuple[CheckoutResponse, CatalogItem]:
+) -> Tuple[CheckoutResponse, CatalogItem, Optional[NextHoldInfo]]:
     """
     Checkin by barcode (staff only, no patron context).
 
@@ -459,7 +459,9 @@ async def checkin_by_barcode(
         send_notifications: Send notifications to patrons
 
     Returns:
-        (CheckoutResponse, Item) tuple
+        (CheckoutResponse, Item, NextHoldInfo|None) — third element populated
+        when the just-returned item promoted a pending hold to ready, so the
+        staff desk can trap it for the hold shelf at the moment of check-in.
     """
     from ..services.fine_service import check_and_create_overdue_fine
 
@@ -509,6 +511,26 @@ async def checkin_by_barcode(
     if send_notifications and next_hold:
         await _send_hold_notification(next_hold, item, db)
 
+    # Build a small projection of the next-up hold for the staff response.
+    # Done here (not in the route) because the route would otherwise need to
+    # access next_hold.user — a lazy relationship that 500s with MissingGreenlet
+    # outside a sync greenlet context. Loading the user explicitly via db.get
+    # keeps Pydantic away from the ORM relationship entirely.
+    next_hold_info: Optional[NextHoldInfo] = None
+    if next_hold:
+        hold_user = await db.get(User, next_hold.user_id)
+        if hold_user:
+            last_initial = (hold_user.last_name or "").strip()
+            last_initial = (last_initial[0] + ".") if last_initial else ""
+            next_hold_info = NextHoldInfo(
+                hold_id=next_hold.id,
+                patron_first_name=hold_user.first_name or "",
+                patron_last_initial=last_initial,
+                shelf_slot=next_hold.shelf_slot,
+                expires_at=next_hold.expires_at,
+                item_title=item.title,
+            )
+
     # Log activity for the patron's reading shelf feed
     from ..services.reading_activity_service import ReadingActivityService
     await ReadingActivityService.log_book_returned(
@@ -521,9 +543,13 @@ async def checkin_by_barcode(
 
     await db.flush()
     await db.refresh(checkout)
+    # refresh item too: build_checkout_response reads item.title/.author, which
+    # can trigger MissingGreenlet outside a request context if item state was
+    # expired by upstream refresh/commit operations.
+    await db.refresh(item)
     await invalidate_catalog_cache()
 
-    return build_checkout_response(checkout, item), item
+    return build_checkout_response(checkout, item), item, next_hold_info
 
 
 # =============================================================================

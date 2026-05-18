@@ -65,15 +65,41 @@ export async function staffCheckoutItem(token: string, patronId: number, barcode
   }
 }
 
-export async function staffCheckinItem(token: string, barcode: string): Promise<{ message: string; checkout: Checkout }> {
+export interface NextHoldInfo {
+  hold_id: number
+  patron_first_name: string
+  patron_last_initial: string
+  shelf_slot: string | null
+  expires_at: string | null
+  item_title: string | null
+}
+
+export interface StaffCheckinResponse {
+  message: string
+  checkout: Checkout
+  next_hold: NextHoldInfo | null
+}
+
+export async function staffCheckinItem(
+  token: string,
+  barcode: string,
+): Promise<StaffCheckinResponse> {
   try {
-    return await fetchApi<{ message: string; checkout: Checkout }>(
+    // Backend now returns {message, checkout, next_hold}. Type defensively in
+    // case the deploy lags the FE: missing fields fall back to safe defaults.
+    const raw = await fetchApi<Partial<StaffCheckinResponse> & { id?: number }>(
       `/staff/checkin-barcode?barcode=${encodeURIComponent(barcode)}`,
       {
         method: 'POST',
         token,
-      }
+      },
     )
+    const checkout = (raw.checkout ?? (raw as unknown as Checkout))
+    return {
+      message: raw.message ?? 'Item checked in successfully',
+      checkout: checkout as Checkout,
+      next_hold: raw.next_hold ?? null,
+    }
   } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Check-in failed')
