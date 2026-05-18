@@ -46,11 +46,17 @@ done
 
 if [[ "$reconnected" -gt 0 ]]; then
     echo "reload: $reconnected container(s) reconnected; reloading nginx"
-    if docker exec l30-nginx nginx -t 2>&1 | grep -q "syntax is ok"; then
+    # Use exit code as source of truth. The previous `nginx -t 2>&1 | grep -q`
+    # form race-failed under `set -o pipefail`: grep -q closes stdin on first
+    # match, and nginx -t intermittently took SIGPIPE writing its second line,
+    # making the pipeline return 141 even on valid config. Capture output for
+    # diagnostics, then branch on the exit code directly.
+    if nginx_test_output=$(docker exec l30-nginx nginx -t 2>&1); then
         docker exec l30-nginx nginx -s reload
         echo "nginx: reloaded"
     else
         echo "nginx: config test failed, NOT reloading" >&2
+        echo "$nginx_test_output" >&2
         exit 1
     fi
 else
