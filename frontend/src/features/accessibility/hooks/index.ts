@@ -30,9 +30,6 @@ export { useSettingsPersistence, loadSettingsFromStorage } from './useSettingsPe
 // Theme application
 export { useThemeApplication } from './useThemeApplication';
 
-// Dyslexic font
-export { useDyslexicFont } from './useDyslexicFont';
-
 // Haptic feedback
 export { useHapticFeedback, hapticPatterns } from './useHapticFeedback';
 export { default as useHapticFeedbackDefault } from './useHapticFeedback';
