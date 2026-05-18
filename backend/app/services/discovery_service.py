@@ -242,7 +242,7 @@ class DiscoveryService:
                     await self.db.commit()
                     logger.info(f"Gem scores: processed {processed}")
 
-            except (ValueError, TypeError, KeyError, AttributeError, IndexError) as e:
+            except Exception as e:  # noqa: BLE001 - batch rebuild must skip one bad author, not die
                 logger.error(
                     f"Error calculating gem score for {emb.entity_type}:{emb.entity_id}: {e}",
                     extra={
@@ -388,7 +388,7 @@ class DiscoveryService:
                     await self.db.commit()
                     logger.info(f"Author embeddings: processed {processed}")
 
-            except (ValueError, TypeError, KeyError, AttributeError, IndexError) as e:
+            except Exception as e:  # noqa: BLE001 - batch rebuild must skip one bad author, not die
                 logger.error(
                     f"Error building author embedding for {row.author}: {e}",
                     extra={
