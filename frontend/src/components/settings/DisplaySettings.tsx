@@ -87,7 +87,7 @@ export function DisplaySettings() {
           <div className="space-y-3">
             <SettingsToggle
               label="Dyslexia-friendly font"
-              description="Use OpenDyslexic font for easier reading"
+              description="Use Atkinson Hyperlegible for clearer letterforms"
               checked={draft.dyslexia_font}
               onChange={(checked) =>
                 setDraft({ ...draft, dyslexia_font: checked })

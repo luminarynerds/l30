@@ -256,10 +256,10 @@ export const SETTING_METADATA = {
   dyslexiaFont: {
     key: 'dyslexiaFont',
     label: 'Dyslexia-Friendly Font',
-    description: 'Enable OpenDyslexic font designed for dyslexic readers',
+    description: 'Enable Atkinson Hyperlegible font for clearer letterforms',
     category: 'typography',
     type: 'boolean',
-    helpText: 'OpenDyslexic uses unique letter shapes to reduce confusion.',
+    helpText: 'Atkinson Hyperlegible differentiates similar characters (b/d, 1/l/I, 0/O).',
   },
 
   letterSpacing: {
