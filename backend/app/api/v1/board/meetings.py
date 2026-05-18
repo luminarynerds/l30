@@ -32,6 +32,7 @@ from ....schemas.board import (
     AgendaPreviewItem,
     AttendanceResponse,
     BoardMeetingCreate,
+    BoardMeetingListItem,
     BoardMeetingResponse,
     BoardMeetingUpdate,
     BriefResponse,
@@ -174,15 +175,22 @@ async def search_meetings(
     )
 
 
-@router.get("", response_model=List[BoardMeetingResponse])
+@router.get("", response_model=List[BoardMeetingListItem])
 async def get_public_meetings(
     upcoming_only: bool = Query(False, description="Only return upcoming meetings"),
     limit: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
 ):
-    """Get public meeting schedule."""
+    """Get public meeting schedule.
+
+    Surfaces minutes/recording/agenda-packet URLs so meeting cards can render
+    artifact badges without a follow-up fetch per meeting.
+    """
+    # selectinload(minutes) is required: meeting.minutes is touched during
+    # response build, which 500s with MissingGreenlet on lazy-load.
     query = select(BoardMeeting).options(
-        selectinload(BoardMeeting.agenda_items)
+        selectinload(BoardMeeting.agenda_items),
+        selectinload(BoardMeeting.minutes),
     ).where(or_(BoardMeeting.is_cancelled == False, BoardMeeting.is_cancelled.is_(None)))
     if upcoming_only:
         query = query.where(BoardMeeting.scheduled_date >= datetime.now(timezone.utc))
@@ -191,16 +199,22 @@ async def get_public_meetings(
     result = await db.execute(query)
     meetings = result.scalars().all()
 
-    # Build response with agenda preview (first 3 items by sort_order)
+    # Build response with agenda preview (first 3 items by sort_order) + artifact URLs.
     responses = []
     for meeting in meetings:
-        meeting_dict = BoardMeetingResponse.model_validate(meeting)
+        list_item = BoardMeetingListItem.model_validate(meeting)
         sorted_items = sorted(meeting.agenda_items, key=lambda x: x.sort_order)[:3]
-        meeting_dict.agenda_preview = [
-            AgendaPreviewItem(title=item.title, item_number=item.item_number)
-            for item in sorted_items
+        list_item.agenda_preview = [
+            AgendaPreviewItem(title=ai.title, item_number=ai.item_number)
+            for ai in sorted_items
         ]
-        responses.append(meeting_dict)
+        minutes = meeting.minutes  # eager-loaded above
+        if minutes is not None and minutes.approved:
+            list_item.minutes_url = f"/board/meetings/{meeting.id}#minutes"
+            list_item.recording_url = minutes.recording_url or None
+        # agenda_packet_url: no direct FK on BoardMeeting today; see PR notes.
+        list_item.agenda_packet_url = None
+        responses.append(list_item)
     return responses
 
 
