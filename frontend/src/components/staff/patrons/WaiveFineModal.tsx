@@ -22,6 +22,9 @@ interface WaiveFineModalProps {
   fineId: number
 }
 
+/** Per-fine waive reason must be at least this many characters (FE-only). */
+const MIN_REASON_LENGTH = 5
+
 export function WaiveFineModal({
   isOpen,
   onClose,
@@ -34,17 +37,26 @@ export function WaiveFineModal({
   const [reason, setReason] = useState('')
   const [isProcessing, setIsProcessing] = useState(false)
   const [confirmAmount, setConfirmAmount] = useState('')
+  const [waiveAmount, setWaiveAmount] = useState<string>(Number(balance).toFixed(2))
+  const [requiresApproval, setRequiresApproval] = useState(false)
 
-  const isHighValue = balance >= HIGH_VALUE_WAIVER_THRESHOLD
-  const amountConfirmed = !isHighValue || confirmAmount === Number(balance).toFixed(2)
+  const numericWaive = Number(waiveAmount)
+  const validAmount =
+    !isNaN(numericWaive) &&
+    numericWaive > 0 &&
+    numericWaive <= Number(balance) + 1e-9
+  const isHighValue = numericWaive >= HIGH_VALUE_WAIVER_THRESHOLD
+  const amountConfirmed = !isHighValue || confirmAmount === numericWaive.toFixed(2)
 
   // Reset form when modal opens
   React.useEffect(() => {
     if (isOpen) {
       setReason('')
       setConfirmAmount('')
+      setWaiveAmount(Number(balance).toFixed(2))
+      setRequiresApproval(false)
     }
-  }, [isOpen])
+  }, [isOpen, balance])
 
   const handleSubmit = useCallback(
     async (e: React.FormEvent) => {
@@ -55,13 +67,18 @@ export function WaiveFineModal({
         return
       }
 
-      if (reason.trim().length < 3) {
+      if (reason.trim().length < MIN_REASON_LENGTH) {
         toast.error(t('toast.reasonTooShort'))
         return
       }
 
+      if (!validAmount) {
+        toast.error('Waive amount must be greater than zero and at most the outstanding balance.')
+        return
+      }
+
       if (isHighValue && !amountConfirmed) {
-        toast.error(t('toast.confirmationRequired', { amount: Number(balance).toFixed(2) }))
+        toast.error(t('toast.confirmationRequired', { amount: numericWaive.toFixed(2) }))
         return
       }
 
@@ -73,9 +90,19 @@ export function WaiveFineModal({
           return
         }
 
-        await waiveFine(token, fineId, { reason: reason.trim() })
+        const result = await waiveFine(token, fineId, {
+          reason: reason.trim(),
+          amount: numericWaive.toFixed(2),
+          requires_approval: requiresApproval,
+        })
 
-        toast.success(t('toast.fineWaivedAmount', { amount: `$${Number(balance).toFixed(2)}` }))
+        if (result.status === 'pending_approval') {
+          toast.success(`Waiver of $${numericWaive.toFixed(2)} submitted for approval.`)
+        } else {
+          toast.success(
+            t('toast.fineWaivedAmount', { amount: `$${numericWaive.toFixed(2)}` })
+          )
+        }
         onWaiveSuccess?.()
         onClose()
       } catch (error: unknown) {
@@ -84,7 +111,18 @@ export function WaiveFineModal({
         setIsProcessing(false)
       }
     },
-    [reason, balance, fineId, isHighValue, amountConfirmed, onWaiveSuccess, onClose, t]
+    [
+      reason,
+      numericWaive,
+      fineId,
+      isHighValue,
+      amountConfirmed,
+      validAmount,
+      requiresApproval,
+      onWaiveSuccess,
+      onClose,
+      t,
+    ]
   )
 
   if (!isOpen) return null
@@ -150,9 +188,33 @@ export function WaiveFineModal({
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl">
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Amount to Waive</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                  Outstanding balance
+                </p>
                 <p className="text-2xl font-bold text-lsc-rose dark:text-lsc-rose-light">
                   ${Number(balance).toFixed(2)}
+                </p>
+              </div>
+
+              <div>
+                <label htmlFor="waive-amount" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                  Amount to Waive <span className="text-status-danger-600">*</span>
+                </label>
+                <input
+                  id="waive-amount"
+                  type="number"
+                  inputMode="decimal"
+                  step="0.01"
+                  min="0.01"
+                  max={Number(balance).toFixed(2)}
+                  value={waiveAmount}
+                  onChange={(e) => setWaiveAmount(e.target.value)}
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent font-mono"
+                  required
+                  aria-required="true"
+                />
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+                  Defaults to the full balance. Lower for a partial waiver.
                 </p>
               </div>
 
@@ -169,17 +231,34 @@ export function WaiveFineModal({
                   placeholder={t('placeholder.staff.egCustomerDisputeResolved')}
                   required
                   aria-required="true"
+                  minLength={MIN_REASON_LENGTH}
                 />
                 <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-                  Minimum 3 characters. This will be recorded in the audit log.
+                  Minimum {MIN_REASON_LENGTH} characters. This will be recorded in the audit log.
                 </p>
+              </div>
+
+              <div className="flex items-start gap-2">
+                <input
+                  id="requires-approval"
+                  type="checkbox"
+                  checked={requiresApproval}
+                  onChange={(e) => setRequiresApproval(e.target.checked)}
+                  className="mt-1 h-4 w-4 rounded border-lsc-border focus:ring-lsc-rose"
+                />
+                <label htmlFor="requires-approval" className="text-sm text-lsc-dark dark:text-lsc-cream/80">
+                  Requires director approval
+                  <span className="block text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                    Send to the pending-waivers queue for an admin to review.
+                  </span>
+                </label>
               </div>
 
               {/* High-value amount confirmation field */}
               {isHighValue && (
                 <div>
                   <label htmlFor="confirm-amount" className="block text-sm font-medium text-status-warning-800 dark:text-status-warning-200 mb-2">
-                    Type &ldquo;{Number(balance).toFixed(2)}&rdquo; to confirm <span className="text-status-danger-600">*</span>
+                    Type &ldquo;{numericWaive.toFixed(2)}&rdquo; to confirm <span className="text-status-danger-600">*</span>
                   </label>
                   <input
                     id="confirm-amount"
@@ -194,12 +273,12 @@ export function WaiveFineModal({
                           ? 'border-status-success-400 dark:border-status-success-600'
                           : 'border-status-warning-300 dark:border-status-warning-700'
                     }`}
-                    placeholder={Number(balance).toFixed(2)}
+                    placeholder={numericWaive.toFixed(2)}
                     autoComplete="off"
                   />
                   {confirmAmount && !amountConfirmed && (
                     <p className="text-xs text-status-danger-600 dark:text-status-danger-400 mt-1">
-                      Amount does not match. Please type exactly: {Number(balance).toFixed(2)}
+                      Amount does not match. Please type exactly: {numericWaive.toFixed(2)}
                     </p>
                   )}
                 </div>
@@ -216,7 +295,7 @@ export function WaiveFineModal({
                 </button>
                 <button
                   type="submit"
-                  disabled={isProcessing || !reason.trim() || !amountConfirmed}
+                  disabled={isProcessing || !reason.trim() || !validAmount || !amountConfirmed}
                   className="flex-1 px-4 py-2 bg-status-danger-600 hover:bg-status-danger-700 disabled:bg-status-danger-600/50 text-white rounded-xl transition-colors flex items-center justify-center gap-2 font-medium"
                 >
                   {isProcessing ? (

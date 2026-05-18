@@ -1123,6 +1123,7 @@
       "lgbtq": "LGBTQ+",
       "neurodiversity": "Neurodiversity",
       "youngAdult": "Young Adult",
+      "middleGrade": "Middle Grade",
       "stemScience": "STEM & Science",
       "healthWellness": "Health & Wellness",
       "homeGarden": "Home & Garden",
@@ -1238,10 +1239,17 @@
       "resultCount": "{{count}} results found"
     },
     "hideCovers": "隐藏封面",
+    "dataSaver": {
+      "message": "已隐藏封面以节省流量。",
+      "showCovers": "显示封面",
+      "dismiss": "关闭省流量提示"
+    },
     "availabilityIndicator": "可借",
     "suggestionItemsCount": "{{count}} 项",
     "card": {
       "challenged": "受质疑",
+      "staffPick": "馆员推荐",
+      "staffPickAria": "馆员推荐",
       "ariaLabelFull": "{{title}}，作者 {{author}}，{{status}}，{{shelfLabel}}",
       "ariaLabelNoShelf": "{{title}}，作者 {{author}}，{{status}}",
       "ariaLabelNoAuthor": "{{title}}，{{status}}，{{shelfLabel}}",
@@ -1290,7 +1298,13 @@
         "body": "We added {{count}} new items that match your saved search. View them in your catalog."
       }
     },
-    "showResults": "显示结果"
+    "showResults": "显示结果",
+    "zeroResults": {
+      "translationCta": {
+        "heading": "正在查找{{language}}的书籍？",
+        "button": "申请{{language}}书籍"
+      }
+    }
   },
   "catalogItem": {
     "backToCatalog": "Back to Catalog",
@@ -1819,7 +1833,8 @@
       "searchPlaceholder": "Search events...",
       "showPastEvents": "Show Past Events",
       "showingPastEvents": "Showing Past Events",
-      "title": "Filters"
+      "title": "Filters",
+      "clearAudiences": "Clear audiences"
     },
     "freeEvent": "Free Event",
     "happeningToday": "Happening Today",
@@ -1952,6 +1967,11 @@
       "walkInFailed": "Failed to add walk-in",
       "openRoster": "Roster",
       "openRosterAria": "Open roster for {{title}}"
+    },
+    "yourEvents": {
+      "title": "您的活动",
+      "expand": "展开",
+      "collapse": "收起"
     }
   },
   "faq": {
@@ -2404,6 +2424,16 @@
       "spotsLeft": "还剩 {count} 个名额",
       "title": "本周精彩活动",
       "viewAll": "查看所有活动"
+    },
+    "today": {
+      "title": "今日图书馆",
+      "openUntil": "开放至 {{time}}",
+      "opensAt": "{{time}} 开放",
+      "closedToday": "今日闭馆",
+      "computersFree": "{{count}} 台电脑可用",
+      "computersAllBusy": "所有电脑都在使用中",
+      "eventAt": "{{title}} {{time}}",
+      "walkInPlaceholder": "下午有免预约技术帮助"
     }
   },
   "getStarted": {
@@ -5284,6 +5314,42 @@
       "tabs": {
         "list": "列表",
         "arrange": "布置地图"
+      }
+    },
+    "homepageQuotes": {
+      "title": "首页引言",
+      "subtitle": "管理在读者首页上显示的文学引言",
+      "addNew": "添加引言",
+      "editTitle": "编辑引言",
+      "quoteText": "引言内容",
+      "attribution": "出处",
+      "localeLabel": "语言",
+      "displayOrder": "显示顺序",
+      "active": "启用",
+      "actions": "操作",
+      "edit": "编辑",
+      "delete": "删除",
+      "save": "保存",
+      "cancel": "取消",
+      "deleteConfirm": "确定删除此引言吗？",
+      "empty": "此语言暂无引言。",
+      "created": "已添加引言",
+      "updated": "已更新引言",
+      "deleted": "已删除引言",
+      "createError": "添加引言失败",
+      "updateError": "更新引言失败",
+      "deleteError": "删除引言失败",
+      "loadError": "加载引言失败",
+      "yes": "是",
+      "no": "否",
+      "locale": {
+        "en": "英语",
+        "es": "西班牙语",
+        "fr": "法语",
+        "de": "德语",
+        "zh": "中文",
+        "ar": "阿拉伯语",
+        "ru": "俄语"
       }
     }
   },

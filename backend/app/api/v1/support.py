@@ -32,7 +32,7 @@ from ...models.support_ticket import (
 )
 from ...models.user import User
 from .auth import get_current_user, get_optional_user
-from .dependencies import require_admin, require_staff
+from .dependencies import is_admin, require_admin, require_staff
 
 logger = logging.getLogger(__name__)
 
@@ -553,6 +553,7 @@ async def get_support_ticket(
             detail="Support ticket not found",
         )
 
+    # Staff need to view tickets to triage them; patrons can only view their own
     if not _is_staff(current_user) and ticket.email != current_user.email:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,

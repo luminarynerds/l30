@@ -1123,6 +1123,7 @@
       "lgbtq": "LGBTQ+",
       "neurodiversity": "Neurodiversity",
       "youngAdult": "Young Adult",
+      "middleGrade": "Middle Grade",
       "stemScience": "STEM & Science",
       "healthWellness": "Health & Wellness",
       "homeGarden": "Home & Garden",
@@ -1238,10 +1239,17 @@
       "resultCount": "{{count}} results found"
     },
     "hideCovers": "Cover ausblenden",
+    "dataSaver": {
+      "message": "Cover ausgeblendet, um Daten zu sparen.",
+      "showCovers": "Cover anzeigen",
+      "dismiss": "Hinweis zum Datensparen ausblenden"
+    },
     "availabilityIndicator": "Verfügbar",
     "suggestionItemsCount": "{{count}} Einträge",
     "card": {
       "challenged": "Umstritten",
+      "staffPick": "Empfehlung des Teams",
+      "staffPickAria": "Empfehlung des Teams",
       "ariaLabelFull": "{{title}} von {{author}}, {{status}}, {{shelfLabel}}",
       "ariaLabelNoShelf": "{{title}} von {{author}}, {{status}}",
       "ariaLabelNoAuthor": "{{title}}, {{status}}, {{shelfLabel}}",
@@ -1290,7 +1298,13 @@
         "body": "We added {{count}} new items that match your saved search. View them in your catalog."
       }
     },
-    "showResults": "Ergebnisse anzeigen"
+    "showResults": "Ergebnisse anzeigen",
+    "zeroResults": {
+      "translationCta": {
+        "heading": "Suchen Sie Titel auf {{language}}?",
+        "button": "Titel auf {{language}} anfragen"
+      }
+    }
   },
   "catalogItem": {
     "backToCatalog": "Back to Catalog",
@@ -1819,7 +1833,8 @@
       "searchPlaceholder": "Search events...",
       "showPastEvents": "Show Past Events",
       "showingPastEvents": "Showing Past Events",
-      "title": "Filters"
+      "title": "Filters",
+      "clearAudiences": "Clear audiences"
     },
     "freeEvent": "Free Event",
     "happeningToday": "Happening Today",
@@ -1952,6 +1967,11 @@
       "walkInFailed": "Failed to add walk-in",
       "openRoster": "Roster",
       "openRosterAria": "Open roster for {{title}}"
+    },
+    "yourEvents": {
+      "title": "Ihre Veranstaltungen",
+      "expand": "Anzeigen",
+      "collapse": "Ausblenden"
     }
   },
   "faq": {
@@ -2404,6 +2424,16 @@
       "spotsLeft": "Noch {count} Plätze",
       "title": "Was diese Woche los ist",
       "viewAll": "Alle Veranstaltungen ansehen"
+    },
+    "today": {
+      "title": "Heute in der Bibliothek",
+      "openUntil": "Geöffnet bis {{time}}",
+      "opensAt": "Öffnet um {{time}}",
+      "closedToday": "Heute geschlossen",
+      "computersFree": "{{count}} Computer frei",
+      "computersAllBusy": "Alle Computer belegt",
+      "eventAt": "{{title}} um {{time}}",
+      "walkInPlaceholder": "Technik-Hilfe ohne Anmeldung am Nachmittag"
     }
   },
   "getStarted": {
@@ -5287,6 +5317,42 @@
       "tabs": {
         "list": "Liste",
         "arrange": "Plan anordnen"
+      }
+    },
+    "homepageQuotes": {
+      "title": "Zitate auf der Startseite",
+      "subtitle": "Verwalten Sie die literarischen Zitate auf der Startseite",
+      "addNew": "Zitat hinzufügen",
+      "editTitle": "Zitat bearbeiten",
+      "quoteText": "Zitat",
+      "attribution": "Quelle",
+      "localeLabel": "Sprache",
+      "displayOrder": "Reihenfolge",
+      "active": "Aktiv",
+      "actions": "Aktionen",
+      "edit": "Bearbeiten",
+      "delete": "Löschen",
+      "save": "Speichern",
+      "cancel": "Abbrechen",
+      "deleteConfirm": "Dieses Zitat löschen?",
+      "empty": "Für diese Sprache sind noch keine Zitate konfiguriert.",
+      "created": "Zitat hinzugefügt",
+      "updated": "Zitat aktualisiert",
+      "deleted": "Zitat gelöscht",
+      "createError": "Fehler beim Hinzufügen",
+      "updateError": "Fehler beim Aktualisieren",
+      "deleteError": "Fehler beim Löschen",
+      "loadError": "Zitate konnten nicht geladen werden",
+      "yes": "Ja",
+      "no": "Nein",
+      "locale": {
+        "en": "Englisch",
+        "es": "Spanisch",
+        "fr": "Französisch",
+        "de": "Deutsch",
+        "zh": "Chinesisch",
+        "ar": "Arabisch",
+        "ru": "Russisch"
       }
     }
   },

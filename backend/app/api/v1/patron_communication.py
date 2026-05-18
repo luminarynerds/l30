@@ -33,7 +33,7 @@ from ...models.patron_communication import (
     PatronPreference,
 )
 from ...models.user import User, UserRole
-from .dependencies import require_staff
+from .dependencies import require_staff, is_admin
 
 logger = logging.getLogger(__name__)
 
@@ -526,10 +526,7 @@ async def update_patron_note(
         raise HTTPException(status_code=404, detail="Note not found")
 
     # Check if user can edit (author or admin)
-    if note.author_id != staff_user.id and staff_user.role not in [
-        UserRole.ADMIN,
-        UserRole.SUPER_ADMIN,
-    ]:
+    if note.author_id != staff_user.id and not is_admin(staff_user):
         raise HTTPException(
             status_code=403, detail="Only the author or an admin can edit this note"
         )
@@ -622,10 +619,7 @@ async def delete_patron_note(
         raise HTTPException(status_code=404, detail="Note not found")
 
     # Check if user can delete (author or admin)
-    if note.author_id != staff_user.id and staff_user.role not in [
-        UserRole.ADMIN,
-        UserRole.SUPER_ADMIN,
-    ]:
+    if note.author_id != staff_user.id and not is_admin(staff_user):
         raise HTTPException(
             status_code=403, detail="Only the author or an admin can delete this note"
         )

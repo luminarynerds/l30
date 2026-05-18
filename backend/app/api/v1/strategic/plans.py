@@ -19,6 +19,7 @@ from app.schemas.strategic import (
 )
 from app.services import strategic_service as svc
 from ..auth import get_current_user, get_current_user_optional
+from ..dependencies import is_staff_or_admin
 from .common import require_admin
 
 router = APIRouter(prefix="/strategic", tags=["strategic-plans"])
@@ -45,9 +46,7 @@ async def list_plans(
     db: AsyncSession = Depends(get_db),
 ):
     """List all strategic plans with pagination. Public sees only active, staff sees all."""
-    is_staff = bool(
-        current_user and current_user.role in ["STAFF", "ADMIN", "SUPER_ADMIN"]
-    )
+    is_staff = bool(current_user and is_staff_or_admin(current_user))
     data = await svc.list_plans(
         db, is_staff=is_staff, plan_status=plan_status, page=page, per_page=per_page
     )

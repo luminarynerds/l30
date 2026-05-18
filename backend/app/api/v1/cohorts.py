@@ -110,7 +110,7 @@ class AddTrainingRequest(BaseModel):
 
 
 def is_staff_or_admin(user: User) -> bool:
-    return user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]
+    return user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]
 
 
 def require_staff_or_admin(user: User):

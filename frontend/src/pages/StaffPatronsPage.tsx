@@ -17,7 +17,7 @@ import { PatronPagination } from "./staff-patrons/PatronPagination"
 import { sendPatronMessage } from "../api/domains/patron/patron-communication-api"
 import { getPatronStatistics, renewCheckout, returnItem, cancelHold } from "../api/api"
 import { getPatronActivity, type PatronActivityListResponse, type PatronActivityType, getPatronCheckouts, getPatronHolds } from "../api/staff-api"
-import type { CardStatusFilter, PatronAdvancedFilters } from "@/api/staff-api/patrons"
+import type { CardStatusFilter, PatronAdvancedFilters, Patron } from "@/api/staff-api/patrons"
 import type { ExpiringCardBand } from "../components/staff/patrons/PatronStatisticsDashboard"
 
 const VALID_CARD_STATUS: ReadonlySet<CardStatusFilter> = new Set([
@@ -34,7 +34,7 @@ function parseCardStatusParam(raw: string | null): CardStatusFilter | undefined 
     ? (raw as CardStatusFilter)
     : undefined
 }
-import { Barcode, Bell, RefreshCw, Loader2, CreditCard, Calendar, Clock, Copy, Shield, UserPlus } from "lucide-react"
+import { Barcode, Bell, RefreshCw, Loader2, CreditCard, Calendar, Copy, Shield, UserPlus } from "lucide-react"
 import toast from "react-hot-toast"
 import { filterPatronsByAlertStatus } from "./staff/patrons/utils/patronFilters"
 
@@ -59,6 +59,7 @@ import {
   PatronCheckoutsTab,
   PatronHoldsTab,
   PatronCommunicationTab,
+  PatronPIIAccessTab,
   PatronMergeDialogs,
   LibraryCardPrintModal,
   EstateManagementPanel,
@@ -66,6 +67,11 @@ import {
   PatronAccountSettingsModal,
 } from "./staff/patrons/components"
 import { usePatronFilterPresets, type PresetFilters } from "./staff/patrons/hooks/usePatronFilterPresets"
+import { BulkWaiveReasonModal } from "../components/staff/patrons/BulkWaiveReasonModal"
+import { PatronEmptyState } from "./staff/patrons/components/PatronEmptyState"
+import { PatronRecentNotesStrip } from "./staff/patrons/components/PatronRecentNotesStrip"
+import { recordRecentPatron } from "./staff/patrons/utils/recentPatrons"
+import { expirySeverity } from "./staff/patrons/utils/patronChipSeverity"
 import { useTranslation } from '@/i18n'
 
 export default function StaffPatronsPage(): React.ReactElement {
@@ -99,7 +105,7 @@ export default function StaffPatronsPage(): React.ReactElement {
   const bulkMessageResolverRef = useRef<((result: BulkOperationResult) => void) | null>(null)
 
   // Detail tabs
-  const [activeTab, setActiveTab] = useState<"profile" | "checkouts" | "holds" | "fines" | "history" | "communication">(
+  const [activeTab, setActiveTab] = useState<"profile" | "checkouts" | "holds" | "fines" | "history" | "communication" | "pii-access">(
     "profile"
   )
 
@@ -213,6 +219,27 @@ export default function StaffPatronsPage(): React.ReactElement {
     isRefreshing,
   } = usePatronDetail(token)
 
+  // Record the active patron in sessionStorage so the empty state can offer
+  // a quick re-open dropdown. Effect-driven so it covers selectPatron(),
+  // selectRecent flows, and any future setSelectedPatron paths.
+  useEffect(() => {
+    if (!selectedPatron) return
+    recordRecentPatron(user?.id, {
+      id: selectedPatron.id,
+      displayName: `${selectedPatron.first_name ?? ""} ${selectedPatron.last_name ?? ""}`.trim() || selectedPatron.email || `Patron #${selectedPatron.id}`,
+    })
+  }, [selectedPatron, user?.id])
+
+  // Cross-component request to jump to a specific note in the Communication
+  // tab. Recent-notes strip sets it; the tab clears it after scrolling.
+  const [scrollToNoteId, setScrollToNoteId] = useState<number | null>(null)
+  const handleOpenNoteInTab = useCallback((noteId: number) => {
+    setScrollToNoteId(noteId)
+    setActiveTab("communication")
+  }, [])
+  // Bump every successful note save so the Communication tab refetches if mounted.
+  const [notesRefreshNonce, setNotesRefreshNonce] = useState(0)
+
   // Load activity data when history tab is active
   useEffect(() => {
     if (!token || !selectedPatron || activeTab !== "history") return
@@ -227,6 +254,9 @@ export default function StaffPatronsPage(): React.ReactElement {
       .finally(() => setActivityLoading(false))
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, selectedPatron?.id, activeTab, activityPage, activityTypeFilter])
+
+  const [bulkWaiveModalOpen, setBulkWaiveModalOpen] = useState(false)
+  const bulkWaivePendingRef = useRef<{ ids: number[]; resolve: (r: BulkOperationResult) => void } | null>(null)
 
   const { handleBulkBlock, handleBulkUnblock, handleBulkWaiveFines, handleBulkExport, handleBulkMessage } = useBulkOperations({
     token,
@@ -356,7 +386,11 @@ export default function StaffPatronsPage(): React.ReactElement {
       id: "waive_fines",
       label: t('staffPatrons.bulk.waiveFines'),
       variant: "warning",
-      onExecute: async (ids: number[]) => await handleBulkWaiveFines(ids),
+      onExecute: (ids: number[]) =>
+        new Promise<BulkOperationResult>((resolve) => {
+          bulkWaivePendingRef.current = { ids, resolve }
+          setBulkWaiveModalOpen(true)
+        }),
     },
     {
       id: "export",
@@ -518,6 +552,44 @@ export default function StaffPatronsPage(): React.ReactElement {
                           {selectedPatron.first_name} {selectedPatron.last_name}
                         </h2>
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{selectedPatron.email}</p>
+                        {/* Secondary meta: member-since + last-login as a definition
+                            list so screen readers expose term/description pairs. */}
+                        <dl className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                          <div className="flex items-center gap-1">
+                            <dt className="sr-only">{t("staffPatrons.meta.memberSince", "Member since")}</dt>
+                            <dd>{t("staffPatrons.meta.memberSinceLabel", "Member since")} {new Date(selectedPatron.created_at).toLocaleDateString()}</dd>
+                          </div>
+                          <span aria-hidden="true">.</span>
+                          <div className="flex items-center gap-1">
+                            <dt className="sr-only">{t("staffPatrons.meta.lastLogin", "Last login")}</dt>
+                            <dd>
+                              {t("staffPatrons.meta.lastLoginLabel", "Last login")} {selectedPatron.last_login
+                                ? (() => {
+                                    const diff = Date.now() - new Date(selectedPatron.last_login).getTime()
+                                    const minutes = Math.floor(diff / 60000)
+                                    const hours = Math.floor(diff / 3600000)
+                                    const days = Math.floor(diff / 86400000)
+                                    if (minutes < 1) return t("staffPatrons.meta.activeNow", "active now")
+                                    if (minutes < 60) return `${minutes}m ago`
+                                    if (hours < 24) return `${hours}h ago`
+                                    if (days < 30) return `${days}d ago`
+                                    return `${Math.floor(days / 30)}mo ago`
+                                  })()
+                                : t("staffPatrons.meta.neverLoggedIn", "never")}
+                            </dd>
+                          </div>
+                          {/* Card expiry: shown here only when NOT urgent.
+                              Warning/expired bubbles up to the chip row above. */}
+                          {selectedPatron.card_expires_at && expirySeverity(selectedPatron.card_expires_at) === "default" && (
+                            <>
+                              <span aria-hidden="true">.</span>
+                              <div className="flex items-center gap-1">
+                                <dt className="sr-only">{t("staffPatrons.meta.cardExpires", "Card expires")}</dt>
+                                <dd>{t("staffPatrons.meta.cardExpiresLabel", "Card expires")} {new Date(selectedPatron.card_expires_at).toLocaleDateString()}</dd>
+                              </div>
+                            </>
+                          )}
+                        </dl>
                       </div>
                       <button
                         onClick={refreshPatron}
@@ -533,9 +605,11 @@ export default function StaffPatronsPage(): React.ReactElement {
                       </button>
                     </div>
 
-                    {/* Patron Info Bar */}
+                    {/* Priority chip row: status + (urgent-only) expiry are
+                        color-bearing; card number + card type stay as chips
+                        but in muted/secondary styling. */}
                     <div className="flex flex-wrap items-center gap-2 mt-3">
-                      {/* Status Badge */}
+                      {/* Status badge -- always color-bearing */}
                       {selectedPatron.patron_status && (
                         <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${
                           {
@@ -550,9 +624,31 @@ export default function StaffPatronsPage(): React.ReactElement {
                         </span>
                       )}
 
-                      {/* Library Card Number */}
+                      {/* Card expiry -- color-bearing ONLY when expired or .30d
+                          out. Calm-state expiry moves to the meta <dl> above. */}
+                      {selectedPatron.card_expires_at && (() => {
+                        const severity = expirySeverity(selectedPatron.card_expires_at)
+                        if (severity === "default") return null
+                        const expiryDate = new Date(selectedPatron.card_expires_at!)
+                        return (
+                          <span
+                            data-testid="expiry-chip"
+                            data-severity={severity}
+                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${
+                              severity === "error"
+                                ? "bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300"
+                                : "bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300"
+                            }`}
+                          >
+                            <Calendar className="w-3 h-3" />
+                            {severity === "error" ? t("staffPatrons.chip.expired", "Expired") : `${t("staffPatrons.chip.expSoon", "Exp")} ${expiryDate.toLocaleDateString()}`}
+                          </span>
+                        )
+                      })()}
+
+                      {/* Library card number -- muted, not color-bearing */}
                       {selectedPatron.library_card && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-lsc-cream text-lsc-dark/70 dark:bg-earth-700 dark:text-lsc-cream/70">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70">
                           <CreditCard className="w-3 h-3" />
                           <span className="font-mono">{selectedPatron.library_card}</span>
                           <button
@@ -569,61 +665,25 @@ export default function StaffPatronsPage(): React.ReactElement {
                         </span>
                       )}
 
-                      {/* Card Type */}
+                      {/* Card type -- muted; was previously colored. */}
                       {selectedPatron.card_type && (
-                        <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
-                          selectedPatron.card_type === "temporary"
-                            ? "bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300"
-                            : "bg-status-info-100 text-status-info-800 dark:bg-status-info-900/30 dark:text-status-info-300"
-                        }`}>
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70">
                           {selectedPatron.card_type.charAt(0).toUpperCase() + selectedPatron.card_type.slice(1)}
                         </span>
                       )}
-
-                      {/* Card Expiry */}
-                      {selectedPatron.card_expires_at && (() => {
-                        const expiryDate = new Date(selectedPatron.card_expires_at!)
-                        const daysUntilExpiry = Math.ceil((expiryDate.getTime() - Date.now()) / (1000 * 60 * 60 * 24))
-                        const isExpiringSoon = daysUntilExpiry <= 30 && daysUntilExpiry > 0
-                        const isExpired = daysUntilExpiry <= 0
-                        return (
-                          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${
-                            isExpired
-                              ? "bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300"
-                              : isExpiringSoon
-                                ? "bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300"
-                                : "bg-lsc-cream text-lsc-dark/70 dark:bg-earth-700 dark:text-lsc-cream/70"
-                          }`}>
-                            <Calendar className="w-3 h-3" />
-                            {isExpired ? "Expired" : `Exp ${expiryDate.toLocaleDateString()}`}
-                          </span>
-                        )
-                      })()}
-
-                      {/* Member Since */}
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-lsc-cream text-lsc-dark/70 dark:bg-earth-700 dark:text-lsc-cream/70">
-                        <Calendar className="w-3 h-3" />
-                        Member since {new Date(selectedPatron.created_at).toLocaleDateString()}
-                      </span>
-
-                      {/* Last Login */}
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-lsc-cream text-lsc-dark/70 dark:bg-earth-700 dark:text-lsc-cream/70">
-                        <Clock className="w-3 h-3" />
-                        {selectedPatron.last_login
-                          ? (() => {
-                              const diff = Date.now() - new Date(selectedPatron.last_login).getTime()
-                              const minutes = Math.floor(diff / 60000)
-                              const hours = Math.floor(diff / 3600000)
-                              const days = Math.floor(diff / 86400000)
-                              if (minutes < 1) return "Active now"
-                              if (minutes < 60) return `${minutes}m ago`
-                              if (hours < 24) return `${hours}h ago`
-                              if (days < 30) return `${days}d ago`
-                              return `${Math.floor(days / 30)}mo ago`
-                            })()
-                          : "Never logged in"}
-                      </span>
                     </div>
+
+                    {/* Recent notes strip -- the most-consulted patron data,
+                        promoted from the 6th sub-tab to a sticky position. */}
+                    {token && (
+                      <PatronRecentNotesStrip
+                        token={token}
+                        patronId={selectedPatron.id}
+                        userId={user?.id}
+                        onOpenNote={handleOpenNoteInTab}
+                        onNoteCreated={() => setNotesRefreshNonce((n) => n + 1)}
+                      />
+                    )}
 
                     {/* Tab Navigation */}
                     <div className="flex gap-2 mt-6 border-b border-lsc-border dark:border-earth-700">
@@ -634,6 +694,9 @@ export default function StaffPatronsPage(): React.ReactElement {
                         { id: "fines", label: t('staffPatrons.tabs.fines') },
                         { id: "history", label: t('staffPatrons.tabs.history') },
                         { id: "communication", label: t('staffPatrons.tabs.communication') },
+                        ...((user?.role === "super_admin" || user?.role === "director" || user?.role === "legal")
+                          ? [{ id: "pii-access", label: t('staffPatrons.tabs.piiAccess') }]
+                          : []),
                       ].map((tab) => (
                         <button
                           key={tab.id}
@@ -699,7 +762,16 @@ export default function StaffPatronsPage(): React.ReactElement {
                     )}
 
                     {activeTab === "communication" && (
-                      <PatronCommunicationTab patronId={selectedPatron.id} />
+                      <PatronCommunicationTab
+                        patronId={selectedPatron.id}
+                        scrollToNoteId={scrollToNoteId}
+                        onScrollComplete={() => setScrollToNoteId(null)}
+                        refreshNonce={notesRefreshNonce}
+                      />
+                    )}
+
+                    {activeTab === "pii-access" && (
+                      <PatronPIIAccessTab patronId={selectedPatron.id} />
                     )}
                   </div>
 
@@ -727,9 +799,17 @@ export default function StaffPatronsPage(): React.ReactElement {
                   )}
                 </div>
               ) : (
-                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-12 text-center">
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('staffPatrons.selectAPatronToView')}</p>
-                </div>
+                <PatronEmptyState
+                  userId={user?.id}
+                  headline={t("staffPatrons.selectAPatronToView")}
+                  onScanCard={() => setIsCardScanOpen(true)}
+                  onRegisterPatron={() => setIsAddPatronOpen(true)}
+                  onSelectRecent={(patronId) => {
+                    // selectPatron only reads .id; usePatronDetail re-fetches
+                    // the full record. A minimal stub avoids a second roundtrip.
+                    void selectPatron({ id: patronId } as Patron)
+                  }}
+                />
               )}
             </div>
 
@@ -769,6 +849,28 @@ export default function StaffPatronsPage(): React.ReactElement {
         onSetMergeOptions={setMergeOptions}
       />
 
+      <BulkWaiveReasonModal
+        isOpen={bulkWaiveModalOpen}
+        patronCount={bulkWaivePendingRef.current?.ids.length ?? 0}
+        onCancel={() => {
+          bulkWaivePendingRef.current?.resolve({
+            success: true,
+            successCount: 0,
+            failureCount: 0,
+            message: t('staffPatrons.bulk.waiveCancelled'),
+          })
+          bulkWaivePendingRef.current = null
+          setBulkWaiveModalOpen(false)
+        }}
+        onSubmit={async (reason) => {
+          const pending = bulkWaivePendingRef.current
+          if (!pending) return
+          setBulkWaiveModalOpen(false)
+          const result = await handleBulkWaiveFines(pending.ids, reason)
+          pending.resolve(result)
+          bulkWaivePendingRef.current = null
+        }}
+      />
       <LibraryCardPrintModal
         isOpen={showCardPreviewModal}
         onClose={() => setShowCardPreviewModal(false)}

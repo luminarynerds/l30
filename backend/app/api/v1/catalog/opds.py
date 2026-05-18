@@ -459,7 +459,7 @@ async def opds_subjects(
             CatalogItem.status != ItemStatus.withdrawn,
         )
         .group_by(Subject.slug, Subject.label)
-        .order_by(Subject.label.asc())
+        .order_by(Subject.label.collate("und-x-icu").asc())
         .limit(limit)
     )
     rows = (await db.execute(query)).all()
@@ -508,7 +508,7 @@ async def opds_subject_items(
     items, total = await _fetch_items(
         db,
         extra_filters=[subject_exists],
-        order_by=CatalogItem.title.asc(),
+        order_by=CatalogItem.title.collate("und-x-icu").asc(),
         page=page,
         per_page=per_page,
     )
@@ -599,7 +599,7 @@ async def opds_by_author_items(
     items, total = await _fetch_items(
         db,
         extra_filters=[filt],
-        order_by=CatalogItem.author.asc(),
+        order_by=CatalogItem.author.collate("und-x-icu").asc(),
         page=page,
         per_page=per_page,
     )

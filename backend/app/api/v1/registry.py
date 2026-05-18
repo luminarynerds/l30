@@ -270,6 +270,12 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     announcements = _lazy_import('app.api.v1.announcements')
     app.include_router(announcements.router, prefix="/api/v1", dependencies=[Depends(require_notifications_enabled)])
 
+    # --- Homepage curated quotes (public read + admin CRUD) ---
+    homepage_quotes = _lazy_import("app.api.v1.homepage_quotes")
+    admin_homepage_quotes = _lazy_import("app.api.v1.admin_homepage_quotes")
+    app.include_router(homepage_quotes.router, prefix="/api/v1")
+    app.include_router(admin_homepage_quotes.router, prefix="/api/v1")
+
     # --- Community ---
     community = _lazy_import('app.api.v1.community')
     app.include_router(community.router, prefix="/api/v1", dependencies=[Depends(require_community_features_enabled)])
@@ -586,6 +592,7 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     staff_picks = _lazy_import('app.api.v1.staff.picks')
     staff_patron_operations = _lazy_import('app.api.v1.staff.patron_operations')
     staff_patron_messages = _lazy_import('app.api.v1.staff.patron_messages')
+    staff_pii_access_log = _lazy_import('app.api.v1.staff.pii_access_log')
     staff_circulation_checkin = _lazy_import('app.api.v1.staff.circulation_checkin')
     unified_reports = _lazy_import('app.api.v1.unified_reports')
     report_schedules = _lazy_import('app.api.v1.report_schedules')
@@ -628,6 +635,7 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(staff_patron_messages.bulk_router, prefix="/api/v1")
     app.include_router(staff_patron_operations.router, prefix="/api/v1")
     app.include_router(staff_patron_messages.router, prefix="/api/v1")
+    app.include_router(staff_pii_access_log.router, prefix="/api/v1")
     app.include_router(staff_circulation_checkin.router, prefix="/api/v1")
     app.include_router(unified_reports.router, prefix="/api/v1")
     app.include_router(report_schedules.router, prefix="/api/v1")

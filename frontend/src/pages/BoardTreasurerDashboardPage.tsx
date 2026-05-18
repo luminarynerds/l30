@@ -83,7 +83,7 @@ interface StatCardProps {
   value: string | number
   unit?: string
   icon: React.ReactNode
-  color: 'blue' | 'green' | 'red' | 'yellow' | 'purple'
+  color: 'blue' | 'green' | 'red' | 'yellow' | 'purple' | 'accent' | 'success' | 'danger' | 'warning' | 'category'
   trend?: { value: number; direction: 'up' | 'down' }
   loading?: boolean
   onClick?: () => void
@@ -99,12 +99,18 @@ const StatCard: React.FC<StatCardProps> = ({
   loading,
   onClick,
 }) => {
-  const colorMap = {
+  const colorMap: Record<NonNullable<StatCardProps['color']>, string> = {
     blue: 'bg-earth-50 dark:bg-earth-800/20 text-lsc-rose dark:text-lsc-rose-light border-lsc-border dark:border-earth-700',
     green: 'bg-status-success-50 dark:bg-status-success-900/20 text-status-success-600 border-status-success-200 dark:border-status-success-800',
     red: 'bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-600 border-status-danger-200 dark:border-status-danger-800',
     yellow: 'bg-status-warning-50 dark:bg-status-warning-900/20 text-status-warning-600 border-status-warning-200 dark:border-status-warning-800',
     purple: 'bg-category-50 dark:bg-category-900/20 text-category-600 border-category-200 dark:border-category-800',
+    // Semantic aliases
+    accent: 'bg-earth-50 dark:bg-earth-800/20 text-lsc-rose dark:text-lsc-rose-light border-lsc-border dark:border-earth-700',
+    success: 'bg-status-success-50 dark:bg-status-success-900/20 text-status-success-600 border-status-success-200 dark:border-status-success-800',
+    danger: 'bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-600 border-status-danger-200 dark:border-status-danger-800',
+    warning: 'bg-status-warning-50 dark:bg-status-warning-900/20 text-status-warning-600 border-status-warning-200 dark:border-status-warning-800',
+    category: 'bg-category-50 dark:bg-category-900/20 text-category-600 border-category-200 dark:border-category-800',
   }
 
   return (

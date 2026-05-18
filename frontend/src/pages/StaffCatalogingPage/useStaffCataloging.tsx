@@ -354,6 +354,16 @@ export function useStaffCataloging() {
       platform: item.platform || "", player_count: item.player_count || "", game_genre: item.game_genre || "",
       brand: item.brand || "", model_number: item.model_number || "", dimensions: item.dimensions || "",
       material: item.material || "", kit_contents: item.kit_contents || "",
+      safety_certification_required: !!(item as unknown as Record<string, unknown>).safety_certification_required,
+      certification_name: (item as unknown as Record<string, unknown>).certification_name as string || "",
+      power_source: (item as unknown as Record<string, unknown>).power_source as string || "",
+      voltage: (item as unknown as Record<string, unknown>).voltage as string || "",
+      weight_lbs: (item as unknown as Record<string, unknown>).weight_lbs ? String((item as unknown as Record<string, unknown>).weight_lbs) : "",
+      safety_category: (item as unknown as Record<string, unknown>).safety_category as string || "",
+      accessories_included: (item as unknown as Record<string, unknown>).accessories_included as string || "",
+      consumables_needed: (item as unknown as Record<string, unknown>).consumables_needed as string || "",
+      condition_notes: (item as unknown as Record<string, unknown>).condition_notes as string || "",
+      replacement_cost: (item as unknown as Record<string, unknown>).replacement_cost ? String((item as unknown as Record<string, unknown>).replacement_cost) : "",
       lexile_measure: (item as unknown as Record<string, unknown>).lexile_measure as string || "",
       cataloging_status: (item as unknown as Record<string, unknown>).cataloging_status as string || "",
     })
@@ -516,7 +526,7 @@ export function useStaffCataloging() {
     if (!bulkModal || !bulkModalValue.trim() || !token) return
     setIsBulkUpdating(true)
     try {
-      const updatePayload = bulkModal.type === 'status'
+      const updatePayload: Record<string, string> = bulkModal.type === 'status'
         ? { status: bulkModalValue }
         : { location: bulkModalValue.trim() }
       const result = await bulkUpdateCatalogItems(token, bulkModal.ids, updatePayload)

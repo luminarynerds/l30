@@ -181,9 +181,10 @@ class CatalogSearchService:
                 CatalogItem.location.ilike(f"%{escaped_location}%")
             )
 
-        # Apply pagination
+        # Apply pagination. ICU collation keeps non-ASCII titles in locale order
+        # instead of byte-order (which sinks Arabic/CJK/accented to the bottom).
         offset = (page - 1) * per_page
-        query = query.offset(offset).limit(per_page).order_by(CatalogItem.title)
+        query = query.offset(offset).limit(per_page).order_by(CatalogItem.title.collate("und-x-icu"))
 
         # Execute query
         result = await db.execute(query)
@@ -307,13 +308,14 @@ class CatalogSearchService:
         count_result = await db.execute(count_query)
         total = count_result.scalar() or 0
 
-        # Items query with pagination — eager load to prevent N+1
+        # Items query with pagination — eager load to prevent N+1.
+        # ICU collation for locale-aware title sort across scripts.
         items_query = (
             select(CatalogItem).options(selectinload(CatalogItem.images))
             .where(where_clause)
             .offset((page - 1) * per_page)
             .limit(per_page)
-            .order_by(CatalogItem.title)
+            .order_by(CatalogItem.title.collate("und-x-icu"))
         )
 
         result = await db.execute(items_query)
@@ -508,7 +510,7 @@ class CatalogSearchService:
                 CatalogItem.cataloging_status == CatalogingStatus.CATALOGED,
                 CatalogItem.title.ilike(pattern),
             )
-            .order_by(CatalogItem.title)
+            .order_by(CatalogItem.title.collate("und-x-icu"))
             .limit(limit)
         )
         title_result = await db.execute(title_query)
@@ -531,7 +533,7 @@ class CatalogSearchService:
                     CatalogItem.author.ilike(pattern),
                     CatalogItem.author.isnot(None),
                 )
-                .order_by(CatalogItem.author)
+                .order_by(CatalogItem.author.collate("und-x-icu"))
                 .limit(remaining)
             )
             author_result = await db.execute(author_query)

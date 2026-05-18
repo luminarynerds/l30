@@ -20,6 +20,7 @@ from ....schemas.board import (
     ActionItemUpdate,
 )
 from ..auth import get_current_user
+from ..dependencies import is_staff_or_admin
 
 router = APIRouter(tags=["board-action-items"])
 
@@ -188,7 +189,7 @@ async def update_action_item_status(
 
     # Check permissions - staff/admin or assignee can update status
     is_assignee = db_action.assigned_to_id == current_user.id
-    is_staff = current_user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]
+    is_staff = is_staff_or_admin(current_user)
     if not is_assignee and not is_staff:
         raise HTTPException(
             status_code=403, detail="Only staff or the assignee can update status"

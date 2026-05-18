@@ -1123,6 +1123,7 @@
       "lgbtq": "LGBTQ+",
       "neurodiversity": "Neurodiversity",
       "youngAdult": "Young Adult",
+      "middleGrade": "Middle Grade",
       "stemScience": "STEM & Science",
       "healthWellness": "Health & Wellness",
       "homeGarden": "Home & Garden",
@@ -1238,10 +1239,17 @@
       "resultCount": "{{count}} results found"
     },
     "hideCovers": "Скрыть обложки",
+    "dataSaver": {
+      "message": "Обложки скрыты для экономии трафика.",
+      "showCovers": "Показать обложки",
+      "dismiss": "Закрыть уведомление об экономии трафика"
+    },
     "availabilityIndicator": "Доступно",
     "suggestionItemsCount": "{{count}} элементов",
     "card": {
       "challenged": "Оспаривается",
+      "staffPick": "Выбор библиотекаря",
+      "staffPickAria": "Выбор библиотекаря",
       "ariaLabelFull": "{{title}}, автор: {{author}}, {{status}}, {{shelfLabel}}",
       "ariaLabelNoShelf": "{{title}}, автор: {{author}}, {{status}}",
       "ariaLabelNoAuthor": "{{title}}, {{status}}, {{shelfLabel}}",
@@ -1290,7 +1298,13 @@
         "body": "We added {{count}} new items that match your saved search. View them in your catalog."
       }
     },
-    "showResults": "Показать результаты"
+    "showResults": "Показать результаты",
+    "zeroResults": {
+      "translationCta": {
+        "heading": "Ищете книги на языке {{language}}?",
+        "button": "Запросить книгу на языке {{language}}"
+      }
+    }
   },
   "catalogItem": {
     "backToCatalog": "Back to Catalog",
@@ -1819,7 +1833,8 @@
       "searchPlaceholder": "Search events...",
       "showPastEvents": "Show Past Events",
       "showingPastEvents": "Showing Past Events",
-      "title": "Filters"
+      "title": "Filters",
+      "clearAudiences": "Clear audiences"
     },
     "freeEvent": "Free Event",
     "happeningToday": "Happening Today",
@@ -1952,6 +1967,11 @@
       "walkInFailed": "Failed to add walk-in",
       "openRoster": "Roster",
       "openRosterAria": "Open roster for {{title}}"
+    },
+    "yourEvents": {
+      "title": "Ваши события",
+      "expand": "Показать",
+      "collapse": "Скрыть"
     }
   },
   "faq": {
@@ -2404,6 +2424,16 @@
       "spotsLeft": "Осталось мест: {count}",
       "title": "Что происходит на этой неделе",
       "viewAll": "Все мероприятия"
+    },
+    "today": {
+      "title": "Сегодня в библиотеке",
+      "openUntil": "Открыта до {{time}}",
+      "opensAt": "Откроется в {{time}}",
+      "closedToday": "Сегодня закрыта",
+      "computersFree": "{{count}} компьютеров свободно",
+      "computersAllBusy": "Все компьютеры заняты",
+      "eventAt": "{{title}} в {{time}}",
+      "walkInPlaceholder": "Помощь с техникой без записи после обеда"
     }
   },
   "getStarted": {
@@ -5287,6 +5317,42 @@
       "tabs": {
         "list": "Список",
         "arrange": "Расставить карту"
+      }
+    },
+    "homepageQuotes": {
+      "title": "Цитаты на главной странице",
+      "subtitle": "Управляйте литературными цитатами, отображаемыми на главной странице",
+      "addNew": "Добавить цитату",
+      "editTitle": "Редактировать цитату",
+      "quoteText": "Текст цитаты",
+      "attribution": "Автор",
+      "localeLabel": "Язык",
+      "displayOrder": "Порядок",
+      "active": "Активна",
+      "actions": "Действия",
+      "edit": "Редактировать",
+      "delete": "Удалить",
+      "save": "Сохранить",
+      "cancel": "Отмена",
+      "deleteConfirm": "Удалить эту цитату?",
+      "empty": "Для этого языка ещё нет цитат.",
+      "created": "Цитата добавлена",
+      "updated": "Цитата обновлена",
+      "deleted": "Цитата удалена",
+      "createError": "Не удалось добавить цитату",
+      "updateError": "Не удалось обновить цитату",
+      "deleteError": "Не удалось удалить цитату",
+      "loadError": "Не удалось загрузить цитаты",
+      "yes": "Да",
+      "no": "Нет",
+      "locale": {
+        "en": "Английский",
+        "es": "Испанский",
+        "fr": "Французский",
+        "de": "Немецкий",
+        "zh": "Китайский",
+        "ar": "Арабский",
+        "ru": "Русский"
       }
     }
   },

@@ -5,21 +5,8 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { X, Loader2 } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
-import type { MeetingMinutes, BoardMeeting } from './MinutesSection'
+import type { MeetingMinutes, BoardMeeting, MinutesFormData } from './MinutesSection'
 import { useTranslation} from '@/i18n'
-
-interface MinutesFormData {
-  meeting_id: number | string
-  status: string
-  sections?: unknown[]
-  members_present?: string[]
-  members_absent?: string[]
-  members_excused?: string[]
-  guests_present?: string[]
-  notes?: string
-  quorum_met?: boolean
-  quorum_count?: string
-}
 
 interface MinutesFormProps {
   minutes?: MeetingMinutes | null

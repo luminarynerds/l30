@@ -29,6 +29,7 @@ from ....schemas.board import (
     DocumentVersionResponse,
 )
 from ..auth import get_current_user
+from ..dependencies import is_admin
 
 router = APIRouter(prefix="/board/documents", tags=["board-documents"])
 
@@ -329,7 +330,7 @@ async def delete_document(
     db: AsyncSession = Depends(get_db),
 ):
     """Delete a board document (admin only)."""
-    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+    if not is_admin(current_user):
         raise HTTPException(status_code=403, detail="Admin access required")
 
     db_doc = await get_or_404(db, BoardDocument, document_id, "Document not found")

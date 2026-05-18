@@ -231,7 +231,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
               <ResetPasswordButton
                 patronId={patron.id}
                 patronName={`${patron.first_name} ${patron.last_name}`}
-                patronEmail={patron.email}
+                patronEmail={patron.email ?? patron.email_masked ?? ""}
               />
               <button
                 onClick={startEditing}
@@ -291,7 +291,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
               <label className={labelClass}>{t('patronProfileTab.email')}</label>
               <input
                 type="email"
-                value={patron.email}
+                value={patron.email ?? patron.email_masked ?? ""}
                 disabled
                 className="w-full px-3 py-2 text-sm border border-sage/30 rounded-lg bg-earth-100 dark:bg-earth-900 text-lsc-dark/70 dark:text-lsc-cream/50 cursor-not-allowed"
               />
@@ -408,7 +408,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
               <span className="font-medium">{t('patronProfileTab.nameLabel')}</span> {patron.first_name} {patron.last_name}
             </p>
             <p>
-              <span className="font-medium">{t('patronProfileTab.emailLabel')}</span> {patron.email}
+              <span className="font-medium">{t('patronProfileTab.emailLabel')}</span> {patron.email ?? patron.email_masked ?? ""}
             </p>
             {patron.phone && (
               <p>

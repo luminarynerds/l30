@@ -1132,6 +1132,7 @@
       "lgbtq": "LGBTQ+",
       "neurodiversity": "Neurodiversidad",
       "youngAdult": "Juvenil",
+      "middleGrade": "Pre-juvenil",
       "stemScience": "STEM y ciencia",
       "healthWellness": "Salud y bienestar",
       "homeGarden": "Hogar y jardín",
@@ -1267,10 +1268,17 @@
       "resultCount": "{{count}} results found"
     },
     "hideCovers": "Ocultar portadas",
+    "dataSaver": {
+      "message": "Portadas ocultas para ahorrar datos.",
+      "showCovers": "Mostrar portadas",
+      "dismiss": "Descartar aviso de ahorro de datos"
+    },
     "availabilityIndicator": "Disponible",
     "suggestionItemsCount": "{{count}} elementos",
     "card": {
       "challenged": "Cuestionado",
+      "staffPick": "Recomendado por el personal",
+      "staffPickAria": "Recomendado por el personal",
       "ariaLabelFull": "{{title}} de {{author}}, {{status}}, {{shelfLabel}}",
       "ariaLabelNoShelf": "{{title}} de {{author}}, {{status}}",
       "ariaLabelNoAuthor": "{{title}}, {{status}}, {{shelfLabel}}",
@@ -1319,7 +1327,13 @@
         "body": "We added {{count}} new items that match your saved search. View them in your catalog."
       }
     },
-    "showResults": "Mostrar resultados"
+    "showResults": "Mostrar resultados",
+    "zeroResults": {
+      "translationCta": {
+        "heading": "¿Busca títulos en {{language}}?",
+        "button": "Solicitar un título en {{language}}"
+      }
+    }
   },
   "catalogItem": {
     "backToCatalog": "Volver al catálogo",
@@ -1853,7 +1867,8 @@
       "searchPlaceholder": "Buscar eventos...",
       "showPastEvents": "Mostrar eventos pasados",
       "showingPastEvents": "Mostrando eventos pasados",
-      "title": "Filtros"
+      "title": "Filtros",
+      "clearAudiences": "Borrar públicos"
     },
     "freeEvent": "Evento gratuito",
     "happeningToday": "Hoy",
@@ -1986,6 +2001,11 @@
       "walkInFailed": "Failed to add walk-in",
       "openRoster": "Roster",
       "openRosterAria": "Open roster for {{title}}"
+    },
+    "yourEvents": {
+      "title": "Tus eventos",
+      "expand": "Mostrar",
+      "collapse": "Ocultar"
     }
   },
   "faq": {
@@ -2465,6 +2485,16 @@
       "addressLabel": "Dirección",
       "phoneLabel": "Teléfono",
       "hoursToday": "Horario de hoy: {range}"
+    },
+    "today": {
+      "title": "Hoy en la biblioteca",
+      "openUntil": "Abierta hasta las {{time}}",
+      "opensAt": "Abre a las {{time}}",
+      "closedToday": "Cerrada hoy",
+      "computersFree": "{{count}} computadoras libres",
+      "computersAllBusy": "Todas las computadoras ocupadas",
+      "eventAt": "{{title}} a las {{time}}",
+      "walkInPlaceholder": "Ayuda tecnológica sin cita esta tarde"
     }
   },
   "getStarted": {
@@ -5365,6 +5395,42 @@
       "tabs": {
         "list": "Lista",
         "arrange": "Organizar mapa"
+      }
+    },
+    "homepageQuotes": {
+      "title": "Citas de la página principal",
+      "subtitle": "Cura las citas literarias que se muestran en la página principal",
+      "addNew": "Añadir cita",
+      "editTitle": "Editar cita",
+      "quoteText": "Texto de la cita",
+      "attribution": "Atribución",
+      "localeLabel": "Idioma",
+      "displayOrder": "Orden",
+      "active": "Activa",
+      "actions": "Acciones",
+      "edit": "Editar",
+      "delete": "Eliminar",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "deleteConfirm": "¿Eliminar esta cita?",
+      "empty": "Aún no hay citas configuradas para este idioma.",
+      "created": "Cita añadida",
+      "updated": "Cita actualizada",
+      "deleted": "Cita eliminada",
+      "createError": "Error al añadir la cita",
+      "updateError": "Error al actualizar la cita",
+      "deleteError": "Error al eliminar la cita",
+      "loadError": "Error al cargar las citas",
+      "yes": "Sí",
+      "no": "No",
+      "locale": {
+        "en": "Inglés",
+        "es": "Español",
+        "fr": "Francés",
+        "de": "Alemán",
+        "zh": "Chino",
+        "ar": "Árabe",
+        "ru": "Ruso"
       }
     }
   },

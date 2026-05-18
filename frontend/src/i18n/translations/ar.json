@@ -1123,6 +1123,7 @@
       "lgbtq": "LGBTQ+",
       "neurodiversity": "Neurodiversity",
       "youngAdult": "Young Adult",
+      "middleGrade": "Middle Grade",
       "stemScience": "STEM & Science",
       "healthWellness": "Health & Wellness",
       "homeGarden": "Home & Garden",
@@ -1238,10 +1239,17 @@
       "resultCount": "{{count}} results found"
     },
     "hideCovers": "إخفاء الأغلفة",
+    "dataSaver": {
+      "message": "تم إخفاء الأغلفة لتوفير البيانات.",
+      "showCovers": "إظهار الأغلفة",
+      "dismiss": "إخفاء إشعار توفير البيانات"
+    },
     "availabilityIndicator": "متاح",
     "suggestionItemsCount": "عدد العناصر: {{count}}",
     "card": {
       "challenged": "كتاب مثير للجدل",
+      "staffPick": "اختيار الموظفين",
+      "staffPickAria": "اختيار الموظفين",
       "ariaLabelFull": "{{title}}، تأليف {{author}}، {{status}}، {{shelfLabel}}",
       "ariaLabelNoShelf": "{{title}}، تأليف {{author}}، {{status}}",
       "ariaLabelNoAuthor": "{{title}}، {{status}}، {{shelfLabel}}",
@@ -1290,7 +1298,13 @@
         "body": "We added {{count}} new items that match your saved search. View them in your catalog."
       }
     },
-    "showResults": "عرض النتائج"
+    "showResults": "عرض النتائج",
+    "zeroResults": {
+      "translationCta": {
+        "heading": "هل تبحث عن عناوين باللغة {{language}}؟",
+        "button": "اطلب عنوانًا باللغة {{language}}"
+      }
+    }
   },
   "catalogItem": {
     "backToCatalog": "Back to Catalog",
@@ -1819,7 +1833,8 @@
       "searchPlaceholder": "Search events...",
       "showPastEvents": "Show Past Events",
       "showingPastEvents": "Showing Past Events",
-      "title": "Filters"
+      "title": "Filters",
+      "clearAudiences": "Clear audiences"
     },
     "freeEvent": "Free Event",
     "happeningToday": "Happening Today",
@@ -1952,6 +1967,11 @@
       "walkInFailed": "Failed to add walk-in",
       "openRoster": "Roster",
       "openRosterAria": "Open roster for {{title}}"
+    },
+    "yourEvents": {
+      "title": "فعالياتك",
+      "expand": "عرض",
+      "collapse": "إخفاء"
     }
   },
   "faq": {
@@ -2404,6 +2424,16 @@
       "spotsLeft": "متبقي {count} مقعد",
       "title": "ما يحدث هذا الأسبوع",
       "viewAll": "عرض كل الفعاليات"
+    },
+    "today": {
+      "title": "اليوم في المكتبة",
+      "openUntil": "مفتوحة حتى {{time}}",
+      "opensAt": "تفتح في {{time}}",
+      "closedToday": "مغلقة اليوم",
+      "computersFree": "{{count}} حاسوب متاح",
+      "computersAllBusy": "جميع الحواسيب مشغولة",
+      "eventAt": "{{title}} في {{time}}",
+      "walkInPlaceholder": "مساعدة تقنية بدون موعد بعد الظهر"
     }
   },
   "getStarted": {
@@ -5284,6 +5314,42 @@
       "tabs": {
         "list": "قائمة",
         "arrange": "ترتيب الخريطة"
+      }
+    },
+    "homepageQuotes": {
+      "title": "اقتباسات الصفحة الرئيسية",
+      "subtitle": "إدارة الاقتباسات الأدبية المعروضة في الصفحة الرئيسية للمستفيدين",
+      "addNew": "إضافة اقتباس",
+      "editTitle": "تعديل الاقتباس",
+      "quoteText": "نص الاقتباس",
+      "attribution": "المصدر",
+      "localeLabel": "اللغة",
+      "displayOrder": "ترتيب العرض",
+      "active": "مفعّل",
+      "actions": "إجراءات",
+      "edit": "تعديل",
+      "delete": "حذف",
+      "save": "حفظ",
+      "cancel": "إلغاء",
+      "deleteConfirm": "هل تريد حذف هذا الاقتباس؟",
+      "empty": "لا توجد اقتباسات لهذه اللغة بعد.",
+      "created": "تمت إضافة الاقتباس",
+      "updated": "تم تحديث الاقتباس",
+      "deleted": "تم حذف الاقتباس",
+      "createError": "فشل في إضافة الاقتباس",
+      "updateError": "فشل في تحديث الاقتباس",
+      "deleteError": "فشل في حذف الاقتباس",
+      "loadError": "فشل في تحميل الاقتباسات",
+      "yes": "نعم",
+      "no": "لا",
+      "locale": {
+        "en": "الإنجليزية",
+        "es": "الإسبانية",
+        "fr": "الفرنسية",
+        "de": "الألمانية",
+        "zh": "الصينية",
+        "ar": "العربية",
+        "ru": "الروسية"
       }
     }
   },

@@ -28,7 +28,7 @@ from ...schemas.reading import (LogEntryWithAchievementsResponse,
                                 ReadingRegistrationCreate,
                                 ReadingRegistrationResponse)
 from .auth import get_current_user
-from .dependencies import check_staff_access
+from .dependencies import check_staff_access, is_staff_or_admin
 from pydantic import BaseModel, Field
 from ...services.organization_features_service import OrganizationFeaturesService
 
@@ -788,11 +788,7 @@ async def create_log_entry(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Registration not found")
 
     # Staff can log for anyone, patrons can only log for themselves
-    is_staff = current_user.role in [
-        UserRole.STAFF,
-        UserRole.ADMIN,
-        UserRole.SUPER_ADMIN,
-    ]
+    is_staff = is_staff_or_admin(current_user)
     if not is_staff and registration.user_id != current_user.id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN, detail="Can only log for your own registrations"
@@ -881,11 +877,7 @@ async def get_program_progress(
     registration = await get_or_404(db, ReadingRegistration, registration_id, "Registration not found")
 
     # Check access
-    is_staff = current_user.role in [
-        UserRole.STAFF,
-        UserRole.ADMIN,
-        UserRole.SUPER_ADMIN,
-    ]
+    is_staff = is_staff_or_admin(current_user)
     if not is_staff and registration.user_id != current_user.id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Cannot view other users' progress")
 
@@ -1172,7 +1164,7 @@ async def get_registration_streak(
     registration = await get_or_404(db, ReadingRegistration, registration_id, "Registration not found")
 
     # Check access
-    is_staff = current_user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]
+    is_staff = is_staff_or_admin(current_user)
     if not is_staff and registration.user_id != current_user.id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Cannot view other users' streaks")
 
@@ -1274,7 +1266,7 @@ async def get_badge_progress(
     registration = await get_or_404(db, ReadingRegistration, registration_id, "Registration not found")
 
     # Check access
-    is_staff = current_user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]
+    is_staff = is_staff_or_admin(current_user)
     if not is_staff and registration.user_id != current_user.id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Cannot view other users' badges")
 
@@ -1311,11 +1303,7 @@ async def create_log_entry_with_achievements(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Registration not found")
 
     # Staff can log for anyone, patrons can only log for themselves
-    is_staff = current_user.role in [
-        UserRole.STAFF,
-        UserRole.ADMIN,
-        UserRole.SUPER_ADMIN,
-    ]
+    is_staff = is_staff_or_admin(current_user)
     if not is_staff and registration.user_id != current_user.id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN, detail="Can only log for your own registrations"

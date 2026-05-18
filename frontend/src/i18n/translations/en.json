@@ -1168,6 +1168,7 @@
       "lgbtq": "LGBTQ+",
       "neurodiversity": "Neurodiversity",
       "youngAdult": "Young Adult",
+      "middleGrade": "Middle Grade",
       "stemScience": "STEM & Science",
       "healthWellness": "Health & Wellness",
       "homeGarden": "Home & Garden",
@@ -1300,10 +1301,17 @@
       "resultCount": "{{count}} results found"
     },
     "hideCovers": "Hide covers",
+    "dataSaver": {
+      "message": "Covers hidden to save data.",
+      "showCovers": "Show covers",
+      "dismiss": "Dismiss data saver notice"
+    },
     "availabilityIndicator": "Available",
     "suggestionItemsCount": "{{count}} items",
     "card": {
       "challenged": "Challenged",
+      "staffPick": "Staff Pick",
+      "staffPickAria": "Staff pick",
       "ariaLabelFull": "{{title}} by {{author}}, {{status}}, {{shelfLabel}}",
       "ariaLabelNoShelf": "{{title}} by {{author}}, {{status}}",
       "ariaLabelNoAuthor": "{{title}}, {{status}}, {{shelfLabel}}",
@@ -1352,7 +1360,13 @@
         "body": "We added {{count}} new items that match your saved search. View them in your catalog."
       }
     },
-    "showResults": "Show Results"
+    "showResults": "Show Results",
+    "zeroResults": {
+      "translationCta": {
+        "heading": "Looking for titles in {{language}}?",
+        "button": "Request a title in {{language}}"
+      }
+    }
   },
   "catalogItem": {
     "backToCatalog": "Back to Catalog",
@@ -1888,7 +1902,8 @@
       "searchPlaceholder": "Search events...",
       "showPastEvents": "Show Past Events",
       "showingPastEvents": "Showing Past Events",
-      "title": "Filters"
+      "title": "Filters",
+      "clearAudiences": "Clear audiences"
     },
     "freeEvent": "Free Event",
     "happeningToday": "Happening Today",
@@ -2021,6 +2036,11 @@
       "walkInFailed": "Failed to add walk-in",
       "openRoster": "Roster",
       "openRosterAria": "Open roster for {{title}}"
+    },
+    "yourEvents": {
+      "title": "Your events",
+      "expand": "Show",
+      "collapse": "Hide"
     }
   },
   "faq": {
@@ -2517,6 +2537,16 @@
       "error": "We could not load the home page right now. Please try again.",
       "adminSetupCta": "Set up your home page",
       "seeMore": "See more"
+    },
+    "today": {
+      "title": "Today at the library",
+      "openUntil": "Open until {{time}}",
+      "opensAt": "Opens at {{time}}",
+      "closedToday": "Closed today",
+      "computersFree": "{{count}} computers free",
+      "computersAllBusy": "All computers in use",
+      "eventAt": "{{title}} at {{time}}",
+      "walkInPlaceholder": "Walk-in tech help this afternoon"
     }
   },
   "getStarted": {
@@ -5576,6 +5606,42 @@
         "reorderFailed": "Reorder failed",
         "searchFailed": "Search failed"
       }
+    },
+    "homepageQuotes": {
+      "title": "Homepage Quotes",
+      "subtitle": "Curate the literary quotes shown on the patron home page",
+      "addNew": "Add quote",
+      "editTitle": "Edit quote",
+      "quoteText": "Quote text",
+      "attribution": "Attribution",
+      "localeLabel": "Locale",
+      "displayOrder": "Display order",
+      "active": "Active",
+      "actions": "Actions",
+      "edit": "Edit",
+      "delete": "Delete",
+      "save": "Save",
+      "cancel": "Cancel",
+      "deleteConfirm": "Delete this quote?",
+      "empty": "No quotes configured for this locale yet.",
+      "created": "Quote added",
+      "updated": "Quote updated",
+      "deleted": "Quote deleted",
+      "createError": "Failed to add quote",
+      "updateError": "Failed to update quote",
+      "deleteError": "Failed to delete quote",
+      "loadError": "Failed to load quotes",
+      "yes": "Yes",
+      "no": "No",
+      "locale": {
+        "en": "English",
+        "es": "Spanish",
+        "fr": "French",
+        "de": "German",
+        "zh": "Chinese",
+        "ar": "Arabic",
+        "ru": "Russian"
+      }
     }
   },
   "advocacy": {
@@ -7752,20 +7818,87 @@
     "scanCard": "Scan Card",
     "registerPatron": "Register Patron",
     "staffAccessRequired": "Staff access required",
+    "cardCopied": "Card number copied",
+    "chip": {
+      "expired": "Expired",
+      "expSoon": "Exp"
+    },
+    "meta": {
+      "memberSince": "Member since",
+      "memberSinceLabel": "Member since",
+      "lastLogin": "Last login",
+      "lastLoginLabel": "Last login",
+      "activeNow": "active now",
+      "neverLoggedIn": "never",
+      "cardExpires": "Card expires",
+      "cardExpiresLabel": "Card expires"
+    },
+    "emptyState": {
+      "subtitle": "Pick how you want to start.",
+      "scanCard": "Scan card",
+      "registerPatron": "Register patron",
+      "openRecent": "Open recent patron",
+      "noRecent": "No recent patrons",
+      "recentList": "Recent patrons"
+    },
+    "recentNotes": {
+      "heading": "Recent notes",
+      "addNote": "Add note",
+      "categoryLabel": "Category",
+      "placeholder": "Write a note about this patron...",
+      "save": "Save",
+      "saved": "Note saved",
+      "saveFailed": "Failed to save note",
+      "bodyRequired": "Note body cannot be empty",
+      "cancelAria": "Cancel new note",
+      "loading": "Loading notes...",
+      "empty": "No notes yet",
+      "addFirst": "Add the first"
+    },
     "tabs": {
       "profile": "Profile",
       "checkouts": "Checkouts",
       "holds": "Holds",
       "fines": "Fines",
       "history": "History",
-      "communication": "Communication"
+      "communication": "Communication",
+      "piiAccess": "PII Access"
+    },
+    "piiAccess": {
+      "intro": "Events where staff or system accessed this patron's PII. Visible to super_admin, director, and legal roles only.",
+      "authRequired": "Authentication required",
+      "loading": "Loading PII access events…",
+      "empty": "No PII access events for this patron in the selected range.",
+      "applyFilters": "Apply filters",
+      "filters": {
+        "endpoint": "Endpoint filter",
+        "endpointPlaceholder": "Endpoint contains…",
+        "actor": "Actor user id",
+        "actorPlaceholder": "Actor user id",
+        "since": "Since date",
+        "until": "Until date"
+      },
+      "cols": {
+        "when": "When",
+        "actor": "Actor",
+        "endpoint": "Endpoint",
+        "fields": "Fields",
+        "context": "Context"
+      },
+      "pagination": {
+        "prev": "Prev",
+        "next": "Next",
+        "showing": "Showing {{from}}–{{to}} of {{total}}"
+      }
     },
     "bulk": {
       "blockSelected": "Block Selected",
       "unblockSelected": "Unblock Selected",
       "waiveFines": "Waive Fines",
       "exportSelected": "Export Selected",
-      "messageSelected": "Send Message"
+      "messageSelected": "Send Message",
+      "defaultWaiveReason": "Bulk waiver by staff",
+      "waiveCancelled": "Bulk waive cancelled"
     },
     "presets": {
       "region": "Saved patron views",

@@ -10,7 +10,7 @@ import {
   ListChecks, BookMarked, BookOpen, ClipboardCheck, Leaf, Wrench,
 } from "lucide-react";
 import { AdminShell } from '../components/shells';
-import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext';
+import { useOrganizationFeatures, type OrganizationFeatures } from '../contexts/OrganizationFeaturesContext';
 import UnifiedCollectionSearch from '../components/collection/UnifiedCollectionSearch';
 
 interface HubItem {
@@ -18,7 +18,7 @@ interface HubItem {
   path: string;
   description: string;
   icon: React.ElementType;
-  featureFlag?: string;
+  featureFlag?: keyof OrganizationFeatures;
 }
 
 interface HubCategory {

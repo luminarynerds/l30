@@ -19,6 +19,7 @@ import VotingDetailModal from './VotingDetailModal'
 import api from '../../api/api'
 import { useTranslation} from '@/i18n'
 
+// Synced from backend BoardVote model 2026-05-17
 export interface VoteItem {
   id: number
   title: string
@@ -30,6 +31,10 @@ export interface VoteItem {
   votes_against?: number
   votes_abstain?: number
   user_vote?: 'FOR' | 'AGAINST' | 'ABSTAIN' | null
+  vote_type?: 'simple_majority' | 'two_thirds' | 'unanimous'
+  opens_at?: string
+  closes_at?: string
+  quorum_required?: number
 }
 
 interface VotingSectionProps {

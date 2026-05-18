@@ -12,6 +12,7 @@ from ..models.fine import (
     PaymentPlanFrequency,
     PaymentPlanStatus,
 )
+from ..models.fine_waiver import FineWaiverStatus
 
 
 class FineBase(BaseModel):
@@ -38,9 +39,72 @@ class FinePayment(BaseModel):
 
 
 class FineWaive(BaseModel):
+    """Request to waive part or all of a fine.
+
+    The existing minimum reason length stayed at 1 char for back-compat with
+    callers that have already shipped. Front-end enforces 5+; the per-fine
+    waiver UI surfaces a friendlier error before the server is asked.
+    """
+
     reason: str = Field(
         ..., min_length=1, max_length=2000, description="Reason for waiving the fine"
     )
+    amount: Decimal | None = Field(
+        None,
+        gt=0,
+        description="Amount to waive (defaults to full outstanding balance)",
+    )
+    requires_approval: bool = Field(
+        False,
+        description="Force the waiver into pending_approval regardless of amount",
+    )
+
+
+class FineWaiverResponse(BaseModel):
+    """Result of a waive request — describes the waiver record, not the fine."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    waiver_id: int
+    fine_id: int
+    amount_waived: Decimal
+    remaining_balance: Decimal
+    status: FineWaiverStatus
+    waived_by: int | None
+    waived_at: datetime | None
+    approved_by: int | None = None
+    approved_at: datetime | None = None
+    reason: str
+
+
+class FineWaiverListItem(BaseModel):
+    """Row for the pending-waivers approval queue."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    waiver_id: int
+    fine_id: int
+    patron_id: int | None
+    patron_name: str | None = None
+    fine_amount: Decimal
+    amount_waived: Decimal
+    reason: str
+    status: FineWaiverStatus
+    waived_by_user_id: int | None
+    waived_by_name: str | None = None
+    waived_at: datetime | None
+    requested_at: datetime
+
+
+class FineWaiverListResponse(BaseModel):
+    waivers: list[FineWaiverListItem]
+    total_count: int
+
+
+class FineWaiverDecision(BaseModel):
+    """Approver's optional note when approving or rejecting."""
+
+    notes: str | None = Field(None, max_length=2000)
 
 
 class FineResponse(BaseModel):
