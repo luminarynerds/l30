@@ -2,7 +2,8 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   Megaphone,
@@ -42,6 +43,7 @@ export default function AnnouncementsPage(): React.ReactElement {
   const { t } = useTranslation()
   const { user } = useAuth()
   const queryClient = useQueryClient()
+  const location = useLocation()
   const isAdmin = user?.role === 'admin' || user?.role === 'super_admin'
 
   const [page, setPage] = useState(1)
@@ -70,6 +72,20 @@ export default function AnnouncementsPage(): React.ReactElement {
       per_page: 10,
     })),
   })
+
+  // Scroll to a specific announcement when arrived via hash anchor
+  // (e.g. /announcements#announcement-42 from site search results).
+  // Wait until data is loaded so the target element actually exists.
+  useEffect(() => {
+    if (isLoading || !announcementsData?.items?.length) return
+    const hash = location.hash
+    if (!hash || !hash.startsWith('#announcement-')) return
+    const targetId = hash.slice(1)
+    const el = document.getElementById(targetId)
+    if (!el) return
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    el.focus({ preventScroll: true })
+  }, [isLoading, announcementsData, location.hash])
 
   // Mutations
   const createMutation = useMutation({
@@ -242,7 +258,9 @@ export default function AnnouncementsPage(): React.ReactElement {
             {announcementsData?.items.map((announcement) => (
               <div
                 key={announcement.id}
-                className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border border-lsc-border dark:border-earth-700 p-6"
+                id={`announcement-${announcement.id}`}
+                tabIndex={-1}
+                className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border border-lsc-border dark:border-earth-700 p-6 scroll-mt-20 focus:outline-none focus:ring-2 focus:ring-lsc-rose"
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1">
