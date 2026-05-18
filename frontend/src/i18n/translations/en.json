@@ -7752,6 +7752,43 @@
     "scanCard": "Scan Card",
     "registerPatron": "Register Patron",
     "staffAccessRequired": "Staff access required",
+    "cardCopied": "Card number copied",
+    "chip": {
+      "expired": "Expired",
+      "expSoon": "Exp"
+    },
+    "meta": {
+      "memberSince": "Member since",
+      "memberSinceLabel": "Member since",
+      "lastLogin": "Last login",
+      "lastLoginLabel": "Last login",
+      "activeNow": "active now",
+      "neverLoggedIn": "never",
+      "cardExpires": "Card expires",
+      "cardExpiresLabel": "Card expires"
+    },
+    "emptyState": {
+      "subtitle": "Pick how you want to start.",
+      "scanCard": "Scan card",
+      "registerPatron": "Register patron",
+      "openRecent": "Open recent patron",
+      "noRecent": "No recent patrons",
+      "recentList": "Recent patrons"
+    },
+    "recentNotes": {
+      "heading": "Recent notes",
+      "addNote": "Add note",
+      "categoryLabel": "Category",
+      "placeholder": "Write a note about this patron...",
+      "save": "Save",
+      "saved": "Note saved",
+      "saveFailed": "Failed to save note",
+      "bodyRequired": "Note body cannot be empty",
+      "cancelAria": "Cancel new note",
+      "loading": "Loading notes...",
+      "empty": "No notes yet",
+      "addFirst": "Add the first"
+    },
     "tabs": {
       "profile": "Profile",
       "checkouts": "Checkouts",
