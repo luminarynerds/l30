@@ -270,6 +270,34 @@ class CourseListItem(CourseResponse):
     lesson_count: int = 0
 
 
+class CourseListItemAdmin(CourseListItem):
+    """Admin-only course list item with per-course enrollment + progress aggregates.
+
+    Returned by GET /api/v1/learning/admin/courses so the staff training admin
+    surface can show "X enrolled, Y% complete" inline and warn "Deleting will
+    affect N enrolled patrons" on destructive actions. Patron-facing
+    /learning/courses keeps using CourseListItem so we don't leak per-course
+    enrollment counts to learners.
+
+    Aggregate semantics (computed in a single round-trip — see
+    learning.list_all_courses_admin):
+      - enrollment_count: total Enrollment rows for the course.
+      - completion_count: enrollments with Enrollment.completed_at IS NOT NULL
+        (matches how the rest of the system defines course completion —
+        learning_paths.py:125).
+      - in_progress_count: enrolled, not completed, AND has at least one
+        lesson_progress row across any lesson in any module of this course.
+      - last_activity_at: most recent activity timestamp across all lesson
+        progress rows for this course's lessons; coalesces completed_at
+        over started_at because lesson_progress has no updated_at column.
+    """
+
+    enrollment_count: int = 0
+    completion_count: int = 0
+    in_progress_count: int = 0
+    last_activity_at: Optional[datetime] = None
+
+
 # Prerequisite schemas
 class PrerequisiteCourseInfo(BaseModel):
     """Basic info about a prerequisite course."""
