@@ -447,7 +447,7 @@ class ProgramEvaluationCreate(StrictInputSchema):
     comparison_metrics: dict | None = None
 
 
-class ProgramEvaluationUpdate(ProgramEvaluationCreate):
+class ProgramEvaluationUpdate(ProgramEvaluationCreate, StrictInputSchema):
     plan_id: int | None = None  # type: ignore
 
 

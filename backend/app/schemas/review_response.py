@@ -9,6 +9,7 @@
 
 from datetime import datetime
 from pydantic import BaseModel, Field
+from ._base import StrictInputSchema
 
 
 class ReviewResponseBase(BaseModel):
@@ -17,12 +18,12 @@ class ReviewResponseBase(BaseModel):
                         description="Response content from author or staff")
 
 
-class EventReviewResponseCreate(ReviewResponseBase):
+class EventReviewResponseCreate(ReviewResponseBase, StrictInputSchema):
     """Schema for creating an event review response."""
     pass
 
 
-class EventReviewResponseUpdate(BaseModel):
+class EventReviewResponseUpdate(StrictInputSchema):
     """Schema for updating an event review response."""
     content: str = Field(..., min_length=10, max_length=2000)
 
@@ -43,6 +44,6 @@ class EventReviewResponseResponse(ReviewResponseBase):
 
 
 
-class ReviewResponseApprovalRequest(BaseModel):
+class ReviewResponseApprovalRequest(StrictInputSchema):
     approved: bool
     reason: str | None = None

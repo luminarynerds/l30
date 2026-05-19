@@ -110,7 +110,7 @@ class SurveyAnswer(BaseModel):
     value: Any  # int for Likert, str/list for choice, str for free-text
 
 
-class SurveyResponseSubmit(BaseModel):
+class SurveyResponseSubmit(StrictInputSchema):
     answers: List[SurveyAnswer]
 
 

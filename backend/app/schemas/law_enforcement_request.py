@@ -167,7 +167,7 @@ class ChecklistItemResponse(BaseModel):
 # =============================================================================
 
 
-class ResponseUpdate(BaseModel):
+class ResponseUpdate(StrictInputSchema):
     """Schema for recording response to a request."""
     response_method: str = Field(..., max_length=100)
     response_summary: str
@@ -207,7 +207,7 @@ class AddNoteRequest(StrictInputSchema):
 # =============================================================================
 
 
-class ResponseTemplateCreate(BaseModel):
+class ResponseTemplateCreate(StrictInputSchema):
     """Schema for creating a response template."""
     name: str = Field(..., min_length=1, max_length=200)
     description: Optional[str] = None
@@ -217,7 +217,7 @@ class ResponseTemplateCreate(BaseModel):
     body_template: str = Field(..., min_length=1)
 
 
-class ResponseTemplateUpdate(BaseModel):
+class ResponseTemplateUpdate(StrictInputSchema):
     """Schema for updating a response template."""
     name: Optional[str] = Field(None, min_length=1, max_length=200)
     description: Optional[str] = None

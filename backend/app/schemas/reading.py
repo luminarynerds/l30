@@ -807,7 +807,7 @@ class _ReadingListRequestCamelModel(StrictInputSchema):
     }
 
 
-class ReadingListRequestCreate(_ReadingListRequestCamelModel):
+class ReadingListRequestCreate(_ReadingListRequestCamelModel, StrictInputSchema):
     """Payload from the TeacherReadingListsPage Request modal.
 
     Posted to POST /schools/{school_id}/reading-lists/{list_id}/request.

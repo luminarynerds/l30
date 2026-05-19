@@ -8,6 +8,7 @@ from datetime import datetime
 from typing import List, Optional
 
 from pydantic import BaseModel, Field
+from ._base import StrictInputSchema
 
 # ============ Board Member Schemas ============
 
@@ -26,11 +27,11 @@ class BoardMemberBase(BaseModel):
     office_hours: Optional[str] = None
 
 
-class BoardMemberCreate(BoardMemberBase):
+class BoardMemberCreate(BoardMemberBase, StrictInputSchema):
     pass
 
 
-class BoardMemberUpdate(BaseModel):
+class BoardMemberUpdate(StrictInputSchema):
     full_name: Optional[str] = Field(None, max_length=200)
     email: Optional[str] = Field(None, max_length=255)
     phone: Optional[str] = Field(None, max_length=50)
@@ -86,11 +87,11 @@ class BoardMeetingBase(BaseModel):
     notice_lead_days_required: Optional[int] = 2
 
 
-class BoardMeetingCreate(BoardMeetingBase):
+class BoardMeetingCreate(BoardMeetingBase, StrictInputSchema):
     pass
 
 
-class BoardMeetingUpdate(BaseModel):
+class BoardMeetingUpdate(StrictInputSchema):
     meeting_type: Optional[str] = Field(None, max_length=30)
     title: Optional[str] = Field(None, max_length=500)
     description: Optional[str] = None
@@ -190,7 +191,7 @@ class MeetingSearchResponse(BaseModel):
 # ============ Public Meeting Notice Schemas ============
 
 
-class NoticeGenerateRequest(BaseModel):
+class NoticeGenerateRequest(StrictInputSchema):
     """Request to generate a public meeting notice."""
     include_agenda: bool = True
     include_accessibility_info: bool = True
@@ -198,7 +199,7 @@ class NoticeGenerateRequest(BaseModel):
     custom_footer: Optional[str] = None
 
 
-class NoticePostRequest(BaseModel):
+class NoticePostRequest(StrictInputSchema):
     """Request to post a notice to a location."""
     location: str = Field(..., max_length=100)  # e.g., "website", "bulletin_board", "newspaper"
     url: Optional[str] = Field(None, max_length=1000)
@@ -244,11 +245,11 @@ class AgendaItemBase(BaseModel):
     action_type: Optional[str] = Field(None, max_length=100)
 
 
-class AgendaItemCreate(AgendaItemBase):
+class AgendaItemCreate(AgendaItemBase, StrictInputSchema):
     meeting_id: int
 
 
-class AgendaItemUpdate(BaseModel):
+class AgendaItemUpdate(StrictInputSchema):
     item_number: Optional[str] = Field(None, max_length=20)
     title: Optional[str] = Field(None, max_length=500)
     description: Optional[str] = None
@@ -293,11 +294,11 @@ class BoardMinutesBase(BaseModel):
     plain_language_summary: Optional[str] = None
 
 
-class BoardMinutesCreate(BoardMinutesBase):
+class BoardMinutesCreate(BoardMinutesBase, StrictInputSchema):
     meeting_id: int
 
 
-class BoardMinutesUpdate(BoardMinutesBase):
+class BoardMinutesUpdate(BoardMinutesBase, StrictInputSchema):
     pass
 
 
@@ -336,11 +337,11 @@ class BoardDocumentBase(BaseModel):
     is_public: Optional[bool] = True
 
 
-class BoardDocumentCreate(BoardDocumentBase):
+class BoardDocumentCreate(BoardDocumentBase, StrictInputSchema):
     meeting_id: Optional[int] = None
 
 
-class BoardDocumentUpdate(BaseModel):
+class BoardDocumentUpdate(StrictInputSchema):
     document_type: Optional[str] = Field(None, max_length=50)
     title: Optional[str] = Field(None, max_length=500)
     description: Optional[str] = None
@@ -372,7 +373,7 @@ class DocumentVersionBase(BaseModel):
     change_notes: Optional[str] = None
 
 
-class DocumentVersionCreate(DocumentVersionBase):
+class DocumentVersionCreate(DocumentVersionBase, StrictInputSchema):
     pass
 
 
@@ -398,11 +399,11 @@ class BoardVoteBase(BaseModel):
     quorum_required: int = 4
 
 
-class BoardVoteCreate(BoardVoteBase):
+class BoardVoteCreate(BoardVoteBase, StrictInputSchema):
     meeting_id: Optional[int] = None
 
 
-class BoardVoteUpdate(BaseModel):
+class BoardVoteUpdate(StrictInputSchema):
     title: Optional[str] = Field(None, max_length=500)
     description: Optional[str] = None
     vote_type: Optional[str] = Field(None, max_length=50)
@@ -433,7 +434,7 @@ class BoardVoteResponse(BoardVoteBase):
 # ============ Vote Cast Schemas ============
 
 
-class VoteCastCreate(BaseModel):
+class VoteCastCreate(StrictInputSchema):
     choice: str = Field(..., pattern="^(yes|no|abstain|recusal)$")
     comment: Optional[str] = Field(None, max_length=1000)
 
@@ -461,11 +462,11 @@ class AttendanceBase(BaseModel):
     guest_affiliation: Optional[str] = Field(None, max_length=200)
 
 
-class AttendanceCreate(AttendanceBase):
+class AttendanceCreate(AttendanceBase, StrictInputSchema):
     user_id: int
 
 
-class AttendanceUpdate(BaseModel):
+class AttendanceUpdate(StrictInputSchema):
     rsvp_status: Optional[str] = Field(None, max_length=30)
     rsvp_notes: Optional[str] = None
     attendance_status: Optional[str] = Field(None, max_length=30)
@@ -510,12 +511,12 @@ class ActionItemBase(BaseModel):
     requires_board_update: bool = False
 
 
-class ActionItemCreate(ActionItemBase):
+class ActionItemCreate(ActionItemBase, StrictInputSchema):
     agenda_item_id: Optional[int] = None
     assigned_to_id: Optional[int] = None
 
 
-class ActionItemUpdate(BaseModel):
+class ActionItemUpdate(StrictInputSchema):
     title: Optional[str] = Field(None, max_length=500)
     description: Optional[str] = None
     assigned_to_id: Optional[int] = None
@@ -527,7 +528,7 @@ class ActionItemUpdate(BaseModel):
     requires_board_update: Optional[bool] = None
 
 
-class ActionItemStatusUpdate(BaseModel):
+class ActionItemStatusUpdate(StrictInputSchema):
     status: str = Field(..., pattern="^(not_started|in_progress|completed|cancelled|on_hold)$")
     notes: Optional[str] = None
 
@@ -608,12 +609,12 @@ class CommitteeBase(BaseModel):
     public_description: Optional[str] = None
 
 
-class CommitteeCreate(CommitteeBase):
+class CommitteeCreate(CommitteeBase, StrictInputSchema):
     parent_committee_id: Optional[int] = None
     established_date: Optional[datetime] = None
 
 
-class CommitteeUpdate(BaseModel):
+class CommitteeUpdate(StrictInputSchema):
     name: Optional[str] = Field(None, max_length=200)
     committee_type: Optional[str] = Field(None, max_length=30)
     status: Optional[str] = Field(None, max_length=30)
@@ -654,12 +655,12 @@ class CommitteeMemberBase(BaseModel):
     appointment_notes: Optional[str] = None
 
 
-class CommitteeMemberCreate(CommitteeMemberBase):
+class CommitteeMemberCreate(CommitteeMemberBase, StrictInputSchema):
     committee_id: int
     board_member_id: int
 
 
-class CommitteeMemberUpdate(BaseModel):
+class CommitteeMemberUpdate(StrictInputSchema):
     role: Optional[str] = Field(None, max_length=30)
     term_end_date: Optional[datetime] = None
     is_active: Optional[bool] = None
@@ -720,14 +721,14 @@ class MotionBase(BaseModel):
     plain_language_summary: Optional[str] = None
 
 
-class MotionCreate(MotionBase):
+class MotionCreate(MotionBase, StrictInputSchema):
     meeting_id: int
     moved_by_id: Optional[int] = None
     parent_motion_id: Optional[int] = None
     amended_text: Optional[str] = None
 
 
-class MotionUpdate(BaseModel):
+class MotionUpdate(StrictInputSchema):
     motion_number: Optional[str] = Field(None, max_length=50)
     title: Optional[str] = Field(None, max_length=500)
     motion_text: Optional[str] = None
@@ -802,7 +803,7 @@ class ResolutionBase(BaseModel):
     is_public: Optional[bool] = True
 
 
-class ResolutionCreate(ResolutionBase):
+class ResolutionCreate(ResolutionBase, StrictInputSchema):
     originating_motion_id: Optional[int] = None
     meeting_id: Optional[int] = None
     committee_id: Optional[int] = None
@@ -812,7 +813,7 @@ class ResolutionCreate(ResolutionBase):
     expiration_date: Optional[datetime] = None
 
 
-class ResolutionUpdate(BaseModel):
+class ResolutionUpdate(StrictInputSchema):
     title: Optional[str] = Field(None, max_length=500)
     preamble: Optional[str] = None
     resolution_text: Optional[str] = None
@@ -882,12 +883,12 @@ class PublicCommentBase(BaseModel):
     comment_text: str
 
 
-class PublicCommentCreate(PublicCommentBase):
+class PublicCommentCreate(PublicCommentBase, StrictInputSchema):
     meeting_id: int
     agenda_item_id: Optional[int] = None
 
 
-class PublicCommentUpdate(BaseModel):
+class PublicCommentUpdate(StrictInputSchema):
     subject: Optional[str] = Field(None, max_length=500)
     comment_text: Optional[str] = None
     include_in_minutes: Optional[bool] = None
@@ -939,7 +940,7 @@ class PublicCommentResponse(PublicCommentBase):
 
 
 # Public-facing comment submission (limited fields exposed)
-class PublicCommentSubmit(BaseModel):
+class PublicCommentSubmit(StrictInputSchema):
     meeting_id: int
     agenda_item_id: Optional[int] = None
     commenter_name: str = Field(..., max_length=200)
@@ -970,12 +971,12 @@ class CommentPeriodBase(BaseModel):
     require_advance_signup: bool = False
 
 
-class CommentPeriodCreate(CommentPeriodBase):
+class CommentPeriodCreate(CommentPeriodBase, StrictInputSchema):
     meeting_id: int
     agenda_item_id: Optional[int] = None
 
 
-class CommentPeriodUpdate(BaseModel):
+class CommentPeriodUpdate(StrictInputSchema):
     title: Optional[str] = Field(None, max_length=200)
     description: Optional[str] = None
     instructions: Optional[str] = None
@@ -1020,13 +1021,13 @@ class BoardReportBase(BaseModel):
     comparison_period_end: Optional[datetime] = None
 
 
-class BoardReportCreate(BoardReportBase):
+class BoardReportCreate(BoardReportBase, StrictInputSchema):
     """Schema for creating a board report."""
     template_id: Optional[int] = None
     recipient_emails: Optional[List[str]] = None
 
 
-class BoardReportGenerateRequest(BaseModel):
+class BoardReportGenerateRequest(StrictInputSchema):
     """Request to generate a board report."""
     start_date: datetime
     end_date: datetime
@@ -1073,12 +1074,12 @@ class BoardReportTemplateBase(BaseModel):
     chart_config: Optional[dict] = None
 
 
-class BoardReportTemplateCreate(BoardReportTemplateBase):
+class BoardReportTemplateCreate(BoardReportTemplateBase, StrictInputSchema):
     """Schema for creating a report template."""
     pass
 
 
-class BoardReportTemplateUpdate(BaseModel):
+class BoardReportTemplateUpdate(StrictInputSchema):
     """Schema for updating a report template."""
     name: Optional[str] = Field(None, max_length=255)
     description: Optional[str] = None
@@ -1118,12 +1119,12 @@ class BoardReportScheduleBase(BaseModel):
     include_comparison: bool = True
 
 
-class BoardReportScheduleCreate(BoardReportScheduleBase):
+class BoardReportScheduleCreate(BoardReportScheduleBase, StrictInputSchema):
     """Schema for creating a schedule."""
     pass
 
 
-class BoardReportScheduleUpdate(BaseModel):
+class BoardReportScheduleUpdate(StrictInputSchema):
     """Schema for updating a schedule."""
     name: Optional[str] = Field(None, max_length=255)
     is_active: Optional[bool] = None
@@ -1173,14 +1174,14 @@ class BoardAuditLogResponse(BaseModel):
 # ============ Board Recusal Schemas ============
 
 
-class RecusalDeclareRequest(BaseModel):
+class RecusalDeclareRequest(StrictInputSchema):
     vote_id: Optional[int] = None
     motion_id: Optional[int] = None
     topic_description: Optional[str] = None
     reason: str = Field(..., min_length=10, max_length=2000)
 
 
-class RecusalWithdrawRequest(BaseModel):
+class RecusalWithdrawRequest(StrictInputSchema):
     reason: str = Field(..., min_length=10, max_length=2000)
 
 
@@ -1203,7 +1204,7 @@ class RecusalResponse(BaseModel):
 # ============ Board Minutes Amendment Schemas ============
 
 
-class MinutesAmendmentCreate(BaseModel):
+class MinutesAmendmentCreate(StrictInputSchema):
     amendment_text: str = Field(..., min_length=10)
     section_title: Optional[str] = Field(None, max_length=200)
     original_text: Optional[str] = None
@@ -1242,21 +1243,21 @@ class RetentionScheduleResponse(BaseModel):
         from_attributes = True
 
 
-class RetentionScheduleUpdate(BaseModel):
+class RetentionScheduleUpdate(StrictInputSchema):
     retention_years: Optional[int] = None
     is_permanent: bool = True
     description: Optional[str] = None
     legal_authority: Optional[str] = None
 
 
-class LegalHoldCreate(BaseModel):
+class LegalHoldCreate(StrictInputSchema):
     title: str = Field(..., max_length=500)
     reason: str = Field(..., min_length=10)
     entity_type: Optional[str] = None
     entity_id: Optional[int] = None
 
 
-class LegalHoldReleaseRequest(BaseModel):
+class LegalHoldReleaseRequest(StrictInputSchema):
     reason: str = Field(..., min_length=10)
 
 
@@ -1298,7 +1299,7 @@ class ComplianceProfileResponse(BaseModel):
         from_attributes = True
 
 
-class ComplianceProfileCreate(BaseModel):
+class ComplianceProfileCreate(StrictInputSchema):
     state_code: str = Field(..., min_length=2, max_length=2)
     state_name: str = Field(..., max_length=100)
     notice_lead_hours: int = Field(..., ge=1)
@@ -1312,7 +1313,7 @@ class ComplianceProfileCreate(BaseModel):
     resolution_retention: str = "permanent"
 
 
-class ComplianceProfileUpdate(BaseModel):
+class ComplianceProfileUpdate(StrictInputSchema):
     notice_lead_hours: Optional[int] = Field(None, ge=1)
     emergency_notice_rule: Optional[str] = None
     open_meeting_law_citation: Optional[str] = None
@@ -1327,7 +1328,7 @@ class ComplianceProfileUpdate(BaseModel):
 # ============ Board COI Disclosure Schemas ============
 
 
-class COIDisclosureCreate(BaseModel):
+class COIDisclosureCreate(StrictInputSchema):
     fiscal_year: str = Field(..., max_length=10)
     disclosure_text: str = Field(..., min_length=20)
     categories: List[str] = []

@@ -206,7 +206,7 @@ class TokenWithCookie(BaseModel):
     token_type: str = "bearer"
 
 
-class TokenPayload(BaseModel):
+class TokenPayload(StrictInputSchema):
     sub: str | None = None
 
 
