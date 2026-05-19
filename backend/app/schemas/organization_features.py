@@ -102,6 +102,7 @@ class OrganizationFeaturesBase(BaseModel):
     circulation_print_slip_enabled: bool = True
     circulation_hold_trap_card_enabled: bool = True
     customer_display_enabled: bool = False
+    book_club_history_enabled: bool = False
 
     # Array configurations
     enabled_focus_modes: List[str] = Field(default_factory=list)
@@ -201,6 +202,7 @@ class OrganizationFeaturesUpdate(StrictInputSchema):
     circulation_print_slip_enabled: Optional[bool] = None
     circulation_hold_trap_card_enabled: Optional[bool] = None
     customer_display_enabled: Optional[bool] = None
+    book_club_history_enabled: Optional[bool] = None
 
     # Array configurations
     enabled_focus_modes: Optional[List[str]] = None

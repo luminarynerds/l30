@@ -139,6 +139,10 @@ class BookClubMeeting(Base):
     location = Column(String(255), nullable=True)
     notes = Column(Text, nullable=True)
 
+    # Soft-archive: hides meeting + its discussions from default views while
+    # preserving rows. Gated by the book_club_history_enabled feature flag.
+    is_archived = Column(Boolean, nullable=False, default=False, server_default="false")
+
     # Timestamps
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
@@ -147,10 +151,76 @@ class BookClubMeeting(Base):
     book_club = relationship("BookClub", back_populates="meetings")
     catalog_item = relationship("CatalogItem")
     discussion_guide = relationship("DiscussionGuide", uselist=False, back_populates="meeting")
+    discussions = relationship(
+        "BookClubDiscussion",
+        back_populates="meeting",
+        cascade="all, delete-orphan",
+    )
 
     __table_args__ = (
         Index("ix_book_club_meetings_book_club", "book_club_id"),
         Index("ix_book_club_meetings_date", "meeting_date"),
+        Index("ix_book_club_meetings_archived", "book_club_id", "is_archived"),
+    )
+
+
+class BookClubDiscussion(Base):
+    """Persistent discussion thread attached to a book club meeting.
+
+    Holds the patron-authored thread title + body. Postgres FTS
+    (``search_vector`` tsvector + GIN index + trigger) is maintained by
+    the database, matching the catalog FTS pattern. Weights: title A,
+    body B, author_display_name C.
+    """
+
+    __tablename__ = "book_club_discussions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    meeting_id = Column(
+        Integer,
+        ForeignKey("book_club_meetings.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    user_id = Column(
+        Integer,
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+
+    # Cached author display so search snippets work even after a user is
+    # deleted (user_id goes NULL). Populated at insert time from the
+    # caller's preferred name.
+    author_display_name = Column(String(255), nullable=False, default="")
+
+    title = Column(String(255), nullable=False)
+    body = Column(Text, nullable=False)
+    is_pinned = Column(Boolean, nullable=False, default=False, server_default="false")
+
+    # Timestamps
+    created_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
+    )
+
+    # Relationships
+    meeting = relationship("BookClubMeeting", back_populates="discussions")
+    author = relationship("User", foreign_keys=[user_id])
+
+    # NOTE: ``search_vector`` is a Postgres ``tsvector`` column maintained
+    # by the trigger created in the alembic migration. It is not declared
+    # here on the SQLAlchemy model so init_db.py won't try to recreate it
+    # (the trigger function would be lost). Queries reference it via raw
+    # SQL ``column('search_vector')`` selectors.
+
+    __table_args__ = (
+        Index("ix_book_club_discussions_meeting", "meeting_id"),
+        Index("ix_book_club_discussions_created_at", "created_at"),
     )
 
 

@@ -144,6 +144,7 @@ from .book_club import (
     KitCheckout,
     GroupHold,
     DiscussionStatus,
+    BookClubDiscussion,
 )
 from .emergency_operations import (
     PaperBackupSubmission,
