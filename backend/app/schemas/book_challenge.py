@@ -7,6 +7,8 @@ from typing import List
 
 from pydantic import BaseModel, Field, field_validator
 
+from app.schemas._base import StrictInputSchema
+
 from .acquisition_rationale import AcquisitionRationaleRead
 
 
@@ -25,14 +27,14 @@ class BookChallengeBase(BaseModel):
     challenger_complaint: str | None = None
 
 
-class BookChallengeCreate(BookChallengeBase):
+class BookChallengeCreate(StrictInputSchema, BookChallengeBase):
     """Schema for creating a new book challenge (staff-initiated)."""
     challenger_name: str | None = Field(None, max_length=255)
     challenger_is_patron: bool = True
     challenger_contact: str | None = Field(None, max_length=255)
 
 
-class PublicReconsiderationRequest(BaseModel):
+class PublicReconsiderationRequest(StrictInputSchema):
     """Schema for a public patron reconsideration form submission."""
     title: str = Field(..., min_length=1, max_length=500, description="Title of the material")
     author: str | None = Field(None, max_length=255, description="Author of the material")
@@ -75,7 +77,7 @@ class PublicReconsiderationResponse(BaseModel):
     expected_response_days: int = 30
 
 
-class BookChallengeUpdate(BaseModel):
+class BookChallengeUpdate(StrictInputSchema):
     """Schema for updating a book challenge."""
     status: str | None = None
     outcome: str | None = None
@@ -145,7 +147,7 @@ class BookChallengeDetailResponse(BookChallengeResponse):
 # Book Challenge Note Schemas
 # ============================================================================
 
-class BookChallengeNoteCreate(BaseModel):
+class BookChallengeNoteCreate(StrictInputSchema):
     """Schema for creating a challenge note."""
     note: str = Field(..., min_length=1)
     is_internal: bool = True
@@ -178,12 +180,12 @@ class IntellectualFreedomResourceBase(BaseModel):
     is_active: bool = True
 
 
-class IntellectualFreedomResourceCreate(IntellectualFreedomResourceBase):
+class IntellectualFreedomResourceCreate(StrictInputSchema, IntellectualFreedomResourceBase):
     """Schema for creating a resource."""
     pass
 
 
-class IntellectualFreedomResourceUpdate(BaseModel):
+class IntellectualFreedomResourceUpdate(StrictInputSchema):
     """Schema for updating a resource."""
     title: str | None = Field(None, min_length=1, max_length=255)
     description: str | None = None

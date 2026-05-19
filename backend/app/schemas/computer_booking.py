@@ -7,6 +7,8 @@ from typing import Optional, List
 
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 
 class StationResponse(BaseModel):
     """Computer station with real-time status."""
@@ -44,7 +46,7 @@ class AvailabilityResponse(BaseModel):
     slots: List[AvailabilitySlot]
 
 
-class ReservationCreateRequest(BaseModel):
+class ReservationCreateRequest(StrictInputSchema):
     computer_id: int
     start_time: datetime
     duration_minutes: int = Field(60, gt=0, le=480)
@@ -73,12 +75,12 @@ class ReservationListResponse(BaseModel):
     total: int
 
 
-class SessionStartRequest(BaseModel):
+class SessionStartRequest(StrictInputSchema):
     computer_id: int
     duration_minutes: int = Field(60, gt=0, le=480)
 
 
-class SessionExtendRequest(BaseModel):
+class SessionExtendRequest(StrictInputSchema):
     extra_minutes: int = Field(30, gt=0, le=120)
 
 
@@ -97,7 +99,7 @@ class SessionResponse(BaseModel):
         from_attributes = True
 
 
-class WaitlistJoinRequest(BaseModel):
+class WaitlistJoinRequest(StrictInputSchema):
     computer_id: int
     desired_duration_minutes: int = Field(60, gt=0, le=480)
 

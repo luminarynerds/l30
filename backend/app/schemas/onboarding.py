@@ -19,12 +19,14 @@ from typing import List, Optional
 
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 
 # ============================================================================
 # Pre-Arrival Checklist Schemas
 # ============================================================================
 
-class PreArrivalChecklistItemCreateRequest(BaseModel):
+class PreArrivalChecklistItemCreateRequest(StrictInputSchema):
     """Request to create a pre-arrival checklist item."""
 
     title: str = Field(..., min_length=1, max_length=200)
@@ -34,7 +36,7 @@ class PreArrivalChecklistItemCreateRequest(BaseModel):
     notes: Optional[str] = None
 
 
-class PreArrivalChecklistItemUpdateRequest(BaseModel):
+class PreArrivalChecklistItemUpdateRequest(StrictInputSchema):
     """Request to update a pre-arrival checklist item."""
 
     status: Optional[str] = None
@@ -65,7 +67,7 @@ class PreArrivalChecklistItemResponse(BaseModel):
 # Orientation Schedule Schemas
 # ============================================================================
 
-class OrientationScheduleCreateRequest(BaseModel):
+class OrientationScheduleCreateRequest(StrictInputSchema):
     """Request to create an orientation schedule item."""
 
     activity_title: str = Field(..., min_length=1, max_length=200)
@@ -76,7 +78,7 @@ class OrientationScheduleCreateRequest(BaseModel):
     facilitator_id: Optional[int] = None
 
 
-class OrientationScheduleUpdateRequest(BaseModel):
+class OrientationScheduleUpdateRequest(StrictInputSchema):
     """Request to update an orientation schedule item."""
 
     activity_title: Optional[str] = None
@@ -112,7 +114,7 @@ class OrientationScheduleResponse(BaseModel):
 # Training Module Schemas
 # ============================================================================
 
-class TrainingModuleCreateRequest(BaseModel):
+class TrainingModuleCreateRequest(StrictInputSchema):
     """Request to create a training module."""
 
     title: str = Field(..., min_length=1, max_length=200)
@@ -143,14 +145,14 @@ class TrainingModuleResponse(BaseModel):
     model_config = {"from_attributes": True}
 
 
-class TrainingModuleAssignmentCreateRequest(BaseModel):
+class TrainingModuleAssignmentCreateRequest(StrictInputSchema):
     """Request to assign a training module."""
 
     training_module_id: int
     due_date: date
 
 
-class TrainingModuleAssignmentUpdateRequest(BaseModel):
+class TrainingModuleAssignmentUpdateRequest(StrictInputSchema):
     """Request to update a training module assignment."""
 
     status: Optional[str] = None
@@ -186,7 +188,7 @@ class TrainingModuleAssignmentResponse(BaseModel):
 # Policy Acknowledgment Schemas
 # ============================================================================
 
-class PolicyCreateRequest(BaseModel):
+class PolicyCreateRequest(StrictInputSchema):
     """Request to create a policy."""
 
     title: str = Field(..., min_length=1, max_length=200)
@@ -215,7 +217,7 @@ class PolicyResponse(BaseModel):
     model_config = {"from_attributes": True}
 
 
-class PolicyAcknowledgmentCreateRequest(BaseModel):
+class PolicyAcknowledgmentCreateRequest(StrictInputSchema):
     """Request to acknowledge a policy."""
 
     policy_id: int
@@ -239,7 +241,7 @@ class PolicyAcknowledgmentResponse(BaseModel):
 # System Access Schemas
 # ============================================================================
 
-class SystemAccessCreateRequest(BaseModel):
+class SystemAccessCreateRequest(StrictInputSchema):
     """Request to create a system access item."""
 
     system_name: str = Field(..., min_length=1, max_length=100)
@@ -262,13 +264,13 @@ class SystemAccessResponse(BaseModel):
     model_config = {"from_attributes": True}
 
 
-class SystemAccessProvisioningCreateRequest(BaseModel):
+class SystemAccessProvisioningCreateRequest(StrictInputSchema):
     """Request to provision system access."""
 
     system_access_id: int
 
 
-class SystemAccessProvisioningUpdateRequest(BaseModel):
+class SystemAccessProvisioningUpdateRequest(StrictInputSchema):
     """Request to update system access provisioning."""
 
     status: Optional[str] = None
@@ -308,7 +310,7 @@ class SystemAccessProvisioningResponse(BaseModel):
 # Check-in Meeting Schemas
 # ============================================================================
 
-class CheckInMeetingCreateRequest(BaseModel):
+class CheckInMeetingCreateRequest(StrictInputSchema):
     """Request to create a check-in meeting."""
 
     period: str
@@ -319,7 +321,7 @@ class CheckInMeetingCreateRequest(BaseModel):
     preparation_notes: Optional[str] = None
 
 
-class CheckInMeetingUpdateRequest(BaseModel):
+class CheckInMeetingUpdateRequest(StrictInputSchema):
     """Request to update a check-in meeting."""
 
     scheduled_date: Optional[date] = None
@@ -362,7 +364,7 @@ class CheckInMeetingResponse(BaseModel):
 # Introduction Announcement Schemas
 # ============================================================================
 
-class IntroductionAnnouncementCreateRequest(BaseModel):
+class IntroductionAnnouncementCreateRequest(StrictInputSchema):
     """Request to create an introduction announcement."""
 
     title: str = Field(..., min_length=1, max_length=200)
@@ -372,7 +374,7 @@ class IntroductionAnnouncementCreateRequest(BaseModel):
     distributed_to: List[str] = Field(default=[])
 
 
-class IntroductionAnnouncementUpdateRequest(BaseModel):
+class IntroductionAnnouncementUpdateRequest(StrictInputSchema):
     """Request to update an introduction announcement."""
 
     title: Optional[str] = None
@@ -405,7 +407,7 @@ class IntroductionAnnouncementResponse(BaseModel):
 # Onboarding Feedback Schemas
 # ============================================================================
 
-class OnboardingFeedbackCreateRequest(BaseModel):
+class OnboardingFeedbackCreateRequest(StrictInputSchema):
     """Request to create onboarding feedback."""
 
     feedback_type: str
@@ -431,7 +433,7 @@ class OnboardingFeedbackResponse(BaseModel):
 # Main Staff Onboarding Schemas
 # ============================================================================
 
-class StaffOnboardingCreateRequest(BaseModel):
+class StaffOnboardingCreateRequest(StrictInputSchema):
     """Request to create a staff onboarding record."""
 
     user_id: int
@@ -444,7 +446,7 @@ class StaffOnboardingCreateRequest(BaseModel):
     probation_end_date: Optional[date] = None
 
 
-class StaffOnboardingUpdateRequest(BaseModel):
+class StaffOnboardingUpdateRequest(StrictInputSchema):
     """Request to update a staff onboarding record."""
 
     status: Optional[str] = None

@@ -6,6 +6,8 @@ from datetime import datetime
 
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 
 class OpenLibraryAuthorResponse(BaseModel):
     name: str
@@ -75,7 +77,7 @@ class OpenLibrarySearchResponse(BaseModel):
     has_previous: bool
 
 
-class OpenLibraryDownloadCreate(BaseModel):
+class OpenLibraryDownloadCreate(StrictInputSchema):
     book_id: int
     access_type: str = "read_online"
 
@@ -92,7 +94,7 @@ class OpenLibraryDownloadResponse(BaseModel):
         from_attributes = True
 
 
-class OpenLibraryFavoriteCreate(BaseModel):
+class OpenLibraryFavoriteCreate(StrictInputSchema):
     book_id: int
     notes: str | None = None
 

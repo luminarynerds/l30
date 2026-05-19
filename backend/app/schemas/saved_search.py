@@ -9,12 +9,14 @@ from typing import Any, Dict, List, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.schemas._base import StrictInputSchema
+
 
 _NAME_MIN = 1
 _NAME_MAX = 120
 
 
-class SavedSearchCreate(BaseModel):
+class SavedSearchCreate(StrictInputSchema):
     """Body for ``POST /api/v1/patrons/me/saved-searches``."""
 
     name: str = Field(..., min_length=_NAME_MIN, max_length=_NAME_MAX)
@@ -47,7 +49,7 @@ class SavedSearchCreate(BaseModel):
         return v
 
 
-class SavedSearchUpdate(BaseModel):
+class SavedSearchUpdate(StrictInputSchema):
     """PATCH body — all fields optional, only provided keys are written."""
 
     model_config = ConfigDict(extra="forbid")

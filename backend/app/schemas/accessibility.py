@@ -5,6 +5,8 @@ from typing import Optional
 
 from pydantic import BaseModel
 
+from app.schemas._base import StrictInputSchema
+
 
 class AccessibilityViolation(BaseModel):
     rule: str
@@ -33,6 +35,6 @@ class AccessibilitySummaryResponse(BaseModel):
     reviewed_at: Optional[str] = None
 
 
-class AccessibilityOverrideRequest(BaseModel):
+class AccessibilityOverrideRequest(StrictInputSchema):
     score: float
     notes: str

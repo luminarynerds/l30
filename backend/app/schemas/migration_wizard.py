@@ -6,13 +6,15 @@ from typing import Any, Optional
 from datetime import datetime
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
 
-class FieldMappingRequest(BaseModel):
+
+class FieldMappingRequest(StrictInputSchema):
     """User-provided mapping of source columns to L30 fields."""
     mapping: dict[str, str] = Field(..., description="Source column -> L30 field name mapping")
 
 
-class MigrationOptionsRequest(BaseModel):
+class MigrationOptionsRequest(StrictInputSchema):
     """Migration options: which data types to import."""
     migrate_patrons: bool = True
     migrate_catalog: bool = True

@@ -9,6 +9,8 @@ from typing import List, Optional
 
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 from ..models.publisher_data import (
     PublisherType,
     PublisherRegion,
@@ -31,7 +33,7 @@ class PublisherBase(BaseModel):
     history: Optional[str] = None
 
 
-class PublisherCreate(PublisherBase):
+class PublisherCreate(StrictInputSchema, PublisherBase):
     """Create a new publisher/imprint."""
     name_sort: Optional[str] = None
     parent_publisher_id: Optional[int] = None
@@ -48,7 +50,7 @@ class PublisherCreate(PublisherBase):
     isni: Optional[str] = None
 
 
-class PublisherUpdate(BaseModel):
+class PublisherUpdate(StrictInputSchema):
     """Update publisher fields."""
     display_name: Optional[str] = None
     description: Optional[str] = None
@@ -92,7 +94,7 @@ class PublisherWithImprintsResponse(PublisherResponse):
 # ============================================================================
 
 
-class MangaMagazineCreate(BaseModel):
+class MangaMagazineCreate(StrictInputSchema):
     """Create a manga magazine."""
     name: str = Field(..., min_length=1, max_length=500)
     english_name: Optional[str] = None
@@ -131,7 +133,7 @@ class MangaMagazineResponse(BaseModel):
 # ============================================================================
 
 
-class MangaSerializationCreate(BaseModel):
+class MangaSerializationCreate(StrictInputSchema):
     """Create manga serialization record."""
     bibframe_work_id: int
     magazine_id: int
@@ -164,7 +166,7 @@ class MangaSerializationResponse(BaseModel):
 # ============================================================================
 
 
-class PublisherSeriesCreate(BaseModel):
+class PublisherSeriesCreate(StrictInputSchema):
     """Create publisher series tracking."""
     publisher_id: int
     series_title: str = Field(..., min_length=1, max_length=500)
@@ -194,7 +196,7 @@ class PublisherSeriesResponse(BaseModel):
 # ============================================================================
 
 
-class MangaMetadataCreate(BaseModel):
+class MangaMetadataCreate(StrictInputSchema):
     """Create manga-specific metadata."""
     bibframe_work_id: int
     original_japanese_title: Optional[str] = None

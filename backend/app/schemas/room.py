@@ -7,6 +7,8 @@ from typing import Any
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
+from app.schemas._base import StrictInputSchema
+
 from ..models.room import RejectionReason
 
 
@@ -23,12 +25,12 @@ class EquipmentBase(BaseModel):
     setup_instructions: str | None = None
 
 
-class EquipmentCreate(EquipmentBase):
+class EquipmentCreate(StrictInputSchema, EquipmentBase):
     """Schema for creating equipment."""
     total_quantity: int = Field(default=1, ge=1)
 
 
-class EquipmentUpdate(BaseModel):
+class EquipmentUpdate(StrictInputSchema):
     """Schema for updating equipment."""
     name: str | None = Field(None, min_length=1, max_length=255)
     description: str | None = None
@@ -130,12 +132,12 @@ class RoomBase(BaseModel):
         return self
 
 
-class RoomCreate(RoomBase):
+class RoomCreate(StrictInputSchema, RoomBase):
     """Schema for creating a room."""
     pass
 
 
-class RoomUpdate(BaseModel):
+class RoomUpdate(StrictInputSchema):
     """Schema for updating a room."""
     name: str | None = Field(None, min_length=1, max_length=255)
     description: str | None = None
@@ -265,7 +267,7 @@ class ReservationBase(BaseModel):
         return self
 
 
-class ReservationCreate(ReservationBase):
+class ReservationCreate(StrictInputSchema, ReservationBase):
     """Schema for creating a reservation."""
     # Recurring reservation fields (optional)
     is_recurring: bool | None = False
@@ -290,7 +292,7 @@ class ReservationCreate(ReservationBase):
         return self
 
 
-class ReservationUpdate(BaseModel):
+class ReservationUpdate(StrictInputSchema):
     """Schema for updating a reservation."""
     start_time: datetime | None = None
     end_time: datetime | None = None
@@ -357,7 +359,7 @@ class ReservationCancellation(BaseModel):
     reason: str | None = Field(None, max_length=500)
 
 
-class StaffOverrideCreate(BaseModel):
+class StaffOverrideCreate(StrictInputSchema):
     """Schema for staff to create an override booking."""
     room_id: int
     start_time: datetime
@@ -507,7 +509,7 @@ class UsageReportResponse(BaseModel):
 # Waitlist Schemas
 # ============================================================================
 
-class WaitlistCreate(BaseModel):
+class WaitlistCreate(StrictInputSchema):
     """Schema for adding a patron to the waitlist."""
     room_id: int
     desired_start_time: datetime
@@ -549,14 +551,14 @@ class WaitlistListResponse(BaseModel):
 # Prep Notes Schemas
 # ============================================================================
 
-class PrepNoteCreate(BaseModel):
+class PrepNoteCreate(StrictInputSchema):
     """Schema for creating prep notes."""
     setup_instructions: str | None = None
     equipment_to_setup: list[str] | None = None
     special_requirements: str | None = None
 
 
-class PrepNoteUpdate(BaseModel):
+class PrepNoteUpdate(StrictInputSchema):
     """Schema for updating prep notes."""
     setup_instructions: str | None = None
     equipment_to_setup: list[str] | None = None

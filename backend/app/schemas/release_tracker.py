@@ -10,6 +10,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field, field_validator
 
+from app.schemas._base import StrictInputSchema
+
 # ============ Enums (mirror model enums) ============
 
 
@@ -50,11 +52,11 @@ class AuthorBase(BaseModel):
     image_url: str | None = None
 
 
-class AuthorCreate(AuthorBase):
+class AuthorCreate(StrictInputSchema, AuthorBase):
     pass
 
 
-class AuthorUpdate(BaseModel):
+class AuthorUpdate(StrictInputSchema):
     name: str | None = None
     bio: str | None = None
     image_url: str | None = None
@@ -101,14 +103,14 @@ class BookBase(BaseModel):
     cover_url: str | None = None
 
 
-class BookCreate(BookBase):
+class BookCreate(StrictInputSchema, BookBase):
     author_id: UUID
     google_books_id: str | None = None
     open_library_key: str | None = None
     raw_categories: list[str] = []
 
 
-class BookUpdate(BaseModel):
+class BookUpdate(StrictInputSchema):
     title: str | None = None
     release_date: date | None = None
     is_date_exact: bool | None = None
@@ -162,14 +164,14 @@ class ExternalBookResult(BaseModel):
 # ============ Follow Schemas ============
 
 
-class FollowCreate(BaseModel):
+class FollowCreate(StrictInputSchema):
     author_id: UUID
     profile_type: str = "parent"
     notify_on_release: bool = True
     notify_days_before: int = 7
 
 
-class FollowUpdate(BaseModel):
+class FollowUpdate(StrictInputSchema):
     profile_type: str | None = None
     notify_on_release: bool | None = None
     notify_days_before: int | None = None
@@ -225,7 +227,7 @@ class LibrarianReleasesResponse(BaseModel):
     per_page: int
 
 
-class CreatePOFromReleasesRequest(BaseModel):
+class CreatePOFromReleasesRequest(StrictInputSchema):
     """Request to create PO from tracked releases"""
 
     tracker_book_ids: list[UUID]
@@ -244,11 +246,11 @@ class CreatePOFromReleasesResponse(BaseModel):
 # ============ Ingestion Schemas ============
 
 
-class RefreshAuthorRequest(BaseModel):
+class RefreshAuthorRequest(StrictInputSchema):
     force: bool = False  # Force refresh even if recently scanned
 
 
-class RefreshAllRequest(BaseModel):
+class RefreshAllRequest(StrictInputSchema):
     authors_only: bool = False  # Only refresh author metadata, not books
     force: bool = False
 

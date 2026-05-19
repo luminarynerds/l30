@@ -5,10 +5,12 @@
 from datetime import date
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 
 # ==================== Quick Links ====================
 
-class QuickLinkCreate(BaseModel):
+class QuickLinkCreate(StrictInputSchema):
     label: str = Field(max_length=100)
     icon: str = Field(max_length=50, default="link")
     url: str = Field(max_length=255)
@@ -16,7 +18,7 @@ class QuickLinkCreate(BaseModel):
     is_active: bool = True
 
 
-class QuickLinkUpdate(BaseModel):
+class QuickLinkUpdate(StrictInputSchema):
     label: str | None = Field(None, max_length=100)
     icon: str | None = Field(None, max_length=50)
     url: str | None = Field(None, max_length=255)
@@ -40,13 +42,13 @@ class ReorderItem(BaseModel):
     sort_order: int
 
 
-class ReorderRequest(BaseModel):
+class ReorderRequest(StrictInputSchema):
     items: list[ReorderItem]
 
 
 # ==================== Library Hours ====================
 
-class DayHoursUpdate(BaseModel):
+class DayHoursUpdate(StrictInputSchema):
     day_of_week: int = Field(ge=0, le=6)
     open_time: str | None = None
     close_time: str | None = None
@@ -54,7 +56,7 @@ class DayHoursUpdate(BaseModel):
     label: str | None = None
 
 
-class WeeklyHoursUpdate(BaseModel):
+class WeeklyHoursUpdate(StrictInputSchema):
     days: list[DayHoursUpdate] = Field(min_length=7, max_length=7)
 
 
@@ -69,7 +71,7 @@ class DayHoursResponse(BaseModel):
     model_config = {"from_attributes": True}
 
 
-class HoursOverrideCreate(BaseModel):
+class HoursOverrideCreate(StrictInputSchema):
     date: date
     open_time: str | None = None
     close_time: str | None = None
@@ -77,7 +79,7 @@ class HoursOverrideCreate(BaseModel):
     reason: str | None = Field(None, max_length=200)
 
 
-class HoursOverrideUpdate(BaseModel):
+class HoursOverrideUpdate(StrictInputSchema):
     open_time: str | None = None
     close_time: str | None = None
     is_closed: bool | None = None

@@ -7,6 +7,8 @@ from typing import Optional
 
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 from ..models.cash_drawer import (
     DrawerMode, CashSessionStatus, TransactionCategory, TransactionDirection,
 )
@@ -14,14 +16,14 @@ from ..models.cash_drawer import (
 
 # --- Drawer ---
 
-class CashDrawerCreate(BaseModel):
+class CashDrawerCreate(StrictInputSchema):
     name: str = Field(..., min_length=1, max_length=100)
     default_float: Decimal = Field(default=Decimal("100.00"), ge=0)
     mode: DrawerMode = DrawerMode.day_based
     discrepancy_threshold: Decimal = Field(default=Decimal("5.00"), ge=0)
 
 
-class CashDrawerUpdate(BaseModel):
+class CashDrawerUpdate(StrictInputSchema):
     name: str | None = Field(None, min_length=1, max_length=100)
     default_float: Decimal | None = Field(None, ge=0)
     mode: DrawerMode | None = None
@@ -43,17 +45,17 @@ class CashDrawerResponse(BaseModel):
 
 # --- Session ---
 
-class OpenSessionRequest(BaseModel):
+class OpenSessionRequest(StrictInputSchema):
     opening_float: Decimal = Field(..., ge=0)
 
 
-class CloseSessionRequest(BaseModel):
+class CloseSessionRequest(StrictInputSchema):
     counted_total: Decimal = Field(..., ge=0)
     denomination_breakdown: dict[str, int] | None = None
     notes: str | None = Field(None, max_length=2000)
 
 
-class ApproveSessionRequest(BaseModel):
+class ApproveSessionRequest(StrictInputSchema):
     notes: str | None = Field(None, max_length=2000)
 
 
@@ -90,7 +92,7 @@ class CashDrawerSessionResponse(BaseModel):
 
 # --- Transaction ---
 
-class CreateTransactionRequest(BaseModel):
+class CreateTransactionRequest(StrictInputSchema):
     direction: TransactionDirection
     category: TransactionCategory
     amount: Decimal = Field(..., gt=0)

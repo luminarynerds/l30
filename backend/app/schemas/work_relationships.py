@@ -10,10 +10,12 @@ from enum import Enum
 
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 from ..models.work_relationships import RelationshipType, RelationshipDirection
 
 
-class WorkRelationshipCreate(BaseModel):
+class WorkRelationshipCreate(StrictInputSchema):
     """Schema for creating a work relationship."""
     source_work_id: int = Field(..., description="Source work ID")
     target_work_id: int = Field(..., description="Target work ID")
@@ -36,7 +38,7 @@ class WorkRelationshipCreate(BaseModel):
     authority_uri: Optional[str] = Field(None, description="URI in authority source")
 
 
-class WorkRelationshipUpdate(BaseModel):
+class WorkRelationshipUpdate(StrictInputSchema):
     """Schema for updating a work relationship."""
     title: Optional[str] = None
     description: Optional[str] = None
@@ -75,7 +77,7 @@ class WorkRelationshipResponse(BaseModel):
         from_attributes = True
 
 
-class FormatSuggestionCreate(BaseModel):
+class FormatSuggestionCreate(StrictInputSchema):
     """Schema for creating a format suggestion."""
     source_work_id: int = Field(..., description="Source work ID")
     target_work_id: int = Field(..., description="Target work ID")

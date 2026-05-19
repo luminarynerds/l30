@@ -13,6 +13,8 @@ from typing import Any, Dict, List, Optional
 
 from pydantic import BaseModel, Field, field_validator
 
+from app.schemas._base import StrictInputSchema
+
 
 # ============================================================================
 # Enums
@@ -123,7 +125,7 @@ class CirculationStatisticsBase(BaseModel):
     notes: Optional[str] = None
 
 
-class CirculationStatisticsCreate(CirculationStatisticsBase):
+class CirculationStatisticsCreate(StrictInputSchema, CirculationStatisticsBase):
     """Schema for creating circulation statistics."""
     pass
 
@@ -180,7 +182,7 @@ class CollectionStatisticsBase(BaseModel):
     notes: Optional[str] = None
 
 
-class CollectionStatisticsCreate(CollectionStatisticsBase):
+class CollectionStatisticsCreate(StrictInputSchema, CollectionStatisticsBase):
     """Schema for creating collection statistics."""
     pass
 
@@ -234,7 +236,7 @@ class PatronStatisticsBase(BaseModel):
     notes: Optional[str] = None
 
 
-class PatronStatisticsCreate(PatronStatisticsBase):
+class PatronStatisticsCreate(StrictInputSchema, PatronStatisticsBase):
     """Schema for creating patron statistics."""
     pass
 
@@ -293,7 +295,7 @@ class ProgramStatisticsBase(BaseModel):
     notes: Optional[str] = None
 
 
-class ProgramStatisticsCreate(ProgramStatisticsBase):
+class ProgramStatisticsCreate(StrictInputSchema, ProgramStatisticsBase):
     """Schema for creating program statistics."""
     pass
 
@@ -345,7 +347,7 @@ class ComputerUsageStatisticsBase(BaseModel):
     notes: Optional[str] = None
 
 
-class ComputerUsageStatisticsCreate(ComputerUsageStatisticsBase):
+class ComputerUsageStatisticsCreate(StrictInputSchema, ComputerUsageStatisticsBase):
     """Schema for creating computer usage statistics."""
     pass
 
@@ -387,7 +389,7 @@ class ReferenceQuestionBase(BaseModel):
     notes: Optional[str] = None
 
 
-class ReferenceQuestionCreate(ReferenceQuestionBase):
+class ReferenceQuestionCreate(StrictInputSchema, ReferenceQuestionBase):
     """Schema for creating a reference question."""
     asked_at: Optional[datetime] = None  # Defaults to now
 
@@ -419,7 +421,7 @@ class ReferenceStatisticsBase(BaseModel):
     notes: Optional[str] = None
 
 
-class ReferenceStatisticsCreate(ReferenceStatisticsBase):
+class ReferenceStatisticsCreate(StrictInputSchema, ReferenceStatisticsBase):
     """Schema for creating reference statistics."""
     pass
 
@@ -459,12 +461,12 @@ class VisitCountBase(BaseModel):
     special_circumstances: Optional[str] = None
 
 
-class VisitCountCreate(VisitCountBase):
+class VisitCountCreate(StrictInputSchema, VisitCountBase):
     """Schema for creating a visit count."""
     pass
 
 
-class VisitCountUpdate(BaseModel):
+class VisitCountUpdate(StrictInputSchema):
     """Schema for updating a visit count."""
     door_count: Optional[int] = Field(None, ge=0)
     count_source: Optional[CountSource] = None
@@ -502,7 +504,7 @@ class VisitStatisticsBase(BaseModel):
     notes: Optional[str] = None
 
 
-class VisitStatisticsCreate(VisitStatisticsBase):
+class VisitStatisticsCreate(StrictInputSchema, VisitStatisticsBase):
     """Schema for creating visit statistics."""
     pass
 
@@ -546,12 +548,12 @@ class PeerLibraryBase(BaseModel):
     notes: Optional[str] = None
 
 
-class PeerLibraryCreate(PeerLibraryBase):
+class PeerLibraryCreate(StrictInputSchema, PeerLibraryBase):
     """Schema for creating a peer library."""
     pass
 
 
-class PeerLibraryUpdate(BaseModel):
+class PeerLibraryUpdate(StrictInputSchema):
     """Schema for updating a peer library."""
     library_name: Optional[str] = Field(None, min_length=1, max_length=200)
     library_id: Optional[str] = Field(None, max_length=50)
@@ -604,7 +606,7 @@ class PeerComparisonDataBase(BaseModel):
     notes: Optional[str] = None
 
 
-class PeerComparisonDataCreate(PeerComparisonDataBase):
+class PeerComparisonDataCreate(StrictInputSchema, PeerComparisonDataBase):
     """Schema for creating peer comparison data."""
     peer_library_id: int
 
@@ -660,7 +662,7 @@ class StatisticalReportBase(BaseModel):
     notes: Optional[str] = None
 
 
-class StatisticalReportCreate(StatisticalReportBase):
+class StatisticalReportCreate(StrictInputSchema, StatisticalReportBase):
     """Schema for creating a statistical report."""
     file_format: ExportFormat = ExportFormat.PDF
 
@@ -707,12 +709,12 @@ class UsageStatisticsSettingsBase(BaseModel):
     state_library_id: Optional[str] = Field(None, max_length=50)
 
 
-class UsageStatisticsSettingsCreate(UsageStatisticsSettingsBase):
+class UsageStatisticsSettingsCreate(StrictInputSchema, UsageStatisticsSettingsBase):
     """Schema for creating settings."""
     pass
 
 
-class UsageStatisticsSettingsUpdate(BaseModel):
+class UsageStatisticsSettingsUpdate(StrictInputSchema):
     """Schema for updating settings."""
     auto_generate_daily: Optional[bool] = None
     auto_generate_weekly: Optional[bool] = None
@@ -857,7 +859,7 @@ class IMLSSurveyData(BaseModel):
 # ============================================================================
 
 
-class StatisticsExportRequest(BaseModel):
+class StatisticsExportRequest(StrictInputSchema):
     """Request to export statistics."""
     statistics_types: List[str] = Field(
         ...,
@@ -873,7 +875,7 @@ class StatisticsExportRequest(BaseModel):
     include_peer_comparison: bool = False
 
 
-class PeerDataImportRequest(BaseModel):
+class PeerDataImportRequest(StrictInputSchema):
     """Request to import peer comparison data."""
     file_format: str = Field(..., pattern="^(csv|xlsx)$")
     data_year: int = Field(..., ge=2000, le=2100)

@@ -10,6 +10,8 @@ from enum import Enum
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
+from app.schemas._base import StrictInputSchema
+
 from ..models.makerspace import (
     ResourceType, ResourceStatus, MakerspaceReservationStatus, JobStatus, JobPriority,
     CertificationStatus, MakerspaceIncidentSeverity, MaintenanceType, MaintenanceStatus,
@@ -75,11 +77,11 @@ class MakerspaceResourceBase(BaseModel):
         return v
 
 
-class MakerspaceResourceCreate(MakerspaceResourceBase):
+class MakerspaceResourceCreate(StrictInputSchema, MakerspaceResourceBase):
     pass
 
 
-class MakerspaceResourceUpdate(BaseModel):
+class MakerspaceResourceUpdate(StrictInputSchema):
     name: str | None = Field(None, min_length=1, max_length=200)
     description: str | None = None
     resource_type: ResourceType | None = None
@@ -159,11 +161,11 @@ class CertificationTypeBase(BaseModel):
     safety_video_url: str | None = Field(None, max_length=500)
 
 
-class CertificationTypeCreate(CertificationTypeBase):
+class CertificationTypeCreate(StrictInputSchema, CertificationTypeBase):
     pass
 
 
-class CertificationTypeUpdate(BaseModel):
+class CertificationTypeUpdate(StrictInputSchema):
     name: str | None = Field(None, min_length=1, max_length=200)
     description: str | None = None
     training_duration_hours: Decimal | None = Field(None, ge=0)
@@ -198,11 +200,11 @@ class CertificationBase(BaseModel):
     notes: str | None = None
 
 
-class CertificationCreate(CertificationBase):
+class CertificationCreate(StrictInputSchema, CertificationBase):
     user_id: int
 
 
-class CertificationUpdate(BaseModel):
+class CertificationUpdate(StrictInputSchema):
     status: CertificationStatus | None = None
     notes: str | None = None
     suspended_reason: str | None = None
@@ -271,11 +273,11 @@ class ReservationBase(BaseModel):
         return self
 
 
-class ReservationCreate(ReservationBase):
+class ReservationCreate(StrictInputSchema, ReservationBase):
     pass
 
 
-class ReservationUpdate(BaseModel):
+class ReservationUpdate(StrictInputSchema):
     start_time: datetime | None = None
     end_time: datetime | None = None
     project_name: str | None = None
@@ -365,11 +367,11 @@ class JobBase(BaseModel):
     notes: str | None = None
 
 
-class JobCreate(JobBase):
+class JobCreate(StrictInputSchema, JobBase):
     pass
 
 
-class JobUpdate(BaseModel):
+class JobUpdate(StrictInputSchema):
     project_name: str | None = Field(None, min_length=1, max_length=200)
     project_description: str | None = None
     material_type: str | None = None
@@ -448,7 +450,7 @@ class JobReview(BaseModel):
     priority: JobPriority | None = None
 
 
-class JobStatusUpdate(BaseModel):
+class JobStatusUpdate(StrictInputSchema):
     status: JobStatus
     notes: str | None = None
     failure_reason: str | None = None
@@ -477,7 +479,7 @@ class PaymentBase(BaseModel):
     notes: str | None = None
 
 
-class PaymentCreate(PaymentBase):
+class PaymentCreate(StrictInputSchema, PaymentBase):
     user_id: int
     reservation_id: int | None = None
     job_id: int | None = None
@@ -534,11 +536,11 @@ class ConsumableBase(BaseModel):
     compatible_resources: str | None = None
 
 
-class ConsumableCreate(ConsumableBase):
+class ConsumableCreate(StrictInputSchema, ConsumableBase):
     pass
 
 
-class ConsumableUpdate(BaseModel):
+class ConsumableUpdate(StrictInputSchema):
     name: str | None = Field(None, min_length=1, max_length=200)
     description: str | None = None
     sku: str | None = None
@@ -574,7 +576,7 @@ class ConsumableStockAdjustment(BaseModel):
     reason: str = Field(..., max_length=500)
 
 
-class ConsumableUsageCreate(BaseModel):
+class ConsumableUsageCreate(StrictInputSchema):
     consumable_id: int
     quantity_used: Decimal = Field(..., gt=0)
 
@@ -624,11 +626,11 @@ class SafetyIncidentBase(BaseModel):
         return ensure_timezone_aware(v)
 
 
-class SafetyIncidentCreate(SafetyIncidentBase):
+class SafetyIncidentCreate(StrictInputSchema, SafetyIncidentBase):
     involved_user_id: int | None = None
 
 
-class SafetyIncidentUpdate(BaseModel):
+class SafetyIncidentUpdate(StrictInputSchema):
     severity: MakerspaceIncidentSeverity | None = None
     title: str | None = Field(None, max_length=300)
     description: str | None = None
@@ -709,11 +711,11 @@ class MaintenanceBase(BaseModel):
     checklist: str | None = None
 
 
-class MaintenanceCreate(MaintenanceBase):
+class MaintenanceCreate(StrictInputSchema, MaintenanceBase):
     pass
 
 
-class MaintenanceUpdate(BaseModel):
+class MaintenanceUpdate(StrictInputSchema):
     maintenance_type: MaintenanceType | None = None
     scheduled_date: date | None = None
     title: str | None = Field(None, max_length=300)
@@ -838,7 +840,7 @@ class CostEstimate(BaseModel):
     breakdown: list[dict]
 
 
-class CostCalculationRequest(BaseModel):
+class CostCalculationRequest(StrictInputSchema):
     resource_id: int
     duration_hours: Decimal = Field(..., gt=0)
     consumables: list[ConsumableUsageCreate] | None = None
@@ -1058,7 +1060,7 @@ class WaitlistBase(BaseModel):
     notes: str | None = None
 
 
-class WaitlistCreate(WaitlistBase):
+class WaitlistCreate(StrictInputSchema, WaitlistBase):
     pass
 
 
@@ -1177,11 +1179,11 @@ class WorkshopBase(BaseModel):
         return self
 
 
-class WorkshopCreate(WorkshopBase):
+class WorkshopCreate(StrictInputSchema, WorkshopBase):
     pass
 
 
-class WorkshopUpdate(BaseModel):
+class WorkshopUpdate(StrictInputSchema):
     title: str | None = Field(None, max_length=300)
     description: str | None = None
     short_description: str | None = None
@@ -1307,7 +1309,7 @@ class WorkshopWithDetails(WorkshopResponse):
 # Workshop Registration Schemas
 # =============================================================================
 
-class WorkshopRegistrationCreate(BaseModel):
+class WorkshopRegistrationCreate(StrictInputSchema):
     workshop_id: int
     contact_email: str | None = Field(None, max_length=255)
     contact_phone: str | None = Field(None, max_length=20)

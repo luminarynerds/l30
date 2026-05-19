@@ -10,6 +10,8 @@ from typing import Optional
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.schemas._base import StrictInputSchema
+
 from app.models.equipment import (
     AgreementStatus,
     EquipmentCondition,
@@ -58,12 +60,12 @@ class EquipmentBase(BaseModel):
     is_high_demand: bool = False
 
 
-class EquipmentCreate(EquipmentBase):
+class EquipmentCreate(StrictInputSchema, EquipmentBase):
     """Schema for creating equipment."""
     pass
 
 
-class EquipmentUpdate(BaseModel):
+class EquipmentUpdate(StrictInputSchema):
     """Schema for updating equipment."""
     name: Optional[str] = Field(None, min_length=1, max_length=255)
     description: Optional[str] = None
@@ -144,7 +146,7 @@ class EquipmentBriefResponse(BaseModel):
 # ============================================================================
 
 
-class EquipmentCheckoutCreate(BaseModel):
+class EquipmentCheckoutCreate(StrictInputSchema):
     """Schema for creating equipment checkout."""
     equipment_id: int
     patron_id: Optional[int] = None  # For staff checking out for a patron
@@ -233,7 +235,7 @@ class EquipmentCheckoutListResponse(BaseModel):
 # ============================================================================
 
 
-class AgreementCreate(BaseModel):
+class AgreementCreate(StrictInputSchema):
     """Schema for creating equipment agreement."""
     patron_id: Optional[int] = None  # For staff creating for patron
     equipment_types_covered: Optional[list[EquipmentType]] = None
@@ -299,7 +301,7 @@ class AgreementStatusResponse(BaseModel):
 # ============================================================================
 
 
-class MaintenanceCreate(BaseModel):
+class MaintenanceCreate(StrictInputSchema):
     """Schema for creating maintenance record."""
     equipment_id: int
     maintenance_type: EquipmentMaintenanceType
@@ -307,7 +309,7 @@ class MaintenanceCreate(BaseModel):
     scheduled_date: Optional[date] = None
 
 
-class MaintenanceUpdate(BaseModel):
+class MaintenanceUpdate(StrictInputSchema):
     """Schema for updating maintenance record."""
     maintenance_type: Optional[EquipmentMaintenanceType] = None
     status: Optional[EquipmentMaintenanceStatus] = None
@@ -388,7 +390,7 @@ class MaintenanceListResponse(BaseModel):
 # ============================================================================
 
 
-class ReservationCreate(BaseModel):
+class ReservationCreate(StrictInputSchema):
     """Schema for creating equipment reservation."""
     equipment_id: int
     start_date: date
@@ -405,7 +407,7 @@ class ReservationCreate(BaseModel):
         return v
 
 
-class ReservationUpdate(BaseModel):
+class ReservationUpdate(StrictInputSchema):
     """Schema for updating reservation."""
     start_date: Optional[date] = None
     end_date: Optional[date] = None
@@ -628,7 +630,7 @@ class PatronEquipmentListResponse(BaseModel):
     total: int
 
 
-class PatronCheckoutRequest(BaseModel):
+class PatronCheckoutRequest(StrictInputSchema):
     """Patron request to check out equipment."""
     model_config = ConfigDict(from_attributes=True)
 

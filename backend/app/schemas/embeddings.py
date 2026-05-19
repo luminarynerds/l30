@@ -17,6 +17,8 @@ from typing import Any, Optional
 
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 
 # ==================== Semantic Search ====================
 
@@ -189,7 +191,7 @@ class EmbeddingStats(BaseModel):
     last_embedding_generated_at: Optional[datetime] = None
 
 
-class EmbeddingRequest(BaseModel):
+class EmbeddingRequest(StrictInputSchema):
     """Request to generate embeddings."""
     entity_types: list[str] = Field(...)
     batch_size: int = Field(default=100, ge=1, le=1000)

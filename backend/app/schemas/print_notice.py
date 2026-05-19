@@ -12,6 +12,8 @@ from typing import Optional
 
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 from ..models.print_notice import (
     PrintNoticeBatchStatus, PrintNoticeStatus, PrintNoticeType
 )
@@ -32,7 +34,7 @@ class AddressBase(BaseModel):
     country: str = Field(default="USA", max_length=50)
 
 
-class AddressValidationRequest(AddressBase):
+class AddressValidationRequest(StrictInputSchema, AddressBase):
     """Request to validate an address"""
     pass
 
@@ -45,7 +47,7 @@ class AddressValidationResponse(BaseModel):
     normalized_address: Optional[AddressBase] = None
 
 
-class PatronAddressUpdate(AddressBase):
+class PatronAddressUpdate(StrictInputSchema, AddressBase):
     """Update patron's mailing address"""
     notice_preference: Optional[NoticePreference] = None
 
@@ -63,7 +65,7 @@ class PrintNoticeBase(BaseModel):
     scheduled_for: Optional[datetime] = None
 
 
-class PrintNoticeCreate(BaseModel):
+class PrintNoticeCreate(StrictInputSchema):
     """Create a new print notice"""
     patron_id: int
     notice_type: PrintNoticeType
@@ -76,25 +78,25 @@ class PrintNoticeCreate(BaseModel):
     scheduled_for: Optional[datetime] = None
 
 
-class PrintNoticeOverdueCreate(BaseModel):
+class PrintNoticeOverdueCreate(StrictInputSchema):
     """Create an overdue notice"""
     patron_id: int
     checkout_ids: list[int] = Field(..., min_length=1)
 
 
-class PrintNoticeFineCreate(BaseModel):
+class PrintNoticeFineCreate(StrictInputSchema):
     """Create a fine notice"""
     patron_id: int
     fine_ids: list[int] = Field(..., min_length=1)
 
 
-class PrintNoticeHoldReadyCreate(BaseModel):
+class PrintNoticeHoldReadyCreate(StrictInputSchema):
     """Create a hold ready notice"""
     patron_id: int
     hold_id: int
 
 
-class PrintNoticeAccountExpiringCreate(BaseModel):
+class PrintNoticeAccountExpiringCreate(StrictInputSchema):
     """Create an account expiring notice"""
     patron_id: int
     expiration_date: datetime
@@ -151,7 +153,7 @@ class PrintNoticeListResponse(BaseModel):
 # Print Notice Batch Schemas
 # ============================================================================
 
-class PrintNoticeBatchCreate(BaseModel):
+class PrintNoticeBatchCreate(StrictInputSchema):
     """Create a new batch"""
     name: Optional[str] = Field(None, max_length=200)
     notice_types: Optional[list[PrintNoticeType]] = None
@@ -221,13 +223,13 @@ class BatchPDFGenerationResult(BaseModel):
 # Returned Mail Schemas
 # ============================================================================
 
-class ReturnedMailRequest(BaseModel):
+class ReturnedMailRequest(StrictInputSchema):
     """Mark a notice as returned mail"""
     return_reason: str = Field(..., max_length=255)
     update_patron_address: bool = True
 
 
-class ReturnedMailBulkRequest(BaseModel):
+class ReturnedMailBulkRequest(StrictInputSchema):
     """Mark multiple notices as returned mail"""
     notice_ids: list[int] = Field(..., min_length=1)
     return_reason: str = Field(..., max_length=255)
@@ -238,7 +240,7 @@ class ReturnedMailBulkRequest(BaseModel):
 # Cost Configuration Schemas
 # ============================================================================
 
-class CostConfigUpdate(BaseModel):
+class CostConfigUpdate(StrictInputSchema):
     """Update cost configuration"""
     cost_per_page: Optional[Decimal] = Field(None, ge=0)
     first_class_letter: Optional[Decimal] = Field(None, ge=0)
@@ -305,7 +307,7 @@ class PrintNoticeHistoryListResponse(BaseModel):
 # Cost Summary Schemas
 # ============================================================================
 
-class CostSummaryRequest(BaseModel):
+class CostSummaryRequest(StrictInputSchema):
     """Request for cost summary"""
     start_date: Optional[datetime] = None
     end_date: Optional[datetime] = None
@@ -325,7 +327,7 @@ class CostSummaryResponse(BaseModel):
 # Patron Notice Preference Schemas
 # ============================================================================
 
-class PatronNoticePreferenceUpdate(BaseModel):
+class PatronNoticePreferenceUpdate(StrictInputSchema):
     """Update patron's notice preference"""
     notice_preference: NoticePreference
     address_line1: Optional[str] = Field(None, max_length=100)
@@ -335,7 +337,7 @@ class PatronNoticePreferenceUpdate(BaseModel):
     zip_code: Optional[str] = Field(None, max_length=10)
 
 
-class PatronAddressStatusUpdate(BaseModel):
+class PatronAddressStatusUpdate(StrictInputSchema):
     """Update patron's address status"""
     address_status: AddressStatus
     notes: Optional[str] = None

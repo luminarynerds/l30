@@ -7,6 +7,8 @@ from typing import List, Optional
 
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 # ===== PathCourse Schemas =====
 
 
@@ -20,13 +22,13 @@ class PathCourseBase(BaseModel):
     description: Optional[str] = None
 
 
-class PathCourseCreate(PathCourseBase):
+class PathCourseCreate(StrictInputSchema, PathCourseBase):
     """Schema for adding a course to a path."""
 
     pass
 
 
-class PathCourseUpdate(BaseModel):
+class PathCourseUpdate(StrictInputSchema):
     """Schema for updating a course in a path."""
 
     sort_order: Optional[int] = None
@@ -73,13 +75,13 @@ class LearningPathBase(BaseModel):
     enforce_prerequisites: bool = True
 
 
-class LearningPathCreate(LearningPathBase):
+class LearningPathCreate(StrictInputSchema, LearningPathBase):
     """Schema for creating a new learning path."""
 
     courses: List[PathCourseCreate] = Field(default_factory=list)
 
 
-class LearningPathUpdate(BaseModel):
+class LearningPathUpdate(StrictInputSchema):
     """Schema for updating a learning path."""
 
     title: Optional[str] = Field(None, min_length=1, max_length=200)
@@ -125,7 +127,7 @@ class PathEnrollmentBase(BaseModel):
     learning_path_id: int
 
 
-class PathEnrollmentCreate(PathEnrollmentBase):
+class PathEnrollmentCreate(StrictInputSchema, PathEnrollmentBase):
     """Schema for enrolling in a path."""
 
     pass
@@ -162,13 +164,13 @@ class PathEnrollmentDetail(PathEnrollmentResponse):
 # ===== Bulk Operations =====
 
 
-class BulkAddCoursesRequest(BaseModel):
+class BulkAddCoursesRequest(StrictInputSchema):
     """Schema for adding multiple courses to a path."""
 
     courses: List[PathCourseCreate]
 
 
-class PathProgressUpdate(BaseModel):
+class PathProgressUpdate(StrictInputSchema):
     """Schema for updating enrollment progress."""
 
     course_id: int

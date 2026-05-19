@@ -14,10 +14,12 @@ from typing import List, Optional
 
 from pydantic import BaseModel, Field, field_validator
 
+from app.schemas._base import StrictInputSchema
+
 from ..models.reading import ReadingLogFormat, ReadingLogStatus, ReadingProgramType
 
 
-class ReadingLogCreate(BaseModel):
+class ReadingLogCreate(StrictInputSchema):
     """Schema for submitting a new reading log."""
 
     minutes: int = Field(..., ge=5, le=120, description="Reading minutes (5-120)")
@@ -69,7 +71,7 @@ class ReadingBalanceResponse(BaseModel):
 # ============================================================================
 
 
-class ReadingProgramCreate(BaseModel):
+class ReadingProgramCreate(StrictInputSchema):
     """Schema for creating a reading program."""
 
     name: str = Field(..., min_length=1, max_length=200)
@@ -134,7 +136,7 @@ class ReadingProgramResponse(BaseModel):
         from_attributes = True
 
 
-class ReadingRegistrationCreate(BaseModel):
+class ReadingRegistrationCreate(StrictInputSchema):
     """Schema for registering in a reading program."""
 
     program_id: int
@@ -160,7 +162,7 @@ class ReadingRegistrationResponse(BaseModel):
         from_attributes = True
 
 
-class ReadingLogEntryCreate(BaseModel):
+class ReadingLogEntryCreate(StrictInputSchema):
     """Schema for creating a reading log entry."""
 
     registration_id: int
@@ -309,7 +311,7 @@ class LogEntryWithAchievementsResponse(BaseModel):
 # ============================================================================
 
 
-class SharedReadingListItemCreate(BaseModel):
+class SharedReadingListItemCreate(StrictInputSchema):
     """Schema for adding item to shared reading list."""
 
     isbn: Optional[str] = None
@@ -343,7 +345,7 @@ class SharedReadingListItemResponse(BaseModel):
         from_attributes = True
 
 
-class SharedReadingListCreate(BaseModel):
+class SharedReadingListCreate(StrictInputSchema):
     """Schema for creating a shared reading list."""
 
     name: str = Field(..., min_length=1, max_length=300)
@@ -387,7 +389,7 @@ class SharedReadingListResponse(BaseModel):
         from_attributes = True
 
 
-class SchoolBadgeCreate(BaseModel):
+class SchoolBadgeCreate(StrictInputSchema):
     """Schema for creating a school-specific badge."""
 
     badge_name: str = Field(..., min_length=1, max_length=200)
@@ -431,7 +433,7 @@ class SchoolBadgeEarnedResponse(BaseModel):
 # ============================================================================
 
 
-class FamilyChallengeRegistrationCreate(BaseModel):
+class FamilyChallengeRegistrationCreate(StrictInputSchema):
     """Schema for registering a family in a reading challenge.
 
     Two shapes are accepted for back-compat:
@@ -475,7 +477,7 @@ class FamilyChallengeRegistrationResponse(BaseModel):
         from_attributes = True
 
 
-class FamilyReadingChallengeCreate(BaseModel):
+class FamilyReadingChallengeCreate(StrictInputSchema):
     """Schema for creating family reading challenge."""
 
     program_id: int
@@ -510,7 +512,7 @@ class FamilyReadingChallengeResponse(BaseModel):
         from_attributes = True
 
 
-class TakeHomeReadingBundleCreate(BaseModel):
+class TakeHomeReadingBundleCreate(StrictInputSchema):
     """Schema for creating take-home reading bundle."""
 
     partner_id: int
@@ -554,7 +556,7 @@ class TakeHomeReadingBundleResponse(BaseModel):
 # ============================================================================
 
 
-class TeacherTrainingModuleCreate(BaseModel):
+class TeacherTrainingModuleCreate(StrictInputSchema):
     """Schema for creating training module."""
 
     partner_id: int
@@ -599,7 +601,7 @@ class TrainingCompletionResponse(BaseModel):
         from_attributes = True
 
 
-class ReadingAmbassadorCertificationCreate(BaseModel):
+class ReadingAmbassadorCertificationCreate(StrictInputSchema):
     """Schema for creating ambassador certification."""
 
     user_id: int
@@ -626,7 +628,7 @@ class ReadingAmbassadorCertificationResponse(BaseModel):
         from_attributes = True
 
 
-class ReadingAmbassadorCertificationUpdate(BaseModel):
+class ReadingAmbassadorCertificationUpdate(StrictInputSchema):
     """Schema for updating ambassador certification."""
     certification_level: Optional[str] = Field(None, pattern="^(bronze|silver|gold|platinum)$")
     certification_name: Optional[str] = None
@@ -656,7 +658,7 @@ class ReadingAmbassadorCertificationListResponse(BaseModel):
     certifications: List[ReadingAmbassadorCertificationListItem]
 
 
-class LibrarianConsultationSlotCreate(BaseModel):
+class LibrarianConsultationSlotCreate(StrictInputSchema):
     """Schema for creating consultation slot."""
 
     partner_id: int
@@ -693,7 +695,7 @@ class LibrarianConsultationSlotResponse(BaseModel):
         from_attributes = True
 
 
-class EventReadingProgramCreditCreate(BaseModel):
+class EventReadingProgramCreditCreate(StrictInputSchema):
     """Staff payload to grant a reading-program credit for an event."""
 
     program_id: int = Field(..., gt=0)
@@ -738,7 +740,7 @@ class _CamelModel(BaseModel):
     }
 
 
-class LibraryVisitRequestCreate(_CamelModel):
+class LibraryVisitRequestCreate(StrictInputSchema, _CamelModel):
     """Payload from the LibraryVisitSchedulingPage Request modal."""
 
     school_id: int = Field(..., gt=0)
@@ -795,7 +797,7 @@ def _rlr_to_camel(s: str) -> str:
     return parts[0] + "".join(p.capitalize() for p in parts[1:])
 
 
-class _ReadingListRequestCamelModel(BaseModel):
+class _ReadingListRequestCamelModel(StrictInputSchema):
     """Base for reading-list-request schemas: accept and emit camelCase JSON."""
 
     model_config = {
@@ -858,7 +860,7 @@ class BooklistCatalogItem(BaseModel):
         from_attributes = True
 
 
-class ProgramBooklistItemCreate(BaseModel):
+class ProgramBooklistItemCreate(StrictInputSchema):
     """Payload for staff adding a catalog item to a program booklist."""
 
     catalog_item_id: int
@@ -866,7 +868,7 @@ class ProgramBooklistItemCreate(BaseModel):
     note: Optional[str] = Field(None, max_length=500)
 
 
-class ProgramBooklistItemUpdate(BaseModel):
+class ProgramBooklistItemUpdate(StrictInputSchema):
     """Partial update for a booklist row (note + display_order)."""
 
     display_order: Optional[int] = None
@@ -898,7 +900,7 @@ class ProgramBooklistReorderEntry(BaseModel):
     display_order: int
 
 
-class ProgramBooklistReorderRequest(BaseModel):
+class ProgramBooklistReorderRequest(StrictInputSchema):
     """Bulk reorder payload."""
 
     order: List[ProgramBooklistReorderEntry]
@@ -921,7 +923,7 @@ class PaperLogRedeemEntry(BaseModel):
     notes: Optional[str] = Field(None, max_length=2000)
 
 
-class PaperLogRedeemRequest(BaseModel):
+class PaperLogRedeemRequest(StrictInputSchema):
     """Redeem a paper log claim code with one or more transcribed entries."""
 
     code: str = Field(..., min_length=8, max_length=8)

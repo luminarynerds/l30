@@ -7,6 +7,8 @@ from typing import List, Optional
 
 from pydantic import BaseModel
 
+from app.schemas._base import StrictInputSchema
+
 
 # Catalog item summary for responses
 class CatalogItemSummary(BaseModel):
@@ -22,7 +24,7 @@ class CatalogItemSummary(BaseModel):
 
 
 # Favorites
-class FavoriteCreate(BaseModel):
+class FavoriteCreate(StrictInputSchema):
     catalog_item_id: int
 
 
@@ -36,19 +38,19 @@ class FavoriteResponse(BaseModel):
 
 
 # Reading Lists
-class ReadingListCreate(BaseModel):
+class ReadingListCreate(StrictInputSchema):
     name: str
     description: Optional[str] = None
     is_public: bool = False  # Privacy setting - defaults to private
 
 
-class ReadingListUpdate(BaseModel):
+class ReadingListUpdate(StrictInputSchema):
     name: Optional[str] = None
     description: Optional[str] = None
     is_public: Optional[bool] = None  # Optional privacy setting update
 
 
-class ListItemCreate(BaseModel):
+class ListItemCreate(StrictInputSchema):
     catalog_item_id: int
 
 

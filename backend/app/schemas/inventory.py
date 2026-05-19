@@ -9,6 +9,8 @@ from decimal import Decimal
 
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 from ..models.inventory import AcquisitionSource, DamageType, ItemCondition
 
 # ============ ItemCopy Schemas ============
@@ -26,12 +28,12 @@ class ItemCopyBase(BaseModel):
     notes: str | None = None
 
 
-class ItemCopyCreate(ItemCopyBase):
+class ItemCopyCreate(StrictInputSchema, ItemCopyBase):
     catalog_item_id: int
     purchase_order_item_id: int | None = None
 
 
-class ItemCopyUpdate(BaseModel):
+class ItemCopyUpdate(StrictInputSchema):
     barcode: str | None = Field(None, max_length=50)
     copy_number: int | None = None
     condition: ItemCondition | None = None
@@ -57,7 +59,7 @@ class ItemCopyResponse(ItemCopyBase):
 # ============ ConditionChange Schemas ============
 
 
-class ConditionChangeCreate(BaseModel):
+class ConditionChangeCreate(StrictInputSchema):
     new_condition: ItemCondition
     damage_type: DamageType | None = None
     damage_description: str | None = None
@@ -87,7 +89,7 @@ class ConditionChangeResponse(BaseModel):
 # ============ Inventory Audit Schemas ============
 
 
-class AuditCreate(BaseModel):
+class AuditCreate(StrictInputSchema):
     name: str = Field(..., max_length=255)
     description: str | None = None
     location_filter: str | None = Field(None, max_length=100)
@@ -111,7 +113,7 @@ class AuditResponse(BaseModel):
         from_attributes = True
 
 
-class AuditScanCreate(BaseModel):
+class AuditScanCreate(StrictInputSchema):
     barcode: str
     found_at_location: str | None = None
 
@@ -152,14 +154,14 @@ class AuditListResponse(BaseModel):
 # ============ Withdraw Schema ============
 
 
-class WithdrawRequest(BaseModel):
+class WithdrawRequest(StrictInputSchema):
     reason: str = Field(..., min_length=1)
 
 
 # ============ Repair Schema ============
 
 
-class RepairRequest(BaseModel):
+class RepairRequest(StrictInputSchema):
     new_condition: ItemCondition = Field(
         ..., description="The condition after repair (must be better than current)"
     )

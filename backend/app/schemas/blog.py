@@ -4,6 +4,8 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.schemas._base import StrictInputSchema
+
 
 class TagResponse(BaseModel):
     id: int
@@ -33,12 +35,12 @@ class BlogPostBase(BaseModel):
     featured_image: str | None = None
 
 
-class BlogPostCreate(BlogPostBase):
+class BlogPostCreate(StrictInputSchema, BlogPostBase):
     status: str = "draft"
     scheduled_at: datetime | None = None
 
 
-class BlogPostUpdate(BaseModel):
+class BlogPostUpdate(StrictInputSchema):
     title: str | None = Field(None, min_length=1, max_length=500)
     slug: str | None = Field(None, max_length=500)
     body: str | None = None

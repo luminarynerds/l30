@@ -8,6 +8,8 @@ from typing import Optional
 
 from pydantic import BaseModel, Field, field_validator
 
+from app.schemas._base import StrictInputSchema
+
 from ..models.home_delivery import (
     DeliveryFrequency, DeliveryItemStatus, DeliveryStatus,
     HomeDeliveryApplicationStatus, HomeDeliveryEnrollmentStatus,
@@ -19,7 +21,7 @@ from ..models.home_delivery import (
 # HomeDelivery Application Schemas
 # ============================================================================
 
-class HomeDeliveryApplicationCreate(BaseModel):
+class HomeDeliveryApplicationCreate(StrictInputSchema):
     """Schema for creating a home delivery service application."""
     reason: str = Field(..., min_length=10, max_length=2000)
     medical_documentation: bool = False
@@ -89,7 +91,7 @@ class HomeDeliveryApplicationListResponse(BaseModel):
 # HomeDelivery Enrollment Schemas
 # ============================================================================
 
-class HomeDeliveryEnrollmentCreate(BaseModel):
+class HomeDeliveryEnrollmentCreate(StrictInputSchema):
     """Schema for creating enrollment (from approved application)."""
     application_id: int
     delivery_address: Optional[str] = None  # Override from application if needed
@@ -103,7 +105,7 @@ class HomeDeliveryEnrollmentCreate(BaseModel):
     next_scheduled_delivery: Optional[date] = None
 
 
-class HomeDeliveryEnrollmentUpdate(BaseModel):
+class HomeDeliveryEnrollmentUpdate(StrictInputSchema):
     """Schema for updating enrollment."""
     delivery_address: Optional[str] = Field(None, max_length=500)
     delivery_instructions: Optional[str] = Field(None, max_length=1000)
@@ -118,7 +120,7 @@ class HomeDeliveryEnrollmentUpdate(BaseModel):
     next_scheduled_delivery: Optional[date] = None
 
 
-class HomeDeliveryEnrollmentStatusUpdate(BaseModel):
+class HomeDeliveryEnrollmentStatusUpdate(StrictInputSchema):
     """Schema for updating enrollment status."""
     status: HomeDeliveryEnrollmentStatus
     pause_reason: Optional[str] = Field(None, max_length=500)
@@ -126,7 +128,7 @@ class HomeDeliveryEnrollmentStatusUpdate(BaseModel):
     termination_reason: Optional[str] = Field(None, max_length=500)
 
 
-class ReadingPreferenceProfileUpdate(BaseModel):
+class ReadingPreferenceProfileUpdate(StrictInputSchema):
     """Schema for updating reading preferences."""
     format_preferences: Optional[list[str]] = None
     preferred_genres: Optional[list[str]] = None
@@ -213,7 +215,7 @@ class HomeDeliveryEnrollmentListResponse(BaseModel):
 # Delivery Volunteer Schemas
 # ============================================================================
 
-class DeliveryVolunteerCreate(BaseModel):
+class DeliveryVolunteerCreate(StrictInputSchema):
     """Schema for creating a delivery volunteer."""
     user_id: int
     phone: str = Field(..., min_length=10, max_length=20)
@@ -231,7 +233,7 @@ class DeliveryVolunteerCreate(BaseModel):
     max_driving_distance: Optional[int] = Field(None, ge=1, le=100)
 
 
-class DeliveryVolunteerUpdate(BaseModel):
+class DeliveryVolunteerUpdate(StrictInputSchema):
     """Schema for updating a delivery volunteer."""
     phone: Optional[str] = Field(None, max_length=20)
     emergency_contact_name: Optional[str] = Field(None, max_length=200)
@@ -248,7 +250,7 @@ class DeliveryVolunteerUpdate(BaseModel):
     max_driving_distance: Optional[int] = Field(None, ge=1, le=100)
 
 
-class DeliveryVolunteerStatusUpdate(BaseModel):
+class DeliveryVolunteerStatusUpdate(StrictInputSchema):
     """Schema for updating volunteer status."""
     status: DeliveryVolunteerStatus
     background_check_completed: Optional[bool] = None
@@ -303,7 +305,7 @@ class DeliveryVolunteerListResponse(BaseModel):
     offset: int
 
 
-class VolunteerScheduleCreate(BaseModel):
+class VolunteerScheduleCreate(StrictInputSchema):
     """Schema for creating volunteer schedule entry."""
     date: date
     is_available: bool = True
@@ -326,7 +328,7 @@ class VolunteerScheduleResponse(BaseModel):
         from_attributes = True
 
 
-class VolunteerHourLogCreate(BaseModel):
+class VolunteerHourLogCreate(StrictInputSchema):
     """Schema for logging volunteer hours."""
     date: date
     hours: float = Field(..., gt=0, le=24)
@@ -367,7 +369,7 @@ class VolunteerHourLogListResponse(BaseModel):
 # Delivery Route Schemas
 # ============================================================================
 
-class DeliveryRouteCreate(BaseModel):
+class DeliveryRouteCreate(StrictInputSchema):
     """Schema for creating a delivery route."""
     name: str = Field(..., min_length=1, max_length=100)
     date: date
@@ -377,7 +379,7 @@ class DeliveryRouteCreate(BaseModel):
     notes: Optional[str] = Field(None, max_length=1000)
 
 
-class DeliveryRouteUpdate(BaseModel):
+class DeliveryRouteUpdate(StrictInputSchema):
     """Schema for updating a delivery route."""
     name: Optional[str] = Field(None, max_length=100)
     date: Optional[date] = None
@@ -387,14 +389,14 @@ class DeliveryRouteUpdate(BaseModel):
     notes: Optional[str] = Field(None, max_length=1000)
 
 
-class DeliveryRouteStatusUpdate(BaseModel):
+class DeliveryRouteStatusUpdate(StrictInputSchema):
     """Schema for updating route status."""
     status: RouteStatus
     actual_start_time: Optional[datetime] = None
     actual_end_time: Optional[datetime] = None
 
 
-class DeliveryRouteReorderRequest(BaseModel):
+class DeliveryRouteReorderRequest(StrictInputSchema):
     """Schema for manual reorder of a route's stops.
 
     Provides a complete permutation of delivery IDs assigned to the route.
@@ -403,7 +405,7 @@ class DeliveryRouteReorderRequest(BaseModel):
     optimized_order: list[int] = Field(..., min_length=1)
 
 
-class DeliveryRouteOptimizeRequest(BaseModel):
+class DeliveryRouteOptimizeRequest(StrictInputSchema):
     """Schema for route optimization request."""
     delivery_ids: list[int]
     start_location: Optional[str] = None  # Optional start address
@@ -451,7 +453,7 @@ class DeliveryRouteListResponse(BaseModel):
 # Delivery Schemas
 # ============================================================================
 
-class DeliveryCreate(BaseModel):
+class DeliveryCreate(StrictInputSchema):
     """Schema for creating a delivery."""
     enrollment_id: int
     scheduled_date: date
@@ -461,7 +463,7 @@ class DeliveryCreate(BaseModel):
     staff_notes: Optional[str] = Field(None, max_length=1000)
 
 
-class DeliveryUpdate(BaseModel):
+class DeliveryUpdate(StrictInputSchema):
     """Schema for updating a delivery."""
     scheduled_date: Optional[date] = None
     scheduled_time_start: Optional[str] = None
@@ -474,7 +476,7 @@ class DeliveryUpdate(BaseModel):
     patron_notes: Optional[str] = Field(None, max_length=1000)
 
 
-class DeliveryStatusUpdate(BaseModel):
+class DeliveryStatusUpdate(StrictInputSchema):
     """Schema for updating delivery status."""
     status: DeliveryStatus
     volunteer_notes: Optional[str] = Field(None, max_length=1000)
@@ -492,7 +494,7 @@ class DeliveryItemAdd(BaseModel):
     patron_requested: bool = False
 
 
-class DeliveryItemUpdate(BaseModel):
+class DeliveryItemUpdate(StrictInputSchema):
     """Schema for updating a delivery item."""
     status: Optional[DeliveryItemStatus] = None
     return_condition: Optional[str] = Field(None, max_length=50)
@@ -575,7 +577,7 @@ class DeliveryListResponse(BaseModel):
 # Delivery Feedback Schemas
 # ============================================================================
 
-class DeliveryFeedbackCreate(BaseModel):
+class DeliveryFeedbackCreate(StrictInputSchema):
     """Schema for creating delivery feedback."""
     overall_rating: int = Field(..., ge=1, le=5)
     item_satisfaction: Optional[int] = Field(None, ge=1, le=5)
@@ -619,7 +621,7 @@ class DeliveryFeedbackFollowUp(BaseModel):
 # Item Request Schemas
 # ============================================================================
 
-class HomeDeliveryItemRequestCreate(BaseModel):
+class HomeDeliveryItemRequestCreate(StrictInputSchema):
     """Schema for creating an item request."""
     request_type: str = Field(..., max_length=50)  # specific_item, author, genre, topic
     title: Optional[str] = Field(None, max_length=500)
@@ -720,13 +722,13 @@ class HomeDeliveryReportResponse(BaseModel):
 # Patron Self-Service Schemas
 # ============================================================================
 
-class PatronDeliveryRescheduleRequest(BaseModel):
+class PatronDeliveryRescheduleRequest(StrictInputSchema):
     """Schema for patron requesting delivery reschedule."""
     new_date: date
     reason: Optional[str] = Field(None, max_length=500)
 
 
-class PatronEnrollmentPauseRequest(BaseModel):
+class PatronEnrollmentPauseRequest(StrictInputSchema):
     """Schema for patron requesting enrollment pause."""
     pause_until: Optional[date] = None
     reason: Optional[str] = Field(None, max_length=500)
@@ -802,7 +804,7 @@ class ServiceAnalytics(BaseModel):
     trends: dict
 
 
-class ExportRequest(BaseModel):
+class ExportRequest(StrictInputSchema):
     """Request for data export."""
     report_type: str  # "deliveries", "volunteers", "patrons", "summary"
     format: str = "csv"  # "csv", "json", "xlsx"

@@ -19,12 +19,14 @@ from typing import List, Optional
 
 from pydantic import BaseModel, Field, EmailStr, field_validator
 
+from app.schemas._base import StrictInputSchema
+
 
 # ============================================================================
 # Enums (referenced from models)
 # ============================================================================
 
-class ParentGuardianConsentCreate(BaseModel):
+class ParentGuardianConsentCreate(StrictInputSchema):
     """Create/update parent guardian consent."""
     status: str = Field(..., description="Consent status")
     consent_form_version: str
@@ -144,7 +146,7 @@ class TeenVolunteerProfile(BaseModel):
         from_attributes = True
 
 
-class TeenVolunteerUpdate(BaseModel):
+class TeenVolunteerUpdate(StrictInputSchema):
     """Update teen volunteer profile."""
     interests: Optional[List[str]] = None
     preferred_task_types: Optional[List[str]] = None
@@ -160,7 +162,7 @@ class TeenVolunteerUpdate(BaseModel):
 # Service Hour Logging
 # ============================================================================
 
-class TeenVolunteerHourLogCreate(BaseModel):
+class TeenVolunteerHourLogCreate(StrictInputSchema):
     """Log service hours."""
     service_date: date
     hours: float = Field(..., gt=0, le=24)
@@ -213,7 +215,7 @@ class TeenVolunteerHourLogList(BaseModel):
 # Task Assignments
 # ============================================================================
 
-class TeenVolunteerTaskCreate(BaseModel):
+class TeenVolunteerTaskCreate(StrictInputSchema):
     """Create a task assignment."""
     title: str = Field(..., min_length=1, max_length=200)
     description: str = Field(..., min_length=10)
@@ -265,7 +267,7 @@ class TeenVolunteerTaskComplete(BaseModel):
 # School Verification Letters
 # ============================================================================
 
-class SchoolVerificationLetterRequest(BaseModel):
+class SchoolVerificationLetterRequest(StrictInputSchema):
     """Request a school verification letter."""
     service_period_start: date
     service_period_end: date
@@ -295,7 +297,7 @@ class SchoolVerificationLetterResponse(BaseModel):
 # Mentorship Pairings
 # ============================================================================
 
-class MentorshipPairingCreate(BaseModel):
+class MentorshipPairingCreate(StrictInputSchema):
     """Create a mentorship pairing."""
     mentor_id: int
     mentee_id: int
@@ -325,7 +327,7 @@ class MentorshipPairingResponse(BaseModel):
         from_attributes = True
 
 
-class MentorshipPairingUpdate(BaseModel):
+class MentorshipPairingUpdate(StrictInputSchema):
     """Update mentorship pairing."""
     goals: Optional[List[str]] = None
     focus_areas: Optional[List[str]] = None
@@ -358,7 +360,7 @@ class CollegeApplicationSupportResponse(BaseModel):
         from_attributes = True
 
 
-class CollegeApplicationSupportUpdate(BaseModel):
+class CollegeApplicationSupportUpdate(StrictInputSchema):
     """Update college application support."""
     has_letter_of_recommendation: Optional[bool] = None
     certified_hours: Optional[float] = None
@@ -394,7 +396,7 @@ class TeenAdvisoryBoardMemberResponse(BaseModel):
         from_attributes = True
 
 
-class TeenAdvisoryBoardMemberUpdate(BaseModel):
+class TeenAdvisoryBoardMemberUpdate(StrictInputSchema):
     """Update teen advisory board member."""
     position: Optional[str] = None
     term_end: Optional[date] = None
@@ -443,7 +445,7 @@ class TeenVolunteerStatsResponse(BaseModel):
 # Summer Reading Helper Program
 # ============================================================================
 
-class SummerReadingHelperAssignmentCreate(BaseModel):
+class SummerReadingHelperAssignmentCreate(StrictInputSchema):
     """Create summer reading helper assignment."""
     summer_year: int
     responsibilities: List[str] = []
@@ -469,7 +471,7 @@ class SummerReadingHelperAssignmentResponse(BaseModel):
         from_attributes = True
 
 
-class SummerReadingHelperAssignmentUpdate(BaseModel):
+class SummerReadingHelperAssignmentUpdate(StrictInputSchema):
     """Update summer reading helper assignment."""
     status: Optional[str] = None
     total_hours: Optional[float] = None

@@ -10,6 +10,8 @@ from typing import Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.schemas._base import StrictInputSchema
+
 from ..models.collection import ArchivalLevel
 
 
@@ -56,11 +58,11 @@ class CollectionBase(BaseModel):
     described_by: Optional[str] = Field(None, max_length=255)
 
 
-class CollectionCreate(CollectionBase):
+class CollectionCreate(StrictInputSchema, CollectionBase):
     pass
 
 
-class CollectionUpdate(BaseModel):
+class CollectionUpdate(StrictInputSchema):
     """All fields optional; only supplied keys update."""
 
     model_config = ConfigDict(extra="ignore")
@@ -144,6 +146,6 @@ class CollectionItemResponse(BaseModel):
     catalog_item_author: Optional[str] = None
 
 
-class CollectionMoveRequest(BaseModel):
+class CollectionMoveRequest(StrictInputSchema):
     new_parent_id: Optional[int] = None
     position: int = 0

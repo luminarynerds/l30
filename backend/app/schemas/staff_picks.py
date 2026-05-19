@@ -8,6 +8,8 @@ from datetime import datetime
 from typing import Optional, List
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 
 # ==================== Catalog Item Summary ====================
 
@@ -23,7 +25,7 @@ class CatalogItemSummary(BaseModel):
 
 # ==================== Staff Picks Item ====================
 
-class StaffPicksItemCreate(BaseModel):
+class StaffPicksItemCreate(StrictInputSchema):
     """Create a staff picks item"""
     catalog_item_id: int
     staff_notes: Optional[str] = Field(None, max_length=1000)
@@ -31,7 +33,7 @@ class StaffPicksItemCreate(BaseModel):
     mood_slug: Optional[str] = Field(None, max_length=50)
 
 
-class StaffPicksItemUpdate(BaseModel):
+class StaffPicksItemUpdate(StrictInputSchema):
     """Update a staff picks item"""
     staff_notes: Optional[str] = Field(None, max_length=1000)
     display_order: Optional[int] = None
@@ -54,7 +56,7 @@ class StaffPicksItemResponse(BaseModel):
 
 # ==================== Staff Picks List ====================
 
-class StaffPicksListCreate(BaseModel):
+class StaffPicksListCreate(StrictInputSchema):
     """Create a staff picks list"""
     title: str = Field(..., min_length=1, max_length=200)
     description: Optional[str] = None
@@ -62,7 +64,7 @@ class StaffPicksListCreate(BaseModel):
     display_order: int = 0
 
 
-class StaffPicksListUpdate(BaseModel):
+class StaffPicksListUpdate(StrictInputSchema):
     """Update a staff picks list"""
     title: Optional[str] = Field(None, min_length=1, max_length=200)
     description: Optional[str] = None
@@ -94,6 +96,6 @@ class StaffPicksListWithItems(StaffPicksListResponse):
 
 # ==================== Bulk Operations ====================
 
-class ReorderItemsRequest(BaseModel):
+class ReorderItemsRequest(StrictInputSchema):
     """Request to reorder items in a list"""
     item_ids: List[int] = Field(..., description="Item IDs in the new order")

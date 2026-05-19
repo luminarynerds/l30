@@ -6,10 +6,12 @@ from datetime import date, datetime
 from typing import Optional, List, Dict, Any
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 from app.models.pto import PTOType, PTORequestStatus
 
 
-class PTORequestCreate(BaseModel):
+class PTORequestCreate(StrictInputSchema):
     """Schema for creating a PTO request"""
     start_date: date
     end_date: date
@@ -21,7 +23,7 @@ class PTORequestCreate(BaseModel):
     gradual_return_enabled: bool = True
 
 
-class PTORequestUpdate(BaseModel):
+class PTORequestUpdate(StrictInputSchema):
     """Schema for updating a PTO request"""
     start_date: Optional[date] = None
     end_date: Optional[date] = None
@@ -74,7 +76,7 @@ class PTOBalanceResponse(BaseModel):
         from_attributes = True
 
 
-class PTOApprovalRequest(BaseModel):
+class PTOApprovalRequest(StrictInputSchema):
     """Schema for approving/denying PTO requests"""
     notes: Optional[str] = Field(None, description="Approval notes or denial reason")
     coverage_assessment: Optional[str] = Field(None, description="Coverage assessment or concerns")

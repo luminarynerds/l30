@@ -18,6 +18,8 @@ from enum import Enum
 
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 
 # ============================================================================
 # Enums
@@ -80,7 +82,7 @@ class NotificationType(str, Enum):
 # Shift Swap Listing Schemas
 # ============================================================================
 
-class ShiftSwapListingCreate(BaseModel):
+class ShiftSwapListingCreate(StrictInputSchema):
     """Schema for creating a shift swap listing"""
     branch_id: int
     listing_type: ShiftSwapListingType
@@ -94,7 +96,7 @@ class ShiftSwapListingCreate(BaseModel):
     expires_at: datetime
 
 
-class ShiftSwapListingUpdate(BaseModel):
+class ShiftSwapListingUpdate(StrictInputSchema):
     """Schema for updating a shift swap listing"""
     description: Optional[str] = None
     shift_date: Optional[date] = None
@@ -139,7 +141,7 @@ class ShiftSwapListingDetailResponse(ShiftSwapListingResponse):
 # Shift Swap Claim Schemas
 # ============================================================================
 
-class ShiftSwapClaimCreate(BaseModel):
+class ShiftSwapClaimCreate(StrictInputSchema):
     """Schema for creating a shift swap claim"""
     listing_id: int
     swap_shift_date: Optional[date] = None
@@ -182,7 +184,7 @@ class ShiftSwapClaimResponse(BaseModel):
 # Staff Preference Schemas
 # ============================================================================
 
-class StaffPreferenceProfileCreate(BaseModel):
+class StaffPreferenceProfileCreate(StrictInputSchema):
     """Schema for creating a staff preference profile"""
     wants_extra_hours: bool = False
     preferred_shift_types: List[ShiftType] = []
@@ -198,7 +200,7 @@ class StaffPreferenceProfileCreate(BaseModel):
     notes: Optional[str] = None
 
 
-class StaffPreferenceProfileUpdate(BaseModel):
+class StaffPreferenceProfileUpdate(StrictInputSchema):
     """Schema for updating a staff preference profile"""
     wants_extra_hours: Optional[bool] = None
     preferred_shift_types: Optional[List[ShiftType]] = None
@@ -318,7 +320,7 @@ class ShiftSwapNotificationBatch(BaseModel):
 # Filter/Search Schemas
 # ============================================================================
 
-class ShiftSwapListingFilter(BaseModel):
+class ShiftSwapListingFilter(StrictInputSchema):
     """Schema for filtering shift swap listings"""
     branch_id: Optional[int] = None
     listing_type: Optional[ShiftSwapListingType] = None

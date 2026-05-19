@@ -7,6 +7,8 @@ from decimal import Decimal
 
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 from ..models.streaming import (
     StreamingCheckoutStatus,
     StreamingContentType,
@@ -30,13 +32,13 @@ class StreamingServiceConfigBase(BaseModel):
     web_deep_link_template: str | None = None
 
 
-class StreamingServiceConfigCreate(StreamingServiceConfigBase):
+class StreamingServiceConfigCreate(StrictInputSchema, StreamingServiceConfigBase):
     """Schema for creating a streaming service configuration."""
     api_key: str | None = None
     api_secret: str | None = None
 
 
-class StreamingServiceConfigUpdate(BaseModel):
+class StreamingServiceConfigUpdate(StrictInputSchema):
     """Schema for updating a streaming service configuration."""
     is_active: bool | None = None
     api_base_url: str | None = None
@@ -62,7 +64,7 @@ class StreamingServiceConfigResponse(StreamingServiceConfigBase):
 # ============================================================================
 
 
-class StreamingBudgetCreate(BaseModel):
+class StreamingBudgetCreate(StrictInputSchema):
     """Schema for creating a streaming budget."""
     service_config_id: int
     fiscal_year: int
@@ -71,7 +73,7 @@ class StreamingBudgetCreate(BaseModel):
     max_checkouts: int | None = None
 
 
-class StreamingBudgetUpdate(BaseModel):
+class StreamingBudgetUpdate(StrictInputSchema):
     """Schema for updating a streaming budget."""
     allocated_amount: Decimal | None = None
     max_checkouts: int | None = None
@@ -102,14 +104,14 @@ class StreamingBudgetResponse(BaseModel):
 # ============================================================================
 
 
-class PatronStreamingLimitCreate(BaseModel):
+class PatronStreamingLimitCreate(StrictInputSchema):
     """Schema for creating a patron streaming limit."""
     user_id: int
     service_config_id: int
     monthly_limit: int = 5
 
 
-class PatronStreamingLimitUpdate(BaseModel):
+class PatronStreamingLimitUpdate(StrictInputSchema):
     """Schema for updating a patron streaming limit."""
     monthly_limit: int | None = None
 
@@ -129,7 +131,7 @@ class PatronStreamingLimitResponse(BaseModel):
         from_attributes = True
 
 
-class DefaultPatronStreamingLimitCreate(BaseModel):
+class DefaultPatronStreamingLimitCreate(StrictInputSchema):
     """Schema for creating a default patron streaming limit by role."""
     service_config_id: int
     user_role: str
@@ -169,7 +171,7 @@ class StreamingCatalogItemBase(BaseModel):
     available_until: datetime | None = None
 
 
-class StreamingCatalogItemCreate(StreamingCatalogItemBase):
+class StreamingCatalogItemCreate(StrictInputSchema, StreamingCatalogItemBase):
     """Schema for creating a streaming catalog item."""
     service_config_id: int
     catalog_item_id: int | None = None
@@ -204,7 +206,7 @@ class StreamingSearchResult(BaseModel):
 # ============================================================================
 
 
-class StreamingCheckoutCreate(BaseModel):
+class StreamingCheckoutCreate(StrictInputSchema):
     """Schema for creating a streaming checkout."""
     streaming_item_id: int
 
@@ -268,7 +270,7 @@ class PatronStreamingDashboard(BaseModel):
 # ============================================================================
 
 
-class StreamingUsageStatsCreate(BaseModel):
+class StreamingUsageStatsCreate(StrictInputSchema):
     """Schema for creating streaming usage stats."""
     service_config_id: int
     stat_date: datetime

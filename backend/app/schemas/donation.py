@@ -7,8 +7,10 @@ from typing import Optional
 
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
 
-class DonationCreate(BaseModel):
+
+class DonationCreate(StrictInputSchema):
     donor_name: Optional[str] = None
     donor_email: Optional[str] = None
     donor_phone: Optional[str] = None
@@ -26,7 +28,7 @@ class DonationCreate(BaseModel):
     staff_notes: Optional[str] = None
 
 
-class DonationUpdate(BaseModel):
+class DonationUpdate(StrictInputSchema):
     donor_name: Optional[str] = None
     donor_email: Optional[str] = None
     donor_phone: Optional[str] = None
@@ -44,13 +46,13 @@ class DonationUpdate(BaseModel):
     staff_notes: Optional[str] = None
 
 
-class DonationReviewRequest(BaseModel):
+class DonationReviewRequest(StrictInputSchema):
     action: str = Field(..., pattern="^(accept|decline)$")
     decline_reason: Optional[str] = None
     staff_notes: Optional[str] = None
 
 
-class DonationProcessRequest(BaseModel):
+class DonationProcessRequest(StrictInputSchema):
     catalog_item_id: Optional[int] = None
     create_new_catalog_item: bool = False
     location: Optional[str] = None

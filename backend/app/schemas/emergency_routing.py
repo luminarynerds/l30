@@ -15,6 +15,8 @@ from datetime import datetime
 from typing import List, Optional, Dict, Any
 from pydantic import BaseModel, Field, validator
 
+from app.schemas._base import StrictInputSchema
+
 from ..models.emergency_routing import (
     BuildingStatus, IncidentType, IncidentSeverity, ResponseType,
     ContactType, FollowUpStatus
@@ -26,7 +28,7 @@ from ..models.emergency_routing import (
 # ============================================================================
 
 
-class BuildingStatusUpdate(BaseModel):
+class BuildingStatusUpdate(StrictInputSchema):
     """Request to update building status."""
     status: BuildingStatus = Field(
         ...,
@@ -72,7 +74,7 @@ class BuildingStatusQueryResponse(BaseModel):
 # ============================================================================
 
 
-class EmergencyContactCreate(BaseModel):
+class EmergencyContactCreate(StrictInputSchema):
     """Create new emergency contact."""
     contact_type: ContactType
     name: str = Field(..., min_length=1, max_length=255)
@@ -91,7 +93,7 @@ class EmergencyContactCreate(BaseModel):
         from_attributes = True
 
 
-class EmergencyContactUpdate(BaseModel):
+class EmergencyContactUpdate(StrictInputSchema):
     """Update existing emergency contact."""
     phone_number: Optional[str] = Field(None, min_length=10, max_length=20)
     email: Optional[str] = Field(None, max_length=255)
@@ -131,7 +133,7 @@ class EmergencyContactResponse(BaseModel):
 # ============================================================================
 
 
-class OnCallScheduleCreate(BaseModel):
+class OnCallScheduleCreate(StrictInputSchema):
     """Create on-call schedule."""
     manager_id: int
     start_date: datetime
@@ -188,7 +190,7 @@ class CurrentOnCallManager(BaseModel):
 # ============================================================================
 
 
-class EmergencyIncidentCreate(BaseModel):
+class EmergencyIncidentCreate(StrictInputSchema):
     """Report new emergency incident."""
     incident_type: IncidentType
     severity: IncidentSeverity
@@ -208,7 +210,7 @@ class EmergencyIncidentCreate(BaseModel):
         from_attributes = True
 
 
-class EmergencyIncidentUpdate(BaseModel):
+class EmergencyIncidentUpdate(StrictInputSchema):
     """Update emergency incident."""
     severity: Optional[IncidentSeverity] = None
     location_description: Optional[str] = Field(None, max_length=255)
@@ -274,7 +276,7 @@ class EmergencyIncidentListResponse(BaseModel):
 # ============================================================================
 
 
-class EmergencyNotificationCreate(BaseModel):
+class EmergencyNotificationCreate(StrictInputSchema):
     """Create emergency notification."""
     incident_id: int
     contact_id: Optional[int] = None
@@ -313,7 +315,7 @@ class EmergencyNotificationResponse(BaseModel):
 # ============================================================================
 
 
-class IncidentFollowUpCreate(BaseModel):
+class IncidentFollowUpCreate(StrictInputSchema):
     """Create follow-up task for incident."""
     incident_id: int
     task_description: str = Field(..., min_length=10)
@@ -327,7 +329,7 @@ class IncidentFollowUpCreate(BaseModel):
         from_attributes = True
 
 
-class IncidentFollowUpUpdate(BaseModel):
+class IncidentFollowUpUpdate(StrictInputSchema):
     """Update follow-up task."""
     task_description: Optional[str] = Field(None, min_length=10)
     assigned_to_id: Optional[int] = None
@@ -366,7 +368,7 @@ class IncidentFollowUpResponse(BaseModel):
 # ============================================================================
 
 
-class SystemSecurityCheckCreate(BaseModel):
+class SystemSecurityCheckCreate(StrictInputSchema):
     """Create system security check."""
     incident_id: Optional[int] = None
     all_doors_locked: bool = True

@@ -20,6 +20,8 @@ from enum import Enum
 
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 
 # =============================================================================
 # Enums
@@ -76,7 +78,7 @@ class EmploymentType(str, Enum):
 # Schedule Generation (Constraint Solver)
 # =============================================================================
 
-class ScheduleGenerationCreate(BaseModel):
+class ScheduleGenerationCreate(StrictInputSchema):
     """Request to generate a new schedule."""
     branch_id: int
     period_start: date
@@ -103,7 +105,7 @@ class ScheduleGenerationResponse(BaseModel):
         from_attributes = True
 
 
-class SchedulePublishRequest(BaseModel):
+class SchedulePublishRequest(StrictInputSchema):
     """Request to publish a generated schedule."""
     generation_id: int
 
@@ -161,13 +163,13 @@ class LearnedPreferenceResponse(BaseModel):
         from_attributes = True
 
 
-class PreferenceLearningRequest(BaseModel):
+class PreferenceLearningRequest(StrictInputSchema):
     """Request to run preference learning for a staff member."""
     staff_id: int
     lookback_days: int = Field(default=180, ge=30, le=365)
 
 
-class PreferenceConfirmRequest(BaseModel):
+class PreferenceConfirmRequest(StrictInputSchema):
     """Staff confirms or rejects a learned preference."""
     confirmed: bool
 
@@ -187,7 +189,7 @@ class StaffPreferenceSummary(BaseModel):
 # Call-Out Coverage
 # =============================================================================
 
-class CalloutCreateRequest(BaseModel):
+class CalloutCreateRequest(StrictInputSchema):
     """Request to record a staff call-out."""
     branch_id: int
     shift_id: int
@@ -229,7 +231,7 @@ class CoverageCandidate(BaseModel):
     headroom: float
 
 
-class CoverageAssignRequest(BaseModel):
+class CoverageAssignRequest(StrictInputSchema):
     """Request to assign coverage to a staff member."""
     covering_staff_id: int
     notes: Optional[str] = None
@@ -312,7 +314,7 @@ class PayrollRecordResponse(BaseModel):
         from_attributes = True
 
 
-class PayrollExportRequest(BaseModel):
+class PayrollExportRequest(StrictInputSchema):
     """Request to export payroll data."""
     branch_id: Optional[int] = None
     pay_period_start: date
@@ -346,7 +348,7 @@ class PayrollSummaryResponse(BaseModel):
     pending_approval: int
 
 
-class PayrollApproveRequest(BaseModel):
+class PayrollApproveRequest(StrictInputSchema):
     """Request to approve payroll records."""
     pay_period_start: date
     pay_period_end: date
@@ -357,7 +359,7 @@ class PayrollApproveRequest(BaseModel):
 # Staff Scheduling Profile
 # =============================================================================
 
-class StaffSchedulingProfileCreate(BaseModel):
+class StaffSchedulingProfileCreate(StrictInputSchema):
     """Create a scheduling profile for a staff member."""
     staff_id: int
     branch_id: Optional[int] = None
@@ -374,7 +376,7 @@ class StaffSchedulingProfileCreate(BaseModel):
     max_closing_shifts_per_week: int = Field(default=3, ge=0, le=7)
 
 
-class StaffSchedulingProfileUpdate(BaseModel):
+class StaffSchedulingProfileUpdate(StrictInputSchema):
     """Update a scheduling profile."""
     employment_type: Optional[EmploymentType] = None
     contracted_hours_per_week: Optional[float] = None

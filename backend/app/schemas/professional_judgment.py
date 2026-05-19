@@ -12,6 +12,8 @@ from typing import Optional
 
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 from ..models.professional_judgment import (
     CommitteeMemberRole,
     CommitteeStatus,
@@ -33,7 +35,7 @@ from ..models.professional_judgment import (
 # Policy Override Schemas
 # ============================================================================
 
-class PolicyOverrideCreate(BaseModel):
+class PolicyOverrideCreate(StrictInputSchema):
     """Create a policy override record."""
     policy_area: str = Field(..., max_length=200, description="Policy area being overridden")
     standard_policy: str = Field(..., description="What the standard policy requires")
@@ -44,7 +46,7 @@ class PolicyOverrideCreate(BaseModel):
     financial_impact: Optional[float] = None
 
 
-class PolicyOverrideUpdate(BaseModel):
+class PolicyOverrideUpdate(StrictInputSchema):
     """Update a policy override (typically for review or outcome)."""
     outcome: Optional[ExceptionOutcome] = None
     outcome_notes: Optional[str] = None
@@ -97,7 +99,7 @@ class PolicyOverrideListResponse(BaseModel):
 # Committee Schemas
 # ============================================================================
 
-class CommitteeCreate(BaseModel):
+class CommitteeCreate(StrictInputSchema):
     """Create a new committee."""
     name: str = Field(..., max_length=200)
     purpose: str
@@ -107,7 +109,7 @@ class CommitteeCreate(BaseModel):
     expected_outcomes: Optional[str] = None
 
 
-class CommitteeUpdate(BaseModel):
+class CommitteeUpdate(StrictInputSchema):
     """Update committee details."""
     name: Optional[str] = Field(None, max_length=200)
     purpose: Optional[str] = None
@@ -137,13 +139,13 @@ class CommitteeResponse(BaseModel):
         from_attributes = True
 
 
-class CommitteeMemberCreate(BaseModel):
+class CommitteeMemberCreate(StrictInputSchema):
     """Join a committee."""
     committee_id: int
     role: CommitteeMemberRole = CommitteeMemberRole.member
 
 
-class CommitteeMemberUpdate(BaseModel):
+class CommitteeMemberUpdate(StrictInputSchema):
     """Update committee membership."""
     role: Optional[CommitteeMemberRole] = None
     status: Optional[MembershipStatus] = None
@@ -169,7 +171,7 @@ class CommitteeMemberResponse(BaseModel):
 # Project Leadership Schemas
 # ============================================================================
 
-class StaffProjectCreate(BaseModel):
+class StaffProjectCreate(StrictInputSchema):
     """Propose a new staff-led project."""
     title: str = Field(..., max_length=300)
     description: str
@@ -183,7 +185,7 @@ class StaffProjectCreate(BaseModel):
     tags: list[str] = Field(default_factory=list)
 
 
-class StaffProjectUpdate(BaseModel):
+class StaffProjectUpdate(StrictInputSchema):
     """Update a staff project."""
     title: Optional[str] = Field(None, max_length=300)
     description: Optional[str] = None
@@ -253,7 +255,7 @@ class StaffProjectListResponse(BaseModel):
 # Policy Feedback Schemas
 # ============================================================================
 
-class PolicyFeedbackCreate(BaseModel):
+class PolicyFeedbackCreate(StrictInputSchema):
     """Submit feedback on a policy."""
     policy_name: str = Field(..., max_length=300)
     policy_document: Optional[str] = Field(None, max_length=500)
@@ -317,7 +319,7 @@ class PolicyFeedbackListResponse(BaseModel):
 # Expertise Recognition Schemas
 # ============================================================================
 
-class StaffExpertiseCreate(BaseModel):
+class StaffExpertiseCreate(StrictInputSchema):
     """Register an area of expertise."""
     domain: str = Field(..., max_length=200)
     description: Optional[str] = None
@@ -330,7 +332,7 @@ class StaffExpertiseCreate(BaseModel):
     is_public: bool = True
 
 
-class StaffExpertiseUpdate(BaseModel):
+class StaffExpertiseUpdate(StrictInputSchema):
     """Update expertise details."""
     description: Optional[str] = None
     level: Optional[ExpertiseLevel] = None
@@ -363,7 +365,7 @@ class StaffExpertiseResponse(BaseModel):
         from_attributes = True
 
 
-class ExpertiseRecognitionCreate(BaseModel):
+class ExpertiseRecognitionCreate(StrictInputSchema):
     """Recognize a colleague's expertise."""
     staff_id: int
     recognition_type: ProfessionalRecognitionType
@@ -397,7 +399,7 @@ class ExpertiseRecognitionResponse(BaseModel):
 # Professional Development Schemas
 # ============================================================================
 
-class ProfessionalDevelopmentPlanCreate(BaseModel):
+class ProfessionalDevelopmentPlanCreate(StrictInputSchema):
     """Create a professional development plan."""
     title: str = Field(..., max_length=300)
     career_goals: Optional[str] = None
@@ -407,7 +409,7 @@ class ProfessionalDevelopmentPlanCreate(BaseModel):
     plan_year: int
 
 
-class ProfessionalDevelopmentPlanUpdate(BaseModel):
+class ProfessionalDevelopmentPlanUpdate(StrictInputSchema):
     """Update a development plan."""
     title: Optional[str] = Field(None, max_length=300)
     career_goals: Optional[str] = None
@@ -439,7 +441,7 @@ class ProfessionalDevelopmentPlanResponse(BaseModel):
         from_attributes = True
 
 
-class DevelopmentActivityCreate(BaseModel):
+class DevelopmentActivityCreate(StrictInputSchema):
     """Record a professional development activity."""
     plan_id: int
     title: str = Field(..., max_length=300)
@@ -454,7 +456,7 @@ class DevelopmentActivityCreate(BaseModel):
     external_url: Optional[str] = Field(None, max_length=500)
 
 
-class DevelopmentActivityUpdate(BaseModel):
+class DevelopmentActivityUpdate(StrictInputSchema):
     """Update a development activity."""
     completed: Optional[bool] = None
     completion_date: Optional[datetime] = None

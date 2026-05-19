@@ -8,6 +8,8 @@ from datetime import datetime
 
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 from ..models.shelf_reading import (
     ScanResult,
     ScheduleFrequency,
@@ -18,7 +20,7 @@ from ..models.shelf_reading import (
 # ============ Session Schemas ============
 
 
-class ShelfReadingSessionCreate(BaseModel):
+class ShelfReadingSessionCreate(StrictInputSchema):
     name: str = Field(..., max_length=255)
     description: str | None = None
     branch_id: int
@@ -63,7 +65,7 @@ class ShelfReadingSessionListResponse(BaseModel):
 # ============ Scan Schemas ============
 
 
-class ShelfReadingScanCreate(BaseModel):
+class ShelfReadingScanCreate(StrictInputSchema):
     barcode: str
 
 
@@ -96,7 +98,7 @@ class ShelfReadingScanListResponse(BaseModel):
 # ============ Schedule Schemas ============
 
 
-class ShelfReadingScheduleCreate(BaseModel):
+class ShelfReadingScheduleCreate(StrictInputSchema):
     name: str = Field(..., max_length=255)
     description: str | None = None
     branch_id: int
@@ -108,7 +110,7 @@ class ShelfReadingScheduleCreate(BaseModel):
     next_due_at: datetime | None = None
 
 
-class ShelfReadingScheduleUpdate(BaseModel):
+class ShelfReadingScheduleUpdate(StrictInputSchema):
     name: str | None = Field(None, max_length=255)
     description: str | None = None
     frequency: ScheduleFrequency | None = None

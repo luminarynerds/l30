@@ -5,6 +5,8 @@ Pydantic schemas for dashboard API responses.
 Defines request/response models for all dashboard endpoints.
 """
 from pydantic import BaseModel, Field
+
+from app.schemas._base import StrictInputSchema
 from typing import List, Optional
 from datetime import datetime
 from enum import Enum
@@ -158,7 +160,7 @@ class DashboardMetricsResponse(BaseModel):
     timestamp: str = Field(..., description="ISO format timestamp")
 
 
-class QuickActionRequest(BaseModel):
+class QuickActionRequest(StrictInputSchema):
     """Request to execute a quick dashboard action."""
 
     action_type: str = Field(

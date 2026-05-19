@@ -6,6 +6,8 @@ from datetime import datetime
 
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 
 class LibriVoxAuthorResponse(BaseModel):
     first_name: str
@@ -81,7 +83,7 @@ class LibriVoxSearchResponse(BaseModel):
     has_previous: bool
 
 
-class LibriVoxListenCreate(BaseModel):
+class LibriVoxListenCreate(StrictInputSchema):
     audiobook_id: int
     section_number: int | None = None
 
@@ -98,7 +100,7 @@ class LibriVoxListenResponse(BaseModel):
         from_attributes = True
 
 
-class LibriVoxFavoriteCreate(BaseModel):
+class LibriVoxFavoriteCreate(StrictInputSchema):
     audiobook_id: int
     notes: str | None = None
 

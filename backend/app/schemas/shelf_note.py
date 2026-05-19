@@ -2,10 +2,12 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from datetime import datetime
 from pydantic import BaseModel, Field
+
+from app.schemas._base import StrictInputSchema
 from ..models.shelf_note import ShelfNoteCategory
 
 
-class ShelfNoteCreate(BaseModel):
+class ShelfNoteCreate(StrictInputSchema):
     content: str = Field(..., min_length=1, max_length=280)
     category: ShelfNoteCategory = ShelfNoteCategory.other
 

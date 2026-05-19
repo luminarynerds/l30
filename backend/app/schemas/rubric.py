@@ -9,6 +9,8 @@ from typing import Any, Dict, List, Optional
 
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 
 # ============ RUBRIC CRITERION SCHEMAS ============
 
@@ -25,12 +27,12 @@ class RubricCriterionBase(BaseModel):
     sort_order: int = Field(default=0, description="Display order")
 
 
-class RubricCriterionCreate(RubricCriterionBase):
+class RubricCriterionCreate(StrictInputSchema, RubricCriterionBase):
     """Schema for creating a criterion within a rubric."""
     pass
 
 
-class RubricCriterionUpdate(BaseModel):
+class RubricCriterionUpdate(StrictInputSchema):
     """Schema for updating a criterion."""
     name: Optional[str] = Field(None, max_length=255)
     description: Optional[str] = None
@@ -68,7 +70,7 @@ class RubricBase(BaseModel):
     access_level: str = Field(default="patron", description="Required access level: patron, staff, admin")
 
 
-class RubricCreate(RubricBase):
+class RubricCreate(StrictInputSchema, RubricBase):
     """Schema for creating a rubric."""
     criteria: List[RubricCriterionCreate] = Field(
         default_factory=list,
@@ -78,7 +80,7 @@ class RubricCreate(RubricBase):
     lesson_id: Optional[int] = None
 
 
-class RubricUpdate(BaseModel):
+class RubricUpdate(StrictInputSchema):
     """Schema for updating a rubric."""
     title: Optional[str] = Field(None, max_length=255)
     description: Optional[str] = None
@@ -133,12 +135,12 @@ class RubricAssessmentBase(BaseModel):
     overall_notes: Optional[str] = Field(None, description="Overall assessment notes")
 
 
-class RubricAssessmentCreate(RubricAssessmentBase):
+class RubricAssessmentCreate(StrictInputSchema, RubricAssessmentBase):
     """Schema for creating an assessment."""
     rubric_id: int
 
 
-class RubricAssessmentUpdate(BaseModel):
+class RubricAssessmentUpdate(StrictInputSchema):
     """Schema for updating an assessment."""
     target_identifier: Optional[str] = Field(None, max_length=255)
     target_description: Optional[str] = None
@@ -173,7 +175,7 @@ class RubricAssessmentWithRubric(RubricAssessmentResponse):
 # ============ BULK OPERATIONS ============
 
 
-class RubricBulkCriteriaCreate(BaseModel):
+class RubricBulkCriteriaCreate(StrictInputSchema):
     """Schema for adding multiple criteria at once."""
     criteria: List[RubricCriterionCreate]
 

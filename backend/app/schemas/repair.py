@@ -7,8 +7,10 @@ from decimal import Decimal
 
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
 
-class RepairRecordCreate(BaseModel):
+
+class RepairRecordCreate(StrictInputSchema):
     catalog_item_id: int
     repair_type: str
     damage_description: str | None = None
@@ -18,7 +20,7 @@ class RepairRecordCreate(BaseModel):
     notes: str | None = None
 
 
-class RepairRecordUpdate(BaseModel):
+class RepairRecordUpdate(StrictInputSchema):
     repair_type: str | None = None
     damage_description: str | None = None
     repair_notes: str | None = None
@@ -29,7 +31,7 @@ class RepairRecordUpdate(BaseModel):
     expected_return_date: date | None = None
 
 
-class RepairStatusUpdate(BaseModel):
+class RepairStatusUpdate(StrictInputSchema):
     status: str
     notes: str | None = None
     sent_date: date | None = None

@@ -9,10 +9,12 @@ from datetime import datetime
 from typing import List, Optional, Dict, Any
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 
 # ============ OFFLINE MODE ============
 
-class OfflineModeCreate(BaseModel):
+class OfflineModeCreate(StrictInputSchema):
     """Request to activate offline mode"""
     reason: str = Field(..., description="Reason for offline mode activation")
     affected_services: List[str] = Field(..., description="List of affected services")
@@ -53,7 +55,7 @@ class OfflineModeStatusResponse(BaseModel):
 
 # ============ PAPER BACKUP ============
 
-class PaperFormCreate(BaseModel):
+class PaperFormCreate(StrictInputSchema):
     """Request to create paper backup form"""
     form_type: str
     form_name: str
@@ -63,7 +65,7 @@ class PaperFormCreate(BaseModel):
     signature_required: bool = True
 
 
-class PaperSubmissionCreate(BaseModel):
+class PaperSubmissionCreate(StrictInputSchema):
     """Request to submit paper form"""
     form_id: int
     transaction_date: datetime
@@ -94,7 +96,7 @@ class PaperSubmissionResponse(BaseModel):
 
 # ============ DATA SYNC ============
 
-class DataSyncItemCreate(BaseModel):
+class DataSyncItemCreate(StrictInputSchema):
     """Request to queue sync item"""
     sync_source: str
     entity_type: str
@@ -131,7 +133,7 @@ class SyncStatisticsResponse(BaseModel):
 
 # ============ EMERGENCY CONTACT CASCADE ============
 
-class CascadeCreate(BaseModel):
+class CascadeCreate(StrictInputSchema):
     """Request to create emergency contact cascade"""
     cascade_name: str
     auto_trigger_events: List[str]
@@ -140,7 +142,7 @@ class CascadeCreate(BaseModel):
     max_contact_levels: int = 5
 
 
-class CascadeContactCreate(BaseModel):
+class CascadeContactCreate(StrictInputSchema):
     """Request to add contact to cascade"""
     level: int
     contact_role: str
@@ -198,7 +200,7 @@ class CascadeExecutionResponse(BaseModel):
 
 # ============ BUILDING CLOSURE ============
 
-class ClosureCreate(BaseModel):
+class ClosureCreate(StrictInputSchema):
     """Request to create building closure"""
     closure_reason: str
     reason_details: str
@@ -230,7 +232,7 @@ class ClosureResponse(BaseModel):
 
 # ============ SERVICE CONTINUITY ============
 
-class ServicePriorityCreate(BaseModel):
+class ServicePriorityCreate(StrictInputSchema):
     """Request to create service continuity priority"""
     service_name: str
     service_category: str
@@ -267,7 +269,7 @@ class ServicePriorityResponse(BaseModel):
 
 # ============ COLLECTION RECOVERY ============
 
-class ProjectCreate(BaseModel):
+class ProjectCreate(StrictInputSchema):
     """Request to create collection recovery project"""
     project_name: str
     disaster_type: str
@@ -277,7 +279,7 @@ class ProjectCreate(BaseModel):
     lead_staff_id: Optional[int] = None
 
 
-class DamagedItemCreate(BaseModel):
+class DamagedItemCreate(StrictInputSchema):
     """Request to add damaged item"""
     item_barcode: str
     damage_type: str
@@ -317,7 +319,7 @@ class RecoveryStatisticsResponse(BaseModel):
 
 # ============ INSURANCE DOCUMENTATION ============
 
-class InsuranceDocumentationCreate(BaseModel):
+class InsuranceDocumentationCreate(StrictInputSchema):
     """Request to create insurance documentation"""
     incident_date: datetime
     incident_type: str
@@ -355,7 +357,7 @@ class InsuranceDocumentationResponse(BaseModel):
 
 # ============ POST-DISASTER ASSESSMENT ============
 
-class AssessmentCreate(BaseModel):
+class AssessmentCreate(StrictInputSchema):
     """Request to create post-disaster assessment"""
     disaster_type: str
     disaster_date: datetime
@@ -394,7 +396,7 @@ class AssessmentResponse(BaseModel):
 
 # ============ COMMUNITY RESOURCE HUB ============
 
-class HubCreate(BaseModel):
+class HubCreate(StrictInputSchema):
     """Request to create community resource hub"""
     hub_name: str
     branch_id: int
@@ -405,7 +407,7 @@ class HubCreate(BaseModel):
     volunteer_coordinator_id: Optional[int] = None
 
 
-class HubActivationRequest(BaseModel):
+class HubActivationRequest(StrictInputSchema):
     """Request to activate hub"""
     activation_reason: str
     activation_message: str

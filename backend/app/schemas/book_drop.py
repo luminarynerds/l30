@@ -17,6 +17,8 @@ from typing import Optional
 
 from pydantic import BaseModel, Field, field_validator
 
+from app.schemas._base import StrictInputSchema
+
 from ..models.book_drop import (
     BackdateMode, BookDropStatus, CheckInResultStatus,
     CheckInSessionStatus, ExceptionType, SIP2DeviceStatus,
@@ -28,7 +30,7 @@ from ..models.book_drop import (
 # Book Drop Schemas
 # =============================================================================
 
-class BookDropCreate(BaseModel):
+class BookDropCreate(StrictInputSchema):
     """Schema for creating a new book drop"""
     name: str = Field(..., min_length=1, max_length=100)
     code: str = Field(..., min_length=1, max_length=20, pattern=r"^[A-Z0-9_-]+$")
@@ -59,7 +61,7 @@ class BookDropCreate(BaseModel):
         return v
 
 
-class BookDropUpdate(BaseModel):
+class BookDropUpdate(StrictInputSchema):
     """Schema for updating a book drop"""
     name: Optional[str] = Field(None, min_length=1, max_length=100)
     description: Optional[str] = None
@@ -115,7 +117,7 @@ class BookDropResponse(BaseModel):
 # SIP2 Device Schemas
 # =============================================================================
 
-class SIP2DeviceCreate(BaseModel):
+class SIP2DeviceCreate(StrictInputSchema):
     """Schema for creating a SIP2 device"""
     name: str = Field(..., min_length=1, max_length=100)
     device_id: str = Field(..., min_length=1, max_length=50)
@@ -135,7 +137,7 @@ class SIP2DeviceCreate(BaseModel):
     sort_bin_mapping: dict[str, str] = Field(default_factory=dict)
 
 
-class SIP2DeviceUpdate(BaseModel):
+class SIP2DeviceUpdate(StrictInputSchema):
     """Schema for updating a SIP2 device"""
     name: Optional[str] = Field(None, min_length=1, max_length=100)
 
@@ -190,7 +192,7 @@ class SIP2DeviceResponse(BaseModel):
 # Check-in Session Schemas
 # =============================================================================
 
-class CheckInSessionCreate(BaseModel):
+class CheckInSessionCreate(StrictInputSchema):
     """Schema for starting a batch check-in session"""
     book_drop_id: Optional[int] = None
     branch_location: str = Field(..., min_length=1, max_length=100)
@@ -259,7 +261,7 @@ class BatchCheckInItem(BaseModel):
     condition_notes: Optional[str] = None
 
 
-class BatchCheckInRequest(BaseModel):
+class BatchCheckInRequest(StrictInputSchema):
     """Request for batch check-in operation"""
     session_id: int
     items: list[BatchCheckInItem] = Field(..., min_length=1, max_length=100)
@@ -269,7 +271,7 @@ class BatchCheckInRequest(BaseModel):
     override_backdate: Optional[datetime] = None
 
 
-class SingleCheckInRequest(BaseModel):
+class SingleCheckInRequest(StrictInputSchema):
     """Request for single item check-in (within a session)"""
     session_id: int
     barcode: str = Field(..., min_length=1, max_length=50)
@@ -378,7 +380,7 @@ class CheckInExceptionResponse(BaseModel):
         from_attributes = True
 
 
-class ResolveExceptionRequest(BaseModel):
+class ResolveExceptionRequest(StrictInputSchema):
     """Request to resolve a check-in exception"""
     action_taken: str = Field(..., min_length=1, max_length=500)
 
@@ -471,7 +473,7 @@ class DailyVolume(BaseModel):
 # Book Drop Check-in Schemas
 # =============================================================================
 
-class BookDropCheckInRequest(BaseModel):
+class BookDropCheckInRequest(StrictInputSchema):
     """Request to process a book drop"""
     book_drop_id: int
     items: list[BatchCheckInItem]
@@ -504,7 +506,7 @@ class BookDropCheckInResponse(BaseModel):
 # Condition Check Schemas
 # =============================================================================
 
-class ConditionCheckRequest(BaseModel):
+class ConditionCheckRequest(StrictInputSchema):
     """Request to record condition check during check-in"""
     check_in_result_id: int
     condition_status: str = Field(..., pattern=r"^(new|good|fair|poor|damaged)$")
@@ -551,7 +553,7 @@ class ClaimsReturnedResolution(BaseModel):
     resolution_notes: str = Field(..., min_length=1, max_length=500)
 
 
-class FastProcessingScanRequest(BaseModel):
+class FastProcessingScanRequest(StrictInputSchema):
     """Request for fast continuous scanning without stopping"""
     session_id: int
     barcode: str

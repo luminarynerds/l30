@@ -5,12 +5,14 @@ from datetime import datetime
 from typing import Optional
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 
 # ============================================================================
 # Update Types
 # ============================================================================
 
-class UpdateTypeCreate(BaseModel):
+class UpdateTypeCreate(StrictInputSchema):
     slug: str = Field(..., min_length=1, max_length=50)
     label: str = Field(..., min_length=1, max_length=100)
     icon: Optional[str] = None
@@ -22,7 +24,7 @@ class UpdateTypeCreate(BaseModel):
     sort_order: int = 0
 
 
-class UpdateTypeEdit(BaseModel):
+class UpdateTypeEdit(StrictInputSchema):
     slug: Optional[str] = Field(None, min_length=1, max_length=50)
     label: Optional[str] = Field(None, min_length=1, max_length=100)
     icon: Optional[str] = None
@@ -53,7 +55,7 @@ class UpdateTypeResponse(BaseModel):
 # Author Updates
 # ============================================================================
 
-class AuthorUpdateCreate(BaseModel):
+class AuthorUpdateCreate(StrictInputSchema):
     update_type_id: int
     title: Optional[str] = Field(None, max_length=200)
     body: str = Field(..., min_length=1)
@@ -62,7 +64,7 @@ class AuthorUpdateCreate(BaseModel):
     linked_event_id: Optional[int] = None
 
 
-class AuthorUpdateEdit(BaseModel):
+class AuthorUpdateEdit(StrictInputSchema):
     update_type_id: Optional[int] = None
     title: Optional[str] = Field(None, max_length=200)
     body: Optional[str] = Field(None, min_length=1)
@@ -95,7 +97,7 @@ class AuthorBrief(BaseModel):
     model_config = {"from_attributes": True}
 
 
-class UpdateTypeBrief(BaseModel):
+class UpdateTypeBrief(StrictInputSchema):
     slug: str
     label: str
     icon: Optional[str] = None
@@ -124,5 +126,5 @@ class AuthorUpdateResponse(BaseModel):
     model_config = {"from_attributes": True}
 
 
-class StaffRejectRequest(BaseModel):
+class StaffRejectRequest(StrictInputSchema):
     note: str = Field(..., min_length=1, max_length=1000)

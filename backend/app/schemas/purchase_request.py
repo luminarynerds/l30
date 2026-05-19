@@ -8,13 +8,15 @@ from datetime import datetime
 
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 from ..models.purchase_request import PurchaseRequestStatus, RequestMaterialType
 
 
 # ============ Patron-Facing Schemas ============
 
 
-class PurchaseRequestCreate(BaseModel):
+class PurchaseRequestCreate(StrictInputSchema):
     """Schema for patrons submitting a new purchase request."""
     title: str = Field(..., max_length=500, description="Title of the requested material")
     author: str | None = Field(None, max_length=255)
@@ -107,18 +109,18 @@ class PurchaseRequestStaffListResponse(BaseModel):
     per_page: int
 
 
-class ApproveRequestBody(BaseModel):
+class ApproveRequestBody(StrictInputSchema):
     """Body for approving a purchase request."""
     staff_notes: str | None = Field(None, max_length=1000)
 
 
-class DeclineRequestBody(BaseModel):
+class DeclineRequestBody(StrictInputSchema):
     """Body for declining a purchase request."""
     decline_reason: str = Field(..., min_length=1, max_length=1000, description="Reason shown to patron")
     staff_notes: str | None = Field(None, max_length=1000)
 
 
-class BulkActionRequest(BaseModel):
+class BulkActionRequest(StrictInputSchema):
     """Schema for bulk approve/decline operations."""
     request_ids: list[int] = Field(..., min_length=1, description="IDs of requests to process")
 
@@ -147,7 +149,7 @@ class BulkActionResponse(BaseModel):
     results: list[BulkActionResult]
 
 
-class LinkToOrderRequest(BaseModel):
+class LinkToOrderRequest(StrictInputSchema):
     """Link an approved request to a purchase order."""
     purchase_order_id: int
 
@@ -170,12 +172,12 @@ class FulfillmentStatsResponse(BaseModel):
 # ============ Decline Reason Template Schemas ============
 
 
-class DeclineReasonTemplateCreate(BaseModel):
+class DeclineReasonTemplateCreate(StrictInputSchema):
     label: str = Field(..., max_length=100)
     message: str = Field(..., min_length=1, max_length=2000)
 
 
-class DeclineReasonTemplateUpdate(BaseModel):
+class DeclineReasonTemplateUpdate(StrictInputSchema):
     label: str | None = Field(None, max_length=100)
     message: str | None = Field(None, max_length=2000)
     is_active: bool | None = None

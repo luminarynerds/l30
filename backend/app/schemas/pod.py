@@ -6,10 +6,12 @@ from typing import Optional
 
 from pydantic import BaseModel
 
+from app.schemas._base import StrictInputSchema
+
 
 # ---- Title Config ----
 
-class PodConfigCreate(BaseModel):
+class PodConfigCreate(StrictInputSchema):
     ebook_id: int
     list_price_cents: int
     binding_type: str = "paperback"
@@ -19,7 +21,7 @@ class PodConfigCreate(BaseModel):
     currency: str = "USD"
 
 
-class PodConfigUpdate(BaseModel):
+class PodConfigUpdate(StrictInputSchema):
     list_price_cents: Optional[int] = None
     binding_type: Optional[str] = None
     interior_type: Optional[str] = None
@@ -56,7 +58,7 @@ class ShippingAddress(BaseModel):
     country: str = "US"
 
 
-class ShippingEstimateRequest(BaseModel):
+class ShippingEstimateRequest(StrictInputSchema):
     shipping: ShippingAddress
 
 
@@ -68,7 +70,7 @@ class ShippingEstimateResponse(BaseModel):
 
 # ---- Orders ----
 
-class PodOrderCreate(BaseModel):
+class PodOrderCreate(StrictInputSchema):
     ebook_id: int
     shipping: ShippingAddress
 

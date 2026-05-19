@@ -7,6 +7,8 @@ from typing import Optional
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from app.schemas._base import StrictInputSchema
+
 from app.models.acquisition_rationale import SignalType, WeedingCondition
 from app.models.book_challenge import ChallengeReason
 
@@ -52,11 +54,11 @@ class _RationaleBase(BaseModel):
         return self
 
 
-class AcquisitionRationaleCreate(_RationaleBase):
+class AcquisitionRationaleCreate(StrictInputSchema, _RationaleBase):
     pass
 
 
-class AcquisitionRationaleUpdate(_RationaleBase):
+class AcquisitionRationaleUpdate(StrictInputSchema, _RationaleBase):
     pass
 
 

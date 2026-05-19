@@ -7,6 +7,8 @@ from typing import Any, List, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.schemas._base import StrictInputSchema
+
 
 class SurveyPlacement(str, Enum):
     entry_pulse = "entry_pulse"
@@ -43,7 +45,7 @@ class SurveyQuestionBase(BaseModel):
     branching_rules: Optional[List[Any]] = None
 
 
-class SurveyQuestionCreate(SurveyQuestionBase):
+class SurveyQuestionCreate(StrictInputSchema, SurveyQuestionBase):
     pass
 
 
@@ -69,11 +71,11 @@ class SurveyBase(BaseModel):
     consent_copy: Optional[str] = None
 
 
-class SurveyCreate(SurveyBase):
+class SurveyCreate(StrictInputSchema, SurveyBase):
     questions: List[SurveyQuestionCreate] = []
 
 
-class SurveyUpdate(BaseModel):
+class SurveyUpdate(StrictInputSchema):
     title: Optional[str] = Field(None, max_length=200)
     description: Optional[str] = None
     blocks_progression: Optional[bool] = None
@@ -145,7 +147,7 @@ class PendingSurvey(BaseModel):
 
 # ---- Demographics ----
 
-class UserDemographicsUpdate(BaseModel):
+class UserDemographicsUpdate(StrictInputSchema):
     primary_language: Optional[str] = Field(None, max_length=10)
     is_native_english: Optional[bool] = None
     age_range: Optional[str] = Field(None, max_length=10)
