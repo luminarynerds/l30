@@ -78,7 +78,6 @@ async def _make_course(
     *,
     title: str,
     lifecycle_stage: CourseLifecycleStage = CourseLifecycleStage.DRAFT,
-    is_published: bool = False,
     review_due_at=None,
     last_reviewed_at=None,
 ) -> Course:
@@ -93,7 +92,6 @@ async def _make_course(
         title=title,
         description=f"{title} description",
         access_level="staff",
-        is_published=is_published,
         lifecycle_stage=lifecycle_stage,
         review_due_at=review_due_at,
         last_reviewed_at=last_reviewed_at,
@@ -132,7 +130,7 @@ async def test_transition_draft_to_in_review_to_published(
     """Happy path: draft -> in_review -> published.
 
     Asserts the response carries the new lifecycle fields and that
-    ``is_published`` flips to True on publish (via compat shim).
+    the computed ``is_published`` derives True on publish.
     """
     course = await _make_course(test_db, title="C1")
     await _add_module_with_lesson(test_db, course)
@@ -161,7 +159,7 @@ async def test_transition_draft_to_in_review_to_published(
     assert r.status_code == 200, r.text
     body = r.json()
     assert body["lifecycle_stage"] == "published"
-    assert body["is_published"] is True, "compat shim should flip is_published"
+    assert body["is_published"] is True, "computed is_published should derive from stage"
     assert body["last_reviewed_at"] is not None
     assert body["review_due_at"] is not None
     assert body["last_reviewed_by"] is not None
@@ -316,7 +314,6 @@ async def test_list_filters_by_review_due(admin_client, test_db):
         test_db,
         title="Fresh",
         lifecycle_stage=CourseLifecycleStage.PUBLISHED,
-        is_published=True,
         review_due_at=future,
         last_reviewed_at=now,
     )
@@ -325,7 +322,6 @@ async def test_list_filters_by_review_due(admin_client, test_db):
         test_db,
         title="Stale",
         lifecycle_stage=CourseLifecycleStage.PUBLISHED,
-        is_published=True,
         review_due_at=past,
         last_reviewed_at=past - timedelta(days=365),
     )
@@ -365,21 +361,18 @@ async def test_review_queue_matches_list_review_due(admin_client, test_db):
         test_db,
         title="StaleFar",
         lifecycle_stage=CourseLifecycleStage.PUBLISHED,
-        is_published=True,
         review_due_at=past_far,
     )
     await _make_course(
         test_db,
         title="StaleNear",
         lifecycle_stage=CourseLifecycleStage.PUBLISHED,
-        is_published=True,
         review_due_at=past_near,
     )
     await _make_course(
         test_db,
         title="NotDue",
         lifecycle_stage=CourseLifecycleStage.PUBLISHED,
-        is_published=True,
         review_due_at=future,
     )
 
@@ -435,7 +428,6 @@ async def test_legacy_publish_toggle_publishes_and_emits_deprecation(
     # The lifecycle_stage was flipped via the service; re-read the row.
     await test_db.refresh(course)
     assert course.lifecycle_stage == CourseLifecycleStage.PUBLISHED
-    assert course.is_published is True  # compat shim
 
 
 @pytest.mark.asyncio
@@ -448,7 +440,6 @@ async def test_legacy_publish_toggle_unpublish_routes_to_draft(
         test_db,
         title="LegacyUnpub",
         lifecycle_stage=CourseLifecycleStage.ARCHIVED,
-        is_published=False,
     )
     r = await admin_client.patch(
         f"/api/v1/learning/admin/courses/{course.id}/publish",
@@ -457,34 +448,6 @@ async def test_legacy_publish_toggle_unpublish_routes_to_draft(
     assert r.status_code == 200, r.text
     await test_db.refresh(course)
     assert course.lifecycle_stage == CourseLifecycleStage.DRAFT
-    assert course.is_published is False
-
-
-# --------------------------------------------------------------------------
-# Compat shim: lifecycle -> is_published mirror
-# --------------------------------------------------------------------------
-
-
-@pytest.mark.asyncio
-async def test_compat_shim_publish_to_draft_clears_is_published(
-    admin_client, test_db, test_admin
-):
-    """Transitioning published -> needs_revision (only legal next step from
-    published other than archived) sets is_published=False per shim."""
-    course = await _make_course(
-        test_db,
-        title="ShimDown",
-        lifecycle_stage=CourseLifecycleStage.PUBLISHED,
-        is_published=True,
-    )
-    r = await admin_client.post(
-        f"/api/v1/learning/admin/courses/{course.id}/transition",
-        json={"to_stage": "needs_revision"},
-    )
-    assert r.status_code == 200, r.text
-    await test_db.refresh(course)
-    assert course.lifecycle_stage == CourseLifecycleStage.NEEDS_REVISION
-    assert course.is_published is False
 
 
 # --------------------------------------------------------------------------

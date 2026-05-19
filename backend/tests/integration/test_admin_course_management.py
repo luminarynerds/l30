@@ -83,13 +83,13 @@ async def test_staff_user(test_db):
 @pytest.fixture
 async def test_course(test_db):
     """Create a test course."""
-    from app.models.learning import Course
+    from app.models.learning import Course, CourseLifecycleStage
 
     course = Course(
         title="Test Course",
         description="A test course for unit testing",
         access_level="patron",
-        is_published=False,
+        lifecycle_stage=CourseLifecycleStage.DRAFT,
         difficulty="beginner",
         estimated_minutes=60,
         quiz_passing_threshold=70,
@@ -104,13 +104,13 @@ async def test_course(test_db):
 @pytest.fixture
 async def test_published_course(test_db):
     """Create a published test course."""
-    from app.models.learning import Course
+    from app.models.learning import Course, CourseLifecycleStage
 
     course = Course(
         title="Published Course",
         description="A published course for testing",
         access_level="patron",
-        is_published=True,
+        lifecycle_stage=CourseLifecycleStage.PUBLISHED,
         difficulty="intermediate",
         estimated_minutes=120,
     )
@@ -446,13 +446,13 @@ class TestCourseDelete:
         self, client, test_db, test_admin_user
     ):
         """Test admin can delete a course."""
-        from app.models.learning import Course
+        from app.models.learning import Course, CourseLifecycleStage
 
         # Create a course to delete
         course = Course(
             title="Course To Delete",
             description="Will be deleted",
-            is_published=False,
+            lifecycle_stage=CourseLifecycleStage.DRAFT,
         )
         test_db.add(course)
         await test_db.commit()
@@ -954,79 +954,35 @@ class TestLessonReordering:
 class TestPublishingWorkflow:
     """Tests for course publishing workflow."""
 
-    async def test_publish_course(
-        self, client, test_admin_user, test_course
-    ):
-        """Test publishing a course."""
-        token = get_admin_token(client)
-        response = client.put(
-            f"/api/v1/learning/courses/{test_course.id}",
-            json={"is_published": True},
-            headers={"Authorization": f"Bearer {token}"},
-        )
-        assert response.status_code == 200
-        assert response.json()["is_published"] is True
-
-    async def test_unpublish_course(
-        self, client, test_admin_user, test_published_course
-    ):
-        """Test unpublishing a course."""
-        token = get_admin_token(client)
-        response = client.put(
-            f"/api/v1/learning/courses/{test_published_course.id}",
-            json={"is_published": False},
-            headers={"Authorization": f"Bearer {token}"},
-        )
-        assert response.status_code == 200
-        assert response.json()["is_published"] is False
-
     async def test_published_course_visible_to_public(
-        self, client, test_admin_user, test_course
+        self, client, test_published_course
     ):
-        """Test that published course appears in public listing."""
-        token = get_admin_token(client)
-
-        # Publish the course
-        client.put(
-            f"/api/v1/learning/courses/{test_course.id}",
-            json={"is_published": True},
-            headers={"Authorization": f"Bearer {token}"},
-        )
-
-        # Check public listing (no auth)
+        """A published course (lifecycle_stage=published) appears in the
+        public listing."""
         response = client.get("/api/v1/learning/courses")
         assert response.status_code == 200
         titles = [c["title"] for c in response.json()]
-        assert test_course.title in titles or "Updated Course Title" in titles
+        assert test_published_course.title in titles
 
     async def test_unpublished_course_hidden_from_public(
-        self, client, test_admin_user, test_published_course
+        self, client, test_course
     ):
-        """Test that unpublished course is hidden from public."""
-        token = get_admin_token(client)
-        course_id = test_published_course.id
-
-        # Unpublish the course
-        client.put(
-            f"/api/v1/learning/courses/{course_id}",
-            json={"is_published": False},
-            headers={"Authorization": f"Bearer {token}"},
-        )
-
-        # Check public listing
+        """A non-published course (lifecycle_stage=draft) is hidden from
+        the public listing."""
         response = client.get("/api/v1/learning/courses")
         assert response.status_code == 200
         course_ids = [c["id"] for c in response.json()]
-        assert course_id not in course_ids
+        assert test_course.id not in course_ids
 
-    async def test_patron_cannot_publish_course(
+    async def test_patron_cannot_update_course(
         self, client, test_regular_user, test_course
     ):
-        """Test patron cannot change publish status."""
+        """A patron cannot mutate a course (require_staff -> 403). Auth
+        is enforced at the dependency layer, before body validation."""
         token = get_user_token(client, "regularuser@example.com", "UserPassword123!")
         response = client.put(
             f"/api/v1/learning/courses/{test_course.id}",
-            json={"is_published": True},
+            json={"title": "Patron Edit Attempt"},
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 403
@@ -1110,13 +1066,13 @@ class TestPrerequisiteManagement:
         self, client, test_db, test_admin_user
     ):
         """Test circular prerequisite dependencies are rejected."""
-        from app.models.learning import Course
+        from app.models.learning import Course, CourseLifecycleStage
 
         # Create course A
         course_a = Course(
             title="Course A",
             description="First course",
-            is_published=True,
+            lifecycle_stage=CourseLifecycleStage.PUBLISHED,
             access_level="patron",
         )
         test_db.add(course_a)
@@ -1127,7 +1083,7 @@ class TestPrerequisiteManagement:
         course_b = Course(
             title="Course B",
             description="Second course",
-            is_published=True,
+            lifecycle_stage=CourseLifecycleStage.PUBLISHED,
             access_level="patron",
             prerequisite_course_ids=[course_a.id],
         )
@@ -1207,14 +1163,14 @@ class TestAccessLevelManagement:
         self, client, test_db, test_regular_user
     ):
         """Test patron cannot access staff-only course."""
-        from app.models.learning import Course
+        from app.models.learning import Course, CourseLifecycleStage
 
         # Create staff-only published course
         staff_course = Course(
             title="Staff Only Course",
             description="Restricted",
             access_level="staff",
-            is_published=True,
+            lifecycle_stage=CourseLifecycleStage.PUBLISHED,
         )
         test_db.add(staff_course)
         await test_db.commit()
@@ -1231,14 +1187,14 @@ class TestAccessLevelManagement:
         self, client, test_db, test_staff_user
     ):
         """Test staff can access staff-only course."""
-        from app.models.learning import Course
+        from app.models.learning import Course, CourseLifecycleStage
 
         # Create staff-only published course
         staff_course = Course(
             title="Staff Access Course",
             description="For staff",
             access_level="staff",
-            is_published=True,
+            lifecycle_stage=CourseLifecycleStage.PUBLISHED,
         )
         test_db.add(staff_course)
         await test_db.commit()
@@ -1333,14 +1289,23 @@ class TestFullCourseWorkflow:
         )
         assert quiz_response.status_code == 201
 
-        # 6. Publish the course
-        publish_response = client.put(
-            f"/api/v1/learning/courses/{course_id}",
-            json={"is_published": True},
+        # 6. Publish the course via the lifecycle transition endpoint
+        #    (draft -> in_review -> published; is_published is no longer
+        #    a writable field — lifecycle_stage is the source of truth).
+        review_response = client.post(
+            f"/api/v1/learning/admin/courses/{course_id}/transition",
+            json={"to_stage": "in_review"},
             headers={"Authorization": f"Bearer {token}"},
         )
-        assert publish_response.status_code == 200
+        assert review_response.status_code == 200, review_response.text
+        publish_response = client.post(
+            f"/api/v1/learning/admin/courses/{course_id}/transition",
+            json={"to_stage": "published"},
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert publish_response.status_code == 200, publish_response.text
         assert publish_response.json()["is_published"] is True
+        assert publish_response.json()["lifecycle_stage"] == "published"
 
         # 7. Verify course is in public listing
         list_response = client.get("/api/v1/learning/courses")
@@ -1355,65 +1320,6 @@ class TestFullCourseWorkflow:
         assert len(course_data["modules"]) == 2
         assert course_data["modules"][0]["title"] == "Introduction Module"
         assert len(course_data["modules"][0]["lessons"]) == 1
-
-    async def test_course_edit_and_republish_workflow(
-        self, client, test_db, test_admin_user
-    ):
-        """Test editing a published course and republishing."""
-        from app.models.learning import Course, Module
-
-        # Create and publish a course
-        course = Course(
-            title="Edit Test Course",
-            description="Original description",
-            is_published=True,
-            access_level="patron",
-        )
-        test_db.add(course)
-        await test_db.commit()
-        await test_db.refresh(course)
-
-        token = get_admin_token(client)
-
-        # 1. Unpublish for editing
-        unpublish_response = client.put(
-            f"/api/v1/learning/courses/{course.id}",
-            json={"is_published": False},
-            headers={"Authorization": f"Bearer {token}"},
-        )
-        assert unpublish_response.status_code == 200
-        assert unpublish_response.json()["is_published"] is False
-
-        # 2. Make edits
-        edit_response = client.put(
-            f"/api/v1/learning/courses/{course.id}",
-            json={
-                "title": "Updated Edit Test Course",
-                "description": "Improved description",
-                "difficulty": "intermediate",
-            },
-            headers={"Authorization": f"Bearer {token}"},
-        )
-        assert edit_response.status_code == 200
-
-        # 3. Add new content
-        module_response = client.post(
-            f"/api/v1/learning/courses/{course.id}/modules",
-            json={"title": "New Content Module", "sort_order": 0},
-            headers={"Authorization": f"Bearer {token}"},
-        )
-        assert module_response.status_code == 201
-
-        # 4. Republish
-        republish_response = client.put(
-            f"/api/v1/learning/courses/{course.id}",
-            json={"is_published": True},
-            headers={"Authorization": f"Bearer {token}"},
-        )
-        assert republish_response.status_code == 200
-        assert republish_response.json()["is_published"] is True
-        assert republish_response.json()["title"] == "Updated Edit Test Course"
-
 
 # ============ ADDITIONAL LESSON TYPE TESTS ============
 
@@ -1657,14 +1563,14 @@ class TestDeletionCascades:
         self, client, test_db, test_admin_user
     ):
         """Test that deleting a course also deletes its modules and lessons."""
-        from app.models.learning import Course, Module, Lesson
+        from app.models.learning import Course, CourseLifecycleStage, Lesson, Module
         from sqlalchemy import select
 
         # Create course with modules and lessons
         course = Course(
             title="Cascade Test Course",
             description="Will be deleted with all content",
-            is_published=False,
+            lifecycle_stage=CourseLifecycleStage.DRAFT,
         )
         test_db.add(course)
         await test_db.commit()
@@ -1732,7 +1638,7 @@ class TestDeletionCascades:
         self, client, test_db, test_admin_user, test_course
     ):
         """Test that deleting a module preserves the parent course."""
-        from app.models.learning import Module, Course
+        from app.models.learning import Course, CourseLifecycleStage, Module
         from sqlalchemy import select
 
         # Create module
@@ -1860,69 +1766,18 @@ class TestXPRewardConfiguration:
 class TestPublishingEdgeCases:
     """Edge case tests for publishing workflow."""
 
-    async def test_publish_empty_course(
-        self, client, test_admin_user
-    ):
-        """Test publishing a course with no modules or lessons."""
-        token = get_admin_token(client)
-
-        # Create empty course
-        course_response = client.post(
-            "/api/v1/learning/courses",
-            json={
-                "title": "Empty Course",
-                "description": "Has no content yet",
-            },
-            headers={"Authorization": f"Bearer {token}"},
-        )
-        course_id = course_response.json()["id"]
-
-        # Publish it (should work - empty courses can be published as placeholders)
-        publish_response = client.put(
-            f"/api/v1/learning/courses/{course_id}",
-            json={"is_published": True},
-            headers={"Authorization": f"Bearer {token}"},
-        )
-        assert publish_response.status_code == 200
-        assert publish_response.json()["is_published"] is True
-
-    async def test_multiple_publish_unpublish_cycles(
-        self, client, test_admin_user, test_course
-    ):
-        """Test multiple publish/unpublish cycles work correctly."""
-        token = get_admin_token(client)
-
-        for i in range(3):
-            # Publish
-            pub_response = client.put(
-                f"/api/v1/learning/courses/{test_course.id}",
-                json={"is_published": True},
-                headers={"Authorization": f"Bearer {token}"},
-            )
-            assert pub_response.status_code == 200
-            assert pub_response.json()["is_published"] is True
-
-            # Unpublish
-            unpub_response = client.put(
-                f"/api/v1/learning/courses/{test_course.id}",
-                json={"is_published": False},
-                headers={"Authorization": f"Bearer {token}"},
-            )
-            assert unpub_response.status_code == 200
-            assert unpub_response.json()["is_published"] is False
-
     async def test_published_course_access_levels(
         self, client, test_db, test_admin_user, test_regular_user, test_staff_user
     ):
         """Test access to published courses based on access level."""
-        from app.models.learning import Course
+        from app.models.learning import Course, CourseLifecycleStage
 
         # Create staff-only course
         staff_course = Course(
             title="Staff Only Published",
             description="Only staff can see this",
             access_level="staff",
-            is_published=True,
+            lifecycle_stage=CourseLifecycleStage.PUBLISHED,
         )
         test_db.add(staff_course)
         await test_db.commit()
@@ -1948,13 +1803,13 @@ class TestPublishingEdgeCases:
         self, client, test_db, test_admin_user
     ):
         """Test unpublished courses don't appear even with search/filter."""
-        from app.models.learning import Course
+        from app.models.learning import Course, CourseLifecycleStage
 
         # Create unpublished course with specific title
         unpub_course = Course(
             title="Secret Unpublished Course XYZ",
             description="Should not appear",
-            is_published=False,
+            lifecycle_stage=CourseLifecycleStage.DRAFT,
             difficulty="beginner",
         )
         test_db.add(unpub_course)
@@ -1965,29 +1820,6 @@ class TestPublishingEdgeCases:
         assert response.status_code == 200
         titles = [c["title"] for c in response.json()]
         assert "Secret Unpublished Course XYZ" not in titles
-
-    async def test_simultaneous_update_and_publish(
-        self, client, test_admin_user, test_course
-    ):
-        """Test updating course details and publishing in same request."""
-        token = get_admin_token(client)
-        response = client.put(
-            f"/api/v1/learning/courses/{test_course.id}",
-            json={
-                "title": "Updated and Published",
-                "description": "New description",
-                "difficulty": "advanced",
-                "is_published": True,
-            },
-            headers={"Authorization": f"Bearer {token}"},
-        )
-        assert response.status_code == 200
-        data = response.json()
-        assert data["title"] == "Updated and Published"
-        assert data["description"] == "New description"
-        assert data["difficulty"] == "advanced"
-        assert data["is_published"] is True
-
 
 # ============ QUIZ PASSING THRESHOLD TESTS ============
 
@@ -2636,13 +2468,13 @@ class TestEnrollmentPrerequisiteEnforcement:
         self, client, test_db, test_admin_user, test_regular_user
     ):
         """Test enrolling in a course with no prerequisites."""
-        from app.models.learning import Course
+        from app.models.learning import Course, CourseLifecycleStage
 
         # Create published course with no prerequisites
         course = Course(
             title="No Prerequisites Course",
             description="Anyone can enroll",
-            is_published=True,
+            lifecycle_stage=CourseLifecycleStage.PUBLISHED,
             access_level="patron",
         )
         test_db.add(course)
@@ -2661,13 +2493,13 @@ class TestEnrollmentPrerequisiteEnforcement:
         self, client, test_db, test_admin_user, test_regular_user
     ):
         """Test that enrollment fails when prerequisites are incomplete."""
-        from app.models.learning import Course
+        from app.models.learning import Course, CourseLifecycleStage
 
         # Create prerequisite course
         prereq_course = Course(
             title="Prerequisite Course",
             description="Must complete first",
-            is_published=True,
+            lifecycle_stage=CourseLifecycleStage.PUBLISHED,
             access_level="patron",
         )
         test_db.add(prereq_course)
@@ -2678,7 +2510,7 @@ class TestEnrollmentPrerequisiteEnforcement:
         main_course = Course(
             title="Advanced Course",
             description="Requires prerequisite",
-            is_published=True,
+            lifecycle_stage=CourseLifecycleStage.PUBLISHED,
             access_level="patron",
             prerequisite_course_ids=[prereq_course.id],
         )
@@ -2699,14 +2531,14 @@ class TestEnrollmentPrerequisiteEnforcement:
         self, client, test_db, test_admin_user, test_regular_user
     ):
         """Test enrollment succeeds when prerequisites are completed."""
-        from app.models.learning import Course, Enrollment
+        from app.models.learning import Course, CourseLifecycleStage, Enrollment
         from datetime import datetime, timezone
 
         # Create prerequisite course
         prereq_course = Course(
             title="Completed Prerequisite",
             description="User completed this",
-            is_published=True,
+            lifecycle_stage=CourseLifecycleStage.PUBLISHED,
             access_level="patron",
         )
         test_db.add(prereq_course)
@@ -2726,7 +2558,7 @@ class TestEnrollmentPrerequisiteEnforcement:
         main_course = Course(
             title="Next Course",
             description="Can enroll after prereq",
-            is_published=True,
+            lifecycle_stage=CourseLifecycleStage.PUBLISHED,
             access_level="patron",
             prerequisite_course_ids=[prereq_course.id],
         )
@@ -2746,18 +2578,18 @@ class TestEnrollmentPrerequisiteEnforcement:
         self, client, test_db, test_admin_user, test_regular_user
     ):
         """Test that all prerequisites must be completed."""
-        from app.models.learning import Course, Enrollment
+        from app.models.learning import Course, CourseLifecycleStage, Enrollment
         from datetime import datetime, timezone
 
         # Create two prerequisite courses
         prereq1 = Course(
             title="Prereq 1",
-            is_published=True,
+            lifecycle_stage=CourseLifecycleStage.PUBLISHED,
             access_level="patron",
         )
         prereq2 = Course(
             title="Prereq 2",
-            is_published=True,
+            lifecycle_stage=CourseLifecycleStage.PUBLISHED,
             access_level="patron",
         )
         test_db.add(prereq1)
@@ -2778,7 +2610,7 @@ class TestEnrollmentPrerequisiteEnforcement:
         # Create course requiring both
         main_course = Course(
             title="Requires Both",
-            is_published=True,
+            lifecycle_stage=CourseLifecycleStage.PUBLISHED,
             access_level="patron",
             prerequisite_course_ids=[prereq1.id, prereq2.id],
         )
@@ -2798,18 +2630,18 @@ class TestEnrollmentPrerequisiteEnforcement:
         self, client, test_db, test_admin_user, test_regular_user
     ):
         """Test the prerequisites status API endpoint."""
-        from app.models.learning import Course, Enrollment
+        from app.models.learning import Course, CourseLifecycleStage, Enrollment
         from datetime import datetime, timezone
 
         # Create prerequisite courses
         prereq1 = Course(
             title="Completed Prereq",
-            is_published=True,
+            lifecycle_stage=CourseLifecycleStage.PUBLISHED,
             access_level="patron",
         )
         prereq2 = Course(
             title="Incomplete Prereq",
-            is_published=True,
+            lifecycle_stage=CourseLifecycleStage.PUBLISHED,
             access_level="patron",
         )
         test_db.add(prereq1)
@@ -2830,7 +2662,7 @@ class TestEnrollmentPrerequisiteEnforcement:
         # Create main course
         main_course = Course(
             title="Status Check Course",
-            is_published=True,
+            lifecycle_stage=CourseLifecycleStage.PUBLISHED,
             access_level="patron",
             prerequisite_course_ids=[prereq1.id, prereq2.id],
         )
@@ -2854,12 +2686,12 @@ class TestEnrollmentPrerequisiteEnforcement:
         self, client, test_db, test_admin_user, test_regular_user
     ):
         """Test that being enrolled in prerequisite is not enough - must be completed."""
-        from app.models.learning import Course, Enrollment
+        from app.models.learning import Course, CourseLifecycleStage, Enrollment
 
         # Create prerequisite course
         prereq = Course(
             title="In Progress Prereq",
-            is_published=True,
+            lifecycle_stage=CourseLifecycleStage.PUBLISHED,
             access_level="patron",
         )
         test_db.add(prereq)
@@ -2878,7 +2710,7 @@ class TestEnrollmentPrerequisiteEnforcement:
         # Create main course
         main_course = Course(
             title="Needs Completion",
-            is_published=True,
+            lifecycle_stage=CourseLifecycleStage.PUBLISHED,
             access_level="patron",
             prerequisite_course_ids=[prereq.id],
         )
@@ -2956,29 +2788,16 @@ class TestStaffCourseManagement:
         assert data["title"] == "Staff Updated Title"
         assert data["description"] == "Updated by staff"
 
-    async def test_staff_can_publish_course(
-        self, client, test_staff_user, test_course
-    ):
-        """Test staff can publish a course."""
-        token = get_staff_token(client)
-        response = client.put(
-            f"/api/v1/learning/courses/{test_course.id}",
-            json={"is_published": True},
-            headers={"Authorization": f"Bearer {token}"},
-        )
-        assert response.status_code == 200
-        assert response.json()["is_published"] is True
-
     async def test_staff_can_delete_course(
         self, client, test_db, test_staff_user
     ):
         """Test staff can delete a course."""
-        from app.models.learning import Course
+        from app.models.learning import Course, CourseLifecycleStage
 
         course = Course(
             title="Staff Delete Target",
             description="Will be deleted by staff",
-            is_published=False,
+            lifecycle_stage=CourseLifecycleStage.DRAFT,
         )
         test_db.add(course)
         await test_db.commit()

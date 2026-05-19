@@ -37,7 +37,6 @@ export default function AdminCourseFormPage() {
     estimated_minutes: '',
     sensory_warning: '',
     quiz_passing_threshold: '70',
-    is_published: false,
     prerequisite_course_ids: [],
   });
 
@@ -80,7 +79,6 @@ export default function AdminCourseFormPage() {
         estimated_minutes: data.estimated_minutes?.toString() || '',
         sensory_warning: data.sensory_warning || '',
         quiz_passing_threshold: data.quiz_passing_threshold?.toString() || '70',
-        is_published: data.is_published || false,
         prerequisite_course_ids: data.prerequisite_course_ids || [],
       });
 
@@ -210,7 +208,6 @@ export default function AdminCourseFormPage() {
         estimated_minutes: formData.estimated_minutes ? parseInt(formData.estimated_minutes) : null,
         sensory_warning: formData.sensory_warning.trim() || null,
         quiz_passing_threshold: parseInt(formData.quiz_passing_threshold) || 70,
-        is_published: formData.is_published,
         prerequisite_course_ids: formData.prerequisite_course_ids,
       };
 

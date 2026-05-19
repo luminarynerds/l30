@@ -24,8 +24,10 @@ export interface Course {
 }
 
 // Lifecycle stage values mirror backend CourseLifecycleStage (lowercase
-// enum, models/learning.py). The legacy is_published column is kept in
-// sync by the service compat shim for one release (PR-C4 drops it).
+// enum, models/learning.py). It is the single source of truth; the
+// `is_published` field above is a read-only API-contract convenience
+// derived server-side as `lifecycle_stage === 'published'` (PR-C4
+// dropped the stored column + its compat shim).
 export type CourseLifecycleStage =
   | 'draft'
   | 'in_review'
@@ -164,7 +166,6 @@ export interface CourseUpdateData {
   description?: string
   thumbnail_url?: string
   access_level?: 'patron' | 'staff' | 'admin'
-  is_published?: boolean
   estimated_minutes?: number
   difficulty?: 'beginner' | 'intermediate' | 'advanced'
   sensory_warning?: string
@@ -353,12 +354,10 @@ async function authFetch(url: string, options?: RequestInit) {
 
 export async function getCourses(params?: {
   access_level?: string
-  is_published?: boolean
   include_unpublished?: boolean
 }): Promise<Course[]> {
   const searchParams = new URLSearchParams()
   if (params?.access_level) searchParams.set('access_level', params.access_level)
-  if (params?.is_published !== undefined) searchParams.set('is_published', params.is_published.toString())
   if (params?.include_unpublished) searchParams.set('include_unpublished', 'true')
   const query = searchParams.toString() ? `?${searchParams}` : ''
   return authFetch(`${API_BASE}/learning/courses${query}`)
@@ -374,8 +373,10 @@ export async function getAllCoursesAdmin(): Promise<CourseListItemAdmin[]> {
 // CourseListItemAdmin to preserve enrollment aggregates.
 /**
  * @deprecated Use {@link transitionCourseStage} instead. The publish
- * endpoint is deprecated server-side (emits `Deprecation: true`); it now
- * routes through the lifecycle service internally. Removed in PR-C4.
+ * endpoint is deprecated server-side (emits `Deprecation: true`); it
+ * routes through the lifecycle service internally. The request still
+ * sends `is_published` (a request-body field on CoursePublishToggleRequest,
+ * not the dropped column).
  */
 export async function togglePublish(
   courseId: number,
@@ -479,20 +480,6 @@ export async function updateCourse(id: number, data: CourseUpdateData): Promise<
 export async function deleteCourse(id: number): Promise<void> {
   return authFetch(`${API_BASE}/learning/courses/${id}`, {
     method: 'DELETE',
-  })
-}
-
-export async function publishCourse(id: number): Promise<Course> {
-  return authFetch(`${API_BASE}/learning/courses/${id}`, {
-    method: 'PUT',
-    body: JSON.stringify({ is_published: true }),
-  })
-}
-
-export async function unpublishCourse(id: number): Promise<Course> {
-  return authFetch(`${API_BASE}/learning/courses/${id}`, {
-    method: 'PUT',
-    body: JSON.stringify({ is_published: false }),
   })
 }
 

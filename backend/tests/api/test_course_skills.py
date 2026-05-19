@@ -18,7 +18,7 @@ from sqlalchemy import select
 
 from app.api.v1.auth import get_current_user
 from app.main import app
-from app.models.learning import Course, CourseSkill, Skill
+from app.models.learning import Course, CourseLifecycleStage, CourseSkill, Skill
 
 
 # --------------------------------------------------------------------------
@@ -49,7 +49,11 @@ async def _make_course(
         title=title,
         description=f"{title} description",
         access_level=access,
-        is_published=is_published,
+        lifecycle_stage=(
+            CourseLifecycleStage.PUBLISHED
+            if is_published
+            else CourseLifecycleStage.DRAFT
+        ),
     )
     test_db.add(course)
     await test_db.flush()

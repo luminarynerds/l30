@@ -247,7 +247,7 @@ async def list_courses(
         .options(selectinload(Course.course_skills).joinedload(CourseSkill.skill))
         .outerjoin(module_counts, Course.id == module_counts.c.course_id)
         .outerjoin(lesson_counts, Course.id == lesson_counts.c.course_id)
-        .where(Course.is_published == True)
+        .where(Course.lifecycle_stage == CourseLifecycleStage.PUBLISHED)
         .where(Course.deleted_at.is_(None))
     )
 
@@ -307,8 +307,10 @@ async def get_course(
     if not course:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
 
-    # Unpublished courses are only visible to staff/admin
-    if not course.is_published and not (current_user and is_staff_or_admin(current_user)):
+    # Non-published courses are only visible to staff/admin
+    if course.lifecycle_stage != CourseLifecycleStage.PUBLISHED and not (
+        current_user and is_staff_or_admin(current_user)
+    ):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
 
     # Check access level: anonymous users can only see patron courses,
@@ -347,7 +349,9 @@ async def get_course_prerequisites(
     course = await get_or_404(db, Course, course_id, "Course not found")
 
     # Check if course is published or user is staff/admin
-    if not course.is_published and not (current_user and is_staff_or_admin(current_user)):
+    if course.lifecycle_stage != CourseLifecycleStage.PUBLISHED and not (
+        current_user and is_staff_or_admin(current_user)
+    ):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
 
     # Check access permissions
@@ -799,8 +803,8 @@ async def transition_course_lifecycle_stage(
         the FE can show "42 learners are enrolled — confirm archive?".
       * 403 non-admin.
 
-    The legacy ``is_published`` column is updated in lockstep by the
-    service compat shim (PR-C4 will drop the column).
+    ``lifecycle_stage`` is the single source of truth (PR-C4 dropped
+    the legacy ``is_published`` column and its compat shim).
     """
     course = await get_or_404(db, Course, course_id, "Course not found")
     if course.deleted_at is not None:
@@ -1078,7 +1082,8 @@ async def clone_course(
 
     Behavior:
       * Copies all course-level metadata except identity/audit fields and
-        `is_published` (the clone always starts as a draft).
+        `lifecycle_stage` (the clone always starts as a draft via the
+        column server-default).
       * Deep-copies every module and its lessons, preserving sort_order.
       * Skips enrollments, lesson_progress, and certificates - the clone is
         a fresh seasonal re-run, not a learner-state migration.
@@ -1135,7 +1140,6 @@ async def clone_course(
         xp_reward=source.xp_reward,
         prerequisite_course_ids=list(source.prerequisite_course_ids or []),
         duration_days=source.duration_days,
-        is_published=False,
     )
     db.add(new_course)
 
@@ -1261,7 +1265,7 @@ async def list_courses_for_skill(
         course = cs.course
         if course is None or course.deleted_at is not None:
             continue
-        if not course.is_published:
+        if course.lifecycle_stage != CourseLifecycleStage.PUBLISHED:
             continue
         briefs.append(
             CourseBrief(id=course.id, title=course.title, level_taught=cs.level_taught)
@@ -1489,7 +1493,7 @@ async def enroll_in_course(
     result = await db.execute(select(Course).where(Course.id == course_id))
     course = result.scalar_one_or_none()
 
-    if not course or not course.is_published:
+    if not course or course.lifecycle_stage != CourseLifecycleStage.PUBLISHED:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
 
     if not can_access_course(current_user, course):
@@ -1975,7 +1979,7 @@ async def get_courses__course_id__modules(
     if not course:
         raise HTTPException(status_code=404, detail="Course not found")
 
-    if not course.is_published and not is_staff_or_admin(current_user):
+    if course.lifecycle_stage != CourseLifecycleStage.PUBLISHED and not is_staff_or_admin(current_user):
         raise HTTPException(status_code=404, detail="Course not found")
 
     modules_result = await db.execute(
@@ -2146,7 +2150,7 @@ async def assign_course_to_report(
         select(Course).where(Course.id == payload.course_id)
     )
     course = course_result.scalar_one_or_none()
-    if course is None or not course.is_published:
+    if course is None or course.lifecycle_stage != CourseLifecycleStage.PUBLISHED:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Course not found"
         )

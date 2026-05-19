@@ -19,7 +19,7 @@ import pytest
 
 from app.api.v1.auth import get_current_user
 from app.main import app
-from app.models.learning import Course, Lesson, Module
+from app.models.learning import Course, CourseLifecycleStage, Lesson, Module
 
 
 # --------------------------------------------------------------------------
@@ -59,7 +59,11 @@ async def _make_course(test_db, *, title: str, is_published: bool = False) -> Co
         title=title,
         description=f"{title} description",
         access_level="staff",
-        is_published=is_published,
+        lifecycle_stage=(
+            CourseLifecycleStage.PUBLISHED
+            if is_published
+            else CourseLifecycleStage.DRAFT
+        ),
     )
     test_db.add(course)
     await test_db.flush()
@@ -147,7 +151,6 @@ async def test_admin_cannot_publish_empty_course(admin_client, test_db):
 
     # Re-read directly: state must not have flipped.
     await test_db.refresh(course)
-    assert course.is_published is False
     assert course.lifecycle_stage == CourseLifecycleStage.IN_REVIEW
 
 
@@ -163,7 +166,6 @@ async def test_admin_can_unpublish_without_content_check(admin_client, test_db):
     course = await _make_course(test_db, title="Already Live", is_published=True)
     course.lifecycle_stage = CourseLifecycleStage.ARCHIVED
     # Deliberately no modules/lessons -- the gate should NOT block unpublish.
-    course.is_published = False  # Compat shim will keep this in sync.
     await test_db.commit()
 
     response = await admin_client.patch(
