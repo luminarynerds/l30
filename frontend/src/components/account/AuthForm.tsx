@@ -7,6 +7,7 @@ import { User, LogIn, UserPlus, Loader2, Eye, EyeOff } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useAuth } from '../../contexts/AuthContext'
 import { useTranslation } from '@/i18n'
+import { TurnstileWidget } from '@/components/TurnstileWidget'
 
 type AuthMode = 'login' | 'register'
 
@@ -17,13 +18,14 @@ export function AuthForm(): React.ReactElement {
   const [showPassword, setShowPassword] = useState(false)
   const [formData, setFormData] = useState({ email: '', password: '', first_name: '', last_name: '' })
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [turnstileToken, setTurnstileToken] = useState('')
 
   const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsSubmitting(true)
     try {
       if (mode === 'login') {
-        await login(formData.email, formData.password)
+        await login(formData.email, formData.password, turnstileToken || undefined)
         toast.success(t('account.loggedInSuccess'))
       } else {
         await register({ email: formData.email, password: formData.password, first_name: formData.first_name, last_name: formData.last_name })
@@ -97,9 +99,11 @@ export function AuthForm(): React.ReactElement {
               </div>
             </div>
 
+            <TurnstileWidget onVerify={setTurnstileToken} />
+
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isSubmitting || (mode === 'login' && !turnstileToken)}
               className="w-full bg-lsc-rose text-white py-2 rounded-xl hover:bg-lsc-rose transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
             >
               {isSubmitting ? (

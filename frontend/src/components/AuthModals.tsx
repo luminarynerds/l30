@@ -12,6 +12,7 @@ import { AUTH_CONFIG, getCardConfig } from '../constants/authConfig'
 import ConfirmDialog from './ConfirmDialog'
 import { t } from '@/i18n'
 import { useBranding } from '../contexts/BrandingContext'
+import { TurnstileWidget } from './TurnstileWidget'
 
 interface AuthModalsProps {
   isOpen: boolean
@@ -57,6 +58,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
     card: '',
     pin: '',
   })
+  const [turnstileToken, setTurnstileToken] = useState('')
 
   // Ensure login form is never pre-filled with demo credentials
   useEffect(() => {
@@ -106,9 +108,9 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
 
     try {
       if (loginMethod === 'email') {
-        await login(loginData.email, loginData.password)
+        await login(loginData.email, loginData.password, turnstileToken || undefined)
       } else {
-        await login(loginData.card, loginData.pin)
+        await login(loginData.card, loginData.pin, turnstileToken || undefined)
       }
       setSuccess(true)
       setTimeout(() => {
@@ -413,10 +415,12 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                   </div>
                 )}
 
+                <TurnstileWidget onVerify={setTurnstileToken} />
+
                 {/* Submit Button */}
                 <button
                   type="submit"
-                  disabled={isLoading}
+                  disabled={isLoading || !turnstileToken}
                   className="w-full py-4 px-6 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-border font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
                 >
                   {isLoading ? (
