@@ -8,7 +8,7 @@ import FocusTrap from 'focus-trap-react'
 import { makePartialPayment, type PaymentMethod } from '@/api/staff-api'
 import { getAccessToken } from '@/utils/tokenStore'
 import toast from 'react-hot-toast'
-import { useTranslation} from '@/i18n'
+import { useTranslation, formatCurrency } from '@/i18n'
 import { clean } from '@/lib/utils'
 
 interface FinePaymentModalProps {
@@ -30,7 +30,8 @@ export function FinePaymentModal({
   patronId: _patronId,
   fineId,
 }: FinePaymentModalProps) {
-  const { t } = useTranslation()
+  const { t, language } = useTranslation()
+  const fmt = (amount: number): string => formatCurrency(amount, language, 'USD')
   const [paymentAmount, setPaymentAmount] = useState<string>(Number(balance).toFixed(2))
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cash')
   const [notes, setNotes] = useState('')
@@ -60,7 +61,7 @@ export function FinePaymentModal({
       }
 
       if (amount > Number(balance)) {
-        toast.error(t('toast.paymentExceedsBalance', { balance: `$${Number(balance).toFixed(2)}` }))
+        toast.error(t('toast.paymentExceedsBalance', { balance: fmt(Number(balance)) }))
         return
       }
 
@@ -78,7 +79,7 @@ export function FinePaymentModal({
           notes: notes || undefined,
         }))
 
-        toast.success(t('toast.paymentRecorded', { amount: `$${amount.toFixed(2)}` }))
+        toast.success(t('toast.paymentRecorded', { amount: fmt(amount) }))
         onPaymentSuccess?.()
         onClose()
       } catch (error: unknown) {
@@ -127,7 +128,7 @@ export function FinePaymentModal({
               <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl">
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Outstanding Balance</p>
                 <p className="text-2xl font-bold text-lsc-rose dark:text-lsc-rose-light">
-                  ${Number(balance).toFixed(2)}
+                  {fmt(Number(balance))}
                 </p>
               </div>
 

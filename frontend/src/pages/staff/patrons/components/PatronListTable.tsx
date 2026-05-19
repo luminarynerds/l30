@@ -22,7 +22,7 @@ import type { Patron } from "../../../../api/api"
 import type { PatronDetail } from "../types"
 import { BulkOperationsPanel, type BulkAction, type BulkOperationResult } from "../../../../components/staff"
 import type { PatronSortField, SortDirection } from "@/api/staff-api/patrons"
-import { useTranslation } from '@/i18n'
+import { useTranslation, formatCurrency } from '@/i18n'
 
 interface PatronListTableProps {
   patrons: Patron[]
@@ -85,7 +85,8 @@ export function PatronListTable({
   sortDirection,
   onSortChange,
 }: PatronListTableProps) {
-  const { t } = useTranslation()
+  const { t, language } = useTranslation()
+  const fmt = (amount: number): string => formatCurrency(amount, language, 'USD')
   const patronListRef = useRef<HTMLDivElement>(null)
 
   const SORT_OPTIONS: { field: PatronSortField; label: string }[] = SORT_OPTION_FIELDS.map(field => ({
@@ -399,7 +400,7 @@ export function PatronListTable({
                       </div>
                       {patron.fines_balance > 0 && (
                         <span className="text-xs font-medium text-lsc-rose dark:text-lsc-rose-light">
-                          ${patron.fines_balance.toFixed(2)}
+                          {fmt(patron.fines_balance)}
                         </span>
                       )}
                     </div>
@@ -500,7 +501,7 @@ export function PatronListTable({
                   </div>
                   {patron.fines_balance > 0 && (
                     <span className="text-xs font-medium text-lsc-rose dark:text-lsc-rose-light">
-                      ${patron.fines_balance.toFixed(2)}
+                      {fmt(patron.fines_balance)}
                     </span>
                   )}
                 </div>
