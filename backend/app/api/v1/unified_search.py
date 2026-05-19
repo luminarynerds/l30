@@ -12,7 +12,7 @@ Returns deduplicated, merged results with availability from all sources.
 """
 from typing import Any
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -110,6 +110,14 @@ async def unified_search(
     ),
     limit: int = Query(50, ge=1, le=200, description="Maximum results to return"),
     offset: int = Query(0, ge=0, description="Pagination offset"),
+    year_min: int | None = Query(None, description="Minimum publication year"),
+    year_max: int | None = Query(None, description="Maximum publication year"),
+    min_lexile: int | None = Query(None, ge=-400, le=2000, description="Minimum Lexile measure"),
+    max_lexile: int | None = Query(None, ge=-400, le=2000, description="Maximum Lexile measure"),
+    language: list[str] = Query(
+        default=[],
+        description="Filter by BIBFRAME work language (ISO 639-2/B code, e.g. eng, spa). Multi-select, OR within group. Max 20.",
+    ),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -130,6 +138,9 @@ async def unified_search(
     - `/search/unified?q=cookbook&available_only=true` - Only available items
     - `/search/unified?q=python&sources=local,palace` - Specific sources
     """
+    if len(language) > 20:
+        raise HTTPException(status_code=400, detail="language is capped at 20 entries per request")
+
     service = get_unified_search_service(db)
 
     # Parse source filter
@@ -162,6 +173,11 @@ async def unified_search(
         limit=limit,
         offset=offset,
         deduplicate=deduplicate,
+        year_min=year_min,
+        year_max=year_max,
+        min_lexile=min_lexile,
+        max_lexile=max_lexile,
+        language=language or None,
     )
 
     return result.to_dict()

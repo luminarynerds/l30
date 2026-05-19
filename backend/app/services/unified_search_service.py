@@ -17,19 +17,15 @@ Features:
 import asyncio
 import hashlib
 import logging
-import re
 from dataclasses import dataclass, field
-from datetime import datetime
 from enum import Enum
 from typing import Any
 
-from sqlalchemy import func, literal_column, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
 
 from ..core.tracing import get_tracer, add_span_attributes
-from ..models.catalog import CatalogItem, ItemStatus
 from app.core.datetime_utils import utc_now
+from app.models.catalog import ItemStatus
 
 logger = logging.getLogger(__name__)
 tracer = get_tracer(__name__)
@@ -183,6 +179,11 @@ class UnifiedSearchService:
         limit: int = 50,
         offset: int = 0,
         deduplicate: bool = True,
+        year_min: int | None = None,
+        year_max: int | None = None,
+        min_lexile: int | None = None,
+        max_lexile: int | None = None,
+        language: list[str] | None = None,
     ) -> UnifiedSearchResponse:
         """
         Perform unified search across all content sources.
@@ -210,16 +211,44 @@ class UnifiedSearchService:
             if sources is None:
                 sources = [ContentSource.LOCAL, ContentSource.INDIE]
 
+            # Indie/MetisLib cannot honor two filters and is dropped entirely
+            # when either is active (drop-source rule):
+            #  - lexile: MetisLib carries no lexile data at all
+            #  - language: MetisLib uses ISO 639-1 codes (e.g. "en"); the API
+            #    contract + local BIBFRAME use ISO 639-2/B (e.g. "eng"), so
+            #    indie cannot satisfy the documented language filter.
+            indie_cannot_filter = (
+                min_lexile is not None
+                or max_lexile is not None
+                or language
+            )
+            if indie_cannot_filter:
+                sources = [s for s in sources if s != ContentSource.INDIE]
+
             add_span_attributes(**{"search.sources": [s.value for s in sources]})
 
             # Run searches in parallel
             search_tasks = []
 
             if ContentSource.LOCAL in sources:
-                search_tasks.append(self._search_local_catalog(query, formats, limit + offset))
+                search_tasks.append(
+                    self._search_local_catalog(
+                        query, formats, limit + offset,
+                        year_min=year_min, year_max=year_max,
+                        min_lexile=min_lexile, max_lexile=max_lexile,
+                        language=language,
+                        available_only=available_only,
+                    )
+                )
 
             if ContentSource.INDIE in sources:
-                search_tasks.append(self._search_indie_ebooks(query, formats, limit + offset))
+                search_tasks.append(
+                    self._search_indie_ebooks(
+                        query, formats, limit + offset,
+                        year_min=year_min, year_max=year_max,
+                        language=language,
+                    )
+                )
 
             # Execute all searches concurrently
             # Each search method handles its own errors and returns [] on failure
@@ -271,71 +300,81 @@ class UnifiedSearchService:
         query: str,
         formats: list[ContentFormat] | None,
         limit: int,
+        *,
+        year_min: int | None = None,
+        year_max: int | None = None,
+        min_lexile: int | None = None,
+        max_lexile: int | None = None,
+        language: list[str] | None = None,
+        available_only: bool = False,
     ) -> list[UnifiedSearchResult]:
-        """Search local catalog items using ILIKE matching."""
+        """Search the local catalog via the canonical filter-aware helper.
+
+        Delegates to ``_execute_catalog_search`` so year/lexile/language/availability
+        (incl. the BIBFRAME language join), anonymous visibility, and
+        caching all behave identically to ``/catalog/*``.
+        """
         try:
+            # Imported inside the method to avoid a circular import (catalog.helpers imports back into services).
+            from ..api.v1.catalog.helpers import _execute_catalog_search
+
             is_browse = query in ("", "*")
-            stmt = select(CatalogItem).where(CatalogItem.status != ItemStatus.withdrawn)
+            result = await _execute_catalog_search(
+                self.db,
+                q=None if is_browse else query,
+                year_min=year_min,
+                year_max=year_max,
+                min_lexile=min_lexile,
+                max_lexile=max_lexile,
+                language=language,
+                status=ItemStatus.available if available_only else None,
+                page=1,
+                per_page=min(limit, 200),  # cap; cross-source pagination drift is a documented known limitation
+                current_user=None,  # anonymous: PUBLIC + CATALOGED only
+            )
+            items = result.get("items", [])
 
-            if not is_browse:
-                # Use FTS for stemmed matching ("learning" -> "learns", "learned")
-                # with ILIKE fallback for ISBN/barcode exact-substring searches
-                cleaned = re.sub(r"[!&|():*<>\\\'\"]", " ", query)
-                words = cleaned.split()
-                if words:
-                    if len(words) == 1:
-                        tsquery_str = f"{words[0]}:*"
-                    else:
-                        parts = words[:-1] + [f"{words[-1]}:*"]
-                        tsquery_str = " & ".join(parts)
-                    fts_match = literal_column("search_tsv").op("@@")(
-                        func.to_tsquery("english", tsquery_str)
-                    )
-                    search_term = f"%{query}%"
-                    stmt = stmt.where(
-                        or_(fts_match, CatalogItem.isbn.ilike(search_term))
-                    )
-                else:
-                    search_term = f"%{query}%"
-                    stmt = stmt.where(CatalogItem.title.ilike(search_term))
-
-            stmt = stmt.order_by(CatalogItem.title).limit(limit)
-
-            result = await self.db.execute(stmt)
-            items = result.scalars().all()
-
-            results = []
+            results: list[UnifiedSearchResult] = []
             for item in items:
+                raw_type = item.get("item_type")
                 content_format = self._FORMAT_MAP.get(
-                    item.item_type.value if item.item_type else "other",
+                    raw_type if isinstance(raw_type, str) else "other",
                     ContentFormat.OTHER,
                 )
                 if formats and content_format not in formats:
                     continue
 
-                dedup_key = item.isbn or hashlib.md5(
-                    f"{item.title}:{item.author or ''}".lower().encode()
+                subjects_val = item.get("subjects")
+                if isinstance(subjects_val, list):
+                    subjects = subjects_val
+                elif isinstance(subjects_val, str) and subjects_val:
+                    subjects = [s.strip() for s in subjects_val.split(",") if s.strip()]
+                else:
+                    subjects = []
+
+                isbn = item.get("isbn")
+                dedup_key = isbn or hashlib.md5(
+                    f"{item.get('title','')}:{item.get('author','') or ''}".lower().encode()
                 ).hexdigest()
 
                 results.append(UnifiedSearchResult(
-                    id=f"local:{item.id}",
+                    id=f"local:{item.get('id')}",
                     source=ContentSource.LOCAL,
-                    source_id=str(item.id),
-                    title=item.title,
-                    author=item.author,
-                    authors=[item.author] if item.author else [],
+                    source_id=str(item.get("id")),
+                    title=item.get("title", ""),
+                    author=item.get("author"),
+                    authors=[item["author"]] if item.get("author") else [],
                     format=content_format,
-                    description=item.description,
-                    cover_url=item.cover_url,
-                    isbn=item.isbn,
-                    publisher=item.publisher,
-                    publication_year=item.publication_year,
-                    subjects=item.subjects.split(",") if item.subjects else [],
-                    is_available=item.status == ItemStatus.available,
+                    description=item.get("description"),
+                    cover_url=item.get("cover_url"),
+                    isbn=isbn,
+                    publisher=item.get("publisher"),
+                    publication_year=item.get("publication_year"),
+                    subjects=subjects,
+                    is_available=(item.get("status") == "available"),
                     relevance_score=1.0,
                     dedup_key=dedup_key,
                 ))
-
             return results
         except Exception:
             logger.exception("Local catalog search failed for query: %s", query)
@@ -351,6 +390,10 @@ class UnifiedSearchService:
         query: str,
         formats: list[ContentFormat] | None,
         limit: int,
+        *,
+        year_min: int | None = None,
+        year_max: int | None = None,
+        language: list[str] | None = None,
     ) -> list[UnifiedSearchResult]:
         """Search indie ebooks via MetisLib catalog API."""
         if formats and ContentFormat.EBOOK not in formats:
@@ -398,6 +441,14 @@ class UnifiedSearchService:
                     dedup_key=dedup_key,
                 ))
 
+            if year_min is not None:
+                results = [r for r in results
+                           if r.publication_year is not None
+                           and r.publication_year >= year_min]
+            if year_max is not None:
+                results = [r for r in results
+                           if r.publication_year is not None
+                           and r.publication_year <= year_max]
             return results
         except Exception:
             logger.exception("Indie ebook search failed for query: %s", query)
