@@ -23,6 +23,23 @@ export interface Course {
   lesson_count?: number
 }
 
+// Admin-only list item: GET /learning/admin/courses returns CourseListItemAdmin
+// (backend schemas/learning.py: CourseListItemAdmin). Extra fields power the
+// inline enrollment column + the impact-aware delete confirm. Patron-facing
+// /learning/courses keeps Course so per-course enrollment counts aren't
+// leaked to learners.
+export interface CourseListItemAdmin extends Course {
+  enrollment_count: number
+  completion_count: number
+  in_progress_count: number
+  last_activity_at: string | null
+}
+
+export interface CourseCloneData {
+  new_title: string
+  include_unpublished_lessons: boolean
+}
+
 export interface Module {
   id: number
   course_id: number
@@ -294,8 +311,35 @@ export async function getCourses(params?: {
   return authFetch(`${API_BASE}/learning/courses${query}`)
 }
 
-export async function getAllCoursesAdmin(): Promise<Course[]> {
+export async function getAllCoursesAdmin(): Promise<CourseListItemAdmin[]> {
   return authFetch(`${API_BASE}/learning/admin/courses`)
+}
+
+// PATCH /learning/admin/courses/{id}/publish — backend response is
+// CourseListItem (not Admin), so DO NOT replace the whole row in local state.
+// Caller should merge `is_published` + `updated_at` onto the existing
+// CourseListItemAdmin to preserve enrollment aggregates.
+export async function togglePublish(
+  courseId: number,
+  isPublished: boolean,
+): Promise<Course> {
+  return authFetch(`${API_BASE}/learning/admin/courses/${courseId}/publish`, {
+    method: 'PATCH',
+    body: JSON.stringify({ is_published: isPublished }),
+  })
+}
+
+// POST /learning/admin/courses/{id}/clone — returns a freshly-minted draft
+// CourseListItem. The new row's enrollment aggregates are all zero by
+// definition, so callers can safely default them on insert.
+export async function cloneCourse(
+  courseId: number,
+  payload: CourseCloneData,
+): Promise<Course> {
+  return authFetch(`${API_BASE}/learning/admin/courses/${courseId}/clone`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
 }
 
 export async function getCourse(id: number): Promise<CourseWithModules> {
