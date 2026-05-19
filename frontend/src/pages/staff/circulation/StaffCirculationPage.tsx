@@ -23,6 +23,7 @@ import { useCheckout } from "./hooks/useCheckout"
 import { useCheckin } from "./hooks/useCheckin"
 import { useRenewal } from "./hooks/useRenewal"
 import { PatronSearchSection } from "./components/PatronSearchSection"
+import { PatronContextStrip } from "./components/PatronContextStrip"
 import { QuickCheckoutSection } from "./components/QuickCheckoutSection"
 import { QuickCheckinSection } from "./components/QuickCheckinSection"
 import { HoldTrapCard } from "./components/HoldTrapCard"
@@ -297,6 +298,20 @@ export default function StaffCirculationPage(): React.ReactElement {
 
               {search.selectedPatron && (
                 <>
+                  <PatronContextStrip
+                    patronId={search.selectedPatron.id}
+                    patronName={`${search.selectedPatron.first_name || ''} ${search.selectedPatron.last_name || ''}`.trim() || 'this patron'}
+                    onTileClick={(section) => {
+                      if (section === "holds") {
+                        navigate("/staff/holds/shelf")
+                      } else if (section === "checkouts") {
+                        if (activeTab !== "all") setActiveTab("checkin")
+                        requestAnimationFrame(() => {
+                          document.getElementById("circulation-checkouts-section")?.scrollIntoView({ block: "nearest", behavior: "smooth" })
+                        })
+                      }
+                    }}
+                  />
                   <QuickCheckoutSection
                     selectedPatron={search.selectedPatron}
                     itemBarcode={checkout.itemBarcode}
@@ -340,13 +355,15 @@ export default function StaffCirculationPage(): React.ReactElement {
               )}
 
               {search.selectedPatron && (
-                <CurrentCheckoutsList
-                  selectedPatron={search.selectedPatron}
-                  patronCheckouts={renewal.patronCheckouts}
-                  loadingCheckouts={renewal.loadingCheckouts}
-                  isRenewingAll={renewal.isRenewingAll}
-                  onRenewAllClick={() => renewal.setShowRenewConfirm(true)}
-                />
+                <div id="circulation-checkouts-section">
+                  <CurrentCheckoutsList
+                    selectedPatron={search.selectedPatron}
+                    patronCheckouts={renewal.patronCheckouts}
+                    loadingCheckouts={renewal.loadingCheckouts}
+                    isRenewingAll={renewal.isRenewingAll}
+                    onRenewAllClick={() => renewal.setShowRenewConfirm(true)}
+                  />
+                </div>
               )}
 
               {search.selectedPatron && (

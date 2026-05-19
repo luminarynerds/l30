@@ -27,7 +27,7 @@ from ....core.pii_scope import filter_patron_data
 from ....middleware.pii_filter import pii_filtered
 from ....core.shortcuts import get_or_404
 from ....core.rate_limit import limiter
-from ....models.catalog import CatalogItem
+from ....models.catalog import CatalogItem, ItemStatus
 from ....models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ....models.fine import Fine, FineStatus
 from ....models.gamification import UserStats, UserAchievement, Achievement
@@ -299,6 +299,7 @@ class HoldSummary(BaseModel):
     """Summary of patron's holds."""
     total_pending: int
     ready_for_pickup_count: int
+    in_transit_count: int = 0  # Pending holds whose item is currently in transit between branches
     ready_items: list[dict] = []  # id, title, position, expires_at
 
 
@@ -1354,6 +1355,10 @@ async def get_patron_context_card(
     holds_summary = HoldSummary(
         total_pending=sum(1 for h, _ in holds_rows if h.status == HoldStatus.pending),
         ready_for_pickup_count=len(ready_items),
+        in_transit_count=sum(
+            1 for h, item in holds_rows
+            if h.status == HoldStatus.pending and item.status == ItemStatus.in_transit
+        ),
         ready_items=ready_items[:5],  # Show top 5
     )
 
