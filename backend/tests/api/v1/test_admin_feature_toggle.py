@@ -308,6 +308,24 @@ class TestPatchOrganizationFeatures:
         )
         assert response.status_code == 401
 
+    @pytest.mark.asyncio
+    async def test_customer_display_default_off_and_admin_can_enable(
+        self, admin_client, test_admin, seeded_features
+    ):
+        # Default OFF: most desks have no second monitor (opt-in per library).
+        get_resp = await admin_client.get("/api/v1/organization-features")
+        assert get_resp.status_code == 200
+        assert get_resp.json()["customer_display_enabled"] is False
+
+        # Admin can flip it on; PATCH persists the change.
+        patch_resp = await admin_client.patch(
+            "/api/v1/organization-features",
+            json={"customer_display_enabled": True},
+            headers={"Authorization": "Bearer fake"},
+        )
+        assert patch_resp.status_code == 200
+        assert patch_resp.json()["customer_display_enabled"] is True
+
 
 
 

@@ -231,7 +231,7 @@ export default function StaffRoutes(): React.ReactElement {
     <Routes>
       <Route index element={<Auth><StaffDashboardPage /></Auth>} />
       <Route path="circulation" element={<Auth><StaffCirculationPage /></Auth>} />
-      <Route path="circulation/display" element={<Auth><PatronDisplayPage /></Auth>} />
+      <Route path="circulation/display" element={<RequireFeature feature="customer_display_enabled"><Auth><PatronDisplayPage /></Auth></RequireFeature>} />
       <Route path="checkout/streamlined" element={<Auth><StreamlinedCheckoutPage /></Auth>} />
       <Route path="holds/shelf" element={<Auth><StaffHoldShelfPage /></Auth>} />
       <Route path="cataloging" element={<Auth><StaffCatalogingPage /></Auth>} />
