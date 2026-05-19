@@ -17,7 +17,7 @@ import {
 } from "lucide-react"
 import { PatronStatistics } from "../../../api/api"
 import type { CardStatusFilter } from "@/api/staff-api/patrons"
-import { useTranslation } from '@/i18n'
+import { useTranslation, formatCurrency } from '@/i18n'
 
 type AlertFilter = "none" | "overdue" | "fines" | "inactive"
 
@@ -46,7 +46,8 @@ export function PatronStatisticsDashboard({
   onExpiringCardsClick,
   formatDate,
 }: PatronStatisticsDashboardProps) {
-  const { t } = useTranslation()
+  const { t, language } = useTranslation()
+  const fmt = (amount: number): string => formatCurrency(amount, language, 'USD')
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
       {/* Dashboard Header */}
@@ -150,7 +151,7 @@ export function PatronStatisticsDashboard({
                     <span className="text-xs font-medium text-status-warning-600 dark:text-status-warning-400">Fines</span>
                   </div>
                   <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
-                    ${Number(statistics.total_fines_outstanding).toFixed(2)}
+                    {fmt(Number(statistics.total_fines_outstanding))}
                   </p>
                   <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Outstanding balance</p>
                   {/* Visual representation */}
@@ -388,8 +389,8 @@ export function PatronStatisticsDashboard({
                       {statistics.patrons_with_high_fines.length > 0 && (
                         <div className="space-y-1 mt-2">
                           {statistics.patrons_with_high_fines.slice(0, 3).map((patron) => (
-                            <div key={patron.id} className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={`${patron.first_name} ${patron.last_name} - $${Number(patron.fines_balance).toFixed(2)}`}>
-                              {patron.first_name} {patron.last_name} - ${Number(patron.fines_balance).toFixed(2)}
+                            <div key={patron.id} className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={`${patron.first_name} ${patron.last_name} - ${fmt(Number(patron.fines_balance))}`}>
+                              {patron.first_name} {patron.last_name} - {fmt(Number(patron.fines_balance))}
                             </div>
                           ))}
                           {statistics.patrons_with_high_fines.length > 3 && (

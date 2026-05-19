@@ -8,7 +8,7 @@ import FocusTrap from 'focus-trap-react'
 import { waiveFine } from '@/api/staff-api'
 import { getAccessToken } from '@/utils/tokenStore'
 import toast from 'react-hot-toast'
-import { useTranslation} from '@/i18n'
+import { useTranslation, formatCurrency } from '@/i18n'
 
 /** Waivers above this amount require typing the amount to confirm. */
 const HIGH_VALUE_WAIVER_THRESHOLD = 50.0
@@ -33,7 +33,8 @@ export function WaiveFineModal({
   patronId: _patronId,
   fineId,
 }: WaiveFineModalProps) {
-  const { t } = useTranslation()
+  const { t, language } = useTranslation()
+  const fmt = (amount: number): string => formatCurrency(amount, language, 'USD')
   const [reason, setReason] = useState('')
   const [isProcessing, setIsProcessing] = useState(false)
   const [confirmAmount, setConfirmAmount] = useState('')
@@ -97,10 +98,10 @@ export function WaiveFineModal({
         })
 
         if (result.status === 'pending_approval') {
-          toast.success(`Waiver of $${numericWaive.toFixed(2)} submitted for approval.`)
+          toast.success(`Waiver of ${formatCurrency(numericWaive, language, 'USD')} submitted for approval.`)
         } else {
           toast.success(
-            t('toast.fineWaivedAmount', { amount: `$${numericWaive.toFixed(2)}` })
+            t('toast.fineWaivedAmount', { amount: formatCurrency(numericWaive, language, 'USD') })
           )
         }
         onWaiveSuccess?.()
@@ -122,6 +123,7 @@ export function WaiveFineModal({
       onWaiveSuccess,
       onClose,
       t,
+      language,
     ]
   )
 
@@ -176,10 +178,10 @@ export function WaiveFineModal({
                 <AlertTriangle className="w-5 h-5 text-status-warning-600 dark:text-status-warning-400 flex-shrink-0 mt-0.5" />
                 <div>
                   <p className="text-sm font-bold text-status-warning-900 dark:text-status-warning-100">
-                    High-value waiver: ${Number(balance).toFixed(2)}
+                    High-value waiver: {fmt(Number(balance))}
                   </p>
                   <p className="text-xs text-status-warning-800 dark:text-status-warning-200 mt-1">
-                    This waiver exceeds ${HIGH_VALUE_WAIVER_THRESHOLD.toFixed(2)}.
+                    This waiver exceeds {fmt(HIGH_VALUE_WAIVER_THRESHOLD)}.
                     Type the exact amount below to confirm.
                   </p>
                 </div>
@@ -192,7 +194,7 @@ export function WaiveFineModal({
                   Outstanding balance
                 </p>
                 <p className="text-2xl font-bold text-lsc-rose dark:text-lsc-rose-light">
-                  ${Number(balance).toFixed(2)}
+                  {fmt(Number(balance))}
                 </p>
               </div>
 

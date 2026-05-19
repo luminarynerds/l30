@@ -116,4 +116,19 @@ describe("PatronContextStrip", () => {
     render(<PatronContextStrip patronId={9} patronName="Loading Patron" />)
     expect(screen.getByTestId("patron-context-strip-loading")).toBeInTheDocument()
   })
+
+  it("renders fines via Intl.NumberFormat (locale-formatted USD, not a raw $X.XX template literal)", async () => {
+    fetchApiMock.mockResolvedValueOnce({
+      checkouts: { due_soon_items: [] },
+      holds: { ready_for_pickup_count: 0, in_transit_count: 0 },
+      fines: { total_owed: 1234.5 },
+    })
+
+    render(<PatronContextStrip patronId={11} patronName="Locale Patron" />)
+    await waitFor(() => expect(screen.getByTestId("patron-context-strip")).toBeInTheDocument())
+
+    // en-US formatter inserts a thousands separator: "$1,234.50"
+    // The pre-Intl literal `$${n.toFixed(2)}` rendered "$1234.50" with no comma.
+    expect(screen.getByTestId("patron-context-strip-fines")).toHaveTextContent("$1,234.50")
+  })
 })

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { User, X, Mail, Phone, CreditCard, Loader2, CheckCircle2, Barcode } from "lucide-react"
-import { useTranslation } from "@/i18n"
+import { useTranslation, formatCurrency } from "@/i18n"
 import { isValidBarcodeFormat } from "../types"
 import type { Patron } from "../types"
 import { InlineErrorDisplay } from "./InlineErrorDisplay"
@@ -36,7 +36,7 @@ export function QuickCheckoutSection({
   onDismissError,
   onShowErrorDetails,
 }: QuickCheckoutSectionProps): React.ReactElement {
-  const { t } = useTranslation()
+  const { t, language } = useTranslation()
 
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 shadow-sm">
@@ -51,7 +51,7 @@ export function QuickCheckoutSection({
           <div className="flex flex-wrap items-center gap-1.5 mt-1">
             {!selectedPatron.is_active && <span className="inline-block px-2 py-0.5 text-xs font-medium bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-400 rounded">{t('staffCirculation.patronBlocked')}</span>}
             {selectedPatron.fines_balance > 0 ? (
-              <span className="inline-block px-2 py-0.5 text-xs font-medium bg-status-danger-100 dark:bg-status-danger-900/20 text-status-danger-700 dark:text-status-danger-300 rounded">{t('staffCirculation.patronOwed', { amount: `$${selectedPatron.fines_balance.toFixed(2)}` })}</span>
+              <span className="inline-block px-2 py-0.5 text-xs font-medium bg-status-danger-100 dark:bg-status-danger-900/20 text-status-danger-700 dark:text-status-danger-300 rounded">{t('staffCirculation.patronOwed', { amount: formatCurrency(selectedPatron.fines_balance, language, 'USD') })}</span>
             ) : (
               <span className="inline-block px-2 py-0.5 text-xs font-medium bg-status-success-100 dark:bg-status-success-900/20 text-status-success-700 dark:text-status-success-300 rounded">{t('staffCirculation.patronNoFines')}</span>
             )}

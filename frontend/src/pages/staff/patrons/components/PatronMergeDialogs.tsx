@@ -6,7 +6,7 @@ import { useState } from "react"
 import FocusTrap from 'focus-trap-react'
 import { X, Loader2, AlertTriangle, ArrowRight, Check, GitMerge, Users, ChevronLeft } from "lucide-react"
 import type { DuplicatePatron, MergePreview } from "@/api/staff-api"
-import { useTranslation } from '@/i18n'
+import { useTranslation, formatCurrency } from '@/i18n'
 
 interface PatronMergeDialogsProps {
   showDuplicatesModal: boolean
@@ -97,7 +97,7 @@ function DuplicatesList({
   onSelect: (d: DuplicatePatron) => void
   isLoadingMergePreview: boolean
 }) {
-  const { t } = useTranslation()
+  const { t, language } = useTranslation()
   if (isLoading) {
     return (
       <div className="flex flex-col items-center justify-center py-12">
@@ -154,7 +154,7 @@ function DuplicatesList({
                 <div className="flex items-center gap-3 mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
                   <span>{dup.total_checkouts} checkouts</span>
                   <span>{dup.total_holds} holds</span>
-                  <span>${dup.fines_balance.toFixed(2)} fines</span>
+                  <span>{formatCurrency(dup.fines_balance, language, 'USD')} fines</span>
                   {dup.library_card && <span>Card: {dup.library_card}</span>}
                 </div>
               </div>
