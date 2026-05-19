@@ -3851,7 +3851,14 @@
     "adminCourses": {
       "courseDeletedSuccessfully": "Course deleted successfully",
       "failedToDeleteCourse": "Failed to delete course",
-      "failedToLoadCourses": "Failed to load courses"
+      "failedToLoadCourses": "Failed to load courses",
+      "coursePublished": "Course published.",
+      "courseUnpublished": "Course unpublished.",
+      "courseCannotPublishEmpty": "Cannot publish — course has no lessons.",
+      "togglePublishFailed": "Could not change publish state. Please try again.",
+      "courseDuplicated": "Created \"{title}\" as a draft.",
+      "courseDuplicateFailed": "Could not duplicate course. Please try again.",
+      "undo": "Undo"
     },
     "adminDatabases": {
       "subscriptionDeleted": "Subscription deleted"
@@ -5876,7 +5883,27 @@
       "sortEnrolleesDesc": "Most enrollees",
       "clearFilters": "Clear filters",
       "noMatchesBody": "No courses match these filters.",
-      "coursesMatchCount": "{count, plural, =0 {No courses match} =1 {1 course matches} other {# courses match}}"
+      "coursesMatchCount": "{count, plural, =0 {No courses match} =1 {1 course matches} other {# courses match}}",
+      "columnEnrollment": "Enrollment",
+      "enrollmentNone": "—",
+      "enrollmentInProgress": "{count} in progress",
+      "enrollmentMobile": "{enrolled} enrolled · {percent}% complete",
+      "deleteWarningWithEnrollmentLead": "patrons have progress in this course.",
+      "deleteWarningWithEnrollmentTail": "Deleting will lose their tracking.",
+      "deleteAnyway": "Delete anyway",
+      "archiveInstead": "Archive instead",
+      "archiveComingSoon": "Archive coming in a future release",
+      "duplicateAction": "Duplicate",
+      "duplicateModalTitle": "Duplicate course",
+      "duplicateModalBody": "Create a new draft copy of \"{title}\". You can edit the title before continuing.",
+      "duplicateNewTitleLabel": "New title",
+      "duplicateNewTitleSuffix": " (copy)",
+      "duplicateSubmit": "Duplicate",
+      "duplicateCancel": "Cancel",
+      "duplicateTitleLengthError": "Title must be 3 to 200 characters.",
+      "duplicateTitleExistsError": "A course with that title already exists.",
+      "duplicateOpenLink": "Open",
+      "importAction": "Import"
     },
     "adminDashboard": {
       "enableDisableSystemFeatures": "Enable/disable system features",
@@ -11250,7 +11277,11 @@
       "trainingCourses": "Training courses",
       "editCourse": "Edit course: {title}",
       "deleteCourse": "Delete course: {title}",
-      "accessLevelTabs": "Filter courses by access level"
+      "accessLevelTabs": "Filter courses by access level",
+      "togglePublish": "Toggle publish state for: {title}",
+      "duplicateCourse": "Duplicate course: {title}",
+      "importCourses": "Import courses from a file",
+      "duplicateNewTitleField": "New course title"
     },
     "adminDashboard": {
       "recentChangesLog": "Recent changes log"

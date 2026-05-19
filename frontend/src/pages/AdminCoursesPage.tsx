@@ -3,9 +3,10 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import * as Sentry from "@/lib/sentry-lazy"
-import { useEffect, useState, useCallback, useMemo, type KeyboardEvent } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useEffect, useRef, useState, useCallback, useMemo, type KeyboardEvent } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
+import FocusTrap from 'focus-trap-react';
 import {
   Plus,
   Edit,
@@ -23,29 +24,21 @@ import {
   ArrowUp,
   ArrowDown,
   ArrowUpDown,
+  Copy,
+  Upload,
 } from 'lucide-react';
 import {
   getAllCoursesAdmin,
   deleteCourse,
-  type Course,
+  togglePublish,
+  cloneCourse,
+  type CourseListItemAdmin,
 } from '@/api/domains/learning/courses-api';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { AdminShell } from '../components/shells';
 import { useTranslation } from '@/i18n';
 import { useAuth } from '../contexts/AuthContext';
 import { useDebounce } from '../hooks/useDebounce';
-
-// PR #845 added enrollment_count/completion_count/in_progress_count/last_activity_at
-// to the admin course list response, but the typed client still returns Course[].
-// TODO(courses-api): expose an AdminCourseListItem type from courses-api.ts and
-// drop this local alias.
-type AdminCourseRow = Course & {
-  enrollment_count?: number;
-  completion_count?: number;
-  in_progress_count?: number;
-  last_activity_at?: string | null;
-  updated_at?: string | null;
-};
 
 type AccessTab = 'all' | 'patron' | 'staff' | 'admin';
 type StatusFilter = 'all' | 'published' | 'draft';
@@ -96,9 +89,24 @@ function parseSort(raw: string | null): SortKey {
   return 'updated_desc';
 }
 
-// Status badge: solid pill + non-color glyph (filled dot = published, ring = draft)
-function StatusBadge({ isPublished, t }: { isPublished: boolean; t: (k: string) => string }) {
-  return (
+// Status badge promoted to a button when an onToggle handler is provided.
+// aria-pressed reflects the published state so screen readers announce the
+// toggle, not a generic button. Tap target is 44x44 via the outer button;
+// the visual pill keeps its compact pill shape inside.
+function StatusBadge({
+  isPublished,
+  t,
+  onToggle,
+  disabled,
+  title,
+}: {
+  isPublished: boolean;
+  t: (key: string, paramsOrFallback?: Record<string, unknown> | string) => string;
+  onToggle?: () => void;
+  disabled?: boolean;
+  title?: string;
+}) {
+  const pill = (
     <span
       className={`
         inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium
@@ -122,6 +130,25 @@ function StatusBadge({ isPublished, t }: { isPublished: boolean; t: (k: string) 
       />
       {isPublished ? t('admin.adminCourses.statusPublished') : t('admin.adminCourses.statusDraft')}
     </span>
+  );
+  if (!onToggle) return pill;
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      disabled={disabled}
+      aria-pressed={isPublished}
+      aria-label={t('aria.adminCourses.togglePublish', { title: title ?? '' })}
+      className="
+        inline-flex items-center justify-center min-h-[44px] rounded-lg
+        focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2
+        dark:focus:ring-offset-earth-800
+        disabled:opacity-50 disabled:cursor-not-allowed
+        motion-safe:transition-opacity
+      "
+    >
+      {pill}
+    </button>
   );
 }
 
@@ -226,12 +253,22 @@ function DifficultyBadge({ difficulty, t }: { difficulty?: string; t: (k: string
 export default function AdminCoursesPage() {
   const { t } = useTranslation();
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const [courses, setCourses] = useState<Course[]>([]);
+  const [courses, setCourses] = useState<CourseListItemAdmin[]>([]);
   const [loading, setLoading] = useState(true);
-  const [deleteConfirm, setDeleteConfirm] = useState<{ id: number; title: string } | null>(null);
+  const [deleteConfirm, setDeleteConfirm] = useState<
+    { id: number; title: string; enrollmentCount: number } | null
+  >(null);
   const [deleting, setDeleting] = useState(false);
+  // Per-row in-flight publish toggle; disables the badge button during the PATCH.
+  const [togglingIds, setTogglingIds] = useState<Set<number>>(new Set());
+  // Pending undo timers, keyed by course id so a second toggle on the same row
+  // (or unmount) cancels the previous timer cleanly.
+  const undoTimersRef = useRef<Map<number, ReturnType<typeof setTimeout>>>(new Map());
+  // Duplicate-modal state
+  const [duplicateTarget, setDuplicateTarget] = useState<{ id: number; title: string } | null>(null);
 
   // Fetch courses on mount
   const fetchCourses = useCallback(async () => {
@@ -267,6 +304,174 @@ export default function AdminCoursesPage() {
       setDeleting(false);
     }
   };
+
+  // Cancel any pending undo timers when the page unmounts so we don't run a
+  // reverse PATCH against state that no longer exists.
+  useEffect(() => {
+    const timers = undoTimersRef.current;
+    return () => {
+      timers.forEach((t) => clearTimeout(t));
+      timers.clear();
+    };
+  }, []);
+
+  // Inline publish-toggle: optimistic flip + 5s undo window, reverting on
+  // error or explicit Undo click. The PATCH response is CourseListItem (not
+  // Admin) so we ONLY merge `is_published` + `updated_at` to preserve the
+  // row's enrollment aggregates.
+  const handleTogglePublish = useCallback(
+    async (course: CourseListItemAdmin) => {
+      const nextValue = !course.is_published;
+      const courseId = course.id;
+      // Cancel any in-flight undo for this row -- new action wins.
+      const existing = undoTimersRef.current.get(courseId);
+      if (existing) {
+        clearTimeout(existing);
+        undoTimersRef.current.delete(courseId);
+      }
+      setTogglingIds((prev) => {
+        const next = new Set(prev);
+        next.add(courseId);
+        return next;
+      });
+      // Optimistic flip
+      setCourses((prev) =>
+        prev.map((c) => (c.id === courseId ? { ...c, is_published: nextValue } : c)),
+      );
+      try {
+        const updated = await togglePublish(courseId, nextValue);
+        // Merge only the fields the server canonicalizes; aggregates stay put.
+        setCourses((prev) =>
+          prev.map((c) =>
+            c.id === courseId
+              ? { ...c, is_published: updated.is_published, updated_at: updated.updated_at }
+              : c,
+          ),
+        );
+        const successKey = nextValue
+          ? 'toast.adminCourses.coursePublished'
+          : 'toast.adminCourses.courseUnpublished';
+        const undoLabel = t('toast.adminCourses.undo');
+        const toastId = toast.success(
+          (toastObj) => (
+            <span className="flex items-center gap-3">
+              <span>{t(successKey)}</span>
+              <button
+                type="button"
+                onClick={() => {
+                  toast.dismiss(toastObj.id);
+                  const timer = undoTimersRef.current.get(courseId);
+                  if (timer) {
+                    clearTimeout(timer);
+                    undoTimersRef.current.delete(courseId);
+                  }
+                  // Reverse PATCH: fire and forget; revert local state immediately.
+                  setCourses((prev) =>
+                    prev.map((c) =>
+                      c.id === courseId ? { ...c, is_published: !nextValue } : c,
+                    ),
+                  );
+                  togglePublish(courseId, !nextValue).catch((err: unknown) => {
+                    Sentry.captureException(
+                      err instanceof Error ? err : new Error(String(err)),
+                    );
+                    toast.error(t('toast.adminCourses.togglePublishFailed'));
+                  });
+                }}
+                className="underline font-medium hover:no-underline focus:outline-none focus:ring-2 focus:ring-lsc-rose rounded"
+              >
+                {undoLabel}
+              </button>
+            </span>
+          ),
+          { duration: 5000 },
+        );
+        // After the 5s window, drop the timer entry (toast auto-dismisses).
+        const timer = setTimeout(() => {
+          undoTimersRef.current.delete(courseId);
+        }, 5000);
+        undoTimersRef.current.set(courseId, timer);
+        // toastId is unused beyond ref'ing in onClick above; suppress lint.
+        void toastId;
+      } catch (err: unknown) {
+        // Revert optimistic flip
+        setCourses((prev) =>
+          prev.map((c) =>
+            c.id === courseId ? { ...c, is_published: !nextValue } : c,
+          ),
+        );
+        // Empty-course gate: backend returns 400 only on publish-direction.
+        // We can't read the status code from the thrown Error in authFetch,
+        // so we detect the canonical detail string and fall back generically.
+        const msg = err instanceof Error ? err.message : String(err);
+        if (nextValue && msg.toLowerCase().startsWith('cannot publish an empty course')) {
+          toast.error(t('toast.adminCourses.courseCannotPublishEmpty'));
+        } else {
+          Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
+          toast.error(t('toast.adminCourses.togglePublishFailed'));
+        }
+      } finally {
+        setTogglingIds((prev) => {
+          const next = new Set(prev);
+          next.delete(courseId);
+          return next;
+        });
+      }
+    },
+    [t],
+  );
+
+  // Handle clone submit: append the new draft to local state, default the
+  // enrollment aggregates to zero (the row is brand new, no enrollments yet).
+  const handleDuplicate = useCallback(
+    async (sourceId: number, newTitle: string): Promise<{ ok: true } | { ok: false; error: string }> => {
+      try {
+        const created = await cloneCourse(sourceId, {
+          new_title: newTitle,
+          include_unpublished_lessons: true,
+        });
+        const adminRow: CourseListItemAdmin = {
+          ...created,
+          enrollment_count: 0,
+          completion_count: 0,
+          in_progress_count: 0,
+          last_activity_at: null,
+        };
+        setCourses((prev) => [adminRow, ...prev]);
+        toast.success(
+          (toastObj) => (
+            <span className="flex items-center gap-3">
+              <span>{t('toast.adminCourses.courseDuplicated', { title: newTitle })}</span>
+              <button
+                type="button"
+                onClick={() => {
+                  toast.dismiss(toastObj.id);
+                  navigate(`/staff/admin/courses/${created.id}/edit`);
+                }}
+                className="underline font-medium hover:no-underline focus:outline-none focus:ring-2 focus:ring-lsc-rose rounded"
+              >
+                {t('admin.adminCourses.duplicateOpenLink')}
+              </button>
+            </span>
+          ),
+          { duration: 6000 },
+        );
+        return { ok: true };
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        if (msg.toLowerCase().includes('already exists')) {
+          return { ok: false, error: t('admin.adminCourses.duplicateTitleExistsError') };
+        }
+        if (msg.toLowerCase().includes('3-200') || msg.toLowerCase().includes('3 to 200')) {
+          return { ok: false, error: t('admin.adminCourses.duplicateTitleLengthError') };
+        }
+        Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
+        toast.error(t('toast.adminCourses.courseDuplicateFailed'));
+        return { ok: false, error: t('toast.adminCourses.courseDuplicateFailed') };
+      }
+    },
+    [t, navigate],
+  );
 
   // Decoded URL state
   const defaultTab = defaultTabForRole(user?.role);
@@ -336,9 +541,6 @@ export default function AdminCoursesPage() {
       return true;
     });
 
-    const getEnrollees = (c: Course) => (c as AdminCourseRow).enrollment_count ?? 0;
-    const getUpdated = (c: Course) => (c as AdminCourseRow).updated_at ?? c.created_at;
-
     out = [...out].sort((a, b) => {
       switch (sortKey) {
         case 'title_asc':
@@ -350,10 +552,12 @@ export default function AdminCoursesPage() {
         case 'modules_desc':
           return (b.module_count ?? 0) - (a.module_count ?? 0);
         case 'enrollees_desc':
-          return getEnrollees(b) - getEnrollees(a);
+          return b.enrollment_count - a.enrollment_count;
         case 'updated_desc':
         default:
-          return (getUpdated(b) ?? '').localeCompare(getUpdated(a) ?? '');
+          return (b.updated_at ?? b.created_at ?? '').localeCompare(
+            a.updated_at ?? a.created_at ?? '',
+          );
       }
     });
 
@@ -370,16 +574,18 @@ export default function AdminCoursesPage() {
 
   // Sortable column header helpers: clicking cycles to that sort key, aria-sort
   // reflects current state. Only one column is "sorted" at a time.
-  const sortForColumn: Record<'title' | 'modules' | 'lessons', SortKey> = {
+  type SortableCol = 'title' | 'modules' | 'lessons' | 'enrollment';
+  const sortForColumn: Record<SortableCol, SortKey> = {
     title: 'title_asc',
     modules: 'modules_desc',
     lessons: 'lessons_desc',
+    enrollment: 'enrollees_desc',
   };
-  const ariaSortFor = (col: 'title' | 'modules' | 'lessons'): 'ascending' | 'descending' | 'none' => {
+  const ariaSortFor = (col: SortableCol): 'ascending' | 'descending' | 'none' => {
     if (sortKey !== sortForColumn[col]) return 'none';
     return col === 'title' ? 'ascending' : 'descending';
   };
-  const SortIcon = ({ col }: { col: 'title' | 'modules' | 'lessons' }) => {
+  const SortIcon = ({ col }: { col: SortableCol }) => {
     if (sortKey !== sortForColumn[col]) {
       return <ArrowUpDown className="w-3.5 h-3.5 opacity-50" aria-hidden="true" />;
     }
@@ -412,21 +618,38 @@ export default function AdminCoursesPage() {
       subtitle={t('admin.adminCourses.manageCoursesSubtitle')}
       icon={<GraduationCap className="w-8 h-8" aria-hidden="true" />}
       actions={
-        <Link
-          to="/staff/admin/courses/new"
-          className="
-            bg-lsc-rose text-white px-5 py-3 rounded-lg
-            flex items-center gap-2 font-medium
-            hover:bg-lsc-rose/90 motion-safe:transition-colors
-            focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2
-            dark:focus:ring-offset-earth-800
-            min-h-[44px]
-          "
-          aria-label={t('admin.adminCourses.createANewCourse')}
-        >
-          <Plus className="w-5 h-5" aria-hidden="true" />
-          {t('admin.adminCourses.createCourse')}
-        </Link>
+        <>
+          <Link
+            to="/staff/admin/courses/import"
+            className="
+              border border-lsc-rose text-lsc-rose px-5 py-3 rounded-lg
+              flex items-center gap-2 font-medium
+              hover:bg-lsc-rose/10 motion-safe:transition-colors
+              focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2
+              dark:focus:ring-offset-earth-800
+              min-h-[44px]
+            "
+            aria-label={t('aria.adminCourses.importCourses')}
+          >
+            <Upload className="w-5 h-5" aria-hidden="true" />
+            {t('admin.adminCourses.importAction')}
+          </Link>
+          <Link
+            to="/staff/admin/courses/new"
+            className="
+              bg-lsc-rose text-white px-5 py-3 rounded-lg
+              flex items-center gap-2 font-medium
+              hover:bg-lsc-rose/90 motion-safe:transition-colors
+              focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2
+              dark:focus:ring-offset-earth-800
+              min-h-[44px]
+            "
+            aria-label={t('admin.adminCourses.createANewCourse')}
+          >
+            <Plus className="w-5 h-5" aria-hidden="true" />
+            {t('admin.adminCourses.createCourse')}
+          </Link>
+        </>
       }
     >
       {loading ? (
@@ -762,6 +985,21 @@ export default function AdminCoursesPage() {
                       </th>
                       <th
                         scope="col"
+                        aria-sort={ariaSortFor('enrollment')}
+                        className="px-6 py-4 text-left text-xs font-semibold text-lsc-dark/80 dark:text-lsc-cream/80 uppercase tracking-wider"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => updateParam('sort', sortForColumn.enrollment)}
+                          className="inline-flex items-center gap-1.5 hover:text-lsc-rose focus:outline-none focus:ring-2 focus:ring-lsc-rose rounded"
+                        >
+                          <Users className="w-4 h-4" aria-hidden="true" />
+                          {t('admin.adminCourses.columnEnrollment')}
+                          <SortIcon col="enrollment" />
+                        </button>
+                      </th>
+                      <th
+                        scope="col"
                         className="px-6 py-4 text-right text-xs font-semibold text-lsc-dark/80 dark:text-lsc-cream/80 uppercase tracking-wider"
                       >
                         {t('admin.adminCourses.columnActions')}
@@ -809,7 +1047,13 @@ export default function AdminCoursesPage() {
 
                         {/* Status */}
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <StatusBadge isPublished={course.is_published} t={t} />
+                          <StatusBadge
+                            isPublished={course.is_published}
+                            t={t}
+                            title={course.title}
+                            disabled={togglingIds.has(course.id)}
+                            onToggle={() => handleTogglePublish(course)}
+                          />
                         </td>
 
                         {/* Difficulty */}
@@ -841,6 +1085,11 @@ export default function AdminCoursesPage() {
                           </span>
                         </td>
 
+                        {/* Enrollment + progress */}
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <EnrollmentCell course={course} t={t} />
+                        </td>
+
                         {/* Actions */}
                         <td className="px-6 py-4 whitespace-nowrap text-right">
                           <div className="flex items-center justify-end gap-2">
@@ -858,7 +1107,28 @@ export default function AdminCoursesPage() {
                               <Edit className="w-5 h-5" aria-hidden="true" />
                             </Link>
                             <button
-                              onClick={() => setDeleteConfirm({ id: course.id, title: course.title })}
+                              type="button"
+                              onClick={() => setDuplicateTarget({ id: course.id, title: course.title })}
+                              className="
+                                inline-flex items-center justify-center
+                                w-11 h-11 rounded-lg
+                                text-lsc-dark/70 dark:text-lsc-cream/70
+                                hover:bg-lsc-cream/50 dark:hover:bg-earth-700
+                                motion-safe:transition-colors
+                                focus:outline-none focus:ring-2 focus:ring-lsc-rose
+                              "
+                              aria-label={t('aria.adminCourses.duplicateCourse', { title: course.title })}
+                            >
+                              <Copy className="w-5 h-5" aria-hidden="true" />
+                            </button>
+                            <button
+                              onClick={() =>
+                                setDeleteConfirm({
+                                  id: course.id,
+                                  title: course.title,
+                                  enrollmentCount: course.enrollment_count,
+                                })
+                              }
                               className="
                                 inline-flex items-center justify-center
                                 w-11 h-11 rounded-lg
@@ -916,7 +1186,13 @@ export default function AdminCoursesPage() {
 
                     {/* Row 2: three badges */}
                     <div className="flex flex-wrap items-center gap-2">
-                      <StatusBadge isPublished={course.is_published} t={t} />
+                      <StatusBadge
+                        isPublished={course.is_published}
+                        t={t}
+                        title={course.title}
+                        disabled={togglingIds.has(course.id)}
+                        onToggle={() => handleTogglePublish(course)}
+                      />
                       <DifficultyBadge
                         {...(course.difficulty ? { difficulty: course.difficulty } : {})}
                         t={t}
@@ -936,6 +1212,11 @@ export default function AdminCoursesPage() {
                       </span>
                     </div>
 
+                    {/* Row 3b: mobile enrollment line */}
+                    <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                      <EnrollmentMobileLine course={course} t={t} />
+                    </div>
+
                     {/* Row 4: actions */}
                     <div className="flex items-center justify-end gap-2">
                       <Link
@@ -952,7 +1233,28 @@ export default function AdminCoursesPage() {
                         <Edit className="w-5 h-5" aria-hidden="true" />
                       </Link>
                       <button
-                        onClick={() => setDeleteConfirm({ id: course.id, title: course.title })}
+                        type="button"
+                        onClick={() => setDuplicateTarget({ id: course.id, title: course.title })}
+                        className="
+                          inline-flex items-center justify-center
+                          w-11 h-11 rounded-lg
+                          text-lsc-dark/70 dark:text-lsc-cream/70
+                          hover:bg-lsc-cream/50 dark:hover:bg-earth-700
+                          motion-safe:transition-colors
+                          focus:outline-none focus:ring-2 focus:ring-lsc-rose
+                        "
+                        aria-label={t('aria.adminCourses.duplicateCourse', { title: course.title })}
+                      >
+                        <Copy className="w-5 h-5" aria-hidden="true" />
+                      </button>
+                      <button
+                        onClick={() =>
+                          setDeleteConfirm({
+                            id: course.id,
+                            title: course.title,
+                            enrollmentCount: course.enrollment_count,
+                          })
+                        }
                         className="
                           inline-flex items-center justify-center
                           w-11 h-11 rounded-lg
@@ -977,8 +1279,44 @@ export default function AdminCoursesPage() {
       <ConfirmDialog
         isOpen={!!deleteConfirm}
         title={t('admin.adminCourses.deleteCourseTitle')}
-        message={t('admin.adminCourses.deleteCourseMessage', { title: deleteConfirm?.title ?? '' })}
-        confirmText={t('admin.adminCourses.deleteCourseConfirm')}
+        message={
+          <span>
+            {deleteConfirm && deleteConfirm.enrollmentCount > 0 && (
+              <span className="block mb-2">
+                <strong>{deleteConfirm.enrollmentCount}</strong>{' '}
+                {t('admin.adminCourses.deleteWarningWithEnrollmentLead')}{' '}
+                {t('admin.adminCourses.deleteWarningWithEnrollmentTail')}
+              </span>
+            )}
+            <span className="block">
+              {t('admin.adminCourses.deleteCourseMessage', {
+                title: deleteConfirm?.title ?? '',
+              })}
+            </span>
+            <span className="block mt-3 text-xs">
+              {/* Archive-instead stub: focusable for keyboard discovery, disabled
+                  until the lifecycle-stages spec lands. */}
+              <span
+                role="link"
+                aria-disabled="true"
+                tabIndex={0}
+                title={t('admin.adminCourses.archiveComingSoon')}
+                className="
+                  inline-block text-lsc-dark/50 dark:text-lsc-cream/50
+                  underline decoration-dotted cursor-not-allowed
+                  focus:outline-none focus:ring-2 focus:ring-lsc-rose rounded
+                "
+              >
+                {t('admin.adminCourses.archiveInstead')}
+              </span>
+            </span>
+          </span>
+        }
+        confirmText={
+          deleteConfirm && deleteConfirm.enrollmentCount > 0
+            ? t('admin.adminCourses.deleteAnyway')
+            : t('admin.adminCourses.deleteCourseConfirm')
+        }
         cancelText={t('admin.adminCourses.deleteCourseCancel')}
         confirmVariant="danger"
         loading={deleting}
@@ -987,7 +1325,265 @@ export default function AdminCoursesPage() {
         }}
         onCancel={() => setDeleteConfirm(null)}
       />
+
+      {duplicateTarget && (
+        <DuplicateCourseModal
+          sourceTitle={duplicateTarget.title}
+          sourceId={duplicateTarget.id}
+          onCancel={() => setDuplicateTarget(null)}
+          onSubmit={async (newTitle) => {
+            const result = await handleDuplicate(duplicateTarget.id, newTitle);
+            if (result.ok) setDuplicateTarget(null);
+            return result;
+          }}
+          t={t}
+        />
+      )}
     </AdminShell>
+  );
+}
+
+// Desktop enrollment cell: "X/Y" plus a 5-segment progress bar and an
+// "{n} in progress" sub-line. Empty courses show a single em-dash.
+function EnrollmentCell({
+  course,
+  t,
+}: {
+  course: CourseListItemAdmin;
+  t: (key: string, paramsOrFallback?: Record<string, unknown> | string) => string;
+}) {
+  if (course.enrollment_count === 0) {
+    return (
+      <span className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50">
+        {t('admin.adminCourses.enrollmentNone')}
+      </span>
+    );
+  }
+  const pct = course.enrollment_count
+    ? Math.round((course.completion_count / course.enrollment_count) * 100)
+    : 0;
+  const filledSegments = Math.round((pct / 100) * 5);
+  return (
+    <div className="text-sm">
+      <div className="flex items-center gap-2 text-lsc-dark dark:text-lsc-cream">
+        <span className="font-medium tabular-nums">
+          {course.completion_count}/{course.enrollment_count}
+        </span>
+        <span
+          aria-hidden="true"
+          className="inline-flex items-center gap-0.5"
+          title={`${pct}%`}
+        >
+          {[0, 1, 2, 3, 4].map((i) => (
+            <span
+              key={i}
+              className={`
+                inline-block w-1.5 h-3 rounded-sm
+                ${
+                  i < filledSegments
+                    ? 'bg-status-success-500 dark:bg-status-success-400'
+                    : 'bg-lsc-border dark:bg-earth-600'
+                }
+              `}
+            />
+          ))}
+        </span>
+      </div>
+      <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5">
+        {t('admin.adminCourses.enrollmentInProgress', { count: course.in_progress_count })}
+      </div>
+    </div>
+  );
+}
+
+// Mobile single-line variant: "<icon> X enrolled · Y% complete" or em-dash.
+function EnrollmentMobileLine({
+  course,
+  t,
+}: {
+  course: CourseListItemAdmin;
+  t: (key: string, paramsOrFallback?: Record<string, unknown> | string) => string;
+}) {
+  if (course.enrollment_count === 0) {
+    return (
+      <span className="inline-flex items-center gap-1.5">
+        <Users className="w-4 h-4" aria-hidden="true" />
+        {t('admin.adminCourses.enrollmentNone')}
+      </span>
+    );
+  }
+  const pct = Math.round((course.completion_count / course.enrollment_count) * 100);
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <Users className="w-4 h-4" aria-hidden="true" />
+      {t('admin.adminCourses.enrollmentMobile', {
+        enrolled: course.enrollment_count,
+        percent: pct,
+      })}
+    </span>
+  );
+}
+
+// Duplicate-course modal: focus-trapped, ESC closes (handled by FocusTrap
+// + onKeyDown), submits the clone via the parent-provided handler. Client-
+// side validation mirrors the backend (3-200 chars); the parent surfaces
+// 422 duplicate-title errors by returning { ok: false, error }.
+function DuplicateCourseModal({
+  sourceTitle,
+  sourceId,
+  onCancel,
+  onSubmit,
+  t,
+}: {
+  sourceTitle: string;
+  sourceId: number;
+  onCancel: () => void;
+  onSubmit: (newTitle: string) => Promise<{ ok: true } | { ok: false; error: string }>;
+  t: (key: string, paramsOrFallback?: Record<string, unknown> | string) => string;
+}) {
+  const [value, setValue] = useState(`${sourceTitle}${t('admin.adminCourses.duplicateNewTitleSuffix')}`);
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const titleId = `duplicate-course-title-${sourceId}`;
+  const descId = `duplicate-course-desc-${sourceId}`;
+  const inputId = `duplicate-course-input-${sourceId}`;
+  const errorId = `duplicate-course-error-${sourceId}`;
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = value.trim();
+    if (trimmed.length < 3 || trimmed.length > 200) {
+      setError(t('admin.adminCourses.duplicateTitleLengthError'));
+      inputRef.current?.focus();
+      return;
+    }
+    setSubmitting(true);
+    const result = await onSubmit(trimmed);
+    setSubmitting(false);
+    if (!result.ok) {
+      setError(result.error);
+      inputRef.current?.focus();
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Escape' && !submitting) onCancel();
+  };
+
+  return (
+    <FocusTrap
+      active
+      focusTrapOptions={{
+        initialFocus: () => inputRef.current,
+        allowOutsideClick: false,
+        escapeDeactivates: false,
+        returnFocusOnDeactivate: true,
+      }}
+    >
+      <div className="fixed inset-0 z-40" role="presentation" onKeyDown={handleKeyDown}>
+        <div
+          className="fixed inset-0 bg-black/50"
+          aria-hidden="true"
+          onClick={() => !submitting && onCancel()}
+        />
+        <div className="fixed inset-0 flex items-center justify-center z-50 p-4">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={titleId}
+            aria-describedby={descId}
+            className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-[calc(100vw-2rem)] sm:max-w-md w-full shadow-lg"
+          >
+            <form onSubmit={handleSubmit} noValidate>
+              <div className="p-4 sm:p-6 space-y-4">
+                <h2
+                  id={titleId}
+                  className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream"
+                >
+                  {t('admin.adminCourses.duplicateModalTitle')}
+                </h2>
+                <p id={descId} className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                  {t('admin.adminCourses.duplicateModalBody', { title: sourceTitle })}
+                </p>
+                <div>
+                  <label
+                    htmlFor={inputId}
+                    className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1"
+                  >
+                    {t('admin.adminCourses.duplicateNewTitleLabel')}
+                  </label>
+                  <input
+                    ref={inputRef}
+                    id={inputId}
+                    type="text"
+                    value={value}
+                    onChange={(e) => {
+                      setValue(e.target.value);
+                      if (error) setError(null);
+                    }}
+                    minLength={3}
+                    maxLength={200}
+                    aria-invalid={!!error}
+                    aria-describedby={error ? errorId : undefined}
+                    aria-label={t('aria.adminCourses.duplicateNewTitleField')}
+                    className={`
+                      w-full px-3 py-2 rounded-lg
+                      bg-lsc-cream/50 dark:bg-earth-900
+                      border text-sm text-lsc-dark dark:text-lsc-cream
+                      focus:outline-none focus:ring-2 focus:ring-lsc-rose
+                      ${error ? 'border-status-danger-500' : 'border-lsc-border dark:border-earth-700'}
+                    `}
+                  />
+                  {error && (
+                    <p
+                      id={errorId}
+                      role="alert"
+                      className="mt-1 text-xs text-status-danger-600 dark:text-status-danger-400"
+                    >
+                      {error}
+                    </p>
+                  )}
+                </div>
+              </div>
+              <div className="flex flex-col-reverse sm:flex-row gap-3 p-4 sm:p-6 border-t border-lsc-border dark:border-earth-700">
+                <button
+                  type="button"
+                  onClick={onCancel}
+                  disabled={submitting}
+                  className="
+                    flex-1 px-4 py-2.5 sm:py-2 rounded-lg
+                    border border-lsc-border dark:border-earth-700
+                    text-lsc-dark dark:text-lsc-cream
+                    hover:bg-lsc-cream/50 dark:hover:bg-earth-700
+                    motion-safe:transition-colors
+                    disabled:opacity-50 disabled:cursor-not-allowed font-medium
+                  "
+                >
+                  {t('admin.adminCourses.duplicateCancel')}
+                </button>
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="
+                    flex-1 px-4 py-2.5 sm:py-2 rounded-lg
+                    bg-lsc-rose text-white hover:bg-lsc-rose/90
+                    motion-safe:transition-colors
+                    disabled:opacity-50 disabled:cursor-not-allowed font-medium
+                  "
+                >
+                  {submitting ? (
+                    <Loader2 className="w-5 h-5 motion-safe:animate-spin mx-auto" aria-hidden="true" />
+                  ) : (
+                    t('admin.adminCourses.duplicateSubmit')
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </FocusTrap>
   );
 }
 
