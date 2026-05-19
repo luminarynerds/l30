@@ -112,11 +112,11 @@ async def unified_search(
     offset: int = Query(0, ge=0, description="Pagination offset"),
     year_min: int | None = Query(None, description="Minimum publication year"),
     year_max: int | None = Query(None, description="Maximum publication year"),
-    min_lexile: int | None = Query(None, description="Minimum Lexile measure"),
-    max_lexile: int | None = Query(None, description="Maximum Lexile measure"),
+    min_lexile: int | None = Query(None, ge=-400, le=2000, description="Minimum Lexile measure"),
+    max_lexile: int | None = Query(None, ge=-400, le=2000, description="Maximum Lexile measure"),
     language: list[str] = Query(
         default=[],
-        description="Filter by BIBFRAME work language (ISO 639-2/B code). Multi-select. Max 20.",
+        description="Filter by BIBFRAME work language (ISO 639-2/B code, e.g. eng, spa). Multi-select, OR within group. Max 20.",
     ),
     db: AsyncSession = Depends(get_db),
 ):
