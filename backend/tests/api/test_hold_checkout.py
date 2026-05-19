@@ -221,3 +221,34 @@ async def test_checkout_no_available_copy_keeps_hold_ready(
         )
     )
     assert len(result.fetchall()) == 0
+
+
+@pytest.mark.asyncio
+async def test_checkout_requires_staff(db, patron_with_ready_hold):
+    """Non-staff caller (patron role) must receive 401 or 403 on hold checkout."""
+    from httpx import AsyncClient, ASGITransport
+    from app.core.database import get_db
+    from app.api.v1.auth.helpers import get_current_user
+    from app.main import app
+
+    patron, hold = patron_with_ready_hold
+
+    async def override_get_db():
+        yield db
+
+    async def override_get_current_user():
+        return patron
+
+    app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[get_current_user] = override_get_current_user
+    app.state.setup_complete = True
+
+    try:
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as ac:
+            resp = await ac.post(f"/api/v1/circulation/holds/{hold.id}/checkout")
+    finally:
+        app.dependency_overrides.pop(get_db, None)
+        app.dependency_overrides.pop(get_current_user, None)
+
+    assert resp.status_code in (401, 403)
