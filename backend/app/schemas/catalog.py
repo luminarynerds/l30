@@ -10,7 +10,9 @@
 from datetime import datetime
 from typing import Optional
 
-from pydantic import BaseModel, Field, computed_field
+from pydantic import BaseModel, ConfigDict, Field, computed_field
+
+from ._base import StrictInputSchema
 
 from ..models.catalog import CatalogingStatus, ItemStatus, ItemType
 from ..models.catalog import ContentRating
@@ -94,7 +96,7 @@ class CatalogItemBase(BaseModel):
     staff_pick: bool = False
 
 
-class CatalogItemCreate(CatalogItemBase):
+class CatalogItemCreate(StrictInputSchema, CatalogItemBase):
     # Cataloging workflow fields. The staff "Add Item" form submits barcode +
     # cataloging_status; the model has had these columns the whole time but
     # they weren't declared on the create schema, so Pydantic silently dropped
@@ -106,7 +108,7 @@ class CatalogItemCreate(CatalogItemBase):
     lc_classification: str | None = Field(None, max_length=50)
 
 
-class CatalogItemUpdate(BaseModel):
+class CatalogItemUpdate(StrictInputSchema):
     title: str | None = Field(None, min_length=1, max_length=500)
     author: str | None = Field(None, max_length=255)
     item_type: ItemType | None = None
@@ -190,11 +192,11 @@ class MultiPartSetBase(BaseModel):
     description: str | None = None
 
 
-class MultiPartSetCreate(MultiPartSetBase):
+class MultiPartSetCreate(StrictInputSchema, MultiPartSetBase):
     pass
 
 
-class MultiPartSetUpdate(BaseModel):
+class MultiPartSetUpdate(StrictInputSchema):
     title: str | None = Field(None, min_length=1, max_length=500)
     set_type: MultiPartSetType | None = None
     total_parts: int | None = Field(None, gt=0)
@@ -260,7 +262,7 @@ class CatalogItemResponse(CatalogItemBase):
     model_config = {"from_attributes": True}
 
 
-class CatalogSearchParams(BaseModel):
+class CatalogSearchParams(StrictInputSchema):
     q: str | None = Field(None, max_length=1000)
     item_type: ItemType | None = None
     status: ItemStatus | None = None
@@ -464,7 +466,7 @@ class CatalogImageUploadResponse(BaseModel):
     image: CatalogImageResponse
 
 
-class CatalogImageReorderRequest(BaseModel):
+class CatalogImageReorderRequest(StrictInputSchema):
     """Request to reorder catalog images."""
     image_ids: list[int] = Field(..., min_length=1, description="Image IDs in desired display order")
 
@@ -553,7 +555,7 @@ class DuplicateCandidate(BaseModel):
     match_confidence: float = Field(..., ge=0, le=1, description="Confidence score (0-1)")
 
 
-class DuplicateCheckRequest(BaseModel):
+class DuplicateCheckRequest(StrictInputSchema):
     """Request for duplicate detection check."""
     isbn: str | None = Field(None, max_length=20, description="ISBN to check")
     title: str | None = Field(None, max_length=500, description="Title to check")
@@ -589,7 +591,7 @@ class DuplicateCheckResponse(BaseModel):
     }
 
 
-class BulkUpdateRequest(BaseModel):
+class BulkUpdateRequest(StrictInputSchema):
     """Request for bulk updating catalog items."""
     item_ids: list[int] = Field(..., min_length=1, max_length=100, description="Item IDs to update")
     updates: dict = Field(..., description="Fields to update")
