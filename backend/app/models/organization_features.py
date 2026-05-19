@@ -98,6 +98,11 @@ class OrganizationFeatures(Base, TimestampMixin):
     # returned item is the next available copy for an active hold.
     circulation_hold_trap_card_enabled = Column(Boolean, nullable=False, default=True)
 
+    # Patron-facing customer display (second monitor) at the staff
+    # circulation desk. Default OFF: most desks lack a second monitor —
+    # opt-in per library.
+    customer_display_enabled = Column(Boolean, nullable=False, default=False)
+
     # Array Configurations (stored as JSONB arrays)
     enabled_focus_modes = Column(JSONB, nullable=False, default=list)
     enabled_themes = Column(JSONB, nullable=False, default=list)
