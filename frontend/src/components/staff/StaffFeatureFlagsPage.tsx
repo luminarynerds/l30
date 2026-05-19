@@ -139,6 +139,11 @@ export const StaffFeatureFlagsPage: React.FC = () => {
           label: 'Checkout Slip',
           description: 'Printable + emailable receipt toolbar after a staff-desk checkout.',
         },
+        {
+          key: 'customer_display_enabled' as const,
+          label: 'Customer Display',
+          description: 'Patron-facing second-monitor display mirroring desk activity. Default off — opt in if your desk has a second monitor.',
+        },
       ],
     },
   ];

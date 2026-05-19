@@ -68,6 +68,8 @@ export default function StaffCirculationPage(): React.ReactElement {
   const slipEnabled = isFeatureEnabled('circulation_print_slip_enabled')
   // Default ON: flag absent or context still loading → still render the card.
   const holdTrapCardEnabled = isFeatureEnabled("circulation_hold_trap_card_enabled")
+  // Default OFF — header link + popout route both gate on this flag.
+  const customerDisplayEnabled = isFeatureEnabled('customer_display_enabled')
   const { trackStage } = useJourneyTracker({ journeyType: 'staff_checkin' })
 
   // Wire up selectPatron to load checkouts and auto-focus
@@ -230,16 +232,18 @@ export default function StaffCirculationPage(): React.ReactElement {
       title={t('staffCirculation.circulationDesk')}
       actions={
         <div className="flex items-center gap-2">
-          <a
-            href="/staff/circulation/display"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-2 px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 rounded-lg transition-colors"
-            aria-label={t('staffCirculation.openPatronDisplay')}
-          >
-            <Monitor className="w-4 h-4" aria-hidden="true" />
-            <span>{t('staffCirculation.patronDisplay')}</span>
-          </a>
+          {customerDisplayEnabled && (
+            <a
+              href="/staff/circulation/display"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 rounded-lg transition-colors"
+              aria-label={t('staffCirculation.openPatronDisplay')}
+            >
+              <Monitor className="w-4 h-4" aria-hidden="true" />
+              <span>{t('staffCirculation.patronDisplay')}</span>
+            </a>
+          )}
           <button
             onClick={() => setShowShortcutsHelp(true)}
             className="flex items-center gap-2 px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 rounded-lg transition-colors"

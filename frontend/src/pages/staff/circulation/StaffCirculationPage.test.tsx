@@ -18,14 +18,26 @@ vi.mock("@/contexts/AuthContext", () => ({
   }),
 }))
 
-// Stub OrganizationFeatures: default ON for the two flags this page reads.
+// Stub OrganizationFeatures. Defaults to ON for every flag so existing tests
+// behave as before; individual tests can flip a specific flag off by writing
+// to mockDisabledFeatures.
+const mockDisabledFeatures: Set<string> = new Set()
 vi.mock("@/contexts/OrganizationFeaturesContext", () => ({
-  useOrganizationFeatures: () => ({ isFeatureEnabled: () => true }),
+  useOrganizationFeatures: () => ({
+    isFeatureEnabled: (key: string) => !mockDisabledFeatures.has(key),
+  }),
 }))
 
-// Stub AdminShell to avoid pulling in Layout/nav.
+// Stub AdminShell to avoid pulling in Layout/nav. Renders `actions` so tests
+// that assert on header-area elements (e.g. the patron-display link) can find
+// them — the real shell renders actions in its header bar.
 vi.mock("@/components/shells/AdminShell", () => ({
-  AdminShell: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  AdminShell: ({ children, actions }: { children: React.ReactNode; actions?: React.ReactNode }) => (
+    <div>
+      {actions ? <div data-testid="admin-shell-actions">{actions}</div> : null}
+      {children}
+    </div>
+  ),
 }))
 
 // Stub the journey + keyboard hooks (no behavior under test).
@@ -103,6 +115,7 @@ describe("StaffCirculationPage — ActivityFeed + QuickMessagePanel wiring", () 
 
   beforeEach(() => {
     mockSelectedPatron = null
+    mockDisabledFeatures.clear()
   })
 
   it("renders neither ActivityFeed nor QuickMessagePanel without a selected patron", () => {
@@ -126,5 +139,31 @@ describe("StaffCirculationPage — ActivityFeed + QuickMessagePanel wiring", () 
     const details = screen.getByTestId("quick-message-details") as HTMLDetailsElement
     expect(details).toBeInTheDocument()
     expect(details.open).toBe(false)
+  })
+})
+
+describe("StaffCirculationPage — customer_display_enabled gate", () => {
+  beforeAll(async () => {
+    await loadLanguage("en")
+  })
+
+  beforeEach(() => {
+    mockSelectedPatron = null
+    mockDisabledFeatures.clear()
+  })
+
+  it("shows the patron-display header link when customer_display_enabled is true", () => {
+    renderPage()
+    expect(
+      screen.getByRole("link", { name: "staffCirculation.openPatronDisplay" }),
+    ).toBeInTheDocument()
+  })
+
+  it("hides the patron-display header link when customer_display_enabled is false", () => {
+    mockDisabledFeatures.add("customer_display_enabled")
+    renderPage()
+    expect(
+      screen.queryByRole("link", { name: "staffCirculation.openPatronDisplay" }),
+    ).not.toBeInTheDocument()
   })
 })
