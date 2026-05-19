@@ -18,7 +18,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Optional
 
-import httpx
+import anthropic
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -26,7 +26,6 @@ from ..anonymization_service import AnonymizationService
 
 
 ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY")
-ANTHROPIC_API_URL = "https://api.anthropic.com/v1/messages"
 TICKET_MODEL = os.environ.get("L30_TICKET_MODEL", "claude-sonnet-4-6")
 
 PROMPT_PATH = Path(__file__).parent / "prompts" / "ticket_generation.md"
@@ -171,33 +170,18 @@ async def generate_draft(ctx: TicketContext) -> TicketDraft:
     msg_result = await anonymizer.anonymize(user_message)
     user_message = msg_result.cleaned_text
 
-    async with httpx.AsyncClient(timeout=60.0) as client:
-        response = await client.post(
-            ANTHROPIC_API_URL,
-        headers={
-            "x-api-key": ANTHROPIC_API_KEY,
-            "anthropic-version": "2023-06-01",
-            "content-type": "application/json",
-        },
-            json={
-                "model": TICKET_MODEL,
-                "max_tokens": 1500,
-                "temperature": 0.0,    # Deterministic; same conversation -> same draft.
-                "system": system_prompt,
-                "messages": [
-                    {"role": "user", "content": user_message},
-                ],
-            },
-        )
-    response.raise_for_status()
-    body = response.json()
+    client = anthropic.AsyncAnthropic(api_key=ANTHROPIC_API_KEY, timeout=60.0)
+    response = await client.messages.create(
+        model=TICKET_MODEL,
+        max_tokens=1500,
+        temperature=0.0,    # Deterministic; same conversation -> same draft.
+        system=system_prompt,
+        messages=[{"role": "user", "content": user_message}],
+    )
 
-    # Extract the text content. Claude returns content as a list of blocks.
-    content_text = ""
-    for block in body.get("content", []):
-        if block.get("type") == "text":
-            content_text += block.get("text", "")
-    content_text = content_text.strip()
+    content_text = "".join(
+        b.text for b in response.content if b.type == "text"
+    ).strip()
 
     # Strip code fences if Claude added them despite instructions.
     if content_text.startswith("```"):
