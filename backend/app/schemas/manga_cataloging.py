@@ -9,8 +9,10 @@ from typing import Optional
 
 from pydantic import BaseModel, ConfigDict
 
+from ._base import StrictInputSchema
 
-class MangaCatalogingTemplateCreate(BaseModel):
+
+class MangaCatalogingTemplateCreate(StrictInputSchema):
     """Create a new manga cataloging template"""
 
     name: str
@@ -32,7 +34,7 @@ class MangaCatalogingTemplateCreate(BaseModel):
     auto_populate_series_info: bool = True
 
 
-class MangaCatalogingTemplateUpdate(BaseModel):
+class MangaCatalogingTemplateUpdate(StrictInputSchema):
     """Update a manga cataloging template"""
 
     name: Optional[str] = None
@@ -82,7 +84,7 @@ class MangaCatalogingTemplateResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
-class MangaVolumeRecordCreate(BaseModel):
+class MangaVolumeRecordCreate(StrictInputSchema):
     """Create a new manga volume record"""
 
     catalog_item_id: int
@@ -98,7 +100,7 @@ class MangaVolumeRecordCreate(BaseModel):
     is_color: Optional[bool] = None
 
 
-class MangaVolumeRecordUpdate(BaseModel):
+class MangaVolumeRecordUpdate(StrictInputSchema):
     """Update a manga volume record"""
 
     volume_number: Optional[int] = None
@@ -137,7 +139,7 @@ class MangaVolumeRecordResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
-class QuickAddMangaVolumeRequest(BaseModel):
+class QuickAddMangaVolumeRequest(StrictInputSchema):
     """Request to quick-add a new manga volume to an existing series"""
 
     series_title: str
@@ -153,7 +155,7 @@ class QuickAddMangaVolumeRequest(BaseModel):
     auto_fetch_cover: bool = True
 
 
-class CopyAndIncrementVolumeRequest(BaseModel):
+class CopyAndIncrementVolumeRequest(StrictInputSchema):
     """Request to copy a volume record and increment the volume number"""
 
     source_volume_id: int
@@ -161,7 +163,7 @@ class CopyAndIncrementVolumeRequest(BaseModel):
     isbn: Optional[str] = None  # Optional new ISBN
 
 
-class BatchCreateMangaVolumesRequest(BaseModel):
+class BatchCreateMangaVolumesRequest(StrictInputSchema):
     """Request to batch create multiple manga volumes"""
 
     series_title: str
