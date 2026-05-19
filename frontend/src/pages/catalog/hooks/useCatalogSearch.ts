@@ -24,6 +24,19 @@ import { getGentleResultsMessage } from '@/pages/catalog/utils/catalogSearchCopy
 import { toDisplayItem, type CatalogDisplayItem } from '@/pages/catalog/utils/catalogDisplayItem'
 import { speakText, stopSpeaking } from '@/pages/catalog/utils/catalogTextToSpeech'
 import { buildActiveFilterChips, EMPTY_FILTERS, type CatalogFilters } from '@/pages/catalog/utils/catalogFilters'
+import {
+  hasAnyFilterUrlParam,
+  parseFiltersFromUrl,
+  parseSiblingBoolsFromUrl,
+  serializeFiltersToUrl,
+  serializeSiblingBoolsToUrl,
+} from '@/pages/catalog/filters/url'
+import {
+  readFiltersFromStorage,
+  readSiblingBoolsFromStorage,
+  writeFiltersToStorage,
+  writeSiblingBoolsToStorage,
+} from '@/pages/catalog/filters/storage'
 import { useCatalogKeyboardShortcuts } from '@/pages/catalog/hooks/useCatalogKeyboardShortcuts'
 import { useCatalogSuggestions } from '@/pages/catalog/hooks/useCatalogSuggestions'
 import { useCatalogLandingData } from '@/pages/catalog/hooks/useCatalogLandingData'
@@ -62,7 +75,9 @@ export function useCatalogSearch() {
   const [searchQuery, setSearchQuery] = useState(() => initialSubject || initialParams.current.get('q') || '')
   const [submittedQuery, setSubmittedQuery] = useState(() => initialSubject || initialParams.current.get('q') || '')
   const [subjectFilter, _setSubjectFilter] = useState(initialSubject)
-  const [showNewArrivals, setShowNewArrivals] = useState(() => initialParams.current.get('is_new') === 'true')
+  const [showNewArrivals, setShowNewArrivals] = useState(
+    () => parseSiblingBoolsFromUrl(initialParams.current).showNewArrivals ?? false,
+  )
   const [showLargePrintOnly, setShowLargePrintOnly] = useState(false)
   const [simplifiedView, setSimplifiedView] = useState(accessibilitySimplifiedView)
   const [speakingItemId, setSpeakingItemId] = useState<number | null>(null)
@@ -85,15 +100,10 @@ export function useCatalogSearch() {
   const virtualScrollRef = useRef<HTMLElement>(null)
 
   // Filter states — initialized from window.location to avoid stale searchParams race
-  const [filters, setFilters] = useState<CatalogFilters>(() => {
-    const urlType = initialParams.current.get('type') || initialParams.current.get('item_type')
-    const urlStatus = initialParams.current.get('status')
-    return {
-      ...EMPTY_FILTERS,
-      item_type: urlType || '',
-      status: urlStatus && (urlStatus === 'available' || urlStatus === 'all') ? urlStatus : '',
-    }
-  })
+  const [filters, setFilters] = useState<CatalogFilters>(() => ({
+    ...EMPTY_FILTERS,
+    ...parseFiltersFromUrl(initialParams.current),
+  }))
 
   // Determine effective settings
   const effectiveQuietMode = quietMode || noFOMO
@@ -110,40 +120,10 @@ export function useCatalogSearch() {
   // URL <-> state sync
   // -----------------------------------------------------------------------
 
-  // URL params for year filters (not common enough to warrant useState initializers)
-  useEffect(() => {
-    const urlYearMin = initialParams.current.get('year_min')
-    const urlYearMax = initialParams.current.get('year_max')
-    if (urlYearMin) {
-      const parsed = parseInt(urlYearMin, 10)
-      if (!isNaN(parsed)) setFilters(prev => ({ ...prev, year_min: String(parsed) }))
-    }
-    if (urlYearMax) {
-      const parsed = parseInt(urlYearMax, 10)
-      if (!isNaN(parsed)) setFilters(prev => ({ ...prev, year_max: String(parsed) }))
-    }
-    const urlMinLexile = initialParams.current.get("min_lexile")
-    if (urlMinLexile) {
-      const parsed = parseInt(urlMinLexile, 10)
-      if (!isNaN(parsed)) setFilters(prev => ({ ...prev, min_lexile: parsed }))
-    }
-    const urlMaxLexile = initialParams.current.get("max_lexile")
-    if (urlMaxLexile) {
-      const parsed = parseInt(urlMaxLexile, 10)
-      if (!isNaN(parsed)) setFilters(prev => ({ ...prev, max_lexile: parsed }))
-    }
-    const urlLanguage = initialParams.current.get('language')
-    if (urlLanguage) {
-      // Single-select string round-trip; backend accepts a list but the
-      // sidebar today picks one at a time (matches item_type behavior).
-      setFilters(prev => ({ ...prev, language: urlLanguage.slice(0, 10) }))
-    }
-  }, [])
-
   // Sync type filter from URL when searchParams change (back/forward navigation)
   useEffect(() => {
     if (isInitialMount.current) return
-    const urlType = searchParams.get('type') || searchParams.get('item_type')
+    const urlType = parseFiltersFromUrl(searchParams).item_type
     if (urlType && urlType !== filters.item_type) {
       setFilters(prev => ({ ...prev, item_type: urlType }))
     }
@@ -151,9 +131,7 @@ export function useCatalogSearch() {
 
   // Load saved search preferences (skip if URL has explicit filters)
   useEffect(() => {
-    const p = initialParams.current
-    const hasUrlFilters = p.get('type') || p.get('item_type') || p.get('q') || p.get('is_new') || p.get('status') || p.get('year_min') || p.get('year_max') || p.get('sort') || p.get('sort_dir') || p.get('min_lexile') || p.get('max_lexile') || p.get('language')
-    if (hasUrlFilters) return
+    if (hasAnyFilterUrlParam(initialParams.current)) return
 
     try {
       const saved = localStorage.getItem(SEARCH_PREFS_KEY)
@@ -166,26 +144,12 @@ export function useCatalogSearch() {
       }
 
       if (prefs.filters && typeof prefs.filters === 'object') {
-        const validatedFilters: CatalogFilters = {
-          item_type: typeof prefs.filters.item_type === 'string' ? prefs.filters.item_type : '',
-          status: typeof prefs.filters.status === 'string' ? prefs.filters.status : '',
-          year_min: typeof prefs.filters.year_min === 'string' ? prefs.filters.year_min : '',
-          year_max: typeof prefs.filters.year_max === 'string' ? prefs.filters.year_max : '',
-          location: typeof prefs.filters.location === 'string' ? prefs.filters.location.slice(0, 50) : '',
-          character: typeof prefs.filters.character === 'string' ? prefs.filters.character.slice(0, 100) : '',
-          publisher: typeof prefs.filters.publisher === 'string' ? prefs.filters.publisher.slice(0, 100) : '',
-          reading_time: typeof prefs.filters.reading_time === 'string' ? prefs.filters.reading_time : '',
-          access: typeof prefs.filters.access === 'string' ? prefs.filters.access : '',
-          topic: typeof prefs.filters.topic === 'string' ? (prefs.filters.topic === 'ya' ? 'young_adult' : prefs.filters.topic) : '',
-          language: typeof prefs.filters.language === 'string' ? prefs.filters.language.slice(0, 10) : '',
-          min_lexile: typeof prefs.filters.min_lexile === 'number' ? prefs.filters.min_lexile : null,
-          max_lexile: typeof prefs.filters.max_lexile === 'number' ? prefs.filters.max_lexile : null,
-        }
-        setFilters(validatedFilters)
+        setFilters(readFiltersFromStorage(prefs.filters))
       }
 
-      if (typeof prefs.showNewArrivals === 'boolean') setShowNewArrivals(prefs.showNewArrivals)
-      if (typeof prefs.showLargePrintOnly === 'boolean') setShowLargePrintOnly(prefs.showLargePrintOnly)
+      const siblingBools = readSiblingBoolsFromStorage(prefs)
+      setShowNewArrivals(siblingBools.showNewArrivals)
+      setShowLargePrintOnly(siblingBools.showLargePrintOnly)
       if (typeof prefs.simplifiedView === 'boolean') setSimplifiedView(prefs.simplifiedView)
       if (typeof prefs.sortBy === 'string' && ['relevance', 'title', 'author', 'year'].includes(prefs.sortBy)) {
         setSortBy(prefs.sortBy as CatalogSortBy)
@@ -203,10 +167,9 @@ export function useCatalogSearch() {
   useEffect(() => {
     try {
       localStorage.setItem(SEARCH_PREFS_KEY, JSON.stringify({
-        filters,
+        filters: writeFiltersToStorage(filters),
         simplifiedView,
-        showNewArrivals,
-        showLargePrintOnly,
+        ...writeSiblingBoolsToStorage({ showNewArrivals, showLargePrintOnly }),
         sortBy,
         sortDirection,
       }))
@@ -226,14 +189,8 @@ export function useCatalogSearch() {
     const params = new URLSearchParams()
     if (subjectFilter) params.set('subject', subjectFilter)
     else if (searchQuery) params.set('q', searchQuery)
-    if (debouncedFilters.item_type) params.set('type', debouncedFilters.item_type)
-    if (debouncedFilters.status && debouncedFilters.status !== 'all') params.set('status', debouncedFilters.status)
-    if (debouncedFilters.year_min) params.set('year_min', debouncedFilters.year_min)
-    if (debouncedFilters.year_max) params.set('year_max', debouncedFilters.year_max)
-    if (showNewArrivals) params.set('is_new', 'true')
-    if (debouncedFilters.min_lexile != null) params.set('min_lexile', String(debouncedFilters.min_lexile))
-    if (debouncedFilters.max_lexile != null) params.set('max_lexile', String(debouncedFilters.max_lexile))
-    if (debouncedFilters.language) params.set('language', debouncedFilters.language)
+    serializeFiltersToUrl(debouncedFilters, params)
+    serializeSiblingBoolsToUrl({ showNewArrivals, showLargePrintOnly }, params)
     if (sortBy !== 'relevance') params.set('sort', sortBy)
     if (sortDirection !== 'desc') params.set('sort_dir', sortDirection)
 
@@ -256,26 +213,7 @@ export function useCatalogSearch() {
   const applySavedSearch = useCallback((saved: SavedSearch) => {
     const f = (saved.filters_json || {}) as Record<string, unknown>
     const pickStr = (v: unknown): string => (typeof v === 'string' ? v : '')
-    const pickNum = (v: unknown): number | null =>
-      typeof v === 'number' && Number.isFinite(v) ? v : null
-
-    const nextFilters: CatalogFilters = {
-      ...EMPTY_FILTERS,
-      item_type: pickStr(f.item_type),
-      status: pickStr(f.status),
-      year_min: pickStr(f.year_min),
-      year_max: pickStr(f.year_max),
-      location: pickStr(f.location).slice(0, 50),
-      character: pickStr(f.character).slice(0, 100),
-      publisher: pickStr(f.publisher).slice(0, 100),
-      reading_time: pickStr(f.reading_time),
-      access: pickStr(f.access),
-      topic: (pickStr(f.topic) === 'ya' ? 'young_adult' : pickStr(f.topic)),
-      language: pickStr(f.language).slice(0, 10),
-      min_lexile: pickNum(f.min_lexile),
-      max_lexile: pickNum(f.max_lexile),
-    }
-    setFilters(nextFilters)
+    setFilters(readFiltersFromStorage(f))
 
     const q = saved.query ?? ''
     setSearchQuery(q)

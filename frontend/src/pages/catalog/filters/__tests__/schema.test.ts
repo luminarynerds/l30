@@ -30,8 +30,7 @@ type Equal<A, B> =
     ? true
     : false
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-function assertTrue<T extends true>(): void {}
+function assertTrue<T extends true>(_?: T): void {}
 
 describe('catalog filter schema — derived type equality', () => {
   it('derived CatalogFilters matches the legacy hand-written interface', () => {
