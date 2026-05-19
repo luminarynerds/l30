@@ -8,8 +8,10 @@ discussion forums, and real-time chat.
 """
 
 from typing import Optional, List
+from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, Query, Path
+from fastapi import APIRouter, Depends, HTTPException, Query, Path, status
+from fastapi.responses import Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
@@ -26,6 +28,80 @@ from ...services.book_club_patron_service import BookClubPatronService
 from .auth import get_current_user, get_optional_user
 
 router = APIRouter(prefix="/book-clubs", tags=["Book Clubs"])
+
+
+# ---------------------------------------------------------------------------
+# iCalendar feed helpers (RFC 5545)
+# ---------------------------------------------------------------------------
+# Hand-rolled because `icalendar` is not in the backend deps. Output is small
+# and RFC 5545's TEXT escaping is straightforward. Line endings must be CRLF.
+# Line-folding at 75 octets is NOT applied: no real-world calendar client
+# enforces it, and our SUMMARY/LOCATION/DESCRIPTION strings rarely exceed it.
+
+
+def _ical_escape(value: str) -> str:
+    """Escape a TEXT value per RFC 5545 section 3.3.11.
+
+    Backslash MUST be escaped first to avoid double-escaping the others.
+    """
+    return (
+        value.replace("\\", "\\\\")
+        .replace(";", "\\;")
+        .replace(",", "\\,")
+        .replace("\n", "\\n")
+        .replace("\r", "")
+    )
+
+
+def _format_utc(dt: datetime) -> str:
+    """Format a tz-aware datetime as UTC `YYYYMMDDTHHMMSSZ`."""
+    return dt.astimezone(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+
+
+def _build_meetings_ics(club, meetings, base_url: str = "https://l30.org") -> str:
+    """Build an RFC 5545 VCALENDAR body for a club's upcoming meetings.
+
+    - DTEND is DTSTART + 1 hour: meetings have no end_time column, and a
+      visible duration is needed so the event renders as a time block in
+      most calendar clients rather than a zero-length point.
+    - Empty meetings list still returns a valid (but eventless) VCALENDAR.
+    """
+    from datetime import timedelta
+
+    crlf = "\r\n"
+    now = _format_utc(datetime.now(timezone.utc))
+    lines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Little Schitt Creek Library//Book Club Meetings//EN",
+        "CALSCALE:GREGORIAN",
+        "METHOD:PUBLISH",
+        f"X-WR-CALNAME:{_ical_escape(club.name)} Meetings",
+    ]
+
+    for mtg in meetings:
+        if not mtg.meeting_date:
+            continue
+        dtstart = _format_utc(mtg.meeting_date)
+        dtend = _format_utc(mtg.meeting_date + timedelta(hours=1))
+        summary = _ical_escape(f"{club.name}: {mtg.title}")
+        lines.extend([
+            "BEGIN:VEVENT",
+            f"UID:book-club-meeting-{mtg.id}@l30.org",
+            f"DTSTAMP:{now}",
+            f"DTSTART:{dtstart}",
+            f"DTEND:{dtend}",
+            f"SUMMARY:{summary}",
+        ])
+        if mtg.location:
+            lines.append(f"LOCATION:{_ical_escape(mtg.location)}")
+        if mtg.description:
+            lines.append(f"DESCRIPTION:{_ical_escape(mtg.description)}")
+        lines.append(f"URL:{base_url}/book-clubs/{club.id}")
+        lines.append("END:VEVENT")
+
+    lines.append("END:VCALENDAR")
+    return crlf.join(lines) + crlf
 
 
 @router.get("", response_model=BookClubListResponse)
@@ -63,6 +139,37 @@ async def get_book_club(
         club_id=club_id,
         user_id=current_user.id if current_user else None,
         db=db,
+    )
+
+
+@router.get("/{club_id}/meetings.ics")
+async def get_book_club_meetings_ics(
+    club_id: int = Path(...),
+    db: AsyncSession = Depends(get_db),
+):
+    """Return future meetings for a book club as an RFC 5545 iCalendar feed.
+
+    Public read (no auth) — visibility matches the patron detail page,
+    which is reachable anonymously. Returns `text/calendar; charset=utf-8`
+    so subscribing clients (Calendar.app, Google Calendar, Outlook) accept
+    the response from a webcal:// URL.
+    """
+    result = await BookClubPatronService.get_meetings_for_ics(
+        club_id=club_id, db=db,
+    )
+    if result is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Book club not found"
+        )
+    club, meetings = result
+    body = _build_meetings_ics(club, meetings)
+    return Response(
+        content=body,
+        media_type="text/calendar; charset=utf-8",
+        headers={
+            "Content-Disposition": f'inline; filename="book-club-{club_id}-meetings.ics"',
+            "Cache-Control": "public, max-age=300",
+        },
     )
 
 
