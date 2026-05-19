@@ -156,6 +156,9 @@ require_financial_reports_enabled = _make_feature_guard(
 require_book_clubs_enabled = _make_feature_guard(
     "book_clubs_enabled", "Book clubs"
 )
+require_book_club_history_enabled = _make_feature_guard(
+    "book_club_history_enabled", "Book club discussion archive"
+)
 require_sip2_rfid_enabled = _make_feature_guard(
     "sip2_rfid_enabled", "SIP2/RFID"
 )

@@ -39,6 +39,7 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
       { key: 'shelf_data_export_enabled', description: 'Patrons can export their reading history' },
       { key: 'gamification_enabled', description: 'Badges, points, and achievements' },
       { key: 'book_clubs_enabled', description: 'Book club management and discussion' },
+      { key: 'book_club_history_enabled', description: 'Soft-archive book club meetings + Postgres FTS search across past discussions' },
       { key: 'ama_enabled', description: 'Author AMA sessions and Q&A' },
     ],
   },
