@@ -22,6 +22,7 @@ from ....schemas.circulation import (
     ExpiringHoldItem,
     ExpiringHoldsResponse,
     FulfillHoldResponse,
+    HoldCheckoutResponse,
     HoldShelfSlipData,
     LocationGroup,
     OnWayCancelResponse,
@@ -37,6 +38,9 @@ from ....schemas.circulation import (
     StaffPatronOnWayToggleResponse,
 )
 from ....services.hold_jobs import _send_hold_ready_notification
+from ....services.unified_circulation_service import (
+    checkout_item as unified_checkout_item,
+)
 from ....services.smart_hold_shelf_service import (
     auto_assign_slot_and_qr,
     generate_hold_shelf_slip_data,
@@ -774,6 +778,73 @@ async def fulfill_hold(
         hold_id=hold.id,
         status="fulfilled",
         message="Hold marked as picked up",
+    )
+
+
+# =============================================================================
+# One-Click Checkout of a Ready Hold (staff patron record)
+# =============================================================================
+
+
+@router.post("/holds/{hold_id}/checkout", response_model=HoldCheckoutResponse)
+async def checkout_ready_hold(
+    hold_id: int,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """One-click checkout of a ready hold to its patron (staff only).
+
+    Loads and locks the hold, validates it is ready, then delegates to the
+    unified circulation checkout which fulfills the patron's own ready hold
+    and creates the loan in the same transaction. The endpoint commits on
+    success; any failure propagates without a commit, leaving the hold
+    ready and no loan created.
+    """
+    hold_result = await db.execute(
+        select(Hold)
+        .options(selectinload(Hold.user))
+        .where(Hold.id == hold_id)
+        .with_for_update()
+    )
+    hold = hold_result.unique().scalar_one_or_none()
+    if not hold:
+        raise HTTPException(
+            status_code=404,
+            detail="We couldn't find that hold. It may have been cancelled or fulfilled.",
+        )
+
+    if hold.status != HoldStatus.ready:
+        raise HTTPException(
+            status_code=400,
+            detail="This hold isn't ready for pickup yet, so it can't be checked out.",
+        )
+
+    patron = hold.user
+    if patron is None:
+        patron = await get_or_404(
+            db, User, hold.user_id, "We couldn't find the patron for this hold."
+        )
+
+    # Delegates fulfillment + copy selection + loan creation. Does NOT commit;
+    # raises a domain error (surfaced as 4xx) if no copy is available, in
+    # which case nothing below runs and the transaction is never committed.
+    checkout_response, item = await unified_checkout_item(
+        patron=patron,
+        item_id=hold.item_id,
+        db=db,
+        is_staff_operation=True,
+    )
+
+    await db.commit()
+    await invalidate_catalog_cache()
+
+    return HoldCheckoutResponse(
+        checkout=checkout_response,
+        hold_id=hold.id,
+        message=(
+            f"Checked out '{item.title}' to "
+            f"{patron.first_name} {patron.last_name}"
+        ),
     )
 
 
