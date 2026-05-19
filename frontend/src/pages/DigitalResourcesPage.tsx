@@ -212,7 +212,7 @@ function ResourceCard({ resource, expanded, onToggle, isFavorite, onToggleFavori
     <div id={`resource-card-${resourceId}`} className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm hover:shadow-md transition-shadow relative">
       <button
         onClick={onToggle}
-        className="w-full p-5 flex items-start gap-4 text-left"
+        className="w-full p-5 pr-14 flex items-start gap-4 text-left"
         aria-expanded={expanded}
         aria-controls={`resource-details-${resourceId}`}
       >
