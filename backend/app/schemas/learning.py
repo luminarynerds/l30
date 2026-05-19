@@ -12,6 +12,7 @@ from typing import Any, List, Optional
 from pydantic import BaseModel, Field, field_validator
 
 from app.schemas._base import StrictInputSchema
+from app.models.learning import CourseLifecycleStage
 
 
 # Enums
@@ -315,6 +316,55 @@ class CourseListItemAdmin(CourseListItem):
     completion_count: int = 0
     in_progress_count: int = 0
     last_activity_at: Optional[datetime] = None
+
+    # Lifecycle-stage admin fields (PR-C2 of admin-courses lifecycle-stages).
+    # ``lifecycle_stage`` is the new source of truth; ``is_published`` on the
+    # parent ``CourseResponse`` is kept in sync via the service compat shim
+    # for one release and will drop in PR-C4.
+    lifecycle_stage: CourseLifecycleStage = CourseLifecycleStage.DRAFT
+    last_reviewed_at: Optional[datetime] = None
+    review_due_at: Optional[datetime] = None
+    last_reviewed_by: Optional["LastReviewedBy"] = None
+    # Computed (not stored): true iff lifecycle_stage == published AND
+    # review_due_at IS NOT NULL AND review_due_at < now(). Endpoint fills it
+    # so the FE does not need to know the cadence rule.
+    is_review_due: bool = False
+
+
+class LastReviewedBy(BaseModel):
+    """Tiny actor payload embedded in admin course list rows.
+
+    Just enough to render "Reviewed by: <name>" without leaking the full
+    User row. ``display_name`` is the User.full_name property.
+    """
+
+    id: int
+    display_name: str
+
+
+class CourseStageTransitionRequest(StrictInputSchema):
+    """Body for POST /learning/admin/courses/{id}/transition.
+
+    ``confirm`` defaults False; the endpoint requires it when archiving a
+    course that still has enrollments so an admin does not accidentally
+    hide active learners' courses with a single click.
+    """
+
+    to_stage: CourseLifecycleStage
+    note: Optional[str] = Field(None, max_length=2000)
+    confirm: bool = False
+
+
+class ReviewQueueResponse(BaseModel):
+    """Wrapper for GET /learning/admin/courses/review-queue.
+
+    Returns the bare admin rows plus two cheap-to-compute aggregates the
+    FE wants in the header so it does not have to re-aggregate client-side.
+    """
+
+    due_count: int
+    soonest_due_at: Optional[datetime] = None
+    courses: List[CourseListItemAdmin] = Field(default_factory=list)
 
 
 # Prerequisite schemas
@@ -864,3 +914,6 @@ class TeamMemberProgress(BaseModel):
     due_soon_count: int = Field(..., ge=0, description="Open enrollments due within 7 days.")
     completion_rate: float = Field(..., ge=0, le=100, description="Percentage 0-100.")
 
+
+# Resolve forward refs (CourseListItemAdmin -> LastReviewedBy).
+CourseListItemAdmin.model_rebuild()
