@@ -8,8 +8,10 @@ from typing import Optional
 
 from pydantic import BaseModel, Field
 
+from ._base import StrictInputSchema
 
-class EbookCardPurchaseRequest(BaseModel):
+
+class EbookCardPurchaseRequest(StrictInputSchema):
     """Request to purchase an ebook access card."""
     tier: str = Field(default="standard", description="Subscription tier: basic, standard, or unlimited")
     home_state: Optional[str] = Field(None, description="Applicant's home state")
@@ -60,6 +62,6 @@ class EbookCardStatsResponse(BaseModel):
     top_states: list
 
 
-class EbookCardRenewRequest(BaseModel):
+class EbookCardRenewRequest(StrictInputSchema):
     """Request to renew an ebook access card."""
     tier: Optional[str] = Field(None, description="Change tier on renewal (optional)")

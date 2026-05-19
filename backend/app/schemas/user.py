@@ -16,6 +16,8 @@ from typing import Annotated
 
 from pydantic import BaseModel, EmailStr, Field, field_validator, BeforeValidator
 
+from ._base import StrictInputSchema
+
 from ..models.user import UserRole
 
 
@@ -57,7 +59,7 @@ class UserBase(BaseModel):
     last_name: str = Field(..., min_length=1, max_length=100)
 
 
-class UserCreate(UserBase):
+class UserCreate(StrictInputSchema, UserBase):
     password: str
     phone: str | None = None
     address: str | None = None
@@ -75,7 +77,7 @@ class UserCreate(UserBase):
         return v
 
 
-class UserUpdate(BaseModel):
+class UserUpdate(StrictInputSchema):
     first_name: str | None = Field(None, min_length=1, max_length=100)
     last_name: str | None = Field(None, min_length=1, max_length=100)
     phone: str | None = Field(None, max_length=50)
@@ -92,12 +94,12 @@ class UserUpdate(BaseModel):
     date_of_birth: date | None = None
 
 
-class UserLogin(BaseModel):
+class UserLogin(StrictInputSchema):
     email: TestableEmail
     password: str
 
 
-class LoginRequest(BaseModel):
+class LoginRequest(StrictInputSchema):
     """Login request schema supporting both email and username fields.
 
     Accepts either 'email' or 'username' for flexibility and backwards compatibility.
@@ -208,7 +210,7 @@ class TokenPayload(BaseModel):
     sub: str | None = None
 
 
-class RefreshTokenRequest(BaseModel):
+class RefreshTokenRequest(StrictInputSchema):
     refresh_token: str
 
 
@@ -218,11 +220,11 @@ class RefreshTokenResponse(BaseModel):
 
 
 # Password reset schemas
-class ForgotPasswordRequest(BaseModel):
+class ForgotPasswordRequest(StrictInputSchema):
     email: EmailStr
 
 
-class ResetPasswordRequest(BaseModel):
+class ResetPasswordRequest(StrictInputSchema):
     token: str
     new_password: str
 
@@ -239,7 +241,7 @@ class ResetPasswordRequest(BaseModel):
         return v
 
 
-class ChangePasswordRequest(BaseModel):
+class ChangePasswordRequest(StrictInputSchema):
     current_password: str
     new_password: str
 
@@ -257,20 +259,20 @@ class ChangePasswordRequest(BaseModel):
 
 
 # Email verification schemas
-class VerifyEmailRequest(BaseModel):
+class VerifyEmailRequest(StrictInputSchema):
     token: str
 
 
-class ResendVerificationRequest(BaseModel):
+class ResendVerificationRequest(StrictInputSchema):
     email: EmailStr
 
 
 # Magic link schemas
-class MagicLinkRequest(BaseModel):
+class MagicLinkRequest(StrictInputSchema):
     email: EmailStr
 
 
-class MagicLinkVerifyRequest(BaseModel):
+class MagicLinkVerifyRequest(StrictInputSchema):
     token: str
 
 

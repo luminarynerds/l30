@@ -13,6 +13,8 @@ from typing import Optional
 
 from pydantic import BaseModel, Field, ConfigDict, model_validator
 
+from ._base import StrictInputSchema
+
 from ..models.catalog import ItemType
 from ..models.circulation_policy import BookBinding
 from ..models.user import UserRole
@@ -64,7 +66,7 @@ def _validate_binding_against_item_type(
         )
 
 
-class CirculationPolicyCreate(_PolicyScope, _PolicyKnobs):
+class CirculationPolicyCreate(StrictInputSchema, _PolicyScope, _PolicyKnobs):
     """Body for POST /staff/circulation-policies."""
 
     library_system_id: Optional[int] = Field(
@@ -88,7 +90,7 @@ class CirculationPolicyCreate(_PolicyScope, _PolicyKnobs):
         return self
 
 
-class CirculationPolicyUpdate(_PolicyKnobs):
+class CirculationPolicyUpdate(StrictInputSchema, _PolicyKnobs):
     """Body for PUT /staff/circulation-policies/{id}.
 
     Scope fields (role/item_type/binding/collection_id) are allowed to change;
@@ -101,8 +103,6 @@ class CirculationPolicyUpdate(_PolicyKnobs):
     collection_id: Optional[int] = None
     active: Optional[bool] = None
     notes: Optional[str] = None
-
-    model_config = ConfigDict(extra="forbid")
 
     # Note: binding-vs-item_type cross-field validation happens in the router
     # after we merge the update onto the existing row, since either field may

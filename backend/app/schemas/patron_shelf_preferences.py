@@ -4,8 +4,10 @@
 
 from pydantic import BaseModel
 
+from ._base import StrictInputSchema
 
-class ShelfPreferencesUpdate(BaseModel):
+
+class ShelfPreferencesUpdate(StrictInputSchema):
     show_reading_activity: bool = False
     show_pace_stats: bool = False
 

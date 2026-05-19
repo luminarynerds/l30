@@ -8,30 +8,32 @@ from typing import List, Optional
 
 from pydantic import BaseModel, Field
 
+from ._base import StrictInputSchema
 
-class PatronPreferencesUpdate(BaseModel):
+
+class PatronPreferencesUpdate(StrictInputSchema):
     """Request to save patron reading preferences (Step 2)."""
     preferred_genres: List[str] = Field(..., min_length=3, description="At least 3 genres")
     preferred_formats: List[str] = Field(..., min_length=1, description="At least 1 format")
     reading_goal: str = Field(..., pattern="^(casual|regular|avid)$")
 
 
-class PatronHomeBranchUpdate(BaseModel):
+class PatronHomeBranchUpdate(StrictInputSchema):
     """Request to set patron's home branch (Step 3)."""
     branch_id: int
 
 
-class OnboardingStepUpdate(BaseModel):
+class OnboardingStepUpdate(StrictInputSchema):
     """Request to mark a step as completed."""
     step: int = Field(..., ge=1, le=5)
 
 
-class OnboardingSkipRequest(BaseModel):
+class OnboardingSkipRequest(StrictInputSchema):
     """Request to skip onboarding."""
     current_step: Optional[int] = None
 
 
-class OnboardingAnalyticsEventCreate(BaseModel):
+class OnboardingAnalyticsEventCreate(StrictInputSchema):
     """Request to log an onboarding analytics event."""
     event_type: str = Field(..., max_length=50)
     step_number: Optional[int] = Field(None, ge=1, le=5)
