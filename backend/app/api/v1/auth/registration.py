@@ -134,7 +134,14 @@ async def register(
 
 
 @router.post("/check-duplicate", response_model=MessageResponse)
-@limiter.limit("10/minute")
+# NOTE: No Turnstile gate. By design this is an existence-oracle for real-time
+# duplicate detection during registration: adding a captcha raises the cost
+# per probe but does not close the oracle, and fresh-token UX is non-trivial
+# because the same page already mints a single-use Turnstile token for the
+# actual /register submit and Cloudflare tokens are single-use server-side.
+# Instead we rely on aggressive rate-limiting + generic error text. See spec
+# §11 (docs/superpowers/specs/2026-05-19-l30-rate-limiting-tiered-policy.md).
+@limiter.limit("5/minute")
 async def check_duplicate(
     request: Request,
     db: AsyncSession = Depends(get_db),

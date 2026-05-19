@@ -360,6 +360,12 @@ async def resend_verification(
     db: AsyncSession = Depends(get_db),
 ):
     """Resend email verification link."""
+    if not await verify_turnstile(resend_request.turnstile_token, request.client.host if request.client else None):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Captcha verification failed. Please retry."
+        )
+
     result = await db.execute(select(User).where(User.email == resend_request.email))
     user = result.scalar_one_or_none()
 
