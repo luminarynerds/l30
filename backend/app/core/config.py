@@ -51,6 +51,9 @@ class Settings(BaseSettings):
     # If unset, verification is fail-open in dev. Production deployments MUST set this.
     turnstile_secret_key: str | None = Field(default=None, alias="CF_TURNSTILE_SECRET")
 
+    # Public records clerk notification (public-form submissions)
+    public_records_clerk_email: str | None = Field(default=None, alias="PUBLIC_RECORDS_CLERK_EMAIL")
+
     # Email (SendGrid)
     resend_api_key: str = Field(default="", alias="RESEND_API_KEY")
     sendgrid_api_key: str = Field(default="", alias="SENDGRID_API_KEY")  # deprecated, use RESEND_API_KEY

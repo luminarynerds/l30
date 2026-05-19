@@ -4,6 +4,7 @@
  */
 import * as Sentry from "@/lib/sentry-lazy"
 import { useState, useEffect, useCallback } from "react"
+import { Link } from "react-router-dom"
 import { useAuth } from "@/contexts/AuthContext"
 import { fetchApi } from "@/api/fetchApi"
 import { SectionShell } from "../ai-settings/SectionShell"
@@ -46,6 +47,8 @@ interface PublicRecordsRequest {
   estimated_fee?: number
   fee_paid?: number
   created_at: string
+  meeting_id?: number | null
+  committee_id?: number | null
 }
 
 interface PublicRecordsStats {
@@ -373,6 +376,22 @@ export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
                               <Clock className="w-3 h-3" />
                               Due: {formatDate(request.date_due)}
                             </span>
+                          )}
+                          {request.meeting_id && (
+                            <Link
+                              to={`/admin/board/meetings/${request.meeting_id}`}
+                              className="flex items-center gap-1 text-blue-600 dark:text-blue-400 underline hover:opacity-80"
+                            >
+                              From meeting #{request.meeting_id}
+                            </Link>
+                          )}
+                          {request.committee_id && (
+                            <Link
+                              to={`/admin/board/committees/${request.committee_id}`}
+                              className="flex items-center gap-1 text-blue-600 dark:text-blue-400 underline hover:opacity-80"
+                            >
+                              From committee #{request.committee_id}
+                            </Link>
                           )}
                         </div>
                       </div>

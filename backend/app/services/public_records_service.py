@@ -62,7 +62,7 @@ class PublicRecordsService:
         requester_name: str,
         description: str,
         date_received: datetime,
-        created_by: User,
+        created_by: Optional[User] = None,
         requester_email: Optional[str] = None,
         requester_phone: Optional[str] = None,
         requester_organization: Optional[str] = None,
@@ -74,6 +74,9 @@ class PublicRecordsService:
         preferred_format: Optional[str] = None,
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
+        meeting_id: Optional[int] = None,
+        committee_id: Optional[int] = None,
+        submitted_via: Optional[str] = None,
     ) -> PublicRecordsRequest:
         """Create a new public records request."""
         # Generate tracking number
@@ -101,7 +104,10 @@ class PublicRecordsService:
             preferred_format=preferred_format,
             response_deadline=response_deadline,
             status=PublicRecordsRequestStatus.RECEIVED,
-            created_by_id=created_by.id,
+            created_by_id=created_by.id if created_by else None,
+            meeting_id=meeting_id,
+            committee_id=committee_id,
+            submitted_via=submitted_via,
         )
 
         self.db.add(request)
@@ -111,7 +117,7 @@ class PublicRecordsService:
         await self._create_audit_log(
             request_id=request.id,
             action=PublicRecordsAuditAction.REQUEST_RECEIVED,
-            performed_by_id=created_by.id,
+            performed_by_id=created_by.id if created_by else None,
             details={
                 "tracking_number": tracking_number,
                 "request_type": request_type.value,
@@ -981,8 +987,77 @@ class PublicRecordsService:
         return audit_log
 
     # =========================================================================
+    # Public Patron-Facing Methods
+    # =========================================================================
+
+    async def create_request_from_public_form(
+        self,
+        *,
+        requester_name: str,
+        requester_email: str,
+        description: str,
+        jurisdiction: JurisdictionType,
+        preferred_format: str,
+        meeting_id: Optional[int] = None,
+        committee_id: Optional[int] = None,
+        ip_address: Optional[str] = None,
+        user_agent: Optional[str] = None,
+    ) -> PublicRecordsRequest:
+        """Create a request from the anonymous-with-email patron form."""
+        return await self.create_request(
+            request_type=PublicRecordsRequestType.STATE_OPEN_RECORDS,
+            jurisdiction=jurisdiction,
+            requester_name=requester_name,
+            requester_email=requester_email,
+            requester_phone=None,
+            requester_organization=None,
+            requester_address=None,
+            is_media=False,
+            is_commercial=False,
+            date_received=datetime.now(timezone.utc),
+            description=description,
+            records_date_range_start=None,
+            records_date_range_end=None,
+            preferred_format=preferred_format,
+            created_by=None,
+            ip_address=ip_address,
+            user_agent=user_agent,
+            meeting_id=meeting_id,
+            committee_id=committee_id,
+            submitted_via="public_form",
+        )
+
+    async def get_disclosure_log_public(
+        self, year: int
+    ) -> list[PublicRecordsRequest]:
+        """Return COMPLETED / DENIED / PARTIALLY_DENIED requests for the year.
+
+        Excludes pending requests. Redaction is the endpoint responsibility
+        via the public Pydantic schema.
+        """
+        stmt = (
+            select(PublicRecordsRequest)
+            .where(
+                PublicRecordsRequest.date_received >= datetime(year, 1, 1, tzinfo=timezone.utc),
+                PublicRecordsRequest.date_received < datetime(year + 1, 1, 1, tzinfo=timezone.utc),
+                or_(
+                    PublicRecordsRequest.status
+                    == PublicRecordsRequestStatus.COMPLETED,
+                    PublicRecordsRequest.status
+                    == PublicRecordsRequestStatus.DENIED,
+                    PublicRecordsRequest.status
+                    == PublicRecordsRequestStatus.PARTIALLY_DENIED,
+                ),
+            )
+            .order_by(PublicRecordsRequest.date_received.desc())
+        )
+        result = await self.db.execute(stmt)
+        return list(result.scalars())
+
+    # =========================================================================
     # Helper Methods
     # =========================================================================
+
 
     async def _generate_tracking_number(self) -> str:
         """Generate a unique tracking number."""

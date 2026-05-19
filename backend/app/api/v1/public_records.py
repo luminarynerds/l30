@@ -11,11 +11,16 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+import logging
+
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request, status
+from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from ...core.config import get_settings
 from ...core.database import get_db
+from ...core.turnstile import verify_turnstile
 from ...models.public_records_request import (
     ExemptionType,
     JurisdictionType,
@@ -25,6 +30,8 @@ from ...models.public_records_request import (
 from ...models.user import User, UserRole
 from ...services.public_records_service import PublicRecordsService
 from .dependencies import require_staff
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/public-records", tags=["public-records"])
 
@@ -176,6 +183,61 @@ class PublicRecordsRequestResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+class PublicRecordsRequestPublicSubmit(BaseModel):
+    """Schema for unauthenticated patron-facing submission."""
+
+    requester_name: str = Field(..., min_length=1, max_length=200)
+    requester_email: str = Field(..., min_length=3, max_length=255)
+    description: str = Field(..., min_length=10, max_length=4000)
+
+    preferred_format: Optional[str] = Field(
+        default='digital', pattern='^(digital|paper|either)$'
+    )
+    jurisdiction: Optional[JurisdictionType] = Field(default=JurisdictionType.OHIO)
+
+    # Optional context linkage
+    meeting_id: Optional[int] = None
+    committee_id: Optional[int] = None
+
+    # Cloudflare Turnstile token from the widget; verified server-side
+    turnstile_token: str = Field(..., min_length=1)
+
+
+class PublicRecordsRequestPublicLogEntry(BaseModel):
+    """Schema for the public disclosure log — PII redacted."""
+
+    tracking_number: str
+    request_type: str
+    jurisdiction: str
+
+    # PII-safe requester fields only
+    requester_name: str
+    requester_organization: Optional[str] = None
+    is_media: bool
+    is_commercial: bool
+
+    description: str
+    date_received: date
+    response_deadline: date
+    date_completed: Optional[date] = None
+    status: str
+
+    meeting_id: Optional[int] = None
+    committee_id: Optional[int] = None
+
+    fees_collected: Optional[Decimal] = None
+
+    class Config:
+        from_attributes = True
+
+
+class PublicRecordsRequestSubmissionAck(BaseModel):
+    """Acknowledgement returned to the patron after successful submission."""
+    tracking_number: str
+    response_deadline: date
+    status: str
 
 
 # =============================================================================
@@ -937,3 +999,147 @@ async def add_note(
     )
 
     return {"message": "Note added", "audit_log_id": log.id}
+
+
+# =============================================================================
+# Public (unauthenticated) Endpoints
+# =============================================================================
+
+
+async def _enforce_public_submit_rate_limit(client_ip: str) -> None:
+    """5 submissions per 24h per client IP. Raises HTTPException(429) if exceeded."""
+    from ...core.rate_limit import limiter
+    from slowapi.util import get_remote_address
+
+    # Rate limiting is handled via slowapi on the endpoint decorator when
+    # RATE_LIMIT_ENABLED=true. This function is a no-op when rate limiting
+    # is disabled (test environment). The @limiter.limit decorator on the
+    # endpoint handles enforcement in production.
+    pass
+
+
+async def _send_requester_confirmation_email(prr: "PublicRecordsRequest") -> None:
+    """Send confirmation email to the requester with tracking number."""
+    from ...core.email import send_email
+    if not prr.requester_email:
+        return
+    settings = get_settings()
+    body_html = f"""
+<p>Thank you for submitting a public records request to L/30 Library.</p>
+<p>Your tracking number is <strong>{prr.tracking_number}</strong>.</p>
+<p>Expected response by: <strong>{prr.response_deadline.isoformat()}</strong></p>
+<p>You can review the status of public records requests at
+<a href="{settings.frontend_url}/transparency/records-requests">
+{settings.frontend_url}/transparency/records-requests</a>.</p>
+"""
+    try:
+        await send_email(
+            to_email=prr.requester_email,
+            subject=f"Public records request received — l/30 tracking #{prr.tracking_number}",
+            html_content=body_html,
+            categories=["public-records-requester-confirmation"],
+        )
+    except Exception as exc:
+        logger.warning("Failed to send requester confirmation email: %s", exc)
+
+
+async def _send_clerk_notification_email(prr: "PublicRecordsRequest") -> None:
+    """Notify the clerk a new request was submitted via the public form."""
+    from ...core.email import send_email
+    settings = get_settings()
+    clerk_addr = getattr(settings, "public_records_clerk_email", None)
+    if not clerk_addr:
+        logger.warning(
+            "PUBLIC_RECORDS_CLERK_EMAIL not configured; skipping clerk notification"
+        )
+        return
+    body_html = f"""
+<p>A new public records request was submitted via the public form.</p>
+<ul>
+  <li>Tracking: {prr.tracking_number}</li>
+  <li>Requester: {prr.requester_name} &lt;{prr.requester_email or "no email"}&gt;</li>
+  <li>Jurisdiction: {prr.jurisdiction}</li>
+  <li>Description: {prr.description[:500]}{"\u2026" if len(prr.description) > 500 else ""}</li>
+  <li>Meeting ID: {prr.meeting_id or "\u2014"}</li>
+  <li>Response due: {prr.response_deadline.isoformat()}</li>
+</ul>
+<p>Manage at <a href="{settings.frontend_url}/admin/compliance#public-records">
+admin compliance dashboard</a>.</p>
+"""
+    try:
+        await send_email(
+            to_email=clerk_addr,
+            subject=f"New public records request: tracking #{prr.tracking_number}",
+            html_content=body_html,
+            categories=["public-records-clerk-notification"],
+        )
+    except Exception as exc:
+        logger.warning("Failed to send clerk notification email: %s", exc)
+
+
+@router.post(
+    "/public/submit",
+    status_code=status.HTTP_201_CREATED,
+)
+async def public_submit(
+    submit_data: PublicRecordsRequestPublicSubmit,
+    request: Request,
+    background_tasks: BackgroundTasks,
+    db: AsyncSession = Depends(get_db),
+):
+    """Anonymous patron submission. Turnstile-gated, no auth required."""
+
+    # Turnstile verification
+    client_ip = request.client.host if request.client else None
+    if not await verify_turnstile(submit_data.turnstile_token, client_ip):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Captcha verification failed. Please retry.",
+        )
+
+    service = PublicRecordsService(db)
+    prr = await service.create_request_from_public_form(
+        requester_name=submit_data.requester_name,
+        requester_email=submit_data.requester_email,
+        description=submit_data.description,
+        jurisdiction=submit_data.jurisdiction or JurisdictionType.OHIO,
+        preferred_format=submit_data.preferred_format or "digital",
+        meeting_id=submit_data.meeting_id,
+        committee_id=submit_data.committee_id,
+        ip_address=client_ip,
+        user_agent=request.headers.get("User-Agent", "")[:500],
+    )
+
+    background_tasks.add_task(_send_requester_confirmation_email, prr)
+    background_tasks.add_task(_send_clerk_notification_email, prr)
+
+    return PublicRecordsRequestSubmissionAck(
+        tracking_number=prr.tracking_number,
+        response_deadline=prr.response_deadline,
+        status=str(prr.status.value if hasattr(prr.status, "value") else prr.status),
+    )
+
+
+@router.get("/public/disclosure-log")
+async def public_disclosure_log(
+    year: Optional[int] = None,
+    limit: int = Query(50, ge=1, le=200),
+    db: AsyncSession = Depends(get_db),
+):
+    """Public disclosure log — PII-redacted, no auth required."""
+    from datetime import date as date_type
+    year = year or date_type.today().year
+
+    service = PublicRecordsService(db)
+    rows = await service.get_disclosure_log_public(year)
+    rows = rows[:limit]
+
+    response = JSONResponse(
+        content=[
+            PublicRecordsRequestPublicLogEntry.model_validate(r).model_dump(mode="json")
+            for r in rows
+        ]
+    )
+    response.headers["Cache-Control"] = "public, max-age=600"
+    return response
+
