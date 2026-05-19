@@ -97,4 +97,6 @@ fi
 echo "  OK: serving last-modified=$ACTUAL_LAST_MOD (delta ${DELTA}s within tolerance)"
 echo "Done."
 
-echo "Done."
+# Run the post-deploy infra healthcheck (network/DNS/nginx/chunks/brotli/logs).
+# Non-fatal here: deploy already succeeded; surface issues for follow-up.
+bash "$(dirname "$0")/post-deploy-healthcheck.sh" || echo "[deploy-frontend-cp] healthcheck reported issues; see above"
