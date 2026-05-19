@@ -22,6 +22,7 @@ from app.models.catalog import (
     ItemType,
     SensitivityLevel,
 )
+from app.models.inventory import ItemCopy
 from app.models.user import User, UserRole
 
 
@@ -247,6 +248,55 @@ async def test_get_by_id_in_progress_200_for_super_admin(test_db, in_progress_bo
             response = await client.get(path_template.format(id=in_progress_book.id))
         assert response.status_code == 200, f"path={path_template}: {response.text}"
         assert response.json()["title"] == in_progress_book.title
+    finally:
+        app.dependency_overrides.clear()
+
+
+# ----- Item-copy barcode fallback (2026-05-19) -----
+# CatalogItem.barcode is only populated for equipment/kits; per-copy physical
+# barcodes (which is what gets scanned) live on ItemCopy.barcode. Before this
+# fix, /catalog/barcode/{copy_barcode} 404'd for every regular book.
+
+
+@pytest.fixture
+async def cataloged_book_with_copy_barcode(test_db):
+    """A cataloged book whose CatalogItem.barcode is NULL but has an
+    ItemCopy with a barcode -- the common shape for shelved books."""
+    item = CatalogItem(
+        title="Barcode Handler Fix - Copy-Barcode Book",
+        author="Test Author",
+        item_type=ItemType.book,
+        status=ItemStatus.available,
+        cataloging_status=CatalogingStatus.CATALOGED,
+        sensitivity_level=SensitivityLevel.PUBLIC,
+        barcode=None,
+    )
+    test_db.add(item)
+    await test_db.flush()
+    copy = ItemCopy(
+        catalog_item_id=item.id,
+        barcode="TEST-COPY-BARCODE-004",
+        copy_number=1,
+    )
+    test_db.add(copy)
+    await test_db.commit()
+    await test_db.refresh(item)
+    return item, copy
+
+
+@pytest.mark.asyncio
+async def test_barcode_lookup_falls_back_to_item_copy_barcode(
+    test_db, cataloged_book_with_copy_barcode
+):
+    item, copy = cataloged_book_with_copy_barcode
+    ac = await _client_as(test_db, None)
+    try:
+        async with ac as client:
+            response = await client.get(f"/api/v1/catalog/barcode/{copy.barcode}")
+        assert response.status_code == 200, response.text
+        data = response.json()
+        assert data["id"] == item.id
+        assert data["title"] == item.title
     finally:
         app.dependency_overrides.clear()
 
