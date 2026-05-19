@@ -232,3 +232,10 @@ require_reading_programs_paper_log_enabled = _make_feature_guard(
 require_circulation_hold_trap_card_enabled = _make_feature_guard(
     "circulation_hold_trap_card_enabled", "Hold-trap card at check-in"
 )
+
+# Registry-only declaration: this flag gates a frontend-only UI surface
+# (the patron-facing customer display at /staff/circulation/display, plus
+# the desk header link). No router attaches this guard.
+require_customer_display_enabled = _make_feature_guard(
+    "customer_display_enabled", "Customer-facing patron display"
+)
