@@ -9451,6 +9451,12 @@
     "memberSince": "Member Since",
     "memberBefore": "Member Before"
   },
+  "patronStatus": {
+    "active": "Active",
+    "blocked": "Blocked",
+    "suspended": "Suspended",
+    "deceased": "Deceased"
+  },
   "patronListTable": {
     "patrons": "Patrons",
     "exitBulk": "Exit Bulk",
