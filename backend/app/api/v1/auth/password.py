@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ....core.database import get_db
 from ....core.email import send_password_reset_email, send_verification_email
 from ....core.rate_limit import limiter
+from ....core.turnstile import verify_turnstile
 from ....core.security import (
     PASSWORD_HISTORY_COUNT,
     PasswordValidationError,
@@ -47,6 +48,12 @@ async def forgot_password(
 ):
     """Request a password reset email. Only works for verified email accounts."""
     ip_address = request.client.host if request.client else None
+
+    if not await verify_turnstile(forgot_request.turnstile_token, request.client.host if request.client else None):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Captcha verification failed. Please retry."
+        )
 
     result = await db.execute(select(User).where(User.email == forgot_request.email))
     user = result.scalar_one_or_none()

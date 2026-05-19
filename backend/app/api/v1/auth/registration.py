@@ -13,6 +13,7 @@ from ....core.config import get_settings
 from ....core.database import get_db
 from ....core.email import send_verification_email
 from ....core.rate_limit import limiter
+from ....core.turnstile import verify_turnstile
 from ....core.security import (
     PasswordValidationError,
     create_verification_token,
@@ -38,6 +39,12 @@ async def register(
     request: Request, user_in: UserCreate, db: AsyncSession = Depends(get_db)
 ):
     """Register a new patron account."""
+
+    if not await verify_turnstile(user_in.turnstile_token, request.client.host if request.client else None):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Captcha verification failed. Please retry."
+        )
     # Check if email exists -- use generic message to prevent user enumeration
     result = await db.execute(select(User).where(User.email == user_in.email))
     if result.scalar_one_or_none():

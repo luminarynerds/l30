@@ -50,6 +50,7 @@ export interface RegisterData {
   full_name?: string
   phone?: string
   address?: string
+  turnstile_token?: string
 }
 
 export interface UpdateProfileData {
@@ -144,11 +145,11 @@ export async function refreshAccessToken(): Promise<RefreshTokenResponse> {
   }
 }
 
-export async function forgotPassword(email: string): Promise<MessageResponse> {
+export async function forgotPassword(email: string, turnstileToken?: string): Promise<MessageResponse> {
   try {
     return await fetchApi<MessageResponse>('/auth/forgot-password', {
       method: 'POST',
-      body: { email },
+      body: { email, turnstile_token: turnstileToken },
     })
   } catch (error: unknown) {
     if (isApiError(error)) {
