@@ -27,6 +27,9 @@ from app.schemas.literacy import (
     LearnerIntakeRequest, LearnerResponse, AssessmentRequest,
     ProgressResponse, GoalRequest, GoalResponse
 )
+from .dependencies import require_staff
+from fastapi import Depends
+from ...models.user import User
 
 router = APIRouter(prefix="/literacy/learners", tags=["literacy_learners"])
 
@@ -34,7 +37,8 @@ router = APIRouter(prefix="/literacy/learners", tags=["literacy_learners"])
 @router.post("", response_model=LearnerResponse)
 async def create_learner(
     request: LearnerIntakeRequest,
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
+    _guard: User = Depends(require_staff),
 ):
     """
     Create a new learner intake record.
@@ -117,7 +121,8 @@ async def list_learners(
 async def create_assessment(
     learner_id: int,
     request: AssessmentRequest,
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
+    _guard: User = Depends(require_staff),
 ):
     """Record a literacy assessment for a learner."""
     service = LiteraryLearnerService(db)
@@ -171,7 +176,8 @@ async def get_progress(
 async def update_learner(
     learner_id: int,
     request: dict,
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
+    _guard: User = Depends(require_staff),
 ):
     """Update learner profile information."""
     service = LiteraryLearnerService(db)
@@ -185,7 +191,8 @@ async def update_learner(
 async def create_goal(
     learner_id: int,
     request: GoalRequest,
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
+    _guard: User = Depends(require_staff),
 ):
     """Create a new learning goal for a learner."""
     from app.models.literacy_learner import LiteracyGoal

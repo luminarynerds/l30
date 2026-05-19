@@ -42,6 +42,7 @@ from ...schemas.printing import (
 )
 from pydantic import BaseModel
 from datetime import datetime
+from .dependencies import is_staff_or_admin
 
 router = APIRouter(prefix="/print", tags=["print"])
 
@@ -200,7 +201,7 @@ async def get_print_job(
         raise HTTPException(status_code=404, detail="Print job not found")
 
     # Verify ownership
-    if job.user_id and job.user_id != current_user.id and current_user.role != "staff":
+    if job.user_id and job.user_id != current_user.id and not is_staff_or_admin(current_user):
         raise HTTPException(status_code=403, detail="Access denied")
 
     return PrintJobResponse.model_validate(job)
@@ -345,7 +346,7 @@ async def process_print_payment(
             raise HTTPException(status_code=404, detail="Print job not found")
 
         # Verify ownership
-        if job.user_id != current_user.id and current_user.role != "staff":
+        if job.user_id != current_user.id and not is_staff_or_admin(current_user):
             raise HTTPException(status_code=403, detail="Access denied")
 
         # Process payment
@@ -674,7 +675,7 @@ async def cancel_print_job(
         raise HTTPException(status_code=404, detail="Print job not found")
 
     # Verify ownership
-    if job.user_id != current_user.id and current_user.role != "staff":
+    if job.user_id != current_user.id and not is_staff_or_admin(current_user):
         raise HTTPException(status_code=403, detail="Access denied")
 
     try:
@@ -703,7 +704,7 @@ async def update_print_job(
         raise HTTPException(status_code=404, detail="Print job not found")
 
     # Verify ownership
-    if job.user_id != current_user.id and current_user.role != "staff":
+    if job.user_id != current_user.id and not is_staff_or_admin(current_user):
         raise HTTPException(status_code=403, detail="Access denied")
 
     # Only allow updates on jobs that haven't started printing
@@ -757,7 +758,7 @@ async def get_print_job_preview(
         raise HTTPException(status_code=404, detail="Print job not found")
 
     # Verify ownership
-    if job.user_id and job.user_id != current_user.id and current_user.role != "staff":
+    if job.user_id and job.user_id != current_user.id and not is_staff_or_admin(current_user):
         raise HTTPException(status_code=403, detail="Access denied")
 
     return PrintPreviewResponse(

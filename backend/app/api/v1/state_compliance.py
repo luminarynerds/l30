@@ -23,6 +23,8 @@ from ...core.database import get_db
 from ...models.user import User, UserRole
 from ...services.state_compliance_service import StateComplianceService
 from .auth import get_current_user
+from .dependencies import require_admin
+from fastapi import Depends
 
 router = APIRouter(prefix="/state-compliance", tags=["state-compliance"])
 logger = logging.getLogger(__name__)
@@ -376,6 +378,7 @@ async def get_accessibility_requirements(
 async def initialize_default_configurations(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_director_or_higher),
+    _guard: User = Depends(require_admin),
 ):
     """
     Initialize default state compliance configurations.

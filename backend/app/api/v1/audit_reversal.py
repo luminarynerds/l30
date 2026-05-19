@@ -22,6 +22,8 @@ from ...services.audit_reversal_service import (
 )
 from .auth import get_current_user
 from .users import get_client_ip
+from .dependencies import require_admin
+from fastapi import Depends
 
 router = APIRouter(prefix="/admin/audit", tags=["audit-reversal"])
 
@@ -194,6 +196,7 @@ async def revert_audit_action(
     request: Request,
     admin_user: User = Depends(require_admin_for_reversal),
     db: AsyncSession = Depends(get_db),
+    _guard: User = Depends(require_admin),
 ) -> ReversalResponse:
     """
     Perform the reversal of an audit log entry.

@@ -27,6 +27,7 @@ from ...schemas.tech_booking import (
 )
 from ...services import tech_booking_service
 from .dependencies import get_current_user, require_staff
+from app.api.v1.dependencies import is_staff_or_admin
 
 logger = logging.getLogger(__name__)
 
@@ -124,7 +125,7 @@ async def update_staff_expertise(
         )
 
     # Only allow staff to update their own, or admins to update anyone
-    if staff.staff_id != current_user.id and current_user.role != UserRole.admin:
+    if staff.staff_id != current_user.id and not is_staff_or_admin(current_user):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Not authorized",
