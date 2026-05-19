@@ -17,6 +17,8 @@ import { FEATURE_GROUPS } from './featureGroups'
 
 type FeaturesFormData = Record<string, unknown>
 
+type PartitionedToggle = { key: string; label: string; description: string }
+
 const DEFAULT_AGE_GROUP_LIMITS: AgeGroupLimits = {
   juvenile: { max_checkouts: 5, max_holds: 3, checkout_duration_days: 14 },
   teen: { max_checkouts: 7, max_holds: 5, checkout_duration_days: 21 },
@@ -49,8 +51,7 @@ export function OrganizationFeaturesSection({ onBack }: OrganizationFeaturesSect
     getFeatureRegistry()
       .then((entries) => {
         if (cancelled) return
-        const sorted = [...entries].sort((a, b) => a.label.localeCompare(b.label))
-        setRegistry(sorted)
+        setRegistry(entries)
       })
       .catch((error: unknown) => {
         if (cancelled) return
@@ -100,16 +101,17 @@ function OrganizationFeaturesSectionInner({ registry, registryError, onBack }: I
       id: group.id,
       title: group.title,
       items: group.toggles
-        .map((t) => {
+        .map((t): PartitionedToggle | null => {
           const entry = byKey.get(t.key)
           if (!entry) return null
           claimed.add(t.key)
           return { key: t.key, label: entry.label, description: t.description }
         })
-        .filter((x): x is { key: string; label: string; description: string } => x !== null),
+        .filter((x): x is PartitionedToggle => x !== null),
     })).filter((g) => g.items.length > 0)
-    const other = registry
+    const other: PartitionedToggle[] = registry
       .filter((e) => !claimed.has(e.key))
+      .sort((a, b) => a.label.localeCompare(b.label))
       .map((e) => ({ key: e.key, label: e.label, description: '' }))
     return { groups, other }
   }, [registry])
