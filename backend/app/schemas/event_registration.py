@@ -4,8 +4,10 @@ from datetime import datetime
 
 from pydantic import BaseModel, Field, field_validator, EmailStr
 
+from ._base import StrictInputSchema
 
-class RegistrationCreate(BaseModel):
+
+class RegistrationCreate(StrictInputSchema):
     patron_name: str = Field(..., min_length=1, max_length=255, description="Patron's full name")
     patron_email: EmailStr = Field(..., description="Patron's email address")
     patron_phone: str | None = Field(None, max_length=20, description="Patron's phone number")

@@ -13,6 +13,8 @@ from typing import Optional
 
 from pydantic import BaseModel, Field, field_validator
 
+from ._base import StrictInputSchema
+
 
 # ============================================================================
 # Enums as string literals for schema validation
@@ -28,7 +30,7 @@ SESSION_STATUSES = ["open", "closed", "finalized"]
 # ============================================================================
 
 
-class AttendanceSessionCreate(BaseModel):
+class AttendanceSessionCreate(StrictInputSchema):
     """Create a new attendance tracking session."""
     event_id: Optional[int] = Field(None, description="Link to an event")
     program_id: Optional[int] = Field(None, description="Link to a program")
@@ -42,7 +44,7 @@ class AttendanceSessionCreate(BaseModel):
     notes: Optional[str] = None
 
 
-class AttendanceSessionUpdate(BaseModel):
+class AttendanceSessionUpdate(StrictInputSchema):
     """Update an attendance session."""
     session_name: Optional[str] = Field(None, min_length=1, max_length=255)
     head_count_mode: Optional[bool] = None
@@ -116,7 +118,7 @@ class AttendanceSessionSummary(BaseModel):
 # ============================================================================
 
 
-class QRCodeCheckIn(BaseModel):
+class QRCodeCheckIn(StrictInputSchema):
     """Check-in via QR code scan (self-service)."""
     qr_token: str = Field(..., description="QR code token from the session")
     patron_id: Optional[int] = Field(None, description="Patron ID if logged in")
@@ -132,14 +134,14 @@ class QRCodeCheckIn(BaseModel):
         return v
 
 
-class LibraryCardCheckIn(BaseModel):
+class LibraryCardCheckIn(StrictInputSchema):
     """Check-in via library card scan."""
     session_id: int
     library_card_number: str = Field(..., min_length=1, max_length=50)
     age_range: Optional[str] = Field(default=None, description="Override age range if known")
 
 
-class WalkInCheckIn(BaseModel):
+class WalkInCheckIn(StrictInputSchema):
     """Quick-add a walk-in attendee."""
     session_id: int
     guest_name: Optional[str] = Field(None, max_length=255, description="Optional name")
@@ -156,7 +158,7 @@ class WalkInCheckIn(BaseModel):
         return v
 
 
-class HeadCountUpdate(BaseModel):
+class HeadCountUpdate(StrictInputSchema):
     """Update head count for large events."""
     session_id: int
     total: int = Field(..., ge=0, description="Total head count")
@@ -197,7 +199,7 @@ class CheckInResponse(BaseModel):
 # ============================================================================
 
 
-class SurveySendRequest(BaseModel):
+class SurveySendRequest(StrictInputSchema):
     """Request to send post-event survey."""
     session_id: int
     survey_link: Optional[str] = Field(None, max_length=500, description="Override survey link")
@@ -218,7 +220,7 @@ class SurveySendResponse(BaseModel):
 # ============================================================================
 
 
-class AttendanceTrendFilter(BaseModel):
+class AttendanceTrendFilter(StrictInputSchema):
     """Filters for attendance trend queries."""
     start_date: Optional[date] = None
     end_date: Optional[date] = None

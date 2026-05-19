@@ -20,6 +20,8 @@ from typing import List, Optional, Dict, Any
 
 from pydantic import BaseModel, Field
 
+from ._base import StrictInputSchema
+
 from ..models.partner_collaboration import (
     SharedEventType, SharedEventStatus,
     ResourceRequestType, ResourceRequestStatus,
@@ -36,7 +38,7 @@ from ..models.partner_collaboration import (
 # Shared Event Schemas
 # ============================================================================
 
-class SharedEventCreate(BaseModel):
+class SharedEventCreate(StrictInputSchema):
     """Create a new shared event."""
     title: str = Field(..., max_length=300, description="Event title")
     description: Optional[str] = Field(None, description="Event description")
@@ -55,7 +57,7 @@ class SharedEventCreate(BaseModel):
     budget: Optional[float] = Field(None, description="Event budget")
 
 
-class SharedEventUpdate(BaseModel):
+class SharedEventUpdate(StrictInputSchema):
     """Update a shared event."""
     title: Optional[str] = None
     description: Optional[str] = None
@@ -96,7 +98,7 @@ class SharedEventResponse(BaseModel):
 # Resource Sharing Request Schemas
 # ============================================================================
 
-class ResourceSharingRequestCreate(BaseModel):
+class ResourceSharingRequestCreate(StrictInputSchema):
     """Create a resource sharing request."""
     title: str = Field(..., max_length=300)
     description: str = Field(...)
@@ -113,7 +115,7 @@ class ResourceSharingRequestCreate(BaseModel):
     contact_phone: Optional[str] = None
 
 
-class ResourceSharingRequestUpdate(BaseModel):
+class ResourceSharingRequestUpdate(StrictInputSchema):
     """Update a resource sharing request."""
     status: Optional[str] = None
     providing_partner_id: Optional[int] = None
@@ -148,7 +150,7 @@ class ResourceSharingRequestResponse(BaseModel):
 # Co-Sponsored Program Schemas
 # ============================================================================
 
-class ProgramSessionCreate(BaseModel):
+class ProgramSessionCreate(StrictInputSchema):
     """Create a program session."""
     title: str = Field(..., max_length=300)
     session_number: Optional[int] = None
@@ -161,7 +163,7 @@ class ProgramSessionCreate(BaseModel):
     expected_attendance: Optional[int] = None
 
 
-class CoSponsoredProgramCreate(BaseModel):
+class CoSponsoredProgramCreate(StrictInputSchema):
     """Create a co-sponsored program."""
     name: str = Field(..., max_length=300)
     description: Optional[str] = None
@@ -201,7 +203,7 @@ class CoSponsoredProgramResponse(BaseModel):
 # Contact Directory Schemas
 # ============================================================================
 
-class PartnerContactCreate(BaseModel):
+class PartnerContactCreate(StrictInputSchema):
     """Create a partner contact."""
     first_name: str = Field(..., max_length=100)
     last_name: str = Field(..., max_length=100)
@@ -245,7 +247,7 @@ class PartnerContactResponse(BaseModel):
 # Partnership Meeting Schemas
 # ============================================================================
 
-class PartnershipMeetingCreate(BaseModel):
+class PartnershipMeetingCreate(StrictInputSchema):
     """Create a partnership meeting record."""
     meeting_type: str = Field(..., description="Type of meeting")
     title: str = Field(..., max_length=300)
@@ -289,7 +291,7 @@ class PartnershipMeetingResponse(BaseModel):
 # Partnership Agreement Schemas
 # ============================================================================
 
-class PartnershipAgreementCreate(BaseModel):
+class PartnershipAgreementCreate(StrictInputSchema):
     """Create a partnership agreement."""
     agreement_type: str = Field(..., max_length=100)
     title: str = Field(..., max_length=300)
@@ -326,7 +328,7 @@ class PartnershipAgreementResponse(BaseModel):
 # Joint Grant Opportunity Schemas
 # ============================================================================
 
-class JointGrantOpportunityCreate(BaseModel):
+class JointGrantOpportunityCreate(StrictInputSchema):
     """Create a joint grant opportunity."""
     title: str = Field(..., max_length=300)
     description: Optional[str] = None
@@ -364,7 +366,7 @@ class JointGrantOpportunityResponse(BaseModel):
 # Impact Report Schemas
 # ============================================================================
 
-class ImpactMetricCreate(BaseModel):
+class ImpactMetricCreate(StrictInputSchema):
     """Create an impact metric."""
     metric_type: str = Field(...)
     metric_name: str = Field(..., max_length=200)
@@ -375,7 +377,7 @@ class ImpactMetricCreate(BaseModel):
     data_source: Optional[str] = None
 
 
-class PartnerImpactReportCreate(BaseModel):
+class PartnerImpactReportCreate(StrictInputSchema):
     """Create a partner impact report."""
     reporting_period_start: str
     reporting_period_end: str
@@ -416,7 +418,7 @@ class PartnerImpactReportResponse(BaseModel):
 # Partner Recognition Schemas
 # ============================================================================
 
-class PartnerRecognitionCreate(BaseModel):
+class PartnerRecognitionCreate(StrictInputSchema):
     """Create partner recognition."""
     recognition_type: str = Field(...)
     title: str = Field(..., max_length=300)
@@ -444,7 +446,7 @@ class PartnerRecognitionResponse(BaseModel):
         from_attributes = True
 
 
-class ThankYouMessageCreate(BaseModel):
+class ThankYouMessageCreate(StrictInputSchema):
     """Create a thank you message."""
     contact_id: Optional[int] = None
     subject: str = Field(..., max_length=300)

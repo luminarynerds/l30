@@ -10,6 +10,8 @@ from typing import List, Optional
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
+from ._base import StrictInputSchema
+
 
 def ensure_timezone_aware(dt: datetime) -> datetime:
     """Ensure datetime is timezone-aware, assuming UTC if naive."""
@@ -131,7 +133,7 @@ class EventBase(BaseModel):
         return self
 
 
-class EventCreate(EventBase):
+class EventCreate(StrictInputSchema, EventBase):
     @model_validator(mode="after")
     def validate_virtual_link(self) -> "EventCreate":
         if self.is_virtual and not self.virtual_link:
@@ -139,7 +141,7 @@ class EventCreate(EventBase):
         return self
 
 
-class EventUpdate(BaseModel):
+class EventUpdate(StrictInputSchema):
     """Schema for updating events - all fields optional for partial updates."""
 
     title: str | None = Field(None, min_length=1, max_length=500)
@@ -292,7 +294,7 @@ class RelatedEventsResponse(BaseModel):
 # ──────────────────────────────────────────────────────────────────────────────
 # Bulk-create recurring series (parent + N real children with parent_event_id)
 # ──────────────────────────────────────────────────────────────────────────────
-class EventBulkCreateRequest(EventBase):
+class EventBulkCreateRequest(StrictInputSchema, EventBase):
     """Request body for POST /events/bulk-from-recurrence.
 
     Inherits all EventBase fields, including `recurrence_rule`. The rule is
