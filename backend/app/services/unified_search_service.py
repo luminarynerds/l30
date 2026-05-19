@@ -310,7 +310,7 @@ class UnifiedSearchService:
     ) -> list[UnifiedSearchResult]:
         """Search the local catalog via the canonical filter-aware helper.
 
-        Delegates to ``_execute_catalog_search`` so year/lexile/language
+        Delegates to ``_execute_catalog_search`` so year/lexile/language/availability
         (incl. the BIBFRAME language join), anonymous visibility, and
         caching all behave identically to ``/catalog/*``.
         """
