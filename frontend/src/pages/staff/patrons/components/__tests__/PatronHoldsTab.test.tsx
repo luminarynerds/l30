@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Luminary Nerds
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { render, screen } from "@testing-library/react"
+import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, it, expect, vi } from "vitest"
 import { PatronHoldsTab } from "../PatronHoldsTab"
@@ -46,5 +46,21 @@ describe("PatronHoldsTab — Check Out button", () => {
   it("does not render Check Out when onCheckoutHold is not provided", () => {
     render(<PatronHoldsTab holds={[hold({ id: 1, status: "ready", is_ready: true })]} />)
     expect(screen.queryByRole("button", { name: /check out/i })).toBeNull()
+  })
+
+  it("disables the Check Out button while the checkout is in flight", async () => {
+    let resolve!: () => void
+    const onCheckoutHold = vi.fn().mockReturnValue(new Promise<void>((r) => { resolve = r }))
+    render(
+      <PatronHoldsTab
+        holds={[hold({ id: 9, status: "ready", is_ready: true })]}
+        onCheckoutHold={onCheckoutHold}
+      />,
+    )
+    const btn = screen.getByRole("button", { name: /check out/i })
+    await userEvent.click(btn)
+    expect(btn).toBeDisabled()
+    resolve()
+    await waitFor(() => expect(btn).not.toBeDisabled())
   })
 })

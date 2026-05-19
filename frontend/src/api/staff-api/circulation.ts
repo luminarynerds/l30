@@ -65,10 +65,15 @@ export async function staffCheckoutItem(token: string, patronId: number, barcode
   }
 }
 
+interface HoldCheckoutResponse {
+  checkout: unknown
+  hold_id: number
+  message: string
+}
 
 export async function staffCheckoutHold(token: string, holdId: number): Promise<Checkout> {
   try {
-    const response = await fetchApi<{ checkout: unknown; hold_id: number; message: string }>(
+    const response = await fetchApi<HoldCheckoutResponse>(
       `/circulation/holds/${holdId}/checkout`,
       { method: 'POST', token },
     )
