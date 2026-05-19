@@ -374,17 +374,22 @@ class ConnectionGroupService:
         consent_note: Optional[str] = None,
         capacity_override: bool = False,
         override_justification: Optional[str] = None,
+        caller_is_facilitator_or_admin: bool = False,
     ) -> dict:
         """Staff-mediated enrollment of a patron into a connection group.
 
-        Returns a plain dict shaped for EnrollMemberResponse (incl. computed
-        patron_name + enrolled_by_name). Returning a dict keeps the async
-        relationship loads inside this function so the caller (route handler)
-        never touches a lazy attribute during Pydantic serialization.
+        For confidential groups: if the caller is facilitator-of-this-group OR
+        an admin/director/super_admin, the request is auto-decided (status=
+        active, decided_by_id=caller, decided_at=now). Otherwise the row is
+        created with status=pending_approval and returned to the caller, which
+        surfaces the 202 contract to the route. The route inspects the returned
+        `status` to decide the HTTP status code.
 
-        Caller is responsible for the admin role check when
-        capacity_override=True; this method trusts the flag and writes the
-        audit columns accordingly.
+        Capacity overrides are not allowed on confidential groups (privacy +
+        consent are independent of capacity). Caller is responsible for the
+        admin role check when capacity_override=True on non-confidential
+        groups; this method trusts the flag and writes the audit columns
+        accordingly.
         """
         from ..models.user import User as _User  # local import; user model
 
@@ -393,6 +398,13 @@ class ConnectionGroupService:
             raise ValueError("Connection group not found")
         if not group.is_active:
             raise ValueError("Connection group is not active")
+
+        # Spec interaction rule: capacity override is disabled for confidential
+        # groups. Override exists for capacity, not for skipping consent.
+        if getattr(group, "confidential", False) and capacity_override:
+            raise ValueError(
+                "Capacity override is not allowed for confidential groups"
+            )
 
         # Already-an-active-member check.
         existing_q = await db.execute(
@@ -418,8 +430,16 @@ class ConnectionGroupService:
             1 for m in (group.members or []) if m.status == GroupMemberStatus.active
         )
         is_full = active_count >= (group.max_members or 0)
+        is_confidential = bool(getattr(group, "confidential", False))
 
-        if is_full and not capacity_override:
+        decided_at_val = None
+        decided_by_id_val = None
+
+        if is_confidential and not caller_is_facilitator_or_admin:
+            # General staff acting on a confidential group: pending approval.
+            status_val = GroupMemberStatus.pending_approval
+            capacity_override_eff = False
+        elif is_full and not capacity_override:
             status_val = GroupMemberStatus.waitlisted
             capacity_override_eff = False
         elif is_full and capacity_override:
@@ -428,6 +448,11 @@ class ConnectionGroupService:
         else:
             status_val = GroupMemberStatus.active
             capacity_override_eff = False
+
+        # Confidential + caller-can-approve → auto-decide.
+        if is_confidential and caller_is_facilitator_or_admin and status_val == GroupMemberStatus.active:
+            decided_at_val = datetime.now(timezone.utc)
+            decided_by_id_val = enrolled_by_id
 
         member = ParentConnectionGroupMember(
             group_id=group_id,
@@ -438,6 +463,8 @@ class ConnectionGroupService:
             enrollment_consent_note=consent_note,
             capacity_override=capacity_override_eff,
             override_justification=override_justification if capacity_override_eff else None,
+            decided_by_id=decided_by_id_val,
+            decided_at=decided_at_val,
         )
         db.add(member)
         await db.flush()
@@ -556,6 +583,271 @@ class ConnectionGroupService:
             }
             for m in rows
         ]
+
+    # ------------------------------------------------------------------
+    # Confidentiality + approval-gated waitlist (cg_confidential_001)
+    # ------------------------------------------------------------------
+
+    @staticmethod
+    async def request_join(
+        db: AsyncSession,
+        *,
+        group_id: int,
+        patron_id: int,
+        requested_by_id: int,
+        request_message: Optional[str] = None,
+        consent_to_share_contact: bool = False,
+    ) -> dict:
+        """Create a pending_approval row on a confidential group.
+
+        Idempotency: if a pending_approval row already exists for this
+        (group, patron), return it. Re-requesting after a denial creates a
+        new pending row (denials are not permanent bans).
+        """
+        from ..models.user import User as _User
+
+        group = await ConnectionGroupService.get_group(db, group_id)
+        if not group:
+            raise ValueError("Connection group not found")
+        if not group.is_active:
+            raise ValueError("Connection group is not active")
+        if not getattr(group, "confidential", False):
+            raise ValueError(
+                "This group does not require approval; use the enroll endpoint."
+            )
+
+        patron_q = await db.execute(select(_User).where(_User.id == patron_id))
+        patron = patron_q.scalar_one_or_none()
+        if patron is None:
+            raise ValueError("Patron not found")
+        if getattr(patron, "is_active", True) is False:
+            raise ValueError("Patron account is deactivated")
+
+        # Already active? Don't create a duplicate request.
+        for m in group.members or []:
+            if m.patron_id == patron_id and m.status == GroupMemberStatus.active:
+                raise ValueError("Patron is already an active member of this group")
+
+        existing_q = await db.execute(
+            select(ParentConnectionGroupMember).where(
+                ParentConnectionGroupMember.group_id == group_id,
+                ParentConnectionGroupMember.patron_id == patron_id,
+                ParentConnectionGroupMember.status == GroupMemberStatus.pending_approval,
+            )
+        )
+        existing = existing_q.scalar_one_or_none()
+        if existing is not None:
+            return {
+                "id": existing.id,
+                "group_id": existing.group_id,
+                "patron_id": existing.patron_id,
+                "status": existing.status,
+                "requested_at": existing.created_at,
+                "requested_by_id": existing.enrolled_by_id or requested_by_id,
+                "estimated_response_window_hours": group.estimated_response_window_hours,
+            }
+
+        member = ParentConnectionGroupMember(
+            group_id=group_id,
+            patron_id=patron_id,
+            joined_date=date.today(),
+            status=GroupMemberStatus.pending_approval,
+            enrolled_by_id=requested_by_id,
+            request_message=request_message,
+            consent_to_share_contact=consent_to_share_contact,
+        )
+        db.add(member)
+        await db.flush()
+        await db.refresh(member)
+        logger.info(
+            "Patron %s requested approval to join confidential group %s (req_by=%s)",
+            patron_id, group_id, requested_by_id,
+        )
+        return {
+            "id": member.id,
+            "group_id": member.group_id,
+            "patron_id": member.patron_id,
+            "status": member.status,
+            "requested_at": member.created_at,
+            "requested_by_id": requested_by_id,
+            "estimated_response_window_hours": group.estimated_response_window_hours,
+        }
+
+    @staticmethod
+    async def list_approval_queue(
+        db: AsyncSession, group_id: int
+    ) -> dict:
+        """Return pending + decision-log entries for the approval queue.
+
+        Contact fields are gated by consent_to_share_contact; if False, both
+        patron_email and patron_phone are None and patron_contact_visible
+        is False.
+        """
+        from ..models.user import User as _User
+        from datetime import datetime as _dt, timezone as _tz
+
+        group = await ConnectionGroupService.get_group(db, group_id)
+        if group is None:
+            raise ValueError("Connection group not found")
+        if not getattr(group, "confidential", False):
+            # Spec: approval queue only exists for confidential groups.
+            raise ValueError("Approval queue not applicable for this group")
+
+        pending_q = (
+            select(ParentConnectionGroupMember)
+            .where(
+                ParentConnectionGroupMember.group_id == group_id,
+                ParentConnectionGroupMember.status == GroupMemberStatus.pending_approval,
+            )
+            .options(selectinload(ParentConnectionGroupMember.patron))
+            .order_by(ParentConnectionGroupMember.created_at.asc())
+        )
+        pending_rows = list((await db.execute(pending_q)).scalars().all())
+
+        decided_q = (
+            select(ParentConnectionGroupMember)
+            .where(
+                ParentConnectionGroupMember.group_id == group_id,
+                ParentConnectionGroupMember.decided_at.is_not(None),
+            )
+            .options(
+                selectinload(ParentConnectionGroupMember.patron),
+                selectinload(ParentConnectionGroupMember.decided_by),
+            )
+            .order_by(ParentConnectionGroupMember.decided_at.desc())
+            .limit(20)
+        )
+        decided_rows = list((await db.execute(decided_q)).scalars().all())
+
+        def _name(u) -> Optional[str]:
+            if u is None:
+                return None
+            first = getattr(u, "first_name", None) or ""
+            last = getattr(u, "last_name", None) or ""
+            full = (first + " " + last).strip()
+            return full or getattr(u, "email", None)
+
+        now = _dt.now(_tz.utc)
+
+        def _days_pending(created_at) -> int:
+            if created_at is None:
+                return 0
+            ca = created_at
+            if ca.tzinfo is None:
+                ca = ca.replace(tzinfo=_tz.utc)
+            return max(0, (now - ca).days)
+
+        pending = []
+        for m in pending_rows:
+            visible = bool(m.consent_to_share_contact)
+            pending.append({
+                "id": m.id,
+                "group_id": m.group_id,
+                "group_name": group.name,
+                "patron_id": m.patron_id,
+                "patron_name": _name(m.patron),
+                "patron_contact_visible": visible,
+                "patron_email": getattr(m.patron, "email", None) if visible else None,
+                "patron_phone": getattr(m.patron, "phone", None) if visible else None,
+                "request_message": m.request_message,
+                "requested_at": m.created_at,
+                "days_pending": _days_pending(m.created_at),
+            })
+
+        decision_log = [
+            {
+                "id": m.id,
+                "patron_name": _name(m.patron),
+                "decision": m.status,
+                "decided_at": m.decided_at,
+                "decided_by_id": m.decided_by_id,
+                "decided_by_name": _name(m.decided_by),
+            }
+            for m in decided_rows
+        ]
+        return {"pending": pending, "approval_decision_log": decision_log}
+
+    @staticmethod
+    async def decide_request(
+        db: AsyncSession,
+        *,
+        group_id: int,
+        member_id: int,
+        decision: str,
+        decided_by_id: int,
+        decision_note: Optional[str] = None,
+        patron_message: Optional[str] = None,
+    ) -> dict:
+        """Approve or deny a pending request.
+
+        Approve: promotes to active if under capacity, else waitlisted.
+        Deny: status=denied. Both stamp decision audit columns.
+        Already-decided rows return their existing state with HTTP 409 (the
+        route detects this via the ``already_decided`` flag in the return).
+        """
+        group = await ConnectionGroupService.get_group(db, group_id)
+        if group is None:
+            raise ValueError("Connection group not found")
+        if not getattr(group, "confidential", False):
+            raise ValueError("Approval queue not applicable for this group")
+
+        member_q = await db.execute(
+            select(ParentConnectionGroupMember).where(
+                ParentConnectionGroupMember.id == member_id,
+                ParentConnectionGroupMember.group_id == group_id,
+            )
+        )
+        member = member_q.scalar_one_or_none()
+        if member is None:
+            raise ValueError("Request not found")
+
+        if member.status != GroupMemberStatus.pending_approval:
+            # Idempotency: re-decide is a 409 at the route layer.
+            return {
+                "id": member.id,
+                "group_id": member.group_id,
+                "patron_id": member.patron_id,
+                "status": member.status,
+                "decided_at": member.decided_at,
+                "decided_by_id": member.decided_by_id or decided_by_id,
+                "already_decided": True,
+            }
+
+        if decision == "approve":
+            # Capacity check at approval time, not request time.
+            active_count = sum(
+                1 for m in (group.members or [])
+                if m.status == GroupMemberStatus.active and m.id != member.id
+            )
+            if active_count >= (group.max_members or 0):
+                member.status = GroupMemberStatus.waitlisted
+            else:
+                member.status = GroupMemberStatus.active
+        elif decision == "deny":
+            member.status = GroupMemberStatus.denied
+            member.left_date = date.today()
+        else:
+            raise ValueError("decision must be 'approve' or 'deny'")
+
+        member.decided_by_id = decided_by_id
+        member.decided_at = datetime.now(timezone.utc)
+        member.decision_note = decision_note
+        member.decision_patron_message = patron_message
+        await db.flush()
+        await db.refresh(member)
+        logger.info(
+            "Staff %s %s request %s on confidential group %s (final status=%s)",
+            decided_by_id, decision, member_id, group_id, member.status,
+        )
+        return {
+            "id": member.id,
+            "group_id": member.group_id,
+            "patron_id": member.patron_id,
+            "status": member.status,
+            "decided_at": member.decided_at,
+            "decided_by_id": member.decided_by_id,
+            "already_decided": False,
+        }
 
 
 class ServiceEnrollmentService:

@@ -332,8 +332,19 @@ class ChildcareRegistrationResponse(BaseModel):
 # Component 5: Connection Groups
 # ============================================================================
 
+_CONFIDENTIAL_DEFAULT_TYPES = {
+    ConnectionGroupType.teen_parents,
+    ConnectionGroupType.postpartum_support,
+}
+
+
 class ParentConnectionGroupCreate(StrictInputSchema):
-    """Schema for creating a connection group."""
+    """Schema for creating a connection group.
+
+    Per spec Open Q1: groups of type `teen_parents` or `postpartum_support`
+    default to confidential=True at create time. Admin can override by
+    explicitly passing confidential=False.
+    """
     name: str = Field(..., min_length=1, max_length=200)
     description: Optional[str] = Field(None, max_length=2000)
     facilitator_id: Optional[int] = None
@@ -345,6 +356,17 @@ class ParentConnectionGroupCreate(StrictInputSchema):
     meeting_time: Optional[str] = Field(None, pattern=r"^\d{2}:\d{2}$")
     location: Optional[str] = Field(None, max_length=300)
     languages: list[str] = []
+    confidential: Optional[bool] = None
+    confidential_card_description: Optional[str] = Field(None, max_length=300)
+    confidential_approval_message: Optional[str] = Field(None, max_length=500)
+    estimated_response_window_hours: int = Field(48, ge=1, le=336)
+
+    @model_validator(mode="after")
+    def _default_confidential_for_sensitive_types(self):
+        # Privacy-by-default for stigma-risk group types unless caller explicit.
+        if self.confidential is None:
+            self.confidential = self.group_type in _CONFIDENTIAL_DEFAULT_TYPES
+        return self
 
 
 class ParentConnectionGroupUpdate(StrictInputSchema):
@@ -360,10 +382,20 @@ class ParentConnectionGroupUpdate(StrictInputSchema):
     location: Optional[str] = Field(None, max_length=300)
     languages: Optional[list[str]] = None
     is_active: Optional[bool] = None
+    confidential: Optional[bool] = None
+    confidential_card_description: Optional[str] = Field(None, max_length=300)
+    confidential_approval_message: Optional[str] = Field(None, max_length=500)
+    estimated_response_window_hours: Optional[int] = Field(None, ge=1, le=336)
 
 
 class ParentConnectionGroupResponse(BaseModel):
-    """Response schema for a connection group."""
+    """Response schema for a connection group.
+
+    NOTE: list / detail / members endpoints return a hand-built dict (NOT
+    this model) for confidential groups when the caller is not staff, so
+    they can OMIT keys (not null them). This model documents the staff
+    shape and is the OpenAPI source of truth.
+    """
     id: int
     name: str
     description: Optional[str] = None
@@ -378,9 +410,88 @@ class ParentConnectionGroupResponse(BaseModel):
     languages: list[str] = []
     is_active: bool
     member_count: int = 0
+    confidential: bool = False
+    confidential_card_description: Optional[str] = None
+    confidential_approval_message: Optional[str] = None
+    estimated_response_window_hours: int = 48
     created_at: datetime | None = None
     class Config:
         from_attributes = True
+
+
+class ConfidentialJoinRequest(BaseModel):
+    """Request body for POST /connection-groups/{id}/request."""
+    patron_id: int = Field(..., gt=0)
+    request_message: Optional[str] = Field(None, max_length=500)
+    consent_to_share_contact: bool = False
+
+
+class ConfidentialJoinRequestResponse(BaseModel):
+    """Response for POST /connection-groups/{id}/request."""
+    id: int
+    group_id: int
+    patron_id: int
+    status: GroupMemberStatus
+    requested_at: datetime
+    requested_by_id: int
+    estimated_response_window_hours: int
+    email_partial: bool = False
+
+
+class ApprovalQueueEntry(BaseModel):
+    """One row in the approval queue."""
+    id: int
+    group_id: int
+    group_name: str
+    patron_id: int
+    patron_name: Optional[str] = None
+    patron_contact_visible: bool = False
+    patron_email: Optional[str] = None
+    patron_phone: Optional[str] = None
+    request_message: Optional[str] = None
+    requested_at: datetime
+    days_pending: int
+
+
+class ApprovalDecisionLogEntry(BaseModel):
+    """Audit-trail row for a decided request."""
+    id: int
+    patron_name: Optional[str] = None
+    decision: GroupMemberStatus
+    decided_at: datetime
+    decided_by_id: Optional[int] = None
+    decided_by_name: Optional[str] = None
+
+
+class ApprovalQueueResponse(BaseModel):
+    """Response for GET /connection-groups/{id}/approval-queue."""
+    pending: list[ApprovalQueueEntry]
+    approval_decision_log: list[ApprovalDecisionLogEntry]
+
+
+class DecideRequestPayload(BaseModel):
+    """Body for POST .../approval-queue/{member_id}/decide."""
+    decision: str = Field(..., description="approve|deny")
+    decision_note: Optional[str] = Field(None, max_length=1000)
+    patron_message: Optional[str] = Field(None, max_length=1000)
+
+    @field_validator("decision")
+    @classmethod
+    def _validate_decision(cls, v: str) -> str:
+        if v not in ("approve", "deny"):
+            raise ValueError("decision must be 'approve' or 'deny'")
+        return v
+
+
+class DecideRequestResponse(BaseModel):
+    """Response after decide."""
+    id: int
+    group_id: int
+    patron_id: int
+    status: GroupMemberStatus
+    decided_at: datetime
+    decided_by_id: int
+    email_partial: bool = False
 
 
 class ParentConnectionGroupListResponse(BaseModel):

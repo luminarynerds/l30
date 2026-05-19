@@ -14231,5 +14231,36 @@
   "inventory": {
     "loadError": "Unable to load inventory data.",
     "noCopies": "No copies found matching your filters."
+  },
+  "connectionGroups": {
+    "confidential": {
+      "cardLabel": "Private group",
+      "cardSubtext": "Private group, request to join",
+      "limitedCapacity": "Limited capacity",
+      "requestButton": "Request to join",
+      "requestModalTitle": "Request to join {{groupName}}",
+      "whatHappensNext": "Library staff will review your request. You will hear back within {{hours}} hours.",
+      "requestMessageLabel": "Message for staff (optional)",
+      "consentLabel": "Allow the facilitator to see my email and phone",
+      "consentHint": "If checked, the group facilitator will see your contact info before approving.",
+      "requestSent": "Request sent. We will be in touch within {{hours}} hours.",
+      "requestPendingBadge": "Request pending"
+    },
+    "approvalQueue": {
+      "title": "Connection group approvals",
+      "empty": "No pending requests.",
+      "daysPending": "{{days}}d pending",
+      "approve": "Approve",
+      "deny": "Deny",
+      "approveTitle": "Approve request",
+      "denyTitle": "Deny request",
+      "decisionNoteLabel": "Internal note (optional, not shown to patron)",
+      "patronMessageLabel": "Message to patron (optional)",
+      "contactHidden": "Contact info hidden (patron did not opt in to share)",
+      "recentDecisions": "Recent decisions",
+      "decisionSaved": "Decision saved",
+      "decisionFailed": "Could not save decision. Try again.",
+      "viewLink": "View approval queue"
+    }
   }
 }

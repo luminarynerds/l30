@@ -26,6 +26,7 @@ import { searchPatronsSuggestions } from '@/api/staff-api/patrons'
 import type { Patron } from '@/api/staff-api/patrons'
 import {
   enrollPatronInGroup,
+  requestToJoinConfidentialGroup,
   type EnrollMemberResponse,
   type ParentConnectionGroup,
 } from '@/api/parent-onboarding-api'
@@ -59,6 +60,11 @@ export function EnrollPatronModal({ group, isOpen, onClose }: Props) {
   const [consentNote, setConsentNote] = useState('')
   const [overrideCapacity, setOverrideCapacity] = useState(false)
   const [justification, setJustification] = useState('')
+  // Confidential-group inputs (only shown when group.confidential).
+  const [requestMessage, setRequestMessage] = useState('')
+  const [consentToShareContact, setConsentToShareContact] = useState(false)
+
+  const isConfidential = group.confidential === true
 
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -71,6 +77,8 @@ export function EnrollPatronModal({ group, isOpen, onClose }: Props) {
       setConsentNote('')
       setOverrideCapacity(false)
       setJustification('')
+      setRequestMessage('')
+      setConsentToShareContact(false)
     }
   }, [isOpen])
 
@@ -109,6 +117,16 @@ export function EnrollPatronModal({ group, isOpen, onClose }: Props) {
   const mutation = useMutation({
     mutationFn: () => {
       if (!selected) throw new Error('no patron selected')
+      if (isConfidential) {
+        // Confidential groups: route through approval. Server enforces
+        // facilitator/admin-auto-decide vs general-staff-pending branching
+        // based on the caller's role; we always send the request shape.
+        return requestToJoinConfidentialGroup(group.id, {
+          patron_id: selected.id,
+          request_message: requestMessage.trim() || undefined,
+          consent_to_share_contact: consentToShareContact,
+        })
+      }
       return enrollPatronInGroup(group.id, {
         patron_id: selected.id,
         consent_note: consentNote.trim() || undefined,
@@ -118,11 +136,29 @@ export function EnrollPatronModal({ group, isOpen, onClose }: Props) {
           : undefined,
       })
     },
-    onSuccess: (resp: EnrollMemberResponse) => {
+    onSuccess: (resp: EnrollMemberResponse | { status: string; estimated_response_window_hours?: number }) => {
       queryClient.invalidateQueries({ queryKey: ['connection-groups'] })
       const patronName = patronDisplayName(selected)
+      if (isConfidential) {
+        const hours =
+          (resp as { estimated_response_window_hours?: number })
+            .estimated_response_window_hours ?? 48
+        if ((resp as { status: string }).status === 'pending_approval') {
+          toast.success(
+            t('connectionGroups.confidential.requestSent', { hours }),
+          )
+        } else {
+          toast.success(
+            t('parentOnboarding.connectionGroups.enroll.successActive', {
+              patronName,
+            }),
+          )
+        }
+        onClose()
+        return
+      }
       const key =
-        resp.status === 'waitlisted'
+        (resp as EnrollMemberResponse).status === 'waitlisted'
           ? 'parentOnboarding.connectionGroups.enroll.successWaitlist'
           : 'parentOnboarding.connectionGroups.enroll.successActive'
       toast.success(t(key, { patronName }))
@@ -248,6 +284,56 @@ export function EnrollPatronModal({ group, isOpen, onClose }: Props) {
             </ul>
           )}
         </div>
+
+        {isConfidential && (
+          <div
+            className="border border-lsc-border dark:border-earth-700 rounded-lg p-3 space-y-3"
+            data-testid="enroll-confidential-section"
+          >
+            <p className="text-xs text-lsc-dark dark:text-lsc-cream">
+              {group.confidential_approval_message ||
+                t('connectionGroups.confidential.whatHappensNext', {
+                  hours: group.estimated_response_window_hours ?? 48,
+                })}
+            </p>
+            <div>
+              <label
+                htmlFor="enroll-request-message"
+                className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1"
+              >
+                {t('connectionGroups.confidential.requestMessageLabel')}
+              </label>
+              <textarea
+                id="enroll-request-message"
+                value={requestMessage}
+                onChange={e => setRequestMessage(e.target.value)}
+                maxLength={500}
+                rows={3}
+                className={`w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-sm text-lsc-dark dark:text-lsc-cream ${FOCUS_RING}`}
+                data-testid="enroll-request-message"
+              />
+            </div>
+            <label className="flex items-start gap-2 text-sm text-lsc-dark dark:text-lsc-cream">
+              <input
+                type="checkbox"
+                checked={consentToShareContact}
+                onChange={e => setConsentToShareContact(e.target.checked)}
+                aria-describedby="enroll-consent-share-hint"
+                data-testid="enroll-consent-share-toggle"
+                className="mt-1"
+              />
+              <span>
+                {t('connectionGroups.confidential.consentLabel')}
+                <span
+                  id="enroll-consent-share-hint"
+                  className="block text-xs text-lsc-dark/70 dark:text-lsc-cream/70"
+                >
+                  {t('connectionGroups.confidential.consentHint')}
+                </span>
+              </span>
+            </label>
+          </div>
+        )}
 
         {/* Capacity readout */}
         <div
