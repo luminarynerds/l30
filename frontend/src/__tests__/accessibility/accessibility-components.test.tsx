@@ -14,7 +14,6 @@ import { render } from "@testing-library/react";
 import { screen, fireEvent, waitFor } from '@testing-library/dom';
 import userEvent from '@testing-library/user-event';
 import { axe, toHaveNoViolations } from 'jest-axe';
-import { loadLanguage } from '@/i18n/translations';
 
 // Extend Jest matchers
 expect.extend(toHaveNoViolations);
@@ -75,9 +74,6 @@ import { BionicText } from '../../features/accessibility/components/BionicText';
 // Preload English translations. vitest setup.ts does not preload i18n,
 // and t() returns raw dotted-path keys (e.g. aria.accessibility.openAccessibilityQuickSettings)
 // when no language is loaded, breaking assertions that match resolved English strings.
-beforeAll(async () => {
-  await loadLanguage('en')
-})
 
 describe('Accessibility Components', () => {
   beforeEach(() => {

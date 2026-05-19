@@ -10,7 +10,6 @@
  */
 
 import { beforeAll, describe, it, expect, beforeEach, vi } from 'vitest'
-import { loadLanguage } from '@/i18n/translations'
 import { render } from "@testing-library/react"
 import { screen } from "@testing-library/react"
 import { axe } from 'jest-axe'
@@ -48,9 +47,6 @@ const EventCardSkeleton = ({ count = 1 }: { count?: number }) => {
 // Preload English translations. vitest setup.ts does not preload i18n,
 // and t() returns raw dotted-path keys when no language is loaded,
 // breaking assertions that match resolved English strings.
-beforeAll(async () => {
-  await loadLanguage('en')
-})
 
 describe('EventCardSkeleton Component', () => {
   beforeEach(() => {

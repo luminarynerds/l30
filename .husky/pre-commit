@@ -164,6 +164,29 @@ else
 fi
 
 # =============================================================================
+# Frontend i18n missing-key check (staged files only, warn-only)
+# =============================================================================
+# Scans literal `t('key')` and `getTranslation('key', ...)` calls in staged
+# frontend src files; asserts each dotted key exists in en.json. Warn-only
+# during the initial drain (180 missing keys as of 2026-05-18). Flip to
+# blocking once the count reaches 0.
+echo ""
+echo "🌐 Checking staged frontend files for missing i18n keys..."
+
+STAGED_FE=$(git diff --cached --name-only --diff-filter=ACM \
+  | grep -E '^frontend/src/.*\.(ts|tsx)$' || true)
+
+if [ -z "$STAGED_FE" ]; then
+  echo "⏭️  No staged frontend .ts/.tsx files"
+else
+  if [ ! -d "frontend/node_modules" ]; then
+    echo "⏭️  Skipping i18n check (frontend/node_modules missing on host)"
+  else
+    ( cd frontend && node scripts/check-i18n-keys.mjs --staged )
+  fi
+fi
+
+# =============================================================================
 # Summary
 # =============================================================================
 echo ""
