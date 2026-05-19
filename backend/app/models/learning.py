@@ -3,8 +3,9 @@
 from enum import Enum
 
 from app.models.mixins import TimestampMixin
-from sqlalchemy import (Boolean, Column, DateTime, Float, ForeignKey, Integer,
-                        Index, String, Text, UniqueConstraint)
+from sqlalchemy import (Boolean, Column, DateTime, Enum as SQLEnum, Float,
+                        ForeignKey, Integer, Index, String, Text,
+                        UniqueConstraint)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func, text
@@ -54,6 +55,14 @@ class LearningResourceType(str, Enum):
     LINK = "link"
 
 
+class CourseLifecycleStage(str, Enum):
+    DRAFT = "draft"
+    IN_REVIEW = "in_review"
+    PUBLISHED = "published"
+    NEEDS_REVISION = "needs_revision"
+    ARCHIVED = "archived"
+
+
 class Course(Base, TimestampMixin):
     __tablename__ = "courses"
 
@@ -73,6 +82,21 @@ class Course(Base, TimestampMixin):
     prerequisite_course_ids = Column(JSONB, default=list)  # Array of course IDs that must be completed first
     duration_days = Column(Integer, nullable=True)  # Days a learner has to complete after enrollment; NULL = no deadline
 
+    # Lifecycle stage (PR-C1 of admin-courses lifecycle-stages).
+    # is_published stays alongside for one release; compat shim derives
+    # is_published from lifecycle_stage in a later PR.
+    lifecycle_stage = Column(
+        SQLEnum(CourseLifecycleStage, name="course_lifecycle_stage", native_enum=False),
+        nullable=False,
+        server_default="draft",
+        index=True,
+    )
+    last_reviewed_at = Column(DateTime(timezone=True), nullable=True, index=True)
+    last_reviewed_by_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    review_due_at = Column(DateTime(timezone=True), nullable=True)
+
     # Soft delete
     deleted_at = Column(DateTime(timezone=True), nullable=True, index=True)
     deleted_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
@@ -90,6 +114,8 @@ class Course(Base, TimestampMixin):
     certificates = relationship(
         "Certificate", back_populates="course", cascade="all, delete-orphan"
     )
+    last_reviewed_by = relationship("User", foreign_keys=[last_reviewed_by_id])
+
     # Wave 5: course ↔ skill association objects.
     # `cascade="all, delete-orphan"` is OK per CLAUDE.md — `CourseSkill` rows
     # have no independent meaning without their parent course.
@@ -133,6 +159,43 @@ class Course(Base, TimestampMixin):
                 }
             )
         return out
+
+
+class CourseStageTransition(Base):
+    """Append-only audit log of course lifecycle stage transitions.
+
+    One row per stage change. Powers the admin "transition history"
+    drawer and the 'who published this course / when' lookups. Not
+    user-editable; rows are inserted by ``course_lifecycle_service``.
+    """
+
+    __tablename__ = "course_stage_transitions"
+
+    id = Column(Integer, primary_key=True)
+    course_id = Column(
+        Integer,
+        ForeignKey("courses.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    from_stage = Column(
+        SQLEnum(CourseLifecycleStage, name="course_lifecycle_stage", native_enum=False),
+        nullable=True,
+    )
+    to_stage = Column(
+        SQLEnum(CourseLifecycleStage, name="course_lifecycle_stage", native_enum=False),
+        nullable=False,
+    )
+    actor_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    note = Column(Text, nullable=True)
+    created_at = Column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+    course = relationship("Course")
+    actor = relationship("User", foreign_keys=[actor_id])
 
 
 class Module(Base):
