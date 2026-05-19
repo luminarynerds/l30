@@ -11,6 +11,7 @@ import { registerForEvent, type Registration, type RegistrationCreate } from '@/
 import type { Event } from '@/services/api'
 import { useTranslation } from '@/i18n'
 import { useEventPersonalization } from '@/hooks/useEventPersonalization'
+import { TurnstileWidget } from '@/components/TurnstileWidget'
 
 interface RegistrationModalProps {
   event: Event
@@ -47,6 +48,7 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
   })
   const [success, setSuccess] = useState(false)
   const [registrationStatus, setRegistrationStatus] = useState<string>('')
+  const [turnstileToken, setTurnstileToken] = useState('')
 
   const mutation = useMutation({
     mutationFn: (data: RegistrationCreate) => registerForEvent(event.id, data),
@@ -84,10 +86,10 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
     // Phase 2: only include photo_release_granted when the event is asking.
     // If the event has photos_will_be_taken=false, send null so the server
     // can persist the three-valued "not asked" state.
-    const payload: RegistrationCreate = event.photos_will_be_taken
+    const base: RegistrationCreate = event.photos_will_be_taken
       ? formData
       : { ...formData, photo_release_granted: null }
-    mutation.mutate(payload)
+    mutation.mutate({ ...base, turnstile_token: turnstileToken || 'unverified' })
   }
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -295,6 +297,10 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
                   </div>
                 )}
 
+                <div className="pt-2">
+                  <TurnstileWidget onVerify={setTurnstileToken} />
+                </div>
+
                 <div className="flex gap-3 pt-2">
                   <button
                     type="button"
@@ -305,7 +311,7 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
                   </button>
                   <button
                     type="submit"
-                    disabled={mutation.isPending}
+                    disabled={mutation.isPending || !turnstileToken}
                     className="flex-1 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose disabled:bg-lsc-rose text-white rounded-xl transition-colors flex items-center justify-center gap-2"
                   >
                     {mutation.isPending ? (

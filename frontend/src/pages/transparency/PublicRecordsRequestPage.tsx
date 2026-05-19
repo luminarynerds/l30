@@ -10,6 +10,7 @@ import {
   getPublicDisclosureLog,
   type PublicRecordsDisclosureLogEntry,
 } from '@/api/public-records-api'
+import { TurnstileWidget } from "@/components/TurnstileWidget"
 
 // ---------------------------------------------------------------------------
 // Types
@@ -234,6 +235,7 @@ export default function PublicRecordsRequestPage() {
     trackingNumber: string
     deadline: string
   } | null>(null)
+  const [turnstileToken, setTurnstileToken] = useState('')
 
   function validate(): boolean {
     const next: Partial<FormState> = {}
@@ -255,8 +257,7 @@ export default function PublicRecordsRequestPage() {
         ...form,
         meeting_id: meetingId,
         committee_id: committeeId,
-        // Turnstile: CF_TURNSTILE_SECRET unset = fail-open; token value irrelevant
-        turnstile_token: 'bypass',
+        turnstile_token: turnstileToken || 'unverified',
       })
       setSubmitted({ trackingNumber: ack.tracking_number, deadline: ack.response_deadline })
     } catch (err: unknown) {
@@ -403,9 +404,13 @@ export default function PublicRecordsRequestPage() {
             ))}
           </fieldset>
 
+          <div className="mb-4">
+            <TurnstileWidget onVerify={setTurnstileToken} />
+          </div>
+
           <button
             type="submit"
-            disabled={submitting}
+            disabled={submitting || !turnstileToken}
             className="rounded bg-blue-600 px-6 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-60"
           >
             {submitting
