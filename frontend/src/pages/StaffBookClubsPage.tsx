@@ -3,12 +3,13 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useState } from 'react'
-import { BookOpen, Plus, Loader2, Users, Pencil } from 'lucide-react'
+import { BookOpen, Plus, Loader2, Users, Pencil, Upload } from 'lucide-react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { fetchApi } from '@/lib/api-client'
 import { getAccessToken } from '@/utils/tokenStore'
 import { AdminShell } from '../components/shells/AdminShell'
 import { CreateBookClubModal } from '../components/staff/CreateBookClubModal'
+import { ImportMembersModal } from '../components/book-clubs/ImportMembersModal'
 
 interface BookClub {
   id: number
@@ -36,7 +37,7 @@ export const STATUS_COLORS: Record<string, string> = {
 
 export const STATUS_COLOR_FALLBACK = STATUS_COLORS.inactive
 
-function ClubRow({ club, onEdit }: { club: BookClub; onEdit: (club: BookClub) => void }) {
+function ClubRow({ club, onEdit, onImport }: { club: BookClub; onEdit: (club: BookClub) => void; onImport: (club: BookClub) => void }) {
   const memberCount = club.members?.length ?? 0
   const nextMeeting = club.meetings
     ?.filter(m => m.status !== 'completed' && m.status !== 'cancelled')
@@ -72,14 +73,24 @@ function ClubRow({ club, onEdit }: { club: BookClub; onEdit: (club: BookClub) =>
           : '--'}
       </td>
       <td className="px-4 py-3">
-        <button
-          onClick={() => onEdit(club)}
-          className="p-1.5 text-earth-600 hover:bg-earth-50 dark:text-earth-400 dark:hover:bg-earth-800 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose"
-          title="Edit"
-          aria-label="Edit book club"
-        >
-          <Pencil className="w-4 h-4" />
-        </button>
+        <div className="flex items-center gap-1">
+          <button
+            onClick={() => onImport(club)}
+            className="p-1.5 text-earth-600 hover:bg-earth-50 dark:text-earth-400 dark:hover:bg-earth-800 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose"
+            title="Import members"
+            aria-label={`Import members into ${club.name}`}
+          >
+            <Upload className="w-4 h-4" />
+          </button>
+          <button
+            onClick={() => onEdit(club)}
+            className="p-1.5 text-earth-600 hover:bg-earth-50 dark:text-earth-400 dark:hover:bg-earth-800 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose"
+            title="Edit"
+            aria-label="Edit book club"
+          >
+            <Pencil className="w-4 h-4" />
+          </button>
+        </div>
       </td>
     </tr>
   )
@@ -89,6 +100,7 @@ export default function StaffBookClubsPage(): React.ReactElement {
   const queryClient = useQueryClient()
   const [showCreate, setShowCreate] = useState(false)
   const [editingClub, setEditingClub] = useState<BookClub | null>(null)
+  const [importingClub, setImportingClub] = useState<BookClub | null>(null)
 
   const { data, isLoading } = useQuery({
     queryKey: ['staff-book-clubs'],
@@ -149,7 +161,7 @@ export default function StaffBookClubsPage(): React.ReactElement {
               </thead>
               <tbody>
                 {clubs.map((club) => (
-                  <ClubRow key={club.id} club={club} onEdit={(c) => setEditingClub(c)} />
+                  <ClubRow key={club.id} club={club} onEdit={(c) => setEditingClub(c)} onImport={(c) => setImportingClub(c)} />
                 ))}
               </tbody>
             </table>
@@ -161,6 +173,14 @@ export default function StaffBookClubsPage(): React.ReactElement {
             onClose={() => { setShowCreate(false); setEditingClub(null) }}
             onCreated={() => queryClient.invalidateQueries({ queryKey: ['staff-book-clubs'] })}
             editing={editingClub}
+          />
+        )}
+
+        {importingClub && (
+          <ImportMembersModal
+            clubId={importingClub.id}
+            onClose={() => setImportingClub(null)}
+            onImported={() => queryClient.invalidateQueries({ queryKey: ['staff-book-clubs'] })}
           />
         )}
       </div>
