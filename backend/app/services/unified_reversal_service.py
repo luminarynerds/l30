@@ -101,6 +101,7 @@ class UnifiedReversalService:
         self,
         checkout_id: int,
         performer: User,
+        reason: str = "User error - accidental checkout",
     ) -> ReversalResult:
         """
         Undo an accidental checkout within 5 minutes.
@@ -111,12 +112,13 @@ class UnifiedReversalService:
         - No return can have been processed yet
         - Creates audit trail entry
         """
-        return await self._circulation.undo_checkout(checkout_id, performer)
+        return await self._circulation.undo_checkout(checkout_id, performer, reason)
 
     async def reverse_return(
         self,
         checkout_id: int,
         performer: User,
+        reason: str = "User error - mistaken return",
     ) -> ReversalResult:
         """
         Reverse a mistaken return, restoring checkout to active status.
@@ -127,7 +129,7 @@ class UnifiedReversalService:
         - No other checkout can exist for this item
         - Creates audit trail entry
         """
-        return await self._circulation.reverse_return(checkout_id, performer)
+        return await self._circulation.reverse_return(checkout_id, performer, reason)
 
     async def revert_item_status_change(
         self,
@@ -206,6 +208,7 @@ class UnifiedReversalService:
         self,
         fine_id: int,
         performer: User,
+        reason: str = "Staff correction - waiver undone",
     ) -> ReversalResult:
         """
         Undo a fine waiver, restoring the fine to unpaid status.
@@ -215,7 +218,7 @@ class UnifiedReversalService:
         - Fine must not have been partially paid
         - Creates audit trail entry
         """
-        return await self._fine.undo_fine_waiver(fine_id, performer)
+        return await self._fine.undo_fine_waiver(fine_id, performer, reason)
 
     async def reverse_fine_payment(
         self,
@@ -241,9 +244,10 @@ class UnifiedReversalService:
         self,
         patron_id: int,
         performer: User,
+        reason: str = "Account restoration - error recovery",
     ) -> ReversalResult:
         """Restore a deactivated patron account."""
-        return await self._patron.restore_deactivated_patron(patron_id, performer)
+        return await self._patron.restore_deactivated_patron(patron_id, performer, reason)
 
     async def unblock_patron(
         self,

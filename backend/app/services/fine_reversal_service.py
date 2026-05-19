@@ -37,6 +37,7 @@ async def undo_fine_waiver(
     fine_id: int,
     performer: User,
     db: AsyncSession,
+    reason: str = "Staff correction - waiver undone",
 ) -> _UnifiedReversalResult:
     """
     Undo a fine waiver, restoring the fine to unpaid status.
@@ -44,7 +45,7 @@ async def undo_fine_waiver(
     Delegates to UnifiedReversalService.undo_fine_waiver.
     """
     service = UnifiedReversalService(db)
-    return await service.undo_fine_waiver(fine_id, performer)
+    return await service.undo_fine_waiver(fine_id, performer, reason)
 
 
 async def reverse_fine_payment(

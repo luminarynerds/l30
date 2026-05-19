@@ -40,6 +40,7 @@ async def restore_deactivated_patron(
     patron_id: int,
     performer: User,
     db: AsyncSession,
+    reason: str = "Account restoration - error recovery",
 ) -> _UnifiedReversalResult:
     """
     Restore a deactivated patron account.
@@ -47,7 +48,7 @@ async def restore_deactivated_patron(
     Delegates to UnifiedReversalService.restore_deactivated_patron.
     """
     service = UnifiedReversalService(db)
-    return await service.restore_deactivated_patron(patron_id, performer)
+    return await service.restore_deactivated_patron(patron_id, performer, reason)
 
 
 async def unblock_patron(
