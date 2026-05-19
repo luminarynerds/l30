@@ -37,6 +37,7 @@ from ...models.user import User, UserRole
 from ...schemas.learning import (
     AssignCourseRequest,
     CourseBrief,
+    CourseCloneRequest,
     CourseCreate, CourseListItem, CourseListItemAdmin, CoursePublishToggleRequest, CourseResponse, CourseUpdate,
     CourseWithModules, EnrolledCourse, EnrollmentResponse,
     ExternalResourceResponse, ExternalResourceCreate, ExternalResourceUpdate,
@@ -699,6 +700,160 @@ async def toggle_course_publish(
         module_count=module_count,
         lesson_count=lesson_count,
     )
+
+
+@router.post(
+    "/admin/courses/{course_id}/clone",
+    response_model=CourseListItem,
+    status_code=status.HTTP_201_CREATED,
+)
+async def clone_course(
+    course_id: int,
+    payload: CourseCloneRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_admin),
+):
+    """Deep-clone a course into a new draft (admin only).
+
+    Behavior:
+      * Copies all course-level metadata except identity/audit fields and
+        `is_published` (the clone always starts as a draft).
+      * Deep-copies every module and its lessons, preserving sort_order.
+      * Skips enrollments, lesson_progress, and certificates - the clone is
+        a fresh seasonal re-run, not a learner-state migration.
+      * Wraps the whole operation in a single transaction; if any step
+        fails, nothing is persisted.
+
+    Note on `include_unpublished_lessons`: lessons currently have no
+    publish flag in the data model, so this parameter is accepted but
+    has no effect today. It's reserved for when per-lesson publish state
+    lands. All lessons are copied regardless of the value.
+    """
+    # Eager-load modules + lessons to avoid MissingGreenlet during the copy.
+    source_q = (
+        select(Course)
+        .where(Course.id == course_id, Course.deleted_at.is_(None))
+        .options(selectinload(Course.modules).selectinload(Module.lessons))
+    )
+    source = (await db.execute(source_q)).scalar_one_or_none()
+    if source is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Course not found"
+        )
+
+    new_title = payload.new_title.strip()
+    if not (3 <= len(new_title) <= 200):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Title must be 3-200 characters",
+        )
+
+    # Duplicate-title check against live courses (ignore soft-deleted).
+    dup_q = select(Course.id).where(
+        func.lower(Course.title) == new_title.lower(),
+        Course.deleted_at.is_(None),
+    )
+    if (await db.execute(dup_q)).scalar_one_or_none() is not None:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="A course with that title already exists",
+        )
+
+    # Build the clone inside a single transaction. SQLAlchemy's AsyncSession
+    # already runs inside an implicit transaction; on exception we roll
+    # back explicitly so callers get a clean DB state, no orphan rows.
+    new_course = Course(
+        title=new_title,
+        description=source.description,
+        thumbnail_url=source.thumbnail_url,
+        access_level=source.access_level,
+        difficulty=source.difficulty,
+        estimated_minutes=source.estimated_minutes,
+        sensory_warning=source.sensory_warning,
+        quiz_passing_threshold=source.quiz_passing_threshold,
+        xp_reward=source.xp_reward,
+        prerequisite_course_ids=list(source.prerequisite_course_ids or []),
+        duration_days=source.duration_days,
+        is_published=False,
+    )
+    db.add(new_course)
+
+    try:
+        # Flush so new_course.id is populated for FK assignments.
+        await db.flush()
+
+        for src_module in source.modules:
+            new_module = Module(
+                course_id=new_course.id,
+                title=src_module.title,
+                description=src_module.description,
+                sort_order=src_module.sort_order,
+            )
+            db.add(new_module)
+            await db.flush()
+
+            # `payload.include_unpublished_lessons` is accepted but ignored
+            # - see endpoint docstring.
+            for src_lesson in src_module.lessons:
+                new_lesson = Lesson(
+                    module_id=new_module.id,
+                    title=src_lesson.title,
+                    lesson_type=src_lesson.lesson_type,
+                    content=src_lesson.content,
+                    estimated_minutes=src_lesson.estimated_minutes,
+                    sensory_notes=src_lesson.sensory_notes,
+                    xp_reward=src_lesson.xp_reward,
+                    sort_order=src_lesson.sort_order,
+                    summary=src_lesson.summary,
+                    visual_aid_url=src_lesson.visual_aid_url,
+                    audio_narration_url=src_lesson.audio_narration_url,
+                    preferred_break_interval=src_lesson.preferred_break_interval,
+                    facilitator_notes=src_lesson.facilitator_notes,
+                )
+                db.add(new_lesson)
+
+        await db.commit()
+    except HTTPException:
+        # Re-raise FastAPI errors as-is after rolling back.
+        await db.rollback()
+        raise
+    except Exception:
+        # Anything else (DB constraint, programming error, etc.) becomes a
+        # 500 — but the rollback guarantees no partial clone is persisted.
+        # Capture source_id up front so logging doesn't trigger a fresh
+        # ORM load on a session that's mid-recovery.
+        failed_source_id = course_id
+        try:
+            await db.rollback()
+        except Exception:
+            # Defensive: rollback can itself fail on an already-broken
+            # connection (e.g. greenlet boundary). The original error is
+            # still the meaningful one — surface that.
+            logger.exception(
+                "Rollback after clone failure also raised for source %s",
+                failed_source_id,
+            )
+        logger.exception(
+            "Course clone failed for source course_id=%s", failed_source_id
+        )
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Course clone failed; no changes persisted",
+        )
+
+    # Compute counts for the response - cheap, the clone is fresh.
+    module_count = len(source.modules)
+    lesson_count = sum(len(m.lessons) for m in source.modules)
+
+    await db.refresh(new_course)
+    return CourseListItem(
+        **{c.name: getattr(new_course, c.name) for c in new_course.__table__.columns},
+        module_count=module_count,
+        lesson_count=lesson_count,
+    )
+
+
+# ============ SKILL → COURSES (Wave 5) ============
 
 
 # ============ SKILL → COURSES (Wave 5) ============
