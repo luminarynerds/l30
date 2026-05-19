@@ -145,6 +145,7 @@ from .book_club import (
     GroupHold,
     DiscussionStatus,
     BookClubDiscussion,
+    BookClubMemberImport,
 )
 from .emergency_operations import (
     PaperBackupSubmission,
@@ -1209,6 +1210,7 @@ __all__ = [
     'KitCheckout',
     'GroupHold',
     'DiscussionStatus',
+    'BookClubMemberImport',
     # Gamification
     'Achievement',
     'UserAchievement',
