@@ -104,7 +104,7 @@ export default function StaffCirculationPage(): React.ReactElement {
     if (last) {
       appendActivity({
         type: "checkout",
-        title: last.item_title || "Item",
+        title: last.item_title || t('staffCirculation.itemFallback'),
         patronName: search.selectedPatron
           ? `${search.selectedPatron.first_name} ${search.selectedPatron.last_name}`
           : undefined,
@@ -125,7 +125,7 @@ export default function StaffCirculationPage(): React.ReactElement {
     if (last) {
       appendActivity({
         type: "checkin",
-        title: last.itemTitle || "Item",
+        title: last.itemTitle || t('staffCirculation.itemFallback'),
       })
     }
     if (search.selectedPatron && token) {
@@ -183,7 +183,7 @@ export default function StaffCirculationPage(): React.ReactElement {
     if (before > 0) {
       appendActivity({
         type: "renewal",
-        title: `Renew all (${before} eligible)`,
+        title: t('staffCirculation.renewAllEntryTitle', { count: before }),
         patronName: search.selectedPatron
           ? `${search.selectedPatron.first_name} ${search.selectedPatron.last_name}`
           : undefined,
@@ -227,7 +227,7 @@ export default function StaffCirculationPage(): React.ReactElement {
 
   return (
     <AdminShell
-      title="Circulation Desk"
+      title={t('staffCirculation.circulationDesk')}
       actions={
         <div className="flex items-center gap-2">
           <a
@@ -235,10 +235,10 @@ export default function StaffCirculationPage(): React.ReactElement {
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-2 px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 rounded-lg transition-colors"
-            aria-label="Open patron-facing display in a new tab"
+            aria-label={t('staffCirculation.openPatronDisplay')}
           >
             <Monitor className="w-4 h-4" aria-hidden="true" />
-            <span>Patron display</span>
+            <span>{t('staffCirculation.patronDisplay')}</span>
           </a>
           <button
             onClick={() => setShowShortcutsHelp(true)}
@@ -246,7 +246,7 @@ export default function StaffCirculationPage(): React.ReactElement {
             aria-label={t('aria.staffCirculation.showKeyboardShortcuts')}
           >
             <Keyboard className="w-4 h-4" aria-hidden="true" />
-            <span>Shortcuts</span>
+            <span>{t('staffCirculation.shortcuts')}</span>
             <kbd className="hidden md:inline-block px-1.5 py-0.5 text-xs font-mono bg-lsc-cream dark:bg-lsc-brown rounded">?</kbd>
           </button>
         </div>
@@ -300,7 +300,7 @@ export default function StaffCirculationPage(): React.ReactElement {
                 <>
                   <PatronContextStrip
                     patronId={search.selectedPatron.id}
-                    patronName={`${search.selectedPatron.first_name || ''} ${search.selectedPatron.last_name || ''}`.trim() || 'this patron'}
+                    patronName={`${search.selectedPatron.first_name || ''} ${search.selectedPatron.last_name || ''}`.trim() || t('staffCirculation.thisPatronFallback')}
                     onTileClick={(section) => {
                       if (section === "holds") {
                         navigate("/staff/holds/shelf")
@@ -387,7 +387,7 @@ export default function StaffCirculationPage(): React.ReactElement {
                   className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden"
                 >
                   <summary className="cursor-pointer px-4 py-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream select-none">
-                    Quick Message
+                    {t('staffCirculation.quickMessage')}
                   </summary>
                   <div className="px-1 pb-1">
                     <QuickMessagePanel patron={search.selectedPatron} token={token} />
@@ -406,8 +406,8 @@ export default function StaffCirculationPage(): React.ReactElement {
       {/* Renew All Confirmation */}
       <DestructiveActionDialog
         isOpen={renewal.showRenewConfirm}
-        title="Renew All Items"
-        message={`Renew all eligible items for ${search.selectedPatron?.first_name || ''} ${search.selectedPatron?.last_name || ''}? This will extend due dates on all renewable checkouts.`}
+        title={t('staffCirculation.renewAllItemsTitle')}
+        message={t('staffCirculation.renewAllItemsConfirm', { name: `${search.selectedPatron?.first_name || ''} ${search.selectedPatron?.last_name || ''}`.trim() || t('staffCirculation.thisPatronFallback') })}
         onConfirm={() => {
           renewal.setShowRenewConfirm(false)
           handleRenewAllWithLog()

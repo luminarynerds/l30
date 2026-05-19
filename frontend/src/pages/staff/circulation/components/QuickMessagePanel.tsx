@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useState, useCallback } from "react"
+import { useState, useCallback, useMemo } from "react"
 import { Mail, MessageSquare, Send, Loader2, ChevronDown, ChevronUp } from "lucide-react"
 import toast from "react-hot-toast"
 import {
@@ -11,6 +11,7 @@ import {
   type MessageChannel,
 } from "@/api/domains/patron/patron-communication-api"
 import type { Patron } from "../types"
+import { useTranslation } from "@/i18n"
 
 interface QuickMessagePanelProps {
   patron: Patron
@@ -24,34 +25,35 @@ interface Template {
   body: string
 }
 
-const TEMPLATES: readonly [Template, ...Template[]] = [
-  {
-    type: "overdue_notice",
-    label: "Items Overdue",
-    subject: "Overdue Items Notice",
-    body: "This is a reminder that you have one or more items past their due date. Please return them at your earliest convenience to avoid additional fines.",
-  },
-  {
-    type: "hold_ready",
-    label: "Hold Ready for Pickup",
-    subject: "Your Hold Is Ready for Pickup",
-    body: "A hold you placed is now available for pickup at the circulation desk. Please pick it up within 7 days or it will be returned to the shelf.",
-  },
-  {
-    type: "account_blocked",
-    label: "Account Notice",
-    subject: "Account Notice",
-    body: "There is an issue with your library account that requires your attention. Please visit the circulation desk or contact us for more information.",
-  },
-  {
-    type: "custom",
-    label: "Custom",
-    subject: "",
-    body: "",
-  },
-]
-
 export function QuickMessagePanel({ patron, token }: QuickMessagePanelProps): React.ReactElement {
+  const { t } = useTranslation()
+  const TEMPLATES = useMemo<readonly [Template, ...Template[]]>(() => [
+    {
+      type: "overdue_notice",
+      label: t('staffCirculation.quickMessage.templateOverdueLabel'),
+      subject: t('staffCirculation.quickMessage.templateOverdueSubject'),
+      body: t('staffCirculation.quickMessage.templateOverdueBody'),
+    },
+    {
+      type: "hold_ready",
+      label: t('staffCirculation.quickMessage.templateHoldReadyLabel'),
+      subject: t('staffCirculation.quickMessage.templateHoldReadySubject'),
+      body: t('staffCirculation.quickMessage.templateHoldReadyBody'),
+    },
+    {
+      type: "account_blocked",
+      label: t('staffCirculation.quickMessage.templateAccountLabel'),
+      subject: t('staffCirculation.quickMessage.templateAccountSubject'),
+      body: t('staffCirculation.quickMessage.templateAccountBody'),
+    },
+    {
+      type: "custom",
+      label: t('staffCirculation.quickMessage.templateCustomLabel'),
+      subject: "",
+      body: "",
+    },
+  ], [t])
+
   const [expanded, setExpanded] = useState(false)
   const [selectedTemplate, setSelectedTemplate] = useState<Template>(TEMPLATES[0])
   const [channel, setChannel] = useState<MessageChannel>("email")
@@ -60,25 +62,25 @@ export function QuickMessagePanel({ patron, token }: QuickMessagePanelProps): Re
   const [sending, setSending] = useState(false)
 
   const handleTemplateChange = useCallback((e: React.ChangeEvent<HTMLSelectElement>) => {
-    const template = TEMPLATES.find((t) => t.type === e.target.value) || TEMPLATES[0]
+    const template = TEMPLATES.find((tpl) => tpl.type === e.target.value) || TEMPLATES[0]
     setSelectedTemplate(template)
     setSubject(template.subject)
     setBody(template.body)
-  }, [])
+  }, [TEMPLATES])
 
   const handleSend = useCallback(async () => {
     if (!subject.trim() || !body.trim()) {
-      toast.error("Subject and message body are required")
+      toast.error(t('staffCirculation.quickMessage.requiredToast'))
       return
     }
 
     if (channel === "email" && !patron.email) {
-      toast.error("Patron has no email address on file")
+      toast.error(t('staffCirculation.quickMessage.noEmailToast'))
       return
     }
 
     if (channel === "sms" && !patron.phone) {
-      toast.error("Patron has no phone number on file")
+      toast.error(t('staffCirculation.quickMessage.noPhoneToast'))
       return
     }
 
@@ -90,17 +92,19 @@ export function QuickMessagePanel({ patron, token }: QuickMessagePanelProps): Re
         subject: subject.trim(),
         body: body.trim(),
       })
-      toast.success(`Message sent via ${channel === "email" ? "email" : "SMS"}`)
+      toast.success(channel === "email"
+        ? t('staffCirculation.quickMessage.sentEmailToast')
+        : t('staffCirculation.quickMessage.sentSmsToast'))
       setSelectedTemplate(TEMPLATES[0])
       setSubject(TEMPLATES[0].subject)
       setBody(TEMPLATES[0].body)
       setExpanded(false)
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to send message")
+      toast.error(err instanceof Error ? err.message : t('staffCirculation.quickMessage.sendFailedToast'))
     } finally {
       setSending(false)
     }
-  }, [token, patron, channel, subject, body, selectedTemplate])
+  }, [token, patron, channel, subject, body, selectedTemplate, TEMPLATES, t])
 
   if (!expanded) {
     return (
@@ -110,7 +114,7 @@ export function QuickMessagePanel({ patron, token }: QuickMessagePanelProps): Re
       >
         <span className="flex items-center gap-2">
           <Mail className="w-4 h-4" aria-hidden="true" />
-          Quick Message
+          {t('staffCirculation.quickMessage.panelTitle')}
         </span>
         <ChevronDown className="w-4 h-4" aria-hidden="true" />
       </button>
@@ -122,12 +126,12 @@ export function QuickMessagePanel({ patron, token }: QuickMessagePanelProps): Re
       <div className="flex items-center justify-between mb-3">
         <h3 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
           <Mail className="w-4 h-4" aria-hidden="true" />
-          Quick Message
+          {t('staffCirculation.quickMessage.panelTitle')}
         </h3>
         <button
           onClick={() => setExpanded(false)}
           className="text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-dark dark:hover:text-lsc-cream"
-          aria-label="Collapse message panel"
+          aria-label={t('staffCirculation.quickMessage.collapseAria')}
         >
           <ChevronUp className="w-4 h-4" aria-hidden="true" />
         </button>
@@ -139,11 +143,11 @@ export function QuickMessagePanel({ patron, token }: QuickMessagePanelProps): Re
           value={selectedTemplate.type}
           onChange={handleTemplateChange}
           className="flex-1 px-2.5 py-1.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
-          aria-label="Message template"
+          aria-label={t('staffCirculation.quickMessage.templateAria')}
         >
-          {TEMPLATES.map((t) => (
-            <option key={t.type} value={t.type}>
-              {t.label}
+          {TEMPLATES.map((tpl) => (
+            <option key={tpl.type} value={tpl.type}>
+              {tpl.label}
             </option>
           ))}
         </select>
@@ -157,11 +161,11 @@ export function QuickMessagePanel({ patron, token }: QuickMessagePanelProps): Re
                 ? "bg-lsc-rose text-white"
                 : "bg-lsc-white dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700"
             }`}
-            aria-label="Send via email"
+            aria-label={t('staffCirculation.quickMessage.sendViaEmailAria')}
             aria-pressed={channel === "email"}
           >
             <Mail className="w-3.5 h-3.5" aria-hidden="true" />
-            <span className="hidden sm:inline">Email</span>
+            <span className="hidden sm:inline">{t('staffCirculation.quickMessage.channelEmail')}</span>
           </button>
           <button
             type="button"
@@ -171,11 +175,11 @@ export function QuickMessagePanel({ patron, token }: QuickMessagePanelProps): Re
                 ? "bg-lsc-rose text-white"
                 : "bg-lsc-white dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700"
             }`}
-            aria-label="Send via SMS"
+            aria-label={t('staffCirculation.quickMessage.sendViaSmsAria')}
             aria-pressed={channel === "sms"}
           >
             <MessageSquare className="w-3.5 h-3.5" aria-hidden="true" />
-            <span className="hidden sm:inline">SMS</span>
+            <span className="hidden sm:inline">{t('staffCirculation.quickMessage.channelSms')}</span>
           </button>
         </div>
       </div>
@@ -185,25 +189,25 @@ export function QuickMessagePanel({ patron, token }: QuickMessagePanelProps): Re
         type="text"
         value={subject}
         onChange={(e) => setSubject(e.target.value)}
-        placeholder="Subject"
+        placeholder={t('staffCirculation.quickMessage.subjectPlaceholder')}
         className="w-full px-2.5 py-1.5 mb-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
-        aria-label="Message subject"
+        aria-label={t('staffCirculation.quickMessage.subjectAria')}
       />
 
       {/* Body */}
       <textarea
         value={body}
         onChange={(e) => setBody(e.target.value)}
-        placeholder="Message body..."
+        placeholder={t('staffCirculation.quickMessage.bodyPlaceholder')}
         rows={3}
         className="w-full px-2.5 py-1.5 mb-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm focus:ring-2 focus:ring-lsc-rose focus:border-transparent resize-none"
-        aria-label="Message body"
+        aria-label={t('staffCirculation.quickMessage.bodyAria')}
       />
 
       {/* Send button */}
       <div className="flex items-center justify-between">
         <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
-          To: {patron.first_name} {patron.last_name}
+          {t('staffCirculation.quickMessage.toPrefix')} {patron.first_name} {patron.last_name}
           {channel === "email" ? ` (${patron.email})` : patron.phone ? ` (${patron.phone})` : ""}
         </span>
         <button
@@ -216,13 +220,13 @@ export function QuickMessagePanel({ patron, token }: QuickMessagePanelProps): Re
           ) : (
             <Send className="w-3.5 h-3.5" aria-hidden="true" />
           )}
-          Send
+          {t('staffCirculation.quickMessage.send')}
         </button>
       </div>
 
       {/* Screen reader announcement */}
       <div aria-live="polite" aria-atomic="true" className="sr-only">
-        {sending ? "Sending message..." : ""}
+        {sending ? t('staffCirculation.quickMessage.sendingMessage') : ""}
       </div>
     </div>
   )

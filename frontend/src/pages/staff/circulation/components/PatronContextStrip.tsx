@@ -5,6 +5,7 @@
 import { useEffect, useState } from "react"
 import { Bookmark, Truck, DollarSign, Clock, Loader2 } from "lucide-react"
 import { fetchApi } from "@/api/fetchApi"
+import { useTranslation } from "@/i18n"
 
 export type PatronContextStripSection = "holds" | "transit" | "fines" | "checkouts"
 
@@ -81,6 +82,7 @@ function Tile({ icon, label, value, count, ariaLabel, onClick, testId }: TilePro
 }
 
 export function PatronContextStrip({ patronId, patronName, onTileClick }: PatronContextStripProps) {
+  const { t } = useTranslation()
   const [state, setState] = useState<{ patronId: number | null; data: ContextCardData | null }>({
     patronId: null,
     data: null,
@@ -117,10 +119,10 @@ export function PatronContextStrip({ patronId, patronName, onTileClick }: Patron
         data-testid="patron-context-strip-loading"
         className="flex items-center gap-3 p-3 rounded-xl bg-lsc-cream dark:bg-earth-800/50 border border-lsc-border dark:border-earth-700"
         role="status"
-        aria-label="Loading patron context"
+        aria-label={t('staffCirculation.contextStrip.loadingAriaLabel')}
       >
         <Loader2 className="w-4 h-4 text-lsc-rose motion-safe:animate-spin" aria-hidden="true" />
-        <span className="text-sm text-earth-600 dark:text-earth-300">Loading patron context...</span>
+        <span className="text-sm text-earth-600 dark:text-earth-300">{t('staffCirculation.contextStrip.loadingText')}</span>
       </div>
     )
   }
@@ -138,42 +140,48 @@ export function PatronContextStrip({ patronId, patronName, onTileClick }: Patron
     <div
       data-testid="patron-context-strip"
       className="flex flex-wrap items-stretch gap-2 mb-3"
-      aria-label={`At-a-glance context for ${patronName}`}
+      aria-label={t('staffCirculation.contextStrip.atAGlance', { name: patronName })}
     >
       <Tile
         testId="patron-context-strip-holds"
         icon={<Bookmark className="w-5 h-5" />}
-        label={holdsReady === 1 ? "hold ready" : "holds ready"}
+        label={holdsReady === 1 ? t('staffCirculation.contextStrip.holdReadyOne') : t('staffCirculation.contextStrip.holdReadyOther')}
         value={String(holdsReady)}
         count={holdsReady}
-        ariaLabel={`${holdsReady} ${holdsReady === 1 ? "hold" : "holds"} ready for ${patronName}; view holds shelf`}
+        ariaLabel={holdsReady === 1
+          ? t('staffCirculation.contextStrip.holdsAriaOne', { count: holdsReady, name: patronName })
+          : t('staffCirculation.contextStrip.holdsAriaOther', { count: holdsReady, name: patronName })}
         onClick={() => handleClick("holds")}
       />
       <Tile
         testId="patron-context-strip-transit"
         icon={<Truck className="w-5 h-5" />}
-        label={inTransit === 1 ? "item in transit" : "items in transit"}
+        label={inTransit === 1 ? t('staffCirculation.contextStrip.itemInTransitOne') : t('staffCirculation.contextStrip.itemInTransitOther')}
         value={String(inTransit)}
         count={inTransit}
-        ariaLabel={`${inTransit} ${inTransit === 1 ? "item" : "items"} in transit for ${patronName}`}
+        ariaLabel={inTransit === 1
+          ? t('staffCirculation.contextStrip.transitAriaOne', { count: inTransit, name: patronName })
+          : t('staffCirculation.contextStrip.transitAriaOther', { count: inTransit, name: patronName })}
         onClick={() => handleClick("transit")}
       />
       <Tile
         testId="patron-context-strip-fines"
         icon={<DollarSign className="w-5 h-5" />}
-        label="owed"
+        label={t('staffCirculation.contextStrip.owed')}
         value={finesValue}
         count={finesOwed > 0 ? 1 : 0}
-        ariaLabel={`${finesValue} owed by ${patronName}; view fines`}
+        ariaLabel={t('staffCirculation.contextStrip.finesAria', { amount: finesValue, name: patronName })}
         onClick={() => handleClick("fines")}
       />
       <Tile
         testId="patron-context-strip-due-today"
         icon={<Clock className="w-5 h-5" />}
-        label={dueToday === 1 ? "due today" : "due today"}
+        label={t('staffCirculation.contextStrip.dueToday')}
         value={String(dueToday)}
         count={dueToday}
-        ariaLabel={`${dueToday} ${dueToday === 1 ? "item" : "items"} due today for ${patronName}; view current checkouts`}
+        ariaLabel={dueToday === 1
+          ? t('staffCirculation.contextStrip.dueTodayAriaOne', { count: dueToday, name: patronName })
+          : t('staffCirculation.contextStrip.dueTodayAriaOther', { count: dueToday, name: patronName })}
         onClick={() => handleClick("checkouts")}
       />
     </div>

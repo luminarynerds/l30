@@ -8,6 +8,7 @@ import toast from "react-hot-toast"
 import { fetchApi, isApiError } from "@/lib/api-client"
 import type { Checkout } from "@/api/api"
 import type { Patron } from "../types"
+import { useTranslation } from "@/i18n"
 
 const STORAGE_KEY = "l30.circ.slip.lastChoice"
 type LastChoice = "print" | "email" | null
@@ -59,6 +60,7 @@ export function CheckoutSlip({
   patron,
   token,
 }: CheckoutSlipProps): React.ReactElement {
+  const { t } = useTranslation()
   const [lastChoice, setLastChoice] = useState<LastChoice>(() => loadLastChoice())
   const [emailing, setEmailing] = useState(false)
   const [emailSent, setEmailSent] = useState(false)
@@ -102,21 +104,21 @@ export function CheckoutSlip({
       )
       setEmailSent(res.sent)
       if (res.sent) {
-        toast.success("Slip emailed.")
+        toast.success(t('staffCirculation.slip.emailedToast'))
       } else {
-        toast(res.message || "Email could not be delivered right now.")
+        toast(res.message || t('staffCirculation.slip.emailFailedToast'))
       }
     } catch (err: unknown) {
-      const msg = isApiError(err) ? err.detail || "Failed to send slip" : "Failed to send slip"
+      const msg = isApiError(err) ? err.detail || t('staffCirculation.slip.sendFailedToast') : t('staffCirculation.slip.sendFailedToast')
       toast.error(msg)
     } finally {
       setEmailing(false)
     }
-  }, [token, patron.email, checkout.id, rememberChoice])
+  }, [token, patron.email, checkout.id, rememberChoice, t])
 
   const hasEmail = Boolean(patron.email)
-  const patronName = `${patron.first_name ?? ""} ${patron.last_name ?? ""}`.trim() || "Patron"
-  const itemTitle = checkout.item_title || "Library item"
+  const patronName = `${patron.first_name ?? ""} ${patron.last_name ?? ""}`.trim() || t('staffCirculation.slip.patronFallback')
+  const itemTitle = checkout.item_title || t('staffCirculation.slip.libraryItemFallback')
   const dueLabel = formatDate(checkout.due_date)
   const coLabel = formatDate(checkout.checked_out_at)
 
@@ -127,13 +129,13 @@ export function CheckoutSlip({
     >
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs font-medium uppercase tracking-wide text-lsc-dark/70 dark:text-lsc-cream/70">
-          Send slip
+          {t('staffCirculation.slip.sendSlip')}
         </span>
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={handlePrint}
-            aria-label="Print checkout slip"
+            aria-label={t('staffCirculation.slip.printAria')}
             className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors ${
               lastChoice === "print"
                 ? "border-lsc-rose bg-lsc-rose/10 text-lsc-rose ring-1 ring-lsc-rose/30"
@@ -141,7 +143,7 @@ export function CheckoutSlip({
             }`}
           >
             <Printer aria-hidden="true" className="h-4 w-4" />
-            Print
+            {t('staffCirculation.slip.print')}
           </button>
           <button
             type="button"
@@ -149,10 +151,10 @@ export function CheckoutSlip({
             disabled={!hasEmail || emailing}
             aria-label={
               hasEmail
-                ? "Email checkout slip to patron"
-                : "No email on file for this patron"
+                ? t('staffCirculation.slip.emailAria')
+                : t('staffCirculation.slip.noEmailAria')
             }
-            title={hasEmail ? undefined : "No email on file for this patron"}
+            title={hasEmail ? undefined : t('staffCirculation.slip.noEmailTitle')}
             className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
               lastChoice === "email" && hasEmail
                 ? "border-lsc-rose bg-lsc-rose/10 text-lsc-rose ring-1 ring-lsc-rose/30"
@@ -166,7 +168,7 @@ export function CheckoutSlip({
             ) : (
               <Mail aria-hidden="true" className="h-4 w-4" />
             )}
-            Email
+            {t('staffCirculation.slip.email')}
           </button>
         </div>
       </div>
@@ -174,19 +176,19 @@ export function CheckoutSlip({
       {/* Always-mounted printable slip. The print stylesheet (index.css)
         hides everything except `.l30-print-slip` during print. */}
       <div className="l30-print-slip" aria-hidden="true">
-        <div className="l30-print-slip__header">Checkout slip</div>
+        <div className="l30-print-slip__header">{t('staffCirculation.slip.header')}</div>
         <div className="l30-print-slip__meta">{coLabel}</div>
         <div className="l30-print-slip__patron">{patronName}</div>
         <div className="l30-print-slip__item">
           <div className="l30-print-slip__title">{itemTitle}</div>
           {checkout.item_author && (
-            <div className="l30-print-slip__author">by {checkout.item_author}</div>
+            <div className="l30-print-slip__author">{t('staffCirculation.slip.byAuthor', { author: checkout.item_author })}</div>
           )}
         </div>
         <div className="l30-print-slip__due">
-          Due: <strong>{dueLabel}</strong>
+          {t('staffCirculation.slip.dueLabel')} <strong>{dueLabel}</strong>
         </div>
-        <div className="l30-print-slip__footer">Thank you for visiting.</div>
+        <div className="l30-print-slip__footer">{t('staffCirculation.slip.thankYou')}</div>
       </div>
     </div>
   )
