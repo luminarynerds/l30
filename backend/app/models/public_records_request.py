@@ -177,6 +177,25 @@ class PublicRecordsRequest(Base):
     is_media = Column(Boolean, default=False, nullable=False)
     is_commercial = Column(Boolean, default=False, nullable=False)  # Commercial purpose requests
 
+    # Linkage to board meetings / committees (optional, set when the request
+    # came in scoped to a specific meeting or committee)
+    meeting_id = Column(
+        Integer,
+        ForeignKey("board_meetings.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    committee_id = Column(
+        Integer,
+        ForeignKey("board_committees.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+
+    # Channel that submitted this request (NULL for legacy staff-logged
+    # requests prior to public form rollout)
+    submitted_via = Column(String(30), nullable=True)
+
     # Request details
     date_received = Column(DateTime(timezone=True), nullable=False)
     date_acknowledged = Column(DateTime(timezone=True), nullable=True)
@@ -250,6 +269,9 @@ class PublicRecordsRequest(Base):
     # Relationships
     assigned_to = relationship("User", foreign_keys=[assigned_to_id])
     created_by = relationship("User", foreign_keys=[created_by_id])
+
+    meeting = relationship("BoardMeeting", foreign_keys=[meeting_id])
+    committee = relationship("Committee", foreign_keys=[committee_id])
 
     audit_logs = relationship(
         "PublicRecordsAuditLog",

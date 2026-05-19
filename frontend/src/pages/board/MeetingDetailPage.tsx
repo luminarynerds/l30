@@ -251,6 +251,12 @@ export default function MeetingDetailPage() {
                   <Printer className="h-4 w-4" />
                   Print Packet
                 </button>
+                <Link
+                  to={`/transparency/records-requests?meeting_id=${meeting.id}`}
+                  className="text-sm underline text-lsc-dark/80 dark:text-lsc-cream/80 hover:text-lsc-rose dark:hover:text-lsc-rose print:hidden"
+                >
+                  {t('board.meeting.requestRecord')}
+                </Link>
               </div>
             </div>
 
