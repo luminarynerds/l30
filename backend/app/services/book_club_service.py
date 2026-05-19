@@ -937,3 +937,258 @@ async def list_meetings_for_club(
     query = query.order_by(BookClubMeeting.meeting_date.desc())
     result = await db.execute(query)
     return list(result.scalars().all())
+# ======================== BULK MEMBER CSV IMPORT ========================
+
+import re as _re
+
+# Pragmatic email regex aligned with what L30 User.email accepts. We match
+# what existing patron-create flows accept (no full RFC 5322 — that has known
+# false-positives on edge cases nobody is putting in a CSV).
+_EMAIL_RE = _re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+# Public so the endpoint can detect "too many rows" before invoking the
+# service. Spec mandates 500.
+MAX_IMPORT_ROWS = 500
+
+
+class ImportRowCapExceeded(Exception):
+    """Raised by import_members when the input exceeds MAX_IMPORT_ROWS rows."""
+
+
+async def import_members(
+    *,
+    club_id: int,
+    rows: List[dict],
+    default_role: str,
+    dry_run: bool,
+    imported_by_id: Optional[int],
+    db: AsyncSession,
+) -> dict:
+    """Bulk-import book club members from already-parsed CSV rows.
+
+    Args:
+        club_id: Target book club id (assumed to exist; endpoint pre-validates).
+        rows: List of dicts with possible keys ``email``, ``patron_id``, ``role``.
+            Row index in returned ``rows`` is 1-based (header excluded).
+        default_role: Fallback role when row has no role.
+        dry_run: If True, no DB writes, ``import_id`` is None.
+        imported_by_id: Staff user id (for audit row).
+        db: Async session.
+
+    Returns:
+        Plain dict matching ``MemberImportResponse`` shape. Caller wraps in
+        the Pydantic model. We return a dict (not the Pydantic object) so
+        the same payload is what we persist in ``raw_outcome``.
+
+    Raises:
+        ImportRowCapExceeded: if len(rows) > MAX_IMPORT_ROWS. Endpoint maps
+            to HTTP 422 BEFORE this function is called, but we re-assert here
+            as a defence-in-depth check.
+    """
+    if len(rows) > MAX_IMPORT_ROWS:
+        raise ImportRowCapExceeded(
+            f"CSV exceeds {MAX_IMPORT_ROWS} row limit (got {len(rows)})"
+        )
+
+    valid_roles = {"admin", "facilitator", "member"}
+    if default_role not in valid_roles:
+        # Shouldn't happen — endpoint validates — but guard anyway.
+        default_role = "member"
+
+    # ---- batch lookups -------------------------------------------------
+
+    # 1. Collect candidates from rows (skip rows that have neither key).
+    emails = []
+    patron_ids = []
+    for r in rows:
+        e = (r.get("email") or "").strip().lower() or None
+        try:
+            pid = int(r["patron_id"]) if r.get("patron_id") not in (None, "", " ") else None
+        except (ValueError, TypeError):
+            pid = None
+        if e:
+            emails.append(e)
+        if pid is not None:
+            patron_ids.append(pid)
+
+    # 2. Existing members in this club (one query).
+    existing_member_ids: set[int] = set()
+    if True:
+        res = await db.execute(
+            select(BookClubMember.user_id).where(
+                BookClubMember.book_club_id == club_id
+            )
+        )
+        existing_member_ids = {uid for (uid,) in res.all()}
+
+    # 3. Users by email (one query, lowercase).
+    users_by_email: dict[str, User] = {}
+    if emails:
+        res = await db.execute(
+            select(User).where(func.lower(User.email).in_(set(emails)))
+        )
+        users_by_email = {u.email.lower(): u for u in res.scalars().all()}
+
+    # 4. Users by patron_id (one query).
+    users_by_id: dict[int, User] = {}
+    if patron_ids:
+        res = await db.execute(
+            select(User).where(User.id.in_(set(patron_ids)))
+        )
+        users_by_id = {u.id: u for u in res.scalars().all()}
+
+    # ---- per-row processing -------------------------------------------
+
+    out_rows: list[dict] = []
+    success = 0
+    skipped = 0
+    errors = 0
+    # In-file dedup tracker (user_id of users we'd add this run).
+    pending_user_ids: set[int] = set()
+
+    new_members: list[BookClubMember] = []
+
+    for idx, r in enumerate(rows, start=1):
+        row_out = {
+            "row": idx,
+            "email": (r.get("email") or "").strip() or None,
+            "patron_id": None,
+            "role": None,
+            "status": "",
+            "user_id": None,
+            "message": None,
+        }
+        raw_email = (r.get("email") or "").strip().lower() or None
+        raw_pid_str = r.get("patron_id")
+        try:
+            raw_pid = (
+                int(raw_pid_str) if raw_pid_str not in (None, "", " ") else None
+            )
+            row_out["patron_id"] = raw_pid
+        except (ValueError, TypeError):
+            row_out["status"] = "parse_error"
+            row_out["message"] = "patron_id must be an integer"
+            out_rows.append(row_out)
+            errors += 1
+            continue
+
+        # Role resolution.
+        raw_role = (r.get("role") or "").strip().lower() or default_role
+        if raw_role not in valid_roles:
+            row_out["role"] = raw_role
+            row_out["status"] = "invalid_role"
+            row_out["message"] = f"Role must be one of: {', '.join(sorted(valid_roles))}"
+            out_rows.append(row_out)
+            errors += 1
+            continue
+        row_out["role"] = raw_role
+
+        # Need at least one identifier.
+        if raw_email is None and raw_pid is None:
+            row_out["status"] = "parse_error"
+            row_out["message"] = "Row must include email or patron_id"
+            out_rows.append(row_out)
+            errors += 1
+            continue
+
+        # Email format check (only when email is the identifier, or when
+        # both provided — patron_id wins on resolve but we still surface a
+        # bad email format).
+        if raw_email is not None and not _EMAIL_RE.match(raw_email):
+            row_out["status"] = "invalid_email"
+            row_out["message"] = "Email does not look valid"
+            out_rows.append(row_out)
+            errors += 1
+            continue
+
+        # Resolve user: patron_id wins.
+        user = None
+        if raw_pid is not None and raw_pid in users_by_id:
+            user = users_by_id[raw_pid]
+        elif raw_email is not None and raw_email in users_by_email:
+            user = users_by_email[raw_email]
+
+        if user is None:
+            row_out["status"] = "not_found"
+            row_out["message"] = "No matching account; ask the patron to sign up first."
+            out_rows.append(row_out)
+            skipped += 1
+            continue
+
+        row_out["user_id"] = user.id
+
+        if not user.is_active:
+            row_out["status"] = "deactivated"
+            row_out["message"] = "Account is inactive."
+            out_rows.append(row_out)
+            skipped += 1
+            continue
+
+        if user.id in existing_member_ids:
+            row_out["status"] = "duplicate"
+            row_out["message"] = "Already a member of this club."
+            out_rows.append(row_out)
+            skipped += 1
+            continue
+
+        if user.id in pending_user_ids:
+            # In-file dedup: first occurrence already counted.
+            row_out["status"] = "duplicate"
+            row_out["message"] = "Already listed earlier in this CSV."
+            out_rows.append(row_out)
+            skipped += 1
+            continue
+
+        # Success path.
+        pending_user_ids.add(user.id)
+        row_out["status"] = "success"
+        out_rows.append(row_out)
+        success += 1
+
+        if not dry_run:
+            new_members.append(
+                BookClubMember(
+                    book_club_id=club_id,
+                    user_id=user.id,
+                    role=BookClubRole(raw_role),
+                )
+            )
+
+    # ---- writes --------------------------------------------------------
+
+    import_id: Optional[str] = None
+
+    if not dry_run:
+        # Insert new memberships (within the existing endpoint transaction —
+        # the endpoint awaits db.commit() after).
+        for m in new_members:
+            db.add(m)
+
+        # Lazy import to avoid widening the module-level import block above.
+        from ..models.book_club import BookClubMemberImport
+
+        audit = BookClubMemberImport(
+            book_club_id=club_id,
+            imported_by_id=imported_by_id,
+            row_count=len(rows),
+            success_count=success,
+            skipped_count=skipped,
+            error_count=errors,
+            raw_outcome={
+                "rows": out_rows,
+                "default_role": default_role,
+            },
+        )
+        db.add(audit)
+        await db.flush()  # populate audit.id (UUID server_default)
+        import_id = str(audit.id)
+
+    return {
+        "import_id": import_id,
+        "dry_run": dry_run,
+        "total_rows": len(rows),
+        "success_count": success,
+        "skipped_count": skipped,
+        "error_count": errors,
+        "rows": out_rows,
+    }
