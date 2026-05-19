@@ -62,7 +62,7 @@ class PublicRecordsService:
         requester_name: str,
         description: str,
         date_received: datetime,
-        created_by: User,
+        created_by: Optional[User] = None,
         requester_email: Optional[str] = None,
         requester_phone: Optional[str] = None,
         requester_organization: Optional[str] = None,
@@ -74,6 +74,9 @@ class PublicRecordsService:
         preferred_format: Optional[str] = None,
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
+        meeting_id: Optional[int] = None,
+        committee_id: Optional[int] = None,
+        submitted_via: Optional[str] = None,
     ) -> PublicRecordsRequest:
         """Create a new public records request."""
         # Generate tracking number
@@ -101,7 +104,10 @@ class PublicRecordsService:
             preferred_format=preferred_format,
             response_deadline=response_deadline,
             status=PublicRecordsRequestStatus.RECEIVED,
-            created_by_id=created_by.id,
+            created_by_id=created_by.id if created_by else None,
+            meeting_id=meeting_id,
+            committee_id=committee_id,
+            submitted_via=submitted_via,
         )
 
         self.db.add(request)
