@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import * as Sentry from "@/lib/sentry-lazy"
 import {
   Loader2,
@@ -12,14 +12,10 @@ import {
   Users,
   AlertTriangle,
   UserPlus,
-  LogOut,
   Download,
 } from 'lucide-react'
-import toast from 'react-hot-toast'
 import {
   listConnectionGroups,
-  joinConnectionGroup,
-  leaveConnectionGroup,
   type ParentConnectionGroup,
   type ConnectionGroupType,
 } from '@/api/parent-onboarding-api'
@@ -27,6 +23,8 @@ import { useTranslation } from '@/i18n'
 import { useMemo, useState } from 'react'
 import { AdminShell } from '../components/shells/AdminShell'
 import { parseDate } from '@/utils/format-utils'
+import { EnrollPatronModal } from '@/components/staff/parent-onboarding/EnrollPatronModal'
+import { GroupMembersDrawer } from '@/components/staff/parent-onboarding/GroupMembersDrawer'
 
 const GROUP_TYPE_LABELS: Record<ConnectionGroupType, string> = {
   first_time_parents: 'First-Time Parents',
@@ -129,12 +127,13 @@ function downloadCsv(filename: string, contents: string): void {
 
 export default function ParentConnectionGroupsPage() {
   const { t } = useTranslation()
-  const queryClient = useQueryClient()
   const [filterType, setFilterType] = useState<ConnectionGroupType | ''>('')
   // Controlled live-region message — derived state from mutations does NOT
   // re-announce reliably, so we drive announcements off explicit setLiveMsg
   // calls inside onSuccess/onError.
-  const [liveMsg, setLiveMsg] = useState('')
+  const [liveMsg] = useState('')
+  const [enrollFor, setEnrollFor] = useState<ParentConnectionGroup | null>(null)
+  const [membersFor, setMembersFor] = useState<ParentConnectionGroup | null>(null)
 
   const {
     data,
@@ -150,41 +149,6 @@ export default function ParentConnectionGroupsPage() {
       }),
   })
 
-  const joinMutation = useMutation({
-    mutationFn: (groupId: number) => joinConnectionGroup(groupId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['connection-groups'] })
-      const msg = t('parentOnboarding.connectionGroups.pageStrings.groupUpdated')
-      toast.success(msg)
-      setLiveMsg(msg)
-    },
-    onError: (err) => {
-      // Scrub group identifiers from Sentry payload — bystanders should not
-      // see sensitive group names, and Sentry should not store them either.
-      // sentry-lazy doesn't expose withScope; CaptureContext via the second
-      // arg of captureException is the supported path through this wrapper.
-      Sentry.captureException(err, REDACTED_CTX)
-      const msg = t('parentOnboarding.connectionGroups.pageStrings.groupUpdateFailed')
-      toast.error(msg)
-      setLiveMsg(msg)
-    },
-  })
-
-  const leaveMutation = useMutation({
-    mutationFn: (groupId: number) => leaveConnectionGroup(groupId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['connection-groups'] })
-      const msg = t('parentOnboarding.connectionGroups.pageStrings.groupUpdated')
-      toast.success(msg)
-      setLiveMsg(msg)
-    },
-    onError: (err) => {
-      Sentry.captureException(err, REDACTED_CTX)
-      const msg = t('parentOnboarding.connectionGroups.pageStrings.groupUpdateFailed')
-      toast.error(msg)
-      setLiveMsg(msg)
-    },
-  })
 
   if (error) {
     Sentry.captureException(error, REDACTED_CTX)
@@ -268,7 +232,7 @@ export default function ParentConnectionGroupsPage() {
             {t('Parent Connection Groups')}
           </h1>
           <p className="text-sm text-lsc-dark/85 dark:text-lsc-cream/85 mt-1">
-            {t('Connect with other parents in your community. Join a group that fits your needs.')}
+            {t('parentOnboarding.connectionGroups.subtitleStaff')}
           </p>
         </div>
         <button
@@ -378,7 +342,6 @@ export default function ParentConnectionGroupsPage() {
           data-testid="conngroups-grid"
         >
           {sortedGroups.map((group: ParentConnectionGroup) => {
-            const hasAvailability = group.current_members < group.max_members
             const stale = isPastDate(group.next_meeting_date)
             return (
               <li
@@ -465,47 +428,23 @@ export default function ParentConnectionGroupsPage() {
                 )}
 
                 <div className="mt-4 pt-3 border-t border-lsc-border dark:border-earth-700 flex gap-2">
-                  {hasAvailability ? (
-                    <button
-                      type="button"
-                      onClick={() => joinMutation.mutate(group.id)}
-                      disabled={joinMutation.isPending}
-                      data-testid="conngroups-join"
-                      className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-2 text-sm bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors disabled:opacity-50 ${FOCUS_RING}`}
-                    >
-                      {joinMutation.isPending ? (
-                        <Loader2
-                          className="w-4 h-4 motion-safe:animate-spin"
-                          role="status"
-                          aria-label={t('parentOnboarding.connectionGroups.pageStrings.loadingLabel')}
-                        />
-                      ) : (
-                        <UserPlus className="w-4 h-4" aria-hidden="true" />
-                      )}
-                      {t('Join Group')}
-                    </button>
-                  ) : (
-                    <p className="flex-1 text-center text-xs text-lsc-dark/85 dark:text-lsc-cream/85 py-2">
-                      {t('Group is full')}
-                    </p>
-                  )}
                   <button
                     type="button"
-                    onClick={() => leaveMutation.mutate(group.id)}
-                    disabled={leaveMutation.isPending}
-                    data-testid="conngroups-leave"
-                    className={`flex items-center justify-center gap-1.5 px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 text-lsc-dark/85 dark:text-lsc-cream/85 rounded-lg hover:bg-status-danger-50 hover:text-status-danger-600 hover:border-status-danger-200 dark:hover:bg-status-danger-900/20 dark:hover:text-status-danger-400 dark:hover:border-status-danger-800 transition-colors disabled:opacity-50 ${FOCUS_RING}`}
+                    onClick={() => setEnrollFor(group)}
+                    data-testid="conngroups-enroll"
+                    className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-2 text-sm bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors ${FOCUS_RING}`}
                   >
-                    {leaveMutation.isPending ? (
-                      <Loader2
-                        className="w-4 h-4 motion-safe:animate-spin"
-                        role="status"
-                        aria-label={t('parentOnboarding.connectionGroups.pageStrings.loadingLabel')}
-                      />
-                    ) : (
-                      <LogOut className="w-4 h-4" aria-hidden="true" />
-                    )}
-                    {t('Leave')}
+                    <UserPlus className="w-4 h-4" aria-hidden="true" />
+                    {t('parentOnboarding.connectionGroups.enroll.enrollAction')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMembersFor(group)}
+                    data-testid="conngroups-view-members"
+                    className={`flex items-center justify-center gap-1.5 px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors ${FOCUS_RING}`}
+                  >
+                    <Users className="w-4 h-4" aria-hidden="true" />
+                    {t('parentOnboarding.connectionGroups.enroll.viewMembersAction')}
                   </button>
                 </div>
               </li>
@@ -514,6 +453,20 @@ export default function ParentConnectionGroupsPage() {
         </ul>
       )}
     </div>
+    {enrollFor && (
+      <EnrollPatronModal
+        group={enrollFor}
+        isOpen={enrollFor !== null}
+        onClose={() => setEnrollFor(null)}
+      />
+    )}
+    {membersFor && (
+      <GroupMembersDrawer
+        group={membersFor}
+        isOpen={membersFor !== null}
+        onClose={() => setMembersFor(null)}
+      />
+    )}
     </AdminShell>
   )
 }

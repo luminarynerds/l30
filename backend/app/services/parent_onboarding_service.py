@@ -364,6 +364,199 @@ class ConnectionGroupService:
         logger.info("Patron %s joined connection group %s (status: %s)", patron_id, group_id, member.status)
         return member
 
+    @staticmethod
+    async def staff_enroll(
+        db: AsyncSession,
+        *,
+        group_id: int,
+        patron_id: int,
+        enrolled_by_id: int,
+        consent_note: Optional[str] = None,
+        capacity_override: bool = False,
+        override_justification: Optional[str] = None,
+    ) -> dict:
+        """Staff-mediated enrollment of a patron into a connection group.
+
+        Returns a plain dict shaped for EnrollMemberResponse (incl. computed
+        patron_name + enrolled_by_name). Returning a dict keeps the async
+        relationship loads inside this function so the caller (route handler)
+        never touches a lazy attribute during Pydantic serialization.
+
+        Caller is responsible for the admin role check when
+        capacity_override=True; this method trusts the flag and writes the
+        audit columns accordingly.
+        """
+        from ..models.user import User as _User  # local import; user model
+
+        group = await ConnectionGroupService.get_group(db, group_id)
+        if not group:
+            raise ValueError("Connection group not found")
+        if not group.is_active:
+            raise ValueError("Connection group is not active")
+
+        # Already-an-active-member check.
+        existing_q = await db.execute(
+            select(ParentConnectionGroupMember).where(
+                ParentConnectionGroupMember.group_id == group_id,
+                ParentConnectionGroupMember.patron_id == patron_id,
+                ParentConnectionGroupMember.status == GroupMemberStatus.active,
+            )
+        )
+        if existing_q.scalar_one_or_none() is not None:
+            raise ValueError("Patron is already an active member of this group")
+
+        # Patron must exist + not be deactivated.
+        patron_q = await db.execute(select(_User).where(_User.id == patron_id))
+        patron = patron_q.scalar_one_or_none()
+        if patron is None:
+            raise ValueError("Patron not found")
+        if getattr(patron, "is_active", True) is False:
+            raise ValueError("Patron account is deactivated")
+
+        # Capacity check. group.members was loaded by get_group via selectinload.
+        active_count = sum(
+            1 for m in (group.members or []) if m.status == GroupMemberStatus.active
+        )
+        is_full = active_count >= (group.max_members or 0)
+
+        if is_full and not capacity_override:
+            status_val = GroupMemberStatus.waitlisted
+            capacity_override_eff = False
+        elif is_full and capacity_override:
+            status_val = GroupMemberStatus.active
+            capacity_override_eff = True
+        else:
+            status_val = GroupMemberStatus.active
+            capacity_override_eff = False
+
+        member = ParentConnectionGroupMember(
+            group_id=group_id,
+            patron_id=patron_id,
+            joined_date=date.today(),
+            status=status_val,
+            enrolled_by_id=enrolled_by_id,
+            enrollment_consent_note=consent_note,
+            capacity_override=capacity_override_eff,
+            override_justification=override_justification if capacity_override_eff else None,
+        )
+        db.add(member)
+        await db.flush()
+        await db.refresh(member)
+
+        # Enroller name lookup (we already know patron's name from above).
+        enroller_q = await db.execute(
+            select(_User).where(_User.id == enrolled_by_id)
+        )
+        enroller = enroller_q.scalar_one_or_none()
+
+        def _name(u) -> Optional[str]:
+            if u is None:
+                return None
+            first = getattr(u, "first_name", None) or ""
+            last = getattr(u, "last_name", None) or ""
+            full = (first + " " + last).strip()
+            return full or getattr(u, "email", None)
+
+        logger.info(
+            "Staff %s enrolled patron %s in connection group %s (status=%s, override=%s)",
+            enrolled_by_id, patron_id, group_id, status_val, capacity_override_eff,
+        )
+        return {
+            "id": member.id,
+            "group_id": member.group_id,
+            "patron_id": member.patron_id,
+            "patron_name": _name(patron),
+            "status": member.status,
+            "joined_date": member.joined_date,
+            "enrolled_by_id": member.enrolled_by_id,
+            "enrolled_by_name": _name(enroller),
+            "consent_note_recorded": bool(consent_note),
+            "capacity_overridden": capacity_override_eff,
+        }
+
+    @staticmethod
+    async def staff_remove(
+        db: AsyncSession,
+        *,
+        group_id: int,
+        patron_id: int,
+        removed_by_id: int,
+        reason: str,
+    ) -> ParentConnectionGroupMember:
+        """Staff-mediated removal: marks inactive + writes audit columns."""
+        result = await db.execute(
+            select(ParentConnectionGroupMember).where(
+                ParentConnectionGroupMember.group_id == group_id,
+                ParentConnectionGroupMember.patron_id == patron_id,
+            )
+        )
+        member = result.scalar_one_or_none()
+        if member is None:
+            raise ValueError("Member not found")
+        member.status = GroupMemberStatus.inactive
+        member.left_date = date.today()
+        member.removed_by_id = removed_by_id
+        member.removal_reason = reason
+        await db.flush()
+        await db.refresh(member)
+        logger.info(
+            "Staff %s removed patron %s from connection group %s (reason=%s)",
+            removed_by_id, patron_id, group_id, reason,
+        )
+        return member
+
+    @staticmethod
+    async def list_members(
+        db: AsyncSession, group_id: int
+    ) -> list[dict]:
+        """List active + waitlisted members for the drawer.
+
+        Returns plain dicts (with computed patron_name / enrolled_by_name)
+        so Pydantic serialization never reaches a lazy relationship.
+        """
+        from ..models.user import User as _User
+        q = (
+            select(ParentConnectionGroupMember)
+            .where(
+                ParentConnectionGroupMember.group_id == group_id,
+                ParentConnectionGroupMember.status.in_([
+                    GroupMemberStatus.active,
+                    GroupMemberStatus.waitlisted,
+                ]),
+            )
+            .options(
+                selectinload(ParentConnectionGroupMember.patron),
+                selectinload(ParentConnectionGroupMember.enrolled_by),
+            )
+        )
+        result = await db.execute(q)
+        rows = list(result.scalars().all())
+
+        def _name(u) -> Optional[str]:
+            if u is None:
+                return None
+            first = getattr(u, "first_name", None) or ""
+            last = getattr(u, "last_name", None) or ""
+            full = (first + " " + last).strip()
+            return full or getattr(u, "email", None)
+
+        return [
+            {
+                "id": m.id,
+                "group_id": m.group_id,
+                "patron_id": m.patron_id,
+                "patron_name": _name(m.patron),
+                "status": m.status,
+                "joined_date": m.joined_date,
+                "left_date": m.left_date,
+                "attendance_count": m.attendance_count,
+                "enrolled_by_id": m.enrolled_by_id,
+                "enrolled_by_name": _name(m.enrolled_by),
+                "capacity_override": bool(m.capacity_override),
+            }
+            for m in rows
+        ]
+
 
 class ServiceEnrollmentService:
     """Service for social service enrollment facilitation."""
