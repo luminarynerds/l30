@@ -10,6 +10,7 @@ from enum import Enum
 from sqlalchemy import Column, DateTime, Index
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy import ForeignKey, Integer, String, Text, Boolean
+from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
@@ -462,4 +463,60 @@ class GroupHold(Base):
         Index("ix_group_holds_book_club", "book_club_id"),
         Index("ix_group_holds_status", "status"),
         Index("ix_group_holds_position", "kit_id", "position_in_queue"),
+    )
+
+
+class BookClubMemberImport(Base):
+    """Audit log row for a bulk CSV member import.
+
+    One row per *real* import (dry runs are not persisted). ``raw_outcome``
+    holds the full per-row outcome payload returned to the client so staff
+    can revisit the result later.
+    """
+
+    __tablename__ = "book_club_member_imports"
+
+    # UUID primary key generated server-side via gen_random_uuid().
+    id = Column(
+        UUID(as_uuid=True),
+        primary_key=True,
+        server_default=func.gen_random_uuid(),
+        nullable=False,
+    )
+
+    book_club_id = Column(
+        Integer,
+        ForeignKey("book_clubs.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    # imported_by_id is SET NULL on user delete so the audit row outlives the
+    # staff user account.
+    imported_by_id = Column(
+        Integer,
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+
+    imported_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
+
+    row_count = Column(Integer, nullable=False)
+    success_count = Column(Integer, nullable=False)
+    skipped_count = Column(Integer, nullable=False)
+    error_count = Column(Integer, nullable=False)
+
+    # JSONB on Postgres; SQLAlchemy maps via dialect-agnostic JSON type below.
+    raw_outcome = Column(JSONB, nullable=False)
+
+    # Relationships (lazy by default — endpoint never returns ORM objects).
+    book_club = relationship("BookClub")
+    imported_by = relationship("User")
+
+    __table_args__ = (
+        Index("ix_book_club_member_imports_club", "book_club_id"),
+        Index("ix_book_club_member_imports_at", "imported_at"),
     )
