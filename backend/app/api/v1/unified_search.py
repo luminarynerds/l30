@@ -165,7 +165,6 @@ async def unified_search(
             except ValueError:
                 pass  # Ignore invalid formats
 
-    # Task 3: thread year_min/year_max/min_lexile/max_lexile/language into search()
     result = await service.search(
         query=q,
         sources=source_list,
@@ -174,6 +173,11 @@ async def unified_search(
         limit=limit,
         offset=offset,
         deduplicate=deduplicate,
+        year_min=year_min,
+        year_max=year_max,
+        min_lexile=min_lexile,
+        max_lexile=max_lexile,
+        language=language or None,
     )
 
     return result.to_dict()
