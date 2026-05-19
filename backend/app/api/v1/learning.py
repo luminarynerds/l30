@@ -37,7 +37,7 @@ from ...models.user import User, UserRole
 from ...schemas.learning import (
     AssignCourseRequest,
     CourseBrief,
-    CourseCreate, CourseListItem, CourseResponse, CourseUpdate,
+    CourseCreate, CourseListItem, CoursePublishToggleRequest, CourseResponse, CourseUpdate,
     CourseWithModules, EnrolledCourse, EnrollmentResponse,
     ExternalResourceResponse, ExternalResourceCreate, ExternalResourceUpdate,
     ExternalResourceEnrollmentResponse, ExternalResourceEnrollmentWithResource,
@@ -49,7 +49,7 @@ from ...schemas.learning import (
     CourseProgressResponse, StatusResponse, TeamMemberProgress
 )
 from .auth import get_current_user, get_current_user_optional
-from .dependencies import can_access_course, is_admin, is_staff_or_admin, require_staff
+from .dependencies import can_access_course, is_admin, is_staff_or_admin, require_admin, require_staff
 from datetime import datetime, timedelta, timezone
 
 logger = logging.getLogger(__name__)
@@ -534,6 +534,79 @@ async def list_all_courses_admin(
         course_list.append(course_data)
 
     return course_list
+
+
+@router.patch(
+    "/admin/courses/{course_id}/publish",
+    response_model=CourseListItem,
+)
+async def toggle_course_publish(
+    course_id: int,
+    body: CoursePublishToggleRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_admin),
+):
+    """Toggle a course's `is_published` flag (admin only).
+
+    Powers the inline Publish ↔ Unpublish toggle on the admin courses
+    list. Returns the same `CourseListItem` shape `GET /admin/courses`
+    returns so the frontend can patch its row in place without a refetch.
+
+    Validation: transitioning to `is_published=true` requires the course
+    to have at least one module that contains at least one lesson —
+    publishing an empty shell is a known footgun (course detail page
+    renders with no playable content). Note: the `Lesson` model has no
+    `is_published` column, so any lesson row counts as content for this
+    check.
+    """
+    course = await get_or_404(db, Course, course_id, "Course not found")
+    if course.deleted_at is not None:
+        # Soft-deleted courses are hidden from the admin list, so they're
+        # also not toggleable here — keeps surfaces consistent.
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Course not found"
+        )
+
+    # Precondition check happens BEFORE mutating state so a rejected
+    # publish leaves the row exactly as it was.
+    if body.is_published and not course.is_published:
+        lesson_check = await db.execute(
+            select(func.count(Lesson.id))
+            .join(Module, Module.id == Lesson.module_id)
+            .where(Module.course_id == course_id)
+        )
+        lesson_total = lesson_check.scalar_one() or 0
+        if lesson_total == 0:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=(
+                    "Cannot publish an empty course. Add at least one module "
+                    "with at least one lesson before publishing."
+                ),
+            )
+
+    course.is_published = body.is_published
+    await db.commit()
+    await db.refresh(course)
+
+    # Re-compute the same aggregates the admin list returns so the FE can
+    # drop this object straight into its row state.
+    module_count_row = await db.execute(
+        select(func.count(Module.id)).where(Module.course_id == course_id)
+    )
+    lesson_count_row = await db.execute(
+        select(func.count(Lesson.id))
+        .join(Module, Module.id == Lesson.module_id)
+        .where(Module.course_id == course_id)
+    )
+    module_count = module_count_row.scalar_one() or 0
+    lesson_count = lesson_count_row.scalar_one() or 0
+
+    return CourseListItem(
+        **{c.name: getattr(course, c.name) for c in course.__table__.columns},
+        module_count=module_count,
+        lesson_count=lesson_count,
+    )
 
 
 # ============ SKILL → COURSES (Wave 5) ============
