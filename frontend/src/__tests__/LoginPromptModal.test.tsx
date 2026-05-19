@@ -5,7 +5,6 @@
 /// <reference types="vitest/globals" />
 import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { loadLanguage } from '@/i18n/translations'
 import LoginPromptModal from '@/components/LoginPromptModal'
 
 vi.mock('@/i18n', async () => {
@@ -20,9 +19,6 @@ vi.mock('@/i18n', async () => {
   }
 })
 
-beforeAll(async () => {
-  await loadLanguage('en')
-})
 
 function renderModal(onClose = vi.fn()) {
   return {

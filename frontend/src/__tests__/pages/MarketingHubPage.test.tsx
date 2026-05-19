@@ -5,12 +5,8 @@
 import { describe, it, expect, vi, beforeAll } from 'vitest'
 import { screen, within, fireEvent } from '@testing-library/react'
 import { render } from '../utils/test-utils'
-import { loadLanguage } from '@/i18n/translations'
 
 // Preload English translations so tab labels (marketingHub.tab*) resolve.
-beforeAll(async () => {
-  await loadLanguage('en')
-})
 
 // Override the global AuthContext mock from setup.ts so the page passes its
 // role check and renders the tablist.

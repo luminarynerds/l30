@@ -5,7 +5,6 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
 import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { loadLanguage } from "@/i18n/translations"
 
 vi.mock("@/i18n", async () => {
   const actual = await vi.importActual<typeof import("@/i18n")>("@/i18n")
@@ -40,9 +39,6 @@ import { CheckoutSlip } from "../CheckoutSlip"
 import type { Checkout } from "@/api/api"
 import type { Patron } from "../../types"
 
-beforeAll(async () => {
-  await loadLanguage("en")
-})
 
 const checkout: Checkout = {
   id: 4242,

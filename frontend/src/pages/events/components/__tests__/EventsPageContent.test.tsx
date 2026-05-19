@@ -82,7 +82,6 @@ vi.mock('react-hot-toast', () => ({
 import EventsPageContent from '../EventsPageContent'
 import { I18nProvider } from '@/i18n/I18nContext'
 import { BrandingProvider } from '@/contexts/BrandingContext'
-import { loadLanguage } from '@/i18n/translations'
 
 // ---- Helpers --------------------------------------------------------------
 
@@ -116,7 +115,6 @@ function emptyEventsPayload() {
 describe('EventsPageContent — a11y + i18n fixes', () => {
   beforeAll(async () => {
     // Preload English translations -- normally awaited by main.tsx before mounting.
-    await loadLanguage('en')
   })
 
   beforeEach(() => {

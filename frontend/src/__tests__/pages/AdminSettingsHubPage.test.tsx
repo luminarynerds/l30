@@ -5,7 +5,6 @@
 import { describe, it, expect, vi, beforeAll } from "vitest";
 import { render } from "@testing-library/react";
 import { I18nProvider } from "@/i18n/I18nContext";
-import { loadLanguage } from "@/i18n/translations";
 import type { HubCategory } from "@/components/navigation/NavigationHub";
 
 const capturedProps: { current: Record<string, unknown> | null } = { current: null };
@@ -39,7 +38,6 @@ vi.mock("@/contexts/BrandingContext", () => ({
 vi.mock("@/utils/tokenStore", () => ({ getAccessToken: () => null }));
 
 beforeAll(async () => {
-  await loadLanguage("en");
 });
 
 function isRawKeyLeak(s: unknown): boolean {
