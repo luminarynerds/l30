@@ -140,7 +140,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
     setIsLoading(true)
 
     try {
-      const newUser = await register(registerData)
+      const newUser = await register({ ...registerData, turnstile_token: turnstileToken || undefined })
       setSuccess(true)
       // Get library card from the registered user response
       setLibraryCard(newUser.library_card || '')
@@ -598,10 +598,12 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                   </div>
                 )}
 
+                <TurnstileWidget onVerify={setTurnstileToken} />
+
                 {/* Submit Button */}
                 <button
                   type="submit"
-                  disabled={isLoading}
+                  disabled={isLoading || !turnstileToken}
                   className="w-full py-4 px-6 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-border font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
                 >
                   {isLoading ? (

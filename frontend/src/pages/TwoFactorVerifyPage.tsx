@@ -16,6 +16,7 @@ import { verify2FALogin, verify2FARecovery } from '@/api/account-security-api'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { useNeurodivergentUX } from '@/hooks/useNeurodivergentUX'
 import { useTranslation} from '@/i18n'
+import { TurnstileWidget } from '@/components/TurnstileWidget'
 
 interface LocationState {
   pendingToken?: string
@@ -40,6 +41,7 @@ export default function TwoFactorVerifyPage(): React.ReactElement {
   const [trustDevice, setTrustDevice] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [turnstileToken, setTurnstileToken] = useState('')
 
   // Redirect if no pending token
   if (!pendingToken) {
@@ -53,7 +55,7 @@ export default function TwoFactorVerifyPage(): React.ReactElement {
     setError('')
 
     try {
-      const response = await verify2FALogin(pendingToken, code, trustDevice)
+      const response = await verify2FALogin(pendingToken, code, trustDevice, turnstileToken || undefined)
       await completeLogin(response.access_token)
       navigate(from, { replace: true })
     } catch (err: unknown) {
@@ -136,9 +138,11 @@ export default function TwoFactorVerifyPage(): React.ReactElement {
                 </div>
               )}
 
+              <TurnstileWidget onVerify={setTurnstileToken} />
+
               <button
                 type="submit"
-                disabled={loading || code.length !== 6}
+                disabled={loading || code.length !== 6 || !turnstileToken}
                 className="w-full py-3 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-border text-white font-medium rounded-lg transition-colors flex items-center justify-center gap-2"
               >
                 {loading ? (

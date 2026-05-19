@@ -8,6 +8,7 @@ import { forgotPassword } from '../api/api'
 import { validateEmail } from '../utils/authValidation'
 import { normalizeAuthError } from '../utils/authErrors'
 import { useTranslation} from '../i18n/I18nContext'
+import { TurnstileWidget } from '@/components/TurnstileWidget'
 
 export default function ForgotPasswordPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -15,6 +16,7 @@ export default function ForgotPasswordPage(): React.ReactElement {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSubmitted, setIsSubmitted] = useState(false)
   const [error, setError] = useState('')
+  const [turnstileToken, setTurnstileToken] = useState('')
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -30,7 +32,7 @@ export default function ForgotPasswordPage(): React.ReactElement {
     setIsSubmitting(true)
 
     try {
-      await forgotPassword(email)
+      await forgotPassword(email, turnstileToken || undefined)
       setIsSubmitted(true)
     } catch (_err) {
       const authError = normalizeAuthError(_err)
@@ -108,9 +110,11 @@ export default function ForgotPasswordPage(): React.ReactElement {
           </div>
           </fieldset>
 
+          <TurnstileWidget onVerify={setTurnstileToken} />
+
           <button
             type="submit"
-            disabled={isSubmitting}
+            disabled={isSubmitting || !turnstileToken}
             className="w-full py-2 px-4 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-border disabled:text-lsc-dark/70 !text-white font-medium rounded-lg transition-colors"
           >
             {isSubmitting ? t('auth.sending') : t('auth.sendResetLink')}
