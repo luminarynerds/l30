@@ -33,6 +33,8 @@ import {
   deleteCourse,
   cloneCourse,
   getCourseReviewQueue,
+  transitionCourseStage,
+  CourseStageTransitionError,
   type CourseListItemAdmin,
   type CourseLifecycleStage,
 } from '@/api/domains/learning/courses-api';
@@ -228,6 +230,7 @@ export default function AdminCoursesPage() {
     { id: number; title: string; enrollmentCount: number } | null
   >(null);
   const [deleting, setDeleting] = useState(false);
+  const [archiving, setArchiving] = useState(false);
   // Duplicate-modal state
   const [duplicateTarget, setDuplicateTarget] = useState<{ id: number; title: string } | null>(null);
   // Annual-review-due aggregate count (header chip). Fetched once on mount;
@@ -289,6 +292,36 @@ export default function AdminCoursesPage() {
       setDeleteConfirm(null);
     } finally {
       setDeleting(false);
+    }
+  };
+
+  // "Archive instead" secondary action in the delete dialog. Same
+  // response-driven splice as LifecycleStageBadge.doTransition: await the
+  // transition, splice the refreshed row in place (handleTransitioned uses
+  // .map(), so the row stays — unlike delete which filters it out), toast,
+  // close. confirm: true is safe — the user is already in the destructive
+  // delete dialog and has seen the enrollment-impact warning. On failure
+  // nothing was applied, so there is nothing to revert; keep the dialog
+  // open. Sentry only on the unexpected (generic) catch, matching the badge.
+  const handleArchiveInstead = async (id: number) => {
+    setArchiving(true);
+    try {
+      const updated = await transitionCourseStage(id, {
+        to_stage: 'archived',
+        confirm: true,
+      });
+      handleTransitioned(updated);
+      toast.success(t('toast.adminCourses.courseArchived'));
+      setDeleteConfirm(null);
+    } catch (err: unknown) {
+      if (err instanceof CourseStageTransitionError) {
+        toast.error(err.message || t('toast.adminCourses.stageChangeFailed'));
+        return;
+      }
+      Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
+      toast.error(t('toast.adminCourses.stageChangeFailed'));
+    } finally {
+      setArchiving(false);
     }
   };
 
@@ -1282,21 +1315,36 @@ export default function AdminCoursesPage() {
               })}
             </span>
             <span className="block mt-3 text-xs">
-              {/* Archive-instead stub: focusable for keyboard discovery, disabled
-                  until the lifecycle-stages spec lands. */}
-              <span
-                role="link"
-                aria-disabled="true"
-                tabIndex={0}
-                title={t('admin.adminCourses.archiveComingSoon')}
+              {/* Secondary footer action: archive keeps the row (lifecycle
+                  transition) instead of deleting it. confirm: true is safe —
+                  this dialog already showed the enrollment-impact warning. */}
+              <button
+                type="button"
+                onClick={() => {
+                  if (deleteConfirm) handleArchiveInstead(deleteConfirm.id);
+                }}
+                disabled={archiving || deleting}
+                aria-label={t('aria.adminCourses.archiveCourseInstead', {
+                  title: deleteConfirm?.title ?? '',
+                })}
                 className="
-                  inline-block text-lsc-dark/50 dark:text-lsc-cream/50
-                  underline decoration-dotted cursor-not-allowed
+                  inline-flex items-center gap-1.5
+                  text-lsc-dark/70 dark:text-lsc-cream/70
+                  underline decoration-dotted
+                  hover:text-lsc-rose dark:hover:text-lsc-rose
+                  motion-safe:transition-colors
+                  disabled:opacity-50 disabled:cursor-not-allowed
                   focus:outline-none focus:ring-2 focus:ring-lsc-rose rounded
                 "
               >
+                {archiving && (
+                  <Loader2
+                    className="w-3.5 h-3.5 motion-safe:animate-spin"
+                    aria-hidden="true"
+                  />
+                )}
                 {t('admin.adminCourses.archiveInstead')}
-              </span>
+              </button>
             </span>
           </span>
         }
