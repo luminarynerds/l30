@@ -14,6 +14,7 @@ import { validateEmail, validateEmailLogin, validateCardLogin } from '../utils/a
 import { normalizeAuthError } from '../utils/authErrors'
 import { useTranslation} from '../i18n/I18nContext'
 import { usePageTitle } from '@/hooks/usePageTitle'
+import { TurnstileWidget } from '@/components/TurnstileWidget'
 
 interface LocationState {
   from?: string
@@ -68,6 +69,7 @@ export default function LoginPage(): React.ReactElement {
     card: '',
     pin: '',
   })
+  const [turnstileToken, setTurnstileToken] = useState('')
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -112,9 +114,9 @@ export default function LoginPage(): React.ReactElement {
     try {
       let result
       if (loginMethod === 'email') {
-        result = await login(formData.email, formData.password)
+        result = await login(formData.email, formData.password, turnstileToken || undefined)
       } else {
-        result = await login(formData.card, formData.pin)
+        result = await login(formData.card, formData.pin, turnstileToken || undefined)
       }
 
       // Check if 2FA is required
@@ -388,10 +390,15 @@ export default function LoginPage(): React.ReactElement {
               </div>
             )}
 
+            {/* Turnstile widget — required for email/card login; magic-link skips it */}
+            {loginMethod !== 'magic' && (
+              <TurnstileWidget onVerify={setTurnstileToken} />
+            )}
+
             {/* Submit */}
             <button
               type="submit"
-              disabled={isLoading}
+              disabled={isLoading || (loginMethod !== 'magic' && !turnstileToken)}
               className="w-full py-4 px-6 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-border text-white disabled:text-earth-600 font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
             >
               {isLoading ? (

@@ -89,12 +89,16 @@ export interface RevokeAllSessionsResponse {
 
 // ==================== Auth Functions ====================
 
-export async function login(email: string, password: string): Promise<TokenResponse> {
+export async function login(
+  email: string,
+  password: string,
+  turnstileToken?: string,
+): Promise<TokenResponse> {
   try {
     return await fetchApi<TokenResponse>('/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email, password, turnstile_token: turnstileToken }),
     })
   } catch (error: unknown) {
     if (isApiError(error)) {
