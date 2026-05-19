@@ -14,6 +14,7 @@ from ..models.book_club import (
     BookClub,
     BookClubMember,
     BookClubMeeting,
+    BookClubDiscussion,
     BookClubKit,
     KitContents,
     KitCheckout,
@@ -770,3 +771,169 @@ async def get_kit_availability_calendar(
             "end": future_date.date().isoformat(),
         },
     }
+
+
+# ======================== MEETING ARCHIVE + DISCUSSION SEARCH ========================
+
+
+async def archive_meeting(
+    meeting_id: int,
+    db: AsyncSession,
+) -> BookClubMeeting:
+    """Soft-archive a book club meeting.
+
+    Hides the meeting + its discussions from default patron views while
+    preserving all rows. Gated by the ``book_club_history_enabled``
+    feature flag at the API layer (not here, so the service stays
+    flag-free for test ergonomics).
+    """
+    result = await db.execute(
+        select(BookClubMeeting).where(BookClubMeeting.id == meeting_id)
+    )
+    meeting = result.scalars().first()
+    if meeting is None:
+        raise ResourceNotFoundError(
+            ErrorCode.RESOURCE_NOT_FOUND,
+            message=f"Meeting {meeting_id} not found",
+        )
+
+    meeting.is_archived = True
+    await db.commit()
+    await db.refresh(meeting)
+    return meeting
+
+
+async def unarchive_meeting(
+    meeting_id: int,
+    db: AsyncSession,
+) -> BookClubMeeting:
+    """Restore a previously archived meeting to active visibility."""
+    result = await db.execute(
+        select(BookClubMeeting).where(BookClubMeeting.id == meeting_id)
+    )
+    meeting = result.scalars().first()
+    if meeting is None:
+        raise ResourceNotFoundError(
+            ErrorCode.RESOURCE_NOT_FOUND,
+            message=f"Meeting {meeting_id} not found",
+        )
+
+    meeting.is_archived = False
+    await db.commit()
+    await db.refresh(meeting)
+    return meeting
+
+
+async def search_discussions(
+    club_id: int,
+    q: str,
+    db: AsyncSession,
+    *,
+    include_archived: bool = False,
+    date_from: Optional[datetime] = None,
+    date_to: Optional[datetime] = None,
+    limit: int = 50,
+) -> List[dict]:
+    """Postgres full-text search across a club's discussions.
+
+    Uses ``search_vector @@ plainto_tsquery('english', :q)`` plus
+    ``ts_headline`` for the snippet, matching the catalog FTS pattern in
+    ``app/seeds/seed_search_indexes.py``. Results ordered by
+    ``ts_rank(search_vector, query)`` descending, capped at ``limit``.
+
+    Returns a list of plain dicts (not Pydantic objects) so the API
+    layer can map them onto its own response_model without re-querying.
+    """
+    from sqlalchemy import text
+
+    if not q or not q.strip():
+        return []
+
+    params: dict = {
+        "club_id": club_id,
+        "q": q,
+        "limit": limit,
+    }
+
+    archived_clause = ""
+    if not include_archived:
+        archived_clause = "AND m.is_archived = false"
+
+    date_from_clause = ""
+    if date_from is not None:
+        date_from_clause = "AND m.meeting_date >= :date_from"
+        params["date_from"] = date_from
+
+    date_to_clause = ""
+    if date_to is not None:
+        date_to_clause = "AND m.meeting_date <= :date_to"
+        params["date_to"] = date_to
+
+    sql = text(f"""
+        SELECT
+            d.id AS id,
+            d.meeting_id AS meeting_id,
+            m.title AS meeting_title,
+            m.meeting_date AS meeting_scheduled_at,
+            m.is_archived AS meeting_is_archived,
+            d.author_display_name AS author_display_name,
+            d.created_at AS created_at,
+            ts_headline(
+                'english',
+                d.body,
+                plainto_tsquery('english', :q),
+                'MaxFragments=2,MaxWords=15,MinWords=3'
+            ) AS snippet,
+            ts_rank(d.search_vector, plainto_tsquery('english', :q)) AS rank
+        FROM book_club_discussions d
+        JOIN book_club_meetings m ON m.id = d.meeting_id
+        WHERE m.book_club_id = :club_id
+          AND d.search_vector @@ plainto_tsquery('english', :q)
+          {archived_clause}
+          {date_from_clause}
+          {date_to_clause}
+        ORDER BY rank DESC, d.created_at DESC
+        LIMIT :limit
+    """)
+
+    result = await db.execute(sql, params)
+    hits: List[dict] = []
+    for row in result.mappings():
+        hits.append({
+            "id": row["id"],
+            "meeting_id": row["meeting_id"],
+            "meeting_title": row["meeting_title"],
+            "meeting_scheduled_at": row["meeting_scheduled_at"],
+            "meeting_is_archived": row["meeting_is_archived"],
+            "author_display_name": row["author_display_name"] or "",
+            "snippet": row["snippet"] or "",
+            "created_at": row["created_at"],
+            "rank": float(row["rank"]) if row["rank"] is not None else 0.0,
+        })
+    return hits
+
+
+async def list_meetings_for_club(
+    club_id: int,
+    db: AsyncSession,
+    *,
+    archived: str = "false",
+) -> List[BookClubMeeting]:
+    """List meetings for a club with archive filtering.
+
+    Args:
+        club_id: BookClub ID.
+        db: Async DB session.
+        archived: ``"false"`` (default, active only), ``"true"`` (archived
+            only), or ``"all"``. Service is permissive; the API layer
+            restricts the patron caller to ``"false"``.
+    """
+    query = select(BookClubMeeting).where(BookClubMeeting.book_club_id == club_id)
+    if archived == "true":
+        query = query.where(BookClubMeeting.is_archived.is_(True))
+    elif archived == "false":
+        query = query.where(BookClubMeeting.is_archived.is_(False))
+    # "all" => no extra filter
+    query = query.order_by(BookClubMeeting.meeting_date.desc())
+    result = await db.execute(query)
+    return list(result.scalars().all())

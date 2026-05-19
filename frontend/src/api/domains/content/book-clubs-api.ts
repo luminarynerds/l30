@@ -150,3 +150,104 @@ export async function createReply(
     body: data,
   })
 }
+
+// ==================== Discussion archive + search ====================
+
+export interface BookClubMeetingRow {
+  id: number
+  book_club_id: number
+  title: string
+  description: string | null
+  catalog_item_id: number | null
+  status: string
+  meeting_date: string
+  location: string | null
+  notes: string | null
+  is_archived: boolean
+  created_at?: string | null
+  updated_at?: string | null
+}
+
+export interface DiscussionSearchHit {
+  id: number
+  meeting_id: number
+  meeting_title: string | null
+  meeting_scheduled_at: string
+  meeting_is_archived: boolean
+  snippet: string
+  author_display_name: string
+  created_at: string
+  rank: number
+}
+
+export interface DiscussionSearchResponse {
+  hits: DiscussionSearchHit[]
+  total: number
+  q: string
+  include_archived: boolean
+}
+
+/** Staff-only. Returns 404 if the book_club_history_enabled flag is off. */
+export async function archiveBookClubMeeting(
+  clubId: number,
+  meetingId: number
+): Promise<BookClubMeetingRow> {
+  return fetchApi<BookClubMeetingRow>(
+    `/book-clubs/${clubId}/meetings/${meetingId}/archive`,
+    { method: 'PATCH' },
+  )
+}
+
+/** Staff-only. Returns 404 if the book_club_history_enabled flag is off. */
+export async function unarchiveBookClubMeeting(
+  clubId: number,
+  meetingId: number
+): Promise<BookClubMeetingRow> {
+  return fetchApi<BookClubMeetingRow>(
+    `/book-clubs/${clubId}/meetings/${meetingId}/unarchive`,
+    { method: 'PATCH' },
+  )
+}
+
+/**
+ * Staff-only. List meetings with archive filtering.
+ *
+ * archived="false" returns active meetings only (default),
+ * "true" returns archived only, "all" returns both.
+ */
+export async function listClubMeetings(
+  clubId: number,
+  params?: { archived?: 'false' | 'true' | 'all' }
+): Promise<BookClubMeetingRow[]> {
+  const sp = new URLSearchParams()
+  if (params?.archived) sp.set('archived', params.archived)
+  const qs = sp.toString()
+  return fetchApi<BookClubMeetingRow[]>(
+    `/book-clubs/${clubId}/meetings${qs ? `?${qs}` : ''}`,
+  )
+}
+
+/**
+ * Search discussions across a club. Returns 404 if the
+ * book_club_history_enabled flag is off. Staff can opt into
+ * include_archived; patron callers are forced to active-only AND
+ * must be a member of the club (non-members get an empty result
+ * shape rather than 403, to avoid disclosing membership state).
+ */
+export async function searchClubDiscussions(
+  clubId: number,
+  params: {
+    q: string
+    from?: string
+    to?: string
+    include_archived?: boolean
+  },
+): Promise<DiscussionSearchResponse> {
+  const sp = new URLSearchParams({ q: params.q })
+  if (params.from) sp.set('from', params.from)
+  if (params.to) sp.set('to', params.to)
+  if (params.include_archived) sp.set('include_archived', 'true')
+  return fetchApi<DiscussionSearchResponse>(
+    `/book-clubs/${clubId}/discussions/search?${sp.toString()}`,
+  )
+}
