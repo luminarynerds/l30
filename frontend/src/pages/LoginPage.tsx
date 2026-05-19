@@ -85,7 +85,7 @@ export default function LoginPage(): React.ReactElement {
 
       setIsLoading(true)
       try {
-        await requestMagicLink(formData.email)
+        await requestMagicLink(formData.email, turnstileToken || undefined)
         setMagicLinkSent(true)
       } catch (_err) {
         const authError = normalizeAuthError(_err)
@@ -390,15 +390,13 @@ export default function LoginPage(): React.ReactElement {
               </div>
             )}
 
-            {/* Turnstile widget — required for email/card login; magic-link skips it */}
-            {loginMethod !== 'magic' && (
-              <TurnstileWidget onVerify={setTurnstileToken} />
-            )}
+            {/* Turnstile widget — required for all login methods, including magic-link */}
+            <TurnstileWidget onVerify={setTurnstileToken} />
 
             {/* Submit */}
             <button
               type="submit"
-              disabled={isLoading || (loginMethod !== 'magic' && !turnstileToken)}
+              disabled={isLoading || !turnstileToken}
               className="w-full py-4 px-6 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-border text-white disabled:text-earth-600 font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
             >
               {isLoading ? (

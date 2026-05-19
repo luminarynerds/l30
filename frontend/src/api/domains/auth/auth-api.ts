@@ -187,11 +187,11 @@ export async function verifyEmail(token: string): Promise<MessageResponse> {
   }
 }
 
-export async function resendVerification(email: string): Promise<MessageResponse> {
+export async function resendVerification(email: string, turnstileToken?: string): Promise<MessageResponse> {
   try {
     return await fetchApi<MessageResponse>('/auth/resend-verification', {
       method: 'POST',
-      body: { email },
+      body: { email, turnstile_token: turnstileToken },
     })
   } catch (error: unknown) {
     if (isApiError(error)) {
@@ -201,11 +201,11 @@ export async function resendVerification(email: string): Promise<MessageResponse
   }
 }
 
-export async function requestMagicLink(email: string): Promise<MessageResponse> {
+export async function requestMagicLink(email: string, turnstileToken?: string): Promise<MessageResponse> {
   try {
     return await fetchApi<MessageResponse>('/auth/magic-link', {
       method: 'POST',
-      body: { email },
+      body: { email, turnstile_token: turnstileToken },
     })
   } catch (error: unknown) {
     if (isApiError(error)) {

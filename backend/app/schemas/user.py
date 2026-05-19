@@ -268,11 +268,13 @@ class VerifyEmailRequest(StrictInputSchema):
 
 class ResendVerificationRequest(StrictInputSchema):
     email: EmailStr
+    turnstile_token: str | None = None
 
 
 # Magic link schemas
 class MagicLinkRequest(StrictInputSchema):
     email: EmailStr
+    turnstile_token: str | None = None
 
 
 class MagicLinkVerifyRequest(StrictInputSchema):

@@ -594,6 +594,12 @@ async def request_magic_link(
     """
     ip_address = request.client.host if request.client else None
 
+    if not await verify_turnstile(magic_link_request.turnstile_token, ip_address):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Captcha verification failed. Please retry."
+        )
+
     result = await db.execute(
         select(User).where(User.email == magic_link_request.email)
     )
@@ -655,6 +661,13 @@ async def verify_magic_link(
     The magic link token is single-use and expires after 15 minutes.
     On success, returns an access token in the body and sets a refresh
     token as an httpOnly cookie (same as the login endpoint).
+
+    NOTE: This endpoint intentionally has no Turnstile gate. It is invoked
+    by a link click from the user's email, not from a rendered form, so
+    there is no UI surface in which to mount a TurnstileWidget. Abuse is
+    bounded by the per-IP rate limit and the fact that magic-link tokens
+    are single-use, expire in 15 minutes, and require possession of the
+    user's email inbox. See spec §11 (rate-limiting-tiered-policy).
     """
     ip_address = request.client.host if request.client else None
 

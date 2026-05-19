@@ -6,6 +6,7 @@ import { useState, useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { verifyEmail, resendVerification } from '../api/api'
 import { useTranslation } from '@/i18n'
+import { TurnstileWidget } from '@/components/TurnstileWidget'
 
 export default function VerifyEmailPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -19,17 +20,18 @@ export default function VerifyEmailPage(): React.ReactElement {
   const [isResending, setIsResending] = useState(false)
   const [resendSuccess, setResendSuccess] = useState(false)
   const [resendError, setResendError] = useState('')
+  const [turnstileToken, setTurnstileToken] = useState('')
 
   const handleResend = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!resendEmail || isResending) return
+    if (!resendEmail || isResending || !turnstileToken) return
 
     setIsResending(true)
     setResendError('')
     setResendSuccess(false)
 
     try {
-      await resendVerification(resendEmail)
+      await resendVerification(resendEmail, turnstileToken || undefined)
       setResendSuccess(true)
     } catch {
       // API always returns success for security, but handle network errors
@@ -136,9 +138,10 @@ export default function VerifyEmailPage(): React.ReactElement {
               {resendError && (
                 <p className="text-status-danger-600 dark:text-status-danger-400 text-xs">{resendError}</p>
               )}
+              <TurnstileWidget onVerify={setTurnstileToken} />
               <button
                 type="submit"
-                disabled={isResending || !resendEmail}
+                disabled={isResending || !resendEmail || !turnstileToken}
                 className="w-full px-4 py-2 text-sm bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-earth-400 text-white rounded-lg transition-colors"
               >
                 {isResending ? 'Sending...' : 'Resend Verification Email'}
