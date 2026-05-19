@@ -8,6 +8,9 @@ CRUD is built out.
 """
 
 from fastapi import APIRouter, HTTPException
+from .dependencies import require_admin
+from fastapi import Depends
+from ...models.user import User
 
 router = APIRouter(prefix="/admin/material-costs", tags=["admin-material-costs"])
 
@@ -33,22 +36,22 @@ async def list_categories():
 
 
 @router.post("/categories")
-async def create_category():
+async def create_category(_guard: User = Depends(require_admin)):
     return _NOT_IMPL
 
 
 @router.post("/categories/reorder")
-async def reorder_categories():
+async def reorder_categories(_guard: User = Depends(require_admin)):
     return _NOT_IMPL
 
 
 @router.put("/categories/{category_id}")
-async def update_category(category_id: int):
+async def update_category(category_id: int, _guard: User = Depends(require_admin)):
     return _NOT_IMPL
 
 
 @router.delete("/categories/{category_id}")
-async def delete_category(category_id: int):
+async def delete_category(category_id: int, _guard: User = Depends(require_admin)):
     return _NOT_IMPL
 
 
@@ -70,13 +73,13 @@ async def export_costs(format: str = "csv"):
 
 
 @router.post("/import")
-async def import_costs():
+async def import_costs(_guard: User = Depends(require_admin)):
     return _NOT_IMPL
 
 
 # -- Bulk update --
 @router.post("/bulk-update")
-async def bulk_update():
+async def bulk_update(_guard: User = Depends(require_admin)):
     return _NOT_IMPL
 
 
@@ -87,7 +90,7 @@ async def list_data_sources():
 
 
 @router.put("/data-sources/{source_id}")
-async def update_data_source(source_id: int):
+async def update_data_source(source_id: int, _guard: User = Depends(require_admin)):
     return _NOT_IMPL
 
 
@@ -98,7 +101,7 @@ async def list_methodology():
 
 
 @router.post("/methodology")
-async def create_methodology():
+async def create_methodology(_guard: User = Depends(require_admin)):
     return _NOT_IMPL
 
 
@@ -115,7 +118,7 @@ async def list_costs():
 
 
 @router.post("")
-async def create_cost():
+async def create_cost(_guard: User = Depends(require_admin)):
     return _NOT_IMPL
 
 
@@ -125,15 +128,15 @@ async def get_cost(cost_id: int):
 
 
 @router.put("/{cost_id}")
-async def update_cost(cost_id: int):
+async def update_cost(cost_id: int, _guard: User = Depends(require_admin)):
     return _NOT_IMPL
 
 
 @router.delete("/{cost_id}")
-async def delete_cost(cost_id: int):
+async def delete_cost(cost_id: int, _guard: User = Depends(require_admin)):
     return _NOT_IMPL
 
 
 @router.patch("/{cost_id}/status")
-async def update_cost_status(cost_id: int):
+async def update_cost_status(cost_id: int, _guard: User = Depends(require_admin)):
     return _NOT_IMPL

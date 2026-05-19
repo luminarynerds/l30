@@ -44,6 +44,8 @@ from ...services.volunteer_service import (
 )
 from .auth import get_current_user
 from .dependencies import require_authenticated, require_staff
+from .dependencies import require_staff
+from fastapi import Depends
 
 router = APIRouter(prefix="/volunteers", tags=["volunteers"])
 
@@ -501,6 +503,7 @@ async def initiate_background_check(
     check_type: str = "criminal_record",
     provider_name: Optional[str] = None,
     db: AsyncSession = Depends(get_db),
+    _guard: User = Depends(require_staff),
 ):
     """Initiate background check for volunteer."""
     try:
@@ -563,6 +566,7 @@ async def assign_training(
     volunteer_id: int,
     training_type_id: int,
     db: AsyncSession = Depends(get_db),
+    _guard: User = Depends(require_staff),
 ):
     """Assign training to volunteer."""
     try:
@@ -589,6 +593,7 @@ async def mark_training_complete(
     trainer_id: Optional[int] = None,
     completion_notes: Optional[str] = None,
     db: AsyncSession = Depends(get_db),
+    _guard: User = Depends(require_staff),
 ):
     """Mark training as completed."""
     try:

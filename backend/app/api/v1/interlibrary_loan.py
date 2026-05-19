@@ -48,6 +48,7 @@ from ...services.interlibrary_loan_service import (
 )
 from .auth import get_current_user
 from .dependencies import require_staff
+from fastapi import Depends
 
 logger = logging.getLogger(__name__)
 
@@ -184,6 +185,7 @@ async def staff_create_ill_request(
     current_user: User = Depends(_require_staff_or_admin),
     service: InterlibraryLoanService = Depends(_get_service),
     db: AsyncSession = Depends(get_db),
+    _guard: User = Depends(require_staff),
 ):
     """Staff creates an ILL request on behalf of patron."""
     ill_request = await service.create_request(
@@ -257,6 +259,7 @@ async def staff_update_ill_request(
     current_user: User = Depends(_require_staff_or_admin),
     service: InterlibraryLoanService = Depends(_get_service),
     db: AsyncSession = Depends(get_db),
+    _guard: User = Depends(require_staff),
 ):
     """Staff updates an ILL request (status, tracking, costs)."""
     updates = data.model_dump(exclude_unset=True)
@@ -274,6 +277,7 @@ async def staff_auto_search_and_submit(
     current_user: User = Depends(_require_staff_or_admin),
     service: InterlibraryLoanService = Depends(_get_service),
     db: AsyncSession = Depends(get_db),
+    _guard: User = Depends(require_staff),
 ):
     """Auto-search partner libraries and submit to best match."""
     result = await service.auto_search_and_submit(request_id, current_user.id)
@@ -290,6 +294,7 @@ async def staff_renew_ill_request(
     current_user: User = Depends(_require_staff_or_admin),
     service: InterlibraryLoanService = Depends(_get_service),
     db: AsyncSession = Depends(get_db),
+    _guard: User = Depends(require_staff),
 ):
     """Renew an ILL checkout (extend due date)."""
     result = await service.renew_request(request_id, current_user.id)
@@ -314,6 +319,7 @@ async def staff_add_tracking_update(
     current_user: User = Depends(_require_staff_or_admin),
     service: InterlibraryLoanService = Depends(_get_service),
     db: AsyncSession = Depends(get_db),
+    _guard: User = Depends(require_staff),
 ):
     """Staff adds a tracking update visible to patron."""
     ill_request = await service.get_request(request_id)
@@ -363,6 +369,7 @@ async def add_cost_record(
     current_user: User = Depends(_require_staff_or_admin),
     service: InterlibraryLoanService = Depends(_get_service),
     db: AsyncSession = Depends(get_db),
+    _guard: User = Depends(require_staff),
 ):
     """Add a cost record to an ILL request."""
     cost = await service.add_cost_record(
@@ -466,6 +473,7 @@ async def create_partner_library(
     current_user: User = Depends(_require_staff_or_admin),
     service: InterlibraryLoanService = Depends(_get_service),
     db: AsyncSession = Depends(get_db),
+    _guard: User = Depends(require_staff),
 ):
     """Add a new partner library."""
     partner = await service.create_partner_library(**data.model_dump())
@@ -508,6 +516,7 @@ async def update_partner_library(
     current_user: User = Depends(_require_staff_or_admin),
     service: InterlibraryLoanService = Depends(_get_service),
     db: AsyncSession = Depends(get_db),
+    _guard: User = Depends(require_staff),
 ):
     """Update a partner library."""
     updates = data.model_dump(exclude_unset=True)
