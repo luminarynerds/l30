@@ -7,6 +7,18 @@ import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { loadLanguage } from "@/i18n/translations"
 
+vi.mock("@/i18n", async () => {
+  const actual = await vi.importActual<typeof import("@/i18n")>("@/i18n")
+  return {
+    ...actual,
+    useTranslation: () => ({
+      t: (key: string, params?: Record<string, unknown>) => actual.getTranslation(key, "en", params),
+      language: "en",
+      isRTL: false,
+    }),
+  }
+})
+
 // Mock fetchApi so we can assert what the toolbar sends.
 const fetchApiMock = vi.fn()
 vi.mock("@/lib/api-client", () => ({

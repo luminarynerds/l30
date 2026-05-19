@@ -27,7 +27,7 @@ export function QuickCheckinSection({
 
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 shadow-sm">
-      <h2 className="font-serif text-base md:text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3 md:mb-4">Quick Check-In <kbd className="ml-2 px-1.5 py-0.5 text-xs font-mono bg-lsc-cream dark:bg-lsc-brown rounded hidden md:inline-block">I</kbd></h2>
+      <h2 className="font-serif text-base md:text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3 md:mb-4">{t('staffCirculation.quickCheckin')} <kbd className="ml-2 px-1.5 py-0.5 text-xs font-mono bg-lsc-cream dark:bg-lsc-brown rounded hidden md:inline-block">I</kbd></h2>
       <form onSubmit={handleCheckin} className="flex gap-2">
         <div className="relative flex-1">
           <input ref={checkinInputRef} type="text" value={checkinBarcode} onChange={(e) => setCheckinBarcode(e.target.value.toUpperCase())} aria-label={t('aria.staffCirculation.itemBarcode')} placeholder={t('staffCirculation.scanOrEnterItemBarcode2')} className={`w-full pl-3 pr-10 md:pl-4 md:pr-12 py-2 rounded-xl border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent font-mono text-sm md:text-base transition-colors ${checkinSuccess ? "border-status-success-500 bg-status-success-50 dark:bg-status-success-900/20" : isValidBarcodeFormat(checkinBarcode) ? "border-lsc-rose/50" : "border-lsc-border dark:border-earth-700"}`} />
@@ -47,7 +47,7 @@ export function QuickCheckinSection({
       </form>
       {/* Screen reader announcement for checkin status */}
       <div aria-live="polite" aria-atomic="true" className="sr-only">
-        {isCheckingIn ? 'Checking in item...' : checkinSuccess ? 'Item checked in successfully' : ''}
+        {isCheckingIn ? t('staffCirculation.checkingInItem') : checkinSuccess ? t('staffCirculation.itemCheckedInSuccess') : ''}
       </div>
     </div>
   )

@@ -2,16 +2,33 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
 import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import { loadLanguage } from "@/i18n/translations"
 
 const fetchApiMock = vi.fn()
 vi.mock("@/api/fetchApi", () => ({
   fetchApi: (...args: unknown[]) => fetchApiMock(...args),
 }))
 
+vi.mock("@/i18n", async () => {
+  const actual = await vi.importActual<typeof import("@/i18n")>("@/i18n")
+  return {
+    ...actual,
+    useTranslation: () => ({
+      t: (key: string, params?: Record<string, unknown>) => actual.getTranslation(key, "en", params),
+      language: "en",
+      isRTL: false,
+    }),
+  }
+})
+
 import { PatronContextStrip } from "../PatronContextStrip"
+
+beforeAll(async () => {
+  await loadLanguage("en")
+})
 
 const today = new Date()
 const todayIso = today.toISOString()
