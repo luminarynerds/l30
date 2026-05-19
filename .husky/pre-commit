@@ -220,8 +220,10 @@ fi
 # =============================================================================
 # Scans literal `t('key')` and `getTranslation('key', ...)` calls in staged
 # frontend src files; asserts each dotted key exists in en.json. Warn-only
-# during the initial drain (180 missing keys as of 2026-05-18). Flip to
-# blocking once the count reaches 0.
+# Blocking as of 2026-05-19 (PR #BACKLOG-DRAIN). One known landmine:
+# staffCirculation.quickMessage is both a namespace and a leaf in
+# StaffCirculationPage.tsx:394 - commits touching that file will fail
+# until the component is updated.
 echo ""
 echo "🌐 Checking staged frontend files for missing i18n keys..."
 
@@ -235,6 +237,14 @@ else
     echo "⏭️  Skipping i18n check (frontend/node_modules missing on host)"
   else
     ( cd frontend && node scripts/check-i18n-keys.mjs --staged )
+    I18N_EXIT=$?
+    if [ $I18N_EXIT -ne 0 ]; then
+      echo "❌ i18n missing-key check failed for staged files"
+      echo "    Add the missing keys to frontend/src/i18n/translations/en.json"
+      CHECKS_FAILED=1
+    else
+      echo "✅ i18n key check passed"
+    fi
   fi
 fi
 
