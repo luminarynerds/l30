@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { describe, it, expect, vi, beforeAll, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { render } from '../utils/test-utils'
 import ContactPage from '@/pages/ContactPage'
@@ -114,6 +114,41 @@ describe('ContactPage', () => {
         email: undefined,
       })
     )
+  })
+
+  it('selecting Records Request shows redirect block and hides message + submit', async () => {
+    render(<ContactPage />)
+
+    // Civic topic group -> recordsRequest specific category
+    fireEvent.click(screen.getByRole('button', { name: /Civic/i }))
+    const select = await screen.findByLabelText(/Subject/i)
+    fireEvent.change(select, { target: { value: 'recordsRequest' } })
+
+    // Redirect block visible with the right link target
+    expect(await screen.findByTestId('contact-records-redirect')).toBeInTheDocument()
+    const cta = screen.getByRole('link', { name: /records request form/i })
+    expect(cta).toHaveAttribute('href', '/transparency/records-requests')
+
+    // Normal form fields + submit gone
+    expect(screen.queryByLabelText(/Message/i)).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Send Message/i })).not.toBeInTheDocument()
+
+    // The submit API was never called
+    expect(mockedSubmit).not.toHaveBeenCalled()
+  })
+
+  it('switching from recordsRequest to another category restores the form', async () => {
+    render(<ContactPage />)
+
+    fireEvent.click(screen.getByRole('button', { name: /Civic/i }))
+    const select = await screen.findByLabelText(/Subject/i)
+    fireEvent.change(select, { target: { value: 'recordsRequest' } })
+    expect(await screen.findByTestId('contact-records-redirect')).toBeInTheDocument()
+
+    fireEvent.change(select, { target: { value: 'accessibility' } })
+
+    expect(screen.queryByTestId('contact-records-redirect')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Send Message/i })).toBeInTheDocument()
   })
 
   it('under-13 path collapses fields and submits with no identifiers', async () => {

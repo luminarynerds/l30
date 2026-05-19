@@ -97,6 +97,7 @@ export default function ContactPage(): React.ReactElement {
   const category = formData.category
   const isAnonymousAllowed = ANONYMOUS_ALLOWED.has(category)
   const effectiveAnonymous = isKidPath || (isAnonymousAllowed && formData.isAnonymous)
+  const isRecordsRequest = !isKidPath && category === 'recordsRequest'
 
   // Filter subject options by selected group (or all if none picked yet)
   const visibleOptions = useMemo(
@@ -574,6 +575,33 @@ export default function ContactPage(): React.ReactElement {
                 </div>
               )}
 
+              {/* Records-request redirect: short-circuits to dedicated FOIA intake */}
+              {isRecordsRequest && (
+                <div
+                  data-testid="contact-records-redirect"
+                  className="bg-earth-50 dark:bg-earth-800/30 border-l-4 border-lsc-rose rounded-r-lg p-4"
+                >
+                  <h3 className="font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+                    {t('contact.recordsRedirectHeading', 'Public records requests have their own form')}
+                  </h3>
+                  <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 mb-4">
+                    {t(
+                      'contact.recordsRedirectBody',
+                      'Public records requests use a dedicated intake form to satisfy Ohio R.C. 149.43. It captures the records, time period, and delivery format, and routes to our records officer.'
+                    )}
+                  </p>
+                  <Link
+                    to="/transparency/records-requests"
+                    className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-rose hover:bg-lsc-rose/90 text-white font-medium rounded-xl transition-colors min-h-[44px]"
+                  >
+                    {t('contact.recordsRedirectCta', 'Go to records request form')}
+                    <ArrowRight aria-hidden="true" className="w-4 h-4" />
+                  </Link>
+                </div>
+              )}
+
+              {!isRecordsRequest && (
+                <>
               {/* Anonymous toggle (visible for sensitive categories) */}
               {isAnonymousAllowed && (
                 <div className="bg-earth-50 dark:bg-earth-800/30 rounded-lg p-4">
@@ -714,11 +742,13 @@ export default function ContactPage(): React.ReactElement {
                   {fieldErrors.message || ''}
                 </p>
               </div>
+                </>
+              )}
             </>
           )}
 
           {/* Public records notice */}
-          {!isKidPath && (
+          {!isKidPath && !isRecordsRequest && (
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 border-l-4 border-lsc-rose/50 pl-3">
               {t('contact.publicRecordsNotice')}
             </p>
@@ -735,23 +765,25 @@ export default function ContactPage(): React.ReactElement {
             </div>
           )}
 
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-rose text-white font-medium rounded-xl transition-colors min-h-[44px]"
-          >
-            {isSubmitting ? (
-              <>
-                <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full motion-safe:animate-spin" />
-                {t('contact.sending')}
-              </>
-            ) : (
-              <>
-                <Send aria-hidden="true" className="w-5 h-5" />
-                {t('contact.sendMessageBtn')}
-              </>
-            )}
-          </button>
+          {!isRecordsRequest && (
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-rose text-white font-medium rounded-xl transition-colors min-h-[44px]"
+            >
+              {isSubmitting ? (
+                <>
+                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full motion-safe:animate-spin" />
+                  {t('contact.sending')}
+                </>
+              ) : (
+                <>
+                  <Send aria-hidden="true" className="w-5 h-5" />
+                  {t('contact.sendMessageBtn')}
+                </>
+              )}
+            </button>
+          )}
         </form>
       </section>
 
