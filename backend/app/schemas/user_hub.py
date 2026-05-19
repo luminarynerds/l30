@@ -10,6 +10,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field
 
+from ._base import StrictInputSchema
+
 
 # ---------- Hub favorites ----------
 
@@ -19,11 +21,11 @@ class HubFavoriteBase(BaseModel):
     item_path: str = Field(..., min_length=1, max_length=512)
 
 
-class HubFavoriteCreate(HubFavoriteBase):
+class HubFavoriteCreate(StrictInputSchema, HubFavoriteBase):
     pass
 
 
-class HubFavoriteDelete(HubFavoriteBase):
+class HubFavoriteDelete(StrictInputSchema, HubFavoriteBase):
     pass
 
 
@@ -53,7 +55,7 @@ class HubStatsResponse(BaseModel):
 # ---------- Hub visits ----------
 
 
-class HubVisitCreate(BaseModel):
+class HubVisitCreate(StrictInputSchema):
     hub_slug: str = Field(..., min_length=1, max_length=64)
     item_path: str = Field(..., min_length=1, max_length=512)
 

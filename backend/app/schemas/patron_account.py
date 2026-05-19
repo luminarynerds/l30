@@ -8,6 +8,8 @@ from typing import Optional, List
 
 from pydantic import BaseModel, Field
 
+from ._base import StrictInputSchema
+
 from app.models.patron_account import TransactionType, TransactionStatus, AccountPaymentMethod
 
 
@@ -27,19 +29,19 @@ class AccountBalanceResponse(BaseModel):
         from_attributes = True
 
 
-class DepositRequest(BaseModel):
+class DepositRequest(StrictInputSchema):
     amount: Decimal = Field(..., gt=0, le=500, description="Amount to deposit")
     payment_method: AccountPaymentMethod
     notes: Optional[str] = Field(None, max_length=500)
 
 
-class StaffDepositRequest(BaseModel):
+class StaffDepositRequest(StrictInputSchema):
     amount: Decimal = Field(..., gt=0, le=1000)
     payment_method: AccountPaymentMethod
     notes: Optional[str] = Field(None, max_length=500)
 
 
-class RefundRequest(BaseModel):
+class RefundRequest(StrictInputSchema):
     amount: Decimal = Field(..., gt=0, le=1000)
     reason: str = Field(..., min_length=1, max_length=500)
     notes: Optional[str] = Field(None, max_length=500)

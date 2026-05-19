@@ -1,6 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from pydantic import BaseModel
+
+from ._base import StrictInputSchema
 from typing import List, Optional
 from datetime import datetime
 
@@ -68,12 +70,12 @@ class ChatMessage(BaseModel):
     author_name: str
     content: str
     created_at: datetime | None = None
-class CreateDiscussionRequest(BaseModel):
+class CreateDiscussionRequest(StrictInputSchema):
     title: str
     content: str
 
 
-class CreateReplyRequest(BaseModel):
+class CreateReplyRequest(StrictInputSchema):
     content: str
 
 

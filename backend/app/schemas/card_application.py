@@ -8,6 +8,8 @@ from typing import Optional
 
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
+from ._base import StrictInputSchema
+
 from ..models.card_application import CardApplicationStatus
 
 
@@ -15,7 +17,7 @@ from ..models.card_application import CardApplicationStatus
 # Card Application Schemas
 # ============================================================================
 
-class CardApplicationCreate(BaseModel):
+class CardApplicationCreate(StrictInputSchema):
     """Schema for creating a library card application."""
     first_name: str = Field(..., min_length=1, max_length=100)
     last_name: str = Field(..., min_length=1, max_length=100)
@@ -42,7 +44,7 @@ class CardApplicationCreate(BaseModel):
         return v
 
 
-class CardApplicationReview(BaseModel):
+class CardApplicationReview(StrictInputSchema):
     """Schema for reviewing a card application."""
     status: CardApplicationStatus
     review_notes: Optional[str] = Field(None, max_length=2000)
