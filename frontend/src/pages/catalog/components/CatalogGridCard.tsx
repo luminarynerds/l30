@@ -171,7 +171,7 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, hasCha
           {item.author}
         </p>
       )}
-      <div className="flex items-center gap-1 mt-0.5 text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
+      <div className="flex items-center gap-1 mt-0.5 text-xs text-lsc-dark/70 dark:text-lsc-cream/60" aria-hidden="true">
         {FORMAT_ICONS[item.item_type] || FORMAT_ICONS.other}
         <span>{FORMAT_LABELS[item.item_type] || item.item_type}</span>
         {item.is_large_print && <span className="text-[10px] font-medium text-status-warning-600 dark:text-status-warning-400">(LP)</span>}
@@ -180,24 +180,24 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, hasCha
         <span
           className="inline-flex items-center gap-1 mt-1 px-2 py-[2px] rounded-full text-[10px] font-semibold bg-category-50 text-category-700 dark:bg-category-900/30 dark:text-category-300 border border-category-200 dark:border-category-800/30"
           title={t('catalog.card.staffPick', 'Staff Pick')}
-          aria-label={t('catalog.card.staffPickAria', 'Staff pick')}
+          aria-hidden="true"
         >
           <Award className="w-3 h-3" aria-hidden="true" />
           {t('catalog.card.staffPick', 'Staff Pick')}
         </span>
       )}
       {moods.length > 0 && (
-        <p className="text-[10px] text-category-600 dark:text-category-400 truncate mt-0.5" title={moods.join(' · ')}>
+        <p className="text-[10px] text-category-600 dark:text-category-400 truncate mt-0.5" aria-hidden="true" title={moods.join(' · ')}>
           {moods.join(' · ')}
         </p>
       )}
       {item.lexile_measure && (
-        <div className="mt-0.5">
+        <div className="mt-0.5" aria-hidden="true">
           <LexileBadge measure={item.lexile_measure} compact />
         </div>
       )}
       {(item.call_number || item.location) && (
-        <p className="flex items-center gap-1 text-[10px] text-earth-500 dark:text-earth-400 truncate mt-0.5" title={[item.call_number, item.location].filter(Boolean).join(" \u2022 ")}>
+        <p aria-hidden="true" className="flex items-center gap-1 text-[10px] text-earth-500 dark:text-earth-400 truncate mt-0.5" title={[item.call_number, item.location].filter(Boolean).join(" \u2022 ")}>
           <MapPin className="w-3 h-3 flex-shrink-0" aria-hidden="true" />
           {[item.call_number, item.location].filter(Boolean).join(" \u2022 ")}
         </p>
