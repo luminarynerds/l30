@@ -861,3 +861,42 @@
   box-shadow: 0 0 0 var(--focus-ring-offset) var(--bg-cream, #FAFAF8),
               0 0 0 calc(var(--focus-ring-offset) + var(--focus-ring-width)) var(--focus-ring-color);
 }
+
+/* ===============================================
+   FOCUS MODE
+   Calm single-column reading view: constrain the
+   patron content column and remove non-functional
+   chrome. Patron-only -- scoped to the standard
+   patron <main>; admin/staff/essentials shells use
+   different mains and are intentionally untouched.
+   (focus-mode previously had no CSS: an inert toggle.)
+   =============================================== */
+
+/* Reading-column width (~896px / max-w-4xl). ID
+   specificity beats the Tailwind max-w-7xl utility,
+   so no !important needed; mx-auto + px-4 preserved. */
+.focus-mode main#main-content.max-w-7xl {
+  max-width: 56rem;
+}
+
+/* Decorative imagery (mirrors .hide-decorative-images). */
+.focus-mode img[aria-hidden="true"],
+.focus-mode img[role="presentation"],
+.focus-mode img.decorative,
+.focus-mode [data-decorative="true"] {
+  display: none !important;
+}
+
+/* Carousels / autoplaying rotators (mirrors .quiet-mode). */
+.focus-mode .carousel,
+.focus-mode .slider,
+.focus-mode [data-auto-scroll] {
+  display: none !important;
+}
+
+/* Explicitly-marked non-functional chrome (marketing
+   modules, secondary rails). Opt-in marker, so primary
+   content / nav / forms are never caught. */
+.focus-mode [data-focus-hide] {
+  display: none !important;
+}
