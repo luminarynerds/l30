@@ -25,6 +25,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.tracing import get_tracer, add_span_attributes
 from app.core.datetime_utils import utc_now
+from app.models.catalog import ItemStatus
 
 logger = logging.getLogger(__name__)
 tracer = get_tracer(__name__)
@@ -236,6 +237,7 @@ class UnifiedSearchService:
                         year_min=year_min, year_max=year_max,
                         min_lexile=min_lexile, max_lexile=max_lexile,
                         language=language,
+                        available_only=available_only,
                     )
                 )
 
@@ -304,6 +306,7 @@ class UnifiedSearchService:
         min_lexile: int | None = None,
         max_lexile: int | None = None,
         language: list[str] | None = None,
+        available_only: bool = False,
     ) -> list[UnifiedSearchResult]:
         """Search the local catalog via the canonical filter-aware helper.
 
@@ -324,6 +327,7 @@ class UnifiedSearchService:
                 min_lexile=min_lexile,
                 max_lexile=max_lexile,
                 language=language,
+                status=ItemStatus.available if available_only else None,
                 page=1,
                 per_page=min(limit, 200),  # cap; cross-source pagination drift is a documented known limitation
                 current_user=None,  # anonymous: PUBLIC + CATALOGED only

@@ -150,3 +150,40 @@ async def test_language_filter_drops_indie_source(db_session, monkeypatch):
     resp = await svc.search(query="*", language=["eng"])
     assert called["indie"] is False
     assert "indie" not in resp.sources_searched
+
+
+@pytest.mark.asyncio
+async def test_available_only_forwarded_to_local_search(db_session, monkeypatch):
+    """available_only=True must forward status=ItemStatus.available to _execute_catalog_search;
+    available_only=False (default) must pass status=None.
+
+    Monkeypatches _execute_catalog_search at its definition module so the
+    function-level late import inside _search_local_catalog picks up the mock.
+    No Postgres/ICU dependency: the helper is fully replaced.
+    """
+    from app.models.catalog import ItemStatus
+
+    captured = {}
+
+    async def _fake_helper(db, **kwargs):
+        captured.update(kwargs)
+        return {"items": [], "total": 0, "page": 1, "per_page": 20, "pages": 0}
+
+    monkeypatch.setattr(
+        "app.api.v1.catalog.helpers._execute_catalog_search",
+        _fake_helper,
+    )
+
+    svc = get_unified_search_service(db_session)
+
+    # available_only=True -> status must be ItemStatus.available
+    await svc.search(query="*", available_only=True)
+    got = captured.get("status")
+    assert got == ItemStatus.available, f"expected ItemStatus.available, got {got!r}"
+
+    captured.clear()
+
+    # available_only=False (default) -> status must be None
+    await svc.search(query="*", available_only=False)
+    got = captured.get("status")
+    assert got is None, f"expected None, got {got!r}"
