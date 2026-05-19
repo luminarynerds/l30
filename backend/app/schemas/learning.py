@@ -207,6 +207,15 @@ class CourseUpdate(BaseModel):
     duration_days: Optional[int] = Field(None, description="Days to complete after enrollment; null means no deadline")
 
 
+class CoursePublishToggleRequest(BaseModel):
+    """Body for PATCH /learning/admin/courses/{course_id}/publish.
+
+    Tiny, focused payload so the inline admin list toggle can flip a
+    single boolean without sending the full CourseUpdate envelope.
+    """
+    is_published: bool
+
+
 # ──────────────────────────────────────────────────────────────────────────────
 # Course ↔ Skill (Wave 5)
 # ──────────────────────────────────────────────────────────────────────────────
