@@ -65,6 +65,23 @@ export async function staffCheckoutItem(token: string, patronId: number, barcode
   }
 }
 
+
+export async function staffCheckoutHold(token: string, holdId: number): Promise<Checkout> {
+  try {
+    const response = await fetchApi<{ checkout: unknown; hold_id: number; message: string }>(
+      `/circulation/holds/${holdId}/checkout`,
+      { method: 'POST', token },
+    )
+    return response.checkout as unknown as Checkout
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      const err = new Error(error.detail || 'Hold checkout failed') as Error & { response?: unknown }
+      err.response = error
+      throw err
+    }
+    throw error
+  }
+}
 export interface NextHoldInfo {
   hold_id: number
   patron_first_name: string

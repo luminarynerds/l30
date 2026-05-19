@@ -16,7 +16,7 @@ import AddPatronModal from "../components/staff/AddPatronModal"
 import { PatronPagination } from "./staff-patrons/PatronPagination"
 import { sendPatronMessage } from "../api/domains/patron/patron-communication-api"
 import { getPatronStatistics, renewCheckout, returnItem, cancelHold } from "../api/api"
-import { getPatronActivity, type PatronActivityListResponse, type PatronActivityType, getPatronCheckouts, getPatronHolds } from "../api/staff-api"
+import { getPatronActivity, type PatronActivityListResponse, type PatronActivityType, getPatronCheckouts, getPatronHolds, staffCheckoutHold } from "../api/staff-api"
 import type { CardStatusFilter, PatronAdvancedFilters, Patron } from "@/api/staff-api/patrons"
 import type { ExpiringCardBand } from "../components/staff/patrons/PatronStatisticsDashboard"
 
@@ -339,6 +339,18 @@ export default function StaffPatronsPage(): React.ReactElement {
       // silent - the action toast already informed the user
     }
   }, [token, selectedPatron, setSelectedPatron])
+
+  const handleCheckoutHold = useCallback(async (holdId: number) => {
+    if (!token || !selectedPatron) return
+    try {
+      await staffCheckoutHold(token, holdId)
+      toast.success("Hold checked out")
+      await refreshHolds()
+      await refreshCheckouts()
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Hold checkout failed")
+    }
+  }, [token, selectedPatron, refreshHolds, refreshCheckouts])
 
   // Inline circulation handlers
   const handleRenew = useCallback(async (checkoutId: number) => {
@@ -744,6 +756,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                       <PatronHoldsTab
                         holds={selectedPatron.holds || []}
                         onCancelHold={handleCancelHold}
+                        onCheckoutHold={handleCheckoutHold}
                       />
                     )}
 
