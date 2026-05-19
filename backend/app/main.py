@@ -11,6 +11,8 @@ from .core.config import get_settings
 from .core.branding import branding
 from .core.exceptions import APIError
 from .core.rate_limit import limiter
+from .core.cache import get_redis
+from .middleware.rate_limit_middleware import CategoryRateLimitMiddleware
 from .core.logging import setup_logging, get_logger
 from .core.monitoring import setup_sentry
 from .services.schedulers.main import init_scheduler
@@ -116,6 +118,15 @@ app.add_middleware(ProxyHeadersMiddleware, trusted_hosts=["*"])
 
 from .core.first_boot import FirstBootMiddleware
 app.add_middleware(FirstBootMiddleware)
+
+# Category-based rate limiting. Stage 0: RATE_LIMIT_OBSERVE_ONLY defaults
+# True -> classify + log would_block, enforce NOTHING. Set it false ONLY
+# to actually throttle (staged rollout per rate-limiting-tiered-policy spec).
+app.add_middleware(
+    CategoryRateLimitMiddleware,
+    redis_getter=get_redis,
+    enabled=settings.rate_limit_enabled,
+)
 
 # =====================================================================
 # Router registration — delegated to registry.py (single source of truth)
