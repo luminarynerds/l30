@@ -178,6 +178,61 @@ class PublicRecordsRequestResponse(BaseModel):
         from_attributes = True
 
 
+class PublicRecordsRequestPublicSubmit(BaseModel):
+    """Schema for unauthenticated patron-facing submission."""
+
+    requester_name: str = Field(..., min_length=1, max_length=200)
+    requester_email: str = Field(..., min_length=3, max_length=255)
+    description: str = Field(..., min_length=10, max_length=4000)
+
+    preferred_format: Optional[str] = Field(
+        default='digital', pattern='^(digital|paper|either)$'
+    )
+    jurisdiction: Optional[JurisdictionType] = Field(default=JurisdictionType.OHIO)
+
+    # Optional context linkage
+    meeting_id: Optional[int] = None
+    committee_id: Optional[int] = None
+
+    # Cloudflare Turnstile token from the widget; verified server-side
+    turnstile_token: str = Field(..., min_length=1)
+
+
+class PublicRecordsRequestPublicLogEntry(BaseModel):
+    """Schema for the public disclosure log — PII redacted."""
+
+    tracking_number: str
+    request_type: str
+    jurisdiction: str
+
+    # PII-safe requester fields only
+    requester_name: str
+    requester_organization: Optional[str] = None
+    is_media: bool
+    is_commercial: bool
+
+    description: str
+    date_received: date
+    response_deadline: date
+    date_completed: Optional[date] = None
+    status: str
+
+    meeting_id: Optional[int] = None
+    committee_id: Optional[int] = None
+
+    fees_collected: Optional[Decimal] = None
+
+    class Config:
+        from_attributes = True
+
+
+class PublicRecordsRequestSubmissionAck(BaseModel):
+    """Acknowledgement returned to the patron after successful submission."""
+    tracking_number: str
+    response_deadline: date
+    status: str
+
+
 # =============================================================================
 # Helper Functions
 # =============================================================================
