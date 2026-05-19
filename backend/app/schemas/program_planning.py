@@ -13,6 +13,8 @@ from typing import Optional
 
 from pydantic import BaseModel, Field
 
+from ._base import StrictInputSchema
+
 
 # ============================================================================
 # Program Template Schemas
@@ -25,7 +27,7 @@ class TemplateBudgetItemBase(BaseModel):
     notes: str | None = None
 
 
-class TemplateBudgetItemCreate(TemplateBudgetItemBase):
+class TemplateBudgetItemCreate(StrictInputSchema, TemplateBudgetItemBase):
     pass
 
 
@@ -45,7 +47,7 @@ class TemplateSupplyItemBase(BaseModel):
     notes: str | None = None
 
 
-class TemplateSupplyItemCreate(TemplateSupplyItemBase):
+class TemplateSupplyItemCreate(StrictInputSchema, TemplateSupplyItemBase):
     pass
 
 
@@ -63,7 +65,7 @@ class TemplateMarketingMilestoneBase(BaseModel):
     notes: str | None = None
 
 
-class TemplateMarketingMilestoneCreate(TemplateMarketingMilestoneBase):
+class TemplateMarketingMilestoneCreate(StrictInputSchema, TemplateMarketingMilestoneBase):
     pass
 
 
@@ -93,13 +95,13 @@ class ProgramTemplateBase(BaseModel):
     success_metrics: dict | None = None
 
 
-class ProgramTemplateCreate(ProgramTemplateBase):
+class ProgramTemplateCreate(StrictInputSchema, ProgramTemplateBase):
     budget_items: list[TemplateBudgetItemCreate] | None = None
     supply_items: list[TemplateSupplyItemCreate] | None = None
     marketing_milestones: list[TemplateMarketingMilestoneCreate] | None = None
 
 
-class ProgramTemplateUpdate(BaseModel):
+class ProgramTemplateUpdate(StrictInputSchema):
     name: str | None = Field(None, min_length=1, max_length=255)
     description: str | None = None
     category: str | None = None
@@ -148,14 +150,14 @@ class ProgramTemplateListResponse(ProgramTemplateBase):
 # Program Plan Schemas
 # ============================================================================
 
-class ProgramPlanCreate(BaseModel):
+class ProgramPlanCreate(StrictInputSchema):
     program_id: int
     template_id: int | None = None
     copied_from_program_id: int | None = None
     planning_notes: str | None = None
 
 
-class ProgramPlanUpdate(BaseModel):
+class ProgramPlanUpdate(StrictInputSchema):
     planning_notes: str | None = None
     planning_complete: bool | None = None
 
@@ -194,7 +196,7 @@ class ProgramPlanDetailResponse(ProgramPlanResponse):
 # Budget Item Schemas
 # ============================================================================
 
-class ProgramBudgetItemCreate(BaseModel):
+class ProgramBudgetItemCreate(StrictInputSchema):
     plan_id: int
     description: str = Field(..., min_length=1, max_length=255)
     category: str
@@ -204,7 +206,7 @@ class ProgramBudgetItemCreate(BaseModel):
     notes: str | None = None
 
 
-class ProgramBudgetItemUpdate(BaseModel):
+class ProgramBudgetItemUpdate(StrictInputSchema):
     description: str | None = Field(None, min_length=1, max_length=255)
     category: str | None = None
     estimated_amount: Decimal | None = Field(None, ge=0)
@@ -237,7 +239,7 @@ class ProgramBudgetItemResponse(BaseModel):
 # Supply Item Schemas
 # ============================================================================
 
-class ProgramSupplyItemCreate(BaseModel):
+class ProgramSupplyItemCreate(StrictInputSchema):
     plan_id: int
     item_name: str = Field(..., min_length=1, max_length=255)
     quantity_needed: int = Field(default=1, ge=1)
@@ -248,7 +250,7 @@ class ProgramSupplyItemCreate(BaseModel):
     notes: str | None = None
 
 
-class ProgramSupplyItemUpdate(BaseModel):
+class ProgramSupplyItemUpdate(StrictInputSchema):
     item_name: str | None = Field(None, min_length=1, max_length=255)
     quantity_needed: int | None = Field(None, ge=1)
     quantity_on_hand: int | None = Field(None, ge=0)
@@ -287,7 +289,7 @@ class ProgramSupplyItemResponse(BaseModel):
 # Room & Equipment Booking Schemas
 # ============================================================================
 
-class ProgramRoomBookingCreate(BaseModel):
+class ProgramRoomBookingCreate(StrictInputSchema):
     plan_id: int
     room_id: int | None = None
     setup_notes: str | None = None
@@ -295,7 +297,7 @@ class ProgramRoomBookingCreate(BaseModel):
     teardown_time_minutes: int | None = Field(default=15, ge=0)
 
 
-class ProgramRoomBookingUpdate(BaseModel):
+class ProgramRoomBookingUpdate(StrictInputSchema):
     room_id: int | None = None
     status: str | None = None
     setup_notes: str | None = None
@@ -317,7 +319,7 @@ class ProgramRoomBookingResponse(BaseModel):
         from_attributes = True
 
 
-class ProgramEquipmentBookingCreate(BaseModel):
+class ProgramEquipmentBookingCreate(StrictInputSchema):
     plan_id: int
     equipment_id: int | None = None
     equipment_type_requested: str = Field(..., min_length=1, max_length=100)
@@ -325,7 +327,7 @@ class ProgramEquipmentBookingCreate(BaseModel):
     notes: str | None = None
 
 
-class ProgramEquipmentBookingUpdate(BaseModel):
+class ProgramEquipmentBookingUpdate(StrictInputSchema):
     equipment_id: int | None = None
     equipment_type_requested: str | None = Field(None, min_length=1, max_length=100)
     quantity: int | None = Field(None, ge=1)
@@ -350,7 +352,7 @@ class ProgramEquipmentBookingResponse(BaseModel):
 # Marketing Milestone Schemas
 # ============================================================================
 
-class ProgramMarketingMilestoneCreate(BaseModel):
+class ProgramMarketingMilestoneCreate(StrictInputSchema):
     plan_id: int
     milestone_type: str
     description: str = Field(..., min_length=1, max_length=500)
@@ -359,7 +361,7 @@ class ProgramMarketingMilestoneCreate(BaseModel):
     notes: str | None = None
 
 
-class ProgramMarketingMilestoneUpdate(BaseModel):
+class ProgramMarketingMilestoneUpdate(StrictInputSchema):
     milestone_type: str | None = None
     description: str | None = Field(None, min_length=1, max_length=500)
     due_date: date | None = None
@@ -388,7 +390,7 @@ class ProgramMarketingMilestoneResponse(BaseModel):
 # Volunteer Assignment Schemas
 # ============================================================================
 
-class ProgramVolunteerAssignmentCreate(BaseModel):
+class ProgramVolunteerAssignmentCreate(StrictInputSchema):
     plan_id: int
     volunteer_id: int | None = None
     user_id: int | None = None
@@ -396,7 +398,7 @@ class ProgramVolunteerAssignmentCreate(BaseModel):
     notes: str | None = None
 
 
-class ProgramVolunteerAssignmentUpdate(BaseModel):
+class ProgramVolunteerAssignmentUpdate(StrictInputSchema):
     volunteer_id: int | None = None
     user_id: int | None = None
     role: str | None = Field(None, min_length=1, max_length=100)
@@ -424,7 +426,7 @@ class ProgramVolunteerAssignmentResponse(BaseModel):
 # Evaluation Schemas
 # ============================================================================
 
-class ProgramEvaluationCreate(BaseModel):
+class ProgramEvaluationCreate(StrictInputSchema):
     plan_id: int
     overall_rating: str | None = None
     content_quality_rating: str | None = None
@@ -480,7 +482,7 @@ class ProgramEvaluationResponse(BaseModel):
 # Copy Program Schema
 # ============================================================================
 
-class CopyProgramRequest(BaseModel):
+class CopyProgramRequest(StrictInputSchema):
     """Request to copy a successful program from a previous year."""
     source_program_id: int
     new_title: str = Field(..., min_length=1, max_length=255)

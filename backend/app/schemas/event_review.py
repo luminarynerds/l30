@@ -12,8 +12,10 @@ from datetime import datetime
 
 from pydantic import BaseModel, Field, EmailStr, field_validator
 
+from ._base import StrictInputSchema
 
-class EventReviewCreate(BaseModel):
+
+class EventReviewCreate(StrictInputSchema):
     """Schema for creating a new event review."""
 
     patron_email: EmailStr = Field(..., description="Email used when registering for the event")
@@ -69,7 +71,7 @@ class EventReviewDetailResponse(BaseModel):
         from_attributes = True
 
 
-class ReviewModerationAction(BaseModel):
+class ReviewModerationAction(StrictInputSchema):
     """Schema for moderation action on a review."""
 
     action: str = Field(..., description="Action to take: 'approve', 'reject', or 'remove'")
@@ -174,7 +176,7 @@ class ContentFlagResponse(BaseModel):
         from_attributes = True
 
 
-class ContentFlagFeedbackRequest(BaseModel):
+class ContentFlagFeedbackRequest(StrictInputSchema):
     """Request to submit staff feedback on a flag."""
 
     status: str = Field(
@@ -211,7 +213,7 @@ class ContentFlagStatisticsResponse(BaseModel):
         from_attributes = True
 
 
-class EventReviewEditRequest(BaseModel):
+class EventReviewEditRequest(StrictInputSchema):
     """Request for staff editing event review content."""
 
     comment: str = Field(..., max_length=2000, description="Updated review comment")

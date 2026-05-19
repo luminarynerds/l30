@@ -11,6 +11,8 @@ from typing import Optional
 
 from pydantic import BaseModel, EmailStr, Field, model_validator
 
+from ._base import StrictInputSchema
+
 
 _SLUG_NON_ALNUM = re.compile(r"[^a-z0-9]+")
 
@@ -35,13 +37,13 @@ class EventProgramPartnerBase(BaseModel):
     is_active: bool = True
 
 
-class EventProgramPartnerCreate(EventProgramPartnerBase):
+class EventProgramPartnerCreate(StrictInputSchema, EventProgramPartnerBase):
     """Slug omitted on create — server derives it from name."""
 
     pass
 
 
-class EventProgramPartnerUpdate(BaseModel):
+class EventProgramPartnerUpdate(StrictInputSchema):
     """All fields optional. Slug ONLY changes if explicitly provided."""
 
     name: Optional[str] = Field(None, min_length=1, max_length=200)
