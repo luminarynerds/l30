@@ -125,11 +125,11 @@ class BulkActionRequest(StrictInputSchema):
     request_ids: list[int] = Field(..., min_length=1, description="IDs of requests to process")
 
 
-class BulkApproveRequest(BulkActionRequest):
+class BulkApproveRequest(BulkActionRequest, StrictInputSchema):
     staff_notes: str | None = Field(None, max_length=1000)
 
 
-class BulkDeclineRequest(BulkActionRequest):
+class BulkDeclineRequest(BulkActionRequest, StrictInputSchema):
     decline_reason: str = Field(..., min_length=1, max_length=1000)
     staff_notes: str | None = Field(None, max_length=1000)
 

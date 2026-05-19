@@ -18,11 +18,12 @@ from app.models.import_job import (
     DuplicateAction,
     ImportRecordStatus,
 )
+from ._base import StrictInputSchema
 
 
 # ── Request schemas ───────────────────────────────────────────────────────
 
-class ImportUploadRequest(BaseModel):
+class ImportUploadRequest(StrictInputSchema):
     """Metadata sent alongside the uploaded file."""
     job_type: ImportJobType
     duplicate_action: DuplicateAction = DuplicateAction.SKIP
@@ -32,7 +33,7 @@ class ImportUploadRequest(BaseModel):
     )
 
 
-class ColumnMappingRequest(BaseModel):
+class ColumnMappingRequest(StrictInputSchema):
     """Column mapping from source CSV headers to target fields."""
     mapping: dict[str, str] = Field(
         ...,
@@ -40,7 +41,7 @@ class ColumnMappingRequest(BaseModel):
     )
 
 
-class ImportExecuteRequest(BaseModel):
+class ImportExecuteRequest(StrictInputSchema):
     """Options when executing the real import."""
     batch_size: int = Field(default=100, ge=1, le=1000)
     duplicate_action: Optional[DuplicateAction] = None
