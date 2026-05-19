@@ -10887,6 +10887,17 @@
         "single_parents": "Single Parents",
         "postpartum_support": "Postpartum Support",
         "general": "All Parents Welcome"
+      },
+      "pageStrings": {
+        "kpiActiveGroups": "Active groups",
+        "kpiActiveMembers": "Active members",
+        "kpiCapacityUtilization": "Capacity used",
+        "kpiFullGroups": "Groups full",
+        "exportCsv": "Export CSV",
+        "groupUpdated": "Group updated",
+        "groupUpdateFailed": "Could not update group. Please try again.",
+        "pastMeetingSr": "Past meeting date — needs scheduling",
+        "loadingLabel": "Loading"
       }
     },
     "serviceEnrollment": {

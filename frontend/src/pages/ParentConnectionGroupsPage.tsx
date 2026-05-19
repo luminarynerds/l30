@@ -13,6 +13,7 @@ import {
   AlertTriangle,
   UserPlus,
   LogOut,
+  Download,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import {
@@ -23,7 +24,7 @@ import {
   type ConnectionGroupType,
 } from '@/api/parent-onboarding-api'
 import { useTranslation } from '@/i18n'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { AdminShell } from '../components/shells/AdminShell'
 import { parseDate } from '@/utils/format-utils'
 
@@ -35,13 +36,31 @@ const GROUP_TYPE_LABELS: Record<ConnectionGroupType, string> = {
   general: 'General',
 }
 
+// Category palette — distinct from status-info/status-warning which carry
+// genuine "informational" / "warning" semantics. Using brand/sage/earth/pink
+// here keeps real alerts visually unambiguous. Tokens verified in
+// tailwind.config.js (brand-* maps to accent-rose CSS vars; sage/earth/pink
+// are present).
 const GROUP_TYPE_COLORS: Record<ConnectionGroupType, string> = {
-  first_time_parents: 'bg-status-info-100 text-status-info-800 dark:bg-status-info-900/30 dark:text-status-info-400',
-  teen_parents: 'bg-category-100 text-category-800 dark:bg-category-900/30 dark:text-category-400',
-  single_parents: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
-  postpartum_support: 'bg-pink-100 text-pink-800 dark:bg-pink-900/30 dark:text-pink-400',
+  first_time_parents: 'bg-brand-50 text-brand-700 dark:bg-brand-900/30 dark:text-brand-300',
+  teen_parents: 'bg-sage-100 text-sage-800 dark:bg-sage-900/30 dark:text-sage-300',
+  single_parents: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-200',
+  postpartum_support: 'bg-pink-100 text-pink-800 dark:bg-pink-900/30 dark:text-pink-300',
   general: 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300',
 }
+
+// Shared focus ring class — every interactive control on the page uses this.
+// WCAG 2.4.7 (focus visible) + 2.4.11 (focus not obscured).
+const FOCUS_RING =
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2 dark:focus-visible:ring-offset-earth-900'
+
+// Redacted Sentry CaptureContext — strips identifying group fields before they
+// reach Sentry. Kept as a module-level constant so it's referentially stable
+// and tests can match on the exact object shape.
+const REDACTED_CTX = {
+  tags: { group_type: '[redacted]' },
+  extra: { group_id: '[redacted]' },
+} as const
 
 function formatDate(d: string): string {
   const parsed = parseDate(d)
@@ -49,10 +68,73 @@ function formatDate(d: string): string {
   return parsed.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
 }
 
+function isPastDate(d: string | null | undefined): boolean {
+  if (!d) return false
+  const parsed = parseDate(d)
+  if (!parsed) return false
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  return parsed.getTime() < today.getTime()
+}
+
+// CSV escape per RFC 4180: wrap in quotes when needed, double internal quotes.
+function csvCell(v: string | number | null | undefined): string {
+  const s = v == null ? '' : String(v)
+  if (/[",\n\r]/.test(s)) return `"${s.replace(/"/g, '""')}"`
+  return s
+}
+
+// Exported for unit-testing. Lives next to the page rather than in a sibling
+// module because the CSV column ordering is part of the page contract; keep
+// them together. (react-refresh false-positive — disabled inline.)
+// eslint-disable-next-line react-refresh/only-export-components
+export function buildGroupsCsv(groups: ParentConnectionGroup[]): string {
+  const header = [
+    'name',
+    'type',
+    'schedule',
+    'next_meeting',
+    'location',
+    'current_members',
+    'max_members',
+    'topics',
+  ]
+  const rows = groups.map((g) =>
+    [
+      csvCell(g.name),
+      // raw enum string — locale-stable, admin-readable
+      csvCell(g.group_type),
+      csvCell(g.meeting_schedule ?? ''),
+      csvCell(g.next_meeting_date ?? ''),
+      csvCell(g.meeting_location ?? ''),
+      csvCell(g.current_members),
+      csvCell(g.max_members),
+      csvCell((g.topics ?? []).join('|')),
+    ].join(','),
+  )
+  return [header.join(','), ...rows].join('\n') + '\n'
+}
+
+function downloadCsv(filename: string, contents: string): void {
+  const blob = new Blob([contents], { type: 'text/csv;charset=utf-8;' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  document.body.appendChild(a)
+  a.click()
+  document.body.removeChild(a)
+  URL.revokeObjectURL(url)
+}
+
 export default function ParentConnectionGroupsPage() {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const [filterType, setFilterType] = useState<ConnectionGroupType | ''>('')
+  // Controlled live-region message — derived state from mutations does NOT
+  // re-announce reliably, so we drive announcements off explicit setLiveMsg
+  // calls inside onSuccess/onError.
+  const [liveMsg, setLiveMsg] = useState('')
 
   const {
     data,
@@ -72,11 +154,19 @@ export default function ParentConnectionGroupsPage() {
     mutationFn: (groupId: number) => joinConnectionGroup(groupId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['connection-groups'] })
-      toast.success(t('Successfully joined the group!'))
+      const msg = t('parentOnboarding.connectionGroups.pageStrings.groupUpdated')
+      toast.success(msg)
+      setLiveMsg(msg)
     },
     onError: (err) => {
-      Sentry.captureException(err)
-      toast.error(t('Failed to join group. Please try again.'))
+      // Scrub group identifiers from Sentry payload — bystanders should not
+      // see sensitive group names, and Sentry should not store them either.
+      // sentry-lazy doesn't expose withScope; CaptureContext via the second
+      // arg of captureException is the supported path through this wrapper.
+      Sentry.captureException(err, REDACTED_CTX)
+      const msg = t('parentOnboarding.connectionGroups.pageStrings.groupUpdateFailed')
+      toast.error(msg)
+      setLiveMsg(msg)
     },
   })
 
@@ -84,22 +174,63 @@ export default function ParentConnectionGroupsPage() {
     mutationFn: (groupId: number) => leaveConnectionGroup(groupId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['connection-groups'] })
-      toast.success(t('You have left the group'))
+      const msg = t('parentOnboarding.connectionGroups.pageStrings.groupUpdated')
+      toast.success(msg)
+      setLiveMsg(msg)
     },
     onError: (err) => {
-      Sentry.captureException(err)
-      toast.error(t('Failed to leave group'))
+      Sentry.captureException(err, REDACTED_CTX)
+      const msg = t('parentOnboarding.connectionGroups.pageStrings.groupUpdateFailed')
+      toast.error(msg)
+      setLiveMsg(msg)
     },
   })
 
   if (error) {
-    Sentry.captureException(error)
+    Sentry.captureException(error, REDACTED_CTX)
+  }
+
+  const groups: ParentConnectionGroup[] = useMemo(
+    () => data?.groups ?? [],
+    [data],
+  )
+
+  // Sort by soonest meeting; null next_meeting_date sorts to bottom.
+  const sortedGroups = useMemo(() => {
+    const withDate = groups.filter((g) => g.next_meeting_date)
+    const withoutDate = groups.filter((g) => !g.next_meeting_date)
+    withDate.sort((a, b) => {
+      const da = parseDate(a.next_meeting_date as string)?.getTime() ?? 0
+      const db = parseDate(b.next_meeting_date as string)?.getTime() ?? 0
+      return da - db
+    })
+    return [...withDate, ...withoutDate]
+  }, [groups])
+
+  // KPI aggregates.
+  const kpi = useMemo(() => {
+    const totalGroups = groups.length
+    const totalMembers = groups.reduce((s, g) => s + (g.current_members ?? 0), 0)
+    const totalCapacity = groups.reduce((s, g) => s + (g.max_members ?? 0), 0)
+    const fullGroups = groups.filter((g) => g.current_members >= g.max_members).length
+    const utilization = totalCapacity > 0 ? Math.round((totalMembers / totalCapacity) * 100) : 0
+    return { totalGroups, totalMembers, utilization, fullGroups }
+  }, [groups])
+
+  const onExportCsv = () => {
+    const csv = buildGroupsCsv(sortedGroups)
+    const today = new Date().toISOString().slice(0, 10)
+    downloadCsv(`connection-groups-${today}.csv`, csv)
   }
 
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
+        <Loader2
+          className="w-8 h-8 motion-safe:animate-spin text-lsc-rose"
+          role="status"
+          aria-label={t('parentOnboarding.connectionGroups.pageStrings.loadingLabel')}
+        />
       </div>
     )
   }
@@ -108,34 +239,109 @@ export default function ParentConnectionGroupsPage() {
     return (
       <div className="max-w-4xl mx-auto p-6">
         <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl p-6 text-center">
-          <AlertTriangle className="w-8 h-8 text-status-danger-500 mx-auto mb-2" />
+          <AlertTriangle className="w-8 h-8 text-status-danger-500 mx-auto mb-2" aria-hidden="true" />
           <p className="text-status-danger-700 dark:text-status-danger-300">{t('Failed to load connection groups')}</p>
         </div>
       </div>
     )
   }
 
-  const groups = data?.groups ?? []
-
   return (
     <AdminShell title="Parent Connection Groups">
     <div className="max-w-5xl mx-auto p-6 space-y-6">
+      {/* Visually-hidden live region for join/leave outcomes. role=status +
+          aria-live=polite is more reliably announced than toast libraries. */}
+      <div
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        className="sr-only"
+        data-testid="conngroups-live-region"
+      >
+        {liveMsg}
+      </div>
+
       {/* Header */}
-      <div>
-        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-          {t('Parent Connection Groups')}
-        </h1>
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-          {t('Connect with other parents in your community. Join a group that fits your needs.')}
-        </p>
+      <div className="flex items-start justify-between gap-4 flex-wrap">
+        <div>
+          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+            {t('Parent Connection Groups')}
+          </h1>
+          <p className="text-sm text-lsc-dark/85 dark:text-lsc-cream/85 mt-1">
+            {t('Connect with other parents in your community. Join a group that fits your needs.')}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onExportCsv}
+          disabled={groups.length === 0}
+          data-testid="conngroups-export-csv"
+          className={`inline-flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors disabled:opacity-50 ${FOCUS_RING}`}
+        >
+          <Download className="w-4 h-4" aria-hidden="true" />
+          {t('parentOnboarding.connectionGroups.pageStrings.exportCsv')}
+        </button>
+      </div>
+
+      {/* KPI strip — client-side aggregates over the active groups list.
+          Warm civic palette: cream/earth tiles, serif numerals, sm label. */}
+      <div
+        className="grid grid-cols-2 md:grid-cols-4 gap-3"
+        data-testid="conngroups-kpi-strip"
+      >
+        <div className="bg-lsc-cream/40 dark:bg-earth-800/60 rounded-xl p-4">
+          <div className="text-sm font-medium text-lsc-dark/85 dark:text-lsc-cream/85">
+            {t('parentOnboarding.connectionGroups.pageStrings.kpiActiveGroups')}
+          </div>
+          <div
+            className="text-2xl font-serif text-lsc-dark dark:text-lsc-cream mt-1"
+            data-testid="conngroups-kpi-active-groups"
+          >
+            {kpi.totalGroups}
+          </div>
+        </div>
+        <div className="bg-lsc-cream/40 dark:bg-earth-800/60 rounded-xl p-4">
+          <div className="text-sm font-medium text-lsc-dark/85 dark:text-lsc-cream/85">
+            {t('parentOnboarding.connectionGroups.pageStrings.kpiActiveMembers')}
+          </div>
+          <div
+            className="text-2xl font-serif text-lsc-dark dark:text-lsc-cream mt-1"
+            data-testid="conngroups-kpi-active-members"
+          >
+            {kpi.totalMembers}
+          </div>
+        </div>
+        <div className="bg-lsc-cream/40 dark:bg-earth-800/60 rounded-xl p-4">
+          <div className="text-sm font-medium text-lsc-dark/85 dark:text-lsc-cream/85">
+            {t('parentOnboarding.connectionGroups.pageStrings.kpiCapacityUtilization')}
+          </div>
+          <div
+            className="text-2xl font-serif text-lsc-dark dark:text-lsc-cream mt-1"
+            data-testid="conngroups-kpi-utilization"
+          >
+            {kpi.utilization}%
+          </div>
+        </div>
+        <div className="bg-lsc-cream/40 dark:bg-earth-800/60 rounded-xl p-4">
+          <div className="text-sm font-medium text-lsc-dark/85 dark:text-lsc-cream/85">
+            {t('parentOnboarding.connectionGroups.pageStrings.kpiFullGroups')}
+          </div>
+          <div
+            className="text-2xl font-serif text-lsc-dark dark:text-lsc-cream mt-1"
+            data-testid="conngroups-kpi-full-groups"
+          >
+            {kpi.fullGroups}
+          </div>
+        </div>
       </div>
 
       {/* Filter */}
       <div className="flex items-center gap-2 flex-wrap">
-        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('Filter by type')}:</span>
+        <span className="text-sm text-lsc-dark/85 dark:text-lsc-cream/85">{t('Filter by type')}:</span>
         <button
+          type="button"
           onClick={() => setFilterType('')}
-          className={`px-3 py-1.5 text-xs rounded-full transition-colors ${
+          className={`px-3 py-1.5 text-xs rounded-full transition-colors ${FOCUS_RING} ${
             filterType === ''
               ? 'bg-lsc-rose text-white'
               : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-earth-600'
@@ -145,9 +351,10 @@ export default function ParentConnectionGroupsPage() {
         </button>
         {(Object.entries(GROUP_TYPE_LABELS) as [ConnectionGroupType, string][]).map(([type, label]) => (
           <button
+            type="button"
             key={type}
             onClick={() => setFilterType(type)}
-            className={`px-3 py-1.5 text-xs rounded-full transition-colors ${
+            className={`px-3 py-1.5 text-xs rounded-full transition-colors ${FOCUS_RING} ${
               filterType === type
                 ? 'bg-lsc-rose text-white'
                 : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-earth-600'
@@ -159,17 +366,22 @@ export default function ParentConnectionGroupsPage() {
       </div>
 
       {/* Groups Grid */}
-      {groups.length === 0 ? (
+      {sortedGroups.length === 0 ? (
         <div className="text-center py-12">
-          <UsersRound className="w-12 h-12 text-lsc-dark/20 dark:text-lsc-cream/60 mx-auto mb-3" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/60">{t('No groups available at this time')}</p>
+          <UsersRound className="w-12 h-12 text-lsc-dark/20 dark:text-lsc-cream/85 mx-auto mb-3" aria-hidden="true" />
+          <p className="text-lsc-dark/85 dark:text-lsc-cream/85">{t('No groups available at this time')}</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {groups.map((group: ParentConnectionGroup) => {
+        <ul
+          role="list"
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 list-none p-0"
+          data-testid="conngroups-grid"
+        >
+          {sortedGroups.map((group: ParentConnectionGroup) => {
             const hasAvailability = group.current_members < group.max_members
+            const stale = isPastDate(group.next_meeting_date)
             return (
-              <div
+              <li
                 key={group.id}
                 className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5 flex flex-col"
               >
@@ -183,37 +395,52 @@ export default function ParentConnectionGroupsPage() {
                 </div>
 
                 {group.description && (
-                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
+                  <p className="text-xs text-lsc-dark/85 dark:text-lsc-cream/85 mb-3">
                     {group.description}
                   </p>
                 )}
 
-                <div className="space-y-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 flex-1">
+                <div className="space-y-2 text-xs text-lsc-dark/85 dark:text-lsc-cream/85 flex-1">
                   {group.meeting_schedule && (
                     <div className="flex items-center gap-2">
-                      <Calendar className="w-3.5 h-3.5 text-lsc-dark/70 dark:text-lsc-cream/50" />
+                      <Calendar className="w-3.5 h-3.5 text-lsc-dark/85 dark:text-lsc-cream/85" aria-hidden="true" />
                       {group.meeting_schedule}
                     </div>
                   )}
                   {group.next_meeting_date && (
-                    <div className="flex items-center gap-2">
-                      <Calendar className="w-3.5 h-3.5 text-lsc-dark/70 dark:text-lsc-cream/50" />
-                      {t('Next')}: {formatDate(group.next_meeting_date)}
+                    <div
+                      className={`flex items-center gap-2 ${stale ? 'text-status-warning-600 dark:text-status-warning-400' : ''}`}
+                      data-testid={stale ? 'next-meeting-stale' : 'next-meeting'}
+                    >
+                      {stale ? (
+                        <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
+                      ) : (
+                        <Calendar className="w-3.5 h-3.5 text-lsc-dark/85 dark:text-lsc-cream/85" aria-hidden="true" />
+                      )}
+                      <span>
+                        {t('Next')}: {formatDate(group.next_meeting_date)}
+                      </span>
+                      {stale && (
+                        <span className="sr-only">
+                          {' '}
+                          — {t('parentOnboarding.connectionGroups.pageStrings.pastMeetingSr')}
+                        </span>
+                      )}
                     </div>
                   )}
                   {group.meeting_location && (
                     <div className="flex items-center gap-2">
-                      <MapPin className="w-3.5 h-3.5 text-lsc-dark/70 dark:text-lsc-cream/50" />
+                      <MapPin className="w-3.5 h-3.5 text-lsc-dark/85 dark:text-lsc-cream/85" aria-hidden="true" />
                       {group.meeting_location}
                     </div>
                   )}
                   <div className="flex items-center gap-2">
-                    <Users className="w-3.5 h-3.5 text-lsc-dark/70 dark:text-lsc-cream/50" />
+                    <Users className="w-3.5 h-3.5 text-lsc-dark/85 dark:text-lsc-cream/85" aria-hidden="true" />
                     {group.current_members}/{group.max_members} {t('members')}
                   </div>
                   {group.facilitator_name && (
                     <div className="flex items-center gap-2">
-                      <UsersRound className="w-3.5 h-3.5 text-lsc-dark/70 dark:text-lsc-cream/50" />
+                      <UsersRound className="w-3.5 h-3.5 text-lsc-dark/85 dark:text-lsc-cream/85" aria-hidden="true" />
                       {t('Facilitator')}: {group.facilitator_name}
                     </div>
                   )}
@@ -224,13 +451,13 @@ export default function ParentConnectionGroupsPage() {
                     {group.topics.slice(0, 4).map((topic, i) => (
                       <span
                         key={i}
-                        className="inline-flex items-center px-1.5 py-0.5 rounded text-xs bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70"
+                        className="inline-flex items-center px-1.5 py-0.5 rounded text-xs bg-lsc-cream dark:bg-earth-700 text-lsc-dark/85 dark:text-lsc-cream/85"
                       >
                         {topic}
                       </span>
                     ))}
                     {group.topics.length > 4 && (
-                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">
+                      <span className="text-xs text-lsc-dark/85 dark:text-lsc-cream/85">
                         +{group.topics.length - 4} {t('more')}
                       </span>
                     )}
@@ -240,39 +467,51 @@ export default function ParentConnectionGroupsPage() {
                 <div className="mt-4 pt-3 border-t border-lsc-border dark:border-earth-700 flex gap-2">
                   {hasAvailability ? (
                     <button
+                      type="button"
                       onClick={() => joinMutation.mutate(group.id)}
                       disabled={joinMutation.isPending}
-                      className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 text-sm bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors disabled:opacity-50"
+                      data-testid="conngroups-join"
+                      className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-2 text-sm bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors disabled:opacity-50 ${FOCUS_RING}`}
                     >
                       {joinMutation.isPending ? (
-                        <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                        <Loader2
+                          className="w-4 h-4 motion-safe:animate-spin"
+                          role="status"
+                          aria-label={t('parentOnboarding.connectionGroups.pageStrings.loadingLabel')}
+                        />
                       ) : (
-                        <UserPlus className="w-4 h-4" />
+                        <UserPlus className="w-4 h-4" aria-hidden="true" />
                       )}
                       {t('Join Group')}
                     </button>
                   ) : (
-                    <p className="flex-1 text-center text-xs text-lsc-dark/70 dark:text-lsc-cream/50 py-2">
+                    <p className="flex-1 text-center text-xs text-lsc-dark/85 dark:text-lsc-cream/85 py-2">
                       {t('Group is full')}
                     </p>
                   )}
                   <button
+                    type="button"
                     onClick={() => leaveMutation.mutate(group.id)}
                     disabled={leaveMutation.isPending}
-                    className="flex items-center justify-center gap-1.5 px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/60 rounded-lg hover:bg-status-danger-50 hover:text-status-danger-600 hover:border-status-danger-200 dark:hover:bg-status-danger-900/20 dark:hover:text-status-danger-400 dark:hover:border-status-danger-800 transition-colors disabled:opacity-50"
+                    data-testid="conngroups-leave"
+                    className={`flex items-center justify-center gap-1.5 px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 text-lsc-dark/85 dark:text-lsc-cream/85 rounded-lg hover:bg-status-danger-50 hover:text-status-danger-600 hover:border-status-danger-200 dark:hover:bg-status-danger-900/20 dark:hover:text-status-danger-400 dark:hover:border-status-danger-800 transition-colors disabled:opacity-50 ${FOCUS_RING}`}
                   >
                     {leaveMutation.isPending ? (
-                      <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                      <Loader2
+                        className="w-4 h-4 motion-safe:animate-spin"
+                        role="status"
+                        aria-label={t('parentOnboarding.connectionGroups.pageStrings.loadingLabel')}
+                      />
                     ) : (
-                      <LogOut className="w-4 h-4" />
+                      <LogOut className="w-4 h-4" aria-hidden="true" />
                     )}
                     {t('Leave')}
                   </button>
                 </div>
-              </div>
+              </li>
             )
           })}
-        </div>
+        </ul>
       )}
     </div>
     </AdminShell>
