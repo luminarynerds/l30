@@ -86,7 +86,12 @@ class Course(Base, TimestampMixin):
     # is_published stays alongside for one release; compat shim derives
     # is_published from lifecycle_stage in a later PR.
     lifecycle_stage = Column(
-        SQLEnum(CourseLifecycleStage, name="course_lifecycle_stage", native_enum=False),
+        SQLEnum(
+            CourseLifecycleStage,
+            name="course_lifecycle_stage",
+            native_enum=False,
+            values_callable=lambda x: [e.value for e in x],
+        ),
         nullable=False,
         server_default="draft",
         index=True,
@@ -179,11 +184,21 @@ class CourseStageTransition(Base):
         index=True,
     )
     from_stage = Column(
-        SQLEnum(CourseLifecycleStage, name="course_lifecycle_stage", native_enum=False),
+        SQLEnum(
+            CourseLifecycleStage,
+            name="course_lifecycle_stage",
+            native_enum=False,
+            values_callable=lambda x: [e.value for e in x],
+        ),
         nullable=True,
     )
     to_stage = Column(
-        SQLEnum(CourseLifecycleStage, name="course_lifecycle_stage", native_enum=False),
+        SQLEnum(
+            CourseLifecycleStage,
+            name="course_lifecycle_stage",
+            native_enum=False,
+            values_callable=lambda x: [e.value for e in x],
+        ),
         nullable=False,
     )
     actor_id = Column(

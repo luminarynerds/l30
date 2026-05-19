@@ -261,10 +261,17 @@ async def test_publish_blocked_when_course_empty(test_db):
 
 
 @pytest.mark.asyncio
-async def test_archive_does_not_modify_is_published(test_db):
-    """Archive is a stage transition only — is_published is the legacy
-    flag and must be left alone in this PR. The compat shim that derives
-    is_published from lifecycle_stage ships in PR-C4."""
+async def test_archive_mirrors_is_published_via_compat_shim(test_db):
+    """PR-C2 added the compat shim that derives ``is_published`` from
+    ``lifecycle_stage`` inside ``transition_course_stage``. Archiving a
+    course now clears ``is_published`` (formerly: untouched).
+
+    Why the change in PR-C2 instead of PR-C4 as originally planned:
+    the FE switched to ``lifecycle_stage`` reads in PR-C3, but patron
+    ``GET /learning/courses`` still filters on ``is_published``. Without
+    the shim, archived courses would stay visible to patrons. The
+    is_published column will drop in PR-C4 once the patron filter
+    migrates too."""
     actor = await _make_admin(test_db, email="archiver@example.com")
     course = await _make_course(
         test_db,
@@ -284,8 +291,8 @@ async def test_archive_does_not_modify_is_published(test_db):
     await test_db.refresh(course)
 
     assert course.lifecycle_stage == CourseLifecycleStage.ARCHIVED
-    # CRITICAL: is_published is unchanged.
-    assert course.is_published is True
+    # Compat shim: archiving (any non-published target) clears the flag.
+    assert course.is_published is False
 
 
 @pytest.mark.asyncio
