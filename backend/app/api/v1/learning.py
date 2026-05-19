@@ -37,7 +37,7 @@ from ...models.user import User, UserRole
 from ...schemas.learning import (
     AssignCourseRequest,
     CourseBrief,
-    CourseCreate, CourseListItem, CoursePublishToggleRequest, CourseResponse, CourseUpdate,
+    CourseCreate, CourseListItem, CourseListItemAdmin, CoursePublishToggleRequest, CourseResponse, CourseUpdate,
     CourseWithModules, EnrolledCourse, EnrollmentResponse,
     ExternalResourceResponse, ExternalResourceCreate, ExternalResourceUpdate,
     ExternalResourceEnrollmentResponse, ExternalResourceEnrollmentWithResource,
@@ -484,12 +484,22 @@ async def restore_course(
     return {"id": course.id, "title": course.title, "message": "Course restored"}
 
 
-@router.get("/admin/courses", response_model=List[CourseListItem])
+@router.get("/admin/courses", response_model=List[CourseListItemAdmin])
 async def list_all_courses_admin(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff),
 ):
-    """List all courses including unpublished (staff/admin only)."""
+    """List all courses including unpublished (staff/admin only).
+
+    Joins per-course aggregates (module + lesson counts, enrollment count,
+    completion count, in-progress count, last-activity timestamp) in a
+    single SQL round-trip so the staff training admin surface can render
+    "X enrolled, Y% complete" inline and the delete confirm can warn
+    "Deleting will affect N enrolled patrons" without N+1.
+
+    Aggregates are intentionally admin-only — patron-facing /courses returns
+    plain CourseListItem so we don't leak enrollment counts to learners.
+    """
     # Subquery for module counts per course
     module_counts = (
         select(Module.course_id, func.count(Module.id).label("module_count"))
@@ -505,15 +515,96 @@ async def list_all_courses_admin(
         .subquery()
     )
 
-    # Main query with counts joined
+    # Enrollment aggregate: total + completed counts in one pass.
+    # completion_count uses Enrollment.completed_at IS NOT NULL — same
+    # signal `get_user_completed_courses` (learning_paths.py:135) uses.
+    enrollment_counts = (
+        select(
+            Enrollment.course_id.label("course_id"),
+            func.count(Enrollment.id).label("enrollment_count"),
+            func.count(Enrollment.completed_at).label("completion_count"),
+        )
+        .group_by(Enrollment.course_id)
+        .subquery()
+    )
+
+    # Per-course lesson_progress aggregate: which (enrollee, course) pairs
+    # have ANY progress row, and what's the latest activity timestamp.
+    # We join progress -> lesson -> module to attribute progress to a course.
+    # last_activity_at uses COALESCE(completed_at, started_at) — when a
+    # lesson is completed, completed_at >= started_at and is the activity
+    # event we care about; otherwise the start is the only real signal.
+    # lesson_progress has no updated_at column, and adding one would be a
+    # schema migration (out of scope per task). COALESCE is portable across
+    # PostgreSQL and SQLite; GREATEST() is not (SQLite lacks it).
+    progress_per_course = (
+        select(
+            Module.course_id.label("course_id"),
+            LessonProgress.user_id.label("user_id"),
+            func.max(
+                func.coalesce(
+                    LessonProgress.completed_at, LessonProgress.started_at
+                )
+            ).label("last_activity_at"),
+        )
+        .join(Lesson, Lesson.id == LessonProgress.lesson_id)
+        .join(Module, Module.id == Lesson.module_id)
+        .group_by(Module.course_id, LessonProgress.user_id)
+        .subquery()
+    )
+
+    # in_progress_count = enrolled AND not completed AND has at least one
+    # lesson_progress row for some lesson in the course. The join on
+    # (course_id, user_id) plus the NULL filter implements that intersection
+    # in a single grouped row per course.
+    in_progress_counts = (
+        select(
+            Enrollment.course_id.label("course_id"),
+            func.count(func.distinct(Enrollment.user_id)).label("in_progress_count"),
+        )
+        .join(
+            progress_per_course,
+            (progress_per_course.c.course_id == Enrollment.course_id)
+            & (progress_per_course.c.user_id == Enrollment.user_id),
+        )
+        .where(Enrollment.completed_at.is_(None))
+        .group_by(Enrollment.course_id)
+        .subquery()
+    )
+
+    # last_activity_at for the course is the MAX across ALL progress rows
+    # (not just in-progress enrollees), so completion events still bump it.
+    activity_counts = (
+        select(
+            progress_per_course.c.course_id.label("course_id"),
+            func.max(progress_per_course.c.last_activity_at).label("last_activity_at"),
+        )
+        .group_by(progress_per_course.c.course_id)
+        .subquery()
+    )
+
+    # Main query with all aggregates left-joined.
     query = (
         select(
             Course,
             func.coalesce(module_counts.c.module_count, 0).label("module_count"),
             func.coalesce(lesson_counts.c.lesson_count, 0).label("lesson_count"),
+            func.coalesce(enrollment_counts.c.enrollment_count, 0).label(
+                "enrollment_count"
+            ),
+            func.coalesce(enrollment_counts.c.completion_count, 0).label(
+                "completion_count"
+            ),
+            func.coalesce(in_progress_counts.c.in_progress_count, 0).label(
+                "in_progress_count"
+            ),
+            activity_counts.c.last_activity_at.label("last_activity_at"),
         )
         .outerjoin(module_counts, Course.id == module_counts.c.course_id)
         .outerjoin(lesson_counts, Course.id == lesson_counts.c.course_id)
+        .outerjoin(enrollment_counts, Course.id == enrollment_counts.c.course_id)
+        .outerjoin(in_progress_counts, Course.id == in_progress_counts.c.course_id)
+        .outerjoin(activity_counts, Course.id == activity_counts.c.course_id)
         .where(Course.deleted_at.is_(None))
     )
 
@@ -523,13 +614,14 @@ async def list_all_courses_admin(
     course_list = []
     for row in rows:
         course = row[0]
-        module_count = row[1]
-        lesson_count = row[2]
-
-        course_data = CourseListItem(
+        course_data = CourseListItemAdmin(
             **{c.name: getattr(course, c.name) for c in course.__table__.columns},
-            module_count=module_count,
-            lesson_count=lesson_count,
+            module_count=row[1],
+            lesson_count=row[2],
+            enrollment_count=row[3],
+            completion_count=row[4],
+            in_progress_count=row[5],
+            last_activity_at=row[6],
         )
         course_list.append(course_data)
 
