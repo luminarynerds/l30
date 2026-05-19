@@ -71,7 +71,7 @@ export default function TwoFactorVerifyPage(): React.ReactElement {
     setError('')
 
     try {
-      const response = await verify2FARecovery(pendingToken, recoveryCode)
+      const response = await verify2FARecovery(pendingToken, recoveryCode, turnstileToken || undefined)
       await completeLogin(response.access_token)
       navigate(from, { replace: true })
     } catch (err: unknown) {
@@ -99,6 +99,8 @@ export default function TwoFactorVerifyPage(): React.ReactElement {
         </div>
 
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-8">
+          <TurnstileWidget onVerify={setTurnstileToken} />
+
           {!showRecovery ? (
             <form onSubmit={handleVerify} className="space-y-6">
               <div>
@@ -137,8 +139,6 @@ export default function TwoFactorVerifyPage(): React.ReactElement {
                   <p className="text-sm text-status-danger-800 dark:text-status-danger-200">{error}</p>
                 </div>
               )}
-
-              <TurnstileWidget onVerify={setTurnstileToken} />
 
               <button
                 type="submit"
@@ -190,7 +190,7 @@ export default function TwoFactorVerifyPage(): React.ReactElement {
 
               <button
                 type="submit"
-                disabled={loading || !recoveryCode.trim()}
+                disabled={loading || !recoveryCode.trim() || !turnstileToken}
                 className="w-full py-3 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-border text-white font-medium rounded-lg transition-colors flex items-center justify-center gap-2"
               >
                 {loading ? (

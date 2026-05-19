@@ -48,6 +48,7 @@ class TwoFactorRecoveryRequest(StrictInputSchema):
     """Request to use a recovery code during login."""
     pending_token: str
     recovery_code: str = Field(..., min_length=4, max_length=12)
+    turnstile_token: str | None = None
 
 
 class TwoFactorLoginResponse(BaseModel):
