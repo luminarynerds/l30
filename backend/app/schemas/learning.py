@@ -216,6 +216,23 @@ class CoursePublishToggleRequest(BaseModel):
     is_published: bool
 
 
+class CourseCloneRequest(BaseModel):
+    """Request body for POST /learning/admin/courses/{id}/clone.
+
+    `new_title` becomes the title of the cloned draft. We enforce the 3-200
+    length here so the endpoint can rely on Pydantic to 422 short/long titles
+    before any DB work happens. Duplicate-title (against existing,
+    non-soft-deleted courses) is checked server-side in the endpoint.
+
+    `include_unpublished_lessons` is reserved for future use: the current
+    `Lesson` model has no `is_published` field, so when False is sent we
+    still copy every lesson and document the no-op behavior in the endpoint.
+    """
+
+    new_title: str = Field(..., min_length=3, max_length=200)
+    include_unpublished_lessons: bool = True
+
+
 # ──────────────────────────────────────────────────────────────────────────────
 # Course ↔ Skill (Wave 5)
 # ──────────────────────────────────────────────────────────────────────────────
