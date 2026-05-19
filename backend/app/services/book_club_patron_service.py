@@ -55,7 +55,7 @@ class BookClubPatronService:
                     BookClub.status == BookClubStatus.active,
                 )
             )
-            .options(joinedload(BookClub.members), joinedload(BookClub.meetings))
+            .options(joinedload(BookClub.members), joinedload(BookClub.meetings).joinedload(BookClubMeeting.catalog_item))
         )
 
         if search:
@@ -101,21 +101,53 @@ class BookClubPatronService:
 
             # Find next upcoming meeting
             now = datetime.now(timezone.utc)
+            all_meetings = [m for m in (club.meetings or []) if m.meeting_date]
             upcoming = [
-                m for m in (club.meetings or [])
-                if m.meeting_date and m.meeting_date > now
+                m for m in all_meetings
+                if m.meeting_date > now
                 and m.status in (DiscussionStatus.planned, DiscussionStatus.in_progress)
             ]
             upcoming.sort(key=lambda m: m.meeting_date)
             next_meeting = upcoming[0] if upcoming else None
 
+            # Pick the meeting whose catalog_item represents the "currently reading" book:
+            # prefer the next upcoming meeting with a linked catalog_item; otherwise fall back
+            # to the most recent past meeting with a linked catalog_item. catalog_item is
+            # eager-loaded via joinedload above to avoid MissingGreenlet on async access.
+            current_book_meeting = None
+            for m in upcoming:
+                if m.catalog_item is not None:
+                    current_book_meeting = m
+                    break
+            if current_book_meeting is None:
+                past_with_book = [
+                    m for m in all_meetings
+                    if m.meeting_date <= now and m.catalog_item is not None
+                ]
+                past_with_book.sort(key=lambda m: m.meeting_date, reverse=True)
+                current_book_meeting = past_with_book[0] if past_with_book else None
+
+            current_book_title = (
+                current_book_meeting.catalog_item.title
+                if current_book_meeting and current_book_meeting.catalog_item
+                else None
+            )
+            current_book_author = (
+                current_book_meeting.catalog_item.author
+                if current_book_meeting and current_book_meeting.catalog_item
+                else None
+            )
+
             items.append(BookClubListItem(
                 id=club.id,
                 name=club.name,
                 description=club.description,
+                genre=club.genre,
                 meeting_frequency=club.meeting_frequency,
                 member_count=member_count,
                 max_members=club.max_members,
+                current_book_title=current_book_title,
+                current_book_author=current_book_author,
                 is_member=is_member,
                 next_meeting_date=next_meeting.meeting_date if next_meeting else None,
             ))

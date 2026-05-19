@@ -197,10 +197,16 @@ export default function BookClubsPage(): React.ReactElement {
               ? nextMeeting.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })
               : null
             const memberSummary = `${club.member_count}${club.max_members ? ` of ${club.max_members}` : ''} members`
+            const currentlyReading = club.current_book_title
+              ? (club.current_book_author
+                  ? `${club.current_book_title} by ${club.current_book_author}`
+                  : club.current_book_title)
+              : null
             const labelParts = [
               club.name,
               memberSummary,
               club.meeting_frequency ? `meets ${club.meeting_frequency}` : null,
+              currentlyReading ? `currently reading ${currentlyReading}` : null,
               nextMeetingFriendly ? `next meeting ${nextMeetingFriendly}` : null,
             ].filter(Boolean) as string[]
             return (
@@ -230,12 +236,23 @@ export default function BookClubsPage(): React.ReactElement {
                     </span>
                   )}
                 </div>
-                {nextMeetingFriendly && (
-                  <div className="mt-3 pt-3 border-t border-lsc-border/60 dark:border-earth-700/60">
-                    <span className="inline-flex items-center gap-1.5 text-xs text-lsc-rose font-medium">
-                      <BookOpen className="w-3.5 h-3.5" />
-                      Next: {nextMeetingFriendly}
-                    </span>
+                {(currentlyReading || nextMeetingFriendly) && (
+                  <div className="mt-3 pt-3 border-t border-lsc-border/60 dark:border-earth-700/60 space-y-1.5">
+                    {currentlyReading && (
+                      <div className="flex items-start gap-1.5 text-xs text-lsc-dark/80 dark:text-lsc-cream/80">
+                        <BookOpen className="w-3.5 h-3.5 mt-0.5 shrink-0" aria-hidden="true" />
+                        <span className="truncate" title={currentlyReading}>
+                          Currently reading: <em>{club.current_book_title}</em>
+                          {club.current_book_author ? ` by ${club.current_book_author}` : ""}
+                        </span>
+                      </div>
+                    )}
+                    {nextMeetingFriendly && (
+                      <div className="flex items-center gap-1.5 text-xs text-lsc-rose font-medium">
+                        <Calendar className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        <span>Next: {nextMeetingFriendly}</span>
+                      </div>
+                    )}
                   </div>
                 )}
               </Link>
