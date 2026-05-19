@@ -6,6 +6,8 @@ from typing import Optional
 
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 
 class CommunityResourceLinkBase(BaseModel):
     category: str = Field(..., max_length=50)
@@ -20,11 +22,11 @@ class CommunityResourceLinkBase(BaseModel):
     source: str = Field("manual", max_length=20)
 
 
-class CommunityResourceLinkCreate(CommunityResourceLinkBase):
+class CommunityResourceLinkCreate(StrictInputSchema, CommunityResourceLinkBase):
     pass
 
 
-class CommunityResourceLinkUpdate(BaseModel):
+class CommunityResourceLinkUpdate(StrictInputSchema):
     category: Optional[str] = Field(None, max_length=50)
     category_label: Optional[str] = Field(None, max_length=100)
     page_contexts: Optional[list[str]] = None

@@ -6,6 +6,8 @@ from typing import Optional
 
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 
 class HomepageQuotePublic(BaseModel):
     """Patron-facing view: minimal, no admin-only fields."""
@@ -32,7 +34,7 @@ class HomepageQuoteAdmin(BaseModel):
         from_attributes = True
 
 
-class HomepageQuoteCreate(BaseModel):
+class HomepageQuoteCreate(StrictInputSchema):
     locale: str = Field(..., min_length=2, max_length=8)
     quote_text: str = Field(..., min_length=1)
     attribution: Optional[str] = Field(default=None, max_length=255)
@@ -40,7 +42,7 @@ class HomepageQuoteCreate(BaseModel):
     display_order: int = 0
 
 
-class HomepageQuoteUpdate(BaseModel):
+class HomepageQuoteUpdate(StrictInputSchema):
     locale: Optional[str] = Field(default=None, min_length=2, max_length=8)
     quote_text: Optional[str] = Field(default=None, min_length=1)
     attribution: Optional[str] = Field(default=None, max_length=255)

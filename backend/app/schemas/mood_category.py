@@ -7,6 +7,8 @@ from typing import List, Optional
 
 from pydantic import BaseModel, Field, field_validator
 
+from app.schemas._base import StrictInputSchema
+
 
 # Per-item mood tags this bucket can aggregate. Same set used by the
 # frontend getMoodTags / patron-facing mood pill rendering. Kept in code
@@ -83,11 +85,11 @@ class MoodCategoryBase(BaseModel):
         return out
 
 
-class MoodCategoryCreate(MoodCategoryBase):
+class MoodCategoryCreate(StrictInputSchema, MoodCategoryBase):
     pass
 
 
-class MoodCategoryUpdate(BaseModel):
+class MoodCategoryUpdate(StrictInputSchema):
     label: Optional[str] = Field(None, min_length=1, max_length=120)
     slug: Optional[str] = Field(None, min_length=1, max_length=60)
     icon: Optional[str] = Field(None, min_length=1, max_length=60)

@@ -7,6 +7,8 @@ from typing import Any, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.schemas._base import StrictInputSchema
+
 from ..models.bibframe import AuthoritySource
 from ..models.local_authority import LocalAuthorityStatus, LocalAuthorityType
 
@@ -39,11 +41,11 @@ class LocalAuthorityBase(BaseModel):
     library_system_id: Optional[int] = None
 
 
-class LocalAuthorityCreate(LocalAuthorityBase):
+class LocalAuthorityCreate(StrictInputSchema, LocalAuthorityBase):
     pass
 
 
-class LocalAuthorityUpdate(BaseModel):
+class LocalAuthorityUpdate(StrictInputSchema):
     authority_type: Optional[LocalAuthorityType] = None
     label: Optional[str] = Field(None, min_length=1, max_length=500)
     status: Optional[LocalAuthorityStatus] = None
@@ -71,7 +73,7 @@ class LocalAuthorityListResponse(BaseModel):
     items: list[LocalAuthorityResponse]
 
 
-class LocalAuthorityLinkRequest(BaseModel):
+class LocalAuthorityLinkRequest(StrictInputSchema):
     """Attach a LocalAuthority to a BIBFRAME entity via AuthorityLink."""
     work_id: Optional[int] = None
     instance_id: Optional[int] = None

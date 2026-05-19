@@ -6,10 +6,12 @@ from typing import Optional
 
 from pydantic import BaseModel, EmailStr
 
+from app.schemas._base import StrictInputSchema
+
 
 # ---- Takedown Notice ----
 
-class DmcaNoticeCreate(BaseModel):
+class DmcaNoticeCreate(StrictInputSchema):
     ebook_id: int
     complainant_name: str
     complainant_email: str
@@ -37,14 +39,14 @@ class DmcaNoticeResponse(BaseModel):
     model_config = {"from_attributes": True}
 
 
-class DmcaReviewRequest(BaseModel):
+class DmcaReviewRequest(StrictInputSchema):
     decision: str  # "approved" or "rejected"
     notes: Optional[str] = None
 
 
 # ---- Counter-Notice ----
 
-class DmcaCounterNoticeCreate(BaseModel):
+class DmcaCounterNoticeCreate(StrictInputSchema):
     notice_id: int
     statement: str
     consent_to_jurisdiction: bool

@@ -6,6 +6,8 @@ from datetime import datetime
 
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 from ..models.gutenberg import GutenbergFormat
 
 
@@ -108,7 +110,7 @@ class GutenbergSearchResponse(BaseModel):
 # ============================================================================
 
 
-class GutenbergDownloadCreate(BaseModel):
+class GutenbergDownloadCreate(StrictInputSchema):
     """Schema for recording a download."""
     book_id: int
     format: GutenbergFormat
@@ -132,13 +134,13 @@ class GutenbergDownloadResponse(BaseModel):
 # ============================================================================
 
 
-class GutenbergFavoriteCreate(BaseModel):
+class GutenbergFavoriteCreate(StrictInputSchema):
     """Schema for creating a favorite."""
     book_id: int
     notes: str | None = None
 
 
-class GutenbergFavoriteUpdate(BaseModel):
+class GutenbergFavoriteUpdate(StrictInputSchema):
     """Schema for updating a favorite."""
     notes: str | None = None
 

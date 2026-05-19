@@ -5,10 +5,12 @@ from typing import Optional
 
 from pydantic import BaseModel
 
+from app.schemas._base import StrictInputSchema
+
 from ..models.lifecycle import LifecycleEventType
 
 
-class LifecycleEventCreate(BaseModel):
+class LifecycleEventCreate(StrictInputSchema):
     """Schema for creating a lifecycle event"""
 
     item_copy_id: int

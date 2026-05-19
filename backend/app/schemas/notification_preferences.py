@@ -1,6 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from pydantic import BaseModel
+
+from app.schemas._base import StrictInputSchema
 from typing import List, Optional
 from datetime import time
 
@@ -19,7 +21,7 @@ class NotificationPreferencesResponse(BaseModel):
     preferences: List[NotificationChannelPreference] = []
 
 
-class UpdateNotificationPreferencesRequest(BaseModel):
+class UpdateNotificationPreferencesRequest(StrictInputSchema):
     preferences: List[NotificationChannelPreference]
 
 

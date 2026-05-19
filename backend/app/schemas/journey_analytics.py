@@ -11,6 +11,8 @@ from datetime import datetime
 from typing import Optional, List, Dict, Any
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 
 # ============================================================================
 # JOURNEY STAGE & FUNNEL SCHEMAS
@@ -177,7 +179,7 @@ class JourneyMetricsResponse(BaseModel):
 # REAL-TIME UPDATES
 # ============================================================================
 
-class RealtimeUpdate(BaseModel):
+class RealtimeUpdate(StrictInputSchema):
     """Real-time metric update (sent via WebSocket)."""
     journey_type: str
     timestamp: datetime

@@ -7,10 +7,12 @@ from decimal import Decimal
 
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 
 # -- Serial Title -----------------------------------------------------------
 
-class SerialTitleCreate(BaseModel):
+class SerialTitleCreate(StrictInputSchema):
     title: str = Field(..., max_length=500)
     catalog_item_id: int | None = None
     issn_print: str | None = Field(None, max_length=9)
@@ -22,7 +24,7 @@ class SerialTitleCreate(BaseModel):
     notes: str | None = None
 
 
-class SerialTitleUpdate(BaseModel):
+class SerialTitleUpdate(StrictInputSchema):
     title: str | None = Field(None, max_length=500)
     issn_print: str | None = Field(None, max_length=9)
     issn_electronic: str | None = Field(None, max_length=9)
@@ -69,7 +71,7 @@ class SerialTitleListResponse(BaseModel):
 
 # -- Prediction Pattern -----------------------------------------------------
 
-class PredictionPatternCreate(BaseModel):
+class PredictionPatternCreate(StrictInputSchema):
     frequency: str
     pattern_details: dict = {}
     volume_scheme: str = "annual"
@@ -101,7 +103,7 @@ class PredictionPatternResponse(BaseModel):
 
 # -- Subscription -----------------------------------------------------------
 
-class SerialSubscriptionCreate(BaseModel):
+class SerialSubscriptionCreate(StrictInputSchema):
     serial_title_id: int
     vendor_id: int | None = None
     fund_id: int | None = None
@@ -114,7 +116,7 @@ class SerialSubscriptionCreate(BaseModel):
     notes: str | None = None
 
 
-class SerialSubscriptionUpdate(BaseModel):
+class SerialSubscriptionUpdate(StrictInputSchema):
     vendor_id: int | None = None
     fund_id: int | None = None
     branch_id: int | None = None
@@ -160,7 +162,7 @@ class SerialSubscriptionListResponse(BaseModel):
 
 # -- Issue ------------------------------------------------------------------
 
-class SerialIssueCheckinRequest(BaseModel):
+class SerialIssueCheckinRequest(StrictInputSchema):
     """Check in one or more issues."""
     issue_ids: list[int] = Field(..., min_length=1)
     received_date: date | None = None  # defaults to today
@@ -201,7 +203,7 @@ class SerialIssueListResponse(BaseModel):
 
 # -- Claim ------------------------------------------------------------------
 
-class SerialClaimCreate(BaseModel):
+class SerialClaimCreate(StrictInputSchema):
     claim_type: str = "not_received"
     claim_number: str | None = None
     notes: str | None = None

@@ -5,6 +5,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 
 DashboardFunction = Literal["front_desk", "board_ops", "board_president", "marketing", "kids_services", "page_shelver"]
 DashboardTone = Literal["calm", "standard", "full"]
@@ -18,7 +20,7 @@ class DashboardProfileResponse(BaseModel):
         from_attributes = True
 
 
-class DashboardProfileUpdate(BaseModel):
+class DashboardProfileUpdate(StrictInputSchema):
     dashboard_functions: list[DashboardFunction] = Field(
         ..., min_length=1, max_length=10, description="At least one function required"
     )

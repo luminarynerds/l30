@@ -12,6 +12,8 @@ from typing import Any, Optional
 
 from pydantic import BaseModel, Field, field_validator
 
+from app.schemas._base import StrictInputSchema
+
 from ..models.law_enforcement_request import (
     AuditActionType,
     ChecklistItemType,
@@ -26,7 +28,7 @@ from ..models.law_enforcement_request import (
 # =============================================================================
 
 
-class LawEnforcementRequestBase(BaseModel):
+class LawEnforcementRequestBase(StrictInputSchema):
     """Base schema for law enforcement request data."""
     requesting_agency: str = Field(..., min_length=1, max_length=255)
     agency_contact_name: Optional[str] = Field(None, max_length=200)
@@ -66,7 +68,7 @@ class LawEnforcementRequestCreate(LawEnforcementRequestBase):
         return v
 
 
-class LawEnforcementRequestUpdate(BaseModel):
+class LawEnforcementRequestUpdate(StrictInputSchema):
     """Schema for updating a law enforcement request."""
     requesting_agency: Optional[str] = Field(None, min_length=1, max_length=255)
     agency_contact_name: Optional[str] = Field(None, max_length=200)
@@ -95,7 +97,7 @@ class LawEnforcementRequestUpdate(BaseModel):
 # =============================================================================
 
 
-class LegalReviewUpdate(BaseModel):
+class LegalReviewUpdate(StrictInputSchema):
     """Schema for updating the legal review status."""
     legal_review_status: LegalReviewStatus
     legal_review_notes: Optional[str] = None
@@ -117,7 +119,7 @@ class LegalReviewResponse(BaseModel):
 # =============================================================================
 
 
-class WorkflowStatusUpdate(BaseModel):
+class WorkflowStatusUpdate(StrictInputSchema):
     """Schema for updating workflow status."""
     workflow_status: WorkflowStatus
     notes: Optional[str] = None
@@ -136,7 +138,7 @@ class WorkflowStatusResponse(BaseModel):
 # =============================================================================
 
 
-class ChecklistItemUpdate(BaseModel):
+class ChecklistItemUpdate(StrictInputSchema):
     """Schema for updating a checklist item."""
     is_completed: Optional[bool] = None
     is_applicable: Optional[bool] = None
@@ -195,7 +197,7 @@ class AuditLogResponse(BaseModel):
     model_config = {"from_attributes": True}
 
 
-class AddNoteRequest(BaseModel):
+class AddNoteRequest(StrictInputSchema):
     """Schema for adding a note to a request."""
     note: str = Field(..., min_length=1)
 
@@ -327,7 +329,7 @@ class LawEnforcementRequestResponse(BaseModel):
     model_config = {"from_attributes": True}
 
 
-class LawEnforcementRequestListItem(BaseModel):
+class LawEnforcementRequestListItem(StrictInputSchema):
     """Simplified schema for list views."""
     id: int
     tracking_number: str
@@ -347,7 +349,7 @@ class LawEnforcementRequestListItem(BaseModel):
 # =============================================================================
 
 
-class TransparencyReportRequest(BaseModel):
+class TransparencyReportRequest(StrictInputSchema):
     """Schema for requesting a transparency report."""
     year: int = Field(..., ge=2000, le=2100)
     include_details: bool = False  # Whether to include request-level details
@@ -401,7 +403,7 @@ class TransparencyReport(BaseModel):
 # =============================================================================
 
 
-class PatronDataExportRequest(BaseModel):
+class PatronDataExportRequest(StrictInputSchema):
     """Schema for requesting patron data export for law enforcement."""
     request_id: int  # The law enforcement request this is for
     include_profile: bool = True

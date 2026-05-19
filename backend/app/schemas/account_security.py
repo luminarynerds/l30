@@ -7,6 +7,8 @@ from typing import Optional
 
 from pydantic import BaseModel, EmailStr, Field
 
+from app.schemas._base import StrictInputSchema
+
 
 # --- 2FA ---
 
@@ -17,7 +19,7 @@ class TwoFactorSetupResponse(BaseModel):
     message: str = "Scan the QR code with your authenticator app, then confirm with a code."
 
 
-class TwoFactorConfirmRequest(BaseModel):
+class TwoFactorConfirmRequest(StrictInputSchema):
     """Request to confirm 2FA setup with first code."""
     code: str = Field(..., min_length=6, max_length=6, pattern=r"^\d{6}$")
 
@@ -28,20 +30,20 @@ class TwoFactorConfirmResponse(BaseModel):
     message: str = "Two-factor authentication is now active. Save your recovery codes."
 
 
-class TwoFactorDisableRequest(BaseModel):
+class TwoFactorDisableRequest(StrictInputSchema):
     """Request to disable 2FA -- requires password + TOTP code."""
     password: str
     code: str = Field(..., min_length=6, max_length=6, pattern=r"^\d{6}$")
 
 
-class TwoFactorVerifyRequest(BaseModel):
+class TwoFactorVerifyRequest(StrictInputSchema):
     """Request to verify 2FA during login."""
     pending_token: str
     code: str = Field(..., min_length=6, max_length=6, pattern=r"^\d{6}$")
     trust_device: bool = False
 
 
-class TwoFactorRecoveryRequest(BaseModel):
+class TwoFactorRecoveryRequest(StrictInputSchema):
     """Request to use a recovery code during login."""
     pending_token: str
     recovery_code: str = Field(..., min_length=4, max_length=12)
@@ -54,7 +56,7 @@ class TwoFactorLoginResponse(BaseModel):
     message: str = "Please enter your two-factor authentication code."
 
 
-class RecoveryCodesRegenerateRequest(BaseModel):
+class RecoveryCodesRegenerateRequest(StrictInputSchema):
     """Request to regenerate recovery codes."""
     password: str
     code: str = Field(..., min_length=6, max_length=6, pattern=r"^\d{6}$")
@@ -74,12 +76,12 @@ class RecoveryCodesCountResponse(BaseModel):
 
 # --- Recovery Email ---
 
-class RecoveryEmailRequest(BaseModel):
+class RecoveryEmailRequest(StrictInputSchema):
     """Request to set a recovery email."""
     email: EmailStr
 
 
-class RecoveryEmailVerifyRequest(BaseModel):
+class RecoveryEmailVerifyRequest(StrictInputSchema):
     """Request to verify recovery email token."""
     token: str
 

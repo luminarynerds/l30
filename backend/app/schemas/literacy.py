@@ -18,10 +18,12 @@ from typing import Optional, List, Dict
 from decimal import Decimal
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 
 # ==================== LEARNER SCHEMAS ====================
 
-class LearnerIntakeRequest(BaseModel):
+class LearnerIntakeRequest(StrictInputSchema):
     """Learner intake form request."""
     user_id: int
     program_id: int
@@ -77,7 +79,7 @@ class ProgressResponse(BaseModel):
 
 # ==================== ASSESSMENT SCHEMAS ====================
 
-class AssessmentRequest(BaseModel):
+class AssessmentRequest(StrictInputSchema):
     """Assessment recording request."""
     assessor_id: int
     assessment_type: str
@@ -106,7 +108,7 @@ class AssessmentResponse(BaseModel):
 
 # ==================== GOAL SCHEMAS ====================
 
-class GoalRequest(BaseModel):
+class GoalRequest(StrictInputSchema):
     """Goal creation request."""
     goal_type: str
     goal_statement: str
@@ -130,7 +132,7 @@ class GoalResponse(BaseModel):
         from_attributes = True
 
 
-class MilestoneRequest(BaseModel):
+class MilestoneRequest(StrictInputSchema):
     """Milestone creation request."""
     goal_id: int
     description: str
@@ -150,7 +152,7 @@ class MilestoneResponse(BaseModel):
 
 # ==================== TUTOR SCHEMAS ====================
 
-class TutorRegistrationRequest(BaseModel):
+class TutorRegistrationRequest(StrictInputSchema):
     """Tutor registration request."""
     user_id: int
     primary_focus: Optional[str] = None
@@ -183,7 +185,7 @@ class TutorResponse(BaseModel):
         from_attributes = True
 
 
-class QualificationRequest(BaseModel):
+class QualificationRequest(StrictInputSchema):
     """Qualification recording request."""
     tutor_id: int
     qualification_type: str
@@ -195,7 +197,7 @@ class QualificationRequest(BaseModel):
 
 # ==================== MATCHING SCHEMAS ====================
 
-class MatchRequest(BaseModel):
+class MatchRequest(StrictInputSchema):
     """Create tutor-learner match request."""
     learner_id: int
     tutor_id: int
@@ -219,7 +221,7 @@ class MatchResponse(BaseModel):
 
 # ==================== SESSION SCHEMAS ====================
 
-class SessionScheduleRequest(BaseModel):
+class SessionScheduleRequest(StrictInputSchema):
     """Schedule session request."""
     match_id: int
     scheduled_date: date
@@ -241,7 +243,7 @@ class SessionScheduleResponse(BaseModel):
     location: Optional[str]
 
 
-class SessionLogRequest(BaseModel):
+class SessionLogRequest(StrictInputSchema):
     """Log completed session request."""
     match_id: int
     learner_id: int
@@ -254,7 +256,7 @@ class SessionLogRequest(BaseModel):
     progress_observed: Optional[int] = None
 
 
-class SessionNotesRequest(BaseModel):
+class SessionNotesRequest(StrictInputSchema):
     """Session notes request."""
     topics_covered: Optional[str] = None
     activities_conducted: Optional[str] = None
@@ -265,7 +267,7 @@ class SessionNotesRequest(BaseModel):
 
 # ==================== RESOURCE SCHEMAS ====================
 
-class ResourceRequest(BaseModel):
+class ResourceRequest(StrictInputSchema):
     """Resource creation request."""
     title: str
     description: Optional[str] = None
@@ -308,7 +310,7 @@ class RecommendationResponse(BaseModel):
     is_digital: bool
 
 
-class CollectionRequest(BaseModel):
+class CollectionRequest(StrictInputSchema):
     """Create collection request."""
     name: str
     description: Optional[str] = None
@@ -329,7 +331,7 @@ class CollectionResponse(BaseModel):
 
 # ==================== PARTNERSHIP SCHEMAS ====================
 
-class PartnerOrganizationRequest(BaseModel):
+class PartnerOrganizationRequest(StrictInputSchema):
     """Register partner organization request."""
     organization_name: str
     organization_type: str
@@ -344,7 +346,7 @@ class PartnerOrganizationRequest(BaseModel):
     zip_code: Optional[str] = None
 
 
-class ReferralRequest(BaseModel):
+class ReferralRequest(StrictInputSchema):
     """Create learner referral request."""
     learner_id: int
     partner_id: int
@@ -364,7 +366,7 @@ class ReferralResponse(BaseModel):
 
 # ==================== OUTCOME SCHEMAS ====================
 
-class OutcomeRequest(BaseModel):
+class OutcomeRequest(StrictInputSchema):
     """Record learner outcome request."""
     learner_id: int
     outcome_type: str
@@ -403,7 +405,7 @@ class ImpactMetricsResponse(BaseModel):
 
 # ==================== CONFIDENTIALITY SCHEMAS ====================
 
-class ConsentRequest(BaseModel):
+class ConsentRequest(StrictInputSchema):
     """Record consent request."""
     learner_id: int
     consent_type: str

@@ -8,8 +8,10 @@ from typing import Optional, List, Dict
 
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
 
-class PrintJobCreateRequest(BaseModel):
+
+class PrintJobCreateRequest(StrictInputSchema):
     """Request to create/upload a print job."""
     job_name: str = Field(..., min_length=1, max_length=255)
     pages: int = Field(..., gt=0)
@@ -23,7 +25,7 @@ class PrintJobCreateRequest(BaseModel):
     device_type: Optional[str] = None
 
 
-class PrintJobUpdateRequest(BaseModel):
+class PrintJobUpdateRequest(StrictInputSchema):
     """Update print job settings before release."""
     copies: Optional[int] = Field(None, ge=1, le=100)
     color_mode: Optional[str] = Field(None, pattern="^(blackwhite|color)$")
@@ -94,7 +96,7 @@ class PrinterListResponse(BaseModel):
     total: int
 
 
-class PrintReleaseRequest(BaseModel):
+class PrintReleaseRequest(StrictInputSchema):
     """Release a job to printer."""
     payment_method: Optional[str] = Field(None, pattern="^(account_balance|credit_card|cash)$")
 

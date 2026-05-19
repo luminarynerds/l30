@@ -12,6 +12,8 @@ from typing import Any, Optional
 
 from pydantic import BaseModel, Field, HttpUrl, field_validator
 
+from app.schemas._base import StrictInputSchema
+
 from ..models.bibframe import (
     AuthoritySource,
     CarrierType,
@@ -48,7 +50,7 @@ class AuthorityLinkBase(BaseModel):
     confidence: Optional[float] = Field(None, ge=0.0, le=1.0, description="Confidence score for automatic matches")
 
 
-class AuthorityLinkCreate(AuthorityLinkBase):
+class AuthorityLinkCreate(StrictInputSchema, AuthorityLinkBase):
     """Schema for creating authority links."""
     work_id: Optional[int] = None
     instance_id: Optional[int] = None
@@ -91,7 +93,7 @@ class ContributorBase(BaseModel):
     biography: Optional[str] = None
 
 
-class ContributorCreate(ContributorBase, LinkedDataMixin):
+class ContributorCreate(StrictInputSchema, ContributorBase, LinkedDataMixin):
     """Schema for creating contributors."""
     viaf_id: Optional[str] = Field(None, max_length=50)
     lcnaf_id: Optional[str] = Field(None, max_length=50)
@@ -100,7 +102,7 @@ class ContributorCreate(ContributorBase, LinkedDataMixin):
     wikidata_id: Optional[str] = Field(None, max_length=20)
 
 
-class ContributorUpdate(BaseModel):
+class ContributorUpdate(StrictInputSchema):
     """Schema for updating contributors."""
     name: Optional[str] = Field(None, min_length=1, max_length=500)
     contributor_type: Optional[str] = Field(None, max_length=20)
@@ -163,7 +165,7 @@ class SubjectBase(BaseModel):
     scope_note: Optional[str] = None
 
 
-class SubjectCreate(SubjectBase, LinkedDataMixin):
+class SubjectCreate(StrictInputSchema, SubjectBase, LinkedDataMixin):
     """Schema for creating subjects."""
     source: Optional[AuthoritySource] = None
     source_id: Optional[str] = Field(None, max_length=100)
@@ -225,7 +227,7 @@ class WorkBase(BaseModel):
     notes: Optional[list[str]] = None
 
 
-class WorkCreate(WorkBase, LinkedDataMixin):
+class WorkCreate(StrictInputSchema, WorkBase, LinkedDataMixin):
     """Schema for creating Works."""
     title_sort: Optional[str] = Field(None, max_length=1000)
     source: Optional[str] = Field(None, max_length=100)
@@ -235,7 +237,7 @@ class WorkCreate(WorkBase, LinkedDataMixin):
     subject_ids: Optional[list[int]] = Field(None, description="IDs of subjects to link")
 
 
-class WorkUpdate(BaseModel):
+class WorkUpdate(StrictInputSchema):
     """Schema for updating Works."""
     title: Optional[str] = Field(None, min_length=1, max_length=1000)
     subtitle: Optional[str] = Field(None, max_length=500)
@@ -344,7 +346,7 @@ class InstanceBase(BaseModel):
         return v
 
 
-class InstanceCreate(InstanceBase, LinkedDataMixin):
+class InstanceCreate(StrictInputSchema, InstanceBase, LinkedDataMixin):
     """Schema for creating Instances."""
     work_id: int = Field(..., description="ID of the parent Work")
     source: Optional[str] = Field(None, max_length=100)
@@ -354,7 +356,7 @@ class InstanceCreate(InstanceBase, LinkedDataMixin):
     contributor_ids: Optional[list[int]] = Field(None, description="IDs of instance-specific contributors")
 
 
-class InstanceUpdate(BaseModel):
+class InstanceUpdate(StrictInputSchema):
     """Schema for updating Instances."""
     title: Optional[str] = Field(None, min_length=1, max_length=1000)
     subtitle: Optional[str] = Field(None, max_length=500)
@@ -434,13 +436,13 @@ class ItemBase(BaseModel):
     staff_note: Optional[str] = None
 
 
-class ItemCreate(ItemBase, LinkedDataMixin):
+class ItemCreate(StrictInputSchema, ItemBase, LinkedDataMixin):
     """Schema for creating Items."""
     instance_id: int = Field(..., description="ID of the parent Instance")
     item_copy_id: Optional[int] = None
 
 
-class ItemUpdate(BaseModel):
+class ItemUpdate(StrictInputSchema):
     """Schema for updating Items."""
     barcode: Optional[str] = Field(None, max_length=50)
     call_number: Optional[str] = Field(None, max_length=100)
@@ -568,7 +570,7 @@ class LinkedDataFormat(BaseModel):
     format: str = Field(..., description="Output format: jsonld, turtle, ntriples, rdfxml")
 
 
-class BibframeExportRequest(BaseModel):
+class BibframeExportRequest(StrictInputSchema):
     """Request to export BIBFRAME data in RDF format."""
     work_ids: Optional[list[int]] = None
     instance_ids: Optional[list[int]] = None
@@ -583,7 +585,7 @@ class BibframeExportRequest(BaseModel):
 # ============================================================================
 
 
-class MarcToBibframeRequest(BaseModel):
+class MarcToBibframeRequest(StrictInputSchema):
     """Request to convert MARC record to BIBFRAME."""
     marc_xml: Optional[str] = Field(None, description="MARC record in XML format")
     marc_json: Optional[dict[str, Any]] = Field(None, description="MARC record in JSON format")
@@ -601,7 +603,7 @@ class MarcToBibframeResponse(BaseModel):
     warnings: list[str] = Field(default_factory=list)
 
 
-class BibframeToMarcRequest(BaseModel):
+class BibframeToMarcRequest(StrictInputSchema):
     """Request to convert BIBFRAME to MARC."""
     work_id: Optional[int] = None
     instance_id: Optional[int] = None
@@ -613,7 +615,7 @@ class BibframeToMarcRequest(BaseModel):
 # ============================================================================
 
 
-class LocSearchRequest(BaseModel):
+class LocSearchRequest(StrictInputSchema):
     """Request to search Library of Congress BIBFRAME data."""
     query: str = Field(..., min_length=1, max_length=500)
     search_type: str = Field("keyword", description="Search type: keyword, title, author, subject, isbn, lccn")
@@ -637,7 +639,7 @@ class LocSearchResponse(BaseModel):
     query: str
 
 
-class LocImportRequest(BaseModel):
+class LocImportRequest(StrictInputSchema):
     """Request to import a record from Library of Congress."""
     uri: str = Field(..., description="URI of the LC BIBFRAME record to import")
     create_work: bool = Field(True, description="Create a Work record")

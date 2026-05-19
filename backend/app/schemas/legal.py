@@ -8,6 +8,8 @@ from typing import Optional
 
 from pydantic import BaseModel, Field, field_validator
 
+from app.schemas._base import StrictInputSchema
+
 from ..models.legal import (
     ClinicStatus, CourtType, DeadlineType, EmergencyResourceType,
     LegalFeedbackType, FormCompletionStatus, FormDifficulty, FormStatus,
@@ -35,12 +37,12 @@ class LegalTopicBase(BaseModel):
     related_resources: list[dict] = []
 
 
-class LegalTopicCreate(LegalTopicBase):
+class LegalTopicCreate(StrictInputSchema, LegalTopicBase):
     """Schema for creating a legal topic."""
     pass
 
 
-class LegalTopicUpdate(BaseModel):
+class LegalTopicUpdate(StrictInputSchema):
     """Schema for updating a legal topic."""
     name: Optional[str] = Field(None, min_length=1, max_length=200)
     slug: Optional[str] = Field(None, min_length=1, max_length=100, pattern=r"^[a-z0-9-]+$")
@@ -126,12 +128,12 @@ class LegalFormBase(BaseModel):
     field_help: dict = {}
 
 
-class LegalFormCreate(LegalFormBase):
+class LegalFormCreate(StrictInputSchema, LegalFormBase):
     """Schema for creating a legal form."""
     pass
 
 
-class LegalFormUpdate(BaseModel):
+class LegalFormUpdate(StrictInputSchema):
     """Schema for updating a legal form."""
     title: Optional[str] = Field(None, min_length=1, max_length=500)
     form_number: Optional[str] = Field(None, max_length=100)
@@ -214,7 +216,7 @@ class LegalFormListResponse(BaseModel):
     offset: int
 
 
-class LegalFormSearchRequest(BaseModel):
+class LegalFormSearchRequest(StrictInputSchema):
     """Request schema for form search."""
     query: Optional[str] = Field(None, max_length=500)
     topic_id: Optional[int] = None
@@ -230,7 +232,7 @@ class LegalFormSearchRequest(BaseModel):
 # Legal Form Packet Schemas
 # ============================================================================
 
-class LegalFormPacketItemCreate(BaseModel):
+class LegalFormPacketItemCreate(StrictInputSchema):
     """Schema for adding a form to a packet."""
     form_id: int
     order: int = 0
@@ -276,12 +278,12 @@ class LegalFormPacketBase(BaseModel):
     is_active: bool = True
 
 
-class LegalFormPacketCreate(LegalFormPacketBase):
+class LegalFormPacketCreate(StrictInputSchema, LegalFormPacketBase):
     """Schema for creating a form packet."""
     forms: list[LegalFormPacketItemCreate] = []
 
 
-class LegalFormPacketUpdate(BaseModel):
+class LegalFormPacketUpdate(StrictInputSchema):
     """Schema for updating a form packet."""
     name: Optional[str] = Field(None, min_length=1, max_length=300)
     slug: Optional[str] = Field(None, min_length=1, max_length=150, pattern=r"^[a-z0-9-]+$")
@@ -372,12 +374,12 @@ class LegalGuideBase(BaseModel):
     is_featured: bool = False
 
 
-class LegalGuideCreate(LegalGuideBase):
+class LegalGuideCreate(StrictInputSchema, LegalGuideBase):
     """Schema for creating a legal guide."""
     pass
 
 
-class LegalGuideUpdate(BaseModel):
+class LegalGuideUpdate(StrictInputSchema):
     """Schema for updating a legal guide."""
     title: Optional[str] = Field(None, min_length=1, max_length=300)
     slug: Optional[str] = Field(None, min_length=1, max_length=150, pattern=r"^[a-z0-9-]+$")
@@ -484,12 +486,12 @@ class LegalServiceProviderBase(BaseModel):
     is_active: bool = True
 
 
-class LegalServiceProviderCreate(LegalServiceProviderBase):
+class LegalServiceProviderCreate(StrictInputSchema, LegalServiceProviderBase):
     """Schema for creating a legal service provider."""
     pass
 
 
-class LegalServiceProviderUpdate(BaseModel):
+class LegalServiceProviderUpdate(StrictInputSchema):
     """Schema for updating a legal service provider."""
     name: Optional[str] = Field(None, min_length=1, max_length=300)
     slug: Optional[str] = Field(None, min_length=1, max_length=150, pattern=r"^[a-z0-9-]+$")
@@ -564,7 +566,7 @@ class LegalServiceProviderListResponse(BaseModel):
     offset: int
 
 
-class LegalServiceProviderSearchRequest(BaseModel):
+class LegalServiceProviderSearchRequest(StrictInputSchema):
     """Request schema for provider search."""
     query: Optional[str] = Field(None, max_length=500)
     provider_type: Optional[ProviderType] = None
@@ -611,12 +613,12 @@ class LegalClinicBase(BaseModel):
     public_notes: Optional[str] = None
 
 
-class LegalClinicCreate(LegalClinicBase):
+class LegalClinicCreate(StrictInputSchema, LegalClinicBase):
     """Schema for creating a legal clinic."""
     internal_notes: Optional[str] = None
 
 
-class LegalClinicUpdate(BaseModel):
+class LegalClinicUpdate(StrictInputSchema):
     """Schema for updating a legal clinic."""
     title: Optional[str] = Field(None, min_length=1, max_length=300)
     topic_id: Optional[int] = None
@@ -701,7 +703,7 @@ class LegalClinicListResponse(BaseModel):
 # Legal Clinic Registration Schemas
 # ============================================================================
 
-class LegalClinicRegistrationCreate(BaseModel):
+class LegalClinicRegistrationCreate(StrictInputSchema):
     """Schema for creating a clinic registration."""
     name: str = Field(..., min_length=1, max_length=200)
     email: Optional[str] = Field(None, max_length=255)
@@ -719,7 +721,7 @@ class LegalClinicRegistrationCreate(BaseModel):
         return v
 
 
-class LegalClinicRegistrationUpdate(BaseModel):
+class LegalClinicRegistrationUpdate(StrictInputSchema):
     """Schema for updating a clinic registration."""
     status: Optional[RegistrationStatus] = None
     accessibility_needs: Optional[str] = None
@@ -763,7 +765,7 @@ class LegalClinicRegistrationListResponse(BaseModel):
     offset: int
 
 
-class LegalClinicFeedbackCreate(BaseModel):
+class LegalClinicFeedbackCreate(StrictInputSchema):
     """Schema for submitting clinic feedback."""
     feedback_rating: int = Field(..., ge=1, le=5)
     feedback_comments: Optional[str] = None
@@ -818,12 +820,12 @@ class CourtLocationBase(BaseModel):
     is_active: bool = True
 
 
-class CourtLocationCreate(CourtLocationBase):
+class CourtLocationCreate(StrictInputSchema, CourtLocationBase):
     """Schema for creating a court location."""
     pass
 
 
-class CourtLocationUpdate(BaseModel):
+class CourtLocationUpdate(StrictInputSchema):
     """Schema for updating a court location."""
     name: Optional[str] = Field(None, min_length=1, max_length=300)
     code: Optional[str] = Field(None, max_length=50)
@@ -922,7 +924,7 @@ class FormFinderQuestionResponse(BaseModel):
         from_attributes = True
 
 
-class FormFinderAnswerSubmit(BaseModel):
+class FormFinderAnswerSubmit(StrictInputSchema):
     """Schema for submitting an answer in the wizard."""
     question_slug: str
     answer: str | list[str]
@@ -977,12 +979,12 @@ class LegalGlossaryTermBase(BaseModel):
     is_active: bool = True
 
 
-class LegalGlossaryTermCreate(LegalGlossaryTermBase):
+class LegalGlossaryTermCreate(StrictInputSchema, LegalGlossaryTermBase):
     """Schema for creating a glossary term."""
     pass
 
 
-class LegalGlossaryTermUpdate(BaseModel):
+class LegalGlossaryTermUpdate(StrictInputSchema):
     """Schema for updating a glossary term."""
     term: Optional[str] = Field(None, min_length=1, max_length=200)
     slug: Optional[str] = Field(None, min_length=1, max_length=200, pattern=r"^[a-z0-9-]+$")
@@ -1055,7 +1057,7 @@ class DeadlineRuleResponse(BaseModel):
         from_attributes = True
 
 
-class DeadlineCalculationRequest(BaseModel):
+class DeadlineCalculationRequest(StrictInputSchema):
     """Request schema for calculating a deadline."""
     rule_id: Optional[int] = None
     rule_slug: Optional[str] = None
@@ -1168,7 +1170,7 @@ class EmergencyResourceListResponse(BaseModel):
 # Fee Waiver Schemas
 # ============================================================================
 
-class FeeWaiverEligibilityCheckRequest(BaseModel):
+class FeeWaiverEligibilityCheckRequest(StrictInputSchema):
     """Request schema for checking fee waiver eligibility."""
     jurisdiction: str
     household_size: int = Field(..., ge=1, le=20)
@@ -1193,7 +1195,7 @@ class FeeWaiverEligibilityResponse(BaseModel):
 # Expungement Schemas
 # ============================================================================
 
-class ExpungementEligibilityCheckRequest(BaseModel):
+class ExpungementEligibilityCheckRequest(StrictInputSchema):
     """Request schema for checking expungement eligibility."""
     jurisdiction: str
     offense_category: str  # felony, misdemeanor, infraction
@@ -1219,7 +1221,7 @@ class ExpungementEligibilityResponse(BaseModel):
 # Content Feedback Schemas
 # ============================================================================
 
-class LegalContentFeedbackCreate(BaseModel):
+class LegalContentFeedbackCreate(StrictInputSchema):
     """Schema for creating content feedback."""
     content_type: str = Field(..., max_length=50)
     content_id: int
@@ -1335,12 +1337,12 @@ class LegalCollectionBase(BaseModel):
     display_order: int = 0
 
 
-class LegalCollectionCreate(LegalCollectionBase):
+class LegalCollectionCreate(StrictInputSchema, LegalCollectionBase):
     """Schema for creating a legal collection."""
     pass
 
 
-class LegalCollectionUpdate(BaseModel):
+class LegalCollectionUpdate(StrictInputSchema):
     """Schema for updating a legal collection."""
     title: Optional[str] = Field(None, min_length=1, max_length=300)
     description: Optional[str] = Field(None, min_length=10)
@@ -1418,12 +1420,12 @@ class ComplianceRequirementBase(BaseModel):
     deadline_description: Optional[str] = None
 
 
-class ComplianceRequirementCreate(ComplianceRequirementBase):
+class ComplianceRequirementCreate(StrictInputSchema, ComplianceRequirementBase):
     """Schema for creating a compliance requirement."""
     pass
 
 
-class ComplianceRequirementUpdate(BaseModel):
+class ComplianceRequirementUpdate(StrictInputSchema):
     """Schema for updating a compliance requirement."""
     title: Optional[str] = Field(None, max_length=300)
     description: Optional[str] = None

@@ -15,6 +15,8 @@ from typing import Any, List, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator
 
+from app.schemas._base import StrictInputSchema
+
 
 # ============ ENUMS ============
 
@@ -90,12 +92,12 @@ class ProxyConfigurationBase(BaseModel):
     notes: Optional[str] = None
 
 
-class ProxyConfigurationCreate(ProxyConfigurationBase):
+class ProxyConfigurationCreate(StrictInputSchema, ProxyConfigurationBase):
     """Schema for creating a proxy configuration."""
     pass
 
 
-class ProxyConfigurationUpdate(BaseModel):
+class ProxyConfigurationUpdate(StrictInputSchema):
     """Schema for updating a proxy configuration."""
     name: Optional[str] = None
     proxy_type: Optional[str] = None
@@ -151,12 +153,12 @@ class DatabaseVendorBase(BaseModel):
     notes: Optional[str] = None
 
 
-class DatabaseVendorCreate(DatabaseVendorBase):
+class DatabaseVendorCreate(StrictInputSchema, DatabaseVendorBase):
     """Schema for creating a database vendor."""
     pass
 
 
-class DatabaseVendorUpdate(BaseModel):
+class DatabaseVendorUpdate(StrictInputSchema):
     """Schema for updating a database vendor."""
     name: Optional[str] = None
     short_name: Optional[str] = None
@@ -214,12 +216,12 @@ class SUSHICredentialBase(BaseModel):
         return v
 
 
-class SUSHICredentialCreate(SUSHICredentialBase):
+class SUSHICredentialCreate(StrictInputSchema, SUSHICredentialBase):
     """Create payload. api_key is write-only and stored encrypted."""
     api_key: Optional[str] = Field(None, max_length=1000)
 
 
-class SUSHICredentialUpdate(BaseModel):
+class SUSHICredentialUpdate(StrictInputSchema):
     """Partial update. Provide api_key only when rotating it."""
     label: Optional[str] = Field(None, min_length=1, max_length=150)
     base_url: Optional[str] = Field(None, min_length=1, max_length=1000)
@@ -345,13 +347,13 @@ class DatabaseSubscriptionBase(BaseModel):
         return v
 
 
-class DatabaseSubscriptionCreate(DatabaseSubscriptionBase):
+class DatabaseSubscriptionCreate(StrictInputSchema, DatabaseSubscriptionBase):
     """Schema for creating a database subscription."""
     vendor_id: Optional[int] = None
     proxy_config_id: Optional[int] = None
 
 
-class DatabaseSubscriptionUpdate(BaseModel):
+class DatabaseSubscriptionUpdate(StrictInputSchema):
     """Schema for updating a database subscription."""
     name: Optional[str] = None
     short_name: Optional[str] = None
@@ -501,12 +503,12 @@ class DatabaseUsageStatsBase(BaseModel):
     data_source: Optional[str] = None
 
 
-class DatabaseUsageStatsCreate(DatabaseUsageStatsBase):
+class DatabaseUsageStatsCreate(StrictInputSchema, DatabaseUsageStatsBase):
     """Schema for creating usage statistics."""
     subscription_id: int
 
 
-class DatabaseUsageStatsUpdate(BaseModel):
+class DatabaseUsageStatsUpdate(StrictInputSchema):
     """Partial update for an existing usage stats row.
 
     All fields optional. Period (stat_year/stat_month) is fixed once a row
@@ -576,7 +578,7 @@ class DatabaseUsageSummary(BaseModel):
 
 # ============ ACCESS LOGGING ============
 
-class DatabaseAccessLogCreate(BaseModel):
+class DatabaseAccessLogCreate(StrictInputSchema):
     """Schema for logging database access."""
     subscription_id: int
     patron_type: Optional[str] = None
@@ -640,7 +642,7 @@ class SubscriptionDashboard(BaseModel):
     top_used: List[DatabaseUsageSummary]
 
 
-class ProxyUrlRequest(BaseModel):
+class ProxyUrlRequest(StrictInputSchema):
     """Request to generate a proxy URL."""
     database_id: int
 

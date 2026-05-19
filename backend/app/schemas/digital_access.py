@@ -6,6 +6,8 @@ Pydantic schemas for the Indie Vault Digital Access Card API.
 Covers order creation, card issuance, admin views, and revenue reporting.
 """
 from pydantic import BaseModel, Field
+
+from app.schemas._base import StrictInputSchema
 from datetime import datetime
 from typing import Optional
 from ..models.digital_access import OrderStatus, CardStatus
@@ -15,7 +17,7 @@ from ..models.digital_access import OrderStatus, CardStatus
 # Order Schemas
 # ============================================================================
 
-class OrderCreate(BaseModel):
+class OrderCreate(StrictInputSchema):
     """Request to create a new digital access order."""
     ebook_id: int = Field(..., description="ID of the indie ebook to purchase access to")
 

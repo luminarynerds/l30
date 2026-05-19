@@ -6,6 +6,8 @@ from typing import Any, List, Optional
 
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 
 # Enums
 class AchievementCategory(str, Enum):
@@ -40,7 +42,7 @@ class AchievementBase(BaseModel):
     category: Optional[str] = None
 
 
-class AchievementCreate(AchievementBase):
+class AchievementCreate(StrictInputSchema, AchievementBase):
     pass
 
 
@@ -71,7 +73,7 @@ class UserAchievementBase(BaseModel):
     achievement_id: int
 
 
-class UserAchievementCreate(UserAchievementBase):
+class UserAchievementCreate(StrictInputSchema, UserAchievementBase):
     user_id: int
 
 
@@ -156,11 +158,11 @@ class LearningLabBase(BaseModel):
     sort_order: int = 0
 
 
-class LearningLabCreate(LearningLabBase):
+class LearningLabCreate(StrictInputSchema, LearningLabBase):
     is_published: bool = False
 
 
-class LearningLabUpdate(BaseModel):
+class LearningLabUpdate(StrictInputSchema):
     title: Optional[str] = Field(None, max_length=200)
     description: Optional[str] = None
     instructions: Optional[dict] = None
@@ -191,7 +193,7 @@ class LabCompletionBase(BaseModel):
     results: Optional[dict] = None
 
 
-class LabCompletionCreate(LabCompletionBase):
+class LabCompletionCreate(StrictInputSchema, LabCompletionBase):
     user_id: int
     lab_id: int
 

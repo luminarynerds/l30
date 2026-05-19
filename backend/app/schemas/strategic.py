@@ -12,6 +12,8 @@ from typing import List, Optional
 
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 _LIBRARY_NAME = os.environ.get("LIBRARY_NAME", "My Library")
 
 
@@ -25,7 +27,7 @@ class MetricSchema(BaseModel):
     unit: Optional[str] = None
 
 
-class UpdateSchema(BaseModel):
+class UpdateSchema(StrictInputSchema):
     date: str
     progress: int
     note: Optional[str] = None
@@ -46,11 +48,11 @@ class GoalBase(BaseModel):
     priority: int = Field(default=3, ge=1, le=5)
 
 
-class GoalCreate(GoalBase):
+class GoalCreate(StrictInputSchema, GoalBase):
     pass
 
 
-class GoalUpdate(BaseModel):
+class GoalUpdate(StrictInputSchema):
     title: Optional[str] = None
     description: Optional[str] = None
     category: Optional[str] = None
@@ -72,13 +74,13 @@ class GoalResponse(GoalBase):
         from_attributes = True
 
 
-class ProgressUpdateRequest(BaseModel):
+class ProgressUpdateRequest(StrictInputSchema):
     progress: int = Field(..., ge=0, le=100)
     note: Optional[str] = None
     status: Optional[str] = None
 
 
-class ReorderGoalsRequest(BaseModel):
+class ReorderGoalsRequest(StrictInputSchema):
     goal_ids: List[int]
 
 
@@ -96,11 +98,11 @@ class PlanBase(BaseModel):
     status: str = "draft"
 
 
-class PlanCreate(PlanBase):
+class PlanCreate(StrictInputSchema, PlanBase):
     pass
 
 
-class PlanUpdate(BaseModel):
+class PlanUpdate(StrictInputSchema):
     title: Optional[str] = None
     description: Optional[str] = None
     period_start: Optional[datetime] = None
@@ -183,11 +185,11 @@ class MilestoneBase(BaseModel):
     goal_id: Optional[int] = None
 
 
-class MilestoneCreate(MilestoneBase):
+class MilestoneCreate(StrictInputSchema, MilestoneBase):
     pass
 
 
-class MilestoneUpdate(BaseModel):
+class MilestoneUpdate(StrictInputSchema):
     title: Optional[str] = None
     description: Optional[str] = None
     achieved_date: Optional[datetime] = None
@@ -217,11 +219,11 @@ class CommentBase(BaseModel):
     parent_id: Optional[int] = None
 
 
-class CommentCreate(CommentBase):
+class CommentCreate(StrictInputSchema, CommentBase):
     pass
 
 
-class CommentUpdate(BaseModel):
+class CommentUpdate(StrictInputSchema):
     content: str
 
 
@@ -311,7 +313,7 @@ class CategoryBreakdown(BaseModel):
     progress: int
 
 
-class RecentProgressUpdate(BaseModel):
+class RecentProgressUpdate(StrictInputSchema):
     goal_id: int
     goal_title: str
     progress: int
@@ -461,11 +463,11 @@ class TemplateBase(BaseModel):
     is_system_template: bool = False
 
 
-class TemplateCreate(TemplateBase):
+class TemplateCreate(StrictInputSchema, TemplateBase):
     pass
 
 
-class TemplateUpdate(BaseModel):
+class TemplateUpdate(StrictInputSchema):
     name: Optional[str] = None
     description: Optional[str] = None
     category: Optional[str] = None

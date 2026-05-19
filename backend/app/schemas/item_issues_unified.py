@@ -10,6 +10,8 @@ from typing import List, Optional, Literal
 
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 
 class UnifiedItemIssueResponse(BaseModel):
     """Response for a unified item issue (lost, damaged, or claims-returned)."""
@@ -48,7 +50,7 @@ class UnifiedItemIssuesListResponse(BaseModel):
     offset: int
 
 
-class GetUnifiedIssuesRequest(BaseModel):
+class GetUnifiedIssuesRequest(StrictInputSchema):
     """Request parameters for listing unified item issues."""
     issue_types: Optional[List[Literal["lost", "damaged", "claims"]]] = Field(
         None,
@@ -70,13 +72,13 @@ class GetUnifiedIssuesRequest(BaseModel):
     sort_order: str = Field("desc", description="Sort order: asc, desc")
 
 
-class UpdateStatusRequest(BaseModel):
+class UpdateStatusRequest(StrictInputSchema):
     """Request to update status of an issue."""
     status: str = Field(..., description="New status")
     notes: Optional[str] = Field(None, description="Notes about the status change")
 
 
-class BulkUpdateStatusRequest(BaseModel):
+class BulkUpdateStatusRequest(StrictInputSchema):
     """Request to bulk update statuses."""
     updates: List[dict] = Field(
         ...,
@@ -91,7 +93,7 @@ class BulkUpdateStatusResponse(BaseModel):
     errors: List[str]
 
 
-class ContactPatronRequest(BaseModel):
+class ContactPatronRequest(StrictInputSchema):
     """Request to contact patron about an issue."""
     message: str = Field(..., min_length=10, description="Message to send to patron")
     send_email: bool = Field(True, description="Send email notification")

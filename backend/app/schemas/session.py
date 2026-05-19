@@ -4,6 +4,8 @@ from datetime import datetime
 from typing import List, Optional
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 
 class SessionRSVPResponse(BaseModel):
     id: int
@@ -16,7 +18,7 @@ class SessionRSVPResponse(BaseModel):
         from_attributes = True
 
 
-class ModuleSessionCreate(BaseModel):
+class ModuleSessionCreate(StrictInputSchema):
     module_id: int
     title: Optional[str] = None
     scheduled_at: datetime
@@ -28,7 +30,7 @@ class ModuleSessionCreate(BaseModel):
     notes: Optional[str] = None
 
 
-class ModuleSessionUpdate(BaseModel):
+class ModuleSessionUpdate(StrictInputSchema):
     title: Optional[str] = None
     scheduled_at: Optional[datetime] = None
     duration_minutes: Optional[int] = None
@@ -64,5 +66,5 @@ class ModuleSessionWithRSVPs(ModuleSessionResponse):
     rsvps: List[SessionRSVPResponse] = []
 
 
-class RSVPCreate(BaseModel):
+class RSVPCreate(StrictInputSchema):
     status: str = "attending"

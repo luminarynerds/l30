@@ -6,8 +6,10 @@ from typing import Optional
 
 from pydantic import BaseModel
 
+from app.schemas._base import StrictInputSchema
 
-class EvidenceSubmitRequest(BaseModel):
+
+class EvidenceSubmitRequest(StrictInputSchema):
     evidence_type: str  # government_id, social_profile, publication_link
     url: Optional[str] = None  # for social_profile / publication_link
 
@@ -25,7 +27,7 @@ class EvidenceResponse(BaseModel):
     model_config = {"from_attributes": True}
 
 
-class EvidenceReviewRequest(BaseModel):
+class EvidenceReviewRequest(StrictInputSchema):
     decision: str  # approved, rejected, additional_needed
     notes: Optional[str] = None
 

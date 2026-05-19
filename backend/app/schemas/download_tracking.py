@@ -6,6 +6,8 @@ from typing import Optional
 
 from pydantic import BaseModel
 
+from app.schemas._base import StrictInputSchema
+
 
 class DownloadEventResponse(BaseModel):
     id: int
@@ -33,7 +35,7 @@ class DownloadAnomalyResponse(BaseModel):
     model_config = {"from_attributes": True}
 
 
-class AnomalyReviewRequest(BaseModel):
+class AnomalyReviewRequest(StrictInputSchema):
     decision: str  # dismissed, confirmed
     notes: Optional[str] = None
 

@@ -10,6 +10,8 @@ from typing import Any, Dict, List, Optional
 
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 from ..models.genealogy_research import (
     DNAMatchStatus,
     DNATestType,
@@ -31,7 +33,7 @@ from ..models.genealogy_research import (
 # ============================================================================
 
 
-class ResearchProjectCreate(BaseModel):
+class ResearchProjectCreate(StrictInputSchema):
     """Create a new research project."""
     name: str = Field(..., min_length=1, max_length=255)
     description: Optional[str] = None
@@ -40,7 +42,7 @@ class ResearchProjectCreate(BaseModel):
     default_license: str = "CC-BY-4.0"
 
 
-class ResearchProjectUpdate(BaseModel):
+class ResearchProjectUpdate(StrictInputSchema):
     """Update a research project."""
     name: Optional[str] = Field(None, min_length=1, max_length=255)
     description: Optional[str] = None
@@ -92,7 +94,7 @@ class CollaboratorInvite(BaseModel):
     role: ProjectRole = ProjectRole.VIEWER
 
 
-class CollaboratorUpdate(BaseModel):
+class CollaboratorUpdate(StrictInputSchema):
     """Update collaborator permissions."""
     role: ProjectRole
 
@@ -115,7 +117,7 @@ class CollaboratorResponse(BaseModel):
 # ============================================================================
 
 
-class PersonCreate(BaseModel):
+class PersonCreate(StrictInputSchema):
     """Create a new person record."""
     given_names: str = Field(..., min_length=1, max_length=255)
     surname: Optional[str] = Field(None, max_length=255)
@@ -143,7 +145,7 @@ class PersonCreate(BaseModel):
     notes: Optional[str] = None
 
 
-class PersonUpdate(BaseModel):
+class PersonUpdate(StrictInputSchema):
     """Update a person record."""
     given_names: Optional[str] = Field(None, min_length=1, max_length=255)
     surname: Optional[str] = Field(None, max_length=255)
@@ -231,7 +233,7 @@ class PersonSummary(BaseModel):
 # ============================================================================
 
 
-class RelationshipCreate(BaseModel):
+class RelationshipCreate(StrictInputSchema):
     """Create a family relationship."""
     person1_id: int
     person2_id: int
@@ -247,7 +249,7 @@ class RelationshipCreate(BaseModel):
     notes: Optional[str] = None
 
 
-class RelationshipUpdate(BaseModel):
+class RelationshipUpdate(StrictInputSchema):
     """Update a relationship."""
     marriage_date: Optional[str] = None
     marriage_place: Optional[str] = None
@@ -306,7 +308,7 @@ class FamilyTreeResponse(BaseModel):
 # ============================================================================
 
 
-class DocumentCreate(BaseModel):
+class DocumentCreate(StrictInputSchema):
     """Create a new document record."""
     title: str = Field(..., min_length=1, max_length=500)
     description: Optional[str] = None
@@ -322,7 +324,7 @@ class DocumentCreate(BaseModel):
     tags: Optional[str] = None  # JSON array
 
 
-class DocumentUpdate(BaseModel):
+class DocumentUpdate(StrictInputSchema):
     """Update a document."""
     title: Optional[str] = Field(None, min_length=1, max_length=500)
     description: Optional[str] = None
@@ -382,7 +384,7 @@ class DocumentSummary(BaseModel):
         from_attributes = True
 
 
-class PersonDocumentLinkCreate(BaseModel):
+class PersonDocumentLinkCreate(StrictInputSchema):
     """Link a person to a document."""
     person_id: int
     document_id: int
@@ -411,7 +413,7 @@ class PersonDocumentLinkResponse(BaseModel):
 # ============================================================================
 
 
-class TimelineEventCreate(BaseModel):
+class TimelineEventCreate(StrictInputSchema):
     """Create a timeline event."""
     person_id: int
     event_type: TimelineEventType
@@ -430,7 +432,7 @@ class TimelineEventCreate(BaseModel):
     media_url: Optional[str] = None
 
 
-class TimelineEventUpdate(BaseModel):
+class TimelineEventUpdate(StrictInputSchema):
     """Update a timeline event."""
     event_type: Optional[TimelineEventType] = None
     title: Optional[str] = None
@@ -487,7 +489,7 @@ class FamilyTimelineResponse(BaseModel):
 # ============================================================================
 
 
-class ResearchNoteCreate(BaseModel):
+class ResearchNoteCreate(StrictInputSchema):
     """Create a research note."""
     title: str = Field(..., min_length=1, max_length=500)
     content: str = Field(..., min_length=1)
@@ -499,7 +501,7 @@ class ResearchNoteCreate(BaseModel):
     tags: Optional[str] = None
 
 
-class ResearchNoteUpdate(BaseModel):
+class ResearchNoteUpdate(StrictInputSchema):
     """Update a research note."""
     title: Optional[str] = None
     content: Optional[str] = None
@@ -566,7 +568,7 @@ class RecordLinkReview(BaseModel):
 # ============================================================================
 
 
-class DNAProfileCreate(BaseModel):
+class DNAProfileCreate(StrictInputSchema):
     """Create a DNA profile."""
     person_id: int
     test_type: DNATestType
@@ -615,7 +617,7 @@ class DNAMatchResponse(BaseModel):
         from_attributes = True
 
 
-class DNAMatchCreate(BaseModel):
+class DNAMatchCreate(StrictInputSchema):
     """Create a DNA match between two profiles."""
     profile1_id: int
     profile2_id: int
@@ -669,7 +671,7 @@ class GuidanceComplete(BaseModel):
 # ============================================================================
 
 
-class ExternalReferenceCreate(BaseModel):
+class ExternalReferenceCreate(StrictInputSchema):
     """Create an external database reference."""
     person_id: Optional[int] = None
     document_id: Optional[int] = None
