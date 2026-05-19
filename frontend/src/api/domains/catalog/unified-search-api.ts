@@ -164,9 +164,9 @@ export interface UnifiedSearchParams {
   sort_direction?: string
   min_lexile?: number | null
   max_lexile?: number | null
-  // ISO 639-2/B codes (eng, spa, fre, ...). The /search/unified endpoint
-  // does not currently filter by language, so when this is set we route
-  // through the /catalog fallback path which does.
+  // ISO 639-2/B codes (eng, spa, fre, ...). year/lexile/language are all
+  // forwarded to /search/unified, which now honors them (local via BIBFRAME;
+  // indie dropped when lexile/language is set).
   language?: string[]
 }
 
@@ -239,16 +239,17 @@ export async function unifiedSearch(
     urlParams.set('max_lexile', String(params.max_lexile))
   }
 
-  const lexileRequested = params.min_lexile != null || params.max_lexile != null
-  const languageRequested = params.language != null && params.language.length > 0
+  if (params.language && params.language.length > 0) {
+    // FastAPI list[str] query param: repeat the key
+    for (const code of params.language) urlParams.append('language', code)
+  }
 
   try {
-    if (lexileRequested) throw new Error("force catalog fallback for lexile")
-    if (languageRequested) throw new Error("force catalog fallback for language")
-    const unified = await fetchApi<UnifiedSearchResponse>(`/search/unified?${urlParams}`)
-    // If unified search returns results, use them; otherwise fall back to catalog
-    if (unified.total_results > 0) return unified
-    // Fall through to catalog fallback when unified returns empty
+    // /search/unified now honors year/lexile/language. A successful call is
+    // authoritative, including a zero-result response (drop-source can
+    // legitimately empty a source). /catalog/search remains only as an
+    // outage resilience net in the catch below.
+    return await fetchApi<UnifiedSearchResponse>(`/search/unified?${urlParams}`)
   } catch {
     // Unified search endpoint unavailable — fall back to catalog
   }
