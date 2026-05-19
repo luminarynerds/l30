@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     rate_limit_enabled: bool = Field(default=True, alias="RATE_LIMIT_ENABLED")
     rate_limit_fallback_enabled: bool = Field(default=True, alias="RATE_LIMIT_FALLBACK_ENABLED")
     rate_limit_fallback_multiplier: float = Field(default=0.5, alias="RATE_LIMIT_FALLBACK_MULTIPLIER")
+    rate_limit_observe_only: bool = Field(default=True, alias="RATE_LIMIT_OBSERVE_ONLY")
 
     # Redis
     redis_url: str = Field(default="redis://redis:6379/0", alias="REDIS_URL")

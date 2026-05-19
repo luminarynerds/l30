@@ -107,6 +107,7 @@ class CategoryRateLimitMiddleware(BaseHTTPMiddleware):
         self._get_redis = redis_getter
         self._enabled = enabled
         self._fallback_enabled = _settings.rate_limit_fallback_enabled
+        self._observe_only = _settings.rate_limit_observe_only
         self._last_warning_time = 0.0
 
     async def dispatch(self, request: Request, call_next) -> Response:
@@ -136,6 +137,8 @@ class CategoryRateLimitMiddleware(BaseHTTPMiddleware):
 
         try:
             redis = await self._get_redis()
+            if redis is None:
+                raise RedisConnectionError("redis getter returned None")
 
             # Atomic pipeline: trim old entries, count, add new entry, set TTL
             pipe = redis.pipeline(transaction=True)
@@ -148,6 +151,14 @@ class CategoryRateLimitMiddleware(BaseHTTPMiddleware):
             current_count = results[1]  # zcard result
 
             if current_count >= limit:
+                if self._observe_only:
+                    logger.warning(
+                        "rate_limit would_block (observe-only, not enforced)",
+                        extra={"path": path, "category": category.value,
+                               "client_ip": client_ip, "count": current_count,
+                               "limit": limit, "method": method},
+                    )
+                    return await call_next(request)
                 # Over limit – remove the entry we just added and reject
                 await redis.zrem(key, str(now_ms))
 
@@ -267,6 +278,13 @@ class CategoryRateLimitMiddleware(BaseHTTPMiddleware):
         allowed, remaining = _in_memory_fallback.is_allowed(key, limit, WINDOW_SECONDS)
 
         if not allowed:
+            if self._observe_only:
+                logger.warning(
+                    "rate_limit would_block (observe-only, fallback, not enforced)",
+                    extra={"path": request.url.path, "category": category.value,
+                           "client_ip": client_ip, "limit": limit},
+                )
+                return await call_next(request)
             # Over limit – reject with 429
             response = JSONResponse(
                 status_code=429,

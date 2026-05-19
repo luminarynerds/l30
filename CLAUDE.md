@@ -58,7 +58,8 @@ Host nginx config: `/etc/nginx/sites-available/l30` → proxies to `127.0.0.1:80
 
 ## Rules
 
-- Rate limiting is intentionally disabled for testing — do not re-enable
+- Rate limiting: customer testing complete 2026-05-19; the testing hold is lifted. Staged enablement PLAN: docs/superpowers/specs/2026-05-19-l30-rate-limiting-tiered-policy.md
+- Rate-limit reality: NOT enforced site-wide. CategoryRateLimitMiddleware (21-tier system) is written but UNMOUNTED; only ~5 catalog files have live @limiter.limit decorators. Do NOT mount the middleware without observe-only mode first (spec Stage 0) or it enforces in prod on the next backend deploy.
 - Always check Docker container state before AND after changes
 - Never change container/volume names without updating host nginx
 
