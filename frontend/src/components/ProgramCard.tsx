@@ -53,7 +53,10 @@ export default function ProgramCard({
 
   return (
     <div
-      className={`bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-5 hover:shadow-md transition-all cursor-pointer border ${
+      role="button"
+      tabIndex={0}
+      aria-label={`View details for ${program.name}`}
+      className={`bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-5 hover:shadow-md transition-all cursor-pointer border focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose dark:focus-visible:ring-lsc-rose-light ${
         isFeatured
           ? 'border-lsc-rose dark:border-lsc-rose-light ring-2 ring-lsc-rose/20 dark:ring-lsc-rose-light/20'
           : 'border-lsc-border dark:border-earth-700'
