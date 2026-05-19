@@ -12,9 +12,9 @@ export default function AccessibilityPage(): JSX.Element {
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div className="bg-gradient-to-r from-lsc-rose to-lsc-rose rounded-xl p-8 text-white">
+      <div className="bg-gradient-to-r from-lsc-rose to-lsc-rose dark:from-lsc-brown dark:to-earth-800 rounded-xl p-8 text-white">
         <div className="flex items-center gap-4 mb-4">
-          <div className="w-16 h-16 bg-lsc-white dark:bg-earth-800/10 rounded-xl flex items-center justify-center">
+          <div className="w-16 h-16 bg-lsc-white rounded-xl flex items-center justify-center">
             <PersonStanding aria-hidden="true" className="w-8 h-8" color="#7C6545" />
           </div>
           <div>
@@ -22,7 +22,7 @@ export default function AccessibilityPage(): JSX.Element {
             <p className="text-white/80">{t('accessibility.ourCommitmentToInclusiveAccess')}</p>
           </div>
         </div>
-        <p className="text-lg text-sage-100 max-w-3xl">
+        <p className="text-lg text-sage-100 dark:text-white/90 max-w-3xl">
           {branding.library_name} is committed to ensuring that our services, facilities, and digital resources are accessible to all members of our community.
         </p>
       </div>
