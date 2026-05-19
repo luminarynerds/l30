@@ -6,8 +6,8 @@ import toast from 'react-hot-toast'
 import { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import {
-  Users, BookOpen, Calendar, MessageCircle, MapPin,
-  ArrowLeft, Clock, UserPlus, UserMinus, Loader2
+  Users, BookOpen, Calendar, CalendarPlus, MessageCircle, MapPin,
+  ArrowLeft, Clock, UserPlus, UserMinus, Loader2, Link as LinkIcon
 } from 'lucide-react'
 import { EmptyState } from '../components/ui/EmptyState'
 import { Button } from '@/components/ui/Button'
@@ -295,8 +295,45 @@ export default function BookClubDetailPage(): React.ReactElement {
           const allMeetings = meetingsList.length ? meetingsList : rawMeetings
           allMeetings.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
 
+          // Calendar subscription URLs. webcal:// triggers the OS calendar
+          // handoff in most browsers; https:// is the copy-pasteable form
+          // for Google Calendar / Outlook web add-by-URL flows.
+          const icsPath = `/api/v1/book-clubs/${club.id}/meetings.ics`
+          const host = typeof window !== 'undefined' ? window.location.host : 'l30.org'
+          const webcalUrl = `webcal://${host}${icsPath}`
+          const httpsUrl = `https://${host}${icsPath}`
+          const handleCopyIcsUrl = async () => {
+            try {
+              await navigator.clipboard.writeText(httpsUrl)
+              // TODO(i18n): add bookClubs.meetings.copiedToast key
+              toast.success('Calendar URL copied to clipboard')
+            } catch {
+              toast.error('Could not copy. Long-press the URL to copy manually.')
+            }
+          }
+
           return (
           <div>
+            <div className="flex flex-wrap items-center gap-2 mb-4 pb-4 border-b border-lsc-border dark:border-earth-700">
+              <a
+                href={webcalUrl}
+                className="inline-flex items-center justify-center gap-2 px-3 py-2 text-sm min-h-[44px] bg-lsc-rose hover:bg-lsc-rose/90 text-white shadow-md hover:shadow-lg rounded-xl font-semibold border-2 border-transparent focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 transition-all duration-200"
+              >
+                <CalendarPlus className="w-4 h-4" aria-hidden="true" />
+                Subscribe to calendar
+              </a>
+              <Button
+                variant="ghost"
+                size="sm"
+                leftIcon={<LinkIcon className="w-4 h-4" />}
+                onClick={handleCopyIcsUrl}
+              >
+                Copy URL
+              </Button>
+              <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 ml-1">
+                Adds upcoming meetings to Apple Calendar, Google Calendar, or Outlook.
+              </span>
+            </div>
             {allMeetings.length > 0 ? (
               <div className="space-y-3">
                 {allMeetings.map((mtg) => (
