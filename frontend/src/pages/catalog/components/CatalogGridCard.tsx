@@ -95,13 +95,14 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, hasCha
         shelfBorderClass,
       )}
       aria-label={
-        item.author && shelfLabel
+        (item.author && shelfLabel
           ? t('catalog.card.ariaLabelFull', { title: item.title, author: item.author, status: statusLabel(item.status), shelfLabel })
           : item.author
           ? t('catalog.card.ariaLabelNoShelf', { title: item.title, author: item.author, status: statusLabel(item.status) })
           : shelfLabel
           ? t('catalog.card.ariaLabelNoAuthor', { title: item.title, status: statusLabel(item.status), shelfLabel })
-          : t('catalog.card.ariaLabelMinimal', { title: item.title, status: statusLabel(item.status) })
+          : t('catalog.card.ariaLabelMinimal', { title: item.title, status: statusLabel(item.status) }))
+        + (moods.length > 0 ? t('catalog.card.ariaLabelMoodSuffix', { moods: moods.join(' · ') }) : '')
       }
     >
       {/* Cover image with frosted-glass status badge */}
@@ -187,7 +188,7 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, hasCha
         </span>
       )}
       {moods.length > 0 && (
-        <p className="text-[10px] text-category-600 dark:text-category-400 truncate mt-0.5" aria-hidden="true" title={moods.join(' · ')}>
+        <p className="text-[10px] text-category-600 dark:text-category-400 truncate mt-0.5" title={moods.join(' · ')}>
           {moods.join(' · ')}
         </p>
       )}
@@ -197,7 +198,7 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, hasCha
         </div>
       )}
       {(item.call_number || item.location) && (
-        <p aria-hidden="true" className="flex items-center gap-1 text-[10px] text-earth-500 dark:text-earth-400 truncate mt-0.5" title={[item.call_number, item.location].filter(Boolean).join(" \u2022 ")}>
+        <p aria-hidden="true" className="flex items-center gap-1 text-[10px] text-earth-600 dark:text-earth-400 truncate mt-0.5" title={[item.call_number, item.location].filter(Boolean).join(" \u2022 ")}>
           <MapPin className="w-3 h-3 flex-shrink-0" aria-hidden="true" />
           {[item.call_number, item.location].filter(Boolean).join(" \u2022 ")}
         </p>

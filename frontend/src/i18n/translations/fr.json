@@ -1282,7 +1282,8 @@
       "ariaLabelFull": "{{title}} par {{author}}, {{status}}, {{shelfLabel}}",
       "ariaLabelNoShelf": "{{title}} par {{author}}, {{status}}",
       "ariaLabelNoAuthor": "{{title}}, {{status}}, {{shelfLabel}}",
-      "ariaLabelMinimal": "{{title}}, {{status}}"
+      "ariaLabelMinimal": "{{title}}, {{status}}",
+      "ariaLabelMoodSuffix": ", humeur : {{moods}}"
     },
     "filterAnnouncements": {
       "allCleared": "Tous les filtres effacés.",
