@@ -126,6 +126,22 @@ if git diff --cached --name-only | grep -q "backend/alembic/versions/"; then
       echo "✅ Alembic idempotency check passed!"
     fi
   fi
+
+  # Multi-head divergence: prod `alembic upgrade head` only advances one
+  # lineage, silently skipping the other branch's DDL. See PR #820/#869.
+  echo ""
+  echo "🔍 Checking alembic for multi-head divergence..."
+  if [ -f "backend/scripts/check_alembic_heads.py" ]; then
+    python3 backend/scripts/check_alembic_heads.py
+    ALEMBIC_HEADS_EXIT=$?
+    if [ $ALEMBIC_HEADS_EXIT -ne 0 ]; then
+      echo "❌ Alembic multi-head check FAILED"
+      echo "    Add a mergepoint migration (see script output for the command)."
+      CHECKS_FAILED=1
+    else
+      echo "✅ Alembic single-head check passed!"
+    fi
+  fi
 else
   echo "⏭️  Skipping alembic check (no migration changes detected)"
 fi
