@@ -229,7 +229,7 @@ async def get_available_agents(
 
 
 @router.post("/{agent_id}/chat", response_model=MessageResponse)
-async def chat_with_agent(
+async def chat_with_agent(  # noqa: role-check -- public agent chat, optional auth
     agent_id: int,
     message_req: MessageRequest,
     db: AsyncSession = Depends(get_db),
@@ -326,7 +326,7 @@ async def chat_with_agent(
 
 
 @router.post("/feedback")
-async def submit_feedback(
+async def submit_feedback(  # noqa: role-check -- public feedback on agent conversation
     feedback: FeedbackRequest,
     db: AsyncSession = Depends(get_db),
 ):

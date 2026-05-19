@@ -187,6 +187,21 @@ def check_file(py: Path, source: str) -> list[str]:
                 break
             if _function_has_guard(node, local_guards):
                 break
+            # Per-decorator dependencies=[Depends(require_*), ...]
+            dec_has_guard = False
+            if isinstance(dec, ast.Call):
+                for kw in dec.keywords:
+                    if kw.arg != "dependencies":
+                        continue
+                    if isinstance(kw.value, ast.List):
+                        for elt in kw.value.elts:
+                            if isinstance(elt, ast.Call):
+                                nm = _depends_target_name(elt)
+                                if nm and (nm in ROLE_GUARDS or nm in local_guards):
+                                    dec_has_guard = True
+                                    break
+            if dec_has_guard:
+                break
             violations.append(f"{py}:{node.lineno}:{node.name}")
             break
     return violations

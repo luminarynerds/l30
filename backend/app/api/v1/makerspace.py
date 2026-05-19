@@ -698,7 +698,7 @@ async def cancel_job(
 
 @router.post("/calculate-cost", response_model=CostEstimate)
 @limiter.limit("60/minute")
-async def calculate_cost(
+async def calculate_cost(  # noqa: role-check -- public cost estimator, rate-limited
     request: Request,
     cost_request: CostCalculationRequest,
     db: AsyncSession = Depends(get_db),

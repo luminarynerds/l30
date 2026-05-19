@@ -1081,7 +1081,7 @@ admin compliance dashboard</a>.</p>
     "/public/submit",
     status_code=status.HTTP_201_CREATED,
 )
-async def public_submit(
+async def public_submit(  # noqa: role-check -- public records request intake, Turnstile-gated
     submit_data: PublicRecordsRequestPublicSubmit,
     request: Request,
     background_tasks: BackgroundTasks,

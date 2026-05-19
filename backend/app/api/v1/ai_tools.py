@@ -269,7 +269,7 @@ async def get_ai_tool(
 
 
 @router.post("/{tool_id}/chat", response_model=ChatResponse)
-async def chat_with_ai_tool(
+async def chat_with_ai_tool(  # noqa: role-check -- public chat with AI tool, optional auth
     tool_id: str,
     request: ChatRequest,
     db: AsyncSession = Depends(get_db),

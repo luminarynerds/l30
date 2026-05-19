@@ -280,7 +280,7 @@ async def get_reservation(
 
 
 @router.post("/reservations/{reservation_id}/check-in", response_model=SessionResponse, status_code=201)
-async def check_in(
+async def check_in(  # noqa: role-check -- public computer reservation check-in via guest-pass-code
     reservation_id: int,
     guest_pass_code: Optional[str] = Query(None),
     db: AsyncSession = Depends(get_db),

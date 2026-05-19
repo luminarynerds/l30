@@ -313,7 +313,7 @@ async def get_release_station(
 
 
 @router.post("/release-station/{station_id}/heartbeat")
-async def release_station_heartbeat(
+async def release_station_heartbeat(  # noqa: role-check -- public release-station heartbeat (station_id only)
     station_id: int,
     db: AsyncSession = Depends(get_db),
 ):

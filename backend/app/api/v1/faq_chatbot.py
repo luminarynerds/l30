@@ -102,7 +102,7 @@ class SeasonalFAQResponse(BaseModel):
 
 
 @router.post("/chat", response_model=ChatbotResponseData, status_code=201)
-async def chat_with_faq(
+async def chat_with_faq(  # noqa: role-check -- public FAQ chat, optional auth
     request: ChatbotQuestionRequest,
     db: AsyncSession = Depends(get_db),
     user: Optional[User] = Depends(get_optional_user)
@@ -166,7 +166,7 @@ async def chat_with_faq(
 
 
 @router.post("/chat/{conversation_id}/feedback", status_code=204)
-async def submit_feedback(
+async def submit_feedback(  # noqa: role-check -- public FAQ feedback, optional auth
     conversation_id: int,
     feedback: ChatbotFeedbackRequest,
     db: AsyncSession = Depends(get_db),
@@ -437,7 +437,7 @@ class LibrarianHandoffResponse(BaseModel):
 
 
 @router.post("/handoff", response_model=LibrarianHandoffResponse)
-async def request_librarian_handoff(
+async def request_librarian_handoff(  # noqa: role-check -- public librarian handoff request, optional auth
     request: LibrarianHandoffRequest,
     db: AsyncSession = Depends(get_db),
     current_user: Optional[User] = Depends(get_optional_user),

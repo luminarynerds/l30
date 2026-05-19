@@ -1339,7 +1339,7 @@ async def delete_event(
 
 @router.post("/{event_id}/register", response_model=RegistrationResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("10/minute")
-async def register_for_event(
+async def register_for_event(  # noqa: role-check -- public event registration, Turnstile-gated
     request: Request,
     event_id: int,
     registration: RegistrationCreate,

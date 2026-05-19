@@ -763,7 +763,7 @@ async def check_database_access(
 
 
 @router.post("/access/{database_id}", status_code=status.HTTP_201_CREATED)
-async def log_database_access(
+async def log_database_access(  # noqa: role-check -- public database access log, optional auth
     database_id: int,
     request: Request,
     db: AsyncSession = Depends(get_db),
