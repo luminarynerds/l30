@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 
-import httpx
+import anthropic
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -35,7 +35,6 @@ from .ticket_generator import ConversationMessage
 logger = logging.getLogger(__name__)
 
 ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY")
-ANTHROPIC_API_URL = "https://api.anthropic.com/v1/messages"
 CHAT_MODEL = os.environ.get("L30_SUPPORT_MODEL", "claude-sonnet-4-6")
 SYSTEM_PROMPT_PATH = Path(__file__).parent / "prompts" / "system.md"
 
@@ -206,30 +205,17 @@ async def _call_claude(system_prompt: str, messages: list[dict]) -> str:
     # Keep full context only on the last 2 user messages.
     trimmed = _trim_messages(messages)
 
-    async with httpx.AsyncClient(timeout=120.0) as client:
-        resp = await client.post(
-            ANTHROPIC_API_URL,
-            headers={
-                "x-api-key": ANTHROPIC_API_KEY,
-                "anthropic-version": "2023-06-01",
-                "content-type": "application/json",
-            },
-            json={
-                "model": CHAT_MODEL,
-                "max_tokens": 1024,
-                "temperature": 0.3,
-                "system": system_prompt,
-                "messages": trimmed,
-            },
-        )
-        resp.raise_for_status()
-        body = resp.json()
-
-    text_parts = []
-    for block in body.get("content", []):
-        if block.get("type") == "text":
-            text_parts.append(block.get("text", ""))
-    return "".join(text_parts).strip()
+    client = anthropic.AsyncAnthropic(api_key=ANTHROPIC_API_KEY, timeout=120.0)
+    response = await client.messages.create(
+        model=CHAT_MODEL,
+        max_tokens=1024,
+        temperature=0.3,
+        system=system_prompt,
+        messages=trimmed,
+    )
+    return "".join(
+        b.text for b in response.content if b.type == "text"
+    ).strip()
 
 
 def _trim_messages(messages: list[dict], keep_recent: int = 4) -> list[dict]:
