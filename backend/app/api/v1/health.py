@@ -502,6 +502,22 @@ async def detailed_health_check(
     }
 
 
+@router.get(
+    "/health/metislib",
+    tags=["health"],
+    summary="MetisLib upstream health",
+)
+async def health_metislib() -> Dict[str, Any]:
+    """
+    Targeted MetisLib upstream check. Returns the same payload as the
+    ``metislib`` slot in ``/health/detailed``, exposed as its own endpoint
+    for operators and monitoring systems that want to probe the dependency
+    directly. Anonymous (no auth) so monitoring can poll without
+    credentials, matching the other ``/health/*`` probes.
+    """
+    return await _check_metislib()
+
+
 # ---------------------------------------------------------------------------
 # Staff-only dashboard endpoint (authenticated, requires admin/staff)
 # ---------------------------------------------------------------------------
