@@ -12,47 +12,22 @@ import {
   MapPin,
   User,
   AlertTriangle,
-  CheckCircle,
-  XCircle,
   RefreshCw,
 } from 'lucide-react'
 import {
   getMyHomeVisits,
   type ParentHomeVisit,
-  type HomeVisitStatus,
 } from '@/api/parent-onboarding-api'
 import { useTranslation } from '@/i18n'
 import toast from 'react-hot-toast'
 import { AdminShell } from '../components/shells/AdminShell'
 import { parseDate } from '@/utils/format-utils'
+import { getStatusConfig, todayLocalYMD } from './parentHomeVisitsHelpers'
 
 function formatDate(d: string): string {
   const parsed = parseDate(d)
   if (!parsed) return '-'
   return parsed.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
-}
-
-const STATUS_CONFIG: Record<HomeVisitStatus, { color: string; icon: React.ReactNode }> = {
-  scheduled: {
-    color: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
-    icon: <Calendar className="w-3.5 h-3.5" />,
-  },
-  confirmed: {
-    color: 'bg-status-info-100 text-status-info-800 dark:bg-status-info-900/30 dark:text-status-info-400',
-    icon: <CheckCircle className="w-3.5 h-3.5" />,
-  },
-  completed: {
-    color: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400',
-    icon: <CheckCircle className="w-3.5 h-3.5" />,
-  },
-  cancelled: {
-    color: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
-    icon: <XCircle className="w-3.5 h-3.5" />,
-  },
-  rescheduled: {
-    color: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
-    icon: <RefreshCw className="w-3.5 h-3.5" />,
-  },
 }
 
 const PURPOSE_LABELS: Record<string, string> = {
@@ -107,13 +82,15 @@ export default function ParentHomeVisitsPage() {
 
   const visits = data?.visits ?? []
 
-  // Separate upcoming and past visits
-  const now = new Date().toISOString().split('T')[0] ?? ''
+  // `scheduled_date` is a bare YYYY-MM-DD column representing the local
+  // calendar day. Compare against today in the viewer's local tz, not UTC,
+  // so a 5pm Pacific page load doesn't push tomorrow into "Past".
+  const today = todayLocalYMD()
   const upcomingVisits = visits.filter(
-    (v: ParentHomeVisit) => v.scheduled_date >= now && v.status !== 'completed' && v.status !== 'cancelled'
+    (v: ParentHomeVisit) => v.scheduled_date >= today && v.status !== 'completed' && v.status !== 'cancelled'
   )
   const pastVisits = visits.filter(
-    (v: ParentHomeVisit) => v.scheduled_date < now || v.status === 'completed' || v.status === 'cancelled'
+    (v: ParentHomeVisit) => v.scheduled_date < today || v.status === 'completed' || v.status === 'cancelled'
   )
 
   return (
@@ -156,7 +133,8 @@ export default function ParentHomeVisitsPage() {
               </h2>
               <div className="space-y-3">
                 {upcomingVisits.map((visit: ParentHomeVisit) => {
-                  const config = STATUS_CONFIG[visit.status]
+                  const config = getStatusConfig(visit.status)
+                  const statusLabel = t(`home_visit.status.${visit.status}`)
                   return (
                     <div
                       key={visit.id}
@@ -167,9 +145,14 @@ export default function ParentHomeVisitsPage() {
                           <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                             {t(PURPOSE_LABELS[visit.purpose] ?? visit.purpose)}
                           </h3>
-                          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium mt-1 ${config.color}`}>
+                          <span
+                            role="status"
+                            aria-label={statusLabel}
+                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium mt-1 ${config.color}`}
+                          >
                             {config.icon}
-                            {visit.status.replace(/_/g, ' ')}
+                            <span aria-hidden="true" className="font-mono text-[0.85em] leading-none">{config.monoCue}</span>
+                            <span>{statusLabel}</span>
                           </span>
                         </div>
                       </div>
@@ -226,7 +209,8 @@ export default function ParentHomeVisitsPage() {
               </h2>
               <div className="space-y-3">
                 {pastVisits.map((visit: ParentHomeVisit) => {
-                  const config = STATUS_CONFIG[visit.status]
+                  const config = getStatusConfig(visit.status)
+                  const statusLabel = t(`home_visit.status.${visit.status}`)
                   return (
                     <div
                       key={visit.id}
@@ -244,9 +228,14 @@ export default function ParentHomeVisitsPage() {
                             </p>
                           </div>
                         </div>
-                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${config.color}`}>
+                        <span
+                          role="status"
+                          aria-label={statusLabel}
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${config.color}`}
+                        >
                           {config.icon}
-                          {visit.status.replace(/_/g, ' ')}
+                          <span aria-hidden="true" className="font-mono text-[0.85em] leading-none">{config.monoCue}</span>
+                          <span>{statusLabel}</span>
                         </span>
                       </div>
                       {visit.outcomes && (
@@ -257,7 +246,14 @@ export default function ParentHomeVisitsPage() {
                       {visit.resources_delivered && visit.resources_delivered.length > 0 && (
                         <div className="flex flex-wrap gap-1 mt-2">
                           {visit.resources_delivered.map((r, i) => (
-                            <span key={i} className="inline-flex items-center px-1.5 py-0.5 rounded text-xs bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70">
+                            // `resources_delivered` is a `string[]` payload
+                            // without per-row stable IDs. Pair the resource
+                            // text with visit.id so React doesn't re-key on
+                            // index alone if the array is reordered.
+                            <span
+                              key={`${visit.id}-${r}-${i}`}
+                              className="inline-flex items-center px-1.5 py-0.5 rounded text-xs bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70"
+                            >
                               {r}
                             </span>
                           ))}
