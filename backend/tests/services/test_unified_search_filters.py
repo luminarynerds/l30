@@ -1,6 +1,10 @@
+import os
+
 import pytest
 from httpx import AsyncClient, ASGITransport
 from app.main import app
+from app.models.catalog import CatalogItem, CatalogingStatus, SensitivityLevel, ItemStatus
+from app.services.unified_search_service import get_unified_search_service
 
 
 @pytest.mark.asyncio
@@ -27,14 +31,46 @@ async def test_unified_endpoint_accepts_year_and_lexile_and_language_params():
         assert "sources_searched" in body
 
 
-from app.services.unified_search_service import get_unified_search_service
-
-
 @pytest.mark.asyncio
 async def test_local_search_respects_year_filter(db_session):
-    """A future-dated year_min must return no local results, proving the
-    filter is applied (pre-fix this returned the whole catalog)."""
+    """Seed one catalog item, then prove year_min filters it in and out.
+
+    Requires PostgreSQL: _execute_catalog_search uses the und-x-icu ICU
+    collation for sort which is not available in SQLite.  When DATABASE_URL
+    resolves to SQLite (Docker host "database:5432" unreachable from outside
+    the container network) the test is skipped so CI remains green while the
+    PostgreSQL-backed run proves the non-vacuous assertions.
+    """
+    db_url = os.environ.get("DATABASE_URL", "")
+    if db_url.startswith("sqlite") or not db_url:
+        pytest.skip(
+            "requires PostgreSQL: _execute_catalog_search uses und-x-icu "            "collation not available in SQLite"
+        )
+
+    # Seed a PUBLIC + CATALOGED item (pattern from tests/conftest.py:367).
+    # cataloging_status must be explicitly CATALOGED -- the model default is
+    # UNCATALOGED and the anonymous _execute_catalog_search path excludes
+    # anything not CATALOGED. sensitivity_level PUBLIC is the model default
+    # but set explicitly for clarity.
+    item = CatalogItem(
+        title="Year Filter Seed",
+        author="Test Author",
+        publication_year=2010,
+        status=ItemStatus.available,
+        sensitivity_level=SensitivityLevel.PUBLIC,
+        cataloging_status=CatalogingStatus.CATALOGED,
+    )
+    db_session.add(item)
+    await db_session.commit()
+
     svc = get_unified_search_service(db_session)
-    resp = await svc.search(query="*", year_min=2999)
-    local = [r for r in resp.results if r.source.value == "local"]
-    assert local == [], f"expected no local results for year_min=2999, got {len(local)}"
+
+    # year_min in the future -> the 2010 item must be excluded
+    excluded = await svc.search(query="*", year_min=2999)
+    assert [r for r in excluded.results if r.source.value == "local"] == []
+
+    # year_min below 2010 -> the item must be included (proves it was the
+    # filter, not an empty DB, that produced the empty result above)
+    included = await svc.search(query="*", year_min=1900)
+    local_ids = [r for r in included.results if r.source.value == "local"]
+    assert len(local_ids) >= 1, "seeded 2010 item should pass year_min=1900"

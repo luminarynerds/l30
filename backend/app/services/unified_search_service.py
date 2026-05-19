@@ -17,18 +17,13 @@ Features:
 import asyncio
 import hashlib
 import logging
-import re
 from dataclasses import dataclass, field
-from datetime import datetime
 from enum import Enum
 from typing import Any
 
-from sqlalchemy import func, literal_column, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
 
 from ..core.tracing import get_tracer, add_span_attributes
-from ..models.catalog import CatalogItem, ItemStatus
 from app.core.datetime_utils import utc_now
 
 logger = logging.getLogger(__name__)
@@ -297,6 +292,7 @@ class UnifiedSearchService:
         caching all behave identically to ``/catalog/*``.
         """
         try:
+            # Imported inside the method to avoid a circular import (catalog.helpers imports back into services).
             from ..api.v1.catalog.helpers import _execute_catalog_search
 
             is_browse = query in ("", "*")
@@ -309,7 +305,7 @@ class UnifiedSearchService:
                 max_lexile=max_lexile,
                 language=language,
                 page=1,
-                per_page=min(limit, 200),
+                per_page=min(limit, 200),  # cap; cross-source pagination drift is a documented known limitation
                 current_user=None,  # anonymous: PUBLIC + CATALOGED only
             )
             items = result.get("items", [])
