@@ -197,16 +197,73 @@ export interface ParentConnectionGroup {
   name: string;
   description?: string;
   group_type: ConnectionGroupType;
+  // Confidentiality-stripped: facilitator + member-count keys MAY be absent
+  // on confidential groups when caller is non-staff. Treat undefined as
+  // "do not render" rather than 0/null.
   facilitator_id?: number;
   facilitator_name?: string;
   meeting_schedule?: string;
   meeting_location?: string;
   max_members: number;
-  current_members: number;
+  current_members?: number;
   is_active: boolean;
   next_meeting_date?: string;
   topics?: string[];
   created_at: string;
+  // Confidentiality config (always present; may be false).
+  confidential?: boolean;
+  confidential_card_description?: string | null;
+  confidential_approval_message?: string | null;
+  estimated_response_window_hours?: number;
+}
+
+export interface ConfidentialJoinRequestResult {
+  id: number;
+  group_id: number;
+  patron_id: number;
+  status: 'pending_approval' | 'active' | 'waitlisted' | 'denied';
+  requested_at: string;
+  requested_by_id: number;
+  estimated_response_window_hours: number;
+  email_partial?: boolean;
+}
+
+export interface ApprovalQueueEntry {
+  id: number;
+  group_id: number;
+  group_name: string;
+  patron_id: number;
+  patron_name?: string | null;
+  patron_contact_visible: boolean;
+  patron_email?: string | null;
+  patron_phone?: string | null;
+  request_message?: string | null;
+  requested_at: string;
+  days_pending: number;
+}
+
+export interface ApprovalDecisionLogEntry {
+  id: number;
+  patron_name?: string | null;
+  decision: 'active' | 'waitlisted' | 'denied';
+  decided_at: string;
+  decided_by_id?: number | null;
+  decided_by_name?: string | null;
+}
+
+export interface ApprovalQueueResult {
+  pending: ApprovalQueueEntry[];
+  approval_decision_log: ApprovalDecisionLogEntry[];
+}
+
+export interface DecideRequestResult {
+  id: number;
+  group_id: number;
+  patron_id: number;
+  status: 'active' | 'waitlisted' | 'denied' | 'pending_approval';
+  decided_at: string;
+  decided_by_id: number;
+  email_partial?: boolean;
 }
 
 export interface ServiceEnrollment {
@@ -541,6 +598,47 @@ export async function removeConnectionGroupMember(
   // delete-with-querystring sugar; build the URL inline.
   await api.delete(
     `${API_BASE}/parent-onboarding/connection-groups/${groupId}/members/${patronId}?reason=${encodeURIComponent(reason)}`,
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Confidentiality + approval-gated waitlist
+// ---------------------------------------------------------------------------
+
+export async function requestToJoinConfidentialGroup(
+  groupId: number,
+  payload: {
+    patron_id: number;
+    request_message?: string;
+    consent_to_share_contact?: boolean;
+  },
+): Promise<ConfidentialJoinRequestResult> {
+  return api.post<ConfidentialJoinRequestResult>(
+    `${API_BASE}/parent-onboarding/connection-groups/${groupId}/request`,
+    payload,
+  );
+}
+
+export async function getApprovalQueue(
+  groupId: number,
+): Promise<ApprovalQueueResult> {
+  return api.get(
+    `${API_BASE}/parent-onboarding/connection-groups/${groupId}/approval-queue`,
+  );
+}
+
+export async function decideApprovalRequest(
+  groupId: number,
+  memberId: number,
+  payload: {
+    decision: 'approve' | 'deny';
+    decision_note?: string;
+    patron_message?: string;
+  },
+): Promise<DecideRequestResult> {
+  return api.post<DecideRequestResult>(
+    `${API_BASE}/parent-onboarding/connection-groups/${groupId}/approval-queue/${memberId}/decide`,
+    payload,
   );
 }
 

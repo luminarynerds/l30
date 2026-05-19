@@ -13,7 +13,9 @@ import {
   AlertTriangle,
   UserPlus,
   Download,
+  Lock,
 } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import {
   listConnectionGroups,
   type ParentConnectionGroup,
@@ -105,7 +107,7 @@ export function buildGroupsCsv(groups: ParentConnectionGroup[]): string {
       csvCell(g.meeting_schedule ?? ''),
       csvCell(g.next_meeting_date ?? ''),
       csvCell(g.meeting_location ?? ''),
-      csvCell(g.current_members),
+      csvCell(typeof g.current_members === 'number' ? g.current_members : ''),
       csvCell(g.max_members),
       csvCell((g.topics ?? []).join('|')),
     ].join(','),
@@ -176,7 +178,7 @@ export default function ParentConnectionGroupsPage() {
     const totalGroups = groups.length
     const totalMembers = groups.reduce((s, g) => s + (g.current_members ?? 0), 0)
     const totalCapacity = groups.reduce((s, g) => s + (g.max_members ?? 0), 0)
-    const fullGroups = groups.filter((g) => g.current_members >= g.max_members).length
+    const fullGroups = groups.filter((g) => (g.current_members ?? 0) >= (g.max_members ?? 0)).length
     const utilization = totalCapacity > 0 ? Math.round((totalMembers / totalCapacity) * 100) : 0
     return { totalGroups, totalMembers, utilization, fullGroups }
   }, [groups])
@@ -343,9 +345,11 @@ export default function ParentConnectionGroupsPage() {
         >
           {sortedGroups.map((group: ParentConnectionGroup) => {
             const stale = isPastDate(group.next_meeting_date)
+            const isConfidential = group.confidential === true
             return (
               <li
                 key={group.id}
+                data-testid={isConfidential ? 'conngroups-card-confidential' : 'conngroups-card'}
                 className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5 flex flex-col"
               >
                 <div className="flex items-start justify-between mb-2">
@@ -356,6 +360,19 @@ export default function ParentConnectionGroupsPage() {
                     {t(GROUP_TYPE_LABELS[group.group_type])}
                   </span>
                 </div>
+
+                {isConfidential && (
+                  <div
+                    className="flex items-center gap-1.5 mb-2 text-xs text-lsc-dark/85 dark:text-lsc-cream/85"
+                    data-testid="conngroups-confidential-label"
+                  >
+                    <Lock
+                      className="w-3.5 h-3.5"
+                      aria-label={t('connectionGroups.confidential.cardLabel')}
+                    />
+                    <span>{t('connectionGroups.confidential.cardSubtext')}</span>
+                  </div>
+                )}
 
                 {group.description && (
                   <p className="text-xs text-lsc-dark/85 dark:text-lsc-cream/85 mb-3">
@@ -397,11 +414,22 @@ export default function ParentConnectionGroupsPage() {
                       {group.meeting_location}
                     </div>
                   )}
-                  <div className="flex items-center gap-2">
-                    <Users className="w-3.5 h-3.5 text-lsc-dark/85 dark:text-lsc-cream/85" aria-hidden="true" />
-                    {group.current_members}/{group.max_members} {t('members')}
-                  </div>
-                  {group.facilitator_name && (
+                  {isConfidential ? (
+                    <div className="flex items-center gap-2" data-testid="conngroups-limited-capacity">
+                      <Users className="w-3.5 h-3.5 text-lsc-dark/85 dark:text-lsc-cream/85" aria-hidden="true" />
+                      {t('connectionGroups.confidential.limitedCapacity')}
+                    </div>
+                  ) : (
+                    typeof group.current_members === 'number' && (
+                      <div className="flex items-center gap-2">
+                        <Users className="w-3.5 h-3.5 text-lsc-dark/85 dark:text-lsc-cream/85" aria-hidden="true" />
+                        {group.current_members}/{group.max_members} {t('members')}
+                      </div>
+                    )
+                  )}
+                  {/* Facilitator is intentionally omitted at the DOM level for
+                      confidential groups (spec property #3 — not CSS-hidden). */}
+                  {!isConfidential && group.facilitator_name && (
                     <div className="flex items-center gap-2">
                       <UsersRound className="w-3.5 h-3.5 text-lsc-dark/85 dark:text-lsc-cream/85" aria-hidden="true" />
                       {t('Facilitator')}: {group.facilitator_name}
@@ -427,7 +455,7 @@ export default function ParentConnectionGroupsPage() {
                   </div>
                 )}
 
-                <div className="mt-4 pt-3 border-t border-lsc-border dark:border-earth-700 flex gap-2">
+                <div className="mt-4 pt-3 border-t border-lsc-border dark:border-earth-700 flex gap-2 flex-wrap">
                   <button
                     type="button"
                     onClick={() => setEnrollFor(group)}
@@ -435,7 +463,9 @@ export default function ParentConnectionGroupsPage() {
                     className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-2 text-sm bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors ${FOCUS_RING}`}
                   >
                     <UserPlus className="w-4 h-4" aria-hidden="true" />
-                    {t('parentOnboarding.connectionGroups.enroll.enrollAction')}
+                    {isConfidential
+                      ? t('connectionGroups.confidential.requestButton')
+                      : t('parentOnboarding.connectionGroups.enroll.enrollAction')}
                   </button>
                   <button
                     type="button"
@@ -446,6 +476,15 @@ export default function ParentConnectionGroupsPage() {
                     <Users className="w-4 h-4" aria-hidden="true" />
                     {t('parentOnboarding.connectionGroups.enroll.viewMembersAction')}
                   </button>
+                  {isConfidential && (
+                    <Link
+                      to="/staff/parent-onboarding/connection-groups/approvals"
+                      data-testid="conngroups-view-approval-queue"
+                      className={`flex items-center justify-center gap-1.5 px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors ${FOCUS_RING}`}
+                    >
+                      {t('connectionGroups.approvalQueue.viewLink')}
+                    </Link>
+                  )}
                 </div>
               </li>
             )
