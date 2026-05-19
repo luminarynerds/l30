@@ -2,11 +2,9 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Patron digital resource usage summary.
 
-Returns mock data for now -- will be replaced with real vendor API
-integrations (Freegal, Palace, MetisLib) once available.
+Real vendor integrations (Freegal, Palace, MetisLib) are not wired up yet,
+so this returns an empty summary. The UI panel hides itself when empty.
 """
-
-from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
@@ -46,25 +44,8 @@ async def get_digital_activity(
     current_user: User = Depends(get_current_user),
 ):
     """Return the current patron's digital resource usage summary."""
-    now = datetime.now(timezone.utc)
     return DigitalActivitySummary(
-        active_checkouts=[
-            ActiveCheckout(
-                service="Palace Project",
-                title="The House in the Cerulean Sea",
-                due_date=(now + timedelta(days=12)).date().isoformat(),
-            ),
-            ActiveCheckout(
-                service="MetisLibrary",
-                title="Iron Flame",
-                due_date=(now + timedelta(days=5)).date().isoformat(),
-            ),
-        ],
-        download_quotas=[
-            DownloadQuota(service="Freegal Music", used=2, limit=5, period="week"),
-        ],
-        recent_services=[
-            RecentService(service="PressReader", last_used=(now - timedelta(days=1)).date().isoformat()),
-            RecentService(service="Mango Languages", last_used=(now - timedelta(days=3)).date().isoformat()),
-        ],
+        active_checkouts=[],
+        download_quotas=[],
+        recent_services=[],
     )
