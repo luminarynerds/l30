@@ -518,3 +518,60 @@ async def test_each_transition_writes_one_audit_row(admin_client, test_db):
         CourseLifecycleStage.PUBLISHED,
         CourseLifecycleStage.NEEDS_REVISION,
     ]
+
+
+# --------------------------------------------------------------------------
+# GET /admin/courses/{id}/transitions  (stage-history panel, PR-C3)
+# --------------------------------------------------------------------------
+
+
+@pytest.mark.asyncio
+async def test_stage_history_returns_rows_newest_first(admin_client, test_db):
+    """History endpoint lists transitions reverse-chronologically with actor."""
+    course = await _make_course(test_db, title="HistC")
+    await _add_module_with_lesson(test_db, course)
+
+    for to_stage in ("in_review", "published", "needs_revision"):
+        r = await admin_client.post(
+            f"/api/v1/learning/admin/courses/{course.id}/transition",
+            json={"to_stage": to_stage, "note": f"-> {to_stage}"},
+        )
+        assert r.status_code == 200, (to_stage, r.text)
+
+    r = await admin_client.get(
+        f"/api/v1/learning/admin/courses/{course.id}/transitions"
+    )
+    assert r.status_code == 200, r.text
+    history = r.json()
+    assert [h["to_stage"] for h in history] == [
+        "needs_revision",
+        "published",
+        "in_review",
+    ]
+    newest = history[0]
+    assert newest["from_stage"] == "published"
+    assert newest["note"] == "-> needs_revision"
+    assert newest["actor"] is not None
+    assert newest["actor"]["id"]
+    assert "display_name" in newest["actor"]
+
+
+@pytest.mark.asyncio
+async def test_stage_history_empty_for_untouched_course(admin_client, test_db):
+    """A course with no transitions returns an empty list, not 404."""
+    course = await _make_course(test_db, title="NoHist")
+    r = await admin_client.get(
+        f"/api/v1/learning/admin/courses/{course.id}/transitions"
+    )
+    assert r.status_code == 200, r.text
+    assert r.json() == []
+
+
+@pytest.mark.asyncio
+async def test_stage_history_non_admin_forbidden(staff_client, test_db):
+    """History is admin-only (require_admin), matching /transition."""
+    course = await _make_course(test_db, title="HistAuth")
+    r = await staff_client.get(
+        f"/api/v1/learning/admin/courses/{course.id}/transitions"
+    )
+    assert r.status_code == 403, r.text
