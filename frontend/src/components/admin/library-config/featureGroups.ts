@@ -15,10 +15,10 @@ export interface FeatureToggleConfig {
 export interface FeatureGroup {
   id: string
   title: string
-  toggles: FeatureToggleConfig[]
+  toggles: readonly FeatureToggleConfig[]
 }
 
-export const FEATURE_GROUPS: FeatureGroup[] = [
+export const FEATURE_GROUPS: readonly FeatureGroup[] = [
   {
     id: 'patron-experience',
     title: 'Patron Experience',
@@ -128,4 +128,4 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
   },
 ]
 
-export const ALL_FEATURE_KEYS: string[] = FEATURE_GROUPS.flatMap((g) => g.toggles.map((t) => t.key))
+export const ALL_FEATURE_KEYS: readonly string[] = FEATURE_GROUPS.flatMap((g) => g.toggles.map((t) => t.key))
