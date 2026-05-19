@@ -19,10 +19,10 @@ export default function AccessibilityPage(): JSX.Element {
           </div>
           <div>
             <h1 className="text-3xl font-serif font-bold">Accessibility</h1>
-            <p className="text-white/80">{t('accessibility.ourCommitmentToInclusiveAccess')}</p>
+            <p className="text-white">{t('accessibility.ourCommitmentToInclusiveAccess')}</p>
           </div>
         </div>
-        <p className="text-lg text-sage-100 dark:text-white/90 max-w-3xl">
+        <p className="text-lg text-white dark:text-white/90 max-w-3xl">
           {branding.library_name} is committed to ensuring that our services, facilities, and digital resources are accessible to all members of our community.
         </p>
       </div>
