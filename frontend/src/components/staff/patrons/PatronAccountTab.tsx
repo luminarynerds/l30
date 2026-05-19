@@ -30,7 +30,7 @@ import {
   type AccountPaymentMethod,
   type TransactionType,
 } from "../../../api/domains/staff/patron-account-api"
-import { useTranslation} from '@/i18n'
+import { useTranslation, formatCurrency } from '@/i18n'
 import { clean } from '@/lib/utils'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
@@ -70,7 +70,8 @@ function getTransactionBadge(type: TransactionType) {
 }
 
 export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProps) {
-  const { t } = useTranslation()
+  const { t, language } = useTranslation()
+  const fmt = (amount: number): string => formatCurrency(amount, language, 'USD')
   const [account, setAccount] = useState<PatronAccountBalance | null>(null)
   const [transactions, setTransactions] = useState<TransactionListResponse | null>(null)
   const [isLoading, setIsLoading] = useState(false)
@@ -210,7 +211,7 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
             <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Current Balance</span>
           </div>
           <p className={`text-2xl font-bold ${balance > 0 ? "text-status-success-700 dark:text-status-success-400" : balance < 0 ? "text-status-danger-700 dark:text-status-danger-400" : "text-lsc-dark dark:text-lsc-cream"}`}>
-            ${balance.toFixed(2)}
+            {fmt(balance)}
           </p>
           {account && balance <= parseFloat(account.low_balance_threshold) && balance >= 0 && (
             <p className="text-xs text-status-warning-600 dark:text-status-warning-400 mt-1">Low balance</p>
@@ -223,7 +224,7 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
             <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Deposited</span>
           </div>
           <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
-            ${totalDeposited.toFixed(2)}
+            {fmt(totalDeposited)}
           </p>
         </div>
 
@@ -233,7 +234,7 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
             <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Spent</span>
           </div>
           <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
-            ${totalSpent.toFixed(2)}
+            {fmt(totalSpent)}
           </p>
         </div>
       </div>
@@ -320,10 +321,10 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
                       : "text-status-danger-700 dark:text-status-danger-400"
                   }`}>
                     {tx.transaction_type === "deposit" || tx.transaction_type === "refund" ? "+" : "-"}
-                    ${parseFloat(tx.amount).toFixed(2)}
+                    {fmt(parseFloat(tx.amount))}
                   </p>
                   <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
-                    Bal: ${parseFloat(tx.balance_after).toFixed(2)}
+                    Bal: {fmt(parseFloat(tx.balance_after))}
                   </p>
                   <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
                     {new Date(tx.created_at).toLocaleDateString("en-US", {

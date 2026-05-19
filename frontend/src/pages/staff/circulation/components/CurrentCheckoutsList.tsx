@@ -4,7 +4,7 @@
  */
 import { useState } from "react"
 import { Book, Calendar, AlertTriangle, Loader2, Info, DollarSign, Clock } from "lucide-react"
-import { useTranslation } from "@/i18n"
+import { useTranslation, formatCurrency } from "@/i18n"
 import { formatDate, isOverdue } from "../types"
 import type { Patron, PatronCheckout } from "../types"
 
@@ -46,10 +46,6 @@ function isDueSoon(dueDate: string): boolean {
   return days > 0 && days <= 3
 }
 
-function formatCurrency(amount: number): string {
-  return `$${amount.toFixed(2)}`
-}
-
 interface CurrentCheckoutsListProps {
   selectedPatron: Patron
   patronCheckouts: PatronCheckout[]
@@ -67,8 +63,9 @@ export function CurrentCheckoutsList({
   onRenewAllClick,
   renewKeyLabel = 'R',
 }: CurrentCheckoutsListProps): React.ReactElement {
-  const { t } = useTranslation()
+  const { t, language } = useTranslation()
   const [showFineInfo, setShowFineInfo] = useState(false)
+  const fmt = (amount: number): string => formatCurrency(amount, language, 'USD')
 
   const overdueCheckouts = patronCheckouts.filter((c) => isOverdue(c.due_date))
   const totalProjectedFines = overdueCheckouts.reduce(
@@ -111,7 +108,7 @@ export function CurrentCheckoutsList({
                 ? t('staffCirculation.checkouts.overdueItemsOne', { count: overdueCheckouts.length })
                 : t('staffCirculation.checkouts.overdueItemsOther', { count: overdueCheckouts.length })}
             </span>
-            {' '}&mdash; {t('staffCirculation.checkouts.projectedFinesLabel')} <span className="font-semibold">{formatCurrency(totalProjectedFines)}</span>
+            {' '}&mdash; {t('staffCirculation.checkouts.projectedFinesLabel')} <span className="font-semibold">{fmt(totalProjectedFines)}</span>
           </p>
           <div className="relative">
             <button
@@ -126,8 +123,8 @@ export function CurrentCheckoutsList({
             {showFineInfo && (
               <div className="absolute right-0 top-6 z-10 w-56 p-2.5 rounded-lg bg-lsc-white dark:bg-earth-700 shadow-lg border border-lsc-border dark:border-earth-600 text-xs text-lsc-dark/80 dark:text-lsc-cream/80">
                 <p className="font-medium mb-1">{t('staffCirculation.checkouts.finePolicyHeading')}</p>
-                <p>{t('staffCirculation.checkouts.finePolicyDailyRate', { rate: formatCurrency(DAILY_FINE_RATE) })}</p>
-                <p>{t('staffCirculation.checkouts.finePolicyMaximum', { max: formatCurrency(MAX_FINE_PER_ITEM) })}</p>
+                <p>{t('staffCirculation.checkouts.finePolicyDailyRate', { rate: fmt(DAILY_FINE_RATE) })}</p>
+                <p>{t('staffCirculation.checkouts.finePolicyMaximum', { max: fmt(MAX_FINE_PER_ITEM) })}</p>
                 <p className="mt-1 text-lsc-dark/60 dark:text-lsc-cream/60">{t('staffCirculation.checkouts.finePolicyFootnote')}</p>
               </div>
             )}
@@ -162,8 +159,8 @@ export function CurrentCheckoutsList({
                         </span>
                         <span className="text-xs font-semibold text-status-danger-600 dark:text-status-danger-400">
                           {daysOver === 1
-                            ? t('staffCirculation.checkouts.fineAccruedOne', { amount: formatCurrency(fine), count: daysOver })
-                            : t('staffCirculation.checkouts.fineAccruedOther', { amount: formatCurrency(fine), count: daysOver })}
+                            ? t('staffCirculation.checkouts.fineAccruedOne', { amount: fmt(fine), count: daysOver })
+                            : t('staffCirculation.checkouts.fineAccruedOther', { amount: fmt(fine), count: daysOver })}
                         </span>
                       </>
                     ) : dueToday ? (
@@ -173,7 +170,7 @@ export function CurrentCheckoutsList({
                           {t('staffCirculation.checkouts.dueToday')}
                         </span>
                         <span className="text-xs text-status-warning-600 dark:text-status-warning-400">
-                          {t('staffCirculation.checkouts.rateAfterToday', { rate: formatCurrency(DAILY_FINE_RATE) })}
+                          {t('staffCirculation.checkouts.rateAfterToday', { rate: fmt(DAILY_FINE_RATE) })}
                         </span>
                       </>
                     ) : dueSoon ? (
@@ -183,7 +180,7 @@ export function CurrentCheckoutsList({
                           {t('staffCirculation.checkouts.dueDate', { date: formatDate(checkout.due_date) })}
                         </span>
                         <span className="text-xs text-status-warning-500 dark:text-status-warning-400/80">
-                          {t('staffCirculation.checkouts.rateAfterDueDate', { rate: formatCurrency(DAILY_FINE_RATE) })}
+                          {t('staffCirculation.checkouts.rateAfterDueDate', { rate: fmt(DAILY_FINE_RATE) })}
                         </span>
                       </>
                     ) : (

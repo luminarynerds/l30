@@ -18,7 +18,7 @@ import {
   BookOpen,
   Trophy,
 } from "lucide-react"
-import { useTranslation } from '@/i18n'
+import { useTranslation, formatCurrency } from '@/i18n'
 
 interface PatronContextCardProps {
   patronId: number
@@ -126,7 +126,7 @@ const priorityColors: Record<string, string> = {
 }
 
 export function PatronContextCard({ patronId }: PatronContextCardProps) {
-  const { t } = useTranslation()
+  const { t, language } = useTranslation()
   const [data, setData] = useState<PatronContextCardData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -362,7 +362,7 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
             <h3 className="font-serif font-semibold text-status-danger-900 dark:text-status-danger-100">Outstanding Fines</h3>
           </div>
           <p className="text-lg font-bold text-status-danger-700 dark:text-status-danger-300">
-            ${Number(data.fines.total_owed).toFixed(2)}
+            {formatCurrency(Number(data.fines.total_owed), language, 'USD')}
           </p>
           <p className="text-sm text-status-danger-600 dark:text-status-danger-400 mt-1">
             {data.fines.unpaid_count} unpaid fine(s)

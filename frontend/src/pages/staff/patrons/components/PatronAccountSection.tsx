@@ -7,6 +7,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { Wallet, Plus, ArrowUpDown, Loader2 } from "lucide-react"
 import toast from "react-hot-toast"
 import { fetchApi } from "../../../../api/fetchApi"
+import { useTranslation, formatCurrency as formatCurrencyI18n } from "@/i18n"
 
 interface AccountBalance {
   id: number
@@ -46,10 +47,6 @@ const PAYMENT_METHODS = [
   { value: "debit_card", label: "Debit Card" },
 ] as const
 
-function formatCurrency(value: string | number): string {
-  return `$${Number(value).toFixed(2)}`
-}
-
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString("en-US", {
     month: "short",
@@ -87,6 +84,8 @@ interface PatronAccountSectionProps {
 }
 
 export function PatronAccountSection({ patronId }: PatronAccountSectionProps) {
+  const { language } = useTranslation()
+  const formatCurrency = (value: string | number): string => formatCurrencyI18n(Number(value), language, 'USD')
   const queryClient = useQueryClient()
   const [showDeposit, setShowDeposit] = useState(false)
   const [depositAmount, setDepositAmount] = useState("")

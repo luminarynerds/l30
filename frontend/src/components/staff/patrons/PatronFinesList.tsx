@@ -7,7 +7,7 @@ import { AlertCircle, Clock, DollarSign } from 'lucide-react'
 import { listFines, type Fine } from '@/api/staff-api'
 import { getAccessToken } from '@/utils/tokenStore'
 import toast from 'react-hot-toast'
-import { useTranslation } from '@/i18n'
+import { useTranslation, formatCurrency } from '@/i18n'
 
 interface PatronFinesListProps {
   patronId: number
@@ -45,7 +45,8 @@ function fineTypeLabel(type: string): string {
 }
 
 export function PatronFinesList({ patronId, onPayClick, onWaiveClick, refreshKey = 0 }: PatronFinesListProps) {
-  const { t } = useTranslation()
+  const { t, language } = useTranslation()
+  const fmt = (amount: number): string => formatCurrency(amount, language, 'USD')
   const [fines, setFines] = useState<Fine[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -138,16 +139,16 @@ export function PatronFinesList({ patronId, onPayClick, onWaiveClick, refreshKey
             <div className="grid grid-cols-3 gap-2 mb-3 p-3 bg-lsc-cream/50 dark:bg-lsc-brown/30 rounded-lg text-sm">
               <div>
                 <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Original</p>
-                <p className="font-semibold text-lsc-dark dark:text-lsc-cream">${Number(fine.amount).toFixed(2)}</p>
+                <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{fmt(Number(fine.amount))}</p>
               </div>
               <div>
                 <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Paid</p>
-                <p className="font-semibold text-lsc-dark dark:text-lsc-cream">${Number(fine.amount_paid).toFixed(2)}</p>
+                <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{fmt(Number(fine.amount_paid))}</p>
               </div>
               <div>
                 <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Balance</p>
                 <p className={`font-semibold ${balance > 0 ? 'text-lsc-rose dark:text-lsc-rose-light' : 'text-status-success-600 dark:text-status-success-400'}`}>
-                  ${balance.toFixed(2)}
+                  {fmt(balance)}
                 </p>
               </div>
             </div>
@@ -159,7 +160,7 @@ export function PatronFinesList({ patronId, onPayClick, onWaiveClick, refreshKey
                     onClick={() => onPayClick(fine.id, balance)}
                     className="flex-1 px-3 py-2 text-sm bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg transition-colors font-medium"
                   >
-                    Pay ${balance.toFixed(2)}
+                    Pay {fmt(balance)}
                   </button>
                 )}
                 {isWaivable && (

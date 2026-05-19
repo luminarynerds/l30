@@ -5,7 +5,7 @@
 import { useEffect, useState } from "react"
 import { Bookmark, Truck, DollarSign, Clock, Loader2 } from "lucide-react"
 import { fetchApi } from "@/api/fetchApi"
-import { useTranslation } from "@/i18n"
+import { useTranslation, formatCurrency } from "@/i18n"
 
 export type PatronContextStripSection = "holds" | "transit" | "fines" | "checkouts"
 
@@ -82,7 +82,7 @@ function Tile({ icon, label, value, count, ariaLabel, onClick, testId }: TilePro
 }
 
 export function PatronContextStrip({ patronId, patronName, onTileClick }: PatronContextStripProps) {
-  const { t } = useTranslation()
+  const { t, language } = useTranslation()
   const [state, setState] = useState<{ patronId: number | null; data: ContextCardData | null }>({
     patronId: null,
     data: null,
@@ -134,7 +134,7 @@ export function PatronContextStrip({ patronId, patronName, onTileClick }: Patron
   const finesOwed = data.fines?.total_owed ?? 0
   const dueToday = data.checkouts.due_soon_items.filter((i) => isDueToday(i.due_date)).length
 
-  const finesValue = `$${finesOwed.toFixed(2)}`
+  const finesValue = formatCurrency(finesOwed, language, 'USD')
 
   return (
     <div

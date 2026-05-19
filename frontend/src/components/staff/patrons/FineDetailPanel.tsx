@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ChevronDown, ChevronRight, DollarSign, Calendar, Package, Receipt } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
+import { useTranslation, formatCurrency } from '@/i18n'
 import { getPatronFinesDetail, type FineDetailItem, type FinePaymentDetail } from '@/api/staff-api/fines'
 
 const STATUS_STYLES: Record<string, string> = {
@@ -29,15 +30,12 @@ function formatDate(dateStr: string | null): string {
   })
 }
 
-function formatCurrency(amount: number): string {
-  return `$${amount.toFixed(2)}`
-}
-
 function PaymentRow({ payment }: { payment: FinePaymentDetail }) {
+  const { language } = useTranslation()
   return (
     <tr className="text-sm">
       <td className="py-1.5 pr-3 text-lsc-dark/70 dark:text-lsc-cream/70">{formatDate(payment.created_at)}</td>
-      <td className="py-1.5 pr-3 font-medium text-lsc-dark dark:text-lsc-cream">{formatCurrency(payment.amount)}</td>
+      <td className="py-1.5 pr-3 font-medium text-lsc-dark dark:text-lsc-cream">{formatCurrency(payment.amount, language, 'USD')}</td>
       <td className="py-1.5 pr-3 text-lsc-dark/70 dark:text-lsc-cream/70 capitalize">{payment.payment_method}</td>
       <td className="py-1.5 pr-3 text-lsc-dark/70 dark:text-lsc-cream/70">{payment.processed_by_name || '—'}</td>
       <td className="py-1.5 text-lsc-dark/70 dark:text-lsc-cream/60 text-xs">{payment.receipt_number || '—'}</td>
@@ -46,6 +44,7 @@ function PaymentRow({ payment }: { payment: FinePaymentDetail }) {
 }
 
 function FineCard({ fine }: { fine: FineDetailItem }) {
+  const { language } = useTranslation()
   const [expanded, setExpanded] = useState(false)
 
   return (
@@ -77,9 +76,9 @@ function FineCard({ fine }: { fine: FineDetailItem }) {
           </p>
         </div>
         <div className="text-right flex-shrink-0">
-          <p className="text-sm font-bold text-lsc-dark dark:text-lsc-cream">{formatCurrency(fine.balance)}</p>
+          <p className="text-sm font-bold text-lsc-dark dark:text-lsc-cream">{formatCurrency(fine.balance, language, 'USD')}</p>
           {fine.amount_paid > 0 && (
-            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">of {formatCurrency(fine.amount)}</p>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">of {formatCurrency(fine.amount, language, 'USD')}</p>
           )}
         </div>
       </button>
@@ -173,6 +172,7 @@ interface FineDetailPanelProps {
 }
 
 export default function FineDetailPanel({ patronId }: FineDetailPanelProps) {
+  const { language } = useTranslation()
   const { data, isLoading, error } = useQuery({
     queryKey: ['patron-fines-detail', patronId],
     queryFn: () => getPatronFinesDetail(patronId),
@@ -212,7 +212,7 @@ export default function FineDetailPanel({ patronId }: FineDetailPanelProps) {
         </h3>
         {data.total_outstanding > 0 && (
           <span className="text-sm font-bold text-status-danger-600 dark:text-status-danger-400">
-            {formatCurrency(data.total_outstanding)} outstanding
+            {formatCurrency(data.total_outstanding, language, 'USD')} outstanding
           </span>
         )}
       </div>

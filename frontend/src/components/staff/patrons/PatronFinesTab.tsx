@@ -5,6 +5,7 @@
 import { useState } from "react"
 import { DollarSign } from "lucide-react"
 import { Patron } from "../../../api/api"
+import { useTranslation, formatCurrency } from "@/i18n"
 import { FinePaymentModal } from "./FinePaymentModal"
 import { WaiveFineModal } from './WaiveFineModal'
 import { PatronFinesList } from './PatronFinesList'
@@ -16,6 +17,7 @@ interface PatronFinesTabProps {
 }
 
 export function PatronFinesTab({ selectedPatron, onFineUpdated }: PatronFinesTabProps) {
+  const { language } = useTranslation()
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false)
   const [selectedFineId, setSelectedFineId] = useState<number | null>(null)
   const [selectedFineBalance, setSelectedFineBalance] = useState<number>(0)
@@ -66,7 +68,7 @@ export function PatronFinesTab({ selectedPatron, onFineUpdated }: PatronFinesTab
                 : "text-lsc-rose dark:text-lsc-rose-light"
             }`}
           >
-            ${Number(selectedPatron.fines_balance ?? 0).toFixed(2)}
+            {formatCurrency(Number(selectedPatron.fines_balance ?? 0), language, 'USD')}
           </p>
         </div>
       </div>
