@@ -31,6 +31,46 @@ router = APIRouter(tags=["seo"])
 # Cache the template HTML in memory
 _INDEX_HTML: Optional[str] = None
 
+# Substrings that _inject_meta will try to .replace() on the fetched shell.
+# If any of these aren't in the shell, the corresponding meta-tag injection
+# silently no-ops in production. The drift check below logs ERROR on each
+# miss so monitoring catches Vite/index.html regressions early.
+_REQUIRED_PLACEHOLDERS: tuple[str, ...] = (
+    "<title>l/30 - Community Library</title>",
+    'og:title" content="l/30 - Community Library"',
+    'og:description" content="Search the catalog, reserve a room, check your holds, find events."',
+    'twitter:title" content="l/30 - Community Library"',
+    'twitter:description" content="Search the catalog, reserve a room, check your holds, find events."',
+    'name="description" content="l/30 Library - Search the catalog, reserve a room, check your holds, find events."',
+    'og:url" content="https://l30.org/"',
+    'og:type" content="website"',
+    '<link rel="canonical" href="https://l30.org/" />',
+    '<meta name="robots" content="index, follow" />',
+    'og:image" content="https://l30.org/og-image.png"',
+    'twitter:image" content="https://l30.org/og-image.png"',
+    "</head>",
+)
+
+
+def _validate_template_placeholders(html: str) -> None:
+    """Log a single ERROR if any expected placeholder is missing from the SSR shell.
+
+    Does not raise. _inject_meta is resilient -- missing placeholders mean
+    that specific tag won't be replaced, but the rest of the shell still
+    serves. The log line is the signal for monitoring.
+    """
+    missing = [p for p in _REQUIRED_PLACEHOLDERS if p not in html]
+    if not missing:
+        return
+    logger.error(
+        "SSR template drift: %d expected placeholder string(s) not found in the served "
+        "frontend shell. _inject_meta replacements will silently no-op for these. "
+        "Verify frontend/index.html source matches the replace targets in seo_meta.py. "
+        "Missing: %s",
+        len(missing),
+        ", ".join(repr(p[:60]) for p in missing),
+    )
+
 
 async def _get_index_html() -> str:
     """Fetch the frontend index.html template. Cached after first fetch."""
@@ -45,6 +85,7 @@ async def _get_index_html() -> str:
     ]:
         if path.exists():
             _INDEX_HTML = path.read_text()
+            _validate_template_placeholders(_INDEX_HTML)
             return _INDEX_HTML
 
     # Fetch from frontend container via HTTP
@@ -54,6 +95,7 @@ async def _get_index_html() -> str:
             resp = await client.get("http://frontend:80/")
             if resp.status_code == 200 and "<title>" in resp.text:
                 _INDEX_HTML = resp.text
+                _validate_template_placeholders(_INDEX_HTML)
                 return _INDEX_HTML
     except Exception as e:
         logger.warning("Could not fetch index.html from frontend: %s", e)
@@ -80,6 +122,7 @@ async def _get_index_html() -> str:
 </head>
 <body><div id="root"></div></body>
 </html>"""
+    _validate_template_placeholders(_INDEX_HTML)
     return _INDEX_HTML
 
 
