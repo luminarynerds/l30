@@ -1,0 +1,204 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+
+// i18n: passthrough. We assert wiring, not translations.
+vi.mock('@/i18n', () => ({
+  useTranslation: () => ({
+    t: (key: string, params?: Record<string, unknown>) => {
+      if (!params) return key
+      let out = key
+      for (const [k, v] of Object.entries(params)) {
+        out = out.split(`{${k}}`).join(String(v))
+      }
+      return out
+    },
+  }),
+  useLanguage: () => ({ language: 'en', setLanguage: vi.fn(), isRTL: false }),
+}))
+
+vi.mock('@/lib/sentry-lazy', () => ({
+  captureException: vi.fn(),
+  captureMessage: vi.fn(),
+}))
+
+vi.mock('react-hot-toast', () => ({
+  default: { success: vi.fn(), error: vi.fn() },
+}))
+
+// AdminShell wraps the page; stub so we don't need its providers.
+vi.mock('../components/shells/AdminShell', () => ({
+  AdminShell: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="admin-shell">{children}</div>
+  ),
+}))
+
+// Mock the API: one available session.
+const mockList = vi.fn()
+const mockRegister = vi.fn()
+vi.mock('@/api/parent-onboarding-api', () => ({
+  listChildcareSessions: (...args: unknown[]) => mockList(...args),
+  registerForChildcare: (...args: unknown[]) => mockRegister(...args),
+}))
+
+import ChildcarePage from './ChildcarePage'
+
+const session = {
+  id: 7,
+  name: 'Tuesday Storytime Care',
+  description: 'Care during the Tuesday storytime',
+  date: '2026-06-02',
+  start_time: '10:00',
+  end_time: '11:30',
+  location: 'Community Room',
+  capacity: 8,
+  registered_count: 2,
+  status: 'available' as const,
+  age_range_min: 2,
+  age_range_max: 8,
+}
+
+function renderPage() {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  })
+  return render(
+    <QueryClientProvider client={client}>
+      <ChildcarePage />
+    </QueryClientProvider>
+  )
+}
+
+async function openModal() {
+  renderPage()
+  const registerBtn = await screen.findByRole('button', { name: /Register/i })
+  fireEvent.click(registerBtn)
+  return await screen.findByRole('dialog')
+}
+
+describe('ChildcarePage a11y', () => {
+  beforeEach(() => {
+    mockList.mockReset()
+    mockRegister.mockReset()
+    mockList.mockResolvedValue({ sessions: [session] })
+  })
+
+  it('wires every form input to its label via htmlFor/id', async () => {
+    await openModal()
+
+    // getByLabelText fails if the label is not associated to the input.
+    // These calls are the assertion.
+    const childName = screen.getByLabelText(/Child Name/i) as HTMLInputElement
+    const childAge = screen.getByLabelText(/Child Age/i) as HTMLInputElement
+    const ecName = screen.getByLabelText(/Emergency Contact Name/i) as HTMLInputElement
+    const ecPhone = screen.getByLabelText(/Emergency Contact Phone/i) as HTMLInputElement
+    const allergies = screen.getByLabelText(/Allergies/i) as HTMLInputElement
+    const specialNeeds = screen.getByLabelText(/Special Needs/i) as HTMLTextAreaElement
+
+    expect(childName.tagName).toBe('INPUT')
+    expect(childAge.tagName).toBe('INPUT')
+    expect(ecName.tagName).toBe('INPUT')
+    expect(ecPhone.tagName).toBe('INPUT')
+    expect(allergies.tagName).toBe('INPUT')
+    expect(specialNeeds.tagName).toBe('TEXTAREA')
+
+    // Every input/textarea should have a non-empty id (proves label htmlFor target exists).
+    expect(childName.id).not.toBe('')
+    expect(specialNeeds.id).not.toBe('')
+  })
+
+  it('marks required fields with aria-required and switches age to numeric input mode', async () => {
+    await openModal()
+
+    const childName = screen.getByLabelText(/Child Name/i)
+    const childAge = screen.getByLabelText(/Child Age/i)
+    const ecName = screen.getByLabelText(/Emergency Contact Name/i)
+    const ecPhone = screen.getByLabelText(/Emergency Contact Phone/i)
+    const allergies = screen.getByLabelText(/Allergies/i)
+
+    expect(childName.getAttribute('aria-required')).toBe('true')
+    expect(childAge.getAttribute('aria-required')).toBe('true')
+    expect(ecName.getAttribute('aria-required')).toBe('true')
+    expect(ecPhone.getAttribute('aria-required')).toBe('true')
+
+    // Optional fields must NOT claim required.
+    expect(allergies.getAttribute('aria-required')).not.toBe('true')
+
+    // Age: text + inputMode="numeric" (NOT type="number" — avoids scroll-change gotcha).
+    expect(childAge.getAttribute('type')).toBe('text')
+    expect(childAge.getAttribute('inputmode')).toBe('numeric')
+  })
+
+  it('shows inline error text with role="alert" and links aria-describedby when a required field is empty', async () => {
+    await openModal()
+
+    // aria-invalid defaults to false before submit attempt.
+    expect(screen.getByLabelText(/Child Name/i).getAttribute('aria-invalid')).toBe('false')
+
+    // Submit empty form -> validation kicks in.
+    const submit = screen.getAllByRole('button', { name: /Register/i }).pop()!
+    fireEvent.click(submit)
+
+    await waitFor(() => {
+      expect(screen.getByLabelText(/Child Name/i).getAttribute('aria-invalid')).toBe('true')
+    })
+
+    // Inline error nodes should exist with role=alert.
+    const alerts = screen.getAllByRole('alert')
+    expect(alerts.length).toBeGreaterThanOrEqual(4)
+
+    // aria-describedby on the invalid field must point at an id that exists in the DOM.
+    const childName = screen.getByLabelText(/Child Name/i) as HTMLInputElement
+    const describedBy = childName.getAttribute('aria-describedby')
+    expect(describedBy).toBeTruthy()
+    expect(document.getElementById(describedBy!)).not.toBeNull()
+    expect(document.getElementById(describedBy!)?.getAttribute('role')).toBe('alert')
+  })
+
+  it('clears the per-field error after a valid retry', async () => {
+    await openModal()
+    const submit = screen.getAllByRole('button', { name: /Register/i }).pop()!
+    fireEvent.click(submit)
+
+    await waitFor(() => {
+      expect(screen.getByLabelText(/Child Name/i).getAttribute('aria-invalid')).toBe('true')
+    })
+
+    mockRegister.mockResolvedValue({})
+
+    fireEvent.change(screen.getByLabelText(/Child Name/i), { target: { value: 'Alex' } })
+    fireEvent.change(screen.getByLabelText(/Child Age/i), { target: { value: '5' } })
+    fireEvent.change(screen.getByLabelText(/Emergency Contact Name/i), { target: { value: 'Jamie' } })
+    fireEvent.change(screen.getByLabelText(/Emergency Contact Phone/i), { target: { value: '555-0100' } })
+
+    fireEvent.click(submit)
+
+    await waitFor(() => {
+      expect(mockRegister).toHaveBeenCalledTimes(1)
+    })
+    expect(mockRegister).toHaveBeenCalledWith(7, expect.objectContaining({
+      child_name: 'Alex',
+      child_age: 5,
+      emergency_contact_name: 'Jamie',
+      emergency_contact_phone: '555-0100',
+    }))
+  })
+
+  it('labels the modal via aria-labelledby pointing at the session-aware heading', async () => {
+    const dialog = await openModal()
+
+    const labelledBy = dialog.getAttribute('aria-labelledby')
+    expect(labelledBy).toBeTruthy()
+
+    const heading = document.getElementById(labelledBy!)
+    expect(heading).not.toBeNull()
+    expect(heading?.tagName).toBe('H2')
+
+    // The heading should include the actual session name, not a generic "Dialog".
+    expect(heading?.textContent ?? '').toContain('Tuesday Storytime Care')
+  })
+})
