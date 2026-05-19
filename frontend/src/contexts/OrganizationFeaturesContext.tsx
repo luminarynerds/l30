@@ -44,6 +44,7 @@ export interface OrganizationFeatures {
   circulation_hold_trap_card_enabled: boolean;
   customer_display_enabled: boolean;
   book_club_history_enabled: boolean;
+  book_club_waitlist_enabled: boolean;
   front_desk_enabled: boolean;
   migration_enabled: boolean;
   legal_services_enabled: boolean;
@@ -127,6 +128,7 @@ const DEFAULT_FEATURES: OrganizationFeatures = {
   circulation_hold_trap_card_enabled: true,
   customer_display_enabled: false,
   book_club_history_enabled: false,
+  book_club_waitlist_enabled: false,
   front_desk_enabled: true,
   migration_enabled: true,
   legal_services_enabled: true,

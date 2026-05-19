@@ -31,6 +31,17 @@ vi.mock('@/lib/api-client', () => ({
   fetchApi: (...args: unknown[]) => mockFetchApi(...args),
 }))
 
+// Waitlist feature flag OFF here: this regression test only pins the
+// list-shape contract; capacity badge / waitlist modal have their own
+// dedicated tests.
+vi.mock('@/contexts/OrganizationFeaturesContext', () => ({
+  useOrganizationFeatures: () => ({ isFeatureEnabled: () => false }),
+}))
+
+vi.mock('@/i18n', () => ({
+  t: (key: string) => key,
+}))
+
 // Import after mocks
 import StaffBookClubsPage from '../StaffBookClubsPage'
 

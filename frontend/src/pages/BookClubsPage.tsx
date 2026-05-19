@@ -10,6 +10,8 @@ import {
 } from 'lucide-react'
 import { EmptyState } from '../components/ui/EmptyState'
 import { listBookClubs, type BookClubListItem } from '../api/book-clubs-api'
+import { patronCapacityBadge } from '@/utils/bookClubCapacity'
+import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
 import { friendlyErrorMessage } from '@/utils/friendlyError'
 import { t } from '@/i18n'
 import { usePageTitle } from '@/hooks/usePageTitle'
@@ -51,6 +53,8 @@ export function deriveGenres(clubs: ReadonlyArray<Pick<BookClubListItem, 'genre'
 
 export default function BookClubsPage(): React.ReactElement {
   const branding = useBranding()
+  const { isFeatureEnabled } = useOrganizationFeatures()
+  const waitlistEnabled = isFeatureEnabled('book_club_waitlist_enabled')
   usePageTitle('Book Clubs', `Join a book club at ${branding.library_short_name}. Browse active clubs, see current reads, and sign up.`)
   const [searchQuery, setSearchQuery] = useState('')
   const [debouncedQuery, setDebouncedQuery] = useState('')
@@ -251,6 +255,16 @@ export default function BookClubsPage(): React.ReactElement {
               ? nextMeeting.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })
               : null
             const memberSummary = formatMemberSummary(club.member_count, club.max_members)
+            const capacityBadge = patronCapacityBadge(
+              {
+                currentMemberCount: club.current_member_count ?? club.member_count,
+                maxMembers: club.max_members,
+                waitlistCount: club.waitlist_count ?? 0,
+                isFull: club.is_full ?? false,
+              },
+              waitlistEnabled,
+            )
+            const capacitySummary = capacityBadge ?? memberSummary
             const currentlyReading = club.current_book_title
               ? (club.current_book_author
                   ? `${club.current_book_title} by ${club.current_book_author}`
@@ -258,7 +272,7 @@ export default function BookClubsPage(): React.ReactElement {
               : null
             const labelParts = [
               club.name,
-              memberSummary,
+              capacitySummary,
               club.meeting_frequency ? `meets ${club.meeting_frequency}` : null,
               currentlyReading ? `currently reading ${currentlyReading}` : null,
               nextMeetingFriendly ? `next meeting ${nextMeetingFriendly}` : null,
@@ -281,7 +295,7 @@ export default function BookClubsPage(): React.ReactElement {
                 <div className="flex flex-wrap items-center gap-3 mt-4">
                   <span className="inline-flex items-center gap-1.5 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                     <Users className="w-3.5 h-3.5" />
-                    {memberSummary}
+                    {capacitySummary}
                   </span>
                   {club.meeting_frequency && (
                     <span className="inline-flex items-center gap-1.5 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">

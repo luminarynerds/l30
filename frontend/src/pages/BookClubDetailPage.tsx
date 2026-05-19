@@ -11,7 +11,16 @@ import {
 } from 'lucide-react'
 import { EmptyState } from '../components/ui/EmptyState'
 import { Button } from '@/components/ui/Button'
-import { getBookClub, joinBookClub, leaveBookClub, type BookClubDetail } from '../api/book-clubs-api'
+import {
+  getBookClub,
+  joinBookClub,
+  leaveBookClub,
+  joinBookClubWaitlist,
+  leaveBookClubWaitlist,
+  type BookClubDetail,
+} from '../api/book-clubs-api'
+import { patronCapacityBadge } from '@/utils/bookClubCapacity'
+import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
 import { useTranslation } from '@/i18n'
 import { friendlyErrorMessage } from '@/utils/friendlyError'
 
@@ -25,6 +34,9 @@ export default function BookClubDetailPage(): React.ReactElement {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [joining, setJoining] = useState(false)
+  const [waitlistBusy, setWaitlistBusy] = useState(false)
+  const { isFeatureEnabled } = useOrganizationFeatures()
+  const waitlistEnabled = isFeatureEnabled('book_club_waitlist_enabled')
 
   useEffect(() => {
     if (!id) return
@@ -40,28 +52,76 @@ export default function BookClubDetailPage(): React.ReactElement {
       })
   }, [id])
 
+  // After any membership/waitlist mutation we re-fetch the detail rather
+  // than optimistically patching. The capacity + waitlist-position fields
+  // are server-derived (PR #914 computes them via scalar subqueries) and
+  // a "join" can resolve to either "joined" or "waitlisted" depending on
+  // capacity at request time, so a single source of truth avoids drift.
+  const refresh = async () => {
+    if (!id) return
+    const fresh = await getBookClub(Number(id))
+    setClub(fresh)
+  }
+
   const handleJoinLeave = async () => {
     if (!club || !id) return
-    const prevIsMember = club.is_member
-    const prevMemberCount = club.member_count
     setJoining(true)
     try {
       if (club.is_member) {
         const res = await leaveBookClub(Number(id))
-        if (res.success) {
-          setClub({ ...club, is_member: false, member_count: club.member_count - 1 })
-        }
+        if (res.success) await refresh()
       } else {
         const res = await joinBookClub(Number(id))
-        if (res.success) {
-          setClub({ ...club, is_member: true, member_count: club.member_count + 1 })
+        if (res.status === 'waitlisted') {
+          await refresh()
+          toast.success(
+            t('bookClubs.waitlist.joinedToast', { position: res.position ?? 0 }),
+          )
+        } else if (res.success) {
+          await refresh()
         }
       }
     } catch {
       toast.error("Failed to update membership. Please try again.")
-      setClub({ ...club, is_member: prevIsMember, member_count: prevMemberCount })
     } finally {
       setJoining(false)
+    }
+  }
+
+  const isWaiting =
+    club != null &&
+    club.patron_waitlist_position != null &&
+    club.patron_waitlist_position > 0
+
+  const handleJoinWaitlist = async () => {
+    if (!club || !id) return
+    setWaitlistBusy(true)
+    try {
+      const res = await joinBookClubWaitlist(Number(id))
+      if (res.success || res.status === 'waitlisted') {
+        await refresh()
+        toast.success(
+          t('bookClubs.waitlist.joinedToast', { position: res.position ?? 0 }),
+        )
+      }
+    } catch {
+      toast.error(t('bookClubs.waitlist.joinError'))
+    } finally {
+      setWaitlistBusy(false)
+    }
+  }
+
+  const handleLeaveWaitlist = async () => {
+    if (!club || !id) return
+    setWaitlistBusy(true)
+    try {
+      await leaveBookClubWaitlist(Number(id))
+      await refresh()
+      toast.success(t('bookClubs.waitlist.leftToast'))
+    } catch {
+      toast.error(t('bookClubs.waitlist.leaveError'))
+    } finally {
+      setWaitlistBusy(false)
     }
   }
 
@@ -150,6 +210,23 @@ export default function BookClubDetailPage(): React.ReactElement {
                 <Users className="w-4 h-4" />
                 {club.max_members != null ? `${club.member_count} members · capacity ${club.max_members}` : `${club.member_count} members`}
               </span>
+              {(() => {
+                const badge = patronCapacityBadge(
+                  {
+                    currentMemberCount: club.current_member_count ?? club.member_count,
+                    maxMembers: club.max_members,
+                    waitlistCount: club.waitlist_count ?? 0,
+                    isFull: club.is_full ?? false,
+                  },
+                  waitlistEnabled,
+                )
+                if (!badge || !club.is_full) return null
+                return (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300 rounded-full text-sm font-medium">
+                    {badge}
+                  </span>
+                )
+              })()}
               {club.meeting_frequency && (
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 rounded-full text-sm">
                   <Calendar className="w-4 h-4" />
@@ -158,20 +235,76 @@ export default function BookClubDetailPage(): React.ReactElement {
               )}
             </div>
           </div>
-          <Button
-            variant="primary"
-            onClick={handleJoinLeave}
-            disabled={joining}
-          >
-            {joining ? (
-              <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
-            ) : club.is_member ? (
-              <UserMinus />
-            ) : (
-              <UserPlus />
-            )}
-            {club.is_member ? 'Leave Club' : 'Join Club'}
-          </Button>
+          {/*
+            Join button state machine (PR #914 capacity fields):
+            - member -> "Leave Club"
+            - not member, club not full (or uncapped) -> "Join Club"
+            - not member, full, not waiting, flag on -> "Join Waitlist"
+            - not member, full, waiting -> position + "Leave waitlist"
+            When the waitlist flag is OFF the full+not-member case keeps
+            the plain "Join Club" button (server still 409s a full club,
+            surfaced via the existing membership-error toast).
+          */}
+          {club.is_member ? (
+            <Button variant="primary" onClick={handleJoinLeave} disabled={joining}>
+              {joining ? (
+                <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+              ) : (
+                <UserMinus />
+              )}
+              Leave Club
+            </Button>
+          ) : waitlistEnabled && isWaiting ? (
+            <div className="flex flex-col items-stretch gap-1.5 sm:items-end">
+              <span
+                className="inline-flex items-center gap-1.5 px-3 py-1 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/80 dark:text-lsc-cream/80 rounded-full text-sm"
+                aria-live="polite"
+              >
+                <Clock className="w-4 h-4" aria-hidden="true" />
+                {t('bookClubs.waitlist.position', {
+                  position: club.patron_waitlist_position ?? 0,
+                })}
+              </span>
+              <Button
+                variant="ghost"
+                onClick={handleLeaveWaitlist}
+                disabled={waitlistBusy}
+              >
+                {waitlistBusy ? (
+                  <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                ) : (
+                  <UserMinus />
+                )}
+                {waitlistBusy
+                  ? t('bookClubs.waitlist.leaving')
+                  : t('bookClubs.waitlist.leave')}
+              </Button>
+            </div>
+          ) : waitlistEnabled && club.is_full ? (
+            <Button
+              variant="primary"
+              onClick={handleJoinWaitlist}
+              disabled={waitlistBusy}
+            >
+              {waitlistBusy ? (
+                <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+              ) : (
+                <UserPlus />
+              )}
+              {waitlistBusy
+                ? t('bookClubs.waitlist.joining')
+                : t('bookClubs.waitlist.join')}
+            </Button>
+          ) : (
+            <Button variant="primary" onClick={handleJoinLeave} disabled={joining}>
+              {joining ? (
+                <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+              ) : (
+                <UserPlus />
+              )}
+              Join Club
+            </Button>
+          )}
         </div>
       </div>
 
