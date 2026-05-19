@@ -13,6 +13,7 @@ import ConfirmDialog from '@/components/ConfirmDialog'
 import { SettingsCard, SettingsGrid, NumberField, ToggleRow, InfoBanner } from '@/components/admin'
 import { useOrganizationFeaturesFields } from '@/hooks/useOrganizationFeaturesFields'
 import { SectionShell } from '../ai-settings/SectionShell'
+import { FEATURE_GROUPS } from './featureGroups'
 
 type FeaturesFormData = Record<string, unknown>
 
@@ -92,6 +93,27 @@ function OrganizationFeaturesSectionInner({ registry, registryError, onBack }: I
       errorMessage: t('toast.adminOrganizationFeatures.failedToUpdateOrganizationFeatures'),
     })
 
+  const partitioned = useMemo(() => {
+    const byKey = new Map(registry.map((e) => [e.key, e]))
+    const claimed = new Set<string>()
+    const groups = FEATURE_GROUPS.map((group) => ({
+      id: group.id,
+      title: group.title,
+      items: group.toggles
+        .map((t) => {
+          const entry = byKey.get(t.key)
+          if (!entry) return null
+          claimed.add(t.key)
+          return { key: t.key, label: entry.label, description: t.description }
+        })
+        .filter((x): x is { key: string; label: string; description: string } => x !== null),
+    })).filter((g) => g.items.length > 0)
+    const other = registry
+      .filter((e) => !claimed.has(e.key))
+      .map((e) => ({ key: e.key, label: e.label, description: '' }))
+    return { groups, other }
+  }, [registry])
+
   const [reason, setReason] = useState('')
   const [ageGroupOpen, setAgeGroupOpen] = useState(false)
   const [applyingPreset, setApplyingPreset] = useState(false)
@@ -162,23 +184,42 @@ function OrganizationFeaturesSectionInner({ registry, registryError, onBack }: I
                   </button>
                 ))}
               </div>
-              <SettingsCard title="Feature Toggles">
-                {registryError && (
+              {registryError && (
+                <SettingsCard title="Feature Toggles">
                   <InfoBanner tone="danger">
                     <p>Could not load the feature registry. Toggles unavailable until the page is reloaded.</p>
                   </InfoBanner>
-                )}
-                <div className="space-y-3">
-                  {registry.map((feature) => (
-                    <ToggleRow
-                      key={feature.key}
-                      label={feature.label}
-                      checked={Boolean(formData[feature.key])}
-                      onChange={(v) => setField(feature.key, v)}
-                    />
-                  ))}
-                </div>
-              </SettingsCard>
+                </SettingsCard>
+              )}
+              {partitioned.groups.map((group) => (
+                <SettingsCard key={group.id} title={group.title}>
+                  <div className="space-y-3">
+                    {group.items.map((item) => (
+                      <ToggleRow
+                        key={item.key}
+                        label={item.label}
+                        description={item.description}
+                        checked={Boolean(formData[item.key])}
+                        onChange={(v) => setField(item.key, v)}
+                      />
+                    ))}
+                  </div>
+                </SettingsCard>
+              ))}
+              {partitioned.other.length > 0 && (
+                <SettingsCard title="Other">
+                  <div className="space-y-3">
+                    {partitioned.other.map((item) => (
+                      <ToggleRow
+                        key={item.key}
+                        label={item.label}
+                        checked={Boolean(formData[item.key])}
+                        onChange={(v) => setField(item.key, v)}
+                      />
+                    ))}
+                  </div>
+                </SettingsCard>
+              )}
             </>
           )}
 
