@@ -25,6 +25,7 @@ from ..models.book_club import (
     BookClubRole,
     BookClubStatus,
     DiscussionStatus,
+    BookClubWaitlistEntry,
 )
 from ..models.catalog import CatalogItem, ItemStatus
 from ..models.user import User
@@ -1192,3 +1193,257 @@ async def import_members(
         "error_count": errors,
         "rows": out_rows,
     }
+
+
+# ======================== WAITLIST + CAPACITY SIGNALS ========================
+# Added for the book-club waitlist feature (spec
+# 2026-05-18-l30-book-club-waitlist). Patron join/leave waitlist routing
+# lives in BookClubPatronService (next to join_club/leave_club); this
+# section holds the shared count/position helpers, the atomic FIFO
+# promotion (FOR UPDATE SKIP LOCKED), the capacity-increase auto-promote
+# loop, and the archive-with-waitlist teardown. Position is never stored
+# — it is derived from created_at ordering at query time.
+
+
+async def get_member_count(club_id: int, db: AsyncSession) -> int:
+    """Current confirmed-member count for a club (scalar COUNT)."""
+    return (
+        await db.scalar(
+            select(func.count())
+            .select_from(BookClubMember)
+            .where(BookClubMember.book_club_id == club_id)
+        )
+    ) or 0
+
+
+async def get_waitlist_count(club_id: int, db: AsyncSession) -> int:
+    """Number of patrons currently on a club's waitlist."""
+    return (
+        await db.scalar(
+            select(func.count())
+            .select_from(BookClubWaitlistEntry)
+            .where(BookClubWaitlistEntry.book_club_id == club_id)
+        )
+    ) or 0
+
+
+async def get_patron_waitlist_position(
+    club_id: int, user_id: int, db: AsyncSession
+) -> Optional[int]:
+    """1-based FIFO position of ``user_id`` on the club waitlist.
+
+    Returns ``None`` if the patron is not waitlisted. Computed as
+    "how many entries created at-or-before mine" so it stays correct
+    without a stored position column.
+    """
+    mine = await db.scalar(
+        select(BookClubWaitlistEntry.created_at).where(
+            BookClubWaitlistEntry.book_club_id == club_id,
+            BookClubWaitlistEntry.user_id == user_id,
+        )
+    )
+    if mine is None:
+        return None
+    ahead = (
+        await db.scalar(
+            select(func.count())
+            .select_from(BookClubWaitlistEntry)
+            .where(
+                BookClubWaitlistEntry.book_club_id == club_id,
+                BookClubWaitlistEntry.created_at <= mine,
+            )
+        )
+    ) or 0
+    return int(ahead)
+
+
+async def is_club_full(club: BookClub, db: AsyncSession) -> bool:
+    """True iff the club is capped AND at/over capacity.
+
+    ``max_members IS NULL`` means uncapped — the waitlist never
+    activates for such clubs.
+    """
+    if club.max_members is None:
+        return False
+    count = await get_member_count(club.id, db)
+    return count >= club.max_members
+
+
+async def _send_waitlist_promotion_notification(
+    user_id: int, club: BookClub, db: AsyncSession
+) -> None:
+    """Email a just-promoted patron. Best-effort: a send failure must
+    not roll back the membership promotion (the patron IS a member;
+    the email is a courtesy).
+    """
+    user = await db.scalar(select(User).where(User.id == user_id))
+    if user is None or not user.email:
+        return
+    # ALWAYS log before send: L30's daily-cap safeguard silently drops
+    # the message and still returns HTTP 200 (feedback memo:
+    # l30_email_safeguard_cap_masks_failure).
+    logger.info(
+        "EMAIL_SEND book_club_waitlist_promoted user=%s club=%s",
+        user_id,
+        club.id,
+    )
+    try:
+        from app.core.email import send_waitlist_promotion_email
+
+        await send_waitlist_promotion_email(user, club)
+    except Exception:  # noqa: BLE001 - courtesy email, never fatal
+        logger.exception(
+            "Waitlist promotion email failed user=%s club=%s",
+            user_id,
+            club.id,
+        )
+
+
+async def promote_next_from_waitlist(
+    club_id: int, db: AsyncSession
+) -> Optional[int]:
+    """Promote the oldest waitlist entry into membership, if there is
+    room. Returns the promoted ``user_id`` or ``None``.
+
+    Atomic: the candidate row is locked with ``FOR UPDATE SKIP LOCKED``
+    so two concurrent leave/promote transactions can't promote the same
+    patron. Caller owns the surrounding transaction (commit/rollback).
+    """
+    club = await db.get(BookClub, club_id)
+    if club is None:
+        return None
+    if club.max_members is not None:
+        current = await get_member_count(club_id, db)
+        if current >= club.max_members:
+            return None
+
+    entry = await db.scalar(
+        select(BookClubWaitlistEntry)
+        .where(BookClubWaitlistEntry.book_club_id == club_id)
+        .order_by(BookClubWaitlistEntry.created_at.asc())
+        .limit(1)
+        .with_for_update(skip_locked=True)
+    )
+    if entry is None:
+        return None
+
+    # Guard against a stale entry whose user is already a member (e.g.
+    # added directly by staff while waitlisted) — uphold uq_member.
+    already = await db.scalar(
+        select(func.count())
+        .select_from(BookClubMember)
+        .where(
+            BookClubMember.book_club_id == club_id,
+            BookClubMember.user_id == entry.user_id,
+        )
+    )
+    promoted_user_id = entry.user_id
+    if not already:
+        db.add(
+            BookClubMember(
+                book_club_id=club_id,
+                user_id=entry.user_id,
+                role=BookClubRole.member,
+            )
+        )
+    await db.delete(entry)
+    await db.flush()
+    if not already:
+        await _send_waitlist_promotion_notification(
+            promoted_user_id, club, db
+        )
+        return promoted_user_id
+    return None
+
+
+async def auto_promote_on_capacity_increase(
+    club_id: int, old_max: Optional[int], new_max: Optional[int], db: AsyncSession
+) -> int:
+    """Promote waitlisted patrons after a capacity increase.
+
+    Triggered from update_book_club() when max_members rises (or goes
+    NULL = uncapped). Promotes up to the number of freed seats, one
+    flush per promotion so a single failure doesn't abort the rest.
+    Returns the number actually promoted.
+    """
+    # No change, or capacity decreased: nothing to do.
+    if new_max is not None and old_max is not None and new_max <= old_max:
+        return 0
+
+    current = await get_member_count(club_id, db)
+    if new_max is None:
+        # Uncapped now — drain the whole waitlist.
+        seats = await get_waitlist_count(club_id, db)
+    else:
+        seats = max(0, new_max - current)
+
+    promoted = 0
+    for _ in range(seats):
+        result = await promote_next_from_waitlist(club_id, db)
+        if result is None:
+            break
+        promoted += 1
+    return promoted
+
+
+async def archive_book_club_with_waitlist(
+    club_id: int, db: AsyncSession
+) -> int:
+    """Archive a club, notifying + clearing any waitlisted patrons.
+
+    Emails each waitlisted patron (one send per patron — Resend rejects
+    duplicate tag names within a batch), deletes their entries, then
+    sets the club status to archived. Returns the count notified.
+
+    NOTE: no endpoint currently transitions a club to archived
+    (update_book_club doesn't touch status), so this is a ready
+    service-layer helper; wiring a trigger surface is a follow-up.
+    """
+    club = await db.get(BookClub, club_id)
+    if club is None:
+        raise ResourceNotFoundError("Book club not found")
+
+    entries = (
+        (
+            await db.execute(
+                select(BookClubWaitlistEntry)
+                .where(BookClubWaitlistEntry.book_club_id == club_id)
+                .order_by(BookClubWaitlistEntry.created_at.asc())
+            )
+        )
+        .scalars()
+        .all()
+    )
+
+    notified = 0
+    for entry in entries:
+        user = await db.scalar(
+            select(User).where(User.id == entry.user_id)
+        )
+        if user is not None and user.email:
+            logger.info(
+                "EMAIL_SEND book_club_waitlist_archived_notice "
+                "user=%s club=%s",
+                entry.user_id,
+                club_id,
+            )
+            try:
+                from app.core.email import (
+                    send_waitlist_archived_notice_email,
+                )
+
+                # One discrete send per patron: Resend 422s on duplicate
+                # tag names within a single batch request.
+                await send_waitlist_archived_notice_email(user, club)
+                notified += 1
+            except Exception:  # noqa: BLE001 - courtesy email
+                logger.exception(
+                    "Waitlist archive notice failed user=%s club=%s",
+                    entry.user_id,
+                    club_id,
+                )
+        await db.delete(entry)
+
+    club.status = BookClubStatus.archived
+    await db.flush()
+    return notified

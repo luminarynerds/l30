@@ -16,8 +16,9 @@ from sqlalchemy.orm import joinedload, selectinload
 
 from app.models.book_club import (
     BookClub, BookClubMember, BookClubMeeting, BookClubRole, BookClubStatus,
-    BookClubDiscussion, DiscussionStatus,
+    BookClubDiscussion, BookClubWaitlistEntry, DiscussionStatus,
 )
+from app.services import book_club_service
 from app.models.user import User
 from app.schemas.book_club_patron import (
     BookClubListItem,
@@ -138,6 +139,14 @@ class BookClubPatronService:
                 else None
             )
 
+            waitlist_count = await book_club_service.get_waitlist_count(
+                club.id, db
+            )
+            is_full = (
+                club.max_members is not None
+                and member_count >= club.max_members
+            )
+
             items.append(BookClubListItem(
                 id=club.id,
                 name=club.name,
@@ -146,6 +155,9 @@ class BookClubPatronService:
                 meeting_frequency=club.meeting_frequency,
                 member_count=member_count,
                 max_members=club.max_members,
+                current_member_count=member_count,
+                waitlist_count=waitlist_count,
+                is_full=is_full,
                 current_book_title=current_book_title,
                 current_book_author=current_book_author,
                 is_member=is_member,
@@ -229,6 +241,23 @@ class BookClubPatronService:
                 ))
         upcoming_meetings.sort(key=lambda m: m.scheduled_at)
 
+        # Capacity signals. Scalar helpers — NEVER lazy relationship
+        # access here (MissingGreenlet under async serialization).
+        waitlist_count = await book_club_service.get_waitlist_count(
+            club.id, db
+        )
+        is_full = (
+            club.max_members is not None
+            and member_count >= club.max_members
+        )
+        patron_waitlist_position = None
+        if user_id is not None:
+            patron_waitlist_position = (
+                await book_club_service.get_patron_waitlist_position(
+                    club.id, user_id, db
+                )
+            )
+
         return BookClubDetail(
             id=club.id,
             name=club.name,
@@ -236,6 +265,10 @@ class BookClubPatronService:
             meeting_frequency=club.meeting_frequency,
             member_count=member_count,
             max_members=club.max_members,
+            current_member_count=member_count,
+            waitlist_count=waitlist_count,
+            is_full=is_full,
+            patron_waitlist_position=patron_waitlist_position,
             is_member=is_member,
             created_at=club.created_at,
             members=members,
@@ -243,35 +276,150 @@ class BookClubPatronService:
         )
 
     @staticmethod
-    async def join_club(club_id: int, user_id: int, db: Optional[AsyncSession] = None) -> bool:
-        """Join a book club. Returns False if full or already a member."""
+    async def join_club(
+        club_id: int, user_id: int, db: Optional[AsyncSession] = None
+    ) -> dict:
+        """Join a book club, routing to the waitlist when full.
+
+        Returns ``{"status": ..., "position": int | None}`` where
+        status is one of ``joined`` | ``waitlisted`` |
+        ``already_member`` | ``already_waitlisted`` | ``not_found``.
+        Capped club at/over capacity -> a waitlist entry is created
+        instead of a membership. Uncapped clubs never waitlist.
+        """
+        if db is None:
+            return {"status": "not_found", "position": None}
+
+        club = (
+            await db.execute(
+                select(BookClub).where(
+                    and_(
+                        BookClub.id == club_id,
+                        BookClub.status == BookClubStatus.active,
+                    )
+                )
+            )
+        ).scalars().first()
+        if not club:
+            return {"status": "not_found", "position": None}
+
+        # Already a confirmed member?
+        existing_member = await db.scalar(
+            select(func.count())
+            .select_from(BookClubMember)
+            .where(
+                BookClubMember.book_club_id == club_id,
+                BookClubMember.user_id == user_id,
+            )
+        )
+        if existing_member:
+            return {"status": "already_member", "position": None}
+
+        # Capacity check via scalar COUNT (eager-loaded list is stale
+        # under concurrency).
+        if await book_club_service.is_club_full(club, db):
+            return await BookClubPatronService.add_to_waitlist(
+                club_id=club_id, user_id=user_id, db=db, _club=club
+            )
+
+        db.add(
+            BookClubMember(
+                book_club_id=club_id,
+                user_id=user_id,
+                role=BookClubRole.member,
+            )
+        )
+        await db.commit()
+        return {"status": "joined", "position": None}
+
+    @staticmethod
+    async def add_to_waitlist(
+        club_id: int,
+        user_id: int,
+        db: Optional[AsyncSession] = None,
+        _club: Optional[BookClub] = None,
+    ) -> dict:
+        """Add a patron to a club's waitlist (explicit waitlist join).
+
+        Guards: club must exist + be active, patron must not already be
+        a member, must not already be waitlisted, and the club must be
+        capped (uncapped clubs have no waitlist). Returns
+        ``{"status": ..., "position": int | None}``.
+        """
+        if db is None:
+            return {"status": "not_found", "position": None}
+
+        club = _club
+        if club is None:
+            club = (
+                await db.execute(
+                    select(BookClub).where(
+                        and_(
+                            BookClub.id == club_id,
+                            BookClub.status == BookClubStatus.active,
+                        )
+                    )
+                )
+            ).scalars().first()
+        if not club:
+            return {"status": "not_found", "position": None}
+
+        if club.max_members is None:
+            # Uncapped: nothing to wait for.
+            return {"status": "uncapped", "position": None}
+
+        already_member = await db.scalar(
+            select(func.count())
+            .select_from(BookClubMember)
+            .where(
+                BookClubMember.book_club_id == club_id,
+                BookClubMember.user_id == user_id,
+            )
+        )
+        if already_member:
+            return {"status": "already_member", "position": None}
+
+        existing = await db.scalar(
+            select(BookClubWaitlistEntry).where(
+                BookClubWaitlistEntry.book_club_id == club_id,
+                BookClubWaitlistEntry.user_id == user_id,
+            )
+        )
+        if existing is not None:
+            position = await book_club_service.get_patron_waitlist_position(
+                club_id, user_id, db
+            )
+            return {"status": "already_waitlisted", "position": position}
+
+        db.add(
+            BookClubWaitlistEntry(book_club_id=club_id, user_id=user_id)
+        )
+        await db.commit()
+        position = await book_club_service.get_patron_waitlist_position(
+            club_id, user_id, db
+        )
+        return {"status": "waitlisted", "position": position}
+
+    @staticmethod
+    async def leave_waitlist(
+        club_id: int, user_id: int, db: Optional[AsyncSession] = None
+    ) -> bool:
+        """Patron removes their own waitlist entry.
+
+        No promotion is triggered — a patron leaving the waitlist does
+        not free a membership seat, so nobody advances into a slot.
+        """
         if db is None:
             return False
-
-        # Check club exists and is active
-        club_result = await db.execute(
-            select(BookClub)
-            .where(and_(BookClub.id == club_id, BookClub.status == BookClubStatus.active))
-            .options(joinedload(BookClub.members))
+        entry = await db.scalar(
+            select(BookClubWaitlistEntry).where(
+                BookClubWaitlistEntry.book_club_id == club_id,
+                BookClubWaitlistEntry.user_id == user_id,
+            )
         )
-        club = club_result.unique().scalars().first()
-        if not club:
+        if entry is None:
             return False
-
-        # Check already a member
-        if any(m.user_id == user_id for m in (club.members or [])):
-            return False
-
-        # Check max members
-        if club.max_members and len(club.members or []) >= club.max_members:
-            return False
-
-        member = BookClubMember(
-            book_club_id=club_id,
-            user_id=user_id,
-            role=BookClubRole.member,
-        )
-        db.add(member)
+        await db.delete(entry)
         await db.commit()
         return True
 
@@ -294,6 +442,10 @@ class BookClubPatronService:
             return False
 
         await db.delete(member)
+        await db.flush()
+        # A seat opened — promote the oldest waitlisted patron (if any)
+        # in the SAME transaction so capacity stays consistent.
+        await book_club_service.promote_next_from_waitlist(club_id, db)
         await db.commit()
         return True
 

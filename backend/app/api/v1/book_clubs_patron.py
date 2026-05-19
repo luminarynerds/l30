@@ -32,6 +32,7 @@ from ...services import book_club_service
 from sqlalchemy import select, and_
 from .auth import get_current_user, get_optional_user
 from .feature_guards import require_book_club_history_enabled
+from .feature_guards import require_book_club_waitlist_enabled
 
 router = APIRouter(prefix="/book-clubs", tags=["Book Clubs"])
 
@@ -181,15 +182,35 @@ async def get_book_club_meetings_ics(
 
 @router.post("/{club_id}/join")
 async def join_book_club(
+    response: Response,
     club_id: int = Path(...),
     current_user=Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """Join a book club."""
-    success = await BookClubPatronService.join_club(
+    """Join a book club.
+
+    Routes to the waitlist when a capped club is full. Response codes:
+    201 joined, 202 waitlisted, 409 already a member/waitlisted, 404
+    club not found. Body: ``{"status", "position", "success"}``.
+    """
+    result = await BookClubPatronService.join_club(
         club_id=club_id, user_id=current_user.id, db=db,
     )
-    return {"success": success}
+    status_value = result.get("status")
+    if status_value == "not_found":
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Book club not found",
+        )
+    if status_value in ("already_member", "already_waitlisted"):
+        response.status_code = status.HTTP_409_CONFLICT
+        return {**result, "success": False}
+    if status_value == "waitlisted":
+        response.status_code = status.HTTP_202_ACCEPTED
+        return {**result, "success": True}
+    # joined / uncapped-fallback
+    response.status_code = status.HTTP_201_CREATED
+    return {**result, "success": True}
 
 
 @router.delete("/{club_id}/leave")
@@ -198,11 +219,68 @@ async def leave_book_club(
     current_user=Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """Leave a book club."""
+    """Leave a book club. Promotes the next waitlisted patron, if any."""
     success = await BookClubPatronService.leave_club(
         club_id=club_id, user_id=current_user.id, db=db,
     )
     return {"success": success}
+
+
+@router.post("/{club_id}/waitlist", status_code=status.HTTP_202_ACCEPTED)
+async def join_book_club_waitlist(
+    response: Response,
+    club_id: int = Path(...),
+    current_user=Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+    _flag: None = Depends(require_book_club_waitlist_enabled),
+):
+    """Explicitly join a club's waitlist.
+
+    Gated by ``book_club_waitlist_enabled``. 202 waitlisted, 409
+    already member/waitlisted, 404 club not found, 409 uncapped (no
+    waitlist for uncapped clubs).
+    """
+    result = await BookClubPatronService.add_to_waitlist(
+        club_id=club_id, user_id=current_user.id, db=db,
+    )
+    status_value = result.get("status")
+    if status_value == "not_found":
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Book club not found",
+        )
+    if status_value == "uncapped":
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="This club has no member limit; no waitlist.",
+        )
+    if status_value in ("already_member", "already_waitlisted"):
+        response.status_code = status.HTTP_409_CONFLICT
+        return {**result, "success": False}
+    return {**result, "success": True}
+
+
+@router.delete(
+    "/{club_id}/waitlist", status_code=status.HTTP_204_NO_CONTENT
+)
+async def leave_book_club_waitlist(
+    club_id: int = Path(...),
+    current_user=Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+    _flag: None = Depends(require_book_club_waitlist_enabled),
+):
+    """Patron leaves their own waitlist entry. No promotion (a patron
+    leaving the waitlist does not free a membership seat). 204 on
+    success, 404 if not waitlisted."""
+    removed = await BookClubPatronService.leave_waitlist(
+        club_id=club_id, user_id=current_user.id, db=db,
+    )
+    if not removed:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No waitlist entry to remove",
+        )
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.get("/{club_id}/meetings/{meeting_id}/discussions", response_model=List[DiscussionThread])

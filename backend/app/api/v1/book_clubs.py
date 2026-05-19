@@ -53,12 +53,15 @@ from ...schemas.book_club import (
     BookClubMeetingResponse,
     MemberImportResponse,
     MemberImportRowResult,
+    WaitlistEntryResponse,
+    WaitlistListResponse,
 )
 from ...services import book_club_service
 from .auth import get_current_user
 from .dependencies import is_admin, require_staff
 from .feature_guards import require_book_club_history_enabled
 from .feature_guards import require_book_clubs_enabled
+from .feature_guards import require_book_club_waitlist_enabled
 
 
 router = APIRouter(prefix="/book-clubs", tags=["book-clubs"])
@@ -224,6 +227,143 @@ async def import_book_club_members(
     return MemberImportResponse.model_validate(payload)
 
 
+# ======================== WAITLIST (STAFF) ========================
+
+
+@router.get(
+    "/{club_id}/waitlist",
+    response_model=WaitlistListResponse,
+)
+async def get_book_club_waitlist(
+    club_id: int,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+    _flag: None = Depends(require_book_club_waitlist_enabled),
+) -> WaitlistListResponse:
+    """Ordered (FIFO) waitlist for a club. Staff-only; gated by
+    ``book_club_waitlist_enabled``."""
+    from ...models.book_club import BookClubWaitlistEntry
+
+    club = await db.scalar(select(BookClub).where(BookClub.id == club_id))
+    if club is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Book club not found",
+        )
+
+    # selectinload the user so display_name/email serialize without a
+    # MissingGreenlet (the relationship is lazy="raise").
+    rows = (
+        (
+            await db.execute(
+                select(BookClubWaitlistEntry)
+                .where(BookClubWaitlistEntry.book_club_id == club_id)
+                .options(selectinload(BookClubWaitlistEntry.user))
+                .order_by(BookClubWaitlistEntry.created_at.asc())
+            )
+        )
+        .scalars()
+        .all()
+    )
+
+    entries = []
+    for position, entry in enumerate(rows, start=1):
+        u = entry.user
+        if u is not None:
+            display_name = (
+                f"{u.first_name or ''} {u.last_name or ''}".strip()
+                or u.email
+                or f"Patron {entry.user_id}"
+            )
+            email = u.email
+        else:
+            display_name = f"Patron {entry.user_id}"
+            email = None
+        entries.append(
+            WaitlistEntryResponse(
+                id=entry.id,
+                user_id=entry.user_id,
+                position=position,
+                display_name=display_name,
+                email=email,
+                created_at=entry.created_at,
+                notified_at=entry.notified_at,
+            )
+        )
+
+    return WaitlistListResponse(
+        club_id=club_id, total=len(entries), entries=entries
+    )
+
+
+@router.delete(
+    "/{club_id}/waitlist/{patron_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+async def remove_book_club_waitlist_entry(
+    club_id: int,
+    patron_id: int,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+    _flag: None = Depends(require_book_club_waitlist_enabled),
+):
+    """Staff removes a patron from a club's waitlist. No promotion (the
+    seat count is unchanged). 204 on success, 404 if no such entry."""
+    from ...models.book_club import BookClubWaitlistEntry
+
+    entry = await db.scalar(
+        select(BookClubWaitlistEntry).where(
+            BookClubWaitlistEntry.book_club_id == club_id,
+            BookClubWaitlistEntry.user_id == patron_id,
+        )
+    )
+    if entry is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Waitlist entry not found",
+        )
+    await db.delete(entry)
+    await db.commit()
+    from fastapi import Response
+
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post("/{club_id}/promote-waitlist")
+async def promote_book_club_waitlist(
+    club_id: int,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+    _flag: None = Depends(require_book_club_waitlist_enabled),
+):
+    """Manual backup: promote as many waitlisted patrons as there are
+    free seats. Idempotent — promotes nobody when the club is full."""
+    club = await db.scalar(select(BookClub).where(BookClub.id == club_id))
+    if club is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Book club not found",
+        )
+
+    promoted = 0
+    if club.max_members is None:
+        promoted = await book_club_service.auto_promote_on_capacity_increase(
+            club_id, old_max=0, new_max=None, db=db
+        )
+    else:
+        current = await book_club_service.get_member_count(club_id, db)
+        seats = max(0, club.max_members - current)
+        for _ in range(seats):
+            result = await book_club_service.promote_next_from_waitlist(
+                club_id, db
+            )
+            if result is None:
+                break
+            promoted += 1
+    await db.commit()
+    return {"promoted": promoted}
+
+
 @router.get("/{club_id}", response_model=BookClubResponse)
 async def get_book_club(
     club_id: int,
@@ -278,6 +418,10 @@ async def update_book_club(
             detail="Only club admins can update the club",
         )
 
+    # Capture max_members BEFORE mutation so we can detect a capacity
+    # increase and auto-promote from the waitlist afterwards.
+    old_max = club.max_members
+
     # Update fields
     if request.name:
         club.name = request.name
@@ -290,7 +434,27 @@ async def update_book_club(
     if request.meeting_frequency:
         club.meeting_frequency = request.meeting_frequency
 
+    new_max = club.max_members
     await db.commit()
+
+    # Capacity grew (or went uncapped) -> drain freed seats from the
+    # waitlist. Best-effort, in its own commit so a promotion hiccup
+    # doesn't roll back the club edit the staffer already saw succeed.
+    if request.max_members is not None and (
+        new_max is None or old_max is None or new_max > old_max
+    ):
+        try:
+            await book_club_service.auto_promote_on_capacity_increase(
+                club_id, old_max, new_max, db
+            )
+            await db.commit()
+        except Exception:  # noqa: BLE001 - promotion is best-effort
+            await db.rollback()
+            logger.exception(
+                "Auto-promote after capacity increase failed club=%s",
+                club_id,
+            )
+
     await db.refresh(club)
     return BookClubResponse.model_validate(club)
 
