@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { render, screen, waitFor, fireEvent } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
@@ -41,22 +41,30 @@ vi.mock('../../components/shells/AdminShell', () => ({
   AdminShell: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }))
 
-const { listMock, joinMock, leaveMock } = vi.hoisted(() => ({
+const { listMock } = vi.hoisted(() => ({
   listMock: vi.fn(),
-  joinMock: vi.fn(),
-  leaveMock: vi.fn(),
 }))
 
 vi.mock('@/api/parent-onboarding-api', async () => {
-  // Import the real module solely to keep the type exports intact for the
-  // page's `import type` declarations (treeshaken at build, but vitest needs
-  // the runtime export shape).
   return {
     listConnectionGroups: listMock,
-    joinConnectionGroup: joinMock,
-    leaveConnectionGroup: leaveMock,
+    // Modals are mounted lazily on click; stub everything they import so the
+    // page can render without dragging the modal module into vitest.
+    enrollPatronInGroup: vi.fn(),
+    listConnectionGroupMembers: vi.fn(),
+    removeConnectionGroupMember: vi.fn(),
   }
 })
+
+// Stub the modal + drawer so we don't need to mount their auth/search deps
+// in page-level polish tests. Functional coverage for the modals lives in
+// their own __tests__ folders.
+vi.mock('@/components/staff/parent-onboarding/EnrollPatronModal', () => ({
+  EnrollPatronModal: () => null,
+}))
+vi.mock('@/components/staff/parent-onboarding/GroupMembersDrawer', () => ({
+  GroupMembersDrawer: () => null,
+}))
 
 function wrap(ui: ReactNode): JSX.Element {
   const client = new QueryClient({
@@ -117,8 +125,6 @@ const groupsFixture = [
 
 beforeEach(() => {
   listMock.mockReset()
-  joinMock.mockReset()
-  leaveMock.mockReset()
   sentryCapture.mockReset()
   toastSuccess.mockReset()
   toastError.mockReset()
@@ -166,61 +172,21 @@ describe('ParentConnectionGroupsPage polish', () => {
     )
   })
 
-  it('places Join and CSV export buttons with focus-visible ring classes', async () => {
+  it('places Enroll, View members, and CSV export buttons with focus-visible ring classes', async () => {
     render(wrap(<ParentConnectionGroupsPage />))
     const csvBtn = await screen.findByTestId('conngroups-export-csv')
     expect(csvBtn.className).toMatch(/focus-visible:ring-2/)
     expect(csvBtn.className).toMatch(/focus-visible:ring-lsc-rose/)
 
-    const joinBtns = await screen.findAllByTestId('conngroups-join')
-    expect(joinBtns.length).toBeGreaterThan(0)
-    joinBtns.forEach((b) => {
+    const enrollBtns = await screen.findAllByTestId('conngroups-enroll')
+    expect(enrollBtns.length).toBeGreaterThan(0)
+    enrollBtns.forEach((b) => {
       expect(b.className).toMatch(/focus-visible:ring-2/)
       expect(b.className).toMatch(/focus-visible:ring-lsc-rose/)
     })
-  })
 
-  it('scrubs group_id and group_type from Sentry capture context', async () => {
-    joinMock.mockRejectedValue(new Error('boom'))
-    render(wrap(<ParentConnectionGroupsPage />))
-
-    const joinBtns = await screen.findAllByTestId('conngroups-join')
-    const btn = joinBtns[0]
-    if (!btn) throw new Error('expected at least one join button')
-    fireEvent.click(btn)
-
-    await waitFor(() => {
-      expect(sentryCapture).toHaveBeenCalled()
-    })
-    // Every captureException call must carry a redacted context — no real
-    // group_id / group_type ever reaches Sentry.
-    sentryCapture.mock.calls.forEach((call) => {
-      const ctx = call[1] as
-        | { tags?: Record<string, unknown>; extra?: Record<string, unknown> }
-        | undefined
-      expect(ctx).toBeDefined()
-      expect(ctx?.extra?.group_id).toBe('[redacted]')
-      expect(ctx?.tags?.group_type).toBe('[redacted]')
-    })
-  })
-
-  it('toast text on success is generic (no group name leakage)', async () => {
-    joinMock.mockResolvedValue({ message: 'ok' })
-    render(wrap(<ParentConnectionGroupsPage />))
-    const joinBtns = await screen.findAllByTestId('conngroups-join')
-    const btn = joinBtns[0]
-    if (!btn) throw new Error('expected at least one join button')
-    fireEvent.click(btn)
-
-    await waitFor(() => {
-      expect(toastSuccess).toHaveBeenCalled()
-    })
-    const msg = toastSuccess.mock.calls[0]?.[0] as string
-    // Echoed key path; the resolved string in en.json is "Group updated".
-    expect(msg).toBe(
-      'parentOnboarding.connectionGroups.pageStrings.groupUpdated',
-    )
-    expect(msg).not.toMatch(/Tuesday Morning Crew/)
+    const viewBtns = await screen.findAllByTestId('conngroups-view-members')
+    expect(viewBtns.length).toBeGreaterThan(0)
   })
 })
 

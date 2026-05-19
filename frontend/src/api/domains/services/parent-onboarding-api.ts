@@ -471,10 +471,85 @@ export async function getConnectionGroup(id: number): Promise<ParentConnectionGr
 }
 
 export async function joinConnectionGroup(groupId: number): Promise<{ message: string }> {
+  // DEPRECATED: backend route advertises Deprecation header. Kept for the
+  // patron-side self-join path (no UI in this PR). New staff flow is
+  // enrollPatronInGroup.
   return api.post<{ message: string }>(`${API_BASE}/parent-onboarding/connection-groups/${groupId}/join`, undefined);
 }
 
+export interface GroupMemberDetail {
+  id: number;
+  group_id: number;
+  patron_id: number;
+  patron_name?: string | null;
+  status: 'active' | 'waitlisted' | 'inactive';
+  joined_date: string;
+  left_date?: string | null;
+  attendance_count: number;
+  enrolled_by_id?: number | null;
+  enrolled_by_name?: string | null;
+  capacity_override?: boolean;
+}
+
+export interface EnrollMemberResponse {
+  id: number;
+  group_id: number;
+  patron_id: number;
+  patron_name?: string | null;
+  status: 'active' | 'waitlisted' | 'inactive';
+  joined_date: string;
+  enrolled_by_id?: number | null;
+  enrolled_by_name?: string | null;
+  consent_note_recorded: boolean;
+  capacity_overridden: boolean;
+}
+
+export type RemovalReason =
+  | 'patron_request'
+  | 'attendance_lapse'
+  | 'safety'
+  | 'program_ended'
+  | 'other';
+
+export async function enrollPatronInGroup(
+  groupId: number,
+  payload: {
+    patron_id: number;
+    consent_note?: string;
+    override_capacity?: boolean;
+    override_justification?: string;
+  },
+): Promise<EnrollMemberResponse> {
+  return api.post<EnrollMemberResponse>(
+    `${API_BASE}/parent-onboarding/connection-groups/${groupId}/enroll`,
+    payload,
+  );
+}
+
+export async function listConnectionGroupMembers(
+  groupId: number,
+): Promise<{ members: GroupMemberDetail[]; active_count: number; waitlisted_count: number }> {
+  return api.get(`${API_BASE}/parent-onboarding/connection-groups/${groupId}/members`);
+}
+
+export async function removeConnectionGroupMember(
+  groupId: number,
+  patronId: number,
+  reason: RemovalReason,
+): Promise<void> {
+  // DELETE with reason= query param. The wrapper api client doesn'''t expose
+  // delete-with-querystring sugar; build the URL inline.
+  await api.delete(
+    `${API_BASE}/parent-onboarding/connection-groups/${groupId}/members/${patronId}?reason=${encodeURIComponent(reason)}`,
+  );
+}
+
+// DEPRECATED: kept as a re-export only because the polish-PR page still
+// imports it; removed from the staff page in this PR. Sibling fix-PR will
+// delete this entirely once no callers remain.
 export async function leaveConnectionGroup(groupId: number): Promise<{ message: string }> {
+  // Backend route does not exist at /leave; this function was already broken
+  // pre-this-PR. New code should call removeConnectionGroupMember instead.
   return api.post<{ message: string }>(`${API_BASE}/parent-onboarding/connection-groups/${groupId}/leave`, undefined);
 }
 

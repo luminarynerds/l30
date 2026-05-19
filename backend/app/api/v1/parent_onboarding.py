@@ -15,7 +15,7 @@ Provides endpoints for the 7-component parent onboarding system:
 from datetime import date, datetime
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -28,7 +28,7 @@ from ...models.parent_onboarding import (
     ParentResourceGuideItem, ParentResourceGuideSection,
     ServiceEnrollmentFacilitation,
 )
-from ...models.user import User
+from ...models.user import User, UserRole
 from ...schemas.parent_onboarding import (
     CareCheckInCreate, CareCheckInListResponse, CareCheckInResponse,
     CareCoordinatorAssignmentCreate, CareCoordinatorAssignmentListResponse,
@@ -37,7 +37,8 @@ from ...schemas.parent_onboarding import (
     ChildcareRegistrationUpdate,
     ChildcareSessionCreate, ChildcareSessionListResponse,
     ChildcareSessionResponse, ChildcareSessionUpdate,
-    GroupMemberResponse,
+    EnrollMemberResponse, GroupMemberDetailResponse, GroupMemberResponse,
+    GroupMembersListResponse, StaffEnrollRequest,
     ParentConnectionGroupCreate, ParentConnectionGroupListResponse,
     ParentConnectionGroupResponse, ParentConnectionGroupUpdate,
     ParentHomeVisitComplete, ParentHomeVisitCreate,
@@ -521,13 +522,27 @@ async def update_connection_group(
     )
 
 
+_REMOVAL_REASONS = {"patron_request", "attendance_lapse", "safety", "program_ended", "other"}
+_ADMIN_ROLES = {UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR}
+
+
 @router.post("/connection-groups/{group_id}/join", response_model=GroupMemberResponse, status_code=status.HTTP_201_CREATED)
 async def join_connection_group(
     group_id: int,
+    response: Response,
     current_user: User = Depends(require_authenticated),
     db: AsyncSession = Depends(get_db),
 ):
-    """Join a connection group."""
+    """DEPRECATED: patron self-join. Use POST /enroll instead (staff-mediated).
+
+    Kept for backward compatibility; emits RFC 8594 Deprecation + Link headers
+    so we can monitor remaining callers before removing the route.
+    """
+    response.headers["Deprecation"] = "true"
+    response.headers["Link"] = (
+        '</api/v1/parent-onboarding/connection-groups/{group_id}/enroll>; '
+        'rel="successor-version"'
+    )
     try:
         member = await ConnectionGroupService.join_group(db, group_id, current_user.id)
         return GroupMemberResponse.model_validate(member)
@@ -535,27 +550,95 @@ async def join_connection_group(
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@router.delete("/connection-groups/{group_id}/members/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def leave_connection_group(
+@router.post(
+    "/connection-groups/{group_id}/enroll",
+    response_model=EnrollMemberResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def staff_enroll_connection_group(
     group_id: int,
-    user_id: int,
-    current_user: User = Depends(require_authenticated),
+    data: StaffEnrollRequest,
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
-    """Leave a connection group."""
-    result = await db.execute(
-        select(ParentConnectionGroupMember)
-        .where(
-            ParentConnectionGroupMember.group_id == group_id,
-            ParentConnectionGroupMember.patron_id == user_id,
+    """Staff-mediated enrollment of a patron into a connection group.
+
+    Capacity overrides require admin role + a non-empty justification. The
+    schema validator already catches missing justification (returns 422
+    via FastAPI), so the only check left here is the role gate.
+    """
+    if data.override_capacity and current_user.role not in _ADMIN_ROLES:
+        raise HTTPException(
+            status_code=403,
+            detail="Capacity override requires admin role",
         )
+    try:
+        payload = await ConnectionGroupService.staff_enroll(
+            db,
+            group_id=group_id,
+            patron_id=data.patron_id,
+            enrolled_by_id=current_user.id,
+            consent_note=data.consent_note,
+            capacity_override=data.override_capacity,
+            override_justification=data.override_justification,
+        )
+        return EnrollMemberResponse.model_validate(payload)
+    except ValueError as e:
+        msg = str(e)
+        if "not found" in msg.lower():
+            raise HTTPException(status_code=404, detail=msg)
+        raise HTTPException(status_code=400, detail=msg)
+
+
+@router.get(
+    "/connection-groups/{group_id}/members",
+    response_model=GroupMembersListResponse,
+)
+async def list_connection_group_members(
+    group_id: int,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """List active + waitlisted members of a group (staff-only)."""
+    group = await ConnectionGroupService.get_group(db, group_id)
+    if group is None:
+        raise HTTPException(status_code=404, detail="Group not found")
+    rows = await ConnectionGroupService.list_members(db, group_id)
+    active = sum(1 for r in rows if r["status"] == "active")
+    waitlisted = sum(1 for r in rows if r["status"] == "waitlisted")
+    return GroupMembersListResponse(
+        members=[GroupMemberDetailResponse.model_validate(r) for r in rows],
+        active_count=active,
+        waitlisted_count=waitlisted,
     )
-    member = result.scalar_one_or_none()
-    if not member:
-        raise HTTPException(status_code=404, detail="Member not found")
-    member.status = "inactive"
-    member.left_date = date.today()
-    await db.flush()
+
+
+@router.delete("/connection-groups/{group_id}/members/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def remove_connection_group_member(
+    group_id: int,
+    user_id: int,
+    reason: str = Query(..., description="Short-code removal reason (audit trail)."),
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Staff-mediated remove. Requires ?reason= for audit trail."""
+    if reason not in _REMOVAL_REASONS:
+        # FastAPI Query has no easy enum-pattern for free-form short codes; do
+        # explicit validation so the error message is helpful.
+        raise HTTPException(
+            status_code=422,
+            detail=f"reason must be one of {sorted(_REMOVAL_REASONS)}",
+        )
+    try:
+        await ConnectionGroupService.staff_remove(
+            db,
+            group_id=group_id,
+            patron_id=user_id,
+            removed_by_id=current_user.id,
+            reason=reason,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
 
 
 # ============================================================================

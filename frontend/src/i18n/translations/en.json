@@ -11087,7 +11087,25 @@
       "join": "Join Group",
       "leave": "Leave Group",
       "waitlisted": "Waitlisted",
-      "members": "{count} / {max} members",
+      "members": {
+        "drawerTitle": "Members of {{groupName}}",
+        "activeHeading": "Active members",
+        "waitlistedHeading": "Waitlisted",
+        "removeButton": "Remove",
+        "removeReasonLabel": "Reason for removal",
+        "removeConfirm": "Remove {{patronName}}?",
+        "removeSuccess": "Removed {{patronName}}",
+        "removeFailure": "Could not remove member. Try again.",
+        "empty": "No members yet.",
+        "close": "Close",
+        "reason": {
+          "patron_request": "Patron requested",
+          "attendance_lapse": "Attendance lapsed",
+          "safety": "Safety concern",
+          "program_ended": "Program ended",
+          "other": "Other"
+        }
+      },
       "meetingSchedule": "Meets {frequency} on {day} at {time}",
       "types": {
         "first_time_parents": "First-Time Parents",
@@ -11106,6 +11124,31 @@
         "groupUpdateFailed": "Could not update group. Please try again.",
         "pastMeetingSr": "Past meeting date — needs scheduling",
         "loadingLabel": "Loading"
+      },
+      "subtitleStaff": "Manage parent connection group enrollment.",
+      "enroll": {
+        "title": "Enroll Patron in {{groupName}}",
+        "patronLabel": "Patron",
+        "patronPlaceholder": "Search by name or card number",
+        "capacityAvailable": "{{current}} of {{max}} active members. {{available}} spots available.",
+        "capacityFull": "{{current}} of {{max}} active members. Enrolling will add to waitlist.",
+        "consentLabel": "Consent note (optional)",
+        "consentHint": "Record how the patron asked to be enrolled.",
+        "overrideToggle": "Enroll over capacity (admin only)",
+        "overrideWarning": "Overrides are recorded and reviewed.",
+        "justificationLabel": "Justification",
+        "submit": "Enroll {{patronName}}",
+        "submitDisabled": "Enroll patron",
+        "successActive": "Enrolled {{patronName}}",
+        "successWaitlist": "Added {{patronName}} to the waitlist",
+        "errorAlreadyMember": "{{patronName}} is already enrolled in this group.",
+        "errorGeneric": "Could not enroll patron. Try again.",
+        "enrollAction": "Enroll patron",
+        "viewMembersAction": "View members",
+        "patronNotSelected": "Select a patron first.",
+        "noResults": "No patrons match. Try a card barcode or full name.",
+        "searching": "Searching...",
+        "cancel": "Cancel"
       }
     },
     "serviceEnrollment": {
