@@ -129,11 +129,10 @@ export default function BlogListPage(): React.ReactElement {
 
       {/* Tags */}
       {tags && tags.length > 0 && (
-        <div className="flex flex-wrap gap-2 justify-center" role="list" aria-label="Filter by tag">
+        <div className="flex flex-wrap gap-2 justify-center" role="group" aria-label="Filter posts by topic">
           {tags.map((tag) => (
             <button
               key={tag.id}
-              role="listitem"
               onClick={() => handleTagClick(tag.slug)}
               className={`flex items-center gap-1 px-3 py-1.5 text-sm rounded-full border transition-colors ${
                 activeTag === tag.slug
@@ -145,7 +144,7 @@ export default function BlogListPage(): React.ReactElement {
               <TagIcon className="w-3 h-3" aria-hidden="true" />
               {tag.name}
               {tag.post_count != null && (
-                <span className="text-xs opacity-70">({tag.post_count})</span>
+                <span className="text-xs">({tag.post_count})</span>
               )}
             </button>
           ))}
