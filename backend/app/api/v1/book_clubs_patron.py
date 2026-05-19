@@ -22,10 +22,16 @@ from ...schemas.book_club_patron import (
     DiscussionReply,
     CreateDiscussionRequest,
     CreateReplyRequest,
+    DiscussionSearchHit,
+    DiscussionSearchResponse,
 )
-from ...models.user import User
+from ...models.user import User, UserRole
+from ...models.book_club import BookClubMember
 from ...services.book_club_patron_service import BookClubPatronService
+from ...services import book_club_service
+from sqlalchemy import select, and_
 from .auth import get_current_user, get_optional_user
+from .feature_guards import require_book_club_history_enabled
 
 router = APIRouter(prefix="/book-clubs", tags=["Book Clubs"])
 
@@ -256,4 +262,79 @@ async def create_reply(
         user_id=current_user.id,
         content=body.content,
         db=db,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Discussion archive search (gated by book_club_history_enabled)
+# ---------------------------------------------------------------------------
+
+
+_STAFF_ROLES = {
+    UserRole.STAFF,
+    UserRole.ADMIN,
+    UserRole.SUPER_ADMIN,
+    UserRole.DIRECTOR,
+    UserRole.LEGAL,
+}
+
+
+@router.get(
+    "/{club_id}/discussions/search",
+    response_model=DiscussionSearchResponse,
+)
+async def search_book_club_discussions(
+    club_id: int = Path(...),
+    q: str = Query(..., min_length=1, max_length=200),
+    date_from: Optional[datetime] = Query(None, alias="from"),
+    date_to: Optional[datetime] = Query(None, alias="to"),
+    include_archived: bool = Query(False),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+    _flag: None = Depends(require_book_club_history_enabled),
+) -> DiscussionSearchResponse:
+    """Full-text search across a club's discussions.
+
+    Staff (STAFF/ADMIN/SUPER_ADMIN/DIRECTOR/LEGAL) can opt into
+    ``include_archived``. Patron callers are forced to active-only
+    regardless of the param AND must already be a member of the club —
+    archive search is staff-only in v1 (spec: "No archive access in v1
+    (optional follow-up: read-only archive for members)").
+    """
+    is_staff = current_user.role in _STAFF_ROLES
+
+    if not is_staff:
+        # Patron path: require active membership, force include_archived
+        # off. We don't 403 on non-members so the membership state isn't
+        # disclosed — return empty results instead (same shape as
+        # "no matches").
+        membership_row = await db.execute(
+            select(BookClubMember).where(
+                and_(
+                    BookClubMember.book_club_id == club_id,
+                    BookClubMember.user_id == current_user.id,
+                )
+            )
+        )
+        if membership_row.scalars().first() is None:
+            return DiscussionSearchResponse(
+                hits=[], total=0, q=q, include_archived=False,
+            )
+        include_archived = False
+
+    hits_raw = await book_club_service.search_discussions(
+        club_id=club_id,
+        q=q,
+        db=db,
+        include_archived=include_archived,
+        date_from=date_from,
+        date_to=date_to,
+        limit=50,
+    )
+    hits = [DiscussionSearchHit(**h) for h in hits_raw]
+    return DiscussionSearchResponse(
+        hits=hits,
+        total=len(hits),
+        q=q,
+        include_archived=include_archived,
     )
