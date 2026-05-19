@@ -8,6 +8,8 @@ from datetime import date, datetime
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.schemas._base import StrictInputSchema
+
 from app.models.archival import ArchivalLevel, FindingAidStatus
 
 
@@ -30,11 +32,11 @@ class ArchivalComponentBase(BaseModel):
     catalog_item_id: int | None = None
 
 
-class ArchivalComponentCreate(ArchivalComponentBase):
+class ArchivalComponentCreate(StrictInputSchema, ArchivalComponentBase):
     pass
 
 
-class ArchivalComponentUpdate(BaseModel):
+class ArchivalComponentUpdate(StrictInputSchema):
     level: ArchivalLevel | None = None
     identifier: str | None = Field(None, max_length=100)
     title: str | None = Field(None, max_length=500)
@@ -96,11 +98,11 @@ class ArchivalCollectionBase(BaseModel):
     finding_aid_status: FindingAidStatus = FindingAidStatus.draft
 
 
-class ArchivalCollectionCreate(ArchivalCollectionBase):
+class ArchivalCollectionCreate(StrictInputSchema, ArchivalCollectionBase):
     pass
 
 
-class ArchivalCollectionUpdate(BaseModel):
+class ArchivalCollectionUpdate(StrictInputSchema):
     identifier: str | None = Field(None, max_length=100)
     title: str | None = Field(None, max_length=500)
     creator: str | None = Field(None, max_length=500)
@@ -150,7 +152,7 @@ class ArchivalCollectionDetailResponse(ArchivalCollectionResponse):
 
 # -- EAD3 import payload ----------------------------------------------------
 
-class EADImportRequest(BaseModel):
+class EADImportRequest(StrictInputSchema):
     ead_xml: str = Field(..., description="EAD3 XML document as a string.")
     overwrite_identifier: str | None = Field(
         None, max_length=100,

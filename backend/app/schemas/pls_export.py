@@ -6,6 +6,8 @@ from datetime import datetime
 
 from pydantic import BaseModel
 
+from app.schemas._base import StrictInputSchema
+
 
 class PLSDataElement(BaseModel):
     code: str  # PLS field code (e.g., "TOTCIR", "BKVOL")
@@ -27,7 +29,7 @@ class PLSPreviewResponse(BaseModel):
     fields_requiring_manual_input: list[str] = []
 
 
-class PLSOverrideRequest(BaseModel):
+class PLSOverrideRequest(StrictInputSchema):
     overrides: dict[str, int | float | str]  # code -> value
 
 

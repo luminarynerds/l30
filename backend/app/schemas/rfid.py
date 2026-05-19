@@ -9,6 +9,8 @@ from typing import Optional
 
 from pydantic import BaseModel, Field, field_validator
 
+from app.schemas._base import StrictInputSchema
+
 from ..models.rfid import (
     RFIDProtocol,
     RFIDReaderStatus,
@@ -35,13 +37,13 @@ class RFIDReaderBase(BaseModel):
     read_interval_ms: int = Field(default=100, ge=10, le=5000)
 
 
-class RFIDReaderCreate(RFIDReaderBase):
+class RFIDReaderCreate(StrictInputSchema, RFIDReaderBase):
     username: str | None = Field(None, max_length=100)
     password: str | None = Field(None, max_length=255)
     config_metadata: dict | None = None
 
 
-class RFIDReaderUpdate(BaseModel):
+class RFIDReaderUpdate(StrictInputSchema):
     name: str | None = Field(None, max_length=100)
     location: str | None = Field(None, max_length=200)
     protocol: RFIDProtocol | None = None
@@ -70,7 +72,7 @@ class RFIDReaderResponse(RFIDReaderBase):
         from_attributes = True
 
 
-class RFIDReaderStatusUpdate(BaseModel):
+class RFIDReaderStatusUpdate(StrictInputSchema):
     status: RFIDReaderStatus
     last_error: str | None = None
 
@@ -89,7 +91,7 @@ class RFIDTagBase(BaseModel):
     manufacturer: str | None = Field(None, max_length=100)
 
 
-class RFIDTagCreate(RFIDTagBase):
+class RFIDTagCreate(StrictInputSchema, RFIDTagBase):
     programmed_by_reader_id: int | None = None
     tag_data: dict | None = None
 
@@ -104,7 +106,7 @@ class RFIDTagCreate(RFIDTagBase):
         return v.upper()
 
 
-class RFIDTagUpdate(BaseModel):
+class RFIDTagUpdate(StrictInputSchema):
     security_bit: bool | None = None
     afi_byte: str | None = Field(None, max_length=4)
     eas_enabled: bool | None = None
@@ -134,7 +136,7 @@ class RFIDTagResponse(RFIDTagBase):
         from_attributes = True
 
 
-class RFIDTagProgramRequest(BaseModel):
+class RFIDTagProgramRequest(StrictInputSchema):
     """Request to program a new RFID tag for an item"""
     item_barcode: str = Field(..., max_length=50)
     reader_id: int
@@ -153,7 +155,7 @@ class RFIDTagProgramResponse(BaseModel):
 # ============ RFID Session Schemas ============
 
 
-class RFIDSessionCreate(BaseModel):
+class RFIDSessionCreate(StrictInputSchema):
     session_type: RFIDSessionType
     reader_id: int
     patron_id: int | None = None  # For checkout/checkin sessions
@@ -202,7 +204,7 @@ class RFIDSessionSummary(BaseModel):
 # ============ RFID Scan Schemas ============
 
 
-class RFIDScanCreate(BaseModel):
+class RFIDScanCreate(StrictInputSchema):
     """Submit a tag scan from a reader"""
     tag_id: str = Field(..., max_length=64)
     signal_strength: float | None = Field(None, ge=-100, le=0)
@@ -232,7 +234,7 @@ class RFIDScanResponse(BaseModel):
         from_attributes = True
 
 
-class RFIDScanBatchRequest(BaseModel):
+class RFIDScanBatchRequest(StrictInputSchema):
     """Batch scan submission"""
     scans: list[RFIDScanCreate] = Field(..., min_length=1, max_length=100)
 
@@ -249,7 +251,7 @@ class RFIDScanBatchResponse(BaseModel):
 # ============ Batch Checkout Schemas ============
 
 
-class BatchCheckoutRequest(BaseModel):
+class BatchCheckoutRequest(StrictInputSchema):
     """Request for batch checkout via RFID"""
     reader_id: int
     patron_id: int
@@ -280,7 +282,7 @@ class BatchCheckoutResponse(BaseModel):
 # ============ Batch Checkin Schemas ============
 
 
-class BatchCheckinRequest(BaseModel):
+class BatchCheckinRequest(StrictInputSchema):
     """Request for batch checkin via RFID"""
     reader_id: int
     tag_ids: list[str] = Field(..., min_length=1, max_length=50)
@@ -312,7 +314,7 @@ class BatchCheckinResponse(BaseModel):
 # ============ Security Alert Schemas ============
 
 
-class SecurityAlertCreate(BaseModel):
+class SecurityAlertCreate(StrictInputSchema):
     """Create a security alert from gate"""
     reader_id: int
     alert_type: SecurityAlertType
@@ -354,7 +356,7 @@ class SecurityAlertResolve(BaseModel):
 # ============ Inventory/Shelf Reading Schemas ============
 
 
-class InventoryScanRequest(BaseModel):
+class InventoryScanRequest(StrictInputSchema):
     """Start inventory scan session"""
     reader_id: int
     inventory_audit_id: int | None = None  # Link to existing audit
@@ -363,7 +365,7 @@ class InventoryScanRequest(BaseModel):
     audit_name: str | None = Field(None, max_length=255)
 
 
-class ShelfReadRequest(BaseModel):
+class ShelfReadRequest(StrictInputSchema):
     """Start shelf reading session"""
     reader_id: int
     target_location: str = Field(..., max_length=100)
@@ -381,7 +383,7 @@ class ShelfReadResult(BaseModel):
     unknown_tags: list[str]  # Tags not in system
 
 
-class MissingItemsRequest(BaseModel):
+class MissingItemsRequest(StrictInputSchema):
     """Request to find missing items"""
     inventory_audit_id: int | None = None
     location_filter: str | None = Field(None, max_length=100)
@@ -405,7 +407,7 @@ class MissingItemResponse(BaseModel):
 # ============ Reader Command Schemas ============
 
 
-class ReaderCommandRequest(BaseModel):
+class ReaderCommandRequest(StrictInputSchema):
     """Send command to RFID reader"""
     command: str = Field(..., max_length=50)  # read, write, security_on, security_off, etc.
     tag_id: str | None = Field(None, max_length=64)

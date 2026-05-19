@@ -6,8 +6,10 @@ from datetime import date, datetime, time
 
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
 
-class IntelligentScheduleRequest(BaseModel):
+
+class IntelligentScheduleRequest(StrictInputSchema):
     room_id: int | None = None
     start_time: datetime | None = None
     end_time: datetime | None = None

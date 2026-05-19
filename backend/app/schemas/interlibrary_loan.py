@@ -8,6 +8,8 @@ from typing import Optional
 
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 from ..models.interlibrary_loan import (
     ILLCostCategory,
     ILLRequestStatus,
@@ -21,7 +23,7 @@ from ..models.interlibrary_loan import (
 # Partner Library
 # ---------------------------------------------------------------------------
 
-class PartnerLibraryCreate(BaseModel):
+class PartnerLibraryCreate(StrictInputSchema):
     name: str = Field(..., max_length=255)
     code: str = Field(..., max_length=50)
     address: str | None = None
@@ -47,7 +49,7 @@ class PartnerLibraryCreate(BaseModel):
     notes: str | None = None
 
 
-class PartnerLibraryUpdate(BaseModel):
+class PartnerLibraryUpdate(StrictInputSchema):
     name: str | None = None
     address: str | None = None
     city: str | None = None
@@ -105,7 +107,7 @@ class PartnerLibraryResponse(BaseModel):
 # ILL Request
 # ---------------------------------------------------------------------------
 
-class ILLRequestCreate(BaseModel):
+class ILLRequestCreate(StrictInputSchema):
     """Patron-facing request: 'We don't have it, want us to get it?'"""
     title: str = Field(..., min_length=1, max_length=500)
     author: str | None = None
@@ -120,7 +122,7 @@ class ILLRequestCreate(BaseModel):
     pickup_branch_id: int | None = None
 
 
-class ILLRequestStaffCreate(BaseModel):
+class ILLRequestStaffCreate(StrictInputSchema):
     """Staff-initiated ILL request with additional fields."""
     patron_id: int
     request_type: ILLRequestType = ILLRequestType.borrow
@@ -142,7 +144,7 @@ class ILLRequestStaffCreate(BaseModel):
     estimated_cost: Decimal | None = Decimal("0")
 
 
-class ILLRequestUpdate(BaseModel):
+class ILLRequestUpdate(StrictInputSchema):
     """Staff update of an ILL request."""
     status: ILLRequestStatus | None = None
     partner_library_id: int | None = None
@@ -155,7 +157,7 @@ class ILLRequestUpdate(BaseModel):
     notes: str | None = None
 
 
-class ILLTrackingUpdateCreate(BaseModel):
+class ILLTrackingUpdateCreate(StrictInputSchema):
     message: str
     is_patron_visible: bool = True
 
@@ -213,7 +215,7 @@ class ILLRequestResponse(BaseModel):
         from_attributes = True
 
 
-class ILLRequestPatronView(BaseModel):
+class ILLRequestPatronView(StrictInputSchema):
     """Patron-facing view with tracking updates."""
     id: int
     title: str
@@ -235,7 +237,7 @@ class ILLRequestPatronView(BaseModel):
 # Cost Records
 # ---------------------------------------------------------------------------
 
-class ILLCostRecordCreate(BaseModel):
+class ILLCostRecordCreate(StrictInputSchema):
     category: ILLCostCategory
     description: str | None = None
     amount: Decimal

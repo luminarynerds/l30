@@ -7,6 +7,8 @@ from typing import Optional
 
 from pydantic import BaseModel, Field, field_validator
 
+from app.schemas._base import StrictInputSchema
+
 
 # ============================================================================
 # Tech Topic and Skill Level Enums
@@ -45,12 +47,12 @@ class TechAssistanceStaffBase(BaseModel):
     is_volunteer_coordinator: bool = False
 
 
-class TechAssistanceStaffCreate(TechAssistanceStaffBase):
+class TechAssistanceStaffCreate(StrictInputSchema, TechAssistanceStaffBase):
     """Schema for creating tech assistance staff."""
     pass
 
 
-class TechAssistanceStaffUpdate(BaseModel):
+class TechAssistanceStaffUpdate(StrictInputSchema):
     """Schema for updating tech assistance staff."""
     expertise_topics: Optional[list[str]] = None
     max_concurrent_sessions: Optional[int] = Field(None, ge=1, le=10)
@@ -122,14 +124,14 @@ class TechAssistanceBookingBase(BaseModel):
         return v
 
 
-class TechAssistanceBookingCreate(TechAssistanceBookingBase):
+class TechAssistanceBookingCreate(StrictInputSchema, TechAssistanceBookingBase):
     """Schema for creating tech assistance booking."""
     contact_name: Optional[str] = Field(None, max_length=255)
     contact_email: Optional[str] = Field(None, max_length=255)
     contact_phone: Optional[str] = Field(None, max_length=50)
 
 
-class TechAssistanceBookingUpdate(BaseModel):
+class TechAssistanceBookingUpdate(StrictInputSchema):
     """Schema for updating tech assistance booking."""
     start_time: Optional[datetime] = None
     end_time: Optional[datetime] = None
@@ -187,12 +189,12 @@ class TechSessionNoteBase(BaseModel):
     challenges: Optional[str] = None
 
 
-class TechSessionNoteCreate(TechSessionNoteBase):
+class TechSessionNoteCreate(StrictInputSchema, TechSessionNoteBase):
     """Schema for creating session notes."""
     pass
 
 
-class TechSessionNoteUpdate(BaseModel):
+class TechSessionNoteUpdate(StrictInputSchema):
     """Schema for updating session notes."""
     content: Optional[str] = Field(None, min_length=1)
     topics_covered: Optional[list[str]] = None
@@ -226,12 +228,12 @@ class TechFollowUpBookingBase(BaseModel):
     patron_agreed: bool = False
 
 
-class TechFollowUpBookingCreate(TechFollowUpBookingBase):
+class TechFollowUpBookingCreate(StrictInputSchema, TechFollowUpBookingBase):
     """Schema for creating follow-up booking."""
     pass
 
 
-class TechFollowUpBookingUpdate(BaseModel):
+class TechFollowUpBookingUpdate(StrictInputSchema):
     """Schema for updating follow-up booking."""
     status: Optional[str] = None
     suggested_topics: Optional[list[str]] = None
@@ -266,12 +268,12 @@ class TechResourceHandoutBase(BaseModel):
     topics: Optional[list[str]] = None
 
 
-class TechResourceHandoutCreate(TechResourceHandoutBase):
+class TechResourceHandoutCreate(StrictInputSchema, TechResourceHandoutBase):
     """Schema for creating resource handout."""
     pass
 
 
-class TechResourceHandoutUpdate(BaseModel):
+class TechResourceHandoutUpdate(StrictInputSchema):
     """Schema for updating resource handout."""
     title: Optional[str] = Field(None, min_length=1, max_length=255)
     description: Optional[str] = None
@@ -311,12 +313,12 @@ class TechSkillImpactBase(BaseModel):
     staff_recommendation: Optional[str] = None
 
 
-class TechSkillImpactCreate(TechSkillImpactBase):
+class TechSkillImpactCreate(StrictInputSchema, TechSkillImpactBase):
     """Schema for creating skill impact."""
     pass
 
 
-class TechSkillImpactUpdate(BaseModel):
+class TechSkillImpactUpdate(StrictInputSchema):
     """Schema for updating skill impact."""
     skills_learned: Optional[list[str]] = None
     confidence_before: Optional[int] = Field(None, ge=1, le=5)
@@ -353,12 +355,12 @@ class TechVolunteerTutorBase(BaseModel):
     training_completed: bool = False
 
 
-class TechVolunteerTutorCreate(TechVolunteerTutorBase):
+class TechVolunteerTutorCreate(StrictInputSchema, TechVolunteerTutorBase):
     """Schema for creating volunteer tutor."""
     pass
 
 
-class TechVolunteerTutorUpdate(BaseModel):
+class TechVolunteerTutorUpdate(StrictInputSchema):
     """Schema for updating volunteer tutor."""
     expertise_topics: Optional[list[str]] = None
     phone: Optional[str] = Field(None, max_length=50)
@@ -426,7 +428,7 @@ class AvailabilityResponse(BaseModel):
 # Cancel Booking Schema
 # ============================================================================
 
-class CancelBookingRequest(BaseModel):
+class CancelBookingRequest(StrictInputSchema):
     """Schema for cancelling a booking."""
     reason: Optional[str] = Field(None, max_length=500)
 
@@ -435,7 +437,7 @@ class CancelBookingRequest(BaseModel):
 # Complete Session Schema
 # ============================================================================
 
-class CompleteSessionRequest(BaseModel):
+class CompleteSessionRequest(StrictInputSchema):
     """Schema for completing a tech session with notes and impact."""
     notes: Optional[TechSessionNoteCreate] = None
     impact: Optional[TechSkillImpactCreate] = None

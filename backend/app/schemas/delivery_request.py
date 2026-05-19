@@ -8,10 +8,12 @@ from typing import Optional
 
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 from ..models.home_delivery import DeliveryFrequency, DeliveryRequestStatus
 
 
-class DeliveryRequestCreate(BaseModel):
+class DeliveryRequestCreate(StrictInputSchema):
     """Schema for creating a new delivery request."""
     item_id: int
     frequency: DeliveryFrequency = DeliveryFrequency.on_demand
@@ -21,7 +23,7 @@ class DeliveryRequestCreate(BaseModel):
     requested_by_date: Optional[datetime] = None
 
 
-class DeliveryRequestUpdate(BaseModel):
+class DeliveryRequestUpdate(StrictInputSchema):
     """Schema for updating a delivery request."""
     frequency: Optional[DeliveryFrequency] = None
     delivery_address: Optional[str] = None
@@ -30,12 +32,12 @@ class DeliveryRequestUpdate(BaseModel):
     requested_by_date: Optional[datetime] = None
 
 
-class DeliveryRequestApprove(BaseModel):
+class DeliveryRequestApprove(StrictInputSchema):
     """Schema for approving a delivery request."""
     notes: Optional[str] = Field(None, max_length=500)
 
 
-class DeliveryRequestDecline(BaseModel):
+class DeliveryRequestDecline(StrictInputSchema):
     """Schema for declining a delivery request."""
     reason: str = Field(..., max_length=500)
 

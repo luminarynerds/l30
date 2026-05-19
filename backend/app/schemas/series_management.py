@@ -8,6 +8,8 @@ from datetime import datetime
 from typing import List, Optional
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 from ..models.series_management import (
     SeriesType, NotificationTrigger, WaitlistStatus, RecommendationReason
 )
@@ -18,7 +20,7 @@ from ..models.series_management import (
 # ============================================================================
 
 
-class SeriesReadingOrderCreate(BaseModel):
+class SeriesReadingOrderCreate(StrictInputSchema):
     """Create a new book in series reading order."""
     series_title: str = Field(..., min_length=1, max_length=500)
     series_type: SeriesType = SeriesType.main_series
@@ -52,7 +54,7 @@ class SeriesReadingOrderResponse(BaseModel):
 # ============================================================================
 
 
-class PatronReadingHistoryCreate(BaseModel):
+class PatronReadingHistoryCreate(StrictInputSchema):
     """Log a book read by patron."""
     bibframe_work_id: int
     is_completed: bool = True
@@ -104,7 +106,7 @@ class SeriesCompletionResponse(BaseModel):
         from_attributes = True
 
 
-class SeriesCompletionUpdate(BaseModel):
+class SeriesCompletionUpdate(StrictInputSchema):
     """Update series completion tracking."""
     is_following: Optional[bool] = None
     preferred: Optional[bool] = None
@@ -115,7 +117,7 @@ class SeriesCompletionUpdate(BaseModel):
 # ============================================================================
 
 
-class SeriesWaitlistCreate(BaseModel):
+class SeriesWaitlistCreate(StrictInputSchema):
     """Add patron to series waitlist."""
     series_title: str = Field(..., min_length=1, max_length=500)
     next_book_sequence: Optional[float] = None
@@ -167,7 +169,7 @@ class SeriesRecommendationResponse(BaseModel):
 # ============================================================================
 
 
-class SeriesNotificationRuleCreate(BaseModel):
+class SeriesNotificationRuleCreate(StrictInputSchema):
     """Create a notification rule for series updates."""
     series_title: str = Field(..., min_length=1, max_length=500)
     trigger_type: NotificationTrigger
@@ -191,7 +193,7 @@ class SeriesNotificationRuleResponse(BaseModel):
         from_attributes = True
 
 
-class SeriesNotificationRuleUpdate(BaseModel):
+class SeriesNotificationRuleUpdate(StrictInputSchema):
     """Update notification rule."""
     is_active: Optional[bool] = None
     notification_method: Optional[str] = None
@@ -269,7 +271,7 @@ class SeriesPopularityResponse(BaseModel):
 # ============================================================================
 
 
-class BulkReadingHistoryCreate(BaseModel):
+class BulkReadingHistoryCreate(StrictInputSchema):
     """Add multiple books to reading history."""
     books: List[PatronReadingHistoryCreate] = Field(..., min_items=1, max_items=100)
 

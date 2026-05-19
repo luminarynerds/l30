@@ -6,6 +6,8 @@ from datetime import datetime
 
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 
 class MarcImportPreviewRecord(BaseModel):
     index: int
@@ -34,11 +36,11 @@ class MarcImportDecision(BaseModel):
     action: str  # import, merge, skip
 
 
-class MarcImportExecuteRequest(BaseModel):
+class MarcImportExecuteRequest(StrictInputSchema):
     decisions: list[MarcImportDecision]
 
 
-class MarcExportRequest(BaseModel):
+class MarcExportRequest(StrictInputSchema):
     format: str = "marc21"  # marc21, marcxml
     item_type: str | None = None
     date_from: datetime | None = None

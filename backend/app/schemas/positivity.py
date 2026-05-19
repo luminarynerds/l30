@@ -8,14 +8,16 @@ from datetime import datetime
 from typing import List, Optional
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
 
-class PositivityEntryCreate(BaseModel):
+
+class PositivityEntryCreate(StrictInputSchema):
     """Create a positivity entry"""
     entry_type: str = Field(..., description="Type of positivity entry")
     text: str = Field(..., min_length=1, max_length=5000, description="Entry text content")
 
 
-class PositivityEntryUpdate(BaseModel):
+class PositivityEntryUpdate(StrictInputSchema):
     """Update a positivity entry"""
     entry_type: Optional[str] = None
     text: Optional[str] = Field(None, min_length=1, max_length=5000)
@@ -97,7 +99,7 @@ class PatronSubmissionResponse(BaseModel):
 
 # --- Advocacy Schemas ---
 
-class AdvocacyFlagRequest(BaseModel):
+class AdvocacyFlagRequest(StrictInputSchema):
     """Toggle advocacy flag on an entry"""
     flagged: bool
 
@@ -111,7 +113,7 @@ class AdvocacyEntriesResponse(BaseModel):
 
 # --- Moderation Schemas ---
 
-class ModerationActionRequest(BaseModel):
+class ModerationActionRequest(StrictInputSchema):
     """Approve or reject a patron submission"""
     action: str = Field(..., description="'approve' or 'reject'")
     note: Optional[str] = Field(None, max_length=1000, description="Optional moderation note")

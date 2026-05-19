@@ -9,6 +9,8 @@ from decimal import Decimal
 
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 from ..models.edi import (
     EDIInvoiceStatus,
     EDIMessageType,
@@ -61,14 +63,14 @@ class VendorEDIProfileBase(BaseModel):
     is_test_mode: bool = True
 
 
-class VendorEDIProfileCreate(VendorEDIProfileBase):
+class VendorEDIProfileCreate(StrictInputSchema, VendorEDIProfileBase):
     vendor_id: int
     transport_password: str | None = None
     ssh_private_key: str | None = None
     vendor_settings: dict | None = None
 
 
-class VendorEDIProfileUpdate(BaseModel):
+class VendorEDIProfileUpdate(StrictInputSchema):
     is_enabled: bool | None = None
     edi_standard: EDIStandard | None = None
 
@@ -213,11 +215,11 @@ class EDIInvoiceDetail(EDIInvoiceResponse):
     line_items: list[EDIInvoiceLineItem] = []
 
 
-class InvoiceApprovalRequest(BaseModel):
+class InvoiceApprovalRequest(StrictInputSchema):
     notes: str | None = None
 
 
-class InvoiceDisputeRequest(BaseModel):
+class InvoiceDisputeRequest(StrictInputSchema):
     reason: str = Field(..., min_length=1)
 
 
@@ -310,7 +312,7 @@ class EDIOrderResponseDetail(EDIOrderResponseResponse):
 # ============ Send Order Request Schema ============
 
 
-class SendEDIOrderRequest(BaseModel):
+class SendEDIOrderRequest(StrictInputSchema):
     """Request to send a purchase order via EDI"""
     purchase_order_id: int
 
@@ -327,7 +329,7 @@ class SendEDIOrderResponse(BaseModel):
 # ============ Test Connection Schema ============
 
 
-class TestConnectionRequest(BaseModel):
+class TestConnectionRequest(StrictInputSchema):
     vendor_id: int
 
 
@@ -343,7 +345,7 @@ class TestConnectionResponse(BaseModel):
 # ============ Process Inbound Messages Schema ============
 
 
-class ProcessInboundRequest(BaseModel):
+class ProcessInboundRequest(StrictInputSchema):
     vendor_id: int | None = None  # None = process all
 
 
@@ -357,7 +359,7 @@ class ProcessInboundResponse(BaseModel):
 # ============ Retry Transaction Schema ============
 
 
-class RetryTransactionRequest(BaseModel):
+class RetryTransactionRequest(StrictInputSchema):
     transaction_id: int
 
 
@@ -405,7 +407,7 @@ class ReconciliationResult(BaseModel):
     recommendations: list[str] = []
 
 
-class BatchReconciliationRequest(BaseModel):
+class BatchReconciliationRequest(StrictInputSchema):
     """Request to reconcile multiple invoices"""
     invoice_ids: list[int] = Field(default=[], description="Specific invoices to reconcile (empty = all pending)")
 

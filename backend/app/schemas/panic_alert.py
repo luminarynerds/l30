@@ -11,6 +11,8 @@ from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 SoundPreset = Literal[
     "gentle_chime", "soft_pulse", "warble", "two_tone", "urgent_siren"
 ]
@@ -18,7 +20,7 @@ SoundPreset = Literal[
 from ..models.panic_alert import PanicAlertSource, PanicAlertStatus
 
 
-class PanicAlertCreate(BaseModel):
+class PanicAlertCreate(StrictInputSchema):
     """Schema for triggering a panic alert"""
 
     activation_source: PanicAlertSource = Field(
@@ -28,7 +30,7 @@ class PanicAlertCreate(BaseModel):
     metadata: Optional[dict] = Field(None, description="Device info, location data, etc.")
 
 
-class PanicAlertUpdate(BaseModel):
+class PanicAlertUpdate(StrictInputSchema):
     """Schema for updating a panic alert status"""
 
     status: PanicAlertStatus
@@ -81,7 +83,7 @@ class PanicAlertListResponse(BaseModel):
         from_attributes = True
 
 
-class PanicAlertNotificationPreferencesCreate(BaseModel):
+class PanicAlertNotificationPreferencesCreate(StrictInputSchema):
     """Schema for creating/updating panic alert notification preferences"""
 
     receive_panic_alerts: bool = True
@@ -167,7 +169,7 @@ class PanicAlertStatsResponse(BaseModel):
         from_attributes = True
 
 
-class BulkAcknowledgeRequest(BaseModel):
+class BulkAcknowledgeRequest(StrictInputSchema):
     """Request schema for bulk acknowledge"""
 
     alert_ids: list[int] = Field(..., min_length=1, max_length=100, description="List of alert IDs to acknowledge")

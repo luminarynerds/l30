@@ -11,12 +11,14 @@ from typing import List, Optional
 from ..core.config import get_settings
 from pydantic import BaseModel, EmailStr, Field
 
+from app.schemas._base import StrictInputSchema
+
 from ..models.genealogy import CourseLevel, ResearchTopics
 
 
 # ============ GENEALOGY INQUIRY SCHEMAS ============
 
-class GenealogyInquiryCreate(BaseModel):
+class GenealogyInquiryCreate(StrictInputSchema):
     """Create a new genealogy research inquiry."""
     first_name: str = Field(..., min_length=1, max_length=100)
     last_name: str = Field(..., min_length=1, max_length=100)
@@ -28,7 +30,7 @@ class GenealogyInquiryCreate(BaseModel):
     current_challenges: Optional[str] = Field(None, max_length=2000)
 
 
-class GenealogyInquiryUpdate(BaseModel):
+class GenealogyInquiryUpdate(StrictInputSchema):
     """Update genealogy inquiry response."""
     status: Optional[str] = None
     response_from_genealogist: Optional[str] = None
@@ -77,7 +79,7 @@ class CourseModule(BaseModel):
     key_topics: List[str]
 
 
-class GenealogyTrainingCourseCreate(BaseModel):
+class GenealogyTrainingCourseCreate(StrictInputSchema):
     """Create a new genealogy training course."""
     title: str = Field(..., min_length=5, max_length=255)
     description: str = Field(..., min_length=20)
@@ -93,7 +95,7 @@ class GenealogyTrainingCourseCreate(BaseModel):
     max_enrollment: Optional[int] = None
 
 
-class GenealogyTrainingCourseUpdate(BaseModel):
+class GenealogyTrainingCourseUpdate(StrictInputSchema):
     """Update genealogy training course."""
     title: Optional[str] = None
     description: Optional[str] = None
@@ -143,7 +145,7 @@ class GenealogyTrainingCoursePublic(BaseModel):
 
 # ============ COURSE ENROLLMENT SCHEMAS ============
 
-class CourseEnrollmentCreate(BaseModel):
+class CourseEnrollmentCreate(StrictInputSchema):
     """Enroll a user in a course."""
     course_id: int
 
@@ -164,7 +166,7 @@ class CourseEnrollmentResponse(BaseModel):
 
 # ============ COMMUNITY ARCHIVE SUBMISSION SCHEMAS ============
 
-class CommunityArchiveSubmissionCreate(BaseModel):
+class CommunityArchiveSubmissionCreate(StrictInputSchema):
     """Create a new community archive submission."""
     submitter_name: str = Field(..., min_length=1, max_length=255)
     submitter_email: EmailStr
@@ -188,7 +190,7 @@ class CommunityArchiveSubmissionCreate(BaseModel):
     file_type: Optional[str] = None
 
 
-class CommunityArchiveSubmissionUpdate(BaseModel):
+class CommunityArchiveSubmissionUpdate(StrictInputSchema):
     """Update archive submission (staff only)."""
     status: Optional[str] = None
     review_notes: Optional[str] = None

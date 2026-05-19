@@ -7,6 +7,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
+from app.schemas._base import StrictInputSchema
+
 from app.models.marc_macro import MarcMacroVisibility
 
 
@@ -70,11 +72,11 @@ class MarcMacroBase(BaseModel):
     steps: list[MarcMacroStep] = Field(default_factory=list)
 
 
-class MarcMacroCreate(MarcMacroBase):
+class MarcMacroCreate(StrictInputSchema, MarcMacroBase):
     pass
 
 
-class MarcMacroUpdate(BaseModel):
+class MarcMacroUpdate(StrictInputSchema):
     name: str | None = Field(None, min_length=1, max_length=120)
     description: str | None = None
     visibility: MarcMacroVisibility | None = None
@@ -96,7 +98,7 @@ class MarcMacroListResponse(BaseModel):
     total: int
 
 
-class MarcMacroRunRequest(BaseModel):
+class MarcMacroRunRequest(StrictInputSchema):
     catalog_item_ids: list[int] = Field(..., min_length=1, max_length=500)
 
 

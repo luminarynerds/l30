@@ -9,6 +9,8 @@ from decimal import Decimal
 
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 from ..models.acquisition import (FundStatus, PurchaseOrderStatus,
                                   SelectionPriority, SelectionSource)
 
@@ -64,11 +66,11 @@ class FundBase(BaseModel):
     allocated_amount: Decimal = Field(Decimal("0.00"), ge=0)
 
 
-class FundCreate(FundBase):
+class FundCreate(StrictInputSchema, FundBase):
     pass
 
 
-class FundUpdate(BaseModel):
+class FundUpdate(StrictInputSchema):
     code: str | None = Field(None, max_length=50)
     name: str | None = Field(None, max_length=255)
     description: str | None = None
@@ -88,7 +90,7 @@ class FundResponse(FundBase):
         from_attributes = True
 
 
-class FundRolloverRequest(BaseModel):
+class FundRolloverRequest(StrictInputSchema):
     source_fiscal_year: int
     target_fiscal_year: int
     carry_forward_unspent: bool = False
@@ -107,11 +109,11 @@ class VendorBase(BaseModel):
     notes: str | None = None
 
 
-class VendorCreate(VendorBase):
+class VendorCreate(StrictInputSchema, VendorBase):
     pass
 
 
-class VendorUpdate(BaseModel):
+class VendorUpdate(StrictInputSchema):
     name: str | None = Field(None, max_length=255)
     contact_name: str | None = Field(None, max_length=255)
     email: str | None = Field(None, max_length=255)
@@ -143,7 +145,7 @@ class SelectionItemBase(BaseModel):
     priority: SelectionPriority = SelectionPriority.MEDIUM
 
 
-class SelectionItemCreate(SelectionItemBase):
+class SelectionItemCreate(StrictInputSchema, SelectionItemBase):
     source: SelectionSource = SelectionSource.MANUAL
     source_id: str | None = None
     status: str | None = None
@@ -164,7 +166,7 @@ class SelectionItemResponse(SelectionItemBase):
         from_attributes = True
 
 
-class ConvertToPoRequest(BaseModel):
+class ConvertToPoRequest(StrictInputSchema):
     selection_item_ids: list[int]
     vendor_id: int | None = None
     fund_id: int | None = None
@@ -182,11 +184,11 @@ class POItemBase(BaseModel):
     notes: str | None = None
 
 
-class POItemCreate(POItemBase):
+class POItemCreate(StrictInputSchema, POItemBase):
     pass
 
 
-class POItemUpdate(BaseModel):
+class POItemUpdate(StrictInputSchema):
     title: str | None = Field(None, max_length=500)
     author: str | None = Field(None, max_length=255)
     isbn: str | None = Field(None, max_length=50)
@@ -218,11 +220,11 @@ class PurchaseOrderBase(BaseModel):
     notes: str | None = None
 
 
-class PurchaseOrderCreate(PurchaseOrderBase):
+class PurchaseOrderCreate(StrictInputSchema, PurchaseOrderBase):
     items: list[POItemCreate] | None = None
 
 
-class PurchaseOrderUpdate(BaseModel):
+class PurchaseOrderUpdate(StrictInputSchema):
     vendor_id: int | None = None
     fund_id: int | None = None
     order_date: date | None = None
@@ -252,11 +254,11 @@ class PurchaseOrderDetail(PurchaseOrderResponse):
     items: list[POItemResponse]
 
 
-class ApprovalRequest(BaseModel):
+class ApprovalRequest(StrictInputSchema):
     pass  # No body needed, uses current user
 
 
-class RejectionRequest(BaseModel):
+class RejectionRequest(StrictInputSchema):
     notes: str = Field(..., min_length=1)
 
 
@@ -285,7 +287,7 @@ class CollectionIntelligenceReport(BaseModel):
     trending_topics_without_coverage: list[CollectionInsightItem]
 
 
-class ReceiveItemsRequest(BaseModel):
+class ReceiveItemsRequest(StrictInputSchema):
     items: list[dict]  # [{item_id: int, received_quantity: int}]
 
 
@@ -340,7 +342,7 @@ class BudgetValidationResponse(BaseModel):
 # ============ Batch Operation Schemas ============
 
 
-class BatchApproveRequest(BaseModel):
+class BatchApproveRequest(StrictInputSchema):
     """Request schema for batch approving purchase orders"""
     po_ids: list[int] = Field(..., min_length=1, description="List of PO IDs to approve")
 
@@ -363,7 +365,7 @@ class BatchApproveResponse(BaseModel):
     results: list[BatchApproveResult]
 
 
-class BatchAddToPoRequest(BaseModel):
+class BatchAddToPoRequest(StrictInputSchema):
     """Request schema for batch adding selection items to a PO"""
     selection_item_ids: list[int] = Field(..., min_length=1, description="Selection item IDs to add")
     purchase_order_id: int | None = Field(None, description="Existing PO ID, or None to create new")
@@ -380,12 +382,12 @@ class BatchAddToPoResponse(BaseModel):
     failed_items: list[dict] | None = None
 
 
-class BatchReceiveAllRequest(BaseModel):
+class BatchReceiveAllRequest(StrictInputSchema):
     """Request schema for receive all items on a PO"""
     pass  # No body needed, just PO ID in URL
 
 
-class BatchUpdatePriorityRequest(BaseModel):
+class BatchUpdatePriorityRequest(StrictInputSchema):
     """Request schema for batch updating selection list priority"""
     item_ids: list[int] = Field(..., min_length=1, description="Selection item IDs to update")
     priority: SelectionPriority
@@ -398,7 +400,7 @@ class BatchUpdatePriorityResponse(BaseModel):
     failed_items: list[dict] | None = None
 
 
-class BatchDeleteSelectionRequest(BaseModel):
+class BatchDeleteSelectionRequest(StrictInputSchema):
     """Request schema for batch deleting selection items"""
     item_ids: list[int] = Field(..., min_length=1, description="Selection item IDs to delete")
 
@@ -431,11 +433,11 @@ class OrderTemplateBase(BaseModel):
     is_shared: bool = False
 
 
-class OrderTemplateCreate(OrderTemplateBase):
+class OrderTemplateCreate(StrictInputSchema, OrderTemplateBase):
     template_items: list[TemplateItemBase] | None = None
 
 
-class OrderTemplateUpdate(BaseModel):
+class OrderTemplateUpdate(StrictInputSchema):
     name: str | None = Field(None, max_length=255)
     description: str | None = None
     vendor_id: int | None = None
@@ -464,28 +466,28 @@ class OrderTemplateDetail(OrderTemplateResponse):
     pass
 
 
-class CreatePOFromTemplateRequest(BaseModel):
+class CreatePOFromTemplateRequest(StrictInputSchema):
     """Request to create a new PO from a template"""
     vendor_id: int | None = None  # Override template vendor
     fund_id: int | None = None  # Override template fund
     notes: str | None = None
 
 
-class SaveAsTemplateRequest(BaseModel):
+class SaveAsTemplateRequest(StrictInputSchema):
     """Request to save an existing PO as a template"""
     name: str = Field(..., max_length=255)
     description: str | None = None
     is_shared: bool = False
 
 
-class ReorderPORequest(BaseModel):
+class ReorderPORequest(StrictInputSchema):
     """Request to create a new PO by reordering a previous one"""
     vendor_id: int | None = None  # Override original vendor
     fund_id: int | None = None  # Override original fund
     notes: str | None = None
 
 
-class AddInsightToSelectionRequest(BaseModel):
+class AddInsightToSelectionRequest(StrictInputSchema):
     title: str = Field(..., max_length=500)
     author: str | None = Field(None, max_length=255)
     isbn: str | None = Field(None, max_length=20)

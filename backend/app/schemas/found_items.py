@@ -17,6 +17,8 @@ from typing import List, Optional
 
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 from app.models.found_items import (
     FoundItemStatus,
     MatchConfidenceLevel,
@@ -30,7 +32,7 @@ from app.models.found_items import (
 # ============================================================================
 
 
-class StorageLocationCreateRequest(BaseModel):
+class StorageLocationCreateRequest(StrictInputSchema):
     """Request to create a new storage location."""
 
     location_name: str = Field(..., min_length=1, max_length=200)
@@ -43,7 +45,7 @@ class StorageLocationCreateRequest(BaseModel):
     access_restricted: bool = False
 
 
-class StorageLocationUpdateRequest(BaseModel):
+class StorageLocationUpdateRequest(StrictInputSchema):
     """Request to update a storage location."""
 
     location_name: Optional[str] = None
@@ -114,7 +116,7 @@ class FoundItemMatchResponse(BaseModel):
     model_config = {"from_attributes": True}
 
 
-class ConfirmMatchRequest(BaseModel):
+class ConfirmMatchRequest(StrictInputSchema):
     """Request to confirm a found/lost item match."""
 
     is_confirmed: bool
@@ -146,14 +148,14 @@ class ClaimVerificationResponse(BaseModel):
     model_config = {"from_attributes": True}
 
 
-class FileClaimRequest(BaseModel):
+class FileClaimRequest(StrictInputSchema):
     """Request to file a claim for a found item."""
 
     claim_statement: str = Field(..., min_length=10, max_length=1000)
     distinctive_features: Optional[dict] = None
 
 
-class VerifyClaimRequest(BaseModel):
+class VerifyClaimRequest(StrictInputSchema):
     """Request to verify a claim for a found item."""
 
     identity_verified: bool
@@ -162,14 +164,14 @@ class VerifyClaimRequest(BaseModel):
     confirmation_notes: Optional[str] = None
 
 
-class ReviewClaimRequest(BaseModel):
+class ReviewClaimRequest(StrictInputSchema):
     """Request to approve/reject a claim."""
 
     approval_decision: bool
     rejection_reason: Optional[str] = None
 
 
-class MarkPickupRequest(BaseModel):
+class MarkPickupRequest(StrictInputSchema):
     """Request to mark a claimed item as picked up."""
 
     picked_up_by_id: int
@@ -180,7 +182,7 @@ class MarkPickupRequest(BaseModel):
 # ============================================================================
 
 
-class FoundItemCreateRequest(BaseModel):
+class FoundItemCreateRequest(StrictInputSchema):
     """Request to log a new found item."""
 
     description: str = Field(..., min_length=10, max_length=500)
@@ -200,7 +202,7 @@ class FoundItemCreateRequest(BaseModel):
     staff_notes: Optional[str] = None
 
 
-class FoundItemUpdateRequest(BaseModel):
+class FoundItemUpdateRequest(StrictInputSchema):
     """Request to update a found item."""
 
     description: Optional[str] = None
@@ -218,13 +220,13 @@ class FoundItemUpdateRequest(BaseModel):
     staff_notes: Optional[str] = None
 
 
-class UpdateStorageLocationRequest(BaseModel):
+class UpdateStorageLocationRequest(StrictInputSchema):
     """Request to move a found item to a different storage location."""
 
     storage_location_id: int
 
 
-class DisposeFoundItemRequest(BaseModel):
+class DisposeFoundItemRequest(StrictInputSchema):
     """Request to dispose of a found item after retention period."""
 
     disposal_method: DisposalMethod
@@ -275,7 +277,7 @@ class FoundItemListResponse(BaseModel):
     offset: int
 
 
-class FoundItemSearchRequest(BaseModel):
+class FoundItemSearchRequest(StrictInputSchema):
     """Request to search found items."""
 
     search_query: Optional[str] = None
@@ -289,7 +291,7 @@ class FoundItemSearchRequest(BaseModel):
     offset: int = Field(0, ge=0)
 
 
-class AutoMatchFoundItemRequest(BaseModel):
+class AutoMatchFoundItemRequest(StrictInputSchema):
     """Request to trigger auto-matching for a found item."""
 
     found_item_id: int
@@ -304,7 +306,7 @@ class AutoMatchResult(BaseModel):
     total_matches: int
 
 
-class BulkUpdateStatusRequest(BaseModel):
+class BulkUpdateStatusRequest(StrictInputSchema):
     """Request to bulk update status of multiple found items."""
 
     found_item_ids: List[int]

@@ -6,6 +6,8 @@ from datetime import date, datetime
 
 from pydantic import BaseModel, Field, field_validator
 
+from app.schemas._base import StrictInputSchema
+
 
 # ============================================================================
 # BanReport Schemas
@@ -47,12 +49,12 @@ class BanReportBase(BaseModel):
         return s
 
 
-class BanReportCreate(BanReportBase):
+class BanReportCreate(StrictInputSchema, BanReportBase):
     """Schema for staff manual entry of a ban report."""
     pass
 
 
-class BanReportUpdate(BaseModel):
+class BanReportUpdate(StrictInputSchema):
     """Schema for updating a ban report — all fields optional."""
     title: str | None = None
     author: str | None = None
@@ -192,12 +194,12 @@ class LetterTemplateBase(BaseModel):
         return v
 
 
-class LetterTemplateCreate(LetterTemplateBase):
+class LetterTemplateCreate(StrictInputSchema, LetterTemplateBase):
     """Schema for creating a letter template."""
     pass
 
 
-class LetterTemplateUpdate(BaseModel):
+class LetterTemplateUpdate(StrictInputSchema):
     """Schema for updating a letter template — all fields optional."""
     title: str | None = None
     subject_line: str | None = None

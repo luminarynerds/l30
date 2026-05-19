@@ -6,6 +6,8 @@ from datetime import datetime
 
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 
 class FeedbooksAuthorResponse(BaseModel):
     name: str
@@ -61,7 +63,7 @@ class FeedbooksSearchResponse(BaseModel):
     has_previous: bool
 
 
-class FeedbooksDownloadCreate(BaseModel):
+class FeedbooksDownloadCreate(StrictInputSchema):
     book_id: int
     format: str = "epub"
 
@@ -78,7 +80,7 @@ class FeedbooksDownloadResponse(BaseModel):
         from_attributes = True
 
 
-class FeedbooksFavoriteCreate(BaseModel):
+class FeedbooksFavoriteCreate(StrictInputSchema):
     book_id: int
     notes: str | None = None
 

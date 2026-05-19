@@ -11,6 +11,8 @@ from typing import Any, List, Optional
 
 from pydantic import BaseModel, Field, field_validator
 
+from app.schemas._base import StrictInputSchema
+
 
 # Enums
 class AccessLevel(str, Enum):
@@ -67,7 +69,7 @@ class QuizQuestionBase(BaseModel):
     sort_order: int = 0
 
 
-class QuizQuestionCreate(QuizQuestionBase):
+class QuizQuestionCreate(StrictInputSchema, QuizQuestionBase):
     lesson_id: int
 
 
@@ -84,7 +86,7 @@ class LessonVariantBase(BaseModel):
     content: dict
 
 
-class LessonVariantCreate(LessonVariantBase):
+class LessonVariantCreate(StrictInputSchema, LessonVariantBase):
     lesson_id: int
 
 
@@ -108,11 +110,11 @@ class LessonBase(BaseModel):
     audio_narration_url: Optional[str] = Field(None, max_length=500)
 
 
-class LessonCreate(LessonBase):
+class LessonCreate(StrictInputSchema, LessonBase):
     module_id: int
 
 
-class LessonUpdate(BaseModel):
+class LessonUpdate(StrictInputSchema):
     title: Optional[str] = Field(None, max_length=200)
     lesson_type: Optional[LessonType] = None
     content: Optional[dict] = None
@@ -149,11 +151,11 @@ class ModuleBase(BaseModel):
     sort_order: int = 0
 
 
-class ModuleCreate(ModuleBase):
+class ModuleCreate(StrictInputSchema, ModuleBase):
     course_id: int
 
 
-class ModuleUpdate(BaseModel):
+class ModuleUpdate(StrictInputSchema):
     title: Optional[str] = Field(None, max_length=200)
     description: Optional[str] = None
     sort_order: Optional[int] = None
@@ -189,11 +191,11 @@ class CourseBase(BaseModel):
         return v if v is not None else []
 
 
-class CourseCreate(CourseBase):
+class CourseCreate(StrictInputSchema, CourseBase):
     pass
 
 
-class CourseUpdate(BaseModel):
+class CourseUpdate(StrictInputSchema):
     title: Optional[str] = Field(None, max_length=200)
     description: Optional[str] = None
     thumbnail_url: Optional[str] = None
@@ -207,7 +209,7 @@ class CourseUpdate(BaseModel):
     duration_days: Optional[int] = Field(None, description="Days to complete after enrollment; null means no deadline")
 
 
-class CoursePublishToggleRequest(BaseModel):
+class CoursePublishToggleRequest(StrictInputSchema):
     """Body for PATCH /learning/admin/courses/{course_id}/publish.
 
     Tiny, focused payload so the inline admin list toggle can flip a
@@ -216,7 +218,7 @@ class CoursePublishToggleRequest(BaseModel):
     is_published: bool
 
 
-class CourseCloneRequest(BaseModel):
+class CourseCloneRequest(StrictInputSchema):
     """Request body for POST /learning/admin/courses/{id}/clone.
 
     `new_title` becomes the title of the cloned draft. We enforce the 3-200
@@ -339,7 +341,7 @@ class CourseWithPrerequisites(CourseResponse):
 
 
 # Enrollment schemas
-class EnrollmentCreate(BaseModel):
+class EnrollmentCreate(StrictInputSchema):
     course_id: int
 
 
@@ -358,7 +360,7 @@ class EnrollmentResponse(BaseModel):
         from_attributes = True
 
 
-class AssignCourseRequest(BaseModel):
+class AssignCourseRequest(StrictInputSchema):
     """Manager-driven course assignment payload (Wave 4).
 
     `due_at` is optional — when omitted, the endpoint falls back to the
@@ -382,7 +384,7 @@ class EnrolledCourse(BaseModel):
 
 
 # Lesson Progress schemas
-class LessonProgressUpdate(BaseModel):
+class LessonProgressUpdate(StrictInputSchema):
     status: Optional[ProgressStatus] = None
     quiz_score: Optional[int] = None
 
@@ -458,7 +460,7 @@ class UserPreferencesBase(BaseModel):
     language_preference: str | None = None
 
 
-class UserPreferencesUpdate(BaseModel):
+class UserPreferencesUpdate(StrictInputSchema):
     theme: Optional[Theme] = None
     font_size: Optional[FontSize] = None
     dyslexia_font: Optional[bool] = None
@@ -532,11 +534,11 @@ class QuizAttemptAnswer(BaseModel):
     is_correct: bool = False
 
 
-class QuizAttemptCreate(BaseModel):
+class QuizAttemptCreate(StrictInputSchema):
     lesson_id: int
 
 
-class QuizAttemptSubmit(BaseModel):
+class QuizAttemptSubmit(StrictInputSchema):
     answers: List[QuizAnswer]
 
 
@@ -602,11 +604,11 @@ class ExternalResourceBase(BaseModel):
     source_organization: Optional[str] = None
 
 
-class ExternalResourceCreate(ExternalResourceBase):
+class ExternalResourceCreate(StrictInputSchema, ExternalResourceBase):
     pass
 
 
-class ExternalResourceUpdate(BaseModel):
+class ExternalResourceUpdate(StrictInputSchema):
     title: Optional[str] = None
     description: Optional[str] = None
     thumbnail_url: Optional[str] = None
@@ -633,11 +635,11 @@ class ExternalResourceEnrollmentBase(BaseModel):
     notes: Optional[str] = None
 
 
-class ExternalResourceEnrollmentCreate(ExternalResourceEnrollmentBase):
+class ExternalResourceEnrollmentCreate(StrictInputSchema, ExternalResourceEnrollmentBase):
     external_resource_id: int
 
 
-class ExternalResourceEnrollmentUpdate(BaseModel):
+class ExternalResourceEnrollmentUpdate(StrictInputSchema):
     clicked_at: Optional[datetime] = None
     completed: Optional[bool] = None
     completion_date: Optional[datetime] = None
@@ -761,7 +763,7 @@ class CourseFeedbackStatus(str, Enum):
     dismissed = "dismissed"
 
 
-class CourseFeedbackCreate(BaseModel):
+class CourseFeedbackCreate(StrictInputSchema):
     course_id: int
     lesson_id: Optional[int] = None
     feedback_type: CourseFeedbackType
@@ -796,7 +798,7 @@ class CourseFeedbackAdminResponse(CourseFeedbackResponse):
     reviewer_name: Optional[str] = None
 
 
-class CourseFeedbackAdminUpdate(BaseModel):
+class CourseFeedbackAdminUpdate(StrictInputSchema):
     status: Optional[CourseFeedbackStatus] = None
     admin_notes: Optional[str] = Field(None, max_length=2000)
 
@@ -841,7 +843,7 @@ class CourseProgressResponse(BaseModel):
     next_lesson_title: Optional[str] = None
 
 
-class LessonPositionUpdate(BaseModel):
+class LessonPositionUpdate(StrictInputSchema):
     position: float = 0
 
 

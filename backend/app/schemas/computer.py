@@ -6,6 +6,8 @@ from datetime import datetime
 from typing import List, Optional
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 
 # Computer Schemas
 
@@ -57,7 +59,7 @@ class ComputerListResponse(BaseModel):
 
 # Reservation Schemas
 
-class ReservationCreateRequest(BaseModel):
+class ReservationCreateRequest(StrictInputSchema):
     """Request to create a computer reservation."""
     computer_id: int | None = None
     start_time: datetime
@@ -125,7 +127,7 @@ class SessionResponse(BaseModel):
 
 # Staff Session Termination
 
-class StaffEndSessionRequest(BaseModel):
+class StaffEndSessionRequest(StrictInputSchema):
     """Request body when staff force-ends a patron's computer session."""
     reason_category: str = Field(
         ...,
@@ -134,7 +136,7 @@ class StaffEndSessionRequest(BaseModel):
     notes: Optional[str] = Field(default=None, max_length=500)
 
 
-class StaffBulkActionRequest(BaseModel):
+class StaffBulkActionRequest(StrictInputSchema):
     """Request body for a bulk staff action across multiple computers."""
     computer_ids: List[int] = Field(..., min_length=1, max_length=100)
     action: str = Field(
@@ -163,7 +165,7 @@ class StaffBulkActionResponse(BaseModel):
 
 # Guest Pass Schemas
 
-class GuestPassCreateRequest(BaseModel):
+class GuestPassCreateRequest(StrictInputSchema):
     """Request to create a guest pass."""
     guest_name: str
     guest_email: Optional[str] = None

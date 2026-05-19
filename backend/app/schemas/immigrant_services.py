@@ -20,6 +20,8 @@ from typing import List, Optional
 from datetime import date, datetime
 from pydantic import BaseModel, Field, EmailStr, HttpUrl
 
+from app.schemas._base import StrictInputSchema
+
 from ..models.immigrant_services import (
     ResourceCategory, ESLLevel, ClassScheduleStatus, CircleType,
     ProgramType, TranslationServiceType, TranslationStatus, ContactRole,
@@ -31,7 +33,7 @@ from ..models.immigrant_services import (
 # Citizenship Resources Schemas
 # ============================================================================
 
-class CitizenshipResourceCreate(BaseModel):
+class CitizenshipResourceCreate(StrictInputSchema):
     """Create citizenship resource."""
     title: str = Field(..., min_length=1, max_length=500)
     description: Optional[str] = None
@@ -50,7 +52,7 @@ class CitizenshipResourceCreate(BaseModel):
     tags: List[str] = Field(default_factory=list)
 
 
-class CitizenshipResourceUpdate(BaseModel):
+class CitizenshipResourceUpdate(StrictInputSchema):
     """Update citizenship resource."""
     title: Optional[str] = None
     description: Optional[str] = None
@@ -99,7 +101,7 @@ class CitizenshipResourceResponse(BaseModel):
 # ESL Classes and Enrollments Schemas
 # ============================================================================
 
-class ESLClassCreate(BaseModel):
+class ESLClassCreate(StrictInputSchema):
     """Create ESL class."""
     title: str = Field(..., min_length=1, max_length=300)
     description: Optional[str] = None
@@ -127,7 +129,7 @@ class ESLClassCreate(BaseModel):
     is_in_person: bool = True
 
 
-class ESLClassUpdate(BaseModel):
+class ESLClassUpdate(StrictInputSchema):
     """Update ESL class."""
     title: Optional[str] = None
     description: Optional[str] = None
@@ -192,14 +194,14 @@ class ESLClassResponse(BaseModel):
         from_attributes = True
 
 
-class ESLEnrollmentCreate(BaseModel):
+class ESLEnrollmentCreate(StrictInputSchema):
     """Create ESL enrollment."""
     esl_class_id: int
     patron_id: int
     enrollment_date: date
 
 
-class ESLEnrollmentUpdate(BaseModel):
+class ESLEnrollmentUpdate(StrictInputSchema):
     """Update ESL enrollment."""
     status: Optional[str] = None
     attendance_count: Optional[int] = None
@@ -260,7 +262,7 @@ class ESLEnrollmentWithPatronListResponse(BaseModel):
 # Conversation Circles Schemas
 # ============================================================================
 
-class ConversationCircleCreate(BaseModel):
+class ConversationCircleCreate(StrictInputSchema):
     """Create conversation circle."""
     title: str = Field(..., min_length=1, max_length=300)
     description: Optional[str] = None
@@ -283,7 +285,7 @@ class ConversationCircleCreate(BaseModel):
     esl_class_id: Optional[int] = None
 
 
-class ConversationCircleUpdate(BaseModel):
+class ConversationCircleUpdate(StrictInputSchema):
     """Update conversation circle."""
     title: Optional[str] = None
     description: Optional[str] = None
@@ -339,7 +341,7 @@ class ConversationCircleResponse(BaseModel):
 # Cultural Programs Schemas
 # ============================================================================
 
-class CulturalProgramCreate(BaseModel):
+class CulturalProgramCreate(StrictInputSchema):
     """Create cultural program."""
     title: str = Field(..., min_length=1, max_length=300)
     description: Optional[str] = None
@@ -367,7 +369,7 @@ class CulturalProgramCreate(BaseModel):
     contact_phone: Optional[str] = None
 
 
-class CulturalProgramUpdate(BaseModel):
+class CulturalProgramUpdate(StrictInputSchema):
     """Update cultural program."""
     title: Optional[str] = None
     description: Optional[str] = None
@@ -436,7 +438,7 @@ class CulturalProgramResponse(BaseModel):
 # Translation Services Schemas
 # ============================================================================
 
-class TranslationServiceCreate(BaseModel):
+class TranslationServiceCreate(StrictInputSchema):
     """Create translation service."""
     title: str = Field(..., min_length=1, max_length=300)
     service_type: TranslationServiceType
@@ -453,7 +455,7 @@ class TranslationServiceCreate(BaseModel):
     notes: Optional[str] = None
 
 
-class TranslationServiceUpdate(BaseModel):
+class TranslationServiceUpdate(StrictInputSchema):
     """Update translation service."""
     title: Optional[str] = None
     service_type: Optional[TranslationServiceType] = None
@@ -494,7 +496,7 @@ class TranslationServiceResponse(BaseModel):
         from_attributes = True
 
 
-class TranslationRequestCreate(BaseModel):
+class TranslationRequestCreate(StrictInputSchema):
     """Create translation request."""
     service_id: Optional[int] = None
     patron_id: Optional[int] = None
@@ -508,7 +510,7 @@ class TranslationRequestCreate(BaseModel):
     contact_phone: Optional[str] = None
 
 
-class TranslationRequestUpdate(BaseModel):
+class TranslationRequestUpdate(StrictInputSchema):
     """Update translation request."""
     service_id: Optional[int] = None
     status: Optional[TranslationStatus] = None
@@ -548,7 +550,7 @@ class TranslationRequestResponse(BaseModel):
 # Community Liaison Contacts Schemas
 # ============================================================================
 
-class CommunityLiaisonContactCreate(BaseModel):
+class CommunityLiaisonContactCreate(StrictInputSchema):
     """Create community liaison contact."""
     first_name: str = Field(..., min_length=1, max_length=150)
     last_name: str = Field(..., min_length=1, max_length=150)
@@ -567,7 +569,7 @@ class CommunityLiaisonContactCreate(BaseModel):
     notes: Optional[str] = None
 
 
-class CommunityLiaisonContactUpdate(BaseModel):
+class CommunityLiaisonContactUpdate(StrictInputSchema):
     """Update community liaison contact."""
     first_name: Optional[str] = None
     last_name: Optional[str] = None
@@ -618,7 +620,7 @@ class CommunityLiaisonContactResponse(BaseModel):
 # Multilingual Resources Schemas
 # ============================================================================
 
-class MultilingualResourceCreate(BaseModel):
+class MultilingualResourceCreate(StrictInputSchema):
     """Create multilingual resource."""
     title: str = Field(..., min_length=1, max_length=500)
     description: Optional[str] = None
@@ -638,7 +640,7 @@ class MultilingualResourceCreate(BaseModel):
     acquisition_date: Optional[date] = None
 
 
-class MultilingualResourceUpdate(BaseModel):
+class MultilingualResourceUpdate(StrictInputSchema):
     """Update multilingual resource."""
     title: Optional[str] = None
     description: Optional[str] = None
@@ -689,7 +691,7 @@ class MultilingualResourceResponse(BaseModel):
 # Welcome Packets Schemas
 # ============================================================================
 
-class WelcomePacketCreate(BaseModel):
+class WelcomePacketCreate(StrictInputSchema):
     """Create welcome packet."""
     title: str = Field(..., min_length=1, max_length=300)
     packet_type: PacketType
@@ -702,7 +704,7 @@ class WelcomePacketCreate(BaseModel):
     target_audience: Optional[str] = None
 
 
-class WelcomePacketUpdate(BaseModel):
+class WelcomePacketUpdate(StrictInputSchema):
     """Update welcome packet."""
     title: Optional[str] = None
     packet_type: Optional[PacketType] = None
@@ -742,7 +744,7 @@ class WelcomePacketResponse(BaseModel):
 # Partner Organizations Schemas
 # ============================================================================
 
-class PartnerOrganizationCreate(BaseModel):
+class PartnerOrganizationCreate(StrictInputSchema):
     """Create partner organization."""
     name: str = Field(..., min_length=1, max_length=300)
     description: Optional[str] = None
@@ -770,7 +772,7 @@ class PartnerOrganizationCreate(BaseModel):
     notes: Optional[str] = None
 
 
-class PartnerOrganizationUpdate(BaseModel):
+class PartnerOrganizationUpdate(StrictInputSchema):
     """Update partner organization."""
     name: Optional[str] = None
     description: Optional[str] = None
@@ -845,7 +847,7 @@ class PartnerOrganizationResponse(BaseModel):
 # Impact Stories Schemas
 # ============================================================================
 
-class ImpactStoryCreate(BaseModel):
+class ImpactStoryCreate(StrictInputSchema):
     """Create impact story."""
     title: str = Field(..., min_length=1, max_length=500)
     summary: Optional[str] = None
@@ -864,7 +866,7 @@ class ImpactStoryCreate(BaseModel):
     consent_to_attribute: bool = False
 
 
-class ImpactStoryUpdate(BaseModel):
+class ImpactStoryUpdate(StrictInputSchema):
     """Update impact story."""
     title: Optional[str] = None
     summary: Optional[str] = None

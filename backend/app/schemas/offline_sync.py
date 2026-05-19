@@ -6,6 +6,8 @@ from datetime import datetime
 from typing import List, Optional, Literal
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 
 class CachedPatron(BaseModel):
     barcode: str
@@ -37,7 +39,7 @@ class PrepareRouteResponse(BaseModel):
     generated_at: datetime
 
 
-class DepartRequest(BaseModel):
+class DepartRequest(StrictInputSchema):
     branch_id: int
     items_cached: int = 0
     patrons_cached: int = 0
@@ -49,7 +51,7 @@ class DepartResponse(BaseModel):
     status: str
 
 
-class ReturnRequest(BaseModel):
+class ReturnRequest(StrictInputSchema):
     session_id: int
 
 
@@ -66,7 +68,7 @@ class SyncOperation(BaseModel):
     timestamp: str
 
 
-class SyncRequest(BaseModel):
+class SyncRequest(StrictInputSchema):
     session_id: int
     operations: List[SyncOperation]
 

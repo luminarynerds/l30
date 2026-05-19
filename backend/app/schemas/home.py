@@ -7,6 +7,8 @@ from typing import Any, List, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.schemas._base import StrictInputSchema
+
 from ..models.home import HomeShelfQueryKind
 
 
@@ -37,7 +39,7 @@ class HeroPickRead(BaseModel):
     active_to: Optional[datetime] = None
 
 
-class HeroPickCreate(BaseModel):
+class HeroPickCreate(StrictInputSchema):
     item_id: int
     annotation_md: str = Field(..., max_length=4000)
     cta_label: str = Field(..., max_length=120)
@@ -46,7 +48,7 @@ class HeroPickCreate(BaseModel):
     active_to: Optional[datetime] = None
 
 
-class HeroPickUpdate(BaseModel):
+class HeroPickUpdate(StrictInputSchema):
     item_id: Optional[int] = None
     annotation_md: Optional[str] = Field(default=None, max_length=4000)
     cta_label: Optional[str] = Field(default=None, max_length=120)
@@ -91,7 +93,7 @@ class ShelfAdminRead(BaseModel):
     updated_at: datetime
 
 
-class ShelfCreate(BaseModel):
+class ShelfCreate(StrictInputSchema):
     slug: str = Field(..., max_length=120)
     heading: str = Field(..., max_length=200)
     description: str = Field(default="", max_length=500)
@@ -103,7 +105,7 @@ class ShelfCreate(BaseModel):
     view_all_href: Optional[str] = Field(default=None, max_length=500)
 
 
-class ShelfUpdate(BaseModel):
+class ShelfUpdate(StrictInputSchema):
     slug: Optional[str] = Field(default=None, max_length=120)
     heading: Optional[str] = Field(default=None, max_length=200)
     description: Optional[str] = Field(default=None, max_length=500)
@@ -128,7 +130,7 @@ class HomePageConfigRead(BaseModel):
     empty_state_message: Optional[str] = None
 
 
-class HomePageConfigUpdate(BaseModel):
+class HomePageConfigUpdate(StrictInputSchema):
     eyebrow: Optional[str] = Field(default=None, max_length=280)
     hero_visible: Optional[bool] = None
     picks_link_label: Optional[str] = Field(default=None, max_length=120)

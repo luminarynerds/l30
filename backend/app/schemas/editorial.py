@@ -5,12 +5,14 @@ from datetime import datetime
 from typing import Optional, Any
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 
 # ============================================================================
 # Feature Types
 # ============================================================================
 
-class EditorialFeatureTypeCreate(BaseModel):
+class EditorialFeatureTypeCreate(StrictInputSchema):
     slug: str = Field(..., min_length=1, max_length=50)
     label: str = Field(..., min_length=1, max_length=100)
     icon: Optional[str] = None
@@ -19,7 +21,7 @@ class EditorialFeatureTypeCreate(BaseModel):
     sort_order: int = 0
 
 
-class EditorialFeatureTypeUpdate(BaseModel):
+class EditorialFeatureTypeUpdate(StrictInputSchema):
     slug: Optional[str] = Field(None, min_length=1, max_length=50)
     label: Optional[str] = Field(None, min_length=1, max_length=100)
     icon: Optional[str] = None
@@ -52,14 +54,14 @@ class LinkedAuthorBrief(BaseModel):
     model_config = {"from_attributes": True}
 
 
-class CreatedByBrief(BaseModel):
+class CreatedByBrief(StrictInputSchema):
     id: int
     display_name: Optional[str] = None
 
     model_config = {"from_attributes": True}
 
 
-class EditorialFeatureCreate(BaseModel):
+class EditorialFeatureCreate(StrictInputSchema):
     title: str = Field(..., min_length=1, max_length=300)
     subtitle: Optional[str] = Field(None, max_length=500)
     body: str = Field(..., min_length=1)
@@ -72,7 +74,7 @@ class EditorialFeatureCreate(BaseModel):
     expires_at: Optional[datetime] = None
 
 
-class EditorialFeatureUpdate(BaseModel):
+class EditorialFeatureUpdate(StrictInputSchema):
     title: Optional[str] = Field(None, min_length=1, max_length=300)
     subtitle: Optional[str] = Field(None, max_length=500)
     body: Optional[str] = Field(None, min_length=1)
@@ -114,5 +116,5 @@ class ReorderItem(BaseModel):
     display_priority: int
 
 
-class ReorderRequest(BaseModel):
+class ReorderRequest(StrictInputSchema):
     items: list[ReorderItem]

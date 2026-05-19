@@ -10,6 +10,8 @@ from typing import List, Optional
 
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 
 # ============================================================================
 # Enums as string literals for API documentation
@@ -73,7 +75,7 @@ class ReplacementCostBreakdownResponse(BaseModel):
         from_attributes = True
 
 
-class MarkItemLostRequest(BaseModel):
+class MarkItemLostRequest(StrictInputSchema):
     """Request to mark an item as lost."""
     checkout_id: int = Field(..., description="ID of the checkout to mark as lost")
     lost_type: str = Field(..., description="Type of loss: lost_by_patron, lost_in_transit, claims_returned, missing_inventory")
@@ -124,7 +126,7 @@ class LostItemWorkflowResponse(BaseModel):
     notification_sent: bool = False
 
 
-class ProcessFoundItemRequest(BaseModel):
+class ProcessFoundItemRequest(StrictInputSchema):
     """Request to process a found item."""
     lost_record_id: int = Field(..., description="ID of the lost item record")
     found_condition: str = Field("good", description="Condition of found item: new, good, fair, poor, damaged")
@@ -142,7 +144,7 @@ class FoundItemResponse(BaseModel):
     notification_sent: bool = False
 
 
-class LostItemListRequest(BaseModel):
+class LostItemListRequest(StrictInputSchema):
     """Request parameters for listing lost items."""
     status: Optional[str] = None
     lost_type: Optional[str] = None
@@ -160,7 +162,7 @@ class LostItemListResponse(BaseModel):
     offset: int
 
 
-class AutoConvertOverdueRequest(BaseModel):
+class AutoConvertOverdueRequest(StrictInputSchema):
     """Request for auto-converting overdue items to lost."""
     threshold_days: Optional[int] = Field(None, ge=1, le=365, description="Days overdue before marking lost")
     dry_run: bool = Field(False, description="Preview only, don't make changes")
@@ -177,7 +179,7 @@ class AutoConvertOverdueResponse(BaseModel):
 # Damaged Item Schemas
 # ============================================================================
 
-class ReportDamageRequest(BaseModel):
+class ReportDamageRequest(StrictInputSchema):
     """Request to report damage to an item."""
     item_copy_id: int = Field(..., description="ID of the damaged item copy")
     damage_types: List[str] = Field(..., description="Types of damage: torn_pages, water_damage, etc.")
@@ -243,7 +245,7 @@ class DamagedItemWorkflowResponse(BaseModel):
     notification_sent: bool = False
 
 
-class CompleteAssessmentRequest(BaseModel):
+class CompleteAssessmentRequest(StrictInputSchema):
     """Request to complete damage assessment."""
     damage_record_id: int = Field(..., description="ID of the damage record")
     is_repairable: bool = Field(..., description="Can the item be repaired")
@@ -254,7 +256,7 @@ class CompleteAssessmentRequest(BaseModel):
     send_notification: bool = Field(True, description="Send notification to patron")
 
 
-class SendToMendingRequest(BaseModel):
+class SendToMendingRequest(StrictInputSchema):
     """Request to send damaged item to mending."""
     damage_record_id: int = Field(..., description="ID of the damage record")
     priority: int = Field(3, ge=1, le=5, description="Repair priority (1=urgent, 5=low)")
@@ -294,7 +296,7 @@ class MendingQueueEntryResponse(BaseModel):
         from_attributes = True
 
 
-class CompleteRepairRequest(BaseModel):
+class CompleteRepairRequest(StrictInputSchema):
     """Request to complete a repair."""
     mending_entry_id: int = Field(..., description="ID of the mending queue entry")
     actual_cost: Optional[Decimal] = Field(None, ge=0, description="Actual repair cost")
@@ -311,7 +313,7 @@ class RepairCompletionResponse(BaseModel):
     actual_cost: Decimal = Decimal("0.00")
 
 
-class WithdrawDamagedItemRequest(BaseModel):
+class WithdrawDamagedItemRequest(StrictInputSchema):
     """Request to withdraw a damaged item."""
     damage_record_id: int = Field(..., description="ID of the damage record")
     withdrawal_reason: Optional[str] = Field(None, description="Reason for withdrawal")
@@ -320,7 +322,7 @@ class WithdrawDamagedItemRequest(BaseModel):
     send_notification: bool = Field(True, description="Send notification to patron")
 
 
-class DamagedItemListRequest(BaseModel):
+class DamagedItemListRequest(StrictInputSchema):
     """Request parameters for listing damaged items."""
     status: Optional[str] = None
     severity: Optional[str] = None
@@ -339,7 +341,7 @@ class DamagedItemListResponse(BaseModel):
     offset: int
 
 
-class MendingQueueListRequest(BaseModel):
+class MendingQueueListRequest(StrictInputSchema):
     """Request parameters for listing mending queue."""
     include_completed: bool = Field(False, description="Include completed repairs")
     assigned_to_id: Optional[int] = None
@@ -360,7 +362,7 @@ class MendingQueueListResponse(BaseModel):
 # Claims Returned Schemas
 # ============================================================================
 
-class FileClaimRequest(BaseModel):
+class FileClaimRequest(StrictInputSchema):
     """Request to file a claims returned dispute."""
     checkout_id: int = Field(..., description="ID of the checkout")
     patron_statement: str = Field(..., min_length=10, description="Patron's statement about returning the item")
@@ -406,20 +408,20 @@ class ClaimsReturnedWorkflowResponse(BaseModel):
     notification_sent: bool = False
 
 
-class StartReviewRequest(BaseModel):
+class StartReviewRequest(StrictInputSchema):
     """Request to start reviewing a dispute."""
     dispute_id: int = Field(..., description="ID of the dispute")
     initial_notes: Optional[str] = Field(None, description="Initial review notes")
 
 
-class StartSearchRequest(BaseModel):
+class StartSearchRequest(StrictInputSchema):
     """Request to start searching for claimed returned item."""
     dispute_id: int = Field(..., description="ID of the dispute")
     search_locations: List[str] = Field(..., min_length=1, description="Locations to search")
     search_notes: Optional[str] = Field(None, description="Search notes")
 
 
-class ResolveClaimRequest(BaseModel):
+class ResolveClaimRequest(StrictInputSchema):
     """Request to resolve a claims returned dispute."""
     dispute_id: int = Field(..., description="ID of the dispute")
     approved: bool = Field(..., description="Approve or deny the claim")
@@ -452,7 +454,7 @@ class PatronClaimsHistoryResponse(BaseModel):
     max_claims_allowed: int
 
 
-class ClaimsListRequest(BaseModel):
+class ClaimsListRequest(StrictInputSchema):
     """Request parameters for listing claims."""
     status: Optional[str] = None
     patron_id: Optional[int] = None
@@ -562,7 +564,7 @@ class PatronRiskReportResponse(BaseModel):
     risk_score: int
 
 
-class ReportDateRangeRequest(BaseModel):
+class ReportDateRangeRequest(StrictInputSchema):
     """Request with date range for reports."""
     start_date: Optional[datetime] = None
     end_date: Optional[datetime] = None
@@ -601,7 +603,7 @@ class LostDamagedSettingsResponse(BaseModel):
         from_attributes = True
 
 
-class UpdateSettingsRequest(BaseModel):
+class UpdateSettingsRequest(StrictInputSchema):
     """Request to update lost/damaged settings."""
     lost_item_processing_fee: Optional[Decimal] = Field(None, ge=0)
     default_replacement_cost: Optional[Decimal] = Field(None, ge=0)

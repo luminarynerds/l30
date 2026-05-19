@@ -8,6 +8,8 @@ from datetime import date, datetime
 
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 from ..models.weeding import (
     CREWCategory,
     DisposalMethod,
@@ -26,7 +28,7 @@ class WeedingCandidateBase(BaseModel):
     reason_notes: str | None = None
 
 
-class WeedingCandidateCreate(WeedingCandidateBase):
+class WeedingCandidateCreate(StrictInputSchema, WeedingCandidateBase):
     pass
 
 
@@ -93,13 +95,13 @@ class WeedingCandidateListResponse(BaseModel):
 # ============ Weeding Review Schemas ============
 
 
-class WeedingReviewRequest(BaseModel):
+class WeedingReviewRequest(StrictInputSchema):
     review_notes: str | None = None
     action: str = Field(..., pattern="^(approve|reject)$")
     rejection_reason: str | None = None
 
 
-class WeedingWithdrawRequest(BaseModel):
+class WeedingWithdrawRequest(StrictInputSchema):
     disposal_method: str
     disposal_notes: str | None = None
     disposal_recipient: str | None = None
@@ -108,7 +110,7 @@ class WeedingWithdrawRequest(BaseModel):
 # ============ Weeding Analysis Schemas ============
 
 
-class WeedingAnalysisRequest(BaseModel):
+class WeedingAnalysisRequest(StrictInputSchema):
     """Request to run the smart weeding analysis engine"""
     location_filter: str | None = None
     crew_category: str | None = None
@@ -201,7 +203,7 @@ class WeedingSummaryResponse(BaseModel):
 # ============ Weeding Rule Schemas ============
 
 
-class WeedingRuleCreate(BaseModel):
+class WeedingRuleCreate(StrictInputSchema):
     name: str = Field(..., max_length=255)
     description: str | None = None
     crew_category: str | None = None

@@ -19,12 +19,14 @@ from typing import List, Optional
 
 from pydantic import BaseModel, Field, EmailStr, field_validator
 
+from app.schemas._base import StrictInputSchema
+
 
 # ============================================================================
 # Storytime Series
 # ============================================================================
 
-class StorytimeSeriesCreate(BaseModel):
+class StorytimeSeriesCreate(StrictInputSchema):
     """Create storytime series."""
     title: str = Field(..., min_length=1, max_length=255)
     description: Optional[str] = None
@@ -47,7 +49,7 @@ class StorytimeSeriesCreate(BaseModel):
     image_url: Optional[str] = None
 
 
-class StorytimeSeriesUpdate(BaseModel):
+class StorytimeSeriesUpdate(StrictInputSchema):
     """Update storytime series."""
     title: Optional[str] = None
     description: Optional[str] = None
@@ -101,7 +103,7 @@ class StorytimeSeriesResponse(BaseModel):
 # Storytime Sessions
 # ============================================================================
 
-class StorytimeSessionCreate(BaseModel):
+class StorytimeSessionCreate(StrictInputSchema):
     """Create storytime session."""
     series_id: int
     session_date: date
@@ -115,7 +117,7 @@ class StorytimeSessionCreate(BaseModel):
     weather_alert: Optional[str] = None
 
 
-class StorytimeSessionUpdate(BaseModel):
+class StorytimeSessionUpdate(StrictInputSchema):
     """Update storytime session."""
     session_date: Optional[date] = None
     start_time: Optional[datetime] = None
@@ -161,7 +163,7 @@ class StorytimeSessionResponse(BaseModel):
 # Attendance
 # ============================================================================
 
-class StorytimeAttendanceCreate(BaseModel):
+class StorytimeAttendanceCreate(StrictInputSchema):
     """Create attendance record (walk-in)."""
     session_id: int
     user_id: Optional[int] = None
@@ -224,7 +226,7 @@ class RepeatAttendeeResponse(BaseModel):
 # Theme Management
 # ============================================================================
 
-class StorytimeThemeCreate(BaseModel):
+class StorytimeThemeCreate(StrictInputSchema):
     """Create storytime theme."""
     series_id: int
     title: str = Field(..., min_length=1, max_length=255)
@@ -238,7 +240,7 @@ class StorytimeThemeCreate(BaseModel):
     image_url: Optional[str] = None
 
 
-class StorytimeThemeUpdate(BaseModel):
+class StorytimeThemeUpdate(StrictInputSchema):
     """Update storytime theme."""
     title: Optional[str] = None
     description: Optional[str] = None
@@ -276,7 +278,7 @@ class StorytimeThemeResponse(BaseModel):
 # Books
 # ============================================================================
 
-class StorytimeBookCreate(BaseModel):
+class StorytimeBookCreate(StrictInputSchema):
     """Create storytime book."""
     title: str = Field(..., min_length=1, max_length=255)
     author: str = Field(..., min_length=1, max_length=255)
@@ -292,7 +294,7 @@ class StorytimeBookCreate(BaseModel):
     image_url: Optional[str] = None
 
 
-class StorytimeBookUpdate(BaseModel):
+class StorytimeBookUpdate(StrictInputSchema):
     """Update storytime book."""
     title: Optional[str] = None
     author: Optional[str] = None
@@ -335,7 +337,7 @@ class StorytimeBookResponse(BaseModel):
 # Songs and Rhymes
 # ============================================================================
 
-class StorytimeSongCreate(BaseModel):
+class StorytimeSongCreate(StrictInputSchema):
     """Create storytime song."""
     title: str = Field(..., min_length=1, max_length=255)
     composer: Optional[str] = None
@@ -374,7 +376,7 @@ class StorytimeSongResponse(BaseModel):
         from_attributes = True
 
 
-class StorytimeRhymeCreate(BaseModel):
+class StorytimeRhymeCreate(StrictInputSchema):
     """Create storytime rhyme."""
     title: str = Field(..., min_length=1, max_length=255)
     author: Optional[str] = None
@@ -413,7 +415,7 @@ class StorytimeRhymeResponse(BaseModel):
 # Crafts
 # ============================================================================
 
-class StorytimeCraftCreate(BaseModel):
+class StorytimeCraftCreate(StrictInputSchema):
     """Create storytime craft."""
     title: str = Field(..., min_length=1, max_length=255)
     description: Optional[str] = None
@@ -462,7 +464,7 @@ class StorytimeCraftResponse(BaseModel):
 # Craft Supply Inventory
 # ============================================================================
 
-class CraftSupplyInventoryCreate(BaseModel):
+class CraftSupplyInventoryCreate(StrictInputSchema):
     """Create craft supply inventory item."""
     supply_name: str = Field(..., min_length=1, max_length=255)
     category: Optional[str] = None
@@ -498,7 +500,7 @@ class CraftSupplyInventoryResponse(BaseModel):
 # Caregiver Communication
 # ============================================================================
 
-class CaregiverContactCreate(BaseModel):
+class CaregiverContactCreate(StrictInputSchema):
     """Create caregiver contact."""
     name: str = Field(..., min_length=1, max_length=255)
     email: EmailStr
@@ -514,7 +516,7 @@ class CaregiverContactCreate(BaseModel):
     interested_age_groups: List[str] = []
 
 
-class CaregiverContactUpdate(BaseModel):
+class CaregiverContactUpdate(StrictInputSchema):
     """Update caregiver contact."""
     name: Optional[str] = None
     phone: Optional[str] = None
@@ -552,7 +554,7 @@ class CaregiverContactResponse(BaseModel):
         from_attributes = True
 
 
-class CaregiverCommunicationCreate(BaseModel):
+class CaregiverCommunicationCreate(StrictInputSchema):
     """Create caregiver communication."""
     caregiver_contact_id: int
     session_id: Optional[int] = None
@@ -588,7 +590,7 @@ class CaregiverCommunicationResponse(BaseModel):
 # Sub Leader Management
 # ============================================================================
 
-class StorytimeSubLeaderCreate(BaseModel):
+class StorytimeSubLeaderCreate(StrictInputSchema):
     """Create sub storytime leader."""
     name: str = Field(..., min_length=1, max_length=255)
     email: EmailStr
@@ -603,7 +605,7 @@ class StorytimeSubLeaderCreate(BaseModel):
     prefers_contact_method: str = "email"
 
 
-class StorytimeSubLeaderUpdate(BaseModel):
+class StorytimeSubLeaderUpdate(StrictInputSchema):
     """Update sub storytime leader."""
     name: Optional[str] = None
     phone: Optional[str] = None
@@ -644,7 +646,7 @@ class StorytimeSubLeaderResponse(BaseModel):
         from_attributes = True
 
 
-class SubLeaderAssignmentCreate(BaseModel):
+class SubLeaderAssignmentCreate(StrictInputSchema):
     """Create sub leader assignment."""
     session_id: int
     sub_leader_id: int
@@ -673,7 +675,7 @@ class SubLeaderAssignmentResponse(BaseModel):
 # Annual Planning
 # ============================================================================
 
-class StorytimeAnnualPlanCreate(BaseModel):
+class StorytimeAnnualPlanCreate(StrictInputSchema):
     """Create annual storytime plan."""
     year: int
     annual_theme: Optional[str] = None
@@ -702,7 +704,7 @@ class StorytimeAnnualPlanResponse(BaseModel):
         from_attributes = True
 
 
-class StorytimeMonthlyPlanCreate(BaseModel):
+class StorytimeMonthlyPlanCreate(StrictInputSchema):
     """Create monthly storytime plan."""
     year: int
     month: int = Field(..., ge=1, le=12)
@@ -737,7 +739,7 @@ class StorytimeMonthlyPlanResponse(BaseModel):
 # Weather Alerts
 # ============================================================================
 
-class WeatherAlertCreate(BaseModel):
+class WeatherAlertCreate(StrictInputSchema):
     """Create weather alert."""
     alert_type: str = Field(..., min_length=1, max_length=100)
     description: Optional[str] = None
@@ -767,7 +769,7 @@ class WeatherAlertResponse(BaseModel):
         from_attributes = True
 
 
-class WeatherCancellationApplyRequest(BaseModel):
+class WeatherCancellationApplyRequest(StrictInputSchema):
     """Apply weather cancellations to matching storytime sessions."""
     include_only_scheduled: bool = True
     cancellation_reason: Optional[str] = "Cancelled due to weather alert"

@@ -8,6 +8,8 @@ from typing import Optional
 
 from pydantic import BaseModel, Field, field_validator
 
+from app.schemas._base import StrictInputSchema
+
 from ..models.parent_onboarding import (
     CareAssignmentStatus, CareCheckInType, CheckInFrequency,
     ChildcareRegistrationStatus, ChildcareSessionStatus,
@@ -21,7 +23,7 @@ from ..models.parent_onboarding import (
 # Component 1: Welcome Onboarding Sessions
 # ============================================================================
 
-class ParentOnboardingSessionCreate(BaseModel):
+class ParentOnboardingSessionCreate(StrictInputSchema):
     """Schema for scheduling a parent onboarding session."""
     patron_id: int
     staff_id: Optional[int] = None
@@ -31,7 +33,7 @@ class ParentOnboardingSessionCreate(BaseModel):
     languages_spoken: list[str] = []
 
 
-class ParentOnboardingSessionUpdate(BaseModel):
+class ParentOnboardingSessionUpdate(StrictInputSchema):
     """Schema for updating a session."""
     staff_id: Optional[int] = None
     scheduled_at: Optional[datetime] = None
@@ -85,7 +87,7 @@ class ParentOnboardingSessionListResponse(BaseModel):
 # Component 2: Care Coordinator
 # ============================================================================
 
-class CareCoordinatorAssignmentCreate(BaseModel):
+class CareCoordinatorAssignmentCreate(StrictInputSchema):
     """Schema for assigning a care coordinator."""
     patron_id: int
     coordinator_id: int
@@ -96,7 +98,7 @@ class CareCoordinatorAssignmentCreate(BaseModel):
     notes: Optional[str] = Field(None, max_length=5000)
 
 
-class CareCoordinatorAssignmentUpdate(BaseModel):
+class CareCoordinatorAssignmentUpdate(StrictInputSchema):
     """Schema for updating an assignment."""
     coordinator_id: Optional[int] = None
     status: Optional[CareAssignmentStatus] = None
@@ -132,7 +134,7 @@ class CareCoordinatorAssignmentListResponse(BaseModel):
     offset: int
 
 
-class CareCheckInCreate(BaseModel):
+class CareCheckInCreate(StrictInputSchema):
     """Schema for logging a check-in."""
     check_in_type: CareCheckInType
     scheduled_date: date
@@ -173,7 +175,7 @@ class CareCheckInListResponse(BaseModel):
 # Component 3: Resource Guide
 # ============================================================================
 
-class ResourceGuideSectionCreate(BaseModel):
+class ResourceGuideSectionCreate(StrictInputSchema):
     """Schema for creating a resource guide section."""
     title_key: str = Field(..., max_length=100)
     icon: Optional[str] = Field(None, max_length=50)
@@ -181,7 +183,7 @@ class ResourceGuideSectionCreate(BaseModel):
     branch_id: Optional[int] = None
 
 
-class ResourceGuideSectionUpdate(BaseModel):
+class ResourceGuideSectionUpdate(StrictInputSchema):
     """Schema for updating a section."""
     title_key: Optional[str] = Field(None, max_length=100)
     icon: Optional[str] = Field(None, max_length=50)
@@ -190,7 +192,7 @@ class ResourceGuideSectionUpdate(BaseModel):
     branch_id: Optional[int] = None
 
 
-class ResourceGuideItemCreate(BaseModel):
+class ResourceGuideItemCreate(StrictInputSchema):
     """Schema for adding an item to a section."""
     title: str = Field(..., min_length=1, max_length=300)
     description: Optional[str] = Field(None, max_length=2000)
@@ -200,7 +202,7 @@ class ResourceGuideItemCreate(BaseModel):
     display_order: int = 0
 
 
-class ResourceGuideItemUpdate(BaseModel):
+class ResourceGuideItemUpdate(StrictInputSchema):
     """Schema for updating a guide item."""
     title: Optional[str] = Field(None, max_length=300)
     description: Optional[str] = Field(None, max_length=2000)
@@ -243,7 +245,7 @@ class ResourceGuideSectionResponse(BaseModel):
 # Component 4: Emergency Childcare
 # ============================================================================
 
-class ChildcareSessionCreate(BaseModel):
+class ChildcareSessionCreate(StrictInputSchema):
     """Schema for creating a childcare session."""
     branch_id: int
     room_id: Optional[int] = None
@@ -256,7 +258,7 @@ class ChildcareSessionCreate(BaseModel):
     age_range_max_months: int = Field(60, ge=0)
 
 
-class ChildcareSessionUpdate(BaseModel):
+class ChildcareSessionUpdate(StrictInputSchema):
     """Schema for updating a childcare session."""
     room_id: Optional[int] = None
     staff_id: Optional[int] = None
@@ -293,7 +295,7 @@ class ChildcareSessionListResponse(BaseModel):
     offset: int
 
 
-class ChildcareRegistrationCreate(BaseModel):
+class ChildcareRegistrationCreate(StrictInputSchema):
     """Schema for registering a child for childcare."""
     child_name: str = Field(..., min_length=1, max_length=200)
     child_age_months: int = Field(..., ge=0, le=60)
@@ -302,7 +304,7 @@ class ChildcareRegistrationCreate(BaseModel):
     emergency_contact_phone: str = Field(..., min_length=10, max_length=50)
 
 
-class ChildcareRegistrationUpdate(BaseModel):
+class ChildcareRegistrationUpdate(StrictInputSchema):
     """Schema for updating a childcare registration."""
     status: Optional[ChildcareRegistrationStatus] = None
     special_needs_notes: Optional[str] = Field(None, max_length=2000)
@@ -330,7 +332,7 @@ class ChildcareRegistrationResponse(BaseModel):
 # Component 5: Connection Groups
 # ============================================================================
 
-class ParentConnectionGroupCreate(BaseModel):
+class ParentConnectionGroupCreate(StrictInputSchema):
     """Schema for creating a connection group."""
     name: str = Field(..., min_length=1, max_length=200)
     description: Optional[str] = Field(None, max_length=2000)
@@ -345,7 +347,7 @@ class ParentConnectionGroupCreate(BaseModel):
     languages: list[str] = []
 
 
-class ParentConnectionGroupUpdate(BaseModel):
+class ParentConnectionGroupUpdate(StrictInputSchema):
     """Schema for updating a connection group."""
     name: Optional[str] = Field(None, max_length=200)
     description: Optional[str] = Field(None, max_length=2000)
@@ -407,7 +409,7 @@ class GroupMemberResponse(BaseModel):
 # Component 6: Service Enrollment Facilitation
 # ============================================================================
 
-class ServiceEnrollmentCreate(BaseModel):
+class ServiceEnrollmentCreate(StrictInputSchema):
     """Schema for starting service enrollment facilitation."""
     patron_id: int
     partner_id: Optional[int] = None
@@ -417,7 +419,7 @@ class ServiceEnrollmentCreate(BaseModel):
     notes: Optional[str] = Field(None, max_length=5000)
 
 
-class ServiceEnrollmentUpdate(BaseModel):
+class ServiceEnrollmentUpdate(StrictInputSchema):
     """Schema for updating enrollment status."""
     status: Optional[EnrollmentFacilitationStatus] = None
     partner_id: Optional[int] = None
@@ -461,7 +463,7 @@ class ServiceEnrollmentListResponse(BaseModel):
 # Component 7: Home Visits
 # ============================================================================
 
-class ParentHomeVisitCreate(BaseModel):
+class ParentHomeVisitCreate(StrictInputSchema):
     """Schema for scheduling a home visit."""
     patron_id: int
     visitor_id: Optional[int] = None
@@ -472,7 +474,7 @@ class ParentHomeVisitCreate(BaseModel):
     address: Optional[str] = Field(None, max_length=1000)
 
 
-class ParentHomeVisitUpdate(BaseModel):
+class ParentHomeVisitUpdate(StrictInputSchema):
     """Schema for updating a home visit."""
     visitor_id: Optional[int] = None
     status: Optional[HomeVisitStatus] = None

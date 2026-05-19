@@ -8,6 +8,8 @@ from datetime import datetime
 from typing import Optional, List, Any
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 
 # ==================== Article Versions ====================
 
@@ -24,7 +26,7 @@ class ArticleVersionResponse(BaseModel):
 
 # ==================== Staff Knowledge Article ====================
 
-class StaffKnowledgeArticleCreate(BaseModel):
+class StaffKnowledgeArticleCreate(StrictInputSchema):
     """Create a staff knowledge article"""
     title: str = Field(..., min_length=5, max_length=250)
     description: Optional[str] = Field(None, max_length=500)
@@ -36,7 +38,7 @@ class StaffKnowledgeArticleCreate(BaseModel):
     is_published: bool = True
 
 
-class StaffKnowledgeArticleUpdate(BaseModel):
+class StaffKnowledgeArticleUpdate(StrictInputSchema):
     """Update a staff knowledge article"""
     title: Optional[str] = Field(None, min_length=5, max_length=250)
     description: Optional[str] = Field(None, max_length=500)
@@ -77,7 +79,7 @@ class StaffKnowledgeArticleWithVersions(StaffKnowledgeArticleResponse):
 
 # ==================== Decision Trees ====================
 
-class DecisionTreeCreate(BaseModel):
+class DecisionTreeCreate(StrictInputSchema):
     """Create a decision tree"""
     title: str = Field(..., min_length=5, max_length=250)
     description: Optional[str] = Field(None, max_length=500)
@@ -86,7 +88,7 @@ class DecisionTreeCreate(BaseModel):
     is_published: bool = True
 
 
-class DecisionTreeUpdate(BaseModel):
+class DecisionTreeUpdate(StrictInputSchema):
     """Update a decision tree"""
     title: Optional[str] = Field(None, min_length=5, max_length=250)
     description: Optional[str] = Field(None, max_length=500)
@@ -111,7 +113,7 @@ class DecisionTreeResponse(BaseModel):
 
 # ==================== Video Tutorials ====================
 
-class VideoTutorialCreate(BaseModel):
+class VideoTutorialCreate(StrictInputSchema):
     """Create a video tutorial"""
     title: str = Field(..., min_length=5, max_length=250)
     description: Optional[str] = Field(None, max_length=500)
@@ -124,7 +126,7 @@ class VideoTutorialCreate(BaseModel):
     is_published: bool = True
 
 
-class VideoTutorialUpdate(BaseModel):
+class VideoTutorialUpdate(StrictInputSchema):
     """Update a video tutorial"""
     title: Optional[str] = Field(None, min_length=5, max_length=250)
     description: Optional[str] = Field(None, max_length=500)
@@ -157,14 +159,14 @@ class VideoTutorialResponse(BaseModel):
 
 # ==================== Onboarding Checklists ====================
 
-class ChecklistItemUpdate(BaseModel):
+class ChecklistItemUpdate(StrictInputSchema):
     """Update a single checklist item"""
     task_id: str
     completed: bool
     completed_at: Optional[datetime] = None
 
 
-class OnboardingChecklistCreate(BaseModel):
+class OnboardingChecklistCreate(StrictInputSchema):
     """Create an onboarding checklist"""
     user_id: int
     title: str = Field(..., min_length=5, max_length=250)
@@ -176,7 +178,7 @@ class OnboardingChecklistCreate(BaseModel):
     assigned_by_id: Optional[int] = None
 
 
-class OnboardingChecklistUpdate(BaseModel):
+class OnboardingChecklistUpdate(StrictInputSchema):
     """Update an onboarding checklist"""
     title: Optional[str] = Field(None, min_length=5, max_length=250)
     description: Optional[str] = None
@@ -201,7 +203,7 @@ class OnboardingChecklistResponse(BaseModel):
 
 # ==================== Staff Q&A ====================
 
-class StaffQACreate(BaseModel):
+class StaffQACreate(StrictInputSchema):
     """Create a Q&A question"""
     question: str = Field(..., min_length=10)
     category: str = Field(..., max_length=100)
@@ -209,7 +211,7 @@ class StaffQACreate(BaseModel):
     related_article_id: Optional[int] = None
 
 
-class StaffQAAnswerCreate(BaseModel):
+class StaffQAAnswerCreate(StrictInputSchema):
     """Answer a Q&A question"""
     answer: str = Field(..., min_length=10)
 
@@ -235,7 +237,7 @@ class StaffQAResponse(BaseModel):
 
 # ==================== Bookmarks ====================
 
-class ArticleBookmarkCreate(BaseModel):
+class ArticleBookmarkCreate(StrictInputSchema):
     """Create a bookmark"""
     article_id: int
 
@@ -251,7 +253,7 @@ class ArticleBookmarkResponse(BaseModel):
 
 # ==================== Content Flags ====================
 
-class ContentFlagCreate(BaseModel):
+class ContentFlagCreate(StrictInputSchema):
     """Flag content for review"""
     article_id: int
     reason: str = Field(..., max_length=100)  # outdated, incorrect, unclear, etc.
