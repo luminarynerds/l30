@@ -126,7 +126,7 @@ export default function BookClubDetailPage(): React.ReactElement {
             <div className="flex flex-wrap items-center gap-3 mt-3">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 rounded-full text-sm">
                 <Users className="w-4 h-4" />
-                {club.member_count}{club.max_members ? `/${club.max_members}` : ''} members
+                {club.max_members != null ? `${club.member_count} members · capacity ${club.max_members}` : `${club.member_count} members`}
               </span>
               {club.meeting_frequency && (
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 rounded-full text-sm">

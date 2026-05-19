@@ -2,68 +2,120 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/* eslint-disable react-hooks/set-state-in-effect */
-import { useState, useEffect } from 'react'
+/* eslint-disable react-hooks/set-state-in-effect, react-refresh/only-export-components */
+import { useState, useEffect, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Users, BookOpen, Calendar, Search, Filter, MessageCircle,
 } from 'lucide-react'
 import { EmptyState } from '../components/ui/EmptyState'
-import { listBookClubs, listBookClubGenres, type BookClubListItem } from '../api/book-clubs-api'
-import { clean } from '@/lib/utils'
+import { listBookClubs, type BookClubListItem } from '../api/book-clubs-api'
 import { friendlyErrorMessage } from '@/utils/friendlyError'
 import { t } from '@/i18n'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { useBranding } from '@/contexts/BrandingContext'
 
+/**
+ * Format a club's member-count summary.
+ * - "{count} members · capacity {max}" when max_members is set
+ * - "{count} members" otherwise
+ * Exported for test coverage.
+ */
+export function formatMemberSummary(memberCount: number, maxMembers: number | null | undefined): string {
+  if (maxMembers != null) {
+    return `${memberCount} members · capacity ${maxMembers}`
+  }
+  return `${memberCount} members`
+}
+
+/**
+ * Derive the genre-filter pill list from the loaded clubs.
+ * - Drops clubs without a genre
+ * - Dedupes case-insensitively, preserving first-seen casing
+ * - Stable order of first appearance
+ * Exported for test coverage.
+ */
+export function deriveGenres(clubs: ReadonlyArray<Pick<BookClubListItem, 'genre'>>): string[] {
+  const seen = new Set<string>()
+  const out: string[] = []
+  for (const club of clubs) {
+    const g = club.genre
+    if (!g) continue
+    const key = g.toLowerCase()
+    if (seen.has(key)) continue
+    seen.add(key)
+    out.push(g)
+  }
+  return out
+}
+
 export default function BookClubsPage(): React.ReactElement {
   const branding = useBranding()
   usePageTitle('Book Clubs', `Join a book club at ${branding.library_short_name}. Browse active clubs, see current reads, and sign up.`)
   const [searchQuery, setSearchQuery] = useState('')
+  const [debouncedQuery, setDebouncedQuery] = useState('')
   const [selectedGenre, setSelectedGenre] = useState<string | null>(null)
   const [clubs, setClubs] = useState<BookClubListItem[]>([])
-  const [genres, setGenres] = useState<string[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [retryKey, setRetryKey] = useState(0)
 
-  useEffect(() => {
-    let cancelled = false
-    listBookClubGenres()
-      .then((g) => { if (!cancelled) setGenres(g) })
-      .catch(() => { /* genre filter is non-critical */ })
-    return () => { cancelled = true }
-  }, [])
-
+  // Fetch clubs once (and on retry). Filtering is now client-side; the
+  // patron list is small (~4-10 clubs) so the server round-trip per
+  // keystroke or pill click is unnecessary.
   useEffect(() => {
     let cancelled = false
     setLoading(true)
     setError(null)
+    listBookClubs()
+      .then((res) => {
+        if (!cancelled) {
+          setClubs(res.clubs)
+          setLoading(false)
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setError(friendlyErrorMessage(err))
+          setLoading(false)
+        }
+      })
+    return () => { cancelled = true }
+  }, [retryKey])
 
-    const timeout = setTimeout(() => {
-      listBookClubs(clean({
-        search: searchQuery || undefined,
-        genre: selectedGenre || undefined,
-      }))
-        .then((res) => {
-          if (!cancelled) {
-            setClubs(res.clubs)
-            setLoading(false)
-          }
-        })
-        .catch((err) => {
-          if (!cancelled) {
-            setError(friendlyErrorMessage(err))
-            setLoading(false)
-          }
-        })
-    }, 300) // debounce search
+  // Debounce the search input (~200ms) for the filter pipeline.
+  useEffect(() => {
+    const tid = setTimeout(() => setDebouncedQuery(searchQuery), 200)
+    return () => clearTimeout(tid)
+  }, [searchQuery])
 
-    return () => {
-      cancelled = true
-      clearTimeout(timeout)
+  // Genre pills come from the actually-loaded clubs so we never render a
+  // pill that would yield an empty state.
+  const availableGenres = useMemo(() => deriveGenres(clubs), [clubs])
+
+  // If the selected genre disappears (e.g. clubs reloaded), clear it.
+  useEffect(() => {
+    if (selectedGenre && !availableGenres.some((g) => g.toLowerCase() === selectedGenre.toLowerCase())) {
+      setSelectedGenre(null)
     }
-  }, [searchQuery, selectedGenre, retryKey])
+  }, [availableGenres, selectedGenre])
+
+  const filteredClubs = useMemo(() => {
+    const q = debouncedQuery.trim().toLowerCase()
+    return clubs.filter((c) => {
+      if (selectedGenre && (c.genre ?? '').toLowerCase() !== selectedGenre.toLowerCase()) {
+        return false
+      }
+      if (q) {
+        const name = (c.name ?? '').toLowerCase()
+        const desc = (c.description ?? '').toLowerCase()
+        if (!name.includes(q) && !desc.includes(q)) return false
+      }
+      return true
+    })
+  }, [clubs, debouncedQuery, selectedGenre])
+
+  const trimmedQuery = debouncedQuery.trim()
 
   return (
     <div className="space-y-6">
@@ -90,59 +142,61 @@ export default function BookClubsPage(): React.ReactElement {
             className="w-full pl-10 pr-4 py-3 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-rose"
           />
         </div>
-        <div
-          role="radiogroup"
-          aria-label="Filter by genre"
-          onKeyDown={(e) => {
-            const all: (string | null)[] = [null, ...genres]
-            const idx = all.findIndex((g) => g === selectedGenre)
-            let next = idx
-            if (e.key === 'ArrowRight') next = (idx + 1) % all.length
-            else if (e.key === 'ArrowLeft') next = (idx - 1 + all.length) % all.length
-            else if (e.key === 'Home') next = 0
-            else if (e.key === 'End') next = all.length - 1
-            else return
-            e.preventDefault()
-            setSelectedGenre(all[next] ?? null)
-            const target = all[next]
-            const id = target === null ? 'genre-chip-all' : `genre-chip-${target}`
-            document.getElementById(id)?.focus()
-          }}
-          className="relative flex gap-2 overflow-x-auto pb-1 [mask-image:linear-gradient(to_right,black_calc(100%-32px),transparent)]"
-        >
-          <button
-            id="genre-chip-all"
-            role="radio"
-            aria-checked={!selectedGenre}
-            tabIndex={!selectedGenre ? 0 : -1}
-            onClick={() => setSelectedGenre(null)}
-            className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-colors ${
-              !selectedGenre
-                ? 'bg-lsc-rose text-white'
-                : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 border border-lsc-border dark:border-earth-700 hover:border-lsc-rose'
-            }`}
+        {availableGenres.length > 0 && (
+          <div
+            role="radiogroup"
+            aria-label="Filter by genre"
+            onKeyDown={(e) => {
+              const all: (string | null)[] = [null, ...availableGenres]
+              const idx = all.findIndex((g) => g === selectedGenre)
+              let next = idx
+              if (e.key === 'ArrowRight') next = (idx + 1) % all.length
+              else if (e.key === 'ArrowLeft') next = (idx - 1 + all.length) % all.length
+              else if (e.key === 'Home') next = 0
+              else if (e.key === 'End') next = all.length - 1
+              else return
+              e.preventDefault()
+              setSelectedGenre(all[next] ?? null)
+              const target = all[next]
+              const id = target === null ? 'genre-chip-all' : `genre-chip-${target}`
+              document.getElementById(id)?.focus()
+            }}
+            className="relative flex gap-2 overflow-x-auto pb-1 [mask-image:linear-gradient(to_right,black_calc(100%-32px),transparent)]"
           >
-            <Filter className="w-4 h-4" />
-            All
-          </button>
-          {genres.map((genre) => (
             <button
-              key={genre}
-              id={`genre-chip-${genre}`}
+              id="genre-chip-all"
               role="radio"
-              aria-checked={selectedGenre === genre}
-              tabIndex={selectedGenre === genre ? 0 : -1}
-              onClick={() => setSelectedGenre(genre)}
-              className={`px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-colors ${
-                selectedGenre === genre
+              aria-checked={!selectedGenre}
+              tabIndex={!selectedGenre ? 0 : -1}
+              onClick={() => setSelectedGenre(null)}
+              className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-colors ${
+                !selectedGenre
                   ? 'bg-lsc-rose text-white'
                   : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 border border-lsc-border dark:border-earth-700 hover:border-lsc-rose'
               }`}
             >
-              {genre}
+              <Filter className="w-4 h-4" />
+              All
             </button>
-          ))}
-        </div>
+            {availableGenres.map((genre) => (
+              <button
+                key={genre}
+                id={`genre-chip-${genre}`}
+                role="radio"
+                aria-checked={selectedGenre === genre}
+                tabIndex={selectedGenre === genre ? 0 : -1}
+                onClick={() => setSelectedGenre(genre)}
+                className={`px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-colors ${
+                  selectedGenre === genre
+                    ? 'bg-lsc-rose text-white'
+                    : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 border border-lsc-border dark:border-earth-700 hover:border-lsc-rose'
+                }`}
+              >
+                {genre}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Loading State */}
@@ -189,14 +243,14 @@ export default function BookClubsPage(): React.ReactElement {
       )}
 
       {/* Club Cards */}
-      {!loading && !error && clubs.length > 0 && (
+      {!loading && !error && filteredClubs.length > 0 && (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {clubs.map((club) => {
+          {filteredClubs.map((club) => {
             const nextMeeting = club.next_meeting_date ? new Date(club.next_meeting_date) : null
             const nextMeetingFriendly = nextMeeting
               ? nextMeeting.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })
               : null
-            const memberSummary = `${club.member_count}${club.max_members ? ` of ${club.max_members}` : ''} members`
+            const memberSummary = formatMemberSummary(club.member_count, club.max_members)
             const currentlyReading = club.current_book_title
               ? (club.current_book_author
                   ? `${club.current_book_title} by ${club.current_book_author}`
@@ -261,15 +315,30 @@ export default function BookClubsPage(): React.ReactElement {
         </div>
       )}
 
-      {/* Empty State */}
+      {/* Empty State -- search-specific message wins over the cold-start one. */}
+      {!loading && !error && filteredClubs.length === 0 && clubs.length > 0 && trimmedQuery && (
+        <p
+          role="status"
+          aria-live="polite"
+          className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70"
+        >
+          No clubs match &ldquo;{trimmedQuery}&rdquo;
+        </p>
+      )}
+      {!loading && !error && filteredClubs.length === 0 && clubs.length > 0 && !trimmedQuery && selectedGenre && (
+        <p
+          role="status"
+          aria-live="polite"
+          className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70"
+        >
+          No clubs in this genre.
+        </p>
+      )}
       {!loading && !error && clubs.length === 0 && (
         <EmptyState
           icon={Users}
-          title={searchQuery ? 'No clubs match your search' : 'No book clubs yet'}
-          description={searchQuery
-            ? 'Try a different search term or clear your filters.'
-            : 'Book clubs will appear here once they are created. Check back soon!'
-          }
+          title="No book clubs yet"
+          description="Book clubs will appear here once they are created. Check back soon!"
           primaryAction={{ label: 'Browse Catalog', href: '/catalog' }}
           secondaryAction={{ label: 'View Events', href: '/events' }}
           size="lg"
