@@ -12,10 +12,11 @@ Provides endpoints for the 7-component parent onboarding system:
 6. Social service enrollment facilitation
 7. Home visit scheduling and tracking
 """
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from fastapi.responses import JSONResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -41,6 +42,8 @@ from ...schemas.parent_onboarding import (
     GroupMembersListResponse, StaffEnrollRequest,
     ParentConnectionGroupCreate, ParentConnectionGroupListResponse,
     ParentConnectionGroupResponse, ParentConnectionGroupUpdate,
+    ConfidentialJoinRequest, ConfidentialJoinRequestResponse,
+    ApprovalQueueResponse, DecideRequestPayload, DecideRequestResponse,
     ParentHomeVisitComplete, ParentHomeVisitCreate,
     ParentHomeVisitListResponse, ParentHomeVisitResponse,
     ParentHomeVisitUpdate,
@@ -447,6 +450,73 @@ async def update_childcare_registration(
 # Component 5: Connection Groups
 # ============================================================================
 
+_STAFF_ROLES = {
+    UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN,
+    UserRole.DIRECTOR,
+}
+
+
+def _is_staff(user: Optional[User]) -> bool:
+    return user is not None and getattr(user, "role", None) in _STAFF_ROLES
+
+
+# Keys stripped from JSON when caller is not staff and group is confidential.
+# Spec property #1/#2: omit, do NOT null. We build a dict and return via
+# JSONResponse so Pydantic can't re-add them.
+_CONFIDENTIAL_STRIPPED_KEYS = {
+    "facilitator_id", "facilitator_name", "current_members",
+    "member_count", "members",
+}
+
+
+def _serialize_group(
+    g: ParentConnectionGroup, *, is_staff_caller: bool
+) -> dict:
+    """Build the JSON-safe dict for one group, honoring confidentiality."""
+    member_count = len([m for m in (g.members or []) if m.status == "active"])
+    is_confidential = bool(getattr(g, "confidential", False))
+    description = g.description
+    if is_confidential and not is_staff_caller and g.confidential_card_description:
+        description = g.confidential_card_description
+    base = {
+        "id": g.id,
+        "name": g.name,
+        "description": description,
+        "facilitator_id": g.facilitator_id,
+        "branch_id": g.branch_id,
+        "group_type": g.group_type,
+        "max_members": g.max_members,
+        "meeting_frequency": g.meeting_frequency,
+        "meeting_day_of_week": g.meeting_day_of_week,
+        "meeting_time": g.meeting_time,
+        "location": g.location,
+        "languages": list(g.languages or []),
+        "is_active": g.is_active,
+        "member_count": member_count,
+        "confidential": is_confidential,
+        "confidential_card_description": g.confidential_card_description,
+        "confidential_approval_message": g.confidential_approval_message,
+        "estimated_response_window_hours": g.estimated_response_window_hours,
+        "created_at": g.created_at.isoformat() if g.created_at else None,
+    }
+    if is_confidential and not is_staff_caller:
+        for k in _CONFIDENTIAL_STRIPPED_KEYS:
+            base.pop(k, None)
+    return base
+
+
+async def _caller_can_approve(
+    db: AsyncSession, user: User, group: ParentConnectionGroup
+) -> bool:
+    """True if user is admin/director/super_admin OR the group's facilitator."""
+    role = getattr(user, "role", None)
+    if role in {UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR}:
+        return True
+    if group.facilitator_id and group.facilitator_id == user.id:
+        return True
+    return False
+
+
 @router.post("/connection-groups", response_model=ParentConnectionGroupResponse, status_code=status.HTTP_201_CREATED)
 async def create_connection_group(
     data: ParentConnectionGroupCreate,
@@ -461,44 +531,51 @@ async def create_connection_group(
     )
 
 
-@router.get("/connection-groups", response_model=ParentConnectionGroupListResponse)
+@router.get(
+    "/connection-groups",
+    # response_model intentionally omitted so we can return a dict with
+    # confidentiality-stripped keys; Pydantic would re-add them as null.
+    response_model=None,
+)
 async def list_connection_groups(
     branch_id: Optional[int] = None,
     group_type: Optional[str] = None,
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0),
+    current_user: User = Depends(require_authenticated),
     db: AsyncSession = Depends(get_db),
 ):
-    """List connection groups (public)."""
+    """List connection groups.
+
+    Behavior change vs the pre-confidentiality endpoint: now requires
+    authentication so we can branch on staff-vs-patron for confidential
+    groups. Anonymous browsing was not a customer-facing path on staff
+    routes anyway.
+    """
     groups, total = await ConnectionGroupService.list_groups(
         db, branch_id=branch_id, group_type=group_type,
         limit=limit, offset=offset,
     )
-    return ParentConnectionGroupListResponse(
-        groups=[
-            ParentConnectionGroupResponse(
-                **{k: v for k, v in g.__dict__.items() if not k.startswith("_") and k != "members"},
-                member_count=len([m for m in (g.members or []) if m.status == "active"]),
-            )
-            for g in groups
-        ],
-        total=total, limit=limit, offset=offset,
-    )
+    is_staff = _is_staff(current_user)
+    return JSONResponse(content={
+        "groups": [_serialize_group(g, is_staff_caller=is_staff) for g in groups],
+        "total": total,
+        "limit": limit,
+        "offset": offset,
+    })
 
 
-@router.get("/connection-groups/{group_id}", response_model=ParentConnectionGroupResponse)
+@router.get("/connection-groups/{group_id}", response_model=None)
 async def get_connection_group(
     group_id: int,
+    current_user: User = Depends(require_authenticated),
     db: AsyncSession = Depends(get_db),
 ):
-    """Get a specific connection group."""
+    """Get a specific connection group (confidentiality-aware)."""
     group = await ConnectionGroupService.get_group(db, group_id)
     if not group:
         raise HTTPException(status_code=404, detail="Group not found")
-    return ParentConnectionGroupResponse(
-        **{k: v for k, v in group.__dict__.items() if not k.startswith("_") and k != "members"},
-        member_count=len([m for m in (group.members or []) if m.status == "active"]),
-    )
+    return JSONResponse(content=_serialize_group(group, is_staff_caller=_is_staff(current_user)))
 
 
 @router.patch("/connection-groups/{group_id}", response_model=ParentConnectionGroupResponse)
@@ -552,7 +629,9 @@ async def join_connection_group(
 
 @router.post(
     "/connection-groups/{group_id}/enroll",
-    response_model=EnrollMemberResponse,
+    # response_model omitted: confidential general-staff path returns 202 +
+    # pending_approval row; non-confidential path returns 201 + EnrollMember.
+    response_model=None,
     status_code=status.HTTP_201_CREATED,
 )
 async def staff_enroll_connection_group(
@@ -563,15 +642,21 @@ async def staff_enroll_connection_group(
 ):
     """Staff-mediated enrollment of a patron into a connection group.
 
-    Capacity overrides require admin role + a non-empty justification. The
-    schema validator already catches missing justification (returns 422
-    via FastAPI), so the only check left here is the role gate.
+    Confidential groups: facilitator/admin → direct enroll (201, auto-decided).
+    General staff → pending_approval (202).
+
+    Capacity overrides require admin role; not allowed on confidential groups.
     """
     if data.override_capacity and current_user.role not in _ADMIN_ROLES:
         raise HTTPException(
             status_code=403,
             detail="Capacity override requires admin role",
         )
+    # Need the group to decide caller_is_facilitator_or_admin before service call.
+    group = await ConnectionGroupService.get_group(db, group_id)
+    if group is None:
+        raise HTTPException(status_code=404, detail="Connection group not found")
+    can_approve = await _caller_can_approve(db, current_user, group)
     try:
         payload = await ConnectionGroupService.staff_enroll(
             db,
@@ -581,7 +666,25 @@ async def staff_enroll_connection_group(
             consent_note=data.consent_note,
             capacity_override=data.override_capacity,
             override_justification=data.override_justification,
+            caller_is_facilitator_or_admin=can_approve,
         )
+        # If the row is pending_approval, fire the notify-facilitator email and
+        # return 202 with the request-shaped response.
+        if payload.get("status") == "pending_approval":
+            email_partial = await _notify_request_received_and_pending(
+                db, group=group, patron_id=data.patron_id,
+            )
+            content = ConfidentialJoinRequestResponse(
+                id=payload["id"],
+                group_id=payload["group_id"],
+                patron_id=payload["patron_id"],
+                status=payload["status"],
+                requested_at=datetime.now(timezone.utc),
+                requested_by_id=current_user.id,
+                estimated_response_window_hours=group.estimated_response_window_hours,
+                email_partial=email_partial,
+            ).model_dump(mode="json")
+            return JSONResponse(status_code=status.HTTP_202_ACCEPTED, content=content)
         return EnrollMemberResponse.model_validate(payload)
     except ValueError as e:
         msg = str(e)
@@ -599,7 +702,11 @@ async def list_connection_group_members(
     current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
-    """List active + waitlisted members of a group (staff-only)."""
+    """List active + waitlisted members of a group (staff-only).
+
+    Endpoint is staff-only, so the confidential-omit-keys behavior on the
+    list/detail surface does not apply here; staff see the full shape.
+    """
     group = await ConnectionGroupService.get_group(db, group_id)
     if group is None:
         raise HTTPException(status_code=404, detail="Group not found")
@@ -610,6 +717,251 @@ async def list_connection_group_members(
         members=[GroupMemberDetailResponse.model_validate(r) for r in rows],
         active_count=active,
         waitlisted_count=waitlisted,
+    )
+
+
+# ============================================================================
+# Component 5b: Confidentiality + approval-gated waitlist
+# ============================================================================
+
+
+async def _send_resend(*, to_email: str, subject: str, html: str, tag: str) -> bool:
+    """Send via the shared email module. Returns True on success/dev no-op."""
+    from ...core.email import send_email
+    try:
+        return await send_email(
+            to_email=to_email,
+            subject=subject,
+            html_content=html,
+            categories=[tag],
+        )
+    except Exception:
+        return False
+
+
+async def _notify_request_received_and_pending(
+    db: AsyncSession,
+    *,
+    group: ParentConnectionGroup,
+    patron_id: int,
+) -> bool:
+    """Fire the patron-receipt + facilitator-pending notifications.
+
+    Returns True if any email was suppressed by the daily cap, so the caller
+    can surface email_partial=True (per feedback_l30_email_safeguard_cap_masks_failure).
+    """
+    patron_q = await db.execute(select(User).where(User.id == patron_id))
+    patron = patron_q.scalar_one_or_none()
+    partial = False
+    if patron and getattr(patron, "email", None):
+        ok = await _send_resend(
+            to_email=patron.email,
+            subject="Your request to join " + (group.name or "a group") + " was received",
+            html=(
+                "<p>Hi " + (getattr(patron, "first_name", "") or "there") + ",</p>"
+                "<p>We received your request to join <strong>" + (group.name or "") + "</strong>. "
+                "Library staff will review it within "
+                + str(group.estimated_response_window_hours) + " hours.</p>"
+            ),
+            tag="connection_group_request_received",
+        )
+        if not ok:
+            partial = True
+    # Notify facilitator + admins. Facilitator first; admins as a separate send.
+    if group.facilitator_id:
+        fac_q = await db.execute(select(User).where(User.id == group.facilitator_id))
+        facilitator = fac_q.scalar_one_or_none()
+        if facilitator and getattr(facilitator, "email", None):
+            ok = await _send_resend(
+                to_email=facilitator.email,
+                subject="New request awaiting approval: " + (group.name or ""),
+                html=(
+                    "<p>A new request is pending in <strong>" + (group.name or "")
+                    + "</strong>.</p><p>Review it in the approval queue.</p>"
+                ),
+                tag="connection_group_approval_pending",
+            )
+            if not ok:
+                partial = True
+    return partial
+
+
+async def _notify_decision(
+    db: AsyncSession,
+    *,
+    group: ParentConnectionGroup,
+    patron_id: int,
+    decision: str,
+    patron_message: Optional[str],
+) -> bool:
+    patron_q = await db.execute(select(User).where(User.id == patron_id))
+    patron = patron_q.scalar_one_or_none()
+    if not patron or not getattr(patron, "email", None):
+        return False
+    if decision == "approve":
+        subject = "You're in: " + (group.name or "")
+        body_intro = "Welcome! Your request to join <strong>" + (group.name or "") + "</strong> has been approved."
+        tag = "connection_group_request_approved"
+    else:
+        subject = "Update on your request to join " + (group.name or "")
+        body_intro = "Thank you for reaching out. Your request to join <strong>" + (group.name or "") + "</strong> was not approved at this time."
+        tag = "connection_group_request_denied"
+    note = ""
+    if patron_message:
+        note = "<p><em>From staff:</em> " + patron_message + "</p>"
+    html = "<p>Hi " + (getattr(patron, "first_name", "") or "there") + ",</p><p>" + body_intro + "</p>" + note
+    ok = await _send_resend(to_email=patron.email, subject=subject, html=html, tag=tag)
+    return not ok  # email_partial = True iff send was suppressed
+
+
+@router.post(
+    "/connection-groups/{group_id}/request",
+    response_model=None,
+    status_code=status.HTTP_201_CREATED,
+)
+async def request_to_join_confidential_group(
+    group_id: int,
+    data: ConfidentialJoinRequest,
+    current_user: User = Depends(require_authenticated),
+    db: AsyncSession = Depends(get_db),
+):
+    """Request approval to join a confidential group.
+
+    Patrons may only request for themselves (patron_id must equal current
+    user id). Staff may request on behalf of any patron.
+    """
+    if not _is_staff(current_user) and data.patron_id != current_user.id:
+        raise HTTPException(
+            status_code=403,
+            detail="Patrons may only submit requests for themselves",
+        )
+    try:
+        payload = await ConnectionGroupService.request_join(
+            db,
+            group_id=group_id,
+            patron_id=data.patron_id,
+            requested_by_id=current_user.id,
+            request_message=data.request_message,
+            consent_to_share_contact=data.consent_to_share_contact,
+        )
+    except ValueError as e:
+        msg = str(e)
+        if "not found" in msg.lower():
+            raise HTTPException(status_code=404, detail=msg)
+        raise HTTPException(status_code=400, detail=msg)
+
+    group = await ConnectionGroupService.get_group(db, group_id)
+    email_partial = await _notify_request_received_and_pending(
+        db, group=group, patron_id=data.patron_id,
+    )
+    content = ConfidentialJoinRequestResponse(
+        id=payload["id"],
+        group_id=payload["group_id"],
+        patron_id=payload["patron_id"],
+        status=payload["status"],
+        requested_at=payload.get("requested_at") or datetime.now(timezone.utc),
+        requested_by_id=payload["requested_by_id"],
+        estimated_response_window_hours=payload["estimated_response_window_hours"],
+        email_partial=email_partial,
+    ).model_dump(mode="json")
+    return JSONResponse(status_code=status.HTTP_201_CREATED, content=content)
+
+
+@router.get(
+    "/connection-groups/{group_id}/approval-queue",
+    response_model=ApprovalQueueResponse,
+)
+async def get_approval_queue(
+    group_id: int,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Facilitator + admin only. Returns pending requests + recent decisions."""
+    group = await ConnectionGroupService.get_group(db, group_id)
+    if group is None or not getattr(group, "confidential", False):
+        # Spec: 404 (not 403) for non-confidential groups — the queue resource
+        # simply doesn't exist for them.
+        raise HTTPException(status_code=404, detail="Approval queue not found")
+    if not await _caller_can_approve(db, current_user, group):
+        raise HTTPException(
+            status_code=403,
+            detail="Approval queue is restricted to facilitator and admins",
+        )
+    try:
+        result = await ConnectionGroupService.list_approval_queue(db, group_id)
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    # Spec property #7: decision audit visible to library_admin only, not
+    # general facilitators. Hide the log for non-admin facilitator callers.
+    if current_user.role not in _ADMIN_ROLES:
+        result = {**result, "approval_decision_log": []}
+    return ApprovalQueueResponse.model_validate(result)
+
+
+@router.post(
+    "/connection-groups/{group_id}/approval-queue/{member_id}/decide",
+    response_model=DecideRequestResponse,
+)
+async def decide_request(
+    group_id: int,
+    member_id: int,
+    data: DecideRequestPayload,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Approve or deny a pending request. Facilitator + admin only."""
+    group = await ConnectionGroupService.get_group(db, group_id)
+    if group is None or not getattr(group, "confidential", False):
+        raise HTTPException(status_code=404, detail="Approval queue not found")
+    if not await _caller_can_approve(db, current_user, group):
+        raise HTTPException(
+            status_code=403,
+            detail="Only the facilitator or an admin can decide requests",
+        )
+    try:
+        payload = await ConnectionGroupService.decide_request(
+            db,
+            group_id=group_id,
+            member_id=member_id,
+            decision=data.decision,
+            decided_by_id=current_user.id,
+            decision_note=data.decision_note,
+            patron_message=data.patron_message,
+        )
+    except ValueError as e:
+        msg = str(e)
+        if "not found" in msg.lower():
+            raise HTTPException(status_code=404, detail=msg)
+        raise HTTPException(status_code=400, detail=msg)
+
+    if payload.get("already_decided"):
+        # 409 with the current state body, per spec.
+        content = DecideRequestResponse(
+            id=payload["id"],
+            group_id=payload["group_id"],
+            patron_id=payload["patron_id"],
+            status=payload["status"],
+            decided_at=payload["decided_at"] or datetime.now(timezone.utc),
+            decided_by_id=payload["decided_by_id"] or current_user.id,
+            email_partial=False,
+        ).model_dump(mode="json")
+        return JSONResponse(status_code=status.HTTP_409_CONFLICT, content=content)
+
+    email_partial = await _notify_decision(
+        db,
+        group=group,
+        patron_id=payload["patron_id"],
+        decision=data.decision,
+        patron_message=data.patron_message,
+    )
+    return DecideRequestResponse(
+        id=payload["id"],
+        group_id=payload["group_id"],
+        patron_id=payload["patron_id"],
+        status=payload["status"],
+        decided_at=payload["decided_at"],
+        decided_by_id=payload["decided_by_id"],
+        email_partial=email_partial,
     )
 
 

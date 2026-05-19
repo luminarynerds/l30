@@ -102,10 +102,17 @@ class ConnectionGroupType(str, Enum):
 
 
 class GroupMemberStatus(str, Enum):
-    """Status of a connection group member."""
+    """Status of a connection group member.
+
+    `pending_approval` and `denied` cover the confidentiality + approval-gated
+    waitlist flow added in cg_confidential_001. Column stays VARCHAR(50);
+    no DB enum migration required.
+    """
     active = "active"
     inactive = "inactive"
     waitlisted = "waitlisted"
+    pending_approval = "pending_approval"
+    denied = "denied"
 
 
 class MeetingFrequency(str, Enum):
@@ -395,6 +402,19 @@ class ParentConnectionGroup(Base, TimestampMixin):
     languages = Column(ARRAY(String), default=list)
     is_active = Column(Boolean, default=True, nullable=False, index=True)
 
+    # Confidentiality + approval-gated waitlist (cg_confidential_001).
+    # When True: list/detail endpoints omit facilitator + member-count keys
+    # for non-staff callers, and /enroll routes general-staff requests through
+    # the approval queue instead of direct enrollment.
+    confidential = Column(
+        Boolean, nullable=False, server_default="false", default=False, index=True,
+    )
+    confidential_card_description = Column(String(300), nullable=True)
+    confidential_approval_message = Column(Text, nullable=True)
+    estimated_response_window_hours = Column(
+        Integer, nullable=False, server_default="48", default=48,
+    )
+
     facilitator = relationship("User", foreign_keys=[facilitator_id])
     members = relationship("ParentConnectionGroupMember", back_populates="group")
 
@@ -437,10 +457,25 @@ class ParentConnectionGroupMember(Base, TimestampMixin):
     )
     removal_reason = Column(String(40), nullable=True)
 
+    # Confidentiality + approval-gated waitlist (cg_confidential_001).
+    # Decision audit. decided_by_id is NULL until a facilitator/admin acts.
+    request_message = Column(Text, nullable=True)
+    consent_to_share_contact = Column(
+        Boolean, nullable=False, server_default="false", default=False,
+    )
+    decided_by_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True, index=True,
+    )
+    decided_at = Column(DateTime(timezone=True), nullable=True)
+    decision_note = Column(Text, nullable=True)
+    decision_patron_message = Column(Text, nullable=True)
+
     patron = relationship("User", foreign_keys=[patron_id])
     group = relationship("ParentConnectionGroup", back_populates="members")
     enrolled_by = relationship("User", foreign_keys=[enrolled_by_id])
     removed_by = relationship("User", foreign_keys=[removed_by_id])
+    decided_by = relationship("User", foreign_keys=[decided_by_id])
 
     __table_args__ = (
         Index("idx_group_member_unique", "group_id", "patron_id", unique=True),
