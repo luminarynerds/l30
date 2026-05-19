@@ -4,6 +4,7 @@
  */
 import { Bookmark, Printer, X } from "lucide-react"
 import type { NextHoldInfo } from "@/api/staff-api/circulation"
+import { useTranslation } from "@/i18n"
 
 interface HoldTrapCardProps {
   nextHold: NextHoldInfo
@@ -19,6 +20,7 @@ function formatExpiryDate(iso: string | null): string | null {
 }
 
 export function HoldTrapCard({ nextHold, onDismiss, onPrint }: HoldTrapCardProps): React.ReactElement {
+  const { t } = useTranslation()
   const initials = `${nextHold.patron_first_name} ${nextHold.patron_last_initial}`.trim()
   const slot = nextHold.shelf_slot
   const expiry = formatExpiryDate(nextHold.expires_at)
@@ -43,12 +45,12 @@ export function HoldTrapCard({ nextHold, onDismiss, onPrint }: HoldTrapCardProps
           <Bookmark className="w-6 h-6 text-amber-600 dark:text-amber-300 flex-shrink-0 mt-0.5" aria-hidden="true" />
           <div className="flex-1 min-w-0">
             <p className="font-serif text-base md:text-lg font-semibold text-amber-900 dark:text-amber-100">
-              Place on hold shelf for {initials}
-              {slot ? ` — slot ${slot}` : ""}
+              {t('staffCirculation.holdTrap.placeOnShelfFor', { initials })}
+              {slot ? t('staffCirculation.holdTrap.slotSuffix', { slot }) : ""}
             </p>
             {!slot && (
               <p className="text-xs text-amber-800 dark:text-amber-200 mt-1">
-                Shelf slot not yet assigned. Print the slip and place on shelf.
+                {t('staffCirculation.holdTrap.slotNotAssigned')}
               </p>
             )}
             {nextHold.item_title && (
@@ -58,7 +60,7 @@ export function HoldTrapCard({ nextHold, onDismiss, onPrint }: HoldTrapCardProps
             )}
             {expiry && (
               <p className="text-xs text-amber-700 dark:text-amber-300 mt-1">
-                Hold pickup deadline: {expiry}
+                {t('staffCirculation.holdTrap.pickupDeadline', { date: expiry })}
               </p>
             )}
           </div>
@@ -70,12 +72,12 @@ export function HoldTrapCard({ nextHold, onDismiss, onPrint }: HoldTrapCardProps
               data-testid="hold-trap-print"
             >
               <Printer className="w-4 h-4" aria-hidden="true" />
-              Print Hold Slip
+              {t('staffCirculation.holdTrap.printSlip')}
             </button>
             <button
               type="button"
               onClick={onDismiss}
-              aria-label="Dismiss hold trap card"
+              aria-label={t('staffCirculation.holdTrap.dismissAria')}
               className="p-1.5 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-800 rounded-lg transition-colors"
             >
               <X className="w-4 h-4" aria-hidden="true" />
@@ -87,17 +89,17 @@ export function HoldTrapCard({ nextHold, onDismiss, onPrint }: HoldTrapCardProps
       {/* Print-only slip (hidden on screen via global print.css .print-only) */}
       <div className="print-only" aria-hidden="true">
         <div style={{ padding: "16px", fontFamily: "monospace" }}>
-          <h2 style={{ fontSize: "18px", marginBottom: "8px" }}>HOLD SHELF</h2>
+          <h2 style={{ fontSize: "18px", marginBottom: "8px" }}>{t('staffCirculation.holdTrap.holdShelfHeader')}</h2>
           <p style={{ fontSize: "32px", fontWeight: "bold", margin: "12px 0" }}>{initials}</p>
-          {slot && <p style={{ fontSize: "20px", margin: "8px 0" }}>Slot: {slot}</p>}
+          {slot && <p style={{ fontSize: "20px", margin: "8px 0" }}>{t('staffCirculation.holdTrap.slotLabel', { slot })}</p>}
           {nextHold.item_title && (
             <p style={{ fontSize: "16px", margin: "8px 0" }}>{nextHold.item_title}</p>
           )}
           {expiry && (
-            <p style={{ fontSize: "14px", margin: "8px 0" }}>Pickup by: {expiry}</p>
+            <p style={{ fontSize: "14px", margin: "8px 0" }}>{t('staffCirculation.holdTrap.pickupByLabel', { date: expiry })}</p>
           )}
           <p style={{ fontSize: "12px", marginTop: "12px", color: "#555" }}>
-            Hold #{nextHold.hold_id}
+            {t('staffCirculation.holdTrap.holdNumber', { id: nextHold.hold_id })}
           </p>
         </div>
       </div>

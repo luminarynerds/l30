@@ -2,11 +2,29 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { describe, it, expect, vi } from "vitest"
+import { beforeAll, describe, it, expect, vi } from "vitest"
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import { loadLanguage } from "@/i18n/translations"
+
+vi.mock("@/i18n", async () => {
+  const actual = await vi.importActual<typeof import("@/i18n")>("@/i18n")
+  return {
+    ...actual,
+    useTranslation: () => ({
+      t: (key: string, params?: Record<string, unknown>) => actual.getTranslation(key, "en", params),
+      language: "en",
+      isRTL: false,
+    }),
+  }
+})
+
 import { HoldTrapCard } from "../HoldTrapCard"
 import type { NextHoldInfo } from "@/api/staff-api/circulation"
+
+beforeAll(async () => {
+  await loadLanguage("en")
+})
 
 function makeHold(overrides: Partial<NextHoldInfo> = {}): NextHoldInfo {
   return {
@@ -71,5 +89,12 @@ describe("HoldTrapCard", () => {
     } finally {
       window.print = original
     }
+  })
+
+  it("renders translated copy from the staffCirculation.holdTrap namespace", () => {
+    render(<HoldTrapCard nextHold={makeHold()} onDismiss={() => {}} />)
+    expect(screen.getByRole("button", { name: /print hold slip/i })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: /dismiss hold trap card/i })).toBeInTheDocument()
+    expect(screen.getByText(/Hold pickup deadline:/)).toBeInTheDocument()
   })
 })
