@@ -7,7 +7,7 @@ import { useNavigate, useSearchParams } from "react-router-dom"
 import { useAuth } from "@/contexts/AuthContext"
 import { AdminShell } from "@/components/shells/AdminShell"
 import { getPatronCheckouts } from "@/api/api"
-import { Book, Keyboard, LogOut, LogIn, RefreshCw, Bookmark } from "lucide-react"
+import { Book, Keyboard, LogOut, LogIn, RefreshCw, Bookmark, Monitor } from "lucide-react"
 import toast from "react-hot-toast"
 import { DestructiveActionDialog } from "@/components/dialogs/DestructiveActionDialog"
 import { usePatronKeyboardShortcuts } from "@/hooks/usePatronKeyboardShortcuts"
@@ -29,6 +29,7 @@ import { HoldTrapCard } from "./components/HoldTrapCard"
 import { CurrentCheckoutsList } from "./components/CurrentCheckoutsList"
 import { CheckoutSlip } from "./components/CheckoutSlip"
 import { useOrganizationFeatures } from "@/contexts/OrganizationFeaturesContext"
+import { useCirculationBroadcast } from "./hooks/useCirculationBroadcast"
 
 export default function StaffCirculationPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -52,6 +53,7 @@ export default function StaffCirculationPage(): React.ReactElement {
   const checkin = useCheckin(token)
   const renewal = useRenewal(token)
   const { isFeatureEnabled } = useOrganizationFeatures()
+  const { broadcastCheckout, broadcastCheckin, broadcastClear } = useCirculationBroadcast()
   const slipEnabled = isFeatureEnabled('circulation_print_slip_enabled')
   // Default ON: flag absent or context still loading → still render the card.
   const holdTrapCardEnabled = isFeatureEnabled("circulation_hold_trap_card_enabled")
@@ -78,6 +80,7 @@ export default function StaffCirculationPage(): React.ReactElement {
   const handleClearPatron = useCallback(() => {
     search.clearPatron()
     renewal.setPatronCheckouts([])
+    broadcastClear()
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -87,8 +90,11 @@ export default function StaffCirculationPage(): React.ReactElement {
     trackStage('items_scanned', { patron_id: patronId })
     const checkouts = await getPatronCheckouts(token, patronId)
     renewal.setPatronCheckouts(checkouts)
+    if (search.selectedPatron) {
+      broadcastCheckout(search.selectedPatron, checkouts, null)
+    }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token])
+  }, [token, search.selectedPatron])
 
   // Wire up checkin to refresh checkouts if patron selected
   const handleCheckinComplete = useCallback(async () => {
@@ -96,6 +102,7 @@ export default function StaffCirculationPage(): React.ReactElement {
     if (search.selectedPatron && token) {
       const checkouts = await getPatronCheckouts(token, search.selectedPatron.id)
       renewal.setPatronCheckouts(checkouts)
+      broadcastCheckin(search.selectedPatron, checkouts, null)
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, search.selectedPatron])
@@ -181,15 +188,27 @@ export default function StaffCirculationPage(): React.ReactElement {
     <AdminShell
       title="Circulation Desk"
       actions={
-        <button
-          onClick={() => setShowShortcutsHelp(true)}
-          className="flex items-center gap-2 px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 rounded-lg transition-colors"
-          aria-label={t('aria.staffCirculation.showKeyboardShortcuts')}
-        >
-          <Keyboard className="w-4 h-4" aria-hidden="true" />
-          <span>Shortcuts</span>
-          <kbd className="hidden md:inline-block px-1.5 py-0.5 text-xs font-mono bg-lsc-cream dark:bg-lsc-brown rounded">?</kbd>
-        </button>
+        <div className="flex items-center gap-2">
+          <a
+            href="/staff/circulation/display"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-2 px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 rounded-lg transition-colors"
+            aria-label="Open patron-facing display in a new tab"
+          >
+            <Monitor className="w-4 h-4" aria-hidden="true" />
+            <span>Patron display</span>
+          </a>
+          <button
+            onClick={() => setShowShortcutsHelp(true)}
+            className="flex items-center gap-2 px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 rounded-lg transition-colors"
+            aria-label={t('aria.staffCirculation.showKeyboardShortcuts')}
+          >
+            <Keyboard className="w-4 h-4" aria-hidden="true" />
+            <span>Shortcuts</span>
+            <kbd className="hidden md:inline-block px-1.5 py-0.5 text-xs font-mono bg-lsc-cream dark:bg-lsc-brown rounded">?</kbd>
+          </button>
+        </div>
       }
     >
 
