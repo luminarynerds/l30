@@ -9,13 +9,15 @@ from typing import Optional
 
 from pydantic import BaseModel, ConfigDict
 
+from ._base import StrictInputSchema
+
 
 # ============================================================================
 # Comic Series Schemas
 # ============================================================================
 
 
-class ComicSeriesCreate(BaseModel):
+class ComicSeriesCreate(StrictInputSchema):
     """Create a new comic series"""
 
     title: str
@@ -37,7 +39,7 @@ class ComicSeriesCreate(BaseModel):
     series_logo_url: Optional[str] = None
 
 
-class ComicSeriesUpdate(BaseModel):
+class ComicSeriesUpdate(StrictInputSchema):
     """Update a comic series"""
 
     title: Optional[str] = None
@@ -91,7 +93,7 @@ class ComicSeriesResponse(BaseModel):
 # ============================================================================
 
 
-class ComicIssueCreate(BaseModel):
+class ComicIssueCreate(StrictInputSchema):
     """Create a new comic issue"""
 
     series_id: int
@@ -126,7 +128,7 @@ class ComicIssueCreate(BaseModel):
     crossover_event: Optional[str] = None
 
 
-class ComicIssueUpdate(BaseModel):
+class ComicIssueUpdate(StrictInputSchema):
     """Update a comic issue"""
 
     issue_number: Optional[str] = None
@@ -204,7 +206,7 @@ class ComicIssueResponse(BaseModel):
 # ============================================================================
 
 
-class VariantCoverCreate(BaseModel):
+class VariantCoverCreate(StrictInputSchema):
     """Create a new variant cover"""
 
     issue_id: int
@@ -240,7 +242,7 @@ class VariantCoverResponse(BaseModel):
 # ============================================================================
 
 
-class ComicIssueCreatorCreate(BaseModel):
+class ComicIssueCreatorCreate(StrictInputSchema):
     """Create a comic issue creator relationship"""
 
     issue_id: int
@@ -270,7 +272,7 @@ class ComicIssueCreatorResponse(BaseModel):
 # ============================================================================
 
 
-class StoryArcCreate(BaseModel):
+class StoryArcCreate(StrictInputSchema):
     """Create a new story arc"""
 
     series_id: int
@@ -296,7 +298,7 @@ class StoryArcCreate(BaseModel):
     contains_major_spoilers_for: Optional[list[str]] = None
 
 
-class StoryArcUpdate(BaseModel):
+class StoryArcUpdate(StrictInputSchema):
     """Update a story arc"""
 
     arc_title: Optional[str] = None
@@ -357,7 +359,7 @@ class StoryArcResponse(BaseModel):
 # ============================================================================
 
 
-class ComicContentAdvisoryCreate(BaseModel):
+class ComicContentAdvisoryCreate(StrictInputSchema):
     """Create a comic content advisory"""
 
     issue_id: int
@@ -387,7 +389,7 @@ class ComicContentAdvisoryResponse(BaseModel):
 # ============================================================================
 
 
-class ReadingOrderEventCreate(BaseModel):
+class ReadingOrderEventCreate(StrictInputSchema):
     """Create a reading order event"""
 
     event_name: str
@@ -438,7 +440,7 @@ class ComicIssueDetailResponse(ComicIssueResponse):
     content_advisories: Optional[list[ComicContentAdvisoryResponse]] = None
 
 
-class QuickAddComicIssueRequest(BaseModel):
+class QuickAddComicIssueRequest(StrictInputSchema):
     """Quick add comic issue request"""
 
     series_id: int
