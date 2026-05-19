@@ -119,13 +119,13 @@ function DisclosureLog({
       </div>
 
       {loading && (
-        <p className="text-sm text-gray-500" aria-live="polite">
+        <p className="text-sm text-gray-600 dark:text-gray-400" aria-live="polite">
           Loading…
         </p>
       )}
 
       {!loading && entries.length === 0 && (
-        <p className="text-sm text-gray-500" aria-live="polite">
+        <p className="text-sm text-gray-600 dark:text-gray-400" aria-live="polite">
           {t('publicRecords.log.noRecords', { year: String(year) })}
         </p>
       )}
@@ -134,7 +134,7 @@ function DisclosureLog({
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
-              <tr className="border-b text-xs uppercase text-gray-500">
+              <tr className="border-b text-xs uppercase text-gray-600 dark:text-gray-400">
                 <th scope="col" className="py-2 pr-4">
                   {t('publicRecords.log.columns.tracking')}
                 </th>
@@ -361,7 +361,7 @@ export default function PublicRecordsRequestPage() {
             <label htmlFor="description" className="mb-1 block text-sm font-medium">
               {t('publicRecords.form.descriptionLabel')}
             </label>
-            <p className="mb-1 text-xs text-gray-500">{t('publicRecords.form.descriptionHelp')}</p>
+            <p className="mb-1 text-xs text-gray-600 dark:text-gray-400">{t('publicRecords.form.descriptionHelp')}</p>
             <textarea
               id="description"
               rows={5}

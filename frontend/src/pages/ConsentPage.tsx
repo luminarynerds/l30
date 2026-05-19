@@ -57,7 +57,7 @@ export default function ConsentPage(): React.ReactElement {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-earth-50 dark:bg-earth-900 px-4 py-12">
+    <main id="main-content" className="min-h-screen flex items-center justify-center bg-earth-50 dark:bg-earth-900 px-4 py-12">
       <div className="max-w-md w-full bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-8">
         {phase === 'loading' && (
           <div className="text-center">
@@ -191,6 +191,6 @@ export default function ConsentPage(): React.ReactElement {
           </div>
         )}
       </div>
-    </div>
+    </main>
   )
 }

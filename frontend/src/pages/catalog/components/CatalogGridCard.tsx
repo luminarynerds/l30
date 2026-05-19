@@ -187,7 +187,7 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, hasCha
         </span>
       )}
       {moods.length > 0 && (
-        <p className="text-[10px] text-category-500 dark:text-category-400 truncate mt-0.5" title={moods.join(' · ')}>
+        <p className="text-[10px] text-category-600 dark:text-category-400 truncate mt-0.5" title={moods.join(' · ')}>
           {moods.join(' · ')}
         </p>
       )}

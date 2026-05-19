@@ -1341,7 +1341,7 @@
     },
     "surprise": {
       "button": "Surprise me",
-      "buttonAriaLabel": "Pick a random item from the catalog",
+      "buttonAriaLabel": "Surprise me — pick a random item from the catalog",
       "noMatch": "Nothing matched your filters. Try broadening them.",
       "loading": "Finding something for you..."
     },

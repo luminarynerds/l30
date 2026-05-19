@@ -1243,7 +1243,7 @@
     },
     "surprise": {
       "button": "Surprenez-moi",
-      "buttonAriaLabel": "Choisir un article au hasard dans le catalogue",
+      "buttonAriaLabel": "Surprenez-moi — choisir un article au hasard dans le catalogue",
       "noMatch": "Aucun résultat ne correspond à vos filtres. Essayez de les élargir.",
       "loading": "Recherche en cours pour vous..."
     },

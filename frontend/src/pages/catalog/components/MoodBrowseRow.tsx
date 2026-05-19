@@ -59,7 +59,6 @@ function MoodCard({ mood, index }: { mood: MoodCategory; index: number }) {
     <Link
       to={`/catalog/mood/${mood.slug}`}
       className="group block h-full rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2 dark:focus-visible:ring-offset-lsc-dark"
-      aria-label={mood.label}
     >
       <div
         className={`relative overflow-hidden rounded-xl ${tone.bg} ${tone.hoverBg} h-full px-4 pt-8 pb-5 min-h-[150px] flex flex-col items-center text-center transition-colors duration-300 ease-out motion-safe:transition-all motion-safe:group-hover:-translate-y-0.5 motion-safe:group-focus-visible:-translate-y-0.5 motion-safe:group-hover:shadow-md motion-safe:group-focus-visible:shadow-md`}

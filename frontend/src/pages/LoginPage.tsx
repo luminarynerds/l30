@@ -140,7 +140,7 @@ export default function LoginPage(): React.ReactElement {
   }
 
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark flex items-center justify-center p-4">
+    <main id="main-content" className="min-h-screen bg-lsc-cream dark:bg-lsc-dark flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         {/* Header */}
         <div className="text-center mb-8">
@@ -447,7 +447,7 @@ export default function LoginPage(): React.ReactElement {
         {/* Indie Ebook Showcase */}
         {isFeatureEnabled('indie_platform_enabled') && <IndieShowcase />}
       </div>
-    </div>
+    </main>
   )
 }
 

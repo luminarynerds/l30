@@ -307,7 +307,7 @@ export const StatCard: React.FC<StatCardProps> = ({
       </div>
       <p className={`text-3xl font-bold ${config.textClass}`}>{value}</p>
       {subtext && (
-        <p className={`text-sm mt-1 ${config.textClass} opacity-70`}>{subtext}</p>
+        <p className={`text-sm mt-1 ${config.textClass}`}>{subtext}</p>
       )}
     </Wrapper>
   )
