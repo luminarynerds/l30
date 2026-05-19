@@ -7,6 +7,8 @@ from typing import Any, Dict, List, Optional
 
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 
 class AgeGroupLimitConfig(BaseModel):
     """Circulation limits for a single age group."""
@@ -130,7 +132,7 @@ class OrganizationFeaturesResponse(OrganizationFeaturesBase):
         from_attributes = True
 
 
-class OrganizationFeaturesUpdate(BaseModel):
+class OrganizationFeaturesUpdate(StrictInputSchema):
     """Partial update schema - all fields optional."""
 
     # Boolean toggles
