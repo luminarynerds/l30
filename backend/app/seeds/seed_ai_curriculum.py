@@ -45,8 +45,8 @@ async def _do_seed(db: AsyncSession):
     # Helper to insert and get ID
     async def insert_course(title, description, access_level, difficulty, estimated_minutes, sensory_warning, xp_reward):
         await db.execute(text("""
-            INSERT INTO courses (title, description, access_level, difficulty, estimated_minutes, sensory_warning, xp_reward, is_published)
-            VALUES (:t, :d, :al, :diff, :em, :sw, :xp, true)
+            INSERT INTO courses (title, description, access_level, difficulty, estimated_minutes, sensory_warning, xp_reward, lifecycle_stage)
+            VALUES (:t, :d, :al, :diff, :em, :sw, :xp, 'published')
         """), {"t": title, "d": description, "al": access_level, "diff": difficulty, "em": estimated_minutes, "sw": sensory_warning, "xp": xp_reward})
         r = await db.execute(text("SELECT id FROM courses WHERE title = :t"), {"t": title})
         return r.scalar()
