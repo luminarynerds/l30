@@ -178,7 +178,8 @@
     "emailContactFallback": "Email us",
     "locationAccessibilityAccessible": "Accessible entrance, parking on-site",
     "locationHoursDefault": "See main branch hours",
-    "locationsIntro": "We're a multi-branch system. Each location has its own focus."
+    "locationsIntro": "We're a multi-branch system. Each location has its own focus.",
+    "locationAccessibilityCheck": "Call ahead for accessibility details"
   },
   "aboutUs": {
     "available": "Available",
@@ -1298,7 +1299,11 @@
       "filtersOnly": "No items matched your current filters."
     },
     "federatedSearch": {
-      "resultCount": "{{count}} results found"
+      "resultCount": "{{count}} results found",
+      "error": "Search failed. Please try again.",
+      "noResults": "No results found",
+      "requestILL": "Request via Interlibrary Loan",
+      "title": "Search Partner Libraries"
     },
     "hideCovers": "Hide covers",
     "dataSaver": {
@@ -1366,6 +1371,11 @@
         "heading": "Looking for titles in {{language}}?",
         "button": "Request a title in {{language}}"
       }
+    },
+    "clearAllFilters": "Clear all filters",
+    "pagination": {
+      "goToPage": "Go to page {{page}}",
+      "label": "Pagination"
     }
   },
   "catalogItem": {
@@ -1556,7 +1566,10 @@
       "alertAcknowledged": "Alert acknowledged",
       "comingSoon": "This program is coming soon! Check back later.",
       "requestCreated": "Request created successfully"
-    }
+    },
+    "add": "Add",
+    "change": "Change",
+    "saving": "Saving..."
   },
   "contact": {
     "address": "Address",
@@ -2110,13 +2123,17 @@
       "walkInAdded": "Walk-in added",
       "walkInFailed": "Failed to add walk-in",
       "openRoster": "Roster",
-      "openRosterAria": "Open roster for {{title}}"
+      "openRosterAria": "Open roster for {{title}}",
+      "markNoShowFailed": "Failed to mark no-show",
+      "markedNoShow": "Marked {{count}} no-show"
     },
     "yourEvents": {
       "title": "Your events",
       "expand": "Show",
       "collapse": "Hide"
-    }
+    },
+    "unavailable": "Events unavailable",
+    "unavailableHelp": "Unable to load events at this time. Please try again later."
   },
   "faq": {
     "all": "All",
@@ -5349,7 +5366,9 @@
     "volunteerDescription": "Give the gift of time! Help with shelving, programs, events, or special projects. Your time makes a real difference.",
     "questionsAboutGivingBody": "We're happy to discuss giving options, memorial gifts, matching programs, or any other questions you have.",
     "thankYouForYourSupport": "Thank You for Your Support",
-    "thankYouBody": "Every gift, no matter the size, helps us continue serving our community. We are grateful for your generosity."
+    "thankYouBody": "Every gift, no matter the size, helps us continue serving our community. We are grateful for your generosity.",
+    "contactUsToDonate": "Contact Us to Donate",
+    "contactUsToDonateDescription": "Reach out to arrange your donation. We accept checks, bank transfers, and card payments."
   },
   "careers": {
     "title": "Work With Us",
@@ -5480,7 +5499,8 @@
     "libraryCardsDesc": "Sign up for a library card on the spot. Free for all residents.",
     "specialPrograms": "Special Programs",
     "specialProgramsDesc": "Storytime, STEM activities, and community events at bookmobile stops.",
-    "locateYourNearestLibraryBranch": "Locate your nearest library branch, bookmobile, or kiosk."
+    "locateYourNearestLibraryBranch": "Locate your nearest library branch, bookmobile, or kiosk.",
+    "branchList": "Library branches"
   },
   "search": {
     "title": "Search",
@@ -5657,7 +5677,136 @@
     "howItWorksTitle": "How AI works at l/30",
     "howItWorksSubtitle": "The long version. Philosophy, receipts, and the eight questions we ask before we deploy anything.",
     "howItWorksCtaSubtitle": "The long version: policy, the eight questions we ask, the hardware, and what we got wrong.",
-    "backToAiTools": "Back to AI tools"
+    "backToAiTools": "Back to AI tools",
+    "afterAi": "After AI",
+    "afterAiDetail": "25% routine queries • 75% meaningful work",
+    "allAiTools": "All AI Tools",
+    "allAiToolsLead": "Click any tool to learn more about what it does and how it works.",
+    "askToSeeTheSystemBody": "We'll print it out for you. It's not secret.",
+    "beforeAi": "Before AI",
+    "boardPolicyAttribution": "— Board Policy 2024-07.",
+    "boardPolicyQuote": "\"All AI systems deployed by the library shall operate with full transparency. Patrons have the right to understand how automated systems affect their library experience.\"",
+    "crossLinkDigitalSubtitle": "See all digital resources",
+    "crossLinkDigitalTitle": "Looking for eBooks, movies, or music?",
+    "crossLinkPolicySubtitle": "Read the full AI policy",
+    "crossLinkPolicyTitle": "Our position on AI in collections",
+    "deepDiveDivider": "Want to know how it works?",
+    "faqFromHomeQ": "Can I use this from home?",
+    "faqGoodQ": "How good is it, really?",
+    "faqHeading": "Questions People Actually Ask",
+    "faqLead": "And honest answers",
+    "faqMistakesQ": "Can AI make mistakes?",
+    "faqPrivateQ": "Is this really private?",
+    "faqReplaceQ": "Is this going to replace the librarians?",
+    "faqTrainedQ": "Did you train this on library data?",
+    "faqWhyNotChatGptQ": "Why not just use ChatGPT?",
+    "funFactLabel": "Fun fact:",
+    "guardrailAccuracyTitle": "Accuracy limits",
+    "guardrailFamilyTitle": "Family-friendly only",
+    "guardrailFinancialTitle": "No financial advice",
+    "guardrailHandoffTitle": "Human escalation",
+    "guardrailLegalTitle": "No legal advice",
+    "guardrailMedicalTitle": "No medical advice",
+    "guardrailUncertaintyTitle": "Admits uncertainty",
+    "guardrailVendorTitle": "Age-appropriate by design",
+    "hardwareCost": "Cost",
+    "hardwareGuardrails": "Guardrails",
+    "hardwareHeading": "The Actual Hardware",
+    "hardwareKillSwitch": "Kill switch",
+    "hardwareLastUpdated": "Last updated: March 2026",
+    "hardwareMaintenance": "Maintenance",
+    "hardwareModel": "Model",
+    "hardwareServer": "Server",
+    "howWeSteerIt": "How We Steer It",
+    "knowledgeCommunityNote": "Updated monthly",
+    "knowledgeCommunityTitle": "Community Context",
+    "knowledgeFaqNote": "12,000+ Q&A pairs",
+    "knowledgeFaqTitle": "FAQ History",
+    "knowledgeReadAlikeNote": "2,847 book connections",
+    "knowledgeReadAlikeTitle": "Marlene's Read-Alike Database",
+    "legalNoteLink": "Full legal disclaimers →",
+    "localKnowledgeHeading": "Local Knowledge • What makes it ours",
+    "matrixDash": "—",
+    "matrixModelClaude": "Claude (Sonnet)",
+    "matrixModelEmbeddings": "Local embeddings model",
+    "matrixModelOpenAIOrLocal": "OpenAI (configurable) or local Llama",
+    "matrixOptOutNotUse": "Don't use it; nothing else is affected",
+    "matrixOptOutTranslation": "Keep your language set to English",
+    "matrixRunsAnthropic": "Anthropic API (US)",
+    "matrixRunsLocal": "In our building (Ollama on the R720)",
+    "matrixToolBookClub": "Book club discussion-question helper",
+    "matrixToolCatalogEnrich": "Catalog enrichment (book summaries, subjects)",
+    "matrixToolErnie": "Ask Ernie (reference chat)",
+    "matrixToolMarketing": "Marketing copy assistant (social, newsletters)",
+    "matrixToolPolicyExtract": "Policy extraction at setup time (admin)",
+    "matrixToolReader": "What Should I Read Next? (reader's advisory)",
+    "matrixToolSemantic": "Semantic catalog search",
+    "matrixToolSupportAgent": "Internal staff support chat (L30 help)",
+    "matrixToolTicketGen": "Support ticket auto-drafter",
+    "matrixToolTranslation": "On-the-fly UI translation",
+    "matrixToolWhisper": "Meeting / event audio transcription",
+    "matrixToolWriter": "AI Writing Assistant (in-library only)",
+    "methodologyLabel": "How we measure this without tracking patrons:",
+    "metricCirculation": "Circulation increase",
+    "metricCirculationDetail": "Year over year, across all formats",
+    "metricCuts": "Staff positions cut",
+    "metricCutsDetail": "Augmentation, not replacement. Always.",
+    "metricDigital": "Digital resource usage",
+    "metricDigitalDetail": "Patrons actually finding what we pay for",
+    "metricLogged": "Patron queries logged",
+    "metricLoggedDetail": "Your session is wiped when you close the tab",
+    "metricPrograms": "New programs added",
+    "metricProgramsDetail": "Staff time freed up for community work",
+    "metricResolution": "Avg. question resolution",
+    "metricResolutionDetail": "Down from 12. Staff can breathe again.",
+    "metricsHeading": "What's Changed Since We Launched",
+    "noTrackingBody": "We don't track what you ask, what you write, or what you read. Stevie insisted.",
+    "noTrackingTitle": "No tracking, period",
+    "noTrainingBody": "We don't use your questions to train models. Your conversations aren't product.",
+    "noTrainingTitle": "No training on your data",
+    "ourAiPromise": "Our AI Promise",
+    "ourAiPromiseLead": "The boring legal version is in our privacy policy. Here's the human version.",
+    "radicalTransparency": "Radical Transparency",
+    "requestTheirInteractionLogsBody": "Oh wait, there aren't any. We don't log what you type.",
+    "rubricBias": "Bias Audit",
+    "rubricEquity": "Equity",
+    "rubricHeading": "How We Evaluate Every AI Feature",
+    "rubricLocalControl": "Local Control",
+    "rubricMustBeYes": "Must be YES",
+    "rubricPatronBenefit": "Patron Benefit",
+    "rubricPrivacy": "Privacy",
+    "rubricReversibility": "Reversibility",
+    "rubricStaffImpact": "Staff Impact",
+    "rubricTransparency": "Transparency",
+    "runsOnOurComputersBody": "The AI tools on this page run on Llama 3.2 via Ollama on a Dell PowerEdge R720 in our building. No prompt, no answer, no question leaves our network.",
+    "runsOnOurComputersTitle": "Runs on our computers",
+    "safetyGuardrails": "Safety Guardrails",
+    "safetyHeading": "Safety, Transparency, and Hardware",
+    "suggestImprovementsBody": "Several of our best prompts came from patron feedback.",
+    "suggestImprovementsTitle": "Suggest improvements",
+    "systemPromptsHeading": "System Prompts • The personality layer",
+    "talkToStevieAboutTheBody": "She loves explaining it. Too much, honestly. Bring coffee.",
+    "testimonialEleanorAttribution": "— Eleanor Chen, 74, retired teacher",
+    "testimonialJamieAttribution": "— Jamie Torres, Reference Librarian",
+    "testimonialsHeading": "What Folks Are Saying",
+    "tocFaq": "FAQ",
+    "tocHardware": "The hardware",
+    "tocMetrics": "Impact metrics",
+    "tocPromise": "Our promise",
+    "tocRubric": "Eight-criteria rubric",
+    "tocSafety": "Safety & transparency",
+    "tocSystemPrompts": "How we steer it",
+    "tocTools": "All tools",
+    "tocWhy": "Why we did it",
+    "whyHeading": "Why a Small Library Does AI",
+    "winCollectionBody": "— More time to talk to patrons and build a collection that reflects our community",
+    "winCollectionTitle": "Better collection development",
+    "winOutreachBody": "— Regular visits to the senior center, food bank, and high school",
+    "winOutreachTitle": "Community outreach",
+    "winProgramsBody": "— Coding club, \"tech help, no judgment\" sessions",
+    "winProgramsTitle": "40 new programs",
+    "winReferenceBody": "— Genealogy, local history with Moira, business research—the work librarians trained for",
+    "winReferenceTitle": "Deep reference work"
   },
   "acquisitionFunds": {
     "failedToCreateFund": "Failed to create fund",
@@ -6475,7 +6624,8 @@
         "moveUp": "Move up",
         "moveDown": "Move down",
         "notePlaceholder": "Add a curator note...",
-        "save": "Save"
+        "save": "Save",
+        "empty": "No items on this booklist yet."
       }
     }
   },
@@ -7865,7 +8015,10 @@
     "removalIsNotGuaranteed": "Removal is not guaranteed.",
     "removalFromGoogleDoesnT": "Removal from Google doesn't delete the source.",
     "dataBrokerOptOutsMay": "Data broker opt-outs may need to be repeated.",
-    "needHelpVisitTheLibrary": "Need Help? Visit the Library"
+    "needHelpVisitTheLibrary": "Need Help? Visit the Library",
+    "contactUs": "Contact us",
+    "contactUsAria": "Contact the library for help with legal resources",
+    "needHelpNavigatingRemoval": "Need help navigating the legal resource removal process? Contact us and we'll do our best to guide you through it."
   },
   "lessonViewer": {
     "writeYourCodeHere": "Write your code here...",
@@ -9520,7 +9673,13 @@
     "overdueYes": "Has Overdue",
     "overdueNo": "No Overdue",
     "memberSince": "Member Since",
-    "memberBefore": "Member Before"
+    "memberBefore": "Member Before",
+    "cardStatusLabel": "Card status",
+    "cardStatusAny": "Any",
+    "cardStatusActive": "Active",
+    "cardStatusExpiring30d": "Expiring in 30 days",
+    "cardStatusExpiring90d": "Expiring in 90 days",
+    "cardStatusExpired": "Expired"
   },
   "patronStatus": {
     "active": "Active",
@@ -9759,7 +9918,9 @@
         "page": "Page",
         "announcement": "Announcement",
         "indie_author": "Indie author"
-      }
+      },
+      "noSuggestions": "No suggestions.",
+      "suggestionsCount": "${n} suggestions available."
     },
     "holdOnCheckin": {
       "holdsReadyForPickup": "Holds Ready for Pickup"
@@ -10985,7 +11146,9 @@
     "readingChallenge": "Reading Challenge",
     "checkoutHistory": "Checkout History",
     "favorites": "My Favorites",
-    "exploreMore": "Explore Your Data"
+    "exploreMore": "Explore Your Data",
+    "loadError": "Unable to load your statistics right now. Some data may be unavailable.",
+    "retry": "Try again"
   },
   "publicStats": {
     "title": "Library By the Numbers",
@@ -10998,7 +11161,9 @@
     "popularItems": "Most Popular This Month",
     "joinCta": "Join Our Community",
     "joinCtaDescription": "Get a library card and start exploring our collection today.",
-    "getCard": "Get a Library Card"
+    "getCard": "Get a Library Card",
+    "activeCheckouts": "Currently Checked Out",
+    "checkoutsMonth": "Checkouts This Month"
   },
   "parentOnboarding": {
     "title": "Welcome to Parenthood",
@@ -11390,7 +11555,8 @@
     },
     "authModals": {
       "close": "Close",
-      "loginMethod": "Login method"
+      "loginMethod": "Login method",
+      "signInRequired": "Please sign in to place a hold."
     },
     "bankruptcyFilings": {
       "filterByCourt": "Filter by court",
@@ -12227,9 +12393,9 @@
       "libraryBooksCatalog": "library, books, catalog"
     },
     "adminProgramForm": {
-      "100": "100",
-      "12": "12",
       "5": "5",
+      "12": "12",
+      "100": "100",
       "egChildrenTeensAll": "e.g., Children, Teens, All Ages",
       "egJoinUsFor": "e.g., Join us for an exciting summer reading adventure...",
       "egSummerReadingChallenge": "e.g., Summer Reading Challenge 2024"
@@ -12339,10 +12505,10 @@
       "to": "To"
     },
     "board": {
+      "7": "7",
       "1024000": "1024000",
       "15558675309": "+1 (555) 867-5309",
       "1OpeningRemarks102Approval": "1. Opening remarks&#10;2. Approval of minutes&#10;3. Reports...",
-      "7": "7",
       "applicationpdf": "application/pdf",
       "boardMeetingJanuary2026": "Board Meeting - January 2026",
       "directorManagerEtc": "Director, Manager, etc.",
@@ -12429,8 +12595,8 @@
       "title": "Title..."
     },
     "catalogItemFormModal": {
-      "14Players": "1-4 players",
       "2024": "2024",
+      "14Players": "1-4 players",
       "9780123456789": "978-0-123456-78-9",
       "actionRpgEtc": "Action, RPG, etc.",
       "commaseparated": "Comma-separated",
@@ -12944,8 +13110,8 @@
       "purchaseOrderId": "Purchase Order ID"
     },
     "staffRFID": {
-      "1921681100": "192.168.1.100",
       "6001": "6001",
+      "1921681100": "192.168.1.100",
       "enterPatronId": "Enter patron ID...",
       "mainDeskReader1": "Main Desk Reader 1",
       "mainEntranceGate1": "Main Entrance Gate 1"
@@ -14039,5 +14205,31 @@
     "meeting": {
       "requestRecord": "Request a record from this meeting"
     }
+  },
+  "commandPalette": {
+    "enterHint": "Enter",
+    "footerClose": "Close",
+    "footerNavigate": "Navigate",
+    "footerOpen": "Open",
+    "noResults": "No results for \"{{query}}\"",
+    "placeholder": "Search hubs, settings, or actions...",
+    "quickAccess": "Quick access",
+    "recent": "Recent"
+  },
+  "error": {
+    "generic": "Failed to load dashboard data"
+  },
+  "focusTime": {
+    "subtitle": "Schedule and manage focused work blocks",
+    "tabs": {
+      "analytics": "Analytics",
+      "approvals": "Approvals",
+      "schedule": "Schedule"
+    },
+    "title": "Focus Time"
+  },
+  "inventory": {
+    "loadError": "Unable to load inventory data.",
+    "noCopies": "No copies found matching your filters."
   }
 }
