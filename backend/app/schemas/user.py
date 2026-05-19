@@ -108,6 +108,7 @@ class LoginRequest(StrictInputSchema):
     email: str | None = Field(None, description="Email address for login")
     username: str | None = Field(None, description="Username (alias for email, for backwards compatibility)")
     password: str = Field(..., description="User password")
+    turnstile_token: str | None = Field(None, description="Cloudflare Turnstile token from frontend widget")
 
     @field_validator("email", "username", mode="before")
     @classmethod

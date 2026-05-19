@@ -55,7 +55,7 @@ interface AuthContextType {
   isAuthenticated: boolean
   sessionExpired: boolean
   sessionStartTime: Date | null
-  login: (credential: string, secret: string) => Promise<TwoFactorRequired | void>
+  login: (credential: string, secret: string, turnstileToken?: string) => Promise<TwoFactorRequired | void>
   loginWithMagicLink: (token: string) => Promise<void>
   completeLogin: (accessToken: string) => Promise<void>
   register: (data: RegisterData) => Promise<User>
@@ -456,13 +456,17 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
   }, [])
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const login = async (credential: string, secret: string): Promise<TwoFactorRequired | void> => {
+  const login = async (
+    credential: string,
+    secret: string,
+    turnstileToken?: string,
+  ): Promise<TwoFactorRequired | void> => {
     // Determine if credential is email or card number based on format
     const isCardLogin = /^LSC\d{6}$/i.test(credential)
 
     const response = isCardLogin
-      ? await apiLogin(credential, secret)
-      : await apiLogin(credential, secret)
+      ? await apiLogin(credential, secret, turnstileToken)
+      : await apiLogin(credential, secret, turnstileToken)
 
     // Check if 2FA is required
     if (response.requires_2fa && response.pending_token) {

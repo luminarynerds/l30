@@ -12,6 +12,7 @@ from ....core.config import get_settings
 from ....core.database import get_db
 from ....core.email import send_magic_link_email
 from ....core.rate_limit import limiter
+from ....core.turnstile import verify_turnstile
 from ....core.security import (
     create_access_token,
     create_magic_link_token,
@@ -69,6 +70,20 @@ async def login(
     If both are provided, 'email' takes precedence.
     """
     ip_address = request.client.host if request.client else None
+
+    # Cloudflare Turnstile bot verification — fails open in dev when
+    # CF_TURNSTILE_SECRET is unset; rejects bogus tokens when secret is set.
+    if not await verify_turnstile(login_data.turnstile_token, ip_address):
+        log_security_event(
+            "LOGIN_FAILED",
+            ip_address=ip_address,
+            severity="WARNING",
+            details={"reason": "turnstile_failed"},
+        )
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Captcha verification failed. Please retry.",
+        )
 
     # Get the login identifier (email takes precedence over username)
     try:
