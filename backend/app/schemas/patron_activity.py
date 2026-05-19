@@ -10,6 +10,8 @@ from typing import Optional
 
 from pydantic import BaseModel
 
+from ._base import StrictInputSchema
+
 from ..models.patron_activity import PatronActivityType
 
 
@@ -43,14 +45,14 @@ class PatronActivityListResponse(BaseModel):
     has_more: bool
 
 
-class PatronActivityFilter(BaseModel):
+class PatronActivityFilter(StrictInputSchema):
     """Filter options for activity timeline queries."""
     activity_types: list[PatronActivityType] | None = None
     start_date: datetime | None = None
     end_date: datetime | None = None
 
 
-class PatronPhotoUpload(BaseModel):
+class PatronPhotoUpload(StrictInputSchema):
     """Schema for patron photo upload."""
     photo_data: str  # Base64 encoded image data
     content_type: str = "image/jpeg"  # image/jpeg, image/png, etc.

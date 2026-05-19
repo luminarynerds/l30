@@ -7,12 +7,14 @@ from typing import List, Optional
 
 from pydantic import BaseModel, Field
 
+from ._base import StrictInputSchema
 
-class FamilyGroupCreate(BaseModel):
+
+class FamilyGroupCreate(StrictInputSchema):
     name: str = Field(..., min_length=1, max_length=200)
 
 
-class FamilyMemberCreate(BaseModel):
+class FamilyMemberCreate(StrictInputSchema):
     first_name: str = Field(..., min_length=1, max_length=100)
     age_range: str = Field(..., pattern="^(0-5|6-8|9-12|13-17)$")
 
@@ -41,7 +43,7 @@ class FamilyGroupResponse(BaseModel):
         from_attributes = True
 
 
-class FamilyRegistrationRequest(BaseModel):
+class FamilyRegistrationRequest(StrictInputSchema):
     member_ids: List[int] = Field(..., min_length=1)
     goal_target: Optional[int] = Field(None, ge=1)
 

@@ -5,6 +5,8 @@ from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from ._base import StrictInputSchema
+
 from ..models.fine import (
     FineStatus,
     FineType,
@@ -21,24 +23,24 @@ class FineBase(BaseModel):
     description: str | None = Field(None, max_length=1000)
 
 
-class FineCreate(FineBase):
+class FineCreate(StrictInputSchema, FineBase):
     user_id: int
     checkout_id: int | None = None
     notes: str | None = Field(None, max_length=2000)
 
 
-class FineUpdate(BaseModel):
+class FineUpdate(StrictInputSchema):
     description: str | None = Field(None, max_length=1000)
     notes: str | None = Field(None, max_length=2000)
 
 
-class FinePayment(BaseModel):
+class FinePayment(StrictInputSchema):
     amount: Decimal = Field(..., gt=0, description="Payment amount")
     payment_method: PaymentMethod = PaymentMethod.cash
     notes: str | None = Field(None, max_length=1000)
 
 
-class FineWaive(BaseModel):
+class FineWaive(StrictInputSchema):
     """Request to waive part or all of a fine.
 
     The existing minimum reason length stayed at 1 char for back-compat with
@@ -101,7 +103,7 @@ class FineWaiverListResponse(BaseModel):
     total_count: int
 
 
-class FineWaiverDecision(BaseModel):
+class FineWaiverDecision(StrictInputSchema):
     """Approver's optional note when approving or rejecting."""
 
     notes: str | None = Field(None, max_length=2000)
@@ -147,7 +149,7 @@ class FineSummary(BaseModel):
 # ==================== Payment History Schemas ====================
 
 
-class PaymentHistoryCreate(BaseModel):
+class PaymentHistoryCreate(StrictInputSchema):
     """Schema for recording a payment."""
     amount: Decimal = Field(..., gt=0, description="Payment amount")
     payment_method: PaymentMethod = PaymentMethod.cash
@@ -180,7 +182,7 @@ class PaymentHistoryListResponse(BaseModel):
 # ==================== Partial Payment Schemas ====================
 
 
-class PartialPaymentRequest(BaseModel):
+class PartialPaymentRequest(StrictInputSchema):
     """Request schema for making a partial payment on a fine."""
     amount: Decimal = Field(..., gt=0, description="Payment amount")
     payment_method: PaymentMethod = PaymentMethod.cash
@@ -197,7 +199,7 @@ class PartialPaymentResponse(BaseModel):
 # ==================== Payment Plan Schemas ====================
 
 
-class PaymentPlanCreate(BaseModel):
+class PaymentPlanCreate(StrictInputSchema):
     """Schema for creating a payment plan."""
     total_amount: Decimal = Field(..., gt=0, description="Total amount to be paid")
     installment_amount: Decimal = Field(..., gt=0, description="Amount per installment")
@@ -206,7 +208,7 @@ class PaymentPlanCreate(BaseModel):
     notes: str | None = Field(None, max_length=2000)
 
 
-class PaymentPlanUpdate(BaseModel):
+class PaymentPlanUpdate(StrictInputSchema):
     """Schema for updating a payment plan."""
     installment_amount: Decimal | None = Field(None, gt=0)
     frequency: PaymentPlanFrequency | None = None

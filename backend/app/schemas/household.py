@@ -11,8 +11,10 @@ from typing import Optional, List
 
 from pydantic import BaseModel, Field, EmailStr, field_validator
 
+from ._base import StrictInputSchema
 
-class LinkRequestCreate(BaseModel):
+
+class LinkRequestCreate(StrictInputSchema):
     """Request schema for creating a household link request.
 
     A child account uses this to request a link to a parent account.
@@ -25,7 +27,7 @@ class LinkRequestCreate(BaseModel):
     )
 
 
-class LinkApprovalRequest(BaseModel):
+class LinkApprovalRequest(StrictInputSchema):
     """Request schema for approving or declining a household link.
 
     Parent uses this to approve or reject a link request from a child.

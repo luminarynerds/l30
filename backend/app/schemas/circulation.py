@@ -5,10 +5,12 @@ from typing import Optional, Dict, Any
 
 from pydantic import BaseModel
 
+from ._base import StrictInputSchema
+
 from ..models.circulation import CheckoutStatus, HoldStatus
 
 
-class CheckoutCreate(BaseModel):
+class CheckoutCreate(StrictInputSchema):
     item_id: int
 
 
@@ -31,7 +33,7 @@ class CheckoutResponse(BaseModel):
         from_attributes = True
 
 
-class CheckoutReturn(BaseModel):
+class CheckoutReturn(StrictInputSchema):
     checkout_id: int
 
 
@@ -49,12 +51,12 @@ class NextHoldInfo(BaseModel):
     item_title: str | None = None
 
 
-class HoldCreate(BaseModel):
+class HoldCreate(StrictInputSchema):
     item_id: int
     pickup_location_id: int | None = None
 
 
-class HoldCancel(BaseModel):
+class HoldCancel(StrictInputSchema):
     reason: str = ""
 
 
@@ -158,7 +160,7 @@ class PullListResponse(BaseModel):
     generated_at: datetime
 
 
-class ProblemResolutionRequest(BaseModel):
+class ProblemResolutionRequest(StrictInputSchema):
     """Request to resolve a checkout problem with an action."""
 
     problem_type: str  # e.g., "on_hold", "fine_balance", "card_expired"
@@ -184,7 +186,7 @@ class ProblemResolutionResponse(BaseModel):
 # =============================================================================
 
 
-class PatronOnWayRequest(BaseModel):
+class PatronOnWayRequest(StrictInputSchema):
     """Request from patron indicating they are on their way."""
     hold_id: int
 
@@ -272,7 +274,7 @@ class OnWayCancelResponse(BaseModel):
 
 
 
-class ShelfSlotUpdateRequest(BaseModel):
+class ShelfSlotUpdateRequest(StrictInputSchema):
     """Request to manually update a hold's shelf slot assignment."""
     shelf_slot: str | None = None
 
