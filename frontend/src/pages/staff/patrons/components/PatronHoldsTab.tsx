@@ -9,6 +9,7 @@ import type { Hold } from "../../../../api/api"
 interface PatronHoldsTabProps {
   holds: Hold[]
   onCancelHold?: (holdId: number) => Promise<void>
+  onCheckoutHold?: (holdId: number) => Promise<void>
 }
 
 type HoldDisplayStatus = "ready" | "pending" | "in-transit" | "fulfilled" | "cancelled" | "expired"
@@ -66,10 +67,10 @@ const holdStatusConfig: Record<HoldDisplayStatus, {
   },
 }
 
-export function PatronHoldsTab({ holds, onCancelHold }: PatronHoldsTabProps) {
+export function PatronHoldsTab({ holds, onCancelHold, onCheckoutHold }: PatronHoldsTabProps) {
   const [loadingActions, setLoadingActions] = useState<Record<string, boolean>>({})
 
-  const hasActions = !!onCancelHold
+  const hasActions = !!onCancelHold || !!onCheckoutHold
 
   async function handleAction(key: string, action: () => Promise<void>) {
     setLoadingActions((prev) => ({ ...prev, [key]: true }))
@@ -188,12 +189,28 @@ export function PatronHoldsTab({ holds, onCancelHold }: PatronHoldsTabProps) {
 
                   {hasActions && (displayStatus === "pending" || displayStatus === "ready") && (
                     <div className="flex items-center gap-1.5">
+                      {onCheckoutHold && displayStatus === "ready" && (
+                        <button
+                          type="button"
+                          disabled={!!loadingActions[`checkout-${hold.id}`]}
+                          onClick={() => handleAction(`checkout-${hold.id}`, () => onCheckoutHold(hold.id))}
+                          className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-lg text-status-success-800 bg-status-success-50 hover:bg-status-success-100 dark:text-status-success-200 dark:bg-status-success-900/20 dark:hover:bg-status-success-900/40 border border-status-success-200 dark:border-status-success-800 transition-colors disabled:opacity-50 min-h-[44px]"
+                          title="Check out this hold to the patron"
+                        >
+                          {loadingActions[`checkout-${hold.id}`] ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          ) : (
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                          )}
+                          Check Out
+                        </button>
+                      )}
                       {onCancelHold && (
                         <button
                           type="button"
                           disabled={!!loadingActions[`cancel-${hold.id}`]}
                           onClick={() => handleAction(`cancel-${hold.id}`, () => onCancelHold(hold.id))}
-                          className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-md text-status-danger-700 bg-status-danger-50 hover:bg-status-danger-100 dark:text-status-danger-300 dark:bg-status-danger-900/20 dark:hover:bg-status-danger-900/40 border border-status-danger-200 dark:border-status-danger-800 transition-colors disabled:opacity-50"
+                          className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-lg text-status-danger-700 bg-status-danger-50 hover:bg-status-danger-100 dark:text-status-danger-300 dark:bg-status-danger-900/20 dark:hover:bg-status-danger-900/40 border border-status-danger-200 dark:border-status-danger-800 transition-colors disabled:opacity-50 min-h-[44px]"
                           title="Cancel hold"
                         >
                           {loadingActions[`cancel-${hold.id}`] ? (

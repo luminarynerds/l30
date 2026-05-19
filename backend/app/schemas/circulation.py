@@ -293,6 +293,13 @@ class FulfillHoldResponse(BaseModel):
     message: str
 
 
+class HoldCheckoutResponse(BaseModel):
+    """Response after one-click checkout of a ready hold to its patron."""
+    checkout: CheckoutResponse
+    hold_id: int
+    message: str
+
+
 class StaffPatronOnWayToggleResponse(BaseModel):
     """Response after staff toggles patron-on-way flag."""
     hold_id: int
