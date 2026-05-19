@@ -82,6 +82,7 @@ const DemoLandingPage = lazy(() => import('../pages/DemoLandingPage'))
 const StatusPage = lazy(() => import('../pages/StatusPage'))
 const SystemStatusPage = lazy(() => import('../pages/SystemStatusPage'))
 const MaterialCostComparisonPage = lazy(() => import('../pages/MaterialCostComparisonPage'))
+const PublicRecordsRequestPage = lazy(() => import('../pages/transparency/PublicRecordsRequestPage'))
 const CardApplicationPage = lazy(() => import('../pages/CardApplicationPage'))
 const YouthHomeworkHelpPage = lazy(() => import('../pages/YouthHomeworkHelpPage'))
 const YouthCodingTracksPage = lazy(() => import('../pages/YouthCodingTracksPage'))
@@ -239,6 +240,7 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="transparency" element={<Navigate to="/transparency/material-costs" replace />} />
       <Route path="sustainability" element={<SustainabilityPage />} />
       <Route path="transparency/material-costs" element={<MaterialCostComparisonPage />} />
+      <Route path="transparency/records-requests" element={<PublicRecordsRequestPage />} />
       <Route path="apply-for-card" element={<Navigate to="/card-application" replace />} />
       <Route path="card" element={<Navigate to="/card-application" replace />} />
       <Route path="card-application" element={<CardApplicationPage />} />
