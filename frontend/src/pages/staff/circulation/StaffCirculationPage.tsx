@@ -28,6 +28,8 @@ import { QuickCheckinSection } from "./components/QuickCheckinSection"
 import { HoldTrapCard } from "./components/HoldTrapCard"
 import { CurrentCheckoutsList } from "./components/CurrentCheckoutsList"
 import { CheckoutSlip } from "./components/CheckoutSlip"
+import { ActivityFeed, type ActivityEntry } from "./components/ActivityFeed"
+import { QuickMessagePanel } from "./components/QuickMessagePanel"
 import { useOrganizationFeatures } from "@/contexts/OrganizationFeaturesContext"
 import { useCirculationBroadcast } from "./hooks/useCirculationBroadcast"
 
@@ -41,6 +43,14 @@ export default function StaffCirculationPage(): React.ReactElement {
     if (tab === "all") { setSearchParams({}) } else { setSearchParams({ tab }) }
   }
   const [showShortcutsHelp, setShowShortcutsHelp] = useState(false)
+  // Session-scoped activity log; cleared on patron switch via handleClearPatron.
+  const [activityEntries, setActivityEntries] = useState<ActivityEntry[]>([])
+  const appendActivity = useCallback((entry: Omit<ActivityEntry, "id" | "timestamp">) => {
+    setActivityEntries((prev) => [
+      ...prev,
+      { ...entry, id: `${Date.now()}-${prev.length}`, timestamp: new Date() },
+    ])
+  }, [])
 
   // Refs for keyboard navigation
   const searchInputRef = useRef<HTMLInputElement>(null)
@@ -81,6 +91,7 @@ export default function StaffCirculationPage(): React.ReactElement {
     search.clearPatron()
     renewal.setPatronCheckouts([])
     broadcastClear()
+    setActivityEntries([])
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -88,24 +99,41 @@ export default function StaffCirculationPage(): React.ReactElement {
   const handleCheckoutRefresh = useCallback(async (patronId: number) => {
     if (!token) return
     trackStage('items_scanned', { patron_id: patronId })
+    const last = checkout.lastCheckout
+    if (last) {
+      appendActivity({
+        type: "checkout",
+        title: last.item_title || "Item",
+        patronName: search.selectedPatron
+          ? `${search.selectedPatron.first_name} ${search.selectedPatron.last_name}`
+          : undefined,
+      })
+    }
     const checkouts = await getPatronCheckouts(token, patronId)
     renewal.setPatronCheckouts(checkouts)
     if (search.selectedPatron) {
       broadcastCheckout(search.selectedPatron, checkouts, null)
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token, search.selectedPatron])
+  }, [token, checkout.lastCheckout, search.selectedPatron, appendActivity])
 
   // Wire up checkin to refresh checkouts if patron selected
   const handleCheckinComplete = useCallback(async () => {
     trackStage('checkin_completed')
+    const last = checkin.lastCheckinResult
+    if (last) {
+      appendActivity({
+        type: "checkin",
+        title: last.itemTitle || "Item",
+      })
+    }
     if (search.selectedPatron && token) {
       const checkouts = await getPatronCheckouts(token, search.selectedPatron.id)
       renewal.setPatronCheckouts(checkouts)
       broadcastCheckin(search.selectedPatron, checkouts, null)
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token, search.selectedPatron])
+  }, [token, search.selectedPatron, checkin.lastCheckinResult, appendActivity])
 
   // Warn before leaving with active patron session
   useEffect(() => {
@@ -148,10 +176,22 @@ export default function StaffCirculationPage(): React.ReactElement {
     checkinInputRef.current?.focus()
   }, [])
 
-  const handleRenewAllShortcut = useCallback(async () => {
+  const handleRenewAllWithLog = useCallback(async () => {
+    const before = renewal.patronCheckouts.length
     await renewal.handleRenewAll(search.selectedPatron)
+    if (before > 0) {
+      appendActivity({
+        type: "renewal",
+        title: `Renew all (${before} eligible)`,
+        patronName: search.selectedPatron
+          ? `${search.selectedPatron.first_name} ${search.selectedPatron.last_name}`
+          : undefined,
+      })
+    }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [search.selectedPatron])
+  }, [search.selectedPatron, renewal.patronCheckouts.length, appendActivity])
+
+  const handleRenewAllShortcut = handleRenewAllWithLog
 
   const handlePrintReceipt = useCallback(() => {
     if (!search.selectedPatron) {
@@ -308,6 +348,35 @@ export default function StaffCirculationPage(): React.ReactElement {
                   onRenewAllClick={() => renewal.setShowRenewConfirm(true)}
                 />
               )}
+
+              {search.selectedPatron && (
+                <details
+                  open
+                  data-testid="activity-feed-details"
+                  className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden"
+                >
+                  <summary className="cursor-pointer px-4 py-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream select-none">
+                    {t('staffCirculation.sessionActivity')}
+                  </summary>
+                  <div className="px-1 pb-1">
+                    <ActivityFeed entries={activityEntries} />
+                  </div>
+                </details>
+              )}
+
+              {search.selectedPatron && token && (
+                <details
+                  data-testid="quick-message-details"
+                  className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden"
+                >
+                  <summary className="cursor-pointer px-4 py-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream select-none">
+                    Quick Message
+                  </summary>
+                  <div className="px-1 pb-1">
+                    <QuickMessagePanel patron={search.selectedPatron} token={token} />
+                  </div>
+                </details>
+              )}
             </div>}
           </div>
       {/* Keyboard Shortcuts Help Modal */}
@@ -324,7 +393,7 @@ export default function StaffCirculationPage(): React.ReactElement {
         message={`Renew all eligible items for ${search.selectedPatron?.first_name || ''} ${search.selectedPatron?.last_name || ''}? This will extend due dates on all renewable checkouts.`}
         onConfirm={() => {
           renewal.setShowRenewConfirm(false)
-          renewal.handleRenewAll(search.selectedPatron)
+          handleRenewAllWithLog()
         }}
         onCancel={() => renewal.setShowRenewConfirm(false)}
       />
