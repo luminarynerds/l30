@@ -40,6 +40,5 @@ export interface CourseFormData {
   estimated_minutes: string;
   sensory_warning: string;
   quiz_passing_threshold: string;
-  is_published: boolean;
   prerequisite_course_ids: number[];
 }

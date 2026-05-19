@@ -83,8 +83,8 @@ async def seed_learning_content(session: AsyncSession) -> bool:
     course_ids = []
     for title, desc, access, difficulty, minutes, xp in courses_data:
         r = await session.execute(text("""
-            INSERT INTO courses (title, description, access_level, difficulty, estimated_minutes, xp_reward, is_published, quiz_passing_threshold)
-            VALUES (:title, :desc, :access, :difficulty, :minutes, :xp, true, 70)
+            INSERT INTO courses (title, description, access_level, difficulty, estimated_minutes, xp_reward, lifecycle_stage, quiz_passing_threshold)
+            VALUES (:title, :desc, :access, :difficulty, :minutes, :xp, 'published', 70)
             RETURNING id
         """), {"title": title, "desc": desc, "access": access, "difficulty": difficulty, "minutes": minutes, "xp": xp})
         course_ids.append(r.scalar())

@@ -4,7 +4,6 @@
  */
 import { AlertTriangle } from 'lucide-react';
 import AccessibleFormField, {
-  AccessibleToggle,
   inputClasses,
   selectClasses,
   textareaClasses,
@@ -166,16 +165,6 @@ export default function CourseDetailsSection({ formData, errors, onUpdate }: Pro
             />
           </div>
         </AccessibleFormField>
-
-        <div className="pt-4 border-t border-lsc-border dark:border-earth-700">
-          <AccessibleToggle
-            id="is_published"
-            label="Publish Course"
-            description="When published, this course will be visible to users based on the access level."
-            checked={formData.is_published}
-            onChange={(checked: boolean) => onUpdate('is_published', checked)}
-          />
-        </div>
       </div>
     </section>
   );
