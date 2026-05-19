@@ -93,7 +93,7 @@ export default function ResetPasswordPage(): React.ReactElement {
 
   if (isSuccess) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-lsc-cream dark:bg-lsc-dark px-4">
+      <main id="main-content" className="min-h-screen flex items-center justify-center bg-lsc-cream dark:bg-lsc-dark px-4">
         <div className="max-w-md w-full bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg p-8 text-center">
           <div className="w-16 h-16 bg-status-success-100 dark:bg-status-success-900 rounded-full flex items-center justify-center mx-auto mb-4">
             <svg className="w-8 h-8 text-status-success-600 dark:text-status-success-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -111,12 +111,12 @@ export default function ResetPasswordPage(): React.ReactElement {
             {t('auth.signInNow')}
           </Link>
         </div>
-      </div>
+      </main>
     )
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-lsc-cream dark:bg-lsc-dark px-4">
+    <main id="main-content" className="min-h-screen flex items-center justify-center bg-lsc-cream dark:bg-lsc-dark px-4">
       <div className="max-w-md w-full bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg p-8">
         <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2 text-center">
           {t('auth.resetPassword')}
@@ -197,6 +197,6 @@ export default function ResetPasswordPage(): React.ReactElement {
           </Link>
         </p>
       </div>
-    </div>
+    </main>
   )
 }
