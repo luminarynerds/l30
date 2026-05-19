@@ -27,6 +27,9 @@ from app.schemas.literacy import (
     MatchRequest, MatchResponse, SessionScheduleRequest, SessionLogRequest,
     SessionNotesRequest
 )
+from .dependencies import require_staff
+from fastapi import Depends
+from ...models.user import User
 
 router = APIRouter(prefix="/literacy", tags=["literacy_matching"])
 
@@ -34,7 +37,8 @@ router = APIRouter(prefix="/literacy", tags=["literacy_matching"])
 @router.post("/matches", response_model=MatchResponse)
 async def create_match(
     request: MatchRequest,
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
+    _guard: User = Depends(require_staff),
 ):
     """
     Create a new tutor-learner match.
@@ -71,7 +75,8 @@ async def get_match(
 @router.post("/matches/{match_id}/activate")
 async def activate_match(
     match_id: int,
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
+    _guard: User = Depends(require_staff),
 ):
     """Activate a proposed match."""
     service = TutorMatchingService(db)
@@ -92,7 +97,8 @@ async def activate_match(
 async def end_match(
     match_id: int,
     reason: str = Query(...),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
+    _guard: User = Depends(require_staff),
 ):
     """End an active match."""
     service = TutorMatchingService(db)
@@ -112,7 +118,8 @@ async def end_match(
 @router.post("/sessions/schedule", response_model=dict)
 async def schedule_session(
     request: SessionScheduleRequest,
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
+    _guard: User = Depends(require_staff),
 ):
     """
     Schedule a new tutoring session.
@@ -186,7 +193,8 @@ async def get_session(
 async def update_session(
     session_id: int,
     updates: dict,
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
+    _guard: User = Depends(require_staff),
 ):
     """Update session details (reschedule, confirm, etc.)."""
     session = await db.get(LiteracySessionSchedule, session_id)
@@ -210,7 +218,8 @@ async def update_session(
 async def log_session(
     session_id: int,
     request: SessionLogRequest,
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
+    _guard: User = Depends(require_staff),
 ):
     """
     Log a completed tutoring session.
@@ -252,7 +261,8 @@ async def log_session(
 async def add_session_notes(
     session_id: int,
     request: SessionNotesRequest,
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
+    _guard: User = Depends(require_staff),
 ):
     """Add detailed notes to a session."""
     session_log = await db.get(LiteracySessionLog, session_id)
@@ -338,7 +348,8 @@ async def list_sessions(
 async def find_tutors_for_learner(
     learner_id: int,
     criteria: dict = {},
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
+    _guard: User = Depends(require_staff),
 ):
     """
     Find compatible tutors for a learner.

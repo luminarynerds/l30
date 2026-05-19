@@ -17,6 +17,9 @@ from app.api.v1.auth import set_refresh_token_cookie
 from app.models.demo_tenant import DemoTenant, LibrarySize
 from app.models.organization_features import OrganizationFeatures
 from app.models.user import User, UserRole, RefreshToken
+from .dependencies import require_admin
+from fastapi import Depends
+from ...models.user import User
 
 logger = logging.getLogger("demo")
 
@@ -354,6 +357,7 @@ async def toggle_demo_feature(
     req: FeatureToggleRequest,
     demo_token: str = Query(...),
     db: AsyncSession = Depends(get_db),
+    _guard: User = Depends(require_admin),
 ):
     """Toggle a tier or individual feature on/off."""
     tenant = await _get_tenant(demo_token, db)

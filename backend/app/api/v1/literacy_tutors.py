@@ -24,6 +24,9 @@ from app.models.literacy_tutor import (
 from app.schemas.literacy import (
     TutorRegistrationRequest, TutorResponse, QualificationRequest
 )
+from .dependencies import require_staff
+from fastapi import Depends
+from ...models.user import User
 
 router = APIRouter(prefix="/literacy/tutors", tags=["literacy_tutors"])
 
@@ -31,7 +34,8 @@ router = APIRouter(prefix="/literacy/tutors", tags=["literacy_tutors"])
 @router.post("/register", response_model=dict)
 async def register_tutor(
     request: TutorRegistrationRequest,
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
+    _guard: User = Depends(require_staff),
 ):
     """
     Register a new tutor in the literacy program.
@@ -86,7 +90,8 @@ async def get_tutor(
 async def update_tutor(
     tutor_id: int,
     updates: dict,
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
+    _guard: User = Depends(require_staff),
 ):
     """Update tutor profile information."""
     tutor = await db.get(TutorProfile, tutor_id)
@@ -111,7 +116,8 @@ async def update_tutor(
 async def add_qualification(
     tutor_id: int,
     request: QualificationRequest,
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
+    _guard: User = Depends(require_staff),
 ):
     """Add a certification or qualification for a tutor."""
     tutor = await db.get(TutorProfile, tutor_id)
@@ -167,7 +173,8 @@ async def get_availability(
 async def set_availability(
     tutor_id: int,
     availability_slots: List[dict],
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
+    _guard: User = Depends(require_staff),
 ):
     """Update tutor's weekly availability schedule."""
     tutor = await db.get(TutorProfile, tutor_id)
@@ -201,7 +208,8 @@ async def set_availability(
 async def record_training(
     tutor_id: int,
     training_data: dict,
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
+    _guard: User = Depends(require_staff),
 ):
     """Record tutor training completion."""
     tutor = await db.get(TutorProfile, tutor_id)

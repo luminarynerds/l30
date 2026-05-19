@@ -32,6 +32,7 @@ from ...schemas.rubric import (
 )
 from .auth import get_current_user, get_current_user_optional
 from app.core.datetime_utils import utc_now
+from .dependencies import is_admin
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/rubrics", tags=["rubrics"])
@@ -263,7 +264,7 @@ async def delete_rubric(
     current_user: User = Depends(get_current_user),
 ):
     """Delete a rubric (admin only)."""
-    if current_user.role != UserRole.ADMIN:
+    if not is_admin(current_user):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Admin access required",
@@ -548,7 +549,7 @@ async def get_assessment(
         )
 
     # Users can only view their own assessments (unless admin)
-    if assessment.user_id != current_user.id and current_user.role != UserRole.ADMIN:
+    if assessment.user_id != current_user.id and not is_admin(current_user):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Access denied"
@@ -638,7 +639,7 @@ async def delete_assessment(
         )
 
     # Users can only delete their own assessments (unless admin)
-    if assessment.user_id != current_user.id and current_user.role != UserRole.ADMIN:
+    if assessment.user_id != current_user.id and not is_admin(current_user):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Access denied"

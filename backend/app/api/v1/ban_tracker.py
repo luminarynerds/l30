@@ -35,6 +35,7 @@ from ...services.ban_tracker_service import BanAlertService, BanTrackerService
 from ...services.civic_api_service import CivicApiService
 from ...services.pen_america_sync_service import PenAmericaSyncService
 from .auth import get_current_user
+from .dependencies import is_admin
 
 logger = logging.getLogger(__name__)
 
@@ -310,7 +311,7 @@ async def delete_report(
     db: AsyncSession = Depends(get_db),
 ):
     """Delete a ban report (admin only)."""
-    if current_user.role != UserRole.ADMIN:
+    if not is_admin(current_user):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Admin access required to delete reports",
@@ -379,7 +380,7 @@ async def trigger_sync(
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, Any]:
     """Trigger a manual PEN America data sync (admin only)."""
-    if current_user.role != UserRole.ADMIN:
+    if not is_admin(current_user):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Admin access required",
@@ -395,7 +396,7 @@ async def upload_csv_sync(
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, Any]:
     """Upload a PEN America CSV file to import ban reports (admin only)."""
-    if current_user.role != UserRole.ADMIN:
+    if not is_admin(current_user):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Admin access required",
@@ -417,7 +418,7 @@ async def get_sync_status(
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, Any]:
     """Get status of the last PEN America sync (admin only)."""
-    if current_user.role != UserRole.ADMIN:
+    if not is_admin(current_user):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Admin access required",

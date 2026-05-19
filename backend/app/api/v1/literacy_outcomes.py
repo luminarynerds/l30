@@ -25,6 +25,9 @@ from app.models.literacy_learner import LiteracyLearner
 from app.schemas.literacy import (
     OutcomeRequest, OutcomeResponse, ImpactMetricsResponse
 )
+from .dependencies import require_staff
+from fastapi import Depends
+from ...models.user import User
 
 router = APIRouter(prefix="/literacy", tags=["literacy_outcomes"])
 
@@ -33,7 +36,8 @@ router = APIRouter(prefix="/literacy", tags=["literacy_outcomes"])
 async def record_outcome(
     learner_id: int,
     request: OutcomeRequest,
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
+    _guard: User = Depends(require_staff),
 ):
     """
     Record a learner achievement or outcome.
@@ -226,7 +230,8 @@ async def get_impact_metrics(
 @router.post("/cohorts")
 async def create_cohort(
     cohort_data: dict,
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
+    _guard: User = Depends(require_staff),
 ):
     """Create a new learner cohort for grouped analysis."""
     cohort = LiteracyCohort(
@@ -307,7 +312,8 @@ async def get_cohort_analysis(
 async def add_learner_to_cohort(
     cohort_id: int,
     learner_id: int = Query(...),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
+    _guard: User = Depends(require_staff),
 ):
     """Add a learner to a cohort."""
     cohort = await db.get(LiteracyCohort, cohort_id)

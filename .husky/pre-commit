@@ -46,6 +46,15 @@ if git diff --cached --name-only | grep -q "backend/app/"; then
 fi
 
 # =============================================================================
+# Route Guard Lint (warn-only initially; drain then flip to error)
+# =============================================================================
+if git diff --cached --name-only | grep -q "backend/app/api/"; then
+  echo ""
+  echo "🔒 Linting route guards (warn-only)..."
+  python backend/scripts/check_route_guards.py --warn || true
+fi
+
+# =============================================================================
 # Backend Enum Drift Check
 # =============================================================================
 echo ""

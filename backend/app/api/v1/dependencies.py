@@ -79,7 +79,7 @@ async def require_staff(
     - Reports and analytics
     - Fines management
     """
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR, UserRole.LEGAL]:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Staff or admin role required",
@@ -145,13 +145,44 @@ async def require_super_admin(
 
 
 # =============================================================================
+# Allow-list Role Factory (PR-3 guardrails primitive)
+# =============================================================================
+
+
+def require_role(*allowed: UserRole):
+    """
+    Allow-list role dependency factory.
+
+    Returns a FastAPI dependency that 403s unless current_user.role is in
+    the *allowed* set. Use this for ad-hoc role gates rather than writing
+    inline if current_user.role ... checks (which historically
+    omitted SUPER_ADMIN/DIRECTOR/LEGAL — see PR #689).
+
+    Example:
+        @router.post("/foo", dependencies=[Depends(require_role(UserRole.ADMIN, UserRole.SUPER_ADMIN))])
+    """
+    allowed_set = frozenset(allowed)
+
+    async def _checker(current_user: User = Depends(get_current_user)) -> User:
+        if current_user.role not in allowed_set:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Insufficient role",
+            )
+        return current_user
+
+    _checker.__name__ = f"require_role_{chr(95).join(r.value for r in allowed)}"
+    return _checker
+
+
+# =============================================================================
 # Helper Functions for In-Endpoint Authorization
 # =============================================================================
 
 
 def is_staff_or_admin(user: User) -> bool:
     """Check if user has STAFF, ADMIN, or SUPER_ADMIN role."""
-    return user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]
+    return user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR, UserRole.LEGAL]
 
 
 def is_admin(user: User) -> bool:
