@@ -505,12 +505,26 @@ async def get_catalog_item_by_barcode(
     if cached_result:
         return cached_result
 
+    # Two-pass lookup. CatalogItem.barcode is populated for equipment / kits
+    # (the cataloging form's "barcode" field). Per-copy physical barcodes for
+    # books and most regular items live on ItemCopy.barcode -- without the
+    # fallback, /barcode/{bc} 404s for nearly every shelf-scanned item even
+    # though everything else (visibility checks, response shape) is correct.
     result = await db.execute(
         select(CatalogItem)
         .options(selectinload(CatalogItem.images))
         .where(CatalogItem.barcode == barcode)
     )
     item = result.scalar_one_or_none()
+    if item is None:
+        result = await db.execute(
+            select(CatalogItem)
+            .options(selectinload(CatalogItem.images))
+            .join(ItemCopy, ItemCopy.catalog_item_id == CatalogItem.id)
+            .where(ItemCopy.barcode == barcode)
+            .limit(1)
+        )
+        item = result.scalar_one_or_none()
     if not item:
         raise HTTPException(status_code=404, detail="No item matches that barcode. Please check the number and try again.")
 
