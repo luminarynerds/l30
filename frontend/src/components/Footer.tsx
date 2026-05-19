@@ -44,6 +44,7 @@ export default function Footer() {
     { to: '/help', label: t('footer.helpCenter') },
     { to: '/careers', label: t('footer.careers') },
     ...(isFeatureEnabled('board_features_enabled') ? [{ to: '/board/meetings', label: t('footer.boardMeetings') }] : []),
+    { to: '/transparency', label: t('footer.transparency', 'Transparency') },
   ]
 
   const legalLinks = [

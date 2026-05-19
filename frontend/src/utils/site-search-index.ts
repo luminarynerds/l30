@@ -39,6 +39,7 @@ export const STATIC_SITE_SEARCH_INDEX: StaticSiteSearchEntry[] = [
   { id: 'help', title: 'Knowledge Base', snippet: 'Self-service help and support articles.', url: '/help', keywords: ['knowledge base', 'help', 'support', 'guides'] },
   { id: 'tech-support', title: 'Tech Support Hub', snippet: 'Digital and device help resources.', url: '/tech', keywords: ['tech support', 'devices', 'digital help'] },
   { id: 'about', title: 'About Us', snippet: 'Library mission, story, and impact.', url: '/about', keywords: ['about', 'mission', 'story'] },
+  { id: 'transparency', title: 'Transparency', snippet: 'Material costs, public records requests, board meetings, book challenges, AI use, and patron stats.', url: '/transparency', keywords: ['transparency', 'public records', 'records request', 'open records', 'material costs', 'board meetings', 'book challenges', 'banned books', 'ai', 'stats'] },
   { id: 'our-story', title: 'Our Story', snippet: 'Learn the story behind the library.', url: '/our-story', keywords: ['story', 'history', 'about'] },
   { id: 'careers', title: 'Careers', snippet: 'Open positions and hiring information.', url: '/careers', keywords: ['careers', 'jobs', 'hiring'] },
   { id: 'donate', title: 'Donate', snippet: 'Support the library with donations.', url: '/donate', keywords: ['donate', 'support', 'giving'] },
