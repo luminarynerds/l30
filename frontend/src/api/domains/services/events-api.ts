@@ -123,6 +123,7 @@ export interface RegistrationCreate {
   // Phase 2: photo-release consent. null = not asked (event has
   // photos_will_be_taken=false); true/false = patron's explicit answer.
   photo_release_granted?: boolean | null
+  turnstile_token?: string
 }
 
 export interface Registration {
