@@ -23,7 +23,8 @@ class BookClubListItem(BaseModel):
 
 class BookClubDetail(BookClubListItem):
     created_at: datetime | None = None
-    members: List["BookClubMemberInfo"] = []
+    # None = roster hidden (anonymous caller). [] = visible but empty.
+    members: Optional[List["BookClubMemberInfo"]] = None
     upcoming_meetings: List["BookClubMeetingInfo"] = []
 
 
