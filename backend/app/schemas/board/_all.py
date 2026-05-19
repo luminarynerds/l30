@@ -8,7 +8,7 @@ from datetime import datetime
 from typing import List, Optional
 
 from pydantic import BaseModel, Field
-from ._base import StrictInputSchema
+from .._base import StrictInputSchema
 
 # ============ Board Member Schemas ============
 
