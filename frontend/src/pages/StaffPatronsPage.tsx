@@ -314,7 +314,7 @@ export default function StaffPatronsPage(): React.ReactElement {
     if (!token || !selectedPatron) return
     try {
       const holds = await getPatronHolds(token, selectedPatron.id)
-      setSelectedPatron({ ...selectedPatron, holds })
+      setSelectedPatron(prev => prev ? { ...prev, holds } : prev)
     } catch {
       // Silently fail -- the stale data is still visible
     }
@@ -334,7 +334,7 @@ export default function StaffPatronsPage(): React.ReactElement {
     if (!token || !selectedPatron) return
     try {
       const checkouts = await getPatronCheckouts(token, selectedPatron.id)
-      setSelectedPatron({ ...selectedPatron, checkouts })
+      setSelectedPatron(prev => prev ? { ...prev, checkouts } : prev)
     } catch {
       // silent - the action toast already informed the user
     }

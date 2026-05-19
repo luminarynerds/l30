@@ -6,7 +6,7 @@
  * Hook for managing patron detail view
  */
 
-import { useState, useCallback } from "react"
+import { useState, useCallback, type Dispatch, type SetStateAction } from "react"
 import {
   getPatron,
   getPatronCheckouts,
@@ -30,7 +30,7 @@ interface UsePatronDetailReturn {
   isSaving: boolean
   isTogglingBlock: boolean
   isRefreshing: boolean
-  setSelectedPatron: (patron: PatronDetail | null) => void
+  setSelectedPatron: Dispatch<SetStateAction<PatronDetail | null>>
   setActiveTab: (tab: "profile" | "checkouts" | "holds" | "fines" | "history" | "communication") => void
   setIsEditing: (editing: boolean) => void
   setEditForm: (form: Partial<Patron>) => void
