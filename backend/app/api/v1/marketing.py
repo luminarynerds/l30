@@ -127,7 +127,7 @@ class NewsletterSubscriptionResponse(BaseModel):
 
 
 @router.post("/newsletter/subscribe", status_code=status.HTTP_201_CREATED)
-async def subscribe_to_newsletter(
+async def subscribe_to_newsletter(  # noqa: role-check -- public newsletter subscribe (double opt-in)
     request: Request,
     signup: NewsletterSignupRequest,
     db: AsyncSession = Depends(get_db),
@@ -237,7 +237,7 @@ async def subscribe_to_newsletter(
 
 
 @router.post("/newsletter/confirm")
-async def confirm_newsletter_subscription(
+async def confirm_newsletter_subscription(  # noqa: role-check -- public newsletter confirmation via email token
     confirm: NewsletterConfirmRequest,
     db: AsyncSession = Depends(get_db),
 ):
@@ -692,7 +692,7 @@ async def delete_arrival_alert(
 
 
 @router.post("/unsubscribe")
-async def process_unsubscribe(
+async def process_unsubscribe(  # noqa: role-check -- public CAN-SPAM unsubscribe via email token
     unsubscribe_req: UnsubscribeRequest,
     db: AsyncSession = Depends(get_db),
 ):
@@ -783,7 +783,7 @@ async def get_preferences_by_token(
 
 
 @router.put("/preferences")
-async def update_preferences_by_token(
+async def update_preferences_by_token(  # noqa: role-check -- token-gated email preference update
     prefs: PreferencesUpdateRequest,
     db: AsyncSession = Depends(get_db),
 ):

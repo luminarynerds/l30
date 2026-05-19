@@ -316,7 +316,7 @@ async def get_survey_via_token(
 @router.post(
     "/surveys/respond/{token}", response_model=SurveyResponseResult
 )
-async def submit_via_token(
+async def submit_via_token(  # noqa: role-check -- token-gated survey response
     token: str,
     submission: SurveyResponseSubmit,
     db: AsyncSession = Depends(get_db),

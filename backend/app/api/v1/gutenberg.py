@@ -94,7 +94,7 @@ async def search_books(
 
 
 @router.post("/search", response_model=GutenbergSearchResponse)
-async def search_books_post(
+async def search_books_post(  # noqa: role-check -- public Gutenberg search via POST
     search_query: GutenbergSearchQuery,
     current_user: User | None = Depends(get_current_user_optional),
     db: AsyncSession = Depends(get_db),

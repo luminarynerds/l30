@@ -69,7 +69,7 @@ async def _verify_api_key(
 
 @router.post("/validate", response_model=PatronValidateResponse)
 @limiter.limit("100/minute")
-async def validate_patron(
+async def validate_patron(  # noqa: role-check -- API-key gated for 3rd-party patron validation
     request: Request,
     body: PatronValidateRequest,
     db: AsyncSession = Depends(get_db),

@@ -4,7 +4,7 @@
 
 from fastapi import APIRouter, Depends, HTTPException
 from ...models.user import User
-from .dependencies import require_admin
+from .dependencies import require_admin, require_super_admin
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -120,7 +120,7 @@ class FirstAdminCreate(BaseModel):
     password: str
 
 
-@router.post("/branding/create-first-admin", tags=["branding"])
+@router.post("/branding/create-first-admin", tags=["branding"])  # noqa: role-check -- first-run admin bootstrap, self-gated (refuses if any admin exists)
 async def create_first_admin(data: FirstAdminCreate, db: AsyncSession = Depends(get_db)):
     from ...models.user import User, UserRole
     from ...core.security import hash_password
@@ -148,7 +148,10 @@ async def create_first_admin(data: FirstAdminCreate, db: AsyncSession = Depends(
 
 
 @router.post("/branding/complete-setup", tags=["branding"])
-async def complete_setup(db: AsyncSession = Depends(get_db)):
+async def complete_setup(
+    db: AsyncSession = Depends(get_db),
+    _current_user=Depends(require_super_admin),
+):
     from ...models.multi_branch import SystemSettings
 
     result = await db.execute(select(SystemSettings).order_by(SystemSettings.id.desc()).limit(1))

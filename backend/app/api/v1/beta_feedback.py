@@ -51,7 +51,7 @@ class FeedbackUpdate(BaseModel):
 
 # Public - submit feedback (auth optional)
 @router.post("/", response_model=FeedbackResponse, status_code=201)
-async def submit_feedback(
+async def submit_feedback(  # noqa: role-check -- public beta feedback submission, optional auth
     data: FeedbackCreate,
     db: AsyncSession = Depends(get_db),
     current_user: Optional[User] = Depends(get_optional_user),

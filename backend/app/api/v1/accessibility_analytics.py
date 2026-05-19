@@ -41,7 +41,7 @@ class AnalyticsSummary(BaseModel):
 
 
 @router.post("/event", status_code=204)
-async def record_event(event: AccessibilityEvent):
+async def record_event(event: AccessibilityEvent):  # noqa: role-check -- public a11y analytics ping, no PII
     try:
         with ANALYTICS_FILE.open("a") as f:
             f.write(json.dumps(event.model_dump()) + "\n")

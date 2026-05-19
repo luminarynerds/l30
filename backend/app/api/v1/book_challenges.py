@@ -108,7 +108,7 @@ async def get_public_stats(
     response_model=PublicReconsiderationResponse,
     status_code=status.HTTP_201_CREATED,
 )
-async def submit_reconsideration_request(
+async def submit_reconsideration_request(  # noqa: role-check -- public reconsideration request intake
     request_data: PublicReconsiderationRequest,
     db: AsyncSession = Depends(get_db),
 ):

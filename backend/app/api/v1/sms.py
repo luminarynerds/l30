@@ -479,7 +479,7 @@ def verify_twilio_signature(request: Request, body: bytes) -> bool:
 
 
 @router.post("/webhook/status")
-async def twilio_status_callback(
+async def twilio_status_callback(  # noqa: role-check -- Twilio webhook, signature-verified
     request: Request,
     MessageSid: str = Form(...),
     MessageStatus: str = Form(...),
@@ -528,7 +528,7 @@ async def twilio_status_callback(
 
 
 @router.post("/webhook/incoming")
-async def twilio_incoming_message(
+async def twilio_incoming_message(  # noqa: role-check -- Twilio webhook, signature-verified
     request: Request,
     MessageSid: str = Form(...),
     Body: str = Form(...),

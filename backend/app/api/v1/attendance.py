@@ -267,7 +267,7 @@ async def finalize_session(
 
 @router.post("/check-in/qr")
 @limiter.limit("120/minute")
-async def check_in_qr(
+async def check_in_qr(  # noqa: role-check -- public QR self-check-in, rate-limited
     request: Request,
     data: QRCodeCheckIn,
     db: AsyncSession = Depends(get_db),

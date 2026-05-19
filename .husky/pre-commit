@@ -51,7 +51,7 @@ fi
 if git diff --cached --name-only | grep -q "backend/app/api/"; then
   echo ""
   echo "🔒 Linting route guards (warn-only)..."
-  python backend/scripts/check_route_guards.py --warn || true
+  python backend/scripts/check_route_guards.py
 fi
 
 # =============================================================================

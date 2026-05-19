@@ -394,7 +394,7 @@ def _serialize_detail(ticket: SupportTicket) -> SupportTicketDetail:
     status_code=status.HTTP_201_CREATED,
 )
 @limiter.limit("5/hour")
-async def create_support_ticket(
+async def create_support_ticket(  # noqa: role-check -- public contact-page ticket creation, rate-limited
     request: Request,
     ticket_data: SupportTicketCreate,
     db: AsyncSession = Depends(get_db),
