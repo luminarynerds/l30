@@ -40,6 +40,7 @@ class CirculationReversalStrategy:
         self,
         checkout_id: int,
         performer: User,
+        reason: str = "User error - accidental checkout",
     ) -> ReversalResult:
         """
         Undo an accidental checkout within 5 minutes.
@@ -117,7 +118,7 @@ class CirculationReversalStrategy:
                 "old_item_status": old_item_status,
                 "new_item_status": ItemStatus.available,
                 "time_since_checkout_minutes": time_since_checkout.total_seconds() / 60,
-                "reason": "User error - accidental checkout",
+                "reason": reason,
             },
             ip_address=None,
             user_agent=None,
@@ -143,6 +144,7 @@ class CirculationReversalStrategy:
         self,
         checkout_id: int,
         performer: User,
+        reason: str = "User error - mistaken return",
     ) -> ReversalResult:
         """
         Reverse a mistaken return, restoring checkout to active status.
@@ -216,7 +218,7 @@ class CirculationReversalStrategy:
                 "old_item_status": old_item_status,
                 "new_item_status": ItemStatus.checked_out,
                 "old_returned_at": old_returned_at.isoformat() if old_returned_at else None,
-                "reason": "User error - mistaken return",
+                "reason": reason,
             },
             ip_address=None,
             user_agent=None,

@@ -38,6 +38,7 @@ class FineReversalStrategy:
         self,
         fine_id: int,
         performer: User,
+        reason: str = "Staff correction - waiver undone",
     ) -> ReversalResult:
         """
         Undo a fine waiver, restoring the fine to unpaid status.
@@ -89,7 +90,7 @@ class FineReversalStrategy:
                 "new_status": FineStatus.unpaid,
                 "old_waived_at": old_waived_at.isoformat() if old_waived_at else None,
                 "old_waived_by_id": old_waived_by_id,
-                "reason": "Staff correction - waiver undone",
+                "reason": reason,
             },
             ip_address=None,
             user_agent=None,
