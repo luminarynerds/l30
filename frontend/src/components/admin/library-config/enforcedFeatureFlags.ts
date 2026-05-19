@@ -61,4 +61,4 @@ export const ENFORCED_FLAGS: readonly string[] = [
   'tech_services_enabled',
   'training_modules_enabled',
   'volunteers_enabled',
-] as const
+]
