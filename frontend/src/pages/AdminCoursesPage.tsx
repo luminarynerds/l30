@@ -26,14 +26,17 @@ import {
   ArrowUpDown,
   Copy,
   Upload,
+  Clock,
 } from 'lucide-react';
 import {
   getAllCoursesAdmin,
   deleteCourse,
-  togglePublish,
   cloneCourse,
+  getCourseReviewQueue,
   type CourseListItemAdmin,
+  type CourseLifecycleStage,
 } from '@/api/domains/learning/courses-api';
+import { LifecycleStageBadge } from '../components/admin/LifecycleStageBadge';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { AdminShell } from '../components/shells';
 import { useTranslation } from '@/i18n';
@@ -41,8 +44,15 @@ import { useAuth } from '../contexts/AuthContext';
 import { useDebounce } from '../hooks/useDebounce';
 
 type AccessTab = 'all' | 'patron' | 'staff' | 'admin';
-type StatusFilter = 'all' | 'published' | 'draft';
 type DifficultyFilter = 'any' | 'beginner' | 'intermediate' | 'advanced';
+
+const ALL_STAGES: CourseLifecycleStage[] = [
+  'draft',
+  'in_review',
+  'published',
+  'needs_revision',
+  'archived',
+];
 type SortKey =
   | 'updated_desc'
   | 'created_desc'
@@ -65,9 +75,28 @@ function parseAccessTab(raw: string | null, fallback: AccessTab): AccessTab {
   return fallback;
 }
 
-function parseStatus(raw: string | null): StatusFilter {
-  if (raw === 'published' || raw === 'draft') return raw;
-  return 'all';
+// Stage filter is a set (multi-select chips). Default = all stages.
+// Old `?status=published|draft` links map forward to the new `?stage=`
+// param so existing bookmarks / deep links keep working.
+function isStage(v: string): v is CourseLifecycleStage {
+  return (ALL_STAGES as string[]).includes(v);
+}
+
+function parseStageSet(
+  stageRaw: string | null,
+  statusRaw: string | null,
+): Set<CourseLifecycleStage> {
+  if (stageRaw) {
+    const picked = stageRaw
+      .split(',')
+      .map((s) => s.trim())
+      .filter(isStage) as CourseLifecycleStage[];
+    if (picked.length > 0) return new Set(picked);
+  }
+  // Backward-compat shim for legacy ?status= links.
+  if (statusRaw === 'published') return new Set<CourseLifecycleStage>(['published']);
+  if (statusRaw === 'draft') return new Set<CourseLifecycleStage>(['draft']);
+  return new Set(ALL_STAGES);
 }
 
 function parseDifficulty(raw: string | null): DifficultyFilter {
@@ -87,69 +116,6 @@ function parseSort(raw: string | null): SortKey {
     return raw;
   }
   return 'updated_desc';
-}
-
-// Status badge promoted to a button when an onToggle handler is provided.
-// aria-pressed reflects the published state so screen readers announce the
-// toggle, not a generic button. Tap target is 44x44 via the outer button;
-// the visual pill keeps its compact pill shape inside.
-function StatusBadge({
-  isPublished,
-  t,
-  onToggle,
-  disabled,
-  title,
-}: {
-  isPublished: boolean;
-  t: (key: string, paramsOrFallback?: Record<string, unknown> | string) => string;
-  onToggle?: () => void;
-  disabled?: boolean;
-  title?: string;
-}) {
-  const pill = (
-    <span
-      className={`
-        inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium
-        ${
-          isPublished
-            ? 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400'
-            : 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400'
-        }
-      `}
-    >
-      <span
-        aria-hidden="true"
-        className={`
-          inline-block w-2 h-2 rounded-full
-          ${
-            isPublished
-              ? 'bg-status-success-600 dark:bg-status-success-400'
-              : 'border-2 border-status-warning-600 dark:border-status-warning-400'
-          }
-        `}
-      />
-      {isPublished ? t('admin.adminCourses.statusPublished') : t('admin.adminCourses.statusDraft')}
-    </span>
-  );
-  if (!onToggle) return pill;
-  return (
-    <button
-      type="button"
-      onClick={onToggle}
-      disabled={disabled}
-      aria-pressed={isPublished}
-      aria-label={t('aria.adminCourses.togglePublish', { title: title ?? '' })}
-      className="
-        inline-flex items-center justify-center min-h-[44px] rounded-lg
-        focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2
-        dark:focus:ring-offset-earth-800
-        disabled:opacity-50 disabled:cursor-not-allowed
-        motion-safe:transition-opacity
-      "
-    >
-      {pill}
-    </button>
-  );
 }
 
 // Access level badge: outline/text-with-icon (demoted from solid fill)
@@ -262,13 +228,11 @@ export default function AdminCoursesPage() {
     { id: number; title: string; enrollmentCount: number } | null
   >(null);
   const [deleting, setDeleting] = useState(false);
-  // Per-row in-flight publish toggle; disables the badge button during the PATCH.
-  const [togglingIds, setTogglingIds] = useState<Set<number>>(new Set());
-  // Pending undo timers, keyed by course id so a second toggle on the same row
-  // (or unmount) cancels the previous timer cleanly.
-  const undoTimersRef = useRef<Map<number, ReturnType<typeof setTimeout>>>(new Map());
   // Duplicate-modal state
   const [duplicateTarget, setDuplicateTarget] = useState<{ id: number; title: string } | null>(null);
+  // Annual-review-due aggregate count (header chip). Fetched once on mount;
+  // the chip is hidden when zero.
+  const [reviewDueCount, setReviewDueCount] = useState(0);
 
   // Fetch courses on mount
   const fetchCourses = useCallback(async () => {
@@ -288,6 +252,29 @@ export default function AdminCoursesPage() {
     fetchCourses();
   }, [fetchCourses]);
 
+  // Review-queue header aggregate: single GET on mount, no poll loop.
+  // Failure is non-fatal — the chip just stays hidden (count 0).
+  useEffect(() => {
+    let cancelled = false;
+    getCourseReviewQueue()
+      .then((res) => {
+        if (!cancelled) setReviewDueCount(res.due_count);
+      })
+      .catch((err: unknown) => {
+        Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Splice the refreshed admin row in place after a stage transition. The
+  // /transition response is a full CourseListItemAdmin so we can replace
+  // the row wholesale (unlike the legacy publish toggle).
+  const handleTransitioned = useCallback((updated: CourseListItemAdmin) => {
+    setCourses((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
+  }, []);
+
   // Handle course deletion (optimistic: drop from local list on success)
   const handleDelete = async (id: number) => {
     setDeleting(true);
@@ -305,122 +292,6 @@ export default function AdminCoursesPage() {
     }
   };
 
-  // Cancel any pending undo timers when the page unmounts so we don't run a
-  // reverse PATCH against state that no longer exists.
-  useEffect(() => {
-    const timers = undoTimersRef.current;
-    return () => {
-      timers.forEach((t) => clearTimeout(t));
-      timers.clear();
-    };
-  }, []);
-
-  // Inline publish-toggle: optimistic flip + 5s undo window, reverting on
-  // error or explicit Undo click. The PATCH response is CourseListItem (not
-  // Admin) so we ONLY merge `is_published` + `updated_at` to preserve the
-  // row's enrollment aggregates.
-  const handleTogglePublish = useCallback(
-    async (course: CourseListItemAdmin) => {
-      const nextValue = !course.is_published;
-      const courseId = course.id;
-      // Cancel any in-flight undo for this row -- new action wins.
-      const existing = undoTimersRef.current.get(courseId);
-      if (existing) {
-        clearTimeout(existing);
-        undoTimersRef.current.delete(courseId);
-      }
-      setTogglingIds((prev) => {
-        const next = new Set(prev);
-        next.add(courseId);
-        return next;
-      });
-      // Optimistic flip
-      setCourses((prev) =>
-        prev.map((c) => (c.id === courseId ? { ...c, is_published: nextValue } : c)),
-      );
-      try {
-        const updated = await togglePublish(courseId, nextValue);
-        // Merge only the fields the server canonicalizes; aggregates stay put.
-        setCourses((prev) =>
-          prev.map((c) =>
-            c.id === courseId
-              ? { ...c, is_published: updated.is_published, updated_at: updated.updated_at }
-              : c,
-          ),
-        );
-        const successKey = nextValue
-          ? 'toast.adminCourses.coursePublished'
-          : 'toast.adminCourses.courseUnpublished';
-        const undoLabel = t('toast.adminCourses.undo');
-        const toastId = toast.success(
-          (toastObj) => (
-            <span className="flex items-center gap-3">
-              <span>{t(successKey)}</span>
-              <button
-                type="button"
-                onClick={() => {
-                  toast.dismiss(toastObj.id);
-                  const timer = undoTimersRef.current.get(courseId);
-                  if (timer) {
-                    clearTimeout(timer);
-                    undoTimersRef.current.delete(courseId);
-                  }
-                  // Reverse PATCH: fire and forget; revert local state immediately.
-                  setCourses((prev) =>
-                    prev.map((c) =>
-                      c.id === courseId ? { ...c, is_published: !nextValue } : c,
-                    ),
-                  );
-                  togglePublish(courseId, !nextValue).catch((err: unknown) => {
-                    Sentry.captureException(
-                      err instanceof Error ? err : new Error(String(err)),
-                    );
-                    toast.error(t('toast.adminCourses.togglePublishFailed'));
-                  });
-                }}
-                className="underline font-medium hover:no-underline focus:outline-none focus:ring-2 focus:ring-lsc-rose rounded"
-              >
-                {undoLabel}
-              </button>
-            </span>
-          ),
-          { duration: 5000 },
-        );
-        // After the 5s window, drop the timer entry (toast auto-dismisses).
-        const timer = setTimeout(() => {
-          undoTimersRef.current.delete(courseId);
-        }, 5000);
-        undoTimersRef.current.set(courseId, timer);
-        // toastId is unused beyond ref'ing in onClick above; suppress lint.
-        void toastId;
-      } catch (err: unknown) {
-        // Revert optimistic flip
-        setCourses((prev) =>
-          prev.map((c) =>
-            c.id === courseId ? { ...c, is_published: !nextValue } : c,
-          ),
-        );
-        // Empty-course gate: backend returns 400 only on publish-direction.
-        // We can't read the status code from the thrown Error in authFetch,
-        // so we detect the canonical detail string and fall back generically.
-        const msg = err instanceof Error ? err.message : String(err);
-        if (nextValue && msg.toLowerCase().startsWith('cannot publish an empty course')) {
-          toast.error(t('toast.adminCourses.courseCannotPublishEmpty'));
-        } else {
-          Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
-          toast.error(t('toast.adminCourses.togglePublishFailed'));
-        }
-      } finally {
-        setTogglingIds((prev) => {
-          const next = new Set(prev);
-          next.delete(courseId);
-          return next;
-        });
-      }
-    },
-    [t],
-  );
-
   // Handle clone submit: append the new draft to local state, default the
   // enrollment aggregates to zero (the row is brand new, no enrollments yet).
   const handleDuplicate = useCallback(
@@ -436,6 +307,12 @@ export default function AdminCoursesPage() {
           completion_count: 0,
           in_progress_count: 0,
           last_activity_at: null,
+          // A freshly-cloned course is always a draft with no review history.
+          lifecycle_stage: 'draft',
+          last_reviewed_at: null,
+          review_due_at: null,
+          last_reviewed_by: null,
+          is_review_due: false,
         };
         setCourses((prev) => [adminRow, ...prev]);
         toast.success(
@@ -476,7 +353,12 @@ export default function AdminCoursesPage() {
   // Decoded URL state
   const defaultTab = defaultTabForRole(user?.role);
   const accessTab = parseAccessTab(searchParams.get('access'), defaultTab);
-  const statusFilter = parseStatus(searchParams.get('status'));
+  const stageSet = useMemo(
+    () => parseStageSet(searchParams.get('stage'), searchParams.get('status')),
+    [searchParams],
+  );
+  const allStagesSelected = stageSet.size === ALL_STAGES.length;
+  const reviewDueOnly = searchParams.get('review_due') === 'true';
   const difficultyFilter = parseDifficulty(searchParams.get('difficulty'));
   const hasContentOnly = searchParams.get('has_content') === 'true';
   const sortKey = parseSort(searchParams.get('sort'));
@@ -529,8 +411,8 @@ export default function AdminCoursesPage() {
     const q = debouncedSearch.trim().toLowerCase();
     let out = courses.filter((c) => {
       if (accessTab !== 'all' && c.access_level !== accessTab) return false;
-      if (statusFilter === 'published' && !c.is_published) return false;
-      if (statusFilter === 'draft' && c.is_published) return false;
+      if (!allStagesSelected && !stageSet.has(c.lifecycle_stage)) return false;
+      if (reviewDueOnly && !c.is_review_due) return false;
       if (difficultyFilter !== 'any' && c.difficulty !== difficultyFilter) return false;
       if (hasContentOnly && (c.lesson_count ?? 0) === 0) return false;
       if (q) {
@@ -562,15 +444,47 @@ export default function AdminCoursesPage() {
     });
 
     return out;
-  }, [courses, accessTab, statusFilter, difficultyFilter, hasContentOnly, debouncedSearch, sortKey]);
+  }, [courses, accessTab, allStagesSelected, stageSet, reviewDueOnly, difficultyFilter, hasContentOnly, debouncedSearch, sortKey]);
 
   const hasAnyFilter =
     accessTab !== defaultTab ||
-    statusFilter !== 'all' ||
+    !allStagesSelected ||
+    reviewDueOnly ||
     difficultyFilter !== 'any' ||
     hasContentOnly ||
     debouncedSearch.trim() !== '' ||
     sortKey !== 'updated_desc';
+
+  // Toggle one stage chip. Writes the canonical comma list to ?stage=,
+  // clears the param entirely when all five are selected (default view),
+  // and drops the legacy ?status= alias so the two never conflict.
+  const toggleStage = useCallback(
+    (s: CourseLifecycleStage) => {
+      const next = new Set(stageSet);
+      if (next.has(s)) next.delete(s);
+      else next.add(s);
+      // Never allow an empty set (would hide everything) — re-select all.
+      const effective = next.size === 0 ? new Set(ALL_STAGES) : next;
+      const params = new URLSearchParams(searchParams);
+      params.delete('status');
+      if (effective.size === ALL_STAGES.length) {
+        params.delete('stage');
+      } else {
+        params.set(
+          'stage',
+          ALL_STAGES.filter((x) => effective.has(x)).join(','),
+        );
+      }
+      setSearchParams(params, { replace: true });
+    },
+    [stageSet, searchParams, setSearchParams],
+  );
+
+  const clearReviewDue = useCallback(() => {
+    const params = new URLSearchParams(searchParams);
+    params.delete('review_due');
+    setSearchParams(params, { replace: true });
+  }, [searchParams, setSearchParams]);
 
   // Sortable column header helpers: clicking cycles to that sort key, aria-sort
   // reflects current state. Only one column is "sorted" at a time.
@@ -619,6 +533,27 @@ export default function AdminCoursesPage() {
       icon={<GraduationCap className="w-8 h-8" aria-hidden="true" />}
       actions={
         <>
+          {reviewDueCount > 0 && (
+            <Link
+              to="?review_due=true"
+              className="
+                inline-flex items-center gap-2 px-4 py-3 rounded-lg font-medium
+                bg-status-warning-100 text-status-warning-800
+                dark:bg-status-warning-900/30 dark:text-status-warning-300
+                hover:bg-status-warning-200 dark:hover:bg-status-warning-900/50
+                motion-safe:transition-colors
+                focus:outline-none focus:ring-2 focus:ring-status-warning-500 focus:ring-offset-2
+                dark:focus:ring-offset-earth-800
+                min-h-[44px]
+              "
+              aria-label={t('aria.adminCourses.reviewDueChip', {
+                count: reviewDueCount,
+              })}
+            >
+              <Clock className="w-4 h-4" aria-hidden="true" />
+              {t('admin.adminCourses.reviewDueChip', { count: reviewDueCount })}
+            </Link>
+          )}
           <Link
             to="/staff/admin/courses/import"
             className="
@@ -792,16 +727,41 @@ export default function AdminCoursesPage() {
               />
             </label>
 
-            <FilterChip
-              label={t('admin.adminCourses.filterStatusLabel')}
-              value={statusFilter}
-              options={[
-                { value: 'all', label: t('admin.adminCourses.filterStatusAll') },
-                { value: 'published', label: t('admin.adminCourses.statusPublished') },
-                { value: 'draft', label: t('admin.adminCourses.statusDraft') },
-              ]}
-              onChange={(v) => updateParam('status', v === 'all' ? null : v)}
-            />
+            <fieldset className="inline-flex items-center gap-1.5 flex-wrap">
+              <legend className="sr-only">
+                {t('admin.adminCourses.filterStageLegend')}
+              </legend>
+              <span
+                className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70"
+                aria-hidden="true"
+              >
+                {t('admin.adminCourses.filterStageLabel')}
+              </span>
+              {ALL_STAGES.map((s) => {
+                const active = stageSet.has(s);
+                return (
+                  <button
+                    key={s}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => toggleStage(s)}
+                    className={`
+                      px-3 py-1.5 rounded-full text-xs font-medium
+                      motion-safe:transition-colors
+                      focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-1
+                      dark:focus:ring-offset-earth-800
+                      ${
+                        active
+                          ? 'bg-lsc-rose text-white'
+                          : 'border border-lsc-border dark:border-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream/50 dark:hover:bg-earth-700'
+                      }
+                    `}
+                  >
+                    {t(`admin.adminCourses.stage_${s}`)}
+                  </button>
+                );
+              })}
+            </fieldset>
 
             <FilterChip
               label={t('admin.adminCourses.filterDifficultyLabel')}
@@ -865,6 +825,38 @@ export default function AdminCoursesPage() {
               </button>
             )}
           </div>
+
+          {reviewDueOnly && (
+            <div
+              className="
+                flex items-center justify-between gap-3 flex-wrap
+                bg-status-warning-50 dark:bg-status-warning-900/20
+                border border-status-warning-200 dark:border-status-warning-800
+                rounded-xl px-4 py-2.5
+              "
+            >
+              <span className="inline-flex items-center gap-2 text-sm text-status-warning-800 dark:text-status-warning-300">
+                <Clock className="w-4 h-4" aria-hidden="true" />
+                {t('admin.adminCourses.reviewDueBreadcrumb', {
+                  count: filtered.length,
+                })}
+              </span>
+              <button
+                type="button"
+                onClick={clearReviewDue}
+                className="
+                  inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-medium
+                  text-status-warning-800 dark:text-status-warning-300
+                  hover:bg-status-warning-100 dark:hover:bg-status-warning-900/40
+                  motion-safe:transition-colors
+                  focus:outline-none focus:ring-2 focus:ring-status-warning-500
+                "
+              >
+                <X className="w-4 h-4" aria-hidden="true" />
+                {t('admin.adminCourses.reviewDueClear')}
+              </button>
+            </div>
+          )}
 
           {filtered.length === 0 ? (
             <div
@@ -1045,14 +1037,12 @@ export default function AdminCoursesPage() {
                           </div>
                         </td>
 
-                        {/* Status */}
+                        {/* Stage */}
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <StatusBadge
-                            isPublished={course.is_published}
+                          <LifecycleStageBadge
+                            course={course}
                             t={t}
-                            title={course.title}
-                            disabled={togglingIds.has(course.id)}
-                            onToggle={() => handleTogglePublish(course)}
+                            onTransitioned={handleTransitioned}
                           />
                         </td>
 
@@ -1186,12 +1176,10 @@ export default function AdminCoursesPage() {
 
                     {/* Row 2: three badges */}
                     <div className="flex flex-wrap items-center gap-2">
-                      <StatusBadge
-                        isPublished={course.is_published}
+                      <LifecycleStageBadge
+                        course={course}
                         t={t}
-                        title={course.title}
-                        disabled={togglingIds.has(course.id)}
-                        onToggle={() => handleTogglePublish(course)}
+                        onTransitioned={handleTransitioned}
                       />
                       <DifficultyBadge
                         {...(course.difficulty ? { difficulty: course.difficulty } : {})}

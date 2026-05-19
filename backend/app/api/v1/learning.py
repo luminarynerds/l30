@@ -41,6 +41,7 @@ from ...schemas.learning import (
     CourseBrief,
     CourseCloneRequest,
     CourseCreate, CourseListItem, CourseListItemAdmin, CoursePublishToggleRequest, CourseResponse,
+    CourseStageTransitionHistoryItem,
     CourseStageTransitionRequest, CourseUpdate, LastReviewedBy, ReviewQueueResponse,
     CourseWithModules, EnrolledCourse, EnrollmentResponse,
     ExternalResourceResponse, ExternalResourceCreate, ExternalResourceUpdate,
@@ -896,6 +897,54 @@ async def transition_course_lifecycle_stage(
             status_code=status.HTTP_404_NOT_FOUND, detail="Course not found"
         )
     return _row_to_admin_item(row, now=now)
+
+
+@router.get(
+    "/admin/courses/{course_id}/transitions",
+    response_model=List[CourseStageTransitionHistoryItem],
+)
+async def list_course_stage_transitions(
+    course_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_admin),
+):
+    """Stage-transition audit log for one course, newest first.
+
+    Powers the "Stage history" panel on the course-edit page (PR-C3).
+    Single query, no pagination — the transition log per course is
+    small (one row per stage change). ``actor`` is selectinload'd to
+    dodge the async-property landmine when serializing the nested
+    LastReviewedBy on the relationship.
+    """
+    course = await get_or_404(db, Course, course_id, "Course not found")
+    if course.deleted_at is not None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Course not found"
+        )
+
+    result = await db.execute(
+        select(CourseStageTransition)
+        .where(CourseStageTransition.course_id == course_id)
+        .options(selectinload(CourseStageTransition.actor))
+        .order_by(CourseStageTransition.created_at.desc(), CourseStageTransition.id.desc())
+    )
+    rows = result.scalars().all()
+
+    return [
+        CourseStageTransitionHistoryItem(
+            id=row.id,
+            from_stage=row.from_stage,
+            to_stage=row.to_stage,
+            actor=(
+                LastReviewedBy(id=row.actor.id, display_name=row.actor.full_name)
+                if row.actor is not None
+                else None
+            ),
+            note=row.note,
+            created_at=row.created_at,
+        )
+        for row in rows
+    ]
 
 
 @router.patch(
