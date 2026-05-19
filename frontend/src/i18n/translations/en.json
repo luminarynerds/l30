@@ -12378,7 +12378,19 @@
       "typeAMessage": "Type a message..."
     },
     "bookClubs": {
-      "searchBookClubs": "Search book clubs..."
+      "searchBookClubs": "Search book clubs...",
+      "history": {
+        "tab": "History",
+        "searchPlaceholder": "Search past discussions",
+        "dateFrom": "From",
+        "dateTo": "To",
+        "includeArchived": "Include archived meetings",
+        "empty": "No discussions match your search.",
+        "archive": "Archive meeting",
+        "unarchive": "Unarchive meeting",
+        "archivedBadge": "Archived",
+        "snippetMore": "and {{count}} more matches"
+      }
     },
     "bookDetailsForm": {
       "httpswwwamazoncomdp": "https://www.amazon.com/dp/..."

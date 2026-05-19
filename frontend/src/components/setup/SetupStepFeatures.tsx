@@ -58,6 +58,7 @@ const FEATURE_GROUPS: FeatureGroup[] = [
       { key: 'reading_programs_booklist_enabled', label: 'Reading Programs: Booklist' },
       { key: 'reading_programs_paper_log_enabled', label: 'Reading Programs: Paper Log' },
       { key: 'book_clubs_enabled', label: 'Book Clubs' },
+      { key: 'book_club_history_enabled', label: 'Book Club Discussion Archive' },
       { key: 'storytime_enabled', label: 'Storytime' },
       { key: 'learning_platform_enabled', label: 'Learning Platform' },
       { key: 'for_teachers_enabled', label: 'For Teachers Portal' },
