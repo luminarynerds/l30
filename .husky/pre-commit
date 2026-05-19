@@ -249,6 +249,20 @@ else
 fi
 
 # =============================================================================
+# Frontend Orphan Delta (knip, warn-only)
+# =============================================================================
+STAGED_FE_ANY=$(git diff --cached --name-only --diff-filter=ACM | grep -E '^frontend/' || true)
+if [ -n "$STAGED_FE_ANY" ]; then
+  if [ -x "frontend/node_modules/.bin/knip" ] && [ -f "frontend/.knip-baseline.json" ]; then
+    echo ""
+    echo "🧹 Checking for NEW unused exports/files (knip delta, warn-only)..."
+    ( cd frontend && node scripts/knip-delta.mjs --warn ) || true
+  else
+    echo "⏭️  Skipping knip delta (knip or baseline missing)"
+  fi
+fi
+
+# =============================================================================
 # Summary
 # =============================================================================
 echo ""
