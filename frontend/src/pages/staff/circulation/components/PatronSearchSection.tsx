@@ -9,12 +9,13 @@ import AddPatronModal from "@/components/staff/AddPatronModal"
 import type { Patron } from "../types"
 
 function StatusBadge({ patron }: { patron: Patron }): React.ReactElement | null {
+  const { t } = useTranslation()
   const status = patron.patron_status ?? (patron.is_active ? "active" : "blocked")
   const config: Record<string, { label: string; className: string }> = {
-    active: { label: "Active", className: "bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400" },
-    blocked: { label: "Blocked", className: "bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400" },
-    suspended: { label: "Suspended", className: "bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400" },
-    deceased: { label: "Deceased", className: "bg-earth-100 text-earth-600 dark:bg-earth-800 dark:text-earth-400" },
+    active: { label: t("patronStatus.active"), className: "bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400" },
+    blocked: { label: t("patronStatus.blocked"), className: "bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400" },
+    suspended: { label: t("patronStatus.suspended"), className: "bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400" },
+    deceased: { label: t("patronStatus.deceased"), className: "bg-earth-100 text-earth-600 dark:bg-earth-800 dark:text-earth-400" },
   }
   const c = config[status]
   if (!c) return null
