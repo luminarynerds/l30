@@ -210,10 +210,18 @@ class UnifiedSearchService:
             if sources is None:
                 sources = [ContentSource.LOCAL, ContentSource.INDIE]
 
-            lexile_active = min_lexile is not None or max_lexile is not None
-            if lexile_active:
-                # MetisLib/indie carries no lexile data; it cannot honour the
-                # filter, so drop the source entirely (drop-source rule).
+            # Indie/MetisLib cannot honor two filters and is dropped entirely
+            # when either is active (drop-source rule):
+            #  - lexile: MetisLib carries no lexile data at all
+            #  - language: MetisLib uses ISO 639-1 codes (e.g. "en"); the API
+            #    contract + local BIBFRAME use ISO 639-2/B (e.g. "eng"), so
+            #    indie cannot satisfy the documented language filter.
+            indie_cannot_filter = (
+                min_lexile is not None
+                or max_lexile is not None
+                or language
+            )
+            if indie_cannot_filter:
                 sources = [s for s in sources if s != ContentSource.INDIE]
 
             add_span_attributes(**{"search.sources": [s.value for s in sources]})
@@ -437,10 +445,6 @@ class UnifiedSearchService:
                 results = [r for r in results
                            if r.publication_year is not None
                            and r.publication_year <= year_max]
-            if language:
-                wanted = {c.strip().lower() for c in language if c and c.strip()}
-                results = [r for r in results
-                           if (r.language or "").lower() in wanted]
             return results
         except Exception:
             logger.exception("Indie ebook search failed for query: %s", query)

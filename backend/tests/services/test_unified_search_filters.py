@@ -133,35 +133,20 @@ async def test_indie_post_filtered_by_year(db_session, monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_indie_post_filtered_by_language(db_session, monkeypatch):
-    """Indie items whose language is not in the requested set are dropped.
+async def test_language_filter_drops_indie_source(db_session, monkeypatch):
+    """Language filter active -> indie dropped (MetisLib ISO 639-1 cannot
+    satisfy the API's ISO 639-2/B contract; drop-source rule)."""
+    called = {"indie": False}
 
-    Items default to 'en' (MetisLib convention).  Items with a language not
-    in the requested set must be excluded; items matching must be kept.
-    """
-    raw_items = [
-        {"id": "10", "title": "English Book",  "language": "en"},
-        {"id": "11", "title": "Spanish Book",  "language": "es"},
-        {"id": "12", "title": "Default Lang"},
-    ]
-
-    class _FakeClient:
-        async def search_catalog(self, **kw):
-            return {"items": raw_items}
-
-    monkeypatch.setattr(
-        "app.services.metislib_client.get_metislib_client",
-        lambda: _FakeClient(),
-    )
-    async def _no_local(self, query, formats, limit, **kw):
+    async def _fake_indie(self, query, formats, limit, **kw):
+        called["indie"] = True
         return []
 
     monkeypatch.setattr(
-        "app.services.unified_search_service.UnifiedSearchService._search_local_catalog",
-        _no_local,
+        "app.services.unified_search_service.UnifiedSearchService._search_indie_ebooks",
+        _fake_indie,
     )
-
     svc = get_unified_search_service(db_session)
-    resp = await svc.search(query="*", language=["en"])
-    indie_titles = sorted(r.title for r in resp.results if r.source.value == "indie")
-    assert indie_titles == ["Default Lang", "English Book"]
+    resp = await svc.search(query="*", language=["eng"])
+    assert called["indie"] is False
+    assert "indie" not in resp.sources_searched
