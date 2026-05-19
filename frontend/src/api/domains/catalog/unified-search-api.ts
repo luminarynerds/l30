@@ -239,16 +239,12 @@ export async function unifiedSearch(
     urlParams.set('max_lexile', String(params.max_lexile))
   }
 
-  const lexileRequested = params.min_lexile != null || params.max_lexile != null
-  const languageRequested = params.language != null && params.language.length > 0
-
   try {
-    if (lexileRequested) throw new Error("force catalog fallback for lexile")
-    if (languageRequested) throw new Error("force catalog fallback for language")
-    const unified = await fetchApi<UnifiedSearchResponse>(`/search/unified?${urlParams}`)
-    // If unified search returns results, use them; otherwise fall back to catalog
-    if (unified.total_results > 0) return unified
-    // Fall through to catalog fallback when unified returns empty
+    // /search/unified now honors year/lexile/language. A successful call is
+    // authoritative, including a zero-result response (drop-source can
+    // legitimately empty a source). /catalog/search remains only as an
+    // outage resilience net in the catch below.
+    return await fetchApi<UnifiedSearchResponse>(`/search/unified?${urlParams}`)
   } catch {
     // Unified search endpoint unavailable — fall back to catalog
   }
