@@ -108,6 +108,11 @@ class OrganizationFeatures(Base, TimestampMixin):
     # bakes in. Toggled via the staff feature-flags admin page.
     book_club_history_enabled = Column(Boolean, nullable=False, default=False)
 
+    # FIFO waitlist + capacity signals on book clubs. Default OFF:
+    # opt-in per library while the feature bakes in. Toggled via the
+    # staff feature-flags admin page.
+    book_club_waitlist_enabled = Column(Boolean, nullable=False, default=False)
+
     # Array Configurations (stored as JSONB arrays)
     enabled_focus_modes = Column(JSONB, nullable=False, default=list)
     enabled_themes = Column(JSONB, nullable=False, default=list)

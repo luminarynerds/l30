@@ -9,7 +9,7 @@ from enum import Enum
 
 from sqlalchemy import Column, DateTime, Index
 from sqlalchemy import Enum as SQLEnum
-from sqlalchemy import ForeignKey, Integer, String, Text, Boolean
+from sqlalchemy import ForeignKey, Integer, String, Text, Boolean, UniqueConstraint
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
@@ -73,6 +73,11 @@ class BookClub(Base):
     members = relationship("BookClubMember", back_populates="book_club", cascade="all, delete-orphan")
     meetings = relationship("BookClubMeeting", back_populates="book_club", cascade="all, delete-orphan")
     kits = relationship("BookClubKit", back_populates="book_club", cascade="all, delete-orphan")
+    waitlist_entries = relationship(
+        "BookClubWaitlistEntry",
+        back_populates="book_club",
+        cascade="all, delete-orphan",
+    )
 
     __table_args__ = (
         Index("ix_book_clubs_created_by", "created_by_id"),
@@ -519,4 +524,50 @@ class BookClubMemberImport(Base):
     __table_args__ = (
         Index("ix_book_club_member_imports_club", "book_club_id"),
         Index("ix_book_club_member_imports_at", "imported_at"),
+    )
+
+
+class BookClubWaitlistEntry(Base):
+    """FIFO waitlist entry for a capacity-limited book club.
+
+    Position is never stored; it is computed at query time from
+    ``created_at`` ordering. A patron may hold at most one waitlist
+    entry per club (``uq_waitlist_club_user``). ``user`` is
+    ``lazy="raise"`` so any serialization path that needs it MUST
+    ``selectinload(BookClubWaitlistEntry.user)`` — accessing it lazily
+    raises rather than silently emitting IO under async.
+    """
+
+    __tablename__ = "book_club_waitlist_entries"
+
+    id = Column(Integer, primary_key=True, index=True)
+    book_club_id = Column(
+        Integer,
+        ForeignKey("book_clubs.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    user_id = Column(
+        Integer,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    created_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    notified_at = Column(DateTime(timezone=True), nullable=True)
+
+    book_club = relationship("BookClub", back_populates="waitlist_entries")
+    user = relationship("User", lazy="raise")
+
+    __table_args__ = (
+        UniqueConstraint(
+            "book_club_id", "user_id", name="uq_waitlist_club_user"
+        ),
+        Index(
+            "ix_book_club_waitlist_entries_club_created",
+            "book_club_id",
+            "created_at",
+        ),
     )

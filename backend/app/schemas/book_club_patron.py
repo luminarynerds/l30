@@ -15,6 +15,11 @@ class BookClubListItem(BaseModel):
     meeting_frequency: Optional[str] = None
     member_count: int = 0
     max_members: Optional[int] = None
+    # Capacity signals (waitlist feature). current_member_count mirrors
+    # member_count today but is named distinctly per the spec contract.
+    current_member_count: int = 0
+    waitlist_count: int = 0
+    is_full: bool = False
     current_book_title: Optional[str] = None
     current_book_author: Optional[str] = None
     is_member: bool = False
@@ -23,6 +28,9 @@ class BookClubListItem(BaseModel):
 
 class BookClubDetail(BookClubListItem):
     created_at: datetime | None = None
+    # None = caller not on the waitlist (or anonymous); 1-based FIFO
+    # position otherwise. Omitted from list items (expensive at scale).
+    patron_waitlist_position: Optional[int] = None
     # None = roster hidden (anonymous caller). [] = visible but empty.
     members: Optional[List["BookClubMemberInfo"]] = None
     upcoming_meetings: List["BookClubMeetingInfo"] = []

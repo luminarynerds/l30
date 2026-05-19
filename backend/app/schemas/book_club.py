@@ -66,6 +66,27 @@ class BookClubResponse(BaseModel):
         from_attributes = True
 
 
+class WaitlistEntryResponse(BaseModel):
+    """One staff-facing waitlist row (FIFO-ordered)."""
+    id: int
+    user_id: int
+    position: int
+    display_name: str
+    email: Optional[str] = None
+    created_at: datetime | None = None
+    notified_at: datetime | None = None
+
+    class Config:
+        from_attributes = True
+
+
+class WaitlistListResponse(BaseModel):
+    """Ordered waitlist for a club (staff view)."""
+    club_id: int
+    total: int
+    entries: List[WaitlistEntryResponse] = []
+
+
 class BookClubListResponse(BaseModel):
     """Book club list response"""
     total: int
