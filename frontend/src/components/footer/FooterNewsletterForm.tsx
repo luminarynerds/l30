@@ -28,7 +28,7 @@ export function FooterNewsletterForm() {
   }, [email, status])
 
   return (
-    <div className="border-t border-[#2A2A28] pt-6 pb-6">
+    <div data-focus-hide className="border-t border-[#2A2A28] pt-6 pb-6">
       <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
         <div className="flex items-center gap-3 sm:flex-1">
           <Mail aria-hidden="true" className="w-5 h-5 text-[#A8A8A2] shrink-0" />
