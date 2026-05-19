@@ -173,7 +173,7 @@ def check_file(py: Path, source: str) -> list[str]:
             hit = _decorator_router_and_method(dec)
             if not hit:
                 continue
-            router_var, method = hit
+            router_var, _method = hit
             # noqa suppression: any line of the function header or decorators
             start = min(
                 (d.lineno for d in node.decorator_list),
