@@ -42,6 +42,7 @@ async def undo_checkout(
     checkout_id: int,
     performer: User,
     db: AsyncSession,
+    reason: str = "User error - accidental checkout",
 ) -> _UnifiedReversalResult:
     """
     Undo an accidental checkout within 5 minutes.
@@ -49,13 +50,14 @@ async def undo_checkout(
     Delegates to UnifiedReversalService.undo_checkout.
     """
     service = UnifiedReversalService(db)
-    return await service.undo_checkout(checkout_id, performer)
+    return await service.undo_checkout(checkout_id, performer, reason)
 
 
 async def reverse_return(
     checkout_id: int,
     performer: User,
     db: AsyncSession,
+    reason: str = "User error - mistaken return",
 ) -> _UnifiedReversalResult:
     """
     Reverse a mistaken return, restoring checkout to active status.
@@ -63,7 +65,7 @@ async def reverse_return(
     Delegates to UnifiedReversalService.reverse_return.
     """
     service = UnifiedReversalService(db)
-    return await service.reverse_return(checkout_id, performer)
+    return await service.reverse_return(checkout_id, performer, reason)
 
 
 async def revert_item_status_change(

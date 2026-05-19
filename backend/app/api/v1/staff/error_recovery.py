@@ -250,6 +250,7 @@ async def undo_accidental_checkout(
         checkout_id=request.checkout_id,
         performer=staff_user,
         db=db,
+        reason=request.reason or "User error - accidental checkout",
     )
 
     if not result.success:
@@ -289,6 +290,7 @@ async def reverse_mistaken_return(
         checkout_id=request.checkout_id,
         performer=staff_user,
         db=db,
+        reason=request.reason or "User error - mistaken return",
     )
 
     if not result.success:
@@ -371,6 +373,7 @@ async def undo_fine_waiver_endpoint(
         fine_id=request.fine_id,
         performer=staff_user,
         db=db,
+        reason=request.reason or "Staff correction - waiver undone",
     )
 
     if not result.success:
@@ -413,6 +416,7 @@ async def restore_patron_endpoint(
         patron_id=request.patron_id,
         performer=staff_user,
         db=db,
+        reason=request.reason or "Account restoration - error recovery",
     )
 
     if not result.success:

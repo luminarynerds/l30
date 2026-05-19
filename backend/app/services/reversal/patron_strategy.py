@@ -38,6 +38,7 @@ class PatronRecoveryStrategy:
         self,
         patron_id: int,
         performer: User,
+        reason: str = "Account restoration - error recovery",
     ) -> ReversalResult:
         """Restore a deactivated patron account."""
         result = await self.db.execute(
@@ -79,7 +80,7 @@ class PatronRecoveryStrategy:
                 "new_is_active": True,
                 "old_patron_status": old_patron_status,
                 "new_patron_status": PatronStatus.ACTIVE,
-                "reason": "Account restoration - error recovery",
+                "reason": reason,
             },
             ip_address=None,
             user_agent=None,
