@@ -6,7 +6,7 @@ Pydantic schemas for the parent onboarding system.
 from datetime import date, datetime
 from typing import Optional
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from app.schemas._base import StrictInputSchema
 
@@ -392,7 +392,13 @@ class ParentConnectionGroupListResponse(BaseModel):
 
 
 class GroupMemberResponse(BaseModel):
-    """Response schema for a group member."""
+    """Response schema for a group member.
+
+    Audit fields (enrolled_by_id, capacity_override, etc.) are NOT exposed
+    here; the list endpoint returns this lean shape. Use EnrollMemberResponse
+    for the enroll endpoint (richer shape with patron_name + audit fields)
+    or GroupMemberDetailResponse for the members drawer.
+    """
     id: int
     group_id: int
     patron_id: int
@@ -403,6 +409,70 @@ class GroupMemberResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+class StaffEnrollRequest(BaseModel):
+    """Staff-mediated enrollment request payload."""
+    patron_id: int = Field(..., gt=0)
+    consent_note: Optional[str] = Field(default=None, max_length=500)
+    override_capacity: bool = False
+    override_justification: Optional[str] = Field(default=None, min_length=10, max_length=500)
+
+    @model_validator(mode="after")
+    def _require_justification_when_override(self):
+        # Cross-field check: a field_validator wouldn'''t fire when justification
+        # is omitted entirely; use model_validator so we catch the missing-field
+        # case. Route handler also re-checks (defense in depth).
+        if self.override_capacity and not self.override_justification:
+            raise ValueError("override_justification is required when override_capacity is true")
+        return self
+
+
+class EnrollMemberResponse(BaseModel):
+    """Response for POST /connection-groups/{id}/enroll.
+
+    Computed fields (patron_name, enrolled_by_name) are populated by the
+    service layer after selectinload-ing patron + enrolled_by, NOT via ORM
+    @property — avoids the async-property MissingGreenlet landmine.
+    """
+    id: int
+    group_id: int
+    patron_id: int
+    patron_name: Optional[str] = None
+    status: GroupMemberStatus
+    joined_date: date
+    enrolled_by_id: Optional[int] = None
+    enrolled_by_name: Optional[str] = None
+    consent_note_recorded: bool = False
+    capacity_overridden: bool = False
+
+    class Config:
+        from_attributes = True
+
+
+class GroupMemberDetailResponse(BaseModel):
+    """Detail row for the GroupMembersDrawer."""
+    id: int
+    group_id: int
+    patron_id: int
+    patron_name: Optional[str] = None
+    status: GroupMemberStatus
+    joined_date: date
+    left_date: Optional[date] = None
+    attendance_count: int
+    enrolled_by_id: Optional[int] = None
+    enrolled_by_name: Optional[str] = None
+    capacity_override: bool = False
+
+    class Config:
+        from_attributes = True
+
+
+class GroupMembersListResponse(BaseModel):
+    """Response for GET /connection-groups/{id}/members."""
+    members: list[GroupMemberDetailResponse]
+    active_count: int
+    waitlisted_count: int
 
 
 # ============================================================================

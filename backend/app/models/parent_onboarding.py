@@ -421,8 +421,26 @@ class ParentConnectionGroupMember(Base, TimestampMixin):
     left_date = Column(Date, nullable=True)
     attendance_count = Column(Integer, default=0, nullable=False)
 
+    # Staff-mediated enrollment audit trail.
+    # enrolled_by_id is nullable so legacy self-joined rows (pre-enrollment-spec)
+    # remain valid; NULL means "patron self-enrolled via deprecated /join".
+    enrolled_by_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True, index=True,
+    )
+    enrollment_consent_note = Column(Text, nullable=True)
+    capacity_override = Column(Boolean, nullable=False, server_default="false", default=False)
+    override_justification = Column(Text, nullable=True)
+    removed_by_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True, index=True,
+    )
+    removal_reason = Column(String(40), nullable=True)
+
     patron = relationship("User", foreign_keys=[patron_id])
     group = relationship("ParentConnectionGroup", back_populates="members")
+    enrolled_by = relationship("User", foreign_keys=[enrolled_by_id])
+    removed_by = relationship("User", foreign_keys=[removed_by_id])
 
     __table_args__ = (
         Index("idx_group_member_unique", "group_id", "patron_id", unique=True),
