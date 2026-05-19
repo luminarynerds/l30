@@ -73,8 +73,30 @@ export default function BookClubDetailPage(): React.ReactElement {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-20">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
+      <div className="space-y-6">
+        <Link
+          to="/book-clubs"
+          className="inline-flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          Back to Book Clubs
+        </Link>
+        <div
+          aria-busy="true"
+          aria-live="polite"
+          className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700"
+        >
+          <div className="motion-safe:animate-pulse space-y-4">
+            <div className="h-7 w-1/2 bg-lsc-cream dark:bg-earth-700 rounded" />
+            <div className="h-4 w-full bg-lsc-cream dark:bg-earth-700 rounded" />
+            <div className="h-4 w-3/4 bg-lsc-cream dark:bg-earth-700 rounded" />
+            <div className="flex gap-2 pt-2">
+              <div className="h-7 w-28 bg-lsc-cream dark:bg-earth-700 rounded-full" />
+              <div className="h-7 w-36 bg-lsc-cream dark:bg-earth-700 rounded-full" />
+            </div>
+          </div>
+          <span className="sr-only">Loading book club details</span>
+        </div>
       </div>
     )
   }
@@ -208,41 +230,43 @@ export default function BookClubDetailPage(): React.ReactElement {
       >
         {activeTab === 'about' && (
           <div className="space-y-6">
-            {/* Members */}
-            <div>
-              <h2 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream mb-3">
-                Members ({club.members.length})
-              </h2>
-              {club.members.length > 0 ? (
-                <div className="grid sm:grid-cols-2 gap-3">
-                  {club.members.map((member) => {
-                    const name = member.display_name || `Member #${member.user_id}`
-                    return (
-                      <div
-                        key={member.id}
-                        className="flex items-center gap-3 p-3 rounded-lg bg-lsc-cream/50 dark:bg-earth-700/50"
-                      >
-                        <div className="w-9 h-9 rounded-full bg-lsc-rose/20 flex items-center justify-center text-lsc-rose font-bold text-sm">
-                          {name.charAt(0).toUpperCase()}
+            {/* Members — hidden from anonymous callers (API returns null) */}
+            {club.members !== null && club.members !== undefined && (
+              <div>
+                <h2 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream mb-3">
+                  Members ({club.members.length})
+                </h2>
+                {club.members.length > 0 ? (
+                  <div className="grid sm:grid-cols-2 gap-3">
+                    {club.members.map((member) => {
+                      const name = member.display_name || `Member #${member.user_id}`
+                      return (
+                        <div
+                          key={member.id}
+                          className="flex items-center gap-3 p-3 rounded-lg bg-lsc-cream/50 dark:bg-earth-700/50"
+                        >
+                          <div className="w-9 h-9 rounded-full bg-lsc-rose/20 flex items-center justify-center text-lsc-rose font-bold text-sm">
+                            {name.charAt(0).toUpperCase()}
+                          </div>
+                          <div>
+                            <p className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">
+                              {name}
+                            </p>
+                            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 capitalize">
+                              {member.role}
+                            </p>
+                          </div>
                         </div>
-                        <div>
-                          <p className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">
-                            {name}
-                          </p>
-                          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 capitalize">
-                            {member.role}
-                          </p>
-                        </div>
-                      </div>
-                    )
-                  })}
-                </div>
-              ) : (
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                  No members yet. Be the first to join!
-                </p>
-              )}
-            </div>
+                      )
+                    })}
+                  </div>
+                ) : (
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                    No members yet. Be the first to join!
+                  </p>
+                )}
+              </div>
+            )}
           </div>
         )}
 
