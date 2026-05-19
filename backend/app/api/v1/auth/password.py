@@ -3,7 +3,7 @@
 import logging
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, Response, status
 from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -39,11 +39,26 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 
 
+async def _send_password_reset_email_safe(
+    email: str, token: str, first_name: str | None, user_id: int
+) -> None:
+    # Background-task wrapper: errors after the response has shipped must be
+    # logged but never raised. Preserves the prior try/except behavior that
+    # disappeared once the send moved off the request path.
+    try:
+        await send_password_reset_email(email, token, first_name)
+    except Exception as e:  # noqa: BLE001 -- log-and-swallow is intentional in bg task
+        logger.warning(
+            f"Failed to send password reset email for user_id={user_id}: {e}"
+        )
+
+
 @router.post("/forgot-password", response_model=MessageResponse)
 @limiter.limit("3/minute")
 async def forgot_password(
     request: Request,
     forgot_request: ForgotPasswordRequest,
+    background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
 ):
     """Request a password reset email. Only works for verified email accounts."""
@@ -75,11 +90,17 @@ async def forgot_password(
             severity="INFO",
         )
 
-        # Send the plain token to user via email (they need this to reset password)
-        try:
-            await send_password_reset_email(user.email, reset_token, user.first_name)
-        except Exception as e:
-            logger.warning(f"Failed to send password reset email for user_id={user.id}: {e}")
+        # Defer the SMTP send so the response returns at the same time for both
+        # the exists and not-exists branches. Synchronous `await` here leaked
+        # account existence via response latency (timing oracle). See spec
+        # 2026-05-19-l30-rate-limiting-tiered-policy.md §11.
+        background_tasks.add_task(
+            _send_password_reset_email_safe,
+            user.email,
+            reset_token,
+            user.first_name,
+            user.id,
+        )
     else:
         # Log different types of failed reset attempts
         if user and not user.email_verified:
