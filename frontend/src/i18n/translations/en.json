@@ -3882,6 +3882,7 @@
       "togglePublishFailed": "Could not change publish state. Please try again.",
       "courseDuplicated": "Created \"{title}\" as a draft.",
       "courseDuplicateFailed": "Could not duplicate course. Please try again.",
+      "courseArchived": "Course archived. Patrons can no longer enroll.",
       "undo": "Undo"
     },
     "adminDatabases": {
@@ -11531,7 +11532,8 @@
       "togglePublish": "Toggle publish state for: {title}",
       "duplicateCourse": "Duplicate course: {title}",
       "importCourses": "Import courses from a file",
-      "duplicateNewTitleField": "New course title"
+      "duplicateNewTitleField": "New course title",
+      "archiveCourseInstead": "Archive course instead of deleting: {title}"
     },
     "adminDashboard": {
       "recentChangesLog": "Recent changes log"
