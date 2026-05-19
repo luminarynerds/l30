@@ -95,8 +95,19 @@ async def _add_module_with_lesson(test_db, course: Course) -> None:
 
 @pytest.mark.asyncio
 async def test_admin_can_publish_course_with_content(admin_client, test_db):
-    """Draft course with >=1 module and >=1 lesson -> publish succeeds."""
+    """in_review course with >=1 module and >=1 lesson -> legacy
+    publish endpoint succeeds and routes through the lifecycle service.
+
+    PR-C2 note: the legacy endpoint requires the course to be a legal
+    predecessor of PUBLISHED (i.e. IN_REVIEW); a DRAFT course returns
+    400 with allowed_targets and the FE should use /transition."""
+    from app.models.learning import CourseLifecycleStage
     course = await _make_course(test_db, title="Publishable", is_published=False)
+    # PR-C2: legacy endpoint goes through ALLOWED_TRANSITIONS; must be
+    # in_review before publishing. The legacy contract no longer admits
+    # raw draft -> published toggles.
+    course.lifecycle_stage = CourseLifecycleStage.IN_REVIEW
+    await test_db.commit()
     await _add_module_with_lesson(test_db, course)
 
     response = await admin_client.patch(
@@ -114,26 +125,46 @@ async def test_admin_can_publish_course_with_content(admin_client, test_db):
 
 @pytest.mark.asyncio
 async def test_admin_cannot_publish_empty_course(admin_client, test_db):
-    """Empty course (no modules / no lessons) -> 400 and state unchanged."""
+    """Empty in_review course -> EmptyCourseError -> 400, state unchanged.
+
+    PR-C2: must be in_review (legal predecessor of published) so the
+    service-level empty-course guard fires instead of the
+    transition-not-allowed guard. The error message stays a str."""
+    from app.models.learning import CourseLifecycleStage
     course = await _make_course(test_db, title="Empty Shell", is_published=False)
+    course.lifecycle_stage = CourseLifecycleStage.IN_REVIEW
+    await test_db.commit()
 
     response = await admin_client.patch(
         f"/api/v1/learning/admin/courses/{course.id}/publish",
         json={"is_published": True},
     )
     assert response.status_code == 400, response.text
-    assert "empty course" in response.json()["error"]["message"].lower()
+    msg = response.json()["error"]["message"]
+    # EmptyCourseError flows through as a plain str detail.
+    assert isinstance(msg, str)
+    assert "empty course" in msg.lower()
 
     # Re-read directly: state must not have flipped.
     await test_db.refresh(course)
     assert course.is_published is False
+    assert course.lifecycle_stage == CourseLifecycleStage.IN_REVIEW
 
 
 @pytest.mark.asyncio
 async def test_admin_can_unpublish_without_content_check(admin_client, test_db):
-    """Unpublish skips the empty-course gate (it only fires for false->true)."""
+    """Unpublish skips the empty-course gate (it only fires for the
+    target=published path).
+
+    PR-C2: reseeded at ARCHIVED so the legal target is DRAFT under
+    ALLOWED_TRANSITIONS (ARCHIVED -> DRAFT is the one-way-out edge).
+    The legacy endpoint maps ``is_published=False -> DRAFT``."""
+    from app.models.learning import CourseLifecycleStage
     course = await _make_course(test_db, title="Already Live", is_published=True)
+    course.lifecycle_stage = CourseLifecycleStage.ARCHIVED
     # Deliberately no modules/lessons -- the gate should NOT block unpublish.
+    course.is_published = False  # Compat shim will keep this in sync.
+    await test_db.commit()
 
     response = await admin_client.patch(
         f"/api/v1/learning/admin/courses/{course.id}/publish",
@@ -141,6 +172,8 @@ async def test_admin_can_unpublish_without_content_check(admin_client, test_db):
     )
     assert response.status_code == 200, response.text
     assert response.json()["is_published"] is False
+    await test_db.refresh(course)
+    assert course.lifecycle_stage == CourseLifecycleStage.DRAFT
 
 
 @pytest.mark.asyncio

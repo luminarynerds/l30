@@ -129,6 +129,11 @@ async def transition_course_stage(
     boundary so the audit row and the course mutation land atomically
     with whatever else the caller is doing.
     """
+    # SQLite returns the enum column as a raw ``str`` even when declared
+    # ``native_enum=False``; PostgreSQL adapts cleanly. Coerce defensively
+    # so the lookup table + the audit-row write both see the enum.
+    if isinstance(course.lifecycle_stage, str):
+        course.lifecycle_stage = CourseLifecycleStage(course.lifecycle_stage)
     current = course.lifecycle_stage
     if not is_transition_allowed(current, to_stage):
         raise ValueError(
@@ -161,6 +166,14 @@ async def transition_course_stage(
         course.last_reviewed_at = now
         course.last_reviewed_by_id = actor.id
         course.review_due_at = compute_review_due(now)
+
+    # Compat shim: keep legacy ``is_published`` mirroring ``lifecycle_stage``
+    # so the patron-facing ``GET /learning/courses`` filter keeps working
+    # while we migrate readers off the bool. PR-C4 will drop the column +
+    # the shim. Inline here (not a SQLAlchemy event hook) so the service
+    # remains the single mutation point — every code path that goes
+    # through ``transition_course_stage`` gets the mirror for free.
+    course.is_published = to_stage == CourseLifecycleStage.PUBLISHED
 
     await db.flush()
     return course
