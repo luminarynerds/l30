@@ -36,6 +36,8 @@ PRESETS: dict[str, dict[str, bool]] = {
             "email_notifications_enabled",
             "front_desk_enabled",
             "notifications_enabled",
+            "circulation_print_slip_enabled",
+            "circulation_hold_trap_card_enabled",
         }
         for field in _BOOLEAN_FIELDS
     },
@@ -52,6 +54,8 @@ PRESETS: dict[str, dict[str, bool]] = {
             "email_notifications_enabled",
             "notifications_enabled",
             "processing_queue_enabled",
+            "circulation_print_slip_enabled",
+            "circulation_hold_trap_card_enabled",
         }
         for field in _BOOLEAN_FIELDS
     },
