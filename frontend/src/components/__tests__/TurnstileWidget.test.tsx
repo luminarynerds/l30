@@ -3,8 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render } from '@testing-library/react'
-import { waitFor } from '@testing-library/react'
+import { render, waitFor } from '@testing-library/react'
 import { TurnstileWidget } from '../TurnstileWidget'
 
 function makeTurnstileMock() {
