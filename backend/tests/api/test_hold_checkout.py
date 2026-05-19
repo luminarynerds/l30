@@ -87,18 +87,35 @@ async def pending_hold(db):
 
 @pytest.fixture
 async def ready_hold_no_available_copy(db):
-    """A ready hold but the item is in checked_out status (no copy available).
+    """A ready hold where the item is on_hold but ALREADY has an active Checkout
+    from a different patron.
 
-    Uses item.status=checked_out so the service hits the ITEM_NOT_AVAILABLE
-    branch before touching the hold, guaranteeing the hold stays ready after
-    the domain error propagates.
+    Control flow inside unified_circulation_service.checkout_item:
+      1. item.status == ItemStatus.on_hold  -> enters the on_hold block
+      2. Finds THIS patron's ready Hold     -> sets hold.status = HoldStatus.fulfilled (in-memory, ~line 258)
+      3. Duplicate-checkout guard           -> finds the other patron's active Checkout
+                                             -> raises ConflictError(ITEM_CHECKED_OUT, ~line 314)
+      4. Exception propagates; endpoint never commits.
+
+    This exercises the real fail-safe: the fulfilled mutation happens BEFORE the
+    ConflictError, so the test must rollback to assert the hold stayed ready.
     """
     patron = await _make_patron(db, email="holdtest.nocopy@example.com")
-    # Item is checked_out — service raises ConflictError(ITEM_NOT_AVAILABLE)
-    # before it ever reads or mutates the hold.
-    item = await _make_item(db, status=ItemStatus.checked_out, title="No Copy Book")
+    other_patron = await _make_patron(db, email="holdtest.otherpatron@example.com")
+    # Item is on_hold (not checked_out) so the service enters the on_hold branch
+    item = await _make_item(db, status=ItemStatus.on_hold, title="No Copy Book")
     hold = await _make_hold(db, patron.id, item.id, status=HoldStatus.ready)
-    return hold
+    # Pre-existing active checkout by a different patron triggers the duplicate-checkout guard
+    other_checkout = Checkout(
+        user_id=other_patron.id,
+        item_id=item.id,
+        status=CheckoutStatus.active,
+        due_date=datetime.now() + timedelta(days=14),
+    )
+    db.add(other_checkout)
+    await db.commit()
+    await db.refresh(other_checkout)
+    return patron, hold
 
 
 # ============================================================================
@@ -168,19 +185,39 @@ async def test_checkout_hold_not_found(staff_client):
 async def test_checkout_no_available_copy_keeps_hold_ready(
     staff_client, db, ready_hold_no_available_copy
 ):
-    """When the item is already checked out, the endpoint must fail (>= 400),
-    the hold must stay ready, and no loan must be created.
+    """Genuine fail-safe: the service sets hold.status = HoldStatus.fulfilled in-memory
+    (unified_circulation_service.py ~line 258), then raises ConflictError(ITEM_CHECKED_OUT)
+    at the duplicate-checkout guard (~line 314) before any commit.
+
+    The endpoint never commits, so the hold must revert to ready after rollback.
+    This test verifies the no-commit fail-safe by explicitly rolling back (mirroring
+    what production's get_db does on exception) before asserting hold state.
     """
-    hold = ready_hold_no_available_copy
+    patron, hold = ready_hold_no_available_copy
+    # Capture IDs before rollback — ORM instances become detached after rollback
+    # and attribute access raises DetachedInstanceError on lazy-load attempts.
+    patron_id = patron.id
+    hold_item_id = hold.item_id
     resp = await staff_client.post(
         f"/api/v1/circulation/holds/{hold.id}/checkout"
     )
-    assert resp.status_code >= 400
+    assert resp.status_code >= 400  # expect 409 ConflictError
+
+    # Production get_db rolls back the session on any exception (database.py ~lines 88-90),
+    # discarding the autoflushed-but-uncommitted fulfilled mutation.
+    # The test harness shares one session and does NOT auto-rollback, so we do it
+    # explicitly here to assert the same committed/rolled-back state as production.
+    await db.rollback()
 
     await db.refresh(hold)
     assert hold.status == HoldStatus.ready
 
+    # No active Checkout must exist for this patron on this item
     result = await db.execute(
-        select(Checkout).where(Checkout.user_id == hold.user_id)
+        select(Checkout).where(
+            Checkout.user_id == patron_id,
+            Checkout.item_id == hold_item_id,
+            Checkout.status == CheckoutStatus.active,
+        )
     )
     assert len(result.fetchall()) == 0
