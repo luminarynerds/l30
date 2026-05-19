@@ -7,7 +7,11 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { API_BASE } from '@/api/types';
-import { Save, ArrowLeft, Loader2, BookOpen } from 'lucide-react';
+import { Save, ArrowLeft, Loader2, BookOpen, History, ArrowRight } from 'lucide-react';
+import {
+  getCourseStageHistory,
+  type CourseStageTransitionRow,
+} from '@/api/domains/learning/courses-api';
 import api from '../api/api';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { useTranslation } from '@/i18n'
@@ -453,6 +457,8 @@ export default function AdminCourseFormPage() {
           onMoveLesson={moveLesson}
         />
 
+        {isEdit && id && <StageHistoryPanel courseId={parseInt(id, 10)} t={t} />}
+
         <div className="flex flex-col sm:flex-row gap-4">
           <button
             type="submit"
@@ -539,5 +545,105 @@ export default function AdminCourseFormPage() {
         onCancel={() => setDeleteLessonConfirm(null)}
       />
     </AdminShell>
+  );
+}
+
+type TFn = (key: string, paramsOrFallback?: Record<string, unknown> | string) => string;
+
+const STAGE_HISTORY_KEY: Record<string, string> = {
+  draft: 'admin.adminCourses.stage_draft',
+  in_review: 'admin.adminCourses.stage_in_review',
+  published: 'admin.adminCourses.stage_published',
+  needs_revision: 'admin.adminCourses.stage_needs_revision',
+  archived: 'admin.adminCourses.stage_archived',
+};
+
+// Stage-transition audit panel: one GET on mount, reverse-chronological,
+// no fetch loop. Failure is non-fatal — we just show an inline message
+// and Sentry-log; it must not block course editing.
+function StageHistoryPanel({ courseId, t }: { courseId: number; t: TFn }) {
+  const [rows, setRows] = useState<CourseStageTransitionRow[] | null>(null);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    getCourseStageHistory(courseId)
+      .then((data) => {
+        if (!cancelled) setRows(Array.isArray(data) ? data : []);
+      })
+      .catch((err: unknown) => {
+        Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
+        if (!cancelled) setError(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [courseId]);
+
+  const stageName = (s: string | null): string =>
+    s && STAGE_HISTORY_KEY[s] ? t(STAGE_HISTORY_KEY[s] as string) : '—';
+
+  return (
+    <section
+      aria-labelledby="stage-history-heading"
+      className="
+        bg-lsc-white dark:bg-earth-800
+        border border-lsc-border dark:border-earth-700
+        rounded-xl p-4 sm:p-6 mb-6
+      "
+    >
+      <h2
+        id="stage-history-heading"
+        className="flex items-center gap-2 font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4"
+      >
+        <History className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
+        {t('admin.adminCourses.stageHistoryTitle')}
+      </h2>
+
+      {error ? (
+        <p className="text-sm text-status-danger-600 dark:text-status-danger-400">
+          {t('admin.adminCourses.stageHistoryError')}
+        </p>
+      ) : rows === null ? (
+        <p
+          className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70"
+          role="status"
+          aria-live="polite"
+        >
+          <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />
+          {t('admin.adminCourses.stageHistoryLoading')}
+        </p>
+      ) : rows.length === 0 ? (
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+          {t('admin.adminCourses.stageHistoryEmpty')}
+        </p>
+      ) : (
+        <ol className="space-y-3">
+          {rows.map((row) => (
+            <li
+              key={row.id}
+              className="flex flex-col gap-1 border-l-2 border-lsc-border dark:border-earth-600 pl-3"
+            >
+              <span className="inline-flex items-center gap-1.5 text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                <span>{stageName(row.from_stage)}</span>
+                <ArrowRight className="w-3.5 h-3.5 text-lsc-dark/50 dark:text-lsc-cream/50" aria-hidden="true" />
+                <span>{stageName(row.to_stage)}</span>
+              </span>
+              <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                {t('admin.adminCourses.stageHistoryMeta', {
+                  actor: row.actor?.display_name ?? t('admin.adminCourses.stageHistoryUnknownActor'),
+                  when: new Date(row.created_at).toLocaleString(),
+                })}
+              </span>
+              {row.note && (
+                <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 italic">
+                  {row.note}
+                </span>
+              )}
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
   );
 }

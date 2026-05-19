@@ -367,6 +367,23 @@ class ReviewQueueResponse(BaseModel):
     courses: List[CourseListItemAdmin] = Field(default_factory=list)
 
 
+class CourseStageTransitionHistoryItem(BaseModel):
+    """One row of the course_stage_transitions audit log.
+
+    Returned by GET /learning/admin/courses/{id}/transitions so the
+    course-edit "Stage history" panel can render
+    "draft -> in_review · by <name> · <when> · <note>" without leaking
+    the full User row (only id + display_name, like LastReviewedBy).
+    """
+
+    id: int
+    from_stage: Optional[CourseLifecycleStage] = None
+    to_stage: CourseLifecycleStage
+    actor: Optional[LastReviewedBy] = None
+    note: Optional[str] = None
+    created_at: datetime
+
+
 # Prerequisite schemas
 class PrerequisiteCourseInfo(BaseModel):
     """Basic info about a prerequisite course."""

@@ -23,6 +23,16 @@ export interface Course {
   lesson_count?: number
 }
 
+// Lifecycle stage values mirror backend CourseLifecycleStage (lowercase
+// enum, models/learning.py). The legacy is_published column is kept in
+// sync by the service compat shim for one release (PR-C4 drops it).
+export type CourseLifecycleStage =
+  | 'draft'
+  | 'in_review'
+  | 'published'
+  | 'needs_revision'
+  | 'archived'
+
 // Admin-only list item: GET /learning/admin/courses returns CourseListItemAdmin
 // (backend schemas/learning.py: CourseListItemAdmin). Extra fields power the
 // inline enrollment column + the impact-aware delete confirm. Patron-facing
@@ -33,6 +43,49 @@ export interface CourseListItemAdmin extends Course {
   completion_count: number
   in_progress_count: number
   last_activity_at: string | null
+  lifecycle_stage: CourseLifecycleStage
+  last_reviewed_at: string | null
+  review_due_at: string | null
+  last_reviewed_by: { id: number; display_name: string } | null
+  is_review_due: boolean
+}
+
+// One row of the append-only course_stage_transitions audit log.
+export interface CourseStageTransitionRow {
+  id: number
+  from_stage: CourseLifecycleStage | null
+  to_stage: CourseLifecycleStage
+  actor: { id: number; display_name: string } | null
+  note: string | null
+  created_at: string
+}
+
+// Structured 400 detail from POST .../transition. authFetch() flattens
+// dict detail to "[object Object]", so transitionCourseStage() uses its
+// own fetch path and throws this instead — the badge menu needs
+// allowed_targets / enrollment_count / requires_confirm to drive the
+// confirm + "you may move to: X" toasts without string-sniffing.
+export class CourseStageTransitionError extends Error {
+  allowedTargets?: CourseLifecycleStage[]
+  enrollmentCount?: number
+  requiresConfirm?: boolean
+  status: number
+  constructor(
+    message: string,
+    status: number,
+    extra?: {
+      allowedTargets?: CourseLifecycleStage[]
+      enrollmentCount?: number
+      requiresConfirm?: boolean
+    },
+  ) {
+    super(message)
+    this.name = 'CourseStageTransitionError'
+    this.status = status
+    if (extra?.allowedTargets) this.allowedTargets = extra.allowedTargets
+    if (extra?.enrollmentCount !== undefined) this.enrollmentCount = extra.enrollmentCount
+    if (extra?.requiresConfirm !== undefined) this.requiresConfirm = extra.requiresConfirm
+  }
 }
 
 export interface CourseCloneData {
@@ -319,6 +372,11 @@ export async function getAllCoursesAdmin(): Promise<CourseListItemAdmin[]> {
 // CourseListItem (not Admin), so DO NOT replace the whole row in local state.
 // Caller should merge `is_published` + `updated_at` onto the existing
 // CourseListItemAdmin to preserve enrollment aggregates.
+/**
+ * @deprecated Use {@link transitionCourseStage} instead. The publish
+ * endpoint is deprecated server-side (emits `Deprecation: true`); it now
+ * routes through the lifecycle service internally. Removed in PR-C4.
+ */
 export async function togglePublish(
   courseId: number,
   isPublished: boolean,
@@ -340,6 +398,64 @@ export async function cloneCourse(
     method: 'POST',
     body: JSON.stringify(payload),
   })
+}
+
+// POST /learning/admin/courses/{id}/transition — moves a course to a new
+// lifecycle stage and returns the full refreshed CourseListItemAdmin row
+// (safe to splice into the grid wholesale, unlike togglePublish). On 400
+// the backend detail is a dict; we surface it as CourseStageTransitionError
+// so callers can branch on requiresConfirm / allowedTargets.
+export async function transitionCourseStage(
+  courseId: number,
+  body: { to_stage: CourseLifecycleStage; note?: string; confirm?: boolean },
+): Promise<CourseListItemAdmin> {
+  const token = getAccessToken()
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+  if (token) headers['Authorization'] = `Bearer ${token}`
+  const res = await fetch(
+    `${API_BASE}/learning/admin/courses/${courseId}/transition`,
+    { method: 'POST', headers, body: JSON.stringify(body) },
+  )
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: 'Request failed' }))
+    const d = err?.detail
+    if (d && typeof d === 'object') {
+      throw new CourseStageTransitionError(
+        typeof d.message === 'string' ? d.message : 'Transition failed',
+        res.status,
+        {
+          ...(Array.isArray(d.allowed_targets)
+            ? { allowedTargets: d.allowed_targets as CourseLifecycleStage[] }
+            : {}),
+          ...(typeof d.enrollment_count === 'number'
+            ? { enrollmentCount: d.enrollment_count }
+            : {}),
+          ...(typeof d.requires_confirm === 'boolean'
+            ? { requiresConfirm: d.requires_confirm }
+            : {}),
+        },
+      )
+    }
+    throw new CourseStageTransitionError(
+      typeof d === 'string' ? d : 'Transition failed',
+      res.status,
+    )
+  }
+  return res.json()
+}
+
+export async function getCourseReviewQueue(): Promise<{
+  due_count: number
+  soonest_due_at: string | null
+  courses: CourseListItemAdmin[]
+}> {
+  return authFetch(`${API_BASE}/learning/admin/courses/review-queue`)
+}
+
+export async function getCourseStageHistory(
+  courseId: number,
+): Promise<CourseStageTransitionRow[]> {
+  return authFetch(`${API_BASE}/learning/admin/courses/${courseId}/transitions`)
 }
 
 export async function getCourse(id: number): Promise<CourseWithModules> {
