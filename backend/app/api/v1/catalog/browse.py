@@ -948,7 +948,7 @@ class ItemAvailabilityInfo(BaseModel):
 
 
 @router.post("/batch-availability", response_model=List[ItemAvailabilityInfo])
-async def get_batch_availability(
+async def get_batch_availability(  # noqa: role-check -- public batch availability lookup (read-only, 50-item cap)
     request_body: BatchAvailabilityRequest,
     db: AsyncSession = Depends(get_db),
 ):

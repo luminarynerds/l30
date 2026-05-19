@@ -53,7 +53,7 @@ router = APIRouter(prefix="/genealogy", tags=["genealogy"])
 
 
 @router.post("/inquiries", response_model=GenealogyInquiryResponse, status_code=status.HTTP_201_CREATED)
-async def create_genealogy_inquiry(
+async def create_genealogy_inquiry(  # noqa: role-check -- public genealogy inquiry, optional auth
     inquiry_data: GenealogyInquiryCreate,
     db: AsyncSession = Depends(get_db),
     current_user: Optional[User] = Depends(get_current_user_optional),
@@ -272,7 +272,7 @@ async def get_my_course_enrollments(
 
 
 @router.post("/archives/submit", response_model=CommunityArchiveSubmissionResponse, status_code=status.HTTP_201_CREATED)
-async def submit_archive_item(
+async def submit_archive_item(  # noqa: role-check -- public community archive submission, optional auth
     submission_data: CommunityArchiveSubmissionCreate,
     db: AsyncSession = Depends(get_db),
     current_user: Optional[User] = Depends(get_current_user_optional),

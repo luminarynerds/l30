@@ -509,7 +509,7 @@ class JourneyEventBatchIngest(IngestBaseModel):
     status_code=status.HTTP_202_ACCEPTED,
     summary="Ingest journey events from frontend",
 )
-async def ingest_journey_event(
+async def ingest_journey_event(  # noqa: role-check -- public analytics ingest, optional auth
     event: JourneyEventIngest,
     request: Request,
     db: AsyncSession = Depends(get_db),
@@ -573,7 +573,7 @@ async def ingest_journey_event(
     status_code=status.HTTP_202_ACCEPTED,
     summary="Ingest batch of journey events",
 )
-async def ingest_journey_events_batch(
+async def ingest_journey_events_batch(  # noqa: role-check -- public analytics batch ingest, optional auth
     batch: JourneyEventBatchIngest,
     request: Request,
     db: AsyncSession = Depends(get_db),

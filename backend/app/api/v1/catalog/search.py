@@ -177,7 +177,7 @@ async def export_catalog_marc_batch(
 
 @router.post("/advanced-search", response_model=CatalogAdvancedSearchResponse)
 @limiter.limit("60/minute")
-async def advanced_catalog_search(
+async def advanced_catalog_search(  # noqa: role-check -- public catalog advanced search, rate-limited
     request: Request,
     search_params: dict,
     page: int = Query(1, ge=1),
@@ -354,7 +354,7 @@ async def advanced_catalog_search(
 
 @router.post("/search/advanced", response_model=CatalogSimpleSearchResponse)
 @limiter.limit("60/minute")
-async def simple_advanced_search(
+async def simple_advanced_search(  # noqa: role-check -- public catalog simple advanced search, rate-limited
     request: Request,
     search_params: dict,
     db: AsyncSession = Depends(get_db),

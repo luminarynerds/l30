@@ -355,7 +355,7 @@ async def get_knowledge_entry(
 
 
 @router.post("/{entry_id}/helpful", status_code=status.HTTP_204_NO_CONTENT)
-async def mark_entry_helpful(entry_id: int, db: AsyncSession = Depends(get_db)) -> None:
+async def mark_entry_helpful(entry_id: int, db: AsyncSession = Depends(get_db)) -> None:  # noqa: role-check -- public mark-helpful counter
     """Mark a knowledge entry as helpful"""
     result = await db.execute(
         select(KnowledgeEntry).where(KnowledgeEntry.id == entry_id)

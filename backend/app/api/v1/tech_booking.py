@@ -180,7 +180,7 @@ async def list_volunteer_tutors(
 
 @router.post("", response_model=TechAssistanceBookingResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("20/minute")
-async def create_booking(
+async def create_booking(  # noqa: role-check -- public tech assistance booking, rate-limited
     request: Request,
     booking_data: TechAssistanceBookingCreate,
     db: AsyncSession = Depends(get_db),

@@ -67,7 +67,7 @@ router = APIRouter(prefix="/cipa", tags=["cipa-compliance"])
 
 
 @router.post("/policy/accept", response_model=PolicyAcceptanceResponse, status_code=status.HTTP_201_CREATED)
-async def accept_internet_policy(
+async def accept_internet_policy(  # noqa: role-check -- public CIPA policy acceptance, optional auth
     request: Request,
     acceptance: PolicyAcceptanceRequest,
     db: AsyncSession = Depends(get_db),

@@ -233,7 +233,7 @@ async def _get_tenant(demo_token: str, db: AsyncSession) -> DemoTenant:
 # ── Endpoints ──────────────────────────────────────────────────────
 
 @router.post("/signup", response_model=DemoSignupResponse)
-async def demo_signup(req: DemoSignupRequest, response: Response, background_tasks: BackgroundTasks, db: AsyncSession = Depends(get_db)):
+async def demo_signup(req: DemoSignupRequest, response: Response, background_tasks: BackgroundTasks, db: AsyncSession = Depends(get_db)):  # noqa: role-check -- public demo signup, demo_mode flag gated
     """Create a new demo sandbox for a library director."""
     # TODO: Add rate limiting -- this endpoint creates real User records
     from app.core.config import get_settings

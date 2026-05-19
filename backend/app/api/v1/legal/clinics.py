@@ -157,7 +157,7 @@ async def get_clinic(
 
 
 @router.post("/clinics/{clinic_id}/register", response_model=LegalClinicRegistrationResponse, status_code=status.HTTP_201_CREATED)
-async def register_for_clinic(
+async def register_for_clinic(  # noqa: role-check -- public legal clinic registration, optional auth
     clinic_id: int,
     registration_data: LegalClinicRegistrationCreate,
     db: AsyncSession = Depends(get_db),

@@ -113,7 +113,7 @@ def _build_application_response(
         403: {"model": CardApplicationCoppaResponse, "description": "COPPA: parental consent required"},
     },
 )
-async def submit_application(
+async def submit_application(  # noqa: role-check -- public library card application
     data: CardApplicationCreate,
     db: AsyncSession = Depends(get_db),
     current_user: Optional[User] = Depends(get_optional_user),

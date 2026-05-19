@@ -464,7 +464,7 @@ async def archive_campaign(
 
 @router.post("/campaigns/{campaign_id}/feedback", response_model=FeedbackResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("30/minute")
-async def submit_feedback(
+async def submit_feedback(  # noqa: role-check -- public post-event feedback, rate-limited
     request: Request,
     campaign_id: int,
     feedback: FeedbackSubmitRequest,
