@@ -38,9 +38,6 @@ from ....schemas.circulation import (
     StaffPatronOnWayToggleResponse,
 )
 from ....services.hold_jobs import _send_hold_ready_notification
-from ....services.unified_circulation_service import (
-    checkout_item as unified_checkout_item,
-)
 from ....services.smart_hold_shelf_service import (
     auto_assign_slot_and_qr,
     generate_hold_shelf_slip_data,
@@ -49,6 +46,9 @@ from ....services.smart_hold_shelf_service import (
     mark_patron_on_way,
     record_no_show,
     requeue_hold_after_no_show,
+)
+from ....services.unified_circulation_service import (
+    checkout_item as unified_checkout_item,
 )
 from ..auth import get_current_user
 from ..dependencies import require_staff
