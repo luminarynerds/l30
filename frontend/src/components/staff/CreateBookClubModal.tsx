@@ -6,6 +6,7 @@ import { useState } from "react"
 import { Modal } from "../ui/Modal"
 import { fetchApi } from "@/lib/api-client"
 import { getAccessToken } from "@/utils/tokenStore"
+import { t } from "@/i18n"
 
 interface BookClubData {
   id: number
@@ -108,6 +109,15 @@ export function CreateBookClubModal({ onClose, onCreated, editing }: Props) {
             <label htmlFor="bc-max-members" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Max Members</label>
             <input id="bc-max-members" name="max_members" type="number" min="1" value={formData.max_members} onChange={handleChange} placeholder="Unlimited"
               className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" />
+            {isEdit &&
+              editing?.max_members != null &&
+              formData.max_members !== "" &&
+              Number.isFinite(parseInt(formData.max_members)) &&
+              parseInt(formData.max_members) > editing.max_members && (
+                <p className="mt-1.5 text-xs text-status-warning-700 dark:text-status-warning-300">
+                  {t("staffBookClubs.editAdvisory")}
+                </p>
+              )}
           </div>
           <div>
             <label htmlFor="bc-frequency" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Meeting Frequency</label>

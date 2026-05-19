@@ -46,6 +46,23 @@
       "roleFacilitator": "Facilitator",
       "roleAdmin": "Admin",
       "genericError": "Import failed. Please try again."
+    },
+    "capacity": {
+      "members": "{{count}}/{{max}} members",
+      "full": "Full",
+      "fullWithWaiting": "Full · {{count}} waiting",
+      "waiting": "{{count}} waiting"
+    },
+    "waitlist": {
+      "join": "Join Waitlist",
+      "joining": "Joining waitlist…",
+      "leave": "Leave waitlist",
+      "leaving": "Leaving waitlist…",
+      "position": "You are #{{position}} on the waitlist",
+      "joinedToast": "Added to the waitlist — you are #{{position}}.",
+      "leftToast": "You have left the waitlist.",
+      "joinError": "Could not join the waitlist. Please try again.",
+      "leaveError": "Could not leave the waitlist. Please try again."
     }
   },
   "about": {
@@ -14356,5 +14373,29 @@
       "decisionFailed": "Could not save decision. Try again.",
       "viewLink": "View approval queue"
     }
+  },
+  "staffBookClubs": {
+    "waitlist": {
+      "title": "Waitlist — {{club}}",
+      "openLabel": "View waitlist for {{club}}",
+      "badgeFull": "{{count}}/{{max}} · full",
+      "badgeWaiting": "{{count}}/{{max}} · {{waiting}} waiting",
+      "badgeRatio": "{{count}}/{{max}}",
+      "colPosition": "#",
+      "colName": "Name",
+      "colEmail": "Email",
+      "colJoined": "Joined",
+      "colActions": "Actions",
+      "remove": "Remove",
+      "removeLabel": "Remove {{name}} from the waitlist",
+      "removed": "Removed {{name}} from the waitlist.",
+      "removeError": "Could not remove from the waitlist. Please try again.",
+      "empty": "No one is on the waitlist.",
+      "loadError": "Could not load the waitlist.",
+      "fifoNote": "Order is first-in, first-out and cannot be changed.",
+      "count": "{{count}} waiting",
+      "close": "Close"
+    },
+    "editAdvisory": "Increasing capacity may auto-promote patrons from the waitlist."
   }
 }
