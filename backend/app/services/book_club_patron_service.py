@@ -351,3 +351,35 @@ class BookClubPatronService:
     ) -> List[ChatMessage]:
         """Get recent chat messages for a meeting."""
         return []
+
+    @staticmethod
+    async def get_meetings_for_ics(
+        club_id: int, db: AsyncSession
+    ) -> Optional[tuple[BookClub, list[BookClubMeeting]]]:
+        """Return (club, future non-cancelled meetings) for the iCal feed.
+
+        Returns None if the club doesn't exist. Mirrors the visibility of
+        get_club_detail (no extra is_public filter) so the .ics surface
+        matches what's already reachable via the patron detail page.
+        """
+        club_result = await db.execute(
+            select(BookClub).where(BookClub.id == club_id)
+        )
+        club = club_result.scalars().first()
+        if not club:
+            return None
+
+        now = datetime.now(timezone.utc)
+        meetings_result = await db.execute(
+            select(BookClubMeeting)
+            .where(
+                and_(
+                    BookClubMeeting.book_club_id == club_id,
+                    BookClubMeeting.meeting_date >= now,
+                    BookClubMeeting.status != DiscussionStatus.cancelled,
+                )
+            )
+            .order_by(BookClubMeeting.meeting_date)
+        )
+        meetings = list(meetings_result.scalars().all())
+        return club, meetings
