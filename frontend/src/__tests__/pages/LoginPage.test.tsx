@@ -66,7 +66,7 @@ vi.mock('../../contexts/AuthContext', async () => {
 
 describe('LoginPage', () => {
   // Preload English translations. vitest setup.ts does not preload i18n,
-  // and assertions like getByText('Welcome Back') / getByLabelText(/^Email/i)
+  // and assertions like getByText('Welcome Back') / getByLabelText(/Email Address/i)
   // only succeed when the English copy is in the module-level cache.
 
   beforeEach(() => {
@@ -87,14 +87,14 @@ describe('LoginPage', () => {
 
       expect(screen.getByText('Welcome Back')).toBeInTheDocument()
       expect(
-        screen.getByText(/Sign in to your L\/30.*account/i)
+        screen.getByText(/Sign in to your.*account/i)
       ).toBeInTheDocument()
     })
 
     it('should show email login method by default', () => {
       renderLoginPage()
 
-      expect(screen.getByLabelText(/^Email/i)).toBeInTheDocument()
+      expect(screen.getByLabelText(/Email Address/i)).toBeInTheDocument()
       expect(screen.getByLabelText(/^Password/i)).toBeInTheDocument()
     })
 
@@ -117,12 +117,12 @@ describe('LoginPage', () => {
 
       renderLoginPage()
 
-      await user.type(screen.getByLabelText(/^Email/i), 'test@example.com')
+      await user.type(screen.getByLabelText(/Email Address/i), 'test@example.com')
       await user.type(screen.getByLabelText(/^Password/i), 'Secur3Pass!')
       await user.click(screen.getByRole("button", { name: /^Sign In$/i }))
 
       await waitFor(() => {
-        expect(mockLogin).toHaveBeenCalledWith('test@example.com', 'Secur3Pass!')
+        expect(mockLogin).toHaveBeenCalledWith('test@example.com', 'Secur3Pass!', expect.any(String))
       })
     })
 
@@ -149,7 +149,7 @@ describe('LoginPage', () => {
       const user = userEvent.setup()
       renderLoginPage()
 
-      await user.type(screen.getByLabelText(/^Email/i), 'invalid-email')
+      await user.type(screen.getByLabelText(/Email Address/i), 'invalid-email')
       await user.type(screen.getByLabelText(/^Password/i), 'Secur3Pass!')
       await user.click(screen.getByRole("button", { name: /^Sign In$/i }))
 
@@ -166,7 +166,7 @@ describe('LoginPage', () => {
       const user = userEvent.setup()
       renderLoginPage()
 
-      await user.type(screen.getByLabelText(/^Email/i), 'test@example.com')
+      await user.type(screen.getByLabelText(/Email Address/i), 'test@example.com')
       await user.click(screen.getByRole("button", { name: /^Sign In$/i }))
 
       await waitFor(() => {
@@ -182,7 +182,7 @@ describe('LoginPage', () => {
 
       renderLoginPage()
 
-      await user.type(screen.getByLabelText(/^Email/i), 'test@example.com')
+      await user.type(screen.getByLabelText(/Email Address/i), 'test@example.com')
       await user.type(screen.getByLabelText(/^Password/i), 'Secur3Pass!')
       await user.click(screen.getByRole("button", { name: /^Sign In$/i }))
 
@@ -217,7 +217,7 @@ describe('LoginPage', () => {
       await user.click(screen.getByRole("button", { name: /^Sign In$/i }))
 
       await waitFor(() => {
-        expect(mockLogin).toHaveBeenCalledWith('LSC123456', '1234')
+        expect(mockLogin).toHaveBeenCalledWith('LSC123456', '1234', expect.any(String))
       })
     })
 
@@ -296,7 +296,7 @@ describe('LoginPage', () => {
 
       renderLoginPage()
 
-      await user.type(screen.getByLabelText(/^Email/i), 'test@example.com')
+      await user.type(screen.getByLabelText(/Email Address/i), 'test@example.com')
       await user.type(screen.getByLabelText(/^Password/i), 'Secur3Pass!')
       await user.click(screen.getByRole("button", { name: /^Sign In$/i }))
 
@@ -313,7 +313,7 @@ describe('LoginPage', () => {
 
       renderLoginPage()
 
-      await user.type(screen.getByLabelText(/^Email/i), 'test@example.com')
+      await user.type(screen.getByLabelText(/Email Address/i), 'test@example.com')
       await user.type(screen.getByLabelText(/^Password/i), 'Secur3Pass!')
 
       const submitButton = screen.getByRole("button", { name: /^Sign In$/i })
@@ -345,7 +345,7 @@ describe('LoginPage', () => {
     it('should have proper form labels', () => {
       renderLoginPage()
 
-      expect(screen.getByLabelText(/^Email/i)).toBeInTheDocument()
+      expect(screen.getByLabelText(/Email Address/i)).toBeInTheDocument()
       expect(screen.getByLabelText(/^Password/i)).toBeInTheDocument()
     })
 
@@ -367,7 +367,7 @@ describe('LoginPage', () => {
       await user.click(screen.getByRole("button", { name: /^Sign In$/i }))
 
       await waitFor(() => {
-        const emailInput = screen.getByLabelText(/^Email/i)
+        const emailInput = screen.getByLabelText(/Email Address/i)
         expect(emailInput).toHaveAccessibleDescription()
       })
     })
@@ -399,7 +399,7 @@ describe('LoginPage', () => {
 
       renderLoginPage()
 
-      await user.type(screen.getByLabelText(/^Email/i), 'test@example.com')
+      await user.type(screen.getByLabelText(/Email Address/i), 'test@example.com')
       await user.type(screen.getByLabelText(/^Password/i), 'Secur3Pass!')
       await user.click(screen.getByRole("button", { name: /^Sign In$/i }))
 
