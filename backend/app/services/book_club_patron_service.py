@@ -164,19 +164,21 @@ class BookClubPatronService:
         member_count = len(club.members) if club.members else 0
         is_member = user_id is not None and any(m.user_id == user_id for m in (club.members or []))
 
-        # Build member list
-        members = []
-        for m in (club.members or []):
-            display_name = "Member"
-            if m.user:
-                display_name = f"{m.user.first_name or ''} {m.user.last_name or ''}".strip() or m.user.email
-            members.append(BookClubMemberInfo(
-                id=m.id,
-                user_id=m.user_id,
-                display_name=display_name,
-                joined_at=m.joined_at,
-                role=str(m.role) if m.role else "member",
-            ))
+        # Anonymous callers don't see the roster; authenticated callers do.
+        members: Optional[list[BookClubMemberInfo]] = None
+        if user_id is not None:
+            members = []
+            for m in (club.members or []):
+                display_name = "Member"
+                if m.user:
+                    display_name = f"{m.user.first_name or ''} {m.user.last_name or ''}".strip() or m.user.email
+                members.append(BookClubMemberInfo(
+                    id=m.id,
+                    user_id=m.user_id,
+                    display_name=display_name,
+                    joined_at=m.joined_at,
+                    role=m.role.value if m.role else "member",
+                ))
 
         # Build upcoming meetings
         now = datetime.now(timezone.utc)

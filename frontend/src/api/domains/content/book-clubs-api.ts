@@ -22,7 +22,8 @@ export interface BookClubListItem {
 
 export interface BookClubDetail extends BookClubListItem {
   created_at: string
-  members: BookClubMemberInfo[]
+  // null when caller is anonymous; array (possibly empty) when authenticated.
+  members: BookClubMemberInfo[] | null
   upcoming_meetings?: BookClubMeetingInfo[]
   meetings?: Array<{
     id: number
