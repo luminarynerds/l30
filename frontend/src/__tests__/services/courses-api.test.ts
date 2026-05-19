@@ -24,8 +24,7 @@ import {
   createCourse,
   updateCourse,
   deleteCourse,
-  publishCourse,
-  unpublishCourse,
+  transitionCourseStage,
   createModule,
   updateModule,
   deleteModule,
@@ -124,16 +123,6 @@ describe('Courses API', () => {
       )
     })
 
-    it('should support is_published filter', async () => {
-      mockFetch.mockResolvedValue(mockResponse([]))
-
-      await getCourses({ is_published: true })
-
-      expect(mockFetch).toHaveBeenCalledWith(
-        expect.stringContaining('is_published=true'),
-        expect.any(Object)
-      )
-    })
 
     it('should throw error on failure', async () => {
       mockFetch.mockResolvedValue(mockErrorResponse('Server error', 500))
@@ -331,58 +320,6 @@ describe('Courses API', () => {
       mockFetch.mockResolvedValue(mockErrorResponse('Course not found', 404))
 
       await expect(deleteCourse(999)).rejects.toThrow('Course not found')
-    })
-  })
-
-  // ==================== Publishing Workflow Tests ====================
-
-  describe('publishCourse', () => {
-    it('should publish course successfully', async () => {
-      const mockPublishedCourse = {
-        id: 1,
-        title: 'Test Course',
-        is_published: true,
-      }
-      mockFetch.mockResolvedValue(mockResponse(mockPublishedCourse))
-
-      const result = await publishCourse(1)
-
-      expect(result.is_published).toBe(true)
-      expect(mockFetch).toHaveBeenCalledWith(
-        expect.stringContaining('/learning/courses/1'),
-        expect.objectContaining({
-          method: 'PUT',
-          body: JSON.stringify({ is_published: true }),
-        })
-      )
-    })
-
-    it('should throw error if not admin', async () => {
-      mockFetch.mockResolvedValue(mockErrorResponse('Only admins can update courses', 403))
-
-      await expect(publishCourse(1)).rejects.toThrow('Only admins can update courses')
-    })
-  })
-
-  describe('unpublishCourse', () => {
-    it('should unpublish course successfully', async () => {
-      const mockUnpublishedCourse = {
-        id: 1,
-        title: 'Test Course',
-        is_published: false,
-      }
-      mockFetch.mockResolvedValue(mockResponse(mockUnpublishedCourse))
-
-      const result = await unpublishCourse(1)
-
-      expect(result.is_published).toBe(false)
-      expect(mockFetch).toHaveBeenCalledWith(
-        expect.stringContaining('/learning/courses/1'),
-        expect.objectContaining({
-          method: 'PUT',
-          body: JSON.stringify({ is_published: false }),
-        })
-      )
     })
   })
 
@@ -873,11 +810,16 @@ describe('Courses API', () => {
       const question = await createQuizQuestion(questionData)
       expect(question.question_text).toBe('Did you learn something?')
 
-      // Step 6: Publish the course
-      mockFetch.mockResolvedValueOnce(mockResponse({ id: 1, is_published: true }))
+      // Step 6: Publish the course via the lifecycle transition endpoint
+      // (is_published is no longer a writable field — lifecycle_stage is
+      // the source of truth; the API still returns a derived is_published).
+      mockFetch.mockResolvedValueOnce(
+        mockResponse({ id: 1, lifecycle_stage: 'published', is_published: true })
+      )
 
-      const publishedCourse = await publishCourse(1)
+      const publishedCourse = await transitionCourseStage(1, { to_stage: 'published' })
       expect(publishedCourse.is_published).toBe(true)
+      expect(publishedCourse.lifecycle_stage).toBe('published')
     })
   })
 
@@ -895,28 +837,4 @@ describe('Courses API', () => {
     })
   })
 
-  describe('Publishing Workflow', () => {
-    it('should support publish, unpublish, edit, republish workflow', async () => {
-      // Start with published course
-      mockFetch.mockResolvedValueOnce(mockResponse({ id: 1, is_published: true }))
-      let course: { id?: number; is_published?: boolean; title?: string; modules?: unknown[] } = await getCourse(1)
-      expect(course.is_published).toBe(true)
-
-      // Unpublish for editing
-      mockFetch.mockResolvedValueOnce(mockResponse({ id: 1, is_published: false }))
-      course = await unpublishCourse(1)
-      expect(course.is_published).toBe(false)
-
-      // Make edits
-      mockFetch.mockResolvedValueOnce(mockResponse({ id: 1, title: 'Updated Title', is_published: false }))
-      course = await updateCourse(1, { title: 'Updated Title' })
-      expect(course.title).toBe('Updated Title')
-
-      // Republish
-      mockFetch.mockResolvedValueOnce(mockResponse({ id: 1, title: 'Updated Title', is_published: true }))
-      course = await publishCourse(1)
-      expect(course.is_published).toBe(true)
-      expect(course.title).toBe('Updated Title')
-    })
-  })
 })

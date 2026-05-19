@@ -25,7 +25,7 @@ from sqlalchemy import select
 
 from app.api.v1.auth import get_current_user
 from app.main import app
-from app.models.learning import Course, Lesson, Module
+from app.models.learning import Course, CourseLifecycleStage, Lesson, Module
 
 
 # --------------------------------------------------------------------------
@@ -65,7 +65,11 @@ async def _seed_course(
         access_level="staff",
         difficulty="intermediate",
         estimated_minutes=120,
-        is_published=is_published,
+        lifecycle_stage=(
+            CourseLifecycleStage.PUBLISHED
+            if is_published
+            else CourseLifecycleStage.DRAFT
+        ),
         quiz_passing_threshold=80,
         xp_reward=250,
         sensory_warning="Includes timed quiz",
@@ -136,7 +140,7 @@ async def test_clone_preserves_module_lesson_count_and_starts_as_draft(
         await test_db.execute(select(Course).where(Course.id == source_id))
     ).scalar_one()
     assert source_after.title == "Summer Reading 2025"
-    assert source_after.is_published is True
+    assert source_after.lifecycle_stage == CourseLifecycleStage.PUBLISHED
 
     src_modules = (
         await test_db.execute(

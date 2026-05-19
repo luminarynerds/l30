@@ -22,7 +22,7 @@ import pytest
 
 from app.api.v1.auth import get_current_user
 from app.main import app
-from app.models.learning import Course, Enrollment
+from app.models.learning import Course, CourseLifecycleStage, Enrollment
 from app.models.onboarding import OnboardingStatus, StaffOnboarding
 
 
@@ -81,7 +81,7 @@ async def _make_course(test_db, *, title: str, duration_days: int | None = 30):
         title=title,
         description=f"{title} description",
         access_level="staff",
-        is_published=True,
+        lifecycle_stage=CourseLifecycleStage.PUBLISHED,
         duration_days=duration_days,
     )
     test_db.add(course)

@@ -80,13 +80,13 @@ async def test_enrolled_patron(test_db):
 @pytest.fixture
 async def test_course_with_lesson(test_db):
     """Create a published course with a module and lesson."""
-    from app.models.learning import Course, Module, Lesson
+    from app.models.learning import Course, CourseLifecycleStage, Lesson, Module
 
     course = Course(
         title="Security Test Course",
         description="Course for testing access control",
         access_level="patron",
-        is_published=True,
+        lifecycle_stage=CourseLifecycleStage.PUBLISHED,
         difficulty="beginner",
         estimated_minutes=60,
     )
@@ -122,13 +122,13 @@ async def test_course_with_lesson(test_db):
 @pytest.fixture
 async def test_course_with_quiz(test_db):
     """Create a published course with a quiz lesson."""
-    from app.models.learning import Course, Module, Lesson, QuizQuestion
+    from app.models.learning import Course, CourseLifecycleStage, Lesson, Module, QuizQuestion
 
     course = Course(
         title="Quiz Security Test Course",
         description="Course with quiz for testing access control",
         access_level="patron",
-        is_published=True,
+        lifecycle_stage=CourseLifecycleStage.PUBLISHED,
         difficulty="beginner",
         estimated_minutes=30,
         quiz_passing_threshold=70,
@@ -181,13 +181,13 @@ async def test_course_with_quiz(test_db):
 @pytest.fixture
 async def prerequisite_course(test_db):
     """Create a prerequisite course."""
-    from app.models.learning import Course, Module, Lesson
+    from app.models.learning import Course, CourseLifecycleStage, Lesson, Module
 
     course = Course(
         title="Prerequisite Course",
         description="This course must be completed first",
         access_level="patron",
-        is_published=True,
+        lifecycle_stage=CourseLifecycleStage.PUBLISHED,
         difficulty="beginner",
         estimated_minutes=30,
     )
@@ -221,13 +221,13 @@ async def prerequisite_course(test_db):
 @pytest.fixture
 async def course_with_prerequisites(test_db, prerequisite_course):
     """Create a course that requires the prerequisite course."""
-    from app.models.learning import Course, Module, Lesson
+    from app.models.learning import Course, CourseLifecycleStage, Lesson, Module
 
     course = Course(
         title="Advanced Course",
         description="Requires completing prerequisite first",
         access_level="patron",
-        is_published=True,
+        lifecycle_stage=CourseLifecycleStage.PUBLISHED,
         difficulty="intermediate",
         estimated_minutes=60,
         prerequisite_course_ids=[prerequisite_course["course"].id],

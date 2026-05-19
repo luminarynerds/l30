@@ -90,13 +90,13 @@ async def another_patron(test_db):
 @pytest.fixture
 async def basic_course(test_db):
     """Create a basic published course."""
-    from app.models.learning import Course
+    from app.models.learning import Course, CourseLifecycleStage
 
     course = Course(
         title="Introduction to Learning Management",
         description="Learn the basics of the LSC learning management system",
         access_level="patron",
-        is_published=True,
+        lifecycle_stage=CourseLifecycleStage.PUBLISHED,
         difficulty="beginner",
         estimated_minutes=120,
         quiz_passing_threshold=70,
@@ -111,13 +111,13 @@ async def basic_course(test_db):
 @pytest.fixture
 async def advanced_course(test_db):
     """Create an advanced published course with prerequisites."""
-    from app.models.learning import Course
+    from app.models.learning import Course, CourseLifecycleStage
 
     course = Course(
         title="Advanced Learning Concepts",
         description="Master advanced concepts in learning design",
         access_level="patron",
-        is_published=True,
+        lifecycle_stage=CourseLifecycleStage.PUBLISHED,
         difficulty="advanced",
         estimated_minutes=240,
         quiz_passing_threshold=75,
@@ -254,7 +254,7 @@ class TestCourseCreationWithPrerequisites:
         """Test creating a basic published course."""
         assert basic_course.id is not None
         assert basic_course.title == "Introduction to Learning Management"
-        assert basic_course.is_published is True
+        assert basic_course.lifecycle_stage == "published"
         assert basic_course.difficulty == "beginner"
         assert basic_course.xp_reward == 100
 

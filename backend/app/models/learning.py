@@ -71,7 +71,6 @@ class Course(Base, TimestampMixin):
     description = Column(Text)
     thumbnail_url = Column(String(500))
     access_level = Column(String(20), default="patron", nullable=False)
-    is_published = Column(Boolean, default=False)
     estimated_minutes = Column(Integer)
     difficulty = Column(
         String(20), default="beginner"
@@ -82,9 +81,9 @@ class Course(Base, TimestampMixin):
     prerequisite_course_ids = Column(JSONB, default=list)  # Array of course IDs that must be completed first
     duration_days = Column(Integer, nullable=True)  # Days a learner has to complete after enrollment; NULL = no deadline
 
-    # Lifecycle stage (PR-C1 of admin-courses lifecycle-stages).
-    # is_published stays alongside for one release; compat shim derives
-    # is_published from lifecycle_stage in a later PR.
+    # Lifecycle stage — the single source of truth for course
+    # visibility (PR-C4 dropped the legacy ``is_published`` column).
+    # Patron-facing queries filter on ``lifecycle_stage == 'published'``.
     lifecycle_stage = Column(
         SQLEnum(
             CourseLifecycleStage,

@@ -9,7 +9,7 @@ from datetime import datetime
 from enum import Enum
 from typing import Any, List, Optional
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, computed_field, field_validator
 
 from app.schemas._base import StrictInputSchema
 from app.models.learning import CourseLifecycleStage
@@ -202,7 +202,6 @@ class CourseUpdate(StrictInputSchema):
     thumbnail_url: Optional[str] = None
     access_level: Optional[AccessLevel] = None
     difficulty: Optional[str] = Field(None, description="beginner, intermediate, or advanced")
-    is_published: Optional[bool] = None
     estimated_minutes: Optional[int] = None
     sensory_warning: Optional[str] = None
     quiz_passing_threshold: Optional[int] = Field(None, ge=0, le=100, description="Minimum percentage to pass quizzes (0-100)")
@@ -270,12 +269,23 @@ class CourseBrief(BaseModel):
 
 class CourseResponse(CourseBase):
     id: int
-    is_published: bool
+    lifecycle_stage: CourseLifecycleStage = CourseLifecycleStage.DRAFT
     created_at: datetime | None = None
     updated_at: Optional[datetime] = None
     # Wave 5: skills this course builds. Empty list when the course has no
     # tagged skills yet — the frontend chip strip simply renders nothing.
     skills: List[SkillBrief] = Field(default_factory=list)
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def is_published(self) -> bool:
+        # PR-C4: the stored ``is_published`` column was dropped;
+        # ``lifecycle_stage`` is the single source of truth. Kept as a
+        # derived response field so existing API consumers (FE course
+        # types, external readers) don't break. Reads the already-
+        # materialized Pydantic field, NOT an ORM relationship — no
+        # MissingGreenlet risk during serialization.
+        return self.lifecycle_stage == CourseLifecycleStage.PUBLISHED
 
     class Config:
         from_attributes = True
@@ -317,10 +327,11 @@ class CourseListItemAdmin(CourseListItem):
     in_progress_count: int = 0
     last_activity_at: Optional[datetime] = None
 
-    # Lifecycle-stage admin fields (PR-C2 of admin-courses lifecycle-stages).
-    # ``lifecycle_stage`` is the new source of truth; ``is_published`` on the
-    # parent ``CourseResponse`` is kept in sync via the service compat shim
-    # for one release and will drop in PR-C4.
+    # Lifecycle-stage admin fields. ``lifecycle_stage`` is the single
+    # source of truth (PR-C4 dropped the legacy ``is_published`` column;
+    # the parent ``CourseResponse`` exposes it as a computed field
+    # derived from this). Redeclared here for the admin-default; the
+    # query splat always supplies the real value.
     lifecycle_stage: CourseLifecycleStage = CourseLifecycleStage.DRAFT
     last_reviewed_at: Optional[datetime] = None
     review_due_at: Optional[datetime] = None

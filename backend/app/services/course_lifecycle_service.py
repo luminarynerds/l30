@@ -114,10 +114,9 @@ async def transition_course_stage(
       - ``last_reviewed_by_id`` = actor.id
       - ``review_due_at`` = now + ``REVIEW_CADENCE``
 
-    Side effects on transition INTO ``archived``:
-      - None on ``is_published``. The legacy flag is kept untouched in
-        this PR; the compat shim that derives it from lifecycle_stage
-        ships in PR-C4 (along with dropping the column).
+    ``lifecycle_stage`` is the single source of truth (PR-C4 dropped
+    the legacy ``is_published`` column and the compat shim that mirrored
+    it). Patron-facing reads filter on ``lifecycle_stage == 'published'``.
 
     Raises:
       ValueError: if the transition is not in ALLOWED_TRANSITIONS for the
@@ -166,14 +165,6 @@ async def transition_course_stage(
         course.last_reviewed_at = now
         course.last_reviewed_by_id = actor.id
         course.review_due_at = compute_review_due(now)
-
-    # Compat shim: keep legacy ``is_published`` mirroring ``lifecycle_stage``
-    # so the patron-facing ``GET /learning/courses`` filter keeps working
-    # while we migrate readers off the bool. PR-C4 will drop the column +
-    # the shim. Inline here (not a SQLAlchemy event hook) so the service
-    # remains the single mutation point — every code path that goes
-    # through ``transition_course_stage`` gets the mirror for free.
-    course.is_published = to_stage == CourseLifecycleStage.PUBLISHED
 
     await db.flush()
     return course

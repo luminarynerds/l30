@@ -42,13 +42,13 @@ async def test_user(test_db):
 @pytest.fixture
 async def test_course(test_db):
     """Create a published test course with a module and lesson."""
-    from app.models.learning import Course, Lesson, Module
+    from app.models.learning import Course, CourseLifecycleStage, Lesson, Module
 
     course = Course(
         title="Certificate Test Course",
         description="A course for testing certificate generation",
         access_level="patron",
-        is_published=True,
+        lifecycle_stage=CourseLifecycleStage.PUBLISHED,
         difficulty="beginner",
         estimated_minutes=30,
         quiz_passing_threshold=70,
@@ -534,13 +534,13 @@ class TestCertificateDatabaseConstraints:
         """Test unique constraint on certificate_number."""
         from sqlalchemy.exc import IntegrityError
 
-        from app.models.learning import Certificate, Course
+        from app.models.learning import Certificate, Course, CourseLifecycleStage
 
         # Create another course
         course2 = Course(
             title="Another Course",
             description="Second course",
-            is_published=True,
+            lifecycle_stage=CourseLifecycleStage.PUBLISHED,
             access_level="patron",
         )
         test_db.add(course2)

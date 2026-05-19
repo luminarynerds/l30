@@ -23,6 +23,7 @@ import pytest
 from app.models.user import User, UserRole
 from app.models.learning import (
     Course,
+    CourseLifecycleStage,
     Module,
     Lesson,
     Enrollment,
@@ -53,7 +54,7 @@ async def seeded_course(test_db):
         title="Aggregates Test Course",
         description="seed for admin aggregate test",
         access_level="patron",
-        is_published=True,
+        lifecycle_stage=CourseLifecycleStage.PUBLISHED,
         difficulty="beginner",
         estimated_minutes=60,
     )
@@ -203,7 +204,7 @@ async def test_admin_courses_zero_aggregates_for_empty_course(
         title="No Activity Course",
         description="empty",
         access_level="patron",
-        is_published=False,
+        lifecycle_stage=CourseLifecycleStage.DRAFT,
         difficulty="beginner",
     )
     test_db.add(course)
@@ -237,7 +238,7 @@ async def test_patron_courses_response_does_not_leak_aggregate_fields(
         title="Patron-Visible",
         description="public",
         access_level="patron",
-        is_published=True,
+        lifecycle_stage=CourseLifecycleStage.PUBLISHED,
         difficulty="beginner",
     )
     test_db.add(course)
@@ -260,3 +261,133 @@ async def test_patron_courses_response_does_not_leak_aggregate_fields(
             f"patron-facing /learning/courses leaked admin field '{key}': "
             "narrow the schema, don't extend CourseListItem in place."
         )
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# PR-C4: patron visibility is gated SOLELY by lifecycle_stage == 'published'.
+# This is the regression that would silently break prod if the patron-list
+# filter or the computed is_published field drifted — keep it airtight.
+# ──────────────────────────────────────────────────────────────────────────────
+
+
+async def _make_patron_course(test_db, *, title: str, stage: CourseLifecycleStage):
+    course = Course(
+        title=title,
+        description=f"{title} desc",
+        access_level="patron",
+        lifecycle_stage=stage,
+        difficulty="beginner",
+    )
+    test_db.add(course)
+    await test_db.commit()
+    await test_db.refresh(course)
+    return course
+
+
+@pytest.mark.integration
+async def test_patron_list_includes_only_published_excludes_all_other_stages(
+    client, test_db
+):
+    """Patron GET /learning/courses returns ONLY published courses.
+
+    draft / in_review / needs_revision / archived MUST all be invisible.
+    Anonymous request (no auth) — the most exposed path.
+    """
+    published = await _make_patron_course(
+        test_db, title="PUB", stage=CourseLifecycleStage.PUBLISHED
+    )
+    hidden = {
+        s.name: await _make_patron_course(test_db, title=s.name, stage=s)
+        for s in (
+            CourseLifecycleStage.DRAFT,
+            CourseLifecycleStage.IN_REVIEW,
+            CourseLifecycleStage.NEEDS_REVISION,
+            CourseLifecycleStage.ARCHIVED,
+        )
+    }
+
+    resp = await client.get("/api/v1/learning/courses")
+    assert resp.status_code == 200, resp.text
+    ids = {r["id"] for r in resp.json()}
+
+    assert published.id in ids, "published course must be patron-visible"
+    for stage_name, course in hidden.items():
+        assert course.id not in ids, (
+            f"{stage_name} course leaked into patron listing — only "
+            f"lifecycle_stage='published' may be visible"
+        )
+
+    pub_row = next(r for r in resp.json() if r["id"] == published.id)
+    assert pub_row["lifecycle_stage"] == "published"
+    assert pub_row["is_published"] is True
+
+
+@pytest.mark.integration
+async def test_patron_list_drops_course_when_published_to_needs_revision(
+    client, test_db, test_admin
+):
+    """A published course transitioned to needs_revision disappears from
+    the patron listing (matches the new-enrollment/listing gate)."""
+    from app.services.course_lifecycle_service import transition_course_stage
+
+    course = await _make_patron_course(
+        test_db, title="WillRegress", stage=CourseLifecycleStage.PUBLISHED
+    )
+    resp = await client.get("/api/v1/learning/courses")
+    assert course.id in {r["id"] for r in resp.json()}
+
+    await transition_course_stage(
+        test_db, course, CourseLifecycleStage.NEEDS_REVISION, actor=test_admin
+    )
+    await test_db.commit()
+
+    resp = await client.get("/api/v1/learning/courses")
+    assert course.id not in {r["id"] for r in resp.json()}, (
+        "needs_revision course must NOT remain in the patron listing"
+    )
+
+
+@pytest.mark.integration
+async def test_patron_list_adds_course_when_transitioned_to_published(
+    client, test_db, test_admin
+):
+    """An in_review course becomes patron-visible once published."""
+    from app.services.course_lifecycle_service import transition_course_stage
+
+    course = await _make_patron_course(
+        test_db, title="WillPublish", stage=CourseLifecycleStage.IN_REVIEW
+    )
+    module = Module(course_id=course.id, title="M", sort_order=0)
+    test_db.add(module)
+    await test_db.flush()
+    test_db.add(Lesson(module_id=module.id, title="L", lesson_type="article",
+                        content={}, sort_order=0))
+    await test_db.commit()
+
+    resp = await client.get("/api/v1/learning/courses")
+    assert course.id not in {r["id"] for r in resp.json()}
+
+    await transition_course_stage(
+        test_db, course, CourseLifecycleStage.PUBLISHED, actor=test_admin
+    )
+    await test_db.commit()
+
+    resp = await client.get("/api/v1/learning/courses")
+    rows = resp.json()
+    assert course.id in {r["id"] for r in rows}
+    row = next(r for r in rows if r["id"] == course.id)
+    assert row["is_published"] is True
+    assert row["lifecycle_stage"] == "published"
+
+
+def test_transition_service_no_longer_references_is_published():
+    """Behavioral guard: the compat shim is gone. The service source
+    must not assign the dropped ``is_published`` column."""
+    import inspect
+
+    from app.services import course_lifecycle_service
+
+    src = inspect.getsource(course_lifecycle_service.transition_course_stage)
+    assert "course.is_published" not in src, (
+        "compat shim reintroduced — is_published was dropped in PR-C4"
+    )
