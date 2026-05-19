@@ -92,7 +92,6 @@ async def seeded_course(test_db):
 
 
 @pytest.mark.integration
-@pytest.mark.skip(reason="SQLite fallback schema fixture issue (no such table: courses) — needs investigation. Endpoint validated by manual smoke; CI is disabled on L30.")
 async def test_admin_courses_includes_enrollment_aggregates(
     client, test_db, seeded_course
 ):
@@ -141,23 +140,19 @@ async def test_admin_courses_includes_enrollment_aggregates(
             )
         )
     # in-progress user has touched just one lesson — and this is the most
-    # recent activity timestamp, so last_activity_at should equal progress_ts
+    # recent activity timestamp, so last_activity_at should equal progress_ts.
+    # The query uses MAX(COALESCE(completed_at, started_at)); with no
+    # completed_at, started_at IS the activity timestamp, so seed it == progress_ts.
     test_db.add(
         LessonProgress(
             user_id=in_progress_user.id,
             lesson_id=lessons[0].id,
             status="in_progress",
-            started_at=progress_ts - timedelta(minutes=5),
+            started_at=progress_ts,
             completed_at=None,
         )
     )
-    # bump the in-progress row's "latest" timestamp via started_at >= older comp
-    # (started_at is the only stamp set; GREATEST() over NULL completed_at still
-    # picks started_at)
     await test_db.commit()
-
-    # Update in-progress row's completed_at-free record so MAX(GREATEST(...))
-    # surfaces progress_ts. The seed above already does that; nothing to patch.
 
     app.dependency_overrides[get_current_user] = lambda: staff
     try:
@@ -180,9 +175,12 @@ async def test_admin_courses_includes_enrollment_aggregates(
     assert row["in_progress_count"] == 1, row
 
     # last_activity_at == progress_ts (most recent across all lesson_progress rows
-    # for this course). Compare via parsed datetime to dodge tz formatting drift.
+    # for this course). SQLite strips timezones on round-trip, so coerce both
+    # sides to UTC-aware before subtracting.
     assert row["last_activity_at"] is not None
     parsed = datetime.fromisoformat(row["last_activity_at"].replace("Z", "+00:00"))
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
     assert abs((parsed - progress_ts).total_seconds()) < 2, (
         f"last_activity_at {parsed} should be ~progress_ts {progress_ts}"
     )
@@ -193,7 +191,6 @@ async def test_admin_courses_includes_enrollment_aggregates(
 
 
 @pytest.mark.integration
-@pytest.mark.skip(reason="SQLite fallback schema fixture issue (no such table: courses) — needs investigation. Endpoint validated by manual smoke; CI is disabled on L30.")
 async def test_admin_courses_zero_aggregates_for_empty_course(
     client, test_db
 ):
@@ -229,7 +226,6 @@ async def test_admin_courses_zero_aggregates_for_empty_course(
 
 
 @pytest.mark.integration
-@pytest.mark.skip(reason="SQLite fallback schema fixture issue (no such table: courses) — needs investigation. Endpoint validated by manual smoke; CI is disabled on L30.")
 async def test_patron_courses_response_does_not_leak_aggregate_fields(
     client, test_db
 ):
