@@ -11,6 +11,8 @@ from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.schemas._base import StrictInputSchema
+
 
 # =============================================================================
 # ENUMS (for schema validation)
@@ -70,12 +72,12 @@ class LibrarySystemBase(BaseModel):
         return v
 
 
-class LibrarySystemCreate(LibrarySystemBase):
+class LibrarySystemCreate(StrictInputSchema, LibrarySystemBase):
     """Schema for creating a library system."""
     pass
 
 
-class LibrarySystemUpdate(BaseModel):
+class LibrarySystemUpdate(StrictInputSchema):
     """Schema for updating a library system."""
     name: str | None = None
     legal_name: str | None = None
@@ -152,7 +154,7 @@ class SystemSettingsBase(BaseModel):
     volunteer_hour_value: Decimal | None = Decimal("33.49")
 
 
-class SystemSettingsUpdate(SystemSettingsBase):
+class SystemSettingsUpdate(StrictInputSchema, SystemSettingsBase):
     """Schema for updating system settings."""
     pass
 
@@ -178,12 +180,12 @@ class RegionBase(BaseModel):
     manager_user_id: int | None = None
 
 
-class RegionCreate(RegionBase):
+class RegionCreate(StrictInputSchema, RegionBase):
     """Schema for creating a region."""
     library_system_id: int
 
 
-class RegionUpdate(BaseModel):
+class RegionUpdate(StrictInputSchema):
     """Schema for updating a region."""
     name: str | None = None
     description: str | None = None
@@ -237,7 +239,7 @@ class BranchBase(BaseModel):
     display_order: int | None = 0
 
 
-class BranchCreate(BranchBase):
+class BranchCreate(StrictInputSchema, BranchBase):
     """Schema for creating a branch."""
     library_system_id: int
     region_id: int | None = None
@@ -245,7 +247,7 @@ class BranchCreate(BranchBase):
     opened_date: date | None = None
 
 
-class BranchUpdate(BaseModel):
+class BranchUpdate(StrictInputSchema):
     """Schema for updating a branch."""
     name: str | None = None
     short_name: str | None = None
@@ -319,12 +321,12 @@ class BranchHoursBase(BaseModel):
     notes: str | None = None
 
 
-class BranchHoursCreate(BranchHoursBase):
+class BranchHoursCreate(StrictInputSchema, BranchHoursBase):
     """Schema for creating branch hours."""
     branch_id: int
 
 
-class BranchHoursUpdate(BaseModel):
+class BranchHoursUpdate(StrictInputSchema):
     """Schema for updating branch hours."""
     is_closed: bool | None = None
     open_time: time | None = None
@@ -362,7 +364,7 @@ class BranchClosureBase(BaseModel):
     is_annual: bool = False
 
 
-class BranchClosureCreate(BranchClosureBase):
+class BranchClosureCreate(StrictInputSchema, BranchClosureBase):
     """Schema for creating a branch closure."""
     branch_id: int
 
@@ -405,7 +407,7 @@ class BranchClosureResponse(BranchClosureBase):
         return v if v is not None else False
 
 
-class CloseTodayRequest(BaseModel):
+class CloseTodayRequest(StrictInputSchema):
     """Request to close a branch immediately for today."""
     reason: str = Field(..., min_length=1, max_length=255, description="Brief reason for closure")
     closure_documentation: str | None = Field(None, description="Detailed documentation")
@@ -440,7 +442,7 @@ class ClosureCompletionStatus(BaseModel):
     all_complete: bool
 
 
-class UpdateExternalServicesRequest(BaseModel):
+class UpdateExternalServicesRequest(StrictInputSchema):
     """Request to update external services."""
     website: bool = False
     phone_message: bool = False
@@ -449,12 +451,12 @@ class UpdateExternalServicesRequest(BaseModel):
     apple_maps: bool = False
 
 
-class NotifyPartnersRequest(BaseModel):
+class NotifyPartnersRequest(StrictInputSchema):
     """Request to notify partner organizations."""
     partner_list: list[str] | None = None
 
 
-class ScheduleReopeningRequest(BaseModel):
+class ScheduleReopeningRequest(StrictInputSchema):
     """Request to schedule reopening announcement."""
     reopening_announcement: str = Field(..., min_length=1, description="Reopening message")
 
@@ -511,7 +513,7 @@ class BranchSettingsBase(BaseModel):
     print_receipt_footer: str | None = None
 
 
-class BranchSettingsUpdate(BranchSettingsBase):
+class BranchSettingsUpdate(StrictInputSchema, BranchSettingsBase):
     """Schema for updating branch settings."""
     pass
 
@@ -536,7 +538,7 @@ class TransitRequestBase(BaseModel):
     notes: str | None = None
 
 
-class TransitRequestCreate(TransitRequestBase):
+class TransitRequestCreate(StrictInputSchema, TransitRequestBase):
     """Schema for creating a transit request."""
     item_copy_id: int
     from_branch_id: int
@@ -587,7 +589,7 @@ class TransitShipmentBase(BaseModel):
     notes: str | None = None
 
 
-class TransitShipmentCreate(TransitShipmentBase):
+class TransitShipmentCreate(StrictInputSchema, TransitShipmentBase):
     """Schema for creating a transit shipment."""
     from_branch_id: int
     to_branch_id: int
@@ -653,12 +655,12 @@ class ConsortiumBase(BaseModel):
     governing_document_url: str | None = None
 
 
-class ConsortiumCreate(ConsortiumBase):
+class ConsortiumCreate(StrictInputSchema, ConsortiumBase):
     """Schema for creating a consortium."""
     pass
 
 
-class ConsortiumUpdate(BaseModel):
+class ConsortiumUpdate(StrictInputSchema):
     """Schema for updating a consortium."""
     name: str | None = None
     legal_name: str | None = None
@@ -704,7 +706,7 @@ class ConsortiumMemberBase(BaseModel):
     annual_fee: Decimal | None = None
 
 
-class ConsortiumMemberCreate(ConsortiumMemberBase):
+class ConsortiumMemberCreate(StrictInputSchema, ConsortiumMemberBase):
     """Schema for creating a consortium member."""
     consortium_id: int
     library_system_id: int
@@ -712,7 +714,7 @@ class ConsortiumMemberCreate(ConsortiumMemberBase):
     liaison_user_id: int | None = None
 
 
-class ConsortiumMemberUpdate(BaseModel):
+class ConsortiumMemberUpdate(StrictInputSchema):
     """Schema for updating a consortium member."""
     member_type: ConsortiumMemberType | None = None
     status: ConsortiumMemberStatus | None = None
@@ -773,7 +775,7 @@ class ConsortiumSettingsBase(BaseModel):
     enable_consortium_float: bool | None = False
 
 
-class ConsortiumSettingsUpdate(ConsortiumSettingsBase):
+class ConsortiumSettingsUpdate(StrictInputSchema, ConsortiumSettingsBase):
     """Schema for updating consortium settings."""
     pass
 
@@ -803,7 +805,7 @@ class ReciprocalBorrowingSettingsBase(BaseModel):
     restricted_collections: list[str] | None = None
 
 
-class ReciprocalBorrowingSettingsUpdate(ReciprocalBorrowingSettingsBase):
+class ReciprocalBorrowingSettingsUpdate(StrictInputSchema, ReciprocalBorrowingSettingsBase):
     """Schema for updating reciprocal borrowing settings."""
     pass
 
@@ -830,7 +832,7 @@ class ConsortiumBillingBase(BaseModel):
     description: str | None = None
 
 
-class ConsortiumBillingCreate(ConsortiumBillingBase):
+class ConsortiumBillingCreate(StrictInputSchema, ConsortiumBillingBase):
     """Schema for creating a billing record."""
     consortium_id: int
     billing_member_id: int
@@ -893,7 +895,7 @@ class ConsortiumWhiteLabelBase(BaseModel):
     show_consortium_events: bool | None = True
 
 
-class ConsortiumWhiteLabelUpdate(ConsortiumWhiteLabelBase):
+class ConsortiumWhiteLabelUpdate(StrictInputSchema, ConsortiumWhiteLabelBase):
     """Schema for updating white label configuration."""
     pass
 
@@ -916,7 +918,7 @@ class ConsortiumPatronLinkBase(BaseModel):
     linked_card_number: str | None = None
 
 
-class ConsortiumPatronLinkCreate(ConsortiumPatronLinkBase):
+class ConsortiumPatronLinkCreate(StrictInputSchema, ConsortiumPatronLinkBase):
     """Schema for creating a patron link."""
     home_user_id: int
     home_member_id: int
@@ -985,7 +987,7 @@ class BranchItemCopyBase(BaseModel):
     shelving_location: str | None = None
 
 
-class BranchItemCopyCreate(BranchItemCopyBase):
+class BranchItemCopyCreate(StrictInputSchema, BranchItemCopyBase):
     """Schema for creating branch item copy."""
     item_copy_id: int
     home_branch_id: int | None = None

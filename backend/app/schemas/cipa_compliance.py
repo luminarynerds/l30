@@ -10,13 +10,15 @@ from typing import List, Optional
 
 from pydantic import BaseModel, Field
 
+from app.schemas._base import StrictInputSchema
+
 
 # =============================================================================
 # Policy Acceptance Schemas
 # =============================================================================
 
 
-class PolicyAcceptanceRequest(BaseModel):
+class PolicyAcceptanceRequest(StrictInputSchema):
     """Request to accept an Internet Safety Policy (AUP)."""
     policy_type: str = Field(..., description="Type of policy: internet_use, computer_lab, wifi_access, minor_internet")
     policy_version: str = Field(..., description="Version of the policy being accepted")
@@ -55,7 +57,7 @@ class PolicyAcceptanceCheck(BaseModel):
 # =============================================================================
 
 
-class FilterBypassRequest(BaseModel):
+class FilterBypassRequest(StrictInputSchema):
     """Staff request to create a filter bypass for a patron."""
     patron_id: int = Field(..., description="ID of the adult patron requesting bypass")
     reason: str = Field(..., description="Reason: bona_fide_research, medical_information, legal_research, educational_purpose, other_lawful")
@@ -91,7 +93,7 @@ class FilterBypassListResponse(BaseModel):
     active_count: int
 
 
-class FilterBypassRevoke(BaseModel):
+class FilterBypassRevoke(StrictInputSchema):
     """Request to revoke an active bypass."""
     reason: str = Field(..., max_length=255, description="Reason for revocation")
 
@@ -101,7 +103,7 @@ class FilterBypassRevoke(BaseModel):
 # =============================================================================
 
 
-class ComputerSessionStart(BaseModel):
+class ComputerSessionStart(StrictInputSchema):
     """Request to start a new computer session."""
     workstation_id: str = Field(..., description="Workstation identifier")
     patron_id: Optional[int] = Field(None, description="Patron ID if logged in, null for guest")
@@ -133,12 +135,12 @@ class ComputerSessionResponse(BaseModel):
         from_attributes = True
 
 
-class ComputerSessionEnd(BaseModel):
+class ComputerSessionEnd(StrictInputSchema):
     """Request to end a computer session."""
     reason: Optional[str] = Field(None, max_length=255, description="Optional reason for ending session")
 
 
-class ComputerSessionExtend(BaseModel):
+class ComputerSessionExtend(StrictInputSchema):
     """Request to extend a computer session."""
     additional_minutes: int = Field(30, ge=15, le=60, description="Additional time in minutes")
 
@@ -157,7 +159,7 @@ class ActiveSessionsResponse(BaseModel):
 # =============================================================================
 
 
-class CIPAReportRequest(BaseModel):
+class CIPAReportRequest(StrictInputSchema):
     """Request to generate a CIPA compliance report."""
     start_date: datetime = Field(..., description="Report period start")
     end_date: datetime = Field(..., description="Report period end")
