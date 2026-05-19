@@ -6,7 +6,6 @@ import * as Sentry from "@/lib/sentry-lazy"
 import { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { API_BASE } from '@/api/types';
 import {
   Plus,
   Edit,
@@ -20,32 +19,21 @@ import {
   FileText,
   Layers,
 } from 'lucide-react';
-import api from '../api/api';
+import {
+  getAllCoursesAdmin,
+  deleteCourse,
+  type Course,
+} from '@/api/domains/learning/courses-api';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { AdminShell } from '../components/shells';
-import { useTranslation} from '@/i18n'
+import { useTranslation } from '@/i18n';
 
-// Types for course data
-interface Course {
-  id: number;
-  title: string;
-  description?: string;
-  thumbnail_url?: string;
-  access_level: 'patron' | 'staff' | 'admin';
-  difficulty?: string;
-  estimated_minutes?: number;
-  is_published: boolean;
-  created_at: string;
-  module_count: number;
-  lesson_count: number;
-}
-
-// Status badge component for visual clarity
-function StatusBadge({ isPublished }: { isPublished: boolean }) {
+// Status badge: solid pill + non-color glyph (filled dot = published, ring = draft)
+function StatusBadge({ isPublished, t }: { isPublished: boolean; t: (k: string) => string }) {
   return (
     <span
       className={`
-        inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium
+        inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium
         ${
           isPublished
             ? 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400'
@@ -53,40 +41,54 @@ function StatusBadge({ isPublished }: { isPublished: boolean }) {
         }
       `}
     >
-      {isPublished ? 'Published' : 'Draft'}
+      <span
+        aria-hidden="true"
+        className={`
+          inline-block w-2 h-2 rounded-full
+          ${
+            isPublished
+              ? 'bg-status-success-600 dark:bg-status-success-400'
+              : 'border-2 border-status-warning-600 dark:border-status-warning-400'
+          }
+        `}
+      />
+      {isPublished ? t('admin.adminCourses.statusPublished') : t('admin.adminCourses.statusDraft')}
     </span>
   );
 }
 
-// Access level badge with icon
-function AccessLevelBadge({ level }: { level: string }) {
+// Access level badge: outline/text-with-icon (demoted from solid fill)
+function AccessLevelBadge({ level, t }: { level: string; t: (k: string) => string }) {
   const config = {
     patron: {
       icon: Users,
-      label: 'Patron',
-      classes: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
+      label: t('admin.adminCourses.accessPatron'),
+      classes:
+        'border border-earth-300 text-earth-800 dark:border-earth-600 dark:text-lsc-cream/90',
     },
     staff: {
       icon: Shield,
-      label: 'Staff',
-      classes: 'bg-category-100 text-category-800 dark:bg-category-900/30 dark:text-category-400',
+      label: t('admin.adminCourses.accessStaff'),
+      classes:
+        'border border-category-300 text-category-800 dark:border-category-600 dark:text-category-300',
     },
     admin: {
       icon: ShieldAlert,
-      label: 'Admin',
-      classes: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
+      label: t('admin.adminCourses.accessAdmin'),
+      classes:
+        'border border-status-danger-300 text-status-danger-800 dark:border-status-danger-600 dark:text-status-danger-300',
     },
   }[level] || {
     icon: Users,
     label: level,
-    classes: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300',
+    classes: 'border border-earth-300 text-earth-800 dark:border-earth-600 dark:text-earth-200',
   };
 
   const Icon = config.icon;
 
   return (
     <span
-      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium ${config.classes}`}
+      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${config.classes}`}
     >
       <Icon className="w-3 h-3" aria-hidden="true" />
       {config.label}
@@ -94,25 +96,67 @@ function AccessLevelBadge({ level }: { level: string }) {
   );
 }
 
-// Difficulty badge
-function DifficultyBadge({ difficulty }: { difficulty?: string }) {
+// Difficulty badge: outline + ascending bars glyph (1/2/3 levels)
+function DifficultyBadge({ difficulty, t }: { difficulty?: string; t: (k: string) => string }) {
   if (!difficulty) return <span className="text-lsc-dark/70 dark:text-lsc-cream/70">-</span>;
 
-  const config = {
-    beginner: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400',
-    intermediate: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
-    advanced: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
-  }[difficulty] || 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300';
+  const levelMap: Record<string, { level: 1 | 2 | 3; labelKey: string; classes: string }> = {
+    beginner: {
+      level: 1,
+      labelKey: 'admin.adminCourses.difficultyBeginner',
+      classes:
+        'border border-status-success-300 text-status-success-800 dark:border-status-success-600 dark:text-status-success-300',
+    },
+    intermediate: {
+      level: 2,
+      labelKey: 'admin.adminCourses.difficultyIntermediate',
+      classes:
+        'border border-status-warning-300 text-status-warning-800 dark:border-status-warning-600 dark:text-status-warning-300',
+    },
+    advanced: {
+      level: 3,
+      labelKey: 'admin.adminCourses.difficultyAdvanced',
+      classes:
+        'border border-status-danger-300 text-status-danger-800 dark:border-status-danger-600 dark:text-status-danger-300',
+    },
+  };
+
+  const config = levelMap[difficulty] || {
+    level: 1 as const,
+    labelKey: '',
+    classes: 'border border-earth-300 text-earth-800 dark:border-earth-600 dark:text-earth-200',
+  };
+
+  const label = config.labelKey ? t(config.labelKey) : difficulty;
 
   return (
-    <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium capitalize ${config}`}>
-      {difficulty}
+    <span
+      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${config.classes}`}
+    >
+      <span aria-hidden="true" className="inline-flex items-end gap-px h-3">
+        <span
+          className={`w-0.5 h-1 ${
+            config.level >= 1 ? 'bg-current' : 'bg-current/20'
+          }`}
+        />
+        <span
+          className={`w-0.5 h-2 ${
+            config.level >= 2 ? 'bg-current' : 'bg-current/20'
+          }`}
+        />
+        <span
+          className={`w-0.5 h-3 ${
+            config.level >= 3 ? 'bg-current' : 'bg-current/20'
+          }`}
+        />
+      </span>
+      <span className="capitalize">{label}</span>
     </span>
   );
 }
 
 export default function AdminCoursesPage() {
-  const { t } = useTranslation()
+  const { t } = useTranslation();
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
   const [deleteConfirm, setDeleteConfirm] = useState<{ id: number; title: string } | null>(null);
@@ -122,8 +166,7 @@ export default function AdminCoursesPage() {
   const fetchCourses = useCallback(async () => {
     try {
       setLoading(true);
-      // Use admin endpoint to get all courses including unpublished
-      const data = await api.get(`${API_BASE}/learning/admin/courses`);
+      const data = await getAllCoursesAdmin();
       setCourses(Array.isArray(data) ? data : []);
     } catch (err: unknown) {
       Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
@@ -137,16 +180,18 @@ export default function AdminCoursesPage() {
     fetchCourses();
   }, [fetchCourses]);
 
-  // Handle course deletion
+  // Handle course deletion (optimistic: drop from local list on success)
   const handleDelete = async (id: number) => {
     setDeleting(true);
     try {
-      await api.delete(`${API_BASE}/learning/courses/${id}`);
+      await deleteCourse(id);
+      setCourses((prev) => prev.filter((c) => c.id !== id));
       toast.success(t('toast.adminCourses.courseDeletedSuccessfully'));
       setDeleteConfirm(null);
-      fetchCourses();
     } catch (err: unknown) {
+      Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
       toast.error(err instanceof Error ? err.message : t('toast.adminCourses.failedToDeleteCourse'));
+      setDeleteConfirm(null);
     } finally {
       setDeleting(false);
     }
@@ -154,8 +199,8 @@ export default function AdminCoursesPage() {
 
   return (
     <AdminShell
-      title="Manage Courses"
-      subtitle="Create, edit, and organize learning content for your patrons."
+      title={t('admin.adminCourses.manageCourses')}
+      subtitle={t('admin.adminCourses.manageCoursesSubtitle')}
       icon={<GraduationCap className="w-8 h-8" aria-hidden="true" />}
       actions={
         <Link
@@ -171,7 +216,7 @@ export default function AdminCoursesPage() {
           aria-label={t('admin.adminCourses.createANewCourse')}
         >
           <Plus className="w-5 h-5" aria-hidden="true" />
-          Create Course
+          {t('admin.adminCourses.createCourse')}
         </Link>
       }
     >
@@ -187,7 +232,7 @@ export default function AdminCoursesPage() {
             aria-hidden="true"
           />
           <span className="mt-4 text-lsc-dark/70 dark:text-lsc-cream/70">
-            Loading courses...
+            {t('admin.adminCourses.loadingCourses')}
           </span>
         </div>
       ) : courses.length === 0 ? (
@@ -205,10 +250,10 @@ export default function AdminCoursesPage() {
             <BookOpen className="w-8 h-8 text-lsc-rose" aria-hidden="true" />
           </div>
           <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
-            No courses yet
+            {t('admin.adminCourses.noCoursesYet')}
           </h2>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 max-w-md mx-auto mb-6">
-            Get started by creating your first course. Courses contain modules with lessons that can include articles, videos, quizzes, and interactive sandboxes.
+            {t('admin.adminCourses.emptyStateBody')}
           </p>
           <Link
             to="/staff/admin/courses/new"
@@ -222,11 +267,11 @@ export default function AdminCoursesPage() {
             "
           >
             <Plus className="w-5 h-5" aria-hidden="true" />
-            Create Your First Course
+            {t('admin.adminCourses.createYourFirstCourse')}
           </Link>
         </div>
       ) : (
-        /* Courses table with proper accessibility */
+        /* Courses table (desktop) + card list (mobile) */
         <div
           className="
             bg-lsc-white dark:bg-earth-800
@@ -236,56 +281,64 @@ export default function AdminCoursesPage() {
         >
           {/* Mobile-friendly summary for screen readers */}
           <div className="sr-only" role="status" aria-live="polite">
-            {courses.length} course{courses.length !== 1 ? 's' : ''} found
+            {t('admin.adminCourses.coursesFoundCount', { count: courses.length })}
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-lsc-border dark:divide-earth-700" aria-label={t('aria.adminCourses.trainingCourses')}>
+          {/* Desktop table */}
+          <div className="overflow-x-auto hidden md:block">
+            <table
+              className="min-w-full divide-y divide-lsc-border dark:divide-earth-700 hidden md:table"
+              aria-label={t('aria.adminCourses.trainingCourses')}
+            >
               <thead className="bg-lsc-cream dark:bg-earth-700">
                 <tr>
                   <th
                     scope="col"
                     className="px-6 py-4 text-left text-xs font-semibold text-lsc-dark/80 dark:text-lsc-cream/80 uppercase tracking-wider"
                   >
-                    Course
+                    {t('admin.adminCourses.columnCourse')}
                   </th>
                   <th
                     scope="col"
                     className="px-6 py-4 text-left text-xs font-semibold text-lsc-dark/80 dark:text-lsc-cream/80 uppercase tracking-wider"
                   >
-                    Status
+                    {t('admin.adminCourses.columnStatus')}
                   </th>
                   <th
                     scope="col"
                     className="px-6 py-4 text-left text-xs font-semibold text-lsc-dark/80 dark:text-lsc-cream/80 uppercase tracking-wider"
                   >
-                    Difficulty
+                    {t('admin.adminCourses.columnDifficulty')}
                   </th>
                   <th
                     scope="col"
                     className="px-6 py-4 text-left text-xs font-semibold text-lsc-dark/80 dark:text-lsc-cream/80 uppercase tracking-wider"
                   >
-                    Access
+                    {t('admin.adminCourses.columnAccess')}
                   </th>
                   <th
                     scope="col"
                     className="px-6 py-4 text-center text-xs font-semibold text-lsc-dark/80 dark:text-lsc-cream/80 uppercase tracking-wider"
                   >
-                    <span className="sr-only">Modules</span>
-                    <Layers className="w-4 h-4 inline" aria-hidden="true" />
+                    <span className="inline-flex items-center gap-1.5">
+                      <Layers className="w-4 h-4" aria-hidden="true" />
+                      {t('admin.adminCourses.columnModules')}
+                    </span>
                   </th>
                   <th
                     scope="col"
                     className="px-6 py-4 text-center text-xs font-semibold text-lsc-dark/80 dark:text-lsc-cream/80 uppercase tracking-wider"
                   >
-                    <span className="sr-only">Lessons</span>
-                    <FileText className="w-4 h-4 inline" aria-hidden="true" />
+                    <span className="inline-flex items-center gap-1.5">
+                      <FileText className="w-4 h-4" aria-hidden="true" />
+                      {t('admin.adminCourses.columnLessons')}
+                    </span>
                   </th>
                   <th
                     scope="col"
                     className="px-6 py-4 text-right text-xs font-semibold text-lsc-dark/80 dark:text-lsc-cream/80 uppercase tracking-wider"
                   >
-                    Actions
+                    {t('admin.adminCourses.columnActions')}
                   </th>
                 </tr>
               </thead>
@@ -301,7 +354,7 @@ export default function AdminCoursesPage() {
                         {course.thumbnail_url ? (
                           <img
                             src={course.thumbnail_url}
-                            alt={`Thumbnail for ${course.title}`}
+                            alt={t('admin.adminCourses.thumbnailAlt', { title: course.title })}
                             className="w-12 h-12 rounded-lg object-cover flex-shrink-0"
                           />
                         ) : (
@@ -310,11 +363,17 @@ export default function AdminCoursesPage() {
                           </div>
                         )}
                         <div className="min-w-0">
-                          <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate max-w-xs" title={course.title}>
+                          <p
+                            className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate max-w-xs"
+                            title={course.title}
+                          >
                             {course.title}
                           </p>
                           {course.description && (
-                            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate max-w-xs mt-1" title={course.description}>
+                            <p
+                              className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate max-w-xs mt-1"
+                              title={course.description}
+                            >
                               {course.description}
                             </p>
                           )}
@@ -324,32 +383,35 @@ export default function AdminCoursesPage() {
 
                     {/* Status */}
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <StatusBadge isPublished={course.is_published} />
+                      <StatusBadge isPublished={course.is_published} t={t} />
                     </td>
 
                     {/* Difficulty */}
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <DifficultyBadge {...(course.difficulty ? { difficulty: course.difficulty } : {})} />
+                      <DifficultyBadge
+                        {...(course.difficulty ? { difficulty: course.difficulty } : {})}
+                        t={t}
+                      />
                     </td>
 
                     {/* Access level */}
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <AccessLevelBadge level={course.access_level} />
+                      <AccessLevelBadge level={course.access_level} t={t} />
                     </td>
 
                     {/* Module count */}
                     <td className="px-6 py-4 whitespace-nowrap text-center">
                       <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                        {course.module_count}
-                        <span className="sr-only"> modules</span>
+                        {course.module_count ?? 0}
+                        <span className="sr-only"> {t('admin.adminCourses.columnModules')}</span>
                       </span>
                     </td>
 
                     {/* Lesson count */}
                     <td className="px-6 py-4 whitespace-nowrap text-center">
                       <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                        {course.lesson_count}
-                        <span className="sr-only"> lessons</span>
+                        {course.lesson_count ?? 0}
+                        <span className="sr-only"> {t('admin.adminCourses.columnLessons')}</span>
                       </span>
                     </td>
 
@@ -365,7 +427,7 @@ export default function AdminCoursesPage() {
                             motion-safe:transition-colors
                             focus:outline-none focus:ring-2 focus:ring-lsc-rose
                           "
-                          aria-label={`Edit course: ${course.title}`}
+                          aria-label={t('aria.adminCourses.editCourse', { title: course.title })}
                         >
                           <Edit className="w-5 h-5" aria-hidden="true" />
                         </Link>
@@ -379,7 +441,7 @@ export default function AdminCoursesPage() {
                             motion-safe:transition-colors
                             focus:outline-none focus:ring-2 focus:ring-status-danger-500
                           "
-                          aria-label={`Delete course: ${course.title}`}
+                          aria-label={t('aria.adminCourses.deleteCourse', { title: course.title })}
                         >
                           <Trash2 className="w-5 h-5" aria-hidden="true" />
                         </button>
@@ -390,15 +452,106 @@ export default function AdminCoursesPage() {
               </tbody>
             </table>
           </div>
+
+          {/* Mobile card list */}
+          <ul className="md:hidden divide-y divide-lsc-border dark:divide-earth-700">
+            {courses.map((course) => (
+              <li key={course.id} className="p-4 space-y-3">
+                {/* Row 1: thumbnail + title */}
+                <div className="flex items-start gap-3">
+                  {course.thumbnail_url ? (
+                    <img
+                      src={course.thumbnail_url}
+                      alt={t('admin.adminCourses.thumbnailAlt', { title: course.title })}
+                      className="w-12 h-12 rounded-lg object-cover flex-shrink-0"
+                    />
+                  ) : (
+                    <div className="w-12 h-12 rounded-lg bg-lsc-rose/10 flex items-center justify-center flex-shrink-0">
+                      <BookOpen className="w-6 h-6 text-lsc-rose" aria-hidden="true" />
+                    </div>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p
+                      className="text-sm font-medium text-lsc-dark dark:text-lsc-cream"
+                      title={course.title}
+                    >
+                      {course.title}
+                    </p>
+                    {course.description && (
+                      <p
+                        className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 line-clamp-2"
+                        title={course.description}
+                      >
+                        {course.description}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                {/* Row 2: three badges */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <StatusBadge isPublished={course.is_published} t={t} />
+                  <DifficultyBadge
+                    {...(course.difficulty ? { difficulty: course.difficulty } : {})}
+                    t={t}
+                  />
+                  <AccessLevelBadge level={course.access_level} t={t} />
+                </div>
+
+                {/* Row 3: counts */}
+                <div className="flex items-center gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Layers className="w-4 h-4" aria-hidden="true" />
+                    {course.module_count ?? 0} {t('admin.adminCourses.columnModules')}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <FileText className="w-4 h-4" aria-hidden="true" />
+                    {course.lesson_count ?? 0} {t('admin.adminCourses.columnLessons')}
+                  </span>
+                </div>
+
+                {/* Row 4: actions */}
+                <div className="flex items-center justify-end gap-2">
+                  <Link
+                    to={`/staff/admin/courses/${course.id}/edit`}
+                    className="
+                      inline-flex items-center justify-center
+                      w-11 h-11 rounded-lg
+                      text-lsc-rose hover:bg-lsc-rose/10
+                      motion-safe:transition-colors
+                      focus:outline-none focus:ring-2 focus:ring-lsc-rose
+                    "
+                    aria-label={t('aria.adminCourses.editCourse', { title: course.title })}
+                  >
+                    <Edit className="w-5 h-5" aria-hidden="true" />
+                  </Link>
+                  <button
+                    onClick={() => setDeleteConfirm({ id: course.id, title: course.title })}
+                    className="
+                      inline-flex items-center justify-center
+                      w-11 h-11 rounded-lg
+                      text-status-danger-600 dark:text-status-danger-400
+                      hover:bg-status-danger-100 dark:bg-status-danger-900/30 dark:hover:bg-status-danger-900/20
+                      motion-safe:transition-colors
+                      focus:outline-none focus:ring-2 focus:ring-status-danger-500
+                    "
+                    aria-label={t('aria.adminCourses.deleteCourse', { title: course.title })}
+                  >
+                    <Trash2 className="w-5 h-5" aria-hidden="true" />
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 
       <ConfirmDialog
         isOpen={!!deleteConfirm}
-        title="Delete Course?"
-        message={`Are you sure you want to delete "${deleteConfirm?.title}"? This will also delete all modules and lessons within it. This action cannot be undone.`}
-        confirmText="Delete Course"
-        cancelText="Cancel"
+        title={t('admin.adminCourses.deleteCourseTitle')}
+        message={t('admin.adminCourses.deleteCourseMessage', { title: deleteConfirm?.title ?? '' })}
+        confirmText={t('admin.adminCourses.deleteCourseConfirm')}
+        cancelText={t('admin.adminCourses.deleteCourseCancel')}
         confirmVariant="danger"
         loading={deleting}
         onConfirm={() => {
