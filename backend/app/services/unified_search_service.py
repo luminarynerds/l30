@@ -210,6 +210,12 @@ class UnifiedSearchService:
             if sources is None:
                 sources = [ContentSource.LOCAL, ContentSource.INDIE]
 
+            lexile_active = min_lexile is not None or max_lexile is not None
+            if lexile_active:
+                # MetisLib/indie carries no lexile data; it cannot honour the
+                # filter, so drop the source entirely (drop-source rule).
+                sources = [s for s in sources if s != ContentSource.INDIE]
+
             add_span_attributes(**{"search.sources": [s.value for s in sources]})
 
             # Run searches in parallel
@@ -226,7 +232,13 @@ class UnifiedSearchService:
                 )
 
             if ContentSource.INDIE in sources:
-                search_tasks.append(self._search_indie_ebooks(query, formats, limit + offset))
+                search_tasks.append(
+                    self._search_indie_ebooks(
+                        query, formats, limit + offset,
+                        year_min=year_min, year_max=year_max,
+                        language=language,
+                    )
+                )
 
             # Execute all searches concurrently
             # Each search method handles its own errors and returns [] on failure
@@ -366,6 +378,10 @@ class UnifiedSearchService:
         query: str,
         formats: list[ContentFormat] | None,
         limit: int,
+        *,
+        year_min: int | None = None,
+        year_max: int | None = None,
+        language: list[str] | None = None,
     ) -> list[UnifiedSearchResult]:
         """Search indie ebooks via MetisLib catalog API."""
         if formats and ContentFormat.EBOOK not in formats:
@@ -413,6 +429,18 @@ class UnifiedSearchService:
                     dedup_key=dedup_key,
                 ))
 
+            if year_min is not None:
+                results = [r for r in results
+                           if r.publication_year is not None
+                           and r.publication_year >= year_min]
+            if year_max is not None:
+                results = [r for r in results
+                           if r.publication_year is not None
+                           and r.publication_year <= year_max]
+            if language:
+                wanted = {c.strip().lower() for c in language if c and c.strip()}
+                results = [r for r in results
+                           if (r.language or "").lower() in wanted]
             return results
         except Exception:
             logger.exception("Indie ebook search failed for query: %s", query)

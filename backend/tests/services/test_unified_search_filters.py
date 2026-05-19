@@ -74,3 +74,94 @@ async def test_local_search_respects_year_filter(db_session):
     included = await svc.search(query="*", year_min=1900)
     local_ids = [r for r in included.results if r.source.value == "local"]
     assert len(local_ids) >= 1, "seeded 2010 item should pass year_min=1900"
+
+
+@pytest.mark.asyncio
+async def test_lexile_filter_drops_indie_source(db_session, monkeypatch):
+    """Lexile filter active -> indie source not searched at all."""
+    called = {"indie": False}
+
+    async def _fake_indie(self, query, formats, limit, **kw):
+        called["indie"] = True
+        return []
+
+    monkeypatch.setattr(
+        "app.services.unified_search_service.UnifiedSearchService._search_indie_ebooks",
+        _fake_indie,
+    )
+    svc = get_unified_search_service(db_session)
+    resp = await svc.search(query="*", min_lexile=500)
+    assert called["indie"] is False
+    assert "indie" not in resp.sources_searched
+
+
+@pytest.mark.asyncio
+async def test_indie_post_filtered_by_year(db_session, monkeypatch):
+    """Indie items outside the year window (incl. null year) are dropped.
+
+    Uses approach (A): monkeypatch get_metislib_client so the real
+    _search_indie_ebooks (and its post-filter) executes against fake raw
+    MetisLib dicts.  _search_local_catalog is also monkeypatched to return []
+    so no Postgres/ICU dependency is introduced.
+    """
+    raw_items = [
+        {"id": "1", "title": "In Range",  "publication_year": 2010, "language": "en"},
+        {"id": "2", "title": "Too Old",   "publication_year": 1800, "language": "en"},
+        {"id": "3", "title": "No Year",   "publication_year": None,  "language": "en"},
+    ]
+
+    class _FakeClient:
+        async def search_catalog(self, **kw):
+            return {"items": raw_items}
+
+    monkeypatch.setattr(
+        "app.services.metislib_client.get_metislib_client",
+        lambda: _FakeClient(),
+    )
+    async def _no_local(self, query, formats, limit, **kw):
+        return []
+
+    monkeypatch.setattr(
+        "app.services.unified_search_service.UnifiedSearchService._search_local_catalog",
+        _no_local,
+    )
+
+    svc = get_unified_search_service(db_session)
+    resp = await svc.search(query="*", year_min=2000, year_max=2020)
+    indie_titles = sorted(r.title for r in resp.results if r.source.value == "indie")
+    assert indie_titles == ["In Range"]
+
+
+@pytest.mark.asyncio
+async def test_indie_post_filtered_by_language(db_session, monkeypatch):
+    """Indie items whose language is not in the requested set are dropped.
+
+    Items default to 'en' (MetisLib convention).  Items with a language not
+    in the requested set must be excluded; items matching must be kept.
+    """
+    raw_items = [
+        {"id": "10", "title": "English Book",  "language": "en"},
+        {"id": "11", "title": "Spanish Book",  "language": "es"},
+        {"id": "12", "title": "Default Lang"},
+    ]
+
+    class _FakeClient:
+        async def search_catalog(self, **kw):
+            return {"items": raw_items}
+
+    monkeypatch.setattr(
+        "app.services.metislib_client.get_metislib_client",
+        lambda: _FakeClient(),
+    )
+    async def _no_local(self, query, formats, limit, **kw):
+        return []
+
+    monkeypatch.setattr(
+        "app.services.unified_search_service.UnifiedSearchService._search_local_catalog",
+        _no_local,
+    )
+
+    svc = get_unified_search_service(db_session)
+    resp = await svc.search(query="*", language=["en"])
+    indie_titles = sorted(r.title for r in resp.results if r.source.value == "indie")
+    assert indie_titles == ["Default Lang", "English Book"]
