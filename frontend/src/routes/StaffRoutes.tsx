@@ -11,6 +11,7 @@ import { lazyWithRetry } from '../utils/lazyWithRetry'
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage'))
 const StaffDashboardPage = lazy(() => import('../pages/StaffDashboardPage'))
 const StaffCirculationPage = lazy(() => import('../pages/staff/circulation/StaffCirculationPage'))
+const PatronDisplayPage = lazy(() => import('../pages/staff/circulation/PatronDisplayPage'))
 const StreamlinedCheckoutPage = lazy(() => import('../pages/StreamlinedCheckoutPage'))
 const StaffHoldShelfPage = lazy(() => import('../pages/staff/hold-shelf/StaffHoldShelfPage'))
 const StaffLexileBulkImportPage = lazy(() => import('../pages/staff/StaffLexileBulkImportPage'))
@@ -230,6 +231,7 @@ export default function StaffRoutes(): React.ReactElement {
     <Routes>
       <Route index element={<Auth><StaffDashboardPage /></Auth>} />
       <Route path="circulation" element={<Auth><StaffCirculationPage /></Auth>} />
+      <Route path="circulation/display" element={<Auth><PatronDisplayPage /></Auth>} />
       <Route path="checkout/streamlined" element={<Auth><StreamlinedCheckoutPage /></Auth>} />
       <Route path="holds/shelf" element={<Auth><StaffHoldShelfPage /></Auth>} />
       <Route path="cataloging" element={<Auth><StaffCatalogingPage /></Auth>} />
