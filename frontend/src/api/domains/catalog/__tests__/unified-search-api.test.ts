@@ -28,4 +28,13 @@ describe('unifiedSearch fallback behavior', () => {
     expect(fetchApi).toHaveBeenCalledTimes(2)
     expect(fetchApi.mock.calls[1]![0]).toContain('/catalog/search')
   })
+
+  it('forwards language to /search/unified and does not fall back', async () => {
+    fetchApi.mockResolvedValueOnce({ query: 'x', total_results: 0, results: [], sources_searched: ['local'], source_counts: {}, search_time_ms: 1, has_more: false })
+    await unifiedSearch({ query: 'x', language: ['eng'] })
+    expect(fetchApi).toHaveBeenCalledTimes(1)
+    const calledUrl = fetchApi.mock.calls[0]![0] as string
+    expect(calledUrl).toContain('/search/unified')
+    expect(calledUrl).toContain('language=eng')
+  })
 })

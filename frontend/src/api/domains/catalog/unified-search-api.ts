@@ -164,9 +164,9 @@ export interface UnifiedSearchParams {
   sort_direction?: string
   min_lexile?: number | null
   max_lexile?: number | null
-  // ISO 639-2/B codes (eng, spa, fre, ...). The /search/unified endpoint
-  // does not currently filter by language, so when this is set we route
-  // through the /catalog fallback path which does.
+  // ISO 639-2/B codes (eng, spa, fre, ...). year/lexile/language are all
+  // forwarded to /search/unified, which now honors them (local via BIBFRAME;
+  // indie dropped when lexile/language is set).
   language?: string[]
 }
 
@@ -237,6 +237,11 @@ export async function unifiedSearch(
 
   if (params.max_lexile != null) {
     urlParams.set('max_lexile', String(params.max_lexile))
+  }
+
+  if (params.language && params.language.length > 0) {
+    // FastAPI list[str] query param: repeat the key
+    for (const code of params.language) urlParams.append('language', code)
   }
 
   try {
