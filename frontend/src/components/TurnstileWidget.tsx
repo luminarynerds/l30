@@ -28,6 +28,7 @@ declare global {
           'error-callback'?: () => void
           theme?: 'light' | 'dark' | 'auto'
           size?: 'normal' | 'compact'
+          appearance?: 'always' | 'execute' | 'interaction-only'
         }
       ) => string
       remove: (widgetId: string) => void
@@ -50,13 +51,14 @@ interface Props {
   onVerify: (token: string) => void
   theme?: 'light' | 'dark' | 'auto'
   className?: string
+  appearance?: 'always' | 'interaction-only'
 }
 
-export function TurnstileWidget({ onVerify, theme = 'auto', className = '' }: Props): JSX.Element {
+export function TurnstileWidget({ onVerify, theme = 'auto', className = '', appearance = 'always' }: Props): JSX.Element {
   const mountRef = useRef<HTMLDivElement>(null)
   const widgetIdRef = useRef<string | null>(null)
   const onVerifyRef = useRef(onVerify)
-  onVerifyRef.current = onVerify
+  onVerifyRef.current = onVerify // eslint-disable-line react-hooks/refs
 
   useEffect(() => {
     const siteKey = (import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined) || ''
@@ -80,6 +82,7 @@ export function TurnstileWidget({ onVerify, theme = 'auto', className = '' }: Pr
       widgetIdRef.current = ts.render(mountRef.current, {
         sitekey: siteKey,
         theme,
+        appearance,
         callback: (token) => onVerifyRef.current(token),
         'expired-callback': () => onVerifyRef.current(''),
         'error-callback': () => onVerifyRef.current(''),
@@ -95,7 +98,7 @@ export function TurnstileWidget({ onVerify, theme = 'auto', className = '' }: Pr
       }
       widgetIdRef.current = null
     }
-  }, [theme])
+  }, [theme, appearance])
 
   return <div ref={mountRef} className={className} />
 }
