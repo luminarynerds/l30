@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { fetchApi } from '@/lib/api-client'
+import { API_BASE } from '@/api/types'
+import { getAccessToken } from '@/utils/tokenStore'
 
 // ==================== Types ====================
 
@@ -250,4 +252,76 @@ export async function searchClubDiscussions(
   return fetchApi<DiscussionSearchResponse>(
     `/book-clubs/${clubId}/discussions/search?${sp.toString()}`,
   )
+}
+
+// ==================== Member Bulk Import ====================
+
+export type MemberImportRowStatus =
+  | "success"
+  | "duplicate"
+  | "not_found"
+  | "invalid_email"
+  | "invalid_role"
+  | "deactivated"
+  | "parse_error"
+
+export interface MemberImportRowResult {
+  row: number
+  email: string | null
+  patron_id: number | null
+  role: string | null
+  status: MemberImportRowStatus
+  user_id: number | null
+  message: string | null
+}
+
+export interface MemberImportResponse {
+  import_id: string | null
+  dry_run: boolean
+  total_rows: number
+  success_count: number
+  skipped_count: number
+  error_count: number
+  rows: MemberImportRowResult[]
+}
+
+/**
+ * Bulk-import book club members from a CSV file.
+ *
+ * Uses raw fetch + FormData (not fetchApi, which forces a JSON
+ * Content-Type). Endpoint always returns 200 on partial failure;
+ * request-level errors (404 / 422 / 403) throw.
+ */
+export async function importBookClubMembers(
+  clubId: number,
+  file: File,
+  defaultRole: string,
+  dryRun: boolean,
+): Promise<MemberImportResponse> {
+  const token = getAccessToken()
+  const formData = new FormData()
+  formData.append("file", file)
+  formData.append("default_role", defaultRole)
+  formData.append("dry_run", String(dryRun))
+
+  const response = await fetch(
+    `${API_BASE}/book-clubs/${clubId}/members/import`,
+    {
+      method: "POST",
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      body: formData,
+    },
+  )
+
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    // L30 wraps HTTPException as { error: { message } }; fall back to detail.
+    const msg =
+      err?.error?.message ||
+      err?.detail ||
+      `Import failed (HTTP ${response.status})`
+    throw new Error(msg)
+  }
+
+  return response.json()
 }

@@ -289,3 +289,51 @@ class BookClubMeetingResponse(BaseModel):
     updated_at: datetime | None = None
     class Config:
         from_attributes = True
+
+
+# ======================== MEMBER BULK IMPORT SCHEMAS ========================
+
+
+class MemberImportRowStatus:
+    """Per-row outcome statuses for bulk member CSV import.
+
+    Defined as constants rather than a Pydantic Enum so the response is a
+    plain string field — easier to consume from the React table without an
+    extra mapping layer. Keep in lockstep with i18n keys
+    ``bookClubs.import.status.*``.
+    """
+
+    SUCCESS = "success"
+    DUPLICATE = "duplicate"
+    NOT_FOUND = "not_found"
+    INVALID_EMAIL = "invalid_email"
+    INVALID_ROLE = "invalid_role"
+    DEACTIVATED = "deactivated"
+    PARSE_ERROR = "parse_error"
+
+
+class MemberImportRowResult(BaseModel):
+    """One row's outcome from the bulk member import."""
+
+    row: int = Field(..., description="1-based row number in source CSV (excluding header)")
+    email: Optional[str] = Field(None, description="Email from the CSV row, if any")
+    patron_id: Optional[int] = Field(None, description="Patron ID from the CSV row, if any")
+    role: Optional[str] = Field(None, description="Resolved role (after default_role fallback)")
+    status: str = Field(..., description="Outcome status (see MemberImportRowStatus)")
+    user_id: Optional[int] = Field(None, description="DB user.id if row resolved to a user")
+    message: Optional[str] = Field(None, description="Human-readable detail for errors / skips")
+
+
+class MemberImportResponse(BaseModel):
+    """Response payload for POST /book-clubs/{club_id}/members/import."""
+
+    import_id: Optional[str] = Field(
+        None,
+        description="UUID of the audit row; None for dry_run.",
+    )
+    dry_run: bool
+    total_rows: int
+    success_count: int
+    skipped_count: int
+    error_count: int
+    rows: List[MemberImportRowResult]
