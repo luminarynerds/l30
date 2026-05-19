@@ -85,3 +85,36 @@ class BookClubListResponse(BaseModel):
     total: int = 0
     page: int = 1
     per_page: int = 20
+
+
+class DiscussionSearchHit(BaseModel):
+    """A single search-result row from the discussion archive."""
+
+    id: int
+    meeting_id: int
+    meeting_title: Optional[str] = None
+    meeting_scheduled_at: datetime
+    meeting_is_archived: bool = False
+    snippet: str = ""
+    author_display_name: str = ""
+    created_at: datetime
+    rank: float = 0.0
+
+
+class DiscussionSearchResponse(BaseModel):
+    """Response for GET /book-clubs/{club_id}/discussions/search."""
+
+    hits: List[DiscussionSearchHit] = []
+    total: int = 0
+    q: str = ""
+    include_archived: bool = False
+
+
+class MeetingArchiveResponse(BaseModel):
+    """Response for PATCH archive/unarchive endpoints."""
+
+    id: int
+    book_club_id: int
+    title: str
+    is_archived: bool
+    meeting_date: datetime

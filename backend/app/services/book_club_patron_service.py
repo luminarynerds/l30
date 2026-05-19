@@ -12,11 +12,11 @@ from datetime import datetime, timezone
 
 from sqlalchemy import and_, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import joinedload
+from sqlalchemy.orm import joinedload, selectinload
 
 from app.models.book_club import (
     BookClub, BookClubMember, BookClubMeeting, BookClubRole, BookClubStatus,
-    DiscussionStatus,
+    BookClubDiscussion, DiscussionStatus,
 )
 from app.models.user import User
 from app.schemas.book_club_patron import (
@@ -212,10 +212,14 @@ class BookClubPatronService:
                     role=m.role.value if m.role else "member",
                 ))
 
-        # Build upcoming meetings
+        # Build upcoming meetings. Archived meetings are hidden from patron
+        # views regardless of the book_club_history_enabled flag — they
+        # belong on the staff History tab.
         now = datetime.now(timezone.utc)
         upcoming_meetings = []
         for mtg in (club.meetings or []):
+            if getattr(mtg, "is_archived", False):
+                continue
             if mtg.meeting_date and mtg.meeting_date > now and mtg.status != DiscussionStatus.cancelled:
                 upcoming_meetings.append(BookClubMeetingInfo(
                     id=mtg.id,
@@ -297,11 +301,56 @@ class BookClubPatronService:
     async def list_discussions(
         club_id: int, meeting_id: int, db: Optional[AsyncSession] = None
     ) -> List[DiscussionThread]:
-        """List discussion threads for a meeting."""
-        # Discussion threads aren't stored in a separate table yet.
-        # Return empty list - threads will be added when the discussion
-        # model is created in a future iteration.
-        return []
+        """List discussion threads for a meeting.
+
+        Archived meetings return [] for patron callers — archived
+        history is staff-only in v1. Active meetings return real
+        persisted rows from book_club_discussions.
+        """
+        if db is None:
+            return []
+
+        # Verify the meeting belongs to this club AND isn't archived
+        # before disclosing any threads.
+        meeting_row = await db.execute(
+            select(BookClubMeeting).where(
+                and_(
+                    BookClubMeeting.id == meeting_id,
+                    BookClubMeeting.book_club_id == club_id,
+                    BookClubMeeting.is_archived.is_(False),
+                )
+            )
+        )
+        if meeting_row.scalars().first() is None:
+            return []
+
+        # selectinload BookClubDiscussion.author to avoid MissingGreenlet
+        # on Pydantic serialization of author_name below.
+        result = await db.execute(
+            select(BookClubDiscussion)
+            .where(BookClubDiscussion.meeting_id == meeting_id)
+            .options(selectinload(BookClubDiscussion.author))
+            .order_by(
+                BookClubDiscussion.is_pinned.desc(),
+                BookClubDiscussion.created_at.asc(),
+            )
+        )
+        rows = result.scalars().all()
+
+        threads: List[DiscussionThread] = []
+        for d in rows:
+            threads.append(DiscussionThread(
+                id=d.id,
+                meeting_id=d.meeting_id,
+                user_id=d.user_id or 0,
+                author_name=d.author_display_name or "",
+                title=d.title,
+                content=d.body,
+                created_at=d.created_at,
+                is_pinned=d.is_pinned,
+                reply_count=0,
+            ))
+        return threads
 
     @staticmethod
     async def create_discussion(
@@ -312,15 +361,77 @@ class BookClubPatronService:
         content: str,
         db: Optional[AsyncSession] = None,
     ) -> DiscussionThread:
-        """Create a new discussion thread."""
-        return DiscussionThread(
-            id=0,
+        """Create a new persistent discussion thread.
+
+        Rejects archived meetings (the thread would be unreachable
+        through the patron UI immediately afterwards). Caller is
+        responsible for confirming the user is a club member.
+        """
+        if db is None:
+            return DiscussionThread(
+                id=0,
+                meeting_id=meeting_id,
+                user_id=user_id,
+                author_name="",
+                title=title,
+                content=content,
+                created_at=datetime.now(timezone.utc),
+            )
+
+        meeting_row = await db.execute(
+            select(BookClubMeeting).where(
+                and_(
+                    BookClubMeeting.id == meeting_id,
+                    BookClubMeeting.book_club_id == club_id,
+                )
+            )
+        )
+        meeting = meeting_row.scalars().first()
+        if meeting is None or meeting.is_archived:
+            return DiscussionThread(
+                id=0,
+                meeting_id=meeting_id,
+                user_id=user_id,
+                author_name="",
+                title=title,
+                content=content,
+                created_at=datetime.now(timezone.utc),
+            )
+
+        author_display = ""
+        if user_id:
+            user_row = await db.execute(
+                select(User).where(User.id == user_id)
+            )
+            user = user_row.scalars().first()
+            if user is not None:
+                author_display = (
+                    f"{user.first_name or ''} {user.last_name or ''}".strip()
+                    or user.email
+                    or ""
+                )
+
+        discussion = BookClubDiscussion(
             meeting_id=meeting_id,
             user_id=user_id,
-            author_name="",
+            author_display_name=author_display,
             title=title,
-            content=content,
-            created_at=datetime.now(timezone.utc),
+            body=content,
+        )
+        db.add(discussion)
+        await db.commit()
+        await db.refresh(discussion)
+
+        return DiscussionThread(
+            id=discussion.id,
+            meeting_id=discussion.meeting_id,
+            user_id=discussion.user_id or 0,
+            author_name=discussion.author_display_name or "",
+            title=discussion.title,
+            content=discussion.body,
+            created_at=discussion.created_at,
+            is_pinned=discussion.is_pinned,
+            reply_count=0,
         )
 
     @staticmethod
@@ -379,6 +490,7 @@ class BookClubPatronService:
                     BookClubMeeting.book_club_id == club_id,
                     BookClubMeeting.meeting_date >= now,
                     BookClubMeeting.status != DiscussionStatus.cancelled,
+                    BookClubMeeting.is_archived.is_(False),
                 )
             )
             .order_by(BookClubMeeting.meeting_date)
