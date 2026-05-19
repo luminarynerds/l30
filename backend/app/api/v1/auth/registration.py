@@ -139,8 +139,10 @@ async def register(
 # per probe but does not close the oracle, and fresh-token UX is non-trivial
 # because the same page already mints a single-use Turnstile token for the
 # actual /register submit and Cloudflare tokens are single-use server-side.
-# Instead we rely on aggressive rate-limiting + generic error text. See spec
-# §11 (docs/superpowers/specs/2026-05-19-l30-rate-limiting-tiered-policy.md).
+# Mitigation is aggressive rate-limiting + generic email-vs-phone error
+# text. Real fix is product-level: move existence checks post-submit with
+# uniform error handling. Documented in the rate-limiting tiered-policy
+# audit (Stage 0 §11) maintained outside this repo.
 @limiter.limit("5/minute")
 async def check_duplicate(
     request: Request,
