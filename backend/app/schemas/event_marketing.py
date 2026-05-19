@@ -8,13 +8,15 @@ from typing import Optional
 
 from pydantic import BaseModel, Field, EmailStr, field_validator
 
+from ._base import StrictInputSchema
+
 
 # =============================================================================
 # Campaign Schemas
 # =============================================================================
 
 
-class EventMarketingCampaignCreate(BaseModel):
+class EventMarketingCampaignCreate(StrictInputSchema):
     """Create a marketing campaign for an event."""
     event_id: int
     campaign_name: str = Field(..., min_length=1, max_length=300)
@@ -42,7 +44,7 @@ class EventMarketingCampaignCreate(BaseModel):
         return result
 
 
-class EventMarketingCampaignUpdate(BaseModel):
+class EventMarketingCampaignUpdate(StrictInputSchema):
     """Update a marketing campaign."""
     campaign_name: str | None = Field(None, min_length=1, max_length=300)
     short_description: str | None = Field(None, max_length=500)
@@ -107,13 +109,13 @@ class DistributionResponse(BaseModel):
         from_attributes = True
 
 
-class DistributeRequest(BaseModel):
+class DistributeRequest(StrictInputSchema):
     """Request to distribute an event to specific channels."""
     channels: list[str] | None = None  # None = all configured channels
     schedule_at: datetime | None = None  # None = post immediately
 
 
-class CalendarSubmissionRequest(BaseModel):
+class CalendarSubmissionRequest(StrictInputSchema):
     """Submit event to a community calendar."""
     provider: str = Field(..., max_length=50)
     additional_details: str | None = Field(None, max_length=2000)
@@ -124,7 +126,7 @@ class CalendarSubmissionRequest(BaseModel):
 # =============================================================================
 
 
-class FlyerGenerateRequest(BaseModel):
+class FlyerGenerateRequest(StrictInputSchema):
     """Request to generate a print flyer."""
     size: str = Field(default="letter")
     title: str | None = Field(None, max_length=300)
@@ -174,7 +176,7 @@ class FlyerResponse(BaseModel):
 # =============================================================================
 
 
-class GraphicGenerateRequest(BaseModel):
+class GraphicGenerateRequest(StrictInputSchema):
     """Request to generate a shareable graphic."""
     format: str
     title: str | None = Field(None, max_length=300)
@@ -219,7 +221,7 @@ class GraphicResponse(BaseModel):
 # =============================================================================
 
 
-class TrackingLinkCreateRequest(BaseModel):
+class TrackingLinkCreateRequest(StrictInputSchema):
     """Request to create a tracking link for a channel."""
     source: str = Field(..., max_length=100)
     medium: str | None = Field(None, max_length=100)
@@ -274,7 +276,7 @@ class CampaignAnalytics(BaseModel):
 # =============================================================================
 
 
-class EventEmailRequest(BaseModel):
+class EventEmailRequest(StrictInputSchema):
     """Request to send event notifications to interested patrons."""
     subject: str | None = Field(None, max_length=200)
     preview_text: str | None = Field(None, max_length=200)
@@ -296,13 +298,13 @@ class EventEmailResponse(BaseModel):
 # =============================================================================
 
 
-class ArchiveRequest(BaseModel):
+class ArchiveRequest(StrictInputSchema):
     """Request to archive an event."""
     request_feedback: bool = True
     feedback_deadline_days: int = Field(default=14, ge=1, le=90)
 
 
-class FeedbackSubmitRequest(BaseModel):
+class FeedbackSubmitRequest(StrictInputSchema):
     """Submit post-event feedback."""
     overall_rating: int = Field(..., ge=1, le=5)
     would_attend_again: bool | None = None
@@ -351,7 +353,7 @@ class FeedbackSummary(BaseModel):
 # =============================================================================
 
 
-class SocialMediaConfigUpdate(BaseModel):
+class SocialMediaConfigUpdate(StrictInputSchema):
     """Update social media platform configuration."""
     display_name: str | None = Field(None, max_length=200)
     api_key: str | None = None

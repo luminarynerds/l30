@@ -38,6 +38,8 @@ from typing import List, Optional
 
 from pydantic import BaseModel, Field, field_validator
 
+from ._base import StrictInputSchema
+
 
 # ============================================================================
 # Enums for Status and Type Classifications
@@ -131,7 +133,7 @@ class PrizeBase(BaseModel):
     )
 
 
-class PrizeCreate(PrizeBase):
+class PrizeCreate(StrictInputSchema, PrizeBase):
     """Schema for creating a new prize."""
 
     program_id: int = Field(..., description="ID of the reading program")
@@ -273,7 +275,7 @@ class CertificateTemplateBase(BaseModel):
     )
 
 
-class CertificateTemplateCreate(CertificateTemplateBase):
+class CertificateTemplateCreate(StrictInputSchema, CertificateTemplateBase):
     """Schema for creating a new certificate template."""
 
     program_id: Optional[int] = Field(
@@ -416,7 +418,7 @@ class LeaderboardBase(BaseModel):
     )
 
 
-class LeaderboardCreate(LeaderboardBase):
+class LeaderboardCreate(StrictInputSchema, LeaderboardBase):
     """Schema for creating a new leaderboard."""
 
     program_id: Optional[int] = Field(
@@ -534,7 +536,7 @@ class LeaderboardResponse(LeaderboardBase):
 # ============================================================================
 
 
-class PaginationParams(BaseModel):
+class PaginationParams(StrictInputSchema):
     """Parameters for paginated list requests."""
 
     skip: int = Field(
