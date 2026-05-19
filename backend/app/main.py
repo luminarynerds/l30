@@ -140,6 +140,9 @@ async def startup_event():
     from .core.database import engine
     install_query_counter_hook(engine)
 
+    from .core.lazy_load_guard import install_lazy_load_guard
+    install_lazy_load_guard()
+
     # Validate and log PII encryption configuration
     _validate_pii_encryption_startup()
 
