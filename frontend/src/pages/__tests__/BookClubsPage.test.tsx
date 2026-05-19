@@ -2,16 +2,24 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach, beforeAll } from 'vitest'
+import { loadLanguage, getTranslation } from '@/i18n/translations'
 import { render, screen, waitFor, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 
 import BookClubsPage, { formatMemberSummary, deriveGenres } from '../BookClubsPage'
 import type { BookClubListItem } from '@/api/book-clubs-api'
 
-vi.mock('@/i18n', () => ({
-  t: (key: string, fallback?: unknown) => (typeof fallback === 'string' ? fallback : key),
-}))
+vi.mock('@/i18n', async () => {
+  const actual = await vi.importActual<typeof import('@/i18n')>('@/i18n')
+  return {
+    ...actual,
+    t: (key: string, params?: Record<string, unknown> | string) =>
+      typeof params === 'string'
+        ? getTranslation(key, 'en', undefined, params)
+        : getTranslation(key, 'en', params),
+  }
+})
 
 vi.mock('@/hooks/usePageTitle', () => ({
   usePageTitle: () => undefined,
@@ -19,6 +27,15 @@ vi.mock('@/hooks/usePageTitle', () => ({
 
 vi.mock('@/contexts/BrandingContext', () => ({
   useBranding: () => ({ library_short_name: 'Test Library' }),
+}))
+
+// Waitlist flag toggle for capacity-badge tests. Default OFF.
+let waitlistFlag = false
+vi.mock('@/contexts/OrganizationFeaturesContext', () => ({
+  useOrganizationFeatures: () => ({
+    isFeatureEnabled: (name: string) =>
+      name === 'book_club_waitlist_enabled' ? waitlistFlag : false,
+  }),
 }))
 
 // listBookClubs is the only API call the page now makes. Mockable per-test
@@ -41,6 +58,9 @@ function buildClub(partial: Partial<BookClubListItem> & { id: number; name: stri
     meeting_frequency: null,
     member_count: 0,
     max_members: null,
+    current_member_count: 0,
+    waitlist_count: 0,
+    is_full: false,
     current_book_title: null,
     current_book_author: null,
     is_member: false,
@@ -56,6 +76,10 @@ function renderPage() {
     </MemoryRouter>,
   )
 }
+
+beforeAll(async () => {
+  await loadLanguage('en')
+})
 
 describe('formatMemberSummary', () => {
   it('renders capacity suffix when max_members is set', () => {
@@ -174,18 +198,70 @@ describe('BookClubsPage', () => {
     )
   })
 
-  it('renders the member-count label with capacity when max_members is set', async () => {
+  it('renders the spec capacity badge "N/Max members" when capped and not full', async () => {
     listBookClubsMock.mockResolvedValue({
       clubs: [
-        buildClub({ id: 1, name: 'Capped Club', member_count: 7, max_members: 12 }),
+        buildClub({
+          id: 1,
+          name: 'Capped Club',
+          member_count: 7,
+          current_member_count: 7,
+          max_members: 12,
+        }),
       ],
       total: 1,
     })
     renderPage()
     await waitFor(() => {
-      expect(screen.getByText('7 members · capacity 12')).toBeInTheDocument()
+      expect(screen.getByText('7/12 members')).toBeInTheDocument()
     })
-    expect(screen.queryByText(/of 12 members/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/capacity 12/)).not.toBeInTheDocument()
+  })
+
+  it('renders "Full" (no waiting count) when full but waitlist flag is OFF', async () => {
+    waitlistFlag = false
+    listBookClubsMock.mockResolvedValue({
+      clubs: [
+        buildClub({
+          id: 1,
+          name: 'Full Club',
+          member_count: 12,
+          current_member_count: 12,
+          max_members: 12,
+          waitlist_count: 3,
+          is_full: true,
+        }),
+      ],
+      total: 1,
+    })
+    renderPage()
+    await waitFor(() => {
+      expect(screen.getByText('Full')).toBeInTheDocument()
+    })
+    expect(screen.queryByText(/waiting/i)).not.toBeInTheDocument()
+  })
+
+  it('renders "Full · N waiting" when full and waitlist flag is ON', async () => {
+    waitlistFlag = true
+    listBookClubsMock.mockResolvedValue({
+      clubs: [
+        buildClub({
+          id: 1,
+          name: 'Full Club',
+          member_count: 12,
+          current_member_count: 12,
+          max_members: 12,
+          waitlist_count: 3,
+          is_full: true,
+        }),
+      ],
+      total: 1,
+    })
+    renderPage()
+    await waitFor(() => {
+      expect(screen.getByText('Full · 3 waiting')).toBeInTheDocument()
+    })
+    waitlistFlag = false
   })
 
   it('renders the member-count label without capacity when max_members is null', async () => {
@@ -200,5 +276,6 @@ describe('BookClubsPage', () => {
       expect(screen.getByText('4 members')).toBeInTheDocument()
     })
     expect(screen.queryByText(/capacity/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/\d+\/\d+ members/)).not.toBeInTheDocument()
   })
 })

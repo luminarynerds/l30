@@ -16,6 +16,14 @@ export interface BookClubListItem {
   meeting_frequency: string | null
   member_count: number
   max_members: number | null
+  /**
+   * Capacity signals (waitlist feature, PR #914). The backend ships
+   * both `member_count` and `current_member_count` as mirrors today;
+   * new UI converges on `current_member_count`.
+   */
+  current_member_count: number
+  waitlist_count: number
+  is_full: boolean
   current_book_title: string | null
   current_book_author: string | null
   is_member: boolean
@@ -24,6 +32,11 @@ export interface BookClubListItem {
 
 export interface BookClubDetail extends BookClubListItem {
   created_at: string
+  /**
+   * null = caller is not on the waitlist (or anonymous); 1-based FIFO
+   * position otherwise. Omitted from list items (expensive at scale).
+   */
+  patron_waitlist_position: number | null
   // null when caller is anonymous; array (possibly empty) when authenticated.
   members: BookClubMemberInfo[] | null
   upcoming_meetings?: BookClubMeetingInfo[]
@@ -109,12 +122,99 @@ export async function getBookClub(clubId: number): Promise<BookClubDetail> {
   return fetchApi<BookClubDetail>(`/book-clubs/${clubId}`)
 }
 
-export async function joinBookClub(clubId: number): Promise<{ success: boolean }> {
-  return fetchApi<{ success: boolean }>(`/book-clubs/${clubId}/join`, { method: 'POST' })
+/**
+ * Outcome of POST /book-clubs/{id}/join or POST /book-clubs/{id}/waitlist.
+ * Backend (PR #914) returns `status` + `position` + `success`.
+ * - joined: added as a member (201)
+ * - waitlisted: club was full, added to waitlist (202); `position` set
+ * - already_member / already_waitlisted: no-op (409); `success` false
+ * - uncapped: explicit-waitlist call on a club with no member limit (409)
+ * - not_found: club missing (surfaces as a thrown 404 from fetchApi)
+ */
+export type BookClubJoinStatus =
+  | 'joined'
+  | 'waitlisted'
+  | 'already_member'
+  | 'already_waitlisted'
+  | 'uncapped'
+  | 'not_found'
+
+export interface BookClubJoinResult {
+  status: BookClubJoinStatus
+  position: number | null
+  success: boolean
+}
+
+export async function joinBookClub(clubId: number): Promise<BookClubJoinResult> {
+  return fetchApi<BookClubJoinResult>(`/book-clubs/${clubId}/join`, { method: 'POST' })
 }
 
 export async function leaveBookClub(clubId: number): Promise<{ success: boolean }> {
   return fetchApi<{ success: boolean }>(`/book-clubs/${clubId}/leave`, { method: 'DELETE' })
+}
+
+/**
+ * Explicitly join a club's waitlist. Gated server-side by
+ * `book_club_waitlist_enabled` (404 when the flag is off). 202 on
+ * success; 409 if already a member/waitlisted or the club is uncapped.
+ */
+export async function joinBookClubWaitlist(clubId: number): Promise<BookClubJoinResult> {
+  return fetchApi<BookClubJoinResult>(`/book-clubs/${clubId}/waitlist`, { method: 'POST' })
+}
+
+/**
+ * Patron leaves their own waitlist entry. No promotion (a patron
+ * leaving the waitlist does not free a membership seat). 204 on
+ * success; the backend returns no body.
+ */
+export async function leaveBookClubWaitlist(clubId: number): Promise<void> {
+  await fetchApi<void>(`/book-clubs/${clubId}/waitlist`, { method: 'DELETE' })
+}
+
+// ==================== Staff waitlist ====================
+
+export interface BookClubWaitlistEntry {
+  id: number
+  user_id: number
+  position: number
+  display_name: string
+  email: string | null
+  created_at: string | null
+  notified_at: string | null
+}
+
+export interface BookClubWaitlistListResponse {
+  club_id: number
+  total: number
+  entries: BookClubWaitlistEntry[]
+}
+
+/**
+ * Staff-only. Ordered (FIFO) waitlist for a club. Returns 404 when the
+ * `book_club_waitlist_enabled` flag is off.
+ */
+export async function getBookClubWaitlist(
+  clubId: number,
+  token?: string,
+): Promise<BookClubWaitlistListResponse> {
+  return fetchApi<BookClubWaitlistListResponse>(`/book-clubs/${clubId}/waitlist`, {
+    ...(token ? { token } : {}),
+  })
+}
+
+/**
+ * Staff-only. Removes a patron from a club's waitlist. No promotion
+ * (the seat count is unchanged). 204 on success.
+ */
+export async function removeBookClubWaitlistEntry(
+  clubId: number,
+  patronId: number,
+  token?: string,
+): Promise<void> {
+  await fetchApi<void>(`/book-clubs/${clubId}/waitlist/${patronId}`, {
+    method: 'DELETE',
+    ...(token ? { token } : {}),
+  })
 }
 
 export async function listDiscussions(

@@ -3,7 +3,11 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useState } from 'react'
-import { BookOpen, Plus, Loader2, Users, Pencil, Upload } from 'lucide-react'
+import { BookOpen, Plus, Loader2, Users, Pencil, Upload, ListOrdered } from 'lucide-react'
+import { StaffBookClubWaitlistModal } from '../components/staff/StaffBookClubWaitlistModal'
+import { staffCapacityTone } from '@/utils/bookClubCapacity'
+import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
+import { t } from '@/i18n'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { fetchApi } from '@/lib/api-client'
 import { getAccessToken } from '@/utils/tokenStore'
@@ -37,8 +41,15 @@ export const STATUS_COLORS: Record<string, string> = {
 
 export const STATUS_COLOR_FALLBACK = STATUS_COLORS.inactive
 
-function ClubRow({ club, onEdit, onImport }: { club: BookClub; onEdit: (club: BookClub) => void; onImport: (club: BookClub) => void }) {
+function ClubRow({ club, onEdit, onImport, onWaitlist, waitlistEnabled }: { club: BookClub; onEdit: (club: BookClub) => void; onImport: (club: BookClub) => void; onWaitlist: (club: BookClub) => void; waitlistEnabled: boolean }) {
   const memberCount = club.members?.length ?? 0
+  const tone = staffCapacityTone(memberCount, club.max_members)
+  const toneClass =
+    tone === 'full'
+      ? 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300'
+      : tone === 'warn'
+      ? 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300'
+      : 'bg-earth-100 text-earth-600 dark:bg-earth-800 dark:text-earth-400'
   const nextMeeting = club.meetings
     ?.filter(m => m.status !== 'completed' && m.status !== 'cancelled')
     .sort((a, b) => a.meeting_date.localeCompare(b.meeting_date))[0]
@@ -61,8 +72,26 @@ function ClubRow({ club, onEdit, onImport }: { club: BookClub; onEdit: (club: Bo
           </span>
         )}
       </td>
-      <td className="px-4 py-3 text-sm text-earth-600 dark:text-earth-400">
-        {memberCount}{club.max_members ? `/${club.max_members}` : ''}
+      <td className="px-4 py-3 text-sm">
+        {club.max_members != null ? (
+          waitlistEnabled ? (
+            <button
+              type="button"
+              onClick={() => onWaitlist(club)}
+              aria-label={t('staffBookClubs.waitlist.openLabel', { club: club.name })}
+              className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${toneClass} hover:ring-2 hover:ring-lsc-rose focus:outline-none focus:ring-2 focus:ring-lsc-rose transition-shadow`}
+            >
+              <ListOrdered className="w-3 h-3" aria-hidden="true" />
+              {memberCount}/{club.max_members}
+            </button>
+          ) : (
+            <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${toneClass}`}>
+              {memberCount}/{club.max_members}
+            </span>
+          )
+        ) : (
+          <span className="text-earth-600 dark:text-earth-400">{memberCount}</span>
+        )}
       </td>
       <td className="px-4 py-3 text-sm text-earth-600 dark:text-earth-400">
         {club.meeting_frequency ?? '--'}
@@ -101,6 +130,9 @@ export default function StaffBookClubsPage(): React.ReactElement {
   const [showCreate, setShowCreate] = useState(false)
   const [editingClub, setEditingClub] = useState<BookClub | null>(null)
   const [importingClub, setImportingClub] = useState<BookClub | null>(null)
+  const [waitlistClub, setWaitlistClub] = useState<BookClub | null>(null)
+  const { isFeatureEnabled } = useOrganizationFeatures()
+  const waitlistEnabled = isFeatureEnabled('book_club_waitlist_enabled')
 
   const { data, isLoading } = useQuery({
     queryKey: ['staff-book-clubs'],
@@ -161,7 +193,7 @@ export default function StaffBookClubsPage(): React.ReactElement {
               </thead>
               <tbody>
                 {clubs.map((club) => (
-                  <ClubRow key={club.id} club={club} onEdit={(c) => setEditingClub(c)} onImport={(c) => setImportingClub(c)} />
+                  <ClubRow key={club.id} club={club} onEdit={(c) => setEditingClub(c)} onImport={(c) => setImportingClub(c)} onWaitlist={(c) => setWaitlistClub(c)} waitlistEnabled={waitlistEnabled} />
                 ))}
               </tbody>
             </table>
@@ -181,6 +213,14 @@ export default function StaffBookClubsPage(): React.ReactElement {
             clubId={importingClub.id}
             onClose={() => setImportingClub(null)}
             onImported={() => queryClient.invalidateQueries({ queryKey: ['staff-book-clubs'] })}
+          />
+        )}
+
+        {waitlistClub && (
+          <StaffBookClubWaitlistModal
+            clubId={waitlistClub.id}
+            clubName={waitlistClub.name}
+            onClose={() => setWaitlistClub(null)}
           />
         )}
       </div>
