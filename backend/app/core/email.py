@@ -1,6 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
+import asyncio
 import base64
+import time
 from typing import Optional
 
 import httpx
@@ -12,6 +14,32 @@ from .logging import get_logger
 
 settings = get_settings()
 logger = get_logger(__name__)
+
+
+# Per-worker pacing for Resend's published 5 req/s rate limit. A bursty
+# fan-out (e.g. submit-for-approval notifying every director in one
+# request handler) was tripping HTTP 429 even on a 2-call burst, with
+# failures landing in failed_notification_records for retry; pacing
+# avoids the round-trip into the retry queue. Cross-worker coordination
+# is not handled here -- if N workers each fire a burst, aggregate can
+# still exceed the cap. For library-scale traffic the in-worker pacing
+# is sufficient; the retry queue covers the residual.
+_resend_pace_lock = asyncio.Lock()
+_resend_last_call_monotonic: float = 0.0
+
+
+async def _resend_pace() -> None:
+    """Sleep just long enough to keep this worker under Resend's 5 req/s."""
+    interval = settings.resend_min_interval_s
+    if interval <= 0:
+        return
+    global _resend_last_call_monotonic
+    async with _resend_pace_lock:
+        now = time.monotonic()
+        gap = now - _resend_last_call_monotonic
+        if gap < interval:
+            await asyncio.sleep(interval - gap)
+        _resend_last_call_monotonic = time.monotonic()
 
 # Design system color constants
 COLORS = {
@@ -253,6 +281,8 @@ async def send_email(
             api_url = "https://api.sendgrid.com/v3/mail/send"
             auth_header = f"Bearer {_api_key}"
 
+        if _provider == "resend":
+            await _resend_pace()
         async with httpx.AsyncClient(timeout=30.0) as client:
             response = await client.post(
                 api_url,
