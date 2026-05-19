@@ -63,6 +63,7 @@ class UserCreate(StrictInputSchema, UserBase):
     password: str
     phone: str | None = None
     address: str | None = None
+    turnstile_token: str | None = None
 
     @field_validator("password")
     @classmethod
@@ -223,6 +224,7 @@ class RefreshTokenResponse(BaseModel):
 # Password reset schemas
 class ForgotPasswordRequest(StrictInputSchema):
     email: EmailStr
+    turnstile_token: str | None = None
 
 
 class ResetPasswordRequest(StrictInputSchema):

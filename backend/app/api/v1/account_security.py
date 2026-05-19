@@ -30,6 +30,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.config import get_settings
 from ...core.database import get_db
+from ...core.turnstile import verify_turnstile
 from ...core.rate_limit import limiter
 from ...core.security import (
     create_access_token,
@@ -267,6 +268,12 @@ async def verify_2fa_login(
         increment_2fa_attempts,
         verify_2fa_pending_token,
     )
+
+    if not await verify_turnstile(verify_request.turnstile_token, request.client.host if request.client else None):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Captcha verification failed. Please retry."
+        )
 
     user_id = verify_2fa_pending_token(verify_request.pending_token)
     if user_id is None:

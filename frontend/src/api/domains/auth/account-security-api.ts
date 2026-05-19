@@ -97,7 +97,8 @@ export async function disable2FA(password: string, code: string): Promise<{ mess
 export async function verify2FALogin(
   pendingToken: string,
   code: string,
-  trustDevice: boolean = false
+  trustDevice: boolean = false,
+  turnstileToken?: string,
 ): Promise<{ access_token: string; token_type: string }> {
   return fetchApi('/account/security/2fa/verify', {
     method: 'POST',
@@ -105,6 +106,7 @@ export async function verify2FALogin(
       pending_token: pendingToken,
       code,
       trust_device: trustDevice,
+      turnstile_token: turnstileToken,
     }),
   })
 }

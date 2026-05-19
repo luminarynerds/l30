@@ -28,7 +28,7 @@ export function AuthForm(): React.ReactElement {
         await login(formData.email, formData.password, turnstileToken || undefined)
         toast.success(t('account.loggedInSuccess'))
       } else {
-        await register({ email: formData.email, password: formData.password, first_name: formData.first_name, last_name: formData.last_name })
+        await register({ email: formData.email, password: formData.password, first_name: formData.first_name, last_name: formData.last_name, turnstile_token: turnstileToken || undefined })
         toast.success(t('account.accountCreatedSuccess'))
       }
       setFormData({ email: '', password: '', first_name: '', last_name: '' })
