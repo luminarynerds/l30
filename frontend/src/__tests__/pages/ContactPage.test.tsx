@@ -7,7 +7,6 @@ import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { render } from '../utils/test-utils'
 import ContactPage from '@/pages/ContactPage'
 import * as supportApi from '@/api/support-api'
-import { loadLanguage } from '@/i18n/translations'
 
 vi.mock('@/api/support-api', async () => {
   const actual = await vi.importActual<typeof supportApi>('@/api/support-api')
@@ -22,9 +21,6 @@ const mockedSubmit = vi.mocked(supportApi.submitContactMessage)
 // Preload English translations before any rendering — vitest setup.ts
 // does not preload i18n, and ContactPage's queries-by-label only work when
 // the English copy is loaded into the module-level cache.
-beforeAll(async () => {
-  await loadLanguage('en')
-})
 
 beforeEach(() => {
   mockedSubmit.mockReset()

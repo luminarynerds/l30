@@ -3,7 +3,6 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { beforeAll, describe, it, expect, vi } from 'vitest'
-import { loadLanguage } from '@/i18n/translations'
 import { render } from "@testing-library/react"
 import { screen, within } from "@testing-library/react"
 import { axe } from 'jest-axe'
@@ -85,9 +84,6 @@ const AccessibilityPanel = ({
 // Preload English translations. vitest setup.ts does not preload i18n,
 // and t() returns raw dotted-path keys when no language is loaded,
 // breaking assertions that match resolved English strings.
-beforeAll(async () => {
-  await loadLanguage('en')
-})
 
 describe('AccessibilityPanel', () => {
   const mockShortcuts: KeyboardShortcut[] = [

@@ -38,7 +38,10 @@
     "api:generate-spec": "cd ../backend && DATABASE_URL=sqlite+aiosqlite:///./test.db SECRET_KEY=openapi-generation python scripts/generate_openapi.py --format json --output openapi.json",
     "api:generate-types": "openapi-typescript ../backend/openapi.json -o src/api/generated/schema.d.ts && python ../spdx_header.py --root src/api/generated --copyright \"Luminary Nerds\" --apply",
     "api:generate": "npm run api:generate-spec && npm run api:generate-types",
-    "api:check": "node scripts/check-api-types-freshness.mjs"
+    "api:check": "node scripts/check-api-types-freshness.mjs",
+    "lint:i18n": "node scripts/check-i18n-keys.mjs",
+    "lint:i18n:warn": "node scripts/check-i18n-keys.mjs --warn",
+    "lint:i18n:staged": "node scripts/check-i18n-keys.mjs --staged --warn"
   },
   "dependencies": {
     "@radix-ui/react-dropdown-menu": "^2.1.16",

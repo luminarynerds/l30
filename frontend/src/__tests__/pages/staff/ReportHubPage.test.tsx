@@ -6,7 +6,6 @@ import { describe, it, expect, vi, beforeAll, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { I18nProvider } from "@/i18n/I18nContext";
-import { loadLanguage } from "@/i18n/translations";
 import type { HubCategory } from "@/components/navigation/NavigationHub";
 
 // --- Mocks ---
@@ -93,7 +92,6 @@ beforeAll(async () => {
       },
     },
   });
-  await loadLanguage("en");
 });
 
 beforeEach(() => {

@@ -9,7 +9,6 @@ import { MemoryRouter } from "react-router-dom";
 import { Book, Folder, Star } from "lucide-react";
 import NavigationHub, { type HubCategory } from "../NavigationHub";
 import { I18nProvider } from "@/i18n/I18nContext";
-import { loadLanguage } from "@/i18n/translations";
 
 // Mock AdminShell to avoid pulling StaffLayout into the test render graph.
 vi.mock("../../shells", () => ({
@@ -130,7 +129,6 @@ const baseCategories: HubCategory[] = [
 // for default item-noun, search placeholder result count, jump-list aria-labels
 // and the empty-state copy, so English must be loaded before any render.
 beforeAll(async () => {
-  await loadLanguage("en");
 });
 
 beforeEach(() => {

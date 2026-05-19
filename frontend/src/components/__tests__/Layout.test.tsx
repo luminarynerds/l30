@@ -136,15 +136,11 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
 
 import React from 'react'
 import { t } from '@/i18n'
-import { loadLanguage } from '@/i18n/translations'
 
 describe('Layout Component', () => {
   // Preload English translations. vitest setup.ts does not preload i18n,
   // and t() returns raw dotted-path keys (e.g. aria.__tests__.mobileNavigation)
   // when no language is loaded — breaking getByRole({ name: 'Mobile navigation' }).
-  beforeAll(async () => {
-    await loadLanguage('en')
-  })
 
   beforeEach(() => {
     // Reset window size

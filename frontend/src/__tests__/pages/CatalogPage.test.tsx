@@ -14,7 +14,6 @@
  */
 
 import { beforeAll, describe, it, expect, vi, beforeEach } from 'vitest'
-import { loadLanguage } from '@/i18n/translations'
 import { render, screen, waitFor } from '../utils/test-utils'
 import userEvent from '@testing-library/user-event'
 import CatalogPage from '@/pages/CatalogPage'
@@ -46,9 +45,6 @@ global.fetch = mockFetch
 // Preload English translations. vitest setup.ts does not preload i18n,
 // and t() returns raw dotted-path keys when no language is loaded,
 // breaking assertions that match resolved English strings.
-beforeAll(async () => {
-  await loadLanguage('en')
-})
 
 describe('CatalogPage', () => {
   const queryClient = new QueryClient({

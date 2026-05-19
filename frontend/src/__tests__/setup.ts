@@ -91,6 +91,13 @@ vi.mock("@/contexts/AuthContext", async () => {
 import "@testing-library/jest-dom"
 import { toHaveNoViolations } from "jest-axe"
 
+// Preload English translations once for the whole suite so individual tests
+// no longer need to call loadLanguage('en'). Top-level await is supported in
+// vitest setup files. Without this, components that render before a test's
+// own loadLanguage promise resolves leak raw dotted keys into assertions.
+import { loadLanguage } from "@/i18n/translations"
+await loadLanguage("en")
+
 // Extend Vitest expect with jest-axe matchers
 expect.extend(toHaveNoViolations)
 

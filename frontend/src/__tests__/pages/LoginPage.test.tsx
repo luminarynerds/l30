@@ -18,7 +18,6 @@ import { render, screen, waitFor } from '../utils/test-utils'
 // import { fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import LoginPage from '@/pages/LoginPage'
-import { loadLanguage } from '@/i18n/translations'
 
 // Mock the auth context (hoisted so vi.mock factory can see it at registration time)
 const { mockLogin, mockUseAuth } = vi.hoisted(() => {
@@ -69,9 +68,6 @@ describe('LoginPage', () => {
   // Preload English translations. vitest setup.ts does not preload i18n,
   // and assertions like getByText('Welcome Back') / getByLabelText(/^Email/i)
   // only succeed when the English copy is in the module-level cache.
-  beforeAll(async () => {
-    await loadLanguage('en')
-  })
 
   beforeEach(() => {
     vi.clearAllMocks()

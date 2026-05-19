@@ -5,7 +5,6 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { loadLanguage } from '@/i18n/translations'
 import BooklistItemCard from '../BooklistItemCard'
 import type { ProgramBooklistItem } from '@/api/domains/content/reading-programs-api'
 
@@ -22,9 +21,6 @@ vi.mock('react-hot-toast', () => ({
   default: { error: vi.fn(), success: vi.fn() },
 }))
 
-beforeAll(async () => {
-  await loadLanguage('en')
-})
 
 function makeItem(overrides: Partial<ProgramBooklistItem> = {}): ProgramBooklistItem {
   return {

@@ -6,7 +6,6 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { loadLanguage } from '@/i18n/translations'
 
 vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ token: 'test-token', user: { id: 1 } }),
@@ -24,9 +23,6 @@ vi.mock('@/lib/api-client', () => ({
 
 import PaperLogRedeemPage from '../PaperLogRedeemPage'
 
-beforeAll(async () => {
-  await loadLanguage('en')
-})
 
 function renderWithCode(code?: string) {
   const initial = code ? `/programs/redeem?code=${code}` : '/programs/redeem'
