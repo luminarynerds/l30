@@ -1404,3 +1404,111 @@ async def send_recovery_email_verification(
     </div>
     """
     return await send_email(to_email, "Verify your recovery email", html)
+
+
+# ============================================================================
+# Book Club Waitlist Notifications
+# ============================================================================
+# Two transactional sends for the waitlist feature. Tag names
+# (categories) MUST stay unique vs every other send in this module —
+# Resend 422s on a duplicate tag name within a batch, and the
+# uniqueness convention is enforced project-wide
+# (feedback_resend_tag_name_uniqueness). Callers ALWAYS log
+# "EMAIL_SEND <tag> user=X club=Y" BEFORE invoking these because the
+# daily-cap safeguard silently drops sends and still returns truthy
+# (feedback_l30_email_safeguard_cap_masks_failure).
+
+
+def _book_club_url(club_id: int) -> str:
+    """Frontend URL for a book club detail page."""
+    settings = get_settings()
+    base = (settings.frontend_url or "").rstrip("/")
+    return f"{base}/book-clubs/{club_id}"
+
+
+async def send_waitlist_promotion_email(user, club) -> bool:
+    """Notify a patron that a waitlist seat opened and they're now a
+    member of ``club``. Resend tag: ``book_club_waitlist_promoted``."""
+    first_name = getattr(user, "first_name", None) or "there"
+    club_url = _book_club_url(club.id)
+    html = f"""
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: {COLORS['heading']};">You're In! A Spot Opened Up</h2>
+        <p>Hi {first_name},</p>
+        <p>
+            Good news — a spot opened up in
+            <strong>{club.name}</strong> and you've been moved off the
+            waitlist into the group. You're now a member.
+        </p>
+
+        <div style="background-color: #F0EDE8; padding: 20px; border-radius: 8px; margin: 20px 0;">
+            <h3 style="color: {COLORS['heading']}; margin-top: 0;">{club.name}</h3>
+            <p style="color: {COLORS['body']}; margin: 0;">
+                Head to the club page to see upcoming meetings and what
+                the group is reading next.
+            </p>
+        </div>
+
+        <p style="text-align: center; margin: 30px 0;">
+            <a href="{club_url}"
+               style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
+                      text-decoration: none; border-radius: 5px; display: inline-block;">
+                View the Book Club
+            </a>
+        </p>
+
+        <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
+        <p style="color: {COLORS['text_light']}; font-size: 12px;">
+            {get_settings().app_name}<br>
+            This is an automated notification. Please do not reply to this email.
+        </p>
+    </div>
+    """
+    return await send_email(
+        user.email,
+        f"You're now in the {club.name} book club",
+        html,
+        categories=["book_club_waitlist_promoted"],
+        notification_type="book_club_waitlist_promoted",
+    )
+
+
+async def send_waitlist_archived_notice_email(user, club) -> bool:
+    """Notify a waitlisted patron that ``club`` was archived and their
+    waitlist spot was removed. Resend tag:
+    ``book_club_waitlist_archived_notice``. Send ONE per patron — Resend
+    rejects duplicate tag names within a single batch request."""
+    first_name = getattr(user, "first_name", None) or "there"
+    html = f"""
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: {COLORS['heading']};">Update on a Book Club Waitlist</h2>
+        <p>Hi {first_name},</p>
+        <p>
+            We wanted to let you know that the
+            <strong>{club.name}</strong> book club is no longer running,
+            so the waitlist you were on has been cleared. You don't need
+            to do anything.
+        </p>
+
+        <div style="background-color: #F0EDE8; padding: 20px; border-radius: 8px; margin: 20px 0;">
+            <p style="color: {COLORS['body']}; margin: 0;">
+                There are other book clubs you can join — browse them
+                anytime from your account, and feel free to ask staff
+                for a recommendation.
+            </p>
+        </div>
+
+        <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
+        <p style="color: {COLORS['text_light']}; font-size: 12px;">
+            {get_settings().app_name}<br>
+            This is an automated notification. Please do not reply to this email.
+        </p>
+    </div>
+    """
+    return await send_email(
+        user.email,
+        f"The {club.name} book club waitlist has been cleared",
+        html,
+        categories=["book_club_waitlist_archived_notice"],
+        notification_type="book_club_waitlist_archived_notice",
+    )

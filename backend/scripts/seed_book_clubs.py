@@ -16,7 +16,7 @@ from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
 from sqlalchemy.orm import sessionmaker
 from app.models.book_club import (
     BookClub, BookClubMember, BookClubMeeting, BookClubRole, BookClubStatus,
-    DiscussionStatus,
+    BookClubWaitlistEntry, DiscussionStatus,
 )
 
 CLUBS = [
@@ -61,6 +61,17 @@ CLUBS = [
         "meetings": [
             {"title": "Discussion: The Anxious Generation", "days_ahead": 25, "location": "Virtual (Zoom)"},
             {"title": "Discussion: Salt Fat Acid Heat", "days_ahead": 55, "location": "Virtual (Zoom)"},
+        ],
+    },
+    {
+        "name": "Cozy Classics (Limited Seats)",
+        "genre": "Fiction",
+        "description": "An intimate, capacity-limited circle re-reading the comfort classics. Seats are limited on purpose so discussion stays close — there is a waitlist when we're full, and you'll be promoted automatically as soon as a seat opens.",
+        "meeting_frequency": "Monthly",
+        "max_members": 4,
+        "waitlist_demo": True,
+        "meetings": [
+            {"title": "Discussion: Anne of Green Gables", "days_ahead": 9, "location": "Reading Nook"},
         ],
     },
     {
@@ -125,16 +136,38 @@ async def seed():
                 role=BookClubRole.admin,
             ))
 
-            # Add 2-4 random members
             import random
-            member_pool = [uid for uid in user_ids[1:] if uid != creator_id]
-            num_members = min(random.randint(2, 4), len(member_pool))
-            for uid in random.sample(member_pool, num_members):
-                db.add(BookClubMember(
-                    book_club_id=club.id,
-                    user_id=uid,
-                    role=BookClubRole.member,
-                ))
+            if club_data.get("waitlist_demo"):
+                # Deterministic membership for the waitlist demo: fill
+                # the capped club to capacity, then seed a few patrons
+                # onto the waitlist so the feature is visible right away.
+                cap = club_data["max_members"] or 0
+                fill_pool = [
+                    uid for uid in user_ids[1:] if uid != creator_id
+                ]
+                # creator is already a member (admin); add cap-1 more.
+                for uid in fill_pool[: max(0, cap - 1)]:
+                    db.add(BookClubMember(
+                        book_club_id=club.id,
+                        user_id=uid,
+                        role=BookClubRole.member,
+                    ))
+                # Anyone left over goes on the waitlist (up to 3).
+                for uid in fill_pool[max(0, cap - 1):][:3]:
+                    db.add(BookClubWaitlistEntry(
+                        book_club_id=club.id,
+                        user_id=uid,
+                    ))
+            else:
+                # Add 2-4 random members
+                member_pool = [uid for uid in user_ids[1:] if uid != creator_id]
+                num_members = min(random.randint(2, 4), len(member_pool))
+                for uid in random.sample(member_pool, num_members):
+                    db.add(BookClubMember(
+                        book_club_id=club.id,
+                        user_id=uid,
+                        role=BookClubRole.member,
+                    ))
 
             # Add meetings
             for mtg_data in club_data.get("meetings", []):
