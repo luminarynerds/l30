@@ -39,14 +39,27 @@ class ContentSource(str, Enum):
 
 
 class ContentFormat(str, Enum):
-    """Content format type."""
+    """Content format type.
+
+    Values that overlap with patron-borrowable catalog items must stay in sync
+    with `app.models.catalog.ItemType` (lowercase string values). Adding a
+    value here without a matching entry in
+    `UnifiedSearchService._FORMAT_MAP` lets the format pass API validation
+    but never matches any local row (the per-item coercion falls through to
+    OTHER). Update both together.
+    """
     BOOK = "book"
     EBOOK = "ebook"
     AUDIOBOOK = "audiobook"
     DVD = "dvd"
     BLURAY = "bluray"
     CD = "cd"
+    VINYL = "vinyl"
     MAGAZINE = "magazine"
+    GAME = "game"
+    EQUIPMENT = "equipment"
+    KIT = "kit"
+    TOOL = "tool"
     VIDEO_STREAMING = "video_streaming"
     MUSIC = "music"
     COMIC = "comic"
@@ -160,7 +173,12 @@ class UnifiedSearchService:
         "dvd": ContentFormat.DVD,
         "bluray": ContentFormat.BLURAY,
         "cd": ContentFormat.CD,
+        "vinyl": ContentFormat.VINYL,
         "magazine": ContentFormat.MAGAZINE,
+        "game": ContentFormat.GAME,
+        "equipment": ContentFormat.EQUIPMENT,
+        "kit": ContentFormat.KIT,
+        "tool": ContentFormat.TOOL,
     }
 
     def __init__(self, db: AsyncSession):
