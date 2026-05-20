@@ -113,6 +113,11 @@ class OrganizationFeatures(Base, TimestampMixin):
     # staff feature-flags admin page.
     book_club_waitlist_enabled = Column(Boolean, nullable=False, default=False)
 
+    # Learning-path cohorts V1: opt-in pair-up + shared discussion wall.
+    # Default OFF: opt-in per library while the feature bakes in. Toggled
+    # via the staff feature-flags admin page.
+    cohort_enabled = Column(Boolean, nullable=False, default=False)
+
     # Array Configurations (stored as JSONB arrays)
     enabled_focus_modes = Column(JSONB, nullable=False, default=list)
     enabled_themes = Column(JSONB, nullable=False, default=list)

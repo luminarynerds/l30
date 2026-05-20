@@ -21,6 +21,7 @@ from .feature_guards import (
     require_beta_features_enabled,
     require_board_features_enabled,
     require_book_clubs_enabled,
+    require_cohort_enabled,
     require_collection_management_enabled,
     require_community_features_enabled,
     require_compliance_enabled,
@@ -976,7 +977,11 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     engagement_surveys = _lazy_import('app.api.v1.engagement_surveys')
     app.include_router(learning.router, prefix="/api/v1", dependencies=_learn_deps)
     app.include_router(learning_paths.router, prefix="/api/v1", dependencies=_learn_deps)
-    app.include_router(learning_path_cohorts.router, prefix="/api/v1", dependencies=_learn_deps)
+    app.include_router(
+        learning_path_cohorts.router,
+        prefix="/api/v1",
+        dependencies=_learn_deps + [Depends(require_cohort_enabled)],
+    )
     app.include_router(learning_lessons.router, prefix="/api/v1", dependencies=_learn_deps)
     app.include_router(learning_certificates.router, prefix="/api/v1", dependencies=_learn_deps)
     app.include_router(learning_quizzes.router, prefix="/api/v1", dependencies=_learn_deps)

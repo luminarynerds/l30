@@ -245,3 +245,9 @@ require_circulation_hold_trap_card_enabled = _make_feature_guard(
 require_customer_display_enabled = _make_feature_guard(
     "customer_display_enabled", "Customer-facing patron display"
 )
+
+# Learning-path cohorts V1: opt-in pair-up + shared discussion wall.
+# Default OFF: opt-in per library while the feature bakes in.
+require_cohort_enabled = _make_feature_guard(
+    "cohort_enabled", "Learning path cohorts"
+)
