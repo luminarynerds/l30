@@ -61,7 +61,7 @@ export default function StaffCirculationPage(): React.ReactElement {
   // Initialize hooks
   const search = usePatronSearch(token)
   const checkout = useCheckout(token)
-  const checkin = useCheckin(token)
+  const checkin = useCheckin(token, { inputRef: checkinInputRef })
   const renewal = useRenewal(token)
   const { isFeatureEnabled } = useOrganizationFeatures()
   const { broadcastCheckout, broadcastCheckin, broadcastClear } = useCirculationBroadcast()
