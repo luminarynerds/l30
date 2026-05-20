@@ -47,7 +47,6 @@ import { AddToListDropdown } from '@/components/reading-lists/AddToListDropdown'
 import { LexileBadge } from '@/components/LexileBadge'
 import { PlaceHoldModal } from './PlaceHoldModal'
 import { useAuth } from '@/contexts/AuthContext'
-import { useTranslation } from '@/i18n/I18nContext'
 import type { ShelfStatus } from '@/api/domains/content/reading-status-api'
 
 // Statuses where Place Hold is meaningless. PlaceHoldModal's 422 handler
@@ -130,7 +129,6 @@ export default memo(function CatalogListCard({
   const [imageError, setImageError] = useState(false)
   const [showHoldModal, setShowHoldModal] = useState(false)
   const { user } = useAuth()
-  const { t } = useTranslation()
   const canPlaceHold = !!user && !NON_HOLDABLE_STATUSES.has(item.status)
   const moods = getMoodTags(item.id, item.subjects ?? null)
 
