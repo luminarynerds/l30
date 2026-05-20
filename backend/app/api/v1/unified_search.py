@@ -12,6 +12,7 @@ Returns deduplicated, merged results with availability from all sources.
 """
 from typing import Any
 
+import asyncio
 import logging
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -19,12 +20,15 @@ from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...models.user import User
+from ...services.demand_signal_service import record_signal_detached
 from ...services.unified_search_service import (
     ContentFormat,
     ContentSource,
     UnifiedSearchService,
     get_unified_search_service,
 )
+from .auth import get_current_user_optional
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/search", tags=["search"])
@@ -142,6 +146,7 @@ async def unified_search(
         description="Free-text location/shelf contains-match. Local source only; indie source has no shelf location.",
     ),
     db: AsyncSession = Depends(get_db),
+    current_user: User | None = Depends(get_current_user_optional),
 ):
     """
     Search across all library content sources.
@@ -214,6 +219,26 @@ async def unified_search(
         publisher=publisher,
         location=location,
     )
+
+    # Demand-signal capture: zero-result searches across all sources are
+    # collection-development evidence. Fire-and-forget so the response
+    # latency is unaffected; record_signal_detached opens its own
+    # AsyncSession (this request-scoped one closes the moment we
+    # return). Service swallows its own errors -- this hook must never
+    # break search.
+    if result.total_results == 0 and q.strip():
+        asyncio.create_task(
+            record_signal_detached(
+                signal_type="failed_search",
+                query_text=q,
+                patron_id=current_user.id if current_user else None,
+                metadata={
+                    "sources": sources,
+                    "formats": formats,
+                    "available_only": available_only,
+                },
+            )
+        )
 
     return result.to_dict()
 
