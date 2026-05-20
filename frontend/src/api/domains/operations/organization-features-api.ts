@@ -8,11 +8,11 @@
  */
 import { fetchApi, isApiError } from '@/lib/api-client'
 import { getAccessToken } from '@/utils/tokenStore'
-import type { components } from '@/api/generated/schema'
 
 // ==================== Types ====================
-// Backend-sourced types are generated from OpenAPI. Do not edit by hand.
-// To refresh after a backend schema change: `npm run codegen` in frontend/.
+// Mirrors backend/app/schemas/organization_features.py. Keep keys in sync
+// with the Pydantic OrganizationFeaturesBase / OrganizationFeaturesUpdate.
+// (Generated schema.d.ts is stale; do not re-export from it without regen.)
 
 export interface AgeGroupLimitConfig {
   max_checkouts: number
@@ -39,11 +39,60 @@ export interface OrganizationFeatures {
   banned_books_tracking_enabled: boolean
   patron_portal_enabled: boolean
   self_checkout_enabled: boolean
-  reading_shelf_enabled: boolean
+  acquisition_enabled: boolean
+  indie_platform_enabled: boolean
+  learning_platform_enabled: boolean
+  for_teachers_enabled: boolean
+  home_delivery_enabled: boolean
+  ai_tools_enabled: boolean
+  makerspace_enabled: boolean
+  meeting_rooms_enabled: boolean
+  events_enabled: boolean
+  ill_enabled: boolean
+  genealogy_enabled: boolean
+  free_ebooks_enabled: boolean
+  outreach_enabled: boolean
+  legal_services_enabled: boolean
+  strategic_planning_enabled: boolean
+  literacy_programs_enabled: boolean
+  tech_services_enabled: boolean
+  emergency_services_enabled: boolean
+  compliance_enabled: boolean
+  volunteers_enabled: boolean
+  notifications_enabled: boolean
+  marketing_enabled: boolean
+  streaming_enabled: boolean
+  staff_scheduling_enabled: boolean
+  beta_features_enabled: boolean
+  storytime_enabled: boolean
+  digital_access_enabled: boolean
+  collection_management_enabled: boolean
+  patron_engagement_enabled: boolean
+  staff_wellness_enabled: boolean
+  faq_chatbot_enabled: boolean
+  financial_reports_enabled: boolean
+  book_clubs_enabled: boolean
+  sip2_rfid_enabled: boolean
+  signage_enabled: boolean
+  printing_enabled: boolean
+  ama_enabled: boolean
+  community_outcomes_enabled: boolean
+  front_desk_enabled: boolean
+  serials_enabled: boolean
+  migration_enabled: boolean
+  parent_onboarding_enabled: boolean
+  processing_queue_enabled: boolean
   reading_goals_enabled: boolean
+  reading_shelf_enabled: boolean
   shelf_data_export_enabled: boolean
   saved_searches_enabled: boolean
+  reading_programs_booklist_enabled: boolean
+  reading_programs_paper_log_enabled: boolean
   circulation_print_slip_enabled: boolean
+  circulation_hold_trap_card_enabled: boolean
+  customer_display_enabled: boolean
+  book_club_history_enabled: boolean
+  book_club_waitlist_enabled: boolean
   cohort_enabled: boolean
   aggregate_trending_enabled: boolean
   // Array configurations
@@ -75,11 +124,60 @@ export interface OrganizationFeaturesUpdate {
   banned_books_tracking_enabled?: boolean
   patron_portal_enabled?: boolean
   self_checkout_enabled?: boolean
-  reading_shelf_enabled?: boolean
+  acquisition_enabled?: boolean
+  indie_platform_enabled?: boolean
+  learning_platform_enabled?: boolean
+  for_teachers_enabled?: boolean
+  home_delivery_enabled?: boolean
+  ai_tools_enabled?: boolean
+  makerspace_enabled?: boolean
+  meeting_rooms_enabled?: boolean
+  events_enabled?: boolean
+  ill_enabled?: boolean
+  genealogy_enabled?: boolean
+  free_ebooks_enabled?: boolean
+  outreach_enabled?: boolean
+  legal_services_enabled?: boolean
+  strategic_planning_enabled?: boolean
+  literacy_programs_enabled?: boolean
+  tech_services_enabled?: boolean
+  emergency_services_enabled?: boolean
+  compliance_enabled?: boolean
+  volunteers_enabled?: boolean
+  notifications_enabled?: boolean
+  marketing_enabled?: boolean
+  streaming_enabled?: boolean
+  staff_scheduling_enabled?: boolean
+  beta_features_enabled?: boolean
+  storytime_enabled?: boolean
+  digital_access_enabled?: boolean
+  collection_management_enabled?: boolean
+  patron_engagement_enabled?: boolean
+  staff_wellness_enabled?: boolean
+  faq_chatbot_enabled?: boolean
+  financial_reports_enabled?: boolean
+  book_clubs_enabled?: boolean
+  sip2_rfid_enabled?: boolean
+  signage_enabled?: boolean
+  printing_enabled?: boolean
+  ama_enabled?: boolean
+  community_outcomes_enabled?: boolean
+  front_desk_enabled?: boolean
+  serials_enabled?: boolean
+  migration_enabled?: boolean
+  parent_onboarding_enabled?: boolean
+  processing_queue_enabled?: boolean
   reading_goals_enabled?: boolean
+  reading_shelf_enabled?: boolean
   shelf_data_export_enabled?: boolean
   saved_searches_enabled?: boolean
+  reading_programs_booklist_enabled?: boolean
+  reading_programs_paper_log_enabled?: boolean
   circulation_print_slip_enabled?: boolean
+  circulation_hold_trap_card_enabled?: boolean
+  customer_display_enabled?: boolean
+  book_club_history_enabled?: boolean
+  book_club_waitlist_enabled?: boolean
   cohort_enabled?: boolean
   aggregate_trending_enabled?: boolean
   // Array configurations
