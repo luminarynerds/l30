@@ -316,6 +316,62 @@ class TestReturnWorkflow:
 
         assert available_book.status == ItemStatus.available
 
+    async def test_staff_checkin_attributes_patron_and_staff_separately(
+        self, test_db, patron, available_book
+    ):
+        """When staff processes a checkin, ops_audit records the loan owner
+        as `patron_id` and the staff member as `staff_id` -- not the staff
+        as patron with staff_id NULL. Regression: pre-fix, /checkin passed
+        current_user (staff) as the `user` arg, and return_checkout used
+        that same value as the audit `patron`, misattributing every staff
+        return.
+
+        Builds the Checkout directly rather than via create_checkout so the
+        test doesn't depend on circulation_policy seed data (system_settings
+        row); the bug we're covering lives in return_checkout's audit call,
+        not the policy path."""
+        from app.core.security import hash_password
+        from app.models.operations_audit_log import OperationsAuditLog, OperationType
+        from app.services.checkout_service import return_checkout
+
+        staff = User(
+            email=_unique_email(),
+            password_hash=hash_password("Pwd12345!"),
+            first_name="Sue",
+            last_name="Staffer",
+            role=UserRole.STAFF,
+            is_active=True,
+            email_verified=True,
+        )
+        test_db.add(staff)
+        await test_db.commit()
+        await test_db.refresh(staff)
+
+        checkout = Checkout(
+            user_id=patron.id,
+            item_id=available_book.id,
+            due_date=utc_now() + timedelta(days=14),
+            status=CheckoutStatus.active,
+        )
+        available_book.status = ItemStatus.checked_out
+        test_db.add(checkout)
+        await test_db.commit()
+        await test_db.refresh(checkout)
+
+        await return_checkout(checkout, test_db, patron, staff=staff)
+        await test_db.commit()
+
+        audit = (
+            await test_db.execute(
+                select(OperationsAuditLog)
+                .where(OperationsAuditLog.operation_type == OperationType.CHECKOUT_RETURNED.value)
+                .where(OperationsAuditLog.checkout_id == checkout.id)
+            )
+        ).scalar_one()
+
+        assert audit.patron_id == patron.id, "patron column must hold the loan owner"
+        assert audit.staff_id == staff.id, "staff column must hold the processor"
+
 
 # ---------------------------------------------------------------------------
 # 3. HOLD PLACEMENT & QUEUE ORDERING
