@@ -21,14 +21,8 @@ export function LearnSidebar({ isAuthenticated, hideGamification, hasEnrolledCou
 
   return (
     <div className="space-y-6">
-      {isAuthenticated ? (
+      {isAuthenticated && (
         <UserStatsCard hideGamification={hideGamification} />
-      ) : (
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-          <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-3">Start Learning Today</h3>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">Create a free account to enroll in courses, track your progress, and earn certificates.</p>
-          <Link to="/account" className="block w-full text-center bg-lsc-rose hover:bg-lsc-rose/90 text-white px-4 py-2.5 rounded-xl font-medium">Sign Up Free</Link>
-        </div>
       )}
 
       {isAuthenticated && hasEnrolledCourses && (
