@@ -41,6 +41,7 @@ import {
   getPreorderEbooks,
   generateSlug,
   getDiscoveryPage,
+  getJustAvailableEbooks,
   getPublicBookDetail,
   type IndieEbookPublic,
   type ContentRating,
@@ -49,6 +50,7 @@ import {
 import FeaturedBookHero from '@/components/indie/FeaturedBookHero'
 import StaffPicksSection from '@/components/indie/StaffPicksSection'
 import NewThisWeekSection from '@/components/indie/NewThisWeekSection'
+import JustAvailableSection from '@/components/indie/JustAvailableSection'
 import AuthorSpotlight from "@/components/indie/AuthorSpotlight"
 import ShareButton from '@/components/ShareButton'
 import BookPreviewModal from '@/components/indie/BookPreviewModal'
@@ -397,6 +399,12 @@ export default function IndieCatalogPage(): React.ReactElement {
     staleTime: 10 * 60 * 1000,
   })
 
+  const { data: justAvailable } = useQuery({
+    queryKey: ['indie-just-available'],
+    queryFn: () => getJustAvailableEbooks(8, 7),
+    staleTime: 5 * 60 * 1000,
+  })
+
   const { data: contentPrefs } = useQuery({
     queryKey: ['indie-content-prefs'],
     queryFn: getContentPreferences,
@@ -621,6 +629,11 @@ export default function IndieCatalogPage(): React.ReactElement {
               books={newArrivals}
               onBookClick={(slug) => navigate(`/indie/book/${slug}`)}
             />
+
+            {/* Just Became Available -- shows only when there are recent returns */}
+            {justAvailable && justAvailable.length > 0 && (
+              <JustAvailableSection books={justAvailable} />
+            )}
           </>
         )
       )}
