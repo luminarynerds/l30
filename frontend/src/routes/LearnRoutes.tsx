@@ -4,6 +4,7 @@
  */
 import { lazy } from 'react'
 import { Routes, Route } from 'react-router-dom'
+import RequireAuth from '../components/RequireAuth'
 
 const LearnPage = lazy(() => import('../pages/LearnPage'))
 const LearnCatalogPage = lazy(() => import('../pages/LearnCatalogPage'))
@@ -27,8 +28,8 @@ export default function LearnRoutes(): React.ReactElement {
       <Route path="course/:id" element={<CourseDetailPage />} />
       <Route path="course/:id/lesson/:lessonId" element={<LessonViewerPage />} />
       <Route path="surveys/:id" element={<SurveyPage />} />
-      <Route path="achievements" element={<AchievementsPage />} />
-      <Route path="analytics" element={<LearningAnalyticsPage />} />
+      <Route path="achievements" element={<RequireAuth><AchievementsPage /></RequireAuth>} />
+      <Route path="analytics" element={<RequireAuth><LearningAnalyticsPage /></RequireAuth>} />
       <Route path="labs" element={<LabsPage />} />
       <Route path="labs/ai-said-what" element={<AISaidWhatLab />} />
       <Route path="labs/who-wrote-this" element={<WhoWroteThisLab />} />

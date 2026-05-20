@@ -24,7 +24,11 @@ export const getRecentlyViewedFromStorage = (): RecentlyViewedCourse[] => {
   }
 };
 
-export const getRecentlyViewed = async (): Promise<RecentlyViewedCourse[]> => {
+export const getRecentlyViewed = async (isAuthenticated = false): Promise<RecentlyViewedCourse[]> => {
+  // Anonymous visitors: skip the authed API call (would 401 and noise Sentry).
+  if (!isAuthenticated) {
+    return getRecentlyViewedFromStorage();
+  }
   try {
     return await api.get<RecentlyViewedCourse[]>(`${API_BASE}/learning/my-recent-courses`);
   } catch (err) {

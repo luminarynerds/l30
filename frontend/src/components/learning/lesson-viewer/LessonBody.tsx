@@ -57,6 +57,7 @@ export function LessonBody({
       {lesson.lesson_type === 'sandbox' && (
         <SandboxPlayer content={content as SandboxContent | null} onComplete={onComplete} />
       )}
+      {lesson.lesson_type === 'lab' && <LabBody content={content as ArticleContent | null} />}
       {lesson.lesson_type === 'survey' && (
         <LessonSurvey content={content as { survey_id?: number } | null} onComplete={onComplete} />
       )}
@@ -104,6 +105,25 @@ function VideoBody({ content, title }: { content: VideoContent | null; title: st
           </div>
         </details>
       )}
+    </div>
+  )
+}
+
+function LabBody({ content }: { content: ArticleContent | null }) {
+  return (
+    <div className="p-6 md:p-8">
+      <div className="mb-4 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-lsc-rose/10 dark:bg-lsc-rose-light/10 text-lsc-rose dark:text-lsc-rose-light text-xs font-semibold uppercase tracking-wide">
+        Hands-on Lab
+      </div>
+      <div className="prose dark:prose-invert max-w-none">
+        {content?.body ? (
+          <MarkdownContent content={content.body} />
+        ) : content?.text ? (
+          <div className="whitespace-pre-wrap">{content.text}</div>
+        ) : (
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No content available.</p>
+        )}
+      </div>
     </div>
   )
 }

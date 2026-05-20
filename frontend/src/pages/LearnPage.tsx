@@ -81,7 +81,7 @@ export default function LearnPage() {
 
   useEffect(() => {
     // Load recently viewed and last lesson (localStorage now, API when available)
-    getRecentlyViewed().then(setRecentlyViewed);
+    getRecentlyViewed(isAuthenticated).then(setRecentlyViewed);
     getLastLesson().then(setLastLessonState);
 
     // Fetch courses and learning paths (public endpoint)
