@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
 from ...models.event import Event
+from ...models.indie_author import IndieAuthor
 
 logger = logging.getLogger(__name__)
 
@@ -24,6 +25,16 @@ class AuthorEventResponse(BaseModel):
     end_time: str | None
     category: str | None
     is_published: bool
+
+
+class UpcomingIndieEventResponse(BaseModel):
+    id: int
+    title: str
+    start_time: str
+    end_time: str | None
+    category: str | None
+    author_id: int | None
+    author_pen_name: str | None
 
 
 @router.get("/{author_id}/events", response_model=list[AuthorEventResponse])
@@ -65,4 +76,40 @@ async def get_author_events(
             is_published=e.is_published,
         )
         for e in events
+    ]
+
+
+@router.get("/events/upcoming", response_model=list[UpcomingIndieEventResponse])
+async def get_upcoming_indie_events(
+    limit: int = Query(5, ge=1, le=20),
+    db: AsyncSession = Depends(get_db),
+):
+    """Upcoming published events linked to any indie author, soonest first."""
+    now = datetime.now(timezone.utc)
+    stmt = (
+        select(Event, IndieAuthor)
+        .join(IndieAuthor, Event.indie_author_id == IndieAuthor.id)
+        .where(
+            and_(
+                Event.indie_author_id.is_not(None),
+                Event.is_published == True,
+                Event.start_time >= now,
+            )
+        )
+        .order_by(Event.start_time.asc())
+        .limit(limit)
+    )
+    result = await db.execute(stmt)
+    rows = result.all()
+    return [
+        UpcomingIndieEventResponse(
+            id=event.id,
+            title=event.title,
+            start_time=event.start_time.isoformat() if event.start_time else "",
+            end_time=event.end_time.isoformat() if event.end_time else None,
+            category=event.category if hasattr(event, "category") else None,
+            author_id=author.id,
+            author_pen_name=author.pen_name,
+        )
+        for event, author in rows
     ]
