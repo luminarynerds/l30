@@ -328,6 +328,8 @@ class CatalogSearchService:
         db: AsyncSession,
         base_query,
         language_base_query=None,
+        author_base_query=None,
+        series_base_query=None,
     ) -> SearchFacets:
         """
         Compute facet counts for the given base query.
@@ -451,13 +453,59 @@ class CatalogSearchService:
         ).subquery()
         language_q = select(language_sub.c.facet, language_sub.c.val, language_sub.c.cnt)
 
+        # Author facet -- direct column count on catalog_items. Uses the
+        # author-free base query (when an author filter was supplied) so the
+        # facet output still surfaces other authors the patron could pick.
+        # NULL + whitespace-only excluded.
+        author_source_query = author_base_query if author_base_query is not None else base_query
+        author_id_subq = author_source_query.with_only_columns(CatalogItem.id).subquery()
+        author_sub = (
+            select(
+                literal_column("'author'").label("facet"),
+                CatalogItem.author.label("val"),
+                func.count(CatalogItem.id).label("cnt"),
+            )
+            .where(
+                CatalogItem.id.in_(select(author_id_subq.c.id)),
+                CatalogItem.author.isnot(None),
+                func.trim(CatalogItem.author) != "",
+            )
+            .group_by(CatalogItem.author)
+            .order_by(desc(func.count(CatalogItem.id)))
+            .limit(50)
+        ).subquery()
+        author_q = select(author_sub.c.facet, author_sub.c.val, author_sub.c.cnt)
+
+        # Series facet -- direct column count on catalog_items.series_name.
+        # Uses the series-free base query (when a series filter was supplied)
+        # so the facet output still surfaces other series the patron could
+        # pick. NULL + whitespace-only excluded.
+        series_source_query = series_base_query if series_base_query is not None else base_query
+        series_id_subq = series_source_query.with_only_columns(CatalogItem.id).subquery()
+        series_sub = (
+            select(
+                literal_column("'series'").label("facet"),
+                CatalogItem.series_name.label("val"),
+                func.count(CatalogItem.id).label("cnt"),
+            )
+            .where(
+                CatalogItem.id.in_(select(series_id_subq.c.id)),
+                CatalogItem.series_name.isnot(None),
+                func.trim(CatalogItem.series_name) != "",
+            )
+            .group_by(CatalogItem.series_name)
+            .order_by(desc(func.count(CatalogItem.id)))
+            .limit(50)
+        ).subquery()
+        series_q = select(series_sub.c.facet, series_sub.c.val, series_sub.c.cnt)
+
         # Single roundtrip for all facets
-        combined = union_all(item_type_q, status_q, location_q, year_q, subject_q, language_q)
+        combined = union_all(item_type_q, status_q, location_q, year_q, subject_q, language_q, author_q, series_q)
         result = await db.execute(combined)
 
         # Parse results into facet buckets
         buckets: dict[str, list[FacetValue]] = {
-            "item_type": [], "status": [], "location": [], "year": [], "subject": [], "language": [],
+            "item_type": [], "status": [], "location": [], "year": [], "subject": [], "language": [], "author": [], "series": [],
         }
         for row in result.all():
             facet_name = row[0]
@@ -476,6 +524,8 @@ class CatalogSearchService:
             location=buckets["location"],
             subject=buckets["subject"],
             language=buckets["language"],
+            author=buckets["author"],
+            series=buckets["series"],
         )
 
     async def get_suggestions(

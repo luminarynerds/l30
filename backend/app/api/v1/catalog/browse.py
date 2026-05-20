@@ -405,7 +405,19 @@ async def search_catalog(
     q: str | None = Query(None, description="Search query - searches title, author, description, subjects"),
     title: str | None = Query(None, description="Filter by title (partial match)"),
     author: str | None = Query(None, description="Filter by author (partial match)"),
-    subject: str | None = Query(None, description="Filter by subject (partial match)"),
+    subject: str | None = Query(None, description="Filter by subject (partial match, legacy)"),
+    subject_facets: list[str] = Query(
+        default=[],
+        description="Exact-match subject labels (multi-select, OR within group). Max 20.",
+    ),
+    author_facets: list[str] = Query(
+        default=[],
+        description="Exact-match author names (multi-select, OR within group). Max 20.",
+    ),
+    series_facets: list[str] = Query(
+        default=[],
+        description="Exact-match series names (multi-select, OR within group). Max 20.",
+    ),
     publication_year: int | None = Query(None, description="Filter by exact publication year"),
     item_type: ItemType | None = Query(None),
     status: ItemStatus | None = Query(None),
@@ -455,8 +467,26 @@ async def search_catalog(
         raise HTTPException(status_code=400, detail="min_lexile cannot exceed max_lexile")
     if len(language) > 20:
         raise HTTPException(status_code=400, detail="language is capped at 20 entries per request")
+    if len(subject_facets) > 20:
+        raise HTTPException(
+            status_code=400,
+            detail="subject_facets is capped at 20 entries per request",
+        )
+    if len(author_facets) > 20:
+        raise HTTPException(
+            status_code=400,
+            detail="author_facets is capped at 20 entries per request",
+        )
+    if len(series_facets) > 20:
+        raise HTTPException(
+            status_code=400,
+            detail="series_facets is capped at 20 entries per request",
+        )
     return await _execute_catalog_search(
         db=db, q=q, title=title, author=author, subject=subject,
+        subject_facets=subject_facets,
+        author_facets=author_facets,
+        series_facets=series_facets,
         publication_year=publication_year, item_type=item_type, status=status,
         year_min=year_min, year_max=year_max, location=location,
         min_lexile=min_lexile, max_lexile=max_lexile,
