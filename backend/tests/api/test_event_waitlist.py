@@ -343,8 +343,8 @@ async def test_claim_valid_token_promotes_and_expired_410(
 async def test_per_event_ics_returns_calendar_mime_and_parses(
     test_db, client
 ):
-    if _is_sqlite(test_db):
-        pytest.skip("Event start_time tz comparison")
+    # Per-event ICS path does not compare start_time to now() — it just
+    # formats. Works on either backend.
     event = await _create_open_event(test_db)
     resp = await client.get(f"/api/v1/events/{event.id}/calendar.ics")
     assert resp.status_code == 200
@@ -360,7 +360,9 @@ async def test_per_event_ics_returns_calendar_mime_and_parses(
 @pytest.mark.asyncio
 async def test_feed_level_ics_includes_event(test_db, client):
     if _is_sqlite(test_db):
-        pytest.skip("Event start_time tz comparison")
+        # Feed-level endpoint filters Event.start_time >= now() which TypeErrors
+        # on SQLite naive round-trip.
+        pytest.skip("Feed-level uses tz-aware comparison; needs Postgres test DB")
     event = await _create_open_event(test_db)
     resp = await client.get("/api/v1/events/calendar.ics")
     assert resp.status_code == 200
