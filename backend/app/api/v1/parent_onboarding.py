@@ -1087,6 +1087,40 @@ async def list_home_visits(
     )
 
 
+# NOTE: This literal path MUST be registered before "/home-visits/{visit_id}"
+# below - FastAPI matches routes in declaration order, so a param route declared
+# first would swallow "/home-visits/my" and 422 ("my" can't coerce to int).
+@router.get("/home-visits/my", response_model=ParentHomeVisitListResponse)
+async def list_my_home_visits(
+    status_filter: Optional[str] = Query(None, alias="status"),
+    limit: int = Query(50, ge=1, le=100),
+    offset: int = Query(0, ge=0),
+    current_user: User = Depends(require_authenticated),
+    db: AsyncSession = Depends(get_db),
+):
+    """List home visits where the current user is the assigned visitor.
+
+    Used by the staff-side `ParentHomeVisitsPage`, which shows a visitor
+    their own scheduled and past visits. Filters by `visitor_id ==
+    current_user.id`. Optional `status` query narrows to a single status.
+
+    Returns the same paginated `ParentHomeVisitListResponse` shape as
+    `GET /home-visits`, so the frontend `getMyHomeVisits()` reuses the
+    same `ParentHomeVisit` type.
+    """
+    visits, total = await HomeVisitService.list_visits(
+        db,
+        visitor_id=current_user.id,
+        status=status_filter,
+        limit=limit,
+        offset=offset,
+    )
+    return ParentHomeVisitListResponse(
+        visits=[ParentHomeVisitResponse.model_validate(v) for v in visits],
+        total=total, limit=limit, offset=offset,
+    )
+
+
 @router.get("/home-visits/{visit_id}", response_model=ParentHomeVisitResponse)
 async def get_home_visit(
     visit_id: int,
