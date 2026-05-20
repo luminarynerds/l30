@@ -8051,7 +8051,16 @@
     "readyToStartLearning": "Ready to start learning?",
     "exploreOurCoursesAndFind": "Explore our courses and find something that interests you.",
     "registerToTakeClasses": "Register to Take Classes",
-    "tipOfTheDay": "Tip of the Day"
+    "tipOfTheDay": "Tip of the Day",
+    "unstartedNudgeHeading": "Saved for you",
+    "unstartedNudgeBody": "You enrolled in these but have not started yet. No pressure to finish, just here when you are ready.",
+    "pickUpWhereYouStarted": "Pick up where you started"
+  },
+  "courseCompletion": {
+    "headline": "🎉 You finished {courseTitle}",
+    "body": "You finished every lesson in this course. Take a moment to notice that. Your certificate is ready when you want it, and there is no rush to pick another course.",
+    "viewCertificate": "View certificate",
+    "browseMore": "Browse more courses"
   },
   "learningAnalytics": {
     "signInToViewAnalytics": "Sign in to view analytics",
