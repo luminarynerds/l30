@@ -37,7 +37,7 @@ vi.mock("../../contexts/AuthContext", () => ({
     isAuthenticated: true,
     isLoading: false,
     token: "test-token",
-    user: { id: 1, email: "staff@example.com", role: "STAFF" },
+    user: { id: 1, email: "staff@example.com", role: "staff" },
     login: vi.fn(),
     logout: vi.fn(),
   })),

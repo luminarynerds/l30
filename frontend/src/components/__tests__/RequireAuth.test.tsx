@@ -106,7 +106,7 @@ describe('RequireAuth', () => {
   describe('role-based access control', () => {
     it('allows access when user has required role', () => {
       mockUseAuth.mockReturnValue({
-        user: { id: '1', email: 'staff@example.com', role: 'STAFF' },
+        user: { id: '1', email: 'staff@example.com', role: 'staff' },
         isLoading: false,
         isAuthenticated: true,
       })
