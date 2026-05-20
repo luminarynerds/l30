@@ -2,7 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/* eslint-disable react-hooks/rules-of-hooks */
 import { useState, useEffect, useCallback } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 import {
@@ -260,7 +259,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
     setConfirmOpen(true)
   }
 
-  const useTemplate = (message: string) => {
+  const applyTemplate = (message: string) => {
     if (declineModal) {
       setDeclineReason(message)
     } else if (showBulkDecline) {
@@ -599,7 +598,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
                   <div className="flex gap-2 flex-shrink-0">
                     {(declineModal || showBulkDecline) && (
                       <button
-                        onClick={() => useTemplate(t.message)}
+                        onClick={() => applyTemplate(t.message)}
                         className="px-3 py-1.5 text-xs bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90"
                       >
                         Use

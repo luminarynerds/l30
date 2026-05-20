@@ -2,7 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/* eslint-disable react-hooks/rules-of-hooks */
 /**
  * Public Collection Page
  * Displays curated book collections
@@ -143,6 +142,16 @@ export default function IndieCollectionPage(): React.ReactElement {
     setSearchParams({ page: newPage.toString() })
   }
 
+  // Page-title effect runs unconditionally so hook count is stable across
+  // renders (rule-of-hooks). The branding.library_name fallback handles
+  // the case where `data` is undefined during loading.
+  useEffect(() => {
+    if (data) {
+      document.title = `${data.title} | Curated Collection`
+    }
+    return () => { document.title = branding.library_name }
+  }, [data, branding.library_name])
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[50vh]">
@@ -169,14 +178,6 @@ export default function IndieCollectionPage(): React.ReactElement {
   }
 
   const totalPages = Math.ceil(data.book_count / 20)
-
-  // Set page title
-  useEffect(() => {
-    if (data) {
-      document.title = `${data.title} | Curated Collection`
-    }
-    return () => { document.title = branding.library_name }
-  }, [data])
 
   return (
     

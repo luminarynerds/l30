@@ -2,7 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/* eslint-disable react-hooks/rules-of-hooks */
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import {
@@ -68,19 +67,6 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
   )
   const [selectedFilter, setSelectedFilter] = useState<'all' | 'active' | 'completed'>('all')
 
-  // Check authorization
-  if (!user) {
-    return (
-      <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
-        <div className="max-w-4xl mx-auto px-4 text-center">
-          <AlertCircle className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/70 mx-auto mb-4" />
-          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Authentication Required</h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">{t('teacherReadingDashboard.pleaseLogInToAccess')}</p>
-        </div>
-      </div>
-    )
-  }
-
   // Teachers are pinned to their own school_id. Staff/admin see whatever is
   // selected in the (future) picker. We still fall back to 1 to keep the
   // dashboard renderable in non-teacher contexts; the backend enforces access.
@@ -90,7 +76,9 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
       : schoolId || 1
   const defaultSchoolId = effectiveSchoolId
 
-  // Fetch dashboard data
+  // All hooks run unconditionally so hook count is stable across renders
+  // (rule-of-hooks). The auth gate moved below; the `enabled: !!token`
+  // guards keep the queries from firing without a session.
   const {
     data: dashboardData,
     isLoading: dashboardLoading,
@@ -142,6 +130,19 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
     },
     enabled: !!token,
   })
+
+  // Auth gate runs after all hooks (rule-of-hooks).
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
+        <div className="max-w-4xl mx-auto px-4 text-center">
+          <AlertCircle className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/70 mx-auto mb-4" />
+          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Authentication Required</h1>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">{t('teacherReadingDashboard.pleaseLogInToAccess')}</p>
+        </div>
+      </div>
+    )
+  }
 
   // Friendly 403: teacher viewing a school they're not registered with.
   if (dashboardError && (dashboardError as Error & { status?: number }).status === 403) {
