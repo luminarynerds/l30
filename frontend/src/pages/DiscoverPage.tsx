@@ -9,10 +9,11 @@ import {
   BookOpen, ChevronLeft, ChevronRight, Star,
   Loader2, Sparkles, Headphones, Monitor, Disc3, Gamepad2,
 } from 'lucide-react'
+import { Cover } from '@/components/Cover'
 import { type CatalogItem } from '@/api/catalog-api'
 import { getPublicStaffPicksLists, getPublicStaffPicksList } from '@/api/staff-picks-api'
 import { fetchApi } from '@/api/fetchApi'
-import { Cover } from '@/components/Cover'
+import { t } from '@/i18n'
 
 const ITEM_TYPE_FILTERS = [
   { value: '', label: 'All Genres' },
@@ -31,6 +32,110 @@ const SLIDE_COLORS = [
   'bg-[#7BA098]',
 ]
 
+// Digital item types route to "Borrow now" semantics. Anything else is
+// physical-with-a-hold flow. Equipment/kit follows the same physical path.
+const DIGITAL_ITEM_TYPES = new Set(['ebook', 'audiobook'])
+
+type StatusKind = 'available' | 'checkedOut' | 'onOrder' | 'inTransit' | 'unavailable' | 'unknown'
+
+interface StatusInfo {
+  kind: StatusKind
+  label: string
+}
+
+/**
+ * Map the 19-value ItemStatus enum down to the 4 spec'd display states plus
+ * 'unavailable' for terminal/non-circulating statuses and 'unknown' for the
+ * legacy sidebar rows that don't carry status yet. Centralised so the badge,
+ * the link aria-label and the primary-action picker all agree.
+ */
+function statusInfo(rawStatus: string | null | undefined): StatusInfo {
+  if (!rawStatus) return { kind: 'unknown', label: '' }
+  switch (rawStatus) {
+    case 'available':
+      return { kind: 'available', label: t('discover.status.available', 'Available') }
+    case 'on_order':
+      return { kind: 'onOrder', label: t('discover.status.onOrder', 'On order') }
+    case 'in_transit':
+      return { kind: 'inTransit', label: t('discover.status.inTransit', 'In transit') }
+    case 'checked_out':
+    case 'on_hold':
+    case 'in_processing':
+    case 'in_mending':
+    case 'claims_returned':
+    case 'damaged_repairable':
+      return { kind: 'checkedOut', label: t('discover.status.checkedOut', 'Checked out') }
+    default:
+      // lost*, withdrawn*, missing, damaged, damaged_withdrawn, reference, restricted
+      return { kind: 'unavailable', label: t('discover.status.unavailable', 'Unavailable') }
+  }
+}
+
+interface PrimaryAction {
+  label: string
+  to: string
+}
+
+/**
+ * Format-aware primary action.
+ *
+ * - Physical, available -> Place hold (deeplinks to /catalog/{id}?action=hold;
+ *   the detail page already owns PlaceHoldModal + branch/pickup logic).
+ * - Physical, checked_out -> Join waitlist (same target; messaging only).
+ * - Physical, on_order / in_transit -> Place hold (queue is meaningful).
+ * - Physical, unavailable -> no action (View Details remains via the title link).
+ * - Digital (ebook/audiobook) -> Borrow now -> /catalog/{id} (View Details).
+ *   Routing direct to OverDrive/Hoopla needs a catalog<->streaming bridge
+ *   that doesn't exist yet (streaming_item_id ≠ catalog_id). Follow-up.
+ */
+function primaryAction(item: { id: number; item_type?: string | null }, kind: StatusKind): PrimaryAction | null {
+  const itemType = (item.item_type ?? '').toLowerCase()
+  const isDigital = DIGITAL_ITEM_TYPES.has(itemType)
+  const href = `/catalog/${item.id}`
+
+  if (isDigital) {
+    return { label: t('discover.action.borrowNow', 'Borrow now'), to: href }
+  }
+
+  switch (kind) {
+    case 'available':
+    case 'onOrder':
+    case 'inTransit':
+      return { label: t('discover.action.placeHold', 'Place hold'), to: `${href}?action=hold` }
+    case 'checkedOut':
+      return { label: t('discover.action.joinWaitlist', 'Join waitlist'), to: `${href}?action=hold` }
+    case 'unavailable':
+    case 'unknown':
+    default:
+      return null
+  }
+}
+
+// Visual badge palette. Tuned for WCAG AA against the card background;
+// 'available' uses forest-600 (currently shipped); the others sit a touch
+// muted so they read as informative, not alarming.
+const BADGE_CLASSES: Record<StatusKind, string> = {
+  available: 'bg-forest-600 text-white',
+  onOrder: 'bg-earth-500 text-white',
+  inTransit: 'bg-earth-500 text-white',
+  checkedOut: 'bg-earth-200 text-earth-800 dark:bg-earth-700 dark:text-cream-200',
+  unavailable: 'bg-earth-200 text-earth-700 dark:bg-earth-700 dark:text-cream-300',
+  unknown: 'bg-earth-100 text-earth-600 dark:bg-earth-800 dark:text-cream-400',
+}
+
+function StatusBadge({ status, className = '' }: { status: StatusInfo; className?: string }): React.ReactElement | null {
+  if (status.kind === 'unknown') return null
+  return (
+    <span
+      data-testid="status-badge"
+      data-status={status.kind}
+      className={`inline-flex items-center text-xs px-2 py-0.5 rounded-full font-medium ${BADGE_CLASSES[status.kind]} ${className}`}
+    >
+      {status.label}
+    </span>
+  )
+}
+
 function itemTypeIcon(type: string) {
   switch (type) {
     case 'audiobook': return <Headphones className="w-3.5 h-3.5" aria-hidden="true" />
@@ -42,13 +147,27 @@ function itemTypeIcon(type: string) {
   }
 }
 
+function buildAriaLabel(title: string, itemType: string | null | undefined, status: StatusInfo): string {
+  // Composition: "{title}, {format}, {status}". Title first satisfies the
+  // a11y review finding that the bare-generic "Available" announced before
+  // the heading. The status segment is omitted when unknown so SR users
+  // aren't told "format, ," with an empty tail.
+  const parts: string[] = [title]
+  if (itemType) parts.push(itemType)
+  if (status.kind !== 'unknown') parts.push(status.label)
+  return parts.join(', ')
+}
+
 function FeaturedSlide({ item, color, eager }: { item: CatalogItem; color: string; eager: boolean }) {
+  const status = statusInfo(item.status)
+  const action = primaryAction(item, status.kind)
+  const aria = buildAriaLabel(item.title, item.item_type, status)
   return (
     <div className={`${color} rounded-xl p-6 flex gap-6 min-w-0 h-64 snap-center shrink-0 w-full md:w-[calc(50%-0.5rem)]`}>
       <Link
         to={`/catalog/${item.id}`}
-        aria-label={`${item.title}${item.author ? ` by ${item.author}` : ''}`}
-        className="shrink-0 -mb-4 rounded-lg shadow-lg overflow-hidden bg-white/10 hover:scale-[1.02] transition-transform focus-ring"
+        aria-label={aria}
+        className="shrink-0 w-36 h-52 -mb-4 rounded-lg shadow-lg overflow-hidden bg-white/10 hover:scale-[1.02] transition-transform focus-ring"
       >
         <Cover
           itemId={item.id}
@@ -56,8 +175,8 @@ function FeaturedSlide({ item, color, eager }: { item: CatalogItem; color: strin
           itemType={item.item_type}
           hasCover={!!item.cover_url}
           size="carousel"
-          loading={eager ? 'eager' : 'lazy'}
-          fetchPriority={eager ? 'high' : undefined}
+          loading={eager ? "eager" : "lazy"}
+          fetchPriority={eager ? "high" : undefined}
         />
       </Link>
 
@@ -71,30 +190,50 @@ function FeaturedSlide({ item, color, eager }: { item: CatalogItem; color: strin
           <p className="text-white/80 text-sm mt-1 truncate">by {item.author}</p>
         )}
 
+        <div className="mt-2">
+          <StatusBadge status={status} className="bg-white/15 text-white" />
+        </div>
+
         {item.description && (
-          <p className="text-white/70 text-sm mt-3 line-clamp-3 leading-relaxed">
+          <p className="text-white/70 text-sm mt-2 line-clamp-2 leading-relaxed">
             {item.description}
           </p>
         )}
 
-        <Link
-          to={`/catalog/${item.id}`}
-          className="mt-auto inline-flex self-start items-center gap-2 px-4 py-2 bg-white text-lsc-dark text-sm font-semibold rounded-full hover:bg-white/90 transition-colors"
-        >
-          View Details
-        </Link>
+        {action ? (
+          <Link
+            to={action.to}
+            className="mt-auto inline-flex self-start items-center gap-2 px-4 py-2 bg-white text-lsc-dark text-sm font-semibold rounded-full hover:bg-white/90 transition-colors focus-ring"
+          >
+            {action.label}
+          </Link>
+        ) : (
+          <Link
+            to={`/catalog/${item.id}`}
+            className="mt-auto inline-flex self-start items-center gap-2 px-4 py-2 bg-white text-lsc-dark text-sm font-semibold rounded-full hover:bg-white/90 transition-colors focus-ring"
+          >
+            {t('discover.action.viewDetails', 'View Details')}
+          </Link>
+        )}
       </div>
     </div>
   )
 }
 
 function BookCard({ item }: { item: CatalogItem }) {
+  const status = statusInfo(item.status)
+  const action = primaryAction(item, status.kind)
+  const aria = buildAriaLabel(item.title, item.item_type, status)
   return (
-    <Link
-      to={`/catalog/${item.id}`}
-      className="group bg-lsc-white dark:bg-earth-800 rounded-xl shadow-soft-sm hover:shadow-soft-md transition-all overflow-hidden flex flex-col focus-ring"
-    >
-      <div className="relative overflow-hidden">
+    // No longer wraps the whole card in <Link>: the action button below
+    // is a sibling Link, which is an a11y-invalid nested-interactive when
+    // the outer is also a Link. Title + cover are each their own link.
+    <article className="group bg-lsc-white dark:bg-earth-800 rounded-xl shadow-soft-sm hover:shadow-soft-md transition-all overflow-hidden flex flex-col">
+      <Link
+        to={`/catalog/${item.id}`}
+        aria-label={aria}
+        className="relative h-48 bg-lsc-cream dark:bg-earth-900 overflow-hidden block focus-ring"
+      >
         <Cover
           itemId={item.id}
           title={item.title}
@@ -102,16 +241,19 @@ function BookCard({ item }: { item: CatalogItem }) {
           hasCover={!!item.cover_url}
           size="grid"
         />
-        {item.status === 'available' && (
-          <span className="absolute top-2 right-2 text-xs px-2 py-1 bg-forest-600 text-white rounded-full font-medium">
-            Available
-          </span>
-        )}
-      </div>
+        <span className="absolute top-2 right-2">
+          <StatusBadge status={status} />
+        </span>
+      </Link>
 
       <div className="p-4 flex flex-col flex-1">
-        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream leading-tight truncate group-hover:text-lsc-rose transition-colors">
-          {item.title}
+        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream leading-tight truncate">
+          <Link
+            to={`/catalog/${item.id}`}
+            className="hover:text-lsc-rose transition-colors focus-ring rounded"
+          >
+            {item.title}
+          </Link>
         </h3>
         {item.author && (
           <p className="text-sm text-earth-500 dark:text-cream-400 mt-1 truncate">{item.author}</p>
@@ -123,24 +265,39 @@ function BookCard({ item }: { item: CatalogItem }) {
           </p>
         )}
 
-        <div className="flex items-center gap-2 mt-auto pt-3">
+        <div className="flex items-center gap-2 mt-auto pt-3 flex-wrap">
           <span className="inline-flex items-center gap-1 text-xs px-2 py-1 bg-lsc-cream dark:bg-earth-900 text-earth-600 dark:text-cream-400 rounded-full">
             {itemTypeIcon(item.item_type)}
             {item.item_type}
           </span>
+          {action && (
+            <Link
+              to={action.to}
+              data-testid="primary-action"
+              className="ml-auto inline-flex items-center text-xs font-medium px-3 py-1 rounded-full bg-lsc-rose text-white hover:bg-lsc-rose/90 transition-colors focus-ring opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+            >
+              {action.label}
+            </Link>
+          )}
         </div>
       </div>
-    </Link>
+    </article>
   )
 }
 
-function SidebarItem({ item, note }: { item: { id: number; title: string; author: string | null; cover_url?: string | null; item_type?: string | null }; note?: string | null }) {
+function SidebarItem({ item, note }: {
+  item: { id: number; title: string; author: string | null; cover_url?: string | null; item_type?: string | null; status?: string | null }
+  note?: string | null
+}) {
+  const status = statusInfo(item.status)
+  const aria = buildAriaLabel(item.title, item.item_type, status)
   return (
     <Link
       to={`/catalog/${item.id}`}
+      aria-label={aria}
       className="flex gap-3 group py-2 focus-ring rounded-lg"
     >
-      <div className="shrink-0">
+      <div className="w-10 h-14 rounded bg-lsc-cream dark:bg-earth-900 overflow-hidden shrink-0">
         <Cover
           itemId={item.id}
           title={item.title}
@@ -149,12 +306,17 @@ function SidebarItem({ item, note }: { item: { id: number; title: string; author
           size="sidebar"
         />
       </div>
-      <div className="min-w-0">
+      <div className="min-w-0 flex-1">
         <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate group-hover:text-lsc-rose transition-colors">
           {item.title}
         </p>
         {item.author && (
           <p className="text-xs text-earth-500 dark:text-cream-400 truncate">{item.author}</p>
+        )}
+        {status.kind !== 'unknown' && (
+          <div className="mt-1">
+            <StatusBadge status={status} />
+          </div>
         )}
         {note && (
           <p className="text-xs text-earth-400 dark:text-cream-500 italic truncate mt-0.5">{note}</p>
@@ -364,6 +526,7 @@ export default function DiscoverPage(): React.ReactElement {
                       author: pick.catalog_item.author,
                       cover_url: pick.catalog_item.cover_url,
                       item_type: pick.catalog_item.item_type,
+                      status: pick.catalog_item.status,
                     }}
                     note={pick.staff_notes}
                   />
@@ -380,3 +543,6 @@ export default function DiscoverPage(): React.ReactElement {
     </div>
   )
 }
+
+// Exposed for tests in src/pages/__tests__/DiscoverPage.test.tsx.
+export { statusInfo, primaryAction, buildAriaLabel, FeaturedSlide, BookCard, SidebarItem }
