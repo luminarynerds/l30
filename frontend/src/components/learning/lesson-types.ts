@@ -16,6 +16,11 @@ export interface LessonVariant {
   content: unknown;
 }
 
+export interface LessonProgressBrief {
+  scroll_position?: number | null;
+  status?: string | null;
+}
+
 export interface Lesson {
   id: number;
   module_id: number;
@@ -27,6 +32,7 @@ export interface Lesson {
   facilitator_notes?: string | null;
   variants: LessonVariant[];
   quiz_questions: QuizQuestion[];
+  progress?: LessonProgressBrief | null;
 }
 
 export interface CourseLesson {

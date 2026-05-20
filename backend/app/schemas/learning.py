@@ -127,10 +127,26 @@ class LessonUpdate(StrictInputSchema):
     audio_narration_url: Optional[str] = Field(None, max_length=500)
 
 
+class LessonProgressBrief(BaseModel):
+    """Tiny progress payload embedded in lesson responses for the current user.
+
+    Used by the lesson viewer to restore scroll position on resume. Lives on
+    LessonResponse so the single GET /learning/lessons/{id} call returns both
+    the lesson content and the user's saved scroll_position — no second
+    round-trip to /lessons/{id}/complete just to learn where to scroll.
+    """
+    scroll_position: Optional[float] = None
+    status: Optional[str] = None
+
+    class Config:
+        from_attributes = True
+
+
 class LessonResponse(LessonBase):
     id: int
     module_id: int
     variants: List[LessonVariantResponse] = Field(default_factory=list)
+    progress: Optional[LessonProgressBrief] = None
 
     class Config:
         from_attributes = True

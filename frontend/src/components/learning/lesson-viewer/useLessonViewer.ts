@@ -88,6 +88,12 @@ export function useLessonViewer() {
         const data = await api.get(`${API_BASE}/learning/lessons/${lessonId}`)
         if (cancelled) return
         setLesson(data)
+        const savedPosition = data.progress?.scroll_position
+        if (typeof savedPosition === 'number' && savedPosition > 0) {
+          setTimeout(() => {
+            window.scrollTo({ top: savedPosition, behavior: 'instant' })
+          }, 0)
+        }
         if (
           preferences?.preferred_content_variant &&
           data.variants.some(

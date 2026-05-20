@@ -35,6 +35,7 @@ from ...models.learning import (
     Skill,
     UserPreferences,
 )
+from ...models.gamification import UserStats
 from ...models.user import User, UserRole
 from ...schemas.learning import (
     AssignCourseRequest,
@@ -1553,6 +1554,27 @@ async def enroll_in_course(
         due_at=due_at,
     )
     db.add(enrollment)
+
+    # Auto-create UserStats on first enrollment so the gamification surface
+    # (XP, streaks, level) has a row to read instead of 404'ing for users
+    # who enrolled before ever loading the stats page. Mirrors the lazy
+    # create in learning_gamification.get_my_stats.
+    stats_result = await db.execute(
+        select(UserStats).where(UserStats.user_id == current_user.id)
+    )
+    if stats_result.scalar_one_or_none() is None:
+        db.add(
+            UserStats(
+                user_id=current_user.id,
+                total_xp=0,
+                current_streak=0,
+                longest_streak=0,
+                lessons_completed=0,
+                courses_completed=0,
+                labs_completed=0,
+            )
+        )
+
     try:
         await db.commit()
     except Exception:
