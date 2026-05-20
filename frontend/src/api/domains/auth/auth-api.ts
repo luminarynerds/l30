@@ -26,6 +26,7 @@ export interface User {
   address: string | null
   email_verified: boolean
   track_reading_history: boolean
+  aggregate_recommendations_opt_out?: boolean
   created_at: string
   onboarding_completed_at: string | null
   onboarding_skipped: boolean
@@ -59,6 +60,7 @@ export interface UpdateProfileData {
   phone?: string
   address?: string
   track_reading_history?: boolean
+  aggregate_recommendations_opt_out?: boolean
 }
 
 export interface TokenResponse {

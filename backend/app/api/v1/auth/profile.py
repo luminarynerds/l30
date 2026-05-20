@@ -27,6 +27,7 @@ _SELF_EDITABLE_FIELDS = frozenset({
     "phone",
     "address",
     "track_reading_history",
+    "aggregate_recommendations_opt_out",
     "emergency_contact_name",
     "emergency_contact_phone",
     "preferred_contact_method",

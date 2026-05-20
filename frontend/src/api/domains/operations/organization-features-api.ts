@@ -45,6 +45,7 @@ export interface OrganizationFeatures {
   saved_searches_enabled: boolean
   circulation_print_slip_enabled: boolean
   cohort_enabled: boolean
+  aggregate_trending_enabled: boolean
   // Array configurations
   enabled_focus_modes: string[]
   enabled_themes: string[]
@@ -80,6 +81,7 @@ export interface OrganizationFeaturesUpdate {
   saved_searches_enabled?: boolean
   circulation_print_slip_enabled?: boolean
   cohort_enabled?: boolean
+  aggregate_trending_enabled?: boolean
   // Array configurations
   enabled_focus_modes?: string[]
   enabled_themes?: string[]

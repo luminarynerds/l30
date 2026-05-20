@@ -209,6 +209,7 @@ class PatronPrivacySettingsResponse(BaseModel):
     discreet_receipts: bool
     allow_staff_access_to_history: bool
     track_reading_history: bool
+    aggregate_recommendations_opt_out: bool
     notification_frequency: str
 
 
@@ -217,6 +218,7 @@ class PatronPrivacySettingsUpdate(BaseModel):
     discreet_receipts: Optional[bool] = None
     allow_staff_access_to_history: Optional[bool] = None
     track_reading_history: Optional[bool] = None
+    aggregate_recommendations_opt_out: Optional[bool] = None
     notification_frequency: Optional[str] = None
 
 

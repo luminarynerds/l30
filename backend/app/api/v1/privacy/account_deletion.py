@@ -326,6 +326,7 @@ async def get_privacy_settings(
         discreet_receipts=current_user.discreet_receipts,
         allow_staff_access_to_history=current_user.allow_staff_access_to_history,
         track_reading_history=current_user.track_reading_history,
+        aggregate_recommendations_opt_out=current_user.aggregate_recommendations_opt_out,
         notification_frequency=current_user.notification_frequency,
     )
 
@@ -353,6 +354,9 @@ async def update_privacy_settings(
     if settings_update.track_reading_history is not None:
         current_user.track_reading_history = settings_update.track_reading_history
 
+    if settings_update.aggregate_recommendations_opt_out is not None:
+        current_user.aggregate_recommendations_opt_out = settings_update.aggregate_recommendations_opt_out
+
     if settings_update.notification_frequency is not None:
         if settings_update.notification_frequency not in ['instant', 'daily', 'weekly', 'never']:
             raise HTTPException(
@@ -371,6 +375,7 @@ async def update_privacy_settings(
                 "discreet_receipts": current_user.discreet_receipts,
                 "allow_staff_access_to_history": current_user.allow_staff_access_to_history,
                 "track_reading_history": current_user.track_reading_history,
+                "aggregate_recommendations_opt_out": current_user.aggregate_recommendations_opt_out,
                 "notification_frequency": current_user.notification_frequency,
             },
         )
@@ -393,6 +398,7 @@ async def update_privacy_settings(
         discreet_receipts=current_user.discreet_receipts,
         allow_staff_access_to_history=current_user.allow_staff_access_to_history,
         track_reading_history=current_user.track_reading_history,
+        aggregate_recommendations_opt_out=current_user.aggregate_recommendations_opt_out,
         notification_frequency=current_user.notification_frequency,
     )
 
