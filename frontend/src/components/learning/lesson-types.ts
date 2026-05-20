@@ -88,6 +88,15 @@ export interface SandboxContent {
   zones?: { id: string; label: string }[];
   blanks?: { id: string; answer: string; options?: string[] }[];
   pairs?: { left: string; right: string }[];
+  // Article-shaped fallback fields. Some legacy/seeded sandbox lessons in prod
+  // were stored with article-shaped content (body + key_points + exercise_steps);
+  // SandboxPlayer renders these via a read-only fallback when no
+  // sandbox-discriminator field is present.
+  body?: string;
+  key_points?: string[];
+  exercise_steps?: string[];
+  sandbox_url?: string;
+  sample_records?: string[];
 }
 
 import { Volume2, Eye, Type, FileText } from 'lucide-react';
