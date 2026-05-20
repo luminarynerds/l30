@@ -104,6 +104,7 @@ class OrganizationFeaturesBase(BaseModel):
     customer_display_enabled: bool = False
     book_club_history_enabled: bool = False
     book_club_waitlist_enabled: bool = False
+    cohort_enabled: bool = False
 
     # Array configurations
     enabled_focus_modes: List[str] = Field(default_factory=list)
@@ -205,6 +206,7 @@ class OrganizationFeaturesUpdate(StrictInputSchema):
     customer_display_enabled: Optional[bool] = None
     book_club_history_enabled: Optional[bool] = None
     book_club_waitlist_enabled: Optional[bool] = None
+    cohort_enabled: Optional[bool] = None
 
     # Array configurations
     enabled_focus_modes: Optional[List[str]] = None
