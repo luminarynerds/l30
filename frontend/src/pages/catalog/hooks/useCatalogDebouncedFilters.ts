@@ -46,7 +46,13 @@ export function useCatalogDebouncedFilters(searchQuery: string, submittedQuery: 
     language: filters.language,
     min_lexile: filters.min_lexile,
     max_lexile: filters.max_lexile,
-  }), [filters.item_type, filters.status, debouncedYearMin, debouncedYearMax, debouncedLocation, debouncedPublisher, filters.reading_time, filters.access, filters.topic, filters.language, filters.min_lexile, filters.max_lexile])
+    // Multi-select facets are not debounced (they're click-driven, not
+    // type-driven) but still ride the debouncedFilters object so the search
+    // query refetches when a chip is toggled.
+    subject_facets: filters.subject_facets,
+    author_facets: filters.author_facets,
+    series_facets: filters.series_facets,
+  }), [filters.item_type, filters.status, debouncedYearMin, debouncedYearMax, debouncedLocation, debouncedPublisher, filters.reading_time, filters.access, filters.topic, filters.language, filters.min_lexile, filters.max_lexile, filters.subject_facets, filters.author_facets, filters.series_facets])
 
   return { activeQuery, debouncedFilters, debouncedSearchQuery }
 }
