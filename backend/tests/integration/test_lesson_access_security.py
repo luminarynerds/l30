@@ -452,6 +452,124 @@ class TestQuizSubmissionSecurity:
         assert "score" in response.json()
 
 
+@pytest.mark.integration
+class TestQuizHistoryIntegrity:
+    """Tests for best-score-wins LessonProgress + quiz_attempts persistence."""
+
+    async def test_retake_with_lower_score_does_not_regress_completed_lesson(
+        self, client, test_db, test_enrolled_patron, test_course_with_quiz
+    ):
+        """A passing attempt followed by a lower retake must NOT regress quiz_score or status."""
+        from app.models.learning import Enrollment, LessonProgress
+        from sqlalchemy import select
+
+        enrollment = Enrollment(
+            user_id=test_enrolled_patron.id,
+            course_id=test_course_with_quiz["course"].id,
+        )
+        test_db.add(enrollment)
+        await test_db.commit()
+
+        token = get_token(client, "enrolled_patron@example.com", "PatronPassword123!")
+        lesson_id = test_course_with_quiz["lesson"].id
+        question_id = test_course_with_quiz["question"].id
+
+        # First attempt: correct answer (option index 1 = "4" is_correct=True) -> 100%, passes.
+        first = client.post(
+            f"/api/v1/learning/lessons/{lesson_id}/quiz/submit",
+            json={"answers": [{"question_id": question_id, "selected_option_index": 1}]},
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert first.status_code == 200
+        assert first.json()["passed"] is True
+        assert first.json()["percentage"] == 100.0
+
+        # Second attempt: wrong answer (option index 0 = "3" is_correct=False) -> 0%.
+        second = client.post(
+            f"/api/v1/learning/lessons/{lesson_id}/quiz/submit",
+            json={"answers": [{"question_id": question_id, "selected_option_index": 0}]},
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert second.status_code == 200
+        assert second.json()["passed"] is False
+
+        progress_row = (
+            await test_db.execute(
+                select(LessonProgress).where(
+                    LessonProgress.user_id == test_enrolled_patron.id,
+                    LessonProgress.lesson_id == lesson_id,
+                )
+            )
+        ).scalar_one()
+        # Best-score-wins: prior 100% preserved, status stays completed.
+        assert progress_row.quiz_score == 100
+        assert progress_row.status == "completed"
+        assert progress_row.completed_at is not None
+
+    async def test_quiz_attempts_row_persists_per_submission(
+        self, client, test_db, test_enrolled_patron, test_course_with_quiz
+    ):
+        """quiz_attempts count must go 0 -> 1 -> 2 across two submissions."""
+        from app.models.learning import Enrollment, QuizAttempt
+        from sqlalchemy import func, select
+
+        enrollment = Enrollment(
+            user_id=test_enrolled_patron.id,
+            course_id=test_course_with_quiz["course"].id,
+        )
+        test_db.add(enrollment)
+        await test_db.commit()
+
+        token = get_token(client, "enrolled_patron@example.com", "PatronPassword123!")
+        lesson_id = test_course_with_quiz["lesson"].id
+        question_id = test_course_with_quiz["question"].id
+
+        async def attempt_count() -> int:
+            result = await test_db.execute(
+                select(func.count())
+                .select_from(QuizAttempt)
+                .where(
+                    QuizAttempt.user_id == test_enrolled_patron.id,
+                    QuizAttempt.lesson_id == lesson_id,
+                )
+            )
+            return result.scalar_one()
+
+        assert await attempt_count() == 0
+
+        first = client.post(
+            f"/api/v1/learning/lessons/{lesson_id}/quiz/submit",
+            json={"answers": [{"question_id": question_id, "selected_option_index": 0}]},
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert first.status_code == 200
+        assert await attempt_count() == 1
+
+        second = client.post(
+            f"/api/v1/learning/lessons/{lesson_id}/quiz/submit",
+            json={"answers": [{"question_id": question_id, "selected_option_index": 1}]},
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert second.status_code == 200
+        assert await attempt_count() == 2
+
+        # Verify the persisted answers shape includes is_correct.
+        rows = (
+            await test_db.execute(
+                select(QuizAttempt)
+                .where(
+                    QuizAttempt.user_id == test_enrolled_patron.id,
+                    QuizAttempt.lesson_id == lesson_id,
+                )
+                .order_by(QuizAttempt.id)
+            )
+        ).scalars().all()
+        assert rows[0].passed is False
+        assert rows[1].passed is True
+        assert rows[0].answers[0]["is_correct"] is False
+        assert rows[1].answers[0]["is_correct"] is True
+
+
 # ============ PREREQUISITE ENFORCEMENT TESTS ============
 
 

@@ -80,6 +80,7 @@ async def submit_quiz(
     questions = {q.id: q for q in lesson.quiz_questions}
     correct_count = 0
     feedback = []
+    answer_records: list[dict] = []
 
     for answer in submission.answers:
         question = questions.get(answer.question_id)
@@ -102,6 +103,13 @@ async def submit_quiz(
                 "explanation": question.explanation,
             }
         )
+        answer_records.append(
+            {
+                "question_id": answer.question_id,
+                "selected_option_index": answer.selected_option_index,
+                "is_correct": is_correct,
+            }
+        )
 
     # Compute weighted score from option weights (for placement surveys)
     weighted_score = 0
@@ -115,6 +123,19 @@ async def submit_quiz(
     percentage = (correct_count / total * 100) if total > 0 else 0
     passed = percentage >= passing_threshold
 
+    # Persist every submission as a QuizAttempt row so retake history survives
+    # regardless of LessonProgress best-score-wins behavior below. started_at is
+    # set by the DB server_default; we set completed_at explicitly.
+    attempt = QuizAttempt(
+        user_id=current_user.id,
+        lesson_id=lesson_id,
+        score=correct_count,
+        passed=passed,
+        answers=answer_records,
+        completed_at=datetime.now(timezone.utc),
+    )
+    db.add(attempt)
+
     progress_result = await db.execute(
         select(LessonProgress).where(
             LessonProgress.user_id == current_user.id,
@@ -124,8 +145,11 @@ async def submit_quiz(
     progress = progress_result.scalar_one_or_none()
 
     if progress:
-        progress.quiz_score = int(percentage)
-        if passed:
+        # Best-score-wins: a retake never regresses an existing record. Keep the
+        # max of (previous quiz_score, this attempt's percentage); once a lesson
+        # is completed, status and completed_at are preserved across retakes.
+        progress.quiz_score = max(progress.quiz_score or 0, int(percentage))
+        if progress.status != "completed" and passed:
             progress.status = "completed"
             progress.completed_at = datetime.now(timezone.utc)
     else:
