@@ -5,11 +5,35 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { visualizer } from 'rollup-plugin-visualizer'
+import { compression, defineAlgorithm } from 'vite-plugin-compression2'
+import { constants as zlibConstants } from 'node:zlib'
 import path from 'path'
+
+// Pre-compress JS/CSS/HTML/SVG/JSON assets at build time so nginx can serve
+// them via brotli_static / gzip_static with zero per-request CPU cost.
+// See: docs/superpowers/specs/2026-05-16-l30-precompressed-static-assets-design.md
+const COMPRESSION_EXCLUDE = /\.(br|gz|webp|avif|jpe?g|png|gif|mp3|mp4|webm|woff2?)$/i
 
 export default defineConfig({
   plugins: [
     react(),
+    compression({
+      algorithms: [
+        defineAlgorithm('brotliCompress', {
+          params: {
+            [zlibConstants.BROTLI_PARAM_QUALITY]: 11,
+          },
+        }),
+        defineAlgorithm('gzip', { level: 9 }),
+      ],
+      // Wider than the plugin default (adds txt/ico) so robots.txt etc. get
+      // twins too. Binary types are filtered out by `exclude`.
+      include: /\.(html|xml|css|json|js|mjs|svg|yaml|yml|toml|txt|ico)$/i,
+      exclude: COMPRESSION_EXCLUDE,
+      threshold: 1024,
+      deleteOriginalAssets: false,
+      skipIfLargerOrEqual: true,
+    }),
     process.env.ANALYZE && visualizer({
       filename: 'bundle-stats.html',
       gzipSize: true,
