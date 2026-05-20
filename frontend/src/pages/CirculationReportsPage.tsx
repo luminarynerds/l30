@@ -7,6 +7,7 @@ import { useState, useEffect, useCallback, lazy, Suspense } from "react"
 import { useAuth } from "../contexts/AuthContext"
 import { AdminShell } from '../components/shells/AdminShell'
 import DemandSignalsCard from '../components/admin/DemandSignalsCard'
+import CollectionVelocityCard from '../components/admin/CollectionVelocityCard'
 import {
   Loader2, RefreshCw, BookOpen, Clock, AlertTriangle, DollarSign,
   TrendingUp, Package, BarChart3, Download, ChevronDown, ChevronUp, X,
@@ -812,6 +813,7 @@ export default function CirculationReportsPage(): React.ReactElement {
           </div>
 
           <DemandSignalsCard />
+          <CollectionVelocityCard />
     </AdminShell>
   )
 }
