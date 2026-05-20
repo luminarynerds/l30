@@ -338,7 +338,16 @@ export function useCatalogSearch() {
         is_large_print: showLargePrintOnly ? true : undefined,
         publisher: debouncedFilters.publisher || undefined,
         location: debouncedFilters.location || undefined,
-      }))
+      })
+
+      // Run the main results query and the facets query in parallel so the
+      // sidebar's subject/author/series multi-select groups receive data
+      // without an extra round-trip. Facets fail-soft to EMPTY_FACETS so a
+      // 500 on the facets endpoint never blanks the result grid.
+      const [response, facets] = await Promise.all([
+        unifiedSearch(searchInput),
+        fetchCatalogFacets(searchInput).catch(() => EMPTY_FACETS),
+      ])
 
       const items: CatalogDisplayItem[] = response.results.map(toDisplayItem)
 
