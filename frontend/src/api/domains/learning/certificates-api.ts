@@ -19,9 +19,12 @@ export interface Certificate {
 }
 
 export interface CertificateVerification {
-  valid: boolean
-  certificate?: Certificate
-  message: string
+  certificate_number: string
+  user_name: string
+  recipient_first_name?: string
+  course_title: string
+  issued_at: string
+  is_valid: boolean
 }
 
 // Certificate API
