@@ -475,9 +475,10 @@ export default function IndieCatalogPage(): React.ReactElement {
     }, { replace: true })
   }
 
-  const handleSearch = (e: React.FormEvent) => {
+  const submitSearch = (e: React.FormEvent) => {
     e.preventDefault()
     updateParams({ q: searchQuery, page: '' })
+    scrollToBrowse()
   }
 
   const handleClearFilters = () => {
@@ -497,11 +498,7 @@ export default function IndieCatalogPage(): React.ReactElement {
         )}
       >
         <form
-          onSubmit={(e) => {
-            e.preventDefault()
-            updateParams({ q: searchQuery, page: '' })
-            scrollToBrowse()
-          }}
+          onSubmit={submitSearch}
           className="max-w-2xl mx-auto px-4 py-2.5 flex gap-2"
         >
           <div className="relative flex-1">
@@ -557,11 +554,7 @@ export default function IndieCatalogPage(): React.ReactElement {
       {/* Quick Search -- compact entry point below header */}
       <div ref={heroRef} className="max-w-xl mx-auto">
         <form
-          onSubmit={(e) => {
-            e.preventDefault()
-            updateParams({ q: searchQuery, page: '' })
-            scrollToBrowse()
-          }}
+          onSubmit={submitSearch}
           className="relative"
         >
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50" aria-hidden="true" />
@@ -809,7 +802,7 @@ export default function IndieCatalogPage(): React.ReactElement {
 
       {/* Search */}
       <div ref={browseRef} />
-      <form onSubmit={handleSearch} role="search" aria-label={t('aria.indieCatalog.searchIndieEbooks')} className="max-w-2xl mx-auto">
+      <form onSubmit={submitSearch} role="search" aria-label={t('aria.indieCatalog.searchIndieEbooks')} className="max-w-2xl mx-auto">
         <div className="flex gap-2 flex-wrap sm:flex-nowrap">
           <div className="relative flex-1 min-w-0">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
