@@ -997,6 +997,46 @@ class DomainTemplateProvider:
                     '</div>'
                 ),
             ),
+
+            NotificationType.EVENT_WAITLIST_JOINED: NotificationTemplate(
+                subject="You're on the waitlist: {event_title}",
+                body="Thanks for joining the waitlist for {event_title} on {event_date} at {event_time}. You are #{position} in line. We'll email you if a spot opens.",
+                html_body=(
+                    '<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">'
+                    '<h2 style="color: #4a7c59;">You\'re on the waitlist</h2>'
+                    '<p>Hello {patron_name},</p>'
+                    '<p>Thanks for joining the waitlist. You are <strong>#{position}</strong> in line for:</p>'
+                    '<div style="background: #f0fdf4; padding: 16px; border-radius: 8px; margin: 16px 0;">'
+                    '<h3 style="margin: 0 0 8px;">{event_title}</h3>'
+                    '<p style="margin: 4px 0;">Date: {event_date}</p>'
+                    '<p style="margin: 4px 0;">Time: {event_time}</p>'
+                    '<p style="margin: 4px 0;">Location: {event_location}</p>'
+                    '</div>'
+                    '<p>We\'ll email you as soon as a spot opens up.</p>'
+                    '</div>'
+                ),
+            ),
+
+            NotificationType.EVENT_WAITLIST_SPOT_AVAILABLE: NotificationTemplate(
+                subject="A spot opened: {event_title}",
+                body="A spot just opened up for {event_title} on {event_date} at {event_time}. Claim it within {claim_minutes} minutes: {claim_url}",
+                html_body=(
+                    '<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">'
+                    '<h2 style="color: #16a34a;">A spot just opened up</h2>'
+                    '<p>Hello {patron_name},</p>'
+                    '<p>A registered patron cancelled and you are first on the waitlist for:</p>'
+                    '<div style="background: #f0fdf4; padding: 16px; border-radius: 8px; margin: 16px 0;">'
+                    '<h3 style="margin: 0 0 8px;">{event_title}</h3>'
+                    '<p style="margin: 4px 0;">Date: {event_date}</p>'
+                    '<p style="margin: 4px 0;">Time: {event_time}</p>'
+                    '<p style="margin: 4px 0;">Location: {event_location}</p>'
+                    '</div>'
+                    '<p><strong>Claim your spot in the next {claim_minutes} minutes:</strong></p>'
+                    '<p><a href="{claim_url}" style="display:inline-block;background:#16a34a;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;">Claim my spot</a></p>'
+                    '<p style="color:#888;font-size:12px">If you don\'t respond in time, the spot goes to the next person on the list.</p>'
+                    '</div>'
+                ),
+            ),
         }
 
 # =============================================================================
