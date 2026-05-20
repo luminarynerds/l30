@@ -157,6 +157,48 @@ export default function BannedBooksPage() {
         </div>
       </section>
 
+      {/* Hero CTA: Read a Banned Book */}
+      <section className="mb-12">
+        <div className="bg-gradient-to-r from-lsc-rose/20 to-lsc-brown/20 dark:from-lsc-rose/30 dark:to-lsc-brown/30 rounded-xl p-6 border border-lsc-rose/20">
+          <div className="flex items-center gap-3 mb-3">
+            <BookOpen className="w-8 h-8 text-lsc-rose dark:text-lsc-rose-light" />
+            <h2 className="font-serif text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
+              Read a Banned Book
+            </h2>
+          </div>
+          <p className="text-lsc-dark/80 dark:text-lsc-cream/90 mb-4 max-w-3xl">
+            Explore the books our community and others have challenged. Every banned book is a
+            story someone tried to silence — and every checkout is a quiet act of support for
+            the freedom to read.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              to="/catalog?subject=banned+books"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors font-medium"
+            >
+              <BookOpen className="w-4 h-4" />
+              Browse Banned Books in Our Catalog
+            </Link>
+            <a
+              href="https://www.ala.org/advocacy/bbooks/frequentlychallengedbooks"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border border-lsc-border dark:border-earth-700 rounded-lg hover:shadow-md transition-shadow font-medium"
+            >
+              View Frequently Challenged Books (ALA)
+              <ExternalLink className="w-4 h-4" />
+            </a>
+            <a
+              href="#banned-books-week"
+              className="inline-flex items-center gap-2 px-4 py-2 text-lsc-rose dark:text-lsc-rose-light hover:underline font-medium"
+            >
+              Sign Up for Banned Books Week
+              <ChevronRight className="w-4 h-4" />
+            </a>
+          </div>
+        </div>
+      </section>
+
       {/* Statistics */}
       <section className="mb-12">
         <div className="flex items-center gap-2 mb-4">
@@ -361,6 +403,17 @@ export default function BannedBooksPage() {
                         {CHALLENGE_REASON_LABELS[challenge.primary_reason as ChallengeReason] || challenge.primary_reason}
                       </span>
                     </div>
+                    {challenge.catalog_item_id != null && (
+                      <div className="mb-3">
+                        <Link
+                          to={`/catalog/${challenge.catalog_item_id}`}
+                          className="inline-flex items-center gap-1 text-sm text-lsc-rose hover:underline"
+                        >
+                          <BookOpen className="w-3.5 h-3.5" />
+                          View in Catalog
+                        </Link>
+                      </div>
+                    )}
                     {challenge.public_summary && (
                       <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90 mb-3">
                         {challenge.public_summary}
@@ -583,7 +636,7 @@ export default function BannedBooksPage() {
       </section>
 
       {/* Banned Books Week */}
-      <section>
+      <section id="banned-books-week" className="mb-12 scroll-mt-24">
         <div className="bg-gradient-to-r from-lsc-rose/20 to-lsc-brown/20 dark:from-lsc-rose/30 dark:to-lsc-brown/30 rounded-xl p-6 border border-lsc-rose/20">
           <div className="flex items-center gap-3 mb-4">
             <BookOpen className="w-8 h-8 text-lsc-rose dark:text-lsc-rose-light" />
@@ -599,14 +652,23 @@ export default function BannedBooksPage() {
             Banned Books Week - an annual event celebrating the freedom to read. Join us for
             special displays, discussions, and events highlighting challenged and banned books.
           </p>
-          <a
-            href="https://bannedbooksweek.org"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 text-lsc-rose hover:text-lsc-rose/80 font-medium"
-          >
-            Learn more about Banned Books Week <ExternalLink className="w-4 h-4" />
-          </a>
+          <div className="flex flex-wrap gap-3 items-center">
+            <Link
+              to="/programs?q=banned+books+week"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors font-medium"
+            >
+              <BookOpen className="w-4 h-4" />
+              Join Banned Books Week
+            </Link>
+            <a
+              href="https://bannedbooksweek.org"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 text-lsc-rose hover:text-lsc-rose/80 font-medium"
+            >
+              Learn more about Banned Books Week <ExternalLink className="w-4 h-4" />
+            </a>
+          </div>
         </div>
       </section>
 
