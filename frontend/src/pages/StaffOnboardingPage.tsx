@@ -7,7 +7,7 @@ import { useSearchParams } from 'react-router-dom'
 import { CreateOnboardingForm } from '../components/staff/CreateOnboardingForm'
 import { useAuth } from '../contexts/AuthContext'
 import { useTranslation } from '../i18n/I18nContext'
-import { onboardingApi } from '../api/onboarding-api'
+import { onboardingApi } from '../api/staff-onboarding-api'
 import { AdminShell } from '../components/shells'
 
 const MANAGER_ROLES = ['admin', 'director', 'super_admin']

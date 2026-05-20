@@ -84,6 +84,45 @@ export interface CardApplicationPublicStatus {
   reviewed_at: string | null
 }
 
+// ==================== Error Formatting ====================
+
+/**
+ * Coerce a card-application error into a human-readable string.
+ *
+ * Handles three FastAPI body shapes:
+ *   1. {detail: 'some message'}                          (string)
+ *   2. {detail: [{msg: '...'}]}                          (validation list)
+ *   3. {detail: {message, existing_card_number, ...}}    (structured 409)
+ *
+ * For shape 3 (the staff-review 409 at backend/app/api/v1/card_applications.py:489),
+ * appends contextual hints (existing card number, contact branch) so the
+ * reviewer sees actionable info rather than a generic message.
+ */
+export function formatCardApplicationError(error: unknown, fallback: string): string {
+  if (!isApiError(error)) {
+    return fallback
+  }
+  const body = error.body as Record<string, unknown> | undefined
+  const rawDetail = body && (body as { detail?: unknown }).detail
+  if (rawDetail && typeof rawDetail === 'object' && !Array.isArray(rawDetail)) {
+    const d = rawDetail as Record<string, unknown>
+    const parts: string[] = []
+    if (typeof d.message === 'string') parts.push(d.message)
+    if (typeof d.existing_card_number === 'string') {
+      parts.push(`Existing card: ${d.existing_card_number}.`)
+    }
+    if (typeof d.contact_branch === 'string') {
+      parts.push(`Contact branch: ${d.contact_branch}.`)
+    }
+    if (typeof d.existing_status === 'string') {
+      parts.push(`Current status: ${d.existing_status}.`)
+    }
+    if (typeof d.guidance === 'string') parts.push(d.guidance)
+    if (parts.length > 0) return parts.join(' ')
+  }
+  return error.detail || fallback
+}
+
 // ==================== Public API Functions ====================
 
 /**
@@ -100,7 +139,7 @@ export async function submitCardApplication(
     })
   } catch (error: unknown) {
     if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to submit application')
+      throw new Error(formatCardApplicationError(error, 'Failed to submit application'))
     }
     throw error
   }
@@ -141,7 +180,7 @@ export async function checkApplicationStatus(email: string): Promise<CardApplica
       if (error.status === 404) {
         throw new Error('No application found with this email')
       }
-      throw new Error(error.detail || 'Failed to check application status')
+      throw new Error(formatCardApplicationError(error, 'Failed to check application status'))
     }
     throw error
   }
@@ -158,7 +197,7 @@ export async function getMyApplications(token: string): Promise<CardApplication[
     return await fetchApi<CardApplication[]>('/card-applications/my', { token })
   } catch (error: unknown) {
     if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to fetch your applications')
+      throw new Error(formatCardApplicationError(error, 'Failed to fetch your applications'))
     }
     throw error
   }
@@ -192,7 +231,7 @@ export async function listCardApplications(
     return await fetchApi<CardApplicationListResponse>(url, { token })
   } catch (error: unknown) {
     if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to fetch applications')
+      throw new Error(formatCardApplicationError(error, 'Failed to fetch applications'))
     }
     throw error
   }
@@ -207,7 +246,7 @@ export async function getCardApplicationStats(token: string): Promise<CardApplic
     return await fetchApi<CardApplicationStats>('/card-applications/staff/stats', { token })
   } catch (error: unknown) {
     if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to fetch statistics')
+      throw new Error(formatCardApplicationError(error, 'Failed to fetch statistics'))
     }
     throw error
   }
@@ -228,7 +267,7 @@ export async function getCardApplication(
       if (error.status === 404) {
         throw new Error('Application not found')
       }
-      throw new Error(error.detail || 'Failed to fetch application')
+      throw new Error(formatCardApplicationError(error, 'Failed to fetch application'))
     }
     throw error
   }
@@ -254,7 +293,7 @@ export async function reviewCardApplication(
       if (error.status === 404) {
         throw new Error('Application not found')
       }
-      throw new Error(error.detail || 'Failed to review application')
+      throw new Error(formatCardApplicationError(error, 'Failed to review application'))
     }
     throw error
   }

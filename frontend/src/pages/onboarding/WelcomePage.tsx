@@ -6,8 +6,8 @@ import { useNavigate } from 'react-router-dom'
 import { BookOpen, Search, Bookmark, Calendar, ArrowRight } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { useOnboarding } from '@/contexts/OnboardingContext'
+import { patronOnboardingApi } from '@/api/domains/patron/patron-onboarding-api'
 import { useBranding } from '@/contexts/BrandingContext'
-import { API_BASE } from '@/api/types'
 import { t } from '@/i18n'
 
 const VALUE_PROPS = [
@@ -25,8 +25,7 @@ export default function WelcomePage(): React.ReactElement {
 
   const handleContinue = async () => {
     try {
-      const { api } = await import('@/lib/api-client')
-      await api.post(`${API_BASE}/patrons/me/onboarding/step`, { step: 1 })
+      await patronOnboardingApi.completeStep(1)
     } catch {
       // Continue even if tracking fails
     }
@@ -35,8 +34,7 @@ export default function WelcomePage(): React.ReactElement {
 
   const handleSkip = async () => {
     try {
-      const { api } = await import('@/lib/api-client')
-      await api.post(`${API_BASE}/patrons/me/onboarding/skip`, { current_step: 1 })
+      await patronOnboardingApi.skip(1)
     } catch {
       // Continue even if tracking fails
     }

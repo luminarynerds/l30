@@ -45,9 +45,8 @@ import { useTranslation } from '@/i18n'
 
 const MyBooksPage = lazy(() => import('./MyBooksPage'))
 const VolunteerDashboard = lazy(() => import('../components/VolunteerManagement').then(m => ({ default: m.VolunteerDashboard })))
-import api from '@/lib/api-client'
+import { patronOnboardingApi } from '@/api/domains/patron/patron-onboarding-api'
 import { fetchApi } from '@/lib/api-client'
-import { API_BASE } from '@/api/types'
 import { NotificationsSection } from '../components/account/NotificationsSection'
 import { ListsSection } from '../components/account/ListsSection'
 import { SecuritySection } from '../components/account/SecuritySection'
@@ -155,9 +154,9 @@ export default function AccountPage(): React.ReactElement {
   const sessionsHook = useSessions(token)
   const passwordHook = usePasswordChange(token)
 
-  const { data: onboardingStatus } = useQuery<OnboardingStatus>({
+  const { data: onboardingStatus } = useQuery({
     queryKey: ['onboarding-status'],
-    queryFn: () => api.get(`${API_BASE}/patrons/me/onboarding-status`),
+    queryFn: () => patronOnboardingApi.getStatus(),
     enabled: isAuthenticated && !!user?.onboarding_completed_at,
   })
 

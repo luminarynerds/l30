@@ -7,14 +7,22 @@
 /**
  * OnboardingContext - Manages user onboarding state across the application
  *
- * Features:
- * - Tracks welcome wizard completion
- * - Manages tooltip visibility preferences
- * - Handles getting started checklist progress
- * - Persists state to both localStorage (immediate) and server (durable)
+ * Server is the source of truth for the patron 5-step welcome wizard:
+ * on mount (when authenticated), we hydrate the wizard flags from
+ * `GET /patrons/me/onboarding-status`. localStorage remains as an
+ * immediate/offline cache for UI-only state (tooltips, checklist,
+ * feature highlights) and as a render-fast fallback before hydration
+ * completes.
+ *
+ * Without the server hydrate, a patron who completed onboarding on
+ * device A would get re-onboarded on device B because device B's
+ * localStorage starts empty.
  */
 import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useAuth } from './AuthContext';
+import { patronOnboardingApi, PatronOnboardingStatus } from '@/api/domains/patron/patron-onboarding-api';
+import { isApiError } from '@/lib/api-client';
 
 // Current onboarding version - increment when adding new onboarding steps
 const ONBOARDING_VERSION = '1.0';
@@ -86,6 +94,9 @@ interface OnboardingState {
 
   // Version tracking
   onboardingVersion: string;
+
+  // Server-derived current step (1-5), null when unknown / pre-hydration
+  currentStep: number | null;
 }
 
 interface OnboardingContextType extends OnboardingState {
@@ -114,7 +125,7 @@ interface OnboardingContextType extends OnboardingState {
   // Patron onboarding flow - should the wizard redirect be triggered?
   shouldShowPatronOnboarding: boolean;
 
-  // Loading state
+  // Loading state (true while server-hydration is in flight)
   isLoading: boolean;
 }
 
@@ -139,6 +150,7 @@ function getInitialState(): OnboardingState {
         checklistItems: parsed.checklistItems ?? DEFAULT_CHECKLIST_ITEMS.map(item => ({ ...item, completed: false })),
         checklistDismissed: parsed.checklistDismissed ?? false,
         onboardingVersion: parsed.onboardingVersion ?? ONBOARDING_VERSION,
+        currentStep: null,
       };
     }
   } catch {
@@ -155,35 +167,61 @@ function getInitialState(): OnboardingState {
     checklistItems: DEFAULT_CHECKLIST_ITEMS.map(item => ({ ...item, completed: false })),
     checklistDismissed: false,
     onboardingVersion: ONBOARDING_VERSION,
+    currentStep: null,
   };
 }
 
 export function OnboardingProvider({ children }: { children: ReactNode }): React.ReactElement {
   const { user, isAuthenticated } = useAuth();
   const [state, setState] = useState<OnboardingState>(getInitialState);
-  const [isLoading, setIsLoading] = useState(true);
 
   // Persist state to localStorage whenever it changes
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }, [state]);
 
-  // Sync with user data when authenticated
-  useEffect(() => {
-    if (isAuthenticated && user) {
-      // If user has completed onboarding on server, sync local state
-      if (user.onboarding_completed_at) {
-        setState(prev => ({
-          ...prev,
-          welcomeWizardCompleted: true,
-          showWelcomeWizard: false,
-        }));
+  // Server hydration: source of truth for wizard flags.
+  // Runs once per authenticated session; gated on user.role to skip for staff.
+  const isPatron = !!user && (user.role === 'patron' || user.role === 'child');
+  const {
+    data: serverStatus,
+    isFetching: isHydrating,
+  } = useQuery<PatronOnboardingStatus | null>({
+    queryKey: ['onboarding-status', user?.id],
+    enabled: isAuthenticated && isPatron,
+    queryFn: async () => {
+      try {
+        return await patronOnboardingApi.getStatus();
+      } catch (err) {
+        // If the endpoint is unavailable (network/server hiccup) we fall
+        // back to localStorage rather than blocking the UI. A 401/403
+        // means the user isn't actually a patron — silently no-op.
+        if (isApiError(err) && (err.status === 401 || err.status === 403)) {
+          return null;
+        }
+        // For other errors, return null and keep local state.
+        return null;
       }
-      setIsLoading(false);
-    } else {
-      setIsLoading(false);
-    }
-  }, [isAuthenticated, user]);
+    },
+    staleTime: 30_000,
+    refetchOnWindowFocus: false,
+  });
+
+  // Apply server state to context (single source of truth for the wizard).
+  // UI-only state (tooltips, checklist, feature highlights) is left alone —
+  // those have no server counterpart.
+  useEffect(() => {
+    if (!serverStatus) return;
+    const completed = serverStatus.step_complete_completed || !!serverStatus.completed_at;
+    const skipped = serverStatus.skipped;
+    setState(prev => ({
+      ...prev,
+      welcomeWizardCompleted: completed,
+      welcomeWizardSkipped: skipped,
+      showWelcomeWizard: !completed && !skipped,
+      currentStep: serverStatus.current_step ?? null,
+    }));
+  }, [serverStatus]);
 
   // Welcome wizard actions
   const completeWelcomeWizard = useCallback(() => {
@@ -284,19 +322,21 @@ export function OnboardingProvider({ children }: { children: ReactNode }): React
       checklistItems: DEFAULT_CHECKLIST_ITEMS.map(item => ({ ...item, completed: false })),
       checklistDismissed: false,
       onboardingVersion: ONBOARDING_VERSION,
+      currentStep: null,
     };
     setState(freshState);
   }, []);
 
   // Determine if patron onboarding flow should be triggered:
-  // Show on first login after account creation, or if patron has never completed onboarding
+  // Show on first login after account creation, or if patron has never completed onboarding.
+  // Server hydration above keeps welcomeWizardCompleted/Skipped in sync with the DB.
   const shouldShowPatronOnboarding =
     isAuthenticated &&
     !!user &&
     !state.welcomeWizardCompleted &&
     !state.welcomeWizardSkipped &&
     !user.onboarding_completed_at &&
-    (user.role === 'patron' || user.role === 'child');
+    isPatron;
 
   const value: OnboardingContextType = {
     ...state,
@@ -313,7 +353,7 @@ export function OnboardingProvider({ children }: { children: ReactNode }): React
     resetChecklist,
     resetAllOnboarding,
     shouldShowPatronOnboarding,
-    isLoading,
+    isLoading: isHydrating && !serverStatus,
   };
 
   return (
@@ -323,7 +363,7 @@ export function OnboardingProvider({ children }: { children: ReactNode }): React
   );
 }
 
- 
+
 export function useOnboarding(): OnboardingContextType {
   const context = useContext(OnboardingContext);
   if (!context) {

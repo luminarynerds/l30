@@ -61,7 +61,7 @@ export * from './guide-feedback-api'
 export * from './link-health-api'
 export * from './marketing-api'
 export * from './monitoring-api'
-export * from './onboarding-api'
+export * from "./staff-onboarding-api"
 export * from './privacy-api'
 export * from './releases-api'
 export * from './reports-api'
