@@ -98,7 +98,7 @@ async def unified_search(
     ),
     formats: str | None = Query(
         None,
-        description="Comma-separated list of formats to filter (book,ebook,audiobook,dvd,cd,magazine)",
+        description="Comma-separated list of formats to filter (book,ebook,audiobook,dvd,bluray,cd,vinyl,magazine,game,equipment,kit,tool,video_streaming,music,comic)",
     ),
     available_only: bool = Query(
         False,

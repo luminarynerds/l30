@@ -21,7 +21,12 @@ export type ContentFormat =
   | 'dvd'
   | 'bluray'
   | 'cd'
+  | 'vinyl'
   | 'magazine'
+  | 'game'
+  | 'equipment'
+  | 'kit'
+  | 'tool'
   | 'video_streaming'
   | 'music'
 
@@ -429,7 +434,12 @@ export function getFormatLabel(format: ContentFormat | string): string {
     dvd: 'DVD',
     bluray: 'Blu-ray',
     cd: 'CD',
+    vinyl: 'Vinyl',
     magazine: 'Magazine',
+    game: 'Game',
+    equipment: 'Equipment',
+    kit: 'Kit',
+    tool: 'Tool',
     video_streaming: 'Streaming Video',
     music: 'Music',
   }
