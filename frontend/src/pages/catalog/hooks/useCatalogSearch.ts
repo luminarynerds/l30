@@ -338,9 +338,6 @@ export function useCatalogSearch() {
         is_large_print: showLargePrintOnly ? true : undefined,
         publisher: debouncedFilters.publisher || undefined,
         location: debouncedFilters.location || undefined,
-        subject_facets: debouncedFilters.subject_facets?.length ? debouncedFilters.subject_facets : undefined,
-        author_facets: debouncedFilters.author_facets?.length ? debouncedFilters.author_facets : undefined,
-        series_facets: debouncedFilters.series_facets?.length ? debouncedFilters.series_facets : undefined,
       })
 
       // Run the main results query and the facets query in parallel so the

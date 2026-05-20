@@ -194,14 +194,6 @@ export interface UnifiedSearchParams {
   publisher?: string
   /** Free-text location/shelf contains-match (local source only). */
   location?: string
-  /** Subject facets selected in the sidebar (multi-select). Indie source is
-   *  dropped when subjects are set, since indie items carry no subject
-   *  metadata. */
-  subject_facets?: string[]
-  /** Author facets selected in the sidebar (multi-select). */
-  author_facets?: string[]
-  /** Series facets selected in the sidebar (multi-select). */
-  series_facets?: string[]
 }
 
 /**
