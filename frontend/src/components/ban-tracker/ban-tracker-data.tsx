@@ -30,12 +30,24 @@ export const US_STATES_LIST = [
   'DC',
 ]
 
+// Canonical reason_category values that prod data can already contain.
+// Two producers write to BanReport.reason_category (a free-text String(100)):
+//   - pen_america_sync_service._categorize_reason() emits: sexual_content,
+//     lgbtq, race, violence_language, religion, drugs_alcohol, other
+//   - scripts/seed_ban_tracker.py emits: sexual_content, lgbtq, race,
+//     violence_profanity, suicide_self_harm
+// We label the UNION so no real row falls through to title-cased raw.
+// The violence_* divergence between the two producers is intentionally left
+// alone here; reconciling it requires a backfill and is out of scope.
 export const REASON_LABELS: Record<string, string> = {
   sexual_content: 'Sexual Content',
   lgbtq: 'LGBTQ+ Themes',
   race: 'Race & Racism',
-  suicide_self_harm: 'Suicide / Self-Harm',
+  religion: 'Religion',
+  drugs_alcohol: 'Drugs & Alcohol',
+  violence_language: 'Violence & Language',
   violence_profanity: 'Violence & Profanity',
+  suicide_self_harm: 'Suicide / Self-Harm',
   other: 'Other',
 }
 
@@ -54,19 +66,6 @@ export const TARGET_LEVELS = [
   { value: 'state', label: 'State' },
   { value: 'local', label: 'Local' },
 ] as const
-
-export const REASON_CATEGORIES = [
-  'Sexual Content',
-  'LGBTQIA+ Content',
-  'Race/Racism',
-  'Political Viewpoint',
-  'Religious Viewpoint',
-  'Violence',
-  'Language',
-  'Drug Use',
-  'Age Appropriateness',
-  'Other',
-]
 
 export function formatNumber(n: number): string {
   return n.toLocaleString()

@@ -4,7 +4,7 @@
  */
 import { Loader2, Plus, Search, Send, ShieldAlert, X } from 'lucide-react'
 import { useTranslation } from '@/i18n'
-import { BAN_TYPES, US_STATES_LIST, REASON_CATEGORIES, banTypeBadgeClasses, formatSource, formatDate } from './ban-tracker-data'
+import { BAN_TYPES, US_STATES_LIST, REASON_LABELS, banTypeBadgeClasses, formatSource, formatDate } from './ban-tracker-data'
 import type { AdminBanReport, BanReportFormData } from './types'
 import { BanReportRationaleViewer } from '@/components/admin/BanReportRationaleViewer'
 
@@ -229,7 +229,7 @@ export function AllReportsTab({
               onChange={(v) => onFormChange({ ...form, reason_category: v })}
               options={[
                 { value: '', label: 'Select category' },
-                ...REASON_CATEGORIES.map((c) => ({ value: c, label: c })),
+                ...Object.entries(REASON_LABELS).map(([value, label]) => ({ value, label })),
               ]}
             />
             <FormInput
