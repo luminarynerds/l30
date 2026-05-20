@@ -220,71 +220,83 @@ async def test_cancellation_triggers_claim_token_for_first_waitlister(
     test_db, client, monkeypatch
 ):
     """When a CONFIRMED registration is cancelled, the first WAITING patron
-    on the new table is moved to NOTIFIED with a claim_token + 15min TTL."""
-    if _is_sqlite(test_db):
-        pytest.skip("Endpoint compares tz-aware now() to start_time")
-    _stub_turnstile(monkeypatch)
-    event = await _create_full_event(test_db, max_attendees=1)
+    on the new table is moved to NOTIFIED with a claim_token + 15min TTL.
 
-    # Patch get_current_user used by cancel_registration: it expects an auth'd
-    # user matching the registration's email. We pre-create a registration we
-    # own and stub the auth dep.
-    from app.api.v1 import events as events_module
-    from app.api.v1.auth import get_current_user
+    This is the load-bearing test for the new waitlist surface — if it ever
+    starts skipping or returning a 0-row update, the feature is silently dead.
+    Build all rows via ORM so we don't depend on POST /waitlist (which has the
+    tz-aware now() check that fails on SQLite).
+    """
+    # Create the event + a single confirmed registration owned by a real User.
+    event = await _create_open_event(test_db, max_attendees=1)
     from app.models.user import User, UserRole
 
-    # Replace single-confirmed seat with a known patron
-    res = await test_db.execute(
-        EventRegistration.__table__.select().where(EventRegistration.event_id == event.id)
-    )
-    rows = res.fetchall()
-    assert len(rows) == 1
-    reg_id = rows[0][0]
-
-    me = User(
-        email="filler0@example.com",
+    owner = User(
+        email="owner@example.com",
         password_hash="x",
         role=UserRole.PATRON,
         is_active=True,
+        first_name="Owner",
+        last_name="Tester",
     )
-    test_db.add(me)
+    test_db.add(owner)
     await test_db.commit()
-    await test_db.refresh(me)
+    await test_db.refresh(owner)
+
+    confirmed = EventRegistration(
+        event_id=event.id,
+        patron_name="Owner",
+        patron_email="owner@example.com",
+        status=EventRegistrationStatus.CONFIRMED.value,
+    )
+    test_db.add(confirmed)
+    # Build the waitlist entry directly — bypasses POST /waitlist's tz check.
+    waiter = EventWaitlistEntry(
+        event_id=event.id,
+        email="waiter@example.com",
+        name="Waiter",
+        status=WaitlistStatus.WAITING.value,
+        cancel_token="cancel-tok-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    )
+    test_db.add(waiter)
+    await test_db.commit()
+    await test_db.refresh(confirmed)
+    await test_db.refresh(waiter)
+    # Capture ids while objects are still attached — after expire_all() any
+    # attribute access on `waiter`/`confirmed` triggers a sync lazy-load that
+    # MissingGreenlet's under async.
+    waiter_id = waiter.id
+    confirmed_id = confirmed.id
+
+    # Override get_current_user to return our owner so cancel_registration
+    # passes its email-match authorization.
+    from app.api.v1.auth import get_current_user
+    from app.main import app as fastapi_app
 
     async def _override_user():
-        return me
+        return owner
 
-    from app.main import app as fastapi_app
     fastapi_app.dependency_overrides[get_current_user] = _override_user
     try:
-        # Add a waitlister
-        join = await client.post(
-            f"/api/v1/events/{event.id}/waitlist",
-            json={"email": "wait@example.com", "name": "Waiter"},
-        )
-        assert join.status_code == 201
-
-        # Cancel the confirmed registration
         cancel = await client.delete(
-            f"/api/v1/events/{event.id}/register/{reg_id}"
+            f"/api/v1/events/{event.id}/register/{confirmed_id}"
         )
         assert cancel.status_code == 204, cancel.text
 
-        # Check waitlist row was promoted to NOTIFIED with claim_token
-        await test_db.expire_all()
+        # Re-read the waitlist row: must be NOTIFIED with a claim token.
+        test_db.expire_all()
         res = await test_db.execute(
             EventWaitlistEntry.__table__.select().where(
-                EventWaitlistEntry.event_id == event.id
+                EventWaitlistEntry.id == waiter_id
             )
         )
-        entries = res.fetchall()
-        assert len(entries) == 1
-        # column order matches the model definition; status, claim_token live
-        # by column-name access via Row mapping
-        entry = dict(entries[0]._mapping)
-        assert entry["status"] == WaitlistStatus.NOTIFIED.value
-        assert entry["claim_token"]
-        assert entry["claim_token_expires_at"] is not None
+        row = res.fetchone()
+        assert row is not None
+        m = dict(row._mapping)
+        assert m["status"] == WaitlistStatus.NOTIFIED.value, m
+        assert m["claim_token"], "claim_token must be set after cancellation"
+        assert m["claim_token_expires_at"] is not None
+        assert m["notified_at"] is not None
     finally:
         fastapi_app.dependency_overrides.pop(get_current_user, None)
 
@@ -293,10 +305,9 @@ async def test_cancellation_triggers_claim_token_for_first_waitlister(
 async def test_claim_valid_token_promotes_and_expired_410(
     test_db, client, monkeypatch
 ):
-    if _is_sqlite(test_db):
-        pytest.skip("Endpoint compares tz-aware now() to start_time")
-    _stub_turnstile(monkeypatch)
-    event = await _create_full_event(test_db, max_attendees=1)
+    # /claim itself does not compare event.start_time to now(); it only
+    # checks claim_token_expires_at. Works on SQLite.
+    event = await _create_open_event(test_db, max_attendees=1)
 
     # Build a NOTIFIED entry directly so we don't need the cancel path
     import secrets
