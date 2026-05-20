@@ -183,6 +183,8 @@ export default function PublicBanTrackerPage(): React.ReactElement {
     handlePageChange,
   } = useBanTracker()
 
+  const isEmpty = !!stats && stats.total_reports === 0 && stats.by_state.length === 0
+
   return (
     <StandardPageLayout
       title="Book Ban Tracker"
@@ -221,7 +223,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
         </div>
       )}
 
-      {stats && !statsError && (
+      {stats && !statsError && !isEmpty && (
         <section aria-labelledby="stats-heading">
           <h2 id="stats-heading" className="sr-only">Ban Statistics</h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -265,7 +267,48 @@ export default function PublicBanTrackerPage(): React.ReactElement {
         <CatalogMatchesSection reports={catalogMatches} />
       )}
 
+      {/* Empty-state explanatory panel — shown when stats load with zero data */}
+      {isEmpty && !statsError && (
+        <section aria-labelledby="empty-state-heading">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
+            <div className="flex items-center gap-2 mb-4">
+              <Info className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
+              <h2
+                id="empty-state-heading"
+                className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream"
+              >
+                We're still gathering reports.
+              </h2>
+            </div>
+            <div className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 leading-relaxed space-y-3 max-w-3xl">
+              <p>
+                This tracker aggregates ban and challenge reports from PEN America's Index of School
+                Book Bans, the American Library Association's Office for Intellectual Freedom, and
+                verified entries from library staff. Each report is reviewed before it appears here.
+              </p>
+              <p>
+                We publish this page even when our database is empty because transparency about what
+                we know — and don't yet know — is part of defending the freedom to read. Censorship
+                rarely announces itself, and a quiet page is not the same as a quiet problem.
+              </p>
+              <p>
+                While we build out our data, the{' '}
+                <Link
+                  to="/advocacy"
+                  className="text-lsc-rose dark:text-lsc-rose-light hover:underline font-medium"
+                >
+                  Advocacy Hub
+                </Link>{' '}
+                has tools to contact your representatives, and the source links further down this
+                page lead to up-to-date national tracking from PEN America and the ALA.
+              </p>
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Filterable Book List */}
+      {!isEmpty && (
       <section aria-labelledby="book-list-heading">
         <div className="flex items-center gap-2 mb-4">
           <BookOpen className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
@@ -373,6 +416,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
           </>
         )}
       </section>
+      )}
 
       {/* Type Breakdown (compact) */}
       {stats && stats.by_type.length > 0 && (
