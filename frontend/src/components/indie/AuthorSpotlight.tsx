@@ -9,6 +9,7 @@
 import { Link } from "react-router-dom"
 import { User, BookOpen, ChevronRight } from "lucide-react"
 import { generateSlug } from "@/api/indie-catalog-api"
+import IndieFollowButton from "@/components/indie/IndieFollowButton"
 
 export interface FeaturedAuthor {
   id: number
@@ -65,13 +66,16 @@ export default function AuthorSpotlight({
               {author.bio}
             </p>
 
-            <Link
-              to={`/indie/author/${authorSlug}`}
-              className="inline-flex items-center gap-1 mt-3 text-sm font-medium text-lsc-rose hover:text-lsc-rose/80 hover:underline"
-            >
-              View all books by {author.pen_name}
-              <ChevronRight className="w-4 h-4" aria-hidden="true" />
-            </Link>
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              <Link
+                to={`/indie/author/${authorSlug}`}
+                className="inline-flex items-center gap-1 text-sm font-medium text-lsc-rose hover:text-lsc-rose/80 hover:underline"
+              >
+                View all books by {author.pen_name}
+                <ChevronRight className="w-4 h-4" aria-hidden="true" />
+              </Link>
+              <IndieFollowButton authorId={author.id} authorName={author.pen_name} />
+            </div>
           </div>
         </div>
       </div>
