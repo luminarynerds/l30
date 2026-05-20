@@ -111,3 +111,23 @@ export function formatGenre(genre: string): string {
     .replace(/_/g, ' ')
     .replace(/\b\w/g, (c) => c.toUpperCase())
 }
+
+/**
+ * Frontend defense for backend handlers that accidentally serialize a Python
+ * enum via ``str()`` instead of ``.value``. Strips a ``ClassName.`` prefix
+ * and lowercases the member name so it matches the canonical lowercase
+ * enum value used by frontend label maps (CHALLENGE_REASON_LABELS, etc.).
+ *
+ * Pass-through for already-correct lowercase values, null, and undefined.
+ *
+ * @example formatEnumLabel("political_viewpoint")                   // "political_viewpoint"
+ * @example formatEnumLabel("ChallengeReason.POLITICAL_VIEWPOINT")   // "political_viewpoint"
+ * @example formatEnumLabel(null)                                    // ""
+ * @example formatEnumLabel(undefined)                               // ""
+ */
+export function formatEnumLabel(v: string | null | undefined): string {
+  if (v === null || v === undefined) return ""
+  const m = /^[A-Z][A-Za-z]+\.([A-Z_]+)$/.exec(v)
+  if (m && m[1] !== undefined) return m[1].toLowerCase()
+  return v
+}

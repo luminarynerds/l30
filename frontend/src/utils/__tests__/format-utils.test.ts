@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest'
 
-import { formatCurrency, formatDate, formatDateTime, formatStatus, parseDate } from '../format-utils'
+import { formatCurrency, formatDate, formatDateTime, formatEnumLabel, formatStatus, parseDate } from '../format-utils'
 
 describe('format-utils', () => {
   describe('formatStatus', () => {
@@ -114,6 +114,25 @@ describe('format-utils', () => {
     it('returns fallback for nullish amount', () => {
       expect(formatCurrency(null)).toBe('-')
       expect(formatCurrency(undefined)).toBe('-')
+    })
+  })
+
+  describe('formatEnumLabel', () => {
+    it('passes through canonical lowercase enum values unchanged', () => {
+      expect(formatEnumLabel('political_viewpoint')).toBe('political_viewpoint')
+    })
+
+    it('strips ClassName. prefix and lowercases when a Python enum repr leaks through', () => {
+      expect(formatEnumLabel('ChallengeReason.POLITICAL_VIEWPOINT')).toBe('political_viewpoint')
+      expect(formatEnumLabel('ChallengeOutcome.RETAINED')).toBe('retained')
+    })
+
+    it('returns empty string for null', () => {
+      expect(formatEnumLabel(null)).toBe('')
+    })
+
+    it('returns empty string for undefined', () => {
+      expect(formatEnumLabel(undefined)).toBe('')
     })
   })
 })
