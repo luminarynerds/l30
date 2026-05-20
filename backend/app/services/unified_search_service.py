@@ -503,7 +503,10 @@ class UnifiedSearchService:
                     language=item.get("language", "en"),
                     is_available=True,
                     download_formats=["epub"],
-                    relevance_score=0.9,
+                    # MetisLib returns ts_rank when q is set; fall back
+                    # to the historical flat 0.9 for browse / older
+                    # MetisLib versions that don't expose rank.
+                    relevance_score=float(item["rank"]) if item.get("rank") is not None else 0.9,
                     dedup_key=dedup_key,
                 ))
 
