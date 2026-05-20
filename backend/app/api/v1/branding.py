@@ -23,7 +23,7 @@ router = APIRouter()
     "/branding",
     tags=["branding"],
     summary="Library branding config",
-    dependencies=[Depends(cache_for(CacheTTL.LONG))],
+    dependencies=[Depends(cache_for(CacheTTL.SHORT))],
 )
 async def get_branding_config(db: AsyncSession = Depends(get_db)):
     """
