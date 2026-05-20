@@ -5,7 +5,7 @@
 import * as Sentry from "@/lib/sentry-lazy"
 import { createContext, useContext, useState, useEffect, useCallback, useMemo, ReactNode } from 'react';
 import { getOrganizationFeatures } from '../api/organization-features-api';
-import type { AgeGroupLimits } from '../api/organization-features-api';
+import type { OrganizationFeatures } from '../api/organization-features-api';
 
 export type { AgeGroupLimitConfig, AgeGroupLimits } from '../api/organization-features-api';
 
@@ -118,6 +118,7 @@ const DEFAULT_FEATURES: OrganizationFeatures = {
   genealogy_enabled: true,
   free_ebooks_enabled: true,
   outreach_enabled: true,
+  community_outcomes_enabled: true,
   ama_enabled: false,
   reading_shelf_enabled: true,
   reading_goals_enabled: false,

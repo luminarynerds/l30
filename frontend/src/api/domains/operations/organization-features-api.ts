@@ -8,8 +8,11 @@
  */
 import { fetchApi, isApiError } from '@/lib/api-client'
 import { getAccessToken } from '@/utils/tokenStore'
+import type { components } from '@/api/generated/schema'
 
 // ==================== Types ====================
+// Backend-sourced types are generated from OpenAPI. Do not edit by hand.
+// To refresh after a backend schema change: `npm run codegen` in frontend/.
 
 export interface AgeGroupLimitConfig {
   max_checkouts: number

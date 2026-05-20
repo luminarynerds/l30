@@ -184,6 +184,30 @@ When editing staff portal components, follow these rules. When building new comp
 - **Brotli without pre-compressed `.br` files makes perf worse.** Always pre-compress at build (`brotli -q 11`) so `brotli_static` serves directly. Runtime brotli compression slows requests.
 - **Frontend tooling lives on the stacks host**, not in the frontend image. `node`, `npm`, `vitest`, `tsc` all run from `/opt/l30/frontend/`. For worktree work, symlink `/opt/l30/frontend/node_modules` into the worktree to avoid `npm ci` overhead.
 
+## OpenAPI Codegen (Frontend Types)
+
+Backend Pydantic schemas are the source of truth for any TypeScript type that mirrors a request/response shape. Generated types live in `frontend/src/api/generated/schema.d.ts` and are committed to the repo (treat like a lockfile).
+
+### Workflow
+
+- **Refresh generated types:** `cd frontend && npm run codegen` (alias for `npm run api:generate`). Runs `backend/scripts/generate_openapi.py` against a stub-env backend, then pipes through `openapi-typescript` into `src/api/generated/schema.d.ts`.
+- **No running backend required.** The generator imports the FastAPI app directly with `DATABASE_URL=sqlite+aiosqlite:///./test.db SECRET_KEY=openapi-generation PII_ENCRYPTION_ENABLED=false`.
+- **Run after every backend Pydantic schema change** (`backend/app/schemas/**.py`) and commit the regenerated file in the same PR.
+
+### Where types belong
+
+- `frontend/src/api/generated/*` — generated, do not edit by hand
+- `frontend/src/types/*` — hand-written UI state, form intermediates, derived view-models
+- Backend-mirrored types in feature folders should import from `components['schemas']`:
+  ```ts
+  import type { components } from '@/api/generated/schema'
+  type VoteItem = components['schemas']['BoardVoteResponse']
+  ```
+
+### Known limitation
+
+`npm run codegen` is currently **non-deterministic** — two back-to-back runs produce different `schema.d.ts` output. Traced to the backend `openapi.json` itself (dict ordering in the OpenAPI emission). Until stabilized, automated pre-push drift detection is blocked; the convention is "regenerate in the same PR as backend schema changes" enforced by review.
+
 ## i18n (custom `t()`)
 
 The custom `t()` helper has three traps:
