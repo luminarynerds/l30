@@ -194,6 +194,12 @@ export interface UnifiedSearchParams {
   publisher?: string
   /** Free-text location/shelf contains-match (local source only). */
   location?: string
+  /** Sidebar subject facets (local source only). Exact-label match; AND-joined across facets; capped at 20. */
+  subject_facets?: string[]
+  /** Sidebar author facets (local source only). Exact-match; capped at 20. */
+  author_facets?: string[]
+  /** Sidebar series facets (local source only). Exact-match; capped at 20. */
+  series_facets?: string[]
 }
 
 /**
