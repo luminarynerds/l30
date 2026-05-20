@@ -37,6 +37,7 @@ import { FilterBar } from '@/components/ban-tracker/FilterBar'
 import { ReportCard } from '@/components/ban-tracker/ReportCard'
 import { CatalogMatchesSection } from '@/components/ban-tracker/CatalogMatchesSection'
 import { MostChallengedSection } from '@/components/ban-tracker/MostChallengedSection'
+import { SubscribeCTA } from '@/components/ban-tracker/SubscribeCTA'
 import { TimelineChart } from '@/components/ban-tracker/TimelineChart'
 import { useBanTracker } from '@/hooks/useBanTracker'
 import { useBanTrackerTimeline } from '@/hooks/useBanTrackerTimeline'
@@ -543,6 +544,9 @@ export default function PublicBanTrackerPage(): React.ReactElement {
           <TimelineChart buckets={timelineBuckets} />
         </section>
       )}
+
+      {/* Subscribe CTA — sign-in pointer or per-user subscription affordance */}
+      <SubscribeCTA />
 
       {/* In Our Collection Highlight */}
       {catalogMatches.length > 0 && (
