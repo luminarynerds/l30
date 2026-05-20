@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { BookOpen, Users, Search } from 'lucide-react'
 import { getPublicAuthorLists, generateSlug } from '@/api/indie-catalog-api'
+import IndieFollowButton from '@/components/indie/IndieFollowButton'
 import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
 import toast from 'react-hot-toast'
 import { t } from '@/i18n'
@@ -135,10 +136,14 @@ interface AuthorCardProps {
 }
 
 function AuthorCard({ author, staffNote }: AuthorCardProps) {
+  const slug = generateSlug(author.pen_name, author.id)
   return (
-    <Link to={`/indie/author/${generateSlug(author.pen_name, author.id)}`} className="block">
     <div className="bg-earth-50 dark:bg-earth-700/50 rounded-xl p-4 hover:shadow-md transition-shadow">
-      <div className="flex gap-4">
+      <Link
+        to={`/indie/author/${slug}`}
+        className="flex gap-4"
+        aria-label={`View profile of ${author.pen_name}`}
+      >
         {author.profile_image_url ? (
           <img
             src={author.profile_image_url}
@@ -167,8 +172,10 @@ function AuthorCard({ author, staffNote }: AuthorCardProps) {
             </p>
           )}
         </div>
+      </Link>
+      <div className="mt-3 flex justify-end">
+        <IndieFollowButton authorId={author.id} authorName={author.pen_name} />
       </div>
     </div>
-    </Link>
   )
 }
