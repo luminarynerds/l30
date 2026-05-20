@@ -14,6 +14,7 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react"
+import toast from "react-hot-toast"
 import { staffCheckinItem } from "@/api/api"
 import type { Checkout } from "@/api/domains/circulation/circulation-api"
 import { isValidBarcodeFormat } from "../types"
@@ -89,8 +90,11 @@ export function BatchCheckinSection({
       const trimmed = barcode.trim().toUpperCase()
       if (!token || !trimmed || !isValidBarcodeFormat(trimmed)) return
 
-      // Prevent duplicate consecutive scans
+      // Prevent duplicate consecutive scans (scanners sometimes double-fire).
+      // Tell the staff member what just happened so they don't think the scan
+      // was lost.
       if (items.length > 0 && items[items.length - 1]?.barcode === trimmed) {
+        toast(`${trimmed} just scanned — ignored as duplicate`, { icon: "↩️" })
         setBarcode("")
         return
       }
