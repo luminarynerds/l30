@@ -39,6 +39,7 @@ const PrivacyPage = lazy(() => import('../pages/PrivacyPage'))
 const TermsOfServicePage = lazy(() => import('../pages/TermsOfServicePage'))
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage'))
 const LearningPathsPage = lazy(() => import('../pages/LearningPathsPage'))
+const VolunteerApplyPage = lazy(() => import("../pages/VolunteerApplyPage"))
 const LearningPathDetailPage = lazy(() => import('../pages/LearningPathDetailPage'))
 const AboutPage = lazy(() => import('../pages/AboutPage'))
 const AiLegalPage = lazy(() => import('../pages/AiLegalPage'))
@@ -320,6 +321,7 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="parent-mentors" element={withFeature('community_features_enabled', <ParentMentorsPage />)} />
       <Route path="parent-mentors/request" element={withFeature('community_features_enabled', <ParentMentorRequestPage />)} />
       <Route path="parent-mentors/volunteer" element={withFeature('community_features_enabled', <ParentMentorVolunteerPage />)} />
+      <Route path="volunteer/apply" element={withAuthFeature("volunteers_enabled", <VolunteerApplyPage />)} />
       <Route path="connect" element={<LibrarianConnectPage />} />
       <Route path="demo" element={<DemoLandingPage />} />
       <Route path="request/:ebookId" element={<BookRequestPage />} />
