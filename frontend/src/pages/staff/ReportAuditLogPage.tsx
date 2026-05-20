@@ -45,7 +45,7 @@ const REPORT_TYPE_LABELS: Record<string, string> = {
   patron_activity: 'Patron Activity',
   collection: 'Collection',
   compliance: 'Compliance',
-  community_outcomes: 'Community Outcomes',
+  community_outcomes: 'Community Activity',
 }
 
 const ALL_REPORT_TYPES = Object.keys(REPORT_TYPE_LABELS)

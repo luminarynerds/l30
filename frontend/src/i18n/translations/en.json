@@ -3410,8 +3410,8 @@
         "description": "Public site traffic, sessions, and content performance"
       },
       "communityOutcomes": {
-        "label": "Community Outcomes",
-        "description": "Community impact outcomes and trends dashboard"
+        "label": "Community Activity",
+        "description": "Community activity counts, program-reach, and partnerships dashboard"
       }
     }
   },
