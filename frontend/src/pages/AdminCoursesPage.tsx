@@ -27,6 +27,7 @@ import {
   Copy,
   Upload,
   Clock,
+  Calendar,
 } from 'lucide-react';
 import {
   getAllCoursesAdmin,
@@ -1117,6 +1118,21 @@ export default function AdminCoursesPage() {
                         <td className="px-6 py-4 whitespace-nowrap text-right">
                           <div className="flex items-center justify-end gap-2">
                             <Link
+                              to="/staff/admin/sessions"
+                              className="
+                                inline-flex items-center justify-center
+                                w-11 h-11 rounded-lg
+                                text-lsc-dark/70 dark:text-lsc-cream/70
+                                hover:bg-lsc-cream/50 dark:hover:bg-earth-700
+                                motion-safe:transition-colors
+                                focus:outline-none focus:ring-2 focus:ring-lsc-rose
+                              "
+                              aria-label={`${t('admin.adminCourses.scheduleSession', 'Schedule session')}: ${course.title}`}
+                              title={t('admin.adminCourses.scheduleSession', 'Schedule session')}
+                            >
+                              <Calendar className="w-5 h-5" aria-hidden="true" />
+                            </Link>
+                            <Link
                               to={`/staff/admin/courses/${course.id}/edit`}
                               className="
                                 inline-flex items-center justify-center
@@ -1240,6 +1256,21 @@ export default function AdminCoursesPage() {
 
                     {/* Row 4: actions */}
                     <div className="flex items-center justify-end gap-2">
+                      <Link
+                        to="/staff/admin/sessions"
+                        className="
+                          inline-flex items-center justify-center
+                          w-11 h-11 rounded-lg
+                          text-lsc-dark/70 dark:text-lsc-cream/70
+                          hover:bg-lsc-cream/50 dark:hover:bg-earth-700
+                          motion-safe:transition-colors
+                          focus:outline-none focus:ring-2 focus:ring-lsc-rose
+                        "
+                        aria-label={`${t('admin.adminCourses.scheduleSession', 'Schedule session')}: ${course.title}`}
+                        title={t('admin.adminCourses.scheduleSession', 'Schedule session')}
+                      >
+                        <Calendar className="w-5 h-5" aria-hidden="true" />
+                      </Link>
                       <Link
                         to={`/staff/admin/courses/${course.id}/edit`}
                         className="

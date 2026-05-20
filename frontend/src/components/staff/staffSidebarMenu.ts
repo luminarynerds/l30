@@ -178,6 +178,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
     access: ['admin'],
     featureFlag: 'learning_platform_enabled',
     items: [
+      { label: 'Sessions', path: '/staff/admin/sessions', icon: Calendar },
       { label: 'Course Templates', path: '/staff/admin/courses/templates', icon: Files },
       { label: 'Course Import', path: '/staff/admin/courses/import', icon: Upload },
       { label: 'Course Feedback', path: '/staff/admin/courses/feedback', icon: MessageSquareText },
