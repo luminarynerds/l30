@@ -8,7 +8,7 @@ import logging
 from datetime import datetime, timezone
 from typing import Any
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import extract, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -161,17 +161,67 @@ class BookChallengeService:
     @staticmethod
     async def list_public_challenges(
         db: AsyncSession,
-        limit: int = 50
-    ) -> list[BookChallenge]:
-        """List public book challenges for the intellectual freedom page."""
-        query = (
-            select(BookChallenge)
-            .where(BookChallenge.is_public == True)  # noqa: E712
-            .order_by(BookChallenge.date_resolved.desc().nullslast())
-            .limit(limit)
+        limit: int = 50,
+        year: int | None = None,
+        outcome: str | None = None,
+        reason: str | None = None,
+        page: int | None = None,
+        per_page: int | None = None,
+    ) -> list[BookChallenge] | tuple[list[BookChallenge], int]:
+        """List public book challenges for the intellectual freedom page.
+
+        Backwards-compatible behaviour:
+        - Called with no pagination args (or only ``limit``), returns a list,
+          preserving the legacy contract used by catalog hooks that surface
+          challenge badges.
+        - Called with ``page`` / ``per_page`` (or any filter), returns a
+          ``(items, total)`` tuple so the route can build a paginated
+          response.
+
+        Filters:
+        - ``year``: matches ``EXTRACT(year FROM date_received)``.
+        - ``outcome`` / ``reason``: exact match against lowercase enum value.
+        """
+        base = select(BookChallenge).where(
+            BookChallenge.is_public == True  # noqa: E712
         )
+        count_base = select(func.count(BookChallenge.id)).where(
+            BookChallenge.is_public == True  # noqa: E712
+        )
+
+        if year is not None:
+            base = base.where(extract("year", BookChallenge.date_received) == year)
+            count_base = count_base.where(
+                extract("year", BookChallenge.date_received) == year
+            )
+        if outcome:
+            base = base.where(BookChallenge.outcome == outcome)
+            count_base = count_base.where(BookChallenge.outcome == outcome)
+        if reason:
+            base = base.where(BookChallenge.primary_reason == reason)
+            count_base = count_base.where(BookChallenge.primary_reason == reason)
+
+        base = base.order_by(BookChallenge.date_resolved.desc().nullslast())
+
+        paginated = page is not None or per_page is not None
+        if not paginated:
+            # Legacy callers (catalog hooks that read .catalog_item_id off
+            # every row) -- preserve list return + ``limit``.
+            query = base.limit(limit)
+            result = await db.execute(query)
+            return list(result.scalars().all())
+
+        # Paginated path: compute total + page slice.
+        page = max(1, page or 1)
+        per_page = max(1, min(per_page or 20, 100))
+
+        total_result = await db.execute(count_base)
+        total = total_result.scalar() or 0
+
+        query = base.offset((page - 1) * per_page).limit(per_page)
         result = await db.execute(query)
-        return list(result.scalars().all())
+        items = list(result.scalars().all())
+        return items, total
 
     @staticmethod
     async def update_challenge(
@@ -323,12 +373,26 @@ class BookChallengeService:
         )
         reasons = {str(row[0].value if row[0] else "UNKNOWN"): row[1] for row in reasons_result.all()}
 
+        # Years with at least one is_public challenge -- drives the
+        # Transparency Log Year dropdown. Restricted to public rows so the
+        # filter never offers a value that returns zero on /public.
+        years_result = await db.execute(
+            select(extract("year", BookChallenge.date_received))
+            .where(BookChallenge.is_public == True)  # noqa: E712
+            .distinct()
+        )
+        available_years = sorted(
+            (int(row[0]) for row in years_result.all() if row[0] is not None),
+            reverse=True,
+        )
+
         return {
             "total_challenges": total,
             "pending_challenges": pending,
             "resolved_this_year": resolved_this_year,
             "outcomes": outcomes,
             "reasons": reasons,
+            "available_years": available_years,
         }
 
     @staticmethod
