@@ -4,7 +4,7 @@
  */
 /* eslint-disable react-refresh/only-export-components */
 import { useState, useId, useCallback, memo } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import {
   BookOpen,
@@ -111,8 +111,6 @@ interface CatalogListCardProps {
   /** User's shelf status for this item, if any. */
   shelfStatus?: string | undefined
   hasChallengeOrBan?: boolean | undefined
-  /** Unified-search relevance score; surfaced as a chip when `?debug=1` is in the URL. */
-  relevanceScore?: number | undefined
 }
 
 export default memo(function CatalogListCard({
@@ -126,12 +124,9 @@ export default memo(function CatalogListCard({
   onStopSpeak,
   shelfStatus,
   hasChallengeOrBan,
-  relevanceScore,
 }: CatalogListCardProps): React.ReactElement {
   const { t } = useTranslation()
   const [imageError, setImageError] = useState(false)
-  const [searchParams] = useSearchParams()
-  const debugMode = searchParams.get('debug') === '1'
   const [showHoldModal, setShowHoldModal] = useState(false)
   const { user } = useAuth()
   const canPlaceHold = !!user && !NON_HOLDABLE_STATUSES.has(item.status)
@@ -225,11 +220,6 @@ export default memo(function CatalogListCard({
 
         {/* Body */}
         <div className="flex-1 min-w-0">
-          {debugMode && relevanceScore != null && (
-            <div className="mb-1 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-fuchsia-100 dark:bg-fuchsia-900/40 text-fuchsia-700 dark:text-fuchsia-200 text-[10px] font-mono" title="Unified search ts_rank (debug=1)">
-              rank {relevanceScore.toFixed(3)}
-            </div>
-          )}
           <h3 id={titleId} className="font-serif text-[17px] font-bold text-lsc-dark dark:text-lsc-cream leading-tight">
             {item.title}
           </h3>
