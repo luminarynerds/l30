@@ -3,6 +3,21 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { fetchApi, isApiError } from '@/lib/api-client'
+import type { SearchFacets } from '@/api/domains/catalog/catalog-api'
+
+/**
+ * Empty facets payload mirroring the deployed backend shape. Returned when
+ * the parallel facets fetch fails so the main search still renders.
+ */
+export const EMPTY_FACETS: SearchFacets = {
+  item_type: [],
+  status: [],
+  publication_year: [],
+  location: [],
+  subject: [],
+  author: [],
+  series: [],
+}
 
 // ==================== Unified Search Types ====================
 
@@ -297,6 +312,23 @@ export async function unifiedSearch(
     }
     if (params.sort_by !== undefined) fallbackParams.set('sort_by', params.sort_by)
     if (params.sort_direction !== undefined) fallbackParams.set('sort_direction', params.sort_direction)
+    if (params.subject_facets && params.subject_facets.length > 0) {
+      for (const v of params.subject_facets) {
+        fallbackParams.append('subject_facets', v)
+      }
+    }
+
+    if (params.author_facets && params.author_facets.length > 0) {
+      for (const v of params.author_facets) {
+        fallbackParams.append('author_facets', v)
+      }
+    }
+
+    if (params.series_facets && params.series_facets.length > 0) {
+      for (const v of params.series_facets) {
+        fallbackParams.append('series_facets', v)
+      }
+    }
 
     const qs = fallbackParams.toString()
     const catalogResponse = await fetchApi<{
@@ -345,6 +377,80 @@ export async function unifiedSearch(
       has_more: catalogResponse.page < catalogResponse.pages,
       query_was_all_stopwords: catalogResponse.query_was_all_stopwords ?? false,
     }
+}
+
+
+/**
+ * Fetch ONLY the facets payload from /catalog/search.
+ *
+ * Why: /search/unified does not emit facets. The sidebar facet groups
+ * (subjects, item_type, status, etc.) depend on a separate /catalog/search
+ * call with include_facets=true. We run this in parallel with unifiedSearch
+ * (Promise.all) so the user does not wait twice. per_page=1 keeps the
+ * payload tiny — we discard items and only read .facets.
+ *
+ * Failure of this fetch must NEVER fail the main search — callers should
+ * wrap with `.catch(() => EMPTY_FACETS)`.
+ */
+export async function fetchCatalogFacets(
+  params: UnifiedSearchParams
+): Promise<SearchFacets> {
+  const qp = new URLSearchParams()
+
+  qp.set('include_facets', 'true')
+  qp.set('per_page', '1')
+
+  if (params.query && params.query !== '*') {
+    qp.set('q', params.query)
+  }
+
+  // Map UnifiedSearch formats → catalog item_type. /catalog/search accepts
+  // a single item_type; mirror unifiedSearch's first-format mapping.
+  if (params.formats && params.formats.length > 0) {
+    qp.set('item_type', params.formats[0]!)
+  }
+
+  if (params.available_only) {
+    qp.set('status', 'available')
+  }
+
+  if (params.year_min !== undefined) {
+    qp.set('year_min', String(params.year_min))
+  }
+  if (params.year_max !== undefined) {
+    qp.set('year_max', String(params.year_max))
+  }
+
+  if (params.min_lexile != null) {
+    qp.set('min_lexile', String(params.min_lexile))
+  }
+  if (params.max_lexile != null) {
+    qp.set('max_lexile', String(params.max_lexile))
+  }
+
+  if (params.subject_facets && params.subject_facets.length > 0) {
+    for (const v of params.subject_facets) {
+      qp.append('subject_facets', v)
+    }
+  }
+
+  if (params.author_facets && params.author_facets.length > 0) {
+    for (const v of params.author_facets) {
+      qp.append('author_facets', v)
+    }
+  }
+
+  if (params.series_facets && params.series_facets.length > 0) {
+    for (const v of params.series_facets) {
+      qp.append('series_facets', v)
+    }
+  }
+
+  const response = await fetchApi<{
+    facets?: SearchFacets
+  }>(`/catalog/search?${qp}`)
+
+  return response.facets ?? EMPTY_FACETS
 }
 
 

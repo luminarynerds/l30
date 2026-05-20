@@ -9,7 +9,7 @@ import { useVirtualizer } from '@tanstack/react-virtual'
 import { useSearchParams } from 'react-router-dom'
 import { useQuery, keepPreviousData } from '@tanstack/react-query'
 import { type CatalogSortBy, type CatalogSortDirection } from '@/api/api'
-import { unifiedSearch, type ContentFormat, type ContentSource } from '@/api/domains/catalog/unified-search-api'
+import { unifiedSearch, fetchCatalogFacets, EMPTY_FACETS, type ContentFormat, type ContentSource } from '@/api/domains/catalog/unified-search-api'
 import { type SearchSuggestion } from '@/api/pg-search-api'
 import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
 import { useTranslation } from '@/i18n/I18nContext'
@@ -193,6 +193,15 @@ export function useCatalogSearch() {
     serializeSiblingBoolsToUrl({ showNewArrivals, showLargePrintOnly }, params)
     if (sortBy !== 'relevance') params.set('sort', sortBy)
     if (sortDirection !== 'desc') params.set('sort_dir', sortDirection)
+    for (const v of debouncedFilters.subject_facets ?? []) {
+      params.append('subject_facets', v)
+    }
+    for (const v of debouncedFilters.author_facets ?? []) {
+      params.append('author_facets', v)
+    }
+    for (const v of debouncedFilters.series_facets ?? []) {
+      params.append('series_facets', v)
+    }
 
     setSearchParams(params, { replace: true })
   }, [searchQuery, subjectFilter, debouncedFilters, showNewArrivals, sortBy, sortDirection])
@@ -293,7 +302,7 @@ export function useCatalogSearch() {
   const hasActiveFilters = Object.values(filters).some(v => v) || showNewArrivals || showLargePrintOnly
 
   const { data, isLoading, error, refetch } = useQuery({
-    queryKey: ['catalog-unified', activeQuery, debouncedFilters, showNewArrivals, showLargePrintOnly, currentPage, preferPagination, sortBy, sortDirection],
+    queryKey: ['catalog-unified', activeQuery, debouncedFilters, showNewArrivals, showLargePrintOnly, currentPage, preferPagination, sortBy, sortDirection, [...(debouncedFilters.subject_facets ?? [])].sort(), [...(debouncedFilters.author_facets ?? [])].sort(), [...(debouncedFilters.series_facets ?? [])].sort()],
     queryFn: async () => {
       const isIndieFilter = debouncedFilters.item_type === 'indie_ebook'
       const isNonBookFilter = debouncedFilters.item_type === 'non-book'
@@ -312,7 +321,7 @@ export function useCatalogSearch() {
       const yearMin = debouncedFilters.year_min ? parseInt(debouncedFilters.year_min) : undefined
       const yearMax = debouncedFilters.year_max ? parseInt(debouncedFilters.year_max) : undefined
 
-      const response = await unifiedSearch(clean({
+      const searchInput = clean({
         query: subjectFilter || activeQuery || '*',
         formats,
         sources,
@@ -350,7 +359,7 @@ export function useCatalogSearch() {
         page: preferPagination ? currentPage : 1,
         per_page: limit,
         pages: Math.ceil(response.total_results / limit),
-        facets: undefined as undefined,
+        facets,
         source_counts: response.source_counts,
         query_was_all_stopwords: response.query_was_all_stopwords ?? false,
       }
@@ -527,6 +536,36 @@ export function useCatalogSearch() {
   }, [announceToScreenReader, submittedQuery, sortBy, t])
 
   const handleRemoveChip = (key: string, label: string) => {
+    if (key.startsWith('subject_facets:')) {
+      const target = key.slice('subject_facets:'.length)
+      setFilters(prev => ({
+        ...prev,
+        subject_facets: (prev.subject_facets ?? []).filter(v => v !== target),
+      }))
+      setCurrentPage(1)
+      announceToScreenReader(t('catalog.filterAnnouncements.removed', { label }))
+      return
+    }
+    if (key.startsWith('author_facets:')) {
+      const target = key.slice('author_facets:'.length)
+      setFilters(prev => ({
+        ...prev,
+        author_facets: (prev.author_facets ?? []).filter(v => v !== target),
+      }))
+      setCurrentPage(1)
+      announceToScreenReader(t('catalog.filterAnnouncements.removed', { label }))
+      return
+    }
+    if (key.startsWith('series_facets:')) {
+      const target = key.slice('series_facets:'.length)
+      setFilters(prev => ({
+        ...prev,
+        series_facets: (prev.series_facets ?? []).filter(v => v !== target),
+      }))
+      setCurrentPage(1)
+      announceToScreenReader(t('catalog.filterAnnouncements.removed', { label }))
+      return
+    }
     if (key === 'new') {
       setShowNewArrivals(false)
     } else if (key === 'large_print') {
@@ -544,6 +583,24 @@ export function useCatalogSearch() {
     setFilters(prev => ({ ...prev, min_lexile: min, max_lexile: max }))
     setCurrentPage(1)
   }
+
+  const onSubjectFacetsChange = useCallback(
+    (next: string[]) =>
+      setFilters(prev => ({ ...prev, subject_facets: next.slice(0, 20) })),
+    [],
+  )
+
+  const onAuthorFacetsChange = useCallback(
+    (next: string[]) =>
+      setFilters(prev => ({ ...prev, author_facets: next.slice(0, 20) })),
+    [],
+  )
+
+  const onSeriesFacetsChange = useCallback(
+    (next: string[]) =>
+      setFilters(prev => ({ ...prev, series_facets: next.slice(0, 20) })),
+    [],
+  )
 
   const handleEnableQuietFromBanner = () => {
     updateA11ySetting('quietMode', true)
@@ -659,6 +716,9 @@ export function useCatalogSearch() {
     handleFacetSelect,
     handleRemoveChip,
     handleLexileChange,
+    onSubjectFacetsChange,
+    onAuthorFacetsChange,
+    onSeriesFacetsChange,
     handleEnableQuietFromBanner,
     handleDismissQuietBanner,
     handleDidYouMeanClick,

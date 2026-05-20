@@ -174,6 +174,9 @@ export interface SearchFacets {
   location: FacetValue[]
   character?: FacetValue[]
   publisher?: FacetValue[]
+  subject?: FacetValue[]
+  author?: FacetValue[]
+  series?: FacetValue[]
 }
 
 export interface CatalogSearchResult {
