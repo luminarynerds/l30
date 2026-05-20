@@ -43,7 +43,7 @@ export function useCatalogDebouncedFilters(searchQuery: string, submittedQuery: 
     language: filters.language,
     min_lexile: filters.min_lexile,
     max_lexile: filters.max_lexile,
-  }), [filters.item_type, filters.status, debouncedYearMin, debouncedYearMax, debouncedLocation, debouncedCharacter, debouncedPublisher, filters.reading_time, filters.access, filters.topic, filters.language, filters.min_lexile, filters.max_lexile])
+  }), [filters.item_type, filters.status, debouncedYearMin, debouncedYearMax, debouncedLocation, debouncedPublisher, filters.reading_time, filters.access, filters.topic, filters.language, filters.min_lexile, filters.max_lexile])
 
   return { activeQuery, debouncedFilters, debouncedSearchQuery }
 }
