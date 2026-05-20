@@ -23,7 +23,7 @@ from ...models.learning import (
 )
 from ...models.user import User, UserRole
 from ...schemas.learning import (
-    LessonProgressResponse, LessonWithQuiz,
+    LessonProgressResponse, LessonProgressBrief, LessonWithQuiz,
     UserPreferencesResponse, UserPreferencesUpdate,
     MessageResponse, RecentCourseView, PositionSavedResponse,
     LessonPositionUpdate
@@ -88,6 +88,7 @@ async def get_lesson(
         )
         db.add(progress)
         await db.commit()
+        await db.refresh(progress)
     elif progress.status == "not_started":
         progress.status = "in_progress"
         progress.started_at = datetime.now(timezone.utc)
@@ -96,6 +97,13 @@ async def get_lesson(
     # Strip facilitator notes for non-staff users
     if not is_staff_or_admin(current_user):
         lesson.facilitator_notes = None
+
+    # Attach the current user's progress so the viewer can restore scroll
+    # position on resume without a second round-trip.
+    lesson.progress = LessonProgressBrief(
+        scroll_position=progress.scroll_position,
+        status=progress.status,
+    )
 
     return lesson
 
