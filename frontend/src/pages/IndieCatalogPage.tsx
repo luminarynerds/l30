@@ -49,6 +49,7 @@ import {
   type ContentRating,
   getFeaturedAuthor,
 } from '@/api/indie-catalog-api'
+import ContinueReadingRail from '@/components/indie/ContinueReadingRail'
 import FeaturedBookHero from '@/components/indie/FeaturedBookHero'
 import StaffPicksSection from '@/components/indie/StaffPicksSection'
 import NewThisWeekSection from '@/components/indie/NewThisWeekSection'
@@ -598,6 +599,9 @@ export default function IndieCatalogPage(): React.ReactElement {
           </button>
         </form>
       </div>
+
+      {/* Continue reading -- logged-in only, hidden in Quiet Mode */}
+      {!quietMode && user && <ContinueReadingRail />}
 
       {/* Discovery sections -- hidden in Quiet Mode */}
       {!quietMode && (
