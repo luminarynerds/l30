@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Checkout, checkin, return, history, and fines endpoints."""
 
+from typing import Optional
+
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -116,8 +118,24 @@ async def checkin_item(
     if checkout.status not in allowed_statuses:
         raise HTTPException(status_code=400, detail="This item has already been returned or is no longer checked out.")
 
+    # For staff-driven checkin, the loan owner is whoever the checkout was
+    # issued to -- not current_user. Pass the loan owner as `user` (so audit,
+    # reading-shelf, suspension lift, and lifecycle events attribute to the
+    # patron) and current_user as `staff` (audit staff_id). For patron self-
+    # checkin, current_user IS the loan owner; staff is None.
+    if is_staff:
+        loan_owner = await db.get(User, checkout.user_id)
+        if loan_owner is None:
+            raise HTTPException(status_code=404, detail="We couldn't find the patron this checkout belongs to.")
+        staff_actor: Optional[User] = current_user
+    else:
+        loan_owner = current_user
+        staff_actor = None
+
     # Delegate to service layer
-    result = await return_checkout(checkout, db, current_user, create_lifecycle_event)
+    result = await return_checkout(
+        checkout, db, loan_owner, create_lifecycle_event, staff=staff_actor,
+    )
 
     await db.commit()
     await db.refresh(checkout)

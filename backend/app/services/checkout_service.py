@@ -371,6 +371,8 @@ async def return_checkout(
     db: AsyncSession,
     user: User,
     create_lifecycle_event_func=None,
+    *,
+    staff: Optional[User] = None,
 ) -> ReturnResult:
     """Process return of a checked out item.
 
@@ -381,7 +383,13 @@ async def return_checkout(
     Args:
         checkout: Checkout to return
         db: Database session
-        user: User returning the item
+        user: The patron the loan belongs to (used for audit and
+            patron-scoped follow-ups like reading-shelf logging and
+            suspension lift). For patron self-return, this equals
+            current_user; for staff-driven checkin, callers must pass
+            the loan owner and supply `staff=` separately.
+        staff: Optional staff member who performed the action. Recorded
+            as the audit `staff_id`. None for patron self-return paths.
         create_lifecycle_event_func: Optional function to create lifecycle events
 
     Returns:
@@ -457,9 +465,17 @@ async def return_checkout(
         if total_copies == 0 or active_loans < total_copies:
             item.status = ItemStatus.available
 
-    # Audit: record the return for long-term forensic analysis
+    # Audit: record the return for long-term forensic analysis.
+    # `staff` is only set when staff drives the checkin (e.g. patron drops
+    # an item at the desk); for patron self-return paths it stays None so
+    # the row reads "patron returned themselves" not "staff handled it".
     await ops_audit.log_checkout_returned(
-        db, patron=user, item=item, checkout=checkout, was_overdue=was_overdue,
+        db,
+        patron=user,
+        item=item,
+        checkout=checkout,
+        was_overdue=was_overdue,
+        staff=staff,
     )
 
     # Log activity for the patron's reading shelf feed
