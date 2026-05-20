@@ -39,6 +39,7 @@ const INITIAL_FORM: ReconsiderationRequest = {
 
 export default function BannedBooksPage() {
   const { t } = useTranslation()
+  const bannedBooksWeek = nextBannedBooksWeek()
   const [showForm, setShowForm] = useState(false)
   const [form, setForm] = useState<ReconsiderationRequest>({ ...INITIAL_FORM })
   const [formError, setFormError] = useState<string | null>(null)
@@ -229,7 +230,7 @@ export default function BannedBooksPage() {
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700 text-center">
               <div className="text-3xl font-bold text-status-success-600 dark:text-status-success-400">
-                {stats.outcomes?.RETAINED || 0}
+                {stats.outcomes?.retained || 0}
               </div>
               <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 Books Retained
@@ -587,7 +588,7 @@ export default function BannedBooksPage() {
             </h2>
           </div>
           <p className="text-sm font-medium text-lsc-rose dark:text-lsc-rose-light mb-2">
-            Next: September 20-26, 2026
+            Next: {bannedBooksWeek.formatted}
           </p>
           <p className="text-lsc-dark/80 dark:text-lsc-cream/90 mb-4">
             Every year during the last week of September, libraries across the country celebrate
