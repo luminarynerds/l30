@@ -237,3 +237,82 @@ async def test_local_search_respects_format_filter_equipment(db_session):
     assert "Format Filter Book Seed" not in titles, (
         f"book should be filtered out, got local results: {titles}"
     )
+
+
+@pytest.mark.asyncio
+async def test_format_filter_pushes_into_sql_not_python_only(db_session):
+    """limit=10 must return equipment items even when sort buries them.
+
+    Regression for the architectural bug fixed in PR #936: the format
+    filter used to apply in Python AFTER SQL fetched the first per_page
+    rows. With a sort that puts non-equipment items first, paginated
+    requests dropped most matches on the floor (in prod: 2 / 21 visible).
+
+    Seeds 25 "Pagination Book Aaa-Yyy" books + 5 "Pagination Equipment
+    Zzz-Zzz4" equipment items, then requests limit=10 with
+    formats=[EQUIPMENT] AND sort_by=title sort_direction=asc. Alphabetical
+    ascending puts all 25 books before any equipment, so a pre-SQL Python
+    filter would see only books in the first 10 rows and return 0
+    equipment. SQL push-down filters to equipment-only at the database
+    layer, returning all 5 regardless of where they sort relative to books.
+    """
+    from app.services.unified_search_service import ContentFormat
+    from app.models.catalog import ItemType
+
+    db_url = os.environ.get("DATABASE_URL", "")
+    if db_url.startswith("sqlite") or not db_url:
+        pytest.skip(
+            "requires PostgreSQL: _execute_catalog_search uses und-x-icu "
+            "collation not available in SQLite"
+        )
+
+    # Title prefixes chosen so book < equipment in ASCII ascending order.
+    # 'Pagination Book *' < 'Pagination Equipment *'.
+    for i in range(25):
+        db_session.add(CatalogItem(
+            title=f"Pagination Book {i:02d}",
+            item_type=ItemType.book,
+            status=ItemStatus.available,
+            sensitivity_level=SensitivityLevel.PUBLIC,
+            cataloging_status=CatalogingStatus.CATALOGED,
+        ))
+    for i in range(5):
+        db_session.add(CatalogItem(
+            title=f"Pagination Equipment {i:02d}",
+            item_type=ItemType.equipment,
+            status=ItemStatus.available,
+            sensitivity_level=SensitivityLevel.PUBLIC,
+            cataloging_status=CatalogingStatus.CATALOGED,
+        ))
+    await db_session.commit()
+
+    svc = get_unified_search_service(db_session)
+    resp = await svc.search(
+        query="*",
+        formats=[ContentFormat.EQUIPMENT],
+        limit=10,
+        sort_by="title",
+        sort_direction="asc",
+    )
+    equip_titles = {
+        r.title for r in resp.results
+        if r.source.value == "local" and r.title.startswith("Pagination Equipment")
+    }
+    assert len(equip_titles) == 5, (
+        f"expected all 5 seeded equipment items at limit=10 (sort buries them past position 25); "
+        f"got {len(equip_titles)}: {sorted(equip_titles)}. "
+        "if this returns 0, the format filter is post-SQL Python again and "
+        "only the first 10 alphabetical rows (all books) reached the in-process filter."
+    )
+
+
+@pytest.mark.asyncio
+async def test_unified_endpoint_accepts_sort_params():
+    """sort_by/sort_direction must reach /search/unified as Query params."""
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as ac:
+        resp = await ac.get(
+            "/api/v1/search/unified",
+            params={"q": "*", "sort_by": "title", "sort_direction": "asc"},
+        )
+    assert resp.status_code in (200, 503), resp.text
