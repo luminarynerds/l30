@@ -751,7 +751,7 @@ export async function getMyHomeVisits(params?: {
 // ============================================================================
 
 export async function getResourceGuide(): Promise<ResourceGuideSection[]> {
-  return api.get(`${API_BASE}/parent-onboarding/resource-guide`);
+  return api.get(`${API_BASE}/parent-onboarding/resource-guide/sections`);
 }
 
 export async function getResourceGuideSection(id: number): Promise<ResourceGuideSection> {
