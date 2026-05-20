@@ -73,6 +73,8 @@ class OrganizationFeatures(Base, TimestampMixin):
     ama_enabled = Column(Boolean, nullable=False, default=False)
     processing_queue_enabled = Column(Boolean, nullable=False, default=True)
     community_outcomes_enabled = Column(Boolean, nullable=False, default=True)
+    # Phase 1 governance scaffolding — default off, opt-in per library.
+    impact_measurement_enabled = Column(Boolean, nullable=False, default=False)
 
     # Parent onboarding
     parent_onboarding_enabled = Column(Boolean, nullable=False, default=True)

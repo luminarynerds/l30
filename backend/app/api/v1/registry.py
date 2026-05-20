@@ -46,6 +46,7 @@ from .feature_guards import (
     require_outreach_enabled,
     require_parent_onboarding_enabled,
     require_community_outcomes_enabled,
+    require_impact_measurement_enabled,
     require_patron_engagement_enabled,
     require_patron_portal_enabled,
     require_printing_enabled,
@@ -598,6 +599,7 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     unified_reports = _lazy_import('app.api.v1.unified_reports')
     report_schedules = _lazy_import('app.api.v1.report_schedules')
     community_outcomes = _lazy_import('app.api.v1.community_outcomes')
+    impact = _lazy_import('app.api.v1.impact')
     workflows = _lazy_import('app.api.v1.workflows')
 
     app.include_router(attendance.router, prefix="/api/v1")
@@ -643,6 +645,7 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(unified_reports.router, prefix="/api/v1")
     app.include_router(report_schedules.router, prefix="/api/v1")
     app.include_router(community_outcomes.router, prefix="/api/v1", dependencies=[Depends(require_community_outcomes_enabled)])
+    app.include_router(impact.router, prefix="/api/v1", dependencies=[Depends(require_impact_measurement_enabled)])
     app.include_router(workflows.router, prefix="/api/v1")
 
     # --- Beta features ---

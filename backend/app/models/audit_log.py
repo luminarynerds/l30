@@ -162,6 +162,15 @@ class AuditAction(str, Enum):
     ALL_SESSIONS_REVOKED = "all_sessions_revoked"
     NEW_DEVICE_DETECTED = "new_device_detected"
 
+    # Impact measurement (Phase 1: governance — outcome indicators + claims)
+    OUTCOME_INDICATOR_CREATED = "outcome_indicator_created"
+    OUTCOME_INDICATOR_APPROVED = "outcome_indicator_approved"
+    OUTCOME_INDICATOR_RETIRED = "outcome_indicator_retired"
+    CLAIM_CREATED = "claim_created"
+    CLAIM_REVIEWED = "claim_reviewed"
+    CLAIM_PROMOTED = "claim_promoted"
+    CLAIM_RETIRED = "claim_retired"
+
     # Integration probes
     INTEGRATION_PROBE = "integration_probe"
 

@@ -1517,3 +1517,5 @@ from .acquisition_rationale import (  # noqa: F401
 )
 
 from .user_hub import UserHubFavorite, UserHubVisit  # noqa: F401
+
+from .impact import OutcomeIndicator, TheoryOfChangeClaim  # noqa: F401

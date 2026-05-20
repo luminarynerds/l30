@@ -212,6 +212,10 @@ require_community_outcomes_enabled = _make_feature_guard(
     "community_outcomes_enabled", "Community outcomes reporting"
 )
 
+require_impact_measurement_enabled = _make_feature_guard(
+    "impact_measurement_enabled", "Impact measurement (Phase 1)"
+)
+
 require_saved_searches_enabled = _make_feature_guard(
     "saved_searches_enabled", "Saved catalog searches"
 )
