@@ -4,6 +4,7 @@
  */
 import { useState, useId, useCallback, memo } from 'react'
 import { Link } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
 import { CircleCheck, Clock, Users, Truck, PackageSearch, Shield, MapPin, Award } from 'lucide-react'
 import { useTranslation } from '@/i18n/I18nContext'
 import { type CatalogItem, getCatalogItem } from '@/api/api'
