@@ -52,11 +52,13 @@ class BookChallengeService:
     ) -> BookChallenge:
         """Create a book challenge from a public reconsideration request.
 
-        Strips the has_read_material field (validation-only) and sets defaults
-        appropriate for a patron-submitted challenge.
+        Strips validation-only fields (has_read_material, turnstile_token) and
+        creates the challenge plus its intake note in a single transaction so
+        a failure mid-write cannot leave an orphan challenge row without its
+        audit trail.
         """
-        # Remove validation-only fields
         request_data.pop("has_read_material", None)
+        request_data.pop("turnstile_token", None)
 
         challenge = BookChallenge(
             title=request_data["title"],
@@ -71,18 +73,21 @@ class BookChallengeService:
             outcome=ChallengeOutcome.PENDING,
         )
         db.add(challenge)
-        await db.commit()
+        try:
+            await db.flush()
+            intake_note = BookChallengeNote(
+                challenge_id=challenge.id,
+                note="Challenge submitted via online reconsideration form by patron.",
+                is_internal=True,
+                created_by_id=None,
+            )
+            db.add(intake_note)
+            await db.flush()
+            await db.commit()
+        except Exception:
+            await db.rollback()
+            raise
         await db.refresh(challenge)
-
-        # Add an automatic intake note
-        intake_note = BookChallengeNote(
-            challenge_id=challenge.id,
-            note="Challenge submitted via online reconsideration form by patron.",
-            is_internal=True,
-            created_by_id=None,
-        )
-        db.add(intake_note)
-        await db.commit()
 
         logger.info(
             "Created book challenge %s for '%s' from public reconsideration request",
