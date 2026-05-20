@@ -17,6 +17,7 @@ from ..services.ebook_card_tasks import (
     expire_and_notify_cards,
     send_monthly_digest,
 )
+from ..services.ban_tracker_digest_service import run_subscription_digest_job
 from ..core.database import AsyncSessionLocal
 from ..middleware.rate_limit_middleware import _in_memory_fallback, WINDOW_SECONDS
 
@@ -41,6 +42,16 @@ async def _expire_and_notify_cards():
 
 async def _send_monthly_digest():
     await _run_with_db(send_monthly_digest)
+
+
+async def _send_ban_tracker_daily_digest():
+    async with AsyncSessionLocal() as db:
+        await run_subscription_digest_job(db, "daily")
+
+
+async def _send_ban_tracker_weekly_digest():
+    async with AsyncSessionLocal() as db:
+        await run_subscription_digest_job(db, "weekly")
 
 
 async def _cleanup_rate_limiter_memory():
@@ -109,7 +120,25 @@ def init_scheduler() -> AsyncIOScheduler:
         misfire_grace_time=30,  # Allow 30 sec grace if missed
     )
 
-    logger.info("Scheduler initialized with 4 jobs")
+    # Ban-tracker daily digest at 08:00 local time
+    scheduler.add_job(
+        _send_ban_tracker_daily_digest,
+        CronTrigger(hour=8, minute=0),
+        id="ban_tracker_daily_digest",
+        name="Ban Tracker Daily Digest",
+        replace_existing=True,
+    )
+
+    # Ban-tracker weekly digest at 08:00 local time on Mondays
+    scheduler.add_job(
+        _send_ban_tracker_weekly_digest,
+        CronTrigger(day_of_week="mon", hour=8, minute=0),
+        id="ban_tracker_weekly_digest",
+        name="Ban Tracker Weekly Digest",
+        replace_existing=True,
+    )
+
+    logger.info("Scheduler initialized with 6 jobs")
     return scheduler
 
 
