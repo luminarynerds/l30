@@ -12,7 +12,6 @@ interface CatalogFilters {
   year_min: string
   year_max: string
   location: string
-  character: string
   publisher: string
   reading_time: string
   access: string
@@ -29,7 +28,6 @@ export function useCatalogDebouncedFilters(searchQuery: string, submittedQuery: 
   const debouncedYearMin = useDebounce(filters.year_min, FILTER_DEBOUNCE_DELAY)
   const debouncedYearMax = useDebounce(filters.year_max, FILTER_DEBOUNCE_DELAY)
   const debouncedLocation = useDebounce(filters.location, FILTER_DEBOUNCE_DELAY)
-  const debouncedCharacter = useDebounce(filters.character, FILTER_DEBOUNCE_DELAY)
   const debouncedPublisher = useDebounce(filters.publisher, FILTER_DEBOUNCE_DELAY)
 
   const debouncedFilters = useMemo(() => ({
@@ -38,7 +36,6 @@ export function useCatalogDebouncedFilters(searchQuery: string, submittedQuery: 
     year_min: debouncedYearMin,
     year_max: debouncedYearMax,
     location: debouncedLocation,
-    character: debouncedCharacter,
     publisher: debouncedPublisher,
     reading_time: filters.reading_time,
     access: filters.access,

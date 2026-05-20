@@ -21,7 +21,6 @@ export const FACET_GROUP_LABELS: Record<string, string> = {
   item_type: 'Format',
   status: 'Availability',
   location: 'Branch',
-  character: 'Character',
   publisher: 'Publisher',
 }
 

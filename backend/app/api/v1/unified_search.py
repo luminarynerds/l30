@@ -133,6 +133,14 @@ async def unified_search(
         None,
         description="Restrict to large-print items. Drops indie source (indie has no large-print attribute).",
     ),
+    publisher: str | None = Query(
+        None,
+        description="Free-text publisher contains-match. Local source only; indie source dropped when set (indie carries no publisher metadata).",
+    ),
+    location: str | None = Query(
+        None,
+        description="Free-text location/shelf contains-match. Local source only; indie source has no shelf location.",
+    ),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -203,6 +211,8 @@ async def unified_search(
         sort_by=sort_by,
         sort_direction=sort_direction,
         is_large_print=is_large_print,
+        publisher=publisher,
+        location=location,
     )
 
     return result.to_dict()

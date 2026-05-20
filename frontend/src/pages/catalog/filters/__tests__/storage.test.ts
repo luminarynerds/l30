@@ -46,17 +46,14 @@ describe('readFiltersFromStorage', () => {
 
   it('applies per-field maxLength caps', () => {
     const longLocation = 'x'.repeat(200)
-    const longCharacter = 'y'.repeat(200)
-    const longPublisher = 'z'.repeat(200)
+    const longPublisher = 'y'.repeat(200)
     const longLanguage = 'eng-US-extended'
     const out = readFiltersFromStorage({
       location: longLocation,
-      character: longCharacter,
       publisher: longPublisher,
       language: longLanguage,
     })
     expect(out.location).toHaveLength(50)
-    expect(out.character).toHaveLength(100)
     expect(out.publisher).toHaveLength(100)
     expect(out.language).toHaveLength(10)
   })

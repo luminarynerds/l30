@@ -81,7 +81,6 @@ describe('catalog filter schema — derived type equality', () => {
       year_min: 'server',
       year_max: 'server',
       location: 'server',
-      character: 'dead',
       publisher: 'server',
       reading_time: 'client-post',
       access: 'client-post',
