@@ -558,22 +558,39 @@ export default function IndieCatalogPage(): React.ReactElement {
           Independently published eBooks available to borrow for free through the library.
           Real authors, real stories. No waitlists on most titles.
         </p>
+        {discoveryData && (discoveryData.total_books > 0 || discoveryData.total_authors > 0) && (
+          <p className="mt-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/60" aria-label="Catalog size">
+            {discoveryData.total_books > 0 && (
+              <span>{discoveryData.total_books} {discoveryData.total_books === 1 ? 'title' : 'titles'}</span>
+            )}
+            {discoveryData.total_books > 0 && discoveryData.total_authors > 0 && <span> &middot; </span>}
+            {discoveryData.total_authors > 0 && (
+              <span>{discoveryData.total_authors} {discoveryData.total_authors === 1 ? 'author' : 'authors'}</span>
+            )}
+          </p>
+        )}
         {!user && (
           <p className="mt-2 text-sm text-lsc-rose">
             <Link to="/login" className="underline">Sign in</Link> to borrow - it's free, always has been
           </p>
         )}
-        {user && (
-          <div className="mt-3 flex items-center justify-center gap-4 text-sm">
-            <Link to="/indie/my-borrows" className="text-lsc-rose underline hover:text-lsc-rose/80">
-              My Borrows
-            </Link>
-            <Link to="/indie/saved" className="text-lsc-rose underline hover:text-lsc-rose/80 flex items-center gap-1">
-              <Bookmark className="w-3.5 h-3.5" />
-              My Saved Books
-            </Link>
-          </div>
-        )}
+        <div className="mt-3 flex items-center justify-center gap-4 text-sm flex-wrap">
+          {user && (
+            <>
+              <Link to="/indie/my-borrows" className="text-lsc-rose underline hover:text-lsc-rose/80">
+                My Borrows
+              </Link>
+              <Link to="/indie/saved" className="text-lsc-rose underline hover:text-lsc-rose/80 flex items-center gap-1">
+                <Bookmark className="w-3.5 h-3.5" />
+                My Saved Books
+              </Link>
+            </>
+          )}
+          <Link to="/indie/author/browse" className="text-lsc-rose underline hover:text-lsc-rose/80 flex items-center gap-1">
+            <Users className="w-3.5 h-3.5" />
+            Browse authors
+          </Link>
+        </div>
       </div>
 
       {/* Quick Search -- compact entry point below header */}
