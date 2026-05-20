@@ -33,12 +33,9 @@ export function AddToListDropdown({ catalogItemId, className }: AddToListDropdow
   const dropdownRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
-  if (!user) return null
-
   const containingSet = new Set(containingListIds ?? [])
   const isInAnyList = containingSet.size > 0
 
-  // Close on outside click or Escape
   useEffect(() => {
     if (!open) return
     function handleKeyDown(e: KeyboardEvent) {
@@ -61,7 +58,6 @@ export function AddToListDropdown({ catalogItemId, className }: AddToListDropdow
     }
   }, [open])
 
-  // Focus input when creating
   useEffect(() => {
     if (creating) inputRef.current?.focus()
   }, [creating])
@@ -136,6 +132,10 @@ export function AddToListDropdown({ catalogItemId, className }: AddToListDropdow
     },
     [handleCreateSubmit],
   )
+
+  // Auth gate must run AFTER all hooks so the call count is stable across
+  // renders (rule-of-hooks; sibling fix to ShelfBookmark for React #310).
+  if (!user) return null
 
   return (
     <div ref={dropdownRef} className={clsx('relative', className)}>
