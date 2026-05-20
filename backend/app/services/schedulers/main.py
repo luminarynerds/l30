@@ -70,6 +70,7 @@ from .maintenance_jobs import (
     cleanup_job_logs,
     refresh_caches,
 )
+from .catalog_velocity_jobs import refresh_catalog_velocity_mv
 from .job_heartbeat import check_job_heartbeats
 from .notification_retry_job import process_failed_notification_retries
 from .notification_queue_job import process_notification_queue
@@ -248,6 +249,18 @@ def init_scheduler() -> None:
         CronTrigger(hour=3, minute=0),
         id="daily_data_retention",
         name="Daily Data Retention Cleanup",
+        replace_existing=True,
+        misfire_grace_time=3600,
+    )
+
+    # Nightly refresh of catalog_circulation_velocity_mv (weed / buy-more
+    # / cold-spend report). 03:30 UTC -- runs after the retention sweep
+    # at 03:00 so any rows expired in that step are reflected.
+    scheduler.add_job(
+        refresh_catalog_velocity_mv,
+        CronTrigger(hour=3, minute=30),
+        id="refresh_catalog_velocity_mv",
+        name="Refresh catalog_circulation_velocity_mv",
         replace_existing=True,
         misfire_grace_time=3600,
     )
