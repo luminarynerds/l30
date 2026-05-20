@@ -209,10 +209,19 @@ describe('BookCard', () => {
   it('has NO bare-generic "Available" accessible-named node (regression)', () => {
     // The old bug: a free-standing <span>Available</span> appearing as its
     // own a11y node BEFORE the heading. The fix folds the status into the
-    // link's aria-label, so no interactive node is named just "Available".
-    wrap(<BookCard item={makeItem({ title: 'X', item_type: 'book' as CatalogItem['item_type'], status: 'available' })} />)
-    const links = screen.queryAllByRole('link', { name: 'Available' })
-    expect(links).toHaveLength(0)
+    // link's aria-label AND marks the visible badge aria-hidden so no
+    // accessibility node exposes the status label on its own.
+    const { container } = wrap(<BookCard item={makeItem({ title: 'X', item_type: 'book' as CatalogItem['item_type'], status: 'available' })} />)
+    expect(screen.queryAllByRole('link', { name: 'Available' })).toHaveLength(0)
+    // Find the leaf element whose own text content (not descendants') is
+    // exactly the status label. That's the visible badge; it must be
+    // aria-hidden (directly or via an ancestor) so SR users never hear it
+    // separately from the link's composed aria-label.
+    const badge = Array.from(container.querySelectorAll('*')).find(
+      (el) => el.children.length === 0 && el.textContent === 'Available',
+    )
+    expect(badge).toBeTruthy()
+    expect(badge!.closest('[aria-hidden="true"]')).not.toBeNull()
   })
 
   it('renders Place hold primary action for available physical', () => {
@@ -263,6 +272,20 @@ describe('FeaturedSlide', () => {
   it('cover link aria-label is composed title-first', () => {
     wrap(<FeaturedSlide item={makeItem({ title: 'Wildflower Season', item_type: 'book' as CatalogItem['item_type'], status: 'on_order' })} color="bg-lsc-rose" />)
     expect(screen.getByRole('link', { name: 'Wildflower Season, book, On order' })).toBeTruthy()
+  })
+
+  it('badge does not expose status as a bare a11y node (regression — asymmetric case)', () => {
+    // FeaturedSlide places the badge OUTSIDE the cover link, so the cover
+    // link's aria-label can't cover it the way it does in BookCard. The
+    // badge itself must be aria-hidden or it announces twice / out of order.
+    const { container } = wrap(
+      <FeaturedSlide item={makeItem({ status: 'on_order' })} color="bg-lsc-rose" />,
+    )
+    const badge = Array.from(container.querySelectorAll('*')).find(
+      (el) => el.children.length === 0 && el.textContent === 'On order',
+    )
+    expect(badge).toBeTruthy()
+    expect(badge!.closest('[aria-hidden="true"]')).not.toBeNull()
   })
 
   it('swaps View Details for Place hold when the item is available', () => {

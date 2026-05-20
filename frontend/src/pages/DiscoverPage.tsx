@@ -112,21 +112,29 @@ function primaryAction(item: { id: number; item_type?: string | null }, kind: St
 }
 
 // Visual badge palette. Tuned for WCAG AA against the card background;
-// 'available' uses forest-600 (currently shipped); the others sit a touch
-// muted so they read as informative, not alarming.
+// 'available' uses forest-600 (currently shipped). earth-600 (#54505C) on
+// white is ~8.2:1, comfortably AA for the small-text badge — earth-500
+// (#6E6A76) sits at ~5.8:1 which clears normal-text AA but is close enough
+// to the small-text 4.5:1 floor that we prefer earth-600 here.
 const BADGE_CLASSES: Record<StatusKind, string> = {
   available: 'bg-forest-600 text-white',
-  onOrder: 'bg-earth-500 text-white',
-  inTransit: 'bg-earth-500 text-white',
+  onOrder: 'bg-earth-600 text-white',
+  inTransit: 'bg-earth-600 text-white',
   checkedOut: 'bg-earth-200 text-earth-800 dark:bg-earth-700 dark:text-cream-200',
-  unavailable: 'bg-earth-200 text-earth-700 dark:bg-earth-700 dark:text-cream-300',
-  unknown: 'bg-earth-100 text-earth-600 dark:bg-earth-800 dark:text-cream-400',
+  unavailable: 'bg-earth-200 text-earth-800 dark:bg-earth-700 dark:text-cream-200',
+  unknown: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-cream-300',
 }
 
 function StatusBadge({ status, className = '' }: { status: StatusInfo; className?: string }): React.ReactElement | null {
   if (status.kind === 'unknown') return null
   return (
+    // aria-hidden because the status is already part of the surrounding
+    // link's aria-label. Without this, the badge becomes a free-standing
+    // generic node that announces (e.g.) "Available" before the heading —
+    // the exact a11y regression the panel review flagged. Visual rendering
+    // is unaffected.
     <span
+      aria-hidden="true"
       data-testid="status-badge"
       data-status={status.kind}
       className={`inline-flex items-center text-xs px-2 py-0.5 rounded-full font-medium ${BADGE_CLASSES[status.kind]} ${className}`}
