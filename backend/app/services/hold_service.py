@@ -12,9 +12,43 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ..core.circulation_config import HOLD_EXPIRY_DAYS
 from ..models.catalog import CatalogItem, ItemStatus
 from ..models.circulation import Hold, HoldStatus
+from ..models.user import User
 from app.core.datetime_utils import utc_now
 
 logger = logging.getLogger(__name__)
+
+
+async def _build_pending_notification(next_hold: Hold, db: AsyncSession):
+    """Build a PendingHoldNotification for a just-promoted hold.
+
+    Lazy-imports the dataclass from checkout_service to avoid a circular
+    module dependency (checkout_service imports from this module).
+
+    Returns the notification, or None if the patron has no email on file
+    or the item lookup fails.
+    """
+    # Lazy import to avoid circular dependency at module load time.
+    from .checkout_service import PendingHoldNotification
+
+    user = await db.get(User, next_hold.user_id)
+    if not user or not user.email:
+        return None
+    item = await db.get(CatalogItem, next_hold.item_id)
+    if not item:
+        return None
+    expires_at_formatted = (
+        next_hold.expires_at.strftime("%B %d, %Y")
+        if next_hold.expires_at
+        else "7 days"
+    )
+    return PendingHoldNotification(
+        to_email=user.email,
+        first_name=user.first_name,
+        book_title=item.title,
+        book_author=item.author,
+        pickup_location=item.location,
+        expires_at=expires_at_formatted,
+    )
 
 # Configuration constants (From circulation_config -> time_config.circulation)
 # HOLD_EXPIRY_DAYS imported from circulation_config
@@ -72,27 +106,22 @@ def is_hold_expired(hold: Hold, now: datetime | None = None) -> bool:
     return _ensure_utc(effective_expiration) < _ensure_utc(now)
 
 
-async def check_and_expire_hold(hold: Hold, db: AsyncSession) -> bool:
-    """Check if a single hold is expired and process it if so.
-
-    Handles expired ready holds by transitioning them to expired status
-    and advancing the hold queue.
-
-    Uses SELECT FOR UPDATE to prevent race conditions when called from
-    multiple concurrent requests.
-
-    Args:
-        hold: Hold object to check
-        db: Database session
+async def check_and_expire_hold_collecting_notifications(
+    hold: Hold, db: AsyncSession
+):
+    """Like check_and_expire_hold but also returns a PendingHoldNotification.
 
     Returns:
-        True if the hold was expired and processed, False otherwise
+        Tuple ``(expired: bool, notification: PendingHoldNotification | None)``.
+        If a next hold was promoted to ready, ``notification`` is populated and
+        the caller MUST send it after ``db.commit()``. Without this the
+        promotion is silent and the patron never learns their hold is ready.
     """
     now = datetime.now(timezone.utc)
 
     # Use is_hold_expired to handle NULL expires_at with notified_at fallback
     if not is_hold_expired(hold, now):
-        return False
+        return False, None
 
     # Process this expired hold
     hold.status = HoldStatus.expired
@@ -127,28 +156,47 @@ async def check_and_expire_hold(hold: Hold, db: AsyncSession) -> bool:
     )
     next_hold = next_hold_result.scalar_one_or_none()
 
+    notification = None
     if next_hold:
         next_hold.status = HoldStatus.ready
         next_hold.notified_at = now
         next_hold.expires_at = now + timedelta(days=HOLD_EXPIRY_DAYS)
+        notification = await _build_pending_notification(next_hold, db)
     elif item and item.status == ItemStatus.on_hold:
         item.status = ItemStatus.available
 
-    return True
+    return True, notification
 
 
-async def process_expired_holds(db: AsyncSession, item_id: int | None = None) -> int:
-    """Process expired holds - cancel them and advance the queue.
+async def check_and_expire_hold(hold: Hold, db: AsyncSession) -> bool:
+    """Check if a single hold is expired and process it if so.
 
-    Uses SELECT FOR UPDATE with skip_locked to prevent duplicate processing
-    when multiple workers run concurrently.
+    Back-compat wrapper around ``check_and_expire_hold_collecting_notifications``
+    that discards the notification. Prefer the collecting variant in new code
+    so the newly-promoted patron actually gets notified.
 
     Args:
+        hold: Hold object to check
         db: Database session
-        item_id: Optional item ID to process holds for. If None, processes all expired holds.
 
     Returns:
-        Number of expired holds processed.
+        True if the hold was expired and processed, False otherwise
+    """
+    expired, _ = await check_and_expire_hold_collecting_notifications(hold, db)
+    return expired
+
+
+async def process_expired_holds_collecting_notifications(
+    db: AsyncSession, item_id: int | None = None
+):
+    """Like process_expired_holds but also returns hold-ready notifications.
+
+    Returns:
+        Tuple ``(processed_count: int, notifications: list[PendingHoldNotification])``.
+        ``notifications`` is one entry per newly-promoted hold. Callers MUST
+        send these after ``db.commit()``. Without this the cron promotion path
+        flips holds to ready silently and patrons only learn the hold was ready
+        after it has already expired.
     """
     now = utc_now()
     notified_at_expiry_threshold = now - timedelta(days=HOLD_EXPIRY_DAYS)
@@ -186,6 +234,7 @@ async def process_expired_holds(db: AsyncSession, item_id: int | None = None) ->
     expired_holds = result.scalars().all()
 
     processed_count = 0
+    notifications = []
     for expired_hold in expired_holds:
         expired_hold.status = HoldStatus.expired
 
@@ -221,6 +270,9 @@ async def process_expired_holds(db: AsyncSession, item_id: int | None = None) ->
             next_hold.notified_at = utc_now()
             hold_expiry_days = HOLD_EXPIRY_DAYS  # Could fetch user-specific expiry
             next_hold.expires_at = utc_now() + timedelta(days=hold_expiry_days)
+            notification = await _build_pending_notification(next_hold, db)
+            if notification is not None:
+                notifications.append(notification)
         else:
             # No more holds - make item available (with lock)
             item_result = await db.execute(
@@ -234,21 +286,35 @@ async def process_expired_holds(db: AsyncSession, item_id: int | None = None) ->
 
         processed_count += 1
 
-    return processed_count
+    return processed_count, notifications
 
 
-async def promote_next_hold(
-    item_id: int, db: AsyncSession, hold_expiry_days: int = HOLD_EXPIRY_DAYS
-) -> bool:
-    """Promote the next pending hold to ready status.
+async def process_expired_holds(db: AsyncSession, item_id: int | None = None) -> int:
+    """Process expired holds - cancel them and advance the queue.
+
+    Back-compat wrapper around ``process_expired_holds_collecting_notifications``
+    that discards the notification list. Prefer the collecting variant in new
+    code so newly-promoted patrons actually get notified after commit.
 
     Args:
-        item_id: ID of item to promote hold for
         db: Database session
-        hold_expiry_days: Number of days hold remains ready
+        item_id: Optional item ID to process holds for. If None, processes all expired holds.
 
     Returns:
-        True if a hold was promoted, False if no pending holds remain
+        Number of expired holds processed.
+    """
+    count, _ = await process_expired_holds_collecting_notifications(db, item_id=item_id)
+    return count
+
+
+async def promote_next_hold_collecting_notification(
+    item_id: int, db: AsyncSession, hold_expiry_days: int = HOLD_EXPIRY_DAYS
+):
+    """Like promote_next_hold but also returns a PendingHoldNotification.
+
+    Returns:
+        Tuple ``(promoted: bool, notification: PendingHoldNotification | None)``.
+        Caller MUST send ``notification`` after ``db.commit()``.
     """
     # Lock next pending hold
     next_hold_result = await db.execute(
@@ -263,7 +329,8 @@ async def promote_next_hold(
         next_hold.status = HoldStatus.ready
         next_hold.notified_at = utc_now()
         next_hold.expires_at = utc_now() + timedelta(days=hold_expiry_days)
-        return True
+        notification = await _build_pending_notification(next_hold, db)
+        return True, notification
 
     # No more holds - make item available
     item_result = await db.execute(
@@ -275,7 +342,29 @@ async def promote_next_hold(
     if item:
         item.status = ItemStatus.available
 
-    return False
+    return False, None
+
+
+async def promote_next_hold(
+    item_id: int, db: AsyncSession, hold_expiry_days: int = HOLD_EXPIRY_DAYS
+) -> bool:
+    """Promote the next pending hold to ready status.
+
+    Back-compat wrapper around ``promote_next_hold_collecting_notification``
+    that discards the notification. Prefer the collecting variant in new code.
+
+    Args:
+        item_id: ID of item to promote hold for
+        db: Database session
+        hold_expiry_days: Number of days hold remains ready
+
+    Returns:
+        True if a hold was promoted, False if no pending holds remain
+    """
+    promoted, _ = await promote_next_hold_collecting_notification(
+        item_id, db, hold_expiry_days=hold_expiry_days
+    )
+    return promoted
 
 
 async def get_next_hold_position(item_id: int, db: AsyncSession) -> int:

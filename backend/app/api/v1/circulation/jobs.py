@@ -25,8 +25,9 @@ from ....schemas.circulation import (
     ProblemResolutionResponse,
 )
 from ....schemas.common import JobResponse
+from ....services.checkout_service import send_pending_hold_notification
 from ....services.fine_service import check_and_create_overdue_fine
-from ....services.hold_service import process_expired_holds
+from ....services.hold_service import process_expired_holds_collecting_notifications
 from ..auth import get_current_user
 from ..dependencies import require_admin, require_staff
 
@@ -49,8 +50,20 @@ async def process_expired_holds_endpoint(
     if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(status_code=403, detail="This action requires a staff account. Please ask a librarian for help.")
 
-    expired_count = await process_expired_holds(db)
+    expired_count, pending_notifications = await process_expired_holds_collecting_notifications(db)
     await db.commit()
+
+    # Send hold-ready notifications AFTER commit so we never email a patron
+    # about a hold that didn't actually persist (mirrors return_checkout pattern).
+    notifications_sent = 0
+    for notification in pending_notifications:
+        try:
+            await send_pending_hold_notification(notification)
+            notifications_sent += 1
+        except Exception:
+            logger.exception(
+                "Failed to send hold-ready notification after expired-hold processing"
+            )
 
     # Invalidate catalog cache since item statuses may have changed
     if expired_count > 0:
@@ -59,7 +72,10 @@ async def process_expired_holds_endpoint(
     return JobResponse(
         status="completed",
         message=f"Processed {expired_count} expired hold(s)",
-        result={"expired_count": expired_count},
+        result={
+            "expired_count": expired_count,
+            "notifications_sent": notifications_sent,
+        },
     )
 
 
@@ -79,8 +95,22 @@ async def job_process_expired_holds(
 
     Returns count of expired holds processed and items made available.
     """
-    processed_count = await process_expired_holds(db)
+    processed_count, pending_notifications = await process_expired_holds_collecting_notifications(db)
     await db.commit()
+
+    # Send hold-ready notifications AFTER commit so we never email a patron
+    # about a hold that didn't actually persist (mirrors return_checkout pattern).
+    # This closes the silent-promotion gap where the cron promoted patrons to
+    # 'ready' without telling them, so the hold expired before pickup.
+    notifications_sent = 0
+    for notification in pending_notifications:
+        try:
+            await send_pending_hold_notification(notification)
+            notifications_sent += 1
+        except Exception:
+            logger.exception(
+                "Failed to send hold-ready notification after expired-hold processing"
+            )
 
     # Invalidate catalog cache since item statuses may have changed
     if processed_count > 0:
@@ -90,6 +120,7 @@ async def job_process_expired_holds(
         "ok": True,
         "message": f"Processed {processed_count} expired hold(s)",
         "expired_holds_processed": processed_count,
+        "notifications_sent": notifications_sent,
         "triggered_by": admin_user.email,
     }
 
