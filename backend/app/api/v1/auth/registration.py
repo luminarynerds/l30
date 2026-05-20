@@ -87,6 +87,36 @@ async def register(
     if user_in.phone:
         user.set_phone(user_in.phone)
     db.add(user)
+    # Flush so user.id is assigned before we link any orphan card applications;
+    # both writes share the same transaction so the linkage is atomic with the
+    # user create.
+    await db.flush()
+
+    # Link any anonymous (user_id IS NULL) pending/under-review card
+    # applications submitted with the same email to this new account. Without
+    # this, staff approval writes the assigned card number into the
+    # application row but never back to the user (see
+    # api/v1/card_applications.py:review_application), leaving the patron with
+    # a temp card and an orphan approved application.
+    from ....models.card_application import (
+        CardApplicationStatus,
+        LibraryCardApplication,
+    )
+    await db.execute(
+        LibraryCardApplication.__table__.update()
+        .where(
+            LibraryCardApplication.email == user_in.email,
+            LibraryCardApplication.user_id.is_(None),
+            LibraryCardApplication.status.in_(
+                [
+                    CardApplicationStatus.pending,
+                    CardApplicationStatus.under_review,
+                ]
+            ),
+        )
+        .values(user_id=user.id)
+    )
+
     await db.commit()
     await db.refresh(user)
     # Set explicitly to avoid lazy-load MissingGreenlet error in async serialization

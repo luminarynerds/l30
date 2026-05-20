@@ -5,7 +5,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CreditCard, CheckCircle, AlertCircle, Clock, User, Mail, MapPin, IdCard, Info } from 'lucide-react'
-import { submitCardApplication, checkApplicationStatus, CardApplication, CardApplicationCreate } from '@/api/card-applications-api'
+import { submitCardApplication, CardApplication, CardApplicationCreate } from '@/api/card-applications-api'
 import { useTranslation} from '@/i18n'
 import { RequiredMark } from '@/components/ui/RequiredMark'
 
@@ -37,31 +37,14 @@ const ID_TYPES = [
   { value: 'other', label: 'Other' },
 ]
 
-function StatusBadge({ status }: { status: string }) {
-  const styles = {
-    pending: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
-    under_review: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',
-    approved: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400',
-    denied: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
-  }
-
-  const labels = {
-    pending: 'Pending Review',
-    under_review: 'Under Review',
-    approved: 'Approved',
-    denied: 'Denied',
-  }
-
-  return (
-    <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${styles[status as keyof typeof styles] || styles.pending}`}>
-      {labels[status as keyof typeof labels] || status}
-    </span>
-  )
-}
+// NOTE: patron-facing "Check Application Status" tab and its supporting
+// StatusBadge / checkEmail / checkedApplication state were removed in
+// fix(card-application): the underlying GET /card-applications/check/{email}
+// endpoint requires staff auth, so the tab 403'd for the very users it was
+// built for. Tracked for token-based re-introduction in issue #1028.
 
 export default function CardApplicationPage(): React.ReactElement {
   const { t } = useTranslation()
-  const [activeTab, setActiveTab] = useState<'apply' | 'check'>('apply')
   const [formData, setFormData] = useState<CardApplicationCreate>({
     first_name: '',
     last_name: '',
@@ -76,12 +59,10 @@ export default function CardApplicationPage(): React.ReactElement {
     id_type: '',
     id_number_last4: '',
   })
-  const [checkEmail, setCheckEmail] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle')
   const [errorMessage, setErrorMessage] = useState('')
   const [submittedApplication, setSubmittedApplication] = useState<CardApplication | null>(null)
-  const [checkedApplication, setCheckedApplication] = useState<CardApplication | null>(null)
 
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
@@ -133,22 +114,6 @@ export default function CardApplicationPage(): React.ReactElement {
     } catch (error: unknown) {
       setSubmitStatus('error')
       setErrorMessage(error instanceof Error ? error.message : 'Failed to submit application')
-    } finally {
-      setIsSubmitting(false)
-    }
-  }
-
-  const handleCheckStatus = async (e: React.FormEvent): Promise<void> => {
-    e.preventDefault()
-    setIsSubmitting(true)
-    setErrorMessage('')
-    setCheckedApplication(null)
-
-    try {
-      const application = await checkApplicationStatus(checkEmail)
-      setCheckedApplication(application)
-    } catch (error: unknown) {
-      setErrorMessage(error instanceof Error ? error.message : 'Failed to check status')
     } finally {
       setIsSubmitting(false)
     }
@@ -229,33 +194,8 @@ export default function CardApplicationPage(): React.ReactElement {
         </Link>
       </div>
 
-      {/* Tabs */}
-      <div className="flex border-b border-lsc-border dark:border-earth-700">
-        <button
-          onClick={() => setActiveTab('apply')}
-          className={`px-6 py-3 font-medium text-sm transition-colors ${
-            activeTab === 'apply'
-              ? 'border-b-2 border-lsc-rose text-lsc-rose'
-              : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
-          }`}
-        >
-          Apply for a Card
-        </button>
-        <button
-          onClick={() => setActiveTab('check')}
-          className={`px-6 py-3 font-medium text-sm transition-colors ${
-            activeTab === 'check'
-              ? 'border-b-2 border-lsc-rose text-lsc-rose'
-              : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
-          }`}
-        >
-          Check Application Status
-        </button>
-      </div>
-
-      {/* Apply Tab */}
-      {activeTab === 'apply' && (
-        <>
+      {/* Apply section (the patron-facing "Check Status" tab was removed; see issue #1028) */}
+      <>
           {submitStatus === 'success' && submittedApplication ? (
             <section className="bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded-xl p-8 text-center">
               <div className="w-16 h-16 rounded-full bg-status-success-100 dark:bg-status-success-800/50 flex items-center justify-center mx-auto mb-4">
@@ -545,114 +485,6 @@ export default function CardApplicationPage(): React.ReactElement {
             </section>
           )}
         </>
-      )}
-
-      {/* Check Status Tab */}
-      {activeTab === 'check' && (
-        <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
-          <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream mb-6">
-            Check Your Application Status
-          </h2>
-          <form onSubmit={handleCheckStatus} className="space-y-6">
-            <fieldset className="space-y-4">
-            <legend className="sr-only">Check Your Application Status</legend>
-            <div>
-              <label htmlFor="check_email" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
-                Email Address
-              </label>
-              <input
-                type="email"
-                id="check_email"
-                value={checkEmail}
-                onChange={(e) => setCheckEmail(e.target.value)}
-                required
-                className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
-                placeholder={t('cardApplication.enterTheEmailUsedIn')}
-              />
-            </div>
-
-            {errorMessage && !checkedApplication && (
-              <div className="p-4 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl flex items-start gap-3">
-                <AlertCircle className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0 mt-0.5" />
-                <p className="text-status-danger-700 dark:text-status-danger-400">{errorMessage}</p>
-              </div>
-            )}
-            </fieldset>
-
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-rose/50 text-white font-medium rounded-xl transition-colors"
-            >
-              {isSubmitting ? (
-                <>
-                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full motion-safe:animate-spin" />
-                  Checking...
-                </>
-              ) : (
-                'Check Status'
-              )}
-            </button>
-          </form>
-
-          {/* Application Status Result */}
-          {checkedApplication && (
-            <div className="mt-8 p-6 bg-lsc-cream dark:bg-lsc-brown rounded-xl">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream">
-                  Application #{checkedApplication.id}
-                </h3>
-                <StatusBadge status={checkedApplication.status} />
-              </div>
-              <dl className="grid grid-cols-2 gap-4 text-sm">
-                <div>
-                  <dt className="text-lsc-dark/70 dark:text-lsc-cream/70">Applicant</dt>
-                  <dd className="text-lsc-dark dark:text-lsc-cream font-medium">{checkedApplication.full_name}</dd>
-                </div>
-                <div>
-                  <dt className="text-lsc-dark/70 dark:text-lsc-cream/70">Submitted</dt>
-                  <dd className="text-lsc-dark dark:text-lsc-cream font-medium">
-                    {new Date(checkedApplication.submitted_at).toLocaleDateString()}
-                  </dd>
-                </div>
-                {checkedApplication.reviewed_at && (
-                  <>
-                    <div>
-                      <dt className="text-lsc-dark/70 dark:text-lsc-cream/70">Reviewed</dt>
-                      <dd className="text-lsc-dark dark:text-lsc-cream font-medium">
-                        {new Date(checkedApplication.reviewed_at).toLocaleDateString()}
-                      </dd>
-                    </div>
-                    {checkedApplication.reviewed_by_name && (
-                      <div>
-                        <dt className="text-lsc-dark/70 dark:text-lsc-cream/70">Reviewed By</dt>
-                        <dd className="text-lsc-dark dark:text-lsc-cream font-medium">{checkedApplication.reviewed_by_name}</dd>
-                      </div>
-                    )}
-                  </>
-                )}
-                {checkedApplication.assigned_card_number && (
-                  <div className="col-span-2 p-4 bg-status-success-50 dark:bg-status-success-900/20 rounded-lg">
-                    <dt className="text-status-success-700 dark:text-status-success-400 font-medium mb-1">{t('cardApplication.yourLibraryCardNumber')}</dt>
-                    <dd className="text-2xl font-mono font-bold text-status-success-800 dark:text-status-success-300">
-                      {checkedApplication.assigned_card_number}
-                    </dd>
-                    <p className="text-sm text-status-success-600 dark:text-status-success-400 mt-2">
-                      Visit any branch to pick up your physical card.
-                    </p>
-                  </div>
-                )}
-                {checkedApplication.denial_reason && (
-                  <div className="col-span-2 p-4 bg-status-danger-50 dark:bg-status-danger-900/20 rounded-lg">
-                    <dt className="text-status-danger-700 dark:text-status-danger-400 font-medium mb-1">Reason for Denial</dt>
-                    <dd className="text-status-danger-800 dark:text-status-danger-300">{checkedApplication.denial_reason}</dd>
-                  </div>
-                )}
-              </dl>
-            </div>
-          )}
-        </section>
-      )}
 
       {/* Already have an account? */}
       <section className="text-center py-4">
