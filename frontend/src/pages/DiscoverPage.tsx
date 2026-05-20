@@ -15,14 +15,40 @@ import { getPublicStaffPicksLists, getPublicStaffPicksList } from '@/api/staff-p
 import { fetchApi } from '@/api/fetchApi'
 import { t } from '@/i18n'
 
-const ITEM_TYPE_FILTERS = [
-  { value: '', label: 'All Genres' },
-  { value: 'book', label: 'Books' },
-  { value: 'audiobook', label: 'Audiobooks' },
-  { value: 'ebook', label: 'E-Books' },
-  { value: 'dvd', label: 'DVDs' },
-  { value: 'game', label: 'Games' },
+// Tabs map to ContentFormat[] (post-PR #940 the /search/unified `formats`
+// param drives the SQL-authoritative item_types filter). Equipment rolls up
+// kit/tool because those are device-with-accessory checkouts that share the
+// same patron mental model ("a thing the library lends, not a book").
+// Periodicals = magazine only today; widens if we ever ingest serials.
+type FormatTab = { value: string; label: string; formats?: ContentFormat[] }
+const FORMAT_TABS: FormatTab[] = [
+  { value: '', label: 'All Formats' },
+  { value: 'book', label: 'Books', formats: ['book'] },
+  { value: 'audiobook', label: 'Audiobooks', formats: ['audiobook'] },
+  { value: 'ebook', label: 'E-Books', formats: ['ebook'] },
+  { value: 'dvd', label: 'DVDs', formats: ['dvd', 'bluray'] },
+  { value: 'game', label: 'Games', formats: ['game'] },
+  { value: 'equipment', label: 'Equipment', formats: ['equipment', 'kit', 'tool'] },
+  { value: 'periodicals', label: 'Periodicals', formats: ['magazine'] },
 ]
+
+// Reading-level chips map to existing min/max lexile filters (no schema
+// change). Bands are coarse on purpose -- the goal is "guide me toward
+// content at my child's level," not Lexile-precision filtering.
+type ReadingLevel = '' | 'beginner' | 'intermediate' | 'advanced'
+const READING_LEVEL_BANDS: Record<Exclude<ReadingLevel, ''>, { min: number; max: number | null }> = {
+  beginner: { min: 0, max: 500 },
+  intermediate: { min: 500, max: 1000 },
+  advanced: { min: 1000, max: null },
+}
+
+const LANGUAGE_OPTIONS = [
+  { value: '', label: 'Any language' },
+  { value: 'eng', label: 'English' },
+  { value: 'spa', label: 'Spanish' },
+  { value: 'other', label: 'Other' },
+] as const
+type LanguageChoice = (typeof LANGUAGE_OPTIONS)[number]['value']
 
 const SLIDE_COLORS = [
   'bg-lsc-rose',
@@ -337,6 +363,11 @@ function SidebarItem({ item, note }: {
 export default function DiscoverPage(): React.ReactElement {
   const [activeFilter, setActiveFilter] = useState('')
   const [slideIndex, setSlideIndex] = useState(0)
+  const [language, setLanguage] = useState<LanguageChoice>('')
+  const [readingLevel, setReadingLevel] = useState<ReadingLevel>('')
+  const [largePrintOnly, setLargePrintOnly] = useState(false)
+
+  const activeTab = FORMAT_TABS.find((t) => t.value === activeFilter) ?? FORMAT_TABS[0]!
 
   // New arrivals for featured carousel
   const { data: featured, isLoading: featuredLoading } = useQuery({
@@ -463,12 +494,12 @@ export default function DiscoverPage(): React.ReactElement {
       {/* Main content + sidebar */}
       <div className="flex gap-8">
         <section className="flex-1 min-w-0" aria-label="Browse catalog">
-          <div className="flex items-center gap-2 border-b border-lsc-border dark:border-earth-700 pb-3 mb-6 overflow-x-auto scrollbar-hide">
+          <div className="flex items-center gap-2 border-b border-lsc-border dark:border-earth-700 pb-3 mb-4 overflow-x-auto scrollbar-hide">
             <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream shrink-0 mr-2">
               Browse
             </h2>
-            <div role="tablist" className="flex gap-1">
-              {ITEM_TYPE_FILTERS.map((filter) => (
+            <div role="tablist" aria-label="Format" className="flex gap-1">
+              {FORMAT_TABS.map((filter) => (
                 <button
                   key={filter.value}
                   role="tab"
@@ -484,6 +515,36 @@ export default function DiscoverPage(): React.ReactElement {
                 </button>
               ))}
             </div>
+          </div>
+
+          {/* Refinement chips. Single-select per L30 sidebar convention. */}
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3 mb-6" aria-label="Refine results">
+            <ChipGroup
+              label="Language"
+              value={language}
+              onChange={(v) => setLanguage(v as LanguageChoice)}
+              options={LANGUAGE_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
+            />
+            <ChipGroup
+              label="Reading level"
+              value={readingLevel}
+              onChange={(v) => setReadingLevel(v as ReadingLevel)}
+              options={[
+                { value: '', label: 'Any' },
+                { value: 'beginner', label: 'Beginner' },
+                { value: 'intermediate', label: 'Intermediate' },
+                { value: 'advanced', label: 'Advanced' },
+              ]}
+            />
+            <label className="flex items-center gap-2 text-sm text-earth-700 dark:text-cream-300 cursor-pointer focus-within:ring-2 focus-within:ring-lsc-rose focus-within:ring-offset-2 rounded-lg px-2 py-1">
+              <input
+                type="checkbox"
+                checked={largePrintOnly}
+                onChange={(e) => setLargePrintOnly(e.target.checked)}
+                className="accent-lsc-rose"
+              />
+              Large print only
+            </label>
           </div>
 
           {browseLoading ? (
