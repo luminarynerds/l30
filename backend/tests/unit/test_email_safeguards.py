@@ -395,7 +395,7 @@ class TestGetEmailStats:
     async def test_get_email_stats_returns_correct_counts(self):
         """get_email_stats should return accurate daily and hourly counts."""
         mock_redis = AsyncMock()
-        mock_redis.get = AsyncMock(side_effect=["150", "25"])  # daily=150, hourly=25
+        mock_redis.get = AsyncMock(side_effect=["150", "25", "0"])  # daily=150, hourly=25, cap_skipped=0
 
         with patch(
             "app.core.email_safeguards._get_redis_client",
@@ -415,7 +415,7 @@ class TestGetEmailStats:
     async def test_get_email_stats_status_warning_at_80_percent(self):
         """get_email_stats should report 'warning' when usage is 80-99%."""
         mock_redis = AsyncMock()
-        mock_redis.get = AsyncMock(side_effect=["400", "10"])  # daily=400, cap=500 = 80%
+        mock_redis.get = AsyncMock(side_effect=["400", "10", "0"])  # daily=400, cap=500 = 80%, cap_skipped=0
 
         with patch(
             "app.core.email_safeguards._get_redis_client",
@@ -431,7 +431,7 @@ class TestGetEmailStats:
     async def test_get_email_stats_status_critical_at_cap(self):
         """get_email_stats should report 'critical' when at or over cap."""
         mock_redis = AsyncMock()
-        mock_redis.get = AsyncMock(side_effect=["500", "50"])  # daily=500 = 100%
+        mock_redis.get = AsyncMock(side_effect=["500", "50", "12"])  # daily=500 = 100%, cap_skipped=12
 
         with patch(
             "app.core.email_safeguards._get_redis_client",
