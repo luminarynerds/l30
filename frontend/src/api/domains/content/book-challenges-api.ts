@@ -206,11 +206,12 @@ export interface ReconsiderationRequest {
   title: string
   author?: string | null
   isbn?: string | null
-  primary_reason: ChallengeReason
+  primary_reason: ChallengeReason | ''
   challenger_complaint: string
   challenger_name: string
   challenger_contact?: string | null
   has_read_material: boolean
+  turnstile_token?: string | null
 }
 
 export interface ReconsiderationResponse {

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useQuery, useMutation } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import { Link } from 'react-router-dom'
@@ -25,22 +25,31 @@ import {
 } from '../api/api'
 import { useTranslation} from '@/i18n'
 import { friendlyErrorMessage } from '@/utils/friendlyError'
+import { TurnstileWidget } from '@/components/TurnstileWidget'
 
 const INITIAL_FORM: ReconsiderationRequest = {
   title: '',
   author: null,
   isbn: null,
-  primary_reason: 'other',
+  primary_reason: '',
   challenger_complaint: '',
   challenger_name: '',
   challenger_contact: null,
   has_read_material: false,
+  turnstile_token: null,
 }
 
 export default function BannedBooksPage() {
   const { t } = useTranslation()
   const [showForm, setShowForm] = useState(false)
   const [form, setForm] = useState<ReconsiderationRequest>({ ...INITIAL_FORM })
+  const [formError, setFormError] = useState<string | null>(null)
+
+  const titleRef = useRef<HTMLInputElement>(null)
+  const reasonRef = useRef<HTMLSelectElement>(null)
+  const complaintRef = useRef<HTMLTextAreaElement>(null)
+  const nameRef = useRef<HTMLInputElement>(null)
+  const readRef = useRef<HTMLInputElement>(null)
 
   const { data: challenges, isLoading: challengesLoading } = useQuery({
     queryKey: ['publicChallenges'],
@@ -62,29 +71,46 @@ export default function BannedBooksPage() {
     onSuccess: (response) => {
       toast.success(response.message)
       setForm({ ...INITIAL_FORM })
+      setFormError(null)
       setShowForm(false)
     },
     onError: (error: Error) => {
-      toast.error(friendlyErrorMessage(error))
+      const msg = friendlyErrorMessage(error)
+      toast.error(msg)
+      setFormError(msg)
     },
   })
 
+  const failValidation = (
+    msg: string,
+    ref: React.RefObject<HTMLElement>
+  ) => {
+    setFormError(msg)
+    toast.error(msg)
+    setTimeout(() => ref.current?.focus(), 0)
+  }
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
+    setFormError(null)
     if (!form.title.trim()) {
-      toast.error(t('bannedBooks.pleaseEnterTheTitleOf'))
+      failValidation(t('bannedBooks.pleaseEnterTheTitleOf', 'Please enter the title of the material.'), titleRef)
       return
     }
-    if (!form.challenger_name.trim()) {
-      toast.error(t('bannedBooks.pleaseEnterYourName'))
+    if (!form.primary_reason) {
+      failValidation(t('bannedBooks.pleaseSelectAReason', 'Please select a primary reason.'), reasonRef)
       return
     }
     if (!form.challenger_complaint.trim()) {
-      toast.error(t('bannedBooks.pleaseDescribeYourConcern'))
+      failValidation(t('bannedBooks.pleaseDescribeYourConcern', 'Please describe your concern.'), complaintRef)
+      return
+    }
+    if (!form.challenger_name.trim()) {
+      failValidation(t('bannedBooks.pleaseEnterYourName', 'Please enter your name.'), nameRef)
       return
     }
     if (!form.has_read_material) {
-      toast.error(t('bannedBooks.youMustConfirmThatYou'))
+      failValidation(t('bannedBooks.youMustConfirmThatYou', 'Please confirm you have read or viewed the material in its entirety.'), readRef)
       return
     }
     submitMutation.mutate(form)
@@ -433,16 +459,29 @@ export default function BannedBooksPage() {
           </button>
 
           {showForm && (
-            <form onSubmit={handleSubmit} className="mt-6 space-y-5 border-t border-lsc-border dark:border-earth-700 pt-6">
+            <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5 border-t border-lsc-border dark:border-earth-700 pt-6">
+              {formError && (
+                <div
+                  role="alert"
+                  aria-live="assertive"
+                  data-testid="reconsideration-form-error"
+                  className="rounded-lg border border-status-danger-300 bg-status-danger-50 dark:bg-status-danger-900/20 px-4 py-3 text-sm text-status-danger-800 dark:text-status-danger-200"
+                >
+                  {formError}
+                </div>
+              )}
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
                   <label htmlFor="rc-title" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                     Title of Material <span className="text-status-danger-500" aria-hidden="true">*</span>
                   </label>
                   <input
+                    ref={titleRef}
                     id="rc-title"
                     type="text"
                     required
+                    aria-required="true"
+                    maxLength={250}
                     value={form.title}
                     onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-lsc-rose"
@@ -456,6 +495,7 @@ export default function BannedBooksPage() {
                   <input
                     id="rc-author"
                     type="text"
+                    maxLength={200}
                     value={form.author || ''}
                     onChange={e => setForm(f => ({ ...f, author: e.target.value || null }))}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-lsc-rose"
@@ -472,6 +512,7 @@ export default function BannedBooksPage() {
                   <input
                     id="rc-isbn"
                     type="text"
+                    maxLength={20}
                     value={form.isbn || ''}
                     onChange={e => setForm(f => ({ ...f, isbn: e.target.value || null }))}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-lsc-rose"
@@ -483,12 +524,15 @@ export default function BannedBooksPage() {
                     Primary Reason for Concern <span className="text-status-danger-500" aria-hidden="true">*</span>
                   </label>
                   <select
+                    ref={reasonRef}
                     id="rc-reason"
                     required
+                    aria-required="true"
                     value={form.primary_reason}
-                    onChange={e => setForm(f => ({ ...f, primary_reason: e.target.value as ChallengeReason }))}
+                    onChange={e => setForm(f => ({ ...f, primary_reason: e.target.value as ChallengeReason | '' }))}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-lsc-rose"
                   >
+                    <option value="" disabled>{t('bannedBooks.selectAReason', 'Select a reason...')}</option>
                     {(Object.entries(CHALLENGE_REASON_LABELS) as [ChallengeReason, string][]).map(
                       ([value, label]) => (
                         <option key={value} value={value}>{label}</option>
@@ -503,8 +547,11 @@ export default function BannedBooksPage() {
                   Describe Your Concern <span className="text-status-danger-500" aria-hidden="true">*</span>
                 </label>
                 <textarea
+                  ref={complaintRef}
                   id="rc-complaint"
                   required
+                  aria-required="true"
+                  maxLength={5000}
                   rows={4}
                   value={form.challenger_complaint}
                   onChange={e => setForm(f => ({ ...f, challenger_complaint: e.target.value }))}
@@ -519,9 +566,12 @@ export default function BannedBooksPage() {
                     Your Name <span className="text-status-danger-500" aria-hidden="true">*</span>
                   </label>
                   <input
+                    ref={nameRef}
                     id="rc-name"
                     type="text"
                     required
+                    aria-required="true"
+                    maxLength={200}
                     value={form.challenger_name}
                     onChange={e => setForm(f => ({ ...f, challenger_name: e.target.value }))}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-lsc-rose"
@@ -530,11 +580,14 @@ export default function BannedBooksPage() {
                 </div>
                 <div>
                   <label htmlFor="rc-contact" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                    Contact Information (email or phone)
+                    Email for Follow-up
                   </label>
                   <input
                     id="rc-contact"
-                    type="text"
+                    type="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    maxLength={200}
                     value={form.challenger_contact || ''}
                     onChange={e => setForm(f => ({ ...f, challenger_contact: e.target.value || null }))}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-lsc-rose"
@@ -545,8 +598,11 @@ export default function BannedBooksPage() {
 
               <div className="flex items-start gap-3">
                 <input
+                  ref={readRef}
                   id="rc-read"
                   type="checkbox"
+                  required
+                  aria-required="true"
                   checked={form.has_read_material}
                   onChange={e => setForm(f => ({ ...f, has_read_material: e.target.checked }))}
                   className="mt-1 h-4 w-4 text-lsc-rose border-lsc-border rounded focus:ring-lsc-rose"
@@ -556,10 +612,16 @@ export default function BannedBooksPage() {
                 </label>
               </div>
 
+              <TurnstileWidget
+                onVerify={token => setForm(f => ({ ...f, turnstile_token: token || null }))}
+                className="my-2"
+              />
+
               <div className="flex items-center gap-3 pt-2">
                 <button
                   type="submit"
                   disabled={submitMutation.isPending}
+                  aria-busy={submitMutation.isPending}
                   className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {submitMutation.isPending ? (
@@ -571,7 +633,7 @@ export default function BannedBooksPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => { setShowForm(false); setForm({ ...INITIAL_FORM }) }}
+                  onClick={() => { setShowForm(false); setForm({ ...INITIAL_FORM }); setFormError(null) }}
                   className="px-4 py-2.5 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors"
                 >
                   Cancel
