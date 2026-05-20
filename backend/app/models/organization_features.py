@@ -120,6 +120,12 @@ class OrganizationFeatures(Base, TimestampMixin):
     # via the staff feature-flags admin page.
     cohort_enabled = Column(Boolean, nullable=False, default=False)
 
+    # Aggregate trending rails on /discover ("what neighbors are reading").
+    # Aggregate-only, k-anon floor, per-patron opt-out. Default ON: the
+    # /discover subhead promises this; flag exists as a system-level kill
+    # switch only.
+    aggregate_trending_enabled = Column(Boolean, nullable=False, default=True)
+
     # Array Configurations (stored as JSONB arrays)
     enabled_focus_modes = Column(JSONB, nullable=False, default=list)
     enabled_themes = Column(JSONB, nullable=False, default=list)

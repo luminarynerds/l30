@@ -235,6 +235,10 @@ class User(Base):
     discreet_receipts = Column(Boolean, default=True, nullable=False)
     # Staff access: if False, patron opts out of staff viewing checkout history
     allow_staff_access_to_history = Column(Boolean, default=False, nullable=False)
+    # Aggregate recommendations: if True, patron's checkouts/returns are excluded
+    # from /discover trending aggregates. Per-patron control; system-level
+    # kill-switch is the aggregate_trending_enabled feature flag.
+    aggregate_recommendations_opt_out = Column(Boolean, default=False, nullable=False)
     # Notification frequency: 'instant', 'daily', 'weekly', 'never'
     notification_frequency = Column(String(20), default='instant', nullable=False)
 

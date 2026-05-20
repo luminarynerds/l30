@@ -255,3 +255,9 @@ require_customer_display_enabled = _make_feature_guard(
 require_cohort_enabled = _make_feature_guard(
     "cohort_enabled", "Learning path cohorts"
 )
+
+# Aggregate trending rails on /discover. Default ON; flag exists only as a
+# system-level kill-switch (e.g. if a patron-privacy concern surfaces).
+require_aggregate_trending_enabled = _make_feature_guard(
+    "aggregate_trending_enabled", "Discover trending rails"
+)

@@ -46,6 +46,7 @@ export interface OrganizationFeatures {
   book_club_history_enabled: boolean;
   book_club_waitlist_enabled: boolean;
   cohort_enabled: boolean;
+  aggregate_trending_enabled: boolean;
   front_desk_enabled: boolean;
   migration_enabled: boolean;
   legal_services_enabled: boolean;
@@ -132,6 +133,7 @@ const DEFAULT_FEATURES: OrganizationFeatures = {
   book_club_history_enabled: false,
   book_club_waitlist_enabled: false,
   cohort_enabled: false,
+  aggregate_trending_enabled: true,
   front_desk_enabled: true,
   migration_enabled: true,
   legal_services_enabled: true,

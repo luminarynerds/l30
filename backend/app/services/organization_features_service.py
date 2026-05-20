@@ -158,6 +158,7 @@ class OrganizationFeaturesService:
             circulation_hold_trap_card_enabled=True,
             customer_display_enabled=False,
             cohort_enabled=False,
+            aggregate_trending_enabled=True,
             enabled_focus_modes=["pomodoro", "zen", "timed"],
             enabled_themes=["light", "dark", "high-contrast"],
             enabled_fonts=["default", "dyslexia-friendly", "large"],

@@ -433,7 +433,7 @@ export default function DiscoverPage(): React.ReactElement {
           Discover
         </h1>
         <p className="text-earth-500 dark:text-cream-400 mt-1">
-          Staff picks, new arrivals, and what your neighbors are reading
+          Staff picks, new arrivals, and what neighbors are borrowing this month.
         </p>
       </div>
 

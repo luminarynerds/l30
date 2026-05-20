@@ -84,6 +84,7 @@ class UserUpdate(StrictInputSchema):
     phone: str | None = Field(None, max_length=50)
     address: str | None = Field(None, max_length=500)
     track_reading_history: bool | None = None
+    aggregate_recommendations_opt_out: bool | None = None
     # Enhanced patron fields
     emergency_contact_name: str | None = Field(None, max_length=200)
     emergency_contact_phone: str | None = Field(None, max_length=20)
@@ -147,6 +148,7 @@ class UserResponse(BaseModel):
     address: str | None
     email_verified: bool
     track_reading_history: bool
+    aggregate_recommendations_opt_out: bool = False
     created_at: datetime | None = None
     updated_at: datetime | None = None
     # Login tracking
