@@ -129,6 +129,17 @@ export default function CatalogItemPage(): React.ReactElement {
   // Item actions (favorites, lists, holds)
   const itemActions = useItemActions(token, item)
 
+  // Deeplink: /catalog/{id}?action=hold opens the place-hold modal once the
+  // item has loaded. Used by Discover's primary-action button so the card
+  // doesn't have to duplicate the modal's branch/pickup logic.
+  useEffect(() => {
+    if (!item) return
+    const params = new URLSearchParams(location.search)
+    if (params.get('action') === 'hold') {
+      itemActions.setShowHoldModal(true)
+    }
+  }, [item?.id, location.search]) // eslint-disable-line react-hooks/exhaustive-deps
+
   // Related formats
   const { formats } = useRelatedFormats(item)
 

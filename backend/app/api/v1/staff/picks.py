@@ -25,6 +25,19 @@ from ..dependencies import require_staff
 router = APIRouter(prefix="/staff/picks", tags=["staff-picks"])
 
 
+def _status_value(raw: object) -> Optional[str]:
+    """Return the enum's ``.value`` if present, else the raw string, else None.
+
+    Defensive because ORM `status` may be the enum, the value, or NULL on
+    unmigrated rows. We need a plain string for the JSON contract so callers
+    don't have to know it was a Python enum.
+    """
+    if raw is None:
+        return None
+    value = getattr(raw, "value", raw)
+    return str(value)
+
+
 # ============================================================================
 # Schemas
 # ============================================================================
@@ -36,6 +49,10 @@ class CatalogItemResponse(BaseModel):
     author: Optional[str] = None
     cover_url: Optional[str] = None
     item_type: str
+    # Surfaced so Discover's sidebar/staff-pick cards can render a consistent
+    # status badge (PR-E). Optional because the legacy create/update path
+    # below doesn't populate it; the list-detail paths do.
+    status: Optional[str] = None
 
     class Config:
         from_attributes = True
@@ -146,6 +163,7 @@ async def get_staff_picks_list(
                 author=item.catalog_item.author,
                 cover_url=item.catalog_item.cover_url,
                 item_type=item.catalog_item.item_type,
+                status=_status_value(item.catalog_item.status),
             ),
             staff_notes=item.staff_notes,
             display_order=item.display_order,
@@ -404,6 +422,7 @@ async def get_public_staff_picks_list(
                 author=item.catalog_item.author,
                 cover_url=item.catalog_item.cover_url,
                 item_type=item.catalog_item.item_type,
+                status=_status_value(item.catalog_item.status),
             ),
             staff_notes=item.staff_notes,
             display_order=item.display_order,

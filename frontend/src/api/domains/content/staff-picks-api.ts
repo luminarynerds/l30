@@ -16,6 +16,8 @@ export interface CatalogItemSummary {
   author: string | null
   cover_url: string | null
   item_type: string | null
+  /** ItemStatus value (e.g. 'available', 'checked_out'); null on legacy rows. */
+  status?: string | null
 }
 
 export interface StaffPicksItem {
