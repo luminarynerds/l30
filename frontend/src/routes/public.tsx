@@ -22,6 +22,7 @@ const DigitalResourcesPage = lazyWithRetry(() => import('../pages/DigitalResourc
 const AIToolsPage = lazy(() => import('../pages/AIToolsPage'))
 const AIToolsHowItWorksPage = lazy(() => import('../pages/AIToolsHowItWorksPage'))
 const AccountPage = lazy(() => import('../pages/AccountPage'))
+const BanTrackerSubscriptionsPage = lazyWithRetry(() => import('../pages/account/BanTrackerSubscriptionsPage'), 'account-ban-tracker-subscriptions')
 const BusinessResourcesPage = lazy(() => import('../pages/BusinessResourcesPage'))
 // CommunityResourcesPage merged into LifeSituationsPage - redirect below
 // AboutUsPage merged into AboutPage - redirect below
@@ -187,6 +188,7 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="ai/agents" element={withFeature('ai_tools_enabled', <LibraryAgentsPage />)} />
       <Route path="accessibility" element={<AccessibilityPage />} />
       <Route path="account" element={withAuth(<AccountPage />)} />
+      <Route path="account/ban-tracker-subscriptions" element={withAuth(<BanTrackerSubscriptionsPage />)} />
       <Route path="account/preferences" element={withAuth(<Navigate to="/account?tab=settings" replace />)} />
       <Route path="account/settings" element={withAuth(<Navigate to="/account?tab=settings" replace />)} />
       <Route path="account/settings/accessibility" element={withAuth(<Navigate to="/account?tab=accessibility" replace />)} />
