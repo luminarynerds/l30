@@ -207,6 +207,9 @@ class UnifiedSearchService:
         is_large_print: bool | None = None,
         publisher: str | None = None,
         location: str | None = None,
+        subject_facets: list[str] | None = None,
+        author_facets: list[str] | None = None,
+        series_facets: list[str] | None = None,
     ) -> UnifiedSearchResponse:
         """
         Perform unified search across all content sources.
@@ -269,6 +272,9 @@ class UnifiedSearchService:
                         is_large_print=is_large_print,
                         publisher=publisher,
                         location=location,
+                        subject_facets=subject_facets,
+                        author_facets=author_facets,
+                        series_facets=series_facets,
                     )
                 )
 
@@ -343,6 +349,9 @@ class UnifiedSearchService:
         is_large_print: bool | None = None,
         publisher: str | None = None,
         location: str | None = None,
+        subject_facets: list[str] | None = None,
+        author_facets: list[str] | None = None,
+        series_facets: list[str] | None = None,
     ) -> list[UnifiedSearchResult]:
         """Search the local catalog via the canonical filter-aware helper.
 
@@ -386,6 +395,9 @@ class UnifiedSearchService:
                 status=ItemStatus.available if available_only else None,
                 publisher=publisher,
                 location=location,
+                subject_facets=subject_facets,
+                author_facets=author_facets,
+                series_facets=series_facets,
                 sort_by=sort_by,
                 sort_direction=sort_direction,
                 is_large_print=is_large_print,

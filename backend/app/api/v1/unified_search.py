@@ -145,6 +145,18 @@ async def unified_search(
         None,
         description="Free-text location/shelf contains-match. Local source only; indie source has no shelf location.",
     ),
+    subject_facets: list[str] = Query(
+        default=[],
+        description="Filter by subject facets selected in the sidebar. Repeated key, AND-joined across facets. Local source only; indie carries no subject metadata. Max 20.",
+    ),
+    author_facets: list[str] = Query(
+        default=[],
+        description="Filter by author facets selected in the sidebar. Local source only. Max 20.",
+    ),
+    series_facets: list[str] = Query(
+        default=[],
+        description="Filter by series facets selected in the sidebar. Local source only. Max 20.",
+    ),
     db: AsyncSession = Depends(get_db),
     current_user: User | None = Depends(get_current_user_optional),
 ):
@@ -168,6 +180,9 @@ async def unified_search(
     """
     if len(language) > 20:
         raise HTTPException(status_code=400, detail="language is capped at 20 entries per request")
+    for name, vals in (("subject_facets", subject_facets), ("author_facets", author_facets), ("series_facets", series_facets)):
+        if len(vals) > 20:
+            raise HTTPException(status_code=400, detail=f"{name} is capped at 20 entries per request")
 
     service = get_unified_search_service(db)
 
@@ -218,6 +233,9 @@ async def unified_search(
         is_large_print=is_large_print,
         publisher=publisher,
         location=location,
+        subject_facets=subject_facets or None,
+        author_facets=author_facets or None,
+        series_facets=series_facets or None,
     )
 
     # Demand-signal capture: zero-result searches across all sources are
