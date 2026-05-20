@@ -175,6 +175,10 @@ export interface UnifiedSearchParams {
   language?: string[]
   /** Drops indie source (large-print is a physical-book property). */
   is_large_print?: boolean
+  /** Free-text publisher contains-match (local source only). */
+  publisher?: string
+  /** Free-text location/shelf contains-match (local source only). */
+  location?: string
 }
 
 /**
@@ -254,6 +258,9 @@ export async function unifiedSearch(
   if (params.is_large_print !== undefined) {
     urlParams.set('is_large_print', String(params.is_large_print))
   }
+
+  if (params.publisher) urlParams.set('publisher', params.publisher)
+  if (params.location) urlParams.set('location', params.location)
 
   // Sort params are local-source only (indie returns relevance-ordered).
   // /search/unified ignores them when sources includes indie + multi-merge.

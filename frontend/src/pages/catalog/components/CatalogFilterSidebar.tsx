@@ -26,7 +26,6 @@ interface CatalogFilterSidebarProps {
     item_type: string | null
     status: string | null
     location: string
-    character: string
     publisher: string
     reading_time: string
     access: string
@@ -373,6 +372,54 @@ function YearRangeInputs({
 }
 
 // ---------------------------------------------------------------------------
+// TextFilterInput -- free-text filter (publisher, future location). Holds
+// local draft state and only commits on blur/Enter so typing a multi-word
+// value does not fire N queries. Matches YearRangeInputs commit semantics.
+// ---------------------------------------------------------------------------
+
+function TextFilterInput({
+  value,
+  filterKey,
+  placeholder,
+  ariaLabel,
+  onFilterChange,
+}: {
+  value: string
+  filterKey: string
+  placeholder: string
+  ariaLabel: string
+  onFilterChange: (key: string, value: string) => void
+}) {
+  const [draft, setDraft] = useState(value)
+  useEffect(() => { setDraft(value) }, [value])
+
+  const commit = () => {
+    const next = draft.trim().slice(0, 100)
+    if (next !== draft) setDraft(next)
+    if (next !== value) onFilterChange(filterKey, next)
+  }
+
+  return (
+    <input
+      type="text"
+      maxLength={100}
+      value={draft}
+      onChange={(e) => setDraft(e.target.value)}
+      onBlur={commit}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault()
+          e.currentTarget.blur()
+        }
+      }}
+      placeholder={placeholder}
+      aria-label={ariaLabel}
+      className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose/40"
+    />
+  )
+}
+
+// ---------------------------------------------------------------------------
 // FilterContent -- shared between desktop sidebar & mobile drawer
 // ---------------------------------------------------------------------------
 
@@ -499,6 +546,23 @@ function FilterContent({
         <YearRangeInputs
           yearMin={filters.year_min}
           yearMax={filters.year_max}
+          onFilterChange={onFilterChange}
+        />
+      </CollapsibleSection>
+
+      {/* Publisher -- collapsed by default, free-text input.
+          Backend filter has existed in advanced_search since 2025; this
+          UI surface closes issue #885. */}
+      <CollapsibleSection
+        title={t('catalog.filterGroups.publisher', 'Publisher')}
+        defaultOpen={false}
+        hasActive={!!filters.publisher}
+      >
+        <TextFilterInput
+          value={filters.publisher}
+          filterKey="publisher"
+          placeholder={t('catalog.filterOptions.publisherPlaceholder', 'e.g. Penguin')}
+          ariaLabel={t('catalog.filterGroups.publisher', 'Publisher')}
           onFilterChange={onFilterChange}
         />
       </CollapsibleSection>

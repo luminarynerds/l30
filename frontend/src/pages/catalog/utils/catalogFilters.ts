@@ -11,7 +11,6 @@ export interface CatalogFilters {
   year_min: string
   year_max: string
   location: string
-  character: string
   publisher: string
   reading_time: string
   access: string
@@ -27,7 +26,6 @@ export const EMPTY_FILTERS: CatalogFilters = {
   year_min: '',
   year_max: '',
   location: '',
-  character: '',
   publisher: '',
   reading_time: '',
   access: '',
@@ -57,9 +55,6 @@ export function buildActiveFilterChips(
   }
   if (filters.location) {
     chips.push({ key: 'location', label: `Location: ${filters.location}` })
-  }
-  if (filters.character) {
-    chips.push({ key: 'character', label: `Character: ${filters.character}` })
   }
   if (filters.publisher) {
     chips.push({ key: 'publisher', label: `Publisher: ${filters.publisher}` })
