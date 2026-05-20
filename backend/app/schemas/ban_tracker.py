@@ -133,6 +133,20 @@ class BanReportStats(BaseModel):
     by_reason: dict[str, int]
 
 
+class BanReportTimelineBucket(BaseModel):
+    """One month bucket of ban report counts, grouped by ban_type."""
+    month: str  # ISO YYYY-MM
+    banned: int = 0
+    restricted: int = 0
+    challenged: int = 0
+    pending: int = 0
+
+
+class BanReportTimelineResponse(BaseModel):
+    """Monthly timeline of ban reports, ascending."""
+    buckets: list[BanReportTimelineBucket]
+
+
 class PaginatedBanReports(BaseModel):
     """Paginated list of ban reports."""
     items: list[BanReportResponse]
