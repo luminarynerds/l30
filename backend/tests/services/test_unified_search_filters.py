@@ -187,3 +187,53 @@ async def test_available_only_forwarded_to_local_search(db_session, monkeypatch)
     await svc.search(query="*", available_only=False)
     got = captured.get("status")
     assert got is None, f"expected None, got {got!r}"
+
+
+@pytest.mark.asyncio
+async def test_local_search_respects_format_filter_equipment(db_session):
+    """formats=[EQUIPMENT] returns only the equipment item, not the book.
+
+    Regression for the ContentFormat enum + _FORMAT_MAP gap: 'equipment'
+    used to drop out of the API ValueError catch (missing enum value), and
+    even with the enum value an unmapped raw_type would coerce to OTHER
+    and fail the post-filter at line 339-344. Both must be wired for the
+    filter to work end-to-end.
+    """
+    from app.services.unified_search_service import ContentFormat
+    from app.models.catalog import ItemType
+
+    db_url = os.environ.get("DATABASE_URL", "")
+    if db_url.startswith("sqlite") or not db_url:
+        pytest.skip(
+            "requires PostgreSQL: _execute_catalog_search uses und-x-icu "
+            "collation not available in SQLite"
+        )
+
+    book = CatalogItem(
+        title="Format Filter Book Seed",
+        author="Test Author",
+        item_type=ItemType.book,
+        publication_year=2020,
+        status=ItemStatus.available,
+        sensitivity_level=SensitivityLevel.PUBLIC,
+        cataloging_status=CatalogingStatus.CATALOGED,
+    )
+    equip = CatalogItem(
+        title="Format Filter Equipment Seed",
+        item_type=ItemType.equipment,
+        status=ItemStatus.available,
+        sensitivity_level=SensitivityLevel.PUBLIC,
+        cataloging_status=CatalogingStatus.CATALOGED,
+    )
+    db_session.add_all([book, equip])
+    await db_session.commit()
+
+    svc = get_unified_search_service(db_session)
+
+    only_equip = await svc.search(query="*", formats=[ContentFormat.EQUIPMENT])
+    local = [r for r in only_equip.results if r.source.value == "local"]
+    titles = {r.title for r in local}
+    assert "Format Filter Equipment Seed" in titles
+    assert "Format Filter Book Seed" not in titles, (
+        f"book should be filtered out, got local results: {titles}"
+    )
