@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { Link } from 'react-router-dom'
-import { ArrowRight, BookOpen, Cat } from 'lucide-react'
+import { ArrowRight, BookOpen } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import { useTranslation } from '@/i18n'
 import { MAGNETIC_HOVER } from '../motion'
@@ -18,31 +18,18 @@ interface TryOneCard {
 }
 
 /**
- * Two prominent launch cards for the patron-ready, from-home AI
- * tools (Ask Ernie and What Should I Read Next?). The other tools
- * remain in the detailed AllToolsSection grid below.
+ * Prominent launch card for the patron-ready, from-home AI tool
+ * (What Should I Read Next?). The other tools remain in the
+ * detailed AllToolsSection grid below.
  *
- * Targets are the closest live routes today:
- *   - /help/chat  — FAQ chatbot (Ask Ernie style flow)
- *   - /catalog    — mood/recommend browse (read-next style flow)
- * When dedicated /ai/ernie and /ai/read-next routes ship, update
- * these `to` props.
+ * Target is the closest live route today:
+ *   - /catalog — mood/recommend browse (read-next style flow)
+ * When a dedicated /ai/read-next route ships, update the `to` prop.
  */
 export default function TryOneNowStrip(): React.ReactElement {
   const { t } = useTranslation()
 
   const cards: TryOneCard[] = [
-    {
-      to: '/help/chat',
-      icon: Cat,
-      iconClass: 'text-lsc-rose dark:text-lsc-rose-light',
-      title: t('aITools.tryAskErnieTitle', 'Ask Ernie'),
-      scenario: t(
-        'aITools.tryAskErnieScenario',
-        'Hours, events, your account, quick reference. Ernie judges silently.',
-      ),
-      cta: t('aITools.tryAskErnieCta', 'Open Ernie'),
-    },
     {
       to: '/catalog',
       icon: BookOpen,
