@@ -4,7 +4,9 @@
 
 from datetime import date, datetime
 
-from pydantic import BaseModel, Field, field_validator
+from typing import Literal, Optional
+
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from app.schemas._base import StrictInputSchema
 
@@ -241,3 +243,78 @@ class CivicLookupResponse(BaseModel):
     address: str
     officials: list[RepresentativeInfo]
     not_configured: bool = False
+
+
+# ============================================================================
+# BanTrackerSubscription Schemas (phase 1 backend foundation)
+# ============================================================================
+
+# Allowed enum values surfaced to clients. Kept narrow so the digest
+# worker (phase 3) has a closed contract to switch on; widen only with
+# a paired worker change.
+SubscriptionScope = Literal["any", "state", "catalog"]
+SubscriptionFrequency = Literal["weekly", "daily"]
+SubscriptionBanType = Literal["banned", "restricted", "challenged"]
+
+
+class _SubscriptionInputBase(StrictInputSchema):
+    """Shared input-side validation for create + update."""
+
+    @field_validator("state_filter", mode="before", check_fields=False)
+    @classmethod
+    def _upper_state(cls, v):
+        if v is None or v == "":
+            return None
+        if not isinstance(v, str):
+            return v
+        v = v.strip().upper()
+        if len(v) != 2:
+            raise ValueError("state_filter must be a 2-letter US state code")
+        return v
+
+
+class BanTrackerSubscriptionCreate(_SubscriptionInputBase):
+    """Create payload. Cross-field rule: scope='state' ⇒ state_filter required."""
+
+    scope: SubscriptionScope
+    state_filter: Optional[str] = Field(default=None, min_length=2, max_length=2)
+    ban_type_filter: Optional[SubscriptionBanType] = None
+    frequency: SubscriptionFrequency = "weekly"
+
+    @model_validator(mode="after")
+    def _require_state_when_scope_state(self) -> "BanTrackerSubscriptionCreate":
+        if self.scope == "state" and not self.state_filter:
+            raise ValueError("state_filter is required when scope='state'")
+        return self
+
+
+class BanTrackerSubscriptionUpdate(_SubscriptionInputBase):
+    """Partial update payload. All fields optional; state-scope rule still applies."""
+
+    scope: Optional[SubscriptionScope] = None
+    state_filter: Optional[str] = Field(default=None, min_length=2, max_length=2)
+    ban_type_filter: Optional[SubscriptionBanType] = None
+    frequency: Optional[SubscriptionFrequency] = None
+    is_active: Optional[bool] = None
+
+    @model_validator(mode="after")
+    def _require_state_when_scope_state(self) -> "BanTrackerSubscriptionUpdate":
+        if self.scope == "state" and not self.state_filter:
+            raise ValueError("state_filter is required when scope='state'")
+        return self
+
+
+class BanTrackerSubscriptionResponse(BaseModel):
+    """Owner-only response. Excludes unsubscribe_token + user_id by design."""
+
+    id: int
+    scope: str
+    state_filter: Optional[str] = None
+    ban_type_filter: Optional[str] = None
+    frequency: str
+    is_active: bool
+    last_sent_at: Optional[datetime] = None
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
