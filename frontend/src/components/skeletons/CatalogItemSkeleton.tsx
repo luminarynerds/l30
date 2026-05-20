@@ -12,10 +12,10 @@ import { t } from '@/i18n'
 
 export function CatalogItemSkeleton(): React.ReactElement {
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-4 motion-safe:animate-pulse motion-reduce:animate-none" role="status" aria-label={t('aria.skeletons.loadingCatalogItem')}>
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-5 motion-safe:animate-pulse motion-reduce:animate-none" role="status" aria-label={t('aria.skeletons.loadingCatalogItem')}>
       <div className="flex gap-4">
-        {/* Cover placeholder */}
-        <div className="w-16 h-24 bg-lsc-cream dark:bg-lsc-brown rounded flex-shrink-0" />
+        {/* Cover placeholder — matches CatalogListCard cover dimensions (w-20, h-[120px]) */}
+        <div className="w-20 h-[120px] bg-lsc-cream dark:bg-lsc-brown rounded flex-shrink-0" />
 
         {/* Content placeholder */}
         <div className="flex-1 min-w-0 space-y-3">
