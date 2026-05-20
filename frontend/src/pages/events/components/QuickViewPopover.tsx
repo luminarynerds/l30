@@ -26,9 +26,16 @@ export default function QuickViewPopover({ event, isVisible }: { event: Event; i
         </div>
       )}
 
-      <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+      {/*
+        Title is rendered as a non-heading element here: the EventCard already
+        renders the same title as <h3>. Two headings (h3 + h4) with the same
+        text in the same accessible region trips WCAG 1.3.1 (Info &
+        Relationships). The popover is a tooltip preview, not a content
+        section, so a styled <p> is the correct semantic.
+      */}
+      <p className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
         {event.title}
-      </h4>
+      </p>
 
       <div className="space-y-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
         <p className="flex items-center gap-2">
