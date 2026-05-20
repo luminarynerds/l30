@@ -2,10 +2,29 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { Filter, Search, X } from 'lucide-react'
+import { Download, Filter, Rss, Search, X } from 'lucide-react'
 import { useTranslation } from '@/i18n'
 import { US_STATES_MAP, SOURCE_LABELS, formatReason } from './ban-tracker-data'
 import type { StateCount, TypeCount, ReasonCount } from './types'
+
+function buildExportUrl(
+  ext: 'csv' | 'rss',
+  state: string,
+  banType: string,
+  reason: string,
+  source: string,
+  search: string,
+): string {
+  const params = new URLSearchParams()
+  if (state) params.set('state', state)
+  if (banType) params.set('ban_type', banType)
+  if (reason) params.set('reason_category', reason)
+  if (source) params.set('source', source)
+  if (search) params.set('search', search)
+  const qs = params.toString()
+  const base = `/api/v1/ban-tracker/public/reports.${ext}`
+  return qs ? `${base}?${qs}` : base
+}
 
 export function FilterBar({
   states,
@@ -56,6 +75,29 @@ export function FilterBar({
             Clear all
           </button>
         )}
+        <div className={hasActiveFilters ? 'flex items-center gap-2' : 'ml-auto flex items-center gap-2'}>
+          <a
+            href={buildExportUrl('csv', selectedState, selectedBanType, selectedReason, selectedSource, searchQuery)}
+            target="_blank"
+            rel="noopener"
+            download
+            className="inline-flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-rose dark:hover:text-lsc-rose-light transition-colors"
+            aria-label="Export filtered reports as CSV"
+          >
+            <Download className="w-3 h-3" aria-hidden="true" />
+            CSV
+          </a>
+          <a
+            href={buildExportUrl('rss', selectedState, selectedBanType, selectedReason, selectedSource, searchQuery)}
+            target="_blank"
+            rel="noopener"
+            className="inline-flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-rose dark:hover:text-lsc-rose-light transition-colors"
+            aria-label="Subscribe to filtered reports via RSS"
+          >
+            <Rss className="w-3 h-3" aria-hidden="true" />
+            RSS
+          </a>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
