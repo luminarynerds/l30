@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo, useRef, useEffect, useCallback } from 'react'
 import { MapPin, X } from 'lucide-react'
 import { useTranslation } from '@/i18n'
 import { US_STATES_MAP } from './ban-tracker-data'
@@ -21,6 +21,19 @@ const TILE_GRID: Record<string, [number, number]> = {
   TX: [3, 6], FL: [7, 6],
   AK: [0, 7], HI: [2, 7],
 }
+
+// First abbrev in TILE_GRID iteration order — used as the default keyboard
+// landing cell so the map is reachable via a single tab stop (WCAG 2.4.3).
+const FIRST_ABBREV = Object.keys(TILE_GRID)[0]
+
+// Build a reverse lookup: "col,row" -> abbrev, for arrow-key adjacency.
+const COORD_TO_ABBREV: Record<string, string> = Object.entries(TILE_GRID).reduce(
+  (acc, [abbrev, [col, row]]) => {
+    acc[`${col},${row}`] = abbrev
+    return acc
+  },
+  {} as Record<string, string>,
+)
 
 function getHeatFill(count: number, maxCount: number, isDark: boolean): string {
   if (maxCount === 0 || count === 0) return isDark ? '#374151' : '#f3f4f6'
@@ -63,7 +76,19 @@ export function StateMap({
 }): React.ReactElement {
   const { t } = useTranslation()
   const [hoveredState, setHoveredState] = useState<string | null>(null)
+  const [focusedState, setFocusedState] = useState<string | null>(null)
+  // Roving-tabindex target. Until the user focuses a cell, the first cell in
+  // TILE_GRID iteration order is the single tab stop (WCAG 2.4.3).
+  const [currentTarget, setCurrentTarget] = useState<string | null>(null)
   const [tooltipPos, setTooltipPos] = useState<{ x: number; y: number }>({ x: 0, y: 0 })
+
+  // Refs to each <g> by abbrev, so arrow-nav can imperatively focus the next cell.
+  const cellRefs = useRef<Map<string, SVGGElement>>(new Map())
+  // True when the most recent currentTarget change came from a keyboard arrow,
+  // so the focus effect knows to call .focus(). Prevents stealing focus on mount.
+  const moveByKeyboard = useRef(false)
+
+  const containerRef = useRef<HTMLDivElement | null>(null)
 
   const stateCountMap = useMemo(() => {
     const map = new Map<string, number>()
@@ -106,7 +131,56 @@ export function StateMap({
     setTooltipPos({ x: e.clientX - rect.left, y: e.clientY - rect.top })
   }
 
+  // Move tooltip to anchor over a given abbrev's <g>, in container-pixel coords.
+  // Used when keyboard focus changes (mouse path uses handleMouseMove).
+  const positionTooltipOverCell = useCallback((abbrev: string) => {
+    const g = cellRefs.current.get(abbrev)
+    const container = containerRef.current
+    if (!g || !container) return
+    const cellRect = g.getBoundingClientRect()
+    const containerRect = container.getBoundingClientRect()
+    setTooltipPos({
+      x: cellRect.left - containerRect.left + cellRect.width / 2,
+      y: cellRect.top - containerRect.top + cellRect.height / 2,
+    })
+  }, [])
+
+  useEffect(() => {
+    if (!moveByKeyboard.current) return
+    moveByKeyboard.current = false
+    if (!currentTarget) return
+    const node = cellRefs.current.get(currentTarget)
+    node?.focus()
+    positionTooltipOverCell(currentTarget)
+  }, [currentTarget, positionTooltipOverCell])
+
+  const handleKeyDown = (e: React.KeyboardEvent<SVGGElement>, abbrev: string) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      onStateClick(abbrev === selectedState ? '' : abbrev)
+      return
+    }
+    const dir: Record<string, [number, number]> = {
+      ArrowLeft: [-1, 0],
+      ArrowRight: [1, 0],
+      ArrowUp: [0, -1],
+      ArrowDown: [0, 1],
+    }
+    const delta = dir[e.key]
+    if (!delta) return
+    const here = TILE_GRID[abbrev]
+    if (!here) return
+    const next = COORD_TO_ABBREV[`${here[0] + delta[0]},${here[1] + delta[1]}`]
+    if (!next) return
+    e.preventDefault()
+    moveByKeyboard.current = true
+    setCurrentTarget(next)
+  }
+
   const hoveredCount = hoveredState ? (stateCountMap.get(hoveredState) ?? 0) : 0
+  // Tooltip surfaces for either mouse hover OR keyboard focus.
+  const tooltipAbbrev = hoveredState ?? focusedState
+  const tooltipCount = tooltipAbbrev ? (stateCountMap.get(tooltipAbbrev) ?? hoveredCount) : 0
 
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
@@ -132,7 +206,7 @@ export function StateMap({
       </div>
 
       {/* SVG Tile Grid Map */}
-      <div className="relative w-full" onMouseMove={handleMouseMove}>
+      <div ref={containerRef} className="relative w-full" onMouseMove={handleMouseMove}>
         <svg
           viewBox={`0 0 ${svgWidth} ${svgHeight}`}
           className="w-full h-auto"
@@ -147,18 +221,42 @@ export function StateMap({
             const textFill = getHeatTextFill(count, maxCount, isDark)
             const isHovered = hoveredState === abbrev
             const isSelected = selectedState === abbrev
+            const isFocused = focusedState === abbrev
+            // Roving tabindex: only the current target is tab-reachable; the
+            // first cell is the default until the user focuses something.
+            const isTabStop = currentTarget ? currentTarget === abbrev : abbrev === FIRST_ABBREV
+
+            // Focus outline beats selection outline when both apply.
+            const strokeColor = isFocused
+              ? '#ea580c'
+              : isSelected
+                ? '#ea580c'
+                : isHovered
+                  ? (isDark ? '#d97706' : '#f59e0b')
+                  : 'transparent'
+            const strokeWidth = isFocused ? 3 : isSelected ? 3 : isHovered ? 2 : 0
 
             return (
               <g
                 key={abbrev}
+                ref={(node) => {
+                  if (node) cellRefs.current.set(abbrev, node)
+                  else cellRefs.current.delete(abbrev)
+                }}
                 onClick={() => onStateClick(abbrev === selectedState ? '' : abbrev)}
                 onMouseEnter={() => setHoveredState(abbrev)}
                 onMouseLeave={() => setHoveredState(null)}
-                style={{ cursor: 'pointer' }}
+                onFocus={() => {
+                  setFocusedState(abbrev)
+                  setCurrentTarget(abbrev)
+                  positionTooltipOverCell(abbrev)
+                }}
+                onBlur={() => setFocusedState(null)}
+                style={{ cursor: 'pointer', outline: 'none' }}
                 role="button"
-                tabIndex={0}
+                tabIndex={isTabStop ? 0 : -1}
                 aria-label={`${US_STATES_MAP[abbrev]}: ${count} ban report${count !== 1 ? 's' : ''}. Click to filter.`}
-                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onStateClick(abbrev === selectedState ? '' : abbrev) } }}
+                onKeyDown={(e) => handleKeyDown(e, abbrev)}
               >
                 <rect
                   x={x}
@@ -167,8 +265,8 @@ export function StateMap({
                   height={CELL}
                   rx={6}
                   fill={fill}
-                  stroke={isSelected ? '#ea580c' : isHovered ? (isDark ? '#d97706' : '#f59e0b') : 'transparent'}
-                  strokeWidth={isSelected ? 3 : isHovered ? 2 : 0}
+                  stroke={strokeColor}
+                  strokeWidth={strokeWidth}
                   style={{
                     transition: 'fill 0.15s ease, stroke 0.15s ease, transform 0.15s ease',
                     transformOrigin: `${x + CELL / 2}px ${y + CELL / 2}px`,
@@ -205,8 +303,8 @@ export function StateMap({
           })}
         </svg>
 
-        {/* Tooltip */}
-        {hoveredState && (
+        {/* Tooltip — surfaces for mouse hover OR keyboard focus */}
+        {tooltipAbbrev && (
           <div
             className="absolute z-10 pointer-events-none px-3 py-2 rounded-lg shadow-lg bg-earth-900 dark:bg-earth-100 text-white dark:text-earth-900 text-xs font-medium whitespace-nowrap"
             style={{
@@ -214,9 +312,9 @@ export function StateMap({
               top: `${tooltipPos.y - 40}px`,
             }}
           >
-            <span className="font-bold">{US_STATES_MAP[hoveredState]}</span>
+            <span className="font-bold">{US_STATES_MAP[tooltipAbbrev]}</span>
             {': '}
-            {hoveredCount} ban{hoveredCount !== 1 ? 's' : ''}
+            {tooltipCount} ban{tooltipCount !== 1 ? 's' : ''}
           </div>
         )}
       </div>
