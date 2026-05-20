@@ -6,7 +6,8 @@
 /* eslint-disable react-refresh/only-export-components */
 import * as Sentry from "@/lib/sentry-lazy"
 import { useState, useEffect, useMemo } from 'react';
-import { Coffee, Lightbulb, RefreshCw, Clock, Star, Shuffle, Target, Zap, TrendingUp } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Coffee, Lightbulb, RefreshCw, Clock, Star, Shuffle, Target, Zap, TrendingUp, Sparkles } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { usePreferences } from '../contexts/PreferencesContext';
 import api from '../api/api';
@@ -15,7 +16,7 @@ import { GentleProgress } from '../components/training';
 import { API_BASE } from '@/api/types'
 import { useTranslation } from '@/i18n'
 import type { EnrolledCourse, RecentlyViewedCourse, RecommendedCourse, LearningPath, LastLesson } from '../types/learning';
-import { getRecentlyViewed, getLastLesson } from '../services/learning-storage';
+import { getRecentlyViewed, getLastLesson, RECENTLY_VIEWED_KEY, LAST_LESSON_KEY } from '../services/learning-storage';
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { useBranding } from '@/contexts/BrandingContext'
 import {
@@ -116,6 +117,56 @@ export default function LearnPage() {
     }).finally(() => setLoading(false));
   }, [isAuthenticated]);
 
+  // Anon -> auth handoff: one-shot replay of localStorage views + last lesson position
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    if (typeof window === 'undefined') return;
+    if (sessionStorage.getItem('lsc_handoff_done')) return;
+
+    let cancelled = false;
+    (async () => {
+      let allSucceeded = true;
+      try {
+        const viewsRaw = localStorage.getItem(RECENTLY_VIEWED_KEY);
+        const views: RecentlyViewedCourse[] = viewsRaw ? JSON.parse(viewsRaw) : [];
+        for (const v of views) {
+          try {
+            await api.post(`${API_BASE}/learning/courses/${v.id}/view`);
+          } catch (err) {
+            allSucceeded = false;
+            Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
+          }
+        }
+
+        const lastRaw = localStorage.getItem(LAST_LESSON_KEY);
+        if (lastRaw) {
+          try {
+            const last: LastLesson = JSON.parse(lastRaw);
+            if (last?.lessonId) {
+              await api.put(`${API_BASE}/learning/lessons/${last.lessonId}/position`, { position: 0 });
+            }
+          } catch (err) {
+            allSucceeded = false;
+            Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
+          }
+        }
+
+        if (!cancelled && allSucceeded) {
+          localStorage.removeItem(RECENTLY_VIEWED_KEY);
+          localStorage.removeItem(LAST_LESSON_KEY);
+        }
+      } catch (err) {
+        Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
+      } finally {
+        // Set guard in both success and failure paths so we don't retry within this tab.
+        if (!cancelled) sessionStorage.setItem('lsc_handoff_done', '1');
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [isAuthenticated]);
+
   // Generate recommendations based on completed courses
   const recommendations = useMemo(() => {
     const completedIds = new Set(enrolledCourses.filter(e => e.enrollment.completed_at).map(e => e.course.id));
@@ -195,6 +246,15 @@ export default function LearnPage() {
    
   }, [enrolledCourses, allCourses]);
 
+  // Unstarted enrolled courses (enrolled but no lessons completed yet, not finished)
+  const unstartedCourses = useMemo(
+    () =>
+      enrolledCourses.filter(
+        e => e.completed_lessons === 0 && !e.enrollment.completed_at,
+      ),
+    [enrolledCourses],
+  );
+
   // Motivational message
   const motivationalMessage = useMemo(() => {
     const completedCourses = enrolledCourses.filter(e => e.enrollment.completed_at).length;
@@ -243,6 +303,51 @@ export default function LearnPage() {
 
             {recentlyViewed.length > 0 && !searchTerm && (
               <RecentlyViewed courses={recentlyViewed} />
+            )}
+
+            {unstartedCourses.length > 0 && !searchTerm && (
+              <section
+                aria-labelledby="unstarted-nudge-heading"
+                className="bg-lsc-rose/10 dark:bg-lsc-rose/20 border border-lsc-rose/30 dark:border-lsc-rose/40 rounded-xl p-5"
+              >
+                <div className="flex items-start gap-3">
+                  <Sparkles aria-hidden="true" className="w-5 h-5 text-lsc-rose flex-shrink-0 mt-0.5" />
+                  <div className="flex-1 min-w-0">
+                    <h2
+                      id="unstarted-nudge-heading"
+                      className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-1"
+                    >
+                      {t('learn.unstartedNudgeHeading', 'Saved for you')}
+                    </h2>
+                    <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 mb-3">
+                      {t(
+                        'learn.unstartedNudgeBody',
+                        'You enrolled in these but have not started yet. No pressure to finish, just here when you are ready.',
+                      )}
+                    </p>
+                    <ul className="space-y-2 mb-4">
+                      {unstartedCourses.slice(0, 3).map(e => (
+                        <li key={e.course.id} className="text-sm text-lsc-dark dark:text-lsc-cream">
+                          <Link
+                            to={`/learn/course/${e.course.id}`}
+                            className="font-medium hover:underline focus:outline-none focus:ring-2 focus:ring-lsc-rose rounded"
+                          >
+                            {e.course.title}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                    {unstartedCourses[0] && (
+                      <Link
+                        to={`/learn/course/${unstartedCourses[0].course.id}`}
+                        className="inline-flex items-center gap-1 px-4 py-2 bg-lsc-rose text-white rounded-xl font-medium text-sm hover:bg-lsc-rose/90 focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 transition-colors"
+                      >
+                        {t('learn.pickUpWhereYouStarted', 'Pick up where you started')}
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              </section>
             )}
 
             {inProgress.length > 0 && (

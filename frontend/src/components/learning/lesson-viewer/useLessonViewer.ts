@@ -60,6 +60,8 @@ export function useLessonViewer() {
   const prevLesson = currentIndex > 0 ? allLessons[currentIndex - 1] ?? null : null
   const nextLesson =
     currentIndex < allLessons.length - 1 ? allLessons[currentIndex + 1] ?? null : null
+  const isFinalLesson =
+    allLessons.length > 0 && currentIndex === allLessons.length - 1
 
   const goToLesson = useCallback(
     (target: CourseLesson | null) => {
@@ -255,6 +257,7 @@ export function useLessonViewer() {
     isAuthenticated,
     user,
     lesson,
+    courseStructure,
     loading,
     error,
     notFound,
@@ -270,6 +273,7 @@ export function useLessonViewer() {
     currentIndex,
     prevLesson,
     nextLesson,
+    isFinalLesson,
     goToLesson,
     handleComplete,
     handleToggleBookmark,
