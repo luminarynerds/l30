@@ -7,7 +7,7 @@ import * as Sentry from "@/lib/sentry-lazy"
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { useSearchParams } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, keepPreviousData } from '@tanstack/react-query'
 import { type CatalogSortBy, type CatalogSortDirection } from '@/api/api'
 import { unifiedSearch, type ContentFormat, type ContentSource } from '@/api/domains/catalog/unified-search-api'
 import { type SearchSuggestion } from '@/api/pg-search-api'
@@ -358,6 +358,11 @@ export function useCatalogSearch() {
     enabled: true,
     retry: 3,
     retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 10000),
+    // Keep the previous result visible while a new query is in flight so
+    // filter/keystroke changes don't blank the grid into skeletons. The
+    // existing `isLoading` gate in CatalogResultsList still triggers the
+    // skeleton on the very first fetch (when no prior data exists).
+    placeholderData: keepPreviousData,
   })
 
   const { curatedShelves, readingLists } = useCatalogLandingData()
