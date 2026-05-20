@@ -10,6 +10,7 @@ import { LearningPathDetail } from "../components/learning-paths/LearningPathDet
 import LearningPathRoadmap, { type PathStep } from "../components/learning-paths/LearningPathRoadmap";
 import CohortPanel from "../components/learning-paths/CohortPanel";
 import { useAuth } from "../contexts/AuthContext";
+import { useOrganizationFeatures } from "../contexts/OrganizationFeaturesContext";
 import { getLearningPath, enrollInLearningPath, getWaitlistStatus, joinWaitlist, type LearningPathDetail as LearningPathDetailType } from "../api/learning-paths-api";
 import { friendlyErrorMessage } from '@/utils/friendlyError'
 import { Button } from '@/components/ui/Button'
@@ -19,6 +20,8 @@ export default function LearningPathDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
+  const { isFeatureEnabled } = useOrganizationFeatures();
+  const cohortEnabled = isFeatureEnabled('cohort_enabled');
   const [path, setPath] = useState<LearningPathDetailType | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -174,7 +177,9 @@ export default function LearningPathDetailPage() {
         </div>
       )}
 
-      <CohortPanel pathId={Number(id)} isAuthenticated={isAuthenticated} />
+      {cohortEnabled && (
+        <CohortPanel pathId={Number(id)} isAuthenticated={isAuthenticated} />
+      )}
     </div>
   );
 }
