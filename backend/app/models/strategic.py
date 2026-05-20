@@ -320,6 +320,15 @@ class StrategicKPI(Base):
     data_source = Column(String(200))
     responsible_person_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
+    # Impact-layer linkage (Phase 1). When the KPI tracks a
+    # community-level outcome managed in the impact_measurement layer,
+    # link it here. Nullable: most KPIs are still output/program-level.
+    outcome_indicator_id = Column(
+        Integer,
+        ForeignKey("outcome_indicators.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+
     # Status
     is_active = Column(Boolean, default=True)
     last_updated = Column(DateTime(timezone=True))
@@ -331,6 +340,9 @@ class StrategicKPI(Base):
     # Relationships
     plan = relationship("StrategicPlan", back_populates="kpis")
     responsible_person = relationship("User", foreign_keys=[responsible_person_id])
+    outcome_indicator = relationship(
+        "OutcomeIndicator", foreign_keys=[outcome_indicator_id]
+    )
     values = relationship("KPIValue", back_populates="kpi", cascade="all, delete-orphan")
     alerts = relationship("KPIAlert", back_populates="kpi", cascade="all, delete-orphan")
 
