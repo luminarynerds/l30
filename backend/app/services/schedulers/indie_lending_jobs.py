@@ -244,10 +244,11 @@ async def send_indie_author_release_digests() -> None:
                 logger.info("Indie release digest: no follows, nothing to do")
                 return
 
-            # Bucket follows per user
-            follows_by_user: dict[int, list[tuple[IndieAuthor, User]]] = defaultdict(list)
-            for _follow, author, user in follow_rows:
-                follows_by_user[user.id].append((author, user))
+            # Bucket follows per user; keep the IndieAuthorFollow row so we can
+            # consult/update seeded_at.
+            follows_by_user: dict[int, list[tuple[IndieAuthorFollow, IndieAuthor, User]]] = defaultdict(list)
+            for follow, author, user in follow_rows:
+                follows_by_user[user.id].append((follow, author, user))
 
             # Fetch the indie catalog from MetisLib once (small catalog, ≤ a few hundred)
             try:
@@ -282,13 +283,13 @@ async def send_indie_author_release_digests() -> None:
                 try:
                     if not author_user_pairs:
                         continue
-                    user = author_user_pairs[0][1]
+                    user = author_user_pairs[0][2]
                     if not user.email:
                         continue
 
                     new_books: list[tuple[IndieAuthor, dict]] = []
 
-                    for author, _ in author_user_pairs:
+                    for follow, author, _ in author_user_pairs:
                         candidate_books = books_by_author.get(author.id, [])
                         candidate_ids = [
                             b.get("id") for b in candidate_books if isinstance(b.get("id"), int)
@@ -296,19 +297,11 @@ async def send_indie_author_release_digests() -> None:
                         if not candidate_ids:
                             continue
 
-                        # Has this user ever been notified about this author?
-                        seen_any_stmt = select(IndieAuthorReleaseNotification.id).where(
-                            and_(
-                                IndieAuthorReleaseNotification.user_id == user_id,
-                                IndieAuthorReleaseNotification.indie_author_id == author.id,
-                            )
-                        ).limit(1)
-                        seeded = (await db.execute(seen_any_stmt)).scalar_one_or_none() is not None
-
-                        if not seeded:
-                            # First time seeing this author for this user: seed all current
-                            # books as already-notified. Patron will only be alerted to
-                            # genuinely NEW books going forward.
+                        # First time we process this follow: seed all current books
+                        # as already-notified, send nothing, stamp seeded_at. Patron
+                        # will only be alerted to books published AFTER this point.
+                        if follow.seeded_at is None:
+                            now = datetime.now(timezone.utc)
                             for book in candidate_books:
                                 bid = book.get("id")
                                 if isinstance(bid, int):
@@ -319,6 +312,7 @@ async def send_indie_author_release_digests() -> None:
                                             metislib_ebook_id=bid,
                                         )
                                     )
+                            follow.seeded_at = now
                             authors_seeded += 1
                             continue
 
