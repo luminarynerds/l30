@@ -16,7 +16,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision: str = "lp_cohort_001"
-down_revision: Union[str, None] = "bc_waitlist_001"
+down_revision: Union[str, None] = "course1_quiz_threshold_null_001"
 branch_labels = None
 depends_on = None
 
