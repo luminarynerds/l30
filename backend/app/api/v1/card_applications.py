@@ -14,7 +14,7 @@ import string
 from datetime import datetime, timedelta, timezone
 from typing import Literal, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from fastapi.responses import JSONResponse
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -30,6 +30,8 @@ from ...core.email import (
     send_card_application_received,
 )
 from ...core.logging import get_logger
+from ...core.rate_limit import limiter
+from ...core.turnstile import verify_turnstile
 from ...models.card_application import CardApplicationStatus, LibraryCardApplication
 from ...models.user import User
 from ...schemas.card_application import (
@@ -114,7 +116,9 @@ def _build_application_response(
         403: {"model": CardApplicationCoppaResponse, "description": "COPPA: parental consent required"},
     },
 )
+@limiter.limit("5/minute")
 async def submit_application(  # noqa: role-check -- public library card application
+    request: Request,
     data: CardApplicationCreate,
     db: AsyncSession = Depends(get_db),
     current_user: Optional[User] = Depends(get_optional_user),
@@ -131,19 +135,38 @@ async def submit_application(  # noqa: role-check -- public library card applica
     library branch with a parent or guardian present.
     """
     # ------------------------------------------------------------------
+    # Cloudflare Turnstile bot verification -- gate BEFORE any DB work.
+    # Fails open in dev when CF_TURNSTILE_SECRET is unset (see
+    # core.turnstile); rejects bogus tokens once the secret is set.
+    # ------------------------------------------------------------------
+    if not await verify_turnstile(
+        data.turnstile_token,
+        request.client.host if request.client else None,
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Captcha verification failed. Please retry.",
+        )
+
+    # ------------------------------------------------------------------
     # COPPA age gate -- must run BEFORE any PII is persisted
     # ------------------------------------------------------------------
     if data.date_of_birth is not None and is_under_coppa_age(data.date_of_birth):
         applicant_age = calculate_age(data.date_of_birth)
+        coppa_message = (
+            "Applicants under 13 cannot register for a library card "
+            "online. Please visit your local library branch with a "
+            "parent or guardian to complete the application in person."
+        )
         return JSONResponse(
             status_code=status.HTTP_403_FORBIDDEN,
             content=CardApplicationCoppaResponse(
                 consent_required=True,
-                message=(
-                    "Applicants under 13 cannot register for a library card "
-                    "online. Please visit your local library branch with a "
-                    "parent or guardian to complete the application in person."
-                ),
+                # ``detail`` mirrors ``message`` so the frontend's standard
+                # ``error.detail`` fallback (card-applications-api.ts) renders
+                # the helpful guidance instead of "Failed to submit application".
+                detail=coppa_message,
+                message=coppa_message,
                 applicant_age=applicant_age,
                 minimum_online_age=COPPA_AGE_THRESHOLD,
             ).model_dump(),

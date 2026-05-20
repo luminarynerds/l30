@@ -8,6 +8,7 @@ import { CreditCard, CheckCircle, AlertCircle, Clock, User, Mail, MapPin, IdCard
 import { submitCardApplication, CardApplication, CardApplicationCreate } from '@/api/card-applications-api'
 import { useTranslation} from '@/i18n'
 import { RequiredMark } from '@/components/ui/RequiredMark'
+import { TurnstileWidget } from '@/components/TurnstileWidget'
 
 const US_STATES = [
   { value: 'AL', label: 'Alabama' }, { value: 'AK', label: 'Alaska' }, { value: 'AZ', label: 'Arizona' },
@@ -63,6 +64,7 @@ export default function CardApplicationPage(): React.ReactElement {
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle')
   const [errorMessage, setErrorMessage] = useState('')
   const [submittedApplication, setSubmittedApplication] = useState<CardApplication | null>(null)
+  const [turnstileToken, setTurnstileToken] = useState('')
 
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
@@ -93,6 +95,7 @@ export default function CardApplicationPage(): React.ReactElement {
       if (formData.address_line2) data.address_line2 = formData.address_line2
       if (formData.id_type) data.id_type = formData.id_type
       if (formData.id_number_last4) data.id_number_last4 = formData.id_number_last4
+      if (turnstileToken) data.turnstile_token = turnstileToken
 
       const application = await submitCardApplication(data)
       setSubmittedApplication(application)
@@ -463,10 +466,12 @@ export default function CardApplicationPage(): React.ReactElement {
                   </div>
                 )}
 
+                <TurnstileWidget onVerify={setTurnstileToken} />
+
                 {/* Submit Button */}
                 <button
                   type="submit"
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || !turnstileToken}
                   className="w-full inline-flex items-center justify-center gap-2 px-6 py-4 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-rose/50 text-white font-medium rounded-xl transition-colors"
                 >
                   {isSubmitting ? (
