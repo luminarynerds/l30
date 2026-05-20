@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useState, useCallback } from "react"
+import { useState, useCallback, type RefObject } from "react"
 import { staffCheckinItem } from "@/api/api"
 import { reportCheckinCondition, type NextHoldInfo } from "@/api/staff-api/circulation"
 import toast from "react-hot-toast"
@@ -32,7 +32,10 @@ interface UseCheckinReturn {
   dismissConditionPanel: () => void
 }
 
-export function useCheckin(token: string | null): UseCheckinReturn {
+export function useCheckin(
+  token: string | null,
+  options?: { inputRef?: RefObject<HTMLInputElement> },
+): UseCheckinReturn {
   const { t } = useTranslation()
   const [checkinBarcode, setCheckinBarcode] = useState("")
   const [isCheckingIn, setIsCheckingIn] = useState(false)
@@ -64,7 +67,15 @@ export function useCheckin(token: string | null): UseCheckinReturn {
       setTimeout(() => setCheckinSuccess(false), 3000)
       setCheckinBarcode("")
       if (onComplete) onComplete()
-    } catch (err: unknown) { toast.error(err instanceof Error ? err.message : t("staffCirculation.checkinFailed")) } finally { setIsCheckingIn(false) }
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : t("staffCirculation.checkinFailed"))
+    } finally {
+      setIsCheckingIn(false)
+      // Refocus the barcode input so the next scan registers without a click.
+      // BatchCheckinSection already does this; QuickCheckinSection didn't.
+      setCheckinBarcode("")
+      setTimeout(() => options?.inputRef?.current?.focus(), 50)
+    }
   }
 
   const submitConditionReport = useCallback(async (conditionType: ConditionType, notes: string) => {
