@@ -10,6 +10,7 @@ export interface BanReport {
   ban_type: 'challenged' | 'restricted' | 'banned' | 'pending'
   reason_category: string
   source?: string
+  source_url?: string
   district?: string
   date_reported?: string
   has_in_catalog?: boolean
