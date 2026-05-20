@@ -92,7 +92,6 @@ async def _execute_catalog_search(
     year_min: int | None = None,
     year_max: int | None = None,
     location: str | None = None,
-    publisher: str | None = None,
     min_lexile: int | None = None,
     max_lexile: int | None = None,
     cataloging_status: CatalogingStatus | None = None,
@@ -129,7 +128,6 @@ async def _execute_catalog_search(
     author = _sanitize(author)
     subject = _sanitize(subject)
     location = _sanitize(location)
-    publisher = _sanitize(publisher)
 
     # Normalize language: drop empties + sanitize, cap list size to avoid
     # unbounded IN clauses.
@@ -172,7 +170,6 @@ async def _execute_catalog_search(
         year_min=year_min,
         year_max=year_max,
         location=location,
-        publisher=publisher,
         min_lexile=min_lexile,
         max_lexile=max_lexile,
         cataloging_status=cataloging_status.value if cataloging_status else None,
@@ -391,15 +388,6 @@ async def _execute_catalog_search(
         pattern = f"%{_escape_ilike(location)}%"
         query = query.where(CatalogItem.location.ilike(pattern))
         count_query = count_query.where(CatalogItem.location.ilike(pattern))
-
-    if publisher:
-        # Mirrors /catalog/search advanced_search publisher field — partial
-        # match by design (patrons type "knopf" expecting "Alfred A. Knopf").
-        # Added so unified_search_service._search_local_catalog stops 500ing
-        # on a TypeError when it forwards the publisher kwarg.
-        pattern = f"%{_escape_ilike(publisher)}%"
-        query = query.where(CatalogItem.publisher.ilike(pattern))
-        count_query = count_query.where(CatalogItem.publisher.ilike(pattern))
 
     # Large print filter
     if is_large_print is not None:
