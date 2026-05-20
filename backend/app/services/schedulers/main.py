@@ -106,7 +106,11 @@ from .ban_tracker_jobs import (
 from .release_ingestion_jobs import process_release_ingestion
 from .embedding_jobs import backfill_catalog_embeddings
 from .community_metrics_jobs import generate_community_metrics_snapshots
-from .indie_lending_jobs import expire_overdue_indie_borrows, send_indie_due_soon_notifications
+from .indie_lending_jobs import (
+    expire_overdue_indie_borrows,
+    send_indie_due_soon_notifications,
+    send_indie_author_release_digests,
+)
 from .edi_jobs import poll_edi_inbound_messages, process_edi_retries
 from .saved_search_jobs import run_saved_search_notifier
 from ..update_checker import run_scheduled_check
@@ -750,6 +754,16 @@ def init_scheduler() -> None:
             "indie_due_soon_notifications",
             ScheduleType.INDIE_LENDING,
             "Indie Ebook Due Soon Notifications",
+            misfire_grace_time=3600,
+        )
+
+        # Weekly indie author release digest -- Mondays at 9:00 AM
+        _add_job_to_unified(
+            send_indie_author_release_digests,
+            CronTrigger(day_of_week=0, hour=9, minute=0),
+            "indie_author_release_digest",
+            ScheduleType.INDIE_LENDING,
+            "Indie Author Release Digest",
             misfire_grace_time=3600,
         )
 
