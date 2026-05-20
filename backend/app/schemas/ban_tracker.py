@@ -3,10 +3,9 @@
 """Pydantic schemas for the Book Ban Tracker & Advocacy Hub feature."""
 
 from datetime import date, datetime
-
 from typing import Literal, Optional
 
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, Field, HttpUrl, field_validator, model_validator
 
 from app.schemas._base import StrictInputSchema
 
@@ -332,3 +331,31 @@ class BanTrackerSubscriptionResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+# ============================================================================
+# Public Patron Submission
+# ============================================================================
+
+class PublicBanReportSubmission(StrictInputSchema):
+    """Unauthenticated patron-submitted ban report. Turnstile-gated.
+
+    The submitted ``ban_type`` is preserved in notes but the row is always
+    stored with ``ban_type='pending'`` until staff verify it in the
+    compliance dashboard.
+    """
+    title: str = Field(..., min_length=1, max_length=300)
+    author: str = Field(..., min_length=1, max_length=200)
+    state: str = Field(..., min_length=2, max_length=2)
+    district: str | None = Field(default=None, max_length=200)
+    institution: str | None = Field(default=None, max_length=200)
+    ban_type: Literal["challenged", "restricted", "banned"]
+    reason_category: str | None = Field(default=None, max_length=100)
+    source_url: HttpUrl | None = None
+    notes: str | None = Field(default=None, max_length=2000)
+    turnstile_token: str = Field(..., min_length=1)
+
+    @field_validator("state")
+    @classmethod
+    def validate_state(cls, v: str) -> str:
+        return v.upper()
