@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
@@ -179,11 +179,14 @@ export default function DiscoverPage(): React.ReactElement {
     staleTime: 5 * 60 * 1000,
   })
 
-  // Browseable grid
+  // Browseable grid. Over-fetched (per_page=20) because we filter out
+  // carousel + staff-pick IDs client-side and still want a full-looking grid
+  // of ~12 cards. Backend has no exclude_ids param yet; this keeps the change
+  // self-contained to a single component.
   const { data: browse, isLoading: browseLoading } = useQuery({
     queryKey: ['discover-browse', activeFilter],
     queryFn: () => {
-      const params = new URLSearchParams({ per_page: '12' })
+      const params = new URLSearchParams({ per_page: '20' })
       if (activeFilter) params.append('item_type', activeFilter)
       return fetchApi(`/catalog?${params}`)
     },
@@ -205,8 +208,23 @@ export default function DiscoverPage(): React.ReactElement {
     staleTime: 10 * 60 * 1000,
   })
 
-  const featuredItems: CatalogItem[] = featured?.items || []
-  const browseItems: CatalogItem[] = browse?.items || []
+  // Cross-rail dedup: staff picks have editorial priority; New Arrivals
+  // carousel removes any ID also surfaced in the staff-pick rail. Browse grid
+  // then removes anything in either rail. Editions (book + audiobook of the
+  // same title) keep both IDs — dedup is by catalog id only, not by title.
+  const { featuredItems, browseItems } = useMemo(() => {
+    const rawFeatured: CatalogItem[] = featured?.items || []
+    const rawBrowse: CatalogItem[] = browse?.items || []
+    const staffPickIds = new Set<number>(
+      (staffPicksDetail?.items || []).map((p) => p.catalog_item.id),
+    )
+    const dedupedFeatured = rawFeatured.filter((it) => !staffPickIds.has(it.id))
+    const featuredIds = new Set<number>(dedupedFeatured.map((it) => it.id))
+    const dedupedBrowse = rawBrowse
+      .filter((it) => !featuredIds.has(it.id) && !staffPickIds.has(it.id))
+      .slice(0, 12)
+    return { featuredItems: dedupedFeatured, browseItems: dedupedBrowse }
+  }, [featured, browse, staffPicksDetail])
 
   const canPrev = slideIndex > 0
   const canNext = slideIndex < Math.max(0, featuredItems.length - 2)
