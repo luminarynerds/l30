@@ -10,4 +10,7 @@
   <sitemap>
     <loc>https://l30.org/api/v1/blog/sitemap.xml</loc>
   </sitemap>
+  <sitemap>
+    <loc>https://l30.org/api/v1/events/sitemap-events.xml</loc>
+  </sitemap>
 </sitemapindex>
