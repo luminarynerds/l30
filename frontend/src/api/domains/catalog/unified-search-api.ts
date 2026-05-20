@@ -290,17 +290,6 @@ export async function unifiedSearch(
   if (params.sort_by) urlParams.set('sort_by', params.sort_by)
   if (params.sort_direction) urlParams.set('sort_direction', params.sort_direction)
 
-  // Multi-select facet filters. Repeated keys -> FastAPI list[str].
-  if (params.subject_facets && params.subject_facets.length > 0) {
-    for (const v of params.subject_facets) urlParams.append('subject_facets', v)
-  }
-  if (params.author_facets && params.author_facets.length > 0) {
-    for (const v of params.author_facets) urlParams.append('author_facets', v)
-  }
-  if (params.series_facets && params.series_facets.length > 0) {
-    for (const v of params.series_facets) urlParams.append('series_facets', v)
-  }
-
   try {
     // /search/unified now honors year/lexile/language. A successful call is
     // authoritative, including a zero-result response (drop-source can
