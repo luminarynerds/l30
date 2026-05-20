@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Hold placement, cancellation, listing, aging report, and renewal endpoints."""
 
+import logging
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -32,18 +33,20 @@ from ....schemas.circulation import (
     HoldResponse,
 )
 from ....schemas.common import PaginatedResponse, PaginationInfo
-from ....services.checkout_service import renew_checkout
+from ....services.checkout_service import renew_checkout, send_pending_hold_notification
 from ....services.collection_alert_service import check_hold_alerts
 from ....services.hold_service import (
-    check_and_expire_hold,
-    process_expired_holds,
-    promote_next_hold,
+    check_and_expire_hold_collecting_notifications,
+    process_expired_holds_collecting_notifications,
+    promote_next_hold_collecting_notification,
 )
 from ....services.smart_hold_shelf_service import auto_assign_slot_and_qr
 from ..auth import get_current_user
 from ..dependencies import is_staff_or_admin, require_staff
 from ..lifecycle import create_lifecycle_event
 from .helpers import check_hold_limit, get_user_hold_expiry, validate_pickup_location
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
@@ -73,14 +76,28 @@ async def get_active_holds(
     )
     rows = result.all()
 
-    # Check for and process any expired holds inline
+    # Check for and process any expired holds inline. Each expiration may
+    # promote the next pending hold to ready -- collect the resulting
+    # PendingHoldNotifications and flush them after commit (mirrors
+    # return_checkout pattern; never email before the DB write persists).
     modified = False
+    pending_notifications = []
     for hold, item in rows:
-        if await check_and_expire_hold(hold, db):
+        expired, notification = await check_and_expire_hold_collecting_notifications(hold, db)
+        if expired:
             modified = True
+            if notification is not None:
+                pending_notifications.append(notification)
 
     if modified:
         await db.commit()
+        for notification in pending_notifications:
+            try:
+                await send_pending_hold_notification(notification)
+            except Exception:
+                logger.exception(
+                    "Failed to send hold-ready notification from active-holds listing"
+                )
         # Re-fetch after processing expired holds
         result = await db.execute(
             select(Hold, CatalogItem)
@@ -170,8 +187,11 @@ async def place_hold(
             ),
         )
 
-    # Process any expired holds on this item first
-    await process_expired_holds(db, item_id=item.id)
+    # Process any expired holds on this item first. Any newly promoted hold
+    # gets a deferred PendingHoldNotification we must send after commit.
+    _expired_count, expired_promotion_notifications = await process_expired_holds_collecting_notifications(
+        db, item_id=item.id
+    )
 
     existing = await db.execute(
         select(Hold).where(
@@ -235,6 +255,17 @@ async def place_hold(
     await db.commit()
     await db.refresh(hold)
 
+    # Send any deferred hold-ready notifications produced by the expired-hold
+    # sweep above (a stale ready hold may have expired and promoted the next
+    # patron silently before this fix).
+    for notification in expired_promotion_notifications:
+        try:
+            await send_pending_hold_notification(notification)
+        except Exception:
+            logger.exception(
+                "Failed to send hold-ready notification triggered by place_hold sweep"
+            )
+
     # Check for collection alerts after hold is created
     await check_hold_alerts(db, hold.item_id)
 
@@ -284,14 +315,27 @@ async def get_user_holds(
     )
     rows = result.all()
 
-    # Check for and process any expired holds inline
+    # Check for and process any expired holds inline. Each expiration may
+    # silently promote the next patron -- capture PendingHoldNotifications
+    # and flush them after commit (same pattern as get_active_holds above).
     modified = False
+    pending_notifications = []
     for hold, item in rows:
-        if await check_and_expire_hold(hold, db):
+        expired, notification = await check_and_expire_hold_collecting_notifications(hold, db)
+        if expired:
             modified = True
+            if notification is not None:
+                pending_notifications.append(notification)
 
     if modified:
         await db.commit()
+        for notification in pending_notifications:
+            try:
+                await send_pending_hold_notification(notification)
+            except Exception:
+                logger.exception(
+                    "Failed to send hold-ready notification from get_user_holds"
+                )
         # Re-fetch after processing expired holds
         result = await db.execute(
             select(Hold, CatalogItem)
@@ -398,9 +442,12 @@ async def cancel_hold(
     hold.cancelled_by = cancelled_by
     hold.cancellation_reason = reason
 
-    # If the cancelled hold was ready, promote the next hold in queue
+    # If the cancelled hold was ready, promote the next hold in queue.
+    # Capture the PendingHoldNotification so the newly-readied patron actually
+    # learns their hold is ready (previously this promotion was silent).
+    cancellation_notification = None
     if was_ready:
-        await promote_next_hold(item_id, db)
+        _promoted, cancellation_notification = await promote_next_hold_collecting_notification(item_id, db)
 
     # Reposition remaining holds in the queue
     remaining_holds_result = await db.execute(
@@ -417,6 +464,15 @@ async def cancel_hold(
         h.position = idx
 
     await db.commit()
+
+    # Send hold-ready notification AFTER commit (mirrors return_checkout).
+    if cancellation_notification is not None:
+        try:
+            await send_pending_hold_notification(cancellation_notification)
+        except Exception:
+            logger.exception(
+                "Failed to send hold-ready notification from cancel_hold promotion"
+            )
 
     # Invalidate catalog cache since item status may have changed
     await invalidate_catalog_cache()
