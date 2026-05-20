@@ -971,7 +971,21 @@ async def get_notification_dlq_status(
     recent_result = await db.execute(recent_stmt)
     recent_count = recent_result.scalar_one_or_none() or 0
 
+    # Daily-cap suppressions specifically (subset of the email DLQ).
+    # Surfaced as its own field so admins can distinguish cost-protection
+    # suppressions from genuine provider/network failures.
+    cap_pending_stmt = (
+        select(func.count(FailedNotificationRecord.id))
+        .where(
+            FailedNotificationRecord.error_type == "daily_cap_exceeded",
+            FailedNotificationRecord.status == NotificationFailureStatus.PENDING,
+        )
+    )
+    cap_pending_result = await db.execute(cap_pending_stmt)
+    cap_exceeded_pending = cap_pending_result.scalar_one_or_none() or 0
+
     return {
         "counts_by_channel_status": counts,
         "failures_last_24h": recent_count,
+        "cap_exceeded_pending": cap_exceeded_pending,
     }
