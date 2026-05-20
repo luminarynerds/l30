@@ -10,6 +10,7 @@ import {
   Loader2, Sparkles, Headphones, Monitor, Disc3, Gamepad2,
 } from 'lucide-react'
 import { Cover } from '@/components/Cover'
+import ShelfChipRow from '@/components/discover/ShelfChipRow'
 import { type CatalogItem } from '@/api/catalog-api'
 import { getPublicStaffPicksLists, getPublicStaffPicksList } from '@/api/staff-picks-api'
 import { fetchApi } from '@/api/fetchApi'
