@@ -13,6 +13,7 @@ vi.mock('@/features/accessibility/hooks/useAccessibility', () => ({
 }))
 
 import EventQuickChips from '../EventQuickChips'
+import { useEventsFilterUrlSync } from '@/pages/events/hooks/useEventsFilterUrlSync'
 import { I18nProvider } from '@/i18n/I18nContext'
 import { BrandingProvider } from '@/contexts/BrandingContext'
 import type { EventFilters as Filters } from '@/api/api'
@@ -21,6 +22,27 @@ function LocationProbe({ onLoc }: { onLoc: (search: string) => void }) {
   const loc = useLocation()
   onLoc(loc.search)
   return null
+}
+
+// Mirror the real EventsPageContent wiring: shared URL-sync hook owns
+// hydration of category/tag/search/audiences/past; EventQuickChips owns
+// the write-side of when/drop_in/audiences.
+function HarnessInner({
+  initial,
+  onLoc,
+}: {
+  initial: Filters
+  onLoc?: (search: string) => void
+}) {
+  const [filters, setFilters] = useState<Filters>(initial)
+  const [showPastEvents, setShowPastEvents] = useState(false)
+  useEventsFilterUrlSync({ filters, setFilters, showPastEvents, setShowPastEvents })
+  return (
+    <>
+      <EventQuickChips filters={filters} setFilters={setFilters} />
+      {onLoc && <LocationProbe onLoc={onLoc} />}
+    </>
+  )
 }
 
 function Harness({
@@ -32,13 +54,11 @@ function Harness({
   onLoc?: (search: string) => void
   initialEntries?: string[]
 }) {
-  const [filters, setFilters] = useState<Filters>(initial)
   return (
     <MemoryRouter initialEntries={initialEntries}>
       <BrandingProvider>
         <I18nProvider>
-          <EventQuickChips filters={filters} setFilters={setFilters} />
-          {onLoc && <LocationProbe onLoc={onLoc} />}
+          <HarnessInner initial={initial} onLoc={onLoc} />
         </I18nProvider>
       </BrandingProvider>
     </MemoryRouter>

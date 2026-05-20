@@ -16,11 +16,11 @@
  * src/__tests__/pages/EventsPage.test.tsx.
  */
 
-import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest'
+import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest'
 import type { ReactNode } from 'react'
 import { render, screen, act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, useLocation } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 // ---- Mocks (must be at module level, before component imports) ------------
@@ -59,12 +59,19 @@ vi.mock('@/hooks/useEventPersonalization', () => ({
   useEventPersonalization: () => ({
     registrations: [],
     bookmarks: [],
+    bookmarksCount: 0,
     preferences: { categories: [], audiences: [] },
+    userEmail: null,
     isRegistered: () => false,
+    isBookmarked: () => false,
+    matchesPreferences: () => false,
     addRegistration: vi.fn(),
     removeRegistration: vi.fn(),
     toggleBookmark: vi.fn(),
+    removeBookmark: vi.fn(),
     setPreferences: vi.fn(),
+    toggleCategory: vi.fn(),
+    toggleAudience: vi.fn(),
   }),
 }))
 
@@ -85,13 +92,28 @@ import { BrandingProvider } from '@/contexts/BrandingContext'
 
 // ---- Helpers --------------------------------------------------------------
 
-function buildWrapper(queryClient: QueryClient) {
+// Captures the current MemoryRouter location.search across renders so
+// URL write-back tests can assert on it after a filter change.
+let lastLocationSearch = ''
+function LocationProbe() {
+  const loc = useLocation()
+  lastLocationSearch = loc.search
+  return null
+}
+
+function buildWrapper(queryClient: QueryClient, initialEntries: string[] = ['/events']) {
   return function Wrapper({ children }: { children: ReactNode }) {
     return (
-      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <MemoryRouter
+        initialEntries={initialEntries}
+        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+      >
         <QueryClientProvider client={queryClient}>
           <BrandingProvider>
-            <I18nProvider>{children}</I18nProvider>
+            <I18nProvider>
+              {children}
+              <LocationProbe />
+            </I18nProvider>
           </BrandingProvider>
         </QueryClientProvider>
       </MemoryRouter>
@@ -99,15 +121,44 @@ function buildWrapper(queryClient: QueryClient) {
   }
 }
 
-function renderPage() {
+function renderPage(initialEntries?: string[]) {
+  lastLocationSearch = initialEntries?.[0]?.includes('?')
+    ? `?${initialEntries[0].split('?')[1]}`
+    : ''
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: 0, gcTime: 0 } },
   })
-  return render(<EventsPageContent />, { wrapper: buildWrapper(queryClient) })
+  return render(<EventsPageContent />, { wrapper: buildWrapper(queryClient, initialEntries) })
 }
 
 function emptyEventsPayload() {
   return { data: [], total: 0, page: 1, per_page: 20 }
+}
+
+function singleEventPayload() {
+  return {
+    data: [
+      {
+        id: 42,
+        title: 'Storytime',
+        description: 'Stories for kids',
+        start_time: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+        end_time: new Date(Date.now() + 25 * 60 * 60 * 1000).toISOString(),
+        location: 'Children Room',
+        category: 'storytime',
+        audience: 'children',
+        registration_required: false,
+        spots_remaining: null,
+        max_attendees: null,
+        is_featured: false,
+        tags: [],
+        created_at: new Date().toISOString(),
+      },
+    ],
+    total: 1,
+    page: 1,
+    per_page: 20,
+  }
 }
 
 // ---- Tests ----------------------------------------------------------------
@@ -183,5 +234,188 @@ describe('EventsPageContent — a11y + i18n fixes', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+})
+
+// ---- PR #5 — landing reorder, mobile filter collapse, URL persistence ------
+
+describe('EventsPageContent — landing reorder', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    getEventsMock.mockResolvedValue(singleEventPayload())
+    getEventTagsMock.mockResolvedValue([])
+  })
+
+  it('renders chips-nav AFTER HappeningNow and BEFORE the filters heading', async () => {
+    renderPage()
+
+    // HappeningNowSection only renders when at least one event matches
+    // today/this-week. With a single event ~24h out, "this week" matches.
+    const happening = await screen.findByRole('region', { name: /upcoming events/i })
+    const chipsNav = await screen.findByRole('navigation', { name: /event quick filters/i })
+    const filtersHeading = await screen.findByRole('heading', { name: /filters/i })
+
+    // Node.DOCUMENT_POSITION_FOLLOWING === 4 means "argument is after this node".
+    // eslint-disable-next-line no-bitwise
+    expect(happening.compareDocumentPosition(chipsNav) & 4).toBe(4)
+    // eslint-disable-next-line no-bitwise
+    expect(chipsNav.compareDocumentPosition(filtersHeading) & 4).toBe(4)
+  })
+})
+
+describe('EventsPageContent — mobile filter collapse', () => {
+  const realMatchMedia = window.matchMedia
+  beforeEach(() => {
+    vi.clearAllMocks()
+    getEventsMock.mockResolvedValue(emptyEventsPayload())
+    getEventTagsMock.mockResolvedValue([])
+  })
+  afterEach(() => {
+    window.matchMedia = realMatchMedia
+  })
+
+  function mockMatchMedia(isMobile: boolean) {
+    window.matchMedia = vi.fn().mockImplementation((q: string) => ({
+      matches: q.includes('max-width: 767px') ? isMobile : !isMobile,
+      media: q,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+      onchange: null,
+    })) as unknown as typeof window.matchMedia
+  }
+
+  it('collapses the filter body on mobile when no URL filter is active', async () => {
+    mockMatchMedia(true)
+    renderPage(['/events'])
+    const toggle = await screen.findByRole('button', { name: /filters/i })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('keeps the filter body expanded on mobile when a filter is active in the URL', async () => {
+    mockMatchMedia(true)
+    renderPage(['/events?category=storytime'])
+    const toggle = await screen.findByRole('button', { name: /filters/i })
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it('keeps the filter body expanded on desktop even with no active filters', async () => {
+    mockMatchMedia(false)
+    renderPage(['/events'])
+    const toggle = await screen.findByRole('button', { name: /filters/i })
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  })
+})
+
+describe('EventsPageContent — URL filter persistence', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    getEventsMock.mockResolvedValue(emptyEventsPayload())
+    getEventTagsMock.mockResolvedValue([])
+  })
+
+  it('hydrates category and tag from URL on mount and includes them in the query', async () => {
+    renderPage(['/events?category=storytime&tag=stem'])
+
+    // Wait until the events query was called with hydrated filter values.
+    // (initial call may be empty; the post-hydrate call carries category/tag.)
+    await screen.findByRole('status')
+    const hadHydrated = await vi.waitFor(() => {
+      const found = getEventsMock.mock.calls.some(([args]) => {
+        if (!args || typeof args !== 'object') return false
+        const a = args as { category?: string; tag?: string }
+        return a.category === 'storytime' && a.tag === 'stem'
+      })
+      expect(found).toBe(true)
+      return true
+    })
+    expect(hadHydrated).toBe(true)
+  })
+
+  it('hydrates ?past=1 from URL on mount (shows past events)', async () => {
+    renderPage(['/events?past=1'])
+    await screen.findByRole('status')
+    await vi.waitFor(() => {
+      const found = getEventsMock.mock.calls.some(([args]) => {
+        if (!args || typeof args !== 'object') return false
+        return (args as { upcoming?: boolean }).upcoming === false
+      })
+      expect(found).toBe(true)
+    })
+  })
+})
+
+describe('EventsPageContent — URL filter write-back', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    getEventsMock.mockResolvedValue(emptyEventsPayload())
+    getEventTagsMock.mockResolvedValue([])
+  })
+
+  it('writes ?search= to the URL when the user types in the search box', async () => {
+    const user = userEvent.setup()
+    renderPage(['/events'])
+
+    const search = await screen.findByPlaceholderText(/search events/i)
+    await user.type(search, 'storytime')
+
+    await vi.waitFor(() => {
+      expect(lastLocationSearch).toContain('search=storytime')
+    })
+  })
+
+  it('removes ?search= from the URL when the search input is cleared', async () => {
+    const user = userEvent.setup()
+    renderPage(['/events?search=storytime'])
+
+    const search = (await screen.findByPlaceholderText(/search events/i)) as HTMLInputElement
+    await vi.waitFor(() => expect(search.value).toBe('storytime'))
+
+    await user.clear(search)
+
+    await vi.waitFor(() => {
+      expect(lastLocationSearch).not.toContain('search=')
+    })
+  })
+})
+
+describe('EventsPageContent — dead modal-open path removed', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    getEventsMock.mockResolvedValue(singleEventPayload())
+    getEventTagsMock.mockResolvedValue([])
+  })
+
+  it('clicking a standalone EventCard does NOT open the EventDetailModal', async () => {
+    // With one event in the payload, the standalone EventCard renders.
+    // PR #5 dropped the outer-container onClick that called setDetailEvent;
+    // PR #991 already moved navigation onto the inner title <Link>.
+    // We assert the legacy behavior is gone: clicking the card's outer
+    // container must NOT cause the EventDetailModal (role="dialog") to mount.
+    const user = userEvent.setup()
+    const { container } = renderPage(['/events'])
+
+    // Wait for the list to render. The same "Storytime" text shows up in
+    // HappeningNowSection AND the standalone EventCard list; we target the
+    // standalone card by walking from the canonical detail Link.
+    const detailLink = await vi.waitFor(() => {
+      const link = container.querySelector('a[href="/events/detail/42"]')
+      if (!link) throw new Error('detail link not yet rendered')
+      return link as HTMLAnchorElement
+    })
+
+    // The card container is one of the link's ancestors. Click the nearest
+    // ancestor div (the outer card wrapper) — this is the element that USED
+    // to fire `onClick={() => setDetailEvent(event)}` before PR #5.
+    const cardWrapper = detailLink.parentElement?.parentElement?.parentElement
+    expect(cardWrapper).toBeTruthy()
+    if (cardWrapper) {
+      await user.click(cardWrapper)
+    }
+
+    await act(async () => { await new Promise((r) => setTimeout(r, 10)) })
+    expect(screen.queryByRole('dialog')).toBeNull()
   })
 })
