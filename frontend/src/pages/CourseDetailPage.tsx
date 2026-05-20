@@ -65,6 +65,7 @@ export default function CourseDetailPage() {
   const [submittingReview, setSubmittingReview] = useState(false);
   const [ratingSummary, setRatingSummary] = useState<CourseRatingSummary | null>(null);
   const [reviews, setReviews] = useState<CourseReview[]>([]);
+  const [reviewsUnavailable, setReviewsUnavailable] = useState(false);
   const [prerequisites, setPrerequisites] = useState<PrerequisitesStatus | null>(null);
   const [loadingPrereqs, setLoadingPrereqs] = useState(false);
 
@@ -122,10 +123,12 @@ export default function CourseDetailPage() {
         if (data.reviews) {
           setReviews(data.reviews);
         }
-      }).catch(() => {
-        // Reviews endpoint may not exist yet - show empty state
+      }).catch((err) => {
+        // Reviews endpoint failed - report to Sentry and surface a soft notice in the UI
+        Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
         setRatingSummary(null);
         setReviews([]);
+        setReviewsUnavailable(true);
       });
     } else { setLoading(false); }
   }, [id, isAuthenticated]);
@@ -462,6 +465,15 @@ export default function CourseDetailPage() {
           </div>
 
           <div className="p-6">
+            {reviewsUnavailable && (
+              <div
+                role="status"
+                className="mb-4 flex items-start gap-2 bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 text-status-warning-700 dark:text-status-warning-300 px-4 py-3 rounded-xl text-sm"
+              >
+                <AlertTriangle aria-hidden="true" className="w-4 h-4 mt-0.5 flex-shrink-0" />
+                <span>Reviews temporarily unavailable. Please try again later.</span>
+              </div>
+            )}
             {/* Rating Summary */}
             {ratingSummary && (
               <div className="flex flex-col sm:flex-row gap-6 mb-6 pb-6 border-b border-lsc-border dark:border-earth-700">

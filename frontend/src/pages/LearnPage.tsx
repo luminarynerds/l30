@@ -265,9 +265,21 @@ export default function LearnPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-12 px-4">
+      <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-12 px-4" aria-busy="true" aria-label="Loading learning center">
         <div className="max-w-6xl mx-auto motion-safe:animate-pulse">
-          <div className="h-8 bg-lsc-cream dark:bg-lsc-brown rounded w-48 mb-6" />
+          {/* Header bar */}
+          <div className="h-8 w-64 bg-lsc-cream dark:bg-lsc-brown rounded mb-6" />
+          {/* Quick-pick cards */}
+          <div className="grid sm:grid-cols-2 gap-4 mb-8">
+            <div className="h-32 bg-lsc-cream dark:bg-lsc-brown rounded-xl" />
+            <div className="h-32 bg-lsc-cream dark:bg-lsc-brown rounded-xl" />
+          </div>
+          {/* Course grid */}
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="h-24 bg-lsc-cream dark:bg-lsc-brown rounded-xl" />
+            <div className="h-24 bg-lsc-cream dark:bg-lsc-brown rounded-xl" />
+            <div className="h-24 bg-lsc-cream dark:bg-lsc-brown rounded-xl" />
+          </div>
         </div>
       </div>
     );

@@ -17,6 +17,23 @@ const DOMPURIFY_CONFIG = {
   KEEP_CONTENT: true
 }
 
+// Force rel="noopener noreferrer" on anchors that open new tabs or point at external hosts.
+// Prevents tabnabbing (target=_blank without rel) and leaks of referrer to third parties.
+let relHookRegistered = false
+function ensureRelHook() {
+  if (relHookRegistered) return
+  DOMPurify.addHook('afterSanitizeAttributes', (node) => {
+    if (!(node instanceof Element) || node.tagName !== 'A') return
+    const target = node.getAttribute('target')
+    const href = node.getAttribute('href') || ''
+    const isExternal = /^https?:\/\//i.test(href) || /^\/\//.test(href)
+    if (target === '_blank' || isExternal) {
+      node.setAttribute('rel', 'noopener noreferrer')
+    }
+  })
+  relHookRegistered = true
+}
+
 function isHtml(text: string): boolean {
   return /<(p|div|h[1-6]|ul|ol|table|br)\b/i.test(text)
 }
@@ -38,6 +55,7 @@ interface MarkdownContentProps {
 export function MarkdownContent({ content, className }: MarkdownContentProps) {
   const html = useMemo(() => {
     if (!content) return ''
+    ensureRelHook()
     const source = isHtml(content) ? content : md.render(content)
     return DOMPurify.sanitize(source, DOMPURIFY_CONFIG)
   }, [content])
