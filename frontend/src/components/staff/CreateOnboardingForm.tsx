@@ -14,6 +14,7 @@ import { onboardingApi } from '@/api/onboarding-api';
 import { Loader2 } from 'lucide-react';
 import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
+import { StaffPicker } from '@/components/staff/StaffPicker'
 
 interface CreateOnboardingData {
   user_id: number
@@ -43,14 +44,17 @@ export const CreateOnboardingForm: React.FC<CreateOnboardingFormProps> = ({ onSu
   const { t } = useTranslation()
   const navigate = useNavigate();
 
+  // user_id / manager_id / buddy_mentor_id are stamped by StaffPicker
+  // selections (numbers or null). Storing them outside `formData` keeps
+  // the string-only handleChange helper simple.
+  const [userId, setUserId] = useState<number | null>(null);
+  const [managerId, setManagerId] = useState<number | null>(null);
+  const [buddyMentorId, setBuddyMentorId] = useState<number | null>(null);
   const [formData, setFormData] = useState({
-    user_id: '',
     position: '',
     department: '',
     start_date: '',
     expected_completion_date: '',
-    manager_id: '',
-    buddy_mentor_id: '',
     probation_end_date: '',
   });
 
@@ -69,19 +73,19 @@ export const CreateOnboardingForm: React.FC<CreateOnboardingFormProps> = ({ onSu
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!formData.user_id || !formData.position || !formData.department || !formData.start_date || !formData.expected_completion_date) {
+    if (userId === null || !formData.position || !formData.department || !formData.start_date || !formData.expected_completion_date) {
       toast.error(t('components.staff.createOnboardingForm.pleaseFillInAllRequired'));
       return;
     }
 
     createMutation.mutate(clean({
-      user_id: parseInt(formData.user_id),
+      user_id: userId,
       position: formData.position,
       department: formData.department,
       start_date: formData.start_date,
       expected_completion_date: formData.expected_completion_date,
-      manager_id: formData.manager_id ? parseInt(formData.manager_id) : undefined,
-      buddy_mentor_id: formData.buddy_mentor_id ? parseInt(formData.buddy_mentor_id) : undefined,
+      manager_id: managerId ?? undefined,
+      buddy_mentor_id: buddyMentorId ?? undefined,
       ...(formData.probation_end_date ? { probation_end_date: formData.probation_end_date } : {}),
     }));
   };
@@ -100,22 +104,17 @@ export const CreateOnboardingForm: React.FC<CreateOnboardingFormProps> = ({ onSu
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Row 1: User ID and Position */}
+          {/* Row 1: Staff Member and Position */}
           <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="user_id" className="font-semibold">
-                Staff Member ID *
-              </Label>
-              <Input
-                id="user_id"
-                type="number"
-                placeholder={t('components.staff.createOnboardingForm.enterStaffMemberId')}
-                value={formData.user_id}
-                onChange={(e) => handleChange('user_id', e.target.value)}
-                required
-              />
-              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.staff.createOnboardingForm.theUniqueIdOfThe')}</p>
-            </div>
+            <StaffPicker
+              id="user_id"
+              label="Staff Member"
+              value={userId}
+              onChange={setUserId}
+              required
+              helpText={t('components.staff.createOnboardingForm.theUniqueIdOfThe')}
+              placeholder={t('components.staff.createOnboardingForm.enterStaffMemberId')}
+            />
             <div className="space-y-2">
               <Label htmlFor="position" className="font-semibold">
                 Position *
@@ -144,16 +143,13 @@ export const CreateOnboardingForm: React.FC<CreateOnboardingFormProps> = ({ onSu
                 required
               />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="manager_id">Manager ID (Optional)</Label>
-              <Input
-                id="manager_id"
-                type="number"
-                placeholder={t('components.staff.createOnboardingForm.staffMemberSDirectManager')}
-                value={formData.manager_id}
-                onChange={(e) => handleChange('manager_id', e.target.value)}
-              />
-            </div>
+            <StaffPicker
+              id="manager_id"
+              label="Manager (Optional)"
+              value={managerId}
+              onChange={setManagerId}
+              placeholder={t('components.staff.createOnboardingForm.staffMemberSDirectManager')}
+            />
           </div>
 
           {/* Row 3: Dates */}
@@ -187,16 +183,13 @@ export const CreateOnboardingForm: React.FC<CreateOnboardingFormProps> = ({ onSu
 
           {/* Row 4: Buddy Mentor and Probation End */}
           <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="buddy_mentor_id">Buddy/Mentor (Optional)</Label>
-              <Input
-                id="buddy_mentor_id"
-                type="number"
-                placeholder={t('components.staff.createOnboardingForm.idOfAssignedMentor')}
-                value={formData.buddy_mentor_id}
-                onChange={(e) => handleChange('buddy_mentor_id', e.target.value)}
-              />
-            </div>
+            <StaffPicker
+              id="buddy_mentor_id"
+              label="Buddy/Mentor (Optional)"
+              value={buddyMentorId}
+              onChange={setBuddyMentorId}
+              placeholder={t('components.staff.createOnboardingForm.idOfAssignedMentor')}
+            />
             <div className="space-y-2">
               <Label htmlFor="probation_end_date">{t('components.staff.createOnboardingForm.probationEndDateOptional')}</Label>
               <Input
