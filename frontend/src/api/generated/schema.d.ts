@@ -1139,6 +1139,265 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/catalog/covers/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Catalog Cover
+         * @description Serve the cover image for a catalog item via the backend.
+         *
+         *     First request: fetch from the allowed upstream, write to the cover cache,
+         *     return bytes. Subsequent requests: stream from cache. Returns 404 cleanly
+         *     if the item has no cover or the upstream host is not allowlisted.
+         */
+        get: operations["get_catalog_cover_api_v1_catalog_covers__item_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/catalog/opds/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Opds Root
+         * @description Root catalog navigation feed.
+         */
+        get: operations["opds_root_api_v1_catalog_opds__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/catalog/opds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Opds Root
+         * @description Root catalog navigation feed.
+         */
+        get: operations["opds_root_api_v1_catalog_opds_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/catalog/opds/new": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Opds New
+         * @description Most recently added catalog items.
+         */
+        get: operations["opds_new_api_v1_catalog_opds_new_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/catalog/opds/popular": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Opds Popular
+         * @description Most popular titles.
+         *
+         *     There's no ``circulation_count`` column on ``catalog_items`` today, so
+         *     the implementation falls back to recency. When the popularity rollup
+         *     lands (TODO: track in a separate plan), swap ``order_by`` here.
+         */
+        get: operations["opds_popular_api_v1_catalog_opds_popular_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/catalog/opds/subjects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Opds Subjects
+         * @description Navigation feed of subjects with item counts.
+         *
+         *     Caps the list at ``limit`` (default 200) because LCSH-style vocabs can
+         *     produce thousands of distinct labels; paginating a nav feed is awkward
+         *     and most readers don't honor it well.
+         */
+        get: operations["opds_subjects_api_v1_catalog_opds_subjects_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/catalog/opds/subjects/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Opds Subject Items
+         * @description Acquisition feed of items tagged with a given subject slug.
+         */
+        get: operations["opds_subject_items_api_v1_catalog_opds_subjects__slug__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/catalog/opds/by-author": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Opds By Author
+         * @description Navigation feed: A-Z author-prefix index.
+         *
+         *     Static entries -- we don't query the DB to enumerate present letters
+         *     because the list is short and a missing letter is harmless (the
+         *     acquisition feed just renders empty). Adding live counts would mean
+         *     a 27-row group-by per request, which isn't worth it.
+         */
+        get: operations["opds_by_author_api_v1_catalog_opds_by_author_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/catalog/opds/by-author/{prefix}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Opds By Author Items
+         * @description Acquisition feed of items by author starting with ``prefix``.
+         *
+         *     ``prefix='0-9'`` matches any author starting with a digit;
+         *     ``prefix='other'`` matches authors starting with a non-ASCII letter
+         *     (anything outside ``[A-Za-z0-9]``).
+         */
+        get: operations["opds_by_author_items_api_v1_catalog_opds_by_author__prefix__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/catalog/opds/formats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Opds Formats */
+        get: operations["opds_formats_api_v1_catalog_opds_formats_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/catalog/opds/formats/{item_type}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Opds Format Items */
+        get: operations["opds_format_items_api_v1_catalog_opds_formats__item_type__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/catalog/opds/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Opds Search
+         * @description OpenSearch description doc (no ``q``) or search results (with ``q``).
+         *
+         *     OPDS clients discover the search URL template by hitting this endpoint
+         *     without a query and parsing the returned OpenSearch description. They
+         *     then substitute ``{searchTerms}`` and re-fetch.
+         */
+        get: operations["opds_search_api_v1_catalog_opds_search_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/catalog/opds/catalog.xml": {
         parameters: {
             query?: never;
@@ -1148,13 +1407,10 @@ export interface paths {
         };
         /**
          * Get Opds Catalog
-         * @description Generate OPDS 2.0 Atom feed for L30 catalog.
+         * @description Legacy flat OPDS feed.
          *
-         *     Discoverable by Palace Project, OPDS readers, and library apps.
-         *
-         *     Usage:
-         *     - Palace: Register this URL in admin panel
-         *     - Manual: Open with Thorium reader or similar
+         *     Preserved exactly as-is so existing Palace Project registrations keep
+         *     working. New consumers should hit ``/opds`` instead.
          */
         get: operations["get_opds_catalog_api_v1_catalog_opds_catalog_xml_get"];
         put?: never;
@@ -1313,6 +1569,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/catalog/lexile/bulk-import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Bulk Import Lexile */
+        post: operations["bulk_import_lexile_api_v1_catalog_lexile_bulk_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/catalog/browse": {
         parameters: {
             query?: never;
@@ -1409,6 +1682,11 @@ export interface paths {
         /**
          * Search Catalog
          * @description Search catalog items with filtering, caching, and role-based access control.
+         *
+         *     The ``available_for_hold`` filter mirrors the response field of the same
+         *     name (computed from ``status``) and is intended for UX rails that only
+         *     want to surface titles a patron can actually place a hold on, such as
+         *     the event-detail "Bring the book" rail.
          */
         get: operations["search_catalog_api_v1_catalog_search_get"];
         put?: never;
@@ -1646,7 +1924,7 @@ export interface paths {
         put?: never;
         /**
          * Create Shelf Note
-         * @description Add a shelf note to a catalog item (auth required).
+         * @description Add a shelf note to a catalog item (auth required). Auto-approved; staff can hide.
          */
         post: operations["create_shelf_note_api_v1_catalog_items__item_id__shelf_notes_post"];
         delete?: never;
@@ -1667,12 +1945,32 @@ export interface paths {
         post?: never;
         /**
          * Delete Shelf Note
-         * @description Delete own shelf note (auth required).
+         * @description Delete a shelf note. Author can delete their own; staff can delete any.
          */
         delete: operations["delete_shelf_note_api_v1_catalog_items__item_id__shelf_notes__note_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/catalog/items/{item_id}/shelf-notes/{note_id}/hide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Hide Shelf Note
+         * @description Hide a shelf note from public view (staff only).
+         */
+        patch: operations["hide_shelf_note_api_v1_catalog_items__item_id__shelf_notes__note_id__hide_patch"];
         trace?: never;
     };
     "/api/v1/circulation/checkout": {
@@ -2021,30 +2319,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/circulation/holds/{hold_id}/assign-shelf-slot": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Assign Hold Shelf Slot
-         * @description Assign an optimal shelf slot to a ready hold and generate a QR code.
-         *
-         *     Staff only. Automatically picks the lowest available slot for the
-         *     hold's pickup branch and generates a unique QR code for patron
-         *     self-pickup.
-         */
-        post: operations["assign_hold_shelf_slot_api_v1_circulation_holds__hold_id__assign_shelf_slot_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/circulation/holds/expiring": {
         parameters: {
             query?: never;
@@ -2213,49 +2487,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/circulation/holds/{hold_id}/no-show-stats": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Hold No Show Stats
-         * @description Get no-show statistics for the patron of a specific hold.
-         */
-        get: operations["get_hold_no_show_stats_api_v1_circulation_holds__hold_id__no_show_stats_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/circulation/holds/qr-pickup": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Qr Code Pickup
-         * @description Validate a QR code for patron self-pickup.
-         *
-         *     Public endpoint (no auth required) - the QR code itself is the auth token.
-         *     Scanned at a self-checkout kiosk or by staff at the desk.
-         */
-        post: operations["qr_code_pickup_api_v1_circulation_holds_qr_pickup_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/circulation/holds/{hold_id}/slip": {
         parameters: {
             query?: never;
@@ -2271,29 +2502,6 @@ export interface paths {
          *     shelf slot, QR code, and expiration date.
          */
         get: operations["get_hold_shelf_slip_api_v1_circulation_holds__hold_id__slip_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/circulation/holds/shelf-capacity-alert/{branch_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Shelf Capacity Alert
-         * @description Get enhanced hold shelf capacity status with expiring-hold counts.
-         *
-         *     Staff only. Returns capacity info plus counts of holds expiring
-         *     today and tomorrow, to help staff plan shelf space.
-         */
-        get: operations["get_shelf_capacity_alert_api_v1_circulation_holds_shelf_capacity_alert__branch_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2770,6 +2978,136 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/staff/behavior-tags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Behavior Tags
+         * @description Return all active behavior tags ordered by category and sort_order.
+         */
+        get: operations["list_behavior_tags_api_v1_staff_behavior_tags_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/catalog-items/missing-rationale": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Missing Rationale Items
+         * @description Backfill helper: catalog items with no acquisition rationale recorded.
+         */
+        get: operations["list_missing_rationale_items_api_v1_staff_catalog_items_missing_rationale_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/catalog-items/{catalog_item_id}/acquisition-rationale": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Rationale */
+        get: operations["get_rationale_api_v1_staff_catalog_items__catalog_item_id__acquisition_rationale_get"];
+        /** Update Rationale */
+        put: operations["update_rationale_api_v1_staff_catalog_items__catalog_item_id__acquisition_rationale_put"];
+        /** Create Rationale */
+        post: operations["create_rationale_api_v1_staff_catalog_items__catalog_item_id__acquisition_rationale_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/catalog-items/{catalog_item_id}/signal-candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Signal Candidates
+         * @description Suggest possible signal source records for the given catalog item.
+         */
+        get: operations["signal_candidates_api_v1_staff_catalog_items__catalog_item_id__signal_candidates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/acquisition-rationale/similar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Find Similar Rationales
+         * @description Semantic search across emitted rationale AKUs in librarian-kb.
+         *
+         *     Returns an empty list if librarian-agent is unreachable or returns no
+         *     hits. Never raises — the underlying client is best-effort.
+         *
+         *     Literal path ``/acquisition-rationale/similar`` does not collide with the
+         *     ``/catalog-items/{id}/acquisition-rationale`` parameterised routes above
+         *     because the prefix segments differ.
+         */
+        get: operations["find_similar_rationales_api_v1_staff_acquisition_rationale_similar_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/collection-memory/annual": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Collection Memory Annual
+         * @description Refresh + return the collection_memory_annual aggregate.
+         *
+         *     The materialized view is refreshed on every request so the response always
+         *     reflects current rationale state. View size is bounded by the number of
+         *     distinct (year, use_case, weeding_condition) triples, which is small.
+         */
+        get: operations["collection_memory_annual_api_v1_staff_collection_memory_annual_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/archival-collections": {
         parameters: {
             query?: never;
@@ -2959,7 +3297,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/staff/patrons/statistics": {
+    "/api/v1/staff/circulation-policies": {
         parameters: {
             query?: never;
             header?: never;
@@ -2967,17 +3305,49 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Get Patron Statistics
-         * @description Get aggregated patron statistics for the dashboard.
+         * List Policies
+         * @description List circulation policies for the deployment.
          *
-         *     Returns:
-         *     - Total patron counts (active vs blocked)
-         *     - New patrons this week/month
-         *     - Total outstanding fines
-         *     - Total overdue items count
-         *     - At-risk patron counts and lists
+         *     Filters match by exact value (no wildcard expansion -- the resolver does
+         *     that at runtime). Results are ordered most-specific first, then by id.
          */
-        get: operations["get_patron_statistics_api_v1_staff_patrons_statistics_get"];
+        get: operations["list_policies_api_v1_staff_circulation_policies_get"];
+        put?: never;
+        /**
+         * Create Policy
+         * @description Create a new circulation_policy row.
+         *
+         *     Validation:
+         *       - At least one knob must be set (enforced in the Pydantic model).
+         *       - binding may only be set when item_type is 'book' or NULL.
+         *       - (library_system_id, role, item_type, binding, collection_id) is
+         *         unique; duplicates return 409.
+         */
+        post: operations["create_policy_api_v1_staff_circulation_policies_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/circulation-policies/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Preview Resolution
+         * @description Run the resolver and report per-field provenance.
+         *
+         *     Two modes:
+         *     - Pass user_id + item_id to resolve against real records.
+         *     - Pass any of role / item_type / binding / library_system_id
+         *       to synthesize a lookup (admin UI's "pick a sample patron" dropdown).
+         *     Mixing modes is allowed; explicit scope axes win over the lookup user/item.
+         */
+        get: operations["preview_resolution_api_v1_staff_circulation_policies_preview_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2986,7 +3356,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/staff/patrons": {
+    "/api/v1/staff/circulation-policies/{policy_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -2994,18 +3364,38 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * List Patrons
-         * @description Search and list all patrons with advanced filtering and sorting.
-         *
-         *     Supports:
-         *     - Text search by name, email, or library card
-         *     - Date range filter for membership date
-         *     - Fines balance range filter
-         *     - Minimum checkout count filter
-         *     - Overdue items filter
-         *     - Multiple sort options with direction control
+         * Get Policy
+         * @description Fetch a single circulation_policy row.
          */
-        get: operations["list_patrons_api_v1_staff_patrons_get"];
+        get: operations["get_policy_api_v1_staff_circulation_policies__policy_id__get"];
+        /**
+         * Update Policy
+         * @description Partially update a policy. library_system_id is immutable here.
+         */
+        put: operations["update_policy_api_v1_staff_circulation_policies__policy_id__put"];
+        post?: never;
+        /**
+         * Delete Policy
+         * @description Hard-delete a circulation_policy row. Operators can re-create.
+         */
+        delete: operations["delete_policy_api_v1_staff_circulation_policies__policy_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mood-categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Active Mood Categories
+         * @description Active buckets for the patron-facing landing page, ordered.
+         */
+        get: operations["list_active_mood_categories_api_v1_mood_categories_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3014,31 +3404,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/staff/patrons/{patron_id}": {
+    "/api/v1/admin/mood-categories": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Patron Detail
-         * @description Get detailed patron info including checkouts, holds, and fines.
-         */
-        get: operations["get_patron_detail_api_v1_staff_patrons__patron_id__get"];
-        /**
-         * Update Patron
-         * @description Update patron information.
-         */
-        put: operations["update_patron_api_v1_staff_patrons__patron_id__put"];
-        post?: never;
+        /** Admin List Mood Categories */
+        get: operations["admin_list_mood_categories_api_v1_admin_mood_categories_get"];
+        put?: never;
+        /** Create Mood Category */
+        post: operations["create_mood_category_api_v1_admin_mood_categories_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/staff/patrons/{patron_id}/block": {
+    "/api/v1/admin/mood-categories/reorder": {
         parameters: {
             query?: never;
             header?: never;
@@ -3046,429 +3430,34 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put?: never;
-        /**
-         * Block Unblock Patron
-         * @description Block or unblock a patron account (legacy endpoint).
-         *
-         *     For more granular control including suspension, use POST /patrons/{patron_id}/status instead.
-         */
-        post: operations["block_unblock_patron_api_v1_staff_patrons__patron_id__block_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/staff/patrons/{patron_id}/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Update Patron Status
-         * @description Update patron account status (block/unblock/suspend/unsuspend).
-         *
-         *     Actions:
-         *     - **block**: Administrative block. Requires staff to manually unblock. Use for policy violations.
-         *     - **unblock**: Remove any block or suspension. Restores account to active status.
-         *     - **suspend**: Temporary suspension. Can include a suspended_until date for auto-lift.
-         *                    Use for overdue items, unpaid fines, or other temporary issues.
-         *     - **unsuspend**: Remove a suspension. Restores account to active status.
-         *
-         *     Note: Deceased patrons cannot be blocked, suspended, or have their status changed.
-         */
-        post: operations["update_patron_status_api_v1_staff_patrons__patron_id__status_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/staff": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Staff
-         * @description List all staff members (STAFF, ADMIN, SUPER_ADMIN roles).
-         */
-        get: operations["list_staff_api_v1_staff_get"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Reorder Mood Categories
+         * @description Assign display_order from the order of `ids`.
+         */
+        patch: operations["reorder_mood_categories_api_v1_admin_mood_categories_reorder_patch"];
         trace?: never;
     };
-    "/api/v1/staff/{staff_id}": {
+    "/api/v1/admin/mood-categories/{category_id}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Staff Member
-         * @description Get specific staff member information.
-         */
-        get: operations["get_staff_member_api_v1_staff__staff_id__get"];
+        get?: never;
         put?: never;
         post?: never;
-        delete?: never;
+        /** Delete Mood Category */
+        delete: operations["delete_mood_category_api_v1_admin_mood_categories__category_id__delete"];
         options?: never;
         head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/staff/patrons/bulk-block": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Bulk Block Patrons
-         * @description Block or unblock multiple patron accounts at once.
-         *
-         *     SECURITY: Rate limited to 10 requests/minute to prevent abuse.
-         */
-        post: operations["bulk_block_patrons_api_v1_staff_patrons_bulk_block_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/staff/patrons/bulk-waive-fines": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Bulk Waive Fines
-         * @description Waive all outstanding fines for multiple patrons (e.g., amnesty day).
-         *
-         *     SECURITY: Rate limited to 10 requests/minute to prevent abuse.
-         */
-        post: operations["bulk_waive_fines_api_v1_staff_patrons_bulk_waive_fines_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/staff/patrons/bulk-notify": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Bulk Send Notification
-         * @description Send a notification/email to multiple patrons.
-         *
-         *     SECURITY: Rate limited to 5 requests/minute to prevent spam.
-         */
-        post: operations["bulk_send_notification_api_v1_staff_patrons_bulk_notify_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/staff/patrons/export": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Export Patrons
-         * @description Export patron data for reporting purposes.
-         *
-         *     Returns patron data that can be used for CSV or PDF generation on the frontend.
-         */
-        get: operations["export_patrons_api_v1_staff_patrons_export_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/staff/patrons/{patron_id}/activity": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Patron Activity
-         * @description Get activity timeline for a patron.
-         *
-         *     Returns a chronological list of patron activities including:
-         *     - Checkouts and returns
-         *     - Fines created, paid, or waived
-         *     - Holds placed, fulfilled, cancelled, or expired
-         *     - Account blocks and unblocks
-         *     - Profile updates
-         */
-        get: operations["get_patron_activity_api_v1_staff_patrons__patron_id__activity_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/staff/patrons/{patron_id}/photo": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Upload Patron Photo
-         * @description Upload a photo for a patron.
-         *
-         *     The photo should be base64 encoded. Supported formats: JPEG, PNG.
-         *     Maximum size: 5MB after base64 encoding.
-         */
-        post: operations["upload_patron_photo_api_v1_staff_patrons__patron_id__photo_post"];
-        /**
-         * Delete Patron Photo
-         * @description Delete a patron's photo.
-         */
-        delete: operations["delete_patron_photo_api_v1_staff_patrons__patron_id__photo_delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/staff/patrons/{patron_id}/quick-checkout": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Quick Checkout For Patron
-         * @description Quick checkout an item for a patron by barcode.
-         *
-         *     Used from the patron detail view for fast circulation.
-         *     Delegates to the unified circulation service for consistent validation
-         *     (checkout limits, hold handling, role-based loan periods, problem resolution).
-         */
-        post: operations["quick_checkout_for_patron_api_v1_staff_patrons__patron_id__quick_checkout_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/staff/patrons/{patron_id}/renew-all": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Renew All Eligible For Patron
-         * @description Renew all eligible checkouts for a patron.
-         *
-         *     Items with holds or at max renewals will be skipped.
-         *     Uses role-based settings for renewal limits and loan periods.
-         */
-        post: operations["renew_all_eligible_for_patron_api_v1_staff_patrons__patron_id__renew_all_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/staff/patrons/{patron_id}/return-all": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Return All For Patron
-         * @description Return all checked out items for a patron.
-         *
-         *     Useful for bulk returns when patron is closing account or returning everything.
-         *     Delegates each return to checkout_service.return_checkout() for consistent
-         *     fine creation, hold promotion, audit logging, and suspension checks.
-         */
-        post: operations["return_all_for_patron_api_v1_staff_patrons__patron_id__return_all_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/staff/patrons/{patron_id}/place-hold": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Place Hold For Patron
-         * @description Place a hold on an item for a patron.
-         *
-         *     Used from the patron detail view for staff-assisted hold placement.
-         */
-        post: operations["place_hold_for_patron_api_v1_staff_patrons__patron_id__place_hold_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/staff/patrons/{patron_id}/checkouts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Patron Checkouts
-         * @description Get all active checkouts for a patron.
-         */
-        get: operations["get_patron_checkouts_api_v1_staff_patrons__patron_id__checkouts_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/staff/patrons/{patron_id}/holds": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Patron Holds
-         * @description Get all active holds for a patron.
-         */
-        get: operations["get_patron_holds_api_v1_staff_patrons__patron_id__holds_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/staff/patrons/{patron_id}/family": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Patron Family
-         * @description Get family/linked accounts for a patron.
-         *
-         *     Returns:
-         *     - Parent/guardian info if the patron is a minor with a linked parent
-         *     - Children accounts if the patron has children linked to them
-         */
-        get: operations["get_patron_family_api_v1_staff_patrons__patron_id__family_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/staff/checkin-barcode": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Staff Checkin By Barcode
-         * @description Check in an item by scanning its barcode.
-         */
-        post: operations["staff_checkin_by_barcode_api_v1_staff_checkin_barcode_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/staff/checkin-condition-report": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Staff Checkin Condition Report
-         * @description Report a condition issue for an item that was just checked in.
-         *
-         *     Called after staff checkin when the returned item has damage,
-         *     was previously reported lost by the patron, or is a claims-returned situation.
-         */
-        post: operations["staff_checkin_condition_report_api_v1_staff_checkin_condition_report_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
+        /** Update Mood Category */
+        patch: operations["update_mood_category_api_v1_admin_mood_categories__category_id__patch"];
         trace?: never;
     };
     "/api/v1/organization-features": {
@@ -3544,6 +3533,29 @@ export interface paths {
          *     Public endpoint (no auth required) for quick feature checks.
          */
         get: operations["check_feature_enabled_api_v1_organization_features_check__feature_name__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organization-features/registry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Feature Registry
+         * @description Return the catalog of toggleable features (key + human label).
+         *
+         *     Drives the admin UI so every declared `_make_feature_guard` shows up as a
+         *     toggle without hardcoding. Public — no sensitive data.
+         */
+        get: operations["get_feature_registry_api_v1_organization_features_registry_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6646,6 +6658,116 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/home/page": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Home Page
+         * @description Return the resolved home page payload (cached 60s in Redis).
+         */
+        get: operations["get_home_page_api_v1_home_page_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/home/admin/hero-picks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Hero Picks */
+        get: operations["list_hero_picks_api_v1_home_admin_hero_picks_get"];
+        put?: never;
+        /** Create Hero Pick */
+        post: operations["create_hero_pick_api_v1_home_admin_hero_picks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/home/admin/hero-picks/{hero_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Hero Pick */
+        delete: operations["delete_hero_pick_api_v1_home_admin_hero_picks__hero_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Hero Pick */
+        patch: operations["update_hero_pick_api_v1_home_admin_hero_picks__hero_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/home/admin/shelves": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Shelves */
+        get: operations["list_shelves_api_v1_home_admin_shelves_get"];
+        put?: never;
+        /** Create Shelf */
+        post: operations["create_shelf_api_v1_home_admin_shelves_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/home/admin/shelves/{shelf_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Shelf */
+        delete: operations["delete_shelf_api_v1_home_admin_shelves__shelf_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Shelf */
+        patch: operations["update_shelf_api_v1_home_admin_shelves__shelf_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/home/admin/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Config */
+        get: operations["get_config_api_v1_home_admin_config_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Config */
+        patch: operations["update_config_api_v1_home_admin_config_patch"];
+        trace?: never;
+    };
     "/api/v1/patron/validate": {
         parameters: {
             query?: never;
@@ -6908,7 +7030,20 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Events */
+        /**
+         * List Events
+         * @description List published events, optionally expanding recurring events into instances.
+         *
+         *     Pagination note: page/per_page apply to the BASE Event rows. When
+         *     `expand_recurrence=true`, each recurring parent in the page is replaced by
+         *     its expanded virtual instances, so the response `data` length can exceed
+         *     `per_page`. `pagination.total` still reflects the count of base rows, not
+         *     of expanded instances.
+         *
+         *     Virtual instances have `id=None`, `is_virtual_instance=True`, and the
+         *     parent's PK in `parent_event_id`. See EventWithStats docstring for the
+         *     convention; see app/services/event_recurrence.py for the expander.
+         */
         get: operations["list_events_api_v1_events_get"];
         put?: never;
         /**
@@ -6936,6 +7071,247 @@ export interface paths {
         get: operations["get_my_registrations_api_v1_events_my_registrations_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/moderation/queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Moderation Queue
+         * @description Get moderation queue for staff to review pending reviews.
+         *     Requires staff or admin role.
+         */
+        get: operations["get_moderation_queue_api_v1_events_moderation_queue_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/reviews/{review_id}/moderate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Moderate Review
+         * @description Perform moderation action on a review (approve/reject/remove).
+         *     Requires staff or admin role.
+         *
+         *     Actions:
+         *     - approve: Approve the review for display
+         *     - reject: Reject the review (don't display, but keep record)
+         *     - remove: Remove inappropriate content (set is_removed flag)
+         */
+        post: operations["moderate_review_api_v1_events_reviews__review_id__moderate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/reviews/{review_id}/hide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Hide Review
+         * @description Hide a review from public display by flipping moderation_status to REJECTED.
+         *     Staff-only escape hatch for the trust-by-default review flow.
+         */
+        patch: operations["hide_review_api_v1_events_reviews__review_id__hide_patch"];
+        trace?: never;
+    };
+    "/api/v1/events/reviews/{review_id}/edit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Edit Review By Staff
+         * @description Edit a review comment as part of moderation workflow.
+         *     This action approves the review after edits unless removed separately.
+         */
+        patch: operations["edit_review_by_staff_api_v1_events_reviews__review_id__edit_patch"];
+        trace?: never;
+    };
+    "/api/v1/events/reviews/{review_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Review By Staff
+         * @description Permanently delete a review. Requires staff or admin role.
+         *     Use moderate endpoint with 'remove' action to flag as removed instead.
+         */
+        delete: operations["delete_review_by_staff_api_v1_events_reviews__review_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/reviews/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Moderation Stats
+         * @description Get moderation statistics for staff dashboard.
+         *     Requires staff or admin role.
+         */
+        get: operations["get_moderation_stats_api_v1_events_reviews_stats_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{event_id}/registrations/{registration_id}/mark-no-show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark Registration No Show
+         * @description Mark a registration as a no-show.
+         *
+         *     Idempotent: re-calling on an already-no_show registration returns success
+         *     without erroring, which lets the staff Registrant Roster bulk action be
+         *     safely retried.
+         *
+         *     Returns 404 if the registration does not exist, 422 if the registration
+         *     exists but belongs to a different event than the one in the URL (which
+         *     indicates a client wiring bug, not a missing resource). Requires staff
+         *     or admin role.
+         *
+         *     Placed BEFORE GET /{event_id} so the literal `/mark-no-show` suffix is
+         *     matched before the catch-all event-detail handler (see PR #555 for the
+         *     history of route-shadowing in this file).
+         */
+        post: operations["mark_registration_no_show_api_v1_events__event_id__registrations__registration_id__mark_no_show_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{event_id}/registrations/{registration_id}/check-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check In Registered Patron
+         * @description Record day-of attendance for a pre-registered patron.
+         *
+         *     Replaces the synthetic walk-in row the staff Roster "Mark attended"
+         *     action used to create. The resulting AttendanceCheckIn has
+         *     check_in_method='pre_registered' and registration_id pointing back at
+         *     the EventRegistration, so rollups and per-row attribution are correct.
+         *
+         *     Lazily ensures an AttendanceSession exists for the event (one is
+         *     created with sensible defaults if missing), so the frontend doesn't
+         *     have to.
+         *
+         *     Idempotent: re-calling for the same (event, registration) returns the
+         *     existing pre_registered check-in row, no double-count.
+         *
+         *     Returns 404 if the registration does not exist, 422 if the registration
+         *     exists but belongs to a different event (client wiring bug). Requires
+         *     staff or admin role.
+         *
+         *     Placed BEFORE GET /{event_id} so the literal `/check-in` suffix is
+         *     matched before the catch-all event-detail handler (see PR #555 for the
+         *     history of route-shadowing in this file).
+         */
+        post: operations["check_in_registered_patron_api_v1_events__event_id__registrations__registration_id__check_in_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/bulk-from-recurrence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk Create Recurring Events
+         * @description Bulk-create a recurring series as a parent event + N real child rows.
+         *
+         *     Each occurrence becomes its own ``events`` row with ``parent_event_id``
+         *     set so it has independent registrations, capacity, accommodations, and
+         *     can be edited or cancelled in isolation. The parent stores the RRULE;
+         *     the children store ``recurrence_rule=NULL``.
+         *
+         *     Caps:
+         *       - Hard ceiling of 52 child rows per call.
+         *       - Horizon ceiling of +366 days from "now" even if the rule's UNTIL is
+         *         further out. Callers wanting more must split into multiple calls.
+         *
+         *     ``dry_run=true`` returns the expansion preview (count + dates) without
+         *     persisting.
+         *
+         *     NOTE on route placement: this route is registered BEFORE
+         *     ``GET /{event_id}`` so the literal ``/bulk-from-recurrence`` path is
+         *     not shadowed by the ``/{event_id}`` int-parser.
+         */
+        post: operations["bulk_create_recurring_events_api_v1_events_bulk_from_recurrence_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7145,116 +7521,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/events/moderation/queue": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Moderation Queue
-         * @description Get moderation queue for staff to review pending reviews.
-         *     Requires staff or admin role.
-         */
-        get: operations["get_moderation_queue_api_v1_events_moderation_queue_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/events/reviews/{review_id}/moderate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Moderate Review
-         * @description Perform moderation action on a review (approve/reject/remove).
-         *     Requires staff or admin role.
-         *
-         *     Actions:
-         *     - approve: Approve the review for display
-         *     - reject: Reject the review (don't display, but keep record)
-         *     - remove: Remove inappropriate content (set is_removed flag)
-         */
-        post: operations["moderate_review_api_v1_events_reviews__review_id__moderate_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/events/reviews/{review_id}/edit": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * Edit Review By Staff
-         * @description Edit a review comment as part of moderation workflow.
-         *     This action approves the review after edits unless removed separately.
-         */
-        patch: operations["edit_review_by_staff_api_v1_events_reviews__review_id__edit_patch"];
-        trace?: never;
-    };
-    "/api/v1/events/reviews/{review_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /**
-         * Delete Review By Staff
-         * @description Permanently delete a review. Requires staff or admin role.
-         *     Use moderate endpoint with 'remove' action to flag as removed instead.
-         */
-        delete: operations["delete_review_by_staff_api_v1_events_reviews__review_id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/events/reviews/stats": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Moderation Stats
-         * @description Get moderation statistics for staff dashboard.
-         *     Requires staff or admin role.
-         */
-        get: operations["get_moderation_stats_api_v1_events_reviews_stats_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/events/feed.ics": {
         parameters: {
             query?: never;
@@ -7293,6 +7559,48 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/program-partners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Program Partners
+         * @description List event program partners.
+         *
+         *     Default behavior: active only. Pass include_inactive=true to surface soft-deleted rows.
+         */
+        get: operations["list_program_partners_api_v1_program_partners_get"];
+        put?: never;
+        /** Create Program Partner */
+        post: operations["create_program_partner_api_v1_program_partners_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/program-partners/{partner_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Program Partner */
+        get: operations["get_program_partner_api_v1_program_partners__partner_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Program Partner */
+        delete: operations["delete_program_partner_api_v1_program_partners__partner_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Program Partner */
+        patch: operations["update_program_partner_api_v1_program_partners__partner_id__patch"];
         trace?: never;
     };
     "/api/v1/staff/rooms": {
@@ -12236,7 +12544,10 @@ export interface paths {
         };
         /**
          * Get Active Chat Sessions
-         * @description Get active chat sessions for staff to review and respond to.
+         * @description Get chat sessions for the current user.
+         *
+         *     Staff/admin see ALL sessions (review queue). Patrons see only sessions
+         *     they own (drives the unread-reply badge on the patron client).
          */
         get: operations["get_active_chat_sessions_api_v1_library_agents_chat_sessions_get"];
         put?: never;
@@ -12256,7 +12567,12 @@ export interface paths {
         };
         /**
          * Get Session Messages
-         * @description Get all messages in a chat session for staff review.
+         * @description Get all messages in a chat session.
+         *
+         *     Both staff (reviewing/responding) and the session-owning patron may call
+         *     this endpoint. Only the session-owning patron triggers the mark-seen
+         *     side effect on staff replies — staff fetches stay non-mutating so the
+         *     patrons unread badge isnt cleared by staff activity.
          */
         get: operations["get_session_messages_api_v1_library_agents_chat_sessions__session_id__messages_get"];
         put?: never;
@@ -12903,7 +13219,8 @@ export interface paths {
         /**
          * Get Program Leaderboard
          * @description Get leaderboard for a reading program.
-         *     Shows top participants ranked by reading activity.
+         *     Ranking, ordering, and pagination run at the SQL level so programs with
+         *     thousands of participants stay fast and memory-bounded.
          */
         get: operations["get_program_leaderboard_api_v1_reading_programs_programs__program_id__leaderboard_get"];
         put?: never;
@@ -13069,6 +13386,156 @@ export interface paths {
          */
         post: operations["log_reading_api_v1_reading_programs_log_reading_post"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reading-programs/family": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Family Group
+         * @description Get current user's family group with all members.
+         */
+        get: operations["get_family_group_api_v1_reading_programs_family_get"];
+        put?: never;
+        /**
+         * Create Family Group
+         * @description Create a family group. One per parent account.
+         */
+        post: operations["create_family_group_api_v1_reading_programs_family_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reading-programs/family/{family_id}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Family Member
+         * @description Add a child member to the family group. COPPA: first name + age range only.
+         */
+        post: operations["add_family_member_api_v1_reading_programs_family__family_id__members_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reading-programs/family/{family_id}/members/{member_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove Family Member
+         * @description Remove a child from the family group. Cannot remove the parent member.
+         */
+        delete: operations["remove_family_member_api_v1_reading_programs_family__family_id__members__member_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reading-programs/family/{program_id}/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Family Register For Program
+         * @description Register selected family members in a reading program at once.
+         */
+        post: operations["family_register_for_program_api_v1_reading_programs_family__program_id__register_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reading-programs/family/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Family Progress
+         * @description Family progress dashboard: all members' reading logs, badges, completion %.
+         */
+        get: operations["get_family_progress_api_v1_reading_programs_family_progress_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reading-programs/events/{event_id}/credits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Event Credits
+         * @description List the reading-program credits configured for an event.
+         */
+        get: operations["list_event_credits_api_v1_reading_programs_events__event_id__credits_get"];
+        put?: never;
+        /**
+         * Create Event Credit
+         * @description Designate that attending this event grants credit toward a reading program.
+         */
+        post: operations["create_event_credit_api_v1_reading_programs_events__event_id__credits_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reading-programs/events/credits/{credit_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Event Credit
+         * @description Remove an event<->program credit mapping.
+         *
+         *     Already-granted ReadingLogEntry rows are not retracted by this call.
+         */
+        delete: operations["delete_event_credit_api_v1_reading_programs_events_credits__credit_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -18988,43 +19455,82 @@ export interface paths {
         put?: never;
         /**
          * Waive Fine
-         * @description CRITICAL ENDPOINT: Waive a fine with full audit trail.
+         * @description Waive part or all of a fine, with audit trail + optional approval gate.
          *
-         *     Staff members can waive outstanding or partially paid fines with a mandatory reason.
-         *     This creates an audit trail for compliance and accountability.
+         *     Behavior:
+         *     - Auto-waive when actor is staff-level, amount <= $5, and
+         *       `requires_approval=false`. Fine balance is reduced immediately.
+         *     - Otherwise the request lands in `pending_approval` and the fine is NOT
+         *       modified until an admin+ approves via
+         *       `POST /staff/fine-waivers/{waiver_id}/approve`.
+         *     - Admin+ actors can self-auto-waive at any amount (the gate exists for
+         *       staff who can't approve their own large waivers).
          *
-         *     Args:
-         *         request: HTTP request for audit logging (IP, user agent)
-         *         fine_id: ID of the fine to waive
-         *         waive_data: Waive reason and details
-         *         staff_user: Authenticated staff member performing the action
-         *         db: Database session
-         *
-         *     Returns:
-         *         FineResponse with updated fine status (status=waived, balance=0)
-         *
-         *     Raises:
-         *         404: Fine not found
-         *         400: Fine is already paid or waived
-         *         500: Database or audit log failure
-         *
-         *     Security:
-         *         - Rate limited to 30 requests/minute to prevent abuse
-         *         - Requires staff role (enforced by require_staff dependency)
-         *         - Concurrent access protected with FOR UPDATE row lock
-         *
-         *     Validation:
-         *         - Fine must exist
-         *         - Fine must be unpaid or partially paid (not already waived/paid)
-         *         - Waive reason is required and validated by schema
-         *
-         *     Audit Trail:
-         *         - Records action as FEE_WAIVED in AuditLog
-         *         - Captures staff member ID, patron ID, waive reason
-         *         - Includes IP address and user agent for security review
-         *         - Timestamp set by database server for consistency
+         *     Idempotency:
+         *     - 409 if the fine is already fully paid or already fully waived.
+         *     - 400 if the requested amount exceeds the outstanding balance.
          */
         post: operations["waive_fine_api_v1_staff_fines__fine_id__waive_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/fine-waivers/pending": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Pending Waivers
+         * @description Approval queue: all waivers awaiting admin/director decision.
+         */
+        get: operations["list_pending_waivers_api_v1_staff_fine_waivers_pending_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/fine-waivers/{waiver_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve Waiver
+         * @description Approve a pending fine-waiver. Admin / director / super_admin only.
+         */
+        post: operations["approve_waiver_api_v1_staff_fine_waivers__waiver_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/fine-waivers/{waiver_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reject Waiver
+         * @description Reject a pending fine-waiver. Admin / director / super_admin only.
+         */
+        post: operations["reject_waiver_api_v1_staff_fine_waivers__waiver_id__reject_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -19605,11 +20111,19 @@ export interface paths {
         /**
          * Get Challenge
          * @description Get a specific book challenge with full details (staff only).
+         *
+         *     Includes acquisition_rationale (or null) so staff can defend the item
+         *     against the challenge using the original acquisition reasoning.
          */
         get: operations["get_challenge_api_v1_book_challenges__challenge_id__get"];
         /**
          * Update Challenge
          * @description Update a book challenge (staff only).
+         *
+         *     M3: When lessons_learned is included and the challenge points at a
+         *     catalog item with an existing acquisition rationale, the lesson is
+         *     appended to rationale.weeding_signal_note with a timestamped prefix
+         *     so future weeding/defense workflows pick up what we learned.
          */
         put: operations["update_challenge_api_v1_book_challenges__challenge_id__put"];
         post?: never;
@@ -19825,7 +20339,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/book-clubs/": {
+    "/api/v1/book-clubs": {
         parameters: {
             query?: never;
             header?: never;
@@ -19834,15 +20348,31 @@ export interface paths {
         };
         /**
          * List Book Clubs
-         * @description List all public book clubs.
+         * @description List public book clubs with optional filtering.
          */
-        get: operations["list_book_clubs_api_v1_book_clubs__get"];
+        get: operations["list_book_clubs_api_v1_book_clubs_get"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/book-clubs/genres": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
         /**
-         * Create Book Club
-         * @description Create a new book club.
+         * List Book Club Genres
+         * @description Return distinct genres in use across active, public book clubs.
          */
-        post: operations["create_book_club_api_v1_book_clubs__post"];
+        get: operations["list_book_club_genres_api_v1_book_clubs_genres_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -19871,6 +20401,118 @@ export interface paths {
          * @description Update book club.
          */
         patch: operations["update_book_club_api_v1_book_clubs__club_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/book-clubs/{club_id}/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Join Book Club
+         * @description Join a book club.
+         */
+        post: operations["join_book_club_api_v1_book_clubs__club_id__join_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/book-clubs/{club_id}/leave": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Leave Book Club
+         * @description Leave a book club.
+         */
+        delete: operations["leave_book_club_api_v1_book_clubs__club_id__leave_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/book-clubs/{club_id}/meetings/{meeting_id}/discussions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Discussions
+         * @description List discussion threads for a meeting.
+         */
+        get: operations["list_discussions_api_v1_book_clubs__club_id__meetings__meeting_id__discussions_get"];
+        put?: never;
+        /**
+         * Create Discussion
+         * @description Create a new discussion thread.
+         */
+        post: operations["create_discussion_api_v1_book_clubs__club_id__meetings__meeting_id__discussions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/book-clubs/{club_id}/discussions/{discussion_id}/replies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Replies
+         * @description List replies for a discussion.
+         */
+        get: operations["list_replies_api_v1_book_clubs__club_id__discussions__discussion_id__replies_get"];
+        put?: never;
+        /**
+         * Create Reply
+         * @description Post a reply to a discussion.
+         */
+        post: operations["create_reply_api_v1_book_clubs__club_id__discussions__discussion_id__replies_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/book-clubs/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Book Clubs
+         * @description List all public book clubs.
+         */
+        get: operations["list_book_clubs_api_v1_book_clubs__get"];
+        put?: never;
+        /**
+         * Create Book Club
+         * @description Create a new book club.
+         */
+        post: operations["create_book_club_api_v1_book_clubs__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/book-clubs/{club_id}/members": {
@@ -20079,114 +20721,6 @@ export interface paths {
         get: operations["get_popular_picks_api_v1_book_clubs_popular_picks_get"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/book-clubs": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Book Clubs
-         * @description List public book clubs with optional filtering.
-         */
-        get: operations["list_book_clubs_api_v1_book_clubs_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/book-clubs/{club_id}/join": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Join Book Club
-         * @description Join a book club.
-         */
-        post: operations["join_book_club_api_v1_book_clubs__club_id__join_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/book-clubs/{club_id}/leave": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /**
-         * Leave Book Club
-         * @description Leave a book club.
-         */
-        delete: operations["leave_book_club_api_v1_book_clubs__club_id__leave_delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/book-clubs/{club_id}/meetings/{meeting_id}/discussions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Discussions
-         * @description List discussion threads for a meeting.
-         */
-        get: operations["list_discussions_api_v1_book_clubs__club_id__meetings__meeting_id__discussions_get"];
-        put?: never;
-        /**
-         * Create Discussion
-         * @description Create a new discussion thread.
-         */
-        post: operations["create_discussion_api_v1_book_clubs__club_id__meetings__meeting_id__discussions_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/book-clubs/{club_id}/discussions/{discussion_id}/replies": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Replies
-         * @description List replies for a discussion.
-         */
-        get: operations["list_replies_api_v1_book_clubs__club_id__discussions__discussion_id__replies_get"];
-        put?: never;
-        /**
-         * Create Reply
-         * @description Post a reply to a discussion.
-         */
-        post: operations["create_reply_api_v1_book_clubs__club_id__discussions__discussion_id__replies_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -20536,6 +21070,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/databases/sushi-credentials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Sushi Credentials
+         * @description List SUSHI credentials (staff only). Filter by vendor or active state.
+         */
+        get: operations["list_sushi_credentials_api_v1_databases_sushi_credentials_get"];
+        put?: never;
+        /**
+         * Create Sushi Credential
+         * @description Create a SUSHI credential for a vendor (staff only).
+         */
+        post: operations["create_sushi_credential_api_v1_databases_sushi_credentials_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/databases/sushi-credentials/{cred_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Update Sushi Credential
+         * @description Update a SUSHI credential (staff only). Send api_key only to rotate it.
+         */
+        put: operations["update_sushi_credential_api_v1_databases_sushi_credentials__cred_id__put"];
+        post?: never;
+        /**
+         * Delete Sushi Credential
+         * @description Delete a SUSHI credential (admin only).
+         */
+        delete: operations["delete_sushi_credential_api_v1_databases_sushi_credentials__cred_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/databases/subscriptions": {
         parameters: {
             query?: never;
@@ -20674,10 +21256,64 @@ export interface paths {
         get: operations["get_subscription_usage_api_v1_databases_subscriptions__subscription_id__usage_get"];
         put?: never;
         /**
-         * Add Usage Stats
-         * @description Add usage statistics for a subscription (staff only).
+         * Upsert Usage Stats
+         * @description Create or update usage statistics for a subscription period (staff only).
+         *
+         *     Upsert by (subscription_id, stat_year, stat_month). Re-posting the same
+         *     month overwrites previous values rather than creating a duplicate row.
+         *     Returns 200 with the resulting row in either case. subscription_id comes
+         *     from the path, not the body.
          */
-        post: operations["add_usage_stats_api_v1_databases_subscriptions__subscription_id__usage_post"];
+        post: operations["upsert_usage_stats_api_v1_databases_subscriptions__subscription_id__usage_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/databases/subscriptions/{subscription_id}/usage/{stats_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Update Usage Stats
+         * @description Partial update of an existing usage stats row (staff only).
+         */
+        put: operations["update_usage_stats_api_v1_databases_subscriptions__subscription_id__usage__stats_id__put"];
+        post?: never;
+        /**
+         * Delete Usage Stats
+         * @description Delete a usage stats row (staff only). Used to correct period mistakes.
+         */
+        delete: operations["delete_usage_stats_api_v1_databases_subscriptions__subscription_id__usage__stats_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/databases/reports/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Usage Report Preview
+         * @description COUNTER R5 DR_D1 usage report (staff only).
+         *
+         *     `format=json` returns a structured preview suitable for table rendering.
+         *     `format=csv` or `format=tsv` returns a TSV file download conforming to
+         *     the COUNTER R5 Code of Practice. The extension may say .csv for state
+         *     library compatibility, but the contents are tab-separated.
+         */
+        get: operations["get_usage_report_preview_api_v1_databases_reports_usage_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -21582,6 +22218,30 @@ export interface paths {
          * @description Update route details.
          */
         patch: operations["update_route_api_v1_home_delivery_staff_routes__route_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/home-delivery/staff/routes/{route_id}/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Reorder Route Stops
+         * @description Persist a manual stop order for a route.
+         *
+         *     Accepts a complete permutation of the route current delivery IDs.
+         *     Updates both optimized_order on the route and route_order on each
+         *     assigned delivery so the on-reload sort fallback stays consistent.
+         */
+        put: operations["reorder_route_stops_api_v1_home_delivery_staff_routes__route_id__order_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/home-delivery/staff/routes/{route_id}/assign-deliveries": {
@@ -25194,7 +25854,7 @@ export interface paths {
         put?: never;
         /**
          * Submit Archive Item
-         * @description Submit material to community archives.
+         * @description Submit material to community archives. Auto-published; staff can hide.
          */
         post: operations["submit_archive_item_api_v1_genealogy_archives_submit_post"];
         delete?: never;
@@ -25265,6 +25925,26 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/genealogy/archives/{submission_id}/hide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Hide Archive Submission
+         * @description Hide an archive submission from public view (staff only).
+         */
+        patch: operations["hide_archive_submission_api_v1_genealogy_archives__submission_id__hide_patch"];
         trace?: never;
     };
     "/api/v1/genealogy/dashboard": {
@@ -26034,538 +26714,6 @@ export interface paths {
          * @description Get the research project dashboard with summary data.
          */
         get: operations["get_project_dashboard_api_v1_genealogy_research_projects__project_id__dashboard_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/learning-platform/milestones": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Available Milestones
-         * @description Get all available milestones with user progress
-         */
-        get: operations["get_available_milestones_api_v1_learning_platform_milestones_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/learning-platform/milestones/{milestone_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Milestone Detail
-         * @description Get detailed milestone information
-         */
-        get: operations["get_milestone_detail_api_v1_learning_platform_milestones__milestone_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/learning-platform/objectives": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Learning Objectives
-         * @description Get user's learning objectives with pagination
-         */
-        get: operations["get_learning_objectives_api_v1_learning_platform_objectives_get"];
-        put?: never;
-        /**
-         * Create Learning Objective
-         * @description Create a new learning objective
-         */
-        post: operations["create_learning_objective_api_v1_learning_platform_objectives_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/learning-platform/objectives/{objective_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * Update Learning Objective
-         * @description Update a learning objective
-         */
-        patch: operations["update_learning_objective_api_v1_learning_platform_objectives__objective_id__patch"];
-        trace?: never;
-    };
-    "/api/v1/learning-platform/streak": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Learning Streak
-         * @description Get user's learning streak
-         */
-        get: operations["get_learning_streak_api_v1_learning_platform_streak_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/learning-platform/streak/freeze": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Use Streak Freeze
-         * @description Use a streak freeze to protect against losing streak
-         */
-        post: operations["use_streak_freeze_api_v1_learning_platform_streak_freeze_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/learning-platform/sessions/start": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Start Study Session
-         * @description Start a new study session
-         */
-        post: operations["start_study_session_api_v1_learning_platform_sessions_start_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/learning-platform/sessions/{session_id}/end": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * End Study Session
-         * @description End a study session
-         */
-        post: operations["end_study_session_api_v1_learning_platform_sessions__session_id__end_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/learning-platform/sessions/history": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Study Sessions
-         * @description Get recent study sessions with pagination
-         */
-        get: operations["get_study_sessions_api_v1_learning_platform_sessions_history_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/learning-platform/checkpoints/{checkpoint_id}/submit": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Submit Checkpoint
-         * @description Submit work for a checkpoint
-         */
-        post: operations["submit_checkpoint_api_v1_learning_platform_checkpoints__checkpoint_id__submit_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/learning-platform/assessments": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Available Assessments
-         * @description Get available assessments with pagination
-         */
-        get: operations["get_available_assessments_api_v1_learning_platform_assessments_get"];
-        put?: never;
-        /**
-         * Create Assessment
-         * @description Create a new assessment (staff only)
-         */
-        post: operations["create_assessment_api_v1_learning_platform_assessments_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/learning-platform/assessments/{assessment_id}/start": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Start Assessment Attempt
-         * @description Start an assessment attempt
-         */
-        post: operations["start_assessment_attempt_api_v1_learning_platform_assessments__assessment_id__start_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/learning-platform/assessments/attempts/{attempt_id}/submit": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Submit Assessment Attempt
-         * @description Submit an assessment attempt
-         */
-        post: operations["submit_assessment_attempt_api_v1_learning_platform_assessments_attempts__attempt_id__submit_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/learning-platform/badges": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Available Badges
-         * @description Get all available badges with earned status
-         */
-        get: operations["get_available_badges_api_v1_learning_platform_badges_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/learning-platform/badges/earned": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Earned Badges
-         * @description Get badges earned by user with pagination
-         */
-        get: operations["get_earned_badges_api_v1_learning_platform_badges_earned_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/learning-platform/badges/{badge_id}/showcase": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Toggle Badge Showcase
-         * @description Toggle badge showcase on user profile
-         */
-        post: operations["toggle_badge_showcase_api_v1_learning_platform_badges__badge_id__showcase_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/learning-platform/recommendations/courses": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Course Recommendations
-         * @description Get personalized course recommendations
-         */
-        get: operations["get_course_recommendations_api_v1_learning_platform_recommendations_courses_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/learning-platform/recommendations/paths": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Path Recommendations
-         * @description Get learning path recommendations
-         */
-        get: operations["get_path_recommendations_api_v1_learning_platform_recommendations_paths_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/learning-platform/recommendations/{recommendation_id}/dismiss": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Dismiss Recommendation
-         * @description Dismiss a recommendation
-         */
-        post: operations["dismiss_recommendation_api_v1_learning_platform_recommendations__recommendation_id__dismiss_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/learning-platform/interests": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get User Interests
-         * @description Get user's interests with pagination
-         */
-        get: operations["get_user_interests_api_v1_learning_platform_interests_get"];
-        put?: never;
-        /**
-         * Add User Interest
-         * @description Add a user interest
-         */
-        post: operations["add_user_interest_api_v1_learning_platform_interests_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/learning-platform/analytics/summary": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Platform Analytics
-         * @description Get platform-wide analytics (staff only)
-         */
-        get: operations["get_platform_analytics_api_v1_learning_platform_analytics_summary_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/learning-platform/analytics/courses/{course_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Course Analytics
-         * @description Get analytics for a specific course (staff only)
-         */
-        get: operations["get_course_analytics_api_v1_learning_platform_analytics_courses__course_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/learning-platform/reports/my-learning": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get My Learning Reports
-         * @description Get user's learning reports
-         */
-        get: operations["get_my_learning_reports_api_v1_learning_platform_reports_my_learning_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/learning-platform/reports/latest": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Latest Report
-         * @description Get user's latest learning report
-         */
-        get: operations["get_latest_report_api_v1_learning_platform_reports_latest_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/learning-platform/events/track": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Track Engagement Event
-         * @description Track an engagement event
-         */
-        post: operations["track_engagement_event_api_v1_learning_platform_events_track_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/learning-platform/dashboard": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Learning Dashboard
-         * @description Get comprehensive learning dashboard data
-         */
-        get: operations["get_learning_dashboard_api_v1_learning_platform_dashboard_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -30730,9 +30878,189 @@ export interface paths {
         };
         /**
          * Get My Volunteer Profile
-         * @description Get current user's volunteer profile.
+         * @description Get current user's volunteer profile. Returns 204 No Content if none.
          */
         get: operations["get_my_volunteer_profile_api_v1_volunteers_me_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/volunteers/me/milestones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get My Milestones
+         * @description Get current user's volunteer milestones (empty list if no profile).
+         */
+        get: operations["get_my_milestones_api_v1_volunteers_me_milestones_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/volunteers/me/hours": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get My Hours
+         * @description Get current user's volunteer hour logs.
+         */
+        get: operations["get_my_hours_api_v1_volunteers_me_hours_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/volunteers/me/hours/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get My Hours Summary
+         * @description Get summary of current user's volunteer hours.
+         */
+        get: operations["get_my_hours_summary_api_v1_volunteers_me_hours_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/volunteers/me/shifts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get My Shifts
+         * @description Get current user's shift signups (with shift details).
+         */
+        get: operations["get_my_shifts_api_v1_volunteers_me_shifts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/volunteers/me/training": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get My Training
+         * @description Get current user's training records.
+         */
+        get: operations["get_my_training_api_v1_volunteers_me_training_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/volunteers/me/skills": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get My Skills
+         * @description Get current user's volunteer skills.
+         */
+        get: operations["get_my_skills_api_v1_volunteers_me_skills_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/volunteers/me/skill-matches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get My Skill Matches
+         * @description Get current user's skill-matched opportunities.
+         */
+        get: operations["get_my_skill_matches_api_v1_volunteers_me_skill_matches_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/volunteers/me/appreciation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get My Appreciation
+         * @description Get current user's appreciation history.
+         */
+        get: operations["get_my_appreciation_api_v1_volunteers_me_appreciation_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/volunteers/me/communications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get My Communications
+         * @description Get current user's volunteer communications.
+         */
+        get: operations["get_my_communications_api_v1_volunteers_me_communications_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -32138,6 +32466,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/marc-batch/export/now": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Now
+         * @description One-shot synchronous export: create job, return the file in the response.
+         */
+        get: operations["export_now_api_v1_marc_batch_export_now_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/marc-batch/export/{job_id}/download": {
         parameters: {
             query?: never;
@@ -32817,6 +33165,99 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/staff/shift/handoff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Shift Handoff
+         * @description Return the most recent handoff note from the last 24 hours, or null.
+         */
+        get: operations["get_shift_handoff_api_v1_staff_shift_handoff_get"];
+        put?: never;
+        /**
+         * Create Shift Handoff
+         * @description Create a new shift handoff note.
+         */
+        post: operations["create_shift_handoff_api_v1_staff_shift_handoff_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/pay-rates/active": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Active */
+        get: operations["list_active_api_v1_staff_pay_rates_active_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/pay-rates/{staff_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get History */
+        get: operations["get_history_api_v1_staff_pay_rates__staff_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/pay-rates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set Rate */
+        post: operations["set_rate_api_v1_staff_pay_rates_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/pay-rates/{rate_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Revert Rate */
+        delete: operations["revert_rate_api_v1_staff_pay_rates__rate_id__delete"];
+        options?: never;
+        head?: never;
+        /** Amend Rate */
+        patch: operations["amend_rate_api_v1_staff_pay_rates__rate_id__patch"];
+        trace?: never;
+    };
     "/api/v1/staff/shelver/dashboard": {
         parameters: {
             query?: never;
@@ -32891,6 +33332,36 @@ export interface paths {
         get: operations["get_kids_dashboard_api_v1_staff_kids_dashboard_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/kids/programs/{program_id}/walkin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record Program Walkin
+         * @description Record a walk-in attendee for a kids program.
+         *
+         *     Inserts a new program_registrations row (status='registered',
+         *     attended=true, participant_name='Walk-in', checked_in_by=staff)
+         *     and returns the updated active registration count. The count matches
+         *     the GET /dashboard computation (rows with status IN registered, waitlisted).
+         *
+         *     Race-condition note: two simultaneous walk-ins can both insert before
+         *     either reads the new count. Each insert is atomic, so totals remain
+         *     correct; the response value may briefly lag by one between concurrent
+         *     clients but converges on the next read.
+         */
+        post: operations["record_program_walkin_api_v1_staff_kids_programs__program_id__walkin_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -33010,11 +33481,79 @@ export interface paths {
          */
         get: operations["get_timesheet_entries_api_v1_staff_timesheet_entries_get"];
         put?: never;
+        /**
+         * Admin Create Entry
+         * @description Manager-only: insert a missing time entry (e.g. a backdated clock-out).
+         */
+        post: operations["admin_create_entry_api_v1_staff_timesheet_entries_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/timesheet/open-shifts/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get My Open Shifts
+         * @description Days in the last `days` where the current user clocked in but never clocked out.
+         */
+        get: operations["get_my_open_shifts_api_v1_staff_timesheet_open_shifts_me_get"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/timesheet/staff/{staff_id}/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Admin List Entries
+         * @description Manager view of a staff member's time entries for a given day (default today).
+         */
+        get: operations["admin_list_entries_api_v1_staff_timesheet_staff__staff_id__entries_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/timesheet/entries/{entry_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Admin Delete Entry
+         * @description Manager-only: delete a stray time entry (e.g. an accidental clock-in).
+         */
+        delete: operations["admin_delete_entry_api_v1_staff_timesheet_entries__entry_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Admin Update Entry
+         * @description Manager-only: adjust recorded_at and/or notes on an existing entry.
+         */
+        patch: operations["admin_update_entry_api_v1_staff_timesheet_entries__entry_id__patch"];
         trace?: never;
     };
     "/api/v1/staff/desk-schedule/today": {
@@ -34752,7 +35291,10 @@ export interface paths {
         };
         /**
          * List Sessions
-         * @description List EOD sessions with optional filtering
+         * @description List EOD sessions with optional filtering.
+         *
+         *     branch_id is preferred over branch_location; the label resolves via the
+         *     canonical map and falls back to legacy match when unresolvable.
          */
         get: operations["list_sessions_api_v1_end_of_day_sessions_get"];
         put?: never;
@@ -34953,7 +35495,9 @@ export interface paths {
         };
         /**
          * List Statistics
-         * @description List EOD statistics with optional filtering by date range
+         * @description List EOD statistics with optional filtering by date range.
+         *
+         *     branch_id is preferred; branch_location resolves via the canonical map.
          */
         get: operations["list_statistics_api_v1_end_of_day_statistics_get"];
         put?: never;
@@ -35233,6 +35777,26 @@ export interface paths {
          * @description Update an ESL enrollment.
          */
         patch: operations["update_esl_enrollment_api_v1_immigrant_services_esl_enrollments__enrollment_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/immigrant-services/esl-classes/{class_id}/enrollments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Esl Class Enrollments
+         * @description List enrollments for a given ESL class, joined with patron identity (staff roster view).
+         */
+        get: operations["list_esl_class_enrollments_api_v1_immigrant_services_esl_classes__class_id__enrollments_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/immigrant-services/conversation-circles": {
@@ -35982,6 +36546,82 @@ export interface paths {
         get: operations["get_my_fine_payments_api_v1_patron_profile_fines__fine_id__payments_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/patrons/me/saved-searches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Saved Searches
+         * @description List the current patron's saved searches, newest first.
+         */
+        get: operations["list_saved_searches_api_v1_patrons_me_saved_searches_get"];
+        put?: never;
+        /**
+         * Create Saved Search
+         * @description Create a new saved search for the current patron.
+         */
+        post: operations["create_saved_search_api_v1_patrons_me_saved_searches_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/patrons/me/saved-searches/{search_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Saved Search
+         * @description Return a single saved search owned by the current patron.
+         */
+        get: operations["get_saved_search_api_v1_patrons_me_saved_searches__search_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete Saved Search
+         * @description Delete one of the current patron's saved searches.
+         */
+        delete: operations["delete_saved_search_api_v1_patrons_me_saved_searches__search_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Saved Search
+         * @description Patch a saved search (rename, retune filters, toggle notifications).
+         */
+        patch: operations["update_saved_search_api_v1_patrons_me_saved_searches__search_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/patrons/me/saved-searches/{search_id}/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run Saved Search
+         * @description Execute a saved search and return paginated results.
+         *
+         *     The response payload mirrors ``POST /api/v1/catalog/search/advanced``
+         *     (results / total / page / per_page / pages) plus the ``saved_search_id``
+         *     so the frontend can render shared markup.
+         */
+        post: operations["run_saved_search_api_v1_patrons_me_saved_searches__search_id__run_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -38611,6 +39251,193 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/staff/patrons/messages/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk Send Patron Message
+         * @description Send a templated message to many patrons at once.
+         *
+         *     Channels are best-effort per recipient. The response always returns a
+         *     per-recipient array; the daily-cap safeguard never silently drops a
+         *     send -- capped recipients are surfaced with ``status="capped"``.
+         *
+         *     Role gate: staff/admin/director/super_admin (via ``require_staff``).
+         */
+        post: operations["bulk_send_patron_message_api_v1_staff_patrons_messages_bulk_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/patrons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Patrons
+         * @description Search and list all patrons with advanced filtering and sorting.
+         *
+         *     Supports:
+         *     - Text search by name, email, or library card
+         *     - Date range filter for membership date
+         *     - Fines balance range filter
+         *     - Minimum checkout count filter
+         *     - Overdue items filter
+         *     - Multiple sort options with direction control
+         */
+        get: operations["list_patrons_api_v1_staff_patrons_get"];
+        put?: never;
+        /**
+         * Staff Create Patron
+         * @description Staff endpoint: register a new patron in person.
+         *
+         *     Generates a library card and a one-time temporary credential that is
+         *     returned in the response only (never stored in plaintext). Staff hand
+         *     the credential to the patron physically. No email verification or
+         *     welcome email is sent automatically.
+         */
+        post: operations["staff_create_patron_api_v1_staff_patrons_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/patrons/statistics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Patron Statistics
+         * @description Get aggregated patron statistics for the dashboard.
+         */
+        get: operations["get_patron_statistics_api_v1_staff_patrons_statistics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/patrons/bulk-block": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk Block Patrons
+         * @description Block or unblock multiple patron accounts at once. Rate limited to 10 req/min.
+         */
+        post: operations["bulk_block_patrons_api_v1_staff_patrons_bulk_block_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/patrons/bulk-waive-fines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk Waive Fines
+         * @description Waive all outstanding fines for multiple patrons (e.g., amnesty day).
+         */
+        post: operations["bulk_waive_fines_api_v1_staff_patrons_bulk_waive_fines_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/patrons/bulk-notify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk Send Notification
+         * @description Send a notification/email to multiple patrons. Rate limited to 5 req/min.
+         */
+        post: operations["bulk_send_notification_api_v1_staff_patrons_bulk_notify_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/patrons/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Patrons
+         * @description Export patron data for reporting purposes.
+         */
+        get: operations["export_patrons_api_v1_staff_patrons_export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/patrons/{patron_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Patron Detail
+         * @description Get detailed patron info including checkouts, holds, and fines.
+         */
+        get: operations["get_patron_detail_api_v1_staff_patrons__patron_id__get"];
+        /**
+         * Update Patron
+         * @description Update patron information.
+         */
+        put: operations["update_patron_api_v1_staff_patrons__patron_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/staff/patrons/{patron_id}/context-card": {
         parameters: {
             query?: never;
@@ -38773,6 +39600,383 @@ export interface paths {
          * @description Reset onboarding for a patron so they can redo the setup wizard (staff only).
          */
         post: operations["reset_patron_onboarding_api_v1_staff_patrons__patron_id__onboarding_reset_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/patrons/{patron_id}/block": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Block Unblock Patron
+         * @description Block or unblock a patron account (legacy endpoint).
+         *
+         *     For more granular control including suspension, use POST /patrons/{patron_id}/status instead.
+         */
+        post: operations["block_unblock_patron_api_v1_staff_patrons__patron_id__block_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/patrons/{patron_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Update Patron Status
+         * @description Update patron account status (block/unblock/suspend/unsuspend).
+         *
+         *     Note: Deceased patrons cannot be blocked, suspended, or have their status changed.
+         */
+        post: operations["update_patron_status_api_v1_staff_patrons__patron_id__status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/patrons/{patron_id}/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Patron Activity
+         * @description Get activity timeline for a patron.
+         */
+        get: operations["get_patron_activity_api_v1_staff_patrons__patron_id__activity_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/patrons/{patron_id}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload Patron Photo
+         * @description Upload a base64-encoded photo for a patron. Max 5MB.
+         */
+        post: operations["upload_patron_photo_api_v1_staff_patrons__patron_id__photo_post"];
+        /**
+         * Delete Patron Photo
+         * @description Delete a patron's photo.
+         */
+        delete: operations["delete_patron_photo_api_v1_staff_patrons__patron_id__photo_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/patrons/{patron_id}/quick-checkout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Quick Checkout For Patron
+         * @description Quick checkout an item for a patron by barcode.
+         */
+        post: operations["quick_checkout_for_patron_api_v1_staff_patrons__patron_id__quick_checkout_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/patrons/{patron_id}/renew-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Renew All Eligible For Patron
+         * @description Renew all eligible checkouts for a patron.
+         */
+        post: operations["renew_all_eligible_for_patron_api_v1_staff_patrons__patron_id__renew_all_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/patrons/{patron_id}/return-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Return All For Patron
+         * @description Return all checked out items for a patron.
+         */
+        post: operations["return_all_for_patron_api_v1_staff_patrons__patron_id__return_all_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/patrons/{patron_id}/place-hold": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Place Hold For Patron
+         * @description Place a hold on an item for a patron.
+         */
+        post: operations["place_hold_for_patron_api_v1_staff_patrons__patron_id__place_hold_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/patrons/{patron_id}/checkouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Patron Checkouts
+         * @description Get all active checkouts for a patron.
+         */
+        get: operations["get_patron_checkouts_api_v1_staff_patrons__patron_id__checkouts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/patrons/{patron_id}/holds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Patron Holds
+         * @description Get all active holds for a patron.
+         */
+        get: operations["get_patron_holds_api_v1_staff_patrons__patron_id__holds_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/patrons/{patron_id}/family": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Patron Family
+         * @description Get family/linked accounts for a patron.
+         */
+        get: operations["get_patron_family_api_v1_staff_patrons__patron_id__family_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/patrons/{patron_id}/active-holds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Patron Active Holds
+         * @description Active holds (pending or ready) for one patron, flattened with bib title.
+         */
+        get: operations["list_patron_active_holds_api_v1_staff_patrons__patron_id__active_holds_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/patrons/{patron_id}/teacher-card": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Teacher Card
+         * @description Grant or revoke a patron's teacher card.
+         *
+         *     Audited via AuditAction.CHANGE_ROLE.
+         */
+        patch: operations["update_teacher_card_api_v1_staff_patrons__patron_id__teacher_card_patch"];
+        trace?: never;
+    };
+    "/api/v1/staff/messages/print-queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Print Queue
+         * @description Patron messages queued for print delivery (channel=print, status=queued).
+         */
+        get: operations["list_print_queue_api_v1_staff_messages_print_queue_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/messages/{message_id}/mark-printed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark Message Printed
+         * @description Mark a queued print message as printed. No-op if already printed.
+         */
+        post: operations["mark_message_printed_api_v1_staff_messages__message_id__mark_printed_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/pii-access-log": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Pii Access Log
+         * @description List PII-access audit events.
+         *
+         *     Note: this endpoint deliberately does NOT call ``log_pii_access`` because
+         *     it is reading the audit trail, not patron PII.  It does write an
+         *     ``AuditLog`` row so the reviewers are themselves auditable.
+         */
+        get: operations["list_pii_access_log_api_v1_staff_pii_access_log_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/checkin-barcode": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Staff Checkin By Barcode
+         * @description Check in an item by scanning its barcode.
+         */
+        post: operations["staff_checkin_by_barcode_api_v1_staff_checkin_barcode_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/checkin-condition-report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Staff Checkin Condition Report
+         * @description Report a condition issue for an item that was just checked in.
+         *
+         *     Called after staff checkin when the returned item has damage,
+         *     was previously reported lost by the patron, or is a claims-returned situation.
+         */
+        post: operations["staff_checkin_condition_report_api_v1_staff_checkin_condition_report_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -39413,6 +40617,8 @@ export interface paths {
         /**
          * List Sessions
          * @description List recent check-in sessions.
+         *
+         *     branch_id is preferred; branch_location resolves via the canonical map.
          */
         get: operations["list_sessions_api_v1_book_drop_sessions_get"];
         put?: never;
@@ -39440,6 +40646,8 @@ export interface paths {
         /**
          * List Active Sessions
          * @description List currently active check-in sessions.
+         *
+         *     branch_id is preferred; branch_location resolves via the canonical map.
          */
         get: operations["list_active_sessions_api_v1_book_drop_sessions_active_get"];
         put?: never;
@@ -40993,6 +42201,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/computers/lab-map": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Lab Map
+         * @description Public lab-map: mapped stations with status and est. availability.
+         */
+        get: operations["get_lab_map_api_v1_computers_lab_map_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/computers": {
         parameters: {
             query?: never;
@@ -41469,6 +42697,12 @@ export interface paths {
         /**
          * Get Availability Slots
          * @description Get availability time slots for a computer on a given date.
+         *
+         *     Slots are built from the library's hours of operation (LibraryHoursOverride
+         *     for the specific date, otherwise the weekly LibraryHours schedule) and
+         *     rendered in the configured library timezone (settings.library_timezone).
+         *     Hardcoded 9am-9pm UTC was previously used; it ignored library hours,
+         *     timezone, and holiday closures.
          */
         get: operations["get_availability_slots_api_v1_computers_availability_get"];
         put?: never;
@@ -41553,6 +42787,80 @@ export interface paths {
         get: operations["staff_floor_view_api_v1_computers_staff_floor_view_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/computers/staff/reservations/{reservation_id}/end-session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Staff End Session By Reservation
+         * @description Staff force-ends a patron's active computer session.
+         *
+         *     Resolves the active ComputerSession for the reservation, records the
+         *     terminating staff member + reason on the session for CIPA audit, frees
+         *     the workstation, and marks the reservation completed.
+         *
+         *     Falls back to completing the reservation directly if no session row
+         *     exists (data-recovery path for legacy walk-ins).
+         */
+        post: operations["staff_end_session_by_reservation_api_v1_computers_staff_reservations__reservation_id__end_session_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/computers/staff/sessions/{session_id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Staff Reopen Session
+         * @description Undo a recent staff-initiated session end.
+         *
+         *     Only valid within `_REOPEN_WINDOW_SECONDS` of the original end and only
+         *     when the session was staff-terminated (`terminated_by_id` set). Restores
+         *     the session, reservation, and computer state, and writes an audit row.
+         */
+        post: operations["staff_reopen_session_api_v1_computers_staff_sessions__session_id__reopen_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/computers/staff/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Staff Bulk Action
+         * @description Apply a single staff action across many computers in one request.
+         *
+         *     Per-computer outcomes are returned independently so a partial failure
+         *     (e.g. one row has no active session) doesn't sink the whole batch.
+         */
+        post: operations["staff_bulk_action_api_v1_computers_staff_bulk_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -43827,6 +45135,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/school-partnerships/library-visits/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List All Library Visit Requests
+         * @description Staff list-all of visit requests across every school.
+         *
+         *     Used by the staff triage page to surface pending requests for approval.
+         *     Same staff gate as the approve/reject endpoints
+         *     (check_staff_access -> is_staff_or_admin).
+         */
+        get: operations["list_all_library_visit_requests_api_v1_school_partnerships_library_visits_requests_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/school-partnerships/schools/{school_id}/reading-lists": {
         parameters: {
             query?: never;
@@ -44181,7 +45513,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/school-partnerships/family-challenges/{challenge_id}": {
+    "/api/v1/school-partnerships/family-challenges/by-id/{challenge_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -44190,9 +45522,61 @@ export interface paths {
         };
         /**
          * Get Family Challenge
-         * @description Get family reading challenge details.
+         * @description Get family reading challenge details by challenge id.
+         *
+         *     Note: previously mounted at ``/family-challenges/{challenge_id}``. Renamed
+         *     to ``/family-challenges/by-id/{challenge_id}`` to disambiguate from
+         *     ``/family-challenges/{school_id}`` (list challenges for a school). No
+         *     frontend caller used the old path at the time of the rename.
          */
-        get: operations["get_family_challenge_api_v1_school_partnerships_family_challenges__challenge_id__get"];
+        get: operations["get_family_challenge_api_v1_school_partnerships_family_challenges_by_id__challenge_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/school-partnerships/family-challenges/{school_id}/registrations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Family Challenge Registrations For School
+         * @description List the current user's family-challenge registrations for a given school.
+         *
+         *     Scoped to challenges whose underlying ReadingProgram belongs to this school
+         *     (partner_id == school_id) and to rows where the current user is the parent.
+         */
+        get: operations["list_family_challenge_registrations_for_school_api_v1_school_partnerships_family_challenges__school_id__registrations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/school-partnerships/family-challenges/{school_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Family Challenges For School
+         * @description List family reading challenges for a school.
+         *
+         *     A FamilyReadingChallenge is linked to a school via its ReadingProgram
+         *     (program.partner_id == school_id), mirroring the take-home-bundles and
+         *     training-modules patterns.
+         */
+        get: operations["list_family_challenges_for_school_api_v1_school_partnerships_family_challenges__school_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -44212,7 +45596,16 @@ export interface paths {
         put?: never;
         /**
          * Register Family In Challenge
-         * @description Register a family (parent + child) in a reading challenge.
+         * @description Register a family in a reading challenge.
+         *
+         *     Accepts two shapes (see FamilyChallengeRegistrationCreate):
+         *
+         *     - Page shape: ``{schoolId, familyName, studentAge}`` -- the registering
+         *       user (teacher/staff) is recorded as ``parent_user_id``.  ``schoolId``
+         *       must match the challenge's program partner_id so a teacher cannot
+         *       register a family against another school's challenge.
+         *     - Linked-account shape: ``{parent_user_id, child_user_id, parent_goal?,
+         *       child_goal?}`` -- used when both parent and child have user accounts.
          */
         post: operations["register_family_in_challenge_api_v1_school_partnerships_family_challenges__challenge_id__register_post"];
         delete?: never;
@@ -44355,6 +45748,66 @@ export interface paths {
          * @description Start a training module. Teacher enrollment.
          */
         post: operations["start_training_module_api_v1_school_partnerships_training_modules__module_id__start_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/school-partnerships/training-modules/{school_id}/completions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Training Completions
+         * @description List the current user's training completions for modules belonging to a school.
+         */
+        get: operations["list_training_completions_api_v1_school_partnerships_training_modules__school_id__completions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/school-partnerships/training-modules/{school_id}/certificates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Training Certificates
+         * @description List the current user's reading-ambassador certifications for a school.
+         */
+        get: operations["list_training_certificates_api_v1_school_partnerships_training_modules__school_id__certificates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/school-partnerships/training-modules/{module_id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Complete Training Module
+         * @description Mark a training module completed for the current user. Records quiz score and pass/fail.
+         */
+        post: operations["complete_training_module_api_v1_school_partnerships_training_modules__module_id__complete_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -44580,6 +46033,253 @@ export interface paths {
          * @description Unregister (cancel) a consultation registration. User must be the attendee.
          */
         delete: operations["unregister_from_consultation_api_v1_school_partnerships_consultation_slots__slot_id__unregister_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/school-partnerships/library-visits/request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Library Visit Request
+         * @description Teacher submits a request for a library visit at their school.
+         */
+        post: operations["create_library_visit_request_api_v1_school_partnerships_library_visits_request_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/school-partnerships/library-visits/requests/{school_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Library Visit Requests
+         * @description List the current teacher's pending/rejected requests for a school.
+         *
+         *     Returns {"requests": [...]}. Scheduled visits are surfaced separately by
+         *     GET /library-visits/{school_id}.
+         */
+        get: operations["list_library_visit_requests_api_v1_school_partnerships_library_visits_requests__school_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/school-partnerships/library-visits/requests/{request_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Cancel Library Visit Request
+         * @description Soft-cancel: teacher cancels their own pending request.
+         */
+        delete: operations["cancel_library_visit_request_api_v1_school_partnerships_library_visits_requests__request_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/school-partnerships/library-visits/requests/{request_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve Library Visit Request
+         * @description Staff approves a pending request, transitioning it to scheduled.
+         */
+        post: operations["approve_library_visit_request_api_v1_school_partnerships_library_visits_requests__request_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/school-partnerships/library-visits/requests/{request_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reject Library Visit Request
+         * @description Staff rejects a pending request.
+         */
+        post: operations["reject_library_visit_request_api_v1_school_partnerships_library_visits_requests__request_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/school-partnerships/library-visits/{school_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Scheduled Library Visits
+         * @description List all scheduled visits at the given school. No teacher filter -
+         *     everyone at the school sees the same scheduled-visits calendar.
+         */
+        get: operations["list_scheduled_library_visits_api_v1_school_partnerships_library_visits__school_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/school-partnerships/schools/{school_id}/reading-lists/{list_id}/request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Reading List Request
+         * @description Teacher requests copies of a reading list for their classroom.
+         */
+        post: operations["create_reading_list_request_api_v1_school_partnerships_schools__school_id__reading_lists__list_id__request_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/school-partnerships/schools/{school_id}/reading-list-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Reading List Requests
+         * @description List the current teacher's reading-list requests for a school.
+         *
+         *     Excludes cancelled requests. Returns {"requests": [...]} with each row in
+         *     camelCase to match the page's ListRequest interface.
+         */
+        get: operations["list_reading_list_requests_api_v1_school_partnerships_schools__school_id__reading_list_requests_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/school-partnerships/reading-list-requests/{request_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve Reading List Request
+         * @description Staff approves a pending reading-list request (queued for fulfillment).
+         */
+        post: operations["approve_reading_list_request_api_v1_school_partnerships_reading_list_requests__request_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/school-partnerships/reading-list-requests/{request_id}/fulfill": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Fulfill Reading List Request
+         * @description Staff marks an approved request as fulfilled (copies delivered).
+         */
+        post: operations["fulfill_reading_list_request_api_v1_school_partnerships_reading_list_requests__request_id__fulfill_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/school-partnerships/reading-list-requests/{request_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reject Reading List Request
+         * @description Staff rejects a pending request.
+         */
+        post: operations["reject_reading_list_request_api_v1_school_partnerships_reading_list_requests__request_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/school-partnerships/reading-list-requests/{request_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Cancel Reading List Request
+         * @description Soft-cancel: teacher cancels their own pending request.
+         */
+        delete: operations["cancel_reading_list_request_api_v1_school_partnerships_reading_list_requests__request_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -46782,10 +48482,13 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Api Health
-         * @description Detailed API health check endpoint.
+         * Basic liveness check
+         * @description Basic liveness check – returns 200 if the service process is alive.
+         *
+         *     Use for Docker/Kubernetes liveness probes and load-balancer health checks.
+         *     Intentionally lightweight: no DB or Redis calls.
          */
-        get: operations["api_health_api_v1_health_get"];
+        get: operations["health_check_api_v1_health_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -47712,434 +49415,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/undo/checkout/{checkout_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Undo Recent Checkout
-         * @description Undo an accidental checkout within 5 minutes.
-         *
-         *     **Destructive:** No confirmation needed for recent actions.
-         *
-         *     Args:
-         *         checkout_id: ID of checkout to undo
-         *         reason: Reason for undo
-         */
-        post: operations["undo_recent_checkout_api_v1_undo_checkout__checkout_id__post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/undo/return/{checkout_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Undo Return
-         * @description Reverse a mistaken return, restoring checkout to active.
-         *
-         *     Args:
-         *         checkout_id: ID of checkout
-         *         reason: Reason for reversal
-         */
-        post: operations["undo_return_api_v1_undo_return__checkout_id__post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/undo/renewal/{checkout_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Undo Renewal
-         * @description Undo a renewal within 1 day.
-         *
-         *     Args:
-         *         checkout_id: ID of checkout to undo renewal for
-         *         reason: Reason for undo
-         */
-        post: operations["undo_renewal_api_v1_undo_renewal__checkout_id__post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/undo/fine/{fine_id}/payment": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Undo Fine Payment
-         * @description Reverse a fine payment within 7 days.
-         *
-         *     **Requires confirmation:** This is a financial transaction.
-         *
-         *     Args:
-         *         fine_id: ID of fine
-         *         reason: Reason for reversal
-         */
-        post: operations["undo_fine_payment_api_v1_undo_fine__fine_id__payment_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/undo/patron/{user_id}/suspension": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Undo Patron Suspension
-         * @description Reverse a patron suspension.
-         *
-         *     Args:
-         *         user_id: ID of patron
-         *         reason: Reason for reversal
-         */
-        post: operations["undo_patron_suspension_api_v1_undo_patron__user_id__suspension_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/undo/recover/{entity_type}/{entity_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Recover Deleted Entity
-         * @description Recover a soft-deleted entity.
-         *
-         *     **Requires confirmation:** Restores previously deleted data.
-         *
-         *     Args:
-         *         entity_type: Type of entity (CHECKOUT, HOLD, USER, etc.)
-         *         entity_id: ID of entity to recover
-         *         reason: Reason for recovery
-         */
-        post: operations["recover_deleted_entity_api_v1_undo_recover__entity_type___entity_id__post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/undo/history/{entity_type}/{entity_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Version History
-         * @description Get version history for an entity.
-         *
-         *     Shows all changes made to an entity over time.
-         *
-         *     Args:
-         *         entity_type: Type of entity
-         *         entity_id: ID of entity
-         *         limit: Maximum records to return
-         *         offset: Pagination offset
-         */
-        get: operations["get_version_history_api_v1_undo_history__entity_type___entity_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/undo/deleted-entities": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Deleted Entities
-         * @description Get all soft-deleted entities (recovery candidates).
-         *
-         *     Args:
-         *         entity_type: Filter by entity type (optional)
-         *         limit: Maximum records to return
-         *         offset: Pagination offset
-         */
-        get: operations["get_deleted_entities_api_v1_undo_deleted_entities_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/undo/audit-trail/{user_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get User Change History
-         * @description Get all changes affecting a specific user (audit trail without blame).
-         *
-         *     Shows what changed, when, and why - but not necessarily WHO did it
-         *     (unless the current user has admin permissions).
-         *
-         *     Args:
-         *         user_id: ID of user to view history for
-         *         hours: How many hours back to look
-         *         limit: Maximum records to return
-         */
-        get: operations["get_user_change_history_api_v1_undo_audit_trail__user_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/undo/recent-activity": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Recent Activity
-         * @description Get recent activity across the system (for learning from mistakes).
-         *
-         *     Useful for understanding what's happened recently without assigning blame.
-         *
-         *     Args:
-         *         hours: How many hours back to look
-         *         entity_type: Filter by entity type (optional)
-         *         limit: Maximum records
-         */
-        get: operations["get_recent_activity_api_v1_undo_recent_activity_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/undo/action/{audit_log_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Undo Any Recent Action
-         * @description Undo any reversible action that happened within the 5-minute safety window.
-         */
-        post: operations["undo_any_recent_action_api_v1_undo_action__audit_log_id__post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/undo/patron/{user_id}/restore/{version_number}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Restore Patron Version
-         * @description Restore a patron record to a previous version snapshot.
-         */
-        post: operations["restore_patron_version_api_v1_undo_patron__user_id__restore__version_number__post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/undo/settings/revert": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Revert System Setting
-         * @description Revert a system setting to its previous value.
-         */
-        post: operations["revert_system_setting_api_v1_undo_settings_revert_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/undo/can-undo/{action_type}/{action_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Check Can Undo
-         * @description Check if an action can still be undone (not outside time window).
-         *
-         *     Args:
-         *         action_type: Type of action (checkout, hold, renewal, etc.)
-         *         action_id: ID of action
-         *
-         *     Returns:
-         *         Can undo status and reason if not
-         */
-        get: operations["check_can_undo_api_v1_undo_can_undo__action_type___action_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/undo/regret-timeline/{action_key}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Regret Timeline
-         * @description Get the regret recovery timeline for a specific destructive action.
-         *
-         *     Returns recovery options at each time horizon:
-         *     - Can they undo within 5 minutes?
-         *     - Can they undo within 1 hour?
-         *     - Can they undo with help within 1 day?
-         *     - Can they undo with IT help within 1 week?
-         *     - Is it truly gone forever after that?
-         *
-         *     This endpoint is called by the frontend BEFORE showing a confirmation
-         *     dialog, so the user sees exactly what their recovery options are.
-         */
-        get: operations["get_regret_timeline_api_v1_undo_regret_timeline__action_key__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/undo/regret-timeline": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get All Regret Timelines
-         * @description Get all registered destructive actions and their recovery timelines.
-         *
-         *     Optionally filter by severity level. Useful for admin dashboards
-         *     that want to show all recoverable vs. non-recoverable actions.
-         */
-        get: operations["get_all_regret_timelines_api_v1_undo_regret_timeline_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/undo/confirm-before": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Confirmation Requirements
-         * @description Pre-flight check: should this action show a confirmation dialog?
-         *
-         *     The frontend calls this before executing any destructive action to get:
-         *     - Whether confirmation is needed
-         *     - Whether typed confirmation ("DELETE") is needed
-         *     - The full regret recovery timeline
-         *     - Reassurance messaging
-         *
-         *     This allows the frontend to show the right confirmation UI without
-         *     hardcoding action severity in the client.
-         */
-        get: operations["get_confirmation_requirements_api_v1_undo_confirm_before_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/library-documents/upload/pdf": {
         parameters: {
             query?: never;
@@ -48300,6 +49575,9 @@ export interface paths {
         /**
          * Update Policy Override
          * @description Update a policy override (outcome, review, status).
+         *
+         *     Only the original author or an admin may edit. A policy override is a
+         *     record of the staff member's own reasoning; peers must not rewrite it.
          */
         patch: operations["update_policy_override_api_v1_professional_judgment_overrides__override_id__patch"];
         trace?: never;
@@ -51026,146 +52304,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/feedbooks/search": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Search Books
-         * @description Search Feedbooks public domain catalog.
-         */
-        get: operations["search_books_api_v1_feedbooks_search_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/feedbooks/books/{book_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Book
-         * @description Get book details.
-         */
-        get: operations["get_book_api_v1_feedbooks_books__book_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/feedbooks/downloads": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Record Download
-         * @description Record a download for analytics.
-         */
-        post: operations["record_download_api_v1_feedbooks_downloads_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/feedbooks/favorites": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Add Favorite
-         * @description Add a book to favorites.
-         */
-        post: operations["add_favorite_api_v1_feedbooks_favorites_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/feedbooks/favorites/{book_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /**
-         * Remove Favorite
-         * @description Remove a book from favorites.
-         */
-        delete: operations["remove_favorite_api_v1_feedbooks_favorites__book_id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/feedbooks/stats": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Statistics
-         * @description Get Feedbooks usage statistics. Staff and above.
-         */
-        get: operations["get_statistics_api_v1_feedbooks_stats_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/feedbooks/sync": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Trigger Sync
-         * @description Trigger catalog sync from Feedbooks OPDS feed. Admin only.
-         */
-        post: operations["trigger_sync_api_v1_feedbooks_sync_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/free-ebooks/search": {
         parameters: {
             query?: never;
@@ -51516,286 +52654,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/librivox/search": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Search Audiobooks
-         * @description Search LibriVox audiobooks.
-         */
-        get: operations["search_audiobooks_api_v1_librivox_search_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/librivox/audiobooks/{book_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Audiobook
-         * @description Get audiobook details.
-         */
-        get: operations["get_audiobook_api_v1_librivox_audiobooks__book_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/librivox/listens": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Record Listen
-         * @description Record a listen for analytics.
-         */
-        post: operations["record_listen_api_v1_librivox_listens_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/librivox/favorites": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Add Favorite
-         * @description Add an audiobook to favorites.
-         */
-        post: operations["add_favorite_api_v1_librivox_favorites_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/librivox/favorites/{audiobook_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /**
-         * Remove Favorite
-         * @description Remove an audiobook from favorites.
-         */
-        delete: operations["remove_favorite_api_v1_librivox_favorites__audiobook_id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/librivox/stats": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Statistics
-         * @description Get LibriVox usage statistics. Staff and above.
-         */
-        get: operations["get_statistics_api_v1_librivox_stats_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/librivox/sync": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Trigger Sync
-         * @description Trigger catalog sync from LibriVox API. Admin only.
-         */
-        post: operations["trigger_sync_api_v1_librivox_sync_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/manybooks/search": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Search Books
-         * @description Search ManyBooks catalog.
-         */
-        get: operations["search_books_api_v1_manybooks_search_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/manybooks/books/{book_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Book
-         * @description Get book details.
-         */
-        get: operations["get_book_api_v1_manybooks_books__book_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/manybooks/downloads": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Record Download
-         * @description Record a download for analytics.
-         */
-        post: operations["record_download_api_v1_manybooks_downloads_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/manybooks/favorites": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Add Favorite
-         * @description Add a book to favorites.
-         */
-        post: operations["add_favorite_api_v1_manybooks_favorites_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/manybooks/favorites/{book_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /**
-         * Remove Favorite
-         * @description Remove a book from favorites.
-         */
-        delete: operations["remove_favorite_api_v1_manybooks_favorites__book_id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/manybooks/stats": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Statistics
-         * @description Get ManyBooks usage statistics. Staff and above.
-         */
-        get: operations["get_statistics_api_v1_manybooks_stats_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/manybooks/sync": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Trigger Sync
-         * @description Trigger catalog sync from ManyBooks. Admin only.
-         */
-        post: operations["trigger_sync_api_v1_manybooks_sync_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/open-library/search": {
         parameters: {
             query?: never;
@@ -51950,146 +52808,6 @@ export interface paths {
         get: operations["get_sync_status_api_v1_open_library_sync_status_get"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/standard-ebooks/search": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Search Books
-         * @description Search Standard Ebooks catalog.
-         */
-        get: operations["search_books_api_v1_standard_ebooks_search_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/standard-ebooks/books/{book_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Book
-         * @description Get book details.
-         */
-        get: operations["get_book_api_v1_standard_ebooks_books__book_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/standard-ebooks/downloads": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Record Download
-         * @description Record a download for analytics.
-         */
-        post: operations["record_download_api_v1_standard_ebooks_downloads_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/standard-ebooks/favorites": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Add Favorite
-         * @description Add a book to favorites.
-         */
-        post: operations["add_favorite_api_v1_standard_ebooks_favorites_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/standard-ebooks/favorites/{book_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /**
-         * Remove Favorite
-         * @description Remove a book from favorites.
-         */
-        delete: operations["remove_favorite_api_v1_standard_ebooks_favorites__book_id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/standard-ebooks/stats": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Statistics
-         * @description Get Standard Ebooks usage statistics. Staff and above.
-         */
-        get: operations["get_statistics_api_v1_standard_ebooks_stats_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/standard-ebooks/sync": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Trigger Sync
-         * @description Trigger catalog sync from Standard Ebooks feeds. Admin only.
-         */
-        post: operations["trigger_sync_api_v1_standard_ebooks_sync_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -56126,6 +56844,79 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/legal/eligibility/thresholds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Eligibility Thresholds
+         * @description List eligibility thresholds. Staff only.
+         */
+        get: operations["list_eligibility_thresholds_api_v1_legal_eligibility_thresholds_get"];
+        put?: never;
+        /**
+         * Create Eligibility Threshold
+         * @description Create an eligibility threshold for a provider. Staff only.
+         */
+        post: operations["create_eligibility_threshold_api_v1_legal_eligibility_thresholds_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/legal/eligibility/thresholds/{threshold_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Eligibility Threshold
+         * @description Delete an eligibility threshold. Staff only.
+         */
+        delete: operations["delete_eligibility_threshold_api_v1_legal_eligibility_thresholds__threshold_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Eligibility Threshold
+         * @description Update an eligibility threshold. Staff only.
+         */
+        patch: operations["update_eligibility_threshold_api_v1_legal_eligibility_thresholds__threshold_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/legal/eligibility/thresholds/import-fpg-2026": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import Fpg 2026
+         * @description Bulk-insert the 2026 Federal Poverty Guidelines for a provider at the given
+         *     percentage of FPL (defaults to 125%, the LSC threshold).
+         *
+         *     Inserts one row per household size 1..8. If ``expire_existing`` is true,
+         *     any current rows for the same provider/percentage that are still active
+         *     are marked as expiring the day before ``effective_date``.
+         */
+        post: operations["import_fpg_2026_api_v1_legal_eligibility_thresholds_import_fpg_2026_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/legal/reporting/dashboard": {
         parameters: {
             query?: never;
@@ -56751,6 +57542,46 @@ export interface paths {
          *     - Account creation date
          */
         get: operations["get_staff_member_api_v1_staff_directory__staff_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Staff
+         * @description List all staff members (STAFF, ADMIN, SUPER_ADMIN, DIRECTOR roles).
+         */
+        get: operations["list_staff_api_v1_staff_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/{staff_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Staff Member
+         * @description Get specific staff member information.
+         */
+        get: operations["get_staff_member_api_v1_staff__staff_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -65413,6 +66244,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/integrations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Integrations
+         * @description Return every integration's configured-state + last-probe state.
+         */
+        get: operations["list_integrations_api_v1_admin_integrations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/integrations/{integration_id}/probe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run Probe
+         * @description Run a live probe for one integration. Updates the in-memory cache.
+         */
+        post: operations["run_probe_api_v1_admin_integrations__integration_id__probe_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/integrations/email/send-test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send Test Email
+         * @description Send a test email to the currently-authenticated admin.
+         *
+         *     Recipient is hard-coded server-side to ``current_user.email``. Any TO
+         *     field in the request body is intentionally ignored to prevent the
+         *     endpoint from becoming a phishing/abuse vector.
+         */
+        post: operations["send_test_email_api_v1_admin_integrations_email_send_test_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/work-relationships/": {
         parameters: {
             query?: never;
@@ -68372,371 +69267,6 @@ export interface paths {
         get: operations["get_cost_summary_api_v1_material_costs_summary_get"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/compliance/dashboard": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Compliance Dashboard
-         * @description Get comprehensive compliance dashboard overview.
-         *
-         *     Returns high-level status of all compliance items and upcoming deadlines.
-         *     Requires staff access.
-         */
-        get: operations["get_compliance_dashboard_api_v1_compliance_dashboard_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/compliance/alerts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Compliance Alerts
-         * @description Get compliance deadline alerts.
-         *
-         *     Optionally filter by alert type. Returns paginated results.
-         */
-        get: operations["get_compliance_alerts_api_v1_compliance_alerts_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/compliance/ada": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Ada Compliance
-         * @description Get current ADA accessibility compliance status.
-         */
-        get: operations["get_ada_compliance_api_v1_compliance_ada_get"];
-        /**
-         * Update Ada Compliance
-         * @description Update ADA accessibility compliance status.
-         */
-        put: operations["update_ada_compliance_api_v1_compliance_ada_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/compliance/cipa": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Cipa Compliance
-         * @description Get current CIPA compliance status.
-         */
-        get: operations["get_cipa_compliance_api_v1_compliance_cipa_get"];
-        /**
-         * Update Cipa Compliance
-         * @description Update CIPA compliance status.
-         */
-        put: operations["update_cipa_compliance_api_v1_compliance_cipa_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/compliance/coppa": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Coppa Compliance
-         * @description Get current COPPA compliance status.
-         */
-        get: operations["get_coppa_compliance_api_v1_compliance_coppa_get"];
-        /**
-         * Update Coppa Compliance
-         * @description Update COPPA compliance status.
-         */
-        put: operations["update_coppa_compliance_api_v1_compliance_coppa_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/compliance/pci": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Pci Compliance
-         * @description Get current PCI DSS compliance status.
-         */
-        get: operations["get_pci_compliance_api_v1_compliance_pci_get"];
-        /**
-         * Update Pci Compliance
-         * @description Update PCI DSS compliance status.
-         */
-        put: operations["update_pci_compliance_api_v1_compliance_pci_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/compliance/insurance": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Insurance Policies
-         * @description Get list of insurance policies.
-         */
-        get: operations["list_insurance_policies_api_v1_compliance_insurance_get"];
-        put?: never;
-        /**
-         * Create Insurance Policy
-         * @description Create a new insurance policy.
-         */
-        post: operations["create_insurance_policy_api_v1_compliance_insurance_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/compliance/insurance/{policy_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Insurance Policy
-         * @description Get specific insurance policy.
-         */
-        get: operations["get_insurance_policy_api_v1_compliance_insurance__policy_id__get"];
-        /**
-         * Update Insurance Policy
-         * @description Update insurance policy.
-         */
-        put: operations["update_insurance_policy_api_v1_compliance_insurance__policy_id__put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/compliance/inspections": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Safety Inspections
-         * @description Get list of safety inspections.
-         */
-        get: operations["list_safety_inspections_api_v1_compliance_inspections_get"];
-        put?: never;
-        /**
-         * Create Safety Inspection
-         * @description Create a new safety inspection.
-         */
-        post: operations["create_safety_inspection_api_v1_compliance_inspections_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/compliance/certifications": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Staff Certifications
-         * @description Get list of staff certifications.
-         */
-        get: operations["list_staff_certifications_api_v1_compliance_certifications_get"];
-        put?: never;
-        /**
-         * Create Staff Certification
-         * @description Create a new staff certification record.
-         */
-        post: operations["create_staff_certification_api_v1_compliance_certifications_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/compliance/certifications/expiring-soon": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Expiring Certifications
-         * @description Get staff certifications expiring within specified days.
-         */
-        get: operations["get_expiring_certifications_api_v1_compliance_certifications_expiring_soon_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/compliance/policies": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Policy Reviews
-         * @description Get list of policies requiring review.
-         */
-        get: operations["list_policy_reviews_api_v1_compliance_policies_get"];
-        put?: never;
-        /**
-         * Create Policy Review
-         * @description Create a new policy review schedule.
-         */
-        post: operations["create_policy_review_api_v1_compliance_policies_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/compliance/audit/{audit_type}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Audit Checklist
-         * @description Get audit readiness checklist for a specific audit type.
-         */
-        get: operations["get_audit_checklist_api_v1_compliance_audit__audit_type__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/compliance/audit": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Create Audit Checklist
-         * @description Create a new audit readiness checklist.
-         */
-        post: operations["create_audit_checklist_api_v1_compliance_audit_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/compliance/audit/{checklist_id}/item/{item_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Update Audit Item
-         * @description Update status of an audit checklist item.
-         */
-        put: operations["update_audit_item_api_v1_compliance_audit__checklist_id__item__item_id__put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/compliance/incidents": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Incidents
-         * @description Get list of liability incidents.
-         */
-        get: operations["list_incidents_api_v1_compliance_incidents_get"];
-        put?: never;
-        /**
-         * Create Liability Incident
-         * @description Create a new liability incident record.
-         */
-        post: operations["create_liability_incident_api_v1_compliance_incidents_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -71913,6 +72443,124 @@ export interface components {
             /** Notes */
             notes?: string | null;
         };
+        /** AcquisitionRationaleCreate */
+        AcquisitionRationaleCreate: {
+            signal_type: components["schemas"]["SignalType"];
+            /** Signal Ref Table */
+            signal_ref_table?: string | null;
+            /** Signal Ref Id */
+            signal_ref_id?: number | null;
+            /** Signal Note */
+            signal_note?: string | null;
+            /** Policy Clause */
+            policy_clause?: string | null;
+            /** Primary Use Case Slug */
+            primary_use_case_slug: string;
+            /** Secondary Use Case Slugs */
+            secondary_use_case_slugs?: string[];
+            /** @default current_5yr */
+            weeding_condition: components["schemas"]["WeedingCondition"];
+            /** Weeding Signal Note */
+            weeding_signal_note?: string | null;
+            /** Anticipated Challenge Reasons */
+            anticipated_challenge_reasons?: string[];
+            /**
+             * Anticipated Challenge Acknowledged
+             * @default false
+             */
+            anticipated_challenge_acknowledged: boolean;
+            /**
+             * Patron Visible
+             * @default false
+             */
+            patron_visible: boolean;
+            /** Public Summary */
+            public_summary?: string | null;
+        };
+        /** AcquisitionRationaleRead */
+        AcquisitionRationaleRead: {
+            signal_type: components["schemas"]["SignalType"];
+            /** Signal Ref Table */
+            signal_ref_table?: string | null;
+            /** Signal Ref Id */
+            signal_ref_id?: number | null;
+            /** Signal Note */
+            signal_note?: string | null;
+            /** Policy Clause */
+            policy_clause?: string | null;
+            /** Primary Use Case Slug */
+            primary_use_case_slug: string;
+            /** Secondary Use Case Slugs */
+            secondary_use_case_slugs?: string[];
+            /** @default current_5yr */
+            weeding_condition: components["schemas"]["WeedingCondition"];
+            /** Weeding Signal Note */
+            weeding_signal_note?: string | null;
+            /** Anticipated Challenge Reasons */
+            anticipated_challenge_reasons?: string[];
+            /**
+             * Anticipated Challenge Acknowledged
+             * @default false
+             */
+            anticipated_challenge_acknowledged: boolean;
+            /**
+             * Patron Visible
+             * @default false
+             */
+            patron_visible: boolean;
+            /** Public Summary */
+            public_summary?: string | null;
+            /** Id */
+            id: number;
+            /** Catalog Item Id */
+            catalog_item_id: number;
+            /** Created By Id */
+            created_by_id?: number | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** AcquisitionRationaleUpdate */
+        AcquisitionRationaleUpdate: {
+            signal_type: components["schemas"]["SignalType"];
+            /** Signal Ref Table */
+            signal_ref_table?: string | null;
+            /** Signal Ref Id */
+            signal_ref_id?: number | null;
+            /** Signal Note */
+            signal_note?: string | null;
+            /** Policy Clause */
+            policy_clause?: string | null;
+            /** Primary Use Case Slug */
+            primary_use_case_slug: string;
+            /** Secondary Use Case Slugs */
+            secondary_use_case_slugs?: string[];
+            /** @default current_5yr */
+            weeding_condition: components["schemas"]["WeedingCondition"];
+            /** Weeding Signal Note */
+            weeding_signal_note?: string | null;
+            /** Anticipated Challenge Reasons */
+            anticipated_challenge_reasons?: string[];
+            /**
+             * Anticipated Challenge Acknowledged
+             * @default false
+             */
+            anticipated_challenge_acknowledged: boolean;
+            /**
+             * Patron Visible
+             * @default false
+             */
+            patron_visible: boolean;
+            /** Public Summary */
+            public_summary?: string | null;
+        };
         /**
          * AcquisitionSource
          * @enum {string}
@@ -72893,6 +73541,26 @@ export interface components {
          * @enum {string}
          */
         AlertType: "last_copy_checkout" | "high_demand_hold" | "low_inventory" | "non_circulating" | "long_hold_queue";
+        /** AnalyticsResponse */
+        AnalyticsResponse: {
+            /** Overall Progress */
+            overall_progress: number;
+            goals_by_status: components["schemas"]["GoalStatusBreakdown"];
+            /** Goals By Department */
+            goals_by_department: components["schemas"]["DepartmentBreakdown"][];
+            /** Goals By Category */
+            goals_by_category: components["schemas"]["CategoryBreakdown"][];
+            /** Recent Progress Updates */
+            recent_progress_updates: components["schemas"]["RecentProgressUpdate"][];
+            /** Upcoming Deadlines */
+            upcoming_deadlines: components["schemas"]["app__api__v1__strategic_board__UpcomingDeadline"][];
+            /** At Risk Goals */
+            at_risk_goals: components["schemas"]["AtRiskGoal"][];
+            /** Total Goals */
+            total_goals: number;
+            /** Plan Period */
+            plan_period?: string | null;
+        };
         /** AnalyticsSummary */
         AnalyticsSummary: {
             /** Top Settings */
@@ -73148,7 +73816,7 @@ export interface components {
          * @description DACS levels of archival description, fonds-down.
          * @enum {string}
          */
-        ArchivalLevel: "collection" | "fonds" | "record_group" | "subgroup" | "series" | "subseries" | "file" | "item";
+        ArchivalLevel: "collection" | "fonds" | "recordgrp" | "subgrp" | "series" | "subseries" | "file" | "item" | "otherlevel";
         /**
          * ArchiveRequest
          * @description Request to archive an event.
@@ -73205,36 +73873,6 @@ export interface components {
             /** Created At */
             created_at?: string | null;
         };
-        /** AssessmentAttemptSubmit */
-        AssessmentAttemptSubmit: {
-            /** Answers */
-            answers: {
-                [key: string]: unknown;
-            }[];
-        };
-        /** AssessmentCreate */
-        AssessmentCreate: {
-            /** Course Id */
-            course_id?: number | null;
-            /** Title */
-            title: string;
-            /** Description */
-            description?: string | null;
-            /** Assessment Type */
-            assessment_type: string;
-            /** Time Limit Minutes */
-            time_limit_minutes?: number | null;
-            /**
-             * Passing Score
-             * @default 70
-             */
-            passing_score: number;
-            /**
-             * Max Attempts
-             * @default 3
-             */
-            max_attempts: number;
-        };
         /**
          * AssessmentRequest
          * @description Assessment recording request.
@@ -73262,41 +73900,6 @@ export interface components {
             notes?: string | null;
             /** Total Points */
             total_points?: number | null;
-        };
-        /** AssessmentResponse */
-        AssessmentResponse: {
-            /** Id */
-            id: number;
-            /** Title */
-            title: string;
-            /** Description */
-            description?: string | null;
-            /** Assessment Type */
-            assessment_type: string;
-            /** Course Id */
-            course_id?: number | null;
-            /** Time Limit Minutes */
-            time_limit_minutes?: number | null;
-            /**
-             * Passing Score
-             * @default 70
-             */
-            passing_score: number;
-            /**
-             * Max Attempts
-             * @default 3
-             */
-            max_attempts: number;
-            /**
-             * Is Published
-             * @default false
-             */
-            is_published: boolean;
-            /**
-             * Xp Reward
-             * @default 0
-             */
-            xp_reward: number;
         };
         /**
          * AssignCourseRequest
@@ -73621,6 +74224,27 @@ export interface components {
             /** Cache Hit */
             cache_hit: boolean;
         };
+        /**
+         * AuditLogResponse
+         * @description Schema for audit log entry response.
+         */
+        AuditLogResponse: {
+            /** Id */
+            id: number;
+            action: components["schemas"]["AuditActionType"];
+            /** Performed By Id */
+            performed_by_id?: number | null;
+            /** Performed By Name */
+            performed_by_name?: string | null;
+            /** Details */
+            details?: {
+                [key: string]: unknown;
+            } | null;
+            /** Ip Address */
+            ip_address?: string | null;
+            /** Created At */
+            created_at?: string | null;
+        };
         /** AuditResponse */
         AuditResponse: {
             /** Id */
@@ -73718,6 +74342,35 @@ export interface components {
             category: string | null;
             /** Is Published */
             is_published: boolean;
+        };
+        /** AuthorResponse */
+        AuthorResponse: {
+            /** Name */
+            name: string;
+            /** Google Id */
+            google_id?: string | null;
+            /** Open Library Id */
+            open_library_id?: string | null;
+            /** Bio */
+            bio?: string | null;
+            /** Image Url */
+            image_url?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Last Scanned At */
+            last_scanned_at?: string | null;
+            /** Is Active */
+            is_active: boolean;
+            /**
+             * Follower Count
+             * @default 0
+             */
+            follower_count: number;
+            /** Created At */
+            created_at?: string | null;
         };
         /**
          * AuthorSearchResultItem
@@ -74041,6 +74694,44 @@ export interface components {
             similarity_score: number;
         };
         /**
+         * AvailabilityResponse
+         * @description Response for availability query.
+         */
+        AvailabilityResponse: {
+            /**
+             * Slots
+             * @default []
+             */
+            slots: components["schemas"]["AvailabilitySlot"][];
+            /** Topic */
+            topic?: string | null;
+            /** Date Range Start */
+            date_range_start: string;
+            /** Date Range End */
+            date_range_end: string;
+        };
+        /**
+         * AvailabilitySlot
+         * @description A single available time slot.
+         */
+        AvailabilitySlot: {
+            /** Date */
+            date: string;
+            /** Start Time */
+            start_time: string;
+            /** End Time */
+            end_time: string;
+            /** Staff Id */
+            staff_id?: number | null;
+            /** Staff Name */
+            staff_name?: string | null;
+            /**
+             * Topics
+             * @default []
+             */
+            topics: string[];
+        };
+        /**
          * AvailableBooksResponse
          * @description Response with available next books.
          */
@@ -74093,23 +74784,6 @@ export interface components {
             progress_percentage: number;
             /** Earned */
             earned: boolean;
-            /** Earned At */
-            earned_at?: string | null;
-        };
-        /** BadgeResponse */
-        BadgeResponse: {
-            /** Id */
-            id: number;
-            /** Name */
-            name: string;
-            /** Description */
-            description: string | null;
-            /** Badge Type */
-            badge_type: string;
-            /** Rarity */
-            rarity: string;
-            /** Icon Url */
-            icon_url: string | null;
             /** Earned At */
             earned_at?: string | null;
         };
@@ -74215,6 +74889,12 @@ export interface components {
         /**
          * BanReportResponse
          * @description Schema for ban report responses — includes server-generated fields.
+         *
+         *     The three ``rationale_*`` fields are populated by route handlers via
+         *     the acquisition_rationale lookup and are not stored on the BanReport
+         *     row. They surface to the admin UI as an anticipated/not-anticipated
+         *     badge so staff can see at-a-glance whether the rationale on file
+         *     already named this ban's reason_category as a foreseen challenge.
          */
         BanReportResponse: {
             /** Title */
@@ -74262,6 +74942,18 @@ export interface components {
             created_at?: string | null;
             /** Updated At */
             updated_at?: string | null;
+            /**
+             * Rationale Present
+             * @default false
+             */
+            rationale_present: boolean;
+            /**
+             * Rationale Anticipated
+             * @default false
+             */
+            rationale_anticipated: boolean;
+            /** Rationale Primary Use Case */
+            rationale_primary_use_case?: string | null;
         };
         /**
          * BanReportStats
@@ -74954,7 +75646,7 @@ export interface components {
              * Tags
              * @default []
              */
-            tags: components["schemas"]["app__schemas__blog__TagResponse"][];
+            tags: components["schemas"]["TagResponse"][];
         };
         /** BlogPostListResponse */
         BlogPostListResponse: {
@@ -75021,7 +75713,7 @@ export interface components {
              * Tags
              * @default []
              */
-            tags: components["schemas"]["app__schemas__blog__TagResponse"][];
+            tags: components["schemas"]["TagResponse"][];
         };
         /** BlogPostUpdate */
         BlogPostUpdate: {
@@ -75681,6 +76373,69 @@ export interface components {
             }[];
         };
         /**
+         * BoardReportResponse
+         * @description Response containing board report data and files.
+         */
+        BoardReportResponse: {
+            /** Title */
+            title: string;
+            /** Description */
+            description?: string | null;
+            /**
+             * Report Period Start
+             * Format: date-time
+             */
+            report_period_start: string;
+            /**
+             * Report Period End
+             * Format: date-time
+             */
+            report_period_end: string;
+            /** Comparison Period Start */
+            comparison_period_start?: string | null;
+            /** Comparison Period End */
+            comparison_period_end?: string | null;
+            /** Id */
+            id: number;
+            /** Status */
+            status: string;
+            /** Frequency */
+            frequency: string;
+            /** Executive Summary */
+            executive_summary?: string | null;
+            /** Key Metrics */
+            key_metrics?: {
+                [key: string]: unknown;
+            } | null;
+            /** Narrative Prompts */
+            narrative_prompts?: {
+                [key: string]: unknown;
+            } | null;
+            /** Stats Snapshot */
+            stats_snapshot?: {
+                [key: string]: unknown;
+            } | null;
+            /** File Powerpoint */
+            file_powerpoint?: boolean | null;
+            /** File Pdf */
+            file_pdf?: boolean | null;
+            /** Format Generated */
+            format_generated: string;
+            /**
+             * Email Sent
+             * @default false
+             */
+            email_sent: boolean | null;
+            /** Email Sent At */
+            email_sent_at?: string | null;
+            /** Created At */
+            created_at?: string | null;
+            /** Generated At */
+            generated_at?: string | null;
+            /** Updated At */
+            updated_at?: string | null;
+        };
+        /**
          * BoardReportScheduleCreate
          * @description Schema for creating a schedule.
          */
@@ -75986,6 +76741,14 @@ export interface components {
             /** Updated At */
             updated_at?: string | null;
         };
+        /** Body_bulk_import_lexile_api_v1_catalog_lexile_bulk_import_post */
+        Body_bulk_import_lexile_api_v1_catalog_lexile_bulk_import_post: {
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
+        };
         /** Body_complete_review_cycle_api_v1_legal_reviews_cycles__cycle_id__complete_post */
         Body_complete_review_cycle_api_v1_legal_reviews_cycles__cycle_id__complete_post: {
             /** Recommendations */
@@ -76021,7 +76784,10 @@ export interface components {
         };
         /** Body_create_print_job_api_v1_print_jobs_post */
         Body_create_print_job_api_v1_print_jobs_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
             /** Job Name */
             job_name: string;
@@ -76048,7 +76814,10 @@ export interface components {
         };
         /** Body_extract_policies_api_v1_setup_policies_extract_post */
         Body_extract_policies_api_v1_setup_policies_extract_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_log_unreasonable_demand_api_v1_staff_unreasonable_demands_post */
@@ -76060,7 +76829,10 @@ export interface components {
         };
         /** Body_parse_ezproxy_config_api_v1_databases_import_ezproxy_parse_post */
         Body_parse_ezproxy_config_api_v1_databases_import_ezproxy_parse_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_register_printer_api_v1_print_printers_post */
@@ -76114,30 +76886,43 @@ export interface components {
         };
         /** Body_upload_attachment_api_v1_strategic_goals__goal_id__attachments_post */
         Body_upload_attachment_api_v1_strategic_goals__goal_id__attachments_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_upload_catalog_file_api_v1_catalog_import_upload_post */
         Body_upload_catalog_file_api_v1_catalog_import_upload_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_upload_catalog_image_api_v1_catalog__item_id__images_post */
         Body_upload_catalog_image_api_v1_catalog__item_id__images_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_upload_csv_sync_api_v1_ban_tracker_sync_csv_post */
         Body_upload_csv_sync_api_v1_ban_tracker_sync_csv_post: {
             /**
              * File
+             * Format: binary
              * @description CSV file exported from PEN America's index
              */
             file: string;
         };
         /** Body_upload_import_file_api_v1_import_upload_post */
         Body_upload_import_file_api_v1_import_upload_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
             job_type: components["schemas"]["ImportJobType"];
             /** @default skip */
@@ -76150,34 +76935,52 @@ export interface components {
         };
         /** Body_upload_job_file_api_v1_makerspace_jobs_upload_post */
         Body_upload_job_file_api_v1_makerspace_jobs_upload_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_upload_lesson_media_api_v1_learning_lessons__lesson_id__media_post */
         Body_upload_lesson_media_api_v1_learning_lessons__lesson_id__media_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_upload_logo_api_v1_setup_branding_logo_post */
         Body_upload_logo_api_v1_setup_branding_logo_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_upload_marc_file_api_v1_marc_batch_import_upload_post */
         Body_upload_marc_file_api_v1_marc_batch_import_upload_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_upload_migration_file_api_v1_migration_upload_post */
         Body_upload_migration_file_api_v1_migration_upload_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
             /** Source System */
             source_system: string;
         };
         /** Body_upload_pdf_document_api_v1_library_documents_upload_pdf_post */
         Body_upload_pdf_document_api_v1_library_documents_upload_pdf_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
             /** Title */
             title: string;
@@ -76200,7 +77003,10 @@ export interface components {
         };
         /** Body_upload_phase_file_api_v1_migration_project__project_id__phases__phase__upload_post */
         Body_upload_phase_file_api_v1_migration_project__project_id__phases__phase__upload_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
             /**
              * Duplicate Action
@@ -76215,7 +77021,10 @@ export interface components {
         };
         /** Body_upload_photo_api_v1_found_items__found_item_id__photos_post */
         Body_upload_photo_api_v1_found_items__found_item_id__photos_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_upload_text_document_api_v1_library_documents_upload_text_post */
@@ -76241,6 +77050,15 @@ export interface components {
              */
             auto_embed: boolean;
         };
+        /**
+         * BookBinding
+         * @description Physical binding format for print books.
+         *
+         *     Used by CatalogItem.binding and circulation_policy.binding.
+         *     Only meaningful when item_type == 'book'; NULL for everything else.
+         * @enum {string}
+         */
+        BookBinding: "hardback" | "paperback" | "mass_market" | "board_book" | "spiral" | "library_binding" | "other";
         /**
          * BookChallengeCreate
          * @description Schema for creating a new book challenge (staff-initiated).
@@ -76339,6 +77157,7 @@ export interface components {
              * @default []
              */
             notes: components["schemas"]["BookChallengeNoteResponse"][];
+            acquisition_rationale?: components["schemas"]["AcquisitionRationaleRead"] | null;
         };
         /**
          * BookChallengeNoteCreate
@@ -76634,6 +77453,16 @@ export interface components {
             is_member: boolean;
             /** Next Meeting Date */
             next_meeting_date?: string | null;
+        };
+        /**
+         * BookClubListResponse
+         * @description Book club list response
+         */
+        BookClubListResponse: {
+            /** Total */
+            total: number;
+            /** Book Clubs */
+            book_clubs: components["schemas"]["BookClubResponse"][];
         };
         /** BookClubMeetingInfo */
         BookClubMeetingInfo: {
@@ -78175,6 +79004,20 @@ export interface components {
             };
         };
         /**
+         * BulkActionResponse
+         * @description Response for bulk operations.
+         */
+        BulkActionResponse: {
+            /** Total Requested */
+            total_requested: number;
+            /** Succeeded */
+            succeeded: number;
+            /** Failed */
+            failed: number;
+            /** Results */
+            results: components["schemas"]["BulkActionResult"][];
+        };
+        /**
          * BulkActionResult
          * @description Result of a single item in a bulk operation.
          */
@@ -78642,6 +79485,55 @@ export interface components {
                 [key: string]: unknown;
             }[];
         };
+        /**
+         * BulkMessageRecipientResult
+         * @description Per-recipient status entry.
+         */
+        BulkMessageRecipientResult: {
+            /** Patron Id */
+            patron_id: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "sent" | "capped" | "failed" | "skipped";
+            /** Channels Sent */
+            channels_sent?: string[];
+            /** Reason */
+            reason?: string | null;
+        };
+        /**
+         * BulkMessageRequest
+         * @description Bulk message send request.
+         */
+        BulkMessageRequest: {
+            /** Patron Ids */
+            patron_ids: number[];
+            /** Template Id */
+            template_id?: number | null;
+            /** Subject */
+            subject?: string | null;
+            /** Body */
+            body: string;
+            /** Channels */
+            channels?: ("email" | "in_app" | "sms")[];
+        };
+        /**
+         * BulkMessageResponse
+         * @description Bulk message send response.
+         */
+        BulkMessageResponse: {
+            /** Sent */
+            sent: number;
+            /** Failed */
+            failed: number;
+            /** Capped */
+            capped: number;
+            /** Skipped */
+            skipped: number;
+            /** Per Recipient */
+            per_recipient: components["schemas"]["BulkMessageRecipientResult"][];
+        };
         /** BulkNotificationRequest */
         BulkNotificationRequest: {
             /** Patron Ids */
@@ -78904,8 +79796,14 @@ export interface components {
              */
             end_date: string;
             /**
+             * Branch Id
+             * @description Specific branch id, or null for all
+             */
+            branch_id?: number | null;
+            /**
              * Branch Location
-             * @description Specific branch or null for all
+             * @deprecated
+             * @description Specific branch label (deprecated; prefer branch_id)
              */
             branch_location?: string | null;
             /**
@@ -78941,6 +79839,8 @@ export interface components {
              * Format: date-time
              */
             report_period_end: string;
+            /** Branch Id */
+            branch_id?: number | null;
             /** Branch Location */
             branch_location: string | null;
             /** Total Sessions */
@@ -79489,11 +80389,36 @@ export interface components {
             print_history: components["schemas"]["CardPrintHistory"][];
         };
         /**
+         * CardStatusFilter
+         * @description Library-card expiration filter options.
+         *
+         *     Semantics (UTC, "today" = server now date):
+         *     - any: no filter applied (default)
+         *     - active: card_expires_at >= today, OR card_expires_at IS NULL (no expiry)
+         *     - expiring_30d: today <= card_expires_at <= today + 30d (inclusive of today)
+         *     - expiring_90d: today <= card_expires_at <= today + 90d (covers the 30d window too)
+         *     - expired: card_expires_at < today
+         * @enum {string}
+         */
+        CardStatusFilter: "any" | "active" | "expiring_30d" | "expiring_90d" | "expired";
+        /**
          * CareAssignmentStatus
          * @description Status of a care coordinator assignment.
          * @enum {string}
          */
         CareAssignmentStatus: "active" | "paused" | "completed" | "transferred";
+        /** CareAssignmentSummary */
+        CareAssignmentSummary: {
+            /** Id */
+            id: number;
+            /** Patron Id */
+            patron_id: number;
+            /** Patron Name */
+            patron_name?: string | null;
+            /** Next Check In Due */
+            next_check_in_due?: string | null;
+            risk_level: components["schemas"]["RiskLevel"];
+        };
         /**
          * CareCheckInCreate
          * @description Schema for logging a check-in.
@@ -80120,6 +81045,12 @@ export interface components {
             /** @description Facet counts for search result filtering */
             facets?: components["schemas"]["SearchFacets"] | null;
             /**
+             * Query Was All Stopwords
+             * @description True when the patron q= consisted entirely of English FTS stopwords (the, of, and, ...). The FTS layer would otherwise silently return zero results; instead we fall through to the unfiltered browse and let the UI surface a banner explaining the query was too common to match on.
+             * @default false
+             */
+            query_was_all_stopwords: boolean;
+            /**
              * Search Params
              * @description Search parameters used for the query
              */
@@ -80303,6 +81234,34 @@ export interface components {
             condition_notes?: string | null;
             /** Replacement Cost */
             replacement_cost?: string | null;
+            /**
+             * Lexile Measure
+             * @description Lexile measure, e.g. '750L', 'AD650L', 'HL400L', 'BR200L', 'NP'
+             */
+            lexile_measure?: string | null;
+            /** Barcode */
+            barcode?: string | null;
+            /** @default uncataloged */
+            cataloging_status: components["schemas"]["CatalogingStatus"];
+            /** Call Number */
+            call_number?: string | null;
+            /** Dewey Decimal */
+            dewey_decimal?: string | null;
+            /** Lc Classification */
+            lc_classification?: string | null;
+        };
+        /** CatalogItemResponse */
+        CatalogItemResponse: {
+            /** Id */
+            id: number;
+            /** Title */
+            title: string;
+            /** Author */
+            author?: string | null;
+            /** Cover Url */
+            cover_url?: string | null;
+            /** Item Type */
+            item_type: string;
         };
         /** CatalogItemReviewsResponse */
         CatalogItemReviewsResponse: {
@@ -80311,7 +81270,7 @@ export interface components {
              * Staff Reviews
              * @default []
              */
-            staff_reviews: components["schemas"]["app__schemas__reviews__ReviewResponse"][];
+            staff_reviews: components["schemas"]["ReviewResponse"][];
             /** User Rating */
             user_rating?: number | null;
         };
@@ -80338,6 +81297,15 @@ export interface components {
             author?: string | null;
             item_type?: components["schemas"]["ItemType"] | null;
             status?: components["schemas"]["ItemStatus"] | null;
+            /** Barcode */
+            barcode?: string | null;
+            cataloging_status?: components["schemas"]["CatalogingStatus"] | null;
+            /** Call Number */
+            call_number?: string | null;
+            /** Dewey Decimal */
+            dewey_decimal?: string | null;
+            /** Lc Classification */
+            lc_classification?: string | null;
             /** Isbn */
             isbn?: string | null;
             /** Publisher */
@@ -80427,6 +81395,8 @@ export interface components {
             condition_notes?: string | null;
             /** Replacement Cost */
             replacement_cost?: string | null;
+            /** Lexile Measure */
+            lexile_measure?: string | null;
         };
         /**
          * CatalogNewArrivalsResponse
@@ -80477,6 +81447,12 @@ export interface components {
             pages: number;
             /** @description Facet counts for search result filtering */
             facets?: components["schemas"]["SearchFacets"] | null;
+            /**
+             * Query Was All Stopwords
+             * @description True when the patron q= consisted entirely of English FTS stopwords (the, of, and, ...). The FTS layer would otherwise silently return zero results; instead we fall through to the unfiltered browse and let the UI surface a banner explaining the query was too common to match on.
+             * @default false
+             */
+            query_was_all_stopwords: boolean;
             /**
              * Days
              * @description Days back to look for new arrivals
@@ -80536,6 +81512,12 @@ export interface components {
             pages: number;
             /** @description Facet counts for search result filtering */
             facets?: components["schemas"]["SearchFacets"] | null;
+            /**
+             * Query Was All Stopwords
+             * @description True when the patron q= consisted entirely of English FTS stopwords (the, of, and, ...). The FTS layer would otherwise silently return zero results; instead we fall through to the unfiltered browse and let the UI surface a banner explaining the query was too common to match on.
+             * @default false
+             */
+            query_was_all_stopwords: boolean;
         };
         /**
          * CatalogRandomResponse
@@ -80675,6 +81657,45 @@ export interface components {
             include_pdf: boolean;
             /** Custom Message */
             custom_message?: string | null;
+        };
+        /**
+         * CertificateResponse
+         * @description Schema for certificate response.
+         */
+        CertificateResponse: {
+            /** Id */
+            id: number;
+            /** Certificate Code */
+            certificate_code: string;
+            /** Registration Id */
+            registration_id: number;
+            /** User Id */
+            user_id: number;
+            /** Title */
+            title: string;
+            /** Issued To */
+            issued_to: string;
+            /** Program Name */
+            program_name: string;
+            /**
+             * Completion Date
+             * Format: date-time
+             */
+            completion_date: string;
+            status: components["schemas"]["CertificateStatus"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Verified At */
+            verified_at?: string | null;
+            /** Verified By Id */
+            verified_by_id?: number | null;
+            /** Emailed At */
+            emailed_at?: string | null;
+            /** Pdf Url */
+            pdf_url?: string | null;
         };
         /**
          * CertificateStatus
@@ -80967,6 +81988,31 @@ export interface components {
             /** Total */
             total: string;
         };
+        /** ChatRequest */
+        ChatRequest: {
+            /** Message */
+            message: string;
+            /** Session Id */
+            session_id?: string | null;
+        };
+        /**
+         * ChatResponse
+         * @description Response from AI tool
+         */
+        ChatResponse: {
+            /** Success */
+            success: boolean;
+            /** Response */
+            response?: string | null;
+            /** Tool Id */
+            tool_id: string;
+            /** Model Used */
+            model_used?: string | null;
+            /** Generation Time Ms */
+            generation_time_ms?: number | null;
+            /** Error */
+            error?: string | null;
+        };
         /** ChatSessionSummary */
         ChatSessionSummary: {
             /** Session Id */
@@ -80985,6 +82031,11 @@ export interface components {
             message_count: number;
             /** Has Staff Reply */
             has_staff_reply: boolean;
+            /**
+             * Unread Staff Reply Count
+             * @default 0
+             */
+            unread_staff_reply_count: number;
         };
         /**
          * ChatbotFeedbackRequest
@@ -81221,6 +82272,8 @@ export interface components {
             hold_patron_name?: string | null;
             /** Hold Pickup Location */
             hold_pickup_location?: string | null;
+            /** Destination Branch Id */
+            destination_branch_id?: number | null;
             /** Destination Branch */
             destination_branch: string | null;
             /**
@@ -81282,6 +82335,8 @@ export interface components {
             session_code: string;
             /** Book Drop Id */
             book_drop_id: number | null;
+            /** Branch Id */
+            branch_id?: number | null;
             /** Branch Location */
             branch_location: string;
             /** Workstation Id */
@@ -81328,6 +82383,8 @@ export interface components {
             id: number;
             /** Session Code */
             session_code: string;
+            /** Branch Id */
+            branch_id?: number | null;
             /** Branch Location */
             branch_location: string;
             status: components["schemas"]["CheckInSessionStatus"];
@@ -81359,6 +82416,8 @@ export interface components {
             hour: number;
             /** Day Of Week */
             day_of_week: number;
+            /** Branch Id */
+            branch_id?: number | null;
             /** Branch Location */
             branch_location: string;
             /** Book Drop Id */
@@ -81589,15 +82648,6 @@ export interface components {
                 [key: string]: unknown;
             }[];
         };
-        /** CheckpointSubmit */
-        CheckpointSubmit: {
-            /** Submission Data */
-            submission_data: {
-                [key: string]: unknown;
-            };
-            /** Score */
-            score?: number | null;
-        };
         /**
          * ChildRegistrationRequest
          * @description Request to register a child account (requires parental consent).
@@ -81802,6 +82852,118 @@ export interface components {
             /** Holds Cancelled */
             holds_cancelled: number;
         };
+        /**
+         * CirculationPolicyCreate
+         * @description Body for POST /staff/circulation-policies.
+         */
+        CirculationPolicyCreate: {
+            /** Loan Period Days */
+            loan_period_days?: number | null;
+            /** Max Renewals */
+            max_renewals?: number | null;
+            /** Overdue Fine Per Day */
+            overdue_fine_per_day?: number | string | null;
+            /** Max Fine */
+            max_fine?: number | string | null;
+            /** Grace Period Days */
+            grace_period_days?: number | null;
+            /** Hold Pickup Days */
+            hold_pickup_days?: number | null;
+            /** Fine Free */
+            fine_free?: boolean | null;
+            role?: components["schemas"]["UserRole"] | null;
+            item_type?: components["schemas"]["ItemType"] | null;
+            binding?: components["schemas"]["BookBinding"] | null;
+            /** Collection Id */
+            collection_id?: number | null;
+            /**
+             * Library System Id
+             * @description If omitted, defaults to the only configured library_system_id (single-system deploys). Caller can override for multi-system.
+             */
+            library_system_id?: number | null;
+            /**
+             * Active
+             * @default true
+             */
+            active: boolean;
+            /** Notes */
+            notes?: string | null;
+        };
+        /**
+         * CirculationPolicyResponse
+         * @description Row returned by GET /staff/circulation-policies/...
+         */
+        CirculationPolicyResponse: {
+            /** Id */
+            id: number;
+            /** Library System Id */
+            library_system_id: number;
+            role?: components["schemas"]["UserRole"] | null;
+            item_type?: components["schemas"]["ItemType"] | null;
+            binding?: components["schemas"]["BookBinding"] | null;
+            /** Collection Id */
+            collection_id?: number | null;
+            /** Loan Period Days */
+            loan_period_days?: number | null;
+            /** Max Renewals */
+            max_renewals?: number | null;
+            /** Overdue Fine Per Day */
+            overdue_fine_per_day?: string | null;
+            /** Max Fine */
+            max_fine?: string | null;
+            /** Grace Period Days */
+            grace_period_days?: number | null;
+            /** Hold Pickup Days */
+            hold_pickup_days?: number | null;
+            /** Fine Free */
+            fine_free?: boolean | null;
+            /** Active */
+            active: boolean;
+            /** Notes */
+            notes?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * CirculationPolicyUpdate
+         * @description Body for PUT /staff/circulation-policies/{id}.
+         *
+         *     Scope fields (role/item_type/binding/collection_id) are allowed to change;
+         *     library_system_id is NOT (caller should DELETE + POST to move a row).
+         */
+        CirculationPolicyUpdate: {
+            /** Loan Period Days */
+            loan_period_days?: number | null;
+            /** Max Renewals */
+            max_renewals?: number | null;
+            /** Overdue Fine Per Day */
+            overdue_fine_per_day?: number | string | null;
+            /** Max Fine */
+            max_fine?: number | string | null;
+            /** Grace Period Days */
+            grace_period_days?: number | null;
+            /** Hold Pickup Days */
+            hold_pickup_days?: number | null;
+            /** Fine Free */
+            fine_free?: boolean | null;
+            role?: components["schemas"]["UserRole"] | null;
+            item_type?: components["schemas"]["ItemType"] | null;
+            binding?: components["schemas"]["BookBinding"] | null;
+            /** Collection Id */
+            collection_id?: number | null;
+            /** Active */
+            active?: boolean | null;
+            /** Notes */
+            notes?: string | null;
+        };
         /** CirculationReport */
         CirculationReport: {
             /**
@@ -81886,6 +83048,8 @@ export interface components {
              */
             period_end: string;
             period_type: components["schemas"]["PeriodType"];
+            /** Branch Id */
+            branch_id?: number | null;
             /** Branch Location */
             branch_location?: string | null;
             /** Checkouts By Item Type */
@@ -81965,6 +83129,8 @@ export interface components {
              */
             period_end: string;
             period_type: components["schemas"]["PeriodType"];
+            /** Branch Id */
+            branch_id?: number | null;
             /** Branch Location */
             branch_location?: string | null;
             /** Checkouts By Item Type */
@@ -82864,6 +84030,15 @@ export interface components {
                 [key: string]: number;
             };
         };
+        /** CollectionCreate */
+        CollectionCreate: {
+            /** Title */
+            title: string;
+            /** Description */
+            description?: string | null;
+            /** @default draft */
+            status: components["schemas"]["CollectionStatus"] | null;
+        };
         /**
          * CollectionDevelopmentReport
          * @description Schema for collection development report.
@@ -83034,6 +84209,27 @@ export interface components {
              */
             display_order: number | null;
         };
+        /** CollectionItemResponse */
+        CollectionItemResponse: {
+            /** Id */
+            id: number;
+            /** Collection Id */
+            collection_id: number;
+            /** Catalog Item Id */
+            catalog_item_id: number;
+            /** Position */
+            position: number;
+            /** Component Label */
+            component_label?: string | null;
+            /** Note */
+            note?: string | null;
+            /** Added At */
+            added_at?: string | null;
+            /** Catalog Item Title */
+            catalog_item_title?: string | null;
+            /** Catalog Item Author */
+            catalog_item_author?: string | null;
+        };
         /** CollectionMoveRequest */
         CollectionMoveRequest: {
             /** New Parent Id */
@@ -83051,6 +84247,83 @@ export interface components {
             /** Display Order */
             display_order: number;
         };
+        /** CollectionResponse */
+        CollectionResponse: {
+            /** Name */
+            name: string;
+            /** Description */
+            description?: string | null;
+            /** Parent Id */
+            parent_id?: number | null;
+            /**
+             * Position
+             * @default 0
+             */
+            position: number;
+            level?: components["schemas"]["ArchivalLevel"] | null;
+            /** Reference Code */
+            reference_code?: string | null;
+            /** Title */
+            title?: string | null;
+            /** Date Creation */
+            date_creation?: string | null;
+            /** Date Accumulation */
+            date_accumulation?: string | null;
+            /** Extent */
+            extent?: string | null;
+            /** Creator */
+            creator?: string | null;
+            /** Biographical History */
+            biographical_history?: string | null;
+            /** Archival History */
+            archival_history?: string | null;
+            /** Acquisition Source */
+            acquisition_source?: string | null;
+            /** Scope Content */
+            scope_content?: string | null;
+            /** Appraisal */
+            appraisal?: string | null;
+            /** Accruals */
+            accruals?: string | null;
+            /** Arrangement */
+            arrangement?: string | null;
+            /** Access Conditions */
+            access_conditions?: string | null;
+            /** Reproduction Conditions */
+            reproduction_conditions?: string | null;
+            /** Languages */
+            languages?: string | null;
+            /** Physical Access */
+            physical_access?: string | null;
+            /** Technical Access */
+            technical_access?: string | null;
+            /** Finding Aids */
+            finding_aids?: string | null;
+            /** Originals Location */
+            originals_location?: string | null;
+            /** Copies Location */
+            copies_location?: string | null;
+            /** Related Materials */
+            related_materials?: string | null;
+            /** Publication Note */
+            publication_note?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /** Description Rules */
+            description_rules?: string | null;
+            /** Description Status */
+            description_status?: string | null;
+            /** Described By */
+            described_by?: string | null;
+            /** Id */
+            id: number;
+            /** Created At */
+            created_at?: string | null;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Described At */
+            described_at?: string | null;
+        };
         /**
          * CollectionStatisticsCreate
          * @description Schema for creating collection statistics.
@@ -83061,6 +84334,8 @@ export interface components {
              * Format: date
              */
             snapshot_date: string;
+            /** Branch Id */
+            branch_id?: number | null;
             /** Branch Location */
             branch_location?: string | null;
             /** Items Owned By Format */
@@ -83157,6 +84432,8 @@ export interface components {
              * Format: date
              */
             snapshot_date: string;
+            /** Branch Id */
+            branch_id?: number | null;
             /** Branch Location */
             branch_location?: string | null;
             /** Items Owned By Format */
@@ -83363,6 +84640,75 @@ export interface components {
              * @default 0
              */
             item_count: number;
+        };
+        /**
+         * CollectionUpdate
+         * @description All fields optional; only supplied keys update.
+         */
+        CollectionUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Parent Id */
+            parent_id?: number | null;
+            /** Position */
+            position?: number | null;
+            level?: components["schemas"]["ArchivalLevel"] | null;
+            /** Reference Code */
+            reference_code?: string | null;
+            /** Title */
+            title?: string | null;
+            /** Date Creation */
+            date_creation?: string | null;
+            /** Date Accumulation */
+            date_accumulation?: string | null;
+            /** Extent */
+            extent?: string | null;
+            /** Creator */
+            creator?: string | null;
+            /** Biographical History */
+            biographical_history?: string | null;
+            /** Archival History */
+            archival_history?: string | null;
+            /** Acquisition Source */
+            acquisition_source?: string | null;
+            /** Scope Content */
+            scope_content?: string | null;
+            /** Appraisal */
+            appraisal?: string | null;
+            /** Accruals */
+            accruals?: string | null;
+            /** Arrangement */
+            arrangement?: string | null;
+            /** Access Conditions */
+            access_conditions?: string | null;
+            /** Reproduction Conditions */
+            reproduction_conditions?: string | null;
+            /** Languages */
+            languages?: string | null;
+            /** Physical Access */
+            physical_access?: string | null;
+            /** Technical Access */
+            technical_access?: string | null;
+            /** Finding Aids */
+            finding_aids?: string | null;
+            /** Originals Location */
+            originals_location?: string | null;
+            /** Copies Location */
+            copies_location?: string | null;
+            /** Related Materials */
+            related_materials?: string | null;
+            /** Publication Note */
+            publication_note?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /** Description Rules */
+            description_rules?: string | null;
+            /** Description Status */
+            description_status?: string | null;
+            /** Described By */
+            described_by?: string | null;
         };
         /**
          * ColumnMappingRequest
@@ -84218,6 +85564,74 @@ export interface components {
             /** Name */
             name?: string | null;
         };
+        /** CommitteeCreate */
+        CommitteeCreate: {
+            /** Name */
+            name: string;
+            /**
+             * Committee Type
+             * @default standing
+             */
+            committee_type: string;
+            /**
+             * Status
+             * @default active
+             */
+            status: string;
+            /** Description */
+            description?: string | null;
+            /** Purpose */
+            purpose?: string | null;
+            /** Responsibilities */
+            responsibilities?: string | null;
+            /** Meeting Schedule */
+            meeting_schedule?: string | null;
+            /** Default Meeting Location */
+            default_meeting_location?: string | null;
+            /**
+             * Min Members
+             * @default 3
+             */
+            min_members: number;
+            /** Max Members */
+            max_members?: number | null;
+            /**
+             * Quorum Requirement
+             * @default 2
+             */
+            quorum_requirement: number;
+            /**
+             * Chair Term Months
+             * @default 12
+             */
+            chair_term_months: number | null;
+            /**
+             * Member Term Months
+             * @default 24
+             */
+            member_term_months: number | null;
+            /**
+             * Is Public
+             * @default true
+             */
+            is_public: boolean | null;
+            /** Public Description */
+            public_description?: string | null;
+            /** Parent Committee Id */
+            parent_committee_id?: number | null;
+            /** Established Date */
+            established_date?: string | null;
+        };
+        /**
+         * CommitteeMemberCreate
+         * @description Join a committee.
+         */
+        CommitteeMemberCreate: {
+            /** Committee Id */
+            committee_id: number;
+            /** @default member */
+            role: components["schemas"]["CommitteeMemberRole"];
+        };
         /**
          * CommitteeMemberNested
          * @description Nested member info for the with-members endpoint.
@@ -84242,6 +85656,31 @@ export interface components {
             removal_reason?: string | null;
         };
         /**
+         * CommitteeMemberResponse
+         * @description Response schema for committee membership.
+         */
+        CommitteeMemberResponse: {
+            /** Id */
+            id: number;
+            /** Committee Id */
+            committee_id: number;
+            /** Staff Id */
+            staff_id: number;
+            role: components["schemas"]["CommitteeMemberRole"];
+            status: components["schemas"]["MembershipStatus"];
+            /**
+             * Joined Date
+             * Format: date-time
+             */
+            joined_date: string;
+            /** Departed Date */
+            departed_date: string | null;
+            /** Contributions Summary */
+            contributions_summary: string | null;
+            /** Created At */
+            created_at?: string | null;
+        };
+        /**
          * CommitteeMemberRole
          * @description Role within a committee.
          * @enum {string}
@@ -84259,11 +85698,79 @@ export interface components {
             appointment_notes?: string | null;
         };
         /**
+         * CommitteeResponse
+         * @description Response schema for a committee.
+         */
+        CommitteeResponse: {
+            /** Id */
+            id: number;
+            /** Organization Id */
+            organization_id: number;
+            /** Name */
+            name: string;
+            /** Purpose */
+            purpose: string;
+            /** Meeting Frequency */
+            meeting_frequency: string | null;
+            status: components["schemas"]["CommitteeStatus"];
+            /** Is Standing */
+            is_standing: boolean;
+            /** Proposed By Id */
+            proposed_by_id: number | null;
+            /** Approved Date */
+            approved_date: string | null;
+            /** Focus Areas */
+            focus_areas: string[];
+            /** Expected Outcomes */
+            expected_outcomes: string | null;
+            /** Created At */
+            created_at?: string | null;
+            /** Updated At */
+            updated_at: string | null;
+        };
+        /**
          * CommitteeStatus
          * @description Status of a committee.
          * @enum {string}
          */
         CommitteeStatus: "active" | "on_hold" | "completed" | "archived";
+        /** CommitteeUpdate */
+        CommitteeUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Committee Type */
+            committee_type?: string | null;
+            /** Status */
+            status?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Purpose */
+            purpose?: string | null;
+            /** Responsibilities */
+            responsibilities?: string | null;
+            /** Meeting Schedule */
+            meeting_schedule?: string | null;
+            /** Default Meeting Location */
+            default_meeting_location?: string | null;
+            /** Min Members */
+            min_members?: number | null;
+            /** Max Members */
+            max_members?: number | null;
+            /** Quorum Requirement */
+            quorum_requirement?: number | null;
+            /** Chair Term Months */
+            chair_term_months?: number | null;
+            /** Member Term Months */
+            member_term_months?: number | null;
+            /** Is Public */
+            is_public?: boolean | null;
+            /** Public Description */
+            public_description?: string | null;
+            /** Dissolution Date */
+            dissolution_date?: string | null;
+            /** Dissolution Reason */
+            dissolution_reason?: string | null;
+        };
         /**
          * CommitteeWithMembersResponse
          * @description Committee with nested members list for batch loading.
@@ -84807,6 +86314,15 @@ export interface components {
             /** Resource Ids To Send */
             resource_ids_to_send?: number[] | null;
         };
+        /** CompleteTrainingModuleRequest */
+        CompleteTrainingModuleRequest: {
+            /** Partnerid */
+            partnerId?: number | null;
+            /** Assessmentscore */
+            assessmentScore: number;
+            /** Answers */
+            answers?: string[] | null;
+        };
         /** ComplianceRequirementCreate */
         ComplianceRequirementCreate: {
             /** Regulation Type */
@@ -85072,6 +86588,12 @@ export interface components {
             is_active: boolean;
             /** Image Url */
             image_url?: string | null;
+            /** Map X */
+            map_x?: number | null;
+            /** Map Y */
+            map_y?: number | null;
+            /** Map Floor */
+            map_floor?: string | null;
             /** Created At */
             created_at?: string | null;
             /** Updated At */
@@ -85103,6 +86625,8 @@ export interface components {
             patron_name: string | null;
             /** Workstation Id */
             workstation_id: string;
+            /** Branch Id */
+            branch_id?: number | null;
             /** Branch Location */
             branch_location: string | null;
             /** Status */
@@ -85187,6 +86711,12 @@ export interface components {
             status?: string | null;
             /** Is Active */
             is_active?: boolean | null;
+            /** Map X */
+            map_x?: number | null;
+            /** Map Y */
+            map_y?: number | null;
+            /** Map Floor */
+            map_floor?: string | null;
         };
         /**
          * ComputerUsageStatisticsCreate
@@ -85204,6 +86734,8 @@ export interface components {
              */
             period_end: string;
             period_type: components["schemas"]["PeriodType"];
+            /** Branch Id */
+            branch_id?: number | null;
             /** Branch Location */
             branch_location?: string | null;
             /**
@@ -85284,6 +86816,8 @@ export interface components {
              */
             period_end: string;
             period_type: components["schemas"]["PeriodType"];
+            /** Branch Id */
+            branch_id?: number | null;
             /** Branch Location */
             branch_location?: string | null;
             /**
@@ -86503,6 +88037,43 @@ export interface components {
             status: string;
             /** Reviewer Notes */
             reviewer_notes?: string | null;
+        };
+        /**
+         * ContentFlagResponse
+         * @description Complete response for a single flag with all details.
+         */
+        ContentFlagResponse: {
+            /** Id */
+            id: number;
+            /** Review Id */
+            review_id: number;
+            /** Review Type */
+            review_type: string;
+            /** Flag Type */
+            flag_type: string;
+            /** Confidence Score */
+            confidence_score: number;
+            /** Analysis Details */
+            analysis_details: {
+                [key: string]: unknown;
+            } | null;
+            /** Status */
+            status: string;
+            /** Resolved By */
+            resolved_by: string | null;
+            /** Resolved At */
+            resolved_at: string | null;
+            /** Resolution Notes */
+            resolution_notes: string | null;
+            /** Is Correct Flag */
+            is_correct_flag: boolean | null;
+            /** Staff Feedback */
+            staff_feedback: string | null;
+            /** Created At */
+            created_at?: string | null;
+            /** Updated At */
+            updated_at?: string | null;
+            review_content?: components["schemas"]["ContentFlagReviewContent"] | null;
         };
         /**
          * ContentFlagReviewContent
@@ -88083,7 +89654,7 @@ export interface components {
          * @description Response for create-and-follow author endpoint.
          */
         CreateAndFollowAuthorResponse: {
-            author: components["schemas"]["app__schemas__release_tracker__AuthorResponse"];
+            author: components["schemas"]["AuthorResponse"];
             /**
              * Status
              * @default following
@@ -88186,12 +89757,20 @@ export interface components {
         };
         /**
          * CreateSessionRequest
-         * @description Request to create a new EOD session
+         * @description Request to create a new EOD session.
+         *
+         *     branch_id is preferred. branch_location is accepted for back-compat and
+         *     resolved via the canonical map.
          */
         CreateSessionRequest: {
             /**
+             * Branch Id
+             * @description Branch id for closing
+             */
+            branch_id?: number | null;
+            /**
              * Branch Location
-             * @description Branch location for closing
+             * @description Branch location for closing (deprecated; prefer branch_id)
              */
             branch_location: string;
             /**
@@ -88619,6 +90198,19 @@ export interface components {
              */
             is_available: boolean;
         };
+        /** CurrentRateEntry */
+        CurrentRateEntry: {
+            /** Staff Id */
+            staff_id: number;
+            /** Staff Name */
+            staff_name: string;
+            /** Role */
+            role: string;
+            /** Hourly Rate */
+            hourly_rate: number | null;
+            /** Effective From */
+            effective_from: string | null;
+        };
         /**
          * DNAMatchCreate
          * @description Create a DNA match between two profiles.
@@ -89009,6 +90601,28 @@ export interface components {
              * @enum {string}
              */
             dashboard_tone: "calm" | "standard" | "full";
+        };
+        /**
+         * DashboardResponse
+         * @description Strategic planning dashboard summary.
+         */
+        DashboardResponse: {
+            /** Has Active Plan */
+            has_active_plan: boolean;
+            /** Plan */
+            plan?: {
+                [key: string]: unknown;
+            } | null;
+            /** Progress */
+            progress?: {
+                [key: string]: unknown;
+            } | null;
+            /** By Category */
+            by_category?: {
+                [key: string]: unknown;
+            } | null;
+            /** Next Review */
+            next_review?: string | null;
         };
         /** DashboardStats */
         DashboardStats: {
@@ -89776,10 +91390,10 @@ export interface components {
             vendor?: components["schemas"]["DatabaseVendorBrief"] | null;
         };
         /**
-         * DatabaseUsageStatsCreate
-         * @description Schema for creating usage statistics.
+         * DatabaseUsageStatsBase
+         * @description Base schema for database usage statistics.
          */
-        DatabaseUsageStatsCreate: {
+        DatabaseUsageStatsBase: {
             /** Stat Year */
             stat_year: number;
             /** Stat Month */
@@ -89846,8 +91460,6 @@ export interface components {
             offsite_sessions: number;
             /** Data Source */
             data_source?: string | null;
-            /** Subscription Id */
-            subscription_id: number;
         };
         /**
          * DatabaseUsageStatsResponse
@@ -89931,6 +91543,41 @@ export interface components {
             imported_at: string;
             /** Cost Per Use */
             cost_per_use?: string | null;
+        };
+        /**
+         * DatabaseUsageStatsUpdate
+         * @description Partial update for an existing usage stats row.
+         *
+         *     All fields optional. Period (stat_year/stat_month) is fixed once a row
+         *     exists; to change the period, delete and recreate.
+         */
+        DatabaseUsageStatsUpdate: {
+            /** Total Item Requests */
+            total_item_requests?: number | null;
+            /** Unique Item Requests */
+            unique_item_requests?: number | null;
+            /** Total Item Investigations */
+            total_item_investigations?: number | null;
+            /** Unique Item Investigations */
+            unique_item_investigations?: number | null;
+            /** Searches Regular */
+            searches_regular?: number | null;
+            /** Searches Federated */
+            searches_federated?: number | null;
+            /** Searches Automated */
+            searches_automated?: number | null;
+            /** Total Sessions */
+            total_sessions?: number | null;
+            /** Unique Users */
+            unique_users?: number | null;
+            /** No License */
+            no_license?: number | null;
+            /** Onsite Sessions */
+            onsite_sessions?: number | null;
+            /** Offsite Sessions */
+            offsite_sessions?: number | null;
+            /** Data Source */
+            data_source?: string | null;
         };
         /**
          * DatabaseUsageSummary
@@ -91093,6 +92740,17 @@ export interface components {
             start_location?: string | null;
         };
         /**
+         * DeliveryRouteReorderRequest
+         * @description Schema for manual reorder of a route's stops.
+         *
+         *     Provides a complete permutation of delivery IDs assigned to the route.
+         *     The endpoint validates that the set matches the route's actual stops.
+         */
+        DeliveryRouteReorderRequest: {
+            /** Optimized Order */
+            optimized_order: number[];
+        };
+        /**
          * DeliveryRouteResponse
          * @description Response schema for delivery route.
          */
@@ -92108,6 +93766,12 @@ export interface components {
              */
             reply_count: number;
         };
+        /**
+         * DisposalMethod
+         * @description Methods for disposing of weeded items
+         * @enum {string}
+         */
+        DisposalMethod: "discard" | "donation" | "sale" | "recycling" | "transfer" | "other";
         /**
          * DisposalMethod
          * @description How a found item was disposed after retention period.
@@ -93366,6 +95030,8 @@ export interface components {
             session_code: string;
             /** Template Id */
             template_id: number;
+            /** Branch Id */
+            branch_id?: number | null;
             /** Branch Location */
             branch_location: string;
             /**
@@ -93423,6 +95089,8 @@ export interface components {
              * Format: date
              */
             closing_date: string;
+            /** Branch Id */
+            branch_id?: number | null;
             /** Branch Location */
             branch_location: string;
             /** Total Checkouts */
@@ -93771,6 +95439,59 @@ export interface components {
             completion_date?: string | null;
         };
         /**
+         * ESLEnrollmentWithPatronListResponse
+         * @description List wrapper for class-roster enrollments.
+         */
+        ESLEnrollmentWithPatronListResponse: {
+            /** Items */
+            items: components["schemas"]["ESLEnrollmentWithPatronResponse"][];
+            /** Total */
+            total: number;
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+        };
+        /**
+         * ESLEnrollmentWithPatronResponse
+         * @description ESL enrollment with joined patron identity for staff roster views.
+         */
+        ESLEnrollmentWithPatronResponse: {
+            /** Id */
+            id: number;
+            /** Esl Class Id */
+            esl_class_id: number;
+            /** Patron Id */
+            patron_id: number;
+            /** Patron First Name */
+            patron_first_name?: string | null;
+            /** Patron Last Name */
+            patron_last_name?: string | null;
+            /** Patron Email */
+            patron_email?: string | null;
+            /**
+             * Enrollment Date
+             * Format: date
+             */
+            enrollment_date: string;
+            /** Completion Date */
+            completion_date: string | null;
+            /** Status */
+            status: string;
+            /** Attendance Count */
+            attendance_count: number;
+            /** Certificate Earned */
+            certificate_earned: boolean;
+            /** Assessment Score */
+            assessment_score: number | null;
+            /** Notes */
+            notes: string | null;
+            /** Created At */
+            created_at?: string | null;
+            /** Updated At */
+            updated_at?: string | null;
+        };
+        /**
          * ESLLevel
          * @description English as Second Language proficiency levels.
          * @enum {string}
@@ -93892,6 +95613,57 @@ export interface components {
             max_monthly_borrows: number;
             /** Is Available */
             is_available: boolean;
+        };
+        /** EligibilityFPGImport */
+        EligibilityFPGImport: {
+            /** Provider Id */
+            provider_id: number;
+            /**
+             * Percentage Of Fpl
+             * @default 125
+             */
+            percentage_of_fpl: number;
+            /**
+             * Effective Date
+             * Format: date
+             */
+            effective_date: string;
+            /**
+             * Expire Existing
+             * @default true
+             */
+            expire_existing: boolean;
+        };
+        /** EligibilityThresholdCreate */
+        EligibilityThresholdCreate: {
+            /** Provider Id */
+            provider_id: number;
+            /** Household Size */
+            household_size: number;
+            /** Income Limit */
+            income_limit: number;
+            /** Percentage Of Fpl */
+            percentage_of_fpl: number;
+            /**
+             * Effective Date
+             * Format: date
+             */
+            effective_date: string;
+            /** Expires Date */
+            expires_date?: string | null;
+        };
+        /** EligibilityThresholdUpdate */
+        EligibilityThresholdUpdate: {
+            /** Household Size */
+            household_size?: number | null;
+            /** Income Limit */
+            income_limit?: number | null;
+            /** Percentage Of Fpl */
+            percentage_of_fpl?: number | null;
+            /** Effective Date */
+            effective_date?: string | null;
+            /** Expires Date */
+            expires_date?: string | null;
         };
         /**
          * EmbeddingGenerationRequest
@@ -94736,6 +96508,91 @@ export interface components {
          */
         EquipmentCondition: "excellent" | "good" | "fair" | "poor" | "needs_repair" | "non_functional";
         /**
+         * EquipmentCreate
+         * @description Schema for creating equipment.
+         */
+        EquipmentCreate: {
+            /** Name */
+            name: string;
+            /** Description */
+            description?: string | null;
+            equipment_type: components["schemas"]["EquipmentType"];
+            /** Serial Number */
+            serial_number?: string | null;
+            /** Barcode */
+            barcode: string;
+            /** Asset Tag */
+            asset_tag?: string | null;
+            /** Manufacturer */
+            manufacturer?: string | null;
+            /** Model */
+            model?: string | null;
+            /** Model Year */
+            model_year?: number | null;
+            /**
+             * Requires Agreement
+             * @default true
+             */
+            requires_agreement: boolean;
+            /**
+             * Max Checkout Days
+             * @default 7
+             */
+            max_checkout_days: number;
+            /**
+             * Fine Per Day
+             * @default 5.00
+             */
+            fine_per_day: number | string;
+            /**
+             * Max Renewals
+             * @default 1
+             */
+            max_renewals: number;
+            /**
+             * Deposit Required
+             * @default false
+             */
+            deposit_required: boolean;
+            /** Deposit Amount */
+            deposit_amount?: number | string | null;
+            /**
+             * Deposit Refundable
+             * @default true
+             */
+            deposit_refundable: boolean;
+            /** Return Instructions */
+            return_instructions?: string | null;
+            /** Replacement Cost */
+            replacement_cost?: number | string | null;
+            /** Purchase Price */
+            purchase_price?: number | string | null;
+            /** Purchase Date */
+            purchase_date?: string | null;
+            /** Warranty Expires */
+            warranty_expires?: string | null;
+            /**
+             * Maintenance Schedule Days
+             * @default 90
+             */
+            maintenance_schedule_days: number | null;
+            /** Location */
+            location?: string | null;
+            /** Home Location */
+            home_location?: string | null;
+            /** Included Accessories */
+            included_accessories?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /** Image Url */
+            image_url?: string | null;
+            /**
+             * Is High Demand
+             * @default false
+             */
+            is_high_demand: boolean;
+        };
+        /**
          * EquipmentDemandAnalytics
          * @description Demand pressure metrics used for collection expansion planning.
          */
@@ -94888,6 +96745,33 @@ export interface components {
          */
         EquipmentReservationStatus: "pending" | "confirmed" | "ready_for_pickup" | "checked_out" | "completed" | "cancelled" | "no_show" | "expired";
         /**
+         * EquipmentResponse
+         * @description Schema for equipment response.
+         */
+        EquipmentResponse: {
+            /** Name */
+            name: string;
+            /** Description */
+            description?: string | null;
+            /** Equipment Code */
+            equipment_code: string;
+            /**
+             * Requires Staff Setup
+             * @default false
+             */
+            requires_staff_setup: boolean;
+            /** Setup Instructions */
+            setup_instructions?: string | null;
+            /** Id */
+            id: number;
+            /** Total Quantity */
+            total_quantity: number;
+            /** Is Active */
+            is_active: boolean;
+            /** Created At */
+            created_at?: string | null;
+        };
+        /**
          * EquipmentStatus
          * @description Status of equipment items.
          * @enum {string}
@@ -94899,6 +96783,26 @@ export interface components {
          * @enum {string}
          */
         EquipmentType: "laptop" | "hotspot" | "projector" | "tablet" | "e_reader" | "camera" | "audio_recorder" | "calculator" | "charger" | "headphones" | "keyboard" | "mouse" | "webcam" | "microphone" | "tripod" | "light_kit" | "gaming_console" | "vr_headset" | "telescope" | "makerspace" | "lending" | "other";
+        /**
+         * EquipmentUpdate
+         * @description Schema for updating equipment.
+         */
+        EquipmentUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Equipment Code */
+            equipment_code?: string | null;
+            /** Total Quantity */
+            total_quantity?: number | null;
+            /** Requires Staff Setup */
+            requires_staff_setup?: boolean | null;
+            /** Setup Instructions */
+            setup_instructions?: string | null;
+            /** Is Active */
+            is_active?: boolean | null;
+        };
         /**
          * EquipmentUtilizationReport
          * @description Equipment utilization report.
@@ -95019,6 +96923,157 @@ export interface components {
             /** Capacity */
             capacity: number | null;
         };
+        /**
+         * EventBulkCreateRequest
+         * @description Request body for POST /events/bulk-from-recurrence.
+         *
+         *     Inherits all EventBase fields, including `recurrence_rule`. The rule is
+         *     stored on the parent event only; each generated child carries
+         *     `recurrence_rule=NULL` and `parent_event_id=parent.id`.
+         *
+         *     `start_time` / `end_time` describe the FIRST occurrence; subsequent
+         *     occurrences are computed by expanding the rule.
+         *
+         *     `dry_run=True` returns the expansion preview WITHOUT persisting.
+         */
+        EventBulkCreateRequest: {
+            /** Title */
+            title: string;
+            /** Description */
+            description?: string | null;
+            /**
+             * Start Time
+             * Format: date-time
+             */
+            start_time: string;
+            /** End Time */
+            end_time?: string | null;
+            /** Location */
+            location?: string | null;
+            /**
+             * Is Virtual
+             * @default false
+             */
+            is_virtual: boolean | null;
+            /** Virtual Link */
+            virtual_link?: string | null;
+            /** Audience */
+            audience?: string | null;
+            /** Category */
+            category?: string | null;
+            /**
+             * Tags
+             * @description Tags for granular filtering
+             */
+            tags?: string[] | null;
+            /** Max Attendees */
+            max_attendees?: number | null;
+            /**
+             * Registration Required
+             * @default false
+             */
+            registration_required: boolean;
+            /** Image Url */
+            image_url?: string | null;
+            /**
+             * Is Featured
+             * @description Whether the event is featured
+             * @default false
+             */
+            is_featured: boolean | null;
+            /** Series Id */
+            series_id?: string | null;
+            /** Series Name */
+            series_name?: string | null;
+            /**
+             * Branch Id
+             * @description Branch hosting this event
+             */
+            branch_id?: number | null;
+            /**
+             * Wheelchair Accessible
+             * @default false
+             */
+            wheelchair_accessible: boolean;
+            /**
+             * Asl Provided
+             * @default false
+             */
+            asl_provided: boolean;
+            /**
+             * Captioning Provided
+             * @default false
+             */
+            captioning_provided: boolean;
+            /**
+             * Assistive Listening
+             * @default false
+             */
+            assistive_listening: boolean;
+            /**
+             * Sensory Friendly
+             * @default false
+             */
+            sensory_friendly: boolean;
+            /**
+             * Large Print Available
+             * @default false
+             */
+            large_print_available: boolean;
+            /**
+             * Accessibility Notes
+             * @description Free-text per-event accessibility statement
+             */
+            accessibility_notes?: string | null;
+            /**
+             * Recurrence Rule
+             * @description RFC 5545 RRULE string. Required for bulk-create.
+             */
+            recurrence_rule: string;
+            /**
+             * Parent Event Id
+             * @description If this event is an override instance, the FK to its parent recurring series.
+             */
+            parent_event_id?: number | null;
+            /**
+             * Presenters
+             * @description Inline list of presenters; program_partner_id optional per presenter.
+             */
+            presenters?: components["schemas"]["PresenterEntry"][] | null;
+            /**
+             * Program Partner Id
+             * @description Primary program partner hosting/co-hosting this event.
+             */
+            program_partner_id?: number | null;
+            /**
+             * Photos Will Be Taken
+             * @description If true, registration form asks patrons to consent to being photographed.
+             * @default false
+             */
+            photos_will_be_taken: boolean;
+            /**
+             * Min Age
+             * @description Inclusive lower age bound (years).
+             */
+            min_age?: number | null;
+            /**
+             * Max Age
+             * @description Inclusive upper age bound (years).
+             */
+            max_age?: number | null;
+            /**
+             * Caregiver Required
+             * @description If true, attending patrons must be accompanied by a caregiver.
+             * @default false
+             */
+            caregiver_required: boolean;
+            /**
+             * Dry Run
+             * @description If true, return the expansion preview without writing to the DB.
+             * @default false
+             */
+            dry_run: boolean;
+        };
         /** EventCreate */
         EventCreate: {
             /** Title */
@@ -95109,6 +97164,48 @@ export interface components {
              * @description Free-text per-event accessibility statement
              */
             accessibility_notes?: string | null;
+            /**
+             * Recurrence Rule
+             * @description RFC 5545 RRULE string (FREQ=WEEKLY;BYDAY=TU;UNTIL=...). Empty for one-time events.
+             */
+            recurrence_rule?: string | null;
+            /**
+             * Parent Event Id
+             * @description If this event is an override instance, the FK to its parent recurring series.
+             */
+            parent_event_id?: number | null;
+            /**
+             * Presenters
+             * @description Inline list of presenters; program_partner_id optional per presenter.
+             */
+            presenters?: components["schemas"]["PresenterEntry"][] | null;
+            /**
+             * Program Partner Id
+             * @description Primary program partner hosting/co-hosting this event.
+             */
+            program_partner_id?: number | null;
+            /**
+             * Photos Will Be Taken
+             * @description If true, registration form asks patrons to consent to being photographed.
+             * @default false
+             */
+            photos_will_be_taken: boolean;
+            /**
+             * Min Age
+             * @description Inclusive lower age bound (years).
+             */
+            min_age?: number | null;
+            /**
+             * Max Age
+             * @description Inclusive upper age bound (years).
+             */
+            max_age?: number | null;
+            /**
+             * Caregiver Required
+             * @description If true, attending patrons must be accompanied by a caregiver.
+             * @default false
+             */
+            caregiver_required: boolean;
         };
         /**
          * EventEmailRequest
@@ -95241,6 +97338,122 @@ export interface components {
             /** Registration Base Url */
             registration_base_url?: string | null;
         };
+        /**
+         * EventProgramPartnerCreate
+         * @description Slug omitted on create — server derives it from name.
+         */
+        EventProgramPartnerCreate: {
+            /** Name */
+            name: string;
+            /** Website */
+            website?: string | null;
+            /** Contact Email */
+            contact_email?: string | null;
+            /** Contact Phone */
+            contact_phone?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /**
+             * Is Active
+             * @default true
+             */
+            is_active: boolean;
+        };
+        /** EventProgramPartnerResponse */
+        EventProgramPartnerResponse: {
+            /** Name */
+            name: string;
+            /** Website */
+            website?: string | null;
+            /** Contact Email */
+            contact_email?: string | null;
+            /** Contact Phone */
+            contact_phone?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /**
+             * Is Active
+             * @default true
+             */
+            is_active: boolean;
+            /** Id */
+            id: number;
+            /** Slug */
+            slug: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * EventProgramPartnerUpdate
+         * @description All fields optional. Slug ONLY changes if explicitly provided.
+         */
+        EventProgramPartnerUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Slug */
+            slug?: string | null;
+            /** Website */
+            website?: string | null;
+            /** Contact Email */
+            contact_email?: string | null;
+            /** Contact Phone */
+            contact_phone?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /** Is Active */
+            is_active?: boolean | null;
+        };
+        /**
+         * EventReadingProgramCreditCreate
+         * @description Staff payload to grant a reading-program credit for an event.
+         */
+        EventReadingProgramCreditCreate: {
+            /** Program Id */
+            program_id: number;
+            /**
+             * Minutes Credit
+             * @default 0
+             */
+            minutes_credit: number;
+            /**
+             * Books Credit
+             * @default 0
+             */
+            books_credit: number;
+            /**
+             * Pages Credit
+             * @default 0
+             */
+            pages_credit: number;
+        };
+        /**
+         * EventReadingProgramCreditResponse
+         * @description Response for an event<->program credit row.
+         */
+        EventReadingProgramCreditResponse: {
+            /** Id */
+            id: number;
+            /** Event Id */
+            event_id: number;
+            /** Program Id */
+            program_id: number;
+            /** Minutes Credit */
+            minutes_credit: number;
+            /** Books Credit */
+            books_credit: number;
+            /** Pages Credit */
+            pages_credit: number;
+            /** Created At */
+            created_at?: string | null;
+        };
         /** EventResponse */
         EventResponse: {
             /** Title */
@@ -95331,6 +97544,48 @@ export interface components {
              * @description Free-text per-event accessibility statement
              */
             accessibility_notes?: string | null;
+            /**
+             * Recurrence Rule
+             * @description RFC 5545 RRULE string (FREQ=WEEKLY;BYDAY=TU;UNTIL=...). Empty for one-time events.
+             */
+            recurrence_rule?: string | null;
+            /**
+             * Parent Event Id
+             * @description If this event is an override instance, the FK to its parent recurring series.
+             */
+            parent_event_id?: number | null;
+            /**
+             * Presenters
+             * @description Inline list of presenters; program_partner_id optional per presenter.
+             */
+            presenters?: components["schemas"]["PresenterEntry"][] | null;
+            /**
+             * Program Partner Id
+             * @description Primary program partner hosting/co-hosting this event.
+             */
+            program_partner_id?: number | null;
+            /**
+             * Photos Will Be Taken
+             * @description If true, registration form asks patrons to consent to being photographed.
+             * @default false
+             */
+            photos_will_be_taken: boolean;
+            /**
+             * Min Age
+             * @description Inclusive lower age bound (years).
+             */
+            min_age?: number | null;
+            /**
+             * Max Age
+             * @description Inclusive upper age bound (years).
+             */
+            max_age?: number | null;
+            /**
+             * Caregiver Required
+             * @description If true, attending patrons must be accompanied by a caregiver.
+             * @default false
+             */
+            caregiver_required: boolean;
             /** Id */
             id: number;
             /**
@@ -95340,6 +97595,8 @@ export interface components {
             is_published: boolean | null;
             /** Created At */
             created_at?: string | null;
+            /** Attended Count */
+            attended_count?: number | null;
         };
         /**
          * EventReviewCreate
@@ -95574,10 +97831,38 @@ export interface components {
             large_print_available?: boolean | null;
             /** Accessibility Notes */
             accessibility_notes?: string | null;
+            /**
+             * Attended Count
+             * @description Actual attendance after the event ran; mirrors Program.actual_attendance
+             */
+            attended_count?: number | null;
+            /** Recurrence Rule */
+            recurrence_rule?: string | null;
+            /** Parent Event Id */
+            parent_event_id?: number | null;
+            /** Presenters */
+            presenters?: components["schemas"]["PresenterEntry"][] | null;
+            /** Program Partner Id */
+            program_partner_id?: number | null;
+            /** Photos Will Be Taken */
+            photos_will_be_taken?: boolean | null;
+            /** Min Age */
+            min_age?: number | null;
+            /** Max Age */
+            max_age?: number | null;
+            /** Caregiver Required */
+            caregiver_required?: boolean | null;
         };
         /**
          * EventWithStats
          * @description Event response with runtime statistics like registration count and ratings.
+         *
+         *     NOTE on `id`: this schema is also returned by GET /events when
+         *     `?expand_recurrence=true`. In that mode virtual instances expanded from
+         *     a recurring parent have `id=None` (they are not persisted DB rows) and
+         *     carry the parent's PK in `parent_event_id` plus the discriminator flag
+         *     `is_virtual_instance=True`. Persisted single events keep their integer
+         *     `id` as before.
          */
         EventWithStats: {
             /** Title */
@@ -95668,8 +97953,50 @@ export interface components {
              * @description Free-text per-event accessibility statement
              */
             accessibility_notes?: string | null;
+            /**
+             * Recurrence Rule
+             * @description RFC 5545 RRULE string (FREQ=WEEKLY;BYDAY=TU;UNTIL=...). Empty for one-time events.
+             */
+            recurrence_rule?: string | null;
+            /**
+             * Parent Event Id
+             * @description If this event is an override instance, the FK to its parent recurring series.
+             */
+            parent_event_id?: number | null;
+            /**
+             * Presenters
+             * @description Inline list of presenters; program_partner_id optional per presenter.
+             */
+            presenters?: components["schemas"]["PresenterEntry"][] | null;
+            /**
+             * Program Partner Id
+             * @description Primary program partner hosting/co-hosting this event.
+             */
+            program_partner_id?: number | null;
+            /**
+             * Photos Will Be Taken
+             * @description If true, registration form asks patrons to consent to being photographed.
+             * @default false
+             */
+            photos_will_be_taken: boolean;
+            /**
+             * Min Age
+             * @description Inclusive lower age bound (years).
+             */
+            min_age?: number | null;
+            /**
+             * Max Age
+             * @description Inclusive upper age bound (years).
+             */
+            max_age?: number | null;
+            /**
+             * Caregiver Required
+             * @description If true, attending patrons must be accompanied by a caregiver.
+             * @default false
+             */
+            caregiver_required: boolean;
             /** Id */
-            id: number;
+            id?: number | null;
             /**
              * Is Published
              * @default true
@@ -95677,6 +98004,14 @@ export interface components {
             is_published: boolean | null;
             /** Created At */
             created_at?: string | null;
+            /** Attended Count */
+            attended_count?: number | null;
+            /**
+             * Is Virtual Instance
+             * @description True when this row was generated by RRULE expansion (not a persisted DB row).
+             * @default false
+             */
+            is_virtual_instance: boolean;
             /**
              * Registration Count
              * @description Number of confirmed registrations
@@ -95806,6 +98141,31 @@ export interface components {
             created_at?: string | null;
         };
         /**
+         * ExpiringCardsCounts
+         * @description Counts of patrons by card-expiration band, for the dashboard tile.
+         *
+         *     Note: expiring_within_30d and expiring_within_90d are nested windows -
+         *     a card expiring in 15d is counted in both. The UI should communicate
+         *     this (e.g. via a tooltip).
+         */
+        ExpiringCardsCounts: {
+            /**
+             * Expiring Within 30D
+             * @default 0
+             */
+            expiring_within_30d: number;
+            /**
+             * Expiring Within 90D
+             * @default 0
+             */
+            expiring_within_90d: number;
+            /**
+             * Expired
+             * @default 0
+             */
+            expired: number;
+        };
+        /**
          * ExpiringHoldItem
          * @description A hold that is expiring soon, sorted to front of shelf.
          */
@@ -95874,6 +98234,17 @@ export interface components {
             counts: components["schemas"]["TableCount"][];
             /** Notes */
             notes: string[];
+        };
+        /** ExportRequest */
+        ExportRequest: {
+            /** Date From */
+            date_from?: string | null;
+            /** Date To */
+            date_to?: string | null;
+            /** Teacher Name */
+            teacher_name?: string | null;
+            /** School Name */
+            school_name?: string | null;
         };
         /**
          * ExportResponse
@@ -96290,15 +98661,29 @@ export interface components {
         };
         /**
          * FamilyChallengeRegistrationCreate
-         * @description Schema for registering family in reading challenge.
+         * @description Schema for registering a family in a reading challenge.
+         *
+         *     Two shapes are accepted for back-compat:
+         *
+         *     1. Page shape (used by FamilyReadingChallengesPage):
+         *          { schoolId, familyName, studentAge }
+         *        parent_user_id is taken from the authenticated user (the teacher
+         *        registering on the family's behalf).
+         *
+         *     2. Linked-account shape (legacy / future):
+         *          { parent_user_id, child_user_id, parent_goal?, child_goal? }
          */
         FamilyChallengeRegistrationCreate: {
-            /** Challenge Id */
-            challenge_id: number;
+            /** Schoolid */
+            schoolId?: number | null;
+            /** Familyname */
+            familyName?: string | null;
+            /** Studentage */
+            studentAge?: number | null;
             /** Parent User Id */
-            parent_user_id: number;
+            parent_user_id?: number | null;
             /** Child User Id */
-            child_user_id: number;
+            child_user_id?: number | null;
             /** Parent Goal */
             parent_goal?: number | null;
             /** Child Goal */
@@ -96314,9 +98699,13 @@ export interface components {
             /** Challenge Id */
             challenge_id: number;
             /** Parent User Id */
-            parent_user_id: number;
+            parent_user_id?: number | null;
             /** Child User Id */
-            child_user_id: number;
+            child_user_id?: number | null;
+            /** Family Name */
+            family_name?: string | null;
+            /** Student Age */
+            student_age?: number | null;
             /** Parent Progress */
             parent_progress: number;
             /** Child Progress */
@@ -96328,6 +98717,121 @@ export interface components {
              * Format: date-time
              */
             registered_at: string;
+        };
+        /** FamilyGroupCreate */
+        FamilyGroupCreate: {
+            /** Name */
+            name: string;
+        };
+        /** FamilyGroupResponse */
+        FamilyGroupResponse: {
+            /** Id */
+            id: number;
+            /** Parent User Id */
+            parent_user_id: number;
+            /** Name */
+            name: string;
+            /**
+             * Members
+             * @default []
+             */
+            members: components["schemas"]["FamilyMemberResponse"][];
+            /** Created At */
+            created_at?: string | null;
+        };
+        /** FamilyMemberCreate */
+        FamilyMemberCreate: {
+            /** First Name */
+            first_name: string;
+            /** Age Range */
+            age_range: string;
+        };
+        /** FamilyMemberProgressResponse */
+        FamilyMemberProgressResponse: {
+            /** Member Id */
+            member_id: number;
+            /** First Name */
+            first_name: string;
+            /** Age Range */
+            age_range: string;
+            /** Is Parent */
+            is_parent: boolean;
+            /** Registration Id */
+            registration_id?: number | null;
+            /** Program Name */
+            program_name?: string | null;
+            /**
+             * Total Minutes
+             * @default 0
+             */
+            total_minutes: number;
+            /**
+             * Total Books
+             * @default 0
+             */
+            total_books: number;
+            /**
+             * Total Pages
+             * @default 0
+             */
+            total_pages: number;
+            /**
+             * Completion Percentage
+             * @default 0
+             */
+            completion_percentage: number;
+            /**
+             * Achievements Count
+             * @default 0
+             */
+            achievements_count: number;
+        };
+        /** FamilyMemberRegistrationResponse */
+        FamilyMemberRegistrationResponse: {
+            /** Member Id */
+            member_id: number;
+            /** First Name */
+            first_name: string;
+            /** Registration Id */
+            registration_id: number;
+            /** Program Id */
+            program_id: number;
+        };
+        /** FamilyMemberResponse */
+        FamilyMemberResponse: {
+            /** Id */
+            id: number;
+            /** Family Group Id */
+            family_group_id: number;
+            /** First Name */
+            first_name: string;
+            /** Age Range */
+            age_range: string;
+            /** Is Parent */
+            is_parent: boolean;
+            /** Participant Id */
+            participant_id?: number | null;
+            /** Created At */
+            created_at?: string | null;
+        };
+        /** FamilyProgressResponse */
+        FamilyProgressResponse: {
+            /** Family Id */
+            family_id: number;
+            /** Family Name */
+            family_name: string;
+            /** Members */
+            members: components["schemas"]["FamilyMemberProgressResponse"][];
+            /**
+             * Family Total Minutes
+             * @default 0
+             */
+            family_total_minutes: number;
+            /**
+             * Family Total Books
+             * @default 0
+             */
+            family_total_books: number;
         };
         /**
          * FamilyReadingChallengeCreate
@@ -96398,6 +98902,22 @@ export interface components {
             is_active: boolean;
             /** Created At */
             created_at?: string | null;
+        };
+        /** FamilyRegistrationRequest */
+        FamilyRegistrationRequest: {
+            /** Member Ids */
+            member_ids: number[];
+            /** Goal Target */
+            goal_target?: number | null;
+        };
+        /** FamilyRegistrationResponse */
+        FamilyRegistrationResponse: {
+            /** Program Id */
+            program_id: number;
+            /** Program Name */
+            program_name: string;
+            /** Registrations */
+            registrations: components["schemas"]["FamilyMemberRegistrationResponse"][];
         };
         /**
          * FamilyTimelineResponse
@@ -96477,6 +98997,8 @@ export interface components {
             sort_sound: string;
             /** Hold Patron Name */
             hold_patron_name: string | null;
+            /** Destination Branch Id */
+            destination_branch_id?: number | null;
             /** Destination Branch */
             destination_branch: string | null;
             /** Requires Damage Check */
@@ -96725,6 +99247,36 @@ export interface components {
             note?: string | null;
         };
         /**
+         * FeedbackResponse
+         * @description Response for submitted feedback.
+         */
+        FeedbackResponse: {
+            /** Id */
+            id: number;
+            /** Campaign Id */
+            campaign_id: number;
+            /** Event Id */
+            event_id: number;
+            /** Overall Rating */
+            overall_rating: number;
+            /** Would Attend Again */
+            would_attend_again: boolean | null;
+            /** Would Recommend */
+            would_recommend: boolean | null;
+            /** What Liked */
+            what_liked: string | null;
+            /** What Improve */
+            what_improve: string | null;
+            /** Suggestions */
+            suggestions: string | null;
+            /** Heard From Source */
+            heard_from_source: string | null;
+            /** Is Anonymous */
+            is_anonymous: boolean;
+            /** Created At */
+            created_at?: string | null;
+        };
+        /**
          * FeedbackStatus
          * @enum {string}
          */
@@ -96801,167 +99353,17 @@ export interface components {
             /** Admin Notes */
             admin_notes?: string | null;
         };
-        /** FeedbooksAuthorResponse */
-        FeedbooksAuthorResponse: {
-            /** Name */
-            name: string;
-            /** Uri */
-            uri?: string | null;
-        };
-        /** FeedbooksBookDetail */
-        FeedbooksBookDetail: {
-            /** Id */
-            id: number;
-            /** Feedbooks Id */
-            feedbooks_id: string;
-            /** Title */
-            title: string;
-            /** Authors */
-            authors?: components["schemas"]["FeedbooksAuthorResponse"][] | null;
-            /** Summary */
-            summary?: string | null;
-            /** Content */
-            content?: string | null;
-            /** Categories */
-            categories?: string[] | null;
-            /**
-             * Language
-             * @default en
-             */
-            language: string;
-            /** Published At */
-            published_at?: string | null;
-            /** Publisher */
-            publisher?: string | null;
-            /** Rights */
-            rights?: string | null;
-            /** Epub Url */
-            epub_url?: string | null;
-            /** Mobi Url */
-            mobi_url?: string | null;
-            /** Pdf Url */
-            pdf_url?: string | null;
-            /** Cover Url */
-            cover_url?: string | null;
-            /** Thumbnail Url */
-            thumbnail_url?: string | null;
-            /** Source Url */
-            source_url?: string | null;
-            /** Catalog Item Id */
-            catalog_item_id?: number | null;
-            /**
-             * Last Synced At
-             * Format: date-time
-             */
-            last_synced_at: string;
-            /** Created At */
-            created_at?: string | null;
-            /**
-             * Is Favorited
-             * @default false
-             */
-            is_favorited: boolean;
-            /** Download History */
-            download_history?: components["schemas"]["FeedbooksDownloadResponse"][] | null;
-        };
-        /** FeedbooksBookSummary */
-        FeedbooksBookSummary: {
-            /** Id */
-            id: number;
-            /** Feedbooks Id */
-            feedbooks_id: string;
-            /** Title */
-            title: string;
-            /** Primary Author */
-            primary_author?: string | null;
-            /** Cover Url */
-            cover_url?: string | null;
-            /**
-             * Language
-             * @default en
-             */
-            language: string;
-        };
-        /** FeedbooksDownloadCreate */
-        FeedbooksDownloadCreate: {
-            /** Book Id */
-            book_id: number;
-            /**
-             * Format
-             * @default epub
-             */
-            format: string;
-        };
-        /** FeedbooksDownloadResponse */
-        FeedbooksDownloadResponse: {
-            /** Id */
-            id: number;
-            /** User Id */
-            user_id: number;
-            /** Book Id */
-            book_id: number;
-            /** Format */
-            format: string;
-            /**
-             * Downloaded At
-             * Format: date-time
-             */
-            downloaded_at: string;
-            /** Book Title */
-            book_title?: string | null;
-        };
-        /** FeedbooksFavoriteCreate */
-        FeedbooksFavoriteCreate: {
-            /** Book Id */
-            book_id: number;
-            /** Notes */
-            notes?: string | null;
-        };
-        /** FeedbooksFavoriteResponse */
-        FeedbooksFavoriteResponse: {
-            /** Id */
-            id: number;
-            /** User Id */
-            user_id: number;
-            /** Book Id */
-            book_id: number;
-            /** Notes */
-            notes?: string | null;
-            /** Created At */
-            created_at?: string | null;
-            book?: components["schemas"]["FeedbooksBookSummary"] | null;
-        };
-        /** FeedbooksSearchResponse */
-        FeedbooksSearchResponse: {
-            /** Count */
-            count: number;
-            /** Page */
-            page: number;
-            /** Page Size */
-            page_size: number;
-            /** Books */
-            books: components["schemas"]["FeedbooksBookSummary"][];
-            /** Has Next */
-            has_next: boolean;
-            /** Has Previous */
-            has_previous: boolean;
-        };
-        /** FeedbooksStatsResponse */
-        FeedbooksStatsResponse: {
-            /** Total Books */
-            total_books: number;
-            /** Total Downloads */
-            total_downloads: number;
-            /** Total Favorites */
-            total_favorites: number;
-        };
-        /** FeedbooksSyncTrigger */
-        FeedbooksSyncTrigger: {
-            /**
-             * Max Pages
-             * @description Maximum pages to sync
-             */
-            max_pages?: number | null;
+        /**
+         * FileClaimRequest
+         * @description Request to file a claim for a found item.
+         */
+        FileClaimRequest: {
+            /** Claim Statement */
+            claim_statement: string;
+            /** Distinctive Features */
+            distinctive_features?: {
+                [key: string]: unknown;
+            } | null;
         };
         /**
          * FileIncidentRequest
@@ -97423,14 +99825,114 @@ export interface components {
          * @enum {string}
          */
         FineType: "overdue" | "lost_item" | "damaged_item" | "other";
-        /** FineWaive */
+        /**
+         * FineWaive
+         * @description Request to waive part or all of a fine.
+         *
+         *     The existing minimum reason length stayed at 1 char for back-compat with
+         *     callers that have already shipped. Front-end enforces 5+; the per-fine
+         *     waiver UI surfaces a friendlier error before the server is asked.
+         */
         FineWaive: {
             /**
              * Reason
              * @description Reason for waiving the fine
              */
             reason: string;
+            /**
+             * Amount
+             * @description Amount to waive (defaults to full outstanding balance)
+             */
+            amount?: number | string | null;
+            /**
+             * Requires Approval
+             * @description Force the waiver into pending_approval regardless of amount
+             * @default false
+             */
+            requires_approval: boolean;
         };
+        /**
+         * FineWaiverDecision
+         * @description Approver's optional note when approving or rejecting.
+         */
+        FineWaiverDecision: {
+            /** Notes */
+            notes?: string | null;
+        };
+        /**
+         * FineWaiverListItem
+         * @description Row for the pending-waivers approval queue.
+         */
+        FineWaiverListItem: {
+            /** Waiver Id */
+            waiver_id: number;
+            /** Fine Id */
+            fine_id: number;
+            /** Patron Id */
+            patron_id: number | null;
+            /** Patron Name */
+            patron_name?: string | null;
+            /** Fine Amount */
+            fine_amount: string;
+            /** Amount Waived */
+            amount_waived: string;
+            /** Reason */
+            reason: string;
+            status: components["schemas"]["FineWaiverStatus"];
+            /** Waived By User Id */
+            waived_by_user_id: number | null;
+            /** Waived By Name */
+            waived_by_name?: string | null;
+            /** Waived At */
+            waived_at: string | null;
+            /**
+             * Requested At
+             * Format: date-time
+             */
+            requested_at: string;
+        };
+        /** FineWaiverListResponse */
+        FineWaiverListResponse: {
+            /** Waivers */
+            waivers: components["schemas"]["FineWaiverListItem"][];
+            /** Total Count */
+            total_count: number;
+        };
+        /**
+         * FineWaiverResponse
+         * @description Result of a waive request — describes the waiver record, not the fine.
+         */
+        FineWaiverResponse: {
+            /** Waiver Id */
+            waiver_id: number;
+            /** Fine Id */
+            fine_id: number;
+            /** Amount Waived */
+            amount_waived: string;
+            /** Remaining Balance */
+            remaining_balance: string;
+            status: components["schemas"]["FineWaiverStatus"];
+            /** Waived By */
+            waived_by: number | null;
+            /** Waived At */
+            waived_at: string | null;
+            /** Approved By */
+            approved_by?: number | null;
+            /** Approved At */
+            approved_at?: string | null;
+            /** Reason */
+            reason: string;
+        };
+        /**
+         * FineWaiverStatus
+         * @description Lifecycle of a fine waiver request.
+         *
+         *     waived            -- approved (auto or by approver); fine balance reduced
+         *     pending_approval  -- awaiting admin/director review; fine balance untouched
+         *     rejected          -- approver declined; fine balance untouched
+         * @enum {string}
+         */
+        FineWaiverStatus: "waived" | "pending_approval" | "rejected";
         /**
          * FineWaiverSummary
          * @description Summary of fine waivers by staff member - answers 'who waived how much?'
@@ -97631,7 +100133,7 @@ export interface components {
             notify_on_release: boolean;
             /** Notify Days Before */
             notify_days_before: number;
-            author?: components["schemas"]["app__schemas__release_tracker__AuthorResponse"] | null;
+            author?: components["schemas"]["AuthorResponse"] | null;
             /** Created At */
             created_at?: string | null;
         };
@@ -97660,7 +100162,7 @@ export interface components {
         FollowedAuthorItem: {
             /** Follow Id */
             follow_id: number;
-            author: components["schemas"]["app__schemas__release_tracker__AuthorResponse"];
+            author: components["schemas"]["AuthorResponse"];
             /**
              * Profile Type
              * @default parent
@@ -97936,7 +100438,7 @@ export interface components {
          */
         FoundItemListResponse: {
             /** Items */
-            items: components["schemas"]["app__schemas__found_items__FoundItemResponse"][];
+            items: components["schemas"]["FoundItemResponse"][];
             /** Total */
             total: number;
             /** Limit */
@@ -97997,6 +100499,78 @@ export interface components {
             upload_timestamp: string;
             /** Created At */
             created_at?: string | null;
+        };
+        /**
+         * FoundItemResponse
+         * @description Response for found item data.
+         */
+        FoundItemResponse: {
+            /** Id */
+            id: number;
+            /** Description */
+            description: string;
+            /** Category */
+            category: string;
+            /** Color */
+            color: string | null;
+            /** Brand Or Label */
+            brand_or_label: string | null;
+            /** Size */
+            size: string | null;
+            /** Condition */
+            condition: string | null;
+            /** Additional Details */
+            additional_details: string | null;
+            /** Location Found */
+            location_found: string;
+            /** Location Details */
+            location_details: string | null;
+            /**
+             * Date Found
+             * Format: date-time
+             */
+            date_found: string;
+            /** Storage Location Id */
+            storage_location_id: number | null;
+            storage_location?: components["schemas"]["StorageLocationResponse"] | null;
+            /** Secure Storage Flag */
+            secure_storage_flag: boolean;
+            /** Estimated Value */
+            estimated_value: string | null;
+            status: components["schemas"]["FoundItemStatus"];
+            /** Retention Period Days */
+            retention_period_days: number;
+            /**
+             * Retention End Date
+             * Format: date-time
+             */
+            retention_end_date: string;
+            disposal_method: components["schemas"]["DisposalMethod-Output"] | null;
+            /** Disposed At */
+            disposed_at: string | null;
+            /** Disposal Notes */
+            disposal_notes: string | null;
+            /** Staff Notes */
+            staff_notes: string | null;
+            /**
+             * Photos
+             * @default []
+             */
+            photos: components["schemas"]["FoundItemPhotoResponse"][];
+            /**
+             * Matches
+             * @default []
+             */
+            matches: components["schemas"]["FoundItemMatchResponse"][];
+            claim?: components["schemas"]["ClaimVerificationResponse"] | null;
+            /** Found By Id */
+            found_by_id: number;
+            /** Logged By Id */
+            logged_by_id: number;
+            /** Created At */
+            created_at?: string | null;
+            /** Updated At */
+            updated_at?: string | null;
         };
         /**
          * FoundItemSearchRequest
@@ -98451,11 +101025,8 @@ export interface components {
             latest_courses: components["schemas"]["GenealogyTrainingCoursePublic"][];
             /** Latest Submissions */
             latest_submissions: components["schemas"]["CommunityArchiveSubmissionPublic"][];
-            /**
-             * Genealogist Contact Email
-             * @default patricia@l30.org
-             */
-            genealogist_contact_email: string;
+            /** Genealogist Contact Email */
+            genealogist_contact_email?: string;
         };
         /**
          * GenealogyInquiryCreate
@@ -98839,6 +101410,56 @@ export interface components {
             /** Notes */
             notes?: string | null;
         };
+        /** GoalResponse */
+        GoalResponse: {
+            /** Title */
+            title: string;
+            /** Description */
+            description?: string | null;
+            /** Category */
+            category?: string | null;
+            /** Target Date */
+            target_date?: string | null;
+            /**
+             * Progress
+             * @default 0
+             */
+            progress: number;
+            /**
+             * Status
+             * @default not_started
+             */
+            status: string;
+            /**
+             * Metrics
+             * @default []
+             */
+            metrics: {
+                [key: string]: unknown;
+            }[] | null;
+            /** Owner */
+            owner?: string | null;
+            /**
+             * Priority
+             * @default 3
+             */
+            priority: number;
+            /** Id */
+            id: number;
+            /** Plan Id */
+            plan_id: number;
+            /** Completed Date */
+            completed_date?: string | null;
+            /**
+             * Updates
+             * @default []
+             */
+            updates: {
+                [key: string]: unknown;
+            }[] | null;
+            /** Created At */
+            created_at?: string | null;
+        };
         /** GoalStatusBreakdown */
         GoalStatusBreakdown: {
             /**
@@ -98988,7 +101609,7 @@ export interface components {
              * Members
              * @default []
              */
-            members: components["schemas"]["app__api__v1__patron_segmentation__GroupMemberResponse"][];
+            members: components["schemas"]["GroupMemberResponse"][];
         };
         /** GroupExportResponse */
         GroupExportResponse: {
@@ -99072,6 +101693,26 @@ export interface components {
             role?: string | null;
             /** Notes */
             notes?: string | null;
+        };
+        /** GroupMemberResponse */
+        GroupMemberResponse: {
+            /** Id */
+            id: number;
+            /** Patron Id */
+            patron_id: number;
+            /** Patron Name */
+            patron_name: string;
+            /** Patron Email */
+            patron_email: string;
+            /**
+             * Joined At
+             * Format: date-time
+             */
+            joined_at: string;
+            /** Role */
+            role: string | null;
+            /** Notes */
+            notes: string | null;
         };
         /**
          * GroupMemberStatus
@@ -99880,6 +102521,58 @@ export interface components {
             /** Message */
             message: string;
         };
+        /** HeroPickCreate */
+        HeroPickCreate: {
+            /** Item Id */
+            item_id: number;
+            /** Annotation Md */
+            annotation_md: string;
+            /** Cta Label */
+            cta_label: string;
+            /** Cta Href */
+            cta_href?: string | null;
+            /**
+             * Active From
+             * Format: date-time
+             */
+            active_from: string;
+            /** Active To */
+            active_to?: string | null;
+        };
+        /** HeroPickRead */
+        HeroPickRead: {
+            /** Id */
+            id: number;
+            item: components["schemas"]["HomeItemCard"];
+            /** Annotation Md */
+            annotation_md: string;
+            /** Cta Label */
+            cta_label: string;
+            /** Cta Href */
+            cta_href?: string | null;
+            /**
+             * Active From
+             * Format: date-time
+             */
+            active_from: string;
+            /** Active To */
+            active_to?: string | null;
+        };
+        /** HeroPickUpdate */
+        HeroPickUpdate: {
+            /** Item Id */
+            item_id?: number | null;
+            /** Annotation Md */
+            annotation_md?: string | null;
+            /** Cta Label */
+            cta_label?: string | null;
+            /** Cta Href */
+            cta_href?: string | null;
+            /** Active From */
+            active_from?: string | null;
+            /** Active To */
+            active_to?: string | null;
+        };
         /**
          * HiddenGemResult
          * @description A single hidden gem recommendation.
@@ -100134,34 +102827,6 @@ export interface components {
             item_title?: string | null;
             /** Item Author */
             item_author?: string | null;
-        };
-        /**
-         * HoldShelfCapacityAlert
-         * @description Alert when hold shelf capacity is nearing limits.
-         */
-        HoldShelfCapacityAlert: {
-            /** Branch Id */
-            branch_id: number;
-            /** Branch Name */
-            branch_name: string;
-            /** Ready Holds Count */
-            ready_holds_count: number;
-            /** Capacity Limit */
-            capacity_limit: number;
-            /** Capacity Percentage */
-            capacity_percentage: number;
-            /** Is At Capacity */
-            is_at_capacity: boolean;
-            /** Is Over Warning */
-            is_over_warning: boolean;
-            /** Warning Threshold Percentage */
-            warning_threshold_percentage: number;
-            /** Available Slots */
-            available_slots: number;
-            /** Expiring Today Count */
-            expiring_today_count: number;
-            /** Expiring Tomorrow Count */
-            expiring_tomorrow_count: number;
         };
         /**
          * HoldShelfSlipData
@@ -100640,6 +103305,61 @@ export interface components {
              */
             joined_date: string;
         };
+        /** HomeItemCard */
+        HomeItemCard: {
+            /** Id */
+            id: number;
+            /** Title */
+            title: string;
+            /** Author */
+            author?: string | null;
+            /** Item Type */
+            item_type?: string | null;
+        };
+        /** HomePageConfigRead */
+        HomePageConfigRead: {
+            /** Eyebrow */
+            eyebrow?: string | null;
+            /**
+             * Hero Visible
+             * @default true
+             */
+            hero_visible: boolean;
+            /** Picks Link Label */
+            picks_link_label?: string | null;
+            /** Picks Link Href */
+            picks_link_href?: string | null;
+            /** Empty State Message */
+            empty_state_message?: string | null;
+        };
+        /** HomePageConfigUpdate */
+        HomePageConfigUpdate: {
+            /** Eyebrow */
+            eyebrow?: string | null;
+            /** Hero Visible */
+            hero_visible?: boolean | null;
+            /** Picks Link Label */
+            picks_link_label?: string | null;
+            /** Picks Link Href */
+            picks_link_href?: string | null;
+            /** Empty State Message */
+            empty_state_message?: string | null;
+        };
+        /** HomePageRead */
+        HomePageRead: {
+            config?: components["schemas"]["HomePageConfigRead"] | null;
+            hero?: components["schemas"]["HeroPickRead"] | null;
+            /** Shelves */
+            shelves?: components["schemas"]["ShelfRead"][];
+        };
+        /**
+         * HomeShelfQueryKind
+         * @description How a shelf resolves its items at request time.
+         *
+         *     Values intentionally lowercase per [[feedback_l30_enum_case]].
+         * @enum {string}
+         */
+        HomeShelfQueryKind: "new_arrivals" | "staff_picks" | "subject" | "format" | "circulation_top" | "manual_list";
         /**
          * HomeVisitPurpose
          * @description Purpose of a home visit.
@@ -100755,7 +103475,7 @@ export interface components {
              * Household Members
              * @default []
              */
-            household_members: components["schemas"]["app__schemas__household__LinkedAccountInfo"][];
+            household_members: components["schemas"]["LinkedAccountInfo"][];
             /**
              * Pending Requests
              * @default []
@@ -101295,6 +104015,36 @@ export interface components {
             generated_at: string;
         };
         /**
+         * ISBNLookupResponse
+         * @description Response from ISBN metadata lookup for auto-fill
+         */
+        ISBNLookupResponse: {
+            /** Isbn */
+            isbn: string;
+            /** Found */
+            found: boolean;
+            /** Source */
+            source?: string | null;
+            /** Title */
+            title?: string | null;
+            /** Author */
+            author?: string | null;
+            /** Publisher */
+            publisher?: string | null;
+            /** Publish Date */
+            publish_date?: string | null;
+            /** Page Count */
+            page_count?: number | null;
+            /** Cover Url */
+            cover_url?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Language */
+            language?: string | null;
+            /** Subjects */
+            subjects?: string | null;
+        };
+        /**
          * ISBNLookupResult
          * @description Result from ISBN lookup
          */
@@ -101744,6 +104494,26 @@ export interface components {
             item_type?: string | null;
             /** Year */
             year?: string | null;
+        };
+        /**
+         * ImportPreviewResponse
+         * @description Preview of validated rows.
+         */
+        ImportPreviewResponse: {
+            /** Job Id */
+            job_id: number;
+            /** Total Rows */
+            total_rows: number;
+            /** Preview Rows */
+            preview_rows: components["schemas"]["PreviewRow"][];
+            /** Detected Columns */
+            detected_columns: string[];
+            /** Target Fields */
+            target_fields: string[];
+            /** Column Mapping */
+            column_mapping?: {
+                [key: string]: string;
+            } | null;
         };
         /**
          * ImportProgressResponse
@@ -102839,16 +105609,6 @@ export interface components {
             /** Parent Id */
             parent_id: number | null;
         };
-        /** InterestCreate */
-        InterestCreate: {
-            /** Topic */
-            topic: string;
-            /**
-             * Interest Level
-             * @default medium
-             */
-            interest_level: string;
-        };
         /**
          * InterestUpdateRequest
          * @description Request to update interest preferences
@@ -103512,6 +106272,74 @@ export interface components {
          * @enum {string}
          */
         JobPriority: "low" | "normal" | "high" | "urgent";
+        /**
+         * JobResponse
+         * @description Response from background job endpoints.
+         *
+         *     Used for asynchronous or background task endpoints.
+         *
+         *     Example:
+         *         {
+         *             "job_id": "job_550e8400...",
+         *             "status": "completed",
+         *             "message": "Job completed successfully",
+         *             "result": {
+         *                 "processed": 100,
+         *                 "succeeded": 95,
+         *                 "failed": 5
+         *             },
+         *             "status_code": 200,
+         *             "timestamp": "2026-01-28T10:30:45.123000+00:00"
+         *         }
+         * @example {
+         *       "job_id": "job_550e8400_e29b_41d4_a716",
+         *       "message": "Hold expiry processing completed",
+         *       "result": {
+         *         "failed": 2,
+         *         "processed": 100,
+         *         "succeeded": 98
+         *       },
+         *       "status": "completed",
+         *       "status_code": 200,
+         *       "timestamp": "2026-01-28T10:30:45.123000+00:00"
+         *     }
+         */
+        JobResponse: {
+            /**
+             * Job Id
+             * @description Job identifier for tracking
+             */
+            job_id?: string | null;
+            /**
+             * Status
+             * @description Job status (pending, running, completed, failed, cancelled)
+             */
+            status: string;
+            /**
+             * Message
+             * @description Job description or result message
+             */
+            message: string;
+            /**
+             * Result
+             * @description Job execution result data
+             */
+            result?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Status Code
+             * @description HTTP status code
+             * @default 200
+             */
+            status_code: number;
+            /**
+             * Timestamp
+             * Format: date-time
+             * @description When the job completed or status was last updated
+             */
+            timestamp?: string;
+        };
         /** JobReview */
         JobReview: {
             /** Approved */
@@ -104241,6 +107069,44 @@ export interface components {
             reason?: string | null;
         };
         /**
+         * KnowledgeEntryResponse
+         * @description Public view of a knowledge entry
+         */
+        KnowledgeEntryResponse: {
+            /** Id */
+            id: number;
+            /** Category */
+            category: string;
+            /** Entry Type */
+            entry_type?: string | null;
+            /** Title */
+            title: string;
+            /** Summary */
+            summary?: string | null;
+            /** Content */
+            content: string;
+            /** Tags */
+            tags?: string | null;
+            /** Is Featured */
+            is_featured: boolean;
+            /** View Count */
+            view_count: number;
+            /** Helpful Count */
+            helpful_count: number;
+            /** Added By Name */
+            added_by_name?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
          * KnowledgeEntryUpdate
          * @description Update a knowledge base entry
          */
@@ -104299,6 +107165,45 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /**
+         * LabMapResponse
+         * @description Public lab-map payload.
+         */
+        LabMapResponse: {
+            /** Stations */
+            stations: components["schemas"]["LabMapStation"][];
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+        };
+        /**
+         * LabMapStation
+         * @description Single station on the public lab map.
+         */
+        LabMapStation: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Computer Number */
+            computer_number: string;
+            /** Location */
+            location?: string | null;
+            /** Computer Type */
+            computer_type: string;
+            /** Status */
+            status: string;
+            /** Map X */
+            map_x?: number | null;
+            /** Map Y */
+            map_y?: number | null;
+            /** Map Floor */
+            map_floor?: string | null;
+            /** Available At */
+            available_at?: string | null;
         };
         /** Last30Days */
         Last30Days: {
@@ -104607,6 +107512,24 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+        };
+        /**
+         * LeaderboardResponse
+         * @description Program leaderboard response.
+         */
+        LeaderboardResponse: {
+            /** Program Id */
+            program_id: number;
+            /** Program Name */
+            program_name: string;
+            /** Leaderboard Type */
+            leaderboard_type: string;
+            /** Entries */
+            entries: components["schemas"]["LeaderboardEntry"][];
+            /** Total Participants */
+            total_participants: number;
+            /** User Rank */
+            user_rank?: number | null;
         };
         /**
          * LeaderboardStatus
@@ -108101,177 +111024,89 @@ export interface components {
             /** Is Active */
             is_active?: boolean | null;
         };
-        /** LibriVoxAudiobookDetail */
-        LibriVoxAudiobookDetail: {
-            /** Id */
-            id: number;
-            /** Librivox Id */
-            librivox_id: number;
-            /** Title */
-            title: string;
-            /** Authors */
-            authors?: components["schemas"]["LibriVoxAuthorResponse"][] | null;
-            /** Description */
-            description?: string | null;
-            /** Genres */
-            genres?: string[] | null;
-            /** Language */
-            language?: string | null;
+        /**
+         * LibraryVisitApprove
+         * @description Staff approval payload.
+         */
+        LibraryVisitApprove: {
             /**
-             * Book Type
-             * @default solo
-             */
-            book_type: string;
-            /** Total Time */
-            total_time?: string | null;
-            /**
-             * Num Sections
-             * @default 0
-             */
-            num_sections: number;
-            /** Copyright Year */
-            copyright_year?: number | null;
-            /** Url Librivox */
-            url_librivox?: string | null;
-            /** Url Project */
-            url_project?: string | null;
-            /** Url Rss */
-            url_rss?: string | null;
-            /** Url Zip */
-            url_zip?: string | null;
-            /** Gutenberg Id */
-            gutenberg_id?: number | null;
-            /** Catalog Item Id */
-            catalog_item_id?: number | null;
-            /**
-             * Last Synced At
+             * Scheduleddate
              * Format: date-time
              */
-            last_synced_at: string;
-            /** Created At */
-            created_at?: string | null;
+            scheduledDate: string;
+        };
+        /**
+         * LibraryVisitReject
+         * @description Staff rejection payload.
+         */
+        LibraryVisitReject: {
+            /** Reason */
+            reason: string;
+        };
+        /**
+         * LibraryVisitRequestCreate
+         * @description Payload from the LibraryVisitSchedulingPage Request modal.
+         */
+        LibraryVisitRequestCreate: {
+            /** Schoolid */
+            schoolId: number;
             /**
-             * Is Favorited
-             * @default false
-             */
-            is_favorited: boolean;
-            /** Listen History */
-            listen_history?: components["schemas"]["LibriVoxListenResponse"][] | null;
-        };
-        /** LibriVoxAudiobookSummary */
-        LibriVoxAudiobookSummary: {
-            /** Id */
-            id: number;
-            /** Librivox Id */
-            librivox_id: number;
-            /** Title */
-            title: string;
-            /** Primary Author */
-            primary_author?: string | null;
-            /** Language */
-            language?: string | null;
-            /** Total Time */
-            total_time?: string | null;
-            /**
-             * Num Sections
-             * @default 0
-             */
-            num_sections: number;
-        };
-        /** LibriVoxAuthorResponse */
-        LibriVoxAuthorResponse: {
-            /** First Name */
-            first_name: string;
-            /** Last Name */
-            last_name: string;
-            /** Full Name */
-            full_name?: string | null;
-            /** Dob */
-            dob?: string | null;
-            /** Dod */
-            dod?: string | null;
-        };
-        /** LibriVoxFavoriteCreate */
-        LibriVoxFavoriteCreate: {
-            /** Audiobook Id */
-            audiobook_id: number;
-            /** Notes */
-            notes?: string | null;
-        };
-        /** LibriVoxFavoriteResponse */
-        LibriVoxFavoriteResponse: {
-            /** Id */
-            id: number;
-            /** User Id */
-            user_id: number;
-            /** Audiobook Id */
-            audiobook_id: number;
-            /** Notes */
-            notes?: string | null;
-            /** Created At */
-            created_at?: string | null;
-            audiobook?: components["schemas"]["LibriVoxAudiobookSummary"] | null;
-        };
-        /** LibriVoxListenCreate */
-        LibriVoxListenCreate: {
-            /** Audiobook Id */
-            audiobook_id: number;
-            /** Section Number */
-            section_number?: number | null;
-        };
-        /** LibriVoxListenResponse */
-        LibriVoxListenResponse: {
-            /** Id */
-            id: number;
-            /** User Id */
-            user_id: number;
-            /** Audiobook Id */
-            audiobook_id: number;
-            /** Section Number */
-            section_number?: number | null;
-            /**
-             * Listened At
+             * Requesteddate
              * Format: date-time
              */
-            listened_at: string;
-            /** Audiobook Title */
-            audiobook_title?: string | null;
+            requestedDate: string;
+            /** Numberofstudents */
+            numberOfStudents: number;
+            /** Gradelevel */
+            gradeLevel: string;
+            /** Teachername */
+            teacherName: string;
+            /** Purpose */
+            purpose: string;
         };
-        /** LibriVoxSearchResponse */
-        LibriVoxSearchResponse: {
-            /** Count */
-            count: number;
-            /** Page */
-            page: number;
-            /** Page Size */
-            page_size: number;
-            /** Books */
-            books: components["schemas"]["LibriVoxAudiobookSummary"][];
-            /** Has Next */
-            has_next: boolean;
-            /** Has Previous */
-            has_previous: boolean;
-        };
-        /** LibriVoxStatsResponse */
-        LibriVoxStatsResponse: {
-            /** Total Audiobooks */
-            total_audiobooks: number;
-            /** Total Listens */
-            total_listens: number;
-            /** Total Favorites */
-            total_favorites: number;
-            /** Unique Listeners */
-            unique_listeners: number;
-            /** Popular Audiobooks */
-            popular_audiobooks: components["schemas"]["LibriVoxAudiobookSummary"][];
-        };
-        /** LibriVoxSyncTrigger */
-        LibriVoxSyncTrigger: {
+        /**
+         * LibraryVisitRequestResponse
+         * @description Single visit/request row returned to the page.
+         */
+        LibraryVisitRequestResponse: {
+            /** Id */
+            id: number;
+            /** Schoolid */
+            schoolId: number;
+            /** Schoolname */
+            schoolName?: string | null;
+            /** Teacheruserid */
+            teacherUserId?: number | null;
+            /** Teachername */
+            teacherName: string;
             /**
-             * Max Batches
-             * @description Maximum batches to sync
+             * Requesteddate
+             * Format: date-time
              */
-            max_batches?: number | null;
+            requestedDate: string;
+            /** Scheduleddate */
+            scheduledDate?: string | null;
+            /** Numberofstudents */
+            numberOfStudents: number;
+            /** Gradelevel */
+            gradeLevel: string;
+            /** Purpose */
+            purpose: string;
+            /** Status */
+            status: string;
+            /** Approvedbyuserid */
+            approvedByUserId?: number | null;
+            /** Approvedat */
+            approvedAt?: string | null;
+            /** Rejectionreason */
+            rejectionReason?: string | null;
+            /**
+             * Createdat
+             * Format: date-time
+             */
+            createdAt: string;
+            /** Requestdate */
+            requestDate?: string | null;
         };
         /**
          * LifecycleEventCreate
@@ -108535,6 +111370,26 @@ export interface components {
             /** Purchase Order Id */
             purchase_order_id: number;
         };
+        /**
+         * LinkedAccountInfo
+         * @description Information about a linked account in a household.
+         */
+        LinkedAccountInfo: {
+            /** Id */
+            id: number;
+            /** First Name */
+            first_name: string;
+            /** Last Name */
+            last_name: string;
+            /** Email */
+            email: string;
+            /** Relationship */
+            relationship: string;
+            /** Link Status */
+            link_status: string;
+            /** Linked At */
+            linked_at?: string | null;
+        };
         /** ListDetailResponse */
         ListDetailResponse: {
             /** Id */
@@ -108550,7 +111405,7 @@ export interface components {
             /** Creator Name */
             creator_name: string;
             /** Items */
-            items: components["schemas"]["app__api__v1__indie_reading_lists__ListItemResponse"][];
+            items: components["schemas"]["ListItemResponse"][];
             /** Created At */
             created_at: string;
             /** Updated At */
@@ -108560,6 +111415,15 @@ export interface components {
         ListItemCreate: {
             /** Catalog Item Id */
             catalog_item_id: number;
+        };
+        /** ListItemResponse */
+        ListItemResponse: {
+            /** Ebook Id */
+            ebook_id: number;
+            /** Note */
+            note: string | null;
+            /** Added At */
+            added_at: string;
         };
         /** ListSummary */
         ListSummary: {
@@ -108871,6 +111735,19 @@ export interface components {
             /** Achievements Earned */
             achievements_earned: number;
         };
+        /** LogReadingRequest */
+        LogReadingRequest: {
+            /**
+             * Minutes
+             * @description Minutes read (5-120)
+             */
+            minutes: number;
+            /**
+             * Note
+             * @description Optional note
+             */
+            note?: string | null;
+        };
         /** LogReadingResponse */
         LogReadingResponse: {
             /** Minutes Logged */
@@ -109096,6 +111973,40 @@ export interface components {
             /** Token */
             token: string;
         };
+        /** MaintenanceComplete */
+        MaintenanceComplete: {
+            /** Findings */
+            findings?: string | null;
+            /** Parts Replaced */
+            parts_replaced?: string | null;
+            /**
+             * Parts Cost
+             * @default 0.00
+             */
+            parts_cost: number | string;
+            /**
+             * Labor Hours
+             * @default 0.00
+             */
+            labor_hours: number | string;
+            /** Notes */
+            notes?: string | null;
+            /** Next Maintenance Date */
+            next_maintenance_date?: string | null;
+        };
+        /**
+         * MaintenanceCreate
+         * @description Schema for creating maintenance record.
+         */
+        MaintenanceCreate: {
+            /** Equipment Id */
+            equipment_id: number;
+            maintenance_type: components["schemas"]["EquipmentMaintenanceType"];
+            /** Description */
+            description?: string | null;
+            /** Scheduled Date */
+            scheduled_date?: string | null;
+        };
         /**
          * MaintenanceListResponse
          * @description Paginated list of maintenance records.
@@ -109111,6 +112022,50 @@ export interface components {
             per_page: number;
             /** Pages */
             pages: number;
+        };
+        /** MaintenanceResponse */
+        MaintenanceResponse: {
+            /** Id */
+            id: number;
+            /** Resource Id */
+            resource_id: number;
+            maintenance_type: components["schemas"]["MaintenanceType"];
+            status: components["schemas"]["MaintenanceStatus"];
+            /**
+             * Scheduled Date
+             * Format: date
+             */
+            scheduled_date: string;
+            /** Scheduled By Id */
+            scheduled_by_id: number | null;
+            /** Title */
+            title: string;
+            /** Description */
+            description: string | null;
+            /** Checklist */
+            checklist: string | null;
+            /** Started At */
+            started_at: string | null;
+            /** Completed At */
+            completed_at: string | null;
+            /** Performed By Id */
+            performed_by_id: number | null;
+            /** Findings */
+            findings: string | null;
+            /** Parts Replaced */
+            parts_replaced: string | null;
+            /** Parts Cost */
+            parts_cost: string;
+            /** Labor Hours */
+            labor_hours: string;
+            /** Next Maintenance Date */
+            next_maintenance_date: string | null;
+            /** Notes */
+            notes: string | null;
+            /** Created At */
+            created_at?: string | null;
+            /** Updated At */
+            updated_at?: string | null;
         };
         /**
          * MaintenanceStatus
@@ -109992,164 +112947,6 @@ export interface components {
                 [key: string]: unknown;
             } | null;
         };
-        /** ManyBooksBookDetail */
-        ManyBooksBookDetail: {
-            /** Id */
-            id: number;
-            /** Manybooks Id */
-            manybooks_id: string;
-            /** Title */
-            title: string;
-            /** Authors */
-            authors?: {
-                [key: string]: unknown;
-            }[] | null;
-            /** Summary */
-            summary?: string | null;
-            /** Categories */
-            categories?: string[] | null;
-            /**
-             * Language
-             * @default en
-             */
-            language: string;
-            /** Publication Year */
-            publication_year?: number | null;
-            /** Rating */
-            rating?: number | null;
-            /**
-             * Rating Count
-             * @default 0
-             */
-            rating_count: number;
-            /** Formats */
-            formats?: {
-                [key: string]: string;
-            } | null;
-            /** Cover Url */
-            cover_url?: string | null;
-            /** Source Url */
-            source_url?: string | null;
-            /** Gutenberg Id */
-            gutenberg_id?: number | null;
-            /** Catalog Item Id */
-            catalog_item_id?: number | null;
-            /**
-             * Last Synced At
-             * Format: date-time
-             */
-            last_synced_at: string;
-            /** Created At */
-            created_at?: string | null;
-            /**
-             * Is Favorited
-             * @default false
-             */
-            is_favorited: boolean;
-            /** Download History */
-            download_history?: components["schemas"]["ManyBooksDownloadResponse"][] | null;
-        };
-        /** ManyBooksBookSummary */
-        ManyBooksBookSummary: {
-            /** Id */
-            id: number;
-            /** Manybooks Id */
-            manybooks_id: string;
-            /** Title */
-            title: string;
-            /** Primary Author */
-            primary_author?: string | null;
-            /** Cover Url */
-            cover_url?: string | null;
-            /**
-             * Language
-             * @default en
-             */
-            language: string;
-            /** Rating */
-            rating?: number | null;
-        };
-        /** ManyBooksDownloadCreate */
-        ManyBooksDownloadCreate: {
-            /** Book Id */
-            book_id: number;
-            /**
-             * Format
-             * @default epub
-             */
-            format: string;
-        };
-        /** ManyBooksDownloadResponse */
-        ManyBooksDownloadResponse: {
-            /** Id */
-            id: number;
-            /** User Id */
-            user_id: number;
-            /** Book Id */
-            book_id: number;
-            /** Format */
-            format: string;
-            /**
-             * Downloaded At
-             * Format: date-time
-             */
-            downloaded_at: string;
-            /** Book Title */
-            book_title?: string | null;
-        };
-        /** ManyBooksFavoriteCreate */
-        ManyBooksFavoriteCreate: {
-            /** Book Id */
-            book_id: number;
-            /** Notes */
-            notes?: string | null;
-        };
-        /** ManyBooksFavoriteResponse */
-        ManyBooksFavoriteResponse: {
-            /** Id */
-            id: number;
-            /** User Id */
-            user_id: number;
-            /** Book Id */
-            book_id: number;
-            /** Notes */
-            notes?: string | null;
-            /** Created At */
-            created_at?: string | null;
-            book?: components["schemas"]["ManyBooksBookSummary"] | null;
-        };
-        /** ManyBooksSearchResponse */
-        ManyBooksSearchResponse: {
-            /** Count */
-            count: number;
-            /** Page */
-            page: number;
-            /** Page Size */
-            page_size: number;
-            /** Books */
-            books: components["schemas"]["ManyBooksBookSummary"][];
-            /** Has Next */
-            has_next: boolean;
-            /** Has Previous */
-            has_previous: boolean;
-        };
-        /** ManyBooksStatsResponse */
-        ManyBooksStatsResponse: {
-            /** Total Books */
-            total_books: number;
-            /** Total Downloads */
-            total_downloads: number;
-            /** Total Favorites */
-            total_favorites: number;
-        };
-        /** ManyBooksSyncTrigger */
-        ManyBooksSyncTrigger: {
-            /**
-             * Max Pages
-             * @description Maximum pages to sync
-             */
-            max_pages?: number | null;
-        };
         /** MarcBatchJobListResponse */
         MarcBatchJobListResponse: {
             /** Items */
@@ -110209,6 +113006,10 @@ export interface components {
             collection?: string | null;
             /** Incremental Since */
             incremental_since?: string | null;
+            /** Catalog Item Id */
+            catalog_item_id?: number | null;
+            /** Catalog Item Ids */
+            catalog_item_ids?: number[] | null;
         };
         /** MarcImportDecision */
         MarcImportDecision: {
@@ -110974,7 +113775,7 @@ export interface components {
          * @description Communication channels for patron messages
          * @enum {string}
          */
-        MessageChannel: "email" | "sms";
+        MessageChannel: "email" | "sms" | "print";
         /** MessageRequest */
         MessageRequest: {
             /** Message */
@@ -110985,6 +113786,13 @@ export interface components {
             context?: {
                 [key: string]: unknown;
             } | null;
+            /** Followup Email */
+            followup_email?: string | null;
+        };
+        /** MessageResponse */
+        MessageResponse: {
+            /** Message */
+            message: string;
         };
         /** MessageTemplateResponse */
         MessageTemplateResponse: {
@@ -111157,18 +113965,6 @@ export interface components {
             /** Goal Id */
             goal_id?: number | null;
         };
-        /** MilestoneDetailResponse */
-        MilestoneDetailResponse: {
-            milestone: components["schemas"]["app__api__v1__learning_platform__MilestoneResponse"];
-            /** User Progress */
-            user_progress?: {
-                [key: string]: unknown;
-            } | null;
-            /** Requirements */
-            requirements?: {
-                [key: string]: unknown;
-            } | null;
-        };
         /** MilestoneEarned */
         MilestoneEarned: {
             /** Id */
@@ -111190,6 +113986,49 @@ export interface components {
             description?: string | null;
             /** Milestone Key */
             milestone_key: string;
+        };
+        /** MilestoneResponse */
+        MilestoneResponse: {
+            /** Title */
+            title: string;
+            /** Description */
+            description?: string | null;
+            /** Achieved Date */
+            achieved_date?: string | null;
+            /** Celebration Text */
+            celebration_text?: string | null;
+            /** Impact Story */
+            impact_story?: string | null;
+            /** Photo Url */
+            photo_url?: string | null;
+            /**
+             * Is Public
+             * @default true
+             */
+            is_public: boolean;
+            /**
+             * Is Featured
+             * @default false
+             */
+            is_featured: boolean;
+            /**
+             * Display Order
+             * @default 0
+             */
+            display_order: number | null;
+            /**
+             * Milestone Type
+             * @default achievement
+             */
+            milestone_type: string;
+            /** Goal Id */
+            goal_id?: number | null;
+            /** Id */
+            id: number;
+            /** Plan Id */
+            plan_id: number;
+            /** Created At */
+            created_at?: string | null;
         };
         /** MilestoneUpdate */
         MilestoneUpdate: {
@@ -111622,6 +114461,89 @@ export interface components {
             /** Trends */
             trends: components["schemas"]["MonthlyTrend"][];
         };
+        /** MoodCategoryCreate */
+        MoodCategoryCreate: {
+            /** Label */
+            label: string;
+            /** Slug */
+            slug: string;
+            /** Icon */
+            icon: string;
+            /** Tags */
+            tags?: string[];
+            /** Keywords */
+            keywords?: string[];
+            /**
+             * Display Order
+             * @default 0
+             */
+            display_order: number;
+            /**
+             * Is Active
+             * @default true
+             */
+            is_active: boolean;
+        };
+        /**
+         * MoodCategoryReorder
+         * @description Body for PATCH /admin/mood-categories/reorder.
+         */
+        MoodCategoryReorder: {
+            /** Ids */
+            ids: number[];
+        };
+        /** MoodCategoryResponse */
+        MoodCategoryResponse: {
+            /** Label */
+            label: string;
+            /** Slug */
+            slug: string;
+            /** Icon */
+            icon: string;
+            /** Tags */
+            tags?: string[];
+            /** Keywords */
+            keywords?: string[];
+            /**
+             * Display Order
+             * @default 0
+             */
+            display_order: number;
+            /**
+             * Is Active
+             * @default true
+             */
+            is_active: boolean;
+            /** Id */
+            id: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** MoodCategoryUpdate */
+        MoodCategoryUpdate: {
+            /** Label */
+            label?: string | null;
+            /** Slug */
+            slug?: string | null;
+            /** Icon */
+            icon?: string | null;
+            /** Tags */
+            tags?: string[] | null;
+            /** Keywords */
+            keywords?: string[] | null;
+            /** Display Order */
+            display_order?: number | null;
+            /** Is Active */
+            is_active?: boolean | null;
+        };
         /**
          * MoodType
          * @enum {string}
@@ -111955,6 +114877,8 @@ export interface components {
              * @default false
              */
             reminder_requested: boolean;
+            /** Reminder Sent At */
+            reminder_sent_at?: string | null;
             /**
              * Accommodation Requested
              * @default false
@@ -111962,6 +114886,10 @@ export interface components {
             accommodation_requested: boolean;
             /** Accommodation Details */
             accommodation_details?: string | null;
+            /** Accommodation Acknowledged At */
+            accommodation_acknowledged_at?: string | null;
+            /** Accommodation Acknowledged By */
+            accommodation_acknowledged_by?: number | null;
             /** Event Title */
             event_title: string;
             /**
@@ -112327,20 +115255,6 @@ export interface components {
             checklist: components["schemas"]["ChecklistItem"][];
         };
         /**
-         * NoShowRecord
-         * @description No-show tracking record for a patron.
-         */
-        NoShowRecord: {
-            /** Patron Id */
-            patron_id: number;
-            /** Patron Name */
-            patron_name: string;
-            /** Total No Shows */
-            total_no_shows: number;
-            /** Recent No Show Holds */
-            recent_no_show_holds: number[];
-        };
-        /**
          * NoShowReport
          * @description Report on no-show patterns.
          */
@@ -112643,60 +115557,6 @@ export interface components {
             content: components["schemas"]["NudgeContent"];
             /** Priority */
             priority: number;
-        };
-        /** ObjectiveCreate */
-        ObjectiveCreate: {
-            /** Title */
-            title: string;
-            /** Description */
-            description?: string | null;
-            /** Target Completion Date */
-            target_completion_date?: string | null;
-            /**
-             * Course Ids
-             * @default []
-             */
-            course_ids: number[];
-            /**
-             * Skill Ids
-             * @default []
-             */
-            skill_ids: number[];
-        };
-        /** ObjectiveResponse */
-        ObjectiveResponse: {
-            /** Id */
-            id: number;
-            /** Title */
-            title: string;
-            /** Description */
-            description: string | null;
-            /** Status */
-            status: string;
-            /** Progress Percentage */
-            progress_percentage: number;
-            /** Target Completion Date */
-            target_completion_date: string | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Completed At */
-            completed_at: string | null;
-        };
-        /** ObjectiveUpdate */
-        ObjectiveUpdate: {
-            /** Title */
-            title?: string | null;
-            /** Description */
-            description?: string | null;
-            /** Status */
-            status?: string | null;
-            /** Progress Percentage */
-            progress_percentage?: number | null;
-            /** Target Completion Date */
-            target_completion_date?: string | null;
         };
         /**
          * OccupancySensorRequest
@@ -113322,6 +116182,15 @@ export interface components {
             /** Opening Float */
             opening_float: number | string;
         };
+        /** OpenShiftEntry */
+        OpenShiftEntry: {
+            /** Shift Date */
+            shift_date: string;
+            /** Clock In */
+            clock_in: string;
+            /** Days Ago */
+            days_ago: number;
+        };
         /**
          * OperatingHours
          * @description Operating hours for a single day.
@@ -113577,6 +116446,11 @@ export interface components {
              */
             learning_platform_enabled: boolean;
             /**
+             * For Teachers Enabled
+             * @default true
+             */
+            for_teachers_enabled: boolean;
+            /**
              * Home Delivery Enabled
              * @default true
              */
@@ -113756,6 +116630,51 @@ export interface components {
              * @default true
              */
             serials_enabled: boolean;
+            /**
+             * Migration Enabled
+             * @default true
+             */
+            migration_enabled: boolean;
+            /**
+             * Parent Onboarding Enabled
+             * @default true
+             */
+            parent_onboarding_enabled: boolean;
+            /**
+             * Processing Queue Enabled
+             * @default true
+             */
+            processing_queue_enabled: boolean;
+            /**
+             * Reading Challenges Enabled
+             * @default true
+             */
+            reading_challenges_enabled: boolean;
+            /**
+             * Reading Goals Enabled
+             * @default true
+             */
+            reading_goals_enabled: boolean;
+            /**
+             * Reading Shelf Enabled
+             * @default true
+             */
+            reading_shelf_enabled: boolean;
+            /**
+             * Shelf Data Export Enabled
+             * @default true
+             */
+            shelf_data_export_enabled: boolean;
+            /**
+             * Shelf Recommendations Enabled
+             * @default true
+             */
+            shelf_recommendations_enabled: boolean;
+            /**
+             * Saved Searches Enabled
+             * @default false
+             */
+            saved_searches_enabled: boolean;
             /** Enabled Focus Modes */
             enabled_focus_modes?: string[];
             /** Enabled Themes */
@@ -113820,6 +116739,8 @@ export interface components {
             indie_platform_enabled?: boolean | null;
             /** Learning Platform Enabled */
             learning_platform_enabled?: boolean | null;
+            /** For Teachers Enabled */
+            for_teachers_enabled?: boolean | null;
             /** Home Delivery Enabled */
             home_delivery_enabled?: boolean | null;
             /** Ai Tools Enabled */
@@ -113892,6 +116813,24 @@ export interface components {
             front_desk_enabled?: boolean | null;
             /** Serials Enabled */
             serials_enabled?: boolean | null;
+            /** Migration Enabled */
+            migration_enabled?: boolean | null;
+            /** Parent Onboarding Enabled */
+            parent_onboarding_enabled?: boolean | null;
+            /** Processing Queue Enabled */
+            processing_queue_enabled?: boolean | null;
+            /** Reading Challenges Enabled */
+            reading_challenges_enabled?: boolean | null;
+            /** Reading Goals Enabled */
+            reading_goals_enabled?: boolean | null;
+            /** Reading Shelf Enabled */
+            reading_shelf_enabled?: boolean | null;
+            /** Shelf Data Export Enabled */
+            shelf_data_export_enabled?: boolean | null;
+            /** Shelf Recommendations Enabled */
+            shelf_recommendations_enabled?: boolean | null;
+            /** Saved Searches Enabled */
+            saved_searches_enabled?: boolean | null;
             /** Enabled Focus Modes */
             enabled_focus_modes?: string[] | null;
             /** Enabled Themes */
@@ -113992,6 +116931,46 @@ export interface components {
             completed_at?: string | null;
             /** Notes */
             notes?: string | null;
+        };
+        /** OurStoryResponse */
+        OurStoryResponse: {
+            /** Has Plan */
+            has_plan: boolean;
+            /**
+             * Library Name
+             * @default My Library
+             */
+            library_name: string;
+            /** Mission */
+            mission?: string | null;
+            /** Vision */
+            vision?: string | null;
+            /**
+             * Values
+             * @default []
+             */
+            values: string[] | null;
+            /** Story Intro */
+            story_intro?: string | null;
+            /** Hero Image Url */
+            hero_image_url?: string | null;
+            /**
+             * History Timeline
+             * @default []
+             */
+            history_timeline: components["schemas"]["TimelineEvent"][];
+            /**
+             * Goals
+             * @default []
+             */
+            goals: components["schemas"]["PublicGoalProgress"][];
+            /**
+             * Milestones
+             * @default []
+             */
+            milestones: components["schemas"]["PublicMilestone"][];
+            /** Plan Period */
+            plan_period?: string | null;
         };
         /**
          * OutcomeRequest
@@ -115118,6 +118097,47 @@ export interface components {
             /** Active Checkouts */
             active_checkouts: number;
         };
+        /** PIIAccessLogEntry */
+        PIIAccessLogEntry: {
+            /** Id */
+            id: number;
+            /** User Id */
+            user_id: number;
+            /** User Name */
+            user_name: string | null;
+            /** User Role */
+            user_role: string;
+            /** Endpoint */
+            endpoint: string;
+            /** Fields Accessed */
+            fields_accessed: string[];
+            /** Fields Redacted */
+            fields_redacted: string[];
+            /** Patron Ids Accessed */
+            patron_ids_accessed: number[];
+            /** Ip Address */
+            ip_address: string | null;
+            /** Additional Context */
+            additional_context: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Timestamp
+             * Format: date-time
+             */
+            timestamp: string;
+        };
+        /** PIIAccessLogListResponse */
+        PIIAccessLogListResponse: {
+            /** Entries */
+            entries: components["schemas"]["PIIAccessLogEntry"][];
+            /** Total */
+            total: number;
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+        };
         /** PLSDataElement */
         PLSDataElement: {
             /** Code */
@@ -115733,13 +118753,29 @@ export interface components {
          */
         PaginatedCertificatesResponse: {
             /** Items */
-            items: components["schemas"]["app__api__v1__reading_certificates__CertificateResponse"][];
+            items: components["schemas"]["CertificateResponse"][];
             /** Total */
             total: number;
             /** Limit */
             limit: number;
             /** Offset */
             offset: number;
+        };
+        /**
+         * PaginatedGoalResponse
+         * @description Paginated list of goals.
+         */
+        PaginatedGoalResponse: {
+            /** Items */
+            items: components["schemas"]["GoalResponse"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Per Page */
+            per_page: number;
+            /** Total Pages */
+            total_pages: number;
         };
         /** PaginatedHistoryResponse */
         PaginatedHistoryResponse: {
@@ -115765,6 +118801,22 @@ export interface components {
             limit: number;
             /** Offset */
             offset: number;
+        };
+        /**
+         * PaginatedMilestoneResponse
+         * @description Paginated list of milestones.
+         */
+        PaginatedMilestoneResponse: {
+            /** Items */
+            items: components["schemas"]["MilestoneResponse"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Per Page */
+            per_page: number;
+            /** Total Pages */
+            total_pages: number;
         };
         /**
          * PaginatedPlanSummary
@@ -115884,7 +118936,7 @@ export interface components {
              */
             data: components["schemas"]["AnnouncementResponse"][];
             /** @description Pagination metadata */
-            pagination: components["schemas"]["app__schemas__common__PaginationInfo"];
+            pagination: components["schemas"]["PaginationInfo"];
         };
         /**
          * PaginatedResponse[CheckoutResponse]
@@ -115916,7 +118968,39 @@ export interface components {
              */
             data: components["schemas"]["CheckoutResponse"][];
             /** @description Pagination metadata */
-            pagination: components["schemas"]["app__schemas__common__PaginationInfo"];
+            pagination: components["schemas"]["PaginationInfo"];
+        };
+        /**
+         * PaginatedResponse[EventProgramPartnerResponse]
+         * @example {
+         *       "data": [
+         *         {
+         *           "id": 1,
+         *           "title": "Item 1"
+         *         },
+         *         {
+         *           "id": 2,
+         *           "title": "Item 2"
+         *         }
+         *       ],
+         *       "pagination": {
+         *         "has_next": true,
+         *         "has_previous": false,
+         *         "page": 1,
+         *         "per_page": 20,
+         *         "total": 100,
+         *         "total_pages": 5
+         *       }
+         *     }
+         */
+        PaginatedResponse_EventProgramPartnerResponse_: {
+            /**
+             * Data
+             * @description List of items for this page
+             */
+            data: components["schemas"]["EventProgramPartnerResponse"][];
+            /** @description Pagination metadata */
+            pagination: components["schemas"]["PaginationInfo"];
         };
         /**
          * PaginatedResponse[EventReviewResponse]
@@ -115948,7 +119032,7 @@ export interface components {
              */
             data: components["schemas"]["EventReviewResponse"][];
             /** @description Pagination metadata */
-            pagination: components["schemas"]["app__schemas__common__PaginationInfo"];
+            pagination: components["schemas"]["PaginationInfo"];
         };
         /**
          * PaginatedResponse[EventWithStats]
@@ -115980,7 +119064,7 @@ export interface components {
              */
             data: components["schemas"]["EventWithStats"][];
             /** @description Pagination metadata */
-            pagination: components["schemas"]["app__schemas__common__PaginationInfo"];
+            pagination: components["schemas"]["PaginationInfo"];
         };
         /**
          * PaginatedResponse[FineResponse]
@@ -116012,7 +119096,7 @@ export interface components {
              */
             data: components["schemas"]["FineResponse"][];
             /** @description Pagination metadata */
-            pagination: components["schemas"]["app__schemas__common__PaginationInfo"];
+            pagination: components["schemas"]["PaginationInfo"];
         };
         /**
          * PaginatedResponse[HoldResponse]
@@ -116044,7 +119128,7 @@ export interface components {
              */
             data: components["schemas"]["HoldResponse"][];
             /** @description Pagination metadata */
-            pagination: components["schemas"]["app__schemas__common__PaginationInfo"];
+            pagination: components["schemas"]["PaginationInfo"];
         };
         /**
          * PaginatedResponse[JobWithDetails]
@@ -116076,7 +119160,7 @@ export interface components {
              */
             data: components["schemas"]["JobWithDetails"][];
             /** @description Pagination metadata */
-            pagination: components["schemas"]["app__schemas__common__PaginationInfo"];
+            pagination: components["schemas"]["PaginationInfo"];
         };
         /**
          * PaginatedResponse[MakerspaceResourceSummary]
@@ -116108,7 +119192,7 @@ export interface components {
              */
             data: components["schemas"]["MakerspaceResourceSummary"][];
             /** @description Pagination metadata */
-            pagination: components["schemas"]["app__schemas__common__PaginationInfo"];
+            pagination: components["schemas"]["PaginationInfo"];
         };
         /**
          * PaginatedResponse[ReservationWithDetails]
@@ -116140,7 +119224,7 @@ export interface components {
              */
             data: components["schemas"]["ReservationWithDetails"][];
             /** @description Pagination metadata */
-            pagination: components["schemas"]["app__schemas__common__PaginationInfo"];
+            pagination: components["schemas"]["PaginationInfo"];
         };
         /**
          * PaginatedResponse[ReviewModerationQueue]
@@ -116172,7 +119256,7 @@ export interface components {
              */
             data: components["schemas"]["ReviewModerationQueue"][];
             /** @description Pagination metadata */
-            pagination: components["schemas"]["app__schemas__common__PaginationInfo"];
+            pagination: components["schemas"]["PaginationInfo"];
         };
         /** PaginatedWorkshopSummaryResponse */
         PaginatedWorkshopSummaryResponse: {
@@ -116184,6 +119268,50 @@ export interface components {
             page: number;
             /** Per Page */
             per_page: number;
+        };
+        /**
+         * PaginationInfo
+         * @description Pagination metadata for list responses.
+         * @example {
+         *       "has_next": true,
+         *       "has_previous": false,
+         *       "page": 1,
+         *       "per_page": 20,
+         *       "total": 100,
+         *       "total_pages": 5
+         *     }
+         */
+        PaginationInfo: {
+            /**
+             * Page
+             * @description Current page number (1-indexed)
+             */
+            page: number;
+            /**
+             * Per Page
+             * @description Items per page
+             */
+            per_page: number;
+            /**
+             * Total
+             * @description Total number of items across all pages
+             */
+            total: number;
+            /**
+             * Total Pages
+             * @description Total number of pages
+             */
+            total_pages: number;
+            /**
+             * Has Next
+             * @description Whether there is a next page
+             */
+            has_next: boolean;
+            /**
+             * Has Previous
+             * @description Whether there is a previous page
+             */
+            has_previous: boolean;
         };
         /**
          * PanicAlertCreate
@@ -116328,6 +119456,38 @@ export interface components {
             sound_preference: "gentle_chime" | "soft_pulse" | "warble" | "two_tone" | "urgent_siren";
             /** Vibration Enabled */
             vibration_enabled: boolean;
+        };
+        /**
+         * PanicAlertResponse
+         * @description Response schema for panic alert
+         */
+        PanicAlertResponse: {
+            /** Id */
+            id: number;
+            /** Triggered By User Id */
+            triggered_by_user_id: number;
+            /** Branch Id */
+            branch_id: number | null;
+            activation_source: components["schemas"]["PanicAlertSource"];
+            status: components["schemas"]["PanicAlertStatus"];
+            /** Situation Notes */
+            situation_notes: string | null;
+            /** Acknowledged By User Id */
+            acknowledged_by_user_id: number | null;
+            /** Acknowledged At */
+            acknowledged_at: string | null;
+            /** Resolution Notes */
+            resolution_notes: string | null;
+            /** Resolved At */
+            resolved_at: string | null;
+            /** Alert Metadata */
+            alert_metadata?: {
+                [key: string]: unknown;
+            } | null;
+            /** Created At */
+            created_at?: string | null;
+            /** Updated At */
+            updated_at: string | null;
         };
         /**
          * PanicAlertSource
@@ -116731,6 +119891,26 @@ export interface components {
             /** Updated At */
             updated_at?: string | null;
         };
+        /** ParentHomeVisitSummary */
+        ParentHomeVisitSummary: {
+            /** Id */
+            id: number;
+            /** Patron Id */
+            patron_id: number;
+            /** Patron Name */
+            patron_name?: string | null;
+            /** Visitor Name */
+            visitor_name?: string | null;
+            /**
+             * Scheduled Date
+             * Format: date
+             */
+            scheduled_date: string;
+            /** Scheduled Time */
+            scheduled_time?: string | null;
+            purpose: components["schemas"]["HomeVisitPurpose"];
+            status: components["schemas"]["HomeVisitStatus"];
+        };
         /**
          * ParentHomeVisitUpdate
          * @description Schema for updating a home visit.
@@ -116779,6 +119959,21 @@ export interface components {
             pending_enrollments: number;
             /** Upcoming Home Visits */
             upcoming_home_visits: number;
+            /**
+             * Recent Sessions
+             * @default []
+             */
+            recent_sessions: components["schemas"]["ParentOnboardingSessionSummary"][];
+            /**
+             * Overdue Assignments
+             * @default []
+             */
+            overdue_assignments: components["schemas"]["CareAssignmentSummary"][];
+            /**
+             * Upcoming Visits
+             * @default []
+             */
+            upcoming_visits: components["schemas"]["ParentHomeVisitSummary"][];
         };
         /**
          * ParentOnboardingSessionComplete
@@ -116892,6 +120087,21 @@ export interface components {
             created_at?: string | null;
             /** Updated At */
             updated_at?: string | null;
+        };
+        /** ParentOnboardingSessionSummary */
+        ParentOnboardingSessionSummary: {
+            /** Id */
+            id: number;
+            /** Patron Id */
+            patron_id: number;
+            /** Patron Name */
+            patron_name?: string | null;
+            /**
+             * Scheduled Date
+             * Format: date-time
+             */
+            scheduled_date: string;
+            status: components["schemas"]["ParentOnboardingStatus"];
         };
         /**
          * ParentOnboardingSessionUpdate
@@ -117812,6 +121022,16 @@ export interface components {
             generate_temp_code: boolean;
         };
         /**
+         * PasswordResetResponse
+         * @description Response for admin-initiated password reset
+         */
+        PasswordResetResponse: {
+            /** Message */
+            message: string;
+            /** Reset Link */
+            reset_link: string;
+        };
+        /**
          * PathCourseCreate
          * @description Schema for adding a course to a path.
          */
@@ -118009,6 +121229,51 @@ export interface components {
              * @default true
              */
             completed: boolean;
+        };
+        /**
+         * PatronActiveHold
+         * @description A single active hold for a patron, flattened with bib title/author.
+         */
+        PatronActiveHold: {
+            /** Hold Id */
+            hold_id: number;
+            /** Hold Status */
+            hold_status: string;
+            /** Queue Position */
+            queue_position?: number | null;
+            /**
+             * Hold Created At
+             * Format: date-time
+             */
+            hold_created_at: string;
+            /** Hold Notified At */
+            hold_notified_at?: string | null;
+            /** Hold Expires At */
+            hold_expires_at?: string | null;
+            /** Pickup Location Id */
+            pickup_location_id?: number | null;
+            /** Pickup Branch Name */
+            pickup_branch_name?: string | null;
+            /** Catalog Item Id */
+            catalog_item_id: number;
+            /** Hold Title */
+            hold_title: string;
+            /** Hold Author */
+            hold_author?: string | null;
+            /** Hold Item Type */
+            hold_item_type?: string | null;
+            /** Hold Cover Url */
+            hold_cover_url?: string | null;
+        };
+        /**
+         * PatronActiveHoldsResponse
+         * @description Active holds for a single patron.
+         */
+        PatronActiveHoldsResponse: {
+            /** Patron Id */
+            patron_id: number;
+            /** Holds */
+            holds: components["schemas"]["PatronActiveHold"][];
         };
         /**
          * PatronActivityListResponse
@@ -119132,6 +122397,41 @@ export interface components {
              */
             patron_email?: string | null;
         };
+        /** PatronPreferenceResponse */
+        PatronPreferenceResponse: {
+            /**
+             * Prefers Large Print
+             * @default false
+             */
+            prefers_large_print: boolean;
+            /**
+             * Prefers Audio Format
+             * @default false
+             */
+            prefers_audio_format: boolean;
+            /**
+             * Prefers Braille
+             * @default false
+             */
+            prefers_braille: boolean;
+            /**
+             * Handle Fragile Items With Care
+             * @default false
+             */
+            handle_fragile_items_with_care: boolean;
+            /**
+             * Limited Mobility Assistance Needed
+             * @default false
+             */
+            limited_mobility_assistance_needed: boolean;
+            /**
+             * Needs Extra Time Checkout
+             * @default false
+             */
+            needs_extra_time_checkout: boolean;
+            /** Preference Notes */
+            preference_notes?: string | null;
+        };
         /**
          * PatronPreferenceUpdate
          * @description Schema for updating patron preferences
@@ -119455,6 +122755,8 @@ export interface components {
              */
             period_end: string;
             period_type: components["schemas"]["PeriodType"];
+            /** Branch Id */
+            branch_id?: number | null;
             /** Branch Location */
             branch_location?: string | null;
             /**
@@ -119515,6 +122817,50 @@ export interface components {
             non_resident_patrons: number;
             /** Notes */
             notes?: string | null;
+        };
+        /**
+         * PatronStatisticsResponse
+         * @description Aggregated patron statistics for dashboard.
+         */
+        PatronStatisticsResponse: {
+            /** Total Patrons */
+            total_patrons: number;
+            /** Active Patrons */
+            active_patrons: number;
+            /** Blocked Patrons */
+            blocked_patrons: number;
+            /** New This Week */
+            new_this_week: number;
+            /** New This Month */
+            new_this_month: number;
+            /** Total Fines Outstanding */
+            total_fines_outstanding: string;
+            /** Total Overdue Items */
+            total_overdue_items: number;
+            at_risk_counts: components["schemas"]["AtRiskCounts"];
+            /**
+             * @default {
+             *       "expiring_within_30d": 0,
+             *       "expiring_within_90d": 0,
+             *       "expired": 0
+             *     }
+             */
+            expiring_cards_counts: components["schemas"]["ExpiringCardsCounts"];
+            /**
+             * Patrons With Many Overdue
+             * @default []
+             */
+            patrons_with_many_overdue: components["schemas"]["AtRiskPatron"][];
+            /**
+             * Patrons With High Fines
+             * @default []
+             */
+            patrons_with_high_fines: components["schemas"]["AtRiskPatron"][];
+            /**
+             * Inactive Patrons
+             * @default []
+             */
+            inactive_patrons: components["schemas"]["AtRiskPatron"][];
         };
         /**
          * PatronStatisticsSummary
@@ -119725,6 +123071,44 @@ export interface components {
             item_title: string;
             /** Hold Placed At */
             hold_placed_at?: string | null;
+        };
+        /** PayRateCreateRequest */
+        PayRateCreateRequest: {
+            /** Staff Id */
+            staff_id: number;
+            /** Hourly Rate */
+            hourly_rate: number | string;
+            /**
+             * Effective From
+             * Format: date
+             */
+            effective_from: string;
+            /** Notes */
+            notes?: string | null;
+        };
+        /** PayRateResponse */
+        PayRateResponse: {
+            /** Id */
+            id: number;
+            /** Staff Id */
+            staff_id: number;
+            /** Hourly Rate */
+            hourly_rate: number;
+            /** Effective From */
+            effective_from: string;
+            /** Effective To */
+            effective_to: string | null;
+            /** Notes */
+            notes: string | null;
+            /** Created At */
+            created_at: string;
+        };
+        /** PayRateUpdateRequest */
+        PayRateUpdateRequest: {
+            /** Notes */
+            notes?: string | null;
+            /** Effective From */
+            effective_from?: string | null;
         };
         /** PaymentCreate */
         PaymentCreate: {
@@ -120717,6 +124101,81 @@ export interface components {
             /** Message */
             message: string;
         };
+        /** PlanCreate */
+        PlanCreate: {
+            /** Title */
+            title: string;
+            /** Description */
+            description?: string | null;
+            /**
+             * Period Start
+             * Format: date-time
+             */
+            period_start: string;
+            /**
+             * Period End
+             * Format: date-time
+             */
+            period_end: string;
+            /** Mission */
+            mission?: string | null;
+            /** Vision */
+            vision?: string | null;
+            /**
+             * Values
+             * @default []
+             */
+            values: string[];
+            /**
+             * Status
+             * @default draft
+             */
+            status: string;
+        };
+        /** PlanResponse */
+        PlanResponse: {
+            /** Title */
+            title: string;
+            /** Description */
+            description?: string | null;
+            /**
+             * Period Start
+             * Format: date-time
+             */
+            period_start: string;
+            /**
+             * Period End
+             * Format: date-time
+             */
+            period_end: string;
+            /** Mission */
+            mission?: string | null;
+            /** Vision */
+            vision?: string | null;
+            /**
+             * Values
+             * @default []
+             */
+            values: string[];
+            /**
+             * Status
+             * @default draft
+             */
+            status: string;
+            /** Id */
+            id: number;
+            /** Last Reviewed */
+            last_reviewed?: string | null;
+            /** Next Review */
+            next_review?: string | null;
+            /** Created At */
+            created_at?: string | null;
+            /**
+             * Goals
+             * @default []
+             */
+            goals: components["schemas"]["app__api__v1__strategic_plans__GoalResponse"][];
+        };
         /** PlanSummary */
         PlanSummary: {
             /** Id */
@@ -121313,12 +124772,46 @@ export interface components {
             /** Reservation Count */
             reservation_count: number;
         };
+        /**
+         * PopularItem
+         * @description Item popularity metrics.
+         */
+        PopularItem: {
+            /** Item Id */
+            item_id: number;
+            /** Title */
+            title: string;
+            /** Author */
+            author: string | null;
+            /** Item Type */
+            item_type: string;
+            /** Isbn */
+            isbn: string | null;
+            /** Subjects */
+            subjects: string[];
+            /** Checkout Count */
+            checkout_count: number;
+            /** Hold Count */
+            hold_count: number;
+        };
         /** PopularItemsReport */
         PopularItemsReport: {
             /** Items */
             items: components["schemas"]["app__api__v1__staff__reports__PopularItem"][];
             /** Period Days */
             period_days: number;
+        };
+        /**
+         * PopularItemsResponse
+         * @description Top popular items response.
+         */
+        PopularItemsResponse: {
+            /** Items */
+            items: components["schemas"]["PopularItem"][];
+            /** Days Range */
+            days_range: number;
+            /** Total */
+            total: number;
         };
         /**
          * PopularPicksListResponse
@@ -121834,6 +125327,20 @@ export interface components {
             /** Status */
             status: string;
         };
+        /**
+         * PresenterEntry
+         * @description One presenter on an event. Fee is free-text (e.g. "$200", "honorarium").
+         */
+        PresenterEntry: {
+            /** Name */
+            name: string;
+            /** Bio */
+            bio?: string | null;
+            /** Fee */
+            fee?: string | null;
+            /** Program Partner Id */
+            program_partner_id?: number | null;
+        };
         /** PreviewResponse */
         PreviewResponse: {
             /** Ebook Id */
@@ -121912,6 +125419,41 @@ export interface components {
             page: number;
             /** Per Page */
             per_page: number;
+        };
+        /**
+         * PrintJobResponse
+         * @description Print job response
+         */
+        PrintJobResponse: {
+            /** Id */
+            id: number;
+            /** Job Name */
+            job_name: string;
+            /** Job Uid */
+            job_uid: string;
+            /** Status */
+            status: string;
+            /** Pages */
+            pages: number;
+            /** Copies */
+            copies: number;
+            /** Color Mode */
+            color_mode: string;
+            /** Cost */
+            cost: number;
+            /** Cost Breakdown */
+            cost_breakdown: {
+                [key: string]: unknown;
+            };
+            /**
+             * Submitted At
+             * Format: date-time
+             */
+            submitted_at: string;
+            /** Payment Processed */
+            payment_processed: boolean;
+            /** Release Code */
+            release_code?: string | null;
         };
         /**
          * PrintJobSubmitRequest
@@ -122325,6 +125867,53 @@ export interface components {
             file_type?: string | null;
         };
         /**
+         * PrintQueueMessage
+         * @description A patron message awaiting print delivery.
+         */
+        PrintQueueMessage: {
+            /** Id */
+            id: number;
+            /** Patron Id */
+            patron_id: number;
+            /** Patron Name */
+            patron_name: string;
+            /** Patron Card */
+            patron_card?: string | null;
+            /** Patron Address Line1 */
+            patron_address_line1?: string | null;
+            /** Patron Address Line2 */
+            patron_address_line2?: string | null;
+            /** Patron City */
+            patron_city?: string | null;
+            /** Patron State */
+            patron_state?: string | null;
+            /** Patron Zip Code */
+            patron_zip_code?: string | null;
+            /** Message Type */
+            message_type: string;
+            /** Subject */
+            subject: string;
+            /** Body */
+            body: string;
+            /**
+             * Sent At
+             * Format: date-time
+             */
+            sent_at: string;
+            /** Status */
+            status: string;
+        };
+        /**
+         * PrintQueueResponse
+         * @description Paginated print-queue view.
+         */
+        PrintQueueResponse: {
+            /** Items */
+            items: components["schemas"]["PrintQueueMessage"][];
+            /** Total */
+            total: number;
+        };
+        /**
          * PrintQuotaResponse
          * @description Print quota response
          */
@@ -122360,6 +125949,14 @@ export interface components {
             refund_method: string;
             /** Description */
             description?: string | null;
+        };
+        /**
+         * PrintReleaseRequest
+         * @description Release a job to printer.
+         */
+        PrintReleaseRequest: {
+            /** Payment Method */
+            payment_method?: string | null;
         };
         /**
          * PrinterAlertResponse
@@ -123214,6 +126811,8 @@ export interface components {
              */
             period_end: string;
             period_type: components["schemas"]["PeriodType"];
+            /** Branch Id */
+            branch_id?: number | null;
             /** Branch Location */
             branch_location?: string | null;
             /** Events By Category */
@@ -123323,6 +126922,8 @@ export interface components {
              */
             period_end: string;
             period_type: components["schemas"]["PeriodType"];
+            /** Branch Id */
+            branch_id?: number | null;
             /** Branch Location */
             branch_location?: string | null;
             /** Events By Category */
@@ -123893,6 +127494,17 @@ export interface components {
             created_at?: string | null;
             milestone_earned?: components["schemas"]["MilestoneEarned"] | null;
         };
+        /** ProgressResponse */
+        ProgressResponse: {
+            /** Ebook Id */
+            ebook_id: number;
+            /** Percent */
+            percent: number;
+            /** Current Position */
+            current_position: string | null;
+            /** Updated At */
+            updated_at: string;
+        };
         /**
          * ProgressResponseWithProgram
          * @description Program progress with program details.
@@ -123966,6 +127578,39 @@ export interface components {
             offset: number;
         };
         /**
+         * ProjectResponse
+         * @description Collection recovery project response
+         */
+        ProjectResponse: {
+            /** Id */
+            id: number;
+            /** Project Name */
+            project_name: string;
+            /** Project Description */
+            project_description: string | null;
+            /** Disaster Type */
+            disaster_type: string;
+            /**
+             * Disaster Date
+             * Format: date-time
+             */
+            disaster_date: string;
+            /** Affected Areas */
+            affected_areas: string[];
+            /** Estimated Items Affected */
+            estimated_items_affected: number | null;
+            /** Total Items Assessed */
+            total_items_assessed: number;
+            /** Items Salvaged */
+            items_salvaged: number;
+            /** Items Lost */
+            items_lost: number;
+            /** Is Active */
+            is_active: boolean;
+            /** Created At */
+            created_at?: string | null;
+        };
+        /**
          * ProjectRole
          * @description Roles within a research project.
          * @enum {string}
@@ -123977,6 +127622,27 @@ export interface components {
          * @enum {string}
          */
         ProjectStatus: "proposed" | "approved" | "in_progress" | "completed" | "paused" | "cancelled";
+        /**
+         * ProvenanceEntry
+         * @description Where a single resolved field came from.
+         */
+        ProvenanceEntry: {
+            /**
+             * Source
+             * @description 'policy' | 'system_settings' | 'default'
+             */
+            source: string;
+            /**
+             * Policy Id
+             * @description The policy row that supplied this value, when source=='policy'.
+             */
+            policy_id?: number | null;
+            /**
+             * Scope
+             * @description Human-readable scope of the source row, e.g. 'role=patron, item_type=dvd' or 'system_settings' or 'hardcoded default'.
+             */
+            scope: string;
+        };
         /**
          * ProviderType
          * @description Type of legal service provider.
@@ -124853,7 +128519,7 @@ export interface components {
          * PurchaseOrderStatus
          * @enum {string}
          */
-        PurchaseOrderStatus: "draft" | "pending_approval" | "approved" | "rejected" | "submitted" | "partially_received" | "received" | "cancelled";
+        PurchaseOrderStatus: "draft" | "pending_approval" | "approved" | "rejected" | "submitted" | "ordered" | "shipped" | "partially_received" | "received" | "cancelled";
         /** PurchaseOrderUpdate */
         PurchaseOrderUpdate: {
             /** Vendor Id */
@@ -125049,32 +128715,6 @@ export interface components {
              * @default unknown
              */
             age_range: string | null;
-        };
-        /**
-         * QrPickupRequest
-         * @description Request to validate a QR-code based self-pickup.
-         */
-        QrPickupRequest: {
-            /** Qr Code */
-            qr_code: string;
-        };
-        /**
-         * QrPickupResponse
-         * @description Response after QR-code validation for self-pickup.
-         */
-        QrPickupResponse: {
-            /** Valid */
-            valid: boolean;
-            /** Hold Id */
-            hold_id?: number | null;
-            /** Item Title */
-            item_title?: string | null;
-            /** Patron Name */
-            patron_name?: string | null;
-            /** Shelf Slot */
-            shelf_slot?: string | null;
-            /** Message */
-            message: string;
         };
         /**
          * QualificationRequest
@@ -125471,6 +129111,26 @@ export interface components {
             sort_order: number;
             /** Id */
             id: number;
+        };
+        /** QuizResult */
+        QuizResult: {
+            /** Score */
+            score: number;
+            /** Passed */
+            passed: boolean;
+            /** Passing Score */
+            passing_score: number;
+            /** Feedback */
+            feedback?: {
+                [key: string]: string;
+            } | null;
+        };
+        /** QuizSubmission */
+        QuizSubmission: {
+            /** Answers */
+            answers: {
+                [key: string]: string | number;
+            };
         };
         /**
          * RFIDDashboardStats
@@ -126212,6 +129872,64 @@ export interface components {
              */
             is_public: boolean;
         };
+        /**
+         * ReadingListRequestCreate
+         * @description Payload from the TeacherReadingListsPage Request modal.
+         *
+         *     Posted to POST /schools/{school_id}/reading-lists/{list_id}/request.
+         */
+        ReadingListRequestCreate: {
+            /**
+             * Copies
+             * @default 1
+             */
+            copies: number;
+            /** Notes */
+            notes?: string | null;
+        };
+        /**
+         * ReadingListRequestReject
+         * @description Staff rejection payload.
+         */
+        ReadingListRequestReject: {
+            /** Reason */
+            reason: string;
+        };
+        /**
+         * ReadingListRequestResponse
+         * @description Single reading-list-request row, shaped for the page's ListRequest interface.
+         */
+        ReadingListRequestResponse: {
+            /** Id */
+            id: number;
+            /** Schoolid */
+            schoolId: number;
+            /** Listid */
+            listId: number;
+            /** Listtitle */
+            listTitle: string;
+            /** Teacheruserid */
+            teacherUserId?: number | null;
+            /** Copies */
+            copies: number;
+            /** Notes */
+            notes?: string | null;
+            /** Status */
+            status: string;
+            /**
+             * Requestdate
+             * Format: date-time
+             */
+            requestDate: string;
+            /** Fulfilledbyuserid */
+            fulfilledByUserId?: number | null;
+            /** Fulfilledat */
+            fulfilledAt?: string | null;
+            /** Rejectionreason */
+            rejectionReason?: string | null;
+            /** Updatedat */
+            updatedAt?: string | null;
+        };
         /** ReadingListResponse */
         ReadingListResponse: {
             /** Id */
@@ -126312,6 +130030,8 @@ export interface components {
              * @default 0
              */
             pages_read: number;
+            /** @default print */
+            format: components["schemas"]["ReadingLogFormat"] | null;
             /** Title */
             title?: string | null;
             /** Author */
@@ -126343,6 +130063,8 @@ export interface components {
             minutes_read: number;
             /** Pages Read */
             pages_read: number;
+            /** Format */
+            format?: string | null;
             /** Title */
             title: string | null;
             /** Author */
@@ -126354,6 +130076,15 @@ export interface components {
             /** Book Cover Url */
             book_cover_url: string | null;
         };
+        /**
+         * ReadingLogFormat
+         * @description Reading format for a single log entry.
+         *
+         *     Stored as plain VARCHAR; validation happens at the schema layer so a
+         *     new value can be added without an ALTER TYPE migration.
+         * @enum {string}
+         */
+        ReadingLogFormat: "print" | "large_print" | "ebook" | "audiobook" | "braille";
         /**
          * ReadingLogResponse
          * @description Schema for reading log response.
@@ -127177,26 +130908,39 @@ export interface components {
          * @enum {string}
          */
         RecognitionType: "thank_you_letter" | "award" | "certificate" | "spotlight_feature" | "public_recognition" | "appreciation_event" | "gift" | "naming_opportunity";
+        /** RecommendationItem */
+        RecommendationItem: {
+            /** Id */
+            id: number;
+            /** Title */
+            title: string;
+            /** Author */
+            author?: string | null;
+            /**
+             * Is Pinned
+             * @default false
+             */
+            is_pinned: boolean;
+            /** Cover Image */
+            cover_image?: string | null;
+            /**
+             * Available
+             * @default false
+             */
+            available: boolean;
+        };
         /**
          * RecommendationReason
          * @description Reason for series recommendation.
          * @enum {string}
          */
         RecommendationReason: "similar_genre" | "same_author" | "same_series" | "related_series" | "reading_history" | "popularity" | "editorial" | "user_followed";
-        /** RecommendationResponse */
-        RecommendationResponse: {
-            /** Id */
-            id: number;
-            /** Course Id */
-            course_id: number;
-            /** Recommendation Source */
-            recommendation_source: string;
-            /** Relevance Score */
-            relevance_score: number;
-            /** Reason */
-            reason: string | null;
-            /** Is Viewed */
-            is_viewed: boolean;
+        /** RecommendationsResponse */
+        RecommendationsResponse: {
+            /** Items */
+            items: components["schemas"]["app__api__v1__indie_recommendations__RecommendationItem"][];
+            /** Algorithm */
+            algorithm: string;
         };
         /**
          * ReconciliationResult
@@ -127739,6 +131483,11 @@ export interface components {
              */
             accommodation_details?: string | null;
             /**
+             * Photo Release Granted
+             * @description Whether patron consents to being photographed at this event. None when not asked.
+             */
+            photo_release_granted?: boolean | null;
+            /**
              * Turnstile Token
              * @description Cloudflare Turnstile token from the public registration form
              */
@@ -127782,6 +131531,8 @@ export interface components {
              * @default false
              */
             reminder_requested: boolean;
+            /** Reminder Sent At */
+            reminder_sent_at?: string | null;
             /**
              * Accommodation Requested
              * @default false
@@ -127789,6 +131540,12 @@ export interface components {
             accommodation_requested: boolean;
             /** Accommodation Details */
             accommodation_details?: string | null;
+            /** Accommodation Acknowledged At */
+            accommodation_acknowledged_at?: string | null;
+            /** Accommodation Acknowledged By */
+            accommodation_acknowledged_by?: number | null;
+            /** Photo Release Granted */
+            photo_release_granted?: boolean | null;
             /** Waitlist Position */
             waitlist_position?: number | null;
         };
@@ -128028,7 +131785,7 @@ export interface components {
             person1_id: number;
             /** Person2 Id */
             person2_id: number;
-            relationship_type: components["schemas"]["app__models__genealogy_research__RelationshipType"];
+            relationship_type: components["schemas"]["RelationshipType"];
             /** Marriage Date */
             marriage_date?: string | null;
             /** Marriage Place */
@@ -128090,6 +131847,12 @@ export interface components {
         };
         /**
          * RelationshipType
+         * @description Types of family relationships.
+         * @enum {string}
+         */
+        RelationshipType: "parent_child" | "spouse" | "sibling" | "adopted" | "foster" | "guardian" | "godparent" | "step_parent" | "other";
+        /**
+         * RelationshipType
          * @description Types of relationships between works.
          * @enum {string}
          */
@@ -128100,7 +131863,7 @@ export interface components {
          */
         ReleaseFeedItem: {
             book: components["schemas"]["BookResponse"];
-            author: components["schemas"]["app__schemas__release_tracker__AuthorResponse"];
+            author: components["schemas"]["AuthorResponse"];
             /** Days Until Release */
             days_until_release?: number | null;
             /**
@@ -128188,6 +131951,18 @@ export interface components {
         ReorderGoalsRequest: {
             /** Goal Ids */
             goal_ids: number[];
+        };
+        /** ReorderItem */
+        ReorderItem: {
+            /** Id */
+            id: number;
+            /** Display Order */
+            display_order: number;
+        };
+        /** ReorderRequest */
+        ReorderRequest: {
+            /** Items */
+            items: components["schemas"]["app__schemas__homepage_content__ReorderItem"][];
         };
         /** ReorderResponse */
         ReorderResponse: {
@@ -129053,6 +132828,75 @@ export interface components {
             consumable_usage?: components["schemas"]["ConsumableUsageCreate"][] | null;
         };
         /**
+         * ReservationCreate
+         * @description Schema for creating a reservation.
+         */
+        ReservationCreate: {
+            /** Room Id */
+            room_id: number;
+            /**
+             * Start Time
+             * Format: date-time
+             */
+            start_time: string;
+            /**
+             * End Time
+             * Format: date-time
+             */
+            end_time: string;
+            /** Purpose */
+            purpose?: string | null;
+            /**
+             * Attendee Count
+             * @default 1
+             */
+            attendee_count: number;
+            /** Equipment Requested */
+            equipment_requested?: string[] | null;
+            /** Contact Name */
+            contact_name?: string | null;
+            /** Contact Email */
+            contact_email?: string | null;
+            /** Contact Phone */
+            contact_phone?: string | null;
+            /**
+             * Is Recurring
+             * @default false
+             */
+            is_recurring: boolean | null;
+            /** Recurrence Pattern */
+            recurrence_pattern?: string | null;
+            /** Recurrence End Date */
+            recurrence_end_date?: string | null;
+            /**
+             * Accommodation Requested
+             * @default false
+             */
+            accommodation_requested: boolean | null;
+            /** Accommodation Details */
+            accommodation_details?: string | null;
+            /**
+             * Policy Acknowledged
+             * @default false
+             */
+            policy_acknowledged: boolean | null;
+        };
+        /** ReservationCreateRequest */
+        ReservationCreateRequest: {
+            /** Computer Id */
+            computer_id: number;
+            /**
+             * Start Time
+             * Format: date-time
+             */
+            start_time: string;
+            /**
+             * Duration Minutes
+             * @default 60
+             */
+            duration_minutes: number;
+        };
+        /**
          * ReservationDeny
          * @description Schema for staff to structurally deny a reservation.
          *
@@ -129171,6 +133015,64 @@ export interface components {
             internal_notes?: string | null;
             /** Child Reservations */
             child_reservations?: components["schemas"]["ReservationBriefResponse"][] | null;
+        };
+        /** ReservationListResponse */
+        ReservationListResponse: {
+            /** Items */
+            items: components["schemas"]["app__schemas__computer_booking__ReservationResponse"][];
+            /** Total */
+            total: number;
+        };
+        /** ReservationResponse */
+        ReservationResponse: {
+            /** Id */
+            id: number;
+            /** User Id */
+            user_id: number | null;
+            /** Resource Id */
+            resource_id: number;
+            status: components["schemas"]["MakerspaceReservationStatus"];
+            /**
+             * Start Time
+             * Format: date-time
+             */
+            start_time: string;
+            /**
+             * End Time
+             * Format: date-time
+             */
+            end_time: string;
+            /** Checked In At */
+            checked_in_at: string | null;
+            /** Checked Out At */
+            checked_out_at: string | null;
+            /** Project Name */
+            project_name: string | null;
+            /** Project Description */
+            project_description: string | null;
+            /** Estimated Cost */
+            estimated_cost: string;
+            /** Actual Cost */
+            actual_cost: string | null;
+            /** Consumables Cost */
+            consumables_cost: string;
+            payment_status: components["schemas"]["PaymentStatus"];
+            /** Approved By Id */
+            approved_by_id: number | null;
+            /** Approved At */
+            approved_at: string | null;
+            /** Cancelled At */
+            cancelled_at: string | null;
+            /** Cancellation Reason */
+            cancellation_reason: string | null;
+            /** Notes */
+            notes: string | null;
+            /** Staff Notes */
+            staff_notes: string | null;
+            /** Created At */
+            created_at?: string | null;
+            /** Updated At */
+            updated_at?: string | null;
         };
         /** ReservationWithDetails */
         ReservationWithDetails: {
@@ -129463,6 +133365,30 @@ export interface components {
              * @default true
              */
             send_recovery_alert: boolean;
+        };
+        /**
+         * ResolvedPolicyResponse
+         * @description Flattened ResolvedPolicy + per-field provenance.
+         */
+        ResolvedPolicyResponse: {
+            /** Loan Period Days */
+            loan_period_days: number;
+            /** Max Renewals */
+            max_renewals: number;
+            /** Overdue Fine Per Day */
+            overdue_fine_per_day: string;
+            /** Max Fine */
+            max_fine: string;
+            /** Grace Period Days */
+            grace_period_days: number;
+            /** Hold Pickup Days */
+            hold_pickup_days: number;
+            /** Fine Free */
+            fine_free: boolean;
+            /** Provenance */
+            provenance: {
+                [key: string]: components["schemas"]["ProvenanceEntry"];
+            };
         };
         /**
          * ResourceCategory
@@ -130017,6 +133943,13 @@ export interface components {
             /** Message */
             message: string;
         };
+        /** ReturnRequest */
+        ReturnRequest: {
+            /** Rating */
+            rating?: number | null;
+            /** Review Text */
+            review_text?: string | null;
+        };
         /** ReturnResponse */
         ReturnResponse: {
             /** Session Id */
@@ -130284,6 +134217,30 @@ export interface components {
             rating: number;
             /** Review Text */
             review_text?: string | null;
+        };
+        /** ReviewResponse */
+        ReviewResponse: {
+            /** Id */
+            id: number;
+            /** Catalog Item Id */
+            catalog_item_id: number;
+            catalog_item: components["schemas"]["CatalogItemSummary"];
+            /** Rating */
+            rating?: number | null;
+            /** Title */
+            title?: string | null;
+            /** Body */
+            body?: string | null;
+            /** Is Staff Review */
+            is_staff_review: boolean;
+            /** Is Published */
+            is_published: boolean;
+            /** Reviewer Name */
+            reviewer_name?: string | null;
+            /** Created At */
+            created_at?: string | null;
+            /** Updated At */
+            updated_at?: string | null;
         };
         /** ReviewResponseApprovalRequest */
         ReviewResponseApprovalRequest: {
@@ -131455,6 +135412,97 @@ export interface components {
             /** Sms Event Reminder Hours */
             sms_event_reminder_hours?: number | null;
         };
+        /**
+         * SUSHICredentialCreate
+         * @description Create payload. api_key is write-only and stored encrypted.
+         */
+        SUSHICredentialCreate: {
+            /** Vendor Id */
+            vendor_id: number;
+            /** Label */
+            label: string;
+            /** Base Url */
+            base_url: string;
+            /** Customer Id */
+            customer_id: string;
+            /** Requestor Id */
+            requestor_id?: string | null;
+            /** Platform */
+            platform?: string | null;
+            /**
+             * Is Active
+             * @default true
+             */
+            is_active: boolean;
+            /** Notes */
+            notes?: string | null;
+            /** Api Key */
+            api_key?: string | null;
+        };
+        /**
+         * SUSHICredentialResponse
+         * @description Response schema. api_key is never returned; presence is exposed via has_api_key.
+         */
+        SUSHICredentialResponse: {
+            /** Id */
+            id: number;
+            /** Vendor Id */
+            vendor_id: number;
+            /** Label */
+            label: string;
+            /** Base Url */
+            base_url: string;
+            /** Customer Id */
+            customer_id: string;
+            /** Requestor Id */
+            requestor_id?: string | null;
+            /** Platform */
+            platform?: string | null;
+            /** Has Api Key */
+            has_api_key: boolean;
+            /** Is Active */
+            is_active: boolean;
+            /** Last Harvest At */
+            last_harvest_at?: string | null;
+            /** Last Harvest Status */
+            last_harvest_status?: string | null;
+            /** Last Harvest Error */
+            last_harvest_error?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * SUSHICredentialUpdate
+         * @description Partial update. Provide api_key only when rotating it.
+         */
+        SUSHICredentialUpdate: {
+            /** Label */
+            label?: string | null;
+            /** Base Url */
+            base_url?: string | null;
+            /** Customer Id */
+            customer_id?: string | null;
+            /** Requestor Id */
+            requestor_id?: string | null;
+            /** Platform */
+            platform?: string | null;
+            /** Api Key */
+            api_key?: string | null;
+            /** Is Active */
+            is_active?: boolean | null;
+            /** Notes */
+            notes?: string | null;
+        };
         /** SafetyIncidentCreate */
         SafetyIncidentCreate: {
             /** Resource Id */
@@ -131697,6 +135745,134 @@ export interface components {
             created_at: string;
         };
         /**
+         * SavedSearchCreate
+         * @description Body for ``POST /api/v1/patrons/me/saved-searches``.
+         */
+        SavedSearchCreate: {
+            /** Name */
+            name: string;
+            /** Query */
+            query?: string | null;
+            /** Filters Json */
+            filters_json?: {
+                [key: string]: unknown;
+            };
+            /** Sort By */
+            sort_by?: string | null;
+            /** View Mode */
+            view_mode?: string | null;
+            /**
+             * Notify On New
+             * @default false
+             */
+            notify_on_new: boolean;
+            /**
+             * Notify In App
+             * @default true
+             */
+            notify_in_app: boolean;
+            /**
+             * Notify Email
+             * @default false
+             */
+            notify_email: boolean;
+        };
+        /** SavedSearchListResponse */
+        SavedSearchListResponse: {
+            /** Items */
+            items: components["schemas"]["SavedSearchResponse"][];
+            /** Total */
+            total: number;
+        };
+        /**
+         * SavedSearchResponse
+         * @description Standard read shape returned by list / get / create / patch.
+         */
+        SavedSearchResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Query */
+            query?: string | null;
+            /** Filters Json */
+            filters_json?: {
+                [key: string]: unknown;
+            };
+            /** Sort By */
+            sort_by?: string | null;
+            /** View Mode */
+            view_mode?: string | null;
+            /** Notify On New */
+            notify_on_new: boolean;
+            /** Notify In App */
+            notify_in_app: boolean;
+            /** Notify Email */
+            notify_email: boolean;
+            /** Last Run At */
+            last_run_at?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * SavedSearchRunResponse
+         * @description Wrapper around the catalog search response, keyed by saved-search id.
+         */
+        SavedSearchRunResponse: {
+            /**
+             * Saved Search Id
+             * Format: uuid
+             */
+            saved_search_id: string;
+            /** Results */
+            results: {
+                [key: string]: unknown;
+            }[];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Per Page */
+            per_page: number;
+            /** Pages */
+            pages: number;
+        };
+        /**
+         * SavedSearchUpdate
+         * @description PATCH body — all fields optional, only provided keys are written.
+         */
+        SavedSearchUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Query */
+            query?: string | null;
+            /** Filters Json */
+            filters_json?: {
+                [key: string]: unknown;
+            } | null;
+            /** Sort By */
+            sort_by?: string | null;
+            /** View Mode */
+            view_mode?: string | null;
+            /** Notify On New */
+            notify_on_new?: boolean | null;
+            /** Notify In App */
+            notify_in_app?: boolean | null;
+            /** Notify Email */
+            notify_email?: boolean | null;
+        };
+        /**
          * ScanResult
          * @description Result of scanning an individual item during shelf reading.
          * @enum {string}
@@ -131916,6 +136092,16 @@ export interface components {
              * @description Counts by location
              */
             location?: components["schemas"]["FacetValue"][];
+            /**
+             * Subject
+             * @description Counts by subject label (via catalog_item_subjects join)
+             */
+            subject?: components["schemas"]["FacetValue"][];
+            /**
+             * Language
+             * @description Counts by BIBFRAME work language (ISO 639-2/B code; items without a BIBFRAME work omitted)
+             */
+            language?: components["schemas"]["FacetValue"][];
         };
         /**
          * SearchFacetsResponse
@@ -133006,6 +137192,22 @@ export interface components {
             preferred?: boolean | null;
         };
         /**
+         * SeriesInfoResponse
+         * @description Response for series info with auto-populate data and next volume
+         */
+        SeriesInfoResponse: {
+            /** Series Title */
+            series_title: string;
+            /** Total Volumes */
+            total_volumes: number;
+            /** Next Volume Number */
+            next_volume_number: number;
+            /** Auto Populate Info */
+            auto_populate_info: {
+                [key: string]: unknown;
+            };
+        };
+        /**
          * SeriesNotificationRuleCreate
          * @description Create a notification rule for series updates.
          */
@@ -133427,51 +137629,6 @@ export interface components {
             /** Services */
             services: components["schemas"]["ServiceStatus"][];
         };
-        /** SessionCreate */
-        SessionCreate: {
-            /** Course Id */
-            course_id?: number | null;
-            /**
-             * Focus Mode Enabled
-             * @default false
-             */
-            focus_mode_enabled: boolean;
-        };
-        /** SessionEnd */
-        SessionEnd: {
-            /**
-             * Lesson Ids
-             * @default []
-             */
-            lesson_ids: number[];
-            /**
-             * Xp Earned
-             * @default 0
-             */
-            xp_earned: number;
-            /**
-             * Lessons Completed
-             * @default 0
-             */
-            lessons_completed: number;
-            /**
-             * Quizzes Taken
-             * @default 0
-             */
-            quizzes_taken: number;
-        };
-        /** SessionEndResponse */
-        SessionEndResponse: {
-            /** Duration Minutes */
-            duration_minutes: number;
-            /** Xp Earned */
-            xp_earned: number;
-            /**
-             * Streak Updated
-             * @default true
-             */
-            streak_updated: boolean;
-        };
         /** SessionExtendRequest */
         SessionExtendRequest: {
             /**
@@ -133571,6 +137728,48 @@ export interface components {
             responded_at?: string | null;
         };
         /**
+         * SessionResponse
+         * @description Response model for a computer session.
+         */
+        SessionResponse: {
+            /** Id */
+            id: number;
+            /** Reservation Id */
+            reservation_id?: number | null;
+            /** Computer Id */
+            computer_id?: number | null;
+            /** Patron Id */
+            patron_id?: number | null;
+            /** Session Start Time */
+            session_start_time?: string | null;
+            /** Session End Time */
+            session_end_time?: string | null;
+            /** Actual End Time */
+            actual_end_time?: string | null;
+            /** Is Active */
+            is_active: boolean;
+            /** Was Extended */
+            was_extended: boolean;
+            /** Extension Count */
+            extension_count: number;
+            /** Warning Sent At */
+            warning_sent_at?: string | null;
+            /** Auto Logout At */
+            auto_logout_at?: string | null;
+            /** User Initiated Logout */
+            user_initiated_logout: boolean;
+            /** Auto Logout Executed */
+            auto_logout_executed: boolean;
+            /** Logoff Reason */
+            logoff_reason?: string | null;
+            /** Print Jobs Count */
+            print_jobs_count: number;
+            /** Created At */
+            created_at?: string | null;
+            /** Updated At */
+            updated_at?: string | null;
+        };
+        /**
          * SessionScheduleRequest
          * @description Schedule session request.
          */
@@ -133605,16 +137804,6 @@ export interface components {
              * @default 60
              */
             duration_minutes: number;
-        };
-        /** SessionStartResponse */
-        SessionStartResponse: {
-            /** Session Id */
-            session_id: number;
-            /**
-             * Started At
-             * Format: date-time
-             */
-            started_at: string;
         };
         /** SessionSummary */
         SessionSummary: {
@@ -134090,6 +138279,38 @@ export interface components {
              */
             item_count: number;
         };
+        /**
+         * ShelfAdminRead
+         * @description Admin view of a shelf — includes config the public response hides.
+         */
+        ShelfAdminRead: {
+            /** Id */
+            id: number;
+            /** Slug */
+            slug: string;
+            /** Heading */
+            heading: string;
+            /** Description */
+            description: string;
+            query_kind: components["schemas"]["HomeShelfQueryKind"];
+            /** Query Params */
+            query_params: {
+                [key: string]: unknown;
+            };
+            /** Sort Order */
+            sort_order: number;
+            /** Is Active */
+            is_active: boolean;
+            /** Max Items */
+            max_items: number;
+            /** View All Href */
+            view_all_href?: string | null;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
         /** ShelfCreate */
         ShelfCreate: {
             /** Title */
@@ -134188,6 +138409,27 @@ export interface components {
              * @default []
              */
             items: components["schemas"]["ShelfItem"][];
+        };
+        /**
+         * ShelfRead
+         * @description One shelf as returned by the public page endpoint.
+         *
+         *     Empty shelves (zero resolved items) are omitted upstream — they never
+         *     appear in the page response.
+         */
+        ShelfRead: {
+            /** Id */
+            id: number;
+            /** Slug */
+            slug: string;
+            /** Heading */
+            heading: string;
+            /** Description */
+            description: string;
+            /** View All Href */
+            view_all_href?: string | null;
+            /** Items */
+            items: components["schemas"]["HomeItemCard"][];
         };
         /**
          * ShelfReadRequest
@@ -134473,18 +138715,6 @@ export interface components {
          */
         ShelfReadingStatus: "in_progress" | "paused" | "completed" | "cancelled";
         /**
-         * ShelfSlotAssignment
-         * @description Response after assigning a shelf slot to a hold.
-         */
-        ShelfSlotAssignment: {
-            /** Hold Id */
-            hold_id: number;
-            /** Shelf Slot */
-            shelf_slot: string;
-            /** Qr Pickup Code */
-            qr_pickup_code: string;
-        };
-        /**
          * ShelfSlotUpdateRequest
          * @description Request to manually update a hold's shelf slot assignment.
          */
@@ -134511,12 +138741,25 @@ export interface components {
         ShelfStatus: "want_to_read" | "currently_reading" | "on_hold" | "finished" | "did_not_finish";
         /** ShelfUpdate */
         ShelfUpdate: {
-            /** Title */
-            title?: string | null;
-            /** Is Active */
-            is_active?: boolean | null;
+            /** Slug */
+            slug?: string | null;
+            /** Heading */
+            heading?: string | null;
+            /** Description */
+            description?: string | null;
+            query_kind?: components["schemas"]["HomeShelfQueryKind"] | null;
+            /** Query Params */
+            query_params?: {
+                [key: string]: unknown;
+            } | null;
             /** Sort Order */
             sort_order?: number | null;
+            /** Is Active */
+            is_active?: boolean | null;
+            /** Max Items */
+            max_items?: number | null;
+            /** View All Href */
+            view_all_href?: string | null;
         };
         /** ShelverDashboardResponse */
         ShelverDashboardResponse: {
@@ -134560,6 +138803,22 @@ export interface components {
             checklist_items: components["schemas"]["ChecklistItemSchema"][];
             /** Notes */
             notes?: string | null;
+        };
+        /** ShiftHandoffCreate */
+        ShiftHandoffCreate: {
+            /** Body */
+            body: string;
+        };
+        /** ShiftHandoffResponse */
+        ShiftHandoffResponse: {
+            /** Id */
+            id: number;
+            /** Author Name */
+            author_name: string;
+            /** Body */
+            body: string;
+            /** Created At */
+            created_at: string;
         };
         /** ShiftInfo */
         ShiftInfo: {
@@ -135393,6 +139652,11 @@ export interface components {
             is_active: boolean;
         };
         /**
+         * SignalType
+         * @enum {string}
+         */
+        SignalType: "desk_question" | "purchase_request" | "agent_conversation" | "staff_observation" | "review_publication" | "awards_list" | "banned_elsewhere" | "community_request" | "gap_in_collection" | "replacement" | "other";
+        /**
          * SimilarAuthor
          * @description A similar author with similarity details.
          */
@@ -135903,7 +140167,7 @@ export interface components {
          */
         StaffAuthorsResponse: {
             /** Items */
-            items: components["schemas"]["app__schemas__release_tracker__AuthorResponse"][];
+            items: components["schemas"]["AuthorResponse"][];
             /** Total */
             total: number;
             /** Page */
@@ -136002,6 +140266,46 @@ export interface components {
             is_visible?: boolean | null;
             /** Sort Order */
             sort_order?: number | null;
+        };
+        /**
+         * StaffBulkActionRequest
+         * @description Request body for a bulk staff action across multiple computers.
+         */
+        StaffBulkActionRequest: {
+            /** Computer Ids */
+            computer_ids: number[];
+            /**
+             * Action
+             * @description One of: end_sessions, mark_available, mark_maintenance, mark_offline
+             */
+            action: string;
+            /**
+             * Reason Category
+             * @description Required for end_sessions; one of the StaffEndSessionRequest categories
+             */
+            reason_category?: string | null;
+            /** Notes */
+            notes?: string | null;
+        };
+        /** StaffBulkActionResponse */
+        StaffBulkActionResponse: {
+            /** Action */
+            action: string;
+            /** Succeeded */
+            succeeded: number;
+            /** Failed */
+            failed: number;
+            /** Results */
+            results: components["schemas"]["StaffBulkActionResultItem"][];
+        };
+        /** StaffBulkActionResultItem */
+        StaffBulkActionResultItem: {
+            /** Computer Id */
+            computer_id: number;
+            /** Success */
+            success: boolean;
+            /** Detail */
+            detail?: string | null;
         };
         /**
          * StaffCertificationListItem
@@ -136126,6 +140430,44 @@ export interface components {
             per_page: number;
         };
         /**
+         * StaffCreatePatronRequest
+         * @description Request body for staff-side patron registration.
+         *
+         *     Used when a staff member registers a walk-in patron at the desk. No email
+         *     verification flow, no rate limit. A temporary credential is generated and
+         *     returned once so staff can hand it to the patron.
+         */
+        StaffCreatePatronRequest: {
+            /** First Name */
+            first_name: string;
+            /** Last Name */
+            last_name: string;
+            /** Email */
+            email?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Address */
+            address?: string | null;
+        };
+        /**
+         * StaffCreatePatronResponse
+         * @description Response returned after staff registers a new patron.
+         */
+        StaffCreatePatronResponse: {
+            /** Id */
+            id: number;
+            /** First Name */
+            first_name: string;
+            /** Last Name */
+            last_name: string;
+            /** Email */
+            email: string;
+            /** Library Card */
+            library_card: string;
+            /** Temporary Password */
+            temporary_password: string;
+        };
+        /**
          * StaffDeletionRequest
          * @description Request for staff to initiate patron deletion.
          */
@@ -136163,6 +140505,19 @@ export interface components {
             per_page: number;
             /** Pages */
             pages: number;
+        };
+        /**
+         * StaffEndSessionRequest
+         * @description Request body when staff force-ends a patron's computer session.
+         */
+        StaffEndSessionRequest: {
+            /**
+             * Reason Category
+             * @description One of: time_up, patron_left, policy_violation, technical_issue, other
+             */
+            reason_category: string;
+            /** Notes */
+            notes?: string | null;
         };
         /**
          * StaffExpertiseCreate
@@ -136531,7 +140886,10 @@ export interface components {
              */
             versions: components["schemas"]["ArticleVersionResponse"][];
         };
-        /** StaffListResponse */
+        /**
+         * StaffListResponse
+         * @description Legacy staff-list response shape.
+         */
         StaffListResponse: {
             /** Staff */
             staff: components["schemas"]["UserResponse"][];
@@ -137025,7 +141383,7 @@ export interface components {
             id: number;
             /** Catalog Item Id */
             catalog_item_id: number;
-            catalog_item: components["schemas"]["app__api__v1__staff__picks__CatalogItemResponse"];
+            catalog_item: components["schemas"]["CatalogItemResponse"];
             /** Staff Notes */
             staff_notes?: string | null;
             /** Display Order */
@@ -137451,6 +141809,10 @@ export interface components {
         /**
          * StaffReplyRequest
          * @description Request for staff to reply to a patron chat session.
+         *
+         *     branch_id is the canonical reference. branch_location is accepted for
+         *     backward compatibility and resolved to branch_id via canonical-label
+         *     lookup; new callers should pass branch_id directly.
          */
         StaffReplyRequest: {
             /** Message */
@@ -137462,7 +141824,12 @@ export interface components {
             question_type: string | null;
             /** Subject Area */
             subject_area?: string | null;
-            /** Branch Location */
+            /** Branch Id */
+            branch_id?: number | null;
+            /**
+             * Branch Location
+             * @deprecated
+             */
             branch_location?: string | null;
         };
         /** StaffReplyResponse */
@@ -137771,159 +142138,6 @@ export interface components {
             /** Is Union Resource */
             is_union_resource: boolean;
         };
-        /** StandardEbookAuthorResponse */
-        StandardEbookAuthorResponse: {
-            /** Name */
-            name: string;
-            /** Url */
-            url?: string | null;
-        };
-        /** StandardEbookDetail */
-        StandardEbookDetail: {
-            /** Id */
-            id: number;
-            /** Se Identifier */
-            se_identifier: string;
-            /** Title */
-            title: string;
-            /** Authors */
-            authors?: components["schemas"]["StandardEbookAuthorResponse"][] | null;
-            /** Description */
-            description?: string | null;
-            /** Long Description */
-            long_description?: string | null;
-            /** Subjects */
-            subjects?: string[] | null;
-            /**
-             * Language
-             * @default en
-             */
-            language: string;
-            /** Published At */
-            published_at?: string | null;
-            /** Word Count */
-            word_count?: number | null;
-            /** Epub Url */
-            epub_url?: string | null;
-            /** Azw3 Url */
-            azw3_url?: string | null;
-            /** Kepub Url */
-            kepub_url?: string | null;
-            /** Cover Url */
-            cover_url?: string | null;
-            /** Thumbnail Url */
-            thumbnail_url?: string | null;
-            /** Source Url */
-            source_url?: string | null;
-            /** Catalog Item Id */
-            catalog_item_id?: number | null;
-            /**
-             * Last Synced At
-             * Format: date-time
-             */
-            last_synced_at: string;
-            /** Created At */
-            created_at?: string | null;
-            /**
-             * Is Favorited
-             * @default false
-             */
-            is_favorited: boolean;
-            /** Download History */
-            download_history?: components["schemas"]["StandardEbookDownloadResponse"][] | null;
-        };
-        /** StandardEbookDownloadCreate */
-        StandardEbookDownloadCreate: {
-            /** Book Id */
-            book_id: number;
-            /**
-             * Format
-             * @default epub
-             */
-            format: string;
-        };
-        /** StandardEbookDownloadResponse */
-        StandardEbookDownloadResponse: {
-            /** Id */
-            id: number;
-            /** User Id */
-            user_id: number;
-            /** Book Id */
-            book_id: number;
-            /** Format */
-            format: string;
-            /**
-             * Downloaded At
-             * Format: date-time
-             */
-            downloaded_at: string;
-            /** Book Title */
-            book_title?: string | null;
-        };
-        /** StandardEbookFavoriteCreate */
-        StandardEbookFavoriteCreate: {
-            /** Book Id */
-            book_id: number;
-            /** Notes */
-            notes?: string | null;
-        };
-        /** StandardEbookFavoriteResponse */
-        StandardEbookFavoriteResponse: {
-            /** Id */
-            id: number;
-            /** User Id */
-            user_id: number;
-            /** Book Id */
-            book_id: number;
-            /** Notes */
-            notes?: string | null;
-            /** Created At */
-            created_at?: string | null;
-            book?: components["schemas"]["StandardEbookSummary"] | null;
-        };
-        /** StandardEbookSearchResponse */
-        StandardEbookSearchResponse: {
-            /** Count */
-            count: number;
-            /** Books */
-            books: components["schemas"]["StandardEbookSummary"][];
-        };
-        /** StandardEbookStatsResponse */
-        StandardEbookStatsResponse: {
-            /** Total Books */
-            total_books: number;
-            /** Total Downloads */
-            total_downloads: number;
-            /** Total Favorites */
-            total_favorites: number;
-        };
-        /** StandardEbookSummary */
-        StandardEbookSummary: {
-            /** Id */
-            id: number;
-            /** Se Identifier */
-            se_identifier: string;
-            /** Title */
-            title: string;
-            /** Primary Author */
-            primary_author?: string | null;
-            /** Cover Url */
-            cover_url?: string | null;
-            /**
-             * Language
-             * @default en
-             */
-            language: string;
-        };
-        /** StandardEbookSyncTrigger */
-        StandardEbookSyncTrigger: {
-            /**
-             * Full Catalog
-             * @description Attempt full OPDS catalog (requires Patron access)
-             * @default false
-             */
-            full_catalog: boolean;
-        };
         /**
          * StanzaImportRequest
          * @description Request to import specific stanzas from a previous parse.
@@ -138124,6 +142338,8 @@ export interface components {
             period_end?: string | null;
             /** Fiscal Year */
             fiscal_year?: number | null;
+            /** Branch Id */
+            branch_id?: number | null;
             /** Branch Location */
             branch_location?: string | null;
             /**
@@ -138190,6 +142406,8 @@ export interface components {
              * Format: date
              */
             period_end: string;
+            /** Branch Id */
+            branch_id?: number | null;
             /** Branch Location */
             branch_location?: string | null;
             /** @default xlsx */
@@ -139662,19 +143880,6 @@ export interface components {
              */
             days_until_streak_lost: number;
         };
-        /** StreakResponse */
-        StreakResponse: {
-            /** Current Streak */
-            current_streak: number;
-            /** Longest Streak */
-            longest_streak: number;
-            /** Last Activity Date */
-            last_activity_date: string | null;
-            /** Freeze Count */
-            freeze_count: number;
-            /** Total Active Days */
-            total_active_days: number;
-        };
         /**
          * StreamingBudgetCreate
          * @description Schema for creating a streaming budget.
@@ -139964,50 +144169,6 @@ export interface components {
             /** Web Deep Link Template */
             web_deep_link_template?: string | null;
         };
-        /** StudySessionResponse */
-        StudySessionResponse: {
-            /** Id */
-            id: number;
-            /**
-             * Session Date
-             * Format: date
-             */
-            session_date: string;
-            /**
-             * Started At
-             * Format: date-time
-             */
-            started_at: string;
-            /** Ended At */
-            ended_at?: string | null;
-            /**
-             * Duration Minutes
-             * @default 0
-             */
-            duration_minutes: number;
-            /** Course Id */
-            course_id?: number | null;
-            /**
-             * Lessons Completed
-             * @default 0
-             */
-            lessons_completed: number;
-            /**
-             * Quizzes Taken
-             * @default 0
-             */
-            quizzes_taken: number;
-            /**
-             * Xp Earned
-             * @default 0
-             */
-            xp_earned: number;
-            /**
-             * Focus Mode Enabled
-             * @default false
-             */
-            focus_mode_enabled: boolean;
-        };
         /**
          * SubLeaderAssignmentCreate
          * @description Create sub leader assignment.
@@ -140274,6 +144435,36 @@ export interface components {
             suggestions?: components["schemas"]["app__schemas__catalog__SuggestionItem"][];
         };
         /**
+         * SuggestionItem
+         * @description A single search suggestion.
+         */
+        SuggestionItem: {
+            /** Id */
+            id?: number | null;
+            /** Title */
+            title?: string | null;
+            /** Author */
+            author?: string | null;
+            /** Item Type */
+            item_type?: string | null;
+            /** Cover Url */
+            cover_url?: string | null;
+            /** Is Available */
+            is_available?: boolean | null;
+            /**
+             * Similarity
+             * @default 0
+             */
+            similarity: number;
+            /**
+             * Suggestion Type
+             * @default title
+             */
+            suggestion_type: string;
+            /** Book Count */
+            book_count?: number | null;
+        };
+        /**
          * SuggestionsResponse
          * @description Search suggestions response.
          */
@@ -140281,7 +144472,7 @@ export interface components {
             /** Query */
             query: string;
             /** Suggestions */
-            suggestions: components["schemas"]["app__api__v1__postgres_search__SuggestionItem"][];
+            suggestions: components["schemas"]["SuggestionItem"][];
             /** Search Time Ms */
             search_time_ms: number;
         };
@@ -140436,11 +144627,6 @@ export interface components {
              * Format: date-time
              */
             submitted_at: string;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
             /**
              * Updated At
              * Format: date-time
@@ -141285,6 +145471,16 @@ export interface components {
              * @default true
              */
             enable_self_checkout: boolean | null;
+            /**
+             * Fte Annual Hours
+             * @default 2080
+             */
+            fte_annual_hours: number | null;
+            /**
+             * Volunteer Hour Value
+             * @default 33.49
+             */
+            volunteer_hour_value: string | null;
             /** Id */
             id: number;
             /** Library System Id */
@@ -141424,6 +145620,16 @@ export interface components {
              * @default true
              */
             enable_self_checkout: boolean | null;
+            /**
+             * Fte Annual Hours
+             * @default 2080
+             */
+            fte_annual_hours: number | null;
+            /**
+             * Volunteer Hour Value
+             * @default 33.49
+             */
+            volunteer_hour_value: number | string | null;
         };
         /**
          * SystemStatisticsResponse
@@ -141497,6 +145703,17 @@ export interface components {
             old_name: string;
             /** New Name */
             new_name: string;
+        };
+        /** TagResponse */
+        TagResponse: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
+            /** Post Count */
+            post_count?: number | null;
         };
         /** TagUpdate */
         TagUpdate: {
@@ -141585,6 +145802,17 @@ export interface components {
          * @enum {string}
          */
         TaskPriorityLevel: "critical" | "high" | "medium" | "low";
+        /**
+         * TeacherCardUpdate
+         * @description Body for PATCH /staff/patrons/{patron_id}/teacher-card.
+         *
+         *     school_id == null revokes the teacher card and restores role=PATRON.
+         *     school_id == int grants the teacher card and links the user to that school.
+         */
+        TeacherCardUpdate: {
+            /** School Id */
+            school_id?: number | null;
+        };
         /**
          * TeacherTrainingModuleCreate
          * @description Schema for creating training module.
@@ -142923,6 +147151,19 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** TimeEntryCreateRequest */
+        TimeEntryCreateRequest: {
+            /** Staff Id */
+            staff_id: number;
+            /** Entry Type */
+            entry_type: string;
+            /** Recorded At */
+            recorded_at: string;
+            /** Shift Date */
+            shift_date: string;
+            /** Notes */
+            notes?: string | null;
+        };
         /** TimeEntryResponse */
         TimeEntryResponse: {
             /** Id */
@@ -142933,6 +147174,13 @@ export interface components {
             recorded_at: string;
             /** Duration Minutes */
             duration_minutes?: number | null;
+            /** Notes */
+            notes?: string | null;
+        };
+        /** TimeEntryUpdateRequest */
+        TimeEntryUpdateRequest: {
+            /** Recorded At */
+            recorded_at?: string | null;
             /** Notes */
             notes?: string | null;
         };
@@ -143241,6 +147489,28 @@ export interface components {
             /** Created At */
             created_at?: string | null;
         };
+        /**
+         * TrainingCompletionResponse
+         * @description Schema for training completion response.
+         */
+        TrainingCompletionResponse: {
+            /** Id */
+            id: number;
+            /** Module Id */
+            module_id: number;
+            /** User Id */
+            user_id: number;
+            /** Started At */
+            started_at: string | null;
+            /** Completed At */
+            completed_at: string | null;
+            /** Status */
+            status: string;
+            /** Quiz Score */
+            quiz_score: number | null;
+            /** Passed Assessment */
+            passed_assessment: boolean;
+        };
         /** TrainingExampleResponse */
         TrainingExampleResponse: {
             /** Id */
@@ -143398,6 +147668,20 @@ export interface components {
             order?: number | null;
         };
         /**
+         * TrainingModuleResponse
+         * @description Response schema for training module data.
+         */
+        TrainingModuleResponse: {
+            /** Id */
+            id: number;
+            /** Title */
+            title: string;
+            /** Duration Minutes */
+            duration_minutes: number;
+            /** Category */
+            category?: string | null;
+        };
+        /**
          * TransactionCategory
          * @enum {string}
          */
@@ -143407,6 +147691,50 @@ export interface components {
          * @enum {string}
          */
         TransactionDirection: "inflow" | "outflow";
+        /** TransactionListResponse */
+        TransactionListResponse: {
+            /** Transactions */
+            transactions: components["schemas"]["CashTransactionResponse"][];
+            /** Total */
+            total: number;
+        };
+        /**
+         * TransactionResponse
+         * @description Schema for transaction response.
+         */
+        TransactionResponse: {
+            /** Id */
+            id: number;
+            /** Session Id */
+            session_id: string;
+            /** Terminal Id */
+            terminal_id: string | null;
+            /** Institution Id */
+            institution_id: string | null;
+            /** Request Id */
+            request_id: string | null;
+            /** Command */
+            command: string;
+            /** Patron Id */
+            patron_id: string | null;
+            /** Item Id */
+            item_id: string | null;
+            /** Success */
+            success: boolean;
+            /** Error Message */
+            error_message: string | null;
+            /** Client Ip */
+            client_ip: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Response At */
+            response_at: string | null;
+            /** Processing Time Ms */
+            processing_time_ms: number | null;
+        };
         /**
          * TransactionStatsResponse
          * @description Schema for transaction statistics.
@@ -144510,6 +148838,26 @@ export interface components {
             page_size: number;
         };
         /**
+         * UnifiedSearchResponse
+         * @description Schema for unified search response.
+         */
+        UnifiedSearchResponse: {
+            /** Items */
+            items: components["schemas"]["StreamingCatalogItemResponse"][];
+            /** Total Count */
+            total_count: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Total Pages */
+            total_pages: number;
+            /** Services Searched */
+            services_searched: string[];
+            /** Query */
+            query: string;
+        };
+        /**
          * UnifiedSearchResultResponse
          * @description A single unified search result.
          */
@@ -144620,6 +148968,24 @@ export interface components {
              * @default Suspension removal
              */
             reason: string | null;
+        };
+        /** UpcomingDeadline */
+        UpcomingDeadline: {
+            /** Goal Id */
+            goal_id: number;
+            /** Title */
+            title: string;
+            /**
+             * Target Date
+             * Format: date-time
+             */
+            target_date: string;
+            /** Progress */
+            progress: number;
+            /** Status */
+            status: string;
+            /** Days Remaining */
+            days_remaining: number;
         };
         /** UpcomingEvent */
         UpcomingEvent: {
@@ -144861,6 +149227,80 @@ export interface components {
             enabled?: boolean | null;
         };
         /**
+         * UsageReportPreview
+         * @description JSON preview of a DR_D1 report. The TSV download has the same data.
+         */
+        UsageReportPreview: {
+            /** Year */
+            year: number;
+            /** Institution Name */
+            institution_name: string;
+            /** Rows */
+            rows: components["schemas"]["UsageReportRow"][];
+            /** Totals */
+            totals: {
+                [key: string]: unknown;
+            };
+        };
+        /**
+         * UsageReportRow
+         * @description One row in the JSON preview of a usage report (one per subscription).
+         */
+        UsageReportRow: {
+            /** Subscription Id */
+            subscription_id: number;
+            /** Database */
+            database: string;
+            /** Publisher */
+            publisher?: string | null;
+            /** Platform */
+            platform?: string | null;
+            /**
+             * Searches Regular
+             * @default 0
+             */
+            searches_regular: number;
+            /**
+             * Searches Federated
+             * @default 0
+             */
+            searches_federated: number;
+            /**
+             * Searches Automated
+             * @default 0
+             */
+            searches_automated: number;
+            /**
+             * Total Item Requests
+             * @default 0
+             */
+            total_item_requests: number;
+            /**
+             * Unique Item Requests
+             * @default 0
+             */
+            unique_item_requests: number;
+            /**
+             * Total Item Investigations
+             * @default 0
+             */
+            total_item_investigations: number;
+            /**
+             * Unique Item Investigations
+             * @default 0
+             */
+            unique_item_investigations: number;
+            /**
+             * No License
+             * @default 0
+             */
+            no_license: number;
+            /** Annual Cost */
+            annual_cost?: string | null;
+            /** Cost Per Use */
+            cost_per_use?: string | null;
+        };
+        /**
          * UsageStatisticsDashboard
          * @description Comprehensive usage statistics dashboard.
          */
@@ -144883,6 +149323,8 @@ export interface components {
          * @description Schema for creating settings.
          */
         UsageStatisticsSettingsCreate: {
+            /** Branch Id */
+            branch_id?: number | null;
             /** Branch Location */
             branch_location?: string | null;
             /**
@@ -144943,6 +149385,8 @@ export interface components {
          * @description Schema for settings response.
          */
         UsageStatisticsSettingsResponse: {
+            /** Branch Id */
+            branch_id?: number | null;
             /** Branch Location */
             branch_location?: string | null;
             /**
@@ -145353,28 +149797,6 @@ export interface components {
             /** Is Top 10 */
             is_top_10: boolean;
         };
-        /** UserReportResponse */
-        UserReportResponse: {
-            /**
-             * Report Date
-             * Format: date
-             */
-            report_date: string;
-            /** Report Type */
-            report_type: string;
-            /** Total Time Minutes */
-            total_time_minutes: number;
-            /** Lessons Completed */
-            lessons_completed: number;
-            /** Courses Completed */
-            courses_completed: number;
-            /** Xp Earned */
-            xp_earned: number;
-            /** Badges Earned */
-            badges_earned: number;
-            /** Current Streak */
-            current_streak: number;
-        };
         /** UserResponse */
         UserResponse: {
             /** Id */
@@ -145452,7 +149874,7 @@ export interface components {
          * UserRole
          * @enum {string}
          */
-        UserRole: "super_admin" | "admin" | "director" | "legal" | "staff" | "patron" | "child" | "bookmobile" | "homebond";
+        UserRole: "super_admin" | "admin" | "director" | "legal" | "staff" | "patron" | "teacher" | "child" | "bookmobile" | "homebond";
         /**
          * UserShiftSwapSummary
          * @description Summary of user's shift swap activity
@@ -145538,10 +149960,6 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
-            /** Input */
-            input?: unknown;
-            /** Context */
-            ctx?: Record<string, never>;
         };
         /**
          * VariantCoverCreate
@@ -146438,6 +150856,24 @@ export interface components {
              */
             cast_at: string;
         };
+        /**
+         * WaitlistCreate
+         * @description Schema for adding a patron to the waitlist.
+         */
+        WaitlistCreate: {
+            /** Room Id */
+            room_id: number;
+            /**
+             * Desired Start Time
+             * Format: date-time
+             */
+            desired_start_time: string;
+            /**
+             * Desired End Time
+             * Format: date-time
+             */
+            desired_end_time: string;
+        };
         /** WaitlistJoinRequest */
         WaitlistJoinRequest: {
             /** Computer Id */
@@ -146462,6 +150898,38 @@ export interface components {
             /** Per Page */
             per_page: number;
         };
+        /**
+         * WaitlistPositionResponse
+         * @description Response showing user's position in waitlist.
+         */
+        WaitlistPositionResponse: {
+            /** Waitlist Id */
+            waitlist_id: number;
+            /** Position */
+            position: number;
+            /** Total Waiting */
+            total_waiting: number;
+            /** Estimated Wait */
+            estimated_wait?: string | null;
+        };
+        /** WaitlistResponse */
+        WaitlistResponse: {
+            /** Ebook Id */
+            ebook_id: number;
+            /** Ebook Title */
+            ebook_title: string;
+            /** Position */
+            position: number;
+            /** Estimated Wait Days */
+            estimated_wait_days: number;
+            /** Created At */
+            created_at: string;
+        };
+        /**
+         * WaitlistStatus
+         * @enum {string}
+         */
+        WaitlistStatus: "waiting" | "notified" | "expired" | "cancelled" | "fulfilled";
         /** WaitlistWithDetails */
         WaitlistWithDetails: {
             /** Id */
@@ -146481,7 +150949,7 @@ export interface components {
             preferred_end_time: string | null;
             /** Flexible Dates */
             flexible_dates: boolean;
-            status: components["schemas"]["app__schemas__makerspace__WaitlistStatus"];
+            status: components["schemas"]["WaitlistStatus"];
             /** Position */
             position: number | null;
             /** Notified At */
@@ -146669,6 +151137,11 @@ export interface components {
             walk_in_duration_minutes: number;
             /** Image Url */
             image_url: string | null;
+        };
+        /** WalkinResponse */
+        WalkinResponse: {
+            /** Registration Count */
+            registration_count: number;
         };
         /** WatchResponse */
         WatchResponse: {
@@ -146883,6 +151356,11 @@ export interface components {
             /** Approved At */
             approved_at?: string | null;
         };
+        /**
+         * WeedingCondition
+         * @enum {string}
+         */
+        WeedingCondition: "ephemeral_2yr" | "current_5yr" | "foundational_indefinite" | "circ_threshold" | "damaged_only" | "signal_persistence" | "never_weed";
         /**
          * WeedingReason
          * @description Reasons for weeding an item
@@ -148150,24 +152628,6 @@ export interface components {
                 [key: string]: unknown;
             }[] | null;
         };
-        /**
-         * ChatResponse
-         * @description Response from AI tool
-         */
-        app__api__v1__ai_tools__ChatResponse: {
-            /** Success */
-            success: boolean;
-            /** Response */
-            response?: string | null;
-            /** Tool Id */
-            tool_id: string;
-            /** Model Used */
-            model_used?: string | null;
-            /** Generation Time Ms */
-            generation_time_ms?: number | null;
-            /** Error */
-            error?: string | null;
-        };
         /** FeedbackResponse */
         app__api__v1__beta_feedback__FeedbackResponse: {
             /** Id */
@@ -148202,35 +152662,23 @@ export interface components {
             /** Format */
             format: string;
         };
-        /** RecommendationItem */
-        app__api__v1__catalog_recommendations__RecommendationItem: {
-            /** Id */
-            id: number;
-            /** Title */
-            title: string;
-            /** Author */
-            author?: string | null;
-            /**
-             * Is Pinned
-             * @default false
-             */
-            is_pinned: boolean;
-            /** Cover Image */
-            cover_image?: string | null;
-            /**
-             * Available
-             * @default false
-             */
-            available: boolean;
-        };
         /** RecommendationsResponse */
         app__api__v1__catalog_recommendations__RecommendationsResponse: {
             /** Items */
-            items: components["schemas"]["app__api__v1__catalog_recommendations__RecommendationItem"][];
+            items: components["schemas"]["RecommendationItem"][];
             /** Total Pinned */
             total_pinned: number;
             /** Algorithm Used */
             algorithm_used: string;
+        };
+        /** ShelfUpdate */
+        app__api__v1__curated_shelves__ShelfUpdate: {
+            /** Title */
+            title?: string | null;
+            /** Is Active */
+            is_active?: boolean | null;
+            /** Sort Order */
+            sort_order?: number | null;
         };
         /**
          * UnifiedSearchResponse
@@ -148251,13 +152699,6 @@ export interface components {
             /** Results */
             results: components["schemas"]["UnifiedBookResult"][];
         };
-        /** ReturnRequest */
-        app__api__v1__indie_lending__ReturnRequest: {
-            /** Rating */
-            rating?: number | null;
-            /** Review Text */
-            review_text?: string | null;
-        };
         /** ReviewResponse */
         app__api__v1__indie_lending__ReviewResponse: {
             /** Id */
@@ -148270,39 +152711,6 @@ export interface components {
             reviewer_name: string;
             /** Created At */
             created_at: string;
-        };
-        /** WaitlistResponse */
-        app__api__v1__indie_lending__WaitlistResponse: {
-            /** Ebook Id */
-            ebook_id: number;
-            /** Ebook Title */
-            ebook_title: string;
-            /** Position */
-            position: number;
-            /** Estimated Wait Days */
-            estimated_wait_days: number;
-            /** Created At */
-            created_at: string;
-        };
-        /** ListItemResponse */
-        app__api__v1__indie_reading_lists__ListItemResponse: {
-            /** Ebook Id */
-            ebook_id: number;
-            /** Note */
-            note: string | null;
-            /** Added At */
-            added_at: string;
-        };
-        /** ProgressResponse */
-        app__api__v1__indie_reading_progress__ProgressResponse: {
-            /** Ebook Id */
-            ebook_id: number;
-            /** Percent */
-            percent: number;
-            /** Current Position */
-            current_position: string | null;
-            /** Updated At */
-            updated_at: string;
         };
         /** RecommendationItem */
         app__api__v1__indie_recommendations__RecommendationItem: {
@@ -148322,51 +152730,6 @@ export interface components {
             score: number;
             /** Reason */
             reason: string;
-        };
-        /** RecommendationsResponse */
-        app__api__v1__indie_recommendations__RecommendationsResponse: {
-            /** Items */
-            items: components["schemas"]["app__api__v1__indie_recommendations__RecommendationItem"][];
-            /** Algorithm */
-            algorithm: string;
-        };
-        /**
-         * KnowledgeEntryResponse
-         * @description Public view of a knowledge entry
-         */
-        app__api__v1__knowledge_base__KnowledgeEntryResponse: {
-            /** Id */
-            id: number;
-            /** Category */
-            category: string;
-            /** Entry Type */
-            entry_type?: string | null;
-            /** Title */
-            title: string;
-            /** Summary */
-            summary?: string | null;
-            /** Content */
-            content: string;
-            /** Tags */
-            tags?: string | null;
-            /** Is Featured */
-            is_featured: boolean;
-            /** View Count */
-            view_count: number;
-            /** Helpful Count */
-            helpful_count: number;
-            /** Added By Name */
-            added_by_name?: string | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
         };
         /** KnowledgeEntryResponse */
         app__api__v1__knowledge_pipeline__KnowledgeEntryResponse: {
@@ -148411,31 +152774,6 @@ export interface components {
             joined: boolean;
             /** Waitlist Count */
             waitlist_count: number;
-        };
-        /** MilestoneResponse */
-        app__api__v1__learning_platform__MilestoneResponse: {
-            /** Id */
-            id: number;
-            /** Title */
-            title: string;
-            /** Description */
-            description: string | null;
-            /** Milestone Type */
-            milestone_type: string;
-            /** Xp Reward */
-            xp_reward: number;
-            /**
-             * Progress Percentage
-             * @default 0
-             */
-            progress_percentage: number | null;
-            /**
-             * Is Completed
-             * @default false
-             */
-            is_completed: boolean | null;
-            /** Icon Url */
-            icon_url: string | null;
         };
         /** MessageResponse */
         app__api__v1__library_agents__MessageResponse: {
@@ -148519,61 +152857,6 @@ export interface components {
             /** Updated At */
             updated_at: string | null;
         };
-        /** PatronPreferenceResponse */
-        app__api__v1__patron_preferences__PatronPreferenceResponse: {
-            /**
-             * Prefers Large Print
-             * @default false
-             */
-            prefers_large_print: boolean;
-            /**
-             * Prefers Audio Format
-             * @default false
-             */
-            prefers_audio_format: boolean;
-            /**
-             * Prefers Braille
-             * @default false
-             */
-            prefers_braille: boolean;
-            /**
-             * Handle Fragile Items With Care
-             * @default false
-             */
-            handle_fragile_items_with_care: boolean;
-            /**
-             * Limited Mobility Assistance Needed
-             * @default false
-             */
-            limited_mobility_assistance_needed: boolean;
-            /**
-             * Needs Extra Time Checkout
-             * @default false
-             */
-            needs_extra_time_checkout: boolean;
-            /** Preference Notes */
-            preference_notes?: string | null;
-        };
-        /** GroupMemberResponse */
-        app__api__v1__patron_segmentation__GroupMemberResponse: {
-            /** Id */
-            id: number;
-            /** Patron Id */
-            patron_id: number;
-            /** Patron Name */
-            patron_name: string;
-            /** Patron Email */
-            patron_email: string;
-            /**
-             * Joined At
-             * Format: date-time
-             */
-            joined_at: string;
-            /** Role */
-            role: string | null;
-            /** Notes */
-            notes: string | null;
-        };
         /** TagResponse */
         app__api__v1__patron_segmentation__TagResponse: {
             /** Id */
@@ -148593,71 +152876,6 @@ export interface components {
              * @default 0
              */
             patron_count: number;
-        };
-        /**
-         * SuggestionItem
-         * @description A single search suggestion.
-         */
-        app__api__v1__postgres_search__SuggestionItem: {
-            /** Id */
-            id?: number | null;
-            /** Title */
-            title?: string | null;
-            /** Author */
-            author?: string | null;
-            /** Item Type */
-            item_type?: string | null;
-            /** Cover Url */
-            cover_url?: string | null;
-            /** Is Available */
-            is_available?: boolean | null;
-            /**
-             * Similarity
-             * @default 0
-             */
-            similarity: number;
-            /**
-             * Suggestion Type
-             * @default title
-             */
-            suggestion_type: string;
-            /** Book Count */
-            book_count?: number | null;
-        };
-        /**
-         * PrintJobResponse
-         * @description Print job response
-         */
-        app__api__v1__print__PrintJobResponse: {
-            /** Id */
-            id: number;
-            /** Job Name */
-            job_name: string;
-            /** Job Uid */
-            job_uid: string;
-            /** Status */
-            status: string;
-            /** Pages */
-            pages: number;
-            /** Copies */
-            copies: number;
-            /** Color Mode */
-            color_mode: string;
-            /** Cost */
-            cost: number;
-            /** Cost Breakdown */
-            cost_breakdown: {
-                [key: string]: unknown;
-            };
-            /**
-             * Submitted At
-             * Format: date-time
-             */
-            submitted_at: string;
-            /** Payment Processed */
-            payment_processed: boolean;
-            /** Release Code */
-            release_code?: string | null;
         };
         /**
          * PrintReleaseRequest
@@ -148688,56 +152906,6 @@ export interface components {
             items: components["schemas"]["app__api__v1__public_stats__PopularItem"][];
             /** Period Days */
             period_days: number;
-        };
-        /** ExportRequest */
-        app__api__v1__reading__ExportRequest: {
-            /** Date From */
-            date_from?: string | null;
-            /** Date To */
-            date_to?: string | null;
-            /** Teacher Name */
-            teacher_name?: string | null;
-            /** School Name */
-            school_name?: string | null;
-        };
-        /**
-         * CertificateResponse
-         * @description Schema for certificate response.
-         */
-        app__api__v1__reading_certificates__CertificateResponse: {
-            /** Id */
-            id: number;
-            /** Certificate Code */
-            certificate_code: string;
-            /** Registration Id */
-            registration_id: number;
-            /** User Id */
-            user_id: number;
-            /** Title */
-            title: string;
-            /** Issued To */
-            issued_to: string;
-            /** Program Name */
-            program_name: string;
-            /**
-             * Completion Date
-             * Format: date-time
-             */
-            completion_date: string;
-            status: components["schemas"]["CertificateStatus"];
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Verified At */
-            verified_at?: string | null;
-            /** Verified By Id */
-            verified_by_id?: number | null;
-            /** Emailed At */
-            emailed_at?: string | null;
-            /** Pdf Url */
-            pdf_url?: string | null;
         };
         /**
          * LeaderboardResponse
@@ -148790,37 +152958,6 @@ export interface components {
              */
             total_entries: number;
         };
-        /** LogReadingRequest */
-        app__api__v1__reading_minutes__LogReadingRequest: {
-            /**
-             * Minutes
-             * @description Minutes read (5-120)
-             */
-            minutes: number;
-            /**
-             * Note
-             * @description Optional note
-             */
-            note?: string | null;
-        };
-        /**
-         * LeaderboardResponse
-         * @description Program leaderboard response.
-         */
-        app__api__v1__reading_programs__LeaderboardResponse: {
-            /** Program Id */
-            program_id: number;
-            /** Program Name */
-            program_name: string;
-            /** Leaderboard Type */
-            leaderboard_type: string;
-            /** Entries */
-            entries: components["schemas"]["LeaderboardEntry"][];
-            /** Total Participants */
-            total_participants: number;
-            /** User Rank */
-            user_rank?: number | null;
-        };
         /**
          * LogReadingRequest
          * @description Request to log reading activity.
@@ -148849,7 +152986,7 @@ export interface components {
          */
         app__api__v1__sip2__TransactionListResponse: {
             /** Transactions */
-            transactions: components["schemas"]["app__api__v1__sip2__TransactionResponse"][];
+            transactions: components["schemas"]["TransactionResponse"][];
             /** Total */
             total: number;
             /** Page */
@@ -148857,56 +152994,10 @@ export interface components {
             /** Per Page */
             per_page: number;
         };
-        /**
-         * TransactionResponse
-         * @description Schema for transaction response.
-         */
-        app__api__v1__sip2__TransactionResponse: {
-            /** Id */
-            id: number;
-            /** Session Id */
-            session_id: string;
-            /** Terminal Id */
-            terminal_id: string | null;
-            /** Institution Id */
-            institution_id: string | null;
-            /** Request Id */
-            request_id: string | null;
-            /** Command */
-            command: string;
-            /** Patron Id */
-            patron_id: string | null;
-            /** Item Id */
-            item_id: string | null;
-            /** Success */
-            success: boolean;
-            /** Error Message */
-            error_message: string | null;
-            /** Client Ip */
-            client_ip: string | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Response At */
-            response_at: string | null;
-            /** Processing Time Ms */
-            processing_time_ms: number | null;
-        };
         /** ReorderRequest */
         app__api__v1__staff__curated_recommendations__ReorderRequest: {
             /** Item Ids */
             item_ids: number[];
-        };
-        /** CollectionCreate */
-        app__api__v1__staff__ebook_curation__CollectionCreate: {
-            /** Title */
-            title: string;
-            /** Description */
-            description?: string | null;
-            /** @default draft */
-            status: components["schemas"]["CollectionStatus"] | null;
         };
         /** CollectionItemResponse */
         app__api__v1__staff__ebook_curation__CollectionItemResponse: {
@@ -148959,49 +153050,6 @@ export interface components {
             description?: string | null;
             status?: components["schemas"]["CollectionStatus"] | null;
         };
-        /** ReorderItem */
-        app__api__v1__staff__ebook_curation__ReorderItem: {
-            /** Id */
-            id: number;
-            /** Display Order */
-            display_order: number;
-        };
-        /**
-         * PatronStatisticsResponse
-         * @description Aggregated patron statistics for dashboard.
-         */
-        app__api__v1__staff__patron_operations__PatronStatisticsResponse: {
-            /** Total Patrons */
-            total_patrons: number;
-            /** Active Patrons */
-            active_patrons: number;
-            /** Blocked Patrons */
-            blocked_patrons: number;
-            /** New This Week */
-            new_this_week: number;
-            /** New This Month */
-            new_this_month: number;
-            /** Total Fines Outstanding */
-            total_fines_outstanding: string;
-            /** Total Overdue Items */
-            total_overdue_items: number;
-            at_risk_counts: components["schemas"]["AtRiskCounts"];
-            /**
-             * Patrons With Many Overdue
-             * @default []
-             */
-            patrons_with_many_overdue: components["schemas"]["AtRiskPatron"][];
-            /**
-             * Patrons With High Fines
-             * @default []
-             */
-            patrons_with_high_fines: components["schemas"]["AtRiskPatron"][];
-            /**
-             * Inactive Patrons
-             * @default []
-             */
-            inactive_patrons: components["schemas"]["AtRiskPatron"][];
-        };
         /**
          * PasswordResetResponse
          * @description Response from password reset action.
@@ -149036,53 +153084,6 @@ export interface components {
             library_card?: string | null;
             /** Is Active */
             is_active: boolean;
-        };
-        /**
-         * PatronStatisticsResponse
-         * @description Aggregated patron statistics for dashboard.
-         */
-        app__api__v1__staff__patrons_schemas__PatronStatisticsResponse: {
-            /** Total Patrons */
-            total_patrons: number;
-            /** Active Patrons */
-            active_patrons: number;
-            /** Blocked Patrons */
-            blocked_patrons: number;
-            /** New This Week */
-            new_this_week: number;
-            /** New This Month */
-            new_this_month: number;
-            /** Total Fines Outstanding */
-            total_fines_outstanding: string;
-            /** Total Overdue Items */
-            total_overdue_items: number;
-            at_risk_counts: components["schemas"]["AtRiskCounts"];
-            /**
-             * Patrons With Many Overdue
-             * @default []
-             */
-            patrons_with_many_overdue: components["schemas"]["AtRiskPatron"][];
-            /**
-             * Patrons With High Fines
-             * @default []
-             */
-            patrons_with_high_fines: components["schemas"]["AtRiskPatron"][];
-            /**
-             * Inactive Patrons
-             * @default []
-             */
-            inactive_patrons: components["schemas"]["AtRiskPatron"][];
-        };
-        /** CatalogItemResponse */
-        app__api__v1__staff__picks__CatalogItemResponse: {
-            /** Id */
-            id: number;
-            /** Title */
-            title: string;
-            /** Cover Url */
-            cover_url?: string | null;
-            /** Item Type */
-            item_type: string;
         };
         /** PopularItem */
         app__api__v1__staff__reports__PopularItem: {
@@ -149126,20 +153127,6 @@ export interface components {
             /** Union Notified */
             union_notified: boolean;
         };
-        /**
-         * TrainingModuleResponse
-         * @description Response schema for training module data.
-         */
-        app__api__v1__staff__training__TrainingModuleResponse: {
-            /** Id */
-            id: number;
-            /** Title */
-            title: string;
-            /** Duration Minutes */
-            duration_minutes: number;
-            /** Category */
-            category?: string | null;
-        };
         /** AuthorResponse */
         app__api__v1__staff_message_board__AuthorResponse: {
             /** Id */
@@ -149171,7 +153158,7 @@ export interface components {
             has_plan: boolean;
             /**
              * Library Name
-             * @default l/30 Library
+             * @default My Library
              */
             library_name: string;
             /** Mission */
@@ -149202,26 +153189,6 @@ export interface components {
              * @default []
              */
             milestones: components["schemas"]["PublicMilestone"][];
-            /** Plan Period */
-            plan_period?: string | null;
-        };
-        /** AnalyticsResponse */
-        app__api__v1__strategic_board__AnalyticsResponse: {
-            /** Overall Progress */
-            overall_progress: number;
-            goals_by_status: components["schemas"]["GoalStatusBreakdown"];
-            /** Goals By Department */
-            goals_by_department: components["schemas"]["DepartmentBreakdown"][];
-            /** Goals By Category */
-            goals_by_category: components["schemas"]["CategoryBreakdown"][];
-            /** Recent Progress Updates */
-            recent_progress_updates: components["schemas"]["RecentProgressUpdate"][];
-            /** Upcoming Deadlines */
-            upcoming_deadlines: components["schemas"]["app__api__v1__strategic_board__UpcomingDeadline"][];
-            /** At Risk Goals */
-            at_risk_goals: components["schemas"]["AtRiskGoal"][];
-            /** Total Goals */
-            total_goals: number;
             /** Plan Period */
             plan_period?: string | null;
         };
@@ -149259,28 +153226,6 @@ export interface components {
             key_achievements: string[];
             /** Areas Of Concern */
             areas_of_concern: string[];
-        };
-        /**
-         * DashboardResponse
-         * @description Strategic planning dashboard summary.
-         */
-        app__api__v1__strategic_board__DashboardResponse: {
-            /** Has Active Plan */
-            has_active_plan: boolean;
-            /** Plan */
-            plan?: {
-                [key: string]: unknown;
-            } | null;
-            /** Progress */
-            progress?: {
-                [key: string]: unknown;
-            } | null;
-            /** By Category */
-            by_category?: {
-                [key: string]: unknown;
-            } | null;
-            /** Next Review */
-            next_review?: string | null;
         };
         /** UpcomingDeadline */
         app__api__v1__strategic_board__UpcomingDeadline: {
@@ -149366,65 +153311,6 @@ export interface components {
             /** Total Pages */
             total_pages: number;
         };
-        /** MilestoneResponse */
-        app__api__v1__strategic_milestones__MilestoneResponse: {
-            /** Title */
-            title: string;
-            /** Description */
-            description?: string | null;
-            /** Achieved Date */
-            achieved_date?: string | null;
-            /** Celebration Text */
-            celebration_text?: string | null;
-            /** Impact Story */
-            impact_story?: string | null;
-            /** Photo Url */
-            photo_url?: string | null;
-            /**
-             * Is Public
-             * @default true
-             */
-            is_public: boolean;
-            /**
-             * Is Featured
-             * @default false
-             */
-            is_featured: boolean;
-            /**
-             * Display Order
-             * @default 0
-             */
-            display_order: number | null;
-            /**
-             * Milestone Type
-             * @default achievement
-             */
-            milestone_type: string;
-            /** Goal Id */
-            goal_id?: number | null;
-            /** Id */
-            id: number;
-            /** Plan Id */
-            plan_id: number;
-            /** Created At */
-            created_at?: string | null;
-        };
-        /**
-         * PaginatedMilestoneResponse
-         * @description Paginated list of milestones.
-         */
-        app__api__v1__strategic_milestones__PaginatedMilestoneResponse: {
-            /** Items */
-            items: components["schemas"]["app__api__v1__strategic_milestones__MilestoneResponse"][];
-            /** Total */
-            total: number;
-            /** Page */
-            page: number;
-            /** Per Page */
-            per_page: number;
-            /** Total Pages */
-            total_pages: number;
-        };
         /**
          * GoalResponse
          * @description Goal reference in plan responses.
@@ -149434,88 +153320,6 @@ export interface components {
             id: number;
             /** Title */
             title: string;
-        };
-        /** PlanCreate */
-        app__api__v1__strategic_plans__PlanCreate: {
-            /** Title */
-            title: string;
-            /** Description */
-            description?: string | null;
-            /**
-             * Period Start
-             * Format: date-time
-             */
-            period_start: string;
-            /**
-             * Period End
-             * Format: date-time
-             */
-            period_end: string;
-            /** Mission */
-            mission?: string | null;
-            /** Vision */
-            vision?: string | null;
-            /**
-             * Values
-             * @default []
-             */
-            values: string[];
-            /**
-             * Status
-             * @default draft
-             */
-            status: string;
-        };
-        /** PlanResponse */
-        app__api__v1__strategic_plans__PlanResponse: {
-            /** Title */
-            title: string;
-            /** Description */
-            description?: string | null;
-            /**
-             * Period Start
-             * Format: date-time
-             */
-            period_start: string;
-            /**
-             * Period End
-             * Format: date-time
-             */
-            period_end: string;
-            /** Mission */
-            mission?: string | null;
-            /** Vision */
-            vision?: string | null;
-            /**
-             * Values
-             * @default []
-             */
-            values: string[];
-            /**
-             * Status
-             * @default draft
-             */
-            status: string;
-            /** Id */
-            id: number;
-            /** Last Reviewed */
-            last_reviewed?: string | null;
-            /** Next Review */
-            next_review?: string | null;
-            /** Created At */
-            created_at?: string | null;
-            /**
-             * Goals
-             * @default []
-             */
-            goals: components["schemas"]["app__api__v1__strategic_plans__GoalResponse"][];
-        };
-        /** ChatRequest */
-        app__api__v1__support_agent__ChatRequest: {
-            /** Message */
-            message: string;
-            /** Session Id */
-            session_id?: string | null;
         };
         /** ChatResponse */
         app__api__v1__support_agent__ChatResponse: {
@@ -149583,39 +153387,17 @@ export interface components {
             message: string;
         };
         /**
-         * PasswordResetResponse
-         * @description Response for admin-initiated password reset
-         */
-        app__api__v1__users__PasswordResetResponse: {
-            /** Message */
-            message: string;
-            /** Reset Link */
-            reset_link: string;
-        };
-        /**
          * DisposalMethod
          * @description How a found item was disposed after retention period.
          * @enum {string}
          */
         app__models__found_items__DisposalMethod: "donated_to_charity" | "donated_to_school" | "donated_to_community" | "recycled" | "discarded" | "staff_benefit";
         /**
-         * RelationshipType
-         * @description Types of family relationships.
-         * @enum {string}
-         */
-        app__models__genealogy_research__RelationshipType: "parent_child" | "spouse" | "sibling" | "adopted" | "foster" | "guardian" | "godparent" | "step_parent" | "other";
-        /**
          * WaitlistStatus
          * @description Status of a series waitlist entry.
          * @enum {string}
          */
         app__models__series_management__WaitlistStatus: "active" | "notified" | "fulfilled" | "cancelled" | "expired";
-        /**
-         * DisposalMethod
-         * @description Methods for disposing of weeded items
-         * @enum {string}
-         */
-        app__models__weeding__DisposalMethod: "discard" | "donation" | "sale" | "recycling" | "transfer" | "other";
         /**
          * RelationshipType
          * @description Types of relationships between works.
@@ -149649,138 +153431,6 @@ export interface components {
             period_days: number;
             /** Total Unique Items */
             total_unique_items: number;
-        };
-        /** TagResponse */
-        app__schemas__blog__TagResponse: {
-            /** Id */
-            id: number;
-            /** Name */
-            name: string;
-            /** Slug */
-            slug: string;
-            /** Post Count */
-            post_count?: number | null;
-        };
-        /**
-         * BoardReportResponse
-         * @description Response containing board report data and files.
-         */
-        app__schemas__board___all__BoardReportResponse: {
-            /** Title */
-            title: string;
-            /** Description */
-            description?: string | null;
-            /**
-             * Report Period Start
-             * Format: date-time
-             */
-            report_period_start: string;
-            /**
-             * Report Period End
-             * Format: date-time
-             */
-            report_period_end: string;
-            /** Comparison Period Start */
-            comparison_period_start?: string | null;
-            /** Comparison Period End */
-            comparison_period_end?: string | null;
-            /** Id */
-            id: number;
-            /** Status */
-            status: string;
-            /** Frequency */
-            frequency: string;
-            /** Executive Summary */
-            executive_summary?: string | null;
-            /** Key Metrics */
-            key_metrics?: {
-                [key: string]: unknown;
-            } | null;
-            /** Narrative Prompts */
-            narrative_prompts?: {
-                [key: string]: unknown;
-            } | null;
-            /** Stats Snapshot */
-            stats_snapshot?: {
-                [key: string]: unknown;
-            } | null;
-            /** File Powerpoint */
-            file_powerpoint?: boolean | null;
-            /** File Pdf */
-            file_pdf?: boolean | null;
-            /** Format Generated */
-            format_generated: string;
-            /**
-             * Email Sent
-             * @default false
-             */
-            email_sent: boolean | null;
-            /** Email Sent At */
-            email_sent_at?: string | null;
-            /** Created At */
-            created_at?: string | null;
-            /** Generated At */
-            generated_at?: string | null;
-            /** Updated At */
-            updated_at?: string | null;
-        };
-        /** CommitteeCreate */
-        app__schemas__board___all__CommitteeCreate: {
-            /** Name */
-            name: string;
-            /**
-             * Committee Type
-             * @default standing
-             */
-            committee_type: string;
-            /**
-             * Status
-             * @default active
-             */
-            status: string;
-            /** Description */
-            description?: string | null;
-            /** Purpose */
-            purpose?: string | null;
-            /** Responsibilities */
-            responsibilities?: string | null;
-            /** Meeting Schedule */
-            meeting_schedule?: string | null;
-            /** Default Meeting Location */
-            default_meeting_location?: string | null;
-            /**
-             * Min Members
-             * @default 3
-             */
-            min_members: number;
-            /** Max Members */
-            max_members?: number | null;
-            /**
-             * Quorum Requirement
-             * @default 2
-             */
-            quorum_requirement: number;
-            /**
-             * Chair Term Months
-             * @default 12
-             */
-            chair_term_months: number | null;
-            /**
-             * Member Term Months
-             * @default 24
-             */
-            member_term_months: number | null;
-            /**
-             * Is Public
-             * @default true
-             */
-            is_public: boolean | null;
-            /** Public Description */
-            public_description?: string | null;
-            /** Parent Committee Id */
-            parent_committee_id?: number | null;
-            /** Established Date */
-            established_date?: string | null;
         };
         /** CommitteeMemberCreate */
         app__schemas__board___all__CommitteeMemberCreate: {
@@ -149913,53 +153563,6 @@ export interface components {
             /** Updated At */
             updated_at?: string | null;
         };
-        /** CommitteeUpdate */
-        app__schemas__board___all__CommitteeUpdate: {
-            /** Name */
-            name?: string | null;
-            /** Committee Type */
-            committee_type?: string | null;
-            /** Status */
-            status?: string | null;
-            /** Description */
-            description?: string | null;
-            /** Purpose */
-            purpose?: string | null;
-            /** Responsibilities */
-            responsibilities?: string | null;
-            /** Meeting Schedule */
-            meeting_schedule?: string | null;
-            /** Default Meeting Location */
-            default_meeting_location?: string | null;
-            /** Min Members */
-            min_members?: number | null;
-            /** Max Members */
-            max_members?: number | null;
-            /** Quorum Requirement */
-            quorum_requirement?: number | null;
-            /** Chair Term Months */
-            chair_term_months?: number | null;
-            /** Member Term Months */
-            member_term_months?: number | null;
-            /** Is Public */
-            is_public?: boolean | null;
-            /** Public Description */
-            public_description?: string | null;
-            /** Dissolution Date */
-            dissolution_date?: string | null;
-            /** Dissolution Reason */
-            dissolution_reason?: string | null;
-        };
-        /**
-         * BookClubListResponse
-         * @description Book club list response
-         */
-        app__schemas__book_club__BookClubListResponse: {
-            /** Total */
-            total: number;
-            /** Book Clubs */
-            book_clubs: components["schemas"]["BookClubResponse"][];
-        };
         /** BookClubListResponse */
         app__schemas__book_club_patron__BookClubListResponse: {
             /**
@@ -149982,13 +153585,6 @@ export interface components {
              * @default 20
              */
             per_page: number;
-        };
-        /** TransactionListResponse */
-        app__schemas__cash_drawer__TransactionListResponse: {
-            /** Transactions */
-            transactions: components["schemas"]["CashTransactionResponse"][];
-            /** Total */
-            total: number;
         };
         /** CatalogItemResponse */
         app__schemas__catalog__CatalogItemResponse: {
@@ -150093,6 +153689,11 @@ export interface components {
             condition_notes?: string | null;
             /** Replacement Cost */
             replacement_cost?: string | null;
+            /**
+             * Lexile Measure
+             * @description Lexile measure, e.g. '750L', 'AD650L', 'HL400L', 'BR200L', 'NP'
+             */
+            lexile_measure?: string | null;
             /** Id */
             id: number;
             status: components["schemas"]["ItemStatus"];
@@ -150115,6 +153716,18 @@ export interface components {
             created_at?: string | null;
             /** Updated At */
             updated_at?: string | null;
+            /** Lexile Number */
+            lexile_number?: number | null;
+            /**
+             * Available For Hold
+             * @description UX hint: whether placing a hold on this item is meaningful.
+             *
+             *     Derived from item status (no separate DB column). True when status is
+             *     not in NON_HOLDABLE_STATUSES (lost/withdrawn/missing/reference/restricted
+             *     variants). Items currently checked_out/on_hold/in_transit remain
+             *     holdable since holds queue behind active loans.
+             */
+            readonly available_for_hold: boolean;
         };
         /**
          * SuggestionItem
@@ -150206,241 +153819,6 @@ export interface components {
             /** Described By */
             described_by?: string | null;
         };
-        /** CollectionItemResponse */
-        app__schemas__collection__CollectionItemResponse: {
-            /** Id */
-            id: number;
-            /** Collection Id */
-            collection_id: number;
-            /** Catalog Item Id */
-            catalog_item_id: number;
-            /** Position */
-            position: number;
-            /** Component Label */
-            component_label?: string | null;
-            /** Note */
-            note?: string | null;
-            /** Added At */
-            added_at?: string | null;
-            /** Catalog Item Title */
-            catalog_item_title?: string | null;
-            /** Catalog Item Author */
-            catalog_item_author?: string | null;
-        };
-        /** CollectionResponse */
-        app__schemas__collection__CollectionResponse: {
-            /** Name */
-            name: string;
-            /** Description */
-            description?: string | null;
-            /** Parent Id */
-            parent_id?: number | null;
-            /**
-             * Position
-             * @default 0
-             */
-            position: number;
-            level?: components["schemas"]["ArchivalLevel"] | null;
-            /** Reference Code */
-            reference_code?: string | null;
-            /** Title */
-            title?: string | null;
-            /** Date Creation */
-            date_creation?: string | null;
-            /** Date Accumulation */
-            date_accumulation?: string | null;
-            /** Extent */
-            extent?: string | null;
-            /** Creator */
-            creator?: string | null;
-            /** Biographical History */
-            biographical_history?: string | null;
-            /** Archival History */
-            archival_history?: string | null;
-            /** Acquisition Source */
-            acquisition_source?: string | null;
-            /** Scope Content */
-            scope_content?: string | null;
-            /** Appraisal */
-            appraisal?: string | null;
-            /** Accruals */
-            accruals?: string | null;
-            /** Arrangement */
-            arrangement?: string | null;
-            /** Access Conditions */
-            access_conditions?: string | null;
-            /** Reproduction Conditions */
-            reproduction_conditions?: string | null;
-            /** Languages */
-            languages?: string | null;
-            /** Physical Access */
-            physical_access?: string | null;
-            /** Technical Access */
-            technical_access?: string | null;
-            /** Finding Aids */
-            finding_aids?: string | null;
-            /** Originals Location */
-            originals_location?: string | null;
-            /** Copies Location */
-            copies_location?: string | null;
-            /** Related Materials */
-            related_materials?: string | null;
-            /** Publication Note */
-            publication_note?: string | null;
-            /** Notes */
-            notes?: string | null;
-            /** Description Rules */
-            description_rules?: string | null;
-            /** Description Status */
-            description_status?: string | null;
-            /** Described By */
-            described_by?: string | null;
-            /** Id */
-            id: number;
-            /** Created At */
-            created_at?: string | null;
-            /** Updated At */
-            updated_at?: string | null;
-            /** Described At */
-            described_at?: string | null;
-        };
-        /**
-         * CollectionUpdate
-         * @description All fields optional; only supplied keys update.
-         */
-        app__schemas__collection__CollectionUpdate: {
-            /** Name */
-            name?: string | null;
-            /** Description */
-            description?: string | null;
-            /** Parent Id */
-            parent_id?: number | null;
-            /** Position */
-            position?: number | null;
-            level?: components["schemas"]["ArchivalLevel"] | null;
-            /** Reference Code */
-            reference_code?: string | null;
-            /** Title */
-            title?: string | null;
-            /** Date Creation */
-            date_creation?: string | null;
-            /** Date Accumulation */
-            date_accumulation?: string | null;
-            /** Extent */
-            extent?: string | null;
-            /** Creator */
-            creator?: string | null;
-            /** Biographical History */
-            biographical_history?: string | null;
-            /** Archival History */
-            archival_history?: string | null;
-            /** Acquisition Source */
-            acquisition_source?: string | null;
-            /** Scope Content */
-            scope_content?: string | null;
-            /** Appraisal */
-            appraisal?: string | null;
-            /** Accruals */
-            accruals?: string | null;
-            /** Arrangement */
-            arrangement?: string | null;
-            /** Access Conditions */
-            access_conditions?: string | null;
-            /** Reproduction Conditions */
-            reproduction_conditions?: string | null;
-            /** Languages */
-            languages?: string | null;
-            /** Physical Access */
-            physical_access?: string | null;
-            /** Technical Access */
-            technical_access?: string | null;
-            /** Finding Aids */
-            finding_aids?: string | null;
-            /** Originals Location */
-            originals_location?: string | null;
-            /** Copies Location */
-            copies_location?: string | null;
-            /** Related Materials */
-            related_materials?: string | null;
-            /** Publication Note */
-            publication_note?: string | null;
-            /** Notes */
-            notes?: string | null;
-            /** Description Rules */
-            description_rules?: string | null;
-            /** Description Status */
-            description_status?: string | null;
-            /** Described By */
-            described_by?: string | null;
-        };
-        /**
-         * JobResponse
-         * @description Response from background job endpoints.
-         *
-         *     Used for asynchronous or background task endpoints.
-         *
-         *     Example:
-         *         {
-         *             "job_id": "job_550e8400...",
-         *             "status": "completed",
-         *             "message": "Job completed successfully",
-         *             "result": {
-         *                 "processed": 100,
-         *                 "succeeded": 95,
-         *                 "failed": 5
-         *             },
-         *             "status_code": 200,
-         *             "timestamp": "2026-01-28T10:30:45.123000+00:00"
-         *         }
-         * @example {
-         *       "job_id": "job_550e8400_e29b_41d4_a716",
-         *       "message": "Hold expiry processing completed",
-         *       "result": {
-         *         "failed": 2,
-         *         "processed": 100,
-         *         "succeeded": 98
-         *       },
-         *       "status": "completed",
-         *       "status_code": 200,
-         *       "timestamp": "2026-01-28T10:30:45.123000+00:00"
-         *     }
-         */
-        app__schemas__common__JobResponse: {
-            /**
-             * Job Id
-             * @description Job identifier for tracking
-             */
-            job_id?: string | null;
-            /**
-             * Status
-             * @description Job status (pending, running, completed, failed, cancelled)
-             */
-            status: string;
-            /**
-             * Message
-             * @description Job description or result message
-             */
-            message: string;
-            /**
-             * Result
-             * @description Job execution result data
-             */
-            result?: {
-                [key: string]: unknown;
-            } | null;
-            /**
-             * Status Code
-             * @description HTTP status code
-             * @default 200
-             */
-            status_code: number;
-            /**
-             * Timestamp
-             * Format: date-time
-             * @description When the job completed or status was last updated
-             */
-            timestamp?: string;
-        };
         /**
          * MessageResponse
          * @description Simple message-only response for operations that don't return data.
@@ -150483,50 +153861,6 @@ export interface components {
              * @description When the response was generated
              */
             timestamp?: string;
-        };
-        /**
-         * PaginationInfo
-         * @description Pagination metadata for list responses.
-         * @example {
-         *       "has_next": true,
-         *       "has_previous": false,
-         *       "page": 1,
-         *       "per_page": 20,
-         *       "total": 100,
-         *       "total_pages": 5
-         *     }
-         */
-        app__schemas__common__PaginationInfo: {
-            /**
-             * Page
-             * @description Current page number (1-indexed)
-             */
-            page: number;
-            /**
-             * Per Page
-             * @description Items per page
-             */
-            per_page: number;
-            /**
-             * Total
-             * @description Total number of items across all pages
-             */
-            total: number;
-            /**
-             * Total Pages
-             * @description Total number of pages
-             */
-            total_pages: number;
-            /**
-             * Has Next
-             * @description Whether there is a next page
-             */
-            has_next: boolean;
-            /**
-             * Has Previous
-             * @description Whether there is a previous page
-             */
-            has_previous: boolean;
         };
         /**
          * ReservationCreateRequest
@@ -150613,48 +153947,6 @@ export interface components {
             updated_at?: string | null;
         };
         /**
-         * SessionResponse
-         * @description Response model for a computer session.
-         */
-        app__schemas__computer__SessionResponse: {
-            /** Id */
-            id: number;
-            /** Reservation Id */
-            reservation_id?: number | null;
-            /** Computer Id */
-            computer_id?: number | null;
-            /** Patron Id */
-            patron_id?: number | null;
-            /** Session Start Time */
-            session_start_time?: string | null;
-            /** Session End Time */
-            session_end_time?: string | null;
-            /** Actual End Time */
-            actual_end_time?: string | null;
-            /** Is Active */
-            is_active: boolean;
-            /** Was Extended */
-            was_extended: boolean;
-            /** Extension Count */
-            extension_count: number;
-            /** Warning Sent At */
-            warning_sent_at?: string | null;
-            /** Auto Logout At */
-            auto_logout_at?: string | null;
-            /** User Initiated Logout */
-            user_initiated_logout: boolean;
-            /** Auto Logout Executed */
-            auto_logout_executed: boolean;
-            /** Logoff Reason */
-            logoff_reason?: string | null;
-            /** Print Jobs Count */
-            print_jobs_count: number;
-            /** Created At */
-            created_at?: string | null;
-            /** Updated At */
-            updated_at?: string | null;
-        };
-        /**
          * WaitlistResponse
          * @description Response model for a waitlist entry.
          */
@@ -150715,28 +154007,6 @@ export interface components {
             end_time: string;
             /** Is Available */
             is_available: boolean;
-        };
-        /** ReservationCreateRequest */
-        app__schemas__computer_booking__ReservationCreateRequest: {
-            /** Computer Id */
-            computer_id: number;
-            /**
-             * Start Time
-             * Format: date-time
-             */
-            start_time: string;
-            /**
-             * Duration Minutes
-             * @default 60
-             */
-            duration_minutes: number;
-        };
-        /** ReservationListResponse */
-        app__schemas__computer_booking__ReservationListResponse: {
-            /** Items */
-            items: components["schemas"]["app__schemas__computer_booking__ReservationResponse"][];
-            /** Total */
-            total: number;
         };
         /** ReservationResponse */
         app__schemas__computer_booking__ReservationResponse: {
@@ -150823,158 +154093,6 @@ export interface components {
              * Format: date-time
              */
             expires_at: string;
-        };
-        /**
-         * PopularItem
-         * @description Item popularity metrics.
-         */
-        app__schemas__dashboard__PopularItem: {
-            /** Item Id */
-            item_id: number;
-            /** Title */
-            title: string;
-            /** Author */
-            author: string | null;
-            /** Item Type */
-            item_type: string;
-            /** Isbn */
-            isbn: string | null;
-            /** Subjects */
-            subjects: string[];
-            /** Checkout Count */
-            checkout_count: number;
-            /** Hold Count */
-            hold_count: number;
-        };
-        /**
-         * PopularItemsResponse
-         * @description Top popular items response.
-         */
-        app__schemas__dashboard__PopularItemsResponse: {
-            /** Items */
-            items: components["schemas"]["app__schemas__dashboard__PopularItem"][];
-            /** Days Range */
-            days_range: number;
-            /** Total */
-            total: number;
-        };
-        /**
-         * ProjectResponse
-         * @description Collection recovery project response
-         */
-        app__schemas__emergency_operations__ProjectResponse: {
-            /** Id */
-            id: number;
-            /** Project Name */
-            project_name: string;
-            /** Project Description */
-            project_description: string | null;
-            /** Disaster Type */
-            disaster_type: string;
-            /**
-             * Disaster Date
-             * Format: date-time
-             */
-            disaster_date: string;
-            /** Affected Areas */
-            affected_areas: string[];
-            /** Estimated Items Affected */
-            estimated_items_affected: number | null;
-            /** Total Items Assessed */
-            total_items_assessed: number;
-            /** Items Salvaged */
-            items_salvaged: number;
-            /** Items Lost */
-            items_lost: number;
-            /** Is Active */
-            is_active: boolean;
-            /** Created At */
-            created_at?: string | null;
-        };
-        /**
-         * EquipmentCreate
-         * @description Schema for creating equipment.
-         */
-        app__schemas__equipment__EquipmentCreate: {
-            /** Name */
-            name: string;
-            /** Description */
-            description?: string | null;
-            equipment_type: components["schemas"]["EquipmentType"];
-            /** Serial Number */
-            serial_number?: string | null;
-            /** Barcode */
-            barcode: string;
-            /** Asset Tag */
-            asset_tag?: string | null;
-            /** Manufacturer */
-            manufacturer?: string | null;
-            /** Model */
-            model?: string | null;
-            /** Model Year */
-            model_year?: number | null;
-            /**
-             * Requires Agreement
-             * @default true
-             */
-            requires_agreement: boolean;
-            /**
-             * Max Checkout Days
-             * @default 7
-             */
-            max_checkout_days: number;
-            /**
-             * Fine Per Day
-             * @default 5.00
-             */
-            fine_per_day: number | string;
-            /**
-             * Max Renewals
-             * @default 1
-             */
-            max_renewals: number;
-            /**
-             * Deposit Required
-             * @default false
-             */
-            deposit_required: boolean;
-            /** Deposit Amount */
-            deposit_amount?: number | string | null;
-            /**
-             * Deposit Refundable
-             * @default true
-             */
-            deposit_refundable: boolean;
-            /** Return Instructions */
-            return_instructions?: string | null;
-            /** Replacement Cost */
-            replacement_cost?: number | string | null;
-            /** Purchase Price */
-            purchase_price?: number | string | null;
-            /** Purchase Date */
-            purchase_date?: string | null;
-            /** Warranty Expires */
-            warranty_expires?: string | null;
-            /**
-             * Maintenance Schedule Days
-             * @default 90
-             */
-            maintenance_schedule_days: number | null;
-            /** Location */
-            location?: string | null;
-            /** Home Location */
-            home_location?: string | null;
-            /** Included Accessories */
-            included_accessories?: string | null;
-            /** Notes */
-            notes?: string | null;
-            /** Image Url */
-            image_url?: string | null;
-            /**
-             * Is High Demand
-             * @default false
-             */
-            is_high_demand: boolean;
         };
         /**
          * EquipmentResponse
@@ -151179,19 +154297,6 @@ export interface components {
             followup_date?: string | null;
         };
         /**
-         * MaintenanceCreate
-         * @description Schema for creating maintenance record.
-         */
-        app__schemas__equipment__MaintenanceCreate: {
-            /** Equipment Id */
-            equipment_id: number;
-            maintenance_type: components["schemas"]["EquipmentMaintenanceType"];
-            /** Description */
-            description?: string | null;
-            /** Scheduled Date */
-            scheduled_date?: string | null;
-        };
-        /**
          * MaintenanceResponse
          * @description Schema for maintenance record response.
          */
@@ -151333,73 +154438,6 @@ export interface components {
             /** Patron Email */
             patron_email?: string | null;
         };
-        /**
-         * FeedbackResponse
-         * @description Response for submitted feedback.
-         */
-        app__schemas__event_marketing__FeedbackResponse: {
-            /** Id */
-            id: number;
-            /** Campaign Id */
-            campaign_id: number;
-            /** Event Id */
-            event_id: number;
-            /** Overall Rating */
-            overall_rating: number;
-            /** Would Attend Again */
-            would_attend_again: boolean | null;
-            /** Would Recommend */
-            would_recommend: boolean | null;
-            /** What Liked */
-            what_liked: string | null;
-            /** What Improve */
-            what_improve: string | null;
-            /** Suggestions */
-            suggestions: string | null;
-            /** Heard From Source */
-            heard_from_source: string | null;
-            /** Is Anonymous */
-            is_anonymous: boolean;
-            /** Created At */
-            created_at?: string | null;
-        };
-        /**
-         * ContentFlagResponse
-         * @description Complete response for a single flag with all details.
-         */
-        app__schemas__event_review__ContentFlagResponse: {
-            /** Id */
-            id: number;
-            /** Review Id */
-            review_id: number;
-            /** Review Type */
-            review_type: string;
-            /** Flag Type */
-            flag_type: string;
-            /** Confidence Score */
-            confidence_score: number;
-            /** Analysis Details */
-            analysis_details: {
-                [key: string]: unknown;
-            } | null;
-            /** Status */
-            status: string;
-            /** Resolved By */
-            resolved_by: string | null;
-            /** Resolved At */
-            resolved_at: string | null;
-            /** Resolution Notes */
-            resolution_notes: string | null;
-            /** Is Correct Flag */
-            is_correct_flag: boolean | null;
-            /** Staff Feedback */
-            staff_feedback: string | null;
-            /** Created At */
-            created_at?: string | null;
-            /** Updated At */
-            updated_at?: string | null;
-            review_content?: components["schemas"]["ContentFlagReviewContent"] | null;
-        };
         /** ListItemResponse */
         app__schemas__favorites__ListItemResponse: {
             /** Id */
@@ -151434,89 +154472,39 @@ export interface components {
              */
             total: number;
         };
-        /**
-         * FileClaimRequest
-         * @description Request to file a claim for a found item.
-         */
-        app__schemas__found_items__FileClaimRequest: {
-            /** Claim Statement */
-            claim_statement: string;
-            /** Distinctive Features */
-            distinctive_features?: {
-                [key: string]: unknown;
-            } | null;
-        };
-        /**
-         * FoundItemResponse
-         * @description Response for found item data.
-         */
-        app__schemas__found_items__FoundItemResponse: {
-            /** Id */
-            id: number;
-            /** Description */
+        /** ShelfCreate */
+        app__schemas__home__ShelfCreate: {
+            /** Slug */
+            slug: string;
+            /** Heading */
+            heading: string;
+            /**
+             * Description
+             * @default
+             */
             description: string;
-            /** Category */
-            category: string;
-            /** Color */
-            color: string | null;
-            /** Brand Or Label */
-            brand_or_label: string | null;
-            /** Size */
-            size: string | null;
-            /** Condition */
-            condition: string | null;
-            /** Additional Details */
-            additional_details: string | null;
-            /** Location Found */
-            location_found: string;
-            /** Location Details */
-            location_details: string | null;
+            query_kind: components["schemas"]["HomeShelfQueryKind"];
+            /** Query Params */
+            query_params?: {
+                [key: string]: unknown;
+            };
             /**
-             * Date Found
-             * Format: date-time
+             * Sort Order
+             * @default 0
              */
-            date_found: string;
-            /** Storage Location Id */
-            storage_location_id: number | null;
-            storage_location?: components["schemas"]["StorageLocationResponse"] | null;
-            /** Secure Storage Flag */
-            secure_storage_flag: boolean;
-            /** Estimated Value */
-            estimated_value: string | null;
-            status: components["schemas"]["FoundItemStatus"];
-            /** Retention Period Days */
-            retention_period_days: number;
+            sort_order: number;
             /**
-             * Retention End Date
-             * Format: date-time
+             * Is Active
+             * @default true
              */
-            retention_end_date: string;
-            disposal_method: components["schemas"]["DisposalMethod-Output"] | null;
-            /** Disposed At */
-            disposed_at: string | null;
-            /** Disposal Notes */
-            disposal_notes: string | null;
-            /** Staff Notes */
-            staff_notes: string | null;
+            is_active: boolean;
             /**
-             * Photos
-             * @default []
+             * Max Items
+             * @default 6
              */
-            photos: components["schemas"]["FoundItemPhotoResponse"][];
-            /**
-             * Matches
-             * @default []
-             */
-            matches: components["schemas"]["FoundItemMatchResponse"][];
-            claim?: components["schemas"]["ClaimVerificationResponse"] | null;
-            /** Found By Id */
-            found_by_id: number;
-            /** Logged By Id */
-            logged_by_id: number;
-            /** Created At */
-            created_at?: string | null;
-            /** Updated At */
-            updated_at?: string | null;
+            max_items: number;
+            /** View All Href */
+            view_all_href?: string | null;
         };
         /**
          * ExportRequest
@@ -151545,72 +154533,6 @@ export interface components {
             id: number;
             /** Sort Order */
             sort_order: number;
-        };
-        /** ReorderRequest */
-        app__schemas__homepage_content__ReorderRequest: {
-            /** Items */
-            items: components["schemas"]["app__schemas__homepage_content__ReorderItem"][];
-        };
-        /**
-         * LinkedAccountInfo
-         * @description Information about a linked account in a household.
-         */
-        app__schemas__household__LinkedAccountInfo: {
-            /** Id */
-            id: number;
-            /** First Name */
-            first_name: string;
-            /** Last Name */
-            last_name: string;
-            /** Email */
-            email: string;
-            /** Relationship */
-            relationship: string;
-            /** Link Status */
-            link_status: string;
-            /** Linked At */
-            linked_at?: string | null;
-        };
-        /**
-         * ImportPreviewResponse
-         * @description Preview of validated rows.
-         */
-        app__schemas__import_schemas__ImportPreviewResponse: {
-            /** Job Id */
-            job_id: number;
-            /** Total Rows */
-            total_rows: number;
-            /** Preview Rows */
-            preview_rows: components["schemas"]["PreviewRow"][];
-            /** Detected Columns */
-            detected_columns: string[];
-            /** Target Fields */
-            target_fields: string[];
-            /** Column Mapping */
-            column_mapping?: {
-                [key: string]: string;
-            } | null;
-        };
-        /**
-         * AuditLogResponse
-         * @description Schema for audit log entry response.
-         */
-        app__schemas__law_enforcement_request__AuditLogResponse: {
-            /** Id */
-            id: number;
-            action: components["schemas"]["AuditActionType"];
-            /** Performed By Id */
-            performed_by_id?: number | null;
-            /** Performed By Name */
-            performed_by_name?: string | null;
-            /** Details */
-            details?: {
-                [key: string]: unknown;
-            } | null;
-            /** Ip Address */
-            ip_address?: string | null;
-            /** Created At */
-            created_at?: string | null;
         };
         /** CertificateResponse */
         app__schemas__learning__CertificateResponse: {
@@ -151842,27 +154764,6 @@ export interface components {
             /** Updated At */
             updated_at?: string | null;
         };
-        /** MaintenanceComplete */
-        app__schemas__makerspace__MaintenanceComplete: {
-            /** Findings */
-            findings?: string | null;
-            /** Parts Replaced */
-            parts_replaced?: string | null;
-            /**
-             * Parts Cost
-             * @default 0.00
-             */
-            parts_cost: number | string;
-            /**
-             * Labor Hours
-             * @default 0.00
-             */
-            labor_hours: number | string;
-            /** Notes */
-            notes?: string | null;
-            /** Next Maintenance Date */
-            next_maintenance_date?: string | null;
-        };
         /** MaintenanceCreate */
         app__schemas__makerspace__MaintenanceCreate: {
             /** Resource Id */
@@ -151880,70 +154781,6 @@ export interface components {
             description?: string | null;
             /** Checklist */
             checklist?: string | null;
-        };
-        /** MaintenanceResponse */
-        app__schemas__makerspace__MaintenanceResponse: {
-            /** Id */
-            id: number;
-            /** Resource Id */
-            resource_id: number;
-            maintenance_type: components["schemas"]["MaintenanceType"];
-            status: components["schemas"]["MaintenanceStatus"];
-            /**
-             * Scheduled Date
-             * Format: date
-             */
-            scheduled_date: string;
-            /** Scheduled By Id */
-            scheduled_by_id: number | null;
-            /** Title */
-            title: string;
-            /** Description */
-            description: string | null;
-            /** Checklist */
-            checklist: string | null;
-            /** Started At */
-            started_at: string | null;
-            /** Completed At */
-            completed_at: string | null;
-            /** Performed By Id */
-            performed_by_id: number | null;
-            /** Findings */
-            findings: string | null;
-            /** Parts Replaced */
-            parts_replaced: string | null;
-            /** Parts Cost */
-            parts_cost: string;
-            /** Labor Hours */
-            labor_hours: string;
-            /** Next Maintenance Date */
-            next_maintenance_date: string | null;
-            /** Notes */
-            notes: string | null;
-            /** Created At */
-            created_at?: string | null;
-            /** Updated At */
-            updated_at?: string | null;
-        };
-        /** QuizResult */
-        app__schemas__makerspace__QuizResult: {
-            /** Score */
-            score: number;
-            /** Passed */
-            passed: boolean;
-            /** Passing Score */
-            passing_score: number;
-            /** Feedback */
-            feedback?: {
-                [key: string]: string;
-            } | null;
-        };
-        /** QuizSubmission */
-        app__schemas__makerspace__QuizSubmission: {
-            /** Answers */
-            answers: {
-                [key: string]: string | number;
-            };
         };
         /** ReservationCreate */
         app__schemas__makerspace__ReservationCreate: {
@@ -151965,57 +154802,6 @@ export interface components {
             project_description?: string | null;
             /** Notes */
             notes?: string | null;
-        };
-        /** ReservationResponse */
-        app__schemas__makerspace__ReservationResponse: {
-            /** Id */
-            id: number;
-            /** User Id */
-            user_id: number | null;
-            /** Resource Id */
-            resource_id: number;
-            status: components["schemas"]["MakerspaceReservationStatus"];
-            /**
-             * Start Time
-             * Format: date-time
-             */
-            start_time: string;
-            /**
-             * End Time
-             * Format: date-time
-             */
-            end_time: string;
-            /** Checked In At */
-            checked_in_at: string | null;
-            /** Checked Out At */
-            checked_out_at: string | null;
-            /** Project Name */
-            project_name: string | null;
-            /** Project Description */
-            project_description: string | null;
-            /** Estimated Cost */
-            estimated_cost: string;
-            /** Actual Cost */
-            actual_cost: string | null;
-            /** Consumables Cost */
-            consumables_cost: string;
-            payment_status: components["schemas"]["PaymentStatus"];
-            /** Approved By Id */
-            approved_by_id: number | null;
-            /** Approved At */
-            approved_at: string | null;
-            /** Cancelled At */
-            cancelled_at: string | null;
-            /** Cancellation Reason */
-            cancellation_reason: string | null;
-            /** Notes */
-            notes: string | null;
-            /** Staff Notes */
-            staff_notes: string | null;
-            /** Created At */
-            created_at?: string | null;
-            /** Updated At */
-            updated_at?: string | null;
         };
         /** WaitlistCreate */
         app__schemas__makerspace__WaitlistCreate: {
@@ -152050,20 +154836,6 @@ export interface components {
             /** Notes */
             notes?: string | null;
         };
-        /**
-         * WaitlistPositionResponse
-         * @description Response showing user's position in waitlist.
-         */
-        app__schemas__makerspace__WaitlistPositionResponse: {
-            /** Waitlist Id */
-            waitlist_id: number;
-            /** Position */
-            position: number;
-            /** Total Waiting */
-            total_waiting: number;
-            /** Estimated Wait */
-            estimated_wait?: string | null;
-        };
         /** WaitlistResponse */
         app__schemas__makerspace__WaitlistResponse: {
             /** Id */
@@ -152083,7 +154855,7 @@ export interface components {
             preferred_end_time: string | null;
             /** Flexible Dates */
             flexible_dates: boolean;
-            status: components["schemas"]["app__schemas__makerspace__WaitlistStatus"];
+            status: components["schemas"]["WaitlistStatus"];
             /** Position */
             position: number | null;
             /** Notified At */
@@ -152102,57 +154874,6 @@ export interface components {
             created_at?: string | null;
             /** Updated At */
             updated_at?: string | null;
-        };
-        /**
-         * WaitlistStatus
-         * @enum {string}
-         */
-        app__schemas__makerspace__WaitlistStatus: "waiting" | "notified" | "expired" | "cancelled" | "fulfilled";
-        /**
-         * ISBNLookupResponse
-         * @description Response from ISBN metadata lookup for auto-fill
-         */
-        app__schemas__manga_cataloging__ISBNLookupResponse: {
-            /** Isbn */
-            isbn: string;
-            /** Found */
-            found: boolean;
-            /** Source */
-            source?: string | null;
-            /** Title */
-            title?: string | null;
-            /** Author */
-            author?: string | null;
-            /** Publisher */
-            publisher?: string | null;
-            /** Publish Date */
-            publish_date?: string | null;
-            /** Page Count */
-            page_count?: number | null;
-            /** Cover Url */
-            cover_url?: string | null;
-            /** Description */
-            description?: string | null;
-            /** Language */
-            language?: string | null;
-            /** Subjects */
-            subjects?: string | null;
-        };
-        /**
-         * SeriesInfoResponse
-         * @description Response for series info with auto-populate data and next volume
-         */
-        app__schemas__manga_cataloging__SeriesInfoResponse: {
-            /** Series Title */
-            series_title: string;
-            /** Total Volumes */
-            total_volumes: number;
-            /** Next Volume Number */
-            next_volume_number: number;
-            /** Auto Populate Info */
-            auto_populate_info: {
-                [key: string]: unknown;
-            };
         };
         /** ReturnRequest */
         app__schemas__offline_sync__ReturnRequest: {
@@ -152186,38 +154907,6 @@ export interface components {
             order: number | null;
             /** Created At */
             created_at?: string | null;
-        };
-        /**
-         * PanicAlertResponse
-         * @description Response schema for panic alert
-         */
-        app__schemas__panic_alert__PanicAlertResponse: {
-            /** Id */
-            id: number;
-            /** Triggered By User Id */
-            triggered_by_user_id: number;
-            /** Branch Id */
-            branch_id: number | null;
-            activation_source: components["schemas"]["PanicAlertSource"];
-            status: components["schemas"]["PanicAlertStatus"];
-            /** Situation Notes */
-            situation_notes: string | null;
-            /** Acknowledged By User Id */
-            acknowledged_by_user_id: number | null;
-            /** Acknowledged At */
-            acknowledged_at: string | null;
-            /** Resolution Notes */
-            resolution_notes: string | null;
-            /** Resolved At */
-            resolved_at: string | null;
-            /** Alert Metadata */
-            alert_metadata?: {
-                [key: string]: unknown;
-            } | null;
-            /** Created At */
-            created_at?: string | null;
-            /** Updated At */
-            updated_at: string | null;
         };
         /**
          * GroupMemberResponse
@@ -152326,14 +155015,6 @@ export interface components {
             file_mime_type?: string | null;
         };
         /**
-         * PrintReleaseRequest
-         * @description Release a job to printer.
-         */
-        app__schemas__printing__PrintReleaseRequest: {
-            /** Payment Method */
-            payment_method?: string | null;
-        };
-        /**
          * CommitteeCreate
          * @description Create a new committee.
          */
@@ -152355,72 +155036,6 @@ export interface components {
             expected_outcomes?: string | null;
         };
         /**
-         * CommitteeMemberCreate
-         * @description Join a committee.
-         */
-        app__schemas__professional_judgment__CommitteeMemberCreate: {
-            /** Committee Id */
-            committee_id: number;
-            /** @default member */
-            role: components["schemas"]["CommitteeMemberRole"];
-        };
-        /**
-         * CommitteeMemberResponse
-         * @description Response schema for committee membership.
-         */
-        app__schemas__professional_judgment__CommitteeMemberResponse: {
-            /** Id */
-            id: number;
-            /** Committee Id */
-            committee_id: number;
-            /** Staff Id */
-            staff_id: number;
-            role: components["schemas"]["CommitteeMemberRole"];
-            status: components["schemas"]["MembershipStatus"];
-            /**
-             * Joined Date
-             * Format: date-time
-             */
-            joined_date: string;
-            /** Departed Date */
-            departed_date: string | null;
-            /** Contributions Summary */
-            contributions_summary: string | null;
-            /** Created At */
-            created_at?: string | null;
-        };
-        /**
-         * CommitteeResponse
-         * @description Response schema for a committee.
-         */
-        app__schemas__professional_judgment__CommitteeResponse: {
-            /** Id */
-            id: number;
-            /** Organization Id */
-            organization_id: number;
-            /** Name */
-            name: string;
-            /** Purpose */
-            purpose: string;
-            /** Meeting Frequency */
-            meeting_frequency: string | null;
-            status: components["schemas"]["CommitteeStatus"];
-            /** Is Standing */
-            is_standing: boolean;
-            /** Proposed By Id */
-            proposed_by_id: number | null;
-            /** Approved Date */
-            approved_date: string | null;
-            /** Focus Areas */
-            focus_areas: string[];
-            /** Expected Outcomes */
-            expected_outcomes: string | null;
-            /** Created At */
-            created_at?: string | null;
-            /** Updated At */
-            updated_at: string | null;
-        };
-        /**
          * CommitteeUpdate
          * @description Update committee details.
          */
@@ -152436,73 +155051,6 @@ export interface components {
             focus_areas?: string[] | null;
             /** Expected Outcomes */
             expected_outcomes?: string | null;
-        };
-        /**
-         * BulkActionResponse
-         * @description Response for bulk operations.
-         */
-        app__schemas__purchase_request__BulkActionResponse: {
-            /** Total Requested */
-            total_requested: number;
-            /** Succeeded */
-            succeeded: number;
-            /** Failed */
-            failed: number;
-            /** Results */
-            results: components["schemas"]["BulkActionResult"][];
-        };
-        /** AuthorResponse */
-        app__schemas__release_tracker__AuthorResponse: {
-            /** Name */
-            name: string;
-            /** Google Id */
-            google_id?: string | null;
-            /** Open Library Id */
-            open_library_id?: string | null;
-            /** Bio */
-            bio?: string | null;
-            /** Image Url */
-            image_url?: string | null;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Last Scanned At */
-            last_scanned_at?: string | null;
-            /** Is Active */
-            is_active: boolean;
-            /**
-             * Follower Count
-             * @default 0
-             */
-            follower_count: number;
-            /** Created At */
-            created_at?: string | null;
-        };
-        /** ReviewResponse */
-        app__schemas__reviews__ReviewResponse: {
-            /** Id */
-            id: number;
-            /** Catalog Item Id */
-            catalog_item_id: number;
-            catalog_item: components["schemas"]["CatalogItemSummary"];
-            /** Rating */
-            rating?: number | null;
-            /** Title */
-            title?: string | null;
-            /** Body */
-            body?: string | null;
-            /** Is Staff Review */
-            is_staff_review: boolean;
-            /** Is Published */
-            is_published: boolean;
-            /** Reviewer Name */
-            reviewer_name?: string | null;
-            /** Created At */
-            created_at?: string | null;
-            /** Updated At */
-            updated_at?: string | null;
         };
         /**
          * EquipmentCreate
@@ -152527,107 +155075,6 @@ export interface components {
              * @default 1
              */
             total_quantity: number;
-        };
-        /**
-         * EquipmentResponse
-         * @description Schema for equipment response.
-         */
-        app__schemas__room__EquipmentResponse: {
-            /** Name */
-            name: string;
-            /** Description */
-            description?: string | null;
-            /** Equipment Code */
-            equipment_code: string;
-            /**
-             * Requires Staff Setup
-             * @default false
-             */
-            requires_staff_setup: boolean;
-            /** Setup Instructions */
-            setup_instructions?: string | null;
-            /** Id */
-            id: number;
-            /** Total Quantity */
-            total_quantity: number;
-            /** Is Active */
-            is_active: boolean;
-            /** Created At */
-            created_at?: string | null;
-        };
-        /**
-         * EquipmentUpdate
-         * @description Schema for updating equipment.
-         */
-        app__schemas__room__EquipmentUpdate: {
-            /** Name */
-            name?: string | null;
-            /** Description */
-            description?: string | null;
-            /** Equipment Code */
-            equipment_code?: string | null;
-            /** Total Quantity */
-            total_quantity?: number | null;
-            /** Requires Staff Setup */
-            requires_staff_setup?: boolean | null;
-            /** Setup Instructions */
-            setup_instructions?: string | null;
-            /** Is Active */
-            is_active?: boolean | null;
-        };
-        /**
-         * ReservationCreate
-         * @description Schema for creating a reservation.
-         */
-        app__schemas__room__ReservationCreate: {
-            /** Room Id */
-            room_id: number;
-            /**
-             * Start Time
-             * Format: date-time
-             */
-            start_time: string;
-            /**
-             * End Time
-             * Format: date-time
-             */
-            end_time: string;
-            /** Purpose */
-            purpose?: string | null;
-            /**
-             * Attendee Count
-             * @default 1
-             */
-            attendee_count: number;
-            /** Equipment Requested */
-            equipment_requested?: string[] | null;
-            /** Contact Name */
-            contact_name?: string | null;
-            /** Contact Email */
-            contact_email?: string | null;
-            /** Contact Phone */
-            contact_phone?: string | null;
-            /**
-             * Is Recurring
-             * @default false
-             */
-            is_recurring: boolean | null;
-            /** Recurrence Pattern */
-            recurrence_pattern?: string | null;
-            /** Recurrence End Date */
-            recurrence_end_date?: string | null;
-            /**
-             * Accommodation Requested
-             * @default false
-             */
-            accommodation_requested: boolean | null;
-            /** Accommodation Details */
-            accommodation_details?: string | null;
-            /**
-             * Policy Acknowledged
-             * @default false
-             */
-            policy_acknowledged: boolean | null;
         };
         /**
          * ReservationListResponse
@@ -152744,24 +155191,6 @@ export interface components {
             approver_name?: string | null;
         };
         /**
-         * WaitlistCreate
-         * @description Schema for adding a patron to the waitlist.
-         */
-        app__schemas__room__WaitlistCreate: {
-            /** Room Id */
-            room_id: number;
-            /**
-             * Desired Start Time
-             * Format: date-time
-             */
-            desired_start_time: string;
-            /**
-             * Desired End Time
-             * Format: date-time
-             */
-            desired_end_time: string;
-        };
-        /**
          * WaitlistResponse
          * @description Schema for waitlist entry response.
          */
@@ -152854,7 +155283,7 @@ export interface components {
             /** Recent Progress Updates */
             recent_progress_updates: components["schemas"]["RecentProgressUpdate"][];
             /** Upcoming Deadlines */
-            upcoming_deadlines: components["schemas"]["app__schemas__strategic__UpcomingDeadline"][];
+            upcoming_deadlines: components["schemas"]["UpcomingDeadline"][];
             /** At Risk Goals */
             at_risk_goals: components["schemas"]["AtRiskGoal"][];
             /** Total Goals */
@@ -152896,171 +155325,6 @@ export interface components {
             key_achievements: string[];
             /** Areas Of Concern */
             areas_of_concern: string[];
-        };
-        /** GoalResponse */
-        app__schemas__strategic__GoalResponse: {
-            /** Title */
-            title: string;
-            /** Description */
-            description?: string | null;
-            /** Category */
-            category?: string | null;
-            /** Target Date */
-            target_date?: string | null;
-            /**
-             * Progress
-             * @default 0
-             */
-            progress: number;
-            /**
-             * Status
-             * @default not_started
-             */
-            status: string;
-            /**
-             * Metrics
-             * @default []
-             */
-            metrics: {
-                [key: string]: unknown;
-            }[] | null;
-            /** Owner */
-            owner?: string | null;
-            /**
-             * Priority
-             * @default 3
-             */
-            priority: number;
-            /** Id */
-            id: number;
-            /** Plan Id */
-            plan_id: number;
-            /** Completed Date */
-            completed_date?: string | null;
-            /**
-             * Updates
-             * @default []
-             */
-            updates: {
-                [key: string]: unknown;
-            }[] | null;
-            /** Created At */
-            created_at?: string | null;
-        };
-        /** MilestoneResponse */
-        app__schemas__strategic__MilestoneResponse: {
-            /** Title */
-            title: string;
-            /** Description */
-            description?: string | null;
-            /** Achieved Date */
-            achieved_date?: string | null;
-            /** Celebration Text */
-            celebration_text?: string | null;
-            /** Impact Story */
-            impact_story?: string | null;
-            /** Photo Url */
-            photo_url?: string | null;
-            /**
-             * Is Public
-             * @default true
-             */
-            is_public: boolean;
-            /**
-             * Is Featured
-             * @default false
-             */
-            is_featured: boolean;
-            /**
-             * Display Order
-             * @default 0
-             */
-            display_order: number | null;
-            /**
-             * Milestone Type
-             * @default achievement
-             */
-            milestone_type: string;
-            /** Goal Id */
-            goal_id?: number | null;
-            /** Id */
-            id: number;
-            /** Plan Id */
-            plan_id: number;
-            /** Created At */
-            created_at?: string | null;
-        };
-        /** OurStoryResponse */
-        app__schemas__strategic__OurStoryResponse: {
-            /** Has Plan */
-            has_plan: boolean;
-            /**
-             * Library Name
-             * @default l/30 Library
-             */
-            library_name: string;
-            /** Mission */
-            mission?: string | null;
-            /** Vision */
-            vision?: string | null;
-            /**
-             * Values
-             * @default []
-             */
-            values: string[] | null;
-            /** Story Intro */
-            story_intro?: string | null;
-            /** Hero Image Url */
-            hero_image_url?: string | null;
-            /**
-             * History Timeline
-             * @default []
-             */
-            history_timeline: components["schemas"]["TimelineEvent"][];
-            /**
-             * Goals
-             * @default []
-             */
-            goals: components["schemas"]["PublicGoalProgress"][];
-            /**
-             * Milestones
-             * @default []
-             */
-            milestones: components["schemas"]["PublicMilestone"][];
-            /** Plan Period */
-            plan_period?: string | null;
-        };
-        /**
-         * PaginatedGoalResponse
-         * @description Paginated list of goals.
-         */
-        app__schemas__strategic__PaginatedGoalResponse: {
-            /** Items */
-            items: components["schemas"]["app__schemas__strategic__GoalResponse"][];
-            /** Total */
-            total: number;
-            /** Page */
-            page: number;
-            /** Per Page */
-            per_page: number;
-            /** Total Pages */
-            total_pages: number;
-        };
-        /**
-         * PaginatedMilestoneResponse
-         * @description Paginated list of milestones.
-         */
-        app__schemas__strategic__PaginatedMilestoneResponse: {
-            /** Items */
-            items: components["schemas"]["app__schemas__strategic__MilestoneResponse"][];
-            /** Total */
-            total: number;
-            /** Page */
-            page: number;
-            /** Per Page */
-            per_page: number;
-            /** Total Pages */
-            total_pages: number;
         };
         /** PlanCreate */
         app__schemas__strategic__PlanCreate: {
@@ -153135,83 +155399,7 @@ export interface components {
              * Goals
              * @default []
              */
-            goals: components["schemas"]["app__schemas__strategic__GoalResponse"][];
-        };
-        /** UpcomingDeadline */
-        app__schemas__strategic__UpcomingDeadline: {
-            /** Goal Id */
-            goal_id: number;
-            /** Title */
-            title: string;
-            /**
-             * Target Date
-             * Format: date-time
-             */
-            target_date: string;
-            /** Progress */
-            progress: number;
-            /** Status */
-            status: string;
-            /** Days Remaining */
-            days_remaining: number;
-        };
-        /**
-         * UnifiedSearchResponse
-         * @description Schema for unified search response.
-         */
-        app__schemas__streaming__UnifiedSearchResponse: {
-            /** Items */
-            items: components["schemas"]["StreamingCatalogItemResponse"][];
-            /** Total Count */
-            total_count: number;
-            /** Page */
-            page: number;
-            /** Page Size */
-            page_size: number;
-            /** Total Pages */
-            total_pages: number;
-            /** Services Searched */
-            services_searched: string[];
-            /** Query */
-            query: string;
-        };
-        /**
-         * AvailabilityResponse
-         * @description Response for availability query.
-         */
-        app__schemas__tech_booking__AvailabilityResponse: {
-            /**
-             * Slots
-             * @default []
-             */
-            slots: components["schemas"]["app__schemas__tech_booking__AvailabilitySlot"][];
-            /** Topic */
-            topic?: string | null;
-            /** Date Range Start */
-            date_range_start: string;
-            /** Date Range End */
-            date_range_end: string;
-        };
-        /**
-         * AvailabilitySlot
-         * @description A single available time slot.
-         */
-        app__schemas__tech_booking__AvailabilitySlot: {
-            /** Date */
-            date: string;
-            /** Start Time */
-            start_time: string;
-            /** End Time */
-            end_time: string;
-            /** Staff Id */
-            staff_id?: number | null;
-            /** Staff Name */
-            staff_name?: string | null;
-            /**
-             * Topics
-             * @default []
-             */
-            topics: string[];
+            goals: components["schemas"]["GoalResponse"][];
         };
         /**
          * PatronStatisticsResponse
@@ -153229,6 +155417,8 @@ export interface components {
              */
             period_end: string;
             period_type: components["schemas"]["PeriodType"];
+            /** Branch Id */
+            branch_id?: number | null;
             /** Branch Location */
             branch_location?: string | null;
             /**
@@ -153299,11 +155489,6 @@ export interface components {
             /** Created At */
             created_at?: string | null;
         };
-        /** MessageResponse */
-        app__schemas__user__MessageResponse: {
-            /** Message */
-            message: string;
-        };
     };
     responses: never;
     parameters: never;
@@ -153364,7 +155549,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__user__MessageResponse"];
+                    "application/json": components["schemas"]["MessageResponse"];
                 };
             };
             /** @description Validation Error */
@@ -153427,7 +155612,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__user__MessageResponse"];
+                    "application/json": components["schemas"]["MessageResponse"];
                 };
             };
             /** @description Validation Error */
@@ -153535,7 +155720,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__user__MessageResponse"];
+                    "application/json": components["schemas"]["MessageResponse"];
                 };
             };
             /** @description Validation Error */
@@ -153603,7 +155788,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__user__MessageResponse"];
+                    "application/json": components["schemas"]["MessageResponse"];
                 };
             };
             /** @description Validation Error */
@@ -153689,7 +155874,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__user__MessageResponse"];
+                    "application/json": components["schemas"]["MessageResponse"];
                 };
             };
             /** @description Validation Error */
@@ -153722,7 +155907,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__user__MessageResponse"];
+                    "application/json": components["schemas"]["MessageResponse"];
                 };
             };
             /** @description Validation Error */
@@ -153775,7 +155960,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__user__MessageResponse"];
+                    "application/json": components["schemas"]["MessageResponse"];
                 };
             };
             /** @description Validation Error */
@@ -153808,7 +155993,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__user__MessageResponse"];
+                    "application/json": components["schemas"]["MessageResponse"];
                 };
             };
             /** @description Validation Error */
@@ -153841,7 +156026,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__user__MessageResponse"];
+                    "application/json": components["schemas"]["MessageResponse"];
                 };
             };
             /** @description Validation Error */
@@ -154572,6 +156757,8 @@ export interface operations {
                 is_new?: boolean;
                 /** @description Filter by large print editions */
                 is_large_print?: boolean | null;
+                /** @description Filter by BIBFRAME work language (ISO 639-2/B code, e.g. eng, spa). Multi-select, OR within group. Max 20. */
+                language?: string[];
                 /** @description Sort by field: relevance, title, author, year */
                 sort_by?: string | null;
                 /** @description Sort direction: asc or desc */
@@ -155158,6 +157345,348 @@ export interface operations {
             };
         };
     };
+    get_catalog_cover_api_v1_catalog_covers__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    opds_root_api_v1_catalog_opds__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    opds_root_api_v1_catalog_opds_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    opds_new_api_v1_catalog_opds_new_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                per_page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    opds_popular_api_v1_catalog_opds_popular_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                per_page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    opds_subjects_api_v1_catalog_opds_subjects_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    opds_subject_items_api_v1_catalog_opds_subjects__slug__get: {
+        parameters: {
+            query?: {
+                page?: number;
+                per_page?: number;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    opds_by_author_api_v1_catalog_opds_by_author_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    opds_by_author_items_api_v1_catalog_opds_by_author__prefix__get: {
+        parameters: {
+            query?: {
+                page?: number;
+                per_page?: number;
+            };
+            header?: never;
+            path: {
+                prefix: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    opds_formats_api_v1_catalog_opds_formats_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    opds_format_items_api_v1_catalog_opds_formats__item_type__get: {
+        parameters: {
+            query?: {
+                page?: number;
+                per_page?: number;
+            };
+            header?: never;
+            path: {
+                item_type: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    opds_search_api_v1_catalog_opds_search_get: {
+        parameters: {
+            query?: {
+                /** @description Search query */
+                q?: string | null;
+                page?: number;
+                per_page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_opds_catalog_api_v1_catalog_opds_catalog_xml_get: {
         parameters: {
             query?: {
@@ -155405,6 +157934,41 @@ export interface operations {
             };
         };
     };
+    bulk_import_lexile_api_v1_catalog_lexile_bulk_import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_bulk_import_lexile_api_v1_catalog_lexile_bulk_import_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     browse_catalog_api_v1_catalog_browse_get: {
         parameters: {
             query?: {
@@ -155473,6 +158037,8 @@ export interface operations {
                 is_new?: boolean;
                 /** @description Filter by large print editions */
                 is_large_print?: boolean | null;
+                /** @description Filter by BIBFRAME work language (ISO 639-2/B code). Multi-select. Max 20. */
+                language?: string[];
                 /** @description Sort by field: relevance, title, author, year */
                 sort_by?: string | null;
                 /** @description Sort direction: asc or desc */
@@ -155615,6 +158181,10 @@ export interface operations {
                 year_min?: number | null;
                 /** @description Maximum publication year */
                 year_max?: number | null;
+                /** @description Min Lexile (inclusive) */
+                min_lexile?: number | null;
+                /** @description Max Lexile (inclusive) */
+                max_lexile?: number | null;
                 /** @description Filter by location */
                 location?: string | null;
                 /** @description Filter by cataloging status */
@@ -155625,6 +158195,10 @@ export interface operations {
                 is_new?: boolean;
                 /** @description Filter by large print editions */
                 is_large_print?: boolean | null;
+                /** @description Filter by holdability derived from item status. When true, returns only items where placing a hold is meaningful (i.e. not lost, withdrawn, missing, reference, or restricted). When false, returns only items in those non-holdable statuses. Omit to return all. */
+                available_for_hold?: boolean | null;
+                /** @description Filter by BIBFRAME work language (ISO 639-2/B code, e.g. eng, spa). Multi-select. Max 20. */
+                language?: string[];
                 /** @description Sort by field: relevance, title, author, year */
                 sort_by?: string | null;
                 /** @description Sort direction: asc or desc */
@@ -155633,6 +158207,8 @@ export interface operations {
                 per_page?: number;
                 /** @description Include facet counts in response */
                 include_facets?: boolean;
+                /** @description When true and the server-side rerank flag is enabled, rerank the top FTS candidates with a cross-encoder model. Only takes effect with sort_by=relevance and a non-empty FTS query. */
+                rerank?: boolean;
             };
             header?: never;
             path?: never;
@@ -156125,6 +158701,38 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    hide_shelf_note_api_v1_catalog_items__item_id__shelf_notes__note_id__hide_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: number;
+                note_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShelfNoteResponse"];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -156646,37 +159254,6 @@ export interface operations {
             };
         };
     };
-    assign_hold_shelf_slot_api_v1_circulation_holds__hold_id__assign_shelf_slot_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                hold_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ShelfSlotAssignment"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     get_expiring_holds_api_v1_circulation_holds_expiring_get: {
         parameters: {
             query?: {
@@ -156919,70 +159496,6 @@ export interface operations {
             };
         };
     };
-    get_hold_no_show_stats_api_v1_circulation_holds__hold_id__no_show_stats_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                hold_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["NoShowRecord"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    qr_code_pickup_api_v1_circulation_holds_qr_pickup_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["QrPickupRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["QrPickupResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     get_hold_shelf_slip_api_v1_circulation_holds__hold_id__slip_get: {
         parameters: {
             query?: never;
@@ -157001,37 +159514,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HoldShelfSlipData"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_shelf_capacity_alert_api_v1_circulation_holds_shelf_capacity_alert__branch_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                branch_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HoldShelfCapacityAlert"];
                 };
             };
             /** @description Validation Error */
@@ -157158,7 +159640,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__common__JobResponse"];
+                    "application/json": components["schemas"]["JobResponse"];
                 };
             };
         };
@@ -157701,6 +160183,241 @@ export interface operations {
             };
         };
     };
+    list_behavior_tags_api_v1_staff_behavior_tags_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    list_missing_rationale_items_api_v1_staff_catalog_items_missing_rationale_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_rationale_api_v1_staff_catalog_items__catalog_item_id__acquisition_rationale_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                catalog_item_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcquisitionRationaleRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_rationale_api_v1_staff_catalog_items__catalog_item_id__acquisition_rationale_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                catalog_item_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcquisitionRationaleUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcquisitionRationaleRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_rationale_api_v1_staff_catalog_items__catalog_item_id__acquisition_rationale_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                catalog_item_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcquisitionRationaleCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcquisitionRationaleRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    signal_candidates_api_v1_staff_catalog_items__catalog_item_id__signal_candidates_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                catalog_item_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    find_similar_rationales_api_v1_staff_acquisition_rationale_similar_get: {
+        parameters: {
+            query: {
+                query: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    collection_memory_annual_api_v1_staff_collection_memory_annual_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
     list_roots_api_v1_archival_collections_get: {
         parameters: {
             query?: never;
@@ -157716,7 +160433,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__collection__CollectionResponse"][];
+                    "application/json": components["schemas"]["CollectionResponse"][];
                 };
             };
         };
@@ -157740,7 +160457,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__collection__CollectionResponse"];
+                    "application/json": components["schemas"]["CollectionResponse"];
                 };
             };
             /** @description Validation Error */
@@ -157771,7 +160488,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__collection__CollectionResponse"];
+                    "application/json": components["schemas"]["CollectionResponse"];
                 };
             };
             /** @description Validation Error */
@@ -157825,7 +160542,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__schemas__collection__CollectionUpdate"];
+                "application/json": components["schemas"]["CollectionUpdate"];
             };
         };
         responses: {
@@ -157835,7 +160552,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__collection__CollectionResponse"];
+                    "application/json": components["schemas"]["CollectionResponse"];
                 };
             };
             /** @description Validation Error */
@@ -157901,7 +160618,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__collection__CollectionResponse"];
+                    "application/json": components["schemas"]["CollectionResponse"];
                 };
             };
             /** @description Validation Error */
@@ -157932,7 +160649,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__collection__CollectionItemResponse"][];
+                    "application/json": components["schemas"]["CollectionItemResponse"][];
                 };
             };
             /** @description Validation Error */
@@ -157967,7 +160684,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__collection__CollectionItemResponse"];
+                    "application/json": components["schemas"]["CollectionItemResponse"];
                 };
             };
             /** @description Validation Error */
@@ -158145,51 +160862,16 @@ export interface operations {
             };
         };
     };
-    get_patron_statistics_api_v1_staff_patrons_statistics_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["app__api__v1__staff__patron_operations__PatronStatisticsResponse"];
-                };
-            };
-        };
-    };
-    list_patrons_api_v1_staff_patrons_get: {
+    list_policies_api_v1_staff_circulation_policies_get: {
         parameters: {
             query?: {
-                /** @description Search by name, email, or card number */
-                search?: string | null;
-                /** @description Filter by active status */
-                is_active?: boolean | null;
-                /** @description Filter patrons who joined on or after this date */
-                member_since_from?: string | null;
-                /** @description Filter patrons who joined on or before this date */
-                member_since_to?: string | null;
-                /** @description Minimum fines balance */
-                fines_min?: number | null;
-                /** @description Maximum fines balance */
-                fines_max?: number | null;
-                /** @description Minimum total checkout count */
-                checkout_count_min?: number | null;
-                /** @description Filter by overdue items status */
-                has_overdue?: components["schemas"]["OverdueFilter"] | null;
-                /** @description Field to sort by */
-                sort_by?: components["schemas"]["PatronSortField"];
-                /** @description Sort direction */
-                sort_direction?: components["schemas"]["SortDirection"];
-                limit?: number;
-                offset?: number;
+                role?: components["schemas"]["UserRole"] | null;
+                item_type?: components["schemas"]["ItemType"] | null;
+                binding?: components["schemas"]["BookBinding"] | null;
+                collection_id?: number | null;
+                /** @description If omitted, returns active+inactive rows. */
+                active?: boolean | null;
+                library_system_id?: number | null;
             };
             header?: never;
             path?: never;
@@ -158203,7 +160885,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PatronListResponse"];
+                    "application/json": components["schemas"]["CirculationPolicyResponse"][];
                 };
             };
             /** @description Validation Error */
@@ -158217,59 +160899,26 @@ export interface operations {
             };
         };
     };
-    get_patron_detail_api_v1_staff_patrons__patron_id__get: {
+    create_policy_api_v1_staff_circulation_policies_post: {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                patron_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PatronDetailResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_patron_api_v1_staff_patrons__patron_id__put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                patron_id: number;
-            };
+            path?: never;
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["UserUpdate"];
+                "application/json": components["schemas"]["CirculationPolicyCreate"];
             };
         };
         responses: {
             /** @description Successful Response */
-            200: {
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UserResponse"];
+                    "application/json": components["schemas"]["CirculationPolicyResponse"];
                 };
             };
             /** @description Validation Error */
@@ -158283,83 +160932,16 @@ export interface operations {
             };
         };
     };
-    block_unblock_patron_api_v1_staff_patrons__patron_id__block_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                patron_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PatronBlock"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_patron_status_api_v1_staff_patrons__patron_id__status_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                patron_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PatronStatusUpdate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_staff_api_v1_staff_get: {
+    preview_resolution_api_v1_staff_circulation_policies_preview_get: {
         parameters: {
             query?: {
-                /** @description Search by name or email */
-                search?: string | null;
-                limit?: number;
-                offset?: number;
+                user_id?: number | null;
+                item_id?: number | null;
+                role?: components["schemas"]["UserRole"] | null;
+                item_type?: components["schemas"]["ItemType"] | null;
+                binding?: components["schemas"]["BookBinding"] | null;
+                library_system_id?: number | null;
+                collection_id?: number | null;
             };
             header?: never;
             path?: never;
@@ -158373,7 +160955,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["StaffListResponse"];
+                    "application/json": components["schemas"]["ResolvedPolicyResponse"];
                 };
             };
             /** @description Validation Error */
@@ -158387,12 +160969,12 @@ export interface operations {
             };
         };
     };
-    get_staff_member_api_v1_staff__staff_id__get: {
+    get_policy_api_v1_staff_circulation_policies__policy_id__get: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                staff_id: number;
+                policy_id: number;
             };
             cookie?: never;
         };
@@ -158404,7 +160986,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UserResponse"];
+                    "application/json": components["schemas"]["CirculationPolicyResponse"];
                 };
             };
             /** @description Validation Error */
@@ -158418,189 +161000,18 @@ export interface operations {
             };
         };
     };
-    bulk_block_patrons_api_v1_staff_patrons_bulk_block_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["BulkBlockRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BulkBlockResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    bulk_waive_fines_api_v1_staff_patrons_bulk_waive_fines_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["BulkWaiveFinesRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BulkWaiveFinesResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    bulk_send_notification_api_v1_staff_patrons_bulk_notify_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["BulkNotificationRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BulkNotificationResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    export_patrons_api_v1_staff_patrons_export_get: {
-        parameters: {
-            query?: {
-                /** @description Comma-separated patron IDs to export (exports all if not provided) */
-                patron_ids?: string | null;
-                /** @description Filter by status: active, blocked, or all */
-                status_filter?: string | null;
-                /** @description Export format: json, csv */
-                format?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PatronExportResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_patron_activity_api_v1_staff_patrons__patron_id__activity_get: {
-        parameters: {
-            query?: {
-                /** @description Filter by activity type */
-                activity_type?: string | null;
-                page?: number;
-                per_page?: number;
-            };
-            header?: never;
-            path: {
-                patron_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PatronActivityListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    upload_patron_photo_api_v1_staff_patrons__patron_id__photo_post: {
+    update_policy_api_v1_staff_circulation_policies__policy_id__put: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                patron_id: number;
+                policy_id: number;
             };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PatronPhotoUpload"];
+                "application/json": components["schemas"]["CirculationPolicyUpdate"];
             };
         };
         responses: {
@@ -158610,7 +161021,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PatronPhotoResponse"];
+                    "application/json": components["schemas"]["CirculationPolicyResponse"];
                 };
             };
             /** @description Validation Error */
@@ -158624,12 +161035,12 @@ export interface operations {
             };
         };
     };
-    delete_patron_photo_api_v1_staff_patrons__patron_id__photo_delete: {
+    delete_policy_api_v1_staff_circulation_policies__policy_id__delete: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                patron_id: number;
+                policy_id: number;
             };
             cookie?: never;
         };
@@ -158653,48 +161064,11 @@ export interface operations {
             };
         };
     };
-    quick_checkout_for_patron_api_v1_staff_patrons__patron_id__quick_checkout_post: {
+    list_active_mood_categories_api_v1_mood_categories_get: {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                patron_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["QuickCheckoutRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["QuickCheckoutResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    renew_all_eligible_for_patron_api_v1_staff_patrons__patron_id__renew_all_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                patron_id: number;
-            };
+            path?: never;
             cookie?: never;
         };
         requestBody?: never;
@@ -158705,184 +161079,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RenewAllResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["MoodCategoryResponse"][];
                 };
             };
         };
     };
-    return_all_for_patron_api_v1_staff_patrons__patron_id__return_all_post: {
+    admin_list_mood_categories_api_v1_admin_mood_categories_get: {
         parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                patron_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ReturnAllResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    place_hold_for_patron_api_v1_staff_patrons__patron_id__place_hold_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                patron_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PlaceHoldForPatronRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PlaceHoldForPatronResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_patron_checkouts_api_v1_staff_patrons__patron_id__checkouts_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                patron_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CheckoutResponse"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_patron_holds_api_v1_staff_patrons__patron_id__holds_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                patron_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HoldResponse"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_patron_family_api_v1_staff_patrons__patron_id__family_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                patron_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PatronFamilyResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    staff_checkin_by_barcode_api_v1_staff_checkin_barcode_post: {
-        parameters: {
-            query: {
-                /** @description Item barcode to check in */
-                barcode: string;
+            query?: {
+                include_inactive?: boolean;
             };
             header?: never;
             path?: never;
@@ -158896,7 +161101,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["MoodCategoryResponse"][];
                 };
             };
             /** @description Validation Error */
@@ -158910,21 +161115,51 @@ export interface operations {
             };
         };
     };
-    staff_checkin_condition_report_api_v1_staff_checkin_condition_report_post: {
+    create_mood_category_api_v1_admin_mood_categories_post: {
         parameters: {
-            query: {
-                /** @description Checkout ID from the checkin */
-                checkout_id: number;
-                /** @description One of: damaged, lost_by_patron, claims_returned, returned_damaged */
-                condition_type: string;
-                /** @description Staff notes about the condition */
-                notes?: string;
-            };
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoodCategoryCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MoodCategoryResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reorder_mood_categories_api_v1_admin_mood_categories_reorder_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoodCategoryReorder"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -158932,7 +161167,71 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["MoodCategoryResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_mood_category_api_v1_admin_mood_categories__category_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                category_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_mood_category_api_v1_admin_mood_categories__category_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                category_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoodCategoryUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MoodCategoryResponse"];
                 };
             };
             /** @description Validation Error */
@@ -159092,6 +161391,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_feature_registry_api_v1_organization_features_registry_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    }[];
                 };
             };
         };
@@ -160278,7 +162599,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__release_tracker__AuthorResponse"];
+                    "application/json": components["schemas"]["AuthorResponse"];
                 };
             };
             /** @description Validation Error */
@@ -161803,6 +164124,8 @@ export interface operations {
                 page?: number;
                 per_page?: number;
                 limit?: number | null;
+                /** @description Content warning categories to exclude. Books whose content_warnings intersect with this list are dropped before pagination so totals and page counts stay accurate. */
+                exclude_warnings?: string[] | null;
             };
             header?: never;
             path?: never;
@@ -162266,7 +164589,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__api__v1__indie_lending__ReturnRequest"];
+                "application/json": components["schemas"]["ReturnRequest"];
             };
         };
         responses: {
@@ -162307,7 +164630,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__api__v1__indie_lending__WaitlistResponse"];
+                    "application/json": components["schemas"]["WaitlistResponse"];
                 };
             };
             /** @description Validation Error */
@@ -162724,7 +165047,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__api__v1__indie_reading_progress__ProgressResponse"];
+                    "application/json": components["schemas"]["ProgressResponse"];
                 };
             };
             /** @description Validation Error */
@@ -162759,7 +165082,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__api__v1__indie_reading_progress__ProgressResponse"];
+                    "application/json": components["schemas"]["ProgressResponse"];
                 };
             };
             /** @description Validation Error */
@@ -162792,7 +165115,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__api__v1__indie_recommendations__RecommendationsResponse"];
+                    "application/json": components["schemas"]["RecommendationsResponse"];
                 };
             };
             /** @description Validation Error */
@@ -163200,7 +165523,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__blog__TagResponse"][];
+                    "application/json": components["schemas"]["TagResponse"][];
                 };
             };
         };
@@ -164295,6 +166618,313 @@ export interface operations {
             };
         };
     };
+    get_home_page_api_v1_home_page_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HomePageRead"];
+                };
+            };
+        };
+    };
+    list_hero_picks_api_v1_home_admin_hero_picks_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HeroPickRead"][];
+                };
+            };
+        };
+    };
+    create_hero_pick_api_v1_home_admin_hero_picks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HeroPickCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HeroPickRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_hero_pick_api_v1_home_admin_hero_picks__hero_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                hero_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_hero_pick_api_v1_home_admin_hero_picks__hero_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                hero_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HeroPickUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HeroPickRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_shelves_api_v1_home_admin_shelves_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShelfAdminRead"][];
+                };
+            };
+        };
+    };
+    create_shelf_api_v1_home_admin_shelves_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["app__schemas__home__ShelfCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShelfAdminRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_shelf_api_v1_home_admin_shelves__shelf_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shelf_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_shelf_api_v1_home_admin_shelves__shelf_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shelf_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShelfUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShelfAdminRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_config_api_v1_home_admin_config_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HomePageConfigRead"];
+                };
+            };
+        };
+    };
+    update_config_api_v1_home_admin_config_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HomePageConfigUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HomePageConfigRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     validate_patron_api_v1_patron_validate_post: {
         parameters: {
             query?: never;
@@ -164669,6 +167299,8 @@ export interface operations {
                 series_id?: string | null;
                 /** @description Search in title and description */
                 search?: string | null;
+                /** @description If true, events with a recurrence_rule are expanded into virtual instances within a 183-day horizon (matches the iCal feed). Pagination still applies to the BASE event list before expansion, so one recurring parent may yield many response rows. */
+                expand_recurrence?: boolean;
                 page?: number;
                 page_size?: number;
             };
@@ -164747,6 +167379,289 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MyEventRegistrationResponse"][];
+                };
+            };
+        };
+    };
+    get_moderation_queue_api_v1_events_moderation_queue_get: {
+        parameters: {
+            query?: {
+                /** @description Filter by status: PENDING, APPROVED, REJECTED */
+                status_filter?: string;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedResponse_ReviewModerationQueue_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    moderate_review_api_v1_events_reviews__review_id__moderate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                review_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewModerationAction"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventReviewDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    hide_review_api_v1_events_reviews__review_id__hide_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                review_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventReviewDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_review_by_staff_api_v1_events_reviews__review_id__edit_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                review_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventReviewEditRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventReviewDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_review_by_staff_api_v1_events_reviews__review_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                review_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_moderation_stats_api_v1_events_reviews_stats_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    mark_registration_no_show_api_v1_events__event_id__registrations__registration_id__mark_no_show_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: number;
+                registration_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_in_registered_patron_api_v1_events__event_id__registrations__registration_id__check_in_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: number;
+                registration_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    bulk_create_recurring_events_api_v1_events_bulk_from_recurrence_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventBulkCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -164956,10 +167871,7 @@ export interface operations {
     };
     cancel_registration_api_v1_events__event_id__register__registration_id__delete: {
         parameters: {
-            query: {
-                /** @description Email for verification */
-                patron_email: string;
-            };
+            query?: never;
             header?: never;
             path: {
                 event_id: number;
@@ -165149,161 +168061,6 @@ export interface operations {
             };
         };
     };
-    get_moderation_queue_api_v1_events_moderation_queue_get: {
-        parameters: {
-            query?: {
-                /** @description Filter by status: PENDING, APPROVED, REJECTED */
-                status_filter?: string;
-                page?: number;
-                page_size?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedResponse_ReviewModerationQueue_"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    moderate_review_api_v1_events_reviews__review_id__moderate_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                review_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ReviewModerationAction"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EventReviewDetailResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    edit_review_by_staff_api_v1_events_reviews__review_id__edit_patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                review_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["EventReviewEditRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EventReviewDetailResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_review_by_staff_api_v1_events_reviews__review_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                review_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_moderation_stats_api_v1_events_reviews_stats_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-        };
-    };
     events_ical_feed_api_v1_events_feed_ics_get: {
         parameters: {
             query?: never;
@@ -165340,6 +168097,173 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+        };
+    };
+    list_program_partners_api_v1_program_partners_get: {
+        parameters: {
+            query?: {
+                /** @description Include soft-deleted (is_active=false) partners. */
+                include_inactive?: boolean;
+                /** @description Substring search on name. */
+                search?: string | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedResponse_EventProgramPartnerResponse_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_program_partner_api_v1_program_partners_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventProgramPartnerCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventProgramPartnerResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_program_partner_api_v1_program_partners__partner_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                partner_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventProgramPartnerResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_program_partner_api_v1_program_partners__partner_id__delete: {
+        parameters: {
+            query?: {
+                /** @description If true, hard-delete the row instead of marking is_active=false. */
+                force?: boolean;
+            };
+            header?: never;
+            path: {
+                partner_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_program_partner_api_v1_program_partners__partner_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                partner_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventProgramPartnerUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventProgramPartnerResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -165796,7 +168720,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__room__EquipmentResponse"][];
+                    "application/json": components["schemas"]["EquipmentResponse"][];
                 };
             };
             /** @description Validation Error */
@@ -165829,7 +168753,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__room__EquipmentResponse"];
+                    "application/json": components["schemas"]["EquipmentResponse"];
                 };
             };
             /** @description Validation Error */
@@ -165885,7 +168809,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__schemas__room__EquipmentUpdate"];
+                "application/json": components["schemas"]["EquipmentUpdate"];
             };
         };
         responses: {
@@ -165895,7 +168819,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__room__EquipmentResponse"];
+                    "application/json": components["schemas"]["EquipmentResponse"];
                 };
             };
             /** @description Validation Error */
@@ -166160,7 +169084,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__room__EquipmentResponse"][];
+                    "application/json": components["schemas"]["EquipmentResponse"][];
                 };
             };
         };
@@ -166301,7 +169225,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__schemas__room__ReservationCreate"];
+                "application/json": components["schemas"]["ReservationCreate"];
             };
         };
         responses: {
@@ -166398,7 +169322,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__schemas__room__WaitlistCreate"];
+                "application/json": components["schemas"]["WaitlistCreate"];
             };
         };
         responses: {
@@ -166593,7 +169517,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__schemas__room__ReservationCreate"];
+                "application/json": components["schemas"]["ReservationCreate"];
             };
         };
         responses: {
@@ -169825,7 +172749,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__schemas__board___all__CommitteeCreate"];
+                "application/json": components["schemas"]["CommitteeCreate"];
             };
         };
         responses: {
@@ -169923,7 +172847,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__schemas__board___all__CommitteeUpdate"];
+                "application/json": components["schemas"]["CommitteeUpdate"];
             };
         };
         responses: {
@@ -170826,7 +173750,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__board___all__BoardReportResponse"];
+                    "application/json": components["schemas"]["BoardReportResponse"];
                 };
             };
             /** @description Validation Error */
@@ -170857,7 +173781,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__board___all__BoardReportResponse"];
+                    "application/json": components["schemas"]["BoardReportResponse"];
                 };
             };
             /** @description Validation Error */
@@ -170889,7 +173813,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__board___all__BoardReportResponse"][];
+                    "application/json": components["schemas"]["BoardReportResponse"][];
                 };
             };
             /** @description Validation Error */
@@ -174456,7 +177380,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__api__v1__ai_tools__ChatResponse"];
+                    "application/json": components["schemas"]["ChatResponse"];
                 };
             };
             /** @description Validation Error */
@@ -175023,7 +177947,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__api__v1__support_agent__ChatRequest"];
+                "application/json": components["schemas"]["ChatRequest"];
             };
         };
         responses: {
@@ -175350,7 +178274,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__api__v1__reading__ExportRequest"];
+                "application/json": components["schemas"]["ExportRequest"];
             };
         };
         responses: {
@@ -175942,6 +178866,7 @@ export interface operations {
                 /** @description Sort by: minutes, books, pages, achievements */
                 sort_by?: string;
                 limit?: number;
+                offset?: number;
             };
             header?: never;
             path: {
@@ -175957,7 +178882,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__api__v1__reading_programs__LeaderboardResponse"];
+                    "application/json": components["schemas"]["LeaderboardResponse"];
                 };
             };
             /** @description Validation Error */
@@ -176220,6 +179145,274 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ReadingLogEntryResponse"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_family_group_api_v1_reading_programs_family_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FamilyGroupResponse"];
+                };
+            };
+        };
+    };
+    create_family_group_api_v1_reading_programs_family_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FamilyGroupCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FamilyGroupResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_family_member_api_v1_reading_programs_family__family_id__members_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                family_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FamilyMemberCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FamilyMemberResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_family_member_api_v1_reading_programs_family__family_id__members__member_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                family_id: number;
+                member_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    family_register_for_program_api_v1_reading_programs_family__program_id__register_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                program_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FamilyRegistrationRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FamilyRegistrationResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_family_progress_api_v1_reading_programs_family_progress_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FamilyProgressResponse"];
+                };
+            };
+        };
+    };
+    list_event_credits_api_v1_reading_programs_events__event_id__credits_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventReadingProgramCreditResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_event_credit_api_v1_reading_programs_events__event_id__credits_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventReadingProgramCreditCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventReadingProgramCreditResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_event_credit_api_v1_reading_programs_events_credits__credit_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                credit_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -176866,7 +180059,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__reviews__ReviewResponse"];
+                    "application/json": components["schemas"]["ReviewResponse"];
                 };
             };
             /** @description Validation Error */
@@ -176958,7 +180151,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__reviews__ReviewResponse"][];
+                    "application/json": components["schemas"]["ReviewResponse"][];
                 };
             };
             /** @description Validation Error */
@@ -176990,7 +180183,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__reviews__ReviewResponse"][];
+                    "application/json": components["schemas"]["ReviewResponse"][];
                 };
             };
             /** @description Validation Error */
@@ -177021,7 +180214,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__reviews__ReviewResponse"];
+                    "application/json": components["schemas"]["ReviewResponse"];
                 };
             };
             /** @description Validation Error */
@@ -177052,7 +180245,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__reviews__ReviewResponse"];
+                    "application/json": components["schemas"]["ReviewResponse"];
                 };
             };
             /** @description Validation Error */
@@ -178223,7 +181416,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__panic_alert__PanicAlertResponse"];
+                    "application/json": components["schemas"]["PanicAlertResponse"];
                 };
             };
             /** @description Validation Error */
@@ -178254,7 +181447,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__panic_alert__PanicAlertResponse"];
+                    "application/json": components["schemas"]["PanicAlertResponse"];
                 };
             };
             /** @description Validation Error */
@@ -178317,7 +181510,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__panic_alert__PanicAlertResponse"];
+                    "application/json": components["schemas"]["PanicAlertResponse"];
                 };
             };
             /** @description Validation Error */
@@ -178352,7 +181545,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__panic_alert__PanicAlertResponse"];
+                    "application/json": components["schemas"]["PanicAlertResponse"];
                 };
             };
             /** @description Validation Error */
@@ -179374,7 +182567,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ShelfUpdate"];
+                "application/json": components["schemas"]["app__api__v1__curated_shelves__ShelfUpdate"];
             };
         };
         responses: {
@@ -184392,7 +187585,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__api__v1__users__PasswordResetResponse"];
+                    "application/json": components["schemas"]["PasswordResetResponse"];
                 };
             };
             /** @description Validation Error */
@@ -186128,7 +189321,109 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["FineResponse"];
+                    "application/json": components["schemas"]["FineWaiverResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_pending_waivers_api_v1_staff_fine_waivers_pending_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FineWaiverListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_waiver_api_v1_staff_fine_waivers__waiver_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                waiver_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["FineWaiverDecision"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FineWaiverResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_waiver_api_v1_staff_fine_waivers__waiver_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                waiver_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["FineWaiverDecision"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FineWaiverResponse"];
                 };
             };
             /** @description Validation Error */
@@ -187216,7 +190511,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__event_review__ContentFlagResponse"];
+                    "application/json": components["schemas"]["ContentFlagResponse"];
                 };
             };
             /** @description Validation Error */
@@ -187251,7 +190546,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__event_review__ContentFlagResponse"];
+                    "application/json": components["schemas"]["ContentFlagResponse"];
                 };
             };
             /** @description Validation Error */
@@ -187286,7 +190581,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__event_review__ContentFlagResponse"];
+                    "application/json": components["schemas"]["ContentFlagResponse"];
                 };
             };
             /** @description Validation Error */
@@ -187397,11 +190692,13 @@ export interface operations {
             };
         };
     };
-    list_book_clubs_api_v1_book_clubs__get: {
+    list_book_clubs_api_v1_book_clubs_get: {
         parameters: {
             query?: {
-                skip?: number;
-                limit?: number;
+                genre?: string | null;
+                search?: string | null;
+                page?: number;
+                per_page?: number;
             };
             header?: never;
             path?: never;
@@ -187415,7 +190712,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__book_club__BookClubListResponse"];
+                    "application/json": components["schemas"]["app__schemas__book_club_patron__BookClubListResponse"];
                 };
             };
             /** @description Validation Error */
@@ -187429,35 +190726,22 @@ export interface operations {
             };
         };
     };
-    create_book_club_api_v1_book_clubs__post: {
+    list_book_club_genres_api_v1_book_clubs_genres_get: {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["BookClubCreate"];
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BookClubResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": string[];
                 };
             };
         };
@@ -187479,7 +190763,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BookClubDetail"] | null;
+                    "application/json": components["schemas"]["BookClubResponse"];
                 };
             };
             /** @description Validation Error */
@@ -187510,6 +190794,269 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookClubResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    join_book_club_api_v1_book_clubs__club_id__join_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                club_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    leave_book_club_api_v1_book_clubs__club_id__leave_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                club_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_discussions_api_v1_book_clubs__club_id__meetings__meeting_id__discussions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                club_id: number;
+                meeting_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiscussionThread"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_discussion_api_v1_book_clubs__club_id__meetings__meeting_id__discussions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                club_id: number;
+                meeting_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateDiscussionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiscussionThread"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_replies_api_v1_book_clubs__club_id__discussions__discussion_id__replies_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                club_id: number;
+                discussion_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiscussionReply"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_reply_api_v1_book_clubs__club_id__discussions__discussion_id__replies_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                club_id: number;
+                discussion_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateReplyRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiscussionReply"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_book_clubs_api_v1_book_clubs__get: {
+        parameters: {
+            query?: {
+                skip?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookClubListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_book_club_api_v1_book_clubs__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookClubCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -187950,238 +191497,6 @@ export interface operations {
             };
         };
     };
-    list_book_clubs_api_v1_book_clubs_get: {
-        parameters: {
-            query?: {
-                genre?: string | null;
-                search?: string | null;
-                page?: number;
-                per_page?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["app__schemas__book_club_patron__BookClubListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    join_book_club_api_v1_book_clubs__club_id__join_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                club_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    leave_book_club_api_v1_book_clubs__club_id__leave_delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                club_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_discussions_api_v1_book_clubs__club_id__meetings__meeting_id__discussions_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                club_id: number;
-                meeting_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DiscussionThread"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_discussion_api_v1_book_clubs__club_id__meetings__meeting_id__discussions_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                club_id: number;
-                meeting_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateDiscussionRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DiscussionThread"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_replies_api_v1_book_clubs__club_id__discussions__discussion_id__replies_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                club_id: number;
-                discussion_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DiscussionReply"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_reply_api_v1_book_clubs__club_id__discussions__discussion_id__replies_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                club_id: number;
-                discussion_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateReplyRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DiscussionReply"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     accept_internet_policy_api_v1_cipa_policy_accept_post: {
         parameters: {
             query?: never;
@@ -188489,6 +191804,8 @@ export interface operations {
     get_active_sessions_api_v1_cipa_sessions_active_get: {
         parameters: {
             query?: {
+                branch_id?: number | null;
+                /** @deprecated */
                 branch_location?: string | null;
             };
             header?: never;
@@ -188781,6 +192098,135 @@ export interface operations {
             header?: never;
             path: {
                 vendor_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_sushi_credentials_api_v1_databases_sushi_credentials_get: {
+        parameters: {
+            query?: {
+                vendor_id?: number | null;
+                include_inactive?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SUSHICredentialResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_sushi_credential_api_v1_databases_sushi_credentials_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SUSHICredentialCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SUSHICredentialResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_sushi_credential_api_v1_databases_sushi_credentials__cred_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cred_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SUSHICredentialUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SUSHICredentialResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_sushi_credential_api_v1_databases_sushi_credentials__cred_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cred_id: number;
             };
             cookie?: never;
         };
@@ -189125,7 +192571,7 @@ export interface operations {
             };
         };
     };
-    add_usage_stats_api_v1_databases_subscriptions__subscription_id__usage_post: {
+    upsert_usage_stats_api_v1_databases_subscriptions__subscription_id__usage_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -189136,17 +192582,115 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["DatabaseUsageStatsCreate"];
+                "application/json": components["schemas"]["DatabaseUsageStatsBase"];
             };
         };
         responses: {
             /** @description Successful Response */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["DatabaseUsageStatsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_usage_stats_api_v1_databases_subscriptions__subscription_id__usage__stats_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subscription_id: number;
+                stats_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DatabaseUsageStatsUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DatabaseUsageStatsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_usage_stats_api_v1_databases_subscriptions__subscription_id__usage__stats_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subscription_id: number;
+                stats_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_usage_report_preview_api_v1_databases_reports_usage_get: {
+        parameters: {
+            query: {
+                year: number;
+                format?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsageReportPreview"];
                 };
             };
             /** @description Validation Error */
@@ -190862,6 +194406,41 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["DeliveryRouteUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryRouteResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reorder_route_stops_api_v1_home_delivery_staff_routes__route_id__order_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                route_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeliveryRouteReorderRequest"];
             };
         };
         responses: {
@@ -193916,7 +197495,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__emergency_operations__ProjectResponse"];
+                    "application/json": components["schemas"]["ProjectResponse"];
                 };
             };
             /** @description Validation Error */
@@ -194296,7 +197875,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__schemas__equipment__EquipmentCreate"];
+                "application/json": components["schemas"]["EquipmentCreate"];
             };
         };
         responses: {
@@ -195171,7 +198750,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__schemas__equipment__MaintenanceCreate"];
+                "application/json": components["schemas"]["MaintenanceCreate"];
             };
         };
         responses: {
@@ -196293,7 +199872,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__tech_booking__AvailabilityResponse"];
+                    "application/json": components["schemas"]["AvailabilityResponse"];
                 };
             };
             /** @description Validation Error */
@@ -197515,6 +201094,37 @@ export interface operations {
                 "application/json": components["schemas"]["CommunityArchiveSubmissionUpdate"];
             };
         };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunityArchiveSubmissionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    hide_archive_submission_api_v1_genealogy_archives__submission_id__hide_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                submission_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {
@@ -199157,896 +202767,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_available_milestones_api_v1_learning_platform_milestones_get: {
-        parameters: {
-            query?: {
-                include_hidden?: boolean;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["app__api__v1__learning_platform__MilestoneResponse"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_milestone_detail_api_v1_learning_platform_milestones__milestone_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                milestone_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MilestoneDetailResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_learning_objectives_api_v1_learning_platform_objectives_get: {
-        parameters: {
-            query?: {
-                status?: string | null;
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectiveResponse"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_learning_objective_api_v1_learning_platform_objectives_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ObjectiveCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectiveResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_learning_objective_api_v1_learning_platform_objectives__objective_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                objective_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ObjectiveUpdate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectiveResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_learning_streak_api_v1_learning_platform_streak_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StreakResponse"];
-                };
-            };
-        };
-    };
-    use_streak_freeze_api_v1_learning_platform_streak_freeze_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-        };
-    };
-    start_study_session_api_v1_learning_platform_sessions_start_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SessionCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SessionStartResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    end_study_session_api_v1_learning_platform_sessions__session_id__end_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                session_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SessionEnd"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SessionEndResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_study_sessions_api_v1_learning_platform_sessions_history_get: {
-        parameters: {
-            query?: {
-                days?: number;
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StudySessionResponse"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    submit_checkpoint_api_v1_learning_platform_checkpoints__checkpoint_id__submit_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                checkpoint_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CheckpointSubmit"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_available_assessments_api_v1_learning_platform_assessments_get: {
-        parameters: {
-            query?: {
-                course_id?: number | null;
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AssessmentResponse"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_assessment_api_v1_learning_platform_assessments_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AssessmentCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    start_assessment_attempt_api_v1_learning_platform_assessments__assessment_id__start_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                assessment_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    submit_assessment_attempt_api_v1_learning_platform_assessments_attempts__attempt_id__submit_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                attempt_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AssessmentAttemptSubmit"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_available_badges_api_v1_learning_platform_badges_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BadgeResponse"][];
-                };
-            };
-        };
-    };
-    get_earned_badges_api_v1_learning_platform_badges_earned_get: {
-        parameters: {
-            query?: {
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BadgeResponse"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    toggle_badge_showcase_api_v1_learning_platform_badges__badge_id__showcase_post: {
-        parameters: {
-            query?: {
-                showcase?: boolean;
-            };
-            header?: never;
-            path: {
-                badge_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_course_recommendations_api_v1_learning_platform_recommendations_courses_get: {
-        parameters: {
-            query?: {
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RecommendationResponse"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_path_recommendations_api_v1_learning_platform_recommendations_paths_get: {
-        parameters: {
-            query?: {
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    dismiss_recommendation_api_v1_learning_platform_recommendations__recommendation_id__dismiss_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                recommendation_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_user_interests_api_v1_learning_platform_interests_get: {
-        parameters: {
-            query?: {
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    add_user_interest_api_v1_learning_platform_interests_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["InterestCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_platform_analytics_api_v1_learning_platform_analytics_summary_get: {
-        parameters: {
-            query?: {
-                start_date?: string | null;
-                end_date?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_course_analytics_api_v1_learning_platform_analytics_courses__course_id__get: {
-        parameters: {
-            query?: {
-                days?: number;
-            };
-            header?: never;
-            path: {
-                course_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_my_learning_reports_api_v1_learning_platform_reports_my_learning_get: {
-        parameters: {
-            query?: {
-                report_type?: string;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserReportResponse"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_latest_report_api_v1_learning_platform_reports_latest_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserReportResponse"];
-                };
-            };
-        };
-    };
-    track_engagement_event_api_v1_learning_platform_events_track_post: {
-        parameters: {
-            query: {
-                event_type: string;
-                course_id?: number | null;
-                lesson_id?: number | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                } | null;
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_learning_dashboard_api_v1_learning_platform_dashboard_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
                 };
             };
         };
@@ -202446,7 +205166,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__api__v1__patron_segmentation__GroupMemberResponse"];
+                    "application/json": components["schemas"]["GroupMemberResponse"];
                 };
             };
             /** @description Validation Error */
@@ -202481,7 +205201,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__api__v1__patron_segmentation__GroupMemberResponse"];
+                    "application/json": components["schemas"]["GroupMemberResponse"];
                 };
             };
             /** @description Validation Error */
@@ -203717,7 +206437,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__api__v1__reading_certificates__CertificateResponse"];
+                    "application/json": components["schemas"]["CertificateResponse"];
                 };
             };
             /** @description Validation Error */
@@ -203846,7 +206566,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__api__v1__reading_certificates__CertificateResponse"];
+                    "application/json": components["schemas"]["CertificateResponse"];
                 };
             };
             /** @description Validation Error */
@@ -203914,7 +206634,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__api__v1__reading_certificates__CertificateResponse"];
+                    "application/json": components["schemas"]["CertificateResponse"];
                 };
             };
             /** @description Validation Error */
@@ -205140,7 +207860,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__makerspace__ReservationResponse"];
+                    "application/json": components["schemas"]["ReservationResponse"];
                 };
             };
             /** @description Validation Error */
@@ -205175,7 +207895,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__makerspace__ReservationResponse"];
+                    "application/json": components["schemas"]["ReservationResponse"];
                 };
             };
             /** @description Validation Error */
@@ -205210,7 +207930,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__makerspace__ReservationResponse"];
+                    "application/json": components["schemas"]["ReservationResponse"];
                 };
             };
             /** @description Validation Error */
@@ -205910,7 +208630,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__makerspace__MaintenanceResponse"];
+                    "application/json": components["schemas"]["MaintenanceResponse"];
                 };
             };
             /** @description Validation Error */
@@ -205992,7 +208712,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__makerspace__MaintenanceResponse"];
+                    "application/json": components["schemas"]["MaintenanceResponse"];
                 };
             };
             /** @description Validation Error */
@@ -206017,7 +208737,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__schemas__makerspace__MaintenanceComplete"];
+                "application/json": components["schemas"]["MaintenanceComplete"];
             };
         };
         responses: {
@@ -206027,7 +208747,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__makerspace__MaintenanceResponse"];
+                    "application/json": components["schemas"]["MaintenanceResponse"];
                 };
             };
             /** @description Validation Error */
@@ -208098,6 +210818,186 @@ export interface operations {
         };
     };
     get_my_volunteer_profile_api_v1_volunteers_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    get_my_milestones_api_v1_volunteers_me_milestones_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    get_my_hours_api_v1_volunteers_me_hours_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    get_my_hours_summary_api_v1_volunteers_me_hours_summary_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    get_my_shifts_api_v1_volunteers_me_shifts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    get_my_training_api_v1_volunteers_me_training_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    get_my_skills_api_v1_volunteers_me_skills_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    get_my_skill_matches_api_v1_volunteers_me_skill_matches_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    get_my_appreciation_api_v1_volunteers_me_appreciation_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    get_my_communications_api_v1_volunteers_me_communications_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -210665,6 +213565,40 @@ export interface operations {
             };
         };
     };
+    export_now_api_v1_marc_batch_export_now_get: {
+        parameters: {
+            query?: {
+                format?: string;
+                item_type?: string | null;
+                incremental_since?: string | null;
+                catalog_item_id?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     download_export_api_v1_marc_batch_export__job_id__download_get: {
         parameters: {
             query?: never;
@@ -211278,7 +214212,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__dashboard__PopularItemsResponse"];
+                    "application/json": components["schemas"]["PopularItemsResponse"];
                 };
             };
             /** @description Validation Error */
@@ -211751,6 +214685,207 @@ export interface operations {
             };
         };
     };
+    get_shift_handoff_api_v1_staff_shift_handoff_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftHandoffResponse"] | null;
+                };
+            };
+        };
+    };
+    create_shift_handoff_api_v1_staff_shift_handoff_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShiftHandoffCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftHandoffResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_active_api_v1_staff_pay_rates_active_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurrentRateEntry"][];
+                };
+            };
+        };
+    };
+    get_history_api_v1_staff_pay_rates__staff_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                staff_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayRateResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_rate_api_v1_staff_pay_rates_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayRateCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayRateResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revert_rate_api_v1_staff_pay_rates__rate_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rate_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    amend_rate_api_v1_staff_pay_rates__rate_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rate_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayRateUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayRateResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_shelver_dashboard_api_v1_staff_shelver_dashboard_get: {
         parameters: {
             query?: never;
@@ -211827,6 +214962,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["KidsDashboardResponse"];
+                };
+            };
+        };
+    };
+    record_program_walkin_api_v1_staff_kids_programs__program_id__walkin_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                program_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WalkinResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -211977,6 +215143,167 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TimeEntryResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admin_create_entry_api_v1_staff_timesheet_entries_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimeEntryCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimeEntryResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_my_open_shifts_api_v1_staff_timesheet_open_shifts_me_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpenShiftEntry"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admin_list_entries_api_v1_staff_timesheet_staff__staff_id__entries_get: {
+        parameters: {
+            query?: {
+                date?: string | null;
+            };
+            header?: never;
+            path: {
+                staff_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimeEntryResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admin_delete_entry_api_v1_staff_timesheet_entries__entry_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admin_update_entry_api_v1_staff_timesheet_entries__entry_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimeEntryUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimeEntryResponse"];
                 };
             };
             /** @description Validation Error */
@@ -213719,6 +217046,8 @@ export interface operations {
                 status?: components["schemas"]["CardApplicationStatus"] | null;
                 /** @description Search by name or email */
                 search?: string | null;
+                /** @description Sort order. Defaults to oldest_first for pending/under_review (fair triage) and newest_first for approved/denied. */
+                sort?: ("oldest_first" | "newest_first") | null;
                 limit?: number;
                 offset?: number;
             };
@@ -215079,7 +218408,9 @@ export interface operations {
     list_sessions_api_v1_end_of_day_sessions_get: {
         parameters: {
             query?: {
+                /** @deprecated */
                 branch_location?: string | null;
+                branch_id?: number | null;
                 status?: string | null;
                 closing_date?: string | null;
                 limit?: number;
@@ -215406,7 +218737,9 @@ export interface operations {
     list_statistics_api_v1_end_of_day_statistics_get: {
         parameters: {
             query?: {
+                /** @deprecated */
                 branch_location?: string | null;
+                branch_id?: number | null;
                 start_date?: string | null;
                 end_date?: string | null;
                 limit?: number;
@@ -216025,6 +219358,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ESLEnrollmentResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_esl_class_enrollments_api_v1_immigrant_services_esl_classes__class_id__enrollments_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+                status?: string | null;
+            };
+            header?: never;
+            path: {
+                class_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ESLEnrollmentWithPatronListResponse"];
                 };
             };
             /** @description Validation Error */
@@ -217525,7 +220893,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__api__v1__patron_preferences__PatronPreferenceResponse"];
+                    "application/json": components["schemas"]["PatronPreferenceResponse"];
                 };
             };
         };
@@ -217549,7 +220917,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__api__v1__patron_preferences__PatronPreferenceResponse"];
+                    "application/json": components["schemas"]["PatronPreferenceResponse"];
                 };
             };
             /** @description Validation Error */
@@ -217580,7 +220948,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__api__v1__patron_preferences__PatronPreferenceResponse"];
+                    "application/json": components["schemas"]["PatronPreferenceResponse"];
                 };
             };
             /** @description Validation Error */
@@ -217737,6 +221105,188 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PatronPaymentHistoryResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_saved_searches_api_v1_patrons_me_saved_searches_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedSearchListResponse"];
+                };
+            };
+        };
+    };
+    create_saved_search_api_v1_patrons_me_saved_searches_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavedSearchCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedSearchResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_saved_search_api_v1_patrons_me_saved_searches__search_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                search_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedSearchResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_saved_search_api_v1_patrons_me_saved_searches__search_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                search_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_saved_search_api_v1_patrons_me_saved_searches__search_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                search_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavedSearchUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedSearchResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    run_saved_search_api_v1_patrons_me_saved_searches__search_id__run_post: {
+        parameters: {
+            query?: {
+                page?: number;
+                per_page?: number;
+            };
+            header?: never;
+            path: {
+                search_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedSearchRunResponse"];
                 };
             };
             /** @description Validation Error */
@@ -221765,6 +225315,361 @@ export interface operations {
             };
         };
     };
+    bulk_send_patron_message_api_v1_staff_patrons_messages_bulk_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkMessageRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkMessageResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_patrons_api_v1_staff_patrons_get: {
+        parameters: {
+            query?: {
+                /** @description Search by name, email, or card number */
+                search?: string | null;
+                /** @description Filter by active status */
+                is_active?: boolean | null;
+                /** @description Filter patrons who joined on or after this date */
+                member_since_from?: string | null;
+                /** @description Filter patrons who joined on or before this date */
+                member_since_to?: string | null;
+                /** @description Minimum fines balance */
+                fines_min?: number | null;
+                /** @description Maximum fines balance */
+                fines_max?: number | null;
+                /** @description Minimum total checkout count */
+                checkout_count_min?: number | null;
+                /** @description Filter by overdue items status */
+                has_overdue?: components["schemas"]["OverdueFilter"] | null;
+                /** @description Filter by library-card expiration status. Bands are nested: expiring_90d includes the expiring_30d window. `active` includes patrons with no expiry set (NULL). All comparisons in UTC. */
+                cardStatus?: components["schemas"]["CardStatusFilter"];
+                /** @description Field to sort by */
+                sort_by?: components["schemas"]["PatronSortField"];
+                /** @description Sort direction */
+                sort_direction?: components["schemas"]["SortDirection"];
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatronListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_create_patron_api_v1_staff_patrons_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffCreatePatronRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffCreatePatronResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_patron_statistics_api_v1_staff_patrons_statistics_get: {
+        parameters: {
+            query?: {
+                /** @description Anchor date for new_this_week/new_this_month counts. Both range_start and range_end must be provided together. When omitted, behavior is relative to now (this week / this month). */
+                range_start?: string | null;
+                /** @description End-of-range anchor (inclusive). See range_start. */
+                range_end?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatronStatisticsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    bulk_block_patrons_api_v1_staff_patrons_bulk_block_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkBlockRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkBlockResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    bulk_waive_fines_api_v1_staff_patrons_bulk_waive_fines_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkWaiveFinesRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkWaiveFinesResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    bulk_send_notification_api_v1_staff_patrons_bulk_notify_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkNotificationRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkNotificationResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_patrons_api_v1_staff_patrons_export_get: {
+        parameters: {
+            query?: {
+                /** @description Comma-separated patron IDs to export (exports all if not provided) */
+                patron_ids?: string | null;
+                /** @description Filter by status: active, blocked, or all */
+                status_filter?: string | null;
+                /** @description Export format: json, csv */
+                format?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatronExportResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_patron_detail_api_v1_staff_patrons__patron_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patron_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatronDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_patron_api_v1_staff_patrons__patron_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patron_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_patron_context_card_api_v1_staff_patrons__patron_id__context_card_get: {
         parameters: {
             query?: never;
@@ -221940,6 +225845,640 @@ export interface operations {
             path: {
                 patron_id: number;
             };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    block_unblock_patron_api_v1_staff_patrons__patron_id__block_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patron_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PatronBlock"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_patron_status_api_v1_staff_patrons__patron_id__status_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patron_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PatronStatusUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_patron_activity_api_v1_staff_patrons__patron_id__activity_get: {
+        parameters: {
+            query?: {
+                /** @description Filter by activity type */
+                activity_type?: string | null;
+                page?: number;
+                per_page?: number;
+            };
+            header?: never;
+            path: {
+                patron_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatronActivityListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_patron_photo_api_v1_staff_patrons__patron_id__photo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patron_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PatronPhotoUpload"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatronPhotoResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_patron_photo_api_v1_staff_patrons__patron_id__photo_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patron_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    quick_checkout_for_patron_api_v1_staff_patrons__patron_id__quick_checkout_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patron_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuickCheckoutRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuickCheckoutResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    renew_all_eligible_for_patron_api_v1_staff_patrons__patron_id__renew_all_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patron_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RenewAllResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    return_all_for_patron_api_v1_staff_patrons__patron_id__return_all_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patron_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReturnAllResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    place_hold_for_patron_api_v1_staff_patrons__patron_id__place_hold_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patron_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaceHoldForPatronRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceHoldForPatronResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_patron_checkouts_api_v1_staff_patrons__patron_id__checkouts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patron_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckoutResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_patron_holds_api_v1_staff_patrons__patron_id__holds_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patron_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HoldResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_patron_family_api_v1_staff_patrons__patron_id__family_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patron_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatronFamilyResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_patron_active_holds_api_v1_staff_patrons__patron_id__active_holds_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patron_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatronActiveHoldsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_teacher_card_api_v1_staff_patrons__patron_id__teacher_card_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patron_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeacherCardUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_print_queue_api_v1_staff_messages_print_queue_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrintQueueResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mark_message_printed_api_v1_staff_messages__message_id__mark_printed_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                message_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_pii_access_log_api_v1_staff_pii_access_log_get: {
+        parameters: {
+            query?: {
+                /** @description Filter to events that touched this patron */
+                patron_id?: number | null;
+                /** @description Filter to events by this staff user */
+                user_id?: number | null;
+                /** @description Filter by endpoint substring (case-insensitive) */
+                endpoint?: string | null;
+                /** @description Default: 90 days ago */
+                since?: string | null;
+                /** @description Default: now */
+                until?: string | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PIIAccessLogListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_checkin_by_barcode_api_v1_staff_checkin_barcode_post: {
+        parameters: {
+            query: {
+                /** @description Item barcode to check in */
+                barcode: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_checkin_condition_report_api_v1_staff_checkin_condition_report_post: {
+        parameters: {
+            query: {
+                /** @description Checkout ID from the checkin */
+                checkout_id: number;
+                /** @description One of: damaged, lost_by_patron, claims_returned, returned_damaged */
+                condition_type: string;
+                /** @description Staff notes about the condition */
+                notes?: string;
+            };
+            header?: never;
+            path?: never;
             cookie?: never;
         };
         requestBody?: never;
@@ -223103,6 +227642,8 @@ export interface operations {
             query?: {
                 /** @description Filter by branch */
                 branch_location?: string | null;
+                /** @description Filter by branch FK (preferred) */
+                branch_id?: number | null;
                 status?: components["schemas"]["BookDropStatus"] | null;
                 limit?: number;
                 offset?: number;
@@ -223264,7 +227805,9 @@ export interface operations {
     list_sessions_api_v1_book_drop_sessions_get: {
         parameters: {
             query?: {
+                /** @deprecated */
                 branch_location?: string | null;
+                branch_id?: number | null;
                 status?: components["schemas"]["CheckInSessionStatus"] | null;
                 limit?: number;
             };
@@ -223330,7 +227873,9 @@ export interface operations {
     list_active_sessions_api_v1_book_drop_sessions_active_get: {
         parameters: {
             query?: {
+                /** @deprecated */
                 branch_location?: string | null;
+                branch_id?: number | null;
             };
             header?: never;
             path?: never;
@@ -224897,7 +229442,7 @@ export interface operations {
     batch_withdraw_api_v1_weeding_candidates_batch_withdraw_post: {
         parameters: {
             query: {
-                disposal_method: components["schemas"]["app__models__weeding__DisposalMethod"];
+                disposal_method: components["schemas"]["DisposalMethod"];
             };
             header?: never;
             path?: never;
@@ -225365,7 +229910,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__cash_drawer__TransactionListResponse"];
+                    "application/json": components["schemas"]["TransactionListResponse"];
                 };
             };
             /** @description Validation Error */
@@ -225858,7 +230403,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__purchase_request__BulkActionResponse"];
+                    "application/json": components["schemas"]["BulkActionResponse"];
                 };
             };
             /** @description Validation Error */
@@ -225891,7 +230436,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__purchase_request__BulkActionResponse"];
+                    "application/json": components["schemas"]["BulkActionResponse"];
                 };
             };
             /** @description Validation Error */
@@ -226139,6 +230684,26 @@ export interface operations {
             };
         };
     };
+    get_lab_map_api_v1_computers_lab_map_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabMapResponse"];
+                };
+            };
+        };
+    };
     list_computers_api_v1_computers_get: {
         parameters: {
             query?: {
@@ -226252,7 +230817,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__schemas__computer_booking__ReservationCreateRequest"];
+                "application/json": components["schemas"]["ReservationCreateRequest"];
             };
         };
         responses: {
@@ -226295,7 +230860,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__computer_booking__ReservationListResponse"];
+                    "application/json": components["schemas"]["ReservationListResponse"];
                 };
             };
             /** @description Validation Error */
@@ -226392,7 +230957,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__computer__SessionResponse"];
+                    "application/json": components["schemas"]["SessionResponse"];
                 };
             };
             /** @description Validation Error */
@@ -226564,7 +231129,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__computer__SessionResponse"];
+                    "application/json": components["schemas"]["SessionResponse"];
                 };
             };
             /** @description Validation Error */
@@ -226597,7 +231162,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__computer__SessionResponse"];
+                    "application/json": components["schemas"]["SessionResponse"];
                 };
             };
             /** @description Validation Error */
@@ -227057,6 +231622,109 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_end_session_by_reservation_api_v1_computers_staff_reservations__reservation_id__end_session_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reservation_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffEndSessionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_reopen_session_api_v1_computers_staff_sessions__session_id__reopen_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_bulk_action_api_v1_computers_staff_bulk_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffBulkActionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffBulkActionResponse"];
                 };
             };
             /** @description Validation Error */
@@ -228138,7 +232806,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__event_marketing__FeedbackResponse"];
+                    "application/json": components["schemas"]["FeedbackResponse"];
                 };
             };
             /** @description Validation Error */
@@ -231342,6 +236010,38 @@ export interface operations {
             };
         };
     };
+    list_all_library_visit_requests_api_v1_school_partnerships_library_visits_requests_get: {
+        parameters: {
+            query?: {
+                /** @description Optional comma-separated list of statuses to include (default: pending,scheduled,rejected,cancelled) */
+                status?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_school_reading_lists_api_v1_school_partnerships_schools__school_id__reading_lists_get: {
         parameters: {
             query?: {
@@ -231998,7 +236698,7 @@ export interface operations {
             };
         };
     };
-    get_family_challenge_api_v1_school_partnerships_family_challenges__challenge_id__get: {
+    get_family_challenge_api_v1_school_partnerships_family_challenges_by_id__challenge_id__get: {
         parameters: {
             query?: never;
             header?: never;
@@ -232016,6 +236716,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FamilyReadingChallengeResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_family_challenge_registrations_for_school_api_v1_school_partnerships_family_challenges__school_id__registrations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                school_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_family_challenges_for_school_api_v1_school_partnerships_family_challenges__school_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                school_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
@@ -232281,6 +237047,103 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_training_completions_api_v1_school_partnerships_training_modules__school_id__completions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                school_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_training_certificates_api_v1_school_partnerships_training_modules__school_id__certificates_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                school_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    complete_training_module_api_v1_school_partnerships_training_modules__module_id__complete_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                module_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompleteTrainingModuleRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainingCompletionResponse"];
                 };
             };
             /** @description Validation Error */
@@ -232649,6 +237512,397 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_library_visit_request_api_v1_school_partnerships_library_visits_request_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LibraryVisitRequestCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryVisitRequestResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_library_visit_requests_api_v1_school_partnerships_library_visits_requests__school_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                school_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_library_visit_request_api_v1_school_partnerships_library_visits_requests__request_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_library_visit_request_api_v1_school_partnerships_library_visits_requests__request_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LibraryVisitApprove"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryVisitRequestResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_library_visit_request_api_v1_school_partnerships_library_visits_requests__request_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LibraryVisitReject"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryVisitRequestResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_scheduled_library_visits_api_v1_school_partnerships_library_visits__school_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                school_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_reading_list_request_api_v1_school_partnerships_schools__school_id__reading_lists__list_id__request_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                school_id: number;
+                list_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReadingListRequestCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReadingListRequestResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_reading_list_requests_api_v1_school_partnerships_schools__school_id__reading_list_requests_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                school_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_reading_list_request_api_v1_school_partnerships_reading_list_requests__request_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReadingListRequestResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    fulfill_reading_list_request_api_v1_school_partnerships_reading_list_requests__request_id__fulfill_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReadingListRequestResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_reading_list_request_api_v1_school_partnerships_reading_list_requests__request_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReadingListRequestReject"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReadingListRequestResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_reading_list_request_api_v1_school_partnerships_reading_list_requests__request_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
             };
             /** @description Validation Error */
             422: {
@@ -236152,7 +241406,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__schemas__homepage_content__ReorderRequest"];
+                "application/json": components["schemas"]["ReorderRequest"];
             };
         };
         responses: {
@@ -236601,7 +241855,7 @@ export interface operations {
             };
         };
     };
-    api_health_api_v1_health_get: {
+    health_check_api_v1_health_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -236616,7 +241870,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };
@@ -236922,7 +242178,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__import_schemas__ImportPreviewResponse"];
+                    "application/json": components["schemas"]["ImportPreviewResponse"];
                 };
             };
             /** @description Validation Error */
@@ -237970,570 +243226,6 @@ export interface operations {
             };
         };
     };
-    undo_recent_checkout_api_v1_undo_checkout__checkout_id__post: {
-        parameters: {
-            query?: {
-                reason?: string;
-            };
-            header?: never;
-            path: {
-                checkout_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    undo_return_api_v1_undo_return__checkout_id__post: {
-        parameters: {
-            query?: {
-                reason?: string;
-            };
-            header?: never;
-            path: {
-                checkout_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    undo_renewal_api_v1_undo_renewal__checkout_id__post: {
-        parameters: {
-            query?: {
-                reason?: string;
-            };
-            header?: never;
-            path: {
-                checkout_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    undo_fine_payment_api_v1_undo_fine__fine_id__payment_post: {
-        parameters: {
-            query?: {
-                reason?: string;
-            };
-            header?: never;
-            path: {
-                fine_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    undo_patron_suspension_api_v1_undo_patron__user_id__suspension_post: {
-        parameters: {
-            query?: {
-                reason?: string;
-            };
-            header?: never;
-            path: {
-                user_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    recover_deleted_entity_api_v1_undo_recover__entity_type___entity_id__post: {
-        parameters: {
-            query?: {
-                reason?: string;
-            };
-            header?: never;
-            path: {
-                entity_type: string;
-                entity_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_version_history_api_v1_undo_history__entity_type___entity_id__get: {
-        parameters: {
-            query?: {
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path: {
-                entity_type: string;
-                entity_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_deleted_entities_api_v1_undo_deleted_entities_get: {
-        parameters: {
-            query?: {
-                entity_type?: string | null;
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_user_change_history_api_v1_undo_audit_trail__user_id__get: {
-        parameters: {
-            query?: {
-                hours?: number;
-                limit?: number;
-            };
-            header?: never;
-            path: {
-                user_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_recent_activity_api_v1_undo_recent_activity_get: {
-        parameters: {
-            query?: {
-                hours?: number;
-                entity_type?: string | null;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    undo_any_recent_action_api_v1_undo_action__audit_log_id__post: {
-        parameters: {
-            query?: {
-                reason?: string;
-                confirmed?: boolean;
-            };
-            header?: never;
-            path: {
-                audit_log_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    restore_patron_version_api_v1_undo_patron__user_id__restore__version_number__post: {
-        parameters: {
-            query?: {
-                reason?: string;
-            };
-            header?: never;
-            path: {
-                user_id: number;
-                version_number: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    revert_system_setting_api_v1_undo_settings_revert_post: {
-        parameters: {
-            query: {
-                setting_key: string;
-                reason?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    check_can_undo_api_v1_undo_can_undo__action_type___action_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                action_type: string;
-                action_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_regret_timeline_api_v1_undo_regret_timeline__action_key__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Action identifier (e.g. 'delete_catalog_item', 'deactivate_user') */
-                action_key: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_all_regret_timelines_api_v1_undo_regret_timeline_get: {
-        parameters: {
-            query?: {
-                /** @description Filter by severity: low, medium, high, critical */
-                severity?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_confirmation_requirements_api_v1_undo_confirm_before_get: {
-        parameters: {
-            query: {
-                /** @description HTTP method (DELETE, POST, etc.) */
-                method: string;
-                /** @description API path (e.g. /api/v1/catalog/123) */
-                path: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     upload_pdf_document_api_v1_library_documents_upload_pdf_post: {
         parameters: {
             query?: never;
@@ -238865,7 +243557,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__professional_judgment__CommitteeResponse"][];
+                    "application/json": components["schemas"]["CommitteeResponse"][];
                 };
             };
             /** @description Validation Error */
@@ -238898,7 +243590,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__professional_judgment__CommitteeResponse"];
+                    "application/json": components["schemas"]["CommitteeResponse"];
                 };
             };
             /** @description Validation Error */
@@ -238929,7 +243621,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__professional_judgment__CommitteeResponse"];
+                    "application/json": components["schemas"]["CommitteeResponse"];
                 };
             };
             /** @description Validation Error */
@@ -238964,7 +243656,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__professional_judgment__CommitteeResponse"];
+                    "application/json": components["schemas"]["CommitteeResponse"];
                 };
             };
             /** @description Validation Error */
@@ -238989,7 +243681,7 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["app__schemas__professional_judgment__CommitteeMemberCreate"] | null;
+                "application/json": components["schemas"]["CommitteeMemberCreate"] | null;
             };
         };
         responses: {
@@ -238999,7 +243691,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__professional_judgment__CommitteeMemberResponse"];
+                    "application/json": components["schemas"]["CommitteeMemberResponse"];
                 };
             };
             /** @description Validation Error */
@@ -239030,7 +243722,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__professional_judgment__CommitteeMemberResponse"];
+                    "application/json": components["schemas"]["CommitteeMemberResponse"];
                 };
             };
             /** @description Validation Error */
@@ -239061,7 +243753,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__professional_judgment__CommitteeMemberResponse"][];
+                    "application/json": components["schemas"]["CommitteeMemberResponse"][];
                 };
             };
             /** @description Validation Error */
@@ -240770,7 +245462,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__found_items__FoundItemResponse"];
+                    "application/json": components["schemas"]["FoundItemResponse"];
                 };
             };
             /** @description Validation Error */
@@ -240801,7 +245493,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__found_items__FoundItemResponse"];
+                    "application/json": components["schemas"]["FoundItemResponse"];
                 };
             };
             /** @description Validation Error */
@@ -240836,7 +245528,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__found_items__FoundItemResponse"];
+                    "application/json": components["schemas"]["FoundItemResponse"];
                 };
             };
             /** @description Validation Error */
@@ -240904,7 +245596,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__found_items__FoundItemResponse"];
+                    "application/json": components["schemas"]["FoundItemResponse"];
                 };
             };
             /** @description Validation Error */
@@ -241037,7 +245729,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__schemas__found_items__FileClaimRequest"];
+                "application/json": components["schemas"]["FileClaimRequest"];
             };
         };
         responses: {
@@ -241195,7 +245887,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__found_items__FoundItemResponse"];
+                    "application/json": components["schemas"]["FoundItemResponse"];
                 };
             };
             /** @description Validation Error */
@@ -243724,220 +248416,6 @@ export interface operations {
             };
         };
     };
-    search_books_api_v1_feedbooks_search_get: {
-        parameters: {
-            query?: {
-                /** @description Search query */
-                q?: string | null;
-                page?: number;
-                /** @description 'api' (live) or 'local' (cached) */
-                source?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FeedbooksSearchResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_book_api_v1_feedbooks_books__book_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                book_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FeedbooksBookDetail"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    record_download_api_v1_feedbooks_downloads_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["FeedbooksDownloadCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FeedbooksDownloadResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    add_favorite_api_v1_feedbooks_favorites_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["FeedbooksFavoriteCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FeedbooksFavoriteResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    remove_favorite_api_v1_feedbooks_favorites__book_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                book_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_statistics_api_v1_feedbooks_stats_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FeedbooksStatsResponse"];
-                };
-            };
-        };
-    };
-    trigger_sync_api_v1_feedbooks_sync_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["FeedbooksSyncTrigger"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     unified_search_api_v1_free_ebooks_search_get: {
         parameters: {
             query: {
@@ -244503,440 +248981,6 @@ export interface operations {
             };
         };
     };
-    search_audiobooks_api_v1_librivox_search_get: {
-        parameters: {
-            query?: {
-                /** @description Search query */
-                q?: string | null;
-                /** @description Filter by title */
-                title?: string | null;
-                /** @description Filter by author */
-                author?: string | null;
-                /** @description Filter by genre */
-                genre?: string | null;
-                page?: number;
-                /** @description 'api' (live) or 'local' (cached) */
-                source?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LibriVoxSearchResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_audiobook_api_v1_librivox_audiobooks__book_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                book_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LibriVoxAudiobookDetail"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    record_listen_api_v1_librivox_listens_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["LibriVoxListenCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LibriVoxListenResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    add_favorite_api_v1_librivox_favorites_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["LibriVoxFavoriteCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LibriVoxFavoriteResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    remove_favorite_api_v1_librivox_favorites__audiobook_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                audiobook_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_statistics_api_v1_librivox_stats_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LibriVoxStatsResponse"];
-                };
-            };
-        };
-    };
-    trigger_sync_api_v1_librivox_sync_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["LibriVoxSyncTrigger"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    search_books_api_v1_manybooks_search_get: {
-        parameters: {
-            query?: {
-                /** @description Search query */
-                q?: string | null;
-                page?: number;
-                /** @description 'api' (live) or 'local' (cached) */
-                source?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ManyBooksSearchResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_book_api_v1_manybooks_books__book_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                book_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ManyBooksBookDetail"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    record_download_api_v1_manybooks_downloads_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ManyBooksDownloadCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ManyBooksDownloadResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    add_favorite_api_v1_manybooks_favorites_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ManyBooksFavoriteCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ManyBooksFavoriteResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    remove_favorite_api_v1_manybooks_favorites__book_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                book_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_statistics_api_v1_manybooks_stats_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ManyBooksStatsResponse"];
-                };
-            };
-        };
-    };
-    trigger_sync_api_v1_manybooks_sync_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ManyBooksSyncTrigger"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     search_books_api_v1_open_library_search_get: {
         parameters: {
             query?: {
@@ -245175,220 +249219,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OpenLibrarySyncStatusResponse"] | null;
-                };
-            };
-        };
-    };
-    search_books_api_v1_standard_ebooks_search_get: {
-        parameters: {
-            query?: {
-                /** @description Search query */
-                q?: string | null;
-                page?: number;
-                /** @description 'api' (feed) or 'local' (cached) */
-                source?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StandardEbookSearchResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_book_api_v1_standard_ebooks_books__book_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                book_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StandardEbookDetail"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    record_download_api_v1_standard_ebooks_downloads_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StandardEbookDownloadCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StandardEbookDownloadResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    add_favorite_api_v1_standard_ebooks_favorites_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StandardEbookFavoriteCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StandardEbookFavoriteResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    remove_favorite_api_v1_standard_ebooks_favorites__book_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                book_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_statistics_api_v1_standard_ebooks_stats_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StandardEbookStatsResponse"];
-                };
-            };
-        };
-    };
-    trigger_sync_api_v1_standard_ebooks_sync_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StandardEbookSyncTrigger"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -248640,7 +252470,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__api__v1__print__PrintJobResponse"];
+                    "application/json": components["schemas"]["PrintJobResponse"];
                 };
             };
             /** @description Validation Error */
@@ -248671,7 +252501,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__api__v1__print__PrintJobResponse"];
+                    "application/json": components["schemas"]["PrintJobResponse"];
                 };
             };
             /** @description Validation Error */
@@ -248770,7 +252600,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__api__v1__print__PrintJobResponse"][];
+                    "application/json": components["schemas"]["PrintJobResponse"][];
                 };
             };
             /** @description Validation Error */
@@ -249259,7 +253089,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__schemas__printing__PrintReleaseRequest"];
+                "application/json": components["schemas"]["PrintReleaseRequest"];
             };
         };
         responses: {
@@ -249513,7 +253343,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__strategic__OurStoryResponse"];
+                    "application/json": components["schemas"]["OurStoryResponse"];
                 };
             };
         };
@@ -249715,7 +253545,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__strategic__PaginatedGoalResponse"];
+                    "application/json": components["schemas"]["PaginatedGoalResponse"];
                 };
             };
             /** @description Validation Error */
@@ -249750,7 +253580,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__strategic__GoalResponse"];
+                    "application/json": components["schemas"]["GoalResponse"];
                 };
             };
             /** @description Validation Error */
@@ -249781,7 +253611,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__strategic__GoalResponse"];
+                    "application/json": components["schemas"]["GoalResponse"];
                 };
             };
             /** @description Validation Error */
@@ -249816,7 +253646,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__strategic__GoalResponse"];
+                    "application/json": components["schemas"]["GoalResponse"];
                 };
             };
             /** @description Validation Error */
@@ -249913,7 +253743,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__strategic__GoalResponse"];
+                    "application/json": components["schemas"]["GoalResponse"];
                 };
             };
             /** @description Validation Error */
@@ -249983,7 +253813,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__strategic__PaginatedMilestoneResponse"];
+                    "application/json": components["schemas"]["PaginatedMilestoneResponse"];
                 };
             };
             /** @description Validation Error */
@@ -250018,7 +253848,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__strategic__MilestoneResponse"];
+                    "application/json": components["schemas"]["MilestoneResponse"];
                 };
             };
             /** @description Validation Error */
@@ -250053,7 +253883,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__strategic__MilestoneResponse"];
+                    "application/json": components["schemas"]["MilestoneResponse"];
                 };
             };
             /** @description Validation Error */
@@ -253177,6 +257007,170 @@ export interface operations {
             };
         };
     };
+    list_eligibility_thresholds_api_v1_legal_eligibility_thresholds_get: {
+        parameters: {
+            query?: {
+                /** @description Filter by provider */
+                provider_id?: number | null;
+                /** @description Include thresholds past expires_date */
+                include_expired?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_eligibility_threshold_api_v1_legal_eligibility_thresholds_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EligibilityThresholdCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_eligibility_threshold_api_v1_legal_eligibility_thresholds__threshold_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                threshold_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_eligibility_threshold_api_v1_legal_eligibility_thresholds__threshold_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                threshold_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EligibilityThresholdUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_fpg_2026_api_v1_legal_eligibility_thresholds_import_fpg_2026_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EligibilityFPGImport"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_dashboard_metrics_api_v1_legal_reporting_dashboard_get: {
         parameters: {
             query?: {
@@ -254221,6 +258215,71 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StaffMemberResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_staff_api_v1_staff_get: {
+        parameters: {
+            query?: {
+                /** @description Search by name or email */
+                search?: string | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_staff_member_api_v1_staff__staff_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                staff_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserResponse"];
                 };
             };
             /** @description Validation Error */
@@ -256021,6 +260080,8 @@ export interface operations {
                 per_page?: number;
                 /** @description Comma-separated entity types to filter by */
                 types?: string | null;
+                /** @description Restrict patron results to a library-card expiration band. Same semantics as /staff/patrons?cardStatus. No effect on non-patron entity types. */
+                cardStatus?: components["schemas"]["CardStatusFilter"];
             };
             header?: never;
             path?: never;
@@ -256786,7 +260847,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__api__v1__staff__training__TrainingModuleResponse"][];
+                    "application/json": components["schemas"]["TrainingModuleResponse"][];
                 };
             };
         };
@@ -258828,7 +262889,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__api__v1__knowledge_base__KnowledgeEntryResponse"][];
+                    "application/json": components["schemas"]["KnowledgeEntryResponse"][];
                 };
             };
             /** @description Validation Error */
@@ -258894,7 +262955,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__api__v1__knowledge_base__KnowledgeEntryResponse"][];
+                    "application/json": components["schemas"]["KnowledgeEntryResponse"][];
                 };
             };
             /** @description Validation Error */
@@ -258987,7 +263048,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__api__v1__knowledge_base__KnowledgeEntryResponse"];
+                    "application/json": components["schemas"]["KnowledgeEntryResponse"];
                 };
             };
             /** @description Validation Error */
@@ -259049,7 +263110,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__api__v1__knowledge_base__KnowledgeEntryResponse"];
+                    "application/json": components["schemas"]["KnowledgeEntryResponse"];
                 };
             };
             /** @description Validation Error */
@@ -259102,7 +263163,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__api__v1__knowledge_base__KnowledgeEntryResponse"];
+                    "application/json": components["schemas"]["KnowledgeEntryResponse"];
                 };
             };
             /** @description Validation Error */
@@ -259137,7 +263198,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__api__v1__knowledge_base__KnowledgeEntryResponse"];
+                    "application/json": components["schemas"]["KnowledgeEntryResponse"];
                 };
             };
             /** @description Validation Error */
@@ -262847,7 +266908,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__api__v1__reading_minutes__LogReadingRequest"];
+                "application/json": components["schemas"]["LogReadingRequest"];
             };
         };
         responses: {
@@ -263168,7 +267229,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__schemas__makerspace__QuizSubmission"];
+                "application/json": components["schemas"]["QuizSubmission"];
             };
         };
         responses: {
@@ -263178,7 +267239,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__makerspace__QuizResult"];
+                    "application/json": components["schemas"]["QuizResult"];
                 };
             };
             /** @description Validation Error */
@@ -263246,7 +267307,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__makerspace__ReservationResponse"];
+                    "application/json": components["schemas"]["ReservationResponse"];
                 };
             };
             /** @description Validation Error */
@@ -263727,7 +267788,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__makerspace__WaitlistPositionResponse"];
+                    "application/json": components["schemas"]["WaitlistPositionResponse"];
                 };
             };
             /** @description Validation Error */
@@ -264991,6 +269052,8 @@ export interface operations {
                 period_end: string;
                 period_type?: components["schemas"]["PeriodType"];
                 branch_location?: string | null;
+                /** @description Branch FK (Phase 3) */
+                branch_id?: number | null;
             };
             header?: never;
             path?: never;
@@ -265128,6 +269191,8 @@ export interface operations {
                 /** @description Snapshot date (defaults to today) */
                 snapshot_date?: string | null;
                 branch_location?: string | null;
+                /** @description Branch FK (Phase 3) */
+                branch_id?: number | null;
             };
             header?: never;
             path?: never;
@@ -265228,7 +269293,10 @@ export interface operations {
                 period_start: string;
                 period_end: string;
                 period_type?: components["schemas"]["PeriodType"];
+                /** @description Legacy branch label; prefer branch_id */
                 branch_location?: string | null;
+                /** @description Branch FK (Phase 3 tranche 1) */
+                branch_id?: number | null;
             };
             header?: never;
             path?: never;
@@ -265296,6 +269364,8 @@ export interface operations {
                 period_end: string;
                 period_type?: components["schemas"]["PeriodType"];
                 branch_location?: string | null;
+                /** @description Branch FK (Phase 3) */
+                branch_id?: number | null;
             };
             header?: never;
             path?: never;
@@ -265363,6 +269433,8 @@ export interface operations {
                 period_end: string;
                 period_type?: components["schemas"]["PeriodType"];
                 branch_location?: string | null;
+                /** @description Branch FK (Phase 3) */
+                branch_id?: number | null;
             };
             header?: never;
             path?: never;
@@ -265468,6 +269540,8 @@ export interface operations {
                 period_end: string;
                 period_type?: components["schemas"]["PeriodType"];
                 branch_location?: string | null;
+                /** @description Branch FK (Phase 3) */
+                branch_id?: number | null;
             };
             header?: never;
             path?: never;
@@ -265570,6 +269644,8 @@ export interface operations {
                 period_end: string;
                 period_type?: components["schemas"]["PeriodType"];
                 branch_location?: string | null;
+                /** @description Branch FK (Phase 3) */
+                branch_id?: number | null;
             };
             header?: never;
             path?: never;
@@ -269545,6 +273621,77 @@ export interface operations {
             };
         };
     };
+    list_integrations_api_v1_admin_integrations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    run_probe_api_v1_admin_integrations__integration_id__probe_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                integration_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_test_email_api_v1_admin_integrations_email_send_test_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
     create_relationship_api_v1_work_relationships__post: {
         parameters: {
             query?: never;
@@ -271106,7 +275253,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__streaming__UnifiedSearchResponse"];
+                    "application/json": components["schemas"]["UnifiedSearchResponse"];
                 };
             };
             /** @description Validation Error */
@@ -271139,7 +275286,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__streaming__UnifiedSearchResponse"];
+                    "application/json": components["schemas"]["UnifiedSearchResponse"];
                 };
             };
             /** @description Validation Error */
@@ -273808,7 +277955,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__manga_cataloging__ISBNLookupResponse"];
+                    "application/json": components["schemas"]["ISBNLookupResponse"];
                 };
             };
             /** @description Validation Error */
@@ -273839,7 +277986,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__manga_cataloging__SeriesInfoResponse"];
+                    "application/json": components["schemas"]["SeriesInfoResponse"];
                 };
             };
             /** @description Validation Error */
@@ -275110,815 +279257,6 @@ export interface operations {
             };
         };
     };
-    get_compliance_dashboard_api_v1_compliance_dashboard_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-        };
-    };
-    get_compliance_alerts_api_v1_compliance_alerts_get: {
-        parameters: {
-            query?: {
-                skip?: number;
-                limit?: number;
-                alert_type?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_ada_compliance_api_v1_compliance_ada_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-        };
-    };
-    update_ada_compliance_api_v1_compliance_ada_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_cipa_compliance_api_v1_compliance_cipa_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-        };
-    };
-    update_cipa_compliance_api_v1_compliance_cipa_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_coppa_compliance_api_v1_compliance_coppa_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-        };
-    };
-    update_coppa_compliance_api_v1_compliance_coppa_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_pci_compliance_api_v1_compliance_pci_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-        };
-    };
-    update_pci_compliance_api_v1_compliance_pci_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_insurance_policies_api_v1_compliance_insurance_get: {
-        parameters: {
-            query?: {
-                skip?: number;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_insurance_policy_api_v1_compliance_insurance_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_insurance_policy_api_v1_compliance_insurance__policy_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                policy_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_insurance_policy_api_v1_compliance_insurance__policy_id__put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                policy_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_safety_inspections_api_v1_compliance_inspections_get: {
-        parameters: {
-            query?: {
-                skip?: number;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_safety_inspection_api_v1_compliance_inspections_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_staff_certifications_api_v1_compliance_certifications_get: {
-        parameters: {
-            query?: {
-                skip?: number;
-                limit?: number;
-                user_id?: number | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_staff_certification_api_v1_compliance_certifications_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_expiring_certifications_api_v1_compliance_certifications_expiring_soon_get: {
-        parameters: {
-            query?: {
-                days_until?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_policy_reviews_api_v1_compliance_policies_get: {
-        parameters: {
-            query?: {
-                skip?: number;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_policy_review_api_v1_compliance_policies_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_audit_checklist_api_v1_compliance_audit__audit_type__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                audit_type: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_audit_checklist_api_v1_compliance_audit_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_audit_item_api_v1_compliance_audit__checklist_id__item__item_id__put: {
-        parameters: {
-            query: {
-                status: string;
-                notes?: string | null;
-            };
-            header?: never;
-            path: {
-                checklist_id: number;
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_incidents_api_v1_compliance_incidents_get: {
-        parameters: {
-            query?: {
-                skip?: number;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_liability_incident_api_v1_compliance_incidents_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     list_requests_api_v1_law_enforcement_requests_get: {
         parameters: {
             query?: {
@@ -276317,7 +279655,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__law_enforcement_request__AuditLogResponse"][];
+                    "application/json": components["schemas"]["AuditLogResponse"][];
                 };
             };
             /** @description Validation Error */
@@ -276352,7 +279690,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__law_enforcement_request__AuditLogResponse"];
+                    "application/json": components["schemas"]["AuditLogResponse"];
                 };
             };
             /** @description Validation Error */
@@ -279208,7 +282546,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__api__v1__staff__ebook_curation__ReorderItem"][];
+                "application/json": components["schemas"]["ReorderItem"][];
             };
         };
         responses: {
@@ -279259,7 +282597,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__api__v1__staff__ebook_curation__CollectionCreate"];
+                "application/json": components["schemas"]["CollectionCreate"];
             };
         };
         responses: {
