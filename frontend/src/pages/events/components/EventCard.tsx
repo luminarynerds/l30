@@ -199,6 +199,20 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
                   )}
                 </div>
 
+                {/* Series link — single line "Part of: <series>" routes to the series enroll page. */}
+                {event.series_id && event.series_name && (
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+                    {t('events.partOf', 'Part of:')}{' '}
+                    <Link
+                      to={`/events/series/${encodeURIComponent(event.series_id)}`}
+                      className="underline hover:no-underline"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      {event.series_name}
+                    </Link>
+                  </p>
+                )}
+
                 {/* Countdown Timer */}
                 {timeLeft && (
                   <div
