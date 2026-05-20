@@ -58,7 +58,7 @@ export default function StaffTimesheetEditorPage() {
   useEffect(() => {
     if (!token) return
     setLoadingStaff(true)
-    listStaff(token, 1, 200, { role: "STAFF" })
+    listStaff(token, 1, 100, { role: "staff" })
       .then(r => setStaff(r.staff.filter(s => s.is_active)))
       .catch(e => setErr(String(e?.message ?? e)))
       .finally(() => setLoadingStaff(false))
