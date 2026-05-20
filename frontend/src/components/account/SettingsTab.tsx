@@ -7,6 +7,7 @@ import { Loader2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useAuth } from '../../contexts/AuthContext'
 import { useTranslation } from '@/i18n'
+import { CalendarSubscribeCard } from './CalendarSubscribeCard'
 
 export function SettingsTab(): React.ReactElement {
   const { t } = useTranslation()
@@ -72,6 +73,7 @@ export function SettingsTab(): React.ReactElement {
             </div>
           </label>
         </div>
+        <CalendarSubscribeCard />
       </div>
     </div>
   )
