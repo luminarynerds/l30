@@ -1,10 +1,25 @@
 #!/bin/bash
 # Daily drift detection for L30. Runs check_drift.py --mode full,
 # logs the report, and emails on errors (warnings are silent).
+# Also runs preflight-alembic.sh (multi-head migration gate) and surfaces
+# its failure into the same alert channel.
 set -u
 LOGFILE=/opt/l30/logs/drift-check.log
 ALERT_TO="${DRIFT_ALERT_TO:-sam@luminarynerds.com}"
 TS=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+
+# --- Alembic multi-head preflight ---
+PREFLIGHT_OUT=$(bash /opt/l30/scripts/preflight-alembic.sh 2>&1)
+PREFLIGHT_EXIT=$?
+echo "--- $TS alembic-preflight exit=$PREFLIGHT_EXIT ---" >> $LOGFILE
+echo "$PREFLIGHT_OUT" >> $LOGFILE
+if [ $PREFLIGHT_EXIT -ne 0 ]; then
+  { echo "L30 alembic preflight failed at $TS:"; echo "$PREFLIGHT_OUT"; } \
+    | mail -s "[L30] Alembic multi-head detected" $ALERT_TO 2>>$LOGFILE
+  echo "  alembic alert sent to $ALERT_TO" >> $LOGFILE
+fi
+
+# --- Drift check ---
 JSON_OUT=$(docker exec l30-backend python scripts/check_drift.py --mode full --json 2>/dev/null)
 EXIT_CODE=$?
 echo "--- $TS exit=$EXIT_CODE ---" >> $LOGFILE
@@ -14,4 +29,9 @@ if [ $EXIT_CODE -ne 0 ]; then
   echo "$BODY" | mail -s '[L30] Drift errors detected' $ALERT_TO 2>>$LOGFILE
   echo "  alert sent to $ALERT_TO" >> $LOGFILE
 fi
-exit $EXIT_CODE
+
+# Exit nonzero if either check failed (cron alerting + visibility)
+if [ $PREFLIGHT_EXIT -ne 0 ] || [ $EXIT_CODE -ne 0 ]; then
+  exit 1
+fi
+exit 0
