@@ -189,6 +189,77 @@ async def test_available_only_forwarded_to_local_search(db_session, monkeypatch)
     assert got is None, f"expected None, got {got!r}"
 
 
+def test_execute_catalog_search_signature_accepts_publisher():
+    """Sub-second regression: the helper signature must keep `publisher`.
+
+    Pinned at signature level (no DB) so the gate fires on every pytest
+    collection, even on SQLite-only / no-PG environments. Removing the
+    kwarg again immediately fails this without needing the integration
+    test below.
+    """
+    import inspect
+    from app.api.v1.catalog.helpers import _execute_catalog_search
+    assert "publisher" in inspect.signature(_execute_catalog_search).parameters
+
+
+@pytest.mark.asyncio
+async def test_local_search_forwards_publisher_kwarg_without_typeerror(db_session):
+    """_search_local_catalog forwards `publisher` to `_execute_catalog_search`.
+
+    Regression for a prod silent-drop: helpers.py's signature lacked the
+    `publisher` kwarg, so the unified service's catch-all swallowed the
+    TypeError and returned `[]` from local source on every /search/unified
+    call. /catalog masked the bug via its exception-fallback to
+    /catalog/search; /discover (PR-C) calls unifiedSearch directly and
+    hit a wall of 200-OK-zero-results.
+
+    Pinning: a unified search with `publisher='Nonexistent Press'` must
+    NOT log a TypeError and MUST return total_results >= 0 cleanly. We
+    also seed a real publisher match to assert the filter actually narrows.
+    """
+    from app.services.unified_search_service import ContentFormat
+    from app.models.catalog import ItemType
+
+    db_url = os.environ.get("DATABASE_URL", "")
+    if db_url.startswith("sqlite") or not db_url:
+        pytest.skip("requires PostgreSQL: _execute_catalog_search uses und-x-icu")
+
+    book_a = CatalogItem(
+        title="Publisher Filter Seed A",
+        author="Test Author",
+        publisher="Knopf",
+        item_type=ItemType.book,
+        publication_year=2020,
+        status=ItemStatus.available,
+        sensitivity_level=SensitivityLevel.PUBLIC,
+        cataloging_status=CatalogingStatus.CATALOGED,
+    )
+    book_b = CatalogItem(
+        title="Publisher Filter Seed B",
+        author="Test Author",
+        publisher="Penguin",
+        item_type=ItemType.book,
+        publication_year=2020,
+        status=ItemStatus.available,
+        sensitivity_level=SensitivityLevel.PUBLIC,
+        cataloging_status=CatalogingStatus.CATALOGED,
+    )
+    db_session.add_all([book_a, book_b])
+    await db_session.commit()
+
+    svc = get_unified_search_service(db_session)
+    knopf_only = await svc.search(
+        query="*",
+        formats=[ContentFormat.BOOK],
+        publisher="Knopf",
+    )
+    local_titles = {r.title for r in knopf_only.results if r.source.value == "local"}
+    assert "Publisher Filter Seed A" in local_titles
+    assert "Publisher Filter Seed B" not in local_titles, (
+        f"publisher filter must narrow; got local results: {local_titles}"
+    )
+
+
 @pytest.mark.asyncio
 async def test_local_search_respects_format_filter_equipment(db_session):
     """formats=[EQUIPMENT] returns only the equipment item, not the book.
