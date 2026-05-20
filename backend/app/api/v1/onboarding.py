@@ -17,7 +17,7 @@ Provides endpoints for:
 from datetime import date, datetime
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -433,16 +433,21 @@ async def list_policies(
 async def acknowledge_policy(
     onboarding_id: int,
     request: PolicyAcknowledgmentCreateRequest,
+    http_request: Request,
     current_user: User = Depends(require_authenticated),
     db: AsyncSession = Depends(get_db),
 ):
     """Acknowledge a policy."""
     try:
+        # Capture client IP for the audit trail. `request` is the Pydantic body
+        # param, so the FastAPI Request is bound to `http_request`.
+        client_ip = http_request.client.host if http_request.client else None
         acknowledgment = await PolicyService.acknowledge_policy(
             db=db,
             onboarding_id=onboarding_id,
             policy_id=request.policy_id,
             acknowledged_by_id=current_user.id,
+            ip_address=client_ip,
         )
         return acknowledgment
     except ValueError as e:

@@ -141,7 +141,7 @@ async def update_preferences(
         event_type="step_completed",
         step_number=2,
         step_name="preferences",
-        metadata=json.dumps({
+        event_metadata=json.dumps({
             "genres_count": len(data.preferred_genres),
             "formats_count": len(data.preferred_formats),
             "reading_goal": data.reading_goal,
@@ -184,7 +184,7 @@ async def update_home_branch(
         event_type="step_completed",
         step_number=3,
         step_name="branch",
-        metadata=json.dumps({"branch_id": data.branch_id, "branch_name": branch.name}),
+        event_metadata=json.dumps({"branch_id": data.branch_id, "branch_name": branch.name}),
     ))
 
     await db.flush()
@@ -293,7 +293,7 @@ async def log_analytics_event(
         event_type=data.event_type,
         step_number=data.step_number,
         step_name=data.step_name,
-        metadata=json.dumps(data.metadata) if data.metadata else None,
+        event_metadata=json.dumps(data.metadata) if data.metadata else None,
     )
     db.add(event)
     await db.flush()
