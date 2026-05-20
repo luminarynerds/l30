@@ -23,6 +23,7 @@ from ...core.config import get_settings
 from ...services.metislib_client import get_metislib_client
 from ...services.metislib_errors import MetisLibError
 from ...models.board import BoardMeeting
+from ...models.event import Event
 from ...models.learning import Course, CourseLifecycleStage
 
 logger = logging.getLogger(__name__)
@@ -673,6 +674,206 @@ async def seo_learn_course_detail(course_id: int, db: AsyncSession = Depends(get
             canonical_url=canonical_url,
             og_type="article",
             image=course.thumbnail_url or None,
+            json_ld=json_ld_payload,
+        )
+    )
+
+
+# ---------------------------------------------------------------------------
+# Events SSR (PR #1 of patron-events SEO sweep)
+#
+# Two handlers: /seo/events (list) and /seo/events/{event_id} (detail). Both
+# emit per-page <title>/og/canonical and schema.org Event JSON-LD so crawlers
+# index upcoming programming with rich-result eligibility. The detail handler
+# additionally emits a BreadcrumbList block (Home > Events > <title>).
+# ---------------------------------------------------------------------------
+
+
+def _event_jsonld(event: Event, *, canonical_url: str) -> dict:
+    """Build a schema.org Event payload for a single published Event row.
+
+    Mirrors the BoardMeeting Event payload shape (PR #784) so consumers that
+    index either copy see the same field set. Library is the organizer; events
+    are free by convention so an Offer with price=0 is emitted unconditionally.
+    """
+    settings = get_settings()
+    start = event.start_time
+    end = event.end_time or event.start_time
+
+    payload: dict = {
+        "@context": "https://schema.org",
+        "@type": "Event",
+        "name": event.title,
+        "startDate": start.isoformat() if start else None,
+        "endDate": end.isoformat() if end else None,
+        "eventStatus": "https://schema.org/EventScheduled",
+        "eventAttendanceMode": (
+            "https://schema.org/OnlineEventAttendanceMode"
+            if event.is_virtual
+            else "https://schema.org/OfflineEventAttendanceMode"
+        ),
+        "url": canonical_url,
+        "organizer": {
+            "@type": "Organization",
+            "name": settings.library_name,
+            "url": settings.frontend_url.rstrip("/"),
+        },
+        "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD",
+            "availability": "https://schema.org/InStock",
+            "url": canonical_url,
+        },
+    }
+    if event.is_virtual:
+        if event.virtual_link:
+            payload["location"] = {
+                "@type": "VirtualLocation",
+                "url": event.virtual_link,
+            }
+    elif event.location:
+        payload["location"] = {
+            "@type": "Place",
+            "name": event.location,
+            "address": event.location,
+        }
+    if event.description:
+        payload["description"] = event.description
+    if event.image_url:
+        payload["image"] = event.image_url
+    if event.audience:
+        payload["typicalAgeRange"] = event.audience
+    return payload
+
+
+def _event_breadcrumb_jsonld(event: Event, *, canonical_url: str) -> dict:
+    """BreadcrumbList: Home > Events > <Event Title>. Helps SERP show breadcrumbs."""
+    settings = get_settings()
+    base = settings.frontend_url.rstrip("/")
+    return {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{base}/"},
+            {"@type": "ListItem", "position": 2, "name": "Events", "item": f"{base}/events"},
+            {"@type": "ListItem", "position": 3, "name": event.title, "item": canonical_url},
+        ],
+    }
+
+
+async def _published_upcoming_events(db: AsyncSession, limit: int = 25) -> list[Event]:
+    """Top N published, upcoming, non-recurring base events ordered by start_time.
+
+    Excludes recurring parents (recurrence_rule IS NOT NULL) and override
+    children (parent_event_id IS NOT NULL) because each expanded instance is
+    not a stable URL and indexing a parent at one date misrepresents a series.
+    25 matches a reasonable crawl page; sitemap-events.xml covers the rest.
+    """
+    from datetime import datetime, timezone
+    now = datetime.now(timezone.utc)
+    stmt = (
+        select(Event)
+        .where(Event.is_published == True)  # noqa: E712
+        .where(Event.start_time >= now)
+        .where(Event.recurrence_rule.is_(None))
+        .where(Event.parent_event_id.is_(None))
+        .order_by(Event.start_time)
+        .limit(limit)
+    )
+    result = await db.execute(stmt)
+    return list(result.scalars().all())
+
+
+@router.get("/seo/events", response_class=HTMLResponse)
+async def seo_events_list(db: AsyncSession = Depends(get_db)):
+    """Return the events listing shell with per-event Event JSON-LD.
+
+    Each upcoming event emits its own schema.org Event payload, packaged as a
+    JSON array in a single ``<script type="application/ld+json">`` tag
+    (consumers parse element-by-element). Degrades to landing page without
+    per-event JSON-LD on DB error so the crawler still sees a valid shell.
+    """
+    settings = get_settings()
+    library = settings.library_name
+    base = settings.frontend_url.rstrip("/")
+    canonical_url = f"{base}/events"
+    title = f"Events & Programs | {library}"
+    description = (
+        f"Browse upcoming events at {library}: story times, workshops, book "
+        "clubs, and community programs. All events are free to attend."
+    )
+
+    try:
+        events = await _published_upcoming_events(db, limit=25)
+    except Exception:
+        logger.exception("seo_events_list: DB read failed; degrading to landing without per-event JSON-LD")
+        events = []
+
+    json_ld_payload: list[dict] = [
+        _event_jsonld(e, canonical_url=f"{base}/events/detail/{e.id}") for e in events
+    ]
+
+    return HTMLResponse(
+        await _inject_meta(
+            title=title,
+            description=_truncate_for_meta(description, limit=160),
+            canonical_url=canonical_url,
+            og_type="website",
+            json_ld=json_ld_payload if json_ld_payload else None,
+        )
+    )
+
+
+@router.get("/seo/events/{event_id}", response_class=HTMLResponse)
+async def seo_event_detail(event_id: int, db: AsyncSession = Depends(get_db)):
+    """Return index.html with event-specific meta + Event + BreadcrumbList JSON-LD.
+
+    Visibility mirrors the patron-facing list endpoint (is_published==True).
+    Unpublished, missing, or deleted events return 404 + robots="noindex,follow"
+    so crawlers don't index stale URLs. Canonical matches the actual public
+    SPA route ``/events/detail/{id}``.
+    """
+    settings = get_settings()
+    library = settings.library_name
+    base = settings.frontend_url.rstrip("/")
+
+    try:
+        result = await db.execute(select(Event).where(Event.id == event_id))
+        event = result.scalar_one_or_none()
+    except Exception:
+        logger.exception("seo_event_detail: DB read failed; returning unmodified shell")
+        return HTMLResponse(await _get_index_html())
+
+    if event is None or not event.is_published:
+        return HTMLResponse(
+            await _inject_meta(
+                title=f"Event not found | {library}",
+                description="This event could not be found or is no longer available.",
+                canonical_url=f"{base}/events",
+                og_type="website",
+                robots="noindex,follow",
+            ),
+            status_code=404,
+        )
+
+    canonical_url = f"{base}/events/detail/{event.id}"
+    title = f"{event.title} | Events | {library}"
+    raw_desc = event.description or f"Join {library} for {event.title}."
+    description = _truncate_for_meta(raw_desc, limit=160)
+
+    json_ld_payload: list[dict] = [
+        _event_jsonld(event, canonical_url=canonical_url),
+        _event_breadcrumb_jsonld(event, canonical_url=canonical_url),
+    ]
+
+    return HTMLResponse(
+        await _inject_meta(
+            title=title,
+            description=description,
+            canonical_url=canonical_url,
+            og_type="article",
+            image=event.image_url or None,
             json_ld=json_ld_payload,
         )
     )
