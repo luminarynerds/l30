@@ -68,9 +68,17 @@ _INSERT_SQL = sa.text(
     """
     INSERT INTO intellectual_freedom_resources
         (title, description, url, resource_type, display_order, is_active, created_at, updated_at)
-    SELECT :title, :description, :url, :resource_type, :display_order, TRUE, NOW(), NOW()
+    SELECT
+        CAST(:title AS varchar),
+        CAST(:description AS text),
+        CAST(:url AS varchar),
+        CAST(:resource_type AS varchar),
+        CAST(:display_order AS integer),
+        TRUE,
+        NOW(),
+        NOW()
     WHERE NOT EXISTS (
-        SELECT 1 FROM intellectual_freedom_resources WHERE url = :url
+        SELECT 1 FROM intellectual_freedom_resources WHERE url = CAST(:url AS varchar)
     )
     """
 )
