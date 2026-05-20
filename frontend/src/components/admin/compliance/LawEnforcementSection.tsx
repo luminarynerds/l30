@@ -171,6 +171,17 @@ export function LawEnforcementSection({ onBack }: LawEnforcementSectionProps) {
       toast.error(t("admin.adminLawEnforcement.agencyDateReceivedAndData"))
       return
     }
+    // The backend schema (StrictInputSchema, extra="forbid") accepts
+    // agency_contact_name + internal_notes but has no columns for
+    // officer name/badge/description. Fold the modal's officer + description
+    // inputs into those two fields so the request validates.
+    const notesParts: string[] = []
+    if (newRequest.requesting_officer_badge) {
+      notesParts.push(`Officer badge: ${newRequest.requesting_officer_badge}`)
+    }
+    if (newRequest.description) {
+      notesParts.push(newRequest.description)
+    }
     try {
       await fetchApi('/law-enforcement/requests', {
         method: "POST",
@@ -180,9 +191,8 @@ export function LawEnforcementSection({ onBack }: LawEnforcementSectionProps) {
           date_received: newRequest.date_received,
           data_requested: newRequest.data_requested,
           patron_name_on_request: newRequest.patron_name_on_request || undefined,
-          requesting_officer_name: newRequest.requesting_officer_name || undefined,
-          requesting_officer_badge: newRequest.requesting_officer_badge || undefined,
-          description: newRequest.description || undefined,
+          agency_contact_name: newRequest.requesting_officer_name || undefined,
+          internal_notes: notesParts.length ? notesParts.join('\n') : undefined,
         }),
       })
       toast.success(t("toast.adminLawEnforcement.requestCreatedSuccessfully"))
