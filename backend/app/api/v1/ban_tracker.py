@@ -26,6 +26,8 @@ from ...schemas.ban_tracker import (
     BanReportPublicResponse,
     BanReportResponse,
     BanReportStats,
+    BanReportTimelineBucket,
+    BanReportTimelineResponse,
     BanReportUpdate,
     CivicLookupResponse,
     MostBannedBook,
@@ -412,6 +414,70 @@ async def export_public_reports_rss(
         media_type="application/rss+xml; charset=utf-8",
         headers=headers,
     )
+@router.get("/public/timeline", response_model=BanReportTimelineResponse)
+async def get_public_timeline(
+    state: str | None = Query(None, description="Filter by US state code (2-letter)"),
+    ban_type: str | None = Query(None, description="Filter by ban type"),
+    reason_category: str | None = Query(None, description="Filter by reason category"),
+    source: str | None = Query(None, description="Filter by source"),
+    db: AsyncSession = Depends(get_db),
+):
+    """Monthly counts of ban reports, grouped by ban_type.
+
+    Empty months between the earliest and latest matching report are
+    backfilled with zeros so the chart shows a continuous timeline.
+    """
+    month_col = func.date_trunc("month", BanReport.date_reported).label("month")
+    stmt = (
+        select(month_col, BanReport.ban_type, func.count().label("n"))
+        .where(BanReport.date_reported.is_not(None))
+        .group_by(month_col, BanReport.ban_type)
+        .order_by(month_col)
+    )
+    if state:
+        stmt = stmt.where(BanReport.state == state.upper())
+    if ban_type:
+        stmt = stmt.where(BanReport.ban_type == ban_type.lower())
+    if reason_category:
+        stmt = stmt.where(BanReport.reason_category == reason_category)
+    if source:
+        stmt = stmt.where(BanReport.source == source.lower())
+
+    result = await db.execute(stmt)
+    rows = result.all()
+    if not rows:
+        return BanReportTimelineResponse(buckets=[])
+
+    # Pivot into {month_key: {ban_type: count}}
+    pivoted: dict[str, dict[str, int]] = {}
+    months_seen: list[datetime] = []
+    for month_dt, bt, n in rows:
+        key = month_dt.strftime("%Y-%m")
+        if key not in pivoted:
+            pivoted[key] = {"banned": 0, "restricted": 0, "challenged": 0, "pending": 0}
+            months_seen.append(month_dt)
+        bt_val = bt.value if hasattr(bt, "value") else str(bt)
+        bt_val = bt_val.lower()
+        if bt_val in pivoted[key]:
+            pivoted[key][bt_val] = int(n)
+
+    # Fill empty months between earliest and latest
+    earliest = min(months_seen)
+    latest = max(months_seen)
+    buckets: list[BanReportTimelineBucket] = []
+    cursor = earliest.replace(day=1)
+    end = latest.replace(day=1)
+    while cursor <= end:
+        key = cursor.strftime("%Y-%m")
+        counts = pivoted.get(key, {"banned": 0, "restricted": 0, "challenged": 0, "pending": 0})
+        buckets.append(BanReportTimelineBucket(month=key, **counts))
+        # advance one month
+        if cursor.month == 12:
+            cursor = cursor.replace(year=cursor.year + 1, month=1)
+        else:
+            cursor = cursor.replace(month=cursor.month + 1)
+
+    return BanReportTimelineResponse(buckets=buckets)
 
 
 # ============================================================================
