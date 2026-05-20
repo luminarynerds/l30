@@ -6,6 +6,7 @@ import * as Sentry from "@/lib/sentry-lazy"
 import { useState, useEffect, useCallback, lazy, Suspense } from "react"
 import { useAuth } from "../contexts/AuthContext"
 import { AdminShell } from '../components/shells/AdminShell'
+import DemandSignalsCard from '../components/admin/DemandSignalsCard'
 import {
   Loader2, RefreshCw, BookOpen, Clock, AlertTriangle, DollarSign,
   TrendingUp, Package, BarChart3, Download, ChevronDown, ChevronUp, X,
@@ -809,6 +810,8 @@ export default function CirculationReportsPage(): React.ReactElement {
               </div>
             </div>
           </div>
+
+          <DemandSignalsCard />
     </AdminShell>
   )
 }
