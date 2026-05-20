@@ -31,6 +31,8 @@ import FeaturedEventsSection from './FeaturedEventsSection'
 import HappeningNowSection from './HappeningNowSection'
 import SeriesEventGroup from './SeriesEventGroup'
 import StickyFilterBar from './StickyFilterBar'
+import EventQuickChips from './EventQuickChips'
+import ThisWeekStrip from './ThisWeekStrip'
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
 
 // eslint-disable-next-line complexity
@@ -254,6 +256,14 @@ export default function EventsPage(): React.ReactElement {
         searchQuery={filters.search || ''}
         onClearFilters={() => setFilters({})}
         onExpandFilters={scrollToFilters}
+      />
+
+      {/* Quick chips + This Week day-strip (PR #6 of events sweep). PR5 will reorder. */}
+      <EventQuickChips filters={filters} setFilters={setFilters} />
+      <ThisWeekStrip
+        events={data?.data ?? []}
+        isLoading={isLoading}
+        scrollTargetRef={filterSectionRef}
       />
 
       {/* Filters */}
