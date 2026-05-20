@@ -205,6 +205,8 @@ class UnifiedSearchService:
         sort_by: str | None = None,
         sort_direction: str | None = None,
         is_large_print: bool | None = None,
+        publisher: str | None = None,
+        location: str | None = None,
     ) -> UnifiedSearchResponse:
         """
         Perform unified search across all content sources.
@@ -240,6 +242,8 @@ class UnifiedSearchService:
             #    indie cannot satisfy the documented language filter.
             indie_cannot_filter = (
                 bool(is_large_print)
+                or bool(publisher)
+                or bool(location)
                 or min_lexile is not None
                 or max_lexile is not None
                 or language
@@ -263,6 +267,8 @@ class UnifiedSearchService:
                         sort_by=sort_by,
                         sort_direction=sort_direction,
                         is_large_print=is_large_print,
+                        publisher=publisher,
+                        location=location,
                     )
                 )
 
@@ -335,6 +341,8 @@ class UnifiedSearchService:
         sort_by: str | None = None,
         sort_direction: str | None = None,
         is_large_print: bool | None = None,
+        publisher: str | None = None,
+        location: str | None = None,
     ) -> list[UnifiedSearchResult]:
         """Search the local catalog via the canonical filter-aware helper.
 
@@ -376,6 +384,8 @@ class UnifiedSearchService:
                 max_lexile=max_lexile,
                 language=language,
                 status=ItemStatus.available if available_only else None,
+                publisher=publisher,
+                location=location,
                 sort_by=sort_by,
                 sort_direction=sort_direction,
                 is_large_print=is_large_print,

@@ -148,26 +148,13 @@ export const filterSchema = [
     isActive: (v) => v !== '',
   }),
   defineFilter({
-    name: 'character',
-    valueType: 'string',
-    default: '',
-    // Fully dead-wired: no backend predicate, no FE post-filter, no matcher.
-    // Kept in phase 1 to preserve type equality with the legacy interface;
-    // scheduled for removal in phase 6.
-    scope: 'dead',
-    url: null,
-    ls: { key: 'character', maxLength: 100 },
-    api: null,
-    isActive: (v) => v !== '',
-  }),
-  defineFilter({
     name: 'publisher',
     valueType: 'string',
     default: '',
-    // Backend `advanced_search` accepts publisher; the `/search` query-param
-    // surface does not currently expose it from the UI. Tracked in #885.
+    // PR #945 closed issue #885: sidebar TextFilterInput now surfaces
+    // publisher, and URL round-tripping preserves it on reload/share.
     scope: 'server',
-    url: null,
+    url: { key: 'publisher' },
     ls: { key: 'publisher', maxLength: 100 },
     api: { sendAs: 'publisher' },
     isActive: (v) => v !== '',

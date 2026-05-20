@@ -320,7 +320,6 @@ export default function CatalogPage(): React.ReactElement {
             item_type: filters.item_type,
             status: filters.status,
             location: filters.location,
-            character: filters.character,
             publisher: filters.publisher,
             reading_time: filters.reading_time,
             access: filters.access,

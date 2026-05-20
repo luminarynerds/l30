@@ -327,6 +327,8 @@ export function useCatalogSearch() {
         max_lexile: debouncedFilters.max_lexile ?? undefined,
         language: debouncedFilters.language ? [debouncedFilters.language] : undefined,
         is_large_print: showLargePrintOnly ? true : undefined,
+        publisher: debouncedFilters.publisher || undefined,
+        location: debouncedFilters.location || undefined,
       }))
 
       const items: CatalogDisplayItem[] = response.results.map(toDisplayItem)
@@ -506,7 +508,7 @@ export function useCatalogSearch() {
       }
     } else if (group === 'status') {
       setFilters(prev => ({ ...prev, status: value || null }))
-    } else if (group === 'location' || group === 'character' || group === 'publisher'
+    } else if (group === 'location' || group === 'publisher'
       || group === 'reading_time' || group === 'access' || group === 'topic'
       || group === 'language') {
       setFilters(prev => ({ ...prev, [group]: value }))
