@@ -639,3 +639,18 @@ export interface FeaturedAuthorResponse {
 export async function getFeaturedAuthor(): Promise<FeaturedAuthorResponse> {
   return fetchApi<FeaturedAuthorResponse>("/ebooks/featured-author")
 }
+
+export interface JustAvailableEbook {
+  ebook_id: number
+  title: string
+  author_pen_name: string
+  cover_url: string | null
+  description: string | null
+  genre: string | null
+  returned_at: string
+  available_copies: number
+}
+
+export async function getJustAvailableEbooks(limit = 8, days = 7): Promise<JustAvailableEbook[]> {
+  return fetchApi<JustAvailableEbook[]>(`/indie/lending/just-available?limit=${limit}&days=${days}`)
+}

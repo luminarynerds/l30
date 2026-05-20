@@ -1,13 +1,15 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Indie ebook lending endpoints -- borrow, return, active borrows, waitlist, download."""
+import asyncio
 import logging
+from datetime import datetime, timedelta, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel
 from typing import Optional
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -737,3 +739,92 @@ async def get_book_preview(
         preview_html=preview_html,
         preview_pct=10,
     )
+
+
+# ── Just-became-available rail ────────────────────────────────
+
+class JustAvailableEbook(BaseModel):
+    ebook_id: int
+    title: str
+    author_pen_name: str
+    cover_url: str | None
+    description: str | None
+    genre: str | None
+    returned_at: str
+    available_copies: int
+
+
+@router.get("/just-available", response_model=list[JustAvailableEbook])
+async def get_just_available_ebooks(
+    db: AsyncSession = Depends(get_db),
+    limit: int = Query(8, ge=1, le=20),
+    days: int = Query(7, ge=1, le=30),
+):
+    """Indie ebooks whose hold queue recently cleared.
+
+    Returns books with at least one return in the last `days` days that
+    currently have available copies, ordered by most recent return.
+    """
+    since = datetime.now(timezone.utc) - timedelta(days=days)
+
+    # Most-recent returned_at per ebook in the window.
+    stmt = (
+        select(
+            IndieEbookBorrow.ebook_id,
+            func.max(IndieEbookBorrow.returned_at).label("last_returned"),
+        )
+        .where(IndieEbookBorrow.status == BorrowStatus.returned)
+        .where(IndieEbookBorrow.returned_at.is_not(None))
+        .where(IndieEbookBorrow.returned_at >= since)
+        .group_by(IndieEbookBorrow.ebook_id)
+        .order_by(func.max(IndieEbookBorrow.returned_at).desc())
+        .limit(limit * 2)  # over-fetch; we filter by available_copies after hydrating
+    )
+    result = await db.execute(stmt)
+    rows = result.all()
+    if not rows:
+        return []
+
+    ebook_ids = [r.ebook_id for r in rows]
+    returned_by_ebook = {r.ebook_id: r.last_returned for r in rows}
+
+    ebooks_stmt = select(IndieEbook).where(IndieEbook.id.in_(ebook_ids))
+    ebooks_result = await db.execute(ebooks_stmt)
+    ebooks_by_id = {e.id: e for e in ebooks_result.scalars().all()}
+
+    try:
+        from ...services.metislib_client import get_metislib_client
+        client = get_metislib_client()
+    except Exception:
+        logger.warning("MetisLib client unavailable for just-available rail")
+        return []
+
+    async def _hydrate(ebook_id: int) -> Optional[JustAvailableEbook]:
+        ebook = ebooks_by_id.get(ebook_id)
+        if not ebook:
+            return None
+        try:
+            meta = await client.get_ebook(ebook.metislib_ebook_id)
+        except Exception as e:
+            logger.warning(f"Skipping just-available ebook {ebook.metislib_ebook_id}: {e}")
+            return None
+        available_copies = int(meta.get("available_copies") or 0)
+        if available_copies <= 0:
+            return None
+        returned_at = returned_by_ebook.get(ebook_id)
+        return JustAvailableEbook(
+            ebook_id=ebook_id,
+            title=meta.get("title") or "",
+            author_pen_name=meta.get("author_pen_name") or meta.get("author_name") or "",
+            cover_url=meta.get("cover_url"),
+            description=meta.get("description"),
+            genre=meta.get("genre"),
+            returned_at=returned_at.isoformat() if returned_at else "",
+            available_copies=available_copies,
+        )
+
+    hydrated = await asyncio.gather(*[_hydrate(eid) for eid in ebook_ids])
+    items = [h for h in hydrated if h is not None]
+    # Preserve recency ordering, then cap to limit.
+    items.sort(key=lambda i: i.returned_at, reverse=True)
+    return items[:limit]
