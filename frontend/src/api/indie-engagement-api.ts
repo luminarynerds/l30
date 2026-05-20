@@ -127,22 +127,32 @@ export interface ForYouFeedResponse {
   page: number
 }
 
-// ==================== Follows (stubbed) ====================
+// ==================== Follows ====================
 
-// STUBBED: no-op (indie backend removed)
-export async function followAuthor(_authorId: number): Promise<void> {}
-
-// STUBBED: no-op (indie backend removed)
-export async function unfollowAuthor(_authorId: number): Promise<void> {}
-
-// STUBBED: returns false (indie backend removed)
-export async function getFollowStatus(_authorId: number): Promise<{ following: boolean }> {
-  return { following: false }
+interface IndieFollowStatus {
+  indie_author_id: number
+  following: boolean
+  follower_count: number
 }
 
-// STUBBED: returns 0 (indie backend removed)
-export async function getFollowerCount(_authorId: number): Promise<{ count: number }> {
-  return { count: 0 }
+export async function followAuthor(authorId: number): Promise<void> {
+  await fetchApi<IndieFollowStatus>(`/indie/authors/${authorId}/follow`, {
+    method: 'POST',
+  })
+}
+
+export async function unfollowAuthor(authorId: number): Promise<void> {
+  await fetchApi(`/indie/authors/${authorId}/follow`, { method: 'DELETE' })
+}
+
+export async function getFollowStatus(authorId: number): Promise<{ following: boolean }> {
+  const res = await fetchApi<IndieFollowStatus>(`/indie/authors/${authorId}/follow`)
+  return { following: res.following }
+}
+
+export async function getFollowerCount(authorId: number): Promise<{ count: number }> {
+  const res = await fetchApi<IndieFollowStatus>(`/indie/authors/${authorId}/follow`)
+  return { count: res.follower_count }
 }
 
 // ==================== Bookmarks (save for later) ====================
