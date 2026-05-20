@@ -965,6 +965,7 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     # Learning platform
     learning = _lazy_import('app.api.v1.learning')
     learning_paths = _lazy_import('app.api.v1.learning_paths')
+    learning_path_cohorts = _lazy_import('app.api.v1.learning_path_cohorts')
     learning_lessons = _lazy_import('app.api.v1.learning_lessons')
     learning_certificates = _lazy_import('app.api.v1.learning_certificates')
     learning_quizzes = _lazy_import('app.api.v1.learning_quizzes')
@@ -973,6 +974,7 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     engagement_surveys = _lazy_import('app.api.v1.engagement_surveys')
     app.include_router(learning.router, prefix="/api/v1", dependencies=_learn_deps)
     app.include_router(learning_paths.router, prefix="/api/v1", dependencies=_learn_deps)
+    app.include_router(learning_path_cohorts.router, prefix="/api/v1", dependencies=_learn_deps)
     app.include_router(learning_lessons.router, prefix="/api/v1", dependencies=_learn_deps)
     app.include_router(learning_certificates.router, prefix="/api/v1", dependencies=_learn_deps)
     app.include_router(learning_quizzes.router, prefix="/api/v1", dependencies=_learn_deps)

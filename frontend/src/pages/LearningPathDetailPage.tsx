@@ -8,6 +8,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { LearningPathDetail } from "../components/learning-paths/LearningPathDetail";
 import LearningPathRoadmap, { type PathStep } from "../components/learning-paths/LearningPathRoadmap";
+import CohortPanel from "../components/learning-paths/CohortPanel";
 import { useAuth } from "../contexts/AuthContext";
 import { getLearningPath, enrollInLearningPath, getWaitlistStatus, joinWaitlist, type LearningPathDetail as LearningPathDetailType } from "../api/learning-paths-api";
 import { friendlyErrorMessage } from '@/utils/friendlyError'
@@ -172,6 +173,8 @@ export default function LearningPathDetailPage() {
           <LearningPathRoadmap steps={roadmapSteps} />
         </div>
       )}
+
+      <CohortPanel pathId={Number(id)} isAuthenticated={isAuthenticated} />
     </div>
   );
 }

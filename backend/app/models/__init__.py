@@ -1502,6 +1502,10 @@ from .report_audit import ReportGenerationLog  # noqa: F401
 
 from .report_schedule import UnifiedReportSchedule  # noqa: F401
 from .learning_path_waitlist import LearningPathWaitlist  # noqa: F401
+from .learning_path_cohort import (  # noqa: F401
+    LearningPathCohortMember,
+    LearningPathDiscussionPost,
+)
 
 from .indie_content_preference import IndieContentPreference  # noqa: F401
 
