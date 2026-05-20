@@ -144,9 +144,15 @@ async def verify_certificate(cert_number: str, db: AsyncSession = Depends(get_db
     user_result = await db.execute(select(User).where(User.id == certificate.user_id))
     user = user_result.scalar_one()
 
+    first_name = (user.first_name or "").strip()
+    if not first_name:
+        full = (user.full_name or "").strip()
+        first_name = full.split()[0] if full else ""
+
     return CertificateVerify(
         certificate_number=certificate.certificate_number,
         user_name=user.full_name,
+        recipient_first_name=first_name,
         course_title=certificate.course.title,
         issued_at=certificate.issued_at,
         is_valid=True,
@@ -164,7 +170,15 @@ async def download_certificate_pdf(
     from reportlab.lib.pagesizes import letter
     from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
     from reportlab.lib.units import inch
-    from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+    from reportlab.lib.utils import ImageReader
+    from reportlab.platypus import (
+        Image as RLImage,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
 
     cert_result = await db.execute(
         select(Certificate)
@@ -304,15 +318,60 @@ async def download_certificate_pdf(
     content.append(Paragraph(settings.library_name, signature_style))
 
     content.append(Spacer(1, 60))
-    content.append(
-        Paragraph(f"Certificate ID: {certificate.certificate_number}", footer_style)
-    )
-    content.append(
-        Paragraph(
-            f"Verify at: {settings.learning_certificate_verify_url(certificate.certificate_number)}",
-            footer_style,
+
+    # Build QR code pointing at the public verification page so anyone who
+    # receives the PDF (LinkedIn share, printout, etc.) can validate the
+    # certificate without typing the cert number by hand.
+    frontend_base = (settings.frontend_url or "").rstrip("/")
+    verify_url = f"{frontend_base}/verify/{certificate.certificate_number}"
+    qr_flowable = None
+    try:
+        import qrcode
+
+        qr = qrcode.QRCode(
+            version=1,
+            error_correction=qrcode.constants.ERROR_CORRECT_M,
+            box_size=8,
+            border=2,
         )
-    )
+        qr.add_data(verify_url)
+        qr.make(fit=True)
+        qr_img = qr.make_image(fill_color="black", back_color="white")
+        qr_buf = BytesIO()
+        qr_img.save(qr_buf, format="PNG")
+        qr_buf.seek(0)
+        qr_flowable = RLImage(ImageReader(qr_buf), width=1.1 * inch, height=1.1 * inch)
+    except Exception:
+        # QR is optional; the printed verify URL is sufficient fallback.
+        qr_flowable = None
+
+    footer_left = [
+        Paragraph(
+            f"Certificate ID: {certificate.certificate_number}", footer_style
+        ),
+        Paragraph(f"Verify at: {verify_url}", footer_style),
+    ]
+    if qr_flowable is not None:
+        footer_table = Table(
+            [[footer_left, qr_flowable]],
+            colWidths=[5.0 * inch, 1.5 * inch],
+        )
+        footer_table.setStyle(
+            TableStyle(
+                [
+                    ("VALIGN", (0, 0), (-1, -1), "BOTTOM"),
+                    ("ALIGN", (1, 0), (1, 0), "RIGHT"),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+                    ("TOPPADDING", (0, 0), (-1, -1), 0),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
+                ]
+            )
+        )
+        content.append(footer_table)
+    else:
+        for flow in footer_left:
+            content.append(flow)
 
     doc.build(content)
     buffer.seek(0)

@@ -276,6 +276,8 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="reading-leaderboards" element={withFeature('gamification_enabled', <ReadingLeaderboardsPage />)} />
       <Route path="certificates" element={withFeature('gamification_enabled', <CertificateVerificationPage />)} />
       <Route path="certificates/verify" element={withFeature('gamification_enabled', <CertificateVerificationPage />)} />
+      {/* Public certificate verification — branded share link surfaced via QR on PDF. */}
+      <Route path="verify/:certNumber" element={<CertificateVerificationPage />} />
       <Route path="reading/certificates" element={withFeature('gamification_enabled', withAuth(<ReadingCertificatesPage />))} />
       <Route path="public-reading-lists" element={withFeature('reading_shelf_enabled', <PublicReadingListsPage />)} />
       <Route path="public-reading-lists/:id" element={withFeature('reading_shelf_enabled', <PublicReadingListDetailPage />)} />

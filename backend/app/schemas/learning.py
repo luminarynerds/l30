@@ -600,6 +600,7 @@ class CertificateResponse(BaseModel):
 class CertificateVerify(BaseModel):
     certificate_number: str
     user_name: str
+    recipient_first_name: str = ""
     course_title: str
     issued_at: datetime
     is_valid: bool = True
