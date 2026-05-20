@@ -57,11 +57,31 @@ export default function StaffTimesheetEditorPage() {
 
   useEffect(() => {
     if (!token) return
+    let cancelled = false
     setLoadingStaff(true)
-    listStaff(token, 1, 100, { role: "staff" })
-      .then(r => setStaff(r.staff.filter(s => s.is_active)))
-      .catch(e => setErr(String(e?.message ?? e)))
-      .finally(() => setLoadingStaff(false))
+    ;(async () => {
+      try {
+        const first = await listStaff(token, 1, 100, { role: "staff" })
+        const pages = Math.max(1, Math.ceil((first.total || first.staff.length) / 100))
+        const rest = pages > 1
+          ? await Promise.all(
+              Array.from({ length: pages - 1 }, (_, i) =>
+                listStaff(token, i + 2, 100, { role: "staff" }),
+              ),
+            )
+          : []
+        if (cancelled) return
+        const all = [first, ...rest].flatMap(r => r.staff)
+        setStaff(all.filter(s => s.is_active))
+      } catch (e) {
+        if (!cancelled) setErr(String((e as Error)?.message ?? e))
+      } finally {
+        if (!cancelled) setLoadingStaff(false)
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
   }, [token])
 
   const loadEntries = async (sid: number, day: string) => {
