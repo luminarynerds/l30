@@ -21,6 +21,8 @@ import {
   getMyHomeVisits,
   homeVisitSafetyCheckin,
   homeVisitSafetyCheckout,
+  listEligibleSafetyBuddies,
+  updateHomeVisit,
   type ParentHomeVisit,
 } from '@/api/parent-onboarding-api'
 import { useTranslation } from '@/i18n'
@@ -73,6 +75,31 @@ export function HomeVisitSafetyPanel({
 
   const enabled = isFeatureEnabled('home_visit_safety_enabled')
 
+  // Lazy-load the eligible-buddy list only when the flag is on AND the
+  // visit has not been checked in yet (buddy choice is locked at
+  // check-in time). `enabled` gates both flag-off and post-checkin so
+  // we don't burn a request when neither case needs the list.
+  const buddyListQuery = useQuery({
+    queryKey: ['eligible-safety-buddies'],
+    queryFn: listEligibleSafetyBuddies,
+    enabled: enabled && !visit.safety_checkin_at,
+    staleTime: 60_000,
+  })
+
+  const buddyAssignMutation = useMutation({
+    mutationFn: (newBuddyId: number | null) =>
+      updateHomeVisit(visit.id, { safety_buddy_user_id: newBuddyId }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['my-home-visits'] })
+      toast.success(t('Safety buddy updated'))
+      onUpdated?.()
+    },
+    onError: (err) => {
+      Sentry.captureException(err)
+      toast.error(t('Could not update safety buddy'))
+    },
+  })
+
   const checkinMutation = useMutation({
     mutationFn: () => homeVisitSafetyCheckin(visit.id, duration),
     onSuccess: (resp) => {
@@ -108,9 +135,30 @@ export function HomeVisitSafetyPanel({
   const checkedIn = !!visit.safety_checkin_at
   const checkedOut = !!visit.safety_checkout_at
   const overdue = isSafetyOverdue(visit)
+  const buddies = buddyListQuery.data ?? []
 
   return (
     <div className="mt-3 pt-3 border-t border-lsc-border dark:border-earth-700">
+      {!checkedIn && (
+        <label className="flex items-center gap-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
+          <span>{t('Safety buddy')}</span>
+          <select
+            value={visit.safety_buddy_user_id ?? ''}
+            onChange={(e) => {
+              const v = e.target.value
+              buddyAssignMutation.mutate(v === '' ? null : Number(v))
+            }}
+            disabled={buddyAssignMutation.isPending || buddyListQuery.isLoading}
+            className="px-2 py-1 border border-lsc-border dark:border-earth-600 rounded text-sm bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+            aria-label={t('Assign a safety buddy for this visit')}
+          >
+            <option value="">{t('— no buddy assigned —')}</option>
+            {buddies.map((b) => (
+              <option key={b.id} value={b.id}>{b.full_name}</option>
+            ))}
+          </select>
+        </label>
+      )}
       <div className="flex flex-wrap items-center gap-2">
         {!checkedIn && (
           <>

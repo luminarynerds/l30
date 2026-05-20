@@ -1324,6 +1324,37 @@ async def require_home_visit_safety_enabled(
 
 
 @router.get(
+    "/home-visits/eligible-buddies",
+    dependencies=[Depends(require_home_visit_safety_enabled)],
+)
+async def list_eligible_safety_buddies(
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+) -> list[dict]:
+    """Return a slim list of users eligible to be assigned as a safety buddy.
+
+    "Eligible" = active users with staff / library_admin / admin / director /
+    super_admin role. Returned shape is deliberately minimal (id + full_name)
+    so the consuming `<select>` does not leak email or any other PII.
+    """
+    eligible_roles = [
+        UserRole.STAFF.value, UserRole.LIBRARY_ADMIN.value,
+        UserRole.ADMIN.value, UserRole.DIRECTOR.value,
+        UserRole.SUPER_ADMIN.value,
+    ]
+    result = await db.execute(
+        select(User.id, User.first_name, User.last_name)
+        .where(User.role.in_(eligible_roles), User.is_active.is_(True))
+        .order_by(User.last_name, User.first_name)
+    )
+    rows = result.all()
+    return [
+        {"id": row[0], "full_name": f"{row[1]} {row[2]}".strip()}
+        for row in rows
+    ]
+
+
+@router.get(
     "/home-visits/overdue",
     response_model=OverdueHomeVisitListResponse,
     dependencies=[Depends(require_home_visit_safety_enabled)],

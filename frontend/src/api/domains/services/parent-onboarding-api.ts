@@ -846,6 +846,15 @@ export async function listOverdueHomeVisits(): Promise<{
   return api.get(`${API_BASE}/parent-onboarding/home-visits/overdue`);
 }
 
+export interface EligibleSafetyBuddy {
+  id: number;
+  full_name: string;
+}
+
+export async function listEligibleSafetyBuddies(): Promise<EligibleSafetyBuddy[]> {
+  return api.get(`${API_BASE}/parent-onboarding/home-visits/eligible-buddies`);
+}
+
 // ============================================================================
 // Resource Guide API
 // ============================================================================
