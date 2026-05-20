@@ -112,7 +112,7 @@ INSERT INTO strategic_initiatives (id, plan_id, title, description, business_cas
  1, 9, true, '2026-02-15T00:00:00Z', 20),
 
 (2, 1, 'Redesign library website for accessibility',
- 'Full redesign of littleschitt.com to meet WCAG 2.1 AA and improve self-service features.',
+ 'Full redesign of l30.org to meet WCAG 2.1 AA and improve self-service features.',
  'Current site fails 14 WCAG checkpoints. 40% of patron interactions start online.',
  '["WCAG 2.1 AA compliance", "Online card registration", "Real-time hours and availability"]',
  'planned', '2026-07-01T00:00:00Z', '2027-03-31T23:59:59Z',
