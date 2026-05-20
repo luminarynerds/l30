@@ -57,6 +57,7 @@ const DEFAULT_FEATURES: OrganizationFeatures = {
   customer_display_enabled: false,
   book_club_history_enabled: false,
   book_club_waitlist_enabled: false,
+  pickup_authorization_enabled: false,
   cohort_enabled: false,
   aggregate_trending_enabled: true,
   front_desk_enabled: true,

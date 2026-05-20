@@ -19,11 +19,12 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from fastapi.responses import JSONResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
 from ...models.parent_onboarding import (
     CareCoordinatorAssignment, CareCoordinatorCheckIn,
-    ChildcareRegistration, ChildcareSession,
+    ChildcareRegistration, ChildcareRegistrationStatus, ChildcareSession,
     ParentConnectionGroup, ParentConnectionGroupMember,
     ParentHomeVisit, ParentOnboardingSession,
     ParentResourceGuideItem, ParentResourceGuideSection,
@@ -34,8 +35,10 @@ from ...schemas.parent_onboarding import (
     CareCheckInCreate, CareCheckInListResponse, CareCheckInResponse,
     CareCoordinatorAssignmentCreate, CareCoordinatorAssignmentListResponse,
     CareCoordinatorAssignmentResponse, CareCoordinatorAssignmentUpdate,
+    ChildcareCheckoutRequest,
     ChildcareRegistrationCreate, ChildcareRegistrationResponse,
     ChildcareRegistrationUpdate,
+    ChildcareRosterEntry, ChildcareRosterResponse,
     ChildcareSessionCreate, ChildcareSessionListResponse,
     ChildcareSessionResponse, ChildcareSessionUpdate,
     EnrollMemberResponse, GroupMemberDetailResponse, GroupMemberResponse,
@@ -57,11 +60,12 @@ from ...schemas.parent_onboarding import (
     ServiceEnrollmentCreate, ServiceEnrollmentListResponse,
     ServiceEnrollmentResponse, ServiceEnrollmentUpdate,
 )
+from ...services.organization_features_service import OrganizationFeaturesService
 from ...services.parent_onboarding_service import (
     CareCoordinatorService, ChildcareService, ConnectionGroupService,
     HomeVisitService, ParentOnboardingDashboardService,
-    ParentOnboardingSessionService, ResourceGuideService,
-    ServiceEnrollmentService,
+    ParentOnboardingSessionService, PickupNotAuthorized,
+    ResourceGuideService, ServiceEnrollmentService,
 )
 from .auth import get_current_user
 from .dependencies import require_authenticated, require_staff
@@ -425,25 +429,196 @@ async def update_childcare_registration(
     current_user: User = Depends(require_authenticated),
     db: AsyncSession = Depends(get_db),
 ):
-    """Update a childcare registration (check-in/out, cancel)."""
+    """Update a childcare registration (check-in/out, cancel).
+
+    When ``pickup_authorization_enabled`` is ON and the requested transition
+    is ``checked_out``, this endpoint refuses and points the caller to
+    ``POST /childcare/registrations/{id}/checkout`` -- that path requires the
+    ``picked_up_by_*`` body fields and validates them against the authorized
+    list.
+    """
     result = await db.execute(
         select(ChildcareRegistration).where(ChildcareRegistration.id == registration_id)
     )
     registration = result.scalar_one_or_none()
     if not registration:
         raise HTTPException(status_code=404, detail="Registration not found")
-    for key, value in data.model_dump(exclude_unset=True).items():
+
+    payload = data.model_dump(exclude_unset=True)
+
+    # Ownership: only the registering patron or staff may touch a
+    # registration. Without this any authenticated patron could rewrite
+    # anyone's authorized_pickup list.
+    if not _is_staff(current_user) and registration.patron_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Not authorized to modify this registration")
+
+    # Flag-gate the authorized_pickup field. When the flag is OFF, we accept
+    # the request shape (frontends may post it speculatively) but silently
+    # drop the field rather than persist it -- avoids surfacing the feature
+    # before the library has opted in.
+    pickup_flag_on = await OrganizationFeaturesService.is_feature_enabled(
+        db, "pickup_authorization_enabled"
+    )
+    if "authorized_pickup" in payload and not pickup_flag_on:
+        payload.pop("authorized_pickup")
+    elif "authorized_pickup" in payload and payload["authorized_pickup"] is not None:
+        # Normalize Pydantic models to plain dicts for JSONB persistence.
+        payload["authorized_pickup"] = [
+            e.model_dump() if hasattr(e, "model_dump") else dict(e)
+            for e in payload["authorized_pickup"]
+        ]
+
+    # When flag is ON, refuse a checkout transition through PATCH -- force
+    # callers to use the validated /checkout endpoint instead. Legacy
+    # frontends (flag OFF) keep working unchanged.
+    if (
+        pickup_flag_on
+        and data.status is not None
+        and str(data.status) == "checked_out"
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                "Use POST /childcare/registrations/{id}/checkout when "
+                "pickup_authorization_enabled is on."
+            ),
+        )
+
+    for key, value in payload.items():
         setattr(registration, key, value)
     # Auto-set check-in/out timestamps
     if data.status and str(data.status) == "checked_in" and not registration.checked_in_at:
-        from datetime import timezone
         registration.checked_in_at = datetime.now(timezone.utc)
     if data.status and str(data.status) == "checked_out" and not registration.checked_out_at:
-        from datetime import timezone
         registration.checked_out_at = datetime.now(timezone.utc)
     await db.flush()
     await db.refresh(registration)
     return ChildcareRegistrationResponse.model_validate(registration)
+
+
+@router.post(
+    "/childcare/registrations/{registration_id}/checkout",
+    response_model=ChildcareRegistrationResponse,
+)
+async def checkout_childcare_registration(
+    registration_id: int,
+    data: ChildcareCheckoutRequest,
+    current_user: User = Depends(require_authenticated),
+    db: AsyncSession = Depends(get_db),
+):
+    """Check a child out, validating against the authorized pickup list.
+
+    Staff-only. Returns 404 when the feature flag is off so the endpoint
+    doesn't leak its existence in OpenAPI scrapes.
+    """
+    if not await OrganizationFeaturesService.is_feature_enabled(
+        db, "pickup_authorization_enabled"
+    ):
+        raise HTTPException(
+            status_code=404,
+            detail="Pickup authorization feature is not enabled",
+        )
+    if not _is_staff(current_user):
+        raise HTTPException(status_code=403, detail="Staff only")
+
+    result = await db.execute(
+        select(ChildcareRegistration).where(ChildcareRegistration.id == registration_id)
+    )
+    registration = result.scalar_one_or_none()
+    if not registration:
+        raise HTTPException(status_code=404, detail="Registration not found")
+
+    if registration.checked_out_at is not None:
+        raise HTTPException(status_code=409, detail="Already checked out")
+
+    try:
+        matched = ChildcareService.validate_pickup_authorization(
+            registration,
+            picked_up_by_name=data.picked_up_by_name,
+            picked_up_by_phone=data.picked_up_by_phone,
+            staff_override_reason=data.staff_override_reason,
+        )
+    except PickupNotAuthorized as exc:
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "message": exc.detail,
+                "has_authorized_list": exc.has_authorized_list,
+            },
+        )
+
+    if matched is not None:
+        # Audit columns from the matched entry (authoritative).
+        registration.checked_out_by_name = str(matched.get("name", ""))[:200]
+        registration.checked_out_by_phone = str(matched.get("phone", ""))[:50]
+        registration.pickup_override_reason = None
+    else:
+        # Override path: log what the staff entered + the reason.
+        registration.checked_out_by_name = data.picked_up_by_name[:200]
+        registration.checked_out_by_phone = data.picked_up_by_phone[:50]
+        registration.pickup_override_reason = (
+            (data.staff_override_reason or "").strip()[:500] or None
+        )
+
+    registration.status = ChildcareRegistrationStatus.checked_out
+    registration.checked_out_at = datetime.now(timezone.utc)
+    await db.flush()
+    await db.refresh(registration)
+    return ChildcareRegistrationResponse.model_validate(registration)
+
+
+@router.get(
+    "/childcare/sessions/{session_id}/roster",
+    response_model=ChildcareRosterResponse,
+)
+async def get_childcare_roster(
+    session_id: int,
+    current_user: User = Depends(require_authenticated),
+    db: AsyncSession = Depends(get_db),
+):
+    """Staff-only roster for a childcare session.
+
+    Returns kids + their parent + authorized-pickup list. Returns 404 when
+    the pickup_authorization feature flag is off.
+    """
+    if not await OrganizationFeaturesService.is_feature_enabled(
+        db, "pickup_authorization_enabled"
+    ):
+        raise HTTPException(
+            status_code=404,
+            detail="Pickup authorization feature is not enabled",
+        )
+    if not _is_staff(current_user):
+        raise HTTPException(status_code=403, detail="Staff only")
+
+    # selectinload patron so Pydantic serialization doesn't trip
+    # MissingGreenlet on the relationship.
+    result = await db.execute(
+        select(ChildcareRegistration)
+        .where(ChildcareRegistration.session_id == session_id)
+        .options(selectinload(ChildcareRegistration.patron))
+        .order_by(ChildcareRegistration.id)
+    )
+    registrations = list(result.scalars().all())
+
+    entries: list[ChildcareRosterEntry] = []
+    for reg in registrations:
+        parent = reg.patron
+        if parent is None:
+            parent_name = "(unknown)"
+            parent_email = None
+        else:
+            parent_name = f"{parent.first_name} {parent.last_name}".strip() or parent.email
+            parent_email = parent.email
+        entries.append(
+            ChildcareRosterEntry(
+                registration=ChildcareRegistrationResponse.model_validate(reg),
+                parent_name=parent_name,
+                parent_email=parent_email,
+            )
+        )
+
+    return ChildcareRosterResponse(session_id=session_id, entries=entries)
 
 
 # ============================================================================

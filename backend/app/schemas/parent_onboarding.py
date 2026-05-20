@@ -295,6 +295,14 @@ class ChildcareSessionListResponse(BaseModel):
     offset: int
 
 
+class AuthorizedPickupEntry(StrictInputSchema):
+    """One adult the parent has authorized to pick the child up."""
+    name: str = Field(..., min_length=1, max_length=200)
+    phone: str = Field(..., min_length=7, max_length=50)
+    relationship: str = Field(..., min_length=1, max_length=100)
+    id_required: bool = False
+
+
 class ChildcareRegistrationCreate(StrictInputSchema):
     """Schema for registering a child for childcare."""
     child_name: str = Field(..., min_length=1, max_length=200)
@@ -302,12 +310,38 @@ class ChildcareRegistrationCreate(StrictInputSchema):
     special_needs_notes: Optional[str] = Field(None, max_length=2000)
     emergency_contact_name: str = Field(..., min_length=1, max_length=200)
     emergency_contact_phone: str = Field(..., min_length=10, max_length=50)
+    authorized_pickup: list[AuthorizedPickupEntry] = Field(default_factory=list, max_length=10)
 
 
 class ChildcareRegistrationUpdate(StrictInputSchema):
-    """Schema for updating a childcare registration."""
+    """Schema for updating a childcare registration.
+
+    ``authorized_pickup`` is the full replacement list — clients send the
+    desired state, not a delta. Parents own their own list (router enforces
+    ownership); staff may set it on any registration.
+    """
     status: Optional[ChildcareRegistrationStatus] = None
     special_needs_notes: Optional[str] = Field(None, max_length=2000)
+    authorized_pickup: Optional[list[AuthorizedPickupEntry]] = Field(None, max_length=10)
+
+
+class ChildcareCheckoutRequest(StrictInputSchema):
+    """Staff-side checkout: who is picking up + optional override reason.
+
+    Behavior (when pickup_authorization_enabled is ON):
+      * If registration has authorized_pickup entries and (name, phone)
+        matches one (case-insensitive name, exact phone): checkout succeeds,
+        audit columns populated from the matched entry.
+      * Match fails AND staff_override_reason provided: checkout succeeds,
+        audit columns populated from request body + override reason.
+      * Match fails AND no override reason: 422.
+      * Legacy registration (empty list) requires staff_override_reason
+        regardless of provided name/phone -- there is nothing to match
+        against, so the staff override is the only safe path forward.
+    """
+    picked_up_by_name: str = Field(..., min_length=1, max_length=200)
+    picked_up_by_phone: str = Field(..., min_length=7, max_length=50)
+    staff_override_reason: Optional[str] = Field(None, min_length=3, max_length=500)
 
 
 class ChildcareRegistrationResponse(BaseModel):
@@ -323,9 +357,28 @@ class ChildcareRegistrationResponse(BaseModel):
     status: ChildcareRegistrationStatus
     checked_in_at: Optional[datetime] = None
     checked_out_at: Optional[datetime] = None
+    authorized_pickup: list[AuthorizedPickupEntry] = Field(default_factory=list)
+    checked_out_by_name: Optional[str] = None
+    checked_out_by_phone: Optional[str] = None
+    pickup_override_reason: Optional[str] = None
     created_at: datetime | None = None
     class Config:
         from_attributes = True
+
+
+class ChildcareRosterEntry(BaseModel):
+    """One row on the staff roster: the registration + parent display info."""
+    registration: ChildcareRegistrationResponse
+    parent_name: str
+    parent_email: Optional[str] = None
+    class Config:
+        from_attributes = True
+
+
+class ChildcareRosterResponse(BaseModel):
+    """Staff roster for a single childcare session."""
+    session_id: int
+    entries: list[ChildcareRosterEntry]
 
 
 # ============================================================================
