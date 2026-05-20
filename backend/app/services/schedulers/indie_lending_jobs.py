@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Scheduled jobs for indie ebook lending -- expiry and due-soon notifications."""
 
+from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import and_, select
@@ -12,6 +13,9 @@ from ...core.database import AsyncSessionLocal
 from ...core.email import send_email, COLORS
 from ...core.frontend_routes import routes
 from ...core.logging import get_logger
+from ...models.indie_author import IndieAuthor
+from ...models.indie_author_follow import IndieAuthorFollow
+from ...models.indie_author_release_notification import IndieAuthorReleaseNotification
 from ...models.indie_ebook_borrow import IndieEbookBorrow, BorrowStatus
 from ...models.job_failure import JobSeverity
 from ...models.user import User
@@ -182,6 +186,250 @@ async def _send_due_soon_email(
     except Exception as e:
         logger.error(
             "Failed to send indie due-soon email to user %d: %s",
+            user.id, e,
+            exc_info=True,
+        )
+        return False
+
+
+# ── Follower digest ───────────────────────────────────────────
+
+MAX_DIGEST_BOOKS_PER_USER = 10
+
+
+async def send_indie_author_release_digests() -> None:
+    """Weekly digest: notify followers about new books by indie authors they follow.
+
+    For each user with at least one indie author follow, finds indie ebooks by those
+    authors that the user has not yet been notified about, then sends a single
+    digest email per user. Tracks per-(user, ebook) dedupe so the same release is
+    never digested twice.
+    """
+    async with JobExecutionContext(
+        job_id="indie_author_release_digest",
+        job_name="Indie Author Release Digest",
+        severity=JobSeverity.LOW,
+    ) as ctx:
+        async with AsyncSessionLocal() as db:
+            # Load all follows joined to author + user (one query)
+            follow_stmt = (
+                select(IndieAuthorFollow, IndieAuthor, User)
+                .join(IndieAuthor, IndieAuthorFollow.indie_author_id == IndieAuthor.id)
+                .join(User, IndieAuthorFollow.user_id == User.id)
+            )
+            follow_rows = (await db.execute(follow_stmt)).all()
+            if not follow_rows:
+                ctx.add_metric("users_notified", 0)
+                logger.info("Indie release digest: no follows, nothing to do")
+                return
+
+            # Bucket follows per user
+            follows_by_user: dict[int, list[tuple[IndieAuthor, User]]] = defaultdict(list)
+            for _follow, author, user in follow_rows:
+                follows_by_user[user.id].append((author, user))
+
+            # Fetch the indie catalog from MetisLib once (small catalog, ≤ a few hundred)
+            try:
+                from ...services.metislib_client import get_metislib_client
+                client = get_metislib_client()
+                catalog = await client.search_catalog(
+                    query=None,
+                    filters={"source_type": "indie"},
+                    page=1,
+                    per_page=200,
+                )
+            except Exception as e:
+                logger.warning("Indie release digest: catalog fetch failed: %s", e)
+                ctx.add_metric("users_notified", 0)
+                return
+
+            all_items = catalog.get("items", []) if isinstance(catalog, dict) else []
+            # Index by author_id for cheap per-user lookup
+            books_by_author: dict[int, list[dict]] = defaultdict(list)
+            for item in all_items:
+                if not isinstance(item, dict):
+                    continue
+                aid = item.get("author_id")
+                if isinstance(aid, int):
+                    books_by_author[aid].append(item)
+
+            users_notified = 0
+            books_digested = 0
+            authors_seeded = 0
+
+            for user_id, author_user_pairs in follows_by_user.items():
+                try:
+                    if not author_user_pairs:
+                        continue
+                    user = author_user_pairs[0][1]
+                    if not user.email:
+                        continue
+
+                    new_books: list[tuple[IndieAuthor, dict]] = []
+
+                    for author, _ in author_user_pairs:
+                        candidate_books = books_by_author.get(author.id, [])
+                        candidate_ids = [
+                            b.get("id") for b in candidate_books if isinstance(b.get("id"), int)
+                        ]
+                        if not candidate_ids:
+                            continue
+
+                        # Has this user ever been notified about this author?
+                        seen_any_stmt = select(IndieAuthorReleaseNotification.id).where(
+                            and_(
+                                IndieAuthorReleaseNotification.user_id == user_id,
+                                IndieAuthorReleaseNotification.indie_author_id == author.id,
+                            )
+                        ).limit(1)
+                        seeded = (await db.execute(seen_any_stmt)).scalar_one_or_none() is not None
+
+                        if not seeded:
+                            # First time seeing this author for this user: seed all current
+                            # books as already-notified. Patron will only be alerted to
+                            # genuinely NEW books going forward.
+                            for book in candidate_books:
+                                bid = book.get("id")
+                                if isinstance(bid, int):
+                                    db.add(
+                                        IndieAuthorReleaseNotification(
+                                            user_id=user_id,
+                                            indie_author_id=author.id,
+                                            metislib_ebook_id=bid,
+                                        )
+                                    )
+                            authors_seeded += 1
+                            continue
+
+                        # Already seeded: find books we haven't notified about yet
+                        already_stmt = select(IndieAuthorReleaseNotification.metislib_ebook_id).where(
+                            and_(
+                                IndieAuthorReleaseNotification.user_id == user_id,
+                                IndieAuthorReleaseNotification.metislib_ebook_id.in_(candidate_ids),
+                            )
+                        )
+                        already = {
+                            row for row in (await db.execute(already_stmt)).scalars().all()
+                        }
+                        for book in candidate_books:
+                            bid = book.get("id")
+                            if isinstance(bid, int) and bid not in already:
+                                new_books.append((author, book))
+
+                    if not new_books:
+                        continue
+
+                    new_books = new_books[:MAX_DIGEST_BOOKS_PER_USER]
+
+                    sent = await _send_indie_release_digest_email(user, new_books)
+                    if not sent:
+                        ctx.record_failure(
+                            error=RuntimeError("digest email send returned False"),
+                            entity_type="user",
+                            entity_id=user_id,
+                        )
+                        continue
+
+                    for author, book in new_books:
+                        db.add(
+                            IndieAuthorReleaseNotification(
+                                user_id=user_id,
+                                indie_author_id=author.id,
+                                metislib_ebook_id=book.get("id"),
+                            )
+                        )
+                    users_notified += 1
+                    books_digested += len(new_books)
+                    ctx.record_success()
+                except Exception as e:
+                    logger.error(
+                        "Error building digest for user %d: %s",
+                        user_id, e,
+                        exc_info=True,
+                    )
+                    ctx.record_failure(
+                        error=e,
+                        entity_type="user",
+                        entity_id=user_id,
+                    )
+
+            # Commit both seed inserts and post-send notification inserts together.
+            if users_notified or authors_seeded:
+                await db.commit()
+
+            ctx.add_metric("users_notified", users_notified)
+            ctx.add_metric("books_digested", books_digested)
+            ctx.add_metric("authors_seeded", authors_seeded)
+            logger.info(
+                "Indie author release digest completed",
+                extra={
+                    "users_notified": users_notified,
+                    "books_digested": books_digested,
+                    "authors_seeded": authors_seeded,
+                },
+            )
+
+
+def _book_card_html(book: dict) -> str:
+    title = (book.get("title") or "Untitled").replace("<", "&lt;").replace(">", "&gt;")
+    author = (book.get("author_pen_name") or book.get("author_name") or "").replace("<", "&lt;").replace(">", "&gt;")
+    ebook_id = book.get("id")
+    description = (book.get("description") or "")[:160].replace("<", "&lt;").replace(">", "&gt;")
+    detail_path = f"/indie/book/{ebook_id}" if ebook_id else "/indie"
+    detail_url = routes.url(settings.frontend_url, detail_path)
+    return (
+        f'<div style="border-left: 3px solid {COLORS["button"]}; padding: 8px 12px; margin: 12px 0;">'
+        f'<div style="font-weight: 600; color: {COLORS["heading"]};">{title}</div>'
+        f'<div style="font-size: 12px; color: {COLORS["text_light"]};">by {author}</div>'
+        f'<div style="font-size: 13px; margin-top: 4px;">{description}...</div>'
+        f'<div style="margin-top: 6px;"><a href="{detail_url}" style="color: {COLORS["button"]};">View &raquo;</a></div>'
+        f'</div>'
+    )
+
+
+async def _send_indie_release_digest_email(
+    user: User,
+    new_books: list[tuple[IndieAuthor, dict]],
+) -> bool:
+    """Send a single digest email with new books from followed authors."""
+    count = len(new_books)
+    word = "book" if count == 1 else "books"
+    subject = f"{count} new {word} from authors you follow"
+
+    cards = "".join(_book_card_html(book) for _, book in new_books)
+    follows_url = routes.url(settings.frontend_url, "/indie")
+    first_name = user.first_name or "there"
+
+    html_content = f"""
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: {COLORS['heading']};">New from authors you follow</h2>
+        <p>Hi {first_name},</p>
+        <p>Authors you follow on the {settings.library_name} indie catalog have new books available:</p>
+        {cards}
+        <p style="text-align: center; margin: 30px 0;">
+            <a href="{follows_url}"
+               style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
+                      text-decoration: none; border-radius: 5px; display: inline-block;">
+                Browse Indie Catalog
+            </a>
+        </p>
+        <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
+        <p style="color: {COLORS['text_light']}; font-size: 12px;">
+            You are receiving this because you follow these authors on {settings.library_name}.
+            Manage your follows from any author profile page.
+        </p>
+    </div>
+    """
+
+    try:
+        return await send_email(
+            user.email, subject, html_content,
+            patron_id=user.id,
+            notification_type="indie_author_release_digest",
+        )
+    except Exception as e:
+        logger.error(
+            "Failed to send indie release digest to user %d: %s",
             user.id, e,
             exc_info=True,
         )

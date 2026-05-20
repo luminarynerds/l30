@@ -1491,6 +1491,7 @@ from .indie_reading_list import IndieReadingList, IndieReadingListItem  # noqa: 
 
 from .indie_author import IndieAuthor  # noqa: F401
 from .indie_author_follow import IndieAuthorFollow  # noqa: F401
+from .indie_author_release_notification import IndieAuthorReleaseNotification  # noqa: F401
 
 from .indie_ebook_borrow import IndieEbook, IndieEbookBorrow, IndieEbookWaitlist, BorrowStatus  # noqa: F401
 from .indie_reading_progress import IndieReadingProgress  # noqa: F401
