@@ -18,6 +18,7 @@ from ...models.indie_author_follow import IndieAuthorFollow
 from ...models.indie_author_release_notification import IndieAuthorReleaseNotification
 from ...models.indie_ebook_borrow import IndieEbookBorrow, BorrowStatus
 from ...models.job_failure import JobSeverity
+from ...models.notification_preference import UserNotificationPreference
 from ...models.user import User
 from ..job_failure_service import JobExecutionContext
 
@@ -195,6 +196,26 @@ async def _send_due_soon_email(
 # ── Follower digest ───────────────────────────────────────────
 
 MAX_DIGEST_BOOKS_PER_USER = 10
+DIGEST_NOTIFICATION_TYPE = "indie_author_release_digest"
+
+
+async def _digest_email_enabled(db, user_id: int) -> bool:
+    """Return True if the user has email enabled for the indie release digest.
+
+    Defaults to True when the user has no preferences row yet (opt-in by default).
+    """
+    pref_row = await db.execute(
+        select(UserNotificationPreference).where(
+            UserNotificationPreference.user_id == user_id
+        )
+    )
+    pref = pref_row.scalar_one_or_none()
+    if pref is None or not isinstance(pref.channel_preferences, dict):
+        return True
+    setting = pref.channel_preferences.get(DIGEST_NOTIFICATION_TYPE)
+    if not isinstance(setting, dict):
+        return True
+    return bool(setting.get("email", True))
 
 
 async def send_indie_author_release_digests() -> None:
@@ -320,6 +341,24 @@ async def send_indie_author_release_digests() -> None:
                         continue
 
                     new_books = new_books[:MAX_DIGEST_BOOKS_PER_USER]
+
+                    # Record dedupe regardless of opt-out so re-opt-in starts fresh
+                    # rather than dumping a backlog.
+                    if not await _digest_email_enabled(db, user_id):
+                        for author, book in new_books:
+                            db.add(
+                                IndieAuthorReleaseNotification(
+                                    user_id=user_id,
+                                    indie_author_id=author.id,
+                                    metislib_ebook_id=book.get("id"),
+                                )
+                            )
+                        logger.info(
+                            "Indie release digest skipped (opted out)",
+                            extra={"user_id": user_id, "books_skipped": len(new_books)},
+                        )
+                        ctx.record_success()
+                        continue
 
                     sent = await _send_indie_release_digest_email(user, new_books)
                     if not sent:
