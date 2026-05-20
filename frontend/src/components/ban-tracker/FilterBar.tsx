@@ -83,7 +83,7 @@ export function FilterBar({
           aria-label={t('aria.publicBanTracker.filterByState')}
         >
           <option value="">All States</option>
-          {states
+          {[...states]
             .sort((a, b) => a.state.localeCompare(b.state))
             .map((s) => (
               <option key={s.state} value={s.state}>
@@ -115,7 +115,7 @@ export function FilterBar({
           aria-label={t('publicBanTracker.filterByReasonCategory')}
         >
           <option value="">All Reasons</option>
-          {reasonCategories
+          {[...reasonCategories]
             .sort((a, b) => a.reason_category.localeCompare(b.reason_category))
             .map((r) => (
               <option key={r.reason_category} value={r.reason_category}>
