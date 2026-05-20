@@ -216,10 +216,43 @@ async def get_prerequisite_courses_with_status(
 
 @router.get("/courses", response_model=List[CourseListItem])
 async def list_courses(
+    response: Response,
     db: AsyncSession = Depends(get_db),
     current_user: Optional[User] = Depends(get_current_user_optional),
+    difficulty: Optional[str] = Query(
+        None,
+        pattern=r"^(beginner|intermediate|advanced)$",
+        description="Filter by course difficulty",
+    ),
+    duration_min: Optional[int] = Query(
+        None, ge=0, description="Minimum estimated_minutes (inclusive)"
+    ),
+    duration_max: Optional[int] = Query(
+        None, ge=0, description="Maximum estimated_minutes (inclusive)"
+    ),
+    content_type: Optional[str] = Query(
+        None,
+        pattern=r"^(article|video|quiz|mixed)$",
+        description="Filter by lesson content type. article/video/quiz match courses with at least one lesson of that type; mixed matches courses with 2+ distinct lesson_type values.",
+    ),
+    search: Optional[str] = Query(
+        None, max_length=100, description="Case-insensitive substring match on title or description"
+    ),
+    limit: int = Query(50, ge=1, le=200, description="Max rows to return (default 50, max 200)"),
+    offset: int = Query(0, ge=0, description="Pagination offset"),
 ):
-    """List published courses. Public endpoint - anonymous users see patron-level courses."""
+    """List published courses. Public endpoint - anonymous users see patron-level courses.
+
+    Filters (all optional, composed with AND):
+      - difficulty: beginner | intermediate | advanced
+      - duration_min / duration_max: clamp on courses.estimated_minutes (NULL excluded when either bound is set)
+      - content_type: article|video|quiz (course has >=1 lesson of that type) or mixed (>=2 distinct lesson_types)
+      - search: ILIKE substring match on title OR description
+      - limit (default 50, max 200) + offset
+
+    Response body shape is unchanged (List[CourseListItem]). The unfiltered-by-limit
+    total row count is returned in the X-Total-Count header.
+    """
     # Subquery for module counts per course
     module_counts = (
         select(Module.course_id, func.count(Module.id).label("module_count"))
@@ -235,7 +268,62 @@ async def list_courses(
         .subquery()
     )
 
-    # Main query with counts joined.
+    # Base predicate list — shared by the row query and the total-count query so
+    # X-Total-Count stays consistent with the filtered (but un-paginated) result set.
+    base_where = [
+        Course.lifecycle_stage == CourseLifecycleStage.PUBLISHED,
+        Course.deleted_at.is_(None),
+    ]
+
+    # Access level filter (same role gating as before):
+    # - Anonymous / Patron: patron-level only
+    # - Staff: patron + staff
+    # - Admin / Director / Super Admin: all access levels (no filter)
+    if current_user is None or current_user.role == UserRole.PATRON:
+        base_where.append(Course.access_level == "patron")
+    elif current_user.role == UserRole.STAFF:
+        base_where.append(Course.access_level.in_(["patron", "staff"]))
+    elif not is_admin(current_user):
+        # Safety net: unknown or future roles default to patron-level access
+        base_where.append(Course.access_level == "patron")
+
+    if difficulty is not None:
+        base_where.append(Course.difficulty == difficulty)
+
+    if duration_min is not None:
+        base_where.append(Course.estimated_minutes >= duration_min)
+    if duration_max is not None:
+        base_where.append(Course.estimated_minutes <= duration_max)
+
+    if search:
+        like = f"%{search}%"
+        base_where.append(
+            (Course.title.ilike(like)) | (Course.description.ilike(like))
+        )
+
+    if content_type is not None:
+        # Course has no content_type column — derive from the lesson_type values
+        # of lessons belonging to this course's modules. "article"/"video"/"quiz"
+        # = any lesson with that lesson_type. "mixed" = at least 2 distinct
+        # lesson_type values across the course's lessons.
+        if content_type == "mixed":
+            mixed_subq = (
+                select(Module.course_id)
+                .join(Lesson, Lesson.module_id == Module.id)
+                .group_by(Module.course_id)
+                .having(func.count(func.distinct(Lesson.lesson_type)) >= 2)
+                .subquery()
+            )
+            base_where.append(Course.id.in_(select(mixed_subq.c.course_id)))
+        else:
+            ct_subq = (
+                select(Module.course_id)
+                .join(Lesson, Lesson.module_id == Module.id)
+                .where(Lesson.lesson_type == content_type)
+                .subquery()
+            )
+            base_where.append(Course.id.in_(select(ct_subq.c.course_id)))
+
     # Wave 5: eager-load course_skills + their Skill so the SkillBrief
     # mapping is a single round-trip instead of N+1 per row.
     query = (
@@ -247,23 +335,20 @@ async def list_courses(
         .options(selectinload(Course.course_skills).joinedload(CourseSkill.skill))
         .outerjoin(module_counts, Course.id == module_counts.c.course_id)
         .outerjoin(lesson_counts, Course.id == lesson_counts.c.course_id)
-        .where(Course.lifecycle_stage == CourseLifecycleStage.PUBLISHED)
-        .where(Course.deleted_at.is_(None))
     )
+    for predicate in base_where:
+        query = query.where(predicate)
 
-    # Filter courses by access level based on user role:
-    # - Anonymous / Patron: patron-level only
-    # - Staff: patron + staff
-    # - Admin / Director / Super Admin: all access levels (no filter)
-    if current_user is None or current_user.role == UserRole.PATRON:
-        query = query.where(Course.access_level == "patron")
-    elif current_user.role == UserRole.STAFF:
-        query = query.where(Course.access_level.in_(["patron", "staff"]))
-    elif not is_admin(current_user):
-        # Safety net: unknown or future roles default to patron-level access
-        query = query.where(Course.access_level == "patron")
+    # Total-count query: same filters, no limit/offset, no joins/eager loads.
+    count_query = select(func.count()).select_from(Course)
+    for predicate in base_where:
+        count_query = count_query.where(predicate)
+    total = (await db.execute(count_query)).scalar_one()
+    response.headers["X-Total-Count"] = str(total)
 
-    result = await db.execute(query.order_by(Course.created_at.desc()))
+    result = await db.execute(
+        query.order_by(Course.created_at.desc()).limit(limit).offset(offset)
+    )
     rows = result.all()
 
     course_list = []
