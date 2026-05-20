@@ -38,6 +38,13 @@ class IndieAuthorFollow(Base):
         server_default=func.now(),
         nullable=False,
     )
+    # Set to NOW() the first time the digest job processes this follow.
+    # NULL means "not seeded yet"; on first run the job records all current
+    # books-by-this-author as already-notified, sends nothing, then stamps this.
+    seeded_at = Column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
 
     __table_args__ = (
         UniqueConstraint(
