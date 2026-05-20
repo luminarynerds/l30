@@ -2,9 +2,9 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { MapPin, Library } from 'lucide-react'
+import { MapPin, Library, ExternalLink } from 'lucide-react'
 import { useTranslation } from '@/i18n'
-import { getBanTypeBadge, getBanTypeIcon, formatReason, US_STATES_MAP } from './ban-tracker-data'
+import { getBanTypeBadge, getBanTypeIcon, formatReason, formatSource, US_STATES_MAP } from './ban-tracker-data'
 import type { BanReport } from './types'
 import { parseDate } from '@/utils/format-utils'
 
@@ -52,6 +52,13 @@ export function ReportCard({ report }: { report: BanReport }): React.ReactElemen
         <span className="px-2.5 py-1 text-xs font-medium rounded-full bg-category-100 dark:bg-category-900/30 text-category-700 dark:text-category-300">
           {formatReason(report.reason_category)}
         </span>
+
+        {/* Source attribution */}
+        {report.source && (
+          <span className="px-2.5 py-1 text-xs font-medium rounded-full bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70">
+            via {formatSource(report.source)}
+          </span>
+        )}
       </div>
 
       {report.district && (
@@ -63,6 +70,18 @@ export function ReportCard({ report }: { report: BanReport }): React.ReactElemen
         <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-1">
           Reported: {parseDate(report.date_reported)?.toLocaleDateString() ?? '-'}
         </p>
+      )}
+      {report.source_url && (
+        <a
+          href={report.source_url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1 text-xs text-lsc-rose dark:text-lsc-rose-light hover:underline mt-2"
+          aria-label={`Read source for "${report.title}" (opens in new tab)`}
+        >
+          Read source
+          <ExternalLink className="w-3 h-3" aria-hidden="true" />
+        </a>
       )}
     </div>
   )

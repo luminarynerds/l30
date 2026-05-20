@@ -110,6 +110,7 @@ class BanReportPublicResponse(BaseModel):
     ban_type: str
     reason_category: str | None = None
     source: str
+    source_url: str | None = None
     date_reported: date | None = None
     date_enacted: date | None = None
     has_in_catalog: bool
