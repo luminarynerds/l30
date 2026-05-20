@@ -12,7 +12,7 @@ from ...core.database import get_db
 from ...models.indie_author import IndieAuthor
 from ...models.indie_author_follow import IndieAuthorFollow
 from ...models.user import User
-from ..v1.auth import get_current_user
+from ..v1.auth import get_current_user, get_optional_user
 
 logger = logging.getLogger(__name__)
 
@@ -36,22 +36,27 @@ class FollowedAuthor(BaseModel):
 async def get_follow_status(
     author_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User | None = Depends(get_optional_user),
 ):
-    """Whether the current user follows this indie author, plus total followers."""
+    """Whether the current user follows this indie author, plus total followers.
+
+    Anonymous callers always get following=false; follower_count is always public.
+    """
     author_row = await db.execute(
         select(IndieAuthor.id).where(IndieAuthor.id == author_id)
     )
     if author_row.scalar_one_or_none() is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Author not found")
 
-    existing = await db.execute(
-        select(IndieAuthorFollow.id).where(
-            IndieAuthorFollow.user_id == current_user.id,
-            IndieAuthorFollow.indie_author_id == author_id,
+    following = False
+    if current_user is not None:
+        existing = await db.execute(
+            select(IndieAuthorFollow.id).where(
+                IndieAuthorFollow.user_id == current_user.id,
+                IndieAuthorFollow.indie_author_id == author_id,
+            )
         )
-    )
-    following = existing.scalar_one_or_none() is not None
+        following = existing.scalar_one_or_none() is not None
 
     count_row = await db.execute(
         select(IndieAuthorFollow.id).where(
