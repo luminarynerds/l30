@@ -18,7 +18,22 @@ from ..models.book_challenge import (
 )
 from ..models.user import User
 from ..models.catalog import ItemStatus
+from ..core.cache import get_cached, set_cached, invalidate_cache
 from .state_transition_manager import StateTransitionManager
+
+# Redis cache for the public stats card. Stats are library-scoped and public,
+# so a single key is fine. TTL of 1 hour bounds staleness; mutating endpoints
+# call _invalidate_stats_cache() to flush sooner.
+_STATS_CACHE_KEY = "book_challenges:stats:v1"
+_STATS_CACHE_TTL = 3600  # 1 hour
+
+
+async def _invalidate_stats_cache() -> None:
+    """Drop the book_challenges stats cache. Best-effort; never raises."""
+    try:
+        await invalidate_cache("book_challenges:stats*")
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("book_challenges stats cache invalidation failed: %s", exc)
 
 # Map challenge outcomes that change catalog item status
 _OUTCOME_TO_STATUS = {
@@ -43,6 +58,7 @@ class BookChallengeService:
         await db.commit()
         await db.refresh(challenge)
         logger.info("Created book challenge %s for '%s'", challenge.id, challenge.title)
+        await _invalidate_stats_cache()
         return challenge
 
     @staticmethod
@@ -93,6 +109,7 @@ class BookChallengeService:
             "Created book challenge %s for '%s' from public reconsideration request",
             challenge.id, challenge.title
         )
+        await _invalidate_stats_cache()
         return challenge
 
     @staticmethod
@@ -298,6 +315,7 @@ class BookChallengeService:
             await db.commit()
 
         logger.info("Updated book challenge %s", challenge_id)
+        await _invalidate_stats_cache()
         return challenge
 
     @staticmethod
@@ -313,6 +331,7 @@ class BookChallengeService:
         await db.delete(challenge)
         await db.commit()
         logger.info("Deleted book challenge %s", challenge_id)
+        await _invalidate_stats_cache()
         return True
 
     @staticmethod
@@ -338,7 +357,30 @@ class BookChallengeService:
 
     @staticmethod
     async def get_statistics(db: AsyncSession) -> dict[str, Any]:
-        """Get statistics about book challenges."""
+        """Get statistics about book challenges.
+
+        Cached in Redis for 1 hour (see ``_STATS_CACHE_KEY``). Mutating service
+        methods (``create_*``, ``update_challenge``, ``delete_challenge``) call
+        ``_invalidate_stats_cache`` so the public stats card surfaces fresh
+        numbers within seconds of a real submit rather than waiting for the
+        TTL. If Redis is unavailable, ``get_cached``/``set_cached`` no-op and
+        we fall through to the 4-query DB roundtrip transparently.
+        """
+        cached = await get_cached(_STATS_CACHE_KEY)
+        if cached is not None:
+            return cached
+
+        stats = await BookChallengeService._compute_statistics(db)
+        await set_cached(_STATS_CACHE_KEY, stats, ttl_seconds=_STATS_CACHE_TTL)
+        return stats
+
+    @staticmethod
+    async def _compute_statistics(db: AsyncSession) -> dict[str, Any]:
+        """Uncached: 4 sequential DB queries for the stats aggregates.
+
+        Split out so cache-hit tests can spy on this without re-running the
+        cache machinery.
+        """
         # Total challenges
         total_result = await db.execute(select(func.count(BookChallenge.id)))
         total = total_result.scalar() or 0

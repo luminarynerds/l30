@@ -30,7 +30,7 @@ def _good_template() -> str:
         '<meta name="robots" content="index, follow" />',
         '<meta property="og:image" content="https://l30.org/og-image.png">',
         '<meta name="twitter:image" content="https://l30.org/og-image.png">',
-        "</head><body></body></html>",
+        '</head><body><div id="root"></div></body></html>',
     ])
 
 

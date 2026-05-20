@@ -37,6 +37,11 @@ _INDEX_HTML: Optional[str] = None
 # If any of these aren't in the shell, the corresponding meta-tag injection
 # silently no-ops in production. The drift check below logs ERROR on each
 # miss so monitoring catches Vite/index.html regressions early.
+#
+# Note: ``<div id="root">`` is used by _inject_body_content (the banned-books
+# template) to anchor server-rendered body content before React mounts. Adding
+# new body-injecting handlers needs both head- and body-side placeholders in
+# this tuple so the drift validator covers the body-content path too.
 _REQUIRED_PLACEHOLDERS: tuple[str, ...] = (
     "<title>l/30 - Community Library</title>",
     'og:title" content="l/30 - Community Library"',
@@ -51,6 +56,7 @@ _REQUIRED_PLACEHOLDERS: tuple[str, ...] = (
     'og:image" content="https://l30.org/og-image.png"',
     'twitter:image" content="https://l30.org/og-image.png"',
     "</head>",
+    '<div id="root">',
 )
 
 
@@ -122,6 +128,7 @@ async def _get_index_html() -> str:
 <meta name="twitter:image" content="https://l30.org/og-image.png">
 <link rel="alternate" type="text/calendar" title="L30 Library Events" href="/api/v1/events/calendar.ics" />
 <link rel="canonical" href="https://l30.org/" />
+<meta name="robots" content="index, follow" />
 </head>
 <body><div id="root"></div></body>
 </html>"""

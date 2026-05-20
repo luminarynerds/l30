@@ -109,6 +109,17 @@ def init_scheduler() -> AsyncIOScheduler:
         replace_existing=True,
     )
 
+    # PEN America banned-books sync — Sundays at 03:00 UTC.
+    # Manual trigger remains at POST /api/v1/ban-tracker/sync.
+    scheduler.add_job(
+        _pen_america_weekly_sync,
+        CronTrigger(day_of_week="sun", hour=3, minute=0),
+        id="pen_america_weekly_sync",
+        name="PEN America Weekly Sync",
+        replace_existing=True,
+        misfire_grace_time=3600,  # if missed (deploy/restart), run within 1h
+    )
+
     # Clean up stale rate limiter entries every 5 minutes
     # (avoids memory growth during Redis outages)
     scheduler.add_job(
