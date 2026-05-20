@@ -330,6 +330,36 @@ export interface ParentHomeVisit {
   cancelled_reason?: string;
   rescheduled_to?: string;
   created_at: string;
+  // Lone-worker safety check-in fields (feature flag: home_visit_safety_enabled).
+  // All five are optional/nullable so old visits load without changes.
+  safety_checkin_at?: string | null;
+  safety_checkout_at?: string | null;
+  safety_checkout_due_at?: string | null;
+  safety_buddy_user_id?: number | null;
+  safety_overdue_flagged_at?: string | null;
+}
+
+export interface HomeVisitSafetyResponse {
+  visit_id: number;
+  safety_checkin_at?: string | null;
+  safety_checkout_at?: string | null;
+  safety_checkout_due_at?: string | null;
+  safety_buddy_user_id?: number | null;
+  buddy_warning?: string | null;
+}
+
+export interface OverdueHomeVisitSummary {
+  visit_id: number;
+  visitor_id?: number | null;
+  visitor_name?: string | null;
+  safety_buddy_user_id?: number | null;
+  safety_buddy_name?: string | null;
+  safety_checkin_at: string;
+  safety_checkout_due_at: string;
+  safety_overdue_flagged_at?: string | null;
+  address?: string | null;
+  scheduled_date: string;
+  minutes_overdue: number;
 }
 
 export interface ParentOnboardingDashboard {
@@ -784,6 +814,36 @@ export async function getMyHomeVisits(params?: {
   offset?: number;
 }): Promise<{ visits: ParentHomeVisit[]; total: number }> {
   return api.get(`${API_BASE}/parent-onboarding/home-visits/my${buildQueryString(params)}`);
+}
+
+// ============================================================================
+// Lone-worker safety check-in (feature flag: home_visit_safety_enabled)
+// ============================================================================
+
+export async function homeVisitSafetyCheckin(
+  visitId: number,
+  visitDurationMinutes: number,
+): Promise<HomeVisitSafetyResponse> {
+  return api.post<HomeVisitSafetyResponse>(
+    `${API_BASE}/parent-onboarding/home-visits/${visitId}/safety-checkin`,
+    { visit_duration_minutes: visitDurationMinutes },
+  );
+}
+
+export async function homeVisitSafetyCheckout(
+  visitId: number,
+): Promise<HomeVisitSafetyResponse> {
+  return api.post<HomeVisitSafetyResponse>(
+    `${API_BASE}/parent-onboarding/home-visits/${visitId}/safety-checkout`,
+    {},
+  );
+}
+
+export async function listOverdueHomeVisits(): Promise<{
+  visits: OverdueHomeVisitSummary[];
+  total: number;
+}> {
+  return api.get(`${API_BASE}/parent-onboarding/home-visits/overdue`);
 }
 
 // ============================================================================

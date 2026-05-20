@@ -18,6 +18,7 @@ from ..services.ebook_card_tasks import (
     send_monthly_digest,
 )
 from ..services.ban_tracker_digest_service import run_subscription_digest_job
+from ..services.home_visit_safety_tasks import scan_and_notify_overdue_visits
 from ..core.database import AsyncSessionLocal
 from ..middleware.rate_limit_middleware import _in_memory_fallback, WINDOW_SECONDS
 
@@ -52,6 +53,16 @@ async def _send_ban_tracker_daily_digest():
 async def _send_ban_tracker_weekly_digest():
     async with AsyncSessionLocal() as db:
         await run_subscription_digest_job(db, "weekly")
+
+
+async def _scan_overdue_home_visits():
+    """Periodic scan: flag overdue safety check-outs and notify buddy + supervisors.
+
+    Skips work entirely when the feature flag is off (cheap early-return
+    inside the task body, so the job stays registered but is a near-noop).
+    """
+    async with AsyncSessionLocal() as db:
+        await scan_and_notify_overdue_visits(db)
 
 
 async def _cleanup_rate_limiter_memory():
@@ -149,7 +160,18 @@ def init_scheduler() -> AsyncIOScheduler:
         replace_existing=True,
     )
 
-    logger.info("Scheduler initialized with 6 jobs")
+    # Lone-worker safety scan every 5 minutes. Cheap early-return when
+    # the feature flag is off so the job is safe to leave registered.
+    scheduler.add_job(
+        _scan_overdue_home_visits,
+        CronTrigger(minute="*/5"),
+        id="scan_overdue_home_visits",
+        name="Scan Overdue Home Visit Safety Check-outs",
+        replace_existing=True,
+        misfire_grace_time=300,
+    )
+
+    logger.info("Scheduler initialized with 7 jobs")
     return scheduler
 
 

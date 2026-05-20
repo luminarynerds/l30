@@ -1038,6 +1038,139 @@ class HomeVisitService:
         return visit
 
 
+# Module-level constants for the lone-worker safety mechanic. Kept local
+# to this service rather than promoted to settings: tuning these requires
+# code review + library policy alignment, not a runtime toggle.
+SAFETY_GRACE_PERIOD_MINUTES = 15
+SAFETY_DEFAULT_DURATION_MINUTES = 60
+
+
+class HomeVisitSafetyService:
+    """Lone-worker safety check-in mechanic for home visits.
+
+    Three actions:
+    - mark_safe_arrival: staff confirms they reached the address safely.
+      Sets `safety_checkin_at` (now) + `safety_checkout_due_at`
+      (now + duration + grace).
+    - mark_safe_departure: staff confirms they left safely. Sets
+      `safety_checkout_at`. Clears any overdue flag *only if* the visit
+      had been flagged but is now resolved (kept for audit trail).
+    - scan_overdue: periodic job that finds visits where checkin happened,
+      checkout has not, the due time has passed, and no flag exists yet.
+      Sets `safety_overdue_flagged_at` and returns the list for the
+      caller to dispatch notifications.
+
+    A missing `safety_buddy_user_id` does NOT block checkin -- the route
+    surfaces a warning so the staff member can fall back to a supervisor
+    alert + manual escalation. The scan still runs and still notifies
+    supervisors even if no buddy was assigned (single point-of-failure
+    prevention).
+    """
+
+    @staticmethod
+    async def mark_safe_arrival(
+        db: AsyncSession,
+        visit: ParentHomeVisit,
+        *,
+        visit_duration_minutes: int,
+        now: Optional[datetime] = None,
+    ) -> ParentHomeVisit:
+        """Record a safe-arrival check-in and compute the due-at deadline."""
+        from datetime import timedelta
+        if now is None:
+            now = datetime.now(timezone.utc)
+        visit.safety_checkin_at = now
+        visit.safety_checkout_due_at = now + timedelta(
+            minutes=visit_duration_minutes + SAFETY_GRACE_PERIOD_MINUTES
+        )
+        # A re-checkin (e.g. staff hit the button twice or visit ran long
+        # and they extended) clears the prior overdue flag so the scanner
+        # can re-flag if the new deadline passes. Without this, a single
+        # overdue flag would suppress future alerts permanently.
+        visit.safety_overdue_flagged_at = None
+        # If staff hadn't started the visit yet, treat checkin as start.
+        if visit.actual_start is None:
+            visit.actual_start = now
+        await db.flush()
+        await db.refresh(visit)
+        logger.info(
+            "Safety check-in recorded for home visit %s (due %s)",
+            visit.id,
+            visit.safety_checkout_due_at.isoformat(),
+        )
+        return visit
+
+    @staticmethod
+    async def mark_safe_departure(
+        db: AsyncSession,
+        visit: ParentHomeVisit,
+        *,
+        now: Optional[datetime] = None,
+    ) -> ParentHomeVisit:
+        """Record a safe-departure check-out."""
+        if now is None:
+            now = datetime.now(timezone.utc)
+        visit.safety_checkout_at = now
+        if visit.actual_end is None:
+            visit.actual_end = now
+        await db.flush()
+        await db.refresh(visit)
+        logger.info("Safety check-out recorded for home visit %s", visit.id)
+        return visit
+
+    @staticmethod
+    async def list_overdue(
+        db: AsyncSession,
+        *,
+        include_flagged: bool = True,
+        now: Optional[datetime] = None,
+    ) -> list[ParentHomeVisit]:
+        """List visits whose safety checkout is past due.
+
+        `include_flagged=True` returns BOTH already-flagged and
+        not-yet-flagged overdue visits -- this is the staff-facing
+        report. The scan loop passes `include_flagged=False` to find
+        ones still needing notification.
+        """
+        if now is None:
+            now = datetime.now(timezone.utc)
+        query = (
+            select(ParentHomeVisit)
+            .where(
+                and_(
+                    ParentHomeVisit.safety_checkin_at.isnot(None),
+                    ParentHomeVisit.safety_checkout_at.is_(None),
+                    ParentHomeVisit.safety_checkout_due_at.isnot(None),
+                    ParentHomeVisit.safety_checkout_due_at < now,
+                )
+            )
+            .options(
+                selectinload(ParentHomeVisit.safety_buddy),
+                selectinload(ParentHomeVisit.visitor),
+            )
+            .order_by(ParentHomeVisit.safety_checkout_due_at.asc())
+        )
+        if not include_flagged:
+            query = query.where(ParentHomeVisit.safety_overdue_flagged_at.is_(None))
+        result = await db.execute(query)
+        return list(result.scalars().all())
+
+    @staticmethod
+    async def flag_overdue(
+        db: AsyncSession,
+        visit: ParentHomeVisit,
+        *,
+        now: Optional[datetime] = None,
+    ) -> ParentHomeVisit:
+        """Stamp `safety_overdue_flagged_at` so subsequent scans skip this visit."""
+        if now is None:
+            now = datetime.now(timezone.utc)
+        visit.safety_overdue_flagged_at = now
+        await db.flush()
+        await db.refresh(visit)
+        return visit
+
+
 class ResourceGuideService:
     """Service for parent resource guide content management."""
 

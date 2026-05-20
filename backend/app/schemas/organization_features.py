@@ -93,6 +93,7 @@ class OrganizationFeaturesBase(BaseModel):
     serials_enabled: bool = True
     migration_enabled: bool = True
     parent_onboarding_enabled: bool = True
+    home_visit_safety_enabled: bool = False
     processing_queue_enabled: bool = True
     reading_goals_enabled: bool = True
     reading_shelf_enabled: bool = True
@@ -199,6 +200,7 @@ class OrganizationFeaturesUpdate(StrictInputSchema):
     serials_enabled: Optional[bool] = None
     migration_enabled: Optional[bool] = None
     parent_onboarding_enabled: Optional[bool] = None
+    home_visit_safety_enabled: Optional[bool] = None
     processing_queue_enabled: Optional[bool] = None
     reading_goals_enabled: Optional[bool] = None
     reading_shelf_enabled: Optional[bool] = None

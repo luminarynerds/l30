@@ -151,6 +151,7 @@ class OrganizationFeaturesService:
             serials_enabled=True,
             migration_enabled=True,
             parent_onboarding_enabled=True,
+            home_visit_safety_enabled=False,
             processing_queue_enabled=True,
             reading_goals_enabled=False,
             reading_shelf_enabled=True,
