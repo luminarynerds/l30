@@ -5,10 +5,47 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
 import { render, screen, waitFor } from "./utils/test-utils"
 import userEvent from "@testing-library/user-event"
-import { BrowserRouter } from "react-router-dom"
+import { BrowserRouter, MemoryRouter } from "react-router-dom"
 import { ReactNode } from "react"
 import AccountPage from "../pages/AccountPage"
 import { AuthProvider } from "../contexts/AuthContext"
+import { useAuth } from "@/contexts/AuthContext"
+
+// Override the global AuthContext mock (setup.ts) so this file can drive
+// authentication state per-test. The default still returns unauthenticated
+// so the existing tests continue to see the AuthForm.
+vi.mock("@/contexts/AuthContext", async () => {
+  const React = await import("react")
+  return {
+    AuthProvider: ({ children }: { children: React.ReactNode }) =>
+      React.createElement(React.Fragment, null, children),
+    useAuth: vi.fn(() => ({
+      user: null,
+      token: null,
+      isLoading: false,
+      isAuthenticated: false,
+      sessionExpired: false,
+      clearSessionExpired: vi.fn(),
+      login: vi.fn().mockResolvedValue(undefined),
+      register: vi.fn().mockResolvedValue(null),
+      logout: vi.fn().mockResolvedValue(undefined),
+      updateProfile: vi.fn().mockResolvedValue(undefined),
+      refreshUser: vi.fn().mockResolvedValue(undefined),
+      showTimeoutWarning: false,
+      timeoutSeconds: 120,
+      dismissTimeoutWarning: vi.fn(),
+      extendSession: vi.fn(),
+      getSessionDuration: vi.fn(() => null),
+    })),
+  }
+})
+
+// Mock FamilyOverview so this test stays scoped to AccountPage routing;
+// FamilyOverview internals are exercised by its own tests.
+vi.mock("../components/account/FamilyOverview", () => ({
+  FamilyOverview: () => <h2>Family Account</h2>,
+}))
+
 
 // Mock the API module
 vi.mock("../api/api", () => ({
@@ -212,5 +249,58 @@ describe("AccountPage", () => {
         expect(screen.getByRole("heading", { name: /sign in/i })).toBeInTheDocument()
       })
     })
+  })
+
+  it("renders the Family tab content when ?tab=family is in the URL", async () => {
+    const mockUser = {
+      id: 1,
+      email: "test@example.com",
+      first_name: "Test",
+      last_name: "User",
+      role: "patron" as const,
+      is_active: true,
+      library_card: "LSC000001",
+      phone: null,
+      address: null,
+      email_verified: true,
+      track_reading_history: true,
+      created_at: new Date().toISOString(),
+      onboarding_completed_at: new Date().toISOString(),
+      onboarding_skipped: false,
+      home_branch_id: null,
+    }
+    vi.mocked(useAuth).mockReturnValue({
+      user: mockUser,
+      token: "fake-access-token",
+      isLoading: false,
+      isAuthenticated: true,
+      sessionExpired: false,
+      clearSessionExpired: vi.fn(),
+      login: vi.fn().mockResolvedValue(undefined),
+      register: vi.fn().mockResolvedValue(null),
+      logout: vi.fn().mockResolvedValue(undefined),
+      updateProfile: vi.fn().mockResolvedValue(undefined),
+      refreshUser: vi.fn().mockResolvedValue(undefined),
+      showTimeoutWarning: false,
+      timeoutSeconds: 120,
+      dismissTimeoutWarning: vi.fn(),
+      extendSession: vi.fn(),
+      getSessionDuration: vi.fn(() => null),
+    } as unknown as ReturnType<typeof useAuth>)
+
+    render(
+      <MemoryRouter initialEntries={["/account?tab=family"]}>
+        <AuthProvider>
+          <AccountPage />
+        </AuthProvider>
+      </MemoryRouter>
+    )
+
+    await waitFor(
+      () => {
+        expect(screen.getByRole("heading", { name: /family account/i })).toBeInTheDocument()
+      },
+      { timeout: 3000 }
+    )
   })
 })

@@ -31,7 +31,7 @@ import {
   MyEventRegistration,
 } from '../services/api'
 import {
-  User, LogOut, Book, Clock, Calendar,
+  User, Users, LogOut, Book, Clock, Calendar,
   Loader2, Settings, Bell, Shield, History,
   Heart, List, BookMarked, AlertCircle, Database,
   HandHeart,
@@ -59,6 +59,7 @@ import { OverviewTab } from '../components/account/OverviewTab'
 import { CheckoutsTab } from '../components/account/CheckoutsTab'
 import { HoldsTab } from '../components/account/HoldsTab'
 import { EventsTab } from '../components/account/EventsTab'
+import { FamilyOverview } from '../components/account/FamilyOverview'
 import { FavoritesTab } from '../components/account/FavoritesTab'
 import { HistoryTab } from '../components/account/HistoryTab'
 import { SettingsTab } from '../components/account/SettingsTab'
@@ -70,7 +71,7 @@ type UnifiedCheckoutItem =
   | { type: 'indie'; data: EbookBorrow }
   | { type: 'metislib'; data: MetisLibCheckout }
 
-type AccountTab = 'overview' | 'checkouts' | 'ebooks' | 'holds' | 'events' | 'favorites' | 'lists' | 'history' | 'my-data' | 'settings' | 'notifications' | 'security' | 'author-dashboard' | 'volunteer'
+type AccountTab = 'overview' | 'checkouts' | 'ebooks' | 'holds' | 'events' | 'family' | 'favorites' | 'lists' | 'history' | 'my-data' | 'settings' | 'notifications' | 'security' | 'author-dashboard' | 'volunteer'
 
 interface OnboardingStatus {
   preferred_genres?: string[]
@@ -83,7 +84,7 @@ export default function AccountPage(): React.ReactElement {
   const { user, token, isLoading, isAuthenticated, logout } = useAuth()
   const [searchParams] = useSearchParams()
   const initialTab = searchParams.get('tab') as AccountTab | null
-  const [activeTab, setActiveTab] = useState<AccountTab>(initialTab && ['overview', 'checkouts', 'ebooks', 'holds', 'events', 'favorites', 'lists', 'history', 'my-data', 'settings', 'notifications', 'security', 'author-dashboard', 'volunteer'].includes(initialTab) ? initialTab : 'overview')
+  const [activeTab, setActiveTab] = useState<AccountTab>(initialTab && ['overview', 'checkouts', 'ebooks', 'holds', 'events', 'family', 'favorites', 'lists', 'history', 'my-data', 'settings', 'notifications', 'security', 'author-dashboard', 'volunteer'].includes(initialTab) ? initialTab : 'overview')
 
   const accountTracker = useJourneyTracker({ journeyType: "account_self_service" })
   const renewalTracker = useJourneyTracker({ journeyType: "renewal" })
@@ -518,6 +519,7 @@ export default function AccountPage(): React.ReactElement {
         { id: 'ebooks' as const, label: t('account.tabEbooks'), icon: BookMarked, badge: indieBorrows.length || undefined },
         { id: 'holds' as const, label: t('account.tabHolds'), icon: Clock, badge: holds.length || undefined, dot: holdsReadyCount > 0 },
         { id: 'events' as const, label: t('account.tabEvents'), icon: Calendar, badge: myEvents.length || undefined },
+        { id: 'family' as const, label: t('account.tabFamily'), icon: Users },
         { id: 'volunteer' as const, label: t('account.tabVolunteer'), icon: HandHeart },
       ],
     },
@@ -749,6 +751,8 @@ export default function AccountPage(): React.ReactElement {
                   onRefresh={fetchEvents}
                 />
               )}
+
+              {activeTab === 'family' && <FamilyOverview />}
 
               {activeTab === 'favorites' && (
                 favoritesLoading && favorites.length === 0 ? (
