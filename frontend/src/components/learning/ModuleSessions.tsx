@@ -6,8 +6,10 @@
  * ModuleSessions - Shows scheduled sessions for a module with RSVP
  */
 import { useState, useEffect } from 'react'
-import { Calendar, MapPin, Clock, Users, Package, Check } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { Calendar, MapPin, Clock, Users, Package, Check, Plus } from 'lucide-react'
 import { getModuleSessions, rsvpToSession, type ModuleSession } from '@/api/domains/learning/sessions-api'
+import { useAuth } from '../../contexts/AuthContext'
 import toast from 'react-hot-toast'
 
 interface ModuleSessionsProps {
@@ -15,7 +17,14 @@ interface ModuleSessionsProps {
   moduleTitle: string
 }
 
+// Staff-ish roles that can schedule sessions. Everyone except patron/child
+// sees the empty-state "Schedule one" CTA; patrons see nothing (status quo).
+function viewerCanScheduleSessions(role: string | undefined): boolean {
+  return !!role && role !== 'patron' && role !== 'child'
+}
+
 export function ModuleSessions({ moduleId, moduleTitle }: ModuleSessionsProps) {
+  const { user } = useAuth()
   const [sessions, setSessions] = useState<ModuleSession[]>([])
   const [loading, setLoading] = useState(true)
   const [rsvpLoading, setRsvpLoading] = useState<number | null>(null)
@@ -27,7 +36,29 @@ export function ModuleSessions({ moduleId, moduleTitle }: ModuleSessionsProps) {
       .finally(() => setLoading(false))
   }, [moduleId])
 
-  if (loading || sessions.length === 0) return null
+  if (loading) return null
+
+  // Empty state: patrons see nothing (preserves existing behavior); staff
+  // see a quiet "Schedule one" link so this module surface is discoverable
+  // from CourseDetailPage instead of being silently invisible.
+  if (sessions.length === 0) {
+    if (!viewerCanScheduleSessions(user?.role)) return null
+    return (
+      <div className="border-t border-lsc-border dark:border-earth-700 px-6 py-3">
+        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 flex items-center gap-2">
+          <Calendar aria-hidden="true" className="w-3.5 h-3.5" />
+          <span>No live sessions scheduled.</span>
+          <Link
+            to="/staff/admin/sessions"
+            className="inline-flex items-center gap-1 text-lsc-rose hover:underline focus:outline-none focus:ring-2 focus:ring-lsc-rose rounded"
+          >
+            <Plus aria-hidden="true" className="w-3 h-3" />
+            Schedule one
+          </Link>
+        </p>
+      </div>
+    )
+  }
 
   const handleRsvp = async (sessionId: number, status: string) => {
     setRsvpLoading(sessionId)
