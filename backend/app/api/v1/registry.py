@@ -297,6 +297,7 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     # --- Core admin / infrastructure (never toggled) ---
     admin = _lazy_import('app.api.v1.admin')
     admin_analytics = _lazy_import('app.api.v1.admin_analytics')
+    admin_demand = _lazy_import('app.api.v1.admin_demand')
     website_analytics = _lazy_import('app.api.v1.website_analytics')
     admin_reading_lists = _lazy_import('app.api.v1.admin_reading_lists')
     patron_reading_lists = _lazy_import('app.api.v1.patron_reading_lists')
@@ -333,6 +334,7 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
         return await admin_audit_logs(skip=skip, limit=limit, current_user=current_user, db=db)
     app.include_router(_audit_alias, prefix="/api/v1")
     app.include_router(admin_analytics.router, prefix="/api/v1")
+    app.include_router(admin_demand.router, prefix="/api/v1")
     app.include_router(website_analytics.router, prefix="/api/v1")
     app.include_router(admin_reading_lists.router, prefix="/api/v1")
     app.include_router(patron_reading_lists.router, prefix="/api/v1")

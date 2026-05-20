@@ -1024,10 +1024,14 @@ from .book_drop import (
 from .catalog_state_event import CatalogStateEvent
 
 from .availability_watch import AvailabilityWatch
+from .catalog_demand_signal import CatalogDemandSignal, DemandSignalType, DemandSignalResolution
 from .shelf_note import ShelfNote, ShelfNoteCategory
 
 __all__ = [
     'AvailabilityWatch',
+    'CatalogDemandSignal',
+    'DemandSignalType',
+    'DemandSignalResolution',
     'ShelfNote',
     'ShelfNoteCategory',
     # Base
