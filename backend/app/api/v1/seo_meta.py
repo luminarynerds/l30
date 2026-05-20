@@ -145,12 +145,24 @@ async def _inject_meta(
     image: Optional[str] = None,
     json_ld: Optional[dict | list] = None,
     robots: Optional[str] = None,
+    preload_images: Optional[list[str]] = None,
+    body_hero_html: Optional[str] = None,
 ) -> str:
     """Replace generic meta tags in index.html with page-specific ones.
 
     ``json_ld`` accepts either a single schema.org payload (dict) or a
     list of payloads — the latter is emitted as a JSON array inside one
     ``<script>`` tag, which schema.org consumers parse element-by-element.
+
+    ``preload_images`` emits ``<link rel="preload" as="image" fetchpriority="high">``
+    inside ``<head>`` for each URL — for SSR-LCP hinting on routes whose
+    hero image is dynamic (e.g. /discover carousel covers).
+
+    ``body_hero_html`` is inserted *inside* ``<div id="root">`` before the
+    inline app-skeleton. Bot-only: real users get React hydration which
+    replaces root's children, so this is crawler-only and incurs no
+    user-visible flash. Caller is responsible for HTML-safety (use
+    ``_escape`` for any user-controlled substrings).
     """
     html = await _get_index_html()
     html = html.replace(
@@ -207,6 +219,22 @@ async def _inject_meta(
         payload = json.dumps(json_ld, ensure_ascii=False).replace("</", "<\\/")
         ld_tag = f'<script type="application/ld+json">{payload}</script>'
         html = html.replace("</head>", f"  {ld_tag}\n  </head>", 1)
+    if preload_images:
+        # Filter out None/empty so callers can pass cover_url lists without
+        # pre-filtering. fetchpriority=high promotes these to the LCP queue.
+        tags = "\n  ".join(
+            f'<link rel="preload" as="image" fetchpriority="high" href="{_escape(url)}" />'
+            for url in preload_images
+            if url
+        )
+        if tags:
+            html = html.replace("</head>", f"  {tags}\n  </head>", 1)
+    if body_hero_html:
+        html = html.replace(
+            '<div id="root">',
+            f'<div id="root">{body_hero_html}',
+            1,
+        )
     return html
 
 
