@@ -975,7 +975,7 @@ from .literacy_matching import (
     AttendanceStatus as LiteracyAttendanceStatus,
 )
 from .literacy_outcomes import (
-    LiteracyOutcome, LiteracyImpactMetrics,
+    LiteracyOutcome, LiteracyProgramOutcomeMetrics,
     LiteracyCohort, LiteracyLearnerCohort,
     OutcomeType, OutcomeCategory, ReportingPeriod,
 )
