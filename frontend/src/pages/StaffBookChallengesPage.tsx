@@ -30,6 +30,7 @@ import {
 } from '../api/api'
 import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
+import { formatEnumLabel } from '@/utils/format-utils'
 import { t } from '@/i18n'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 import { ChallengeRationaleViewer } from '@/components/challenges/ChallengeRationaleViewer'
@@ -257,13 +258,21 @@ export default function StaffBookChallengesPage() {
                     </td>
                     <td className="px-4 py-3">
                       <span className="text-xs px-2 py-1 bg-lsc-cream dark:bg-earth-700 rounded">
-                        {CHALLENGE_REASON_LABELS[challenge.primary_reason as ChallengeReason] || challenge.primary_reason}
+                        {(() => {
+                          const k = formatEnumLabel(challenge.primary_reason) as ChallengeReason
+                          return CHALLENGE_REASON_LABELS[k] || k
+                        })()}
                       </span>
                     </td>
                     <td className="px-4 py-3">
-                      <span className={`text-xs px-2 py-1 rounded-full font-medium ${getStatusColor(challenge.status)}`}>
-                        {CHALLENGE_STATUS_LABELS[challenge.status]}
-                      </span>
+                      {(() => {
+                        const k = formatEnumLabel(challenge.status) as ChallengeStatus
+                        return (
+                          <span className={`text-xs px-2 py-1 rounded-full font-medium ${getStatusColor(k)}`}>
+                            {CHALLENGE_STATUS_LABELS[k] || k}
+                          </span>
+                        )
+                      })()}
                     </td>
                     <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       {new Date(challenge.date_received).toLocaleDateString()}
@@ -588,7 +597,10 @@ function ChallengeDetailModal({
                 </select>
               ) : (
                 <span className="text-lsc-dark dark:text-lsc-cream">
-                  {CHALLENGE_STATUS_LABELS[challenge.status]}
+                  {(() => {
+                    const k = formatEnumLabel(challenge.status) as ChallengeStatus
+                    return CHALLENGE_STATUS_LABELS[k] || k
+                  })()}
                 </span>
               )}
             </div>
@@ -608,7 +620,10 @@ function ChallengeDetailModal({
                 </select>
               ) : (
                 <span className="text-lsc-dark dark:text-lsc-cream">
-                  {CHALLENGE_OUTCOME_LABELS[challenge.outcome]}
+                  {(() => {
+                    const k = formatEnumLabel(challenge.outcome) as ChallengeOutcome
+                    return CHALLENGE_OUTCOME_LABELS[k] || k
+                  })()}
                 </span>
               )}
             </div>
@@ -620,7 +635,10 @@ function ChallengeDetailModal({
               Challenge Details
             </h3>
             <div className="bg-lsc-cream dark:bg-earth-700 rounded-lg p-4 space-y-2 text-sm">
-              <div><strong>Reason:</strong> {CHALLENGE_REASON_LABELS[challenge.primary_reason as ChallengeReason]}</div>
+              <div><strong>Reason:</strong> {(() => {
+                const k = formatEnumLabel(challenge.primary_reason) as ChallengeReason
+                return CHALLENGE_REASON_LABELS[k] || k
+              })()}</div>
               <div><strong>Date Received:</strong> {new Date(challenge.date_received).toLocaleDateString()}</div>
               {challenge.date_resolved && (
                 <div><strong>Date Resolved:</strong> {new Date(challenge.date_resolved).toLocaleDateString()}</div>

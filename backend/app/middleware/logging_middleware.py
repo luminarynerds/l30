@@ -288,6 +288,10 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
 
         # Extract request information - generate request ID if not provided
         request_id = request.headers.get("x-request-id") or str(uuid.uuid4())
+        # Expose request_id to downstream handlers (exception handlers, services)
+        # via request.state so error envelopes can surface it even when the
+        # client didn't send X-Request-ID.
+        request.state.request_id = request_id
         method = request.method
         path = request.url.path
 

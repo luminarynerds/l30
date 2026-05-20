@@ -14,13 +14,27 @@ from .logging import get_logger
 logger = get_logger(__name__)
 
 
+def _get_request_id(request: Request) -> str:
+    """Resolve the request ID for error envelopes.
+
+    Prefers the value populated by ``RequestLoggingMiddleware`` on
+    ``request.state`` (which generates a UUID when the client did not send
+    ``X-Request-ID``), and falls back to the inbound header for code paths
+    that run before the middleware sets state.
+    """
+    state_id = getattr(request.state, "request_id", None) if hasattr(request, "state") else None
+    if state_id:
+        return state_id
+    return request.headers.get("x-request-id", "")
+
+
 async def api_error_handler(request: Request, exc: APIError):
     """Handle domain exceptions (APIError hierarchy) with consistent response format.
 
     This allows services to raise domain-specific exceptions (BusinessLogicError,
     ResourceNotFoundError, etc.) without importing FastAPI, improving reusability.
     """
-    request_id = request.headers.get("x-request-id", "")
+    request_id = _get_request_id(request)
     return JSONResponse(
         status_code=exc.status_code,
         content={
@@ -40,7 +54,7 @@ async def api_error_handler(request: Request, exc: APIError):
 
 async def http_exception_handler(request: Request, exc: StarletteHTTPException):
     """Handle HTTP exceptions with consistent response format."""
-    request_id = request.headers.get("x-request-id", "")
+    request_id = _get_request_id(request)
     return JSONResponse(
         status_code=exc.status_code,
         content={
@@ -56,7 +70,7 @@ async def http_exception_handler(request: Request, exc: StarletteHTTPException):
 
 async def validation_exception_handler(request: Request, exc: RequestValidationError):
     """Handle validation errors with consistent response format."""
-    request_id = request.headers.get("x-request-id", "")
+    request_id = _get_request_id(request)
     # Extract field errors without exposing internal details
     errors = []
     for error in exc.errors():
@@ -83,7 +97,7 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
 
 async def unhandled_exception_handler(request: Request, exc: Exception):
     """Handle unhandled exceptions - log and return generic error."""
-    request_id = request.headers.get("x-request-id", "")
+    request_id = _get_request_id(request)
 
     # Log the full exception for debugging
     logger.error(
