@@ -40,12 +40,43 @@ vi.mock('../components/shells/AdminShell', () => ({
 // Mock the API: one available session.
 const mockList = vi.fn()
 const mockRegister = vi.fn()
+const mockRoster = vi.fn()
 vi.mock('@/api/parent-onboarding-api', () => ({
   listChildcareSessions: (...args: unknown[]) => mockList(...args),
   registerForChildcare: (...args: unknown[]) => mockRegister(...args),
+  getChildcareRoster: (...args: unknown[]) => mockRoster(...args),
+}))
+
+// Default: patron user. Tests that need a staff user override via
+// vi.mocked(useAuth).mockReturnValue(...).
+vi.mock('@/contexts/AuthContext', () => ({
+  useAuth: vi.fn(() => ({
+    user: { id: 1, role: 'patron', email: 'p@example.com' },
+    isAuthenticated: true,
+  })),
+}))
+
+// Default: pickup_authorization_enabled OFF. Tests that need it on
+// override via vi.mocked(useOrganizationFeatures).mockReturnValue(...).
+vi.mock('@/contexts/OrganizationFeaturesContext', () => ({
+  useOrganizationFeatures: vi.fn(() => ({
+    features: null,
+    loading: false,
+    isFeatureEnabled: (_: string) => false,
+    fetchFeatures: vi.fn(),
+  })),
+}))
+
+// Stub the staff modal so the existing a11y tests don't need to mock its
+// internals; the dedicated StaffChildcareCheckoutModal.test.tsx covers it.
+vi.mock('../components/staff/parent-onboarding/StaffChildcareCheckoutModal', () => ({
+  default: ({ open, registration }: { open: boolean; registration: { id: number } }) =>
+    open ? <div data-testid="staff-checkout-modal" data-reg-id={registration.id} /> : null,
 }))
 
 import ChildcarePage from './ChildcarePage'
+import { useAuth } from '@/contexts/AuthContext'
+import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
 
 const session = {
   id: 7,
@@ -200,5 +231,61 @@ describe('ChildcarePage a11y', () => {
 
     // The heading should include the actual session name, not a generic "Dialog".
     expect(heading?.textContent ?? '').toContain('Tuesday Storytime Care')
+  })
+})
+
+describe('ChildcarePage staff roster + checkout wiring', () => {
+  beforeEach(() => {
+    mockList.mockReset()
+    mockRoster.mockReset()
+    mockList.mockResolvedValue({ sessions: [session], total: 1 })
+    // Staff user + flag ON.
+    vi.mocked(useAuth).mockReturnValue({
+      user: { id: 2, role: 'staff', email: 's@example.com' },
+      isAuthenticated: true,
+    } as unknown as ReturnType<typeof useAuth>)
+    vi.mocked(useOrganizationFeatures).mockReturnValue({
+      features: null,
+      loading: false,
+      isFeatureEnabled: (k: string) => k === 'pickup_authorization_enabled',
+      fetchFeatures: vi.fn(),
+    } as unknown as ReturnType<typeof useOrganizationFeatures>)
+  })
+
+  it('shows the "View roster" disclosure for staff with the flag on, and opens the checkout modal on row click', async () => {
+    mockRoster.mockResolvedValue({
+      session_id: 7,
+      entries: [
+        {
+          registration: {
+            id: 99, session_id: 7, patron_id: 1, child_name: 'Mae',
+            child_age: 4, status: 'checked_in',
+            emergency_contact_name: 'E', emergency_contact_phone: '555',
+            registered_at: '2026-06-01T00:00:00Z',
+            authorized_pickup: [
+              { name: 'Aunt Jo', phone: '5552223333', relationship: 'aunt', id_required: false },
+            ],
+          },
+          parent_name: 'Parent P',
+          parent_email: 'pp@example.com',
+        },
+      ],
+    })
+
+    renderPage()
+    const toggle = await screen.findByRole('button', { name: /View roster/i })
+    fireEvent.click(toggle)
+
+    // Roster row appears + the Check out button.
+    const checkoutBtn = await screen.findByRole('button', { name: /Check out$/i })
+    fireEvent.click(checkoutBtn)
+
+    // The stubbed modal renders with the correct registration id.
+    await waitFor(() => {
+      const modal = screen.getByTestId('staff-checkout-modal')
+      expect(modal.getAttribute('data-reg-id')).toBe('99')
+    })
+    // Confirm the roster query was invoked for the correct session.
+    expect(mockRoster).toHaveBeenCalledWith(7)
   })
 })
