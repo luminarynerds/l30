@@ -117,3 +117,39 @@ class AdvocacyLetterTemplate(TimestampMixin, Base):
     body_template = Column(Text, nullable=False)
     target_level = Column(String(20), nullable=False, default="any")
     is_active = Column(Boolean, nullable=False, default=True)
+
+
+class BanTrackerSubscription(TimestampMixin, Base):
+    """Patron-owned subscription for ban-report digest alerts (phase 1 backend).
+
+    One row per (patron, filter set). The digest worker (phase 3) reads
+    is_active + frequency + last_sent_at to decide whether a given row
+    is due. Tokens are generated in the create route, not as a model
+    default, so we can return the token on the create response without
+    re-querying.
+    """
+
+    __tablename__ = "ban_tracker_subscriptions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(
+        Integer,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    # 'any' | 'state' | 'catalog'. 'catalog' means "only when a ban
+    # report has a catalog_match_id" — see digest worker (phase 3).
+    scope = Column(String(32), nullable=False)
+    # Required when scope='state'; enforced at the Pydantic layer so
+    # the user sees a 422 with a useful message instead of a generic
+    # CHECK violation.
+    state_filter = Column(String(2), nullable=True)
+    # Optional narrowing within any scope.
+    ban_type_filter = Column(String(32), nullable=True)
+    frequency = Column(String(16), nullable=False, default="weekly")
+    is_active = Column(Boolean, nullable=False, default=True)
+    last_sent_at = Column(DateTime(timezone=True), nullable=True)
+    unsubscribe_token = Column(String(64), nullable=False, unique=True, index=True)
+
+    user = relationship("User", foreign_keys=[user_id], back_populates=None)
