@@ -13,6 +13,7 @@ from datetime import datetime, timedelta, timezone
 from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -366,3 +367,107 @@ async def get_comprehensive_analytics(
         streak_history=streak_history,
         recent_activity=recent_activity
     )
+
+
+# ---------------------------------------------------------------------------
+# AI literacy labs - badge awards
+# ---------------------------------------------------------------------------
+
+ALLOWED_LAB_SLUGS: set[str] = {
+    "real-or-fake",
+    "ai-said-what",
+    "fix-this-prompt",
+    "who-wrote-this",
+}
+
+
+class LabCompleteRequest(BaseModel):
+    score: int = Field(..., ge=0)
+    total: int = Field(..., ge=0)
+
+
+router_labs = APIRouter(
+    prefix="/learning/labs",
+    tags=["learning-gamification"],
+    dependencies=[Depends(require_gamification_enabled)],
+)
+
+
+@router_labs.post("/{slug}/complete")
+async def complete_ai_literacy_lab(
+    slug: str,
+    body: LabCompleteRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Award the badge tied to an AI literacy lab on first completion.
+
+    Idempotent: subsequent calls return the existing badge without bumping XP.
+    Score/total are accepted for the body contract but completion alone awards.
+    """
+    if slug not in ALLOWED_LAB_SLUGS:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Unknown AI literacy lab",
+        )
+
+    achievement_slug = f"ai_lab_{slug.replace('-', '_')}"
+
+    ach_result = await db.execute(
+        select(Achievement).where(Achievement.slug == achievement_slug)
+    )
+    achievement = ach_result.scalar_one_or_none()
+    if achievement is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Badge not seeded for this lab",
+        )
+
+    existing_result = await db.execute(
+        select(UserAchievement).where(
+            UserAchievement.user_id == current_user.id,
+            UserAchievement.achievement_id == achievement.id,
+        )
+    )
+    existing = existing_result.scalar_one_or_none()
+
+    is_first_completion = existing is None
+
+    if is_first_completion:
+        db.add(
+            UserAchievement(
+                user_id=current_user.id,
+                achievement_id=achievement.id,
+            )
+        )
+
+        stats_result = await db.execute(
+            select(UserStats).where(UserStats.user_id == current_user.id)
+        )
+        stats = stats_result.scalar_one_or_none()
+        if stats is None:
+            stats = UserStats(
+                user_id=current_user.id,
+                total_xp=0,
+                current_streak=0,
+                longest_streak=0,
+                lessons_completed=0,
+                courses_completed=0,
+                labs_completed=0,
+            )
+            db.add(stats)
+            await db.flush()
+
+        stats.total_xp = (stats.total_xp or 0) + (achievement.xp_value or 0)
+
+        await db.commit()
+
+    return {
+        "awarded": is_first_completion,
+        "badge": {
+            "slug": achievement.slug,
+            "name": achievement.name,
+            "xp_value": achievement.xp_value,
+        },
+        "is_first_completion": is_first_completion,
+    }
