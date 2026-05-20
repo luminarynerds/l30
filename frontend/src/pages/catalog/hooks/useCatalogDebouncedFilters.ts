@@ -20,6 +20,8 @@ interface CatalogFilters {
   min_lexile: number | null
   max_lexile: number | null
   subject_facets: string[]
+  author_facets: string[]
+  series_facets: string[]
 }
 
 export function useCatalogDebouncedFilters(searchQuery: string, submittedQuery: string, filters: CatalogFilters) {

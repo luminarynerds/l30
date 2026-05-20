@@ -196,6 +196,12 @@ export function useCatalogSearch() {
     for (const v of debouncedFilters.subject_facets ?? []) {
       params.append('subject_facets', v)
     }
+    for (const v of debouncedFilters.author_facets ?? []) {
+      params.append('author_facets', v)
+    }
+    for (const v of debouncedFilters.series_facets ?? []) {
+      params.append('series_facets', v)
+    }
 
     setSearchParams(params, { replace: true })
   }, [searchQuery, subjectFilter, debouncedFilters, showNewArrivals, sortBy, sortDirection])
@@ -296,7 +302,7 @@ export function useCatalogSearch() {
   const hasActiveFilters = Object.values(filters).some(v => v) || showNewArrivals || showLargePrintOnly
 
   const { data, isLoading, error, refetch } = useQuery({
-    queryKey: ['catalog-unified', activeQuery, debouncedFilters, showNewArrivals, showLargePrintOnly, currentPage, preferPagination, sortBy, sortDirection, [...(debouncedFilters.subject_facets ?? [])].sort()],
+    queryKey: ['catalog-unified', activeQuery, debouncedFilters, showNewArrivals, showLargePrintOnly, currentPage, preferPagination, sortBy, sortDirection, [...(debouncedFilters.subject_facets ?? [])].sort(), [...(debouncedFilters.author_facets ?? [])].sort(), [...(debouncedFilters.series_facets ?? [])].sort()],
     queryFn: async () => {
       const isIndieFilter = debouncedFilters.item_type === 'indie_ebook'
       const isNonBookFilter = debouncedFilters.item_type === 'non-book'
@@ -540,6 +546,26 @@ export function useCatalogSearch() {
       announceToScreenReader(t('catalog.filterAnnouncements.removed', { label }))
       return
     }
+    if (key.startsWith('author_facets:')) {
+      const target = key.slice('author_facets:'.length)
+      setFilters(prev => ({
+        ...prev,
+        author_facets: (prev.author_facets ?? []).filter(v => v !== target),
+      }))
+      setCurrentPage(1)
+      announceToScreenReader(t('catalog.filterAnnouncements.removed', { label }))
+      return
+    }
+    if (key.startsWith('series_facets:')) {
+      const target = key.slice('series_facets:'.length)
+      setFilters(prev => ({
+        ...prev,
+        series_facets: (prev.series_facets ?? []).filter(v => v !== target),
+      }))
+      setCurrentPage(1)
+      announceToScreenReader(t('catalog.filterAnnouncements.removed', { label }))
+      return
+    }
     if (key === 'new') {
       setShowNewArrivals(false)
     } else if (key === 'large_print') {
@@ -561,6 +587,18 @@ export function useCatalogSearch() {
   const onSubjectFacetsChange = useCallback(
     (next: string[]) =>
       setFilters(prev => ({ ...prev, subject_facets: next.slice(0, 20) })),
+    [],
+  )
+
+  const onAuthorFacetsChange = useCallback(
+    (next: string[]) =>
+      setFilters(prev => ({ ...prev, author_facets: next.slice(0, 20) })),
+    [],
+  )
+
+  const onSeriesFacetsChange = useCallback(
+    (next: string[]) =>
+      setFilters(prev => ({ ...prev, series_facets: next.slice(0, 20) })),
     [],
   )
 
@@ -679,6 +717,8 @@ export function useCatalogSearch() {
     handleRemoveChip,
     handleLexileChange,
     onSubjectFacetsChange,
+    onAuthorFacetsChange,
+    onSeriesFacetsChange,
     handleEnableQuietFromBanner,
     handleDismissQuietBanner,
     handleDidYouMeanClick,

@@ -15,6 +15,8 @@ export const EMPTY_FACETS: SearchFacets = {
   publication_year: [],
   location: [],
   subject: [],
+  author: [],
+  series: [],
 }
 
 // ==================== Unified Search Types ====================
@@ -316,6 +318,18 @@ export async function unifiedSearch(
       }
     }
 
+    if (params.author_facets && params.author_facets.length > 0) {
+      for (const v of params.author_facets) {
+        fallbackParams.append('author_facets', v)
+      }
+    }
+
+    if (params.series_facets && params.series_facets.length > 0) {
+      for (const v of params.series_facets) {
+        fallbackParams.append('series_facets', v)
+      }
+    }
+
     const qs = fallbackParams.toString()
     const catalogResponse = await fetchApi<{
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -417,6 +431,18 @@ export async function fetchCatalogFacets(
   if (params.subject_facets && params.subject_facets.length > 0) {
     for (const v of params.subject_facets) {
       qp.append('subject_facets', v)
+    }
+  }
+
+  if (params.author_facets && params.author_facets.length > 0) {
+    for (const v of params.author_facets) {
+      qp.append('author_facets', v)
+    }
+  }
+
+  if (params.series_facets && params.series_facets.length > 0) {
+    for (const v of params.series_facets) {
+      qp.append('series_facets', v)
     }
   }
 

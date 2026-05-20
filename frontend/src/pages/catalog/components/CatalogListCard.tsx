@@ -190,6 +190,20 @@ export default memo(function CatalogListCard({
             {item.author || '\u2014'}
           </p>
 
+          {item.series_name && (
+            <p className="text-[12px] text-lsc-dark/65 dark:text-lsc-cream/65 mb-2 italic">
+              <Link
+                to={`/catalog?series_facets=${encodeURIComponent(item.series_name)}`}
+                onClick={(e) => e.stopPropagation()}
+                data-stops-propagation="true"
+                aria-label={`View all in series: ${item.series_name}`}
+                className="underline underline-offset-2 hover:text-lsc-rose focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose rounded-sm"
+              >
+                {item.series_name}{item.series_number ? `, #${item.series_number}` : ''}
+              </Link>
+            </p>
+          )}
+
           {/* Description - hidden in quiet mode */}
           {!quietMode && item.description && (
             <p className="text-[13px] text-lsc-dark/75 dark:text-lsc-cream/75 line-clamp-2 mb-3" title={item.description}>

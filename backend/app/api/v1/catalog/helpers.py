@@ -83,6 +83,8 @@ async def _execute_catalog_search(
     author: str | None = None,
     subject: str | None = None,
     subject_facets: list[str] | None = None,
+    author_facets: list[str] | None = None,
+    series_facets: list[str] | None = None,
     publication_year: int | None = None,
     item_type: ItemType | None = None,
     item_types: list[ItemType] | None = None,
@@ -144,6 +146,14 @@ async def _execute_catalog_search(
         subject_facets = sorted({s.strip() for s in subject_facets if s and s.strip()})
     else:
         subject_facets = []
+    if author_facets:
+        author_facets = sorted({s.strip() for s in author_facets if s and s.strip()})
+    else:
+        author_facets = []
+    if series_facets:
+        series_facets = sorted({s.strip() for s in series_facets if s and s.strip()})
+    else:
+        series_facets = []
 
     # Build cache key from all parameters
     cache_key = make_cache_key(
@@ -153,6 +163,8 @@ async def _execute_catalog_search(
         author=author,
         subject=subject,
         subject_facets=tuple(subject_facets),
+        author_facets=tuple(author_facets),
+        series_facets=tuple(series_facets),
         publication_year=publication_year,
         item_type=item_type.value if item_type else None,
         item_types=tuple(t.value for t in item_types) if item_types else None,
@@ -326,6 +338,20 @@ async def _execute_catalog_search(
         query = query.where(facets_exists)
         count_query = count_query.where(facets_exists)
 
+    # Snapshot before applying the author filter so the author facet output
+    # still surfaces other authors the patron could pick instead of (or in
+    # addition to) the currently-selected one. Drill-down semantic.
+    query_without_author = query
+    if author_facets:
+        query = query.where(CatalogItem.author.in_(author_facets))
+        count_query = count_query.where(CatalogItem.author.in_(author_facets))
+
+    # Same own-predicate-exclusion for series.
+    query_without_series = query
+    if series_facets:
+        query = query.where(CatalogItem.series_name.in_(series_facets))
+        count_query = count_query.where(CatalogItem.series_name.in_(series_facets))
+
     if publication_year is not None:
         query = query.where(CatalogItem.publication_year == publication_year)
         count_query = count_query.where(CatalogItem.publication_year == publication_year)
@@ -457,7 +483,10 @@ async def _execute_catalog_search(
     facets_data = None
     if include_facets:
         facets = await catalog_search_service._compute_facets(
-            db, query, language_base_query=query_without_language if language else None,
+            db, query,
+            language_base_query=query_without_language if language else None,
+            author_base_query=query_without_author if author_facets else None,
+            series_base_query=query_without_series if series_facets else None,
         )
         facets_data = facets.model_dump()
 

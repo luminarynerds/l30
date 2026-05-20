@@ -128,6 +128,8 @@ export default function CatalogPage(): React.ReactElement {
     handleRemoveChip,
     handleLexileChange,
     onSubjectFacetsChange,
+    onAuthorFacetsChange,
+    onSeriesFacetsChange,
     handleEnableQuietFromBanner,
     handleDismissQuietBanner,
     handleDidYouMeanClick,
@@ -348,6 +350,10 @@ export default function CatalogPage(): React.ReactElement {
           facets={data?.facets}
           subjectFacetSelections={filters.subject_facets ?? []}
           onSubjectFacetsChange={onSubjectFacetsChange}
+          authorFacetSelections={filters.author_facets ?? []}
+          onAuthorFacetsChange={onAuthorFacetsChange}
+          seriesFacetSelections={filters.series_facets ?? []}
+          onSeriesFacetsChange={onSeriesFacetsChange}
           announceToScreenReader={setFilterAnnouncement}
           onClearSearchHistory={() => {
             try { localStorage.removeItem(SEARCH_PREFS_KEY) } catch { /* localStorage unavailable */ }
