@@ -613,14 +613,14 @@ describe('Staff API', () => {
   describe('searchUsers', () => {
     it('should search users with filters', async () => {
       const mockResponse = {
-        users: [{ id: 1, email: 'staff@example.com', role: 'STAFF' }],
+        users: [{ id: 1, email: 'staff@example.com', role: 'staff' }],
         total: 1,
         page: 1,
         per_page: 20,
       }
       vi.mocked(apiClient.fetchApi).mockResolvedValue(mockResponse)
 
-      const result = await searchUsers('auth-token', { search: 'staff', role: 'STAFF' })
+      const result = await searchUsers('auth-token', { search: 'staff', role: 'staff' })
 
       expect(result).toEqual(mockResponse)
       expect(apiClient.fetchApi).toHaveBeenCalledWith(
@@ -632,7 +632,7 @@ describe('Staff API', () => {
 
   describe('getUser', () => {
     it('should return user details', async () => {
-      const mockUser = { id: 1, email: 'user@example.com', role: 'STAFF' }
+      const mockUser = { id: 1, email: 'user@example.com', role: 'staff' }
       vi.mocked(apiClient.fetchApi).mockResolvedValue(mockUser)
 
       const result = await getUser('auth-token', 1)
@@ -644,10 +644,10 @@ describe('Staff API', () => {
 
   describe('createUser', () => {
     it('should create new user', async () => {
-      const mockUser = { id: 1, email: 'new@example.com', role: 'STAFF' }
+      const mockUser = { id: 1, email: 'new@example.com', role: 'staff' }
       vi.mocked(apiClient.fetchApi).mockResolvedValue(mockUser)
 
-      const userData = { email: 'new@example.com', password: 'Password123!', role: 'STAFF' }
+      const userData = { email: 'new@example.com', password: 'Password123!', role: 'staff' }
       const result = await createUser('auth-token', userData)
 
       expect(result).toEqual(mockUser)

@@ -20,7 +20,7 @@ vi.mock('react-router-dom', async () => {
 
 vi.mock('../../contexts/AuthContext', () => ({
   useAuth: () => ({
-    user: { role: 'STAFF' },
+    user: { role: 'staff' },
     token: 'token-123',
     isLoading: false,
     isAuthenticated: true,
