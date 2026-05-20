@@ -850,7 +850,7 @@ async def _discover_carousel_covers(db: AsyncSession, limit: int = 2) -> list[st
     default lexicographic sort there — first-2 ordering still stable.
     """
     from datetime import datetime, timedelta, timezone
-    from ...models.catalog import CatalogingStatus, ItemStatus, SensitivityLevel
+    from ...models.catalog import CatalogItem, CatalogingStatus, ItemStatus, SensitivityLevel
 
     thirty_days_ago = datetime.now(timezone.utc) - timedelta(days=30)
     is_postgres = bool(getattr(db, "bind", None)) and db.bind.dialect.name == "postgresql"
