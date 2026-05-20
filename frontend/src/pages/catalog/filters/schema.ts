@@ -140,8 +140,9 @@ export const filterSchema = [
     valueType: 'string',
     default: '',
     scope: 'server',
-    // Skipped by URL serializer today; reload loses the filter. Issue #884.
-    url: null,
+    // PR #941 closed issue #884: location now round-trips through the URL
+    // so reload/share preserves the patron's filter selection.
+    url: { key: 'location' },
     ls: { key: 'location', maxLength: 50 },
     api: { sendAs: 'location' },
     isActive: (v) => v !== '',

@@ -52,13 +52,17 @@ describe('parseFiltersFromUrl', () => {
 
   it('ignores filters with `url: null` in the schema', () => {
     expect(parseFiltersFromUrl(sp({
-      location: 'Adult Fiction',
       character: 'Hermione',
       publisher: 'Penguin',
       reading_time: 'short',
       access: 'audio',
       topic: 'young_adult',
     }))).toEqual({})
+  })
+
+  it('round-trips location through the URL (PR #941 / issue #884)', () => {
+    expect(parseFiltersFromUrl(sp({ location: 'Adult Fiction' })))
+      .toEqual({ location: 'Adult Fiction' })
   })
 
   it('returns an empty partial when no filter params are present', () => {
@@ -108,12 +112,13 @@ describe('serializeFiltersToUrl', () => {
       year_min: '2010',
       min_lexile: 500,
       language: 'eng',
-      // skipped (no url config): location, character, publisher, reading_time, access, topic
+      // skipped (no url config): character, publisher, reading_time, access, topic
       location: 'Adult',
       topic: 'young_adult',
     }, params)
     expect(Array.from(params.entries()).sort()).toEqual([
       ['language', 'eng'],
+      ['location', 'Adult'],
       ['min_lexile', '500'],
       ['status', 'available'],
       ['type', 'ebook'],
