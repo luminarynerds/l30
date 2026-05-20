@@ -185,6 +185,13 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(a11y_analytics.router, prefix="/api/v1")
 
     # --- Events ---
+    # NOTE: event_series.router MUST be included before events.router. Both
+    # mount at /api/v1/events; the series router's literal /series/{series_id}
+    # would otherwise be shadowed by events.router's /{event_id:int} (FastAPI
+    # 422s on int coercion before checking the next match). See memory
+    # feedback_l30_fastapi_literal_before_param_route.
+    event_series = _lazy_import('app.api.v1.event_series')
+    app.include_router(event_series.router, prefix="/api/v1", dependencies=[Depends(require_events_enabled)])
     events = _lazy_import('app.api.v1.events')
     app.include_router(events.router, prefix="/api/v1", dependencies=[Depends(require_events_enabled)])
     events_feeds = _lazy_import('app.api.v1.events_feeds')

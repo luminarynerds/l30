@@ -11,6 +11,7 @@ const HomePage = lazy(() => import('../pages/HomePage'))
 
 const EventsPage = lazy(() => import('../pages/EventsPage'))
 const EventDetailPage = lazy(() => import('../pages/EventDetailPage'))
+const EventSeriesPage = lazy(() => import('../pages/EventSeriesPage'))
 const AmasPage = lazy(() => import('../pages/AmasPage'))
 const AmaDetailPage = lazy(() => import('../pages/AmaDetailPage'))
 const ReadingProgramsPage = lazy(() => import('../pages/ReadingProgramsPage'))
@@ -169,6 +170,9 @@ export const publicLayoutRoutes: React.ReactElement = (
   <>
       <Route index element={<HomePage />} />
       <Route path="events" element={withFeature('events_enabled', <EventsPage />)} />
+      {/* Dedicated per-series enroll page. Must register BEFORE :seriesSlug
+          and detail/:eventId routes so the literal "series" segment wins. */}
+      <Route path="events/series/:seriesId" element={withFeature('events_enabled', <EventSeriesPage />)} />
       <Route path="events/:seriesSlug" element={withFeature('events_enabled', <EventsPage />)} />
       <Route path="events/detail/:eventId" element={withFeature('events_enabled', <EventDetailPage />)} />
       <Route path="amas" element={withFeature('ama_enabled', <AmasPage />)} />

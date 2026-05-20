@@ -2221,7 +2221,8 @@
       "collapse": "Hide"
     },
     "unavailable": "Events unavailable",
-    "unavailableHelp": "Unable to load events at this time. Please try again later."
+    "unavailableHelp": "Unable to load events at this time. Please try again later.",
+    "partOf": "Part of:"
   },
   "faq": {
     "all": "All",
