@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { useCallback, useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from '@/i18n/I18nContext'
 import type { EventFilters as Filters } from '@/api/api'
@@ -25,29 +25,17 @@ const AUDIENCE_CHIPS: { value: string; key: string; fallback: string }[] = [
 export default function EventQuickChips({ filters, setFilters }: EventQuickChipsProps): React.ReactElement {
   const { t } = useTranslation()
   const [searchParams, setSearchParams] = useSearchParams()
-  const hydratedRef = useRef(false)
 
   const whenParam = searchParams.get('when')
   const currentWhen: WhenValue | null = useMemo(
     () => (whenParam && (VALID_WHEN as string[]).includes(whenParam) ? (whenParam as WhenValue) : null),
     [whenParam]
   )
-  const audiencesFromUrl = useMemo(() => searchParams.getAll('audiences'), [searchParams])
   const dropInOnly = searchParams.get('drop_in') === '1'
 
-  // One-time hydration: URL -> filters state on first mount.
-  useEffect(() => {
-    if (hydratedRef.current) return
-    hydratedRef.current = true
-    const next: Filters = { ...filters }
-    let changed = false
-    if (audiencesFromUrl.length > 0 && !filters.audiences?.length) {
-      next.audiences = audiencesFromUrl
-      changed = true
-    }
-    if (changed) setFilters(next)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  // NOTE: URL -> filters hydration for `audiences` (and category/tag/search/past)
+  // lives in `useEventsFilterUrlSync` in EventsPageContent; we own only the
+  // write-side for `audiences` so back-and-forth toggles keep the URL in sync.
 
   const setWhen = useCallback(
     (value: WhenValue | null) => {
