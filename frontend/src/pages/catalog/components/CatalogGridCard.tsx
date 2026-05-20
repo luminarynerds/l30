@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useState, useId, useCallback, memo } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { CircleCheck, Clock, Users, Truck, PackageSearch, Shield, MapPin, Award } from 'lucide-react'
 import { useTranslation } from '@/i18n/I18nContext'
 import { type CatalogItem, getCatalogItem } from '@/api/api'
@@ -63,11 +63,15 @@ interface CatalogGridCardProps {
   /** User's shelf status for this item, if any. */
   shelfStatus?: string | undefined
   hasChallengeOrBan?: boolean | undefined
+  /** Unified-search relevance score; surfaced as a chip when `?debug=1` is in the URL. */
+  relevanceScore?: number | undefined
 }
 
-export default memo(function CatalogGridCard({ item, source, shelfStatus, hasChallengeOrBan }: CatalogGridCardProps) {
+export default memo(function CatalogGridCard({ item, source, shelfStatus, hasChallengeOrBan, relevanceScore }: CatalogGridCardProps) {
   const { t } = useTranslation()
   const [imageError, setImageError] = useState(false)
+  const [searchParams] = useSearchParams()
+  const debugMode = searchParams.get('debug') === '1'
   const [showHoldModal, setShowHoldModal] = useState(false)
   const { user } = useAuth()
   const canPlaceHold = !!user && !NON_HOLDABLE_STATUSES.has(item.status)
@@ -194,6 +198,11 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, hasCha
       </div>
 
       {/* Title & author */}
+      {debugMode && relevanceScore != null && (
+        <div className="mb-1 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-fuchsia-100 dark:bg-fuchsia-900/40 text-fuchsia-700 dark:text-fuchsia-200 text-[10px] font-mono" title="Unified search ts_rank (debug=1)">
+          rank {relevanceScore.toFixed(3)}
+        </div>
+      )}
       <h3 id={titleId} className="text-sm font-bold text-lsc-dark dark:text-lsc-cream leading-snug mb-[1px] line-clamp-2" title={item.title}>
         {item.title}
       </h3>
