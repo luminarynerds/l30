@@ -126,6 +126,37 @@ class TestAnonApplicationLinkedOnRegister:
         await test_db.refresh(anon_app)
         assert anon_app.user_id == new_user.id
 
+    async def test_linkage_is_case_insensitive(self, client, test_db):
+        """Email match must be case-insensitive.
+
+        CardApplicationCreate.email is plain EmailStr (only normalizes the
+        domain); UserCreate.email is TestableEmail (normalizes via
+        email-validator). If the application was submitted with a
+        differently-cased local-part than the eventual registration, an
+        exact equality match would silently fail and the orphan-card bug
+        would reappear.
+        """
+        anon_app = await _insert_anon_application(
+            test_db, email="Anon.Mixed@l30.org"
+        )
+
+        payload = {
+            "email": "anon.mixed@l30.org",
+            "password": "StrongP@ss1word",
+            "first_name": "Anon",
+            "last_name": "Mixed",
+        }
+        resp = await client.post("/api/v1/auth/register", json=payload)
+        assert resp.status_code == 201, resp.text
+
+        new_user = (
+            await test_db.execute(
+                select(User).where(User.email == "anon.mixed@l30.org")
+            )
+        ).scalar_one()
+        await test_db.refresh(anon_app)
+        assert anon_app.user_id == new_user.id
+
     async def test_other_email_application_is_not_touched(self, client, test_db):
         """Linkage must match on email; do not steal someone else's pending app."""
         other_email = "someone.else@l30.org"

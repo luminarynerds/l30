@@ -98,6 +98,14 @@ async def register(
     # application row but never back to the user (see
     # api/v1/card_applications.py:review_application), leaving the patron with
     # a temp card and an orphan approved application.
+    #
+    # Email comparison is case-insensitive: UserCreate.email goes through
+    # TestableEmail / validate_email_allow_test which normalizes, but
+    # CardApplicationCreate.email uses plain EmailStr which only normalizes
+    # the domain. Without lower-casing both sides, "Jane@example.com" on
+    # the application and "jane@example.com" on the new user would not
+    # match and the bug would silently re-appear.
+    from sqlalchemy import func
     from ....models.card_application import (
         CardApplicationStatus,
         LibraryCardApplication,
@@ -105,7 +113,7 @@ async def register(
     await db.execute(
         LibraryCardApplication.__table__.update()
         .where(
-            LibraryCardApplication.email == user_in.email,
+            func.lower(LibraryCardApplication.email) == user_in.email.lower(),
             LibraryCardApplication.user_id.is_(None),
             LibraryCardApplication.status.in_(
                 [
