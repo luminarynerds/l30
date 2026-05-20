@@ -11,8 +11,6 @@ import { aiTools } from './ai-tools/data/ai-tools-data'
 import { useExpandedSet } from './ai-tools/useExpandedSet'
 import { MAGNETIC_HOVER } from './ai-tools/motion'
 import TableOfContents, { type TocEntry } from './ai-tools/components/TableOfContents'
-import SensoryQuietEntry from './ai-tools/sections/SensoryQuietEntry'
-import TrustStatsRibbon from './ai-tools/sections/TrustStatsRibbon'
 import PlainLanguageSummary from './ai-tools/sections/PlainLanguageSummary'
 import TryOneNowStrip from './ai-tools/sections/TryOneNowStrip'
 import AIPromiseSection from './ai-tools/sections/AIPromiseSection'
@@ -42,13 +40,6 @@ export default function AIToolsPage(): React.ReactElement {
       )}
       icon={Cpu}
     >
-      {/* Sensory Quiet Mode entry -- first interactive element on the page,
-          immediately after the global skip-to-main-content link. */}
-      <SensoryQuietEntry />
-
-      {/* Trust stats ribbon -- promoted summary of MetricsSection headline numbers. */}
-      <TrustStatsRibbon />
-
       {/* Plain-language orientation block. */}
       <PlainLanguageSummary />
 
