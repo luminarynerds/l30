@@ -121,7 +121,7 @@ class LiteracyOutcome(Base, TimestampMixin):
     )
 
 
-class LiteracyImpactMetrics(Base, TimestampMixin):
+class LiteracyProgramOutcomeMetrics(Base, TimestampMixin):
     """
     Aggregated program impact metrics for reporting periods.
 

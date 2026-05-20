@@ -171,7 +171,7 @@ export default function CommunityOutcomesDashboardPage() {
 
   return (
     <AdminShell
-      title="Community Outcomes"
+      title="Community Activity"
       subtitle="Cross-cutting impact metrics across all library programs and services."
       icon={<TrendingUp size={28} />}
     >

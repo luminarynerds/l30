@@ -18,7 +18,7 @@ from datetime import date
 
 from app.core.database import get_db
 from app.models.literacy_outcomes import (
-    LiteracyOutcome, LiteracyImpactMetrics, LiteracyCohort,
+    LiteracyOutcome, LiteracyProgramOutcomeMetrics, LiteracyCohort,
     LiteracyLearnerCohort, OutcomeType, ReportingPeriod
 )
 from app.models.literacy_learner import LiteracyLearner

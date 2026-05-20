@@ -34,7 +34,7 @@ const REPORT_TYPE_CONFIG: Record<ReportType, { label: string; icon: React.Elemen
   patron_activity: { label: 'Patron Activity', icon: Users, description: 'Registration, engagement, and demographics' },
   collection: { label: 'Collection', icon: BarChart3, description: 'Inventory, acquisitions, and collection health' },
   compliance: { label: 'Compliance', icon: Shield, description: 'State-mandated and regulatory reports' },
-  community_outcomes: { label: 'Community Outcomes', icon: TrendingUp, description: 'Cross-cutting program reach, partnerships, and impact metrics' },
+  community_outcomes: { label: 'Community Activity', icon: TrendingUp, description: 'Cross-cutting program reach, partnerships, and activity metrics' },
 }
 
 const FORMAT_OPTIONS: { value: OutputFormat; labelKey: string; fallback: string }[] = [
