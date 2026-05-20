@@ -202,6 +202,9 @@ class UnifiedSearchService:
         min_lexile: int | None = None,
         max_lexile: int | None = None,
         language: list[str] | None = None,
+        sort_by: str | None = None,
+        sort_direction: str | None = None,
+        is_large_print: bool | None = None,
     ) -> UnifiedSearchResponse:
         """
         Perform unified search across all content sources.
@@ -236,7 +239,8 @@ class UnifiedSearchService:
             #    contract + local BIBFRAME use ISO 639-2/B (e.g. "eng"), so
             #    indie cannot satisfy the documented language filter.
             indie_cannot_filter = (
-                min_lexile is not None
+                bool(is_large_print)
+                or min_lexile is not None
                 or max_lexile is not None
                 or language
             )
@@ -256,6 +260,9 @@ class UnifiedSearchService:
                         min_lexile=min_lexile, max_lexile=max_lexile,
                         language=language,
                         available_only=available_only,
+                        sort_by=sort_by,
+                        sort_direction=sort_direction,
+                        is_large_print=is_large_print,
                     )
                 )
 
@@ -325,27 +332,53 @@ class UnifiedSearchService:
         max_lexile: int | None = None,
         language: list[str] | None = None,
         available_only: bool = False,
+        sort_by: str | None = None,
+        sort_direction: str | None = None,
+        is_large_print: bool | None = None,
     ) -> list[UnifiedSearchResult]:
         """Search the local catalog via the canonical filter-aware helper.
 
         Delegates to ``_execute_catalog_search`` so year/lexile/language/availability
         (incl. the BIBFRAME language join), anonymous visibility, and
         caching all behave identically to ``/catalog/*``.
+
+        The ``formats`` filter is also pushed down into SQL via
+        ``item_types`` so the per_page window does not drop matches that
+        the default-relevance ordering puts behind books (see PR #936).
+        ContentFormat values that have no ItemType analog (video_streaming,
+        music, comic, other) are skipped from the SQL push-down; the
+        Python post-filter still catches those should they appear in a
+        result row.
         """
         try:
             # Imported inside the method to avoid a circular import (catalog.helpers imports back into services).
             from ..api.v1.catalog.helpers import _execute_catalog_search
+            from ..models.catalog import ItemType as _ItemType
+
+            item_types_sql: list[_ItemType] | None = None
+            if formats:
+                item_types_sql = []
+                for f in formats:
+                    try:
+                        item_types_sql.append(_ItemType(f.value))
+                    except ValueError:
+                        pass
+                item_types_sql = item_types_sql or None
 
             is_browse = query in ("", "*")
             result = await _execute_catalog_search(
                 self.db,
                 q=None if is_browse else query,
+                item_types=item_types_sql,
                 year_min=year_min,
                 year_max=year_max,
                 min_lexile=min_lexile,
                 max_lexile=max_lexile,
                 language=language,
                 status=ItemStatus.available if available_only else None,
+                sort_by=sort_by,
+                sort_direction=sort_direction,
+                is_large_print=is_large_print,
                 page=1,
                 per_page=min(limit, 200),  # cap; cross-source pagination drift is a documented known limitation
                 current_user=None,  # anonymous: PUBLIC + CATALOGED only
@@ -359,8 +392,13 @@ class UnifiedSearchService:
                     raw_type if isinstance(raw_type, str) else "other",
                     ContentFormat.OTHER,
                 )
-                if formats and content_format not in formats:
-                    continue
+                # No Python post-filter on `content_format` here: the
+                # `formats` filter is now SQL-authoritative via item_types
+                # push-down. Keeping a redundant Python check would be a
+                # new silent-drop vector if _FORMAT_MAP and ItemType drift
+                # apart again (a ContentFormat without a _FORMAT_MAP entry
+                # would coerce to OTHER, fail the post-filter, and the row
+                # would vanish despite SQL having approved it).
 
                 subjects_val = item.get("subjects")
                 if isinstance(subjects_val, list):
