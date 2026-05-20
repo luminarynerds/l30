@@ -148,6 +148,7 @@ export default function CatalogResultsList({
               onStopSpeak={onStopSpeak}
               shelfStatus={shelfStatusMap.get(item.id)}
               hasChallengeOrBan={challengedItemIds?.has(item.id)}
+              {...(item.relevance_score != null ? { relevanceScore: item.relevance_score } : {})}
             />
           ))}
         </div>
@@ -208,6 +209,7 @@ export default function CatalogResultsList({
                       onStopSpeak={onStopSpeak}
                       shelfStatus={shelfStatusMap.get(item.id)}
                       hasChallengeOrBan={challengedItemIds?.has(item.id)}
+                      {...(item.relevance_score != null ? { relevanceScore: item.relevance_score } : {})}
                     />
                   </li>
                 )
@@ -233,6 +235,7 @@ export default function CatalogResultsList({
               onStopSpeak={onStopSpeak}
               shelfStatus={shelfStatusMap.get(item.id)}
               hasChallengeOrBan={challengedItemIds?.has(item.id)}
+              {...(item.relevance_score != null ? { relevanceScore: item.relevance_score } : {})}
             />
           </li>
         ))}
@@ -244,7 +247,7 @@ export default function CatalogResultsList({
     <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-[18px]">
       {filteredItems.map((item: CatalogDisplayItem) => (
         <li key={`${item.source}-${item.id}`}>
-          <CatalogGridCard item={item} {...(item.source ? { source: item.source } : {})} shelfStatus={shelfStatusMap.get(item.id)} hasChallengeOrBan={challengedItemIds?.has(item.id)} />
+          <CatalogGridCard item={item} {...(item.source ? { source: item.source } : {})} shelfStatus={shelfStatusMap.get(item.id)} hasChallengeOrBan={challengedItemIds?.has(item.id)} {...(item.relevance_score != null ? { relevanceScore: item.relevance_score } : {})} />
         </li>
       ))}
     </ul>
