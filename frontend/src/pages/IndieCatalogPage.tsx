@@ -43,6 +43,8 @@ import {
   getDiscoveryPage,
   getJustAvailableEbooks,
   getPublicBookDetail,
+  getPublicReadingLists,
+  getUpcomingIndieEvents,
   type IndieEbookPublic,
   type ContentRating,
   getFeaturedAuthor,
@@ -51,6 +53,8 @@ import FeaturedBookHero from '@/components/indie/FeaturedBookHero'
 import StaffPicksSection from '@/components/indie/StaffPicksSection'
 import NewThisWeekSection from '@/components/indie/NewThisWeekSection'
 import JustAvailableSection from '@/components/indie/JustAvailableSection'
+import UpcomingEventsRail from '@/components/indie/UpcomingEventsRail'
+import PublicListsRail from '@/components/indie/PublicListsRail'
 import AuthorSpotlight from "@/components/indie/AuthorSpotlight"
 import ShareButton from '@/components/ShareButton'
 import BookPreviewModal from '@/components/indie/BookPreviewModal'
@@ -405,6 +409,18 @@ export default function IndieCatalogPage(): React.ReactElement {
     staleTime: 5 * 60 * 1000,
   })
 
+  const { data: upcomingEvents } = useQuery({
+    queryKey: ['indie-upcoming-events'],
+    queryFn: () => getUpcomingIndieEvents(5),
+    staleTime: 5 * 60 * 1000,
+  })
+
+  const { data: publicLists } = useQuery({
+    queryKey: ['indie-public-lists'],
+    queryFn: () => getPublicReadingLists(6),
+    staleTime: 5 * 60 * 1000,
+  })
+
   const { data: contentPrefs } = useQuery({
     queryKey: ['indie-content-prefs'],
     queryFn: getContentPreferences,
@@ -633,6 +649,16 @@ export default function IndieCatalogPage(): React.ReactElement {
             {/* Just Became Available -- shows only when there are recent returns */}
             {justAvailable && justAvailable.length > 0 && (
               <JustAvailableSection books={justAvailable} />
+            )}
+
+            {/* Upcoming author events -- shows when indie authors have events */}
+            {upcomingEvents && upcomingEvents.length > 0 && (
+              <UpcomingEventsRail events={upcomingEvents} />
+            )}
+
+            {/* Public patron-made reading lists */}
+            {publicLists && publicLists.length > 0 && (
+              <PublicListsRail lists={publicLists} />
             )}
           </>
         )
