@@ -2,7 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/* eslint-disable react-hooks/rules-of-hooks */
 import { useState, useCallback, useEffect } from 'react'
 import { Bookmark } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
@@ -47,21 +46,17 @@ export default function ShelfBookmark({ catalogItemId, className }: ShelfBookmar
   const { handleSetStatus, handleRemove, isUpdating } = useReadingStatus(catalogItemId)
   const { announceToScreenReader } = useUnifiedAccessibility()
   const [showPicker, setShowPicker] = useState(false)
-
-  // Check feature toggle
-  if (!isFeatureEnabled('reading_shelf_enabled')) return null
-
-  const currentStatus = shelfMap.get(catalogItemId)
-  const isShelved = !!currentStatus
-
-  // Reactive media query check for mobile bottom sheet
   const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches)
+
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 640px)')
     const handler = (e: MediaQueryListEvent) => setIsMobile(e.matches)
     mq.addEventListener('change', handler)
     return () => mq.removeEventListener('change', handler)
   }, [])
+
+  const currentStatus = shelfMap.get(catalogItemId)
+  const isShelved = !!currentStatus
 
   const handleClick = useCallback(
     (e: React.MouseEvent) => {
@@ -74,10 +69,8 @@ export default function ShelfBookmark({ catalogItemId, className }: ShelfBookmar
       }
 
       if (isShelved) {
-        // Already shelved — open status picker
         setShowPicker(true)
       } else {
-        // Not shelved — quick-add to "Want to Read"
         handleSetStatus('want_to_read')
         announceToScreenReader('Added to Want to Read shelf')
         showShelfToast({
@@ -89,6 +82,11 @@ export default function ShelfBookmark({ catalogItemId, className }: ShelfBookmar
     },
     [user, isShelved, handleSetStatus, handleRemove, navigate, announceToScreenReader],
   )
+
+  // Feature-flag gate must run AFTER all hooks so the call count is stable
+  // across renders (rule-of-hooks; previously caused React #310 when the flag
+  // hydrated from false -> true).
+  if (!isFeatureEnabled('reading_shelf_enabled')) return null
 
   const ariaLabel = isShelved
     ? `On your ${STATUS_LABELS[currentStatus!]} shelf. Change status.`
