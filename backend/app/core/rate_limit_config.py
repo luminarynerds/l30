@@ -39,6 +39,7 @@ class EndpointCategory(str, Enum):
     SEARCH = "search"
     REPORTS = "reports"
     SYSTEM = "system"
+    PUBLIC_FORM = "public-form"
 
 
 @dataclass(frozen=True)
@@ -129,6 +130,11 @@ CATEGORY_LIMITS: Dict[EndpointCategory, CategoryRateLimit] = {
     ),
     EndpointCategory.SYSTEM: CategoryRateLimit(
         read_per_minute=120, write_per_minute=60,
+    ),
+    # Public, unauthenticated patron submission forms. Turnstile-gated, so a
+    # tight cap is appropriate even with bot verification in place.
+    EndpointCategory.PUBLIC_FORM: CategoryRateLimit(
+        read_per_minute=30, write_per_minute=3, burst_multiplier=1.0,
     ),
 }
 
@@ -224,6 +230,10 @@ ROUTE_CATEGORY_MAP: List[Tuple[str, EndpointCategory]] = [
     ("/outreach", EndpointCategory.COMMUNITY),
     ("/partner-collaboration", EndpointCategory.COMMUNITY),
     ("/storytime", EndpointCategory.COMMUNITY),
+    # Public reconsideration form — tighter limit (PUBLIC_FORM) than the staff
+    # endpoints under /book-challenges. Must appear BEFORE the broader prefix
+    # so first-match-wins resolves it correctly.
+    ("/book-challenges/public/request", EndpointCategory.PUBLIC_FORM),
     ("/book-challenges", EndpointCategory.COMMUNITY),
     ("/teen-volunteer", EndpointCategory.COMMUNITY),
     ("/volunteers", EndpointCategory.COMMUNITY),

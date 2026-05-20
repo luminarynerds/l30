@@ -52,6 +52,9 @@ class PublicReconsiderationRequest(StrictInputSchema):
     has_read_material: bool = Field(
         ..., description="Confirm you have read/viewed the material in its entirety"
     )
+    turnstile_token: str | None = Field(
+        None, description="Cloudflare Turnstile token from the public reconsideration form"
+    )
 
     @field_validator("primary_reason", mode="before")
     @classmethod
@@ -59,11 +62,11 @@ class PublicReconsiderationRequest(StrictInputSchema):
         from enum import Enum
         if isinstance(v, Enum):
             v = v.value
-        s = str(v).upper()
+        s = str(v).lower()
         valid = {
-            "SEXUAL_CONTENT", "LGBTQ_CONTENT", "VIOLENCE", "LANGUAGE",
-            "RELIGIOUS_VIEWPOINT", "POLITICAL_VIEWPOINT", "AGE_INAPPROPRIATE",
-            "RACISM", "DRUGS_ALCOHOL", "ANTI_FAMILY", "OCCULT_SUPERNATURAL", "OTHER",
+            "sexual_content", "lgbtq_content", "violence", "language",
+            "religious_viewpoint", "political_viewpoint", "age_inappropriate",
+            "racism", "drugs_alcohol", "anti_family", "occult_supernatural", "other",
         }
         if s not in valid:
             raise ValueError(f"Invalid reason. Must be one of: {', '.join(sorted(valid))}")

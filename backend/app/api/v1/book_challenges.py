@@ -6,11 +6,12 @@ import logging
 from datetime import date
 from math import ceil
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.turnstile import verify_turnstile
 from ...models.user import User, UserRole
 from ...schemas.acquisition_rationale import AcquisitionRationaleRead
 from ...schemas.book_challenge import (
@@ -101,7 +102,8 @@ async def get_public_stats(
     response_model=PublicReconsiderationResponse,
     status_code=status.HTTP_201_CREATED,
 )
-async def submit_reconsideration_request(  # noqa: role-check -- public reconsideration request intake
+async def submit_reconsideration_request(  # noqa: role-check -- public reconsideration request intake, Turnstile-gated
+    request: Request,
     request_data: PublicReconsiderationRequest,
     db: AsyncSession = Depends(get_db),
 ):
@@ -112,7 +114,16 @@ async def submit_reconsideration_request(  # noqa: role-check -- public reconsid
     will be reviewed by library staff. No authentication is required.
 
     The patron must confirm they have read/viewed the material in its entirety.
+    Bot abuse is blocked via Cloudflare Turnstile (fails open in dev when
+    CF_TURNSTILE_SECRET is unset).
     """
+
+    remote_ip = request.client.host if request.client else None
+    if not await verify_turnstile(request_data.turnstile_token, remote_ip):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Captcha verification failed. Please retry.",
+        )
 
     if not request_data.has_read_material:
         raise HTTPException(
