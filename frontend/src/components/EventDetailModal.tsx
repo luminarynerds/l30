@@ -368,7 +368,16 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
         window.open(generateOutlookCalendarUrl(event), '_blank', 'noopener,noreferrer')
         break
       case 'ical':
-        downloadICalEvent(event)
+        // PR #999: hit backend endpoint for consistency with the feed.
+        {
+          const a = document.createElement('a')
+          a.href = `/api/v1/events/${event.id}/calendar.ics`
+          a.download = `event-${event.id}.ics`
+          a.rel = 'noopener'
+          document.body.appendChild(a)
+          a.click()
+          document.body.removeChild(a)
+        }
         break
     }
     setShowCalendarMenu(false)

@@ -109,6 +109,8 @@ class NotificationType(str, Enum):
     EVENT_REGISTRATION_CONFIRMATION = "event_registration_confirmation"
     EVENT_REGISTRATION_CANCELLED = "event_registration_cancelled"
     EVENT_WAITLIST_PROMOTED = "event_waitlist_promoted"
+    EVENT_WAITLIST_JOINED = "event_waitlist_joined"
+    EVENT_WAITLIST_SPOT_AVAILABLE = "event_waitlist_spot_available"
     EVENT_REMINDER = "event_reminder"
     EVENT_CANCELLED = "event_cancelled"
 

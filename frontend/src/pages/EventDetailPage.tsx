@@ -247,9 +247,18 @@ export default function EventDetailPage() {
       case 'outlook':
         window.open(generateOutlookCalendarUrl(event), '_blank', 'noopener,noreferrer')
         break
-      case 'ical':
-        downloadICalEvent(event)
+      case 'ical': {
+        // PR #999: download from backend endpoint so the file matches the
+        // server-side calendar feed (consistent UID, escapes, tz handling).
+        const a = document.createElement('a')
+        a.href = `/api/v1/events/${event.id}/calendar.ics`
+        a.download = `event-${event.id}.ics`
+        a.rel = 'noopener'
+        document.body.appendChild(a)
+        a.click()
+        document.body.removeChild(a)
         break
+      }
     }
     setShowCalendarMenu(false)
   }

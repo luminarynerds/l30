@@ -19,6 +19,7 @@ from .event_program_partner import EventProgramPartner
 from .event import Event
 from .event_registration import EventRegistration, EventRegistrationStatus
 from .event_review import EventReview, ReviewModerationStatus
+from .event_waitlist import EventWaitlistEntry, WaitlistStatus, ACTIVE_WAITLIST_STATUSES
 from .review_response import EventReviewResponse
 from .ebook_access_card import (
     EbookAccessCard, EbookCardStatus, EbookCardTier, EbookCardTierConfig

@@ -62,7 +62,10 @@
       "joinedToast": "Added to the waitlist — you are #{{position}}.",
       "leftToast": "You have left the waitlist.",
       "joinError": "Could not join the waitlist. Please try again.",
-      "leaveError": "Could not leave the waitlist. Please try again."
+      "leaveError": "Could not leave the waitlist. Please try again.",
+      "success": {
+        "bodyWithPosition": "You are #{{position}} on the waitlist for {{title}}. We will email you if a spot opens."
+      }
     }
   },
   "about": {

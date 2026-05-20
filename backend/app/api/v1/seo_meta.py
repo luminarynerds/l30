@@ -120,6 +120,7 @@ async def _get_index_html() -> str:
 <meta name="twitter:title" content="l/30 - Community Library">
 <meta name="twitter:description" content="Search the catalog, reserve a room, check your holds, find events.">
 <meta name="twitter:image" content="https://l30.org/og-image.png">
+<link rel="alternate" type="text/calendar" title="L30 Library Events" href="/api/v1/events/calendar.ics" />
 <link rel="canonical" href="https://l30.org/" />
 </head>
 <body><div id="root"></div></body>

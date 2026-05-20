@@ -7,7 +7,13 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { X, Loader2, CheckCircle } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import { useAuth } from '@/contexts/AuthContext'
-import { registerForEvent, type Registration, type RegistrationCreate } from '@/api/events-api'
+import {
+  registerForEvent,
+  joinEventWaitlist,
+  type Registration,
+  type RegistrationCreate,
+  type WaitlistJoinResult,
+} from '@/api/events-api'
 import type { Event } from '@/services/api'
 import { useTranslation } from '@/i18n'
 import { useEventPersonalization } from '@/hooks/useEventPersonalization'
@@ -49,6 +55,10 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
   const [success, setSuccess] = useState(false)
   const [registrationStatus, setRegistrationStatus] = useState<string>('')
   const [turnstileToken, setTurnstileToken] = useState('')
+  // PR #999: waitlist UI state. When event is full we route the submit
+  // through the new /waitlist endpoint and show position on success.
+  const [waitlistResult, setWaitlistResult] = useState<WaitlistJoinResult | null>(null)
+  const isFull = event.spots_remaining === 0
 
   const mutation = useMutation({
     mutationFn: (data: RegistrationCreate) => registerForEvent(event.id, data),
@@ -73,6 +83,26 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
     },
   })
 
+  // PR #999: parallel mutation for full events.
+  const waitlistMutation = useMutation({
+    mutationFn: () =>
+      joinEventWaitlist(event.id, {
+        email: formData.patron_email,
+        name: formData.patron_name || null,
+        registrant_count: 1,
+        notes: formData.accommodation_details || null,
+        turnstile_token: turnstileToken || null,
+      }),
+    onSuccess: (data: WaitlistJoinResult) => {
+      personalization.setUserEmail(formData.patron_email)
+      setWaitlistResult(data)
+      setRegistrationStatus('waitlisted')
+      setSuccess(true)
+      queryClient.invalidateQueries({ queryKey: ['events'] })
+    },
+  })
+
+
   // Move focus to success heading when the modal swaps to success view
   // so screen readers announce the state change.
   useEffect(() => {
@@ -89,6 +119,10 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
     const base: RegistrationCreate = event.photos_will_be_taken
       ? formData
       : { ...formData, photo_release_granted: null }
+    if (isFull) {
+      waitlistMutation.mutate()
+      return
+    }
     mutation.mutate({ ...base, turnstile_token: turnstileToken || 'unverified' })
   }
 
@@ -149,7 +183,13 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
                   : t('registration.success.heading.registered', "You're Registered!")}
               </h3>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
-                {registrationStatus === 'waitlisted'
+                {registrationStatus === 'waitlisted' && waitlistResult
+                  ? t(
+                      'waitlist.success.bodyWithPosition',
+                      'You are #{{position}} on the waitlist for {{title}}. We will email you if a spot opens.',
+                      { position: waitlistResult.position, title: event.title }
+                    )
+                  : registrationStatus === 'waitlisted'
                   ? t('registration.success.body.waitlisted', { title: event.title })
                   : t('registration.success.body.registered', { title: event.title })}
               </p>
@@ -319,7 +359,7 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
                         <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
                         {t('registration.button.registering', 'Registering...')}
                       </>
-                    ) : event.spots_remaining === 0 ? (
+                    ) : isFull ? (
                       t('registration.button.joinWaitlist', 'Join Waitlist')
                     ) : (
                       t('registration.button.register', 'Register')
