@@ -26,6 +26,7 @@ import { getInitialHideCovers } from '@/pages/catalog/utils/networkAwareDefaults
 import { useCatalogPageStateRestore } from '@/pages/catalog/hooks/useCatalogPageStateRestore'
 import { X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import ShelfBanner from '@/components/discover/ShelfBanner'
 
 // Re-export for backward compatibility
 export type { CatalogDisplayItem } from '@/pages/catalog/hooks/useCatalogSearch'
@@ -198,6 +199,23 @@ export default function CatalogPage(): React.ReactElement {
   // "Hide covers" toggle — persisted in localStorage for visual sensitivity.
   // When no localStorage value exists, seed from Save-Data / 2g effectiveType
   // so mobile-data patrons aren't forced to discover the setting first.
+  // Readers'-advisory shelf banner: surfaced when /catalog is opened with
+  // ?shelf=<slug> (e.g. from the /discover chip row). Reads the URL directly
+  // -- the catalog page state hook owns search/filter params but does not
+  // gate non-filter URL keys.
+  const [shelfSlug, setShelfSlug] = useState<string | null>(() => {
+    if (typeof window === 'undefined') return null
+    return new URLSearchParams(window.location.search).get('shelf')
+  })
+  const clearShelf = () => {
+    setShelfSlug(null)
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href)
+      url.searchParams.delete('shelf')
+      window.history.replaceState(window.history.state, '', url.toString())
+    }
+  }
+
   const [hideCoversInit] = useState(getInitialHideCovers)
   const [hideCovers, setHideCovers] = useState(hideCoversInit.value)
   const [dataSaverNoticeDismissed, setDataSaverNoticeDismissed] = useState(false)
@@ -370,6 +388,9 @@ export default function CatalogPage(): React.ReactElement {
 
         {/* Results area */}
         <main className="flex-1 min-w-0" id="results-top" ref={resultsRef}>
+
+          {/* Readers'-advisory shelf banner -- only when ?shelf= present */}
+          {shelfSlug && <ShelfBanner slug={shelfSlug} onClear={clearShelf} />}
 
           {/* Mobile filter button (hidden on lg+) */}
           <MobileFilterButton onClick={() => setIsDrawerOpen(true)} activeCount={activeFilterChips.length} />

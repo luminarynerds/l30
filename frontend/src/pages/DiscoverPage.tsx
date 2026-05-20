@@ -491,6 +491,9 @@ export default function DiscoverPage(): React.ReactElement {
         )}
       </section>
 
+      {/* Readers'-advisory shelves chip row */}
+      <ShelfChipRow />
+
       {/* Main content + sidebar */}
       <div className="flex gap-8">
         <section className="flex-1 min-w-0" aria-label="Browse catalog">
