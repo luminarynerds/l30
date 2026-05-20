@@ -193,7 +193,7 @@ def _build_ics(
         title = _item_title(co.item)
         lines.extend([
             "BEGIN:VEVENT",
-            f"UID:l30-checkout-{co.id}@littleschitt.com",
+            f"UID:l30-checkout-{co.id}@l30.org",
             f"DTSTAMP:{dtstamp}",
             f"DTSTART;VALUE=DATE:{date}",
             f"SUMMARY:Library item due: {_ical_escape(title)}",
@@ -213,7 +213,7 @@ def _build_ics(
         )
         lines.extend([
             "BEGIN:VEVENT",
-            f"UID:l30-hold-{h.id}@littleschitt.com",
+            f"UID:l30-hold-{h.id}@l30.org",
             f"DTSTAMP:{dtstamp}",
             f"DTSTART;VALUE=DATE:{start_date}",
         ])
@@ -248,7 +248,7 @@ async def mint_calendar_subscription(
     # Build the webcal:// URL off the request host so the URL points back at
     # whichever host the SPA is talking to (prod, staging, dev). The webcal
     # scheme is mandatory for "Add to Apple Calendar" subscribe flows.
-    host = request.url.netloc or "littleschitt.com"
+    host = request.url.netloc or "l30.org"
     webcal_url = f"webcal://{host}/api/v1/me/calendar.ics?token={token}"
     return {"url": webcal_url}
 

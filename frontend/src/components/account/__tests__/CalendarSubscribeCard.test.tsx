@@ -55,7 +55,7 @@ describe('CalendarSubscribeCard', () => {
   it('mints a token and shows the webcal URL on button click', async () => {
     const user = userEvent.setup()
     mockFetchApi.mockResolvedValueOnce({
-      url: 'webcal://littleschitt.com/api/v1/me/calendar.ics?token=42.abc',
+      url: 'webcal://l30.org/api/v1/me/calendar.ics?token=42.abc',
     })
 
     render(<CalendarSubscribeCard />)
@@ -68,7 +68,7 @@ describe('CalendarSubscribeCard', () => {
     await waitFor(() => {
       expect(
         screen.getByDisplayValue(
-          'webcal://littleschitt.com/api/v1/me/calendar.ics?token=42.abc'
+          'webcal://l30.org/api/v1/me/calendar.ics?token=42.abc'
         )
       ).toBeInTheDocument()
     })
@@ -78,20 +78,20 @@ describe('CalendarSubscribeCard', () => {
     expect(google).toHaveAttribute(
       'href',
       `https://calendar.google.com/calendar/u/0/r?cid=${encodeURIComponent(
-        'webcal://littleschitt.com/api/v1/me/calendar.ics?token=42.abc'
+        'webcal://l30.org/api/v1/me/calendar.ics?token=42.abc'
       )}`
     )
     const apple = screen.getByRole('link', { name: /add to apple calendar/i })
     expect(apple).toHaveAttribute(
       'href',
-      'webcal://littleschitt.com/api/v1/me/calendar.ics?token=42.abc'
+      'webcal://l30.org/api/v1/me/calendar.ics?token=42.abc'
     )
   })
 
   it('copies the URL to clipboard on Copy click', async () => {
     const user = userEvent.setup()
     mockFetchApi.mockResolvedValueOnce({
-      url: 'webcal://littleschitt.com/api/v1/me/calendar.ics?token=42.abc',
+      url: 'webcal://l30.org/api/v1/me/calendar.ics?token=42.abc',
     })
 
     render(<CalendarSubscribeCard />)
@@ -100,7 +100,7 @@ describe('CalendarSubscribeCard', () => {
 
     await user.click(screen.getByRole('button', { name: /^copy$/i }))
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
-      'webcal://littleschitt.com/api/v1/me/calendar.ics?token=42.abc'
+      'webcal://l30.org/api/v1/me/calendar.ics?token=42.abc'
     )
   })
 })
