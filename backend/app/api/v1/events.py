@@ -284,10 +284,60 @@ async def events_ical_feed(
     )
 
 
+@router.get("/sitemap-events.xml", include_in_schema=False)
+async def events_sitemap(db: AsyncSession = Depends(get_db)) -> Response:
+    """sitemap.xml entries for published, upcoming, non-recurring events.
+
+    Referenced from the static sitemap index (frontend/public/sitemap.xml).
+    Excludes recurring parents and override children — each expanded instance
+    is not a stable URL (see _published_upcoming_events in seo_meta.py for the
+    same rationale). Caps at 200 future events to keep the response bounded.
+    """
+    settings = get_settings()
+    base = settings.frontend_url.rstrip("/")
+    now = datetime.now(timezone.utc)
+
+    stmt = (
+        select(Event)
+        .where(Event.is_published == True)  # noqa: E712
+        .where(Event.start_time >= now)
+        .where(Event.recurrence_rule.is_(None))
+        .where(Event.parent_event_id.is_(None))
+        .order_by(Event.start_time)
+        .limit(200)
+    )
+    result = await db.execute(stmt)
+    events = result.scalars().all()
+
+    lines: list[str] = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ]
+    for ev in events:
+        # lastmod: use updated_at when available (TimestampMixin), else start_time
+        lastmod_dt = getattr(ev, "updated_at", None) or ev.start_time
+        lastmod = lastmod_dt.date().isoformat() if lastmod_dt else now.date().isoformat()
+        lines.append("  <url>")
+        lines.append(f"    <loc>{base}/events/detail/{ev.id}</loc>")
+        lines.append(f"    <lastmod>{lastmod}</lastmod>")
+        lines.append("    <changefreq>weekly</changefreq>")
+        lines.append("    <priority>0.6</priority>")
+        lines.append("  </url>")
+    lines.append("</urlset>")
+    body = "\n".join(lines) + "\n"
+
+    return Response(
+        content=body,
+        media_type="application/xml; charset=utf-8",
+        headers={"Cache-Control": "public, max-age=1800"},
+    )
+
+
 @router.get("", response_model=PaginatedResponse[EventWithStats])
 @limiter.limit("60/minute")
 async def list_events(
     request: Request,
+    response: Response,
     upcoming: bool = Query(True, description="Only show upcoming events"),
     category: str | None = Query(None),
     audience: str | None = Query(None),
@@ -474,6 +524,16 @@ async def list_events(
     # expansion the virtual instances need to be re-sorted into place).
     if expand_recurrence:
         items.sort(key=lambda it: _ensure_aware_start(it.start_time))
+
+    # Cache-Control: the anonymous public events list is identical for all
+    # anonymous viewers, so promote it to a CDN-cacheable response when there
+    # is no Authorization header. CachingHeadersMiddleware only sets headers
+    # when none exist, so this assignment wins. SWR=600 lets edges serve a
+    # stale list for 10 minutes while revalidating in the background.
+    if "authorization" not in {k.lower() for k in request.headers.keys()}:
+        response.headers["Cache-Control"] = (
+            "public, max-age=300, stale-while-revalidate=600"
+        )
 
     total_pages = calculate_total_pages(total, pagination.page_size)
     return PaginatedResponse(
