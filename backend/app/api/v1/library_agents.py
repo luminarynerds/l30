@@ -637,6 +637,159 @@ async def staff_reply_to_session(
     )
 
 
+# ============ Admin Analytics (must precede /{agent_id}) ============
+
+
+class AdminAgentConversation(BaseModel):
+    id: int
+    agent_id: int
+    agent_name: Optional[str] = None
+    user_id: Optional[int] = None
+    user_email: Optional[str] = None
+    session_id: str
+    user_message: str
+    agent_response: str
+    detected_intent: Optional[str] = None
+    helpful: Optional[bool] = None
+    feedback_note: Optional[str] = None
+    response_time_ms: Optional[int] = None
+    created_at: str
+
+
+class AdminConversationListResponse(BaseModel):
+    conversations: List[AdminAgentConversation]
+    total: int
+    page: int
+    per_page: int
+
+
+class AdminAgentStats(BaseModel):
+    total_agents: int
+    active_agents: int
+    total_conversations: int
+    total_feedback: int
+    avg_helpfulness_rate: float
+    knowledge_base_entries: int
+
+
+@router.get("/admin/conversations", response_model=AdminConversationListResponse)
+async def list_admin_conversations(
+    agent_id: Optional[int] = None,
+    user_id: Optional[int] = None,
+    helpful: Optional[bool] = None,
+    start_date: Optional[str] = None,
+    end_date: Optional[str] = None,
+    page: int = Query(1, ge=1),
+    per_page: int = Query(50, ge=1, le=200),
+    db: AsyncSession = Depends(get_db),
+    _staff: User = Depends(require_staff),
+):
+    """Paginated agent Q+A exchanges for the admin analytics view."""
+    stmt = select(AgentConversation).options(
+        selectinload(AgentConversation.agent),
+        selectinload(AgentConversation.user),
+    )
+    count_stmt = select(func.count(AgentConversation.id))
+
+    if agent_id is not None:
+        stmt = stmt.where(AgentConversation.agent_id == agent_id)
+        count_stmt = count_stmt.where(AgentConversation.agent_id == agent_id)
+    if user_id is not None:
+        stmt = stmt.where(AgentConversation.user_id == user_id)
+        count_stmt = count_stmt.where(AgentConversation.user_id == user_id)
+    if helpful is not None:
+        stmt = stmt.where(AgentConversation.helpful.is_(helpful))
+        count_stmt = count_stmt.where(AgentConversation.helpful.is_(helpful))
+    if start_date:
+        stmt = stmt.where(AgentConversation.created_at >= start_date)
+        count_stmt = count_stmt.where(AgentConversation.created_at >= start_date)
+    if end_date:
+        stmt = stmt.where(AgentConversation.created_at <= end_date)
+        count_stmt = count_stmt.where(AgentConversation.created_at <= end_date)
+
+    total = (await db.execute(count_stmt)).scalar_one()
+    rows = (
+        (
+            await db.execute(
+                stmt.order_by(AgentConversation.created_at.desc())
+                .offset((page - 1) * per_page)
+                .limit(per_page)
+            )
+        )
+        .scalars()
+        .all()
+    )
+
+    conversations = [
+        AdminAgentConversation(
+            id=c.id,
+            agent_id=c.agent_id,
+            agent_name=c.agent.name if c.agent else None,
+            user_id=c.user_id,
+            user_email=c.user.email if c.user else None,
+            session_id=c.session_id,
+            user_message=c.user_message,
+            agent_response=c.agent_response,
+            detected_intent=c.detected_intent,
+            helpful=c.helpful,
+            feedback_note=c.feedback_note,
+            response_time_ms=c.response_time_ms,
+            created_at=c.created_at.isoformat() if c.created_at else "",
+        )
+        for c in rows
+    ]
+    return AdminConversationListResponse(
+        conversations=conversations,
+        total=total,
+        page=page,
+        per_page=per_page,
+    )
+
+
+@router.get("/admin/stats", response_model=AdminAgentStats)
+async def get_admin_agent_stats(
+    db: AsyncSession = Depends(get_db),
+    _staff: User = Depends(require_staff),
+):
+    """Aggregate counts across all agents (admin dashboard)."""
+    total_agents = (await db.execute(select(func.count(LibraryAgent.id)))).scalar_one()
+    active_agents = (
+        await db.execute(
+            select(func.count(LibraryAgent.id)).where(LibraryAgent.is_active.is_(True))
+        )
+    ).scalar_one()
+    total_conversations = (
+        await db.execute(select(func.count(AgentConversation.id)))
+    ).scalar_one()
+    total_feedback = (
+        await db.execute(
+            select(func.count(AgentConversation.id)).where(
+                AgentConversation.helpful.isnot(None)
+            )
+        )
+    ).scalar_one()
+    helpful_count = (
+        await db.execute(
+            select(func.count(AgentConversation.id)).where(
+                AgentConversation.helpful.is_(True)
+            )
+        )
+    ).scalar_one()
+    avg_helpfulness_rate = (helpful_count / total_feedback) if total_feedback else 0.0
+    knowledge_base_entries = (
+        await db.execute(select(func.count(AgentKnowledgeBase.id)))
+    ).scalar_one()
+
+    return AdminAgentStats(
+        total_agents=total_agents,
+        active_agents=active_agents,
+        total_conversations=total_conversations,
+        total_feedback=total_feedback,
+        avg_helpfulness_rate=avg_helpfulness_rate,
+        knowledge_base_entries=knowledge_base_entries,
+    )
+
+
 # ============ Single-Agent Lookup (after all static paths) ============
 
 
