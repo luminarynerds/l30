@@ -2,11 +2,11 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useState, memo } from 'react'
+import { useState, useId, useCallback, memo } from 'react'
 import { Link } from 'react-router-dom'
 import { CircleCheck, Clock, Users, Truck, PackageSearch, Shield, MapPin, Award } from 'lucide-react'
 import { useTranslation } from '@/i18n/I18nContext'
-import { type CatalogItem } from '@/api/api'
+import { type CatalogItem, getCatalogItem } from '@/api/api'
 import { getSourceLabel } from '@/api/domains/catalog/unified-search-api'
 import { clsx } from '@/utils/helpers'
 import CatalogItemThumbnail from './CatalogItemThumbnail'
@@ -24,7 +24,11 @@ import { SHELF_TOP_BORDER_COLORS, SHELF_STATUS_LABELS } from '@/hooks/useShelfSt
 import ShelfBookmark from '@/components/shelf/ShelfBookmark'
 import { AddToListDropdown } from '@/components/reading-lists/AddToListDropdown'
 import { LexileBadge } from '@/components/LexileBadge'
+import { PlaceHoldModal } from './PlaceHoldModal'
+import { useAuth } from '@/contexts/AuthContext'
 import type { ShelfStatus } from '@/api/domains/content/reading-status-api'
+
+const NON_HOLDABLE_STATUSES = new Set(['withdrawn', 'lost', 'damaged'])
 
 // ---------------------------------------------------------------------------
 // CatalogGridCard
@@ -64,7 +68,20 @@ interface CatalogGridCardProps {
 export default memo(function CatalogGridCard({ item, source, shelfStatus, hasChallengeOrBan }: CatalogGridCardProps) {
   const { t } = useTranslation()
   const [imageError, setImageError] = useState(false)
+  const [showHoldModal, setShowHoldModal] = useState(false)
+  const { user } = useAuth()
+  const canPlaceHold = !!user && !NON_HOLDABLE_STATUSES.has(item.status)
   const moods = getMoodTags(item.id, item.subjects ?? null)
+
+  // Prefetch item detail on hover/focus. See CatalogListCard for rationale.
+  const queryClient = useQueryClient()
+  const prefetchItem = useCallback(() => {
+    queryClient.prefetchQuery({
+      queryKey: ['catalog-item', item.id],
+      queryFn: () => getCatalogItem(item.id),
+      staleTime: 5 * 60 * 1000,
+    })
+  }, [queryClient, item.id])
   // The backend cover-proxy resolves the actual source (uploaded image or
   // remote ``cover_url``) server-side and serves it from our origin, so we
   // do not leak ``Referer`` to third-party CDNs. The proxy 404s cleanly when
@@ -81,6 +98,12 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, hasCha
     ? SHELF_TOP_BORDER_COLORS[shelfStatus as ShelfStatus] || ''
     : ''
   const shelfLabel = shelfStatus ? SHELF_STATUS_LABELS[shelfStatus as ShelfStatus] : undefined
+
+  // ids for aria-labelledby. See spec 2026-05-16-l30-catalog-card-improvements-design.md
+  // for the WCAG rationale (2.5.3 / 4.1.2 / 1.3.1).
+  const titleId = useId()
+  const authorId = useId()
+  const statusId = useId()
 
   return (
     <Link
@@ -105,6 +128,11 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, hasCha
         + (moods.length > 0 ? t('catalog.card.ariaLabelMoodSuffix', { moods: moods.join(' · ') }) : '')
       }
     >
+      {/* Visually-hidden status text used for the link's accessible name. */}
+      <span id={statusId} className="sr-only">
+        {statusLabel(item.status)}
+        {shelfLabel ? `, ${shelfLabel}` : ''}
+      </span>
       {/* Cover image with frosted-glass status badge */}
       <div className="relative w-full aspect-[2/3] rounded-xl overflow-hidden bg-lsc-border dark:bg-earth-700 shadow-sm mb-2">
         {hasCover ? (
@@ -127,9 +155,11 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, hasCha
           className={clsx(
             'absolute bottom-2 left-2 flex items-center gap-1 px-2 py-[3px]',
             'rounded-lg text-xs font-bold text-white backdrop-blur-sm',
-            color === 'green' && 'bg-status-success-900/95',
-            color === 'amber' && 'bg-status-warning-900/95',
-            color === 'blue' && 'bg-status-info-900/95',
+            // Solid backgrounds (no /95) so contrast vs. arbitrary cover art
+            // is deterministic — WCAG 1.4.3 Contrast (Minimum, AA).
+            color === 'green' && 'bg-status-success-900',
+            color === 'amber' && 'bg-status-warning-900',
+            color === 'blue' && 'bg-status-info-900',
           )}
         >
           <StatusIndicator status={item.status} className="w-3.5 h-3.5 !text-white" />
@@ -164,11 +194,11 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, hasCha
       </div>
 
       {/* Title & author */}
-      <h3 className="text-sm font-bold text-lsc-dark dark:text-lsc-cream leading-snug mb-[1px] line-clamp-2" title={item.title}>
+      <h3 id={titleId} className="text-sm font-bold text-lsc-dark dark:text-lsc-cream leading-snug mb-[1px] line-clamp-2" title={item.title}>
         {item.title}
       </h3>
       {item.author && (
-        <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 truncate" title={item.author}>
+        <p id={authorId} className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 truncate" title={item.author}>
           {item.author}
         </p>
       )}
@@ -202,6 +232,28 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, hasCha
           <MapPin className="w-3 h-3 flex-shrink-0" aria-hidden="true" />
           {[item.call_number, item.location].filter(Boolean).join(" \u2022 ")}
         </p>
+      )}
+      {canPlaceHold && (
+        <button
+          type="button"
+          className="mt-2 w-full h-8 px-3 flex items-center justify-center rounded-lg text-xs font-semibold border border-lsc-rose text-lsc-rose hover:bg-lsc-rose hover:text-lsc-white transition-colors"
+          onClick={(e) => {
+            e.preventDefault()
+            e.stopPropagation()
+            setShowHoldModal(true)
+          }}
+          aria-label={t('catalog.card.placeHoldFor', 'Place hold on this item')}
+          title={t('catalog.card.placeHold', 'Place hold')}
+        >
+          {t('catalog.card.placeHold', 'Place hold')}
+        </button>
+      )}
+      {showHoldModal && (
+        <PlaceHoldModal
+          item={item}
+          onClose={() => setShowHoldModal(false)}
+          onSuccess={() => setShowHoldModal(false)}
+        />
       )}
     </Link>
   )
