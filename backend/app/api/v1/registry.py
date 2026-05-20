@@ -97,6 +97,7 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     # =====================================================================
     auth = _lazy_import('app.api.v1.auth')
     account_security = _lazy_import('app.api.v1.account_security')
+    calendar_feed = _lazy_import('app.api.v1.calendar_feed')
     catalog = _lazy_import('app.api.v1.catalog')
     circulation = _lazy_import('app.api.v1.circulation')
     staff_catalog = _lazy_import('app.api.v1.staff.catalog')
@@ -123,6 +124,7 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
 
     app.include_router(auth.router, prefix="/api/v1")
     app.include_router(account_security.router, prefix="/api/v1")
+    app.include_router(calendar_feed.router, prefix="/api/v1")
     app.include_router(catalog.router, prefix="/api/v1")
     app.include_router(circulation.router, prefix="/api/v1")
     app.include_router(staff_catalog.router, prefix="/api/v1")
