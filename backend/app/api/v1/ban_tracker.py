@@ -18,7 +18,9 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
-from ...models.ban_tracker import AdvocacyLetterTemplate, BanReport
+from ...core.rate_limit import limiter
+from ...core.turnstile import verify_turnstile
+from ...models.ban_tracker import AdvocacyLetterTemplate, BanReport, BanSource, BanType
 from ...models.user import User, UserRole
 from ...schemas.ban_tracker import (
     BanAlertResponse,
@@ -31,6 +33,7 @@ from ...schemas.ban_tracker import (
     BanReportUpdate,
     CivicLookupResponse,
     MostBannedBook,
+    PublicBanReportSubmission,
     RepresentativeInfo,
     LetterTemplateCreate,
     LetterTemplateResponse,
@@ -478,6 +481,50 @@ async def get_public_timeline(
             cursor = cursor.replace(month=cursor.month + 1)
 
     return BanReportTimelineResponse(buckets=buckets)
+
+
+@router.post("/public/submit", status_code=status.HTTP_201_CREATED)
+@limiter.limit("5/hour")
+async def submit_public_ban_report(  # noqa: role-check -- patron submission, Turnstile-gated, queued for staff review
+    submission: PublicBanReportSubmission,
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+):
+    """Anonymous patron ban-report submission. Turnstile-gated.
+
+    The row is always stored with ``ban_type='pending'`` regardless of the
+    submitted classification — staff verify it in the compliance dashboard
+    before it appears in the public tracker. The patron's classification is
+    preserved by prefixing the notes field.
+    """
+    client_ip = request.client.host if request.client else None
+    if not await verify_turnstile(submission.turnstile_token, client_ip):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Captcha verification failed. Please retry.",
+        )
+
+    notes_prefix = f"Patron-submitted classification: {submission.ban_type}. "
+    combined_notes = notes_prefix + (submission.notes or "")
+
+    report = BanReport(
+        title=submission.title,
+        author=submission.author,
+        state=submission.state,
+        district=submission.district,
+        institution=submission.institution,
+        ban_type=BanType.PENDING,
+        reason_category=submission.reason_category,
+        source=BanSource.STAFF_ENTRY,
+        source_url=str(submission.source_url) if submission.source_url else None,
+        date_reported=date.today(),
+        notes=combined_notes,
+    )
+    db.add(report)
+    await db.commit()
+    await db.refresh(report)
+
+    return {"status": "pending_review", "id": report.id}
 
 
 # ============================================================================
