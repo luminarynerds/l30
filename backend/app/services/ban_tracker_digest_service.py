@@ -1,305 +1,212 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Service to generate and send weekly Book Ban Tracker digest emails to staff."""
+"""Ban-tracker digest worker (phase 3).
 
+Reads active ``BanTrackerSubscription`` rows, computes the per-row set
+of new ``BanReport`` rows since ``last_sent_at`` (or ``created_at`` for
+never-sent rows), and dispatches a digest email via the shared Resend
+pipeline in ``app.core.email``.
+
+Cron registration lives in ``app.core.scheduler``; this module just
+exposes the pure functions so the scheduler stays declarative.
+"""
+from __future__ import annotations
+
+import logging
 from datetime import datetime, timezone
-from typing import Any
+from typing import Optional
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import joinedload, selectinload
+from sqlalchemy.orm import selectinload
 
-from app.core.config import get_settings
-from app.core.email import COLORS, send_email
-from app.core.logging import get_logger
-from app.models.ban_tracker import BanAlertNotification, BanReport, BanType
-from app.models.user import User, UserRole
+from ..core.config import get_settings
+from ..core.email import send_email
+from ..models.ban_tracker import BanReport, BanTrackerSubscription
+from ..models.user import User
+from .ban_tracker_digest_email import render_digest_email
 
-settings = get_settings()
-logger = get_logger(__name__)
+logger = logging.getLogger(__name__)
 
-# Ban type display labels and colors for the email
-_BAN_TYPE_LABELS = {
-    BanType.BANNED: "Banned",
-    BanType.RESTRICTED: "Restricted",
-    BanType.CHALLENGED: "Challenged",
-    BanType.PENDING: "Pending",
-}
-
-_BAN_TYPE_COLORS = {
-    BanType.BANNED: "#C0392B",
-    BanType.RESTRICTED: "#E67E22",
-    BanType.CHALLENGED: "#F39C12",
-    BanType.PENDING: "#7F8C8D",
-}
-
-_BAN_TRACKER_PATH = "/admin/ban-tracker"
+# Cap per digest. If we hit this, the email mentions the cap so the
+# patron knows there are more reports to see on the site. Picked to
+# keep the digest readable and well under Resend's payload limits.
+DIGEST_REPORT_CAP = 50
 
 
-class BanTrackerDigestService:
-    """Generates and sends weekly ban tracker digest emails to staff members."""
+async def compute_digest_for_subscription(
+    db: AsyncSession,
+    subscription: BanTrackerSubscription,
+) -> list[BanReport]:
+    """Return the new ``BanReport`` rows for this subscription.
 
-    @staticmethod
-    async def send_weekly_digest(db: AsyncSession) -> dict[str, int]:
-        """Send weekly digest of unemailed ban alerts to each staff member.
+    Filter rules:
+      * scope='any'      -> every report
+      * scope='state'    -> reports whose ``state`` matches ``state_filter``
+      * scope='catalog'  -> reports with a non-null ``catalog_match_id``
+      * ``ban_type_filter`` narrows within any scope when set
+      * always: ``created_at`` is strictly after the cursor (last_sent_at
+        if present, else subscription.created_at)
 
-        Queries BanAlertNotification rows where emailed_at IS NULL, groups
-        them by user, builds an HTML digest per user, sends the email, then
-        marks all processed alerts with emailed_at = now().
+    Returns up to DIGEST_REPORT_CAP rows, oldest first. Callers detect
+    "more available" by checking ``len(rows) == DIGEST_REPORT_CAP``.
+    """
+    # created_at, not date_reported -- date_reported is nullable + Date
+    # not DateTime, so it's unreliable as a cursor; created_at is the
+    # row's insertion-time and what we actually want for "what's new
+    # since the last digest".
+    cursor = subscription.last_sent_at or subscription.created_at
 
-        Returns:
-            dict with keys 'emails_sent' and 'total_alerts'
-        """
-        now = datetime.now(timezone.utc)
+    stmt = select(BanReport).where(BanReport.created_at > cursor)
 
-        # Load all unemailed alerts with their ban_report and user eager-loaded
-        stmt = (
-            select(BanAlertNotification)
-            .options(
-                joinedload(BanAlertNotification.user),
-                joinedload(BanAlertNotification.ban_report).joinedload(
-                    BanReport.catalog_match
-                ),
-            )
-            .where(BanAlertNotification.emailed_at.is_(None))
-            .order_by(BanAlertNotification.user_id, BanAlertNotification.id)
-        )
-        result = await db.execute(stmt)
-        alerts = result.unique().scalars().all()
+    if subscription.scope == "state":
+        if not subscription.state_filter:
+            return []
+        stmt = stmt.where(BanReport.state == subscription.state_filter)
+    elif subscription.scope == "catalog":
+        stmt = stmt.where(BanReport.catalog_match_id.isnot(None))
+    # 'any' -> no extra filter
 
-        if not alerts:
-            logger.info("Ban tracker digest: no unemailed alerts found, skipping")
-            return {"emails_sent": 0, "total_alerts": 0}
+    if subscription.ban_type_filter:
+        # The enum is stored lowercase (BanType values: 'challenged',
+        # 'restricted', 'banned', 'pending') but the BanReport schemas
+        # uppercase user input in their validators. Normalize before
+        # comparing or this filter silently returns 0 rows.
+        stmt = stmt.where(BanReport.ban_type == subscription.ban_type_filter.lower())
 
-        # Group alerts by user_id
-        alerts_by_user: dict[int, list[BanAlertNotification]] = {}
-        users_by_id: dict[int, User] = {}
-        for alert in alerts:
-            if alert.user is None:
-                continue
-            uid = alert.user_id
-            alerts_by_user.setdefault(uid, []).append(alert)
-            users_by_id[uid] = alert.user
+    stmt = stmt.order_by(BanReport.created_at.asc()).limit(DIGEST_REPORT_CAP)
+    result = await db.execute(stmt)
+    return list(result.scalars().all())
 
-        emails_sent = 0
-        total_alerts = len(alerts)
 
-        for user_id, user_alerts in alerts_by_user.items():
-            user = users_by_id[user_id]
+async def send_digest(
+    db: AsyncSession,
+    subscription: BanTrackerSubscription,
+    dry_run: bool = False,
+) -> bool:
+    """Compute the digest for one subscription and send it via Resend.
 
-            if not user.email:
-                logger.warning(
-                    "Ban tracker digest: skipping user with no email",
-                    extra={"user_id": user_id},
-                )
-                continue
+    Returns True if a digest was actually sent (or would have been on
+    dry_run). Returns False if nothing was new or if the email pipeline
+    refused the send (e.g. daily cap). ``last_sent_at`` is only updated
+    on a real (non-dry_run) successful send -- that way a cap-blocked
+    digest will retry on the next cron tick instead of silently losing
+    its window.
 
-            alert_count = len(user_alerts)
-            subject = f"Book Ban Tracker: {alert_count} New Alert{'s' if alert_count != 1 else ''}"
+    Each Resend ``tag`` must be unique within a single email, so we pass
+    a generic 'ban_tracker_digest' tag plus a per-subscription tag.
+    """
+    settings = get_settings()
 
-            html_content = BanTrackerDigestService._build_digest_html(
-                user_alerts, user
-            )
+    # Eager-load the user relationship -- accessing subscription.user
+    # mid-serialization in async context will MissingGreenlet otherwise.
+    user = subscription.user
+    if user is None:
+        # Could happen mid-cascade if the user was deleted between job
+        # tick and now. Skip silently rather than 500 the whole batch.
+        return False
 
-            try:
-                await send_email(user.email, subject, html_content)
-                emails_sent += 1
-                logger.info(
-                    "Ban tracker digest sent",
-                    extra={"user_id": user_id, "alert_count": alert_count},
-                )
-            except Exception as e:
-                logger.error(
-                    "Failed to send ban tracker digest",
-                    extra={"user_id": user_id, "error": str(e)},
-                    exc_info=True,
-                )
-                # Continue to next user; do not mark these alerts as emailed
-                continue
+    reports = await compute_digest_for_subscription(db, subscription)
+    if not reports:
+        return False
 
-            # Mark all alerts for this user as emailed
-            for alert in user_alerts:
-                alert.emailed_at = now
+    capped = len(reports) == DIGEST_REPORT_CAP
 
-        await db.commit()
+    subject_n = len(reports)
+    subject = (
+        f"This week's ban tracker digest -- {subject_n} new report(s)"
+        if subscription.frequency == "weekly"
+        else f"Today's ban tracker digest -- {subject_n} new report(s)"
+    )
 
+    unsubscribe_url = (
+        f"{settings.frontend_url}/api/v1/ban-tracker/unsubscribe"
+        f"?token={subscription.unsubscribe_token}"
+    )
+
+    html = render_digest_email(
+        user=user,
+        subscription=subscription,
+        reports=reports,
+        capped=capped,
+        unsubscribe_url=unsubscribe_url,
+        site_url=settings.frontend_url,
+    )
+
+    if dry_run:
         logger.info(
-            "Ban tracker digest complete",
-            extra={"emails_sent": emails_sent, "total_alerts": total_alerts},
+            "ban_tracker digest dry-run",
+            extra={
+                "subscription_id": subscription.id,
+                "user_id": user.id,
+                "report_count": subject_n,
+                "capped": capped,
+            },
         )
-        return {"emails_sent": emails_sent, "total_alerts": total_alerts}
+        return True
 
-    @staticmethod
-    def _build_digest_html(
-        alerts: list[BanAlertNotification], user: User
-    ) -> str:
-        """Build the HTML body for the weekly ban tracker digest email.
+    sent = await send_email(
+        to_email=user.email,
+        subject=subject,
+        html_content=html,
+        unsubscribe_url=unsubscribe_url,
+        categories=["ban_tracker_digest", f"sub_{subscription.id}"],
+    )
 
-        Args:
-            alerts: List of unemailed BanAlertNotification records for this user.
-            user: The staff member receiving the digest.
-
-        Returns:
-            HTML string suitable for use as an email body.
-        """
-        dashboard_url = f"{settings.frontend_url}{_BAN_TRACKER_PATH}"
-        first_name = user.first_name or "Staff Member"
-
-        rows_html = ""
-        for alert in alerts:
-            report = alert.ban_report
-            if report is None:
-                continue
-
-            ban_type = report.ban_type
-            type_label = _BAN_TYPE_LABELS.get(ban_type, str(ban_type))
-            type_color = _BAN_TYPE_COLORS.get(ban_type, COLORS["body"])
-
-            # Location: prefer district, fall back to county, then state
-            location_parts = []
-            if report.district:
-                location_parts.append(report.district)
-            elif report.county:
-                location_parts.append(report.county)
-            if report.state:
-                location_parts.append(report.state)
-            location = ", ".join(location_parts) if location_parts else "Unknown location"
-
-            reason_html = ""
-            if report.reason:
-                truncated = (
-                    report.reason[:200] + "..."
-                    if len(report.reason) > 200
-                    else report.reason
-                )
-                reason_html = f"""
-                <tr>
-                  <td colspan="2" style="padding: 4px 12px 8px 12px;
-                      color: {COLORS['body']}; font-size: 13px;
-                      font-style: italic;">
-                    {truncated}
-                  </td>
-                </tr>"""
-
-            in_catalog_badge = ""
-            if report.catalog_match_id:
-                in_catalog_badge = (
-                    f' <span style="display: inline-block; background-color: #27AE60;'
-                    f' color: white; font-size: 11px; padding: 2px 6px;'
-                    f' border-radius: 3px; margin-left: 6px;">In Our Catalog</span>'
-                )
-
-            rows_html += f"""
-            <tr style="border-bottom: 1px solid {COLORS['divider']};">
-              <td colspan="2" style="padding: 12px 12px 4px 12px;">
-                <strong style="color: {COLORS['heading']}; font-size: 15px;">
-                  {report.title}
-                </strong>{in_catalog_badge}
-                <br>
-                <span style="color: {COLORS['body']}; font-size: 13px;">
-                  by {report.author}
-                </span>
-              </td>
-            </tr>
-            <tr>
-              <td style="padding: 4px 12px; color: {COLORS['body']}; font-size: 13px; width: 50%;">
-                <strong>Where:</strong> {location}
-              </td>
-              <td style="padding: 4px 12px; font-size: 13px; width: 50%;">
-                <strong style="color: {COLORS['body']};">Status:</strong>
-                <span style="color: {type_color}; font-weight: bold;">{type_label}</span>
-              </td>
-            </tr>
-            {reason_html}"""
-
-        alert_count = len(alerts)
-        count_label = (
-            f"{alert_count} new alert{'s' if alert_count != 1 else ''}"
+    if not sent:
+        # send_email returns False on daily cap, provider error, etc.
+        # Leave last_sent_at alone so the next cron tick retries.
+        logger.warning(
+            "ban_tracker digest send refused",
+            extra={"subscription_id": subscription.id, "user_id": user.id},
         )
+        return False
 
-        return f"""
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Book Ban Tracker Digest</title>
-</head>
-<body style="margin: 0; padding: 0; background-color: #F8F5F0;
-    font-family: Arial, Helvetica, sans-serif;">
-  <table width="100%" cellpadding="0" cellspacing="0"
-      style="background-color: #F8F5F0; padding: 30px 0;">
-    <tr>
-      <td align="center">
-        <table width="600" cellpadding="0" cellspacing="0"
-            style="background-color: #FFFFFF; border-radius: 8px;
-                   border: 1px solid {COLORS['border']}; overflow: hidden;">
+    subscription.last_sent_at = datetime.now(timezone.utc)
+    await db.commit()
+    return True
 
-          <!-- Header -->
-          <tr>
-            <td style="background-color: {COLORS['heading']}; padding: 24px 32px;">
-              <h1 style="margin: 0; color: #FFFFFF; font-size: 20px;
-                  font-weight: bold; letter-spacing: 0.3px;">
-                Book Ban Tracker
-              </h1>
-              <p style="margin: 6px 0 0 0; color: #D9C9B8; font-size: 14px;">
-                Weekly Digest &mdash; {count_label}
-              </p>
-            </td>
-          </tr>
 
-          <!-- Greeting -->
-          <tr>
-            <td style="padding: 24px 32px 8px 32px;">
-              <p style="margin: 0; color: {COLORS['body']}; font-size: 15px; line-height: 1.6;">
-                Hi {first_name},
-              </p>
-              <p style="margin: 12px 0 0 0; color: {COLORS['body']}; font-size: 15px; line-height: 1.6;">
-                Here is your weekly summary of book ban reports that may affect
-                titles in our collection.
-              </p>
-            </td>
-          </tr>
+async def run_subscription_digest_job(
+    db: AsyncSession, frequency: str
+) -> dict[str, int]:
+    """Iterate all active subs of the given frequency and dispatch digests.
 
-          <!-- Alert table -->
-          <tr>
-            <td style="padding: 16px 32px;">
-              <table width="100%" cellpadding="0" cellspacing="0"
-                  style="border: 1px solid {COLORS['border']}; border-radius: 6px;
-                         border-collapse: separate; border-spacing: 0;
-                         overflow: hidden;">
-                {rows_html}
-              </table>
-            </td>
-          </tr>
+    Returns a counters dict for observability. Errors on individual
+    rows are logged + counted but never abort the batch -- one bad
+    subscription must not silence the rest.
+    """
+    if frequency not in ("daily", "weekly"):
+        raise ValueError(f"invalid frequency: {frequency!r}")
 
-          <!-- CTA -->
-          <tr>
-            <td style="padding: 8px 32px 32px 32px; text-align: center;">
-              <a href="{dashboard_url}"
-                 style="display: inline-block; background-color: {COLORS['button']};
-                        color: #FFFFFF; text-decoration: none; font-size: 15px;
-                        font-weight: bold; padding: 12px 28px; border-radius: 5px;">
-                View All in the Ban Tracker Dashboard
-              </a>
-            </td>
-          </tr>
+    stmt = (
+        select(BanTrackerSubscription)
+        .where(
+            BanTrackerSubscription.is_active.is_(True),
+            BanTrackerSubscription.frequency == frequency,
+        )
+        .options(selectinload(BanTrackerSubscription.user))
+    )
+    result = await db.execute(stmt)
+    subs = list(result.scalars().all())
 
-          <!-- Footer -->
-          <tr>
-            <td style="padding: 20px 32px; border-top: 1px solid {COLORS['divider']};
-                text-align: center;">
-              <p style="margin: 0; color: {COLORS['text_light']}; font-size: 12px;
-                  line-height: 1.6;">
-                {settings.app_name} &mdash; {settings.library_name}<br>
-                This digest is sent to library staff with ban tracker access.
-              </p>
-            </td>
-          </tr>
+    counters = {"sent": 0, "skipped": 0, "errors": 0}
+    for sub in subs:
+        try:
+            ok = await send_digest(db, sub, dry_run=False)
+            if ok:
+                counters["sent"] += 1
+            else:
+                counters["skipped"] += 1
+        except Exception as exc:  # noqa: BLE001
+            counters["errors"] += 1
+            logger.exception(
+                "ban_tracker digest job: subscription failed",
+                extra={"subscription_id": sub.id, "error": str(exc)},
+            )
 
-        </table>
-      </td>
-    </tr>
-  </table>
-</body>
-</html>"""
+    logger.info(
+        "ban_tracker digest job complete",
+        extra={"frequency": frequency, **counters, "total": len(subs)},
+    )
+    return counters
