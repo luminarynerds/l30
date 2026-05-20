@@ -28,12 +28,17 @@ import { parseDate } from '@/utils/format-utils'
 import { EnrollPatronModal } from '@/components/staff/parent-onboarding/EnrollPatronModal'
 import { GroupMembersDrawer } from '@/components/staff/parent-onboarding/GroupMembersDrawer'
 
-const GROUP_TYPE_LABELS: Record<ConnectionGroupType, string> = {
-  first_time_parents: 'First-Time Parents',
-  teen_parents: 'Teen Parents',
-  single_parents: 'Single Parents',
-  postpartum_support: 'Postpartum Support',
-  general: 'General',
+// Stable, namespaced i18n keys for group type labels.
+// Keys live under `parentOnboarding.connectionGroups.types.*` in the locale files.
+// (Previously this was an English-string-to-English-string map keyed off the
+// same English label, which only worked because en.json happened to contain
+// the literal "First-Time Parents" key. That silently breaks any other locale.)
+const GROUP_TYPE_KEYS: Record<ConnectionGroupType, string> = {
+  first_time_parents: 'parentOnboarding.connectionGroups.types.first_time_parents',
+  teen_parents: 'parentOnboarding.connectionGroups.types.teen_parents',
+  single_parents: 'parentOnboarding.connectionGroups.types.single_parents',
+  postpartum_support: 'parentOnboarding.connectionGroups.types.postpartum_support',
+  general: 'parentOnboarding.connectionGroups.types.general',
 }
 
 // Category palette — distinct from status-info/status-warning which carry
@@ -309,24 +314,26 @@ export default function ParentConnectionGroupsPage() {
           onClick={() => setFilterType('')}
           className={`px-3 py-1.5 text-xs rounded-full transition-colors ${FOCUS_RING} ${
             filterType === ''
-              ? 'bg-lsc-rose text-white'
+              ? 'bg-lsc-rose text-white ring-2 ring-lsc-rose ring-offset-1 dark:ring-offset-earth-900'
               : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-earth-600'
           }`}
         >
-          {t('All')}
+          {filterType === '' && <Check className="w-3.5 h-3.5" aria-hidden="true" />}
+          {t('parentOnboarding.connectionGroups.pageStrings.allFilter')}
         </button>
-        {(Object.entries(GROUP_TYPE_LABELS) as [ConnectionGroupType, string][]).map(([type, label]) => (
+        {(Object.entries(GROUP_TYPE_KEYS) as [ConnectionGroupType, string][]).map(([type, key]) => (
           <button
             type="button"
             key={type}
             onClick={() => setFilterType(type)}
             className={`px-3 py-1.5 text-xs rounded-full transition-colors ${FOCUS_RING} ${
               filterType === type
-                ? 'bg-lsc-rose text-white'
+                ? 'bg-lsc-rose text-white ring-2 ring-lsc-rose ring-offset-1 dark:ring-offset-earth-900'
                 : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-earth-600'
             }`}
           >
-            {t(label)}
+            {filterType === type && <Check className="w-3.5 h-3.5" aria-hidden="true" />}
+            {t(key)}
           </button>
         ))}
       </div>
@@ -357,7 +364,7 @@ export default function ParentConnectionGroupsPage() {
                     {group.name}
                   </h3>
                   <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${GROUP_TYPE_COLORS[group.group_type]}`}>
-                    {t(GROUP_TYPE_LABELS[group.group_type])}
+                    {t(GROUP_TYPE_KEYS[group.group_type])}
                   </span>
                 </div>
 
