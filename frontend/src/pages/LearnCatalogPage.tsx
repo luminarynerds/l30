@@ -2,16 +2,18 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+/* eslint-disable react-hooks/set-state-in-effect -- fetch-with-loading-flag + reset-page-on-filter-change are the legitimate setState-in-effect patterns this rule documents */
 import * as Sentry from "@/lib/sentry-lazy"
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, Clock, Users, Search, GraduationCap, Briefcase, Shield, Filter, X, Zap, BarChart3, Video, FileText, HelpCircle } from 'lucide-react';
+import { BookOpen, Clock, Users, Search, GraduationCap, Briefcase, Shield, Filter, X, Zap, BarChart3, Video, FileText, HelpCircle, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { CourseThumbnail } from '../components/training';
-import api from '../api/api';
 import { ExternalResourcesSection } from '../components/training';
 import { API_BASE } from '@/api/types'
 import { t } from '@/i18n'
+import { useDebounce } from '@/hooks/useDebounce'
+import { getAccessToken } from '@/utils/tokenStore'
 
 interface Course {
   id: number;
@@ -57,57 +59,82 @@ const CONTENT_TYPE_OPTIONS: { value: ContentTypeFilter; label: string; icon: typ
   { value: 'quiz', label: 'Quiz-based', icon: HelpCircle },
 ];
 
+const PAGE_SIZE = 50;
+
 export default function LearnCatalogPage() {
   const { isAuthenticated } = useAuth();
   const [courses, setCourses] = useState<Course[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [showFilters, setShowFilters] = useState(false);
   const [difficultyFilter, setDifficultyFilter] = useState<DifficultyFilter>('all');
   const [timeFilter, setTimeFilter] = useState<TimeFilter>('all');
   const [contentTypeFilter, setContentTypeFilter] = useState<ContentTypeFilter>('all');
+  const [offset, setOffset] = useState(0);
 
   const [_error, setError] = useState<string | null>(null);
 
+  // Debounce the search input so we don't hammer the API on every keystroke.
+  const debouncedSearch = useDebounce(searchTerm, 300);
+
+  // Whenever a filter or search changes, snap back to page 1. Otherwise a user
+  // who scrolled to page 3 of "all courses" then types a search would see
+  // "page 3 of 4 filtered results" with an unexpectedly thin page 1.
   useEffect(() => {
-    // Fetch courses - public endpoint shows patron-level courses for anonymous users
-    api.get(`${API_BASE}/learning/courses`).then(setCourses).catch((err) => {
-      Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
-      setError('Unable to load courses. Please try again later.');
-    }).finally(() => setLoading(false));
-  }, []);
+    setOffset(0);
+  }, [debouncedSearch, difficultyFilter, timeFilter, contentTypeFilter]);
 
-  const filteredCourses = courses.filter(c => {
-    // Text search
-    const matchesSearch = c.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      c.description?.toLowerCase().includes(searchTerm.toLowerCase());
+  // Fetch on filter/page change. Server applies filters + pagination; we just
+  // map UI state -> query params and read X-Total-Count for pagination math.
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoading(true);
 
-    // Difficulty filter
-    const matchesDifficulty = difficultyFilter === 'all' || c.difficulty === difficultyFilter;
-
-    // Time filter
-    let matchesTime = true;
-    if (timeFilter !== 'all' && c.estimated_minutes !== null) {
-      switch (timeFilter) {
-        case 'short':
-          matchesTime = c.estimated_minutes < 30;
-          break;
-        case 'medium':
-          matchesTime = c.estimated_minutes >= 30 && c.estimated_minutes <= 60;
-          break;
-        case 'long':
-          matchesTime = c.estimated_minutes > 60;
-          break;
-      }
-    } else if (timeFilter !== 'all' && c.estimated_minutes === null) {
-      matchesTime = false;
+    const params = new URLSearchParams();
+    if (debouncedSearch.trim()) params.set('search', debouncedSearch.trim());
+    if (difficultyFilter !== 'all') params.set('difficulty', difficultyFilter);
+    if (contentTypeFilter !== 'all') params.set('content_type', contentTypeFilter);
+    if (timeFilter === 'short') {
+      params.set('duration_max', '30');
+    } else if (timeFilter === 'medium') {
+      params.set('duration_min', '30');
+      params.set('duration_max', '60');
+    } else if (timeFilter === 'long') {
+      params.set('duration_min', '60');
     }
+    params.set('limit', String(PAGE_SIZE));
+    params.set('offset', String(offset));
 
-    // Content type filter
-    const matchesContentType = contentTypeFilter === 'all' || c.primary_content_type === contentTypeFilter;
+    const token = getAccessToken();
+    // eslint-disable-next-line no-restricted-syntax -- raw fetch required to read X-Total-Count header; fetchApi/api.get strip headers
+    fetch(`${API_BASE}/learning/courses?${params.toString()}`, {
+      method: 'GET',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      signal: controller.signal,
+    })
+      .then(async (res) => {
+        if (!res.ok) throw new Error(`Failed to load courses: ${res.status}`);
+        const total = Number.parseInt(res.headers.get('X-Total-Count') ?? '0', 10);
+        const data: Course[] = await res.json();
+        setCourses(data);
+        setTotalCount(Number.isFinite(total) ? total : data.length);
+      })
+      .catch((err) => {
+        if (err?.name === 'AbortError') return;
+        Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
+        setError('Unable to load courses. Please try again later.');
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
 
-    return matchesSearch && matchesDifficulty && matchesTime && matchesContentType;
-  });
+    return () => controller.abort();
+  }, [debouncedSearch, difficultyFilter, timeFilter, contentTypeFilter, offset]);
 
   const activeFilterCount = [difficultyFilter !== 'all', timeFilter !== 'all', contentTypeFilter !== 'all'].filter(Boolean).length;
 
@@ -116,6 +143,12 @@ export default function LearnCatalogPage() {
     setTimeFilter('all');
     setContentTypeFilter('all');
   };
+
+  const filteredCourses = courses;
+  const pageStart = totalCount === 0 ? 0 : offset + 1;
+  const pageEnd = Math.min(offset + filteredCourses.length, totalCount);
+  const hasPrev = offset > 0;
+  const hasNext = offset + PAGE_SIZE < totalCount;
 
   return (
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
@@ -289,8 +322,9 @@ export default function LearnCatalogPage() {
         <div role="status" aria-live="polite" aria-atomic="true" className={!loading ? 'flex items-center justify-between mb-4' : 'sr-only'}>
           {!loading && (
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-              {filteredCourses.length} {filteredCourses.length === 1 ? 'course' : 'courses'} found
-              {activeFilterCount > 0 && ` (filtered from ${courses.length})`}
+              {totalCount === 0
+                ? '0 courses found'
+                : `Showing ${pageStart}-${pageEnd} of ${totalCount} ${totalCount === 1 ? 'course' : 'courses'}`}
             </p>
           )}
         </div>
@@ -340,6 +374,38 @@ export default function LearnCatalogPage() {
               );
             })}
           </div>
+        )}
+
+        {/* Pagination */}
+        {!loading && filteredCourses.length > 0 && (hasPrev || hasNext) && (
+          <nav
+            aria-label="Course catalog pagination"
+            className="mt-8 flex items-center justify-between gap-4"
+          >
+            <button
+              type="button"
+              onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}
+              disabled={!hasPrev}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl font-medium bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/80 disabled:opacity-50 disabled:cursor-not-allowed"
+              aria-label="Previous page"
+            >
+              <ChevronLeft aria-hidden="true" className="w-4 h-4" />
+              Previous
+            </button>
+            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              Showing {pageStart}-{pageEnd} of {totalCount}
+            </span>
+            <button
+              type="button"
+              onClick={() => setOffset(offset + PAGE_SIZE)}
+              disabled={!hasNext}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl font-medium bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/80 disabled:opacity-50 disabled:cursor-not-allowed"
+              aria-label="Next page"
+            >
+              Next
+              <ChevronRight aria-hidden="true" className="w-4 h-4" />
+            </button>
+          </nav>
         )}
 
         {/* Divider */}
