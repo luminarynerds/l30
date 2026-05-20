@@ -121,6 +121,7 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     indie_reading_progress = _lazy_import("app.api.v1.indie_reading_progress")
     indie_recommendations = _lazy_import("app.api.v1.indie_recommendations")
     indie_author_events = _lazy_import("app.api.v1.indie_author_events")
+    indie_author_follow = _lazy_import("app.api.v1.indie_author_follow")
     mood_categories = _lazy_import("app.api.v1.mood_categories")
 
     app.include_router(auth.router, prefix="/api/v1")
@@ -150,6 +151,7 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(indie_reading_progress.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
     app.include_router(indie_recommendations.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
     app.include_router(indie_author_events.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
+    app.include_router(indie_author_follow.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
     indie_reading_lists = _lazy_import("app.api.v1.indie_reading_lists")
     app.include_router(indie_reading_lists.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
     blog = _lazy_import("app.api.v1.blog")

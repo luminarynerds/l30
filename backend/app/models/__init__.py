@@ -1490,6 +1490,7 @@ from .indie_bookmark import IndieBookmark  # noqa: F401
 from .indie_reading_list import IndieReadingList, IndieReadingListItem  # noqa: F401
 
 from .indie_author import IndieAuthor  # noqa: F401
+from .indie_author_follow import IndieAuthorFollow  # noqa: F401
 
 from .indie_ebook_borrow import IndieEbook, IndieEbookBorrow, IndieEbookWaitlist, BorrowStatus  # noqa: F401
 from .indie_reading_progress import IndieReadingProgress  # noqa: F401
