@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { MapPin, X } from 'lucide-react'
 import { useTranslation } from '@/i18n'
 import { US_STATES_MAP } from './ban-tracker-data'
@@ -81,7 +81,18 @@ export function StateMap({
     return max
   }, [stateData])
 
-  const isDark = typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
+  const [isDark, setIsDark] = useState<boolean>(
+    () => typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
+  )
+  useEffect(() => {
+    if (typeof document === 'undefined') return
+    const root = document.documentElement
+    const update = () => setIsDark(root.classList.contains('dark'))
+    update()
+    const observer = new MutationObserver(update)
+    observer.observe(root, { attributes: true, attributeFilter: ['class'] })
+    return () => observer.disconnect()
+  }, [])
 
   const CELL = 56
   const GAP = 4
@@ -110,10 +121,12 @@ export function StateMap({
       <div className="flex items-center gap-3 mb-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
         <span>Fewer</span>
         <div className="flex gap-0.5">
-          <div className="w-6 h-3 rounded-sm bg-status-warning-100 dark:bg-status-warning-900/30" />
-          <div className="w-6 h-3 rounded-sm bg-status-warning-200 dark:bg-status-warning-900/40" />
-          <div className="w-6 h-3 rounded-sm bg-status-warning-200 dark:bg-status-warning-900/40" />
-          <div className="w-6 h-3 rounded-sm bg-status-danger-200 dark:bg-status-danger-900/50" />
+          {(isDark
+            ? ['#422006', '#713f12', '#78350f', '#7f1d1d']
+            : ['#fef9c3', '#fde68a', '#fed7aa', '#fecaca']
+          ).map((hex) => (
+            <div key={hex} className="w-6 h-3 rounded-sm" style={{ backgroundColor: hex }} />
+          ))}
         </div>
         <span>More</span>
       </div>
