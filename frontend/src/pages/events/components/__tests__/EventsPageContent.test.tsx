@@ -20,7 +20,7 @@ import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vite
 import type { ReactNode } from 'react'
 import { render, screen, act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, useLocation } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 // ---- Mocks (must be at module level, before component imports) ------------
@@ -59,12 +59,19 @@ vi.mock('@/hooks/useEventPersonalization', () => ({
   useEventPersonalization: () => ({
     registrations: [],
     bookmarks: [],
+    bookmarksCount: 0,
     preferences: { categories: [], audiences: [] },
+    userEmail: null,
     isRegistered: () => false,
+    isBookmarked: () => false,
+    matchesPreferences: () => false,
     addRegistration: vi.fn(),
     removeRegistration: vi.fn(),
     toggleBookmark: vi.fn(),
+    removeBookmark: vi.fn(),
     setPreferences: vi.fn(),
+    toggleCategory: vi.fn(),
+    toggleAudience: vi.fn(),
   }),
 }))
 
@@ -85,6 +92,15 @@ import { BrandingProvider } from '@/contexts/BrandingContext'
 
 // ---- Helpers --------------------------------------------------------------
 
+// Captures the current MemoryRouter location.search across renders so
+// URL write-back tests can assert on it after a filter change.
+let lastLocationSearch = ''
+function LocationProbe() {
+  const loc = useLocation()
+  lastLocationSearch = loc.search
+  return null
+}
+
 function buildWrapper(queryClient: QueryClient, initialEntries: string[] = ['/events']) {
   return function Wrapper({ children }: { children: ReactNode }) {
     return (
@@ -94,7 +110,10 @@ function buildWrapper(queryClient: QueryClient, initialEntries: string[] = ['/ev
       >
         <QueryClientProvider client={queryClient}>
           <BrandingProvider>
-            <I18nProvider>{children}</I18nProvider>
+            <I18nProvider>
+              {children}
+              <LocationProbe />
+            </I18nProvider>
           </BrandingProvider>
         </QueryClientProvider>
       </MemoryRouter>
@@ -103,6 +122,9 @@ function buildWrapper(queryClient: QueryClient, initialEntries: string[] = ['/ev
 }
 
 function renderPage(initialEntries?: string[]) {
+  lastLocationSearch = initialEntries?.[0]?.includes('?')
+    ? `?${initialEntries[0].split('?')[1]}`
+    : ''
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: 0, gcTime: 0 } },
   })
@@ -111,6 +133,32 @@ function renderPage(initialEntries?: string[]) {
 
 function emptyEventsPayload() {
   return { data: [], total: 0, page: 1, per_page: 20 }
+}
+
+function singleEventPayload() {
+  return {
+    data: [
+      {
+        id: 42,
+        title: 'Storytime',
+        description: 'Stories for kids',
+        start_time: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+        end_time: new Date(Date.now() + 25 * 60 * 60 * 1000).toISOString(),
+        location: 'Children Room',
+        category: 'storytime',
+        audience: 'children',
+        registration_required: false,
+        spots_remaining: null,
+        max_attendees: null,
+        is_featured: false,
+        tags: [],
+        created_at: new Date().toISOString(),
+      },
+    ],
+    total: 1,
+    page: 1,
+    per_page: 20,
+  }
 }
 
 // ---- Tests ----------------------------------------------------------------
@@ -194,23 +242,24 @@ describe('EventsPageContent — a11y + i18n fixes', () => {
 describe('EventsPageContent — landing reorder', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    getEventsMock.mockResolvedValue(emptyEventsPayload())
+    getEventsMock.mockResolvedValue(singleEventPayload())
     getEventTagsMock.mockResolvedValue([])
   })
 
-  it('renders filter section AFTER the quick-chips nav (chips above filters)', async () => {
+  it('renders chips-nav AFTER HappeningNow and BEFORE the filters heading', async () => {
     renderPage()
 
-    // EventQuickChips renders a <nav aria-label="Event quick filters"> with
-    // i18n key events.quickChips.label (fallback "Event quick filters").
+    // HappeningNowSection only renders when at least one event matches
+    // today/this-week. With a single event ~24h out, "this week" matches.
+    const happening = await screen.findByRole('region', { name: /upcoming events/i })
     const chipsNav = await screen.findByRole('navigation', { name: /event quick filters/i })
     const filtersHeading = await screen.findByRole('heading', { name: /filters/i })
 
-    // DOM order check: nav comes before filters heading.
-    const pos = chipsNav.compareDocumentPosition(filtersHeading)
-    // Node.DOCUMENT_POSITION_FOLLOWING === 4
+    // Node.DOCUMENT_POSITION_FOLLOWING === 4 means "argument is after this node".
     // eslint-disable-next-line no-bitwise
-    expect(pos & 4).toBe(4)
+    expect(happening.compareDocumentPosition(chipsNav) & 4).toBe(4)
+    // eslint-disable-next-line no-bitwise
+    expect(chipsNav.compareDocumentPosition(filtersHeading) & 4).toBe(4)
   })
 })
 
@@ -298,23 +347,75 @@ describe('EventsPageContent — URL filter persistence', () => {
   })
 })
 
-describe('EventsPageContent — dead modal-open path removed', () => {
+describe('EventsPageContent — URL filter write-back', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     getEventsMock.mockResolvedValue(emptyEventsPayload())
     getEventTagsMock.mockResolvedValue([])
   })
 
-  it('does NOT pass an onClick prop to standalone EventCard instances (modal-open path removed)', async () => {
-    // Direct grep-style assertion on the rendered source: the standalone
-    // EventCard mount no longer wires onClick={() => setDetailEvent(event)}.
-    // We assert via the absence of the modal-open hook: with an empty event
-    // list there is no card to click, and the EventDetailModal is gated on
-    // detailEvent !== null, so it must NOT be in the DOM on initial render.
+  it('writes ?search= to the URL when the user types in the search box', async () => {
+    const user = userEvent.setup()
     renderPage(['/events'])
-    await screen.findByRole('status')
-    // The modal renders a heading or aria-label; its absence is the proof
-    // that no card-click path set detailEvent. (Empty-payload page state.)
+
+    const search = await screen.findByPlaceholderText(/search events/i)
+    await user.type(search, 'storytime')
+
+    await vi.waitFor(() => {
+      expect(lastLocationSearch).toContain('search=storytime')
+    })
+  })
+
+  it('removes ?search= from the URL when the search input is cleared', async () => {
+    const user = userEvent.setup()
+    renderPage(['/events?search=storytime'])
+
+    const search = (await screen.findByPlaceholderText(/search events/i)) as HTMLInputElement
+    await vi.waitFor(() => expect(search.value).toBe('storytime'))
+
+    await user.clear(search)
+
+    await vi.waitFor(() => {
+      expect(lastLocationSearch).not.toContain('search=')
+    })
+  })
+})
+
+describe('EventsPageContent — dead modal-open path removed', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    getEventsMock.mockResolvedValue(singleEventPayload())
+    getEventTagsMock.mockResolvedValue([])
+  })
+
+  it('clicking a standalone EventCard does NOT open the EventDetailModal', async () => {
+    // With one event in the payload, the standalone EventCard renders.
+    // PR #5 dropped the outer-container onClick that called setDetailEvent;
+    // PR #991 already moved navigation onto the inner title <Link>.
+    // We assert the legacy behavior is gone: clicking the card's outer
+    // container must NOT cause the EventDetailModal (role="dialog") to mount.
+    const user = userEvent.setup()
+    const { container } = renderPage(['/events'])
+
+    // Wait for the list to render. The same "Storytime" text shows up in
+    // HappeningNowSection AND the standalone EventCard list; we target the
+    // standalone card by walking from the canonical detail Link.
+    const detailLink = await vi.waitFor(() => {
+      const link = container.querySelector('a[href="/events/detail/42"]')
+      if (!link) throw new Error('detail link not yet rendered')
+      return link as HTMLAnchorElement
+    })
+
+    // The card container is one of the link's ancestors. Click the nearest
+    // ancestor div (the outer card wrapper) — this is the element that USED
+    // to fire `onClick={() => setDetailEvent(event)}` before PR #5.
+    const cardWrapper = detailLink.parentElement?.parentElement?.parentElement
+    expect(cardWrapper).toBeTruthy()
+    if (cardWrapper) {
+      await user.click(cardWrapper)
+    }
+
+    await act(async () => { await new Promise((r) => setTimeout(r, 10)) })
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 })
