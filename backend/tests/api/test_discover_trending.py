@@ -91,6 +91,11 @@ async def test_k_anonymity_at_threshold_returns_item(db):
     assert len(result) == 1
     assert result[0].catalog_id == item_a.id
     assert result[0].count == 5
+    # format/status must serialize as plain strings ("book", "available"),
+    # not "ItemType.book" / "ItemStatus.available" — frontend reads these
+    # raw.
+    assert result[0].format == "book"
+    assert result[0].status == "available"
 
 
 @pytest.mark.asyncio
@@ -165,3 +170,67 @@ async def test_distinct_users_one_user_many_checkouts(db):
         db, kind="borrowed", window_days=30, k_anon=5, limit=8
     )
     assert result == [], "5 checkouts by 1 user should be 1 distinct borrower, below k=5"
+
+
+# ---------------------------------------------------------------------------
+# Cache path — discriminator that the handler short-circuits on hit
+# ---------------------------------------------------------------------------
+
+
+class _FakeRedis:
+    """In-memory stand-in for the asyncio redis client."""
+
+    def __init__(self) -> None:
+        self.store: dict[str, str] = {}
+
+    async def get(self, key: str):
+        return self.store.get(key)
+
+    async def set(self, key: str, value: str, ex: int | None = None) -> None:
+        self.store[key] = value
+
+
+@pytest.mark.asyncio
+async def test_handler_caches_and_short_circuits_second_call(db, monkeypatch):
+    """Second call within the TTL must read from Redis and skip the SQL query."""
+    from app.api.v1 import discover as discover_mod
+
+    fake = _FakeRedis()
+
+    async def _fake_get_redis():
+        return fake
+
+    monkeypatch.setattr(discover_mod, "get_redis", _fake_get_redis)
+
+    # Count how many times the SQL query runs.
+    real_query = discover_mod._query_trending
+    call_count = {"n": 0}
+
+    async def _counted(*args, **kwargs):
+        call_count["n"] += 1
+        return await real_query(*args, **kwargs)
+
+    monkeypatch.setattr(discover_mod, "_query_trending", _counted)
+
+    # Seed enough activity for one item to clear k-anon.
+    item_a = await _make_item(db, "Cache Item")
+    for i in range(5):
+        u = await _make_user(db, i + 100)
+        await _checkout(db, user=u, item=item_a, days_ago=3)
+    await db.commit()
+
+    first = await discover_mod.get_trending(
+        db=db, kind="borrowed", window="30d", limit=8, k=5, locale="-", branch="-"
+    )
+    assert len(first) == 1
+    assert call_count["n"] == 1
+
+    second = await discover_mod.get_trending(
+        db=db, kind="borrowed", window="30d", limit=8, k=5, locale="-", branch="-"
+    )
+    assert len(second) == 1
+    # SQL must NOT have run a second time -- the cache served it.
+    assert call_count["n"] == 1, "second call should hit Redis cache, not requery"
+
+    # Sanity: the cache key is the documented format.
+    assert any("discover:trending:borrowed:-:-:8:5" in k for k in fake.store)
