@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useCallback, useState } from 'react'
+import { CourseCompletionModal } from '../components/learning/lesson-viewer/CourseCompletionModal'
 import { FacilitatorNotes } from '../components/learning/lesson-viewer/FacilitatorNotes'
 import { KeyboardShortcutsModal } from '../components/learning/lesson-viewer/KeyboardShortcutsModal'
 import { LessonBody } from '../components/learning/lesson-viewer/LessonBody'
@@ -24,8 +25,13 @@ import { useLessonViewer } from '../components/learning/lesson-viewer/useLessonV
 export default function LessonViewerPage() {
   const v = useLessonViewer()
   const [showKeyboardHelp, setShowKeyboardHelp] = useState(false)
+  const [completionDismissed, setCompletionDismissed] = useState(false)
+  const showCompletionModal = v.completed && v.isFinalLesson && !completionDismissed
 
-  const closeOverlays = useCallback(() => setShowKeyboardHelp(false), [])
+  const closeOverlays = useCallback(() => {
+    setShowKeyboardHelp(false)
+    setCompletionDismissed(true)
+  }, [])
   const toggleHelp = useCallback(() => setShowKeyboardHelp(prev => !prev), [])
 
   useLessonKeyboardShortcuts({
@@ -59,7 +65,14 @@ export default function LessonViewerPage() {
         onComplete={v.handleComplete}
       />
 
-      <KeyboardShortcutsModal open={showKeyboardHelp} onClose={closeOverlays} />
+      <KeyboardShortcutsModal open={showKeyboardHelp} onClose={() => setShowKeyboardHelp(false)} />
+
+      <CourseCompletionModal
+        isOpen={showCompletionModal}
+        onClose={() => setCompletionDismissed(true)}
+        courseId={v.courseId}
+        courseTitle={v.courseStructure?.title || ''}
+      />
 
       <div className="max-w-4xl mx-auto px-4 py-8">
         <LessonHero
