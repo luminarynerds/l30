@@ -654,3 +654,32 @@ export interface JustAvailableEbook {
 export async function getJustAvailableEbooks(limit = 8, days = 7): Promise<JustAvailableEbook[]> {
   return fetchApi<JustAvailableEbook[]>(`/indie/lending/just-available?limit=${limit}&days=${days}`)
 }
+
+export interface UpcomingIndieEvent {
+  id: number
+  title: string
+  start_time: string
+  end_time: string | null
+  category: string | null
+  author_id: number | null
+  author_pen_name: string | null
+}
+
+export async function getUpcomingIndieEvents(limit = 5): Promise<UpcomingIndieEvent[]> {
+  return fetchApi<UpcomingIndieEvent[]>(`/indie/authors/events/upcoming?limit=${limit}`)
+}
+
+export interface PublicReadingList {
+  id: number
+  name: string
+  description: string | null
+  is_public: boolean
+  share_token: string | null
+  item_count: number
+  created_at: string
+  updated_at: string
+}
+
+export async function getPublicReadingLists(limit = 6): Promise<PublicReadingList[]> {
+  return fetchApi<PublicReadingList[]>(`/indie/reading-lists/public?limit=${limit}`)
+}
