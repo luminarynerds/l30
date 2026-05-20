@@ -4,9 +4,26 @@
  */
 /* eslint-disable no-case-declarations */
 import { useState } from 'react';
-import { Puzzle, MessageSquare } from 'lucide-react';
+import { Puzzle, MessageSquare, Info } from 'lucide-react';
 import { useTranslation } from '@/i18n'
 import type { SandboxContent } from './lesson-types';
+import { MarkdownContent } from './MarkdownContent';
+
+// True when content lacks any sandbox-discriminator field (no sandbox_type and
+// no field that drives an interactive variant). Such content was authored as an
+// article and cannot be evaluated as a sandbox; we render a read-only fallback
+// so the lesson does not silently auto-pass via "".includes("").
+function isArticleShapedFallback(content: SandboxContent): boolean {
+  if (content.sandbox_type) return false;
+  const hasSandboxDiscriminator =
+    content.expected_output !== undefined ||
+    content.initial_code !== undefined ||
+    content.prompt_template !== undefined ||
+    (content.blanks && content.blanks.length > 0) ||
+    (content.pairs && content.pairs.length > 0) ||
+    (content.items && content.items.length > 0);
+  return !hasSandboxDiscriminator;
+}
 
 export function SandboxPlayer({ content, onComplete }: { content: SandboxContent | null; onComplete: () => void }) {
   const { t } = useTranslation();
@@ -26,6 +43,58 @@ export function SandboxPlayer({ content, onComplete }: { content: SandboxContent
             No sandbox content available.
           </p>
         </div>
+      </div>
+    );
+  }
+
+  if (isArticleShapedFallback(content)) {
+    return (
+      <div className="p-6 md:p-8 space-y-4">
+        <div className="p-4 bg-status-info-50 dark:bg-status-info-900/20 rounded-xl border border-status-info-200 dark:border-status-info-800 flex items-start gap-3">
+          <Info aria-hidden="true" className="w-5 h-5 mt-0.5 text-status-info-700 dark:text-status-info-300 shrink-0" />
+          <p className="text-sm text-status-info-700 dark:text-status-info-200">
+            Hands-on sandbox lesson — interactive component coming soon. Review the material below and mark as reviewed to continue.
+          </p>
+        </div>
+        {content.instructions && (
+          <div className="p-4 bg-lsc-cream dark:bg-lsc-brown rounded-xl">
+            <h4 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Instructions</h4>
+            <p className="text-sm text-lsc-dark dark:text-lsc-cream whitespace-pre-wrap">{content.instructions}</p>
+          </div>
+        )}
+        {content.body && (
+          <MarkdownContent content={content.body} className="prose dark:prose-invert max-w-none text-lsc-dark dark:text-lsc-cream" />
+        )}
+        {content.key_points && content.key_points.length > 0 && (
+          <div className="p-4 bg-lsc-cream dark:bg-lsc-brown rounded-xl">
+            <h4 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Key points</h4>
+            <ul className="list-disc pl-5 space-y-1 text-sm text-lsc-dark dark:text-lsc-cream">
+              {content.key_points.map((p, i) => <li key={i}>{p}</li>)}
+            </ul>
+          </div>
+        )}
+        {content.exercise_steps && content.exercise_steps.length > 0 && (
+          <div className="p-4 bg-lsc-cream dark:bg-lsc-brown rounded-xl">
+            <h4 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Exercise steps</h4>
+            <ol className="list-decimal pl-5 space-y-1 text-sm text-lsc-dark dark:text-lsc-cream">
+              {content.exercise_steps.map((s, i) => <li key={i}>{s}</li>)}
+            </ol>
+          </div>
+        )}
+        {content.sample_records && content.sample_records.length > 0 && (
+          <div className="p-4 bg-lsc-cream dark:bg-lsc-brown rounded-xl">
+            <h4 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Sample records</h4>
+            <ul className="list-disc pl-5 space-y-1 text-sm text-lsc-dark dark:text-lsc-cream font-mono">
+              {content.sample_records.map((r, i) => <li key={i}>{r}</li>)}
+            </ul>
+          </div>
+        )}
+        <button
+          onClick={onComplete}
+          className="w-full py-3 bg-lsc-rose text-white rounded-xl font-medium hover:brightness-90 transition-colors"
+        >
+          Mark as reviewed
+        </button>
       </div>
     );
   }
