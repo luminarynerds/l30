@@ -160,6 +160,8 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(catalog_import_mod.router, prefix="/api/v1")
     seo_meta = _lazy_import('app.api.v1.seo_meta')
     app.include_router(seo_meta.router, prefix="/api/v1")
+    images_mod = _lazy_import('app.api.v1.images')
+    app.include_router(images_mod.router, prefix="/api/v1")
 
     # --- Home page (data-driven hero + shelves; public + admin) ---
     home_page_routes = _lazy_import('app.api.v1.home_page')

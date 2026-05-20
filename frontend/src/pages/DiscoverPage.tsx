@@ -12,6 +12,7 @@ import {
 import { type CatalogItem } from '@/api/catalog-api'
 import { getPublicStaffPicksLists, getPublicStaffPicksList } from '@/api/staff-picks-api'
 import { fetchApi } from '@/api/fetchApi'
+import { Cover } from '@/components/Cover'
 
 const ITEM_TYPE_FILTERS = [
   { value: '', label: 'All Genres' },
@@ -41,24 +42,23 @@ function itemTypeIcon(type: string) {
   }
 }
 
-function FeaturedSlide({ item, color }: { item: CatalogItem; color: string }) {
+function FeaturedSlide({ item, color, eager }: { item: CatalogItem; color: string; eager: boolean }) {
   return (
     <div className={`${color} rounded-xl p-6 flex gap-6 min-w-0 h-64 snap-center shrink-0 w-full md:w-[calc(50%-0.5rem)]`}>
       <Link
         to={`/catalog/${item.id}`}
-        className="shrink-0 w-36 h-52 -mb-4 rounded-lg shadow-lg overflow-hidden bg-white/10 hover:scale-[1.02] transition-transform focus-ring"
+        aria-label={`${item.title}${item.author ? ` by ${item.author}` : ''}`}
+        className="shrink-0 -mb-4 rounded-lg shadow-lg overflow-hidden bg-white/10 hover:scale-[1.02] transition-transform focus-ring"
       >
-        {item.cover_url ? (
-          <img
-            src={item.cover_url}
-            alt={`${item.title}${item.author ? ` by ${item.author}` : ''}`}
-            className="w-full h-full object-cover"
-          />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center">
-            <BookOpen className="w-12 h-12 text-white/40" aria-hidden="true" />
-          </div>
-        )}
+        <Cover
+          itemId={item.id}
+          title={item.title}
+          itemType={item.item_type}
+          hasCover={!!item.cover_url}
+          size="carousel"
+          loading={eager ? 'eager' : 'lazy'}
+          fetchPriority={eager ? 'high' : undefined}
+        />
       </Link>
 
       <div className="flex flex-col min-w-0 text-white py-1">
@@ -94,18 +94,14 @@ function BookCard({ item }: { item: CatalogItem }) {
       to={`/catalog/${item.id}`}
       className="group bg-lsc-white dark:bg-earth-800 rounded-xl shadow-soft-sm hover:shadow-soft-md transition-all overflow-hidden flex flex-col focus-ring"
     >
-      <div className="relative h-48 bg-lsc-cream dark:bg-earth-900 overflow-hidden">
-        {item.cover_url ? (
-          <img
-            src={item.cover_url}
-            alt=""
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-          />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center">
-            <BookOpen className="w-12 h-12 text-lsc-rose/30" aria-hidden="true" />
-          </div>
-        )}
+      <div className="relative overflow-hidden">
+        <Cover
+          itemId={item.id}
+          title={item.title}
+          itemType={item.item_type}
+          hasCover={!!item.cover_url}
+          size="grid"
+        />
         {item.status === 'available' && (
           <span className="absolute top-2 right-2 text-xs px-2 py-1 bg-forest-600 text-white rounded-full font-medium">
             Available
@@ -138,20 +134,20 @@ function BookCard({ item }: { item: CatalogItem }) {
   )
 }
 
-function SidebarItem({ item, note }: { item: { id: number; title: string; author: string | null; cover_url?: string | null }; note?: string | null }) {
+function SidebarItem({ item, note }: { item: { id: number; title: string; author: string | null; cover_url?: string | null; item_type?: string | null }; note?: string | null }) {
   return (
     <Link
       to={`/catalog/${item.id}`}
       className="flex gap-3 group py-2 focus-ring rounded-lg"
     >
-      <div className="w-10 h-14 rounded bg-lsc-cream dark:bg-earth-900 overflow-hidden shrink-0">
-        {item.cover_url ? (
-          <img src={item.cover_url} alt="" className="w-full h-full object-cover" />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center">
-            <BookOpen className="w-5 h-5 text-lsc-rose/30" aria-hidden="true" />
-          </div>
-        )}
+      <div className="shrink-0">
+        <Cover
+          itemId={item.id}
+          title={item.title}
+          itemType={item.item_type ?? null}
+          hasCover={!!item.cover_url}
+          size="sidebar"
+        />
       </div>
       <div className="min-w-0">
         <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate group-hover:text-lsc-rose transition-colors">
@@ -282,6 +278,7 @@ export default function DiscoverPage(): React.ReactElement {
                   key={item.id}
                   item={item}
                   color={SLIDE_COLORS[i % SLIDE_COLORS.length] ?? ''}
+                  eager={i < 2}
                 />
               ))}
             </div>
@@ -365,6 +362,8 @@ export default function DiscoverPage(): React.ReactElement {
                       id: pick.catalog_item.id,
                       title: pick.catalog_item.title,
                       author: pick.catalog_item.author,
+                      cover_url: pick.catalog_item.cover_url,
+                      item_type: pick.catalog_item.item_type,
                     }}
                     note={pick.staff_notes}
                   />
