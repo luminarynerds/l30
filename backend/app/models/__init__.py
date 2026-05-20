@@ -881,6 +881,7 @@ from .sms import (
     SMSDeliveryStatus, SMSNotificationType,
 )
 from .staff_picks import StaffPicksList, StaffPicksItem
+from .staff_shelves import StaffShelf, ShelfAudience
 from .curated_recommendations import CuratedRecommendation
 from .staff_safety import (
     StaffPanicAlert, StaffIncidentReport, AnonymousIncidentPattern,
