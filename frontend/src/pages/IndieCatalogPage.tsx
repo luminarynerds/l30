@@ -21,7 +21,6 @@ import {
   CheckCircle,
   Filter,
   X,
-  User,
   BookMarked,
   ShieldCheck,
   Heart,
@@ -76,11 +75,13 @@ function formatGenre(genre: string): string {
 
 const GENRES = [
   'Fiction',
+  'Literary Fiction',
   'Non-Fiction',
   'Mystery',
   'Romance',
   'Science Fiction',
   'Fantasy',
+  'LitRPG',
   'Thriller',
   'Horror',
   'Historical',
@@ -89,6 +90,17 @@ const GENRES = [
   'Poetry',
   'Local History',
   'Other',
+]
+
+const GENRE_CHIPS: { label: string; value: string }[] = [
+  { label: 'All', value: '' },
+  { label: 'Romance', value: 'Romance' },
+  { label: 'Sci-Fi', value: 'Science Fiction' },
+  { label: 'Fantasy', value: 'Fantasy' },
+  { label: 'LitRPG', value: 'LitRPG' },
+  { label: 'Horror', value: 'Horror' },
+  { label: 'Poetry', value: 'Poetry' },
+  { label: 'Literary Fiction', value: 'Literary Fiction' },
 ]
 
 function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing, flaggedWarnings = [], hiddenWarnings = [] }: {
@@ -236,17 +248,6 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing, 
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 line-clamp-2" title={ebook.description}>
             {ebook.description}
           </p>
-
-          {/* Content Warnings */}
-          {ebook.content_warnings.length > 0 && (
-            <div className="mt-2">
-              <ContentWarningBadges
-                warnings={ebook.content_warnings}
-                flaggedWarnings={flaggedWarnings}
-                hiddenWarnings={hiddenWarnings}
-              />
-            </div>
-          )}
 
           {/* Actions */}
           <div className="mt-3 flex items-center gap-2">
@@ -768,28 +769,6 @@ export default function IndieCatalogPage(): React.ReactElement {
         </div>
       </div>}
 
-      {/* Become an Author CTA -- hidden in Quiet Mode */}
-      {!quietMode && <div className="bg-gradient-to-r from-lsc-rose/10 to-lsc-cream dark:from-lsc-rose/20 dark:to-earth-800 rounded-xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="p-3 bg-lsc-rose/20 rounded-full">
-            <User className="w-6 h-6 text-lsc-rose" />
-          </div>
-          <div>
-            <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Written a book?</h2>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-              List your eBook in our indie catalog and let patrons borrow it for free
-            </p>
-          </div>
-        </div>
-        <Link
-          to="/indie/author/register"
-          className="px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 flex items-center gap-2"
-        >
-          <ShieldCheck className="w-4 h-4" />
-          Join Our Authors
-        </Link>
-      </div>}
-
       {/* Search */}
       <div ref={browseRef} />
       <form onSubmit={handleSearch} role="search" aria-label={t('aria.indieCatalog.searchIndieEbooks')} className="max-w-2xl mx-auto">
@@ -858,16 +837,7 @@ export default function IndieCatalogPage(): React.ReactElement {
 
       {/* Genre Quick Filters */}
       <div className="flex gap-2 overflow-x-auto pb-2 max-w-2xl mx-auto scrollbar-thin" role="group" aria-label="Filter by genre">
-        {[
-          { label: 'All', value: '' },
-          { label: 'Romance', value: 'Romance' },
-          { label: 'Sci-Fi', value: 'Science Fiction' },
-          { label: 'Fantasy', value: 'Fantasy' },
-          { label: 'LitRPG', value: 'LitRPG' },
-          { label: 'Horror', value: 'Horror' },
-          { label: 'Poetry', value: 'Poetry' },
-          { label: 'Literary Fiction', value: 'Literary Fiction' },
-        ].map((chip) => (
+        {GENRE_CHIPS.map((chip) => (
           <button
             key={chip.label}
             onClick={() => updateParams({ genre: chip.value, page: '' })}
