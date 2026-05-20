@@ -23,6 +23,7 @@ from ...core.config import get_settings
 from ...services.metislib_client import get_metislib_client
 from ...services.metislib_errors import MetisLibError
 from ...models.board import BoardMeeting
+from ...models.learning import Course, CourseLifecycleStage
 
 logger = logging.getLogger(__name__)
 
@@ -133,10 +134,15 @@ async def _inject_meta(
     canonical_url: str,
     og_type: str = "article",
     image: Optional[str] = None,
-    json_ld: Optional[dict] = None,
+    json_ld: Optional[dict | list] = None,
     robots: Optional[str] = None,
 ) -> str:
-    """Replace generic meta tags in index.html with page-specific ones."""
+    """Replace generic meta tags in index.html with page-specific ones.
+
+    ``json_ld`` accepts either a single schema.org payload (dict) or a
+    list of payloads — the latter is emitted as a JSON array inside one
+    ``<script>`` tag, which schema.org consumers parse element-by-element.
+    """
     html = await _get_index_html()
     html = html.replace(
         "<title>l/30 - Community Library</title>",
@@ -409,3 +415,264 @@ async def seo_indie_book_detail(slug: str, db: AsyncSession = Depends(get_db)):
                 logger.exception("seo_indie_book_detail: unexpected error; returning shell")
 
     return HTMLResponse(await _get_index_html())
+
+
+# ---------------------------------------------------------------------------
+# Learning Center SSR (Bug §5 + Enhancement §1 of the SEO audit)
+#
+# Three handlers covering /learn, /learn/catalog, /learn/course/{id}. The
+# course detail handler emits both schema.org Course and LearningResource
+# JSON-LD so crawlers that index either consume the same data, mirroring the
+# board-meeting Event payload pattern (PR #784).
+# ---------------------------------------------------------------------------
+
+def _truncate_for_meta(raw: str, limit: int = 160) -> str:
+    """Truncate description to ~limit chars at a word boundary.
+
+    160 chars is the safe meta-description ceiling Google renders without
+    cropping mid-word in SERPs. Falls back to whole string when shorter.
+    """
+    raw = (raw or "").strip()
+    if len(raw) <= limit:
+        return raw
+    cut = raw[:limit].rsplit(" ", 1)[0]
+    return f"{cut}…"
+
+
+def _iso8601_minutes(minutes: Optional[int]) -> Optional[str]:
+    """Convert an integer minute count to ISO-8601 duration (PT{n}M).
+
+    Returns None when ``minutes`` is None or non-positive; schema.org
+    consumers ignore missing fields gracefully but reject malformed ones.
+    """
+    if minutes is None:
+        return None
+    try:
+        m = int(minutes)
+    except (TypeError, ValueError):
+        return None
+    if m <= 0:
+        return None
+    return f"PT{m}M"
+
+
+def _organization_jsonld() -> dict:
+    """Library-as-EducationalOrganization payload reused by /learn handlers."""
+    settings = get_settings()
+    return {
+        "@type": "EducationalOrganization",
+        "name": settings.library_name,
+        "url": settings.frontend_url.rstrip("/"),
+    }
+
+
+def _course_jsonld(course: Course) -> dict:
+    """Build a schema.org Course payload for a single published course."""
+    settings = get_settings()
+    base = settings.frontend_url.rstrip("/")
+    payload: dict = {
+        "@context": "https://schema.org",
+        "@type": "Course",
+        "name": course.title,
+        "url": f"{base}/learn/course/{course.id}",
+        "provider": _organization_jsonld(),
+        "courseCode": str(course.id),
+    }
+    if course.description:
+        payload["description"] = course.description
+    if course.difficulty:
+        payload["educationalLevel"] = course.difficulty
+    iso = _iso8601_minutes(course.estimated_minutes)
+    if iso:
+        payload["timeRequired"] = iso
+    if course.thumbnail_url:
+        payload["image"] = course.thumbnail_url
+    return payload
+
+
+def _course_learning_resource_jsonld(course: Course) -> dict:
+    """schema.org LearningResource view of the same course.
+
+    Some indexers prefer LearningResource over Course (e.g. Google's
+    learning-resource enhancements). Same identity fields, different @type.
+    """
+    settings = get_settings()
+    base = settings.frontend_url.rstrip("/")
+    payload: dict = {
+        "@context": "https://schema.org",
+        "@type": "LearningResource",
+        "learningResourceType": "Course",
+        "name": course.title,
+        "url": f"{base}/learn/course/{course.id}",
+        "provider": _organization_jsonld(),
+    }
+    if course.description:
+        payload["description"] = course.description
+    if course.difficulty:
+        payload["educationalLevel"] = course.difficulty
+    iso = _iso8601_minutes(course.estimated_minutes)
+    if iso:
+        payload["timeRequired"] = iso
+    if course.thumbnail_url:
+        payload["image"] = course.thumbnail_url
+    return payload
+
+
+async def _published_patron_courses(
+    db: AsyncSession, limit: int = 10
+) -> list[Course]:
+    """Top N published patron-facing courses, newest first.
+
+    Used for the hasCourse listing on /learn and /learn/catalog SSR pages.
+    Wrapped at call sites in try/except — DB hiccups should degrade to the
+    landing JSON-LD without hasCourse, not 500 the crawler.
+    """
+    stmt = (
+        select(Course)
+        .where(Course.lifecycle_stage == CourseLifecycleStage.PUBLISHED)
+        .where(Course.access_level == "patron")
+        .where(Course.deleted_at.is_(None))
+        .order_by(Course.created_at.desc())
+        .limit(limit)
+    )
+    result = await db.execute(stmt)
+    return list(result.scalars().all())
+
+
+def _learn_home_jsonld(top_courses: list[Course]) -> dict:
+    """EducationalOrganization payload with hasCourse links for /learn."""
+    settings = get_settings()
+    base = settings.frontend_url.rstrip("/")
+    org = _organization_jsonld()
+    org["@context"] = "https://schema.org"
+    if top_courses:
+        org["hasCourse"] = [
+            {
+                "@type": "Course",
+                "name": c.title,
+                "url": f"{base}/learn/course/{c.id}",
+                "courseCode": str(c.id),
+            }
+            for c in top_courses
+        ]
+    return org
+
+
+@router.get("/seo/learn", response_class=HTMLResponse)
+async def seo_learn_home(db: AsyncSession = Depends(get_db)):
+    """Return the Learning Center landing shell with EducationalOrganization JSON-LD."""
+    settings = get_settings()
+    library = settings.library_name
+    title = f"Library Learning Center | {library}"
+    description = (
+        f"Free online courses from {library}. Browse self-paced learning on "
+        "library skills, technology, and community topics — open to all patrons."
+    )
+
+    try:
+        top_courses = await _published_patron_courses(db, limit=10)
+    except Exception:
+        logger.exception("seo_learn_home: DB read failed; degrading to landing without hasCourse")
+        top_courses = []
+
+    return HTMLResponse(
+        await _inject_meta(
+            title=title,
+            description=_truncate_for_meta(description),
+            canonical_url=f"{settings.frontend_url.rstrip('/')}/learn",
+            og_type="website",
+            json_ld=_learn_home_jsonld(top_courses),
+        )
+    )
+
+
+@router.get("/seo/learn/catalog", response_class=HTMLResponse)
+async def seo_learn_catalog(db: AsyncSession = Depends(get_db)):
+    """Return the course-catalog shell. Emphasizes browsing in copy + JSON-LD."""
+    settings = get_settings()
+    library = settings.library_name
+    title = f"Browse Courses | Learning Center | {library}"
+    description = (
+        f"Browse the full course catalog at {library}. Filter by topic, "
+        "difficulty, and estimated time — every course is free to enroll."
+    )
+
+    try:
+        top_courses = await _published_patron_courses(db, limit=10)
+    except Exception:
+        logger.exception("seo_learn_catalog: DB read failed; degrading to landing without hasCourse")
+        top_courses = []
+
+    return HTMLResponse(
+        await _inject_meta(
+            title=title,
+            description=_truncate_for_meta(description),
+            canonical_url=f"{settings.frontend_url.rstrip('/')}/learn/catalog",
+            og_type="website",
+            json_ld=_learn_home_jsonld(top_courses),
+        )
+    )
+
+
+@router.get("/seo/learn/course/{course_id}", response_class=HTMLResponse)
+async def seo_learn_course_detail(course_id: int, db: AsyncSession = Depends(get_db)):
+    """Return index.html with course-specific meta tags + schema.org Course JSON-LD.
+
+    Visibility filter mirrors the patron-facing learning routes
+    (app/api/v1/learning.py): ``lifecycle_stage == PUBLISHED`` AND
+    ``access_level == 'patron'`` AND ``deleted_at IS NULL``. Anything else
+    is 404 + ``robots="noindex,follow"`` so crawlers don't index private or
+    superseded course IDs.
+    """
+    settings = get_settings()
+    library = settings.library_name
+    canonical_base = settings.frontend_url.rstrip("/")
+
+    try:
+        result = await db.execute(select(Course).where(Course.id == course_id))
+        course = result.scalar_one_or_none()
+    except Exception:
+        logger.exception("seo_learn_course_detail: DB read failed; returning unmodified shell")
+        return HTMLResponse(await _get_index_html())
+
+    not_findable = (
+        course is None
+        or course.deleted_at is not None
+        or course.access_level != "patron"
+        or course.lifecycle_stage != CourseLifecycleStage.PUBLISHED
+    )
+    if not_findable:
+        return HTMLResponse(
+            await _inject_meta(
+                title=f"Course not found — Learning Center | {library}",
+                description="This course could not be found or is not currently available.",
+                canonical_url=f"{canonical_base}/learn/catalog",
+                og_type="website",
+                robots="noindex,follow",
+            ),
+            status_code=404,
+        )
+
+    title = f"{course.title} | Learning Center | {library}"
+    raw_desc = course.description or f"Take {course.title}, a free course from {library}."
+    description = _truncate_for_meta(raw_desc, limit=160)
+    canonical_url = f"{canonical_base}/learn/course/{course.id}"
+
+    # Emit two JSON-LD blocks (Course + LearningResource) by composing
+    # them as a list — schema.org accepts an array payload in one script
+    # tag and consumers parse each entry independently.
+    json_ld_payload = [
+        _course_jsonld(course),
+        _course_learning_resource_jsonld(course),
+    ]
+
+    return HTMLResponse(
+        await _inject_meta(
+            title=title,
+            description=description,
+            canonical_url=canonical_url,
+            og_type="article",
+            image=course.thumbnail_url or None,
+            json_ld=json_ld_payload,
+        )
+    )
