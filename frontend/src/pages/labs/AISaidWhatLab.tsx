@@ -10,6 +10,18 @@ import { useState, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, CheckCircle, XCircle, ArrowRight, RotateCcw, Trophy } from 'lucide-react';
 import clsx from 'clsx';
+import toast from 'react-hot-toast';
+import * as Sentry from '@/lib/sentry-lazy';
+import { api } from '@/lib/api-client';
+import { useAuth } from '@/contexts/AuthContext';
+
+const LAB_SLUG = 'ai-said-what';
+
+interface LabAwardResponse {
+  awarded: boolean;
+  badge: { slug: string; name: string; xp_value: number };
+  is_first_completion: boolean;
+}
 
 const ANSWER_OPTIONS = ['real', 'fake', 'unsure'] as const;
 
@@ -57,6 +69,7 @@ const ROUNDS: Round[] = [
 type Answer = 'real' | 'fake' | 'unsure' | null;
 
 export default function AISaidWhatLab() {
+  const { isAuthenticated } = useAuth();
   const [currentRound, setCurrentRound] = useState(0);
   const [answers, setAnswers] = useState<Answer[]>([null, null, null, null]);
   const [revealed, setRevealed] = useState(false);
@@ -138,6 +151,21 @@ export default function AISaidWhatLab() {
       setRevealed(false);
     } else {
       setGameComplete(true);
+      if (isAuthenticated) {
+        api
+          .post<LabAwardResponse>(`/learning/labs/${LAB_SLUG}/complete`, {
+            score: score.correct,
+            total: score.total,
+          })
+          .then(res => {
+            if (res.is_first_completion) {
+              toast.success(`Badge earned: ${res.badge.name}!`);
+            }
+          })
+          .catch(err => {
+            Sentry.captureException(err);
+          });
+      }
     }
   };
 

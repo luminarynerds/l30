@@ -11,6 +11,18 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, RotateCcw, Trophy, ThumbsUp, ThumbsDown } from 'lucide-react';
 import clsx from 'clsx';
 import { useTranslation } from '@/i18n'
+import toast from 'react-hot-toast';
+import * as Sentry from '@/lib/sentry-lazy';
+import { api } from '@/lib/api-client';
+import { useAuth } from '@/contexts/AuthContext';
+
+const LAB_SLUG = 'fix-this-prompt';
+
+interface LabAwardResponse {
+  awarded: boolean;
+  badge: { slug: string; name: string; xp_value: number };
+  is_first_completion: boolean;
+}
 
 interface PromptExample {
   badPrompt: string;
@@ -58,6 +70,7 @@ const ROUNDS: PromptExample[] = [
 
 export default function FixThisPromptLab() {
   const { t } = useTranslation()
+  const { isAuthenticated } = useAuth();
   const [currentRound, setCurrentRound] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
   const [revealed, setRevealed] = useState(false);
@@ -88,6 +101,21 @@ export default function FixThisPromptLab() {
       setRevealed(false);
     } else {
       setGameComplete(true);
+      if (isAuthenticated) {
+        api
+          .post<LabAwardResponse>(`/learning/labs/${LAB_SLUG}/complete`, {
+            score: score.correct,
+            total: score.total,
+          })
+          .then(res => {
+            if (res.is_first_completion) {
+              toast.success(`Badge earned: ${res.badge.name}!`);
+            }
+          })
+          .catch(err => {
+            Sentry.captureException(err);
+          });
+      }
     }
   };
 
