@@ -40,6 +40,13 @@ TIMESTAMP=$(date +%Y%m%d-%H%M%S)
 
 # Encryption is on iff BACKUP_AGE_RECIPIENTS_FILE points at a non-empty file.
 # Determined here so filename and downstream verification stay consistent.
+#
+# Hard-fail guard: encryption is the default invariant. If
+# BACKUP_AGE_RECIPIENTS_FILE is unset, the script EXITS rather than silently
+# writing patron PII in plaintext. The unencrypted path is opt-in via
+# ALLOW_UNENCRYPTED_BACKUP=1 — intended for one-off bootstrap before the age
+# recipients file is installed, not steady-state. See
+# docs/runbooks/backup-encryption-setup.md.
 ENCRYPT_ENABLED=0
 if [ -n "${BACKUP_AGE_RECIPIENTS_FILE:-}" ]; then
     if [ ! -s "$BACKUP_AGE_RECIPIENTS_FILE" ]; then
@@ -52,9 +59,13 @@ if [ -n "${BACKUP_AGE_RECIPIENTS_FILE:-}" ]; then
     fi
     ENCRYPT_ENABLED=1
     BACKUP_FILE="${BACKUP_DIR}/l30_backup_${TIMESTAMP}.sql.gz.age"
-else
-    echo "[$(date)] WARNING: BACKUP_AGE_RECIPIENTS_FILE not set — backup will be written unencrypted"
+elif [ "${ALLOW_UNENCRYPTED_BACKUP:-0}" = "1" ]; then
+    echo "[$(date)] WARNING: BACKUP_AGE_RECIPIENTS_FILE not set — ALLOW_UNENCRYPTED_BACKUP=1 honored, writing plaintext"
     BACKUP_FILE="${BACKUP_DIR}/l30_backup_${TIMESTAMP}.sql.gz"
+else
+    echo "[$(date)] ERROR: BACKUP_AGE_RECIPIENTS_FILE is not set and ALLOW_UNENCRYPTED_BACKUP is not 1"
+    echo "[$(date)] ERROR: Refusing to write unencrypted patron PII. See docs/runbooks/backup-encryption-setup.md."
+    exit 1
 fi
 
 mkdir -p "$BACKUP_DIR"
