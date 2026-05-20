@@ -23,7 +23,7 @@ from alembic import op
 
 
 revision: str = "course1_quiz_threshold_null_001"
-down_revision: Union[str, None] = "bc_waitlist_001"
+down_revision: Union[str, None] = "drop_redundant_indexes_001"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
