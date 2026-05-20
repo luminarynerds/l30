@@ -30,7 +30,9 @@ import { FilterBar } from '@/components/ban-tracker/FilterBar'
 import { ReportCard } from '@/components/ban-tracker/ReportCard'
 import { CatalogMatchesSection } from '@/components/ban-tracker/CatalogMatchesSection'
 import { MostChallengedSection } from '@/components/ban-tracker/MostChallengedSection'
+import { TimelineChart } from '@/components/ban-tracker/TimelineChart'
 import { useBanTracker } from '@/hooks/useBanTracker'
+import { useBanTrackerTimeline } from '@/hooks/useBanTrackerTimeline'
 import { useBranding } from '@/contexts/BrandingContext'
 
 function StatCard({
@@ -183,6 +185,13 @@ export default function PublicBanTrackerPage(): React.ReactElement {
     handlePageChange,
   } = useBanTracker()
 
+  const { buckets: timelineBuckets } = useBanTrackerTimeline({
+    state: selectedState,
+    banType: selectedBanType,
+    reasonCategory: selectedReason,
+    source: selectedSource,
+  })
+
   const isEmpty = !!stats && stats.total_reports === 0 && stats.by_state.length === 0
 
   return (
@@ -259,6 +268,14 @@ export default function PublicBanTrackerPage(): React.ReactElement {
         <section aria-labelledby="state-breakdown-heading">
           <h2 id="state-breakdown-heading" className="sr-only">State Breakdown</h2>
           <StateMap stateData={stats.by_state} selectedState={selectedState} onStateClick={setSelectedState} />
+        </section>
+      )}
+
+      {/* Monthly trend timeline */}
+      {!isEmpty && (
+        <section aria-labelledby="timeline-heading">
+          <h2 id="timeline-heading" className="sr-only">Monthly Trend</h2>
+          <TimelineChart buckets={timelineBuckets} />
         </section>
       )}
 
