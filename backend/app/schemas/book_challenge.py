@@ -220,6 +220,10 @@ class BookChallengeStats(BaseModel):
     resolved_this_year: int
     outcomes: dict[str, int]  # outcome -> count
     reasons: dict[str, int]  # reason -> count
+    # Years (from date_received) that have at least one is_public challenge.
+    # Drives the Year dropdown on the public Transparency Log so it never
+    # offers a filter value that would return zero rows.
+    available_years: List[int] = []
 
 
 # ============================================================================
@@ -229,6 +233,20 @@ class BookChallengeStats(BaseModel):
 class PaginatedBookChallenges(BaseModel):
     """Paginated list of book challenges."""
     items: List[BookChallengeResponse]
+    total: int
+    page: int
+    per_page: int
+    pages: int
+
+
+class PaginatedBookChallengePublic(BaseModel):
+    """Paginated list of public (patron-facing) book challenges.
+
+    Used by the Intellectual Freedom page Transparency Log. Each item is
+    already-sanitised; author is suppressed when ``public_title`` is set
+    so the library's anonymity-by-default policy holds end-to-end.
+    """
+    items: List[BookChallengePublicResponse]
     total: int
     page: int
     per_page: int

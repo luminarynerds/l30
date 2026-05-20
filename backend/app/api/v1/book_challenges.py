@@ -19,6 +19,7 @@ from ...schemas.book_challenge import (
     BookChallengeDetailResponse, BookChallengePublicResponse,
     BookChallengeNoteCreate, BookChallengeNoteResponse,
     BookChallengeStats, PaginatedBookChallenges,
+    PaginatedBookChallengePublic,
     PublicReconsiderationRequest, PublicReconsiderationResponse,
     IntellectualFreedomResourceCreate, IntellectualFreedomResourceUpdate,
     IntellectualFreedomResourceResponse
@@ -46,42 +47,74 @@ def _ensure_staff(current_user: User) -> None:
 # Public Endpoints (for intellectual freedom page)
 # ============================================================================
 
-@router.get("/public", response_model=list[BookChallengePublicResponse])
+def _public_challenge_to_response(c) -> BookChallengePublicResponse:
+    """Build the sanitised public response object for a single challenge.
+
+    Anonymity policy: when ``public_title`` is set (the library has chosen
+    a sanitised heading), suppress ``author`` too. The previous build
+    surfaced the author next to the public_title -- a patron could combine
+    "author + outcome" via search and identify the title in seconds, which
+    defeats the point of the public_title alias. Pick a side: full
+    anonymity here, full transparency in the staff view.
+    """
+    suppress_author = bool(c.public_title)
+    return BookChallengePublicResponse(
+        id=c.id,
+        catalog_item_id=c.catalog_item_id,
+        public_title=c.public_title,
+        title=c.title,
+        author=None if suppress_author else c.author,
+        primary_reason=(
+            c.primary_reason.value
+            if hasattr(c.primary_reason, "value")
+            else (c.primary_reason or "other")
+        ),
+        outcome=(
+            c.outcome.value
+            if hasattr(c.outcome, "value")
+            else (c.outcome or "pending")
+        ),
+        public_summary=c.public_summary,
+        lessons_learned=c.lessons_learned,
+        date_received=c.date_received,
+        date_resolved=c.date_resolved,
+    )
+
+
+@router.get("/public", response_model=PaginatedBookChallengePublic)
 async def list_public_challenges(
-    limit: int = Query(50, ge=1, le=100),
+    year: int | None = Query(None, ge=1900, le=2100, description="Filter by year of date_received"),
+    outcome: str | None = Query(None, description="Filter by outcome (lowercase enum value)"),
+    reason: str | None = Query(None, description="Filter by primary reason (lowercase enum value)"),
+    page: int = Query(1, ge=1),
+    per_page: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
 ):
     """
     List publicly visible book challenges for the intellectual freedom page.
 
-    This endpoint is public and returns sanitized challenge information
-    that the library has chosen to share.
+    This endpoint is public and returns sanitised challenge information
+    that the library has chosen to share. The response is paginated and
+    supports filtering by year (of ``date_received``), outcome, and reason.
+
+    Anonymity policy: rows with a ``public_title`` set ALSO have ``author``
+    suppressed. See ``_public_challenge_to_response`` for the rationale.
     """
-    challenges = await BookChallengeService.list_public_challenges(db, limit=limit)
-    return [
-        BookChallengePublicResponse(
-            id=c.id,
-            catalog_item_id=c.catalog_item_id,
-            public_title=c.public_title,
-            title=c.title,
-            author=c.author,
-            primary_reason=(
-                c.primary_reason.value
-                if hasattr(c.primary_reason, "value")
-                else (c.primary_reason or "other")
-            ),
-            outcome=(
-                c.outcome.value
-                if hasattr(c.outcome, "value")
-                else (c.outcome or "pending")
-            ),
-            public_summary=c.public_summary,
-            lessons_learned=c.lessons_learned,
-            date_received=c.date_received,
-            date_resolved=c.date_resolved,
-        )
-        for c in challenges
-    ]
+    items, total = await BookChallengeService.list_public_challenges(
+        db,
+        year=year,
+        outcome=outcome,
+        reason=reason,
+        page=page,
+        per_page=per_page,
+    )
+    return PaginatedBookChallengePublic(
+        items=[_public_challenge_to_response(c) for c in items],
+        total=total,
+        page=page,
+        per_page=per_page,
+        pages=ceil(total / per_page) if total > 0 else 1,
+    )
 
 
 @router.get("/public/stats", response_model=BookChallengeStats)

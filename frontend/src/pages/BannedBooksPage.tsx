@@ -8,21 +8,18 @@ import toast from 'react-hot-toast'
 import { Link } from 'react-router-dom'
 import {
   BookOpen, Shield, Scale, ExternalLink, FileText,
-  AlertTriangle, CheckCircle, XCircle, Clock, TrendingUp,
+  AlertTriangle, TrendingUp,
   Send, Loader2, ChevronDown, ChevronUp, ShieldAlert, Megaphone, ChevronRight
 } from 'lucide-react'
 import {
-  getPublicChallenges,
   getPublicStats,
   getIntellectualFreedomResources,
   submitReconsiderationRequest,
-  CHALLENGE_OUTCOME_LABELS,
   CHALLENGE_REASON_LABELS,
-  type BookChallengePublic,
-  type ChallengeOutcome,
   type ChallengeReason,
   type ReconsiderationRequest,
 } from '../api/api'
+import TransparencyLog from '@/components/banned-books/TransparencyLog'
 import { useTranslation} from '@/i18n'
 import { formatEnumLabel } from '@/utils/format-utils'
 import { friendlyErrorMessage } from '@/utils/friendlyError'
@@ -51,11 +48,6 @@ export default function BannedBooksPage() {
   const complaintRef = useRef<HTMLTextAreaElement>(null)
   const nameRef = useRef<HTMLInputElement>(null)
   const readRef = useRef<HTMLInputElement>(null)
-
-  const { data: challenges, isLoading: challengesLoading } = useQuery({
-    queryKey: ['publicChallenges'],
-    queryFn: () => getPublicChallenges(20),
-  })
 
   const { data: stats, isLoading: statsLoading } = useQuery({
     queryKey: ['publicChallengeStats'],
@@ -115,38 +107,6 @@ export default function BannedBooksPage() {
       return
     }
     submitMutation.mutate(form)
-  }
-
-  const getOutcomeIcon = (outcome: ChallengeOutcome) => {
-    switch (outcome) {
-      case 'retained':
-      case 'retained_with_changes':
-        return <CheckCircle className="w-5 h-5 text-status-success-600" />
-      case 'removed':
-        return <XCircle className="w-5 h-5 text-status-danger-600" />
-      case 'restricted':
-        return <AlertTriangle className="w-5 h-5 text-status-warning-600" />
-      case 'withdrawn':
-        return <Clock className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
-      default:
-        return <Clock className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
-    }
-  }
-
-  const getOutcomeColor = (outcome: ChallengeOutcome) => {
-    switch (outcome) {
-      case 'retained':
-      case 'retained_with_changes':
-        return 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300'
-      case 'removed':
-        return 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300'
-      case 'restricted':
-        return 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300'
-      case 'withdrawn':
-        return 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'
-      default:
-        return 'bg-earth-100 text-earth-600 dark:bg-earth-900/30 dark:text-earth-300'
-    }
   }
 
   return (
@@ -396,96 +356,7 @@ export default function BannedBooksPage() {
           commitment to intellectual freedom.
         </p>
 
-        {challengesLoading ? (
-          <div className="motion-safe:animate-pulse space-y-4">
-            {[1, 2, 3].map(i => (
-              <div key={i} className="h-32 bg-lsc-cream dark:bg-earth-800 rounded-lg" />
-            ))}
-          </div>
-        ) : challenges && challenges.length > 0 ? (
-          <div className="space-y-4">
-            {challenges.map((challenge: BookChallengePublic) => (
-              <div
-                key={challenge.id}
-                className="bg-lsc-white dark:bg-earth-800 rounded-lg p-5 border border-lsc-border dark:border-earth-700"
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-2">
-                      {getOutcomeIcon(challenge.outcome)}
-                      <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
-                        {challenge.public_title || challenge.title}
-                      </h3>
-                    </div>
-                    {challenge.author && (
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
-                        by {challenge.author}
-                      </p>
-                    )}
-                    <div className="flex flex-wrap gap-2 mb-3">
-                      {(() => {
-                        const outcomeKey = formatEnumLabel(challenge.outcome) as ChallengeOutcome
-                        const reasonKey = formatEnumLabel(challenge.primary_reason) as ChallengeReason
-                        return (
-                          <>
-                            <span className={`px-2 py-1 rounded-full text-xs font-medium ${getOutcomeColor(outcomeKey)}`}>
-                              {CHALLENGE_OUTCOME_LABELS[outcomeKey] || outcomeKey}
-                            </span>
-                            <span className="px-2 py-1 rounded-full text-xs font-medium bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70">
-                              {CHALLENGE_REASON_LABELS[reasonKey] || reasonKey}
-                            </span>
-                          </>
-                        )
-                      })()}
-                    </div>
-                    {challenge.catalog_item_id != null && (
-                      <div className="mb-3">
-                        <Link
-                          to={`/catalog/${challenge.catalog_item_id}`}
-                          className="inline-flex items-center gap-1 text-sm text-lsc-rose hover:underline"
-                        >
-                          <BookOpen className="w-3.5 h-3.5" />
-                          View in Catalog
-                        </Link>
-                      </div>
-                    )}
-                    {challenge.public_summary && (
-                      <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90 mb-3">
-                        {challenge.public_summary}
-                      </p>
-                    )}
-                    {challenge.lessons_learned && (
-                      <div className="bg-lsc-cream/50 dark:bg-earth-700/50 rounded p-3 mt-3">
-                        <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90">
-                          <strong>What we learned:</strong> {challenge.lessons_learned}
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                  <div className="text-right text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                    <div>{new Date(challenge.date_received).toLocaleDateString()}</div>
-                    {challenge.date_resolved && (
-                      <div className="text-status-success-600 dark:text-status-success-400">
-                        Resolved {new Date(challenge.date_resolved).toLocaleDateString()}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="bg-lsc-cream dark:bg-earth-800 rounded-lg p-8 border border-lsc-border dark:border-earth-700 text-center">
-            <Shield className="w-12 h-12 text-lsc-rose/50 mx-auto mb-4" />
-            <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-              No Public Challenge Stories Yet
-            </h3>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
-              We haven't published any challenge stories yet. Check back later to learn
-              about how we handle requests to reconsider library materials.
-            </p>
-          </div>
-        )}
+        <TransparencyLog />
       </section>
 
       {/* Request for Reconsideration */}

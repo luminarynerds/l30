@@ -97,6 +97,8 @@ export interface BookChallengeStats {
   resolved_this_year: number
   outcomes: Record<string, number>
   reasons: Record<string, number>
+  /** Years that have at least one is_public challenge (drives the Transparency Log Year dropdown). */
+  available_years: number[]
 }
 
 export interface PaginatedBookChallenges {
@@ -105,6 +107,23 @@ export interface PaginatedBookChallenges {
   page: number
   per_page: number
   pages: number
+}
+
+/** Paginated response for the public Transparency Log endpoint. */
+export interface BookChallengePublicListResponse {
+  items: BookChallengePublic[]
+  total: number
+  page: number
+  per_page: number
+  pages: number
+}
+
+export interface PublicChallengesQuery {
+  year?: number
+  outcome?: ChallengeOutcome
+  reason?: ChallengeReason
+  page?: number
+  per_page?: number
 }
 
 // Intellectual Freedom Resources
@@ -222,9 +241,51 @@ export interface ReconsiderationResponse {
 
 // ==================== Public API Functions ====================
 
-export async function getPublicChallenges(limit = 50): Promise<BookChallengePublic[]> {
+/**
+ * Fetch the public-facing Transparency Log of book challenges.
+ *
+ * Overloads preserve backwards compatibility:
+ * - ``getPublicChallenges()`` / ``getPublicChallenges(limit)`` (legacy
+ *   callers in catalog hooks that want a flat list of catalog_item_ids):
+ *   returns ``BookChallengePublic[]`` and asks the server for a large
+ *   page so the resulting set is parity-or-better with the prior
+ *   ``limit=50`` array endpoint.
+ * - ``getPublicChallenges(query)`` (new Transparency Log component):
+ *   returns the full paginated envelope including ``total`` and ``pages``.
+ *
+ * The backend ``GET /book-challenges/public`` always returns a paginated
+ * object now; this client peels ``.items`` for legacy callers.
+ */
+export function getPublicChallenges(): Promise<BookChallengePublic[]>
+export function getPublicChallenges(limit: number): Promise<BookChallengePublic[]>
+export function getPublicChallenges(query: PublicChallengesQuery): Promise<BookChallengePublicListResponse>
+export async function getPublicChallenges(
+  arg?: number | PublicChallengesQuery,
+): Promise<BookChallengePublic[] | BookChallengePublicListResponse> {
+  // Build the querystring + decide the return shape.
+  const params = new URLSearchParams()
+  let wantsEnvelope = false
+
+  if (arg === undefined) {
+    // No-args legacy: ask for a large page so the catalog hooks see at
+    // least as many rows as before the pagination change.
+    params.set('per_page', '100')
+  } else if (typeof arg === 'number') {
+    // Legacy ``limit`` shim -- map to per_page on the new endpoint.
+    params.set('per_page', String(Math.max(1, Math.min(arg, 100))))
+  } else {
+    wantsEnvelope = true
+    if (arg.year !== undefined) params.set('year', String(arg.year))
+    if (arg.outcome) params.set('outcome', arg.outcome)
+    if (arg.reason) params.set('reason', arg.reason)
+    if (arg.page !== undefined) params.set('page', String(arg.page))
+    if (arg.per_page !== undefined) params.set('per_page', String(arg.per_page))
+  }
+
   try {
-    return await fetchApi<BookChallengePublic[]>(`/book-challenges/public?limit=${limit}`)
+    const url = `/book-challenges/public${params.toString() ? `?${params.toString()}` : ''}`
+    const data = await fetchApi<BookChallengePublicListResponse>(url)
+    return wantsEnvelope ? data : data.items
   } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch public challenges')
