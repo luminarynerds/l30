@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { MapPin, Users, Clock, UserPlus, Timer, History, Image, Sparkles, Tag, AlertTriangle, Bookmark } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { MapPin, Users, Clock, UserPlus, Timer, History, Image, Sparkles, Tag, AlertTriangle, Bookmark, Accessibility, Hand, Captions, Smile, Type } from 'lucide-react'
 import { useTranslation } from '@/i18n/I18nContext'
 import { useCountdown } from '@/pages/events/hooks/useCountdown'
 import { getCategoryColorClasses, getCategoryBorderClasses, getCategoryDisplayName } from '@/pages/events/utils/eventCategoryColors'
@@ -69,21 +70,77 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
     }
   }, [])
 
+  // Compute registration pill state: registered > drop-in > full > open.
+  // The title <Link> handles keyboard/screen-reader navigation; the card's
+  // hover/focus listeners only drive QuickViewPopover for sighted users.
+  // `onClick` prop is retained for back-compat with callers but is no longer
+  // wired to the outer container (keyboard activation goes through the Link).
+  void onClick
+  const registrationPill = (() => {
+    if (isRegistered) {
+      return {
+        label: t('events.registered'),
+        ariaLabel: t('events.registered'),
+        classes: 'bg-status-success-100 dark:bg-status-success-900/40 text-status-success-800 dark:text-status-success-200',
+      }
+    }
+    if (!event.registration_required) {
+      return {
+        label: t('events.dropIn'),
+        ariaLabel: t('events.dropInAria', 'Drop-in event, no registration required'),
+        classes: 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream',
+      }
+    }
+    if (event.spots_remaining === 0) {
+      return {
+        label: t('events.fullJoinWaitlist', 'Full — join waitlist'),
+        ariaLabel: t('events.fullJoinWaitlistAria', 'This event is full. Join the waitlist.'),
+        classes: 'bg-status-warning-100 dark:bg-status-warning-900/40 text-status-warning-800 dark:text-status-warning-200',
+      }
+    }
+    return {
+      label: t('events.registrationOpen', 'Open'),
+      ariaLabel: t('events.registrationOpenAria', 'Registration open'),
+      classes: 'bg-forest-100 dark:bg-forest-900/40 text-forest-800 dark:text-forest-200',
+    }
+  })()
+
+  // Age range: prefer min/max over audience string.
+  const ageRangeText = (() => {
+    const hasMin = typeof event.min_age === 'number' && event.min_age !== null
+    const hasMax = typeof event.max_age === 'number' && event.max_age !== null
+    if (hasMin && hasMax) return t('events.agesRange', { min: event.min_age, max: event.max_age })
+    if (hasMin) return t('events.agesMin', { min: event.min_age })
+    if (hasMax) return t('events.agesMax', { max: event.max_age })
+    return null
+  })()
+
+  // Accessibility affordances. Render only the ones that are true.
+  const affordances: { key: string; Icon: typeof Accessibility; label: string }[] = []
+  if (event.wheelchair_accessible) affordances.push({ key: 'wheelchair', Icon: Accessibility, label: t('events.affordances.wheelchair', 'Wheelchair accessible') })
+  if (event.asl_provided) affordances.push({ key: 'asl', Icon: Hand, label: t('events.affordances.asl', 'ASL provided') })
+  if (event.captioning_provided) affordances.push({ key: 'captions', Icon: Captions, label: t('events.affordances.captioning', 'Captioning provided') })
+  if (event.sensory_friendly) affordances.push({ key: 'sensory', Icon: Smile, label: t('events.affordances.sensory', 'Sensory-friendly') })
+  if (event.large_print_available) affordances.push({ key: 'largeprint', Icon: Type, label: t('events.affordances.largePrint', 'Large print available') })
+
   return (
     <div
       ref={cardRef}
-      className={`group relative bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm hover:shadow-md transition-shadow cursor-pointer overflow-hidden border-l-4 ${getCategoryBorderClasses(event.category)}`}
-      onClick={onClick}
-      onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(); } }}
+      className={`group relative bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm hover:shadow-md transition-shadow overflow-hidden border-l-4 ${getCategoryBorderClasses(event.category)}`}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       onFocus={handleMouseEnter}
       onBlur={(e) => { if (!cardRef.current?.contains(e.relatedTarget as Node)) handleMouseLeave() }}
-      tabIndex={0}
-      role="article"
-      aria-label={t('events.eventLabel', { title: event.title })}
     >
-
+      {/* Registration status pill (top-right). One pill, four states. */}
+      <span
+        className={`absolute top-2 right-2 z-10 inline-flex items-center text-xs font-semibold px-2 py-0.5 rounded-full shadow-sm ${registrationPill.classes}`}
+        role="status"
+        aria-label={registrationPill.ariaLabel}
+        data-testid="event-registration-pill"
+      >
+        {registrationPill.label}
+      </span>
 
       <div className="flex flex-col sm:flex-row">
         {/* Event Image Thumbnail */}
@@ -107,19 +164,27 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
             {/* Date badge + Content */}
             <div className="flex gap-4 flex-1 min-w-0">
               <div className="text-center flex-shrink-0">
-                <div className="w-14 h-14 sm:w-16 sm:h-16 bg-lsc-cream dark:bg-earth-700 rounded-xl flex flex-col items-center justify-center">
+                <time
+                  dateTime={event.start_time}
+                  className="w-14 h-14 sm:w-16 sm:h-16 bg-lsc-cream dark:bg-earth-700 rounded-xl flex flex-col items-center justify-center"
+                >
                   <span className="text-xs text-lsc-rose dark:text-lsc-rose-light font-medium">
                     {new Date(event.start_time).toLocaleDateString('en-US', { month: 'short' })}
                   </span>
                   <span className="text-lg sm:text-xl font-bold text-lsc-rose dark:text-lsc-cream">
                     {new Date(event.start_time).getDate()}
                   </span>
-                </div>
+                </time>
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-start gap-2">
                   <h3 className="font-serif font-semibold text-base sm:text-lg text-lsc-dark dark:text-lsc-cream line-clamp-2 min-w-0" title={event.title}>
-                    {event.title}
+                    <Link
+                      to={`/events/detail/${event.id}`}
+                      className="hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose rounded-sm"
+                    >
+                      {event.title}
+                    </Link>
                   </h3>
                   {/* New This Week Badge */}
                   {isNew && !isPast && (
@@ -154,7 +219,7 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
                 <div className="flex flex-wrap gap-2 sm:gap-3 mt-2 text-xs sm:text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   <span className="flex items-center gap-1">
                     <Clock aria-hidden="true" className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                    {formatEventDateTimeRange(event.start_time, event.end_time)}
+                    <time dateTime={event.start_time}>{formatEventDateTimeRange(event.start_time, event.end_time)}</time>
                   </span>
                   {event.location && (
                     <span className="flex items-center gap-1">
@@ -162,11 +227,24 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
                       <span className="truncate max-w-[180px] sm:max-w-none" title={event.location}>{event.location}</span>
                     </span>
                   )}
-                  {event.audience && (
+                  {(ageRangeText || event.audience) && (
                     <span className="flex items-center gap-1">
                       <Users aria-hidden="true" className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                      {event.audience}
+                      {ageRangeText || event.audience}
                     </span>
+                  )}
+                  {affordances.length > 0 && (
+                    <ul className="flex items-center gap-1.5" aria-label={t('events.affordances.label', 'Accessibility features')}>
+                      {affordances.map(({ key, Icon, label }) => (
+                        <li key={key} className="inline-flex" title={label}>
+                          <Icon
+                            aria-label={label}
+                            role="img"
+                            className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-forest-700 dark:text-forest-300"
+                          />
+                        </li>
+                      ))}
+                    </ul>
                   )}
                 </div>
                 {event.description && (
@@ -273,11 +351,6 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
                   {!settings.noFOMO && event.registration_count > 0 && (
                     <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                       {t('events.registeredCount', { count: event.registration_count })}
-                    </span>
-                  )}
-                  {isRegistered && (
-                    <span className="text-xs px-2 py-1 rounded font-semibold bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300">
-                      {t('events.registered')}
                     </span>
                   )}
                 </div>
