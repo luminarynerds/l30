@@ -10,12 +10,54 @@ interface Props {
   onChange: (next: { min: number | null; max: number | null }) => void
 }
 
+/**
+ * Reading-level preset bands.
+ *
+ * Contiguous (shared endpoints) Lexile bands matching commonly published
+ * Common Sense Media / Scholastic guided-reading ranges. Cutoffs are a v1
+ * starting point; revisit if real-world circulation data shows drift.
+ */
+export const READING_LEVEL_BANDS: ReadonlyArray<{
+  key: string
+  min: number
+  max: number
+}> = [
+  { key: 'catalog.readingLevel.earlyReader', min: 0, max: 500 },
+  { key: 'catalog.readingLevel.middleGrade', min: 500, max: 850 },
+  { key: 'catalog.readingLevel.teen', min: 850, max: 1100 },
+  { key: 'catalog.readingLevel.adult', min: 1100, max: 1500 },
+]
+
+function bandKeyForRange(min: number | null, max: number | null): string | null {
+  if (min == null || max == null) return null
+  const hit = READING_LEVEL_BANDS.find((b) => b.min === min && b.max === max)
+  return hit ? hit.key : null
+}
+
+const BAND_FALLBACKS: Record<string, string> = {
+  'catalog.readingLevel.earlyReader': 'Early reader',
+  'catalog.readingLevel.middleGrade': 'Middle grade',
+  'catalog.readingLevel.teen': 'Teen',
+  'catalog.readingLevel.adult': 'Adult',
+}
+
 export function LexileRangeFilter({ min, max, onChange }: Props): JSX.Element {
   const { t } = useTranslation()
+  const selectedKey = bandKeyForRange(min, max)
+
   const handle = (key: 'min' | 'max') => (e: React.ChangeEvent<HTMLInputElement>) => {
     const v = e.target.value === '' ? null : Math.max(-400, Math.min(2000, parseInt(e.target.value, 10)))
     onChange({ min: key === 'min' ? v : min, max: key === 'max' ? v : max })
   }
+
+  const onChipClick = (band: typeof READING_LEVEL_BANDS[number]) => () => {
+    if (selectedKey === band.key) {
+      onChange({ min: null, max: null })
+    } else {
+      onChange({ min: band.min, max: band.max })
+    }
+  }
+
   return (
     <details className="group">
       <summary
@@ -23,7 +65,38 @@ export function LexileRangeFilter({ min, max, onChange }: Props): JSX.Element {
       >
         <span>{t('lexile_filter_title')}</span>
       </summary>
-      <div className="flex gap-2 mt-2">
+      <div
+        role="group"
+        aria-label={t('catalog.readingLevel.groupLabel', 'Reading level presets')}
+        className="flex flex-wrap gap-2 mt-2"
+      >
+        {READING_LEVEL_BANDS.map((band) => {
+          const pressed = selectedKey === band.key
+          const label = t(band.key, BAND_FALLBACKS[band.key])
+          const ariaSuffix = t('catalog.readingLevel.ariaSuffix', 'Lexile {{min}} to {{max}}')
+            .replace('{{min}}', String(band.min))
+            .replace('{{max}}', String(band.max))
+          return (
+            <button
+              key={band.key}
+              type="button"
+              aria-pressed={pressed}
+              aria-label={`${label}, ${ariaSuffix}`}
+              onClick={onChipClick(band)}
+              className={[
+                'min-h-[44px] px-3 py-2 text-sm rounded-full border-2 transition-colors',
+                'focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose',
+                pressed
+                  ? 'bg-lsc-rose/15 border-lsc-rose text-lsc-dark dark:text-lsc-cream font-semibold'
+                  : 'bg-lsc-white dark:bg-earth-800 border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:border-lsc-rose/60',
+              ].join(' ')}
+            >
+              {label}
+            </button>
+          )
+        })}
+      </div>
+      <div className="flex gap-2 mt-3">
         <label className="flex-1 text-sm text-lsc-dark dark:text-lsc-cream">
           <span>{t('lexile_filter_min')}</span>
           <input

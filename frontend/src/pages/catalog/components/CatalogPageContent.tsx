@@ -9,6 +9,7 @@ import CatalogFilterSidebar, { MobileFilterButton } from '@/pages/catalog/compon
 import { SEARCH_PREFS_KEY } from '@/pages/catalog/utils/catalogPageConstants'
 import CatalogViewToggle from '@/pages/catalog/components/CatalogViewToggle'
 import CatalogSearchBar from '@/pages/catalog/components/CatalogSearchBar'
+import { CatalogDyslexiaToggle } from '@/pages/catalog/components/CatalogDyslexiaToggle'
 import CatalogResultsList from '@/pages/catalog/components/CatalogResultsList'
 import CatalogLandingPanel from '@/pages/catalog/components/CatalogLandingPanel'
 import QuietModeBanner from '@/pages/catalog/components/QuietModeBanner'
@@ -268,6 +269,11 @@ export default function CatalogPage(): React.ReactElement {
         isLoading={isLoading}
         reduceMotion={reduceMotion}
       />
+
+      {/* Catalog-page accessibility shortcuts */}
+      <div className="max-w-[1200px] mx-auto px-6 pt-3 flex justify-end">
+        <CatalogDyslexiaToggle />
+      </div>
 
       {/* Screen reader live region for result counts */}
       <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
