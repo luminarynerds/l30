@@ -84,6 +84,7 @@ async def _execute_catalog_search(
     subject: str | None = None,
     publication_year: int | None = None,
     item_type: ItemType | None = None,
+    item_types: list[ItemType] | None = None,
     status: ItemStatus | None = None,
     year_min: int | None = None,
     year_max: int | None = None,
@@ -145,6 +146,7 @@ async def _execute_catalog_search(
         subject=subject,
         publication_year=publication_year,
         item_type=item_type.value if item_type else None,
+        item_types=tuple(t.value for t in item_types) if item_types else None,
         status=status.value if status else None,
         year_min=year_min,
         year_max=year_max,
@@ -305,6 +307,15 @@ async def _execute_catalog_search(
     if item_type:
         query = query.where(CatalogItem.item_type == item_type)
         count_query = count_query.where(CatalogItem.item_type == item_type)
+
+    if item_types:
+        # OR-join multiple item_types. Used by /search/unified to push the
+        # formats filter into SQL instead of post-filtering in Python, so
+        # paginated requests do not silently drop matches that fall past
+        # the per_page window (see PR #936 -- equipment items vanished
+        # behind books in default-sorted top-20).
+        query = query.where(CatalogItem.item_type.in_(item_types))
+        count_query = count_query.where(CatalogItem.item_type.in_(item_types))
 
     if status:
         query = query.where(CatalogItem.status == status)

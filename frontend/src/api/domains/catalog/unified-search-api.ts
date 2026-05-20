@@ -173,6 +173,8 @@ export interface UnifiedSearchParams {
   // forwarded to /search/unified, which now honors them (local via BIBFRAME;
   // indie dropped when lexile/language is set).
   language?: string[]
+  /** Drops indie source (large-print is a physical-book property). */
+  is_large_print?: boolean
 }
 
 /**
@@ -248,6 +250,15 @@ export async function unifiedSearch(
     // FastAPI list[str] query param: repeat the key
     for (const code of params.language) urlParams.append('language', code)
   }
+
+  if (params.is_large_print !== undefined) {
+    urlParams.set('is_large_print', String(params.is_large_print))
+  }
+
+  // Sort params are local-source only (indie returns relevance-ordered).
+  // /search/unified ignores them when sources includes indie + multi-merge.
+  if (params.sort_by) urlParams.set('sort_by', params.sort_by)
+  if (params.sort_direction) urlParams.set('sort_direction', params.sort_direction)
 
   try {
     // /search/unified now honors year/lexile/language. A successful call is

@@ -49,7 +49,7 @@ export type { CatalogDisplayItem } from '@/pages/catalog/utils/catalogDisplayIte
 export type { CatalogFilters } from '@/pages/catalog/utils/catalogFilters'
 
 const ITEM_HEIGHT = 160
-const NON_BOOK_FORMATS: ContentFormat[] = ['ebook', 'audiobook', 'dvd', 'bluray', 'cd', 'magazine', 'video_streaming', 'music']
+const NON_BOOK_FORMATS: ContentFormat[] = ['ebook', 'audiobook', 'dvd', 'bluray', 'cd', 'vinyl', 'magazine', 'game', 'equipment', 'kit', 'tool', 'video_streaming', 'music']
 
 export function useCatalogSearch() {
   const {
@@ -326,6 +326,7 @@ export function useCatalogSearch() {
         min_lexile: debouncedFilters.min_lexile ?? undefined,
         max_lexile: debouncedFilters.max_lexile ?? undefined,
         language: debouncedFilters.language ? [debouncedFilters.language] : undefined,
+        is_large_print: showLargePrintOnly ? true : undefined,
       }))
 
       const items: CatalogDisplayItem[] = response.results.map(toDisplayItem)

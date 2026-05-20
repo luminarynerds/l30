@@ -12,6 +12,8 @@ Returns deduplicated, merged results with availability from all sources.
 """
 from typing import Any
 
+import logging
+
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -24,6 +26,7 @@ from ...services.unified_search_service import (
     get_unified_search_service,
 )
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/search", tags=["search"])
 
 
@@ -118,6 +121,18 @@ async def unified_search(
         default=[],
         description="Filter by BIBFRAME work language (ISO 639-2/B code, e.g. eng, spa). Multi-select, OR within group. Max 20.",
     ),
+    sort_by: str | None = Query(
+        None,
+        description="Local-source sort field (title, author, publication_year, created_at). Cross-source merge still relevance-scored.",
+    ),
+    sort_direction: str | None = Query(
+        None,
+        description="Sort direction (asc, desc). Default asc.",
+    ),
+    is_large_print: bool | None = Query(
+        None,
+        description="Restrict to large-print items. Drops indie source (indie has no large-print attribute).",
+    ),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -152,7 +167,10 @@ async def unified_search(
             try:
                 source_list.append(ContentSource(s))
             except ValueError:
-                pass  # Ignore invalid sources
+                # Drift surface: enum widened in code but the FE/clients sent
+                # a value we do not recognize. Logging keeps this from
+                # masquerading as "the filter just did not match anything".
+                logger.warning("unified_search.unknown_source", extra={"source": s})
 
     # Parse format filter
     format_list = None
@@ -163,7 +181,11 @@ async def unified_search(
             try:
                 format_list.append(ContentFormat(f))
             except ValueError:
-                pass  # Ignore invalid formats
+                # Drift surface (see unknown_source comment above). The
+                # equipment-vanishes-into-books bug (PR #935) lived here
+                # silently for months; a log line surfaces it at first
+                # request.
+                logger.warning("unified_search.unknown_format", extra={"format": f})
 
     result = await service.search(
         query=q,
@@ -178,6 +200,9 @@ async def unified_search(
         min_lexile=min_lexile,
         max_lexile=max_lexile,
         language=language or None,
+        sort_by=sort_by,
+        sort_direction=sort_direction,
+        is_large_print=is_large_print,
     )
 
     return result.to_dict()
