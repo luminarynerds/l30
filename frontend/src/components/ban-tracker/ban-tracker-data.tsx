@@ -41,7 +41,7 @@ export const REASON_LABELS: Record<string, string> = {
 
 export const SOURCE_LABELS: Record<string, string> = {
   PEN_AMERICA: 'PEN America',
-  ALA: 'ala',
+  ALA: 'American Library Association',
   STAFF_ENTRY: 'Staff Entry',
   NEWS: 'News Report',
 }
