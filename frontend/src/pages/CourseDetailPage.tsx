@@ -15,6 +15,7 @@ import { ModuleSessions } from '../components/learning/ModuleSessions';
 import { API_BASE } from '@/api/types'
 import { getAccessToken } from '@/utils/tokenStore'
 import { useTranslation} from '@/i18n'
+import { addToRecentlyViewed } from '../services/learning-storage'
 
 interface Lesson { id: number; title: string; lesson_type: string; estimated_minutes: number | null; sensory_notes: string | null; }
 interface Module { id: number; title: string; description: string | null; lessons: Lesson[]; }
@@ -73,6 +74,14 @@ export default function CourseDetailPage() {
       api.get(`${API_BASE}/learning/courses/${id}`).then(data => {
         setCourse(data);
         if (data.modules.length > 0) setExpandedModules(new Set([data.modules[0].id]));
+
+        // Fire-and-forget view tracking for authenticated users. Uses the
+        // shared learning-storage helper which posts to /learning/courses/{id}/view
+        // AND updates the localStorage recently-viewed list (kept in sync
+        // with the lesson-viewer flow).
+        if (isAuthenticated && data?.id != null && data?.title) {
+          void addToRecentlyViewed({ id: data.id, title: data.title });
+        }
 
         // Fetch prerequisites if course has any
         if (data.prerequisite_course_ids && data.prerequisite_course_ids.length > 0) {
