@@ -694,7 +694,7 @@ export default function IndieCatalogPage(): React.ReactElement {
                 <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 line-clamp-2" title={preorder.description}>
                   {preorder.description}
                 </p>
-                {user && (
+                {user ? (
                   <button
                     onClick={() => preorderHoldMutation.mutate(preorder.ebook_id)}
                     disabled={preorderHoldMutation.isPending}
@@ -707,6 +707,15 @@ export default function IndieCatalogPage(): React.ReactElement {
                     )}
                     {t('indie.placeHold')}
                   </button>
+                ) : (
+                  <Link
+                    to={`/login?next=${encodeURIComponent('/indie')}`}
+                    className="mt-3 w-full px-3 py-1.5 text-sm border border-category-600 text-category-700 dark:text-category-200 rounded-lg hover:bg-category-50 dark:hover:bg-category-900/30 flex items-center justify-center gap-1"
+                    aria-label={`Sign in to place a hold on ${preorder.title}`}
+                  >
+                    <Bell className="w-3 h-3" />
+                    Sign in to place a hold
+                  </Link>
                 )}
               </div>
             ))}
