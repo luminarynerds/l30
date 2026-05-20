@@ -34,6 +34,7 @@ DEFAULT_NOTIFICATION_TYPES = [
     ("event_reminder", "Event Reminder", "Reminders for registered events"),
     ("reading_program", "Reading Program", "Updates on reading program progress"),
     ("new_arrivals", "New Arrivals", "When new items match your interests"),
+    ("indie_author_release_digest", "Indie Author Release Digest", "Weekly summary when indie authors you follow publish new books"),
     ("book_club", "Book Club", "Book club discussions and meetings"),
     ("system_announcement", "System Announcements", "Library-wide announcements"),
 ]
