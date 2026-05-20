@@ -41,6 +41,7 @@ export interface OrganizationFeatures {
   shelf_data_export_enabled: boolean
   saved_searches_enabled: boolean
   circulation_print_slip_enabled: boolean
+  impact_measurement_enabled: boolean
   // Array configurations
   enabled_focus_modes: string[]
   enabled_themes: string[]

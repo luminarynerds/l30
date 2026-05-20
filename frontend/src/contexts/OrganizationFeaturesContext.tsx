@@ -73,6 +73,7 @@ export interface OrganizationFeatures {
   processing_queue_enabled: boolean;
   parent_onboarding_enabled: boolean;
   serials_enabled: boolean;
+  impact_measurement_enabled: boolean;
   enabled_focus_modes: string[];
   enabled_themes: string[];
   enabled_fonts: string[];
@@ -157,6 +158,7 @@ const DEFAULT_FEATURES: OrganizationFeatures = {
   processing_queue_enabled: true,
   parent_onboarding_enabled: true,
   serials_enabled: true,
+  impact_measurement_enabled: false,
   enabled_focus_modes: [],
   enabled_themes: [],
   enabled_fonts: [],

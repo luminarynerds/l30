@@ -157,6 +157,7 @@ const AdminCourseTemplatesPage = lazy(() => import('../pages/AdminCourseTemplate
 const AdminCourseBulkImportPage = lazy(() => import('../pages/AdminCourseBulkImportPage'))
 const AdminCourseFeedbackPage = lazy(() => import('../pages/AdminCourseFeedbackPage'))
 const StrategicAdminPage = lazy(() => import('../pages/StrategicAdminPage'))
+const AdminImpactPage = lazy(() => import('../pages/AdminImpactPage'))
 const BoardManagementPage = lazy(() => import('../pages/BoardManagementPage'))
 const BoardPublicCommentsAdminPage = lazy(() => import('../pages/board/BoardPublicCommentsAdminPage'))
 const BoardAuditLogPage = lazy(() => import('../pages/board/BoardAuditLogPage'))
@@ -399,6 +400,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="admin/courses/import" element={<RequireFeature feature="learning_platform_enabled"><Auth><AdminCourseBulkImportPage /></Auth></RequireFeature>} />
       <Route path="admin/courses/feedback" element={<RequireFeature feature="learning_platform_enabled"><Auth><AdminCourseFeedbackPage /></Auth></RequireFeature>} />
       <Route path="admin/strategic" element={<RequireFeature feature="board_features_enabled"><AdminAuth><StrategicAdminPage /></AdminAuth></RequireFeature>} />
+      <Route path="admin/impact" element={<RequireFeature feature="impact_measurement_enabled"><AdminAuth><AdminImpactPage /></AdminAuth></RequireFeature>} />
       <Route path="admin/users" element={<AdminAuth><AdminUsersPage /></AdminAuth>} />
       <Route path="admin/beta-invites" element={<AdminAuth><AdminBetaInvitesPage /></AdminAuth>} />
       <Route path="admin/events" element={<RequireFeature feature="events_enabled"><Auth><EventManagementPage /></Auth></RequireFeature>} />

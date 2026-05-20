@@ -203,6 +203,7 @@ const RAW_HUBS: RawHub[] = [
           { label: 'Board Management', to: '/staff/admin/board', description: 'Manage members, terms, and roles' },
           { label: 'Treasurer', to: '/staff/admin/board-treasurer', description: 'Treasury, fund oversight, and financial controls' },
           { label: 'Strategic Planning', to: '/staff/admin/strategic', description: 'Goals, initiatives, and progress tracking' },
+          { label: 'Impact Measurement', to: '/staff/admin/impact', description: 'Outcome indicators and theory-of-change claims', featureFlag: 'impact_measurement_enabled' },
           { label: 'Financial Reports', to: '/staff/admin/financial', description: 'Budget and financial data' },
           { label: 'Annual Reports', to: '/staff/admin/annual-reports', description: 'Yearly performance summaries' },
         ],
