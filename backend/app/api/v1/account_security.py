@@ -402,6 +402,12 @@ async def verify_2fa_recovery(
         verify_2fa_pending_token,
     )
 
+    if not await verify_turnstile(recovery_request.turnstile_token, request.client.host if request.client else None):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Captcha verification failed. Please retry."
+        )
+
     user_id = verify_2fa_pending_token(recovery_request.pending_token)
     if user_id is None:
         raise HTTPException(

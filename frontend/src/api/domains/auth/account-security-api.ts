@@ -113,13 +113,15 @@ export async function verify2FALogin(
 
 export async function verify2FARecovery(
   pendingToken: string,
-  recoveryCode: string
+  recoveryCode: string,
+  turnstileToken?: string,
 ): Promise<{ access_token: string; recovery_codes_remaining: number }> {
   return fetchApi('/account/security/2fa/recovery', {
     method: 'POST',
     body: JSON.stringify({
       pending_token: pendingToken,
       recovery_code: recoveryCode,
+      turnstile_token: turnstileToken,
     }),
   })
 }
