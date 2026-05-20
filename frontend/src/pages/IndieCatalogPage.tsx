@@ -103,6 +103,8 @@ const GENRE_CHIPS: { label: string; value: string }[] = [
   { label: 'Literary Fiction', value: 'Literary Fiction' },
 ]
 
+const COLLECTOR_CARD_THRESHOLD = 15
+
 function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing, flaggedWarnings = [], hiddenWarnings = [] }: {
   ebook: IndieEbookPublic
   onBorrow: (id: number) => void
@@ -683,11 +685,38 @@ export default function IndieCatalogPage(): React.ReactElement {
                         {parseDate(preorder.release_date)?.toLocaleDateString() ?? '-'}
                       </p>
                     )}
-                    {preorder.hold_count > 0 && (
-                      <p className="text-xs text-status-info-600 dark:text-status-info-400 mt-1 flex items-center gap-1">
-                        <Users className="w-3 h-3" />
-                        {preorder.hold_count} {preorder.hold_count === 1 ? 'person' : 'people'} interested
+                    {preorder.hold_count >= COLLECTOR_CARD_THRESHOLD ? (
+                      <p className="text-xs text-status-success-700 dark:text-status-success-300 mt-1 flex items-center gap-1">
+                        <Sparkles className="w-3 h-3" aria-hidden="true" />
+                        Collector card unlocked ({preorder.hold_count} holds)
                       </p>
+                    ) : (
+                      <div className="mt-1.5">
+                        <div className="flex items-center justify-between text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-0.5">
+                          <span className="flex items-center gap-1">
+                            <Users className="w-3 h-3" aria-hidden="true" />
+                            {preorder.hold_count} of {COLLECTOR_CARD_THRESHOLD} holds
+                          </span>
+                          <span className="text-[10px] uppercase tracking-wide text-lsc-rose">
+                            Card unlocks at {COLLECTOR_CARD_THRESHOLD}
+                          </span>
+                        </div>
+                        <div
+                          className="h-1.5 w-full rounded-full bg-lsc-cream dark:bg-earth-700 overflow-hidden"
+                          role="progressbar"
+                          aria-valuenow={preorder.hold_count}
+                          aria-valuemin={0}
+                          aria-valuemax={COLLECTOR_CARD_THRESHOLD}
+                          aria-label={`${preorder.hold_count} of ${COLLECTOR_CARD_THRESHOLD} holds toward Collector Series card for ${preorder.title}`}
+                        >
+                          <div
+                            className="h-full bg-lsc-rose transition-all"
+                            style={{
+                              width: `${Math.min(100, (preorder.hold_count / COLLECTOR_CARD_THRESHOLD) * 100)}%`,
+                            }}
+                          />
+                        </div>
+                      </div>
                     )}
                   </div>
                 </div>
@@ -743,7 +772,7 @@ export default function IndieCatalogPage(): React.ReactElement {
               Your Story Deserves a Card
             </h2>
             <p className="text-lsc-cream/80 mb-4 max-w-md">
-              When 15 patrons preorder a title, we print a limited-edition collector card.
+              When {COLLECTOR_CARD_THRESHOLD} patrons preorder a title, we print a limited-edition collector card.
               Serialized, beautifully designed, and numbered to your library.
             </p>
             {/* How it works steps */}
@@ -758,7 +787,7 @@ export default function IndieCatalogPage(): React.ReactElement {
                 <div className="p-2 bg-lsc-cream/10 rounded-full">
                   <Users className="w-4 h-4 text-lsc-rose" />
                 </div>
-                <span className="text-xs text-lsc-cream/70">15 patrons preorder</span>
+                <span className="text-xs text-lsc-cream/70">{COLLECTOR_CARD_THRESHOLD} patrons preorder</span>
               </div>
               <div className="flex sm:flex-col items-center sm:items-center gap-2 sm:gap-1 flex-1">
                 <div className="p-2 bg-lsc-cream/10 rounded-full">
