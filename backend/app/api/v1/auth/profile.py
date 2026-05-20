@@ -17,6 +17,25 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 
 
+# Fields a patron is allowed to change about themselves via PUT /auth/me.
+# Anything outside this set (notably patron_type and date_of_birth, which gate
+# COPPA / minor-only AI guardrails) is silently ignored — it must be changed
+# by an admin endpoint or by patron_lifecycle_jobs, never by the patron.
+_SELF_EDITABLE_FIELDS = frozenset({
+    "first_name",
+    "last_name",
+    "phone",
+    "address",
+    "track_reading_history",
+    "emergency_contact_name",
+    "emergency_contact_phone",
+    "preferred_contact_method",
+    "language_preference",
+    "accessibility_needs",
+    "custom_fields",
+})
+
+
 @router.get("/me", response_model=UserResponse)
 async def get_me(
     current_user: User = Depends(get_current_user),
@@ -45,10 +64,26 @@ async def update_me(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """Update current user profile."""
+    """Update current user profile.
+
+    Mass-assignment guard: only fields in _SELF_EDITABLE_FIELDS are written.
+    UserUpdate intentionally still exposes patron_type and date_of_birth so
+    admin endpoints and patron_lifecycle_jobs can use the same schema; here
+    we filter them out so a patron cannot self-promote (e.g. minor -> adult)
+    and bypass minor-only AI guardrails until the lifecycle scheduler runs.
+    """
     update_data = user_update.model_dump(exclude_unset=True)
+    rejected = [k for k in update_data if k not in _SELF_EDITABLE_FIELDS]
+    if rejected:
+        logger.warning(
+            "update_me: ignoring non-self-editable fields for user_id=%s fields=%s",
+            current_user.id,
+            rejected,
+        )
 
     for field, value in update_data.items():
+        if field not in _SELF_EDITABLE_FIELDS:
+            continue
         setattr(current_user, field, value)
 
     await db.commit()
