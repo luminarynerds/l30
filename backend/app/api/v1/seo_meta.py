@@ -821,6 +821,100 @@ async def _published_upcoming_events(db: AsyncSession, limit: int = 25) -> list[
     return list(result.scalars().all())
 
 
+# ---------------------------------------------------------------------------
+# Discover landing SSR (Improvement #5 + Enhancement #5 of the /discover audit)
+#
+# Combines per-route meta/canonical with a body-hero injection + LCP-preload
+# for the first two carousel cover images. Bot-only — non-bot users get the
+# static SPA shell and React-driven render. Cover query mirrors the page's
+# carousel: is_new (last 30d) + ICU title sort, limit 2.
+# ---------------------------------------------------------------------------
+
+
+async def _discover_carousel_covers(db: AsyncSession, limit: int = 2) -> list[str]:
+    """Return up to ``limit`` cover URLs from the same query the React
+    carousel uses (``/catalog?is_new=true&per_page=5``), ordered identically
+    so the preload hints match the actual first-rendered slides.
+
+    Mirrors the anonymous-user defaults applied by
+    ``catalog/helpers.py:_execute_catalog_search`` (cataloged-only, public
+    sensitivity, not withdrawn) so the preloaded covers actually belong to
+    items the carousel will render. Crawlers are unauthenticated.
+
+    Filters out items missing cover_url so we never emit a preload to an
+    empty href. Returns [] on DB failure — caller treats absence as "skip
+    preload" without 500'ing the crawler.
+
+    Note: prod uses ICU title sort (``und-x-icu``) to match browse.py:251.
+    SQLite dev/test DBs don't ship that collation, so we fall back to the
+    default lexicographic sort there — first-2 ordering still stable.
+    """
+    from datetime import datetime, timedelta, timezone
+    from ...models.catalog import CatalogingStatus, ItemStatus, SensitivityLevel
+
+    thirty_days_ago = datetime.now(timezone.utc) - timedelta(days=30)
+    is_postgres = bool(getattr(db, "bind", None)) and db.bind.dialect.name == "postgresql"
+    title_order = (
+        CatalogItem.title.collate("und-x-icu") if is_postgres else CatalogItem.title
+    )
+    stmt = (
+        select(CatalogItem.cover_url)
+        .where(CatalogItem.created_at >= thirty_days_ago)
+        .where(CatalogItem.cover_url.isnot(None))
+        .where(CatalogItem.cataloging_status == CatalogingStatus.CATALOGED)
+        .where(CatalogItem.sensitivity_level == SensitivityLevel.PUBLIC)
+        .where(CatalogItem.status != ItemStatus.withdrawn)
+        .order_by(title_order)
+        .limit(limit)
+    )
+    result = await db.execute(stmt)
+    return [url for url in result.scalars().all() if url]
+
+
+def _discover_body_hero() -> str:
+    """SSR-only H1 + subhead injected inside the root div.
+
+    Kept in lockstep with DiscoverPage.tsx's hero (title + subhead copy).
+    Real users hydrate over this — only crawlers and cold-cache fetches
+    of /api/v1/seo/discover ever see it rendered.
+    """
+    return (
+        '<h1 style="font-family:Georgia,serif;font-weight:700;font-size:1.875rem;'
+        'margin:0 0 0.25rem 0">Discover</h1>'
+        '<p style="margin:0 0 1rem 0">Staff picks, new arrivals, and what your '
+        "neighbors are reading</p>"
+    )
+
+
+@router.get("/seo/discover", response_class=HTMLResponse)
+async def seo_discover(db: AsyncSession = Depends(get_db)):
+    """Return the /discover landing shell with route-specific meta + LCP preloads."""
+    settings = get_settings()
+    library = settings.library_name
+    title = f"Discover — Staff picks & new arrivals — l/30 — {library}"
+    description = (
+        f"Browse staff picks, new arrivals, and curated shelves at {library}. "
+        "Start your next read on the l/30 discovery storefront."
+    )
+    canonical_url = f"{settings.frontend_url.rstrip('/')}/discover"
+
+    try:
+        preload_covers = await _discover_carousel_covers(db, limit=2)
+    except Exception:
+        logger.exception("seo_discover: cover query failed; degrading to no-preload SSR")
+        preload_covers = []
+
+    return HTMLResponse(
+        await _inject_meta(
+            title=title,
+            description=_truncate_for_meta(description),
+            canonical_url=canonical_url,
+            og_type="website",
+            preload_images=preload_covers,
+            body_hero_html=_discover_body_hero(),
+        )
+    )
+
 @router.get("/seo/events", response_class=HTMLResponse)
 async def seo_events_list(db: AsyncSession = Depends(get_db)):
     """Return the events listing shell with per-event Event JSON-LD.
