@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { Link } from "react-router-dom";
+import { useTranslation } from "@/i18n";
 import type { EnrolledCourse } from "@/types/learning";
 
 interface InProgressCoursesProps {
@@ -10,9 +11,11 @@ interface InProgressCoursesProps {
 }
 
 export function InProgressCourses({ courses }: InProgressCoursesProps) {
+  const { t } = useTranslation();
+
   return (
     <div>
-      <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">Continue Learning</h2>
+      <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">{t('learn.continueLearning', 'Continue Learning')}</h2>
       <div className="space-y-4">
         {courses.map(({ course, progress_percentage, completed_lessons, total_lessons }) => (
           <Link key={course.id} to={`/learn/course/${course.id}`} className="block bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 overflow-hidden hover:shadow-md transition-shadow">
@@ -28,8 +31,8 @@ export function InProgressCourses({ courses }: InProgressCoursesProps) {
               </div>
               <div className="mt-4">
                 <div className="flex justify-between text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
-                  <span>{completed_lessons} of {total_lessons} lessons</span>
-                  {course.estimated_minutes && <span>~{course.estimated_minutes} min total</span>}
+                  <span>{completed_lessons} {t('learn.of', 'of')} {total_lessons} {t('learn.lessons', 'lessons')}</span>
+                  {course.estimated_minutes && <span>~{course.estimated_minutes} {t('learn.minTotal', 'min total')}</span>}
                 </div>
                 <div className="h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">
                   <div className="h-full bg-lsc-rose rounded-full transition-all" style={{ width: `${progress_percentage}%` }} />

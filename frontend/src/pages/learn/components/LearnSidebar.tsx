@@ -13,7 +13,7 @@ interface LearnSidebarProps {
   hideGamification: boolean;
   hasEnrolledCourses: boolean;
   motivationalMessage: string;
-  dailyTip: { icon: React.ElementType; tip: string } | null | undefined;
+  dailyTip: { icon: React.ElementType; tip: string; tipKey?: string } | null | undefined;
 }
 
 export function LearnSidebar({ isAuthenticated, hideGamification, hasEnrolledCourses, motivationalMessage, dailyTip }: LearnSidebarProps) {
@@ -38,22 +38,22 @@ export function LearnSidebar({ isAuthenticated, hideGamification, hasEnrolledCou
           </div>
           <div>
             <h3 className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide mb-1">{t('learn.tipOfTheDay')}</h3>
-            <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">{dailyTip?.tip}</p>
+            <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">{dailyTip ? (dailyTip.tipKey ? t(dailyTip.tipKey, dailyTip.tip) : dailyTip.tip) : ''}</p>
           </div>
         </div>
       </div>
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-        <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-4">Quick Links</h3>
+        <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-4">{t('learn.quickLinks', 'Quick Links')}</h3>
         <div className="space-y-2">
-          <Link to="/learn/catalog" className="flex items-center gap-3 p-3 rounded-xl text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"><BookOpen aria-hidden="true" className="w-5 h-5" />Course Catalog</Link>
-          <Link to="/learning-paths" className="flex items-center gap-3 p-3 rounded-xl text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"><GraduationCap aria-hidden="true" className="w-5 h-5" />Learning Paths</Link>
-          <Link to="/learn/labs" className="flex items-center gap-3 p-3 rounded-xl text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"><Sparkles aria-hidden="true" className="w-5 h-5" />AI Literacy Labs</Link>
+          <Link to="/learn/catalog" className="flex items-center gap-3 p-3 rounded-xl text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"><BookOpen aria-hidden="true" className="w-5 h-5" />{t('learn.courseCatalog', 'Course Catalog')}</Link>
+          <Link to="/learning-paths" className="flex items-center gap-3 p-3 rounded-xl text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"><GraduationCap aria-hidden="true" className="w-5 h-5" />{t('learn.learningPaths', 'Learning Paths')}</Link>
+          <Link to="/learn/labs" className="flex items-center gap-3 p-3 rounded-xl text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"><Sparkles aria-hidden="true" className="w-5 h-5" />{t('learn.aiLiteracyLabs', 'AI Literacy Labs')}</Link>
           {isAuthenticated && (
             <>
-              <Link to="/learn/achievements" className="flex items-center gap-3 p-3 rounded-xl text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"><Award aria-hidden="true" className="w-5 h-5" />My Achievements</Link>
-              <Link to="/learn/analytics" className="flex items-center gap-3 p-3 rounded-xl text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"><BarChart3 aria-hidden="true" className="w-5 h-5" />Analytics</Link>
-              <Link to="/account" className="flex items-center gap-3 p-3 rounded-xl text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"><Settings aria-hidden="true" className="w-5 h-5" />Account Settings</Link>
+              <Link to="/learn/achievements" className="flex items-center gap-3 p-3 rounded-xl text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"><Award aria-hidden="true" className="w-5 h-5" />{t('learn.myAchievements', 'My Achievements')}</Link>
+              <Link to="/learn/analytics" className="flex items-center gap-3 p-3 rounded-xl text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"><BarChart3 aria-hidden="true" className="w-5 h-5" />{t('learn.analytics', 'Analytics')}</Link>
+              <Link to="/account" className="flex items-center gap-3 p-3 rounded-xl text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"><Settings aria-hidden="true" className="w-5 h-5" />{t('learn.accountSettings', 'Account Settings')}</Link>
             </>
           )}
         </div>
