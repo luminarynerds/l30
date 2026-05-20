@@ -38,14 +38,14 @@ export { addToRecentlyViewed, setLastLesson } from '../services/learning-storage
 
 // Daily learning tips
 const LEARNING_TIPS = [
-  { tip: "Take breaks every 25 minutes to help information stick better.", icon: Coffee },
-  { tip: "Try explaining what you learned to someone else - it deepens understanding.", icon: Lightbulb },
-  { tip: "It's okay to revisit lessons. Repetition strengthens memory.", icon: RefreshCw },
-  { tip: "Learning at your own pace is more effective than rushing through.", icon: Clock },
-  { tip: "Celebrate small wins - every lesson completed is progress!", icon: Star },
-  { tip: "If you're feeling stuck, try a different content format like audio or visual.", icon: Shuffle },
-  { tip: "Connect new concepts to things you already know.", icon: Target },
-  { tip: "Your brain processes information while you sleep. Rest matters!", icon: Zap },
+  { tipKey: 'learn.tipTakeBreaks', tip: "Take breaks every 25 minutes to help information stick better.", icon: Coffee },
+  { tipKey: 'learn.tipExplainToOthers', tip: "Try explaining what you learned to someone else - it deepens understanding.", icon: Lightbulb },
+  { tipKey: 'learn.tipRevisitLessons', tip: "It's okay to revisit lessons. Repetition strengthens memory.", icon: RefreshCw },
+  { tipKey: 'learn.tipOwnPace', tip: "Learning at your own pace is more effective than rushing through.", icon: Clock },
+  { tipKey: 'learn.tipCelebrateWins', tip: "Celebrate small wins - every lesson completed is progress!", icon: Star },
+  { tipKey: 'learn.tipDifferentFormat', tip: "If you're feeling stuck, try a different content format like audio or visual.", icon: Shuffle },
+  { tipKey: 'learn.tipConnectConcepts', tip: "Connect new concepts to things you already know.", icon: Target },
+  { tipKey: 'learn.tipSleepMatters', tip: "Your brain processes information while you sleep. Rest matters!", icon: Zap },
 ];
 
 const getDailyTip = () => {
@@ -54,14 +54,15 @@ const getDailyTip = () => {
 };
 
 // Motivational messages based on progress
-const getMotivationalMessage = (completedLessons: number, _totalLessons: number, completedCourses: number): string => {
-  if (completedCourses >= 5) return "You're becoming a learning champion! 🏆";
-  if (completedCourses >= 3) return "Three courses complete! You're on a roll!";
-  if (completedCourses >= 1) return "First course done! That's a big milestone!";
-  if (completedLessons >= 10) return "10+ lessons completed! Keep up the momentum!";
-  if (completedLessons >= 5) return "You're making great progress!";
-  if (completedLessons >= 1) return "You've started your journey. Every step counts!";
-  return "Ready to begin? Pick a course that sparks your curiosity!";
+type MotivationalMessage = { key: string; fallback: string };
+const getMotivationalMessage = (completedLessons: number, _totalLessons: number, completedCourses: number): MotivationalMessage => {
+  if (completedCourses >= 5) return { key: 'learn.motivationalChampion', fallback: "You're becoming a learning champion! 🏆" };
+  if (completedCourses >= 3) return { key: 'learn.motivationalThreeComplete', fallback: "Three courses complete! You're on a roll!" };
+  if (completedCourses >= 1) return { key: 'learn.motivationalFirstDone', fallback: "First course done! That's a big milestone!" };
+  if (completedLessons >= 10) return { key: 'learn.motivationalTenLessons', fallback: "10+ lessons completed! Keep up the momentum!" };
+  if (completedLessons >= 5) return { key: 'learn.motivationalGreatProgress', fallback: "You're making great progress!" };
+  if (completedLessons >= 1) return { key: 'learn.motivationalStarted', fallback: "You've started your journey. Every step counts!" };
+  return { key: 'learn.motivationalReady', fallback: "Ready to begin? Pick a course that sparks your curiosity!" };
 };
 
 export default function LearnPage() {
@@ -221,21 +222,21 @@ export default function LearnPage() {
     return [
       {
         id: 'quick-wins',
-        title: 'Quick Wins',
+        title: t('learn.collectionQuickWinsTitle', 'Quick Wins'),
         description: t('learn.completeInUnderMinutes'),
         icon: Zap,
         courses: available.filter(c => c.estimated_minutes && c.estimated_minutes <= 30).slice(0, 3),
       },
       {
         id: 'getting-started',
-        title: 'Getting Started',
-        description: 'Perfect for beginners',
+        title: t('learn.collectionGettingStartedTitle', 'Getting Started'),
+        description: t('learn.collectionGettingStartedDesc', 'Perfect for beginners'),
         icon: Target,
         courses: available.filter(c => c.difficulty === 'beginner').slice(0, 3),
       },
       {
         id: 'level-up',
-        title: 'Level Up',
+        title: t('learn.collectionLevelUpTitle', 'Level Up'),
         description: t('learn.readyForAChallenge'),
         icon: TrendingUp,
         courses: available.filter(c => c.difficulty === 'intermediate' || c.difficulty === 'advanced').slice(0, 3),
@@ -260,8 +261,9 @@ export default function LearnPage() {
     const completedCourses = enrolledCourses.filter(e => e.enrollment.completed_at).length;
     const completedLessons = enrolledCourses.reduce((sum, c) => sum + c.completed_lessons, 0);
     const totalLessons = enrolledCourses.reduce((sum, c) => sum + c.total_lessons, 0);
-    return getMotivationalMessage(completedLessons, totalLessons, completedCourses);
-  }, [enrolledCourses]);
+    const msg = getMotivationalMessage(completedLessons, totalLessons, completedCourses);
+    return t(msg.key, msg.fallback);
+  }, [enrolledCourses, t]);
 
   if (loading) {
     return (

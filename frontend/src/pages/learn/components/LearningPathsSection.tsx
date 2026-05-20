@@ -4,6 +4,7 @@
  */
 import { Link } from "react-router-dom";
 import { GraduationCap, ChevronRight } from "lucide-react";
+import { useTranslation } from "@/i18n";
 import type { LearningPath } from "@/types/learning";
 
 interface LearningPathsSectionProps {
@@ -11,15 +12,17 @@ interface LearningPathsSectionProps {
 }
 
 export function LearningPathsSection({ paths }: LearningPathsSectionProps) {
+  const { t } = useTranslation();
+
   return (
     <div>
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
           <GraduationCap aria-hidden="true" className="w-5 h-5 text-lsc-rose" />
-          Learning Paths
+          {t('learn.learningPaths', 'Learning Paths')}
         </h2>
         <Link to="/learning-paths" className="text-sm text-lsc-rose hover:underline flex items-center gap-1">
-          View all <ChevronRight className="w-4 h-4" />
+          {t('learn.viewAll', 'View all')} <ChevronRight className="w-4 h-4" />
         </Link>
       </div>
       <div className="grid sm:grid-cols-2 gap-4">
@@ -31,8 +34,8 @@ export function LearningPathsSection({ paths }: LearningPathsSectionProps) {
             <div className="flex-1 min-w-0">
               <h3 className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={path.title}>{path.title}</h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                {path.total_courses} courses
-                {path.is_enrolled && path.progress !== undefined && ` \u2022 ${path.progress}% complete`}
+                {path.total_courses} {t('learn.coursesLabel', 'courses')}
+                {path.is_enrolled && path.progress !== undefined && ` \u2022 ${path.progress}% ${t('learn.complete', 'complete')}`}
               </p>
             </div>
             <ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />

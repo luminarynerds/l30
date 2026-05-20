@@ -26,11 +26,11 @@ export function QuickResumeBanner({ lastLesson }: QuickResumeBannerProps) {
         <div className="flex-1 min-w-0">
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t("learn.pickUpWhereYouLeft")}</p>
           <h3 className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={lastLesson.lessonTitle}>{lastLesson.lessonTitle}</h3>
-          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={`from ${lastLesson.courseTitle}`}>from {lastLesson.courseTitle}</p>
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={`${t("learn.from", "from")} ${lastLesson.courseTitle}`}>{t("learn.from", "from")} {lastLesson.courseTitle}</p>
         </div>
         <div className="flex-shrink-0">
           <span className="inline-flex items-center gap-1 px-4 py-2 bg-lsc-rose text-white rounded-xl font-medium text-sm group-hover:bg-lsc-rose/90">
-            Resume <ChevronRight className="w-4 h-4" />
+            {t("learn.resume", "Resume")} <ChevronRight className="w-4 h-4" />
           </span>
         </div>
       </div>

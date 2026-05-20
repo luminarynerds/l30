@@ -5,6 +5,7 @@
 import { Link } from "react-router-dom";
 import { Compass, TrendingUp, Clock } from "lucide-react";
 import { CourseThumbnail } from "@/components/training";
+import { useTranslation } from "@/i18n";
 import type { RecommendedCourse } from "@/types/learning";
 
 interface RecommendedCoursesProps {
@@ -12,11 +13,13 @@ interface RecommendedCoursesProps {
 }
 
 export function RecommendedCourses({ courses }: RecommendedCoursesProps) {
+  const { t } = useTranslation();
+
   return (
     <div>
       <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
         <Compass aria-hidden="true" className="w-5 h-5 text-lsc-rose" />
-        Recommended for You
+        {t('learn.recommendedForYou', 'Recommended for You')}
       </h2>
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {courses.map(course => (
@@ -29,7 +32,7 @@ export function RecommendedCourses({ courses }: RecommendedCoursesProps) {
               </p>
               <div className="flex items-center gap-3 mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                 {course.difficulty && <span className="capitalize">{course.difficulty}</span>}
-                {course.estimated_minutes && (<span className="flex items-center gap-1"><Clock className="w-3 h-3" />{course.estimated_minutes} min</span>)}
+                {course.estimated_minutes && (<span className="flex items-center gap-1"><Clock className="w-3 h-3" />{course.estimated_minutes} {t('learn.min', 'min')}</span>)}
               </div>
             </div>
           </Link>
