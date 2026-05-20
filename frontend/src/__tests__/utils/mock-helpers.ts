@@ -139,6 +139,7 @@ export const mockOrganizationFeatures = {
   parent_onboarding_enabled: true,
   serials_enabled: true,
   cohort_enabled: false,
+  aggregate_trending_enabled: true,
   enabled_focus_modes: ['deep_dive', 'pomodoro'] as string[],
   enabled_themes: ['light', 'dark', 'forest'] as string[],
   enabled_fonts: ['dyslexic', 'opendyslexic'] as string[],

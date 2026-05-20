@@ -13,6 +13,7 @@ export function SettingsTab(): React.ReactElement {
   const { t } = useTranslation()
   const { user, updateProfile } = useAuth()
   const [isSavingPrivacy, setIsSavingPrivacy] = useState(false)
+  const [isSavingAggregate, setIsSavingAggregate] = useState(false)
 
   return (
     <div>
@@ -70,6 +71,34 @@ export function SettingsTab(): React.ReactElement {
                 <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">{t('account.whenEnabledYourCheckoutHistory')}</div>
               </div>
               {isSavingPrivacy && <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/60" />}
+            </div>
+          </label>
+
+          <label className={`flex items-center space-x-3 mt-4 ${isSavingAggregate ? 'cursor-wait opacity-70' : 'cursor-pointer'}`}>
+            <input
+              type="checkbox"
+              checked={user?.aggregate_recommendations_opt_out || false}
+              disabled={isSavingAggregate}
+              aria-label="Exclude my activity from aggregate recommendations"
+              onChange={async (e) => {
+                setIsSavingAggregate(true)
+                try {
+                  await updateProfile({ aggregate_recommendations_opt_out: e.target.checked })
+                  toast.success(e.target.checked ? 'Excluded from aggregate recommendations' : 'Included in aggregate recommendations')
+                } catch (_err) {
+                  toast.error(t('account.failedToUpdatePrivacySettings'))
+                } finally {
+                  setIsSavingAggregate(false)
+                }
+              }}
+              className="w-5 h-5 text-lsc-rose border-sage/30 rounded focus:ring-lsc-cream disabled:opacity-50"
+            />
+            <div className="flex items-center gap-2">
+              <div>
+                <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Exclude my activity from aggregate recommendations</div>
+                <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">When enabled, your checkouts and returns are not counted in the anonymous &quot;what neighbors are reading&quot; rails on /discover.</div>
+              </div>
+              {isSavingAggregate && <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/60" />}
             </div>
           </label>
         </div>
