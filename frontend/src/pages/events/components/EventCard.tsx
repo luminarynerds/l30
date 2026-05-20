@@ -7,7 +7,7 @@ import { MapPin, Users, Clock, UserPlus, Timer, History, Image, Sparkles, Tag, A
 import { useTranslation } from '@/i18n/I18nContext'
 import { useCountdown } from '@/pages/events/hooks/useCountdown'
 import { getCategoryColorClasses, getCategoryBorderClasses, getCategoryDisplayName } from '@/pages/events/utils/eventCategoryColors'
-import { formatTime } from '@/pages/events/utils/formatters'
+import { formatEventDateTimeRange } from '@/pages/events/utils/formatters'
 import { getCapacityUrgency, isNewThisWeek } from '@/pages/events/utils/eventsPageUtils'
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
 import ShareButton from '@/components/ShareButton'
@@ -154,7 +154,7 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
                 <div className="flex flex-wrap gap-2 sm:gap-3 mt-2 text-xs sm:text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                   <span className="flex items-center gap-1">
                     <Clock aria-hidden="true" className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                    {formatTime(event.start_time)}
+                    {formatEventDateTimeRange(event.start_time, event.end_time)}
                   </span>
                   {event.location && (
                     <span className="flex items-center gap-1">
