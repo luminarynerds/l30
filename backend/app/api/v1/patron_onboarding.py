@@ -19,6 +19,7 @@ from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select, func as sql_func
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
@@ -57,18 +58,35 @@ async def get_current_user(token: str = Depends(verify_token), db: AsyncSession 
 async def get_or_create_progress(
     patron_id: int, db: AsyncSession
 ) -> PatronOnboardingProgress:
-    """Get existing onboarding progress or create a new record."""
+    """Get existing onboarding progress or create a new record.
+
+    Race-safe via a savepoint: two concurrent first-step requests both miss the
+    initial SELECT, so the loser's flush trips the patron_id UNIQUE constraint.
+    The savepoint rolls back only the failed INSERT, leaving the outer
+    transaction usable, and the re-SELECT then returns the winner's row.
+    """
     result = await db.execute(
         select(PatronOnboardingProgress).where(
             PatronOnboardingProgress.patron_id == patron_id
         )
     )
     progress = result.scalar_one_or_none()
-    if not progress:
-        progress = PatronOnboardingProgress(patron_id=patron_id)
-        db.add(progress)
-        await db.flush()
-    return progress
+    if progress:
+        return progress
+
+    try:
+        async with db.begin_nested():
+            progress = PatronOnboardingProgress(patron_id=patron_id)
+            db.add(progress)
+            await db.flush()
+        return progress
+    except IntegrityError:
+        result = await db.execute(
+            select(PatronOnboardingProgress).where(
+                PatronOnboardingProgress.patron_id == patron_id
+            )
+        )
+        return result.scalar_one()
 
 
 @router.get("/onboarding-status", response_model=PatronOnboardingStatusResponse)
