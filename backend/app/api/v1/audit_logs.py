@@ -3,9 +3,14 @@
 """
 Privacy Audit Logs API Endpoints
 
-Staff endpoints for viewing and filtering privacy setting change audit logs.
+Endpoints for viewing and filtering privacy setting change audit logs.
 
-All endpoints require STAFF, ADMIN, or SUPER_ADMIN role.
+Privacy-change endpoints require ADMIN, SUPER_ADMIN, or DIRECTOR role
+(surveillance-grade read of patron privacy history; not appropriate for
+shelvers/pages/volunteer desk substitutes in the STAFF role).
+
+The /staff-activity endpoint remains accessible to STAFF, ADMIN, and
+SUPER_ADMIN as a staff-action audit for circulation/cataloging operations.
 """
 
 import logging
@@ -96,7 +101,10 @@ class StaffAuditLogsResponse(BaseModel):
 async def verify_staff_access(
     current_user: User = Depends(get_current_user),
 ) -> User:
-    """Verify that the current user has staff access for audit logs.
+    """Verify that the current user has staff access for the staff-activity audit log.
+
+    Used for the /staff-activity endpoint (staff actions on records).
+    For the patron-privacy audit endpoints, use verify_privacy_audit_access.
 
     Args:
         current_user: The authenticated user
@@ -113,12 +121,54 @@ async def verify_staff_access(
             extra={
                 "user_id": current_user.id,
                 "user_role": current_user.role,
-                "endpoint": "/api/v1/admin/audit/privacy-changes",
+                "endpoint": "/api/v1/admin/audit/staff-activity",
             },
         )
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Staff access required",
+        )
+
+    return current_user
+
+
+async def verify_privacy_audit_access(
+    current_user: User = Depends(get_current_user),
+) -> User:
+    """Verify access to patron-privacy change audit logs.
+
+    Restricted to ADMIN, SUPER_ADMIN, and DIRECTOR. This endpoint returns
+    full patron privacy-change history (resource, old->new value, IP,
+    timestamp) and can be filtered by partial email match - a
+    surveillance-grade read inappropriate for the broad STAFF role
+    (which includes shelvers, pages, and volunteer desk substitutes in
+    a small public library).
+
+    Args:
+        current_user: The authenticated user
+
+    Returns:
+        The authenticated user if authorized
+
+    Raises:
+        HTTPException: If user lacks privacy-audit privileges
+    """
+    if current_user.role not in (
+        UserRole.ADMIN,
+        UserRole.SUPER_ADMIN,
+        UserRole.DIRECTOR,
+    ):
+        logger.warning(
+            "Unauthorized privacy audit access attempt",
+            extra={
+                "user_id": current_user.id,
+                "user_role": current_user.role,
+                "endpoint": "/api/v1/admin/audit/privacy-changes",
+            },
+        )
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Admin or director access required",
         )
 
     return current_user
@@ -194,7 +244,7 @@ async def get_privacy_audit_logs(
         30, ge=1, le=365, description="Number of days to look back (default: 30)"
     ),
     pagination: PaginationParams = Depends(),
-    current_user: User = Depends(verify_staff_access),
+    current_user: User = Depends(verify_privacy_audit_access),
     db: AsyncSession = Depends(get_db),
 ) -> PrivacyAuditLogsResponse:
     """
@@ -319,7 +369,7 @@ async def get_user_privacy_changes(
         90, ge=1, le=365, description="Number of days to look back (default: 90)"
     ),
     pagination: PaginationParams = Depends(),
-    current_user: User = Depends(verify_staff_access),
+    current_user: User = Depends(verify_privacy_audit_access),
     db: AsyncSession = Depends(get_db),
 ) -> PrivacyAuditLogsResponse:
     """
@@ -408,7 +458,7 @@ async def get_privacy_changes_by_type(
         30, ge=1, le=365, description="Number of days to look back (default: 30)"
     ),
     pagination: PaginationParams = Depends(),
-    current_user: User = Depends(verify_staff_access),
+    current_user: User = Depends(verify_privacy_audit_access),
     db: AsyncSession = Depends(get_db),
 ) -> PrivacyAuditLogsResponse:
     """
