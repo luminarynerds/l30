@@ -649,15 +649,35 @@ CARD_APPLICATION_REVIEW_DAYS = 3
 async def send_card_application_received(
     to_email: str,
     first_name: str,
+    check_token: str | None = None,
 ) -> bool:
     """Send confirmation email when a library card application is submitted.
 
     Args:
         to_email: Applicant's email address
         first_name: Applicant's first name
+        check_token: Optional public-status token. When provided, the email
+            includes a link the patron can use to look up their application
+            status without authenticating (Issue #1028).
 
     Returns True if email was sent successfully, False otherwise.
     """
+    status_block = ""
+    if check_token:
+        check_url = routes.url(
+            settings.frontend_url,
+            routes.card_application_status,
+            token=check_token,
+        )
+        status_block = f"""
+        <p style="color: {COLORS['body']};">
+            Want to check on your application later?
+            <a href="{check_url}" style="color: {COLORS['heading']};">
+                Check the status of your application
+            </a>.
+        </p>
+        """
+
     html = f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2 style="color: {COLORS['heading']};">We Received Your Library Card Application</h2>
@@ -675,6 +695,8 @@ async def send_card_application_received(
                 You'll get another email from us as soon as a decision is made.
             </p>
         </div>
+
+        {status_block}
 
         <p style="color: {COLORS['body']};">
             If you have questions in the meantime, just reply to this email or

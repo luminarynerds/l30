@@ -91,6 +91,7 @@ const TransparencyPage = lazy(() => import('../pages/transparency/TransparencyPa
 const PublicRecordsRequestPage = lazy(() => import('../pages/transparency/PublicRecordsRequestPage'))
 const CardApplicationPage = lazy(() => import('../pages/CardApplicationPage'))
 const TeacherApplicationPage = lazy(() => import('../pages/TeacherApplicationPage'))
+const CardApplicationStatusPage = lazy(() => import('../pages/CardApplicationStatusPage'))
 const YouthHomeworkHelpPage = lazy(() => import('../pages/YouthHomeworkHelpPage'))
 const YouthCodingTracksPage = lazy(() => import('../pages/YouthCodingTracksPage'))
 const YouthTeenMentorsPage = lazy(() => import('../pages/YouthTeenMentorsPage'))
@@ -256,6 +257,8 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="card" element={<Navigate to="/card-application" replace />} />
       <Route path="card-application" element={<CardApplicationPage />} />
       <Route path="teacher/apply" element={<TeacherApplicationPage />} />
+      {/* Issue #1028 — token-gated public status link emailed at submit. */}
+      <Route path="card-application/status/:token" element={<CardApplicationStatusPage />} />
       <Route path="resources" element={<Navigate to="/digital" replace />} />
       <Route path="resources/digital" element={<Navigate to="/digital" replace />} />
       <Route path="status" element={<StatusPage />} />
