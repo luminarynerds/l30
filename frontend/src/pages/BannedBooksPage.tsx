@@ -24,6 +24,7 @@ import {
   type ReconsiderationRequest,
 } from '../api/api'
 import { useTranslation} from '@/i18n'
+import { formatEnumLabel } from '@/utils/format-utils'
 import { friendlyErrorMessage } from '@/utils/friendlyError'
 
 const INITIAL_FORM: ReconsiderationRequest = {
@@ -354,12 +355,20 @@ export default function BannedBooksPage() {
                       </p>
                     )}
                     <div className="flex flex-wrap gap-2 mb-3">
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${getOutcomeColor(challenge.outcome)}`}>
-                        {CHALLENGE_OUTCOME_LABELS[challenge.outcome]}
-                      </span>
-                      <span className="px-2 py-1 rounded-full text-xs font-medium bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70">
-                        {CHALLENGE_REASON_LABELS[challenge.primary_reason as ChallengeReason] || challenge.primary_reason}
-                      </span>
+                      {(() => {
+                        const outcomeKey = formatEnumLabel(challenge.outcome) as ChallengeOutcome
+                        const reasonKey = formatEnumLabel(challenge.primary_reason) as ChallengeReason
+                        return (
+                          <>
+                            <span className={`px-2 py-1 rounded-full text-xs font-medium ${getOutcomeColor(outcomeKey)}`}>
+                              {CHALLENGE_OUTCOME_LABELS[outcomeKey] || outcomeKey}
+                            </span>
+                            <span className="px-2 py-1 rounded-full text-xs font-medium bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70">
+                              {CHALLENGE_REASON_LABELS[reasonKey] || reasonKey}
+                            </span>
+                          </>
+                        )
+                      })()}
                     </div>
                     {challenge.public_summary && (
                       <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90 mb-3">
