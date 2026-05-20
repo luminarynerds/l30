@@ -169,6 +169,8 @@ If you see findings for postgres system schemas (`information_schema`, `pg_*`) o
 
 This one is fatal. Multiple heads or a broken `down_revision` will block deploys.
 
+The daily drift cron and the deploy script both invoke `scripts/preflight-alembic.sh`, which runs `docker exec l30-backend alembic heads` and exits non-zero on >1 head. If you got here from an alert subject "[L30] Alembic multi-head detected", skip straight to the resolution block.
+
 ```bash
 docker exec l30-backend alembic heads        # should show exactly one head
 docker exec l30-backend alembic current      # should match the head

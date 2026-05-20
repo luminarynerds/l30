@@ -130,11 +130,14 @@ These only run on the first `docker compose up` when the data volume is empty.
 
 ### Manual migration
 
-If you need to run migrations manually (e.g., after pulling an update):
+If you need to run migrations manually (e.g., after pulling an update), **run the preflight gate first** -- L30's main branch periodically ships with multi-head migrations, and `alembic upgrade head` will silently advance only one lineage:
 
 ```bash
+bash /opt/l30/scripts/preflight-alembic.sh
 docker compose -f docker-compose.prod.yml exec l30-backend alembic upgrade head
 ```
+
+If preflight fails, resolve per `docs/runbooks/drift-response.md` Section 2.8 before upgrading.
 
 ### Backups
 

@@ -77,6 +77,7 @@ Log shows `alembic.util.exc.CommandError` or `Multiple head revisions`.
 
 - Cause: broken Alembic chain (multiple heads, missing parent, or a migration that errored mid-run).
 - Action: see `runbooks/drift-response.md` Section 2.8 for the resolution. **Take a backup first** (`/opt/l30/scripts/automated-backup.sh`).
+- Preflight: `bash /opt/l30/scripts/preflight-alembic.sh` exits non-zero on >1 head and is the canonical pre-deploy check. The daily drift cron runs it; run it manually before any deploy that touches `backend/alembic/versions/`.
 - Note: L30's entrypoint no longer auto-runs `alembic upgrade head` on boot (PR #460). If you rebuilt the image expecting auto-migrate, run it manually:
   ```
   docker exec l30-backend alembic upgrade head
