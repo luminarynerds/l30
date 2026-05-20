@@ -26,6 +26,12 @@ interface EventFiltersProps {
   availableTags?: string[]
   availableCategories?: string[]
   availableAudiences?: string[]
+  /**
+   * If true, the panel renders with its body collapsed on first mount.
+   * Used by EventsPageContent to start mobile users with the filter section
+   * collapsed when no filters are active on URL load.
+   */
+  initialCollapsed?: boolean
 }
 
 // Note: Categories and audiences are now fetched dynamically from the backend
@@ -106,10 +112,11 @@ export default function EventFilters({
   availableTags = [],
   availableCategories = [],
   availableAudiences = [],
+  initialCollapsed = false,
 }: EventFiltersProps): React.ReactElement {
   const { t } = useTranslation()
   // Track which sections are expanded
-  const [isCollapsed, setIsCollapsed] = useState(false)
+  const [isCollapsed, setIsCollapsed] = useState(initialCollapsed)
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
     category: true,
     audience: false,

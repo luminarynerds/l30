@@ -19,7 +19,12 @@ import type { Event } from '@/api/api'
 export interface EventCardProps {
   event: Event
   onRegister: (event: Event) => void
-  onClick: () => void
+  /**
+   * @deprecated The card now navigates via its inner title <Link>; the outer
+   * container no longer fires `onClick`. Kept as an optional prop for back-compat
+   * with callers that have not yet been updated.
+   */
+  onClick?: () => void
   isPast?: boolean
   isBookmarked?: boolean
   onToggleBookmark?: (eventId: number) => void
@@ -28,7 +33,7 @@ export interface EventCardProps {
 }
 
 // eslint-disable-next-line complexity
-export default function EventCard({ event, onRegister, onClick, isPast = false, isBookmarked = false, onToggleBookmark, isRegistered = false, onTagClick }: EventCardProps): React.ReactElement {
+export default function EventCard({ event, onRegister, isPast = false, isBookmarked = false, onToggleBookmark, isRegistered = false, onTagClick }: EventCardProps): React.ReactElement {
   const { t } = useTranslation()
   const { settings } = useAccessibility()
   const [showQuickView, setShowQuickView] = useState(false)
@@ -73,9 +78,6 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
   // Compute registration pill state: registered > drop-in > full > open.
   // The title <Link> handles keyboard/screen-reader navigation; the card's
   // hover/focus listeners only drive QuickViewPopover for sighted users.
-  // `onClick` prop is retained for back-compat with callers but is no longer
-  // wired to the outer container (keyboard activation goes through the Link).
-  void onClick
   const registrationPill = (() => {
     if (isRegistered) {
       return {

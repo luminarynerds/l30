@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useCallback, useMemo, useRef } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Calendar, Printer, Bookmark, Settings } from 'lucide-react'
@@ -23,6 +23,7 @@ import toast from 'react-hot-toast'
 import { EMPTY_STATE_KEYS, getRandomLoadingMessageKey } from '@/constants/brandMessages'
 import { groupEventsBySeries } from '@/pages/events/utils/eventsPageUtils'
 import { useEventsPageState } from '@/pages/events/hooks/useEventsPageState'
+import { useEventsFilterUrlSync } from '@/pages/events/hooks/useEventsFilterUrlSync'
 import ViewToggle from './ViewToggle'
 import ExportEventsButton from './ExportEventsButton'
 import EventCard from './EventCard'
@@ -63,6 +64,26 @@ export default function EventsPage(): React.ReactElement {
 
   const { settings } = useAccessibility()
   const filterSectionRef = useRef<HTMLDivElement>(null)
+
+  // URL <-> filter state sync (deep links + history). Idempotent with the
+  // `when`/`drop_in` params owned by EventQuickChips. Returns an initial
+  // active-filter-count snapshot used for the mobile-collapse decision below.
+  const { initialActiveFilterCount } = useEventsFilterUrlSync({
+    filters,
+    setFilters,
+    showPastEvents,
+    setShowPastEvents,
+  })
+
+  // Mobile-collapse for the EventFilters panel. Computed synchronously at
+  // first render so initial paint matches reality (no collapsed-then-snap-
+  // open flash). On md+ or when any filter is active on URL load, start
+  // expanded.
+  const [filtersInitialCollapsed] = useState(() => {
+    if (typeof window === 'undefined') return false
+    const isMobile = window.matchMedia('(max-width: 767px)').matches
+    return isMobile && initialActiveFilterCount === 0
+  })
 
   // Count active filters (non-empty, non-pagination values)
   const activeFilterCount = useMemo(() => {
@@ -249,7 +270,30 @@ export default function EventsPage(): React.ReactElement {
         <ViewToggle viewMode={viewMode} onChange={setViewMode} />
       </div>
 
-      {/* Sticky filter bar (shows when filters scroll out of view) */}
+      {/* Happening today / this week — promoted above filters so a patron
+          on mobile sees today's storytime in the first viewport without
+          tapping through the utility bar. Renders null when empty. */}
+      {data && !showPastEvents && (
+        <HappeningNowSection
+          events={data.data}
+          onEventClick={setDetailEvent}
+          onRegister={setSelectedEvent}
+        />
+      )}
+
+      {/* Quick chips (when/audience/drop-in) — first-tier filtering. */}
+      <EventQuickChips filters={filters} setFilters={setFilters} />
+
+      {/* This Week day-strip — Mon-Sun outlook complementing HappeningNow's
+          today focus. ThisWeekStrip is day-by-day; HappeningNow is at-a-glance. */}
+      <ThisWeekStrip
+        events={data?.data ?? []}
+        isLoading={isLoading}
+        scrollTargetRef={filterSectionRef}
+      />
+
+      {/* Sticky filter bar (shows when the inline filter section scrolls
+          out of view — always-accessible escape hatch on mobile). */}
       <StickyFilterBar
         filterRef={filterSectionRef}
         activeFilterCount={activeFilterCount}
@@ -258,15 +302,9 @@ export default function EventsPage(): React.ReactElement {
         onExpandFilters={scrollToFilters}
       />
 
-      {/* Quick chips + This Week day-strip (PR #6 of events sweep). PR5 will reorder. */}
-      <EventQuickChips filters={filters} setFilters={setFilters} />
-      <ThisWeekStrip
-        events={data?.data ?? []}
-        isLoading={isLoading}
-        scrollTargetRef={filterSectionRef}
-      />
-
-      {/* Filters */}
+      {/* Filters — collapsed by default on mobile when no filter is active
+          on URL load; expanded on md+. The internal panel still allows a
+          manual collapse/expand toggle via its own header button. */}
       <div ref={filterSectionRef}>
         <EventFilters
           filters={filters}
@@ -276,6 +314,7 @@ export default function EventsPage(): React.ReactElement {
           availableTags={availableTags}
           availableCategories={availableCategories}
           availableAudiences={availableAudiences}
+          initialCollapsed={filtersInitialCollapsed}
         />
       </div>
 
@@ -405,14 +444,7 @@ export default function EventsPage(): React.ReactElement {
                 />
               )}
 
-              {/* Happening Today/This Week Section - only for upcoming events */}
-              {!showPastEvents && (
-                <HappeningNowSection
-                  events={data.data}
-                  onEventClick={setDetailEvent}
-                  onRegister={setSelectedEvent}
-                />
-              )}
+              {/* HappeningNowSection moved to the top of the page (above filters) — see PR #5 reorder. */}
 
               {/* Series Groups and Standalone Events */}
               <div className="space-y-4">
@@ -441,7 +473,6 @@ export default function EventsPage(): React.ReactElement {
                           key={event.id}
                           event={event}
                           onRegister={setSelectedEvent}
-                          onClick={() => setDetailEvent(event)}
                           isPast={showPastEvents || isPastEvent(event)}
                           isBookmarked={personalization.isBookmarked(event.id)}
                           onToggleBookmark={personalization.toggleBookmark}
