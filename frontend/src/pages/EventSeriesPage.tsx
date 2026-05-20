@@ -340,6 +340,19 @@ export default function EventSeriesPage(): React.ReactElement {
             </button>
           </form>
         )}
+
+        {seriesId && (
+          <div className="mt-6">
+            <a
+              href={`/api/v1/events/series/${encodeURIComponent(seriesId)}/calendar.ics`}
+              download={`series-${seriesId}.ics`}
+              rel="noopener"
+              className="inline-flex items-center gap-2 rounded border border-blue-700 px-4 py-2 text-blue-700 font-medium hover:bg-blue-50"
+            >
+              Add the series to my calendar (.ics)
+            </a>
+          </div>
+        )}
       </section>
     </main>
   )

@@ -22,6 +22,11 @@ from ...core.rate_limit import limiter
 from ...core.turnstile import verify_turnstile
 from ...models.event import Event
 from ...models.event_registration import EventRegistration, EventRegistrationStatus
+from ...models.event_waitlist import (
+    ACTIVE_WAITLIST_STATUSES,
+    EventWaitlistEntry,
+    WaitlistStatus,
+)
 from ...models.event_review import EventReview, ReviewModerationStatus
 from ...models.user import User
 from ...schemas.common import PaginatedResponse, PaginationInfo
@@ -40,6 +45,11 @@ from ...schemas.event_registration import (RegistrationCreate,
                                            RegistrationListResponse,
                                            RegistrationResponse,
                                            MyEventRegistrationResponse)
+from ...schemas.event_waitlist import (
+    WaitlistJoinRequest,
+    WaitlistJoinResponse,
+    WaitlistPositionResponse,
+)
 from ...schemas.event_review import (EventReviewCreate, EventReviewResponse,
                                      EventReviewSummary, EventReviewDetailResponse,
                                      ReviewModerationAction, ReviewModerationQueue,
@@ -1469,7 +1479,18 @@ async def register_for_event(  # noqa: role-check -- public event registration, 
         )
         current_count = count_result.scalar() or 0
         if current_count >= event.max_attendees:
-            reg_status = EventRegistrationStatus.WAITLISTED.value
+            # PR #999: event is full, refuse rather than auto-waitlisting.
+            # New waitlist surface lives at POST /events/{id}/waitlist
+            # (separate event_waitlist_entries table with claim-token flow).
+            # Existing EventRegistration rows with status=WAITLISTED still
+            # drain via the legacy promotion path in cancel_registration.
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail={
+                    "error": "event_full",
+                    "waitlist_url": f"/api/v1/events/{event_id}/waitlist",
+                },
+            )
 
     # Photo-release: only persist patron's answer when the event actually
     # asked the question. If event.photos_will_be_taken is False, store NULL
@@ -1694,6 +1715,60 @@ async def cancel_registration(
             )
         except Exception as e:
             logger.warning(f"Failed to send waitlist promotion email: {e}")
+
+    # PR #999: also notify the first patron on the NEW waitlist table when a
+    # confirmed seat is freed. We send a claim-token magic link (15 min TTL)
+    # rather than promoting directly, so the patron has to confirm. This runs
+    # AFTER the legacy promotion block so any pre-PR WAITLISTED rows drain
+    # first; new waitlist entries only get notified once those are gone.
+    new_waitlist_notified = None
+    if was_confirmed and event.max_attendees and not promoted_registration:
+        new_waitlist_result = await db.execute(
+            select(EventWaitlistEntry)
+            .where(EventWaitlistEntry.event_id == event_id)
+            .where(EventWaitlistEntry.status == WaitlistStatus.WAITING.value)
+            .order_by(EventWaitlistEntry.created_at)
+            .limit(1)
+            .with_for_update()
+        )
+        next_waitlister = new_waitlist_result.scalar_one_or_none()
+        if next_waitlister:
+            import secrets as _secrets
+            next_waitlister.status = WaitlistStatus.NOTIFIED.value
+            next_waitlister.notified_at = datetime.now(timezone.utc)
+            next_waitlister.claim_token = _secrets.token_urlsafe(32)
+            next_waitlister.claim_token_expires_at = (
+                datetime.now(timezone.utc) + timedelta(minutes=15)
+            )
+            new_waitlist_notified = next_waitlister
+
+    if new_waitlist_notified and new_waitlist_notified.email:
+        try:
+            from app.services.notifications.email_sender import EmailSenderService
+            from app.services.notifications.types import NotificationType as NType
+            settings = get_settings()
+            site_url = settings.frontend_url.rstrip("/")
+            claim_url = (
+                f"{site_url}/events/detail/{event_id}?claim_token="
+                f"{new_waitlist_notified.claim_token}"
+            )
+            email_service = EmailSenderService()
+            await email_service.send_templated(
+                notification_type=NType.EVENT_WAITLIST_SPOT_AVAILABLE,
+                recipient_email=new_waitlist_notified.email,
+                context_data={
+                    "patron_name": new_waitlist_notified.name or "",
+                    "event_title": event.title,
+                    "event_date": event.start_time.strftime("%B %d, %Y"),
+                    "event_time": event.start_time.strftime("%I:%M %p"),
+                    "event_location": event.location or "See event details",
+                    "claim_url": claim_url,
+                    "claim_minutes": 15,
+                },
+                db=db,
+            )
+        except Exception as e:
+            logger.warning(f"Failed to send waitlist-spot-available email: {e}")
 
     cancelled_email = registration.patron_email
     cancelled_name = registration.patron_name
@@ -2100,3 +2175,469 @@ async def get_event_review_summary(
         rating_distribution=rating_distribution,
     )
 
+
+
+# PR-999-WAITLIST-AND-ICS-APPENDED
+# Patch block: appended to backend/app/api/v1/events.py.
+# Adds waitlist join/position/cancel + magic-link claim + per-event + series .ics.
+# The block below is appended verbatim; imports it needs at top of events.py
+# are added separately.
+
+import secrets
+
+
+@router.post(
+    "/{event_id}/waitlist",
+    response_model=WaitlistJoinResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+@limiter.limit("10/minute")
+async def join_waitlist(  # noqa: role-check -- public waitlist join, Turnstile-gated
+    request: Request,
+    event_id: int,
+    payload: WaitlistJoinRequest,
+    db: AsyncSession = Depends(get_db),
+):
+    """Public waitlist join. Mirrors /register's auth model: email + Turnstile.
+
+    Returns 409 with {"error": "event_has_spots", "register_url": ...} when
+    the event still has confirmed seats free, so patrons don't accidentally
+    waitlist for an event they could register for outright.
+    """
+    remote_ip = request.client.host if request.client else None
+    if not await verify_turnstile(payload.turnstile_token, remote_ip):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Bot verification failed"
+        )
+
+    result = await db.execute(
+        select(Event)
+        .where(Event.id == event_id)
+        .where(Event.is_published == True)  # noqa: E712
+        .with_for_update()
+    )
+    event = result.scalar_one_or_none()
+    if not event:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
+
+    now = datetime.now(timezone.utc)
+    if event.start_time <= now:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Cannot join waitlist for an event that has already started",
+        )
+    if not event.registration_required:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This event does not require registration",
+        )
+    if not event.max_attendees:
+        # No cap means no need to waitlist. Send the patron to register.
+        return _waitlist_redirect_409(event_id, "event_has_unlimited_capacity")
+
+    # Capacity check: count CONFIRMED registrations only (matches reg_counts
+    # at line ~390). If seats remain, refuse the waitlist join.
+    count_result = await db.execute(
+        select(func.count(EventRegistration.id))
+        .where(EventRegistration.event_id == event_id)
+        .where(EventRegistration.status == EventRegistrationStatus.CONFIRMED.value)
+    )
+    confirmed_count = count_result.scalar() or 0
+    if confirmed_count < event.max_attendees:
+        return _waitlist_redirect_409(event_id, "event_has_spots")
+
+    normalized_email = normalize_email(payload.email)
+
+    # Idempotency: if patron already has an active waitlist row, return it.
+    existing = await db.execute(
+        select(EventWaitlistEntry)
+        .where(EventWaitlistEntry.event_id == event_id)
+        .where(func.lower(EventWaitlistEntry.email) == normalized_email)
+        .where(EventWaitlistEntry.status.in_(ACTIVE_WAITLIST_STATUSES))
+    )
+    existing_entry = existing.scalar_one_or_none()
+    if existing_entry:
+        position = await _compute_waitlist_position(db, event_id, existing_entry.id)
+        return WaitlistJoinResponse(
+            id=existing_entry.id,
+            event_id=event_id,
+            email=existing_entry.email,
+            position=position,
+            status=existing_entry.status,
+            created_at=existing_entry.created_at,
+            cancel_token=existing_entry.cancel_token or "",
+        )
+
+    entry = EventWaitlistEntry(
+        event_id=event_id,
+        email=normalized_email,
+        name=payload.name,
+        registrant_count=payload.registrant_count,
+        notes=payload.notes,
+        status=WaitlistStatus.WAITING.value,
+        cancel_token=secrets.token_urlsafe(32),
+    )
+    db.add(entry)
+    try:
+        await db.commit()
+    except IntegrityError:
+        # Partial unique index race: another tab beat us. Return that row.
+        await db.rollback()
+        retry = await db.execute(
+            select(EventWaitlistEntry)
+            .where(EventWaitlistEntry.event_id == event_id)
+            .where(func.lower(EventWaitlistEntry.email) == normalized_email)
+            .where(EventWaitlistEntry.status.in_(ACTIVE_WAITLIST_STATUSES))
+        )
+        retry_entry = retry.scalar_one_or_none()
+        if not retry_entry:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Could not join waitlist",
+            )
+        position = await _compute_waitlist_position(db, event_id, retry_entry.id)
+        return WaitlistJoinResponse(
+            id=retry_entry.id,
+            event_id=event_id,
+            email=retry_entry.email,
+            position=position,
+            status=retry_entry.status,
+            created_at=retry_entry.created_at,
+            cancel_token=retry_entry.cancel_token or "",
+        )
+    await db.refresh(entry)
+    position = await _compute_waitlist_position(db, event_id, entry.id)
+
+    # Confirmation email is best-effort, mirroring the registration path.
+    if normalized_email:
+        try:
+            from app.services.notifications.email_sender import EmailSenderService
+            from app.services.notifications.types import NotificationType as NType
+
+            email_service = EmailSenderService()
+            await email_service.send_templated(
+                notification_type=NType.EVENT_WAITLIST_JOINED,
+                recipient_email=normalized_email,
+                context_data={
+                    "patron_name": payload.name or "",
+                    "event_title": event.title,
+                    "event_date": event.start_time.strftime("%B %d, %Y"),
+                    "event_time": event.start_time.strftime("%I:%M %p"),
+                    "event_location": event.location or "See event details",
+                    "position": position,
+                },
+                db=db,
+            )
+        except Exception as e:  # noqa: BLE001
+            logger.warning(f"Failed to send waitlist-joined email: {e}")
+
+    return WaitlistJoinResponse(
+        id=entry.id,
+        event_id=event_id,
+        email=entry.email,
+        position=position,
+        status=entry.status,
+        created_at=entry.created_at,
+        cancel_token=entry.cancel_token or "",
+    )
+
+
+def _waitlist_redirect_409(event_id: int, code: str) -> None:
+    raise HTTPException(
+        status_code=status.HTTP_409_CONFLICT,
+        detail={
+            "error": code,
+            "register_url": f"/api/v1/events/{event_id}/register",
+        },
+    )
+
+
+async def _compute_waitlist_position(
+    db: AsyncSession, event_id: int, entry_id: int
+) -> int:
+    """Return the 1-indexed position of `entry_id` among active waitlist rows.
+
+    Ordering matches the partial-index design: created_at asc within active
+    statuses (WAITING + NOTIFIED). Returns 0 if the entry is no longer active.
+    """
+    rows = await db.execute(
+        select(EventWaitlistEntry.id)
+        .where(EventWaitlistEntry.event_id == event_id)
+        .where(EventWaitlistEntry.status.in_(ACTIVE_WAITLIST_STATUSES))
+        .order_by(EventWaitlistEntry.created_at)
+    )
+    ids = [row[0] for row in rows.all()]
+    try:
+        return ids.index(entry_id) + 1
+    except ValueError:
+        return 0
+
+
+@router.get("/{event_id}/waitlist/position", response_model=WaitlistPositionResponse)
+async def get_waitlist_position(
+    event_id: int,
+    email: str = Query(..., description="Patron email to look up"),
+    db: AsyncSession = Depends(get_db),
+):
+    """Return the patron's 1-indexed position on the event's waitlist.
+
+    Public read; only returns information that the patron supplied themselves
+    (their own email). 404 if no active row exists.
+    """
+    normalized = normalize_email(email)
+    result = await db.execute(
+        select(EventWaitlistEntry)
+        .where(EventWaitlistEntry.event_id == event_id)
+        .where(func.lower(EventWaitlistEntry.email) == normalized)
+        .where(EventWaitlistEntry.status.in_(ACTIVE_WAITLIST_STATUSES))
+    )
+    entry = result.scalar_one_or_none()
+    if not entry:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not on waitlist")
+    position = await _compute_waitlist_position(db, event_id, entry.id)
+    return WaitlistPositionResponse(
+        event_id=event_id, email=entry.email, position=position, status=entry.status
+    )
+
+
+@router.delete("/{event_id}/waitlist", status_code=status.HTTP_204_NO_CONTENT)
+async def leave_waitlist(
+    event_id: int,
+    email: str = Query(...),
+    token: str = Query(..., description="cancel_token from the waitlist join response"),
+    db: AsyncSession = Depends(get_db),
+):
+    """Public waitlist removal via per-entry cancel_token.
+
+    No precedent existed on /register (which is auth'd via get_current_user);
+    we use the marketing double-optin-style per-row token pattern instead.
+    Documented in PR body.
+    """
+    normalized = normalize_email(email)
+    result = await db.execute(
+        select(EventWaitlistEntry)
+        .where(EventWaitlistEntry.event_id == event_id)
+        .where(func.lower(EventWaitlistEntry.email) == normalized)
+        .where(EventWaitlistEntry.status.in_(ACTIVE_WAITLIST_STATUSES))
+    )
+    entry = result.scalar_one_or_none()
+    if not entry:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not on waitlist")
+    if not secrets.compare_digest(entry.cancel_token or "", token):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="Invalid cancel token"
+        )
+    entry.status = WaitlistStatus.CANCELLED.value
+    await db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post(
+    "/{event_id}/waitlist/claim",
+    response_model=RegistrationResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def claim_waitlist_spot(
+    event_id: int,
+    token: str = Query(..., description="claim_token from the spot-available email"),
+    db: AsyncSession = Depends(get_db),
+):
+    """Magic-link claim. Promotes a notified waitlist entry to a real
+    EventRegistration (CONFIRMED). 410 if the token is expired."""
+    result = await db.execute(
+        select(EventWaitlistEntry)
+        .where(EventWaitlistEntry.event_id == event_id)
+        .where(EventWaitlistEntry.claim_token == token)
+        .where(EventWaitlistEntry.status == WaitlistStatus.NOTIFIED.value)
+        .with_for_update()
+    )
+    entry = result.scalar_one_or_none()
+    if not entry:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Claim not found"
+        )
+    now = datetime.now(timezone.utc)
+    expires_at = entry.claim_token_expires_at
+    if expires_at is None or (
+        expires_at.replace(tzinfo=timezone.utc) if expires_at.tzinfo is None else expires_at
+    ) < now:
+        entry.status = WaitlistStatus.EXPIRED.value
+        await db.commit()
+        raise HTTPException(
+            status_code=status.HTTP_410_GONE, detail="Claim token has expired"
+        )
+
+    event_result = await db.execute(
+        select(Event).where(Event.id == event_id).with_for_update()
+    )
+    event = event_result.scalar_one_or_none()
+    if not event:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
+
+    registration = EventRegistration(
+        event_id=event_id,
+        patron_name=entry.name or entry.email,
+        patron_email=entry.email,
+        status=EventRegistrationStatus.CONFIRMED.value,
+    )
+    db.add(registration)
+    entry.status = WaitlistStatus.CLAIMED.value
+    try:
+        await db.commit()
+    except IntegrityError:
+        await db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="You already have an active registration for this event",
+        )
+    await db.refresh(registration)
+    return RegistrationResponse(
+        id=registration.id,
+        event_id=registration.event_id,
+        patron_name=registration.patron_name,
+        patron_email=registration.patron_email,
+        patron_phone=registration.patron_phone,
+        status=registration.status,
+        registered_at=registration.registered_at,
+    )
+
+
+# ============================================================================
+# Per-event and per-series .ics endpoints. Feed-level lives at /events/calendar.ics
+# (PR #993). Helpers (_ical_escape, _format_utc, _ical_fold) are reused.
+# ============================================================================
+
+
+@router.get("/{event_id}/calendar.ics")
+async def event_ical(
+    event_id: int,
+    db: AsyncSession = Depends(get_db),
+) -> Response:
+    """Single-event .ics download (RFC 5545)."""
+    result = await db.execute(
+        select(Event)
+        .where(Event.id == event_id)
+        .where(Event.is_published == True)  # noqa: E712
+    )
+    event = result.scalar_one_or_none()
+    if not event:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
+
+    settings = get_settings()
+    site_url = settings.frontend_url.rstrip("/")
+    parsed = urlparse(site_url)
+    host = parsed.hostname or "l30.org"
+    now = datetime.now(timezone.utc)
+
+    start = event.start_time
+    end = event.end_time or (
+        (start if start.tzinfo else start.replace(tzinfo=timezone.utc))
+        + timedelta(hours=1)
+    )
+    last_modified = (
+        getattr(event, "updated_at", None) or getattr(event, "created_at", None) or now
+    )
+    url = f"{site_url}/events/detail/{event.id}"
+
+    lines: list[str] = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//l/30 Community Library//Events//EN",
+        "CALSCALE:GREGORIAN",
+        "METHOD:PUBLISH",
+        "BEGIN:VEVENT",
+        f"UID:event-{event.id}@{host}",
+        f"DTSTAMP:{_format_utc(now)}",
+        f"DTSTART:{_format_utc(start)}",
+        f"DTEND:{_format_utc(end)}",
+        f"SUMMARY:{_ical_escape(event.title)}",
+        "STATUS:CONFIRMED",
+        f"URL:{url}",
+        f"LAST-MODIFIED:{_format_utc(last_modified)}",
+    ]
+    if event.description:
+        lines.append(f"DESCRIPTION:{_ical_escape(event.description)}")
+    loc = event.location or (event.virtual_link if event.is_virtual else None)
+    if loc:
+        lines.append(f"LOCATION:{_ical_escape(loc)}")
+    lines.append(
+        f"ORGANIZER;CN={_ical_escape('l/30 Community Library')}:mailto:noreply@l30.org"
+    )
+    lines.append("END:VEVENT")
+    lines.append("END:VCALENDAR")
+
+    folded = "\r\n".join(_ical_fold(line) for line in lines) + "\r\n"
+    return Response(
+        content=folded,
+        media_type="text/calendar; charset=utf-8",
+        headers={
+            "Content-Disposition": f'attachment; filename="event-{event.id}.ics"',
+            "Cache-Control": "public, max-age=300, stale-while-revalidate=600",
+        },
+    )
+
+
+@router.get("/series/{series_id}/calendar.ics")
+async def series_ical(
+    series_id: str,
+    db: AsyncSession = Depends(get_db),
+) -> Response:
+    """Multi-event .ics: all upcoming events that belong to one series_id."""
+    now = datetime.now(timezone.utc)
+    result = await db.execute(
+        select(Event)
+        .where(Event.series_id == series_id)
+        .where(Event.is_published == True)  # noqa: E712
+        .where(Event.start_time >= now - timedelta(days=1))
+        .order_by(Event.start_time.asc())
+    )
+    events = result.scalars().all()
+    if not events:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Series not found")
+
+    settings = get_settings()
+    site_url = settings.frontend_url.rstrip("/")
+    parsed = urlparse(site_url)
+    host = parsed.hostname or "l30.org"
+
+    dtstamp = _format_utc(now)
+    lines: list[str] = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//l/30 Community Library//Events//EN",
+        "CALSCALE:GREGORIAN",
+        "METHOD:PUBLISH",
+        f"X-WR-CALNAME:{_ical_escape(f'L30 Library Series {series_id}')}",
+    ]
+    for ev in events:
+        start = ev.start_time
+        end = ev.end_time or (
+            (start if start.tzinfo else start.replace(tzinfo=timezone.utc))
+            + timedelta(hours=1)
+        )
+        url = f"{site_url}/events/detail/{ev.id}"
+        lines.append("BEGIN:VEVENT")
+        lines.append(f"UID:event-{ev.id}@{host}")
+        lines.append(f"DTSTAMP:{dtstamp}")
+        lines.append(f"DTSTART:{_format_utc(start)}")
+        lines.append(f"DTEND:{_format_utc(end)}")
+        lines.append(f"SUMMARY:{_ical_escape(ev.title)}")
+        lines.append("STATUS:CONFIRMED")
+        lines.append(f"URL:{url}")
+        if ev.description:
+            lines.append(f"DESCRIPTION:{_ical_escape(ev.description)}")
+        loc = ev.location or (ev.virtual_link if ev.is_virtual else None)
+        if loc:
+            lines.append(f"LOCATION:{_ical_escape(loc)}")
+        lines.append("END:VEVENT")
+    lines.append("END:VCALENDAR")
+
+    folded = "\r\n".join(_ical_fold(line) for line in lines) + "\r\n"
+    return Response(
+        content=folded,
+        media_type="text/calendar; charset=utf-8",
+        headers={
+            "Content-Disposition": f'attachment; filename="series-{series_id}.ics"',
+            "Cache-Control": "public, max-age=300, stale-while-revalidate=600",
+        },
+    )

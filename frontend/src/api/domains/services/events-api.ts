@@ -376,6 +376,71 @@ export async function registerForEvent(eventId: number, data: RegistrationCreate
   }
 }
 
+
+// PR #999: waitlist API
+export interface WaitlistJoinRequest {
+  email: string
+  name?: string | null
+  registrant_count?: number
+  notes?: string | null
+  turnstile_token?: string | null
+}
+
+export interface WaitlistJoinResult {
+  id: number
+  event_id: number
+  email: string
+  position: number
+  status: string
+  created_at: string
+  cancel_token: string
+}
+
+export interface WaitlistPositionResult {
+  event_id: number
+  email: string
+  position: number
+  status: string
+}
+
+export async function joinEventWaitlist(
+  eventId: number,
+  data: WaitlistJoinRequest,
+): Promise<WaitlistJoinResult> {
+  try {
+    return await fetchApi<WaitlistJoinResult>(`/events/${eventId}/waitlist`, {
+      method: 'POST',
+      body: data,
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to join waitlist')
+    }
+    throw error
+  }
+}
+
+export async function getWaitlistPosition(
+  eventId: number,
+  email: string,
+): Promise<WaitlistPositionResult> {
+  return await fetchApi<WaitlistPositionResult>(
+    `/events/${eventId}/waitlist/position?email=${encodeURIComponent(email)}`,
+    { method: 'GET' },
+  )
+}
+
+export async function leaveEventWaitlist(
+  eventId: number,
+  email: string,
+  token: string,
+): Promise<void> {
+  await fetchApi<void>(
+    `/events/${eventId}/waitlist?email=${encodeURIComponent(email)}&token=${encodeURIComponent(token)}`,
+    { method: 'DELETE', skipJsonParse: true },
+  )
+}
+
 export async function cancelRegistration(eventId: number, registrationId: number, patronEmail: string): Promise<void> {
   try {
     await fetchApi<void>(`/events/${eventId}/register/${registrationId}`, {
