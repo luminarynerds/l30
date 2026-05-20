@@ -2,12 +2,18 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """API endpoints for the Book Ban Tracker & Advocacy Hub."""
 
+import csv
+import io
 import logging
-from datetime import datetime, timezone
+from datetime import date, datetime, time, timezone
+from email.utils import format_datetime
+from html import escape as html_escape
 from math import ceil
 from typing import Any
+from xml.etree.ElementTree import Element, SubElement, tostring
 
-from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
+from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, UploadFile, status
+from fastapi.responses import Response, StreamingResponse
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -187,6 +193,225 @@ async def get_most_banned(
     """Get the most frequently banned/challenged books, aggregated by title+author."""
     rows = await BanTrackerService.get_most_banned(db, limit=limit)
     return [MostBannedBook(**r) for r in rows]
+
+
+# Hard cap on export row count for memory/transfer safety. If the filtered
+# result set exceeds this, only the first EXPORT_ROW_CAP rows are returned
+# and an `X-Truncated: true` response header is set.
+EXPORT_ROW_CAP = 10000
+
+_BAN_TYPE_LABELS = {
+    "challenged": "Challenged",
+    "restricted": "Restricted",
+    "banned": "Banned",
+    "pending": "Pending",
+}
+
+
+async def _filtered_export_rows(
+    db: AsyncSession,
+    state: str | None,
+    ban_type: str | None,
+    reason_category: str | None,
+    source: str | None,
+    search: str | None,
+) -> tuple[list[BanReport], bool]:
+    """Run the same filter signature as /public/reports but return up to
+    EXPORT_ROW_CAP rows (no pagination). Returns (rows, truncated).
+
+    Skips `selectinload(catalog_match)` -- exports only need
+    `catalog_match_id is not None`, not the joined row.
+    """
+    query = select(BanReport)
+    if state:
+        query = query.where(BanReport.state == state)
+    if ban_type:
+        query = query.where(BanReport.ban_type == ban_type)
+    if source:
+        query = query.where(BanReport.source == source)
+    if reason_category:
+        query = query.where(BanReport.reason_category == reason_category)
+    if search:
+        pattern = f"%{search}%"
+        query = query.where(
+            BanReport.title.ilike(pattern) | BanReport.author.ilike(pattern)
+        )
+    query = query.order_by(BanReport.created_at.desc(), BanReport.id.desc())
+    # Fetch one extra row to detect truncation.
+    result = await db.execute(query.limit(EXPORT_ROW_CAP + 1))
+    rows = list(result.scalars().all())
+    truncated = len(rows) > EXPORT_ROW_CAP
+    return rows[:EXPORT_ROW_CAP], truncated
+
+
+_CSV_COLUMNS = [
+    "id",
+    "title",
+    "author",
+    "state",
+    "ban_type",
+    "reason_category",
+    "district",
+    "institution",
+    "source",
+    "source_url",
+    "date_reported",
+    "has_in_catalog",
+]
+
+
+@router.get("/public/reports.csv")
+async def export_public_reports_csv(
+    state: str | None = Query(None),
+    ban_type: str | None = Query(None),
+    reason_category: str | None = Query(None),
+    source: str | None = Query(None),
+    search: str | None = Query(None),
+    db: AsyncSession = Depends(get_db),
+):
+    """Stream filtered ban reports as RFC 4180 CSV (10k row cap)."""
+    rows, truncated = await _filtered_export_rows(
+        db, state, ban_type, reason_category, source, search,
+    )
+
+    def _gen():
+        buf = io.StringIO()
+        writer = csv.writer(buf)
+        writer.writerow(_CSV_COLUMNS)
+        yield buf.getvalue()
+        buf.seek(0)
+        buf.truncate(0)
+        for r in rows:
+            ban_type_val = r.ban_type.value if hasattr(r.ban_type, "value") else r.ban_type
+            source_val = r.source.value if hasattr(r.source, "value") else r.source
+            writer.writerow([
+                r.id,
+                r.title or "",
+                r.author or "",
+                r.state or "",
+                ban_type_val or "",
+                r.reason_category or "",
+                r.district or "",
+                r.institution or "",
+                source_val or "",
+                r.source_url or "",
+                r.date_reported.isoformat() if r.date_reported else "",
+                "true" if r.catalog_match_id is not None else "false",
+            ])
+            yield buf.getvalue()
+            buf.seek(0)
+            buf.truncate(0)
+
+    filename = f"ban-reports-{date.today().isoformat()}.csv"
+    headers = {
+        "Content-Disposition": f'attachment; filename="{filename}"',
+    }
+    if truncated:
+        headers["X-Truncated"] = "true"
+    return StreamingResponse(
+        _gen(),
+        media_type="text/csv; charset=utf-8",
+        headers=headers,
+    )
+
+
+def _rss_pub_date(d: date | None) -> str | None:
+    if d is None:
+        return None
+    dt = datetime.combine(d, time.min, tzinfo=timezone.utc)
+    return format_datetime(dt)
+
+
+def _filter_summary(
+    state: str | None,
+    ban_type: str | None,
+    reason_category: str | None,
+    source: str | None,
+    search: str | None,
+) -> str:
+    parts = []
+    if state:
+        parts.append(f"state={state}")
+    if ban_type:
+        parts.append(f"ban_type={ban_type}")
+    if reason_category:
+        parts.append(f"reason_category={reason_category}")
+    if source:
+        parts.append(f"source={source}")
+    if search:
+        parts.append(f"search={search}")
+    return ", ".join(parts) if parts else "no filters applied"
+
+
+@router.get("/public/reports.rss")
+async def export_public_reports_rss(
+    request: Request,
+    state: str | None = Query(None),
+    ban_type: str | None = Query(None),
+    reason_category: str | None = Query(None),
+    source: str | None = Query(None),
+    search: str | None = Query(None),
+    db: AsyncSession = Depends(get_db),
+):
+    """Return filtered ban reports as an RSS 2.0 feed (10k row cap)."""
+    rows, truncated = await _filtered_export_rows(
+        db, state, ban_type, reason_category, source, search,
+    )
+
+    # Build the public tracker URL from the inbound request so we honor the
+    # caller's scheme + host (works behind the reverse proxy and in dev).
+    base = f"{request.url.scheme}://{request.url.netloc}"
+    tracker_qs_parts = []
+    if state:
+        tracker_qs_parts.append(f"state={state}")
+    if ban_type:
+        tracker_qs_parts.append(f"ban_type={ban_type}")
+    if reason_category:
+        tracker_qs_parts.append(f"reason={reason_category}")
+    if source:
+        tracker_qs_parts.append(f"source={source}")
+    if search:
+        tracker_qs_parts.append(f"q={search}")
+    tracker_url = f"{base}/ban-tracker"
+    if tracker_qs_parts:
+        tracker_url = f"{tracker_url}?{'&'.join(tracker_qs_parts)}"
+
+    rss = Element("rss", attrib={"version": "2.0"})
+    channel = SubElement(rss, "channel")
+    SubElement(channel, "title").text = "L30 Ban Tracker — Filtered Reports"
+    SubElement(channel, "link").text = tracker_url
+    SubElement(channel, "description").text = (
+        f"Ban reports filtered by {_filter_summary(state, ban_type, reason_category, source, search)}."
+    )
+
+    for r in rows:
+        item = SubElement(channel, "item")
+        SubElement(item, "title").text = html_escape(f"{r.title} by {r.author}")
+        link = r.source_url or tracker_url
+        SubElement(item, "link").text = link
+        ban_type_val = r.ban_type.value if hasattr(r.ban_type, "value") else (r.ban_type or "")
+        ban_type_label = _BAN_TYPE_LABELS.get(ban_type_val, str(ban_type_val) or "Report")
+        state_label = r.state or "—"
+        reason_label = r.reason_category or "—"
+        district_label = r.district or "—"
+        SubElement(item, "description").text = html_escape(
+            f"{ban_type_label} in {state_label}. Reason: {reason_label}. District: {district_label}."
+        )
+        pub = _rss_pub_date(r.date_reported)
+        if pub:
+            SubElement(item, "pubDate").text = pub
+        guid = SubElement(item, "guid", attrib={"isPermaLink": "false"})
+        guid.text = f"l30-ban-{r.id}"
+
+    body = b'<?xml version="1.0" encoding="UTF-8"?>\n' + tostring(rss, encoding="utf-8")
+    headers: dict[str, str] = {}
+    if truncated:
+        headers["X-Truncated"] = "true"
+    return Response(
+        content=body,
+        media_type="application/rss+xml; charset=utf-8",
+        headers=headers,
+    )
 
 
 # ============================================================================
