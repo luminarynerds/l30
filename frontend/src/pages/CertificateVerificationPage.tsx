@@ -4,7 +4,7 @@
  */
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { useSearchParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
 import {
   Award,
   Search,
@@ -32,19 +32,27 @@ export default function CertificateVerificationPage(): React.ReactElement {
   const { t } = useTranslation()
   const { user } = useAuth()
   const [searchParams] = useSearchParams()
-  const initialCode = searchParams.get('code') || ''
+  const params = useParams<{ certNumber?: string }>()
+  // Prefer path param (/verify/:certNumber) over ?code=... over empty.
+  const initialCode = (params.certNumber || searchParams.get('code') || '').trim()
 
   const [certificateNumber, setCertificateNumber] = useState(initialCode)
   const [searchedCode, setSearchedCode] = useState(initialCode)
 
   // Verification query
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { data: verificationResult, isLoading: verifying, error: _verifyError } = useQuery({
+  const { data: verificationResult, isLoading: verifying } = useQuery({
     queryKey: ['certificate', 'verify', searchedCode],
     queryFn: () => verifyCertificate(searchedCode),
     enabled: !!searchedCode,
     retry: false,
   })
+
+  // Privacy-respecting recipient name for the public verify panel:
+  // prefer backend-supplied first name, else fall back to the first token
+  // of user_name. Never render the full surname publicly.
+  const recipientFirstName = verificationResult
+    ? (verificationResult.recipient_first_name?.trim() || verificationResult.user_name?.trim().split(/\s+/)[0] || '')
+    : ''
 
   // My certificates query
   const { data: myCertificates, isLoading: loadingMyCerts } = useQuery({
@@ -121,29 +129,36 @@ export default function CertificateVerificationPage(): React.ReactElement {
                 <Loader2 className="w-12 h-12 motion-safe:animate-spin text-lsc-rose mx-auto mb-4" />
                 <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Verifying certificate...</p>
               </div>
-            ) : verificationResult?.valid && verificationResult.certificate ? (
+            ) : verificationResult?.is_valid ? (
               <div className="bg-status-success-50 dark:bg-status-success-900/20 rounded-lg border border-status-success-200 dark:border-status-success-800 p-6">
                 <div className="flex items-start gap-4">
                   <div className="p-3 rounded-full bg-status-success-100 dark:bg-status-success-900/40">
                     <CheckCircle className="w-8 h-8 text-status-success-600 dark:text-status-success-400" />
                   </div>
                   <div className="flex-1">
-                    <h3 className="font-serif text-xl font-bold text-status-success-800 dark:text-status-success-200 mb-2">Certificate Verified</h3>
-                    <p className="text-status-success-700 dark:text-status-success-300 mb-4">{verificationResult.message}</p>
+                    <div className="flex items-center gap-2 mb-2">
+                      <h3 className="font-serif text-xl font-bold text-status-success-800 dark:text-status-success-200">Verified</h3>
+                      <span aria-label="Verified" className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-status-success-100 dark:bg-status-success-900/40 text-status-success-800 dark:text-status-success-200">
+                        <CheckCircle className="w-3.5 h-3.5" /> Verified
+                      </span>
+                    </div>
+                    <p className="text-status-success-700 dark:text-status-success-300 mb-4">
+                      Issued by {branding.library_name}.
+                    </p>
 
                     <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 space-y-3">
                       <div className="flex items-center gap-3">
                         <User className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
                         <div>
                           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Recipient</p>
-                          <p className="font-medium text-lsc-dark dark:text-lsc-cream">{verificationResult.certificate.user_name}</p>
+                          <p className="font-medium text-lsc-dark dark:text-lsc-cream">{recipientFirstName || 'Library Learner'}</p>
                         </div>
                       </div>
                       <div className="flex items-center gap-3">
                         <BookOpen className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
                         <div>
                           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Course</p>
-                          <p className="font-medium text-lsc-dark dark:text-lsc-cream">{verificationResult.certificate.course_title}</p>
+                          <p className="font-medium text-lsc-dark dark:text-lsc-cream">{verificationResult.course_title}</p>
                         </div>
                       </div>
                       <div className="flex items-center gap-3">
@@ -151,7 +166,7 @@ export default function CertificateVerificationPage(): React.ReactElement {
                         <div>
                           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Issued</p>
                           <p className="font-medium text-lsc-dark dark:text-lsc-cream">
-                            {new Date(verificationResult.certificate.issued_at).toLocaleDateString()}
+                            {new Date(verificationResult.issued_at).toLocaleDateString()}
                           </p>
                         </div>
                       </div>
@@ -159,7 +174,7 @@ export default function CertificateVerificationPage(): React.ReactElement {
                         <Award className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
                         <div>
                           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Certificate Number</p>
-                          <p className="font-mono font-medium text-lsc-dark dark:text-lsc-cream">{verificationResult.certificate.certificate_number}</p>
+                          <p className="font-mono font-medium text-lsc-dark dark:text-lsc-cream">{verificationResult.certificate_number}</p>
                         </div>
                       </div>
                     </div>
@@ -175,7 +190,7 @@ export default function CertificateVerificationPage(): React.ReactElement {
                   <div>
                     <h3 className="font-serif text-xl font-bold text-status-danger-800 dark:text-status-danger-200 mb-2">Certificate Not Found</h3>
                     <p className="text-status-danger-700 dark:text-status-danger-300">
-                      {verificationResult?.message || 'No certificate found with this number. Please check the number and try again.'}
+                      No certificate found with this number. Please check the number and try again.
                     </p>
                   </div>
                 </div>
