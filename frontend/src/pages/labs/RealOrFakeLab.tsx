@@ -10,6 +10,18 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, RotateCcw, Trophy, ImageOff, Camera, Bot } from 'lucide-react';
 import clsx from 'clsx';
+import toast from 'react-hot-toast';
+import * as Sentry from '@/lib/sentry-lazy';
+import { api } from '@/lib/api-client';
+import { useAuth } from '@/contexts/AuthContext';
+
+const LAB_SLUG = 'real-or-fake';
+
+interface LabAwardResponse {
+  awarded: boolean;
+  badge: { slug: string; name: string; xp_value: number };
+  is_first_completion: boolean;
+}
 
 interface ImageRound {
   description: string;
@@ -52,6 +64,7 @@ const ROUNDS: ImageRound[] = [
 ];
 
 export default function RealOrFakeLab() {
+  const { isAuthenticated } = useAuth();
   const [currentRound, setCurrentRound] = useState(0);
   const [guess, setGuess] = useState<'real' | 'fake' | null>(null);
   const [revealed, setRevealed] = useState(false);
@@ -82,6 +95,21 @@ export default function RealOrFakeLab() {
       setRevealed(false);
     } else {
       setGameComplete(true);
+      if (isAuthenticated) {
+        api
+          .post<LabAwardResponse>(`/learning/labs/${LAB_SLUG}/complete`, {
+            score: score.correct,
+            total: score.total,
+          })
+          .then(res => {
+            if (res.is_first_completion) {
+              toast.success(`Badge earned: ${res.badge.name}!`);
+            }
+          })
+          .catch(err => {
+            Sentry.captureException(err);
+          });
+      }
     }
   };
 

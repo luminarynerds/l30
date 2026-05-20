@@ -977,6 +977,7 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(learning_certificates.router, prefix="/api/v1", dependencies=_learn_deps)
     app.include_router(learning_quizzes.router, prefix="/api/v1", dependencies=_learn_deps)
     app.include_router(learning_gamification.router, prefix="/api/v1", dependencies=_learn_deps)
+    app.include_router(learning_gamification.router_labs, prefix="/api/v1", dependencies=_learn_deps)
     app.include_router(learning_sessions.router, prefix="/api/v1", dependencies=_learn_deps)
     app.include_router(engagement_surveys.router, prefix="/api/v1", dependencies=_learn_deps)
 
