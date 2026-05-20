@@ -12,8 +12,24 @@ from sqlalchemy.orm import selectinload
 from ..models.ban_tracker import BanAlertNotification, BanReport, BanSource
 from ..models.catalog import CatalogItem
 from ..models.user import User, UserRole
+from ..core.cache import get_cached, set_cached, invalidate_cache
 
 logger = logging.getLogger(__name__)
+
+# Redis cache for the public ban-tracker stats card. Stats are library-scoped
+# and public, single key suffices. TTL of 1 hour bounds staleness; the weekly
+# PEN America sync wrapper (see app/core/scheduler.py) invalidates this key
+# after each run so fresh totals show up within seconds of a sync completing.
+_STATS_CACHE_KEY = "ban_tracker:stats:v1"
+_STATS_CACHE_TTL = 3600  # 1 hour
+
+
+async def _invalidate_stats_cache() -> None:
+    """Drop the ban_tracker stats cache. Best-effort; never raises."""
+    try:
+        await invalidate_cache("ban_tracker:stats*")
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("ban_tracker stats cache invalidation failed: %s", exc)
 
 
 class BanTrackerService:
@@ -82,7 +98,7 @@ class BanTrackerService:
         await db.refresh(report)
 
         await BanTrackerService._check_catalog_match(db, report)
-
+        await _invalidate_stats_cache()
         return report
 
     @staticmethod
@@ -102,6 +118,7 @@ class BanTrackerService:
 
         await db.commit()
         await db.refresh(report)
+        await _invalidate_stats_cache()
         return report
 
     @staticmethod
@@ -116,11 +133,30 @@ class BanTrackerService:
 
         await db.delete(report)
         await db.commit()
+        await _invalidate_stats_cache()
         return True
 
     @staticmethod
     async def get_statistics(db: AsyncSession) -> dict:
-        """Return aggregate statistics for ban reports."""
+        """Return aggregate statistics for ban reports.
+
+        Cached in Redis for 1 hour. Six DB queries collapse to a single
+        Redis read on cache hit. The PEN America weekly sync wrapper
+        invalidates this key so new sync output surfaces immediately;
+        manual sync triggers (POST /ban-tracker/sync) do the same via
+        ``trigger_pen_america_sync``.
+        """
+        cached = await get_cached(_STATS_CACHE_KEY)
+        if cached is not None:
+            return cached
+
+        stats = await BanTrackerService._compute_statistics(db)
+        await set_cached(_STATS_CACHE_KEY, stats, ttl_seconds=_STATS_CACHE_TTL)
+        return stats
+
+    @staticmethod
+    async def _compute_statistics(db: AsyncSession) -> dict:
+        """Uncached: 6 sequential DB queries for the ban-report aggregates."""
         total_result = await db.execute(select(func.count(BanReport.id)))
         total_reports = total_result.scalar_one()
 
@@ -294,9 +330,16 @@ class BanTrackerService:
 
     @staticmethod
     async def trigger_pen_america_sync(db: AsyncSession) -> dict:
-        """Manually trigger a PEN America data sync."""
+        """Manually trigger a PEN America data sync.
+
+        Invalidates the cached stats so the freshly-imported BanReports show
+        up on the public banned-books stats card immediately rather than
+        waiting up to an hour for the Redis TTL to lapse.
+        """
         from .pen_america_sync_service import PenAmericaSyncService
-        return await PenAmericaSyncService.sync(db)
+        result = await PenAmericaSyncService.sync(db)
+        await _invalidate_stats_cache()
+        return result
 
     @staticmethod
     async def get_sync_status(db: AsyncSession) -> dict:
