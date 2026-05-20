@@ -251,13 +251,13 @@ export default function CourseDetailPage() {
   if (notFound || (!loading && !course && !error)) return (
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
       <div className="max-w-4xl mx-auto">
-        <Link to="/learn/catalog" className="inline-flex items-center gap-2 text-lsc-rose dark:text-lsc-rose-light hover:underline mb-6"><ArrowLeft aria-hidden="true" className="w-4 h-4" />Back to Catalog</Link>
+        <Link to="/learn/catalog" className="inline-flex items-center gap-2 text-lsc-rose dark:text-lsc-rose-light hover:underline mb-6"><ArrowLeft aria-hidden="true" className="w-4 h-4" />{t('courseDetail.backToCatalog', 'Back to Catalog')}</Link>
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
           <SearchX aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-dark/50 dark:text-lsc-cream/50 opacity-50 mb-4" />
-          <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Course not found</h2>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">This course doesn't exist or may have been removed.</p>
+          <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('courseDetail.courseNotFound', 'Course not found')}</h2>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">{t('courseDetail.courseNotFoundBody', "This course doesn't exist or may have been removed.")}</p>
           <Link to="/learn/catalog" className="inline-flex items-center gap-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white px-4 py-2 rounded-lg font-medium">
-            <BookOpen aria-hidden="true" className="w-4 h-4" />Browse courses
+            <BookOpen aria-hidden="true" className="w-4 h-4" />{t('courseDetail.browseCourses', 'Browse courses')}
           </Link>
         </div>
       </div>
@@ -267,7 +267,7 @@ export default function CourseDetailPage() {
   if (error) return (
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
       <div className="max-w-4xl mx-auto">
-        <Link to="/learn/catalog" className="inline-flex items-center gap-2 text-lsc-rose dark:text-lsc-rose-light hover:underline mb-6"><ArrowLeft aria-hidden="true" className="w-4 h-4" />Back to Catalog</Link>
+        <Link to="/learn/catalog" className="inline-flex items-center gap-2 text-lsc-rose dark:text-lsc-rose-light hover:underline mb-6"><ArrowLeft aria-hidden="true" className="w-4 h-4" />{t('courseDetail.backToCatalog', 'Back to Catalog')}</Link>
         <div className="bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-700 dark:text-status-danger-300 px-4 py-3 rounded-xl">{error}</div>
       </div>
     </div>
@@ -278,14 +278,14 @@ export default function CourseDetailPage() {
   return (
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
       <div className="max-w-4xl mx-auto">
-        <Link to="/learn/catalog" className="inline-flex items-center gap-2 text-lsc-rose dark:text-lsc-rose-light hover:underline mb-6"><ArrowLeft aria-hidden="true" className="w-4 h-4" />Back to Catalog</Link>
+        <Link to="/learn/catalog" className="inline-flex items-center gap-2 text-lsc-rose dark:text-lsc-rose-light hover:underline mb-6"><ArrowLeft aria-hidden="true" className="w-4 h-4" />{t('courseDetail.backToCatalog', 'Back to Catalog')}</Link>
 
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden mb-8">
           <div className="h-48 bg-gradient-to-br from-lsc-rose to-lsc-rose flex items-center justify-center"><BookOpen aria-hidden="true" className="w-20 h-20 text-white/80" /></div>
           <div className="p-6 md:p-8">
             <h1 className="text-2xl md:text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">{course.title}</h1>
             {course.description && <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">{course.description}</p>}
-            {course.sensory_warning && <div className="flex items-start gap-3 bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-border dark:border-earth-800 text-lsc-rose dark:text-lsc-rose-light px-4 py-3 rounded-xl mb-4"><AlertTriangle aria-hidden="true" className="w-5 h-5 mt-0.5" /><div><strong>Sensory Note:</strong> {course.sensory_warning}</div></div>}
+            {course.sensory_warning && <div className="flex items-start gap-3 bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-border dark:border-earth-800 text-lsc-rose dark:text-lsc-rose-light px-4 py-3 rounded-xl mb-4"><AlertTriangle aria-hidden="true" className="w-5 h-5 mt-0.5" /><div><strong>{t('courseDetail.sensoryNote', 'Sensory Note:')}</strong> {course.sensory_warning}</div></div>}
 
             {/* Prerequisites Section - Accessible and neurodivergent-friendly */}
             {prerequisites && prerequisites.prerequisites.length > 0 && (
@@ -300,22 +300,22 @@ export default function CourseDetailPage() {
               >
                 <h2 className="flex items-center gap-2 font-medium text-lsc-dark dark:text-lsc-cream mb-3">
                   <Info aria-hidden="true" className="w-5 h-5" />
-                  <span>Prerequisites</span>
+                  <span>{t('courseDetail.prerequisites', 'Prerequisites')}</span>
                   {prerequisites.all_met ? (
                     <span className="ml-auto text-sm text-status-success-600 dark:text-status-success-400 flex items-center gap-1">
                       <CheckCircle aria-hidden="true" className="w-4 h-4" />
-                      <span>All completed</span>
+                      <span>{t('courseDetail.allCompleted', 'All completed')}</span>
                     </span>
                   ) : (
                     <span className="ml-auto text-sm text-status-warning-600 dark:text-status-warning-400">
-                      {prerequisites.missing_count} remaining
+                      {prerequisites.missing_count} {t('courseDetail.remaining', 'remaining')}
                     </span>
                   )}
                 </h2>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
                   {prerequisites.all_met
-                    ? "Great job! You've completed all prerequisites for this course."
-                    : "Complete these courses first to unlock enrollment:"}
+                    ? t('courseDetail.prereqsAllMet', "Great job! You've completed all prerequisites for this course.")
+                    : t('courseDetail.prereqsCompleteFirst', 'Complete these courses first to unlock enrollment:')}
                 </p>
                 <ul className="space-y-2" aria-label={t('courseDetail.listOfPrerequisiteCourses')}>
                   {prerequisites.prerequisites.map((prereq) => (
@@ -344,11 +344,11 @@ export default function CourseDetailPage() {
                         </span>
                         {prereq.completed ? (
                           <span className="text-xs text-status-success-600 dark:text-status-success-400 font-medium">
-                            Completed
+                            {t('courseDetail.completed', 'Completed')}
                           </span>
                         ) : (
                           <span className="text-xs text-status-warning-600 dark:text-status-warning-400 font-medium">
-                            Required
+                            {t('courseDetail.required', 'Required')}
                           </span>
                         )}
                       </Link>
@@ -362,23 +362,23 @@ export default function CourseDetailPage() {
               <div className="mb-6 p-4 bg-lsc-cream dark:bg-lsc-brown rounded-xl">
                 <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
                   <div className="w-4 h-4 border-2 border-lsc-rose border-t-transparent rounded-full motion-safe:animate-spin" aria-hidden="true" />
-                  <span>Checking prerequisites...</span>
+                  <span>{t('courseDetail.checkingPrerequisites', 'Checking prerequisites...')}</span>
                 </div>
               </div>
             )}
 
-            <div className="flex flex-wrap items-center gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-6"><span className="flex items-center gap-1"><BookOpen aria-hidden="true" className="w-4 h-4" />{course.modules.length} modules</span><span className="flex items-center gap-1"><FileText aria-hidden="true" className="w-4 h-4" />{totalLessons} lessons</span>{course.estimated_minutes && <span className="flex items-center gap-1"><Clock aria-hidden="true" className="w-4 h-4" />~{course.estimated_minutes} min</span>}</div>
+            <div className="flex flex-wrap items-center gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-6"><span className="flex items-center gap-1"><BookOpen aria-hidden="true" className="w-4 h-4" />{course.modules.length} {t('courseDetail.modules', 'modules')}</span><span className="flex items-center gap-1"><FileText aria-hidden="true" className="w-4 h-4" />{totalLessons} {t('courseDetail.lessons', 'lessons')}</span>{course.estimated_minutes && <span className="flex items-center gap-1"><Clock aria-hidden="true" className="w-4 h-4" />~{course.estimated_minutes} {t('courseDetail.min', 'min')}</span>}</div>
             {isEnrolled ? (
               <div className="flex flex-wrap items-center gap-3">
-                <span className="inline-flex items-center gap-2 text-status-success-600 dark:text-status-success-400"><CheckCircle aria-hidden="true" className="w-5 h-5" />You're enrolled</span>
-                {course.modules[0]?.lessons[0] && <Link to={`/learn/course/${course.id}/lesson/${course.modules[0].lessons[0].id}`} className="inline-flex items-center gap-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white px-6 py-2.5 rounded-xl font-medium">Start Learning<ChevronRight aria-hidden="true" className="w-5 h-5" /></Link>}
+                <span className="inline-flex items-center gap-2 text-status-success-600 dark:text-status-success-400"><CheckCircle aria-hidden="true" className="w-5 h-5" />{t('courseDetail.youreEnrolled', "You're enrolled")}</span>
+                {course.modules[0]?.lessons[0] && <Link to={`/learn/course/${course.id}/lesson/${course.modules[0].lessons[0].id}`} className="inline-flex items-center gap-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white px-6 py-2.5 rounded-xl font-medium">{t('courseDetail.startLearning', 'Start Learning')}<ChevronRight aria-hidden="true" className="w-5 h-5" /></Link>}
                 {hasCertificate && (
                   <>
                     <button onClick={handleDownloadCertificate} className="inline-flex items-center gap-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white px-5 py-2.5 rounded-xl font-medium">
-                      <Download aria-hidden="true" className="w-4 h-4" />Download Certificate
+                      <Download aria-hidden="true" className="w-4 h-4" />{t('courseDetail.downloadCertificate', 'Download Certificate')}
                     </button>
                     <button onClick={handleShareCertificate} className="inline-flex items-center gap-2 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream px-5 py-2.5 rounded-xl font-medium hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/80">
-                      <Share2 aria-hidden="true" className="w-4 h-4" />Share
+                      <Share2 aria-hidden="true" className="w-4 h-4" />{t('courseDetail.share', 'Share')}
                     </button>
                   </>
                 )}
@@ -389,7 +389,7 @@ export default function CourseDetailPage() {
                 {prerequisites && !prerequisites.all_met && (
                   <p className="text-sm text-status-warning-600 dark:text-status-warning-400 flex items-center gap-2" role="alert">
                     <Lock aria-hidden="true" className="w-4 h-4" />
-                    Complete the prerequisite courses above before enrolling
+                    {t('courseDetail.completePrereqsFirst', 'Complete the prerequisite courses above before enrolling')}
                   </p>
                 )}
                 <button
@@ -398,13 +398,13 @@ export default function CourseDetailPage() {
                   className="bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-earth-400 disabled:cursor-not-allowed text-white px-8 py-3 rounded-xl font-medium w-fit"
                   aria-disabled={!!(prerequisites && !prerequisites.all_met)}
                 >
-                  {enrolling ? 'Enrolling...' : 'Enroll Now - Free'}
+                  {enrolling ? t('courseDetail.enrolling', 'Enrolling...') : t('courseDetail.enrollNowFree', 'Enroll Now - Free')}
                 </button>
               </div>
             ) : (
               <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
                 <Link to="/account" className="inline-flex items-center gap-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white px-8 py-3 rounded-xl font-medium">
-                  Sign In to Enroll - Free
+                  {t('courseDetail.signInToEnrollFree', 'Sign In to Enroll - Free')}
                   <ChevronRight aria-hidden="true" className="w-5 h-5" />
                 </Link>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('courseDetail.createAFreeAccountTo')}</p>
@@ -414,12 +414,12 @@ export default function CourseDetailPage() {
         </div>
 
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
-          <div className="p-6 border-b border-lsc-border dark:border-earth-700"><h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Course Content</h2></div>
+          <div className="p-6 border-b border-lsc-border dark:border-earth-700"><h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">{t('courseDetail.courseContent', 'Course Content')}</h2></div>
           <div className="divide-y divide-lsc-border dark:divide-earth-700">
             {course.modules.map(module => (
               <div key={module.id}>
-                <button onClick={() => toggleModule(module.id)} aria-expanded={expandedModules.has(module.id)} aria-label={`Toggle ${module.title} module`} className="w-full px-6 py-4 flex items-center justify-between hover:bg-lsc-cream dark:hover:bg-lsc-brown/50">
-                  <div className="flex items-center gap-3">{expandedModules.has(module.id) ? <ChevronDown aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" /> : <ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />}<div className="text-left"><h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{module.title}</h3><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{module.lessons.length} lessons</p></div></div>
+                <button onClick={() => toggleModule(module.id)} aria-expanded={expandedModules.has(module.id)} aria-label={`${t('courseDetail.toggle', 'Toggle')} ${module.title} ${t('courseDetail.moduleSingular', 'module')}`} className="w-full px-6 py-4 flex items-center justify-between hover:bg-lsc-cream dark:hover:bg-lsc-brown/50">
+                  <div className="flex items-center gap-3">{expandedModules.has(module.id) ? <ChevronDown aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" /> : <ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />}<div className="text-left"><h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{module.title}</h3><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{module.lessons.length} {t('courseDetail.lessons', 'lessons')}</p></div></div>
                 </button>
                 {expandedModules.has(module.id) && (<>
                   <div className="bg-lsc-cream dark:bg-lsc-dark/50 px-6 py-2">
@@ -430,7 +430,7 @@ export default function CourseDetailPage() {
                             <span className="w-6 h-6 rounded-full bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center text-xs">{idx + 1}</span>
                             <FileText aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
                             <span className="flex-1 text-lsc-dark dark:text-earth-300 group-hover:text-lsc-rose dark:text-lsc-rose-light">{lesson.title}</span>
-                            {lesson.estimated_minutes && <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{lesson.estimated_minutes} min</span>}
+                            {lesson.estimated_minutes && <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{lesson.estimated_minutes} {t('courseDetail.min', 'min')}</span>}
                           </Link>
                         ) : (
                           <div className="flex items-center gap-3 py-3 px-3 -mx-3 opacity-60"><span className="w-6 h-6 rounded-full bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center text-xs">{idx + 1}</span><FileText aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" /><span className="flex-1 text-lsc-dark dark:text-earth-300">{lesson.title}</span><Lock aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" /></div>
@@ -451,14 +451,14 @@ export default function CourseDetailPage() {
             <div className="flex items-center justify-between">
               <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                 <MessageSquare aria-hidden="true" className="w-5 h-5" />
-                Ratings & Reviews
+                {t('courseDetail.ratingsAndReviews', 'Ratings & Reviews')}
               </h2>
               {hasCertificate && !showReviewForm && (
                 <button
                   onClick={() => setShowReviewForm(true)}
                   className="text-sm text-lsc-rose hover:underline"
                 >
-                  Write a review
+                  {t('courseDetail.writeAReview', 'Write a review')}
                 </button>
               )}
             </div>
@@ -487,7 +487,7 @@ export default function CourseDetailPage() {
                       />
                     ))}
                   </div>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{ratingSummary.total_reviews} reviews</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{ratingSummary.total_reviews} {t('courseDetail.reviews', 'reviews')}</p>
                 </div>
                 <div className="flex-1">
                   {[5, 4, 3, 2, 1].map(rating => {
@@ -511,14 +511,14 @@ export default function CourseDetailPage() {
             {/* Review Form */}
             {showReviewForm && (
               <div className="mb-6 pb-6 border-b border-lsc-border dark:border-earth-700">
-                <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-3">Write your review</h3>
+                <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-3">{t('courseDetail.writeYourReview', 'Write your review')}</h3>
                 <div className="flex gap-1 mb-3">
                   {[1, 2, 3, 4, 5].map(star => (
                     <button
                       key={star}
                       onClick={() => setUserRating(star)}
                       className="p-1 hover:scale-110 transition-transform"
-                      aria-label={`Rate ${star} stars`}
+                      aria-label={`${t('courseDetail.rate', 'Rate')} ${star} ${t('courseDetail.stars', 'stars')}`}
                     >
                       <Star
                         className={`w-8 h-8 ${star <= userRating ? 'text-status-warning-400 fill-yellow-400' : 'text-lsc-border dark:text-earth-300'}`}
@@ -538,13 +538,13 @@ export default function CourseDetailPage() {
                     disabled={submittingReview || userRating === 0}
                     className="px-4 py-2 bg-lsc-rose text-white rounded-xl font-medium hover:brightness-90 disabled:opacity-50"
                   >
-                    {submittingReview ? 'Submitting...' : 'Submit Review'}
+                    {submittingReview ? t('courseDetail.submitting', 'Submitting...') : t('courseDetail.submitReview', 'Submit Review')}
                   </button>
                   <button
                     onClick={() => { setShowReviewForm(false); setUserRating(0); setUserComment(''); }}
                     className="px-4 py-2 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-xl"
                   >
-                    Cancel
+                    {t('courseDetail.cancel', 'Cancel')}
                   </button>
                 </div>
               </div>

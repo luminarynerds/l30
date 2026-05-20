@@ -20,17 +20,17 @@ export function LearnHeader({ isAuthenticated, firstName }: LearnHeaderProps) {
         {isAuthenticated ? (
           <>
             <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-              Welcome back, {firstName}
+              {t("learn.welcomeBack", "Welcome back")}, {firstName}
             </h1>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{t("learn.continueYourLearningJourney")}</p>
           </>
         ) : (
           <>
             <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-              Library Learning Center
+              {t("learn.libraryLearningCenter", "Library Learning Center")}
             </h1>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-              Free courses designed with your learning style in mind
+              {t("learn.freeCoursesDesigned", "Free courses designed with your learning style in mind")}
             </p>
           </>
         )}
@@ -39,20 +39,20 @@ export function LearnHeader({ isAuthenticated, firstName }: LearnHeaderProps) {
         {isAuthenticated ? (
           <Link
             to="/account"
-            aria-label="Settings"
+            aria-label={t("learn.settings", "Settings")}
             className="inline-flex items-center gap-2 px-4 py-2.5 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-xl font-medium hover:bg-lsc-cream dark:hover:bg-lsc-brown/90"
           >
             <Settings aria-hidden="true" className="w-5 h-5" />
-            <span className="hidden sm:inline">Settings</span>
+            <span className="hidden sm:inline">{t("learn.settings", "Settings")}</span>
           </Link>
         ) : (
           <Link
             to="/account"
-            aria-label="Sign In"
+            aria-label={t("learn.signIn", "Sign In")}
             className="inline-flex items-center gap-2 px-4 py-2.5 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-xl font-medium hover:bg-lsc-cream dark:hover:bg-lsc-brown/90"
           >
             <GraduationCap aria-hidden="true" className="w-5 h-5" />
-            <span className="hidden sm:inline">Sign In</span>
+            <span className="hidden sm:inline">{t("learn.signIn", "Sign In")}</span>
           </Link>
         )}
         <Link
@@ -60,7 +60,7 @@ export function LearnHeader({ isAuthenticated, firstName }: LearnHeaderProps) {
           className="inline-flex items-center gap-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white px-6 py-2.5 rounded-xl font-medium"
         >
           <Sparkles aria-hidden="true" className="w-5 h-5" />
-          Browse Courses
+          {t("learn.browseCourses", "Browse Courses")}
         </Link>
       </div>
     </div>

@@ -5,6 +5,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { Star, Clock } from "lucide-react";
+import { useTranslation } from "@/i18n";
 
 interface CourseCollectionsProps {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -18,11 +19,13 @@ interface CourseCollectionsProps {
 }
 
 export function CourseCollections({ collections }: CourseCollectionsProps) {
+  const { t } = useTranslation();
+
   return (
     <div>
       <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
         <Star aria-hidden="true" className="w-5 h-5 text-lsc-rose" />
-        Course Collections
+        {t('learn.courseCollections', 'Course Collections')}
       </h2>
       <div className="space-y-4">
         {collections.map(collection => {
