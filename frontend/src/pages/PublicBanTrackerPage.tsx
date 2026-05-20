@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ShieldAlert,
@@ -24,7 +25,13 @@ import {
 import StandardPageLayout from '@/components/StandardPageLayout'
 import { useTranslation } from '@/i18n'
 import { t } from '@/i18n'
-import { getBanTypeBadge, getBanTypeIcon, formatNumber } from '@/components/ban-tracker/ban-tracker-data'
+import {
+  getBanTypeBadge,
+  getBanTypeIcon,
+  formatNumber,
+  US_STATES_MAP,
+  REASON_LABELS,
+} from '@/components/ban-tracker/ban-tracker-data'
 import { StateMap } from '@/components/ban-tracker/StateMap'
 import { FilterBar } from '@/components/ban-tracker/FilterBar'
 import { ReportCard } from '@/components/ban-tracker/ReportCard'
@@ -34,6 +41,264 @@ import { TimelineChart } from '@/components/ban-tracker/TimelineChart'
 import { useBanTracker } from '@/hooks/useBanTracker'
 import { useBanTrackerTimeline } from '@/hooks/useBanTrackerTimeline'
 import { useBranding } from '@/contexts/BrandingContext'
+import { TurnstileWidget } from '@/components/TurnstileWidget'
+import { api } from '@/lib/api-client'
+
+const BAN_TYPE_OPTIONS = [
+  { value: 'challenged', label: 'Challenged' },
+  { value: 'restricted', label: 'Restricted' },
+  { value: 'banned', label: 'Banned' },
+] as const
+
+type BanTypeValue = typeof BAN_TYPE_OPTIONS[number]['value']
+
+function BanReportSubmissionForm(): React.ReactElement {
+  const [title, setTitle] = useState('')
+  const [author, setAuthor] = useState('')
+  const [stateCode, setStateCode] = useState('')
+  const [district, setDistrict] = useState('')
+  const [institution, setInstitution] = useState('')
+  const [banType, setBanType] = useState<BanTypeValue | ''>('')
+  const [reasonCategory, setReasonCategory] = useState('')
+  const [sourceUrl, setSourceUrl] = useState('')
+  const [notes, setNotes] = useState('')
+  const [turnstileToken, setTurnstileToken] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const [success, setSuccess] = useState(false)
+  const [errorMsg, setErrorMsg] = useState('')
+
+  const requiredOk = title.trim() && author.trim() && stateCode && banType
+  const canSubmit = Boolean(requiredOk) && Boolean(turnstileToken) && !submitting
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!canSubmit) return
+    setErrorMsg('')
+    setSubmitting(true)
+    try {
+      await api.post('/api/v1/ban-tracker/public/submit', {
+        title: title.trim(),
+        author: author.trim(),
+        state: stateCode,
+        district: district.trim() || undefined,
+        institution: institution.trim() || undefined,
+        ban_type: banType,
+        reason_category: reasonCategory || undefined,
+        source_url: sourceUrl.trim() || undefined,
+        notes: notes.trim() || undefined,
+        turnstile_token: turnstileToken,
+      })
+      setSuccess(true)
+      setTitle('')
+      setAuthor('')
+      setStateCode('')
+      setDistrict('')
+      setInstitution('')
+      setBanType('')
+      setReasonCategory('')
+      setSourceUrl('')
+      setNotes('')
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Submission failed. Please try again.'
+      setErrorMsg(msg)
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const inputClass =
+    'w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-900 text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose'
+  const labelClass = 'block text-xs font-semibold text-lsc-dark dark:text-lsc-cream mb-1'
+
+  if (success) {
+    return (
+      <div
+        role="status"
+        className="bg-earth-50 dark:bg-earth-700/50 rounded-xl p-5 text-center"
+      >
+        <p className="text-sm text-lsc-dark dark:text-lsc-cream mb-3">
+          Thanks -- your submission is queued for staff review.
+        </p>
+        <button
+          type="button"
+          onClick={() => setSuccess(false)}
+          className="text-sm font-semibold text-lsc-rose dark:text-lsc-rose-light hover:underline"
+        >
+          Submit another report
+        </button>
+      </div>
+    )
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-3" noValidate>
+      <div>
+        <label htmlFor="ban-form-title" className={labelClass}>
+          Title <span className="text-lsc-rose">*</span>
+        </label>
+        <input
+          id="ban-form-title"
+          type="text"
+          required
+          maxLength={300}
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          className={inputClass}
+        />
+      </div>
+      <div>
+        <label htmlFor="ban-form-author" className={labelClass}>
+          Author <span className="text-lsc-rose">*</span>
+        </label>
+        <input
+          id="ban-form-author"
+          type="text"
+          required
+          maxLength={200}
+          value={author}
+          onChange={(e) => setAuthor(e.target.value)}
+          className={inputClass}
+        />
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <label htmlFor="ban-form-state" className={labelClass}>
+            State <span className="text-lsc-rose">*</span>
+          </label>
+          <select
+            id="ban-form-state"
+            required
+            value={stateCode}
+            onChange={(e) => setStateCode(e.target.value)}
+            className={inputClass}
+          >
+            <option value="">Select...</option>
+            {Object.entries(US_STATES_MAP).map(([code, name]) => (
+              <option key={code} value={code}>
+                {code} -- {name}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="ban-form-bantype" className={labelClass}>
+            Ban type <span className="text-lsc-rose">*</span>
+          </label>
+          <select
+            id="ban-form-bantype"
+            required
+            value={banType}
+            onChange={(e) => setBanType(e.target.value as BanTypeValue | '')}
+            className={inputClass}
+          >
+            <option value="">Select...</option>
+            {BAN_TYPE_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+      <div>
+        <label htmlFor="ban-form-district" className={labelClass}>
+          District
+        </label>
+        <input
+          id="ban-form-district"
+          type="text"
+          maxLength={200}
+          value={district}
+          onChange={(e) => setDistrict(e.target.value)}
+          className={inputClass}
+        />
+      </div>
+      <div>
+        <label htmlFor="ban-form-institution" className={labelClass}>
+          Institution
+        </label>
+        <input
+          id="ban-form-institution"
+          type="text"
+          maxLength={200}
+          value={institution}
+          onChange={(e) => setInstitution(e.target.value)}
+          className={inputClass}
+        />
+      </div>
+      <div>
+        <label htmlFor="ban-form-reason" className={labelClass}>
+          Reason
+        </label>
+        <select
+          id="ban-form-reason"
+          value={reasonCategory}
+          onChange={(e) => setReasonCategory(e.target.value)}
+          className={inputClass}
+        >
+          <option value="">Select...</option>
+          {Object.entries(REASON_LABELS).map(([key, label]) => (
+            <option key={key} value={key}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div>
+        <label htmlFor="ban-form-source" className={labelClass}>
+          Source URL
+        </label>
+        <input
+          id="ban-form-source"
+          type="url"
+          placeholder="https://..."
+          value={sourceUrl}
+          onChange={(e) => setSourceUrl(e.target.value)}
+          className={inputClass}
+        />
+      </div>
+      <div>
+        <label htmlFor="ban-form-notes" className={labelClass}>
+          Notes
+        </label>
+        <textarea
+          id="ban-form-notes"
+          rows={3}
+          maxLength={2000}
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+          className={inputClass}
+        />
+      </div>
+
+      <TurnstileWidget onVerify={setTurnstileToken} />
+
+      {errorMsg && (
+        <p role="alert" className="text-sm text-lsc-rose dark:text-lsc-rose-light">
+          {errorMsg}
+        </p>
+      )}
+
+      <button
+        type="submit"
+        disabled={!canSubmit}
+        className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-rose text-white font-semibold rounded-xl hover:bg-lsc-rose/90 transition-colors text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        {submitting ? (
+          <>
+            <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+            Submitting...
+          </>
+        ) : (
+          <>
+            Submit report
+            <ChevronRight className="w-4 h-4" aria-hidden="true" />
+          </>
+        )}
+      </button>
+    </form>
+  )
+}
 
 function StatCard({
   value,
@@ -525,20 +790,8 @@ export default function PublicBanTrackerPage(): React.ReactElement {
                 </li>
               </ul>
             </div>
-            <div className="flex flex-col justify-center">
-              <div className="bg-earth-50 dark:bg-earth-700/50 rounded-xl p-5 text-center">
-                <Users className="w-8 h-8 text-lsc-rose dark:text-lsc-rose-light mx-auto mb-3" aria-hidden="true" />
-                <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 mb-4">
-                  Have information about a ban or challenge? Contact our library staff to submit a report.
-                </p>
-                <a
-                  href="mailto:freedomtoread@l30.org?subject=Book%20Ban%20Report"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-rose text-white font-semibold rounded-xl hover:bg-lsc-rose/90 transition-colors text-sm"
-                >
-                  Submit a Report
-                  <ChevronRight className="w-4 h-4" aria-hidden="true" />
-                </a>
-              </div>
+            <div>
+              <BanReportSubmissionForm />
             </div>
           </div>
         </div>
