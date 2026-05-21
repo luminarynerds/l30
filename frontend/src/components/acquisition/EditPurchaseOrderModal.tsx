@@ -6,6 +6,8 @@ import { useState, useEffect, useCallback } from 'react'
 import { X, Plus, Edit2, Trash2, Save, Search, AlertTriangle, Loader2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import ConfirmDialog from '../ConfirmDialog'
+import FundSpendPreview from './FundSpendPreview'
+import { formatMoney } from '@/pages/StaffAcquisitionPage/types'
 import { lookupISBN } from '@/api/acquisition-api'
 import { validatePOBudget } from '@/api/domains/admin/acquisition-po-api'
 import { fetchApi } from '@/api/fetchApi'
@@ -100,6 +102,14 @@ export default function EditPurchaseOrderModal({
   const [budgetWarning, setBudgetWarning] = useState<{ level: string; message: string } | null>(null)
 
   const isEditable = purchaseOrder.status === 'draft'
+
+  // Live fund-spend preview: sum of pending line items (server-side state),
+  // compared against currently selected fund's available balance.
+  const selectedFund = funds.find((f) => f.id === poData.fund_id) || null
+  const newAmount = purchaseOrder.items.reduce(
+    (sum, item) => sum + (Number(item.quantity) || 0) * (Number(item.unit_price) || 0),
+    0
+  )
 
   const runBudgetValidation = useCallback(async () => {
     if (!purchaseOrder.fund_id || purchaseOrder.fund_id === 0) {
@@ -377,6 +387,10 @@ export default function EditPurchaseOrderModal({
               <Save className="w-4 h-4" />
               Save PO Information
             </button>
+
+            <div className="mt-4">
+              <FundSpendPreview fund={selectedFund} newAmount={newAmount} formatMoney={formatMoney} />
+            </div>
           </div>
 
           {/* Budget Warning */}

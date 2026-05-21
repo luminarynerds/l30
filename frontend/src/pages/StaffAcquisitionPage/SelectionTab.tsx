@@ -6,6 +6,7 @@ import { useState, useId } from "react"
 import { Plus, Search, Loader2, ShoppingCart, Trash2, X } from "lucide-react"
 import toast from "react-hot-toast"
 import AcquisitionErrorBoundary from "../../components/acquisition/AcquisitionErrorBoundary"
+import FundSpendPreview from "../../components/acquisition/FundSpendPreview"
 import SelectionEnrichment from "../../components/acquisition/SelectionEnrichment"
 import { useTranslation} from "@/i18n"
 import { type Fund, type Vendor, type SelectionItem, type ExternalSearchResult, apiFetch, formatMoney } from "./types"
@@ -139,6 +140,16 @@ export default function SelectionTab({ token, selectionItems, vendors, funds, lo
                   {funds.map(f => <option key={f.id} value={f.id}>{f.name} (Available: {formatMoney(f.available_amount)})</option>)}
                 </select>
               </div>
+              {/* Live fund-spend preview. SelectionItem.estimated_price is optional;
+                  items without a price contribute 0 — TODO: surface "incomplete pricing"
+                  hint when any selected item lacks estimated_price. */}
+              <FundSpendPreview
+                fund={funds.find(f => f.id === convertFundId) || null}
+                newAmount={selectionItems
+                  .filter(item => selectedItems.includes(item.id))
+                  .reduce((sum, item) => sum + (Number(item.estimated_price) || 0), 0)}
+                formatMoney={formatMoney}
+              />
               <div className="flex justify-end gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
                 <button type="button" onClick={() => setShowConvertModal(false)} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl font-medium">Cancel</button>
                 <button onClick={handleConfirmConvertToPO} disabled={convertVendorId === 0 || convertFundId === 0} className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"><ShoppingCart aria-hidden="true" className="w-4 h-4" />Create PO</button>
