@@ -286,10 +286,6 @@ export default function RegisterPage(): React.ReactElement {
                   <strong>Applied for a library card?</strong> Your application is reviewed separately (1-2 business days). You can create your account now and your card will be linked once approved.
                 </p>
                 <p>
-                  <Link to="/card-application?tab=check" className="text-[#9B4B4B] dark:text-lsc-rose-light hover:text-[#9B4B4B]/80 dark:hover:text-lsc-rose-light/80 font-medium underline">
-                    Check application status
-                  </Link>
-                  {' · '}
                   <Link to="/card-application" className="text-[#9B4B4B] dark:text-lsc-rose-light hover:text-[#9B4B4B]/80 dark:hover:text-lsc-rose-light/80 font-medium underline">
                     Apply for a card
                   </Link>
