@@ -52,13 +52,103 @@ export const StaffFeatureFlagsPage: React.FC = () => {
       ],
     },
     {
-      title: 'Core Features',
+      title: 'Patron Services',
       features: [
+        {
+          key: 'patron_portal_enabled' as const,
+          label: 'Patron Portal',
+          description: t('components.staff.staffFeatureFlags.publicFacingPortalAndServices'),
+        },
+        {
+          key: 'patron_engagement_enabled' as const,
+          label: 'Patron Engagement',
+          description: 'Patron messaging, badges, reactions, and engagement tracking',
+        },
+        {
+          key: 'parent_onboarding_enabled' as const,
+          label: 'Parent Onboarding',
+          description: 'Family-services onboarding flow: connection groups, childcare check-in, home visits, weekly export',
+        },
+        {
+          key: 'self_checkout_enabled' as const,
+          label: 'Self-Checkout',
+          description: t('components.staff.staffFeatureFlags.patronSelfCheckoutFunctionalityAt'),
+        },
+        {
+          key: 'for_teachers_enabled' as const,
+          label: 'For Teachers',
+          description: 'Patron-side teacher portal: reading dashboard, reading lists, PD, consultations, family challenges, library visits',
+        },
+        {
+          key: 'customer_display_enabled' as const,
+          label: 'Customer Display',
+          description: 'Patron-facing second-monitor display mirroring desk activity. Default off — opt in if your desk has a second monitor.',
+        },
+        {
+          key: 'saved_searches_enabled' as const,
+          label: 'Saved Searches & Alerts',
+          description: 'Patron saved catalog searches with new-arrival alerts. Default off — opt in after notifier delivery is verified.',
+        },
+        {
+          key: 'faq_chatbot_enabled' as const,
+          label: 'FAQ Chatbot',
+          description: 'Patron-facing FAQ chatbot widget',
+        },
+      ],
+    },
+    {
+      title: 'Circulation Desk',
+      features: [
+        {
+          key: 'circulation_print_slip_enabled' as const,
+          label: 'Checkout Slip',
+          description: 'Printable + emailable receipt toolbar after a staff-desk checkout.',
+        },
+        {
+          key: 'circulation_hold_trap_card_enabled' as const,
+          label: 'Hold Trap Card',
+          description: 'Surface hold-trap card on check-in when the returned item fills the next active hold.',
+        },
+        {
+          key: 'sip2_rfid_enabled' as const,
+          label: 'SIP2 / RFID',
+          description: 'SIP2 + RFID self-service hardware integration',
+        },
+      ],
+    },
+    {
+      title: 'Programs & Events',
+      features: [
+        {
+          key: 'events_enabled' as const,
+          label: 'Events',
+          description: 'Library events calendar, registration, attendance',
+        },
+        {
+          key: 'storytime_enabled' as const,
+          label: 'Storytime',
+          description: 'Storytime sessions, schedules, attendance tracking',
+        },
+        {
+          key: 'literacy_programs_enabled' as const,
+          label: 'Literacy Programs',
+          description: 'Adult literacy, tutoring, ESL, basic-skills programs',
+        },
         {
           key: 'gamification_enabled' as const,
           label: 'Gamification',
           description: t('components.staff.staffFeatureFlags.badgesPointsAchievementsAndLeaderboards2'),
         },
+        {
+          key: 'banned_books_tracking_enabled' as const,
+          label: 'Banned Books Tracking',
+          description: t('components.staff.staffFeatureFlags.trackingOfFrequentlyChallengedAnd'),
+        },
+      ],
+    },
+    {
+      title: 'Reading Programs',
+      features: [
         {
           key: 'reading_programs_enabled' as const,
           label: 'Reading Programs',
@@ -74,35 +164,200 @@ export const StaffFeatureFlagsPage: React.FC = () => {
           label: 'Reading Programs: Paper Log',
           description: 'Printable paper reading log with kiosk/desk claim-code redemption',
         },
+      ],
+    },
+    {
+      title: 'Book Clubs',
+      features: [
+        {
+          key: 'book_clubs_enabled' as const,
+          label: 'Book Clubs',
+          description: 'Book club groups, schedules, current reads',
+        },
+        {
+          key: 'book_club_history_enabled' as const,
+          label: 'Book Club Discussion Archive',
+          description: 'Postgres FTS search across past book-club discussions. Default off — opt in while feature bakes in.',
+        },
+        {
+          key: 'book_club_waitlist_enabled' as const,
+          label: 'Book Club Waitlist',
+          description: 'FIFO waitlist + capacity signals on book clubs. Default off — opt in while feature bakes in.',
+        },
+      ],
+    },
+    {
+      title: 'Learning & Training',
+      features: [
+        {
+          key: 'learning_platform_enabled' as const,
+          label: 'Learning Platform',
+          description: 'Learning paths, courses, and sessions',
+        },
         {
           key: 'training_modules_enabled' as const,
           label: 'Training Modules',
           description: t('components.staff.staffFeatureFlags.onlineCoursesAndTrainingContent'),
         },
         {
-          key: 'learning_platform_enabled' as const,
-          label: 'Learning Platform',
-          description: 'Learning paths, courses, and sessions',
+          key: 'cohort_enabled' as const,
+          label: 'Learning Cohorts',
+          description: 'Learning-path cohorts: opt-in pair-up + shared discussion wall. Default off — opt in while feature bakes in.',
         },
       ],
     },
     {
-      title: 'Administrative Features',
+      title: 'Discovery & Shelves',
       features: [
         {
-          key: 'board_features_enabled' as const,
-          label: 'Board Features',
-          description: t('components.staff.staffFeatureFlags.boardMembersMeetingsMotionsComments'),
+          key: 'reading_shelf_enabled' as const,
+          label: 'Reading Shelf',
+          description: 'Patron personal reading shelf (currently/finished/want-to-read)',
         },
         {
-          key: 'community_features_enabled' as const,
-          label: 'Community Features',
-          description: t('components.staff.staffFeatureFlags.communityStaffProfilesEventsAnd'),
+          key: 'reading_goals_enabled' as const,
+          label: 'Reading Goals',
+          description: 'Patron annual reading goals + progress tracking. Default off.',
+        },
+        {
+          key: 'shelf_data_export_enabled' as const,
+          label: 'Shelf Data Export',
+          description: 'Patron data export for personal reading shelf',
+        },
+        {
+          key: 'aggregate_trending_enabled' as const,
+          label: 'Aggregate Trending Rails',
+          description: 'Trending rails on /discover ("what neighbors are reading"). Aggregate-only with k-anon floor + per-patron opt-out.',
         },
       ],
     },
     {
-      title: 'Engagement Features',
+      title: 'Spaces & Equipment',
+      features: [
+        {
+          key: 'meeting_rooms_enabled' as const,
+          label: 'Meeting Rooms',
+          description: 'Room reservations, scheduling, equipment',
+        },
+        {
+          key: 'makerspace_enabled' as const,
+          label: 'Makerspace',
+          description: 'Makerspace equipment booking, certifications, projects',
+        },
+        {
+          key: 'printing_enabled' as const,
+          label: 'Printing',
+          description: 'Patron print management + print-release stations',
+        },
+        {
+          key: 'signage_enabled' as const,
+          label: 'Digital Signage',
+          description: 'In-library digital signage / display boards',
+        },
+      ],
+    },
+    {
+      title: 'Outreach & Community',
+      features: [
+        {
+          key: 'outreach_enabled' as const,
+          label: 'Outreach',
+          description: 'External outreach campaigns + community partnerships',
+        },
+        {
+          key: 'volunteers_enabled' as const,
+          label: 'Volunteers',
+          description: 'Volunteer roster, scheduling, hour tracking',
+        },
+        {
+          key: 'ill_enabled' as const,
+          label: 'Interlibrary Loan',
+          description: 'ILL requests, lending, and tracking',
+        },
+        {
+          key: 'home_delivery_enabled' as const,
+          label: 'Home Delivery',
+          description: 'Books-by-mail / homebound delivery service',
+        },
+      ],
+    },
+    {
+      title: 'Collection',
+      features: [
+        {
+          key: 'acquisition_enabled' as const,
+          label: 'Acquisitions',
+          description: 'Acquisitions workflow: vendor orders, receiving, invoicing',
+        },
+        {
+          key: 'serials_enabled' as const,
+          label: 'Serials',
+          description: 'Periodicals + serials check-in and issue tracking',
+        },
+        {
+          key: 'migration_enabled' as const,
+          label: 'Catalog Migration',
+          description: 'Catalog import / data migration tooling',
+        },
+        {
+          key: 'free_ebooks_enabled' as const,
+          label: 'Free Ebooks',
+          description: 'Patron-facing free ebook collections (public domain, open access)',
+        },
+        {
+          key: 'indie_platform_enabled' as const,
+          label: 'Indie Platform',
+          description: 'Independent author / indie catalog integration',
+        },
+        {
+          key: 'digital_access_enabled' as const,
+          label: 'Digital Access',
+          description: 'Patron digital resources + database access pages',
+        },
+        {
+          key: 'streaming_enabled' as const,
+          label: 'Streaming',
+          description: 'Patron streaming media (video / audio) access',
+        },
+      ],
+    },
+    {
+      title: 'Specialty Services',
+      features: [
+        {
+          key: 'genealogy_enabled' as const,
+          label: 'Genealogy',
+          description: 'Genealogy collection, research tools, family-history programs',
+        },
+        {
+          key: 'legal_services_enabled' as const,
+          label: 'Legal Services',
+          description: 'Legal-aid clinics, law-enforcement liaison, court resources',
+        },
+        {
+          key: 'tech_services_enabled' as const,
+          label: 'Tech Services',
+          description: 'Patron tech help, device clinics, digital-literacy support',
+        },
+        {
+          key: 'emergency_services_enabled' as const,
+          label: 'Emergency Services',
+          description: 'Cooling/warming centers, disaster response, emergency resources',
+        },
+        {
+          key: 'ai_tools_enabled' as const,
+          label: 'AI Tools',
+          description: 'Staff- and patron-facing AI assistants and tooling',
+        },
+        {
+          key: 'ama_enabled' as const,
+          label: 'Ask-Me-Anything',
+          description: 'Staff Ask-Me-Anything Q&A widget. Default off.',
+        },
+      ],
+    },
+    {
+      title: 'Communications',
       features: [
         {
           key: 'email_notifications_enabled' as const,
@@ -110,39 +365,64 @@ export const StaffFeatureFlagsPage: React.FC = () => {
           description: t('components.staff.staffFeatureFlags.automatedPatronNotificationsForHolds'),
         },
         {
-          key: 'banned_books_tracking_enabled' as const,
-          label: 'Banned Books Tracking',
-          description: t('components.staff.staffFeatureFlags.trackingOfFrequentlyChallengedAnd'),
+          key: 'notifications_enabled' as const,
+          label: 'Notifications (general)',
+          description: 'In-app notifications center + push delivery (separate from email)',
         },
       ],
     },
     {
-      title: 'Patron Services',
+      title: 'Governance & Reports',
       features: [
         {
-          key: 'patron_portal_enabled' as const,
-          label: 'Patron Portal',
-          description: t('components.staff.staffFeatureFlags.publicFacingPortalAndServices'),
+          key: 'compliance_enabled' as const,
+          label: 'Compliance',
+          description: 'Compliance tracking, policies, regulatory reporting',
         },
         {
-          key: 'self_checkout_enabled' as const,
-          label: 'Self-Checkout',
-          description: t('components.staff.staffFeatureFlags.patronSelfCheckoutFunctionalityAt'),
+          key: 'impact_measurement_enabled' as const,
+          label: 'Impact Measurement',
+          description: 'Phase-1 governance scaffolding for impact measurement. Default off — opt-in per library.',
         },
         {
-          key: 'for_teachers_enabled' as const,
-          label: 'For Teachers',
-          description: 'Patron-side teacher portal: reading dashboard, reading lists, PD, consultations, family challenges, library visits',
+          key: 'strategic_planning_enabled' as const,
+          label: 'Strategic Planning',
+          description: 'Strategic plans, goals, KPI tracking',
         },
         {
-          key: 'circulation_print_slip_enabled' as const,
-          label: 'Checkout Slip',
-          description: 'Printable + emailable receipt toolbar after a staff-desk checkout.',
+          key: 'community_outcomes_enabled' as const,
+          label: 'Community Outcomes',
+          description: 'Community-outcomes dashboards and reporting',
         },
         {
-          key: 'customer_display_enabled' as const,
-          label: 'Customer Display',
-          description: 'Patron-facing second-monitor display mirroring desk activity. Default off — opt in if your desk has a second monitor.',
+          key: 'financial_reports_enabled' as const,
+          label: 'Financial Reports',
+          description: 'Financial reporting + treasurer dashboards',
+        },
+      ],
+    },
+    {
+      title: 'Operations',
+      features: [
+        {
+          key: 'staff_scheduling_enabled' as const,
+          label: 'Staff Scheduling',
+          description: 'Staff schedules, shift swaps, time-off requests',
+        },
+        {
+          key: 'staff_wellness_enabled' as const,
+          label: 'Staff Wellness',
+          description: 'Staff wellness check-ins, resources, and burnout signals',
+        },
+        {
+          key: 'processing_queue_enabled' as const,
+          label: 'Processing Queue',
+          description: 'Item-processing queue (catalog-to-shelf workflow)',
+        },
+        {
+          key: 'beta_features_enabled' as const,
+          label: 'Beta Features',
+          description: 'Enable early-access / beta features. Default off.',
         },
       ],
     },
