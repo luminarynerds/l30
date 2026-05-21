@@ -56,9 +56,31 @@ export function useOrganizationFeaturesFields<T extends Record<string, unknown>>
     async (reason?: string) => {
       try {
         setSaving(true)
-        const payload: Record<string, unknown> = { ...value }
+        // PATCH only the fields whose value differs from the server's current
+        // state. Sending the whole form state caused a mass-flip incident
+        // (2026-05-21): callers seed defaults like `{flag_key: false}` for
+        // every registry entry, and any field whose value never matched
+        // server state during a save -- via stale hydration, partial GET
+        // response, or registry/schema drift -- got persisted as false.
+        // Diffing against `features` matches the backend's exclude_unset
+        // semantics and lets a save touch only what the user changed.
+        const payload: Record<string, unknown> = {}
+        if (features) {
+          const serverState = features as unknown as Record<string, unknown>
+          ;(Object.keys(value) as Array<keyof T>).forEach((key) => {
+            const k = key as string
+            if (k in serverState && value[key] !== serverState[k]) {
+              payload[k] = value[key]
+            }
+          })
+        }
+        const hasChanges = Object.keys(payload).length > 0
         if (reason || options?.defaultReason) {
           payload.reason = reason || options?.defaultReason
+        }
+        if (!hasChanges) {
+          toast.success(options?.successMessage || 'No changes to save')
+          return
         }
         await api.patch(`${API_BASE}/organization-features`, payload)
         await refetch()
@@ -74,7 +96,7 @@ export function useOrganizationFeaturesFields<T extends Record<string, unknown>>
         setSaving(false)
       }
     },
-    [value, refetch, options],
+    [value, features, refetch, options],
   )
 
   return { value, setValue, setField, loading, saving, save, refresh: refetch }
