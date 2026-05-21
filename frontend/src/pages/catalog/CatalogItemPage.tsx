@@ -223,10 +223,15 @@ export default function CatalogItemPage(): React.ReactElement {
     }
   }, [itemActions])
 
-  // Close dropdown on outside click
+  // Close dropdown on outside click. The list menu portals to document.body
+  // to escape the main card's overflow-hidden, so dropdownRef no longer
+  // contains it - hence the explicit lookup by menu id.
   useEffect(() => {
     function handleClickOutside(event: MouseEvent): void {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+      const target = event.target as Node
+      const inTrigger = dropdownRef.current?.contains(target) ?? false
+      const inMenu = document.getElementById('add-to-list-menu')?.contains(target) ?? false
+      if (!inTrigger && !inMenu) {
         closeListDropdown(false)
       }
     }
@@ -262,7 +267,9 @@ export default function CatalogItemPage(): React.ReactElement {
 
   useEffect(() => {
     if (!itemActions.showListDropdown) return
-    const firstItem = dropdownRef.current?.querySelector<HTMLElement>('[data-list-item]')
+    // The menu is portaled out of dropdownRef's subtree; look it up by id.
+    const firstItem = document.getElementById('add-to-list-menu')
+      ?.querySelector<HTMLElement>('[data-list-item]')
     firstItem?.focus()
   }, [itemActions.showListDropdown])
 
@@ -359,7 +366,9 @@ export default function CatalogItemPage(): React.ReactElement {
     if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
 
     const items = Array.from(
-      dropdownRef.current?.querySelectorAll<HTMLButtonElement>('[data-list-item]') ?? []
+      // The menu is portaled out of dropdownRef's subtree; look it up by id.
+      document.getElementById('add-to-list-menu')
+        ?.querySelectorAll<HTMLButtonElement>('[data-list-item]') ?? []
     )
     if (!items.length) return
 
