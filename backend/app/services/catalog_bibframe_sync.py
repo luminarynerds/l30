@@ -19,6 +19,7 @@ from ..models.bibframe import (
     ContributorRole, AuthoritySource,
     work_contributors, work_subjects,
 )
+from .catalog_subjects import parse_subjects_field
 
 
 def _split_isbn(raw: Optional[str]) -> tuple[Optional[str], Optional[str]]:
@@ -395,11 +396,18 @@ class CatalogBibframeSync:
         work: BibframeWork,
         catalog_item: CatalogItem,
     ) -> None:
-        """Add/update subjects for work."""
+        """Add/update subjects for work.
+
+        Uses the shared ``parse_subjects_field`` helper so the BIBFRAME
+        subject graph picks up semicolon-delimited rows and the legacy
+        array-literal shape, both of which the previous comma-only split
+        silently dropped (collapsing "Cooking; Italian" into one merged
+        label, ignoring ``['Fiction','Memoir']`` entirely).
+        """
         if not catalog_item.subjects:
             return
 
-        subject_names = [s.strip() for s in catalog_item.subjects.split(",")]
+        subject_names = parse_subjects_field(catalog_item.subjects)
 
         for subject_name in subject_names:
             if not subject_name:
