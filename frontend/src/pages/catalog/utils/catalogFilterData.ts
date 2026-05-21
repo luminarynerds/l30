@@ -2,6 +2,8 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+import { parseSubjectsField } from './parseSubjectsField'
+
 /** Hardcoded format facets matching actual catalog data (33 items). */
 export const FORMAT_FACETS = [
   { value: 'book', count: 20 },
@@ -46,7 +48,10 @@ export function itemMatchesTopic(subjects: string | null, topicValue: string): b
   if (!subjects) return false
   const topic = TOPIC_FILTERS.find(t => t.value === topicValue)
   if (!topic) return false
-  const subjectList = subjects.split(',').map(s => s.trim())
+  // ``parseSubjectsField`` handles comma, semicolon, and legacy array-literal
+  // shapes -- the previous comma-only split silently missed semicolon-
+  // delimited rows in production data.
+  const subjectList = parseSubjectsField(subjects)
   return topic.match.some(m => subjectList.some(s => s.toLowerCase().includes(m.toLowerCase())))
 }
 

@@ -24,6 +24,7 @@ from typing import Any
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.tracing import get_tracer, add_span_attributes
+from .catalog_subjects import parse_subjects_field
 from app.core.datetime_utils import utc_now
 from app.models.catalog import ItemStatus
 
@@ -426,7 +427,11 @@ class UnifiedSearchService:
                 if isinstance(subjects_val, list):
                     subjects = subjects_val
                 elif isinstance(subjects_val, str) and subjects_val:
-                    subjects = [s.strip() for s in subjects_val.split(",") if s.strip()]
+                    # Shared parser handles comma, semicolon, and legacy
+                    # array-literal shapes -- the previous comma-only split
+                    # dropped both semicolon-delimited rows and the
+                    # ``"['Fiction','Memoir']"`` shape entirely.
+                    subjects = parse_subjects_field(subjects_val)
                 else:
                     subjects = []
 
