@@ -79,7 +79,7 @@ export default function FairSchedulingGeneratePage(): React.ReactElement {
     loadGenerations()
   }, [loadGenerations])
 
-  if (!user || !['admin', 'director'].includes(user.role)) {
+  if (!user || !['super_admin', 'admin', 'director'].includes(user.role)) {
     return (
       <AdminShell title="Schedule Generation">
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
