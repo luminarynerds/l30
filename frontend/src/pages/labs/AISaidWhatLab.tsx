@@ -11,6 +11,7 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, CheckCircle, XCircle, ArrowRight, RotateCcw, Trophy } from 'lucide-react';
 import clsx from 'clsx';
 import toast from 'react-hot-toast';
+import { useQueryClient } from '@tanstack/react-query';
 import * as Sentry from '@/lib/sentry-lazy';
 import { api } from '@/lib/api-client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -70,6 +71,7 @@ type Answer = 'real' | 'fake' | 'unsure' | null;
 
 export default function AISaidWhatLab() {
   const { isAuthenticated } = useAuth();
+  const queryClient = useQueryClient();
   const [currentRound, setCurrentRound] = useState(0);
   const [answers, setAnswers] = useState<Answer[]>([null, null, null, null]);
   const [revealed, setRevealed] = useState(false);
@@ -158,6 +160,8 @@ export default function AISaidWhatLab() {
             total: score.total,
           })
           .then(res => {
+            queryClient.invalidateQueries({ queryKey: ['my-achievements'] });
+            queryClient.invalidateQueries({ queryKey: ['my-stats'] });
             if (res.is_first_completion) {
               toast.success(`Badge earned: ${res.badge.name}!`);
             }
