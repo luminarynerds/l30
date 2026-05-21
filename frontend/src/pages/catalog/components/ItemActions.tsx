@@ -2,6 +2,8 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+import { useLayoutEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import {
   Heart,
   Loader2,
@@ -15,6 +17,10 @@ import type { CatalogItem, ReadingList } from '@/api/api'
 import type { User } from '@/api/domains/auth/auth-api'
 import { Button } from '@/components/ui/Button'
 import { t } from '@/i18n'
+
+// Menu width must match the Tailwind w-64 utility used on the menu element.
+const MENU_WIDTH_PX = 256
+const VIEWPORT_EDGE_GUTTER_PX = 8
 
 interface ItemActionsProps {
   item: CatalogItem
@@ -64,6 +70,36 @@ export function ItemActions({
   onListMenuKeyDown,
   dropdownRef,
 }: ItemActionsProps): React.ReactElement {
+  // Portal the dropdown menu so it escapes the ancestor card's
+  // `overflow-hidden`, which previously clipped the menu's bottom items.
+  // Position is computed from the trigger wrapper's bounding rect and
+  // refreshed on scroll/resize while the menu is open.
+  const [menuPos, setMenuPos] = useState<{ top: number; left: number } | null>(null)
+
+  // Use layout-effect so position settles synchronously before paint - the
+  // parent's "focus first item" useEffect queries the portaled menu by id
+  // and would miss it if the portal had not yet mounted.
+  useLayoutEffect(() => {
+    if (!showListDropdown) {
+      setMenuPos(null)
+      return
+    }
+    function updatePos(): void {
+      if (!dropdownRef.current) return
+      const rect = dropdownRef.current.getBoundingClientRect()
+      const maxLeft = window.innerWidth - MENU_WIDTH_PX - VIEWPORT_EDGE_GUTTER_PX
+      const left = Math.min(Math.max(rect.left, VIEWPORT_EDGE_GUTTER_PX), Math.max(maxLeft, VIEWPORT_EDGE_GUTTER_PX))
+      setMenuPos({ top: rect.bottom + 8, left })
+    }
+    updatePos()
+    window.addEventListener('resize', updatePos)
+    window.addEventListener('scroll', updatePos, true)
+    return () => {
+      window.removeEventListener('resize', updatePos)
+      window.removeEventListener('scroll', updatePos, true)
+    }
+  }, [showListDropdown, dropdownRef])
+
   return (
     <div className="flex flex-wrap gap-3">
       {/* Share Button */}
@@ -112,10 +148,12 @@ export function ItemActions({
             Add to List
           </Button>
 
-          {/* Dropdown Menu */}
-          {showListDropdown && (
+          {/* Dropdown Menu (portaled to body to escape the ancestor card's
+              overflow-hidden). */}
+          {showListDropdown && menuPos && createPortal(
             <div
-              className="absolute top-full mt-2 left-0 w-64 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl shadow-lg z-10 max-h-80 overflow-y-auto"
+              style={{ position: 'fixed', top: menuPos.top, left: menuPos.left, width: MENU_WIDTH_PX, zIndex: 9999 }}
+              className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl shadow-lg max-h-80 overflow-y-auto"
               id="add-to-list-menu"
               role="menu"
               aria-label={t('aria.itemActions.selectAList')}
@@ -204,7 +242,8 @@ export function ItemActions({
                   </button>
                 )}
               </div>
-            </div>
+            </div>,
+            document.body
           )}
         </div>
       )}

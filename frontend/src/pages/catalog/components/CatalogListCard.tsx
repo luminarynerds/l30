@@ -211,9 +211,12 @@ export default memo(function CatalogListCard({
             ) : (
               <CatalogItemThumbnail title={item.title} itemType={item.item_type} subjects={item.subjects} size="sm" />
             )}
+            {/* The Add-to-List dropdown was removed from this cover overlay
+                because the menu was clipped by the cover's overflow-hidden
+                container; the action-row variant below is always rendered
+                in its place. */}
             <div className="absolute top-1 left-1 flex items-center gap-1">
               <ShelfBookmark catalogItemId={item.id} />
-              <AddToListDropdown catalogItemId={item.id} />
             </div>
           </div>
         )}
@@ -335,7 +338,7 @@ export default memo(function CatalogListCard({
         {/* Action buttons - hidden in quiet mode and simplified view */}
         {!quietMode && !simplifiedView && (
           <div className="flex items-center gap-1 flex-shrink-0 self-start mt-[2px]">
-            <AddToListDropdown catalogItemId={item.id} className={showImages ? 'hidden' : ''} />
+            <AddToListDropdown catalogItemId={item.id} />
             <button
               className="w-9 h-9 min-w-[36px] flex items-center justify-center rounded-lg text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-rose hover:bg-lsc-rose/10 transition-colors"
               onClick={(e) => {
