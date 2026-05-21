@@ -4,18 +4,19 @@
 
 import logging
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ....core.database import get_db
+from ....core.rate_limit import limiter
 from ....core.shortcuts import get_or_404
 from ....models.catalog import CatalogItem
 from ....models.shelf_note import ShelfNote
 from ....models.user import User
 from ....schemas.shelf_note import ShelfNoteCreate, ShelfNoteResponse
-from ..dependencies import get_current_user, require_staff
+from ..dependencies import get_current_user, is_staff_or_admin, require_staff
 
 logger = logging.getLogger(__name__)
 
@@ -59,13 +60,21 @@ async def list_shelf_notes(
     response_model=ShelfNoteResponse,
     status_code=status.HTTP_201_CREATED,
 )
+@limiter.limit("10/hour")
 async def create_shelf_note(
+    request: Request,
     item_id: int,
     payload: ShelfNoteCreate,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Add a shelf note to a catalog item (auth required). Auto-approved; staff can hide."""
+    """Add a shelf note to a catalog item (auth required). Auto-approved; staff can hide.
+
+    Rate-limited to 10 notes per hour per IP. Notes auto-approve on create
+    and the list endpoint returns them immediately, so without a rate cap
+    one logged-in patron can spam shelf-notes feeds on hot items. Content
+    length is bounded by ``ShelfNoteCreate.content`` (max 280 chars).
+    """
     await get_or_404(db, CatalogItem, item_id, "Catalog item not found")
     note = ShelfNote(
         catalog_item_id=item_id,
@@ -109,8 +118,11 @@ async def delete_shelf_note(
     note = result.scalar_one_or_none()
     if not note:
         raise HTTPException(status_code=404, detail="Shelf note not found")
-    is_staff = bool(getattr(current_user, "is_staff", False) or getattr(current_user, "is_admin", False))
-    if note.user_id != current_user.id and not is_staff:
+    # The previous check used ``getattr(current_user, "is_staff", False)``
+    # which always returned False because User uses ``role``, not boolean
+    # attributes. Net effect: staff could never delete a patron's note --
+    # only their own. ``is_staff_or_admin`` is the canonical role helper.
+    if note.user_id != current_user.id and not is_staff_or_admin(current_user):
         raise HTTPException(status_code=403, detail="You can only delete your own notes")
     await db.delete(note)
     await db.commit()

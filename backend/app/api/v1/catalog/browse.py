@@ -667,14 +667,36 @@ async def get_item_branch_availability(
     request: Request,
     item_id: int,
     db: AsyncSession = Depends(get_db),
+    current_user: User | None = Depends(get_optional_user),
 ):
-    """Get per-branch copy availability for a catalog item."""
+    """Get per-branch copy availability for a catalog item.
+
+    Visibility-gated: anonymous callers only see PUBLIC + CATALOGED items.
+    Without this gate, anyone could enumerate IDs and confirm branch
+    presence + call number of CONFIDENTIAL or non-cataloged records.
+    """
     from ....models.multi_branch import Branch, BranchItemCopy, BranchStatus
 
-    item_q = select(CatalogItem.id, CatalogItem.call_number).where(CatalogItem.id == item_id)
+    item_q = select(
+        CatalogItem.id,
+        CatalogItem.call_number,
+        CatalogItem.cataloging_status,
+        CatalogItem.sensitivity_level,
+    ).where(CatalogItem.id == item_id)
     item_row = (await db.execute(item_q)).first()
     if not item_row:
         raise HTTPException(status_code=404, detail="Item not found")
+
+    if item_row.cataloging_status != CatalogingStatus.CATALOGED and not (
+        current_user is not None and is_staff_or_admin(current_user)
+    ):
+        raise HTTPException(status_code=404, detail="Item not found")
+    if not current_user:
+        if item_row.sensitivity_level != SensitivityLevel.PUBLIC:
+            raise HTTPException(status_code=404, detail="Item not found")
+    elif current_user.role == UserRole.PATRON:
+        if item_row.sensitivity_level == SensitivityLevel.CONFIDENTIAL:
+            raise HTTPException(status_code=404, detail="Item not found")
 
     item_call_number = item_row.call_number
     active_statuses = [CheckoutStatus.active, CheckoutStatus.overdue]
@@ -1076,10 +1098,36 @@ async def get_hold_queue_info(
     request: Request,
     item_id: int,
     db: AsyncSession = Depends(get_db),
+    current_user: User | None = Depends(get_optional_user),
 ):
-    """Get hold queue size and estimated wait for a catalog item. Public endpoint."""
+    """Get hold queue size and estimated wait for a catalog item.
+
+    Visibility-gated: anonymous callers only see PUBLIC + CATALOGED items.
+    Without this gate, anyone could enumerate IDs and confirm queue depth +
+    wait estimate for CONFIDENTIAL or non-cataloged records.
+    """
     from ....models.circulation import Hold
     from ....models.inventory import ItemCopy
+
+    item_q = select(
+        CatalogItem.id,
+        CatalogItem.cataloging_status,
+        CatalogItem.sensitivity_level,
+    ).where(CatalogItem.id == item_id)
+    item_row = (await db.execute(item_q)).first()
+    if not item_row:
+        raise HTTPException(status_code=404, detail="Item not found")
+
+    if item_row.cataloging_status != CatalogingStatus.CATALOGED and not (
+        current_user is not None and is_staff_or_admin(current_user)
+    ):
+        raise HTTPException(status_code=404, detail="Item not found")
+    if not current_user:
+        if item_row.sensitivity_level != SensitivityLevel.PUBLIC:
+            raise HTTPException(status_code=404, detail="Item not found")
+    elif current_user.role == UserRole.PATRON:
+        if item_row.sensitivity_level == SensitivityLevel.CONFIDENTIAL:
+            raise HTTPException(status_code=404, detail="Item not found")
 
     hold_result = await db.execute(
         select(func.count(Hold.id)).where(
