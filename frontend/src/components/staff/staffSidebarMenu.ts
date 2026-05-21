@@ -108,14 +108,11 @@ export const MENU_CATEGORIES: MenuCategory[] = [
     icon: Library,
     access: ['collection'],
     featureFlag: 'collection_management_enabled',
+    items: [
+      { label: 'Collection Hub', path: '/staff/collection-hub', icon: Library },
+      { label: 'Intelligence', path: '/staff/collection-dashboard', icon: BarChart3 },
+    ],
     subGroups: [
-      {
-        label: 'Items',
-        items: [
-          { label: 'Collection Hub', path: '/staff/collection-hub', icon: Library },
-          { label: 'Intelligence', path: '/staff/collection-dashboard', icon: BarChart3 },
-        ],
-      },
       {
         label: 'Cataloging',
         defaultCollapsed: true,
@@ -161,15 +158,12 @@ export const MENU_CATEGORIES: MenuCategory[] = [
     icon: Heart,
     access: ['library_life'],
     featureFlag: 'community_features_enabled',
+    items: [
+      { label: 'Library Hub', path: '/staff/library-hub', icon: Heart },
+      { label: 'Events', path: '/staff/events', icon: Calendar, featureFlag: 'events_enabled' },
+      { label: 'Blog', path: '/staff/blog', icon: FileText },
+    ],
     subGroups: [
-      {
-        label: 'Items',
-        items: [
-          { label: 'Library Hub', path: '/staff/library-hub', icon: Heart },
-          { label: 'Events', path: '/staff/events', icon: Calendar, featureFlag: 'events_enabled' },
-          { label: 'Blog', path: '/staff/blog', icon: FileText },
-        ],
-      },
       {
         label: 'Programs',
         defaultCollapsed: true,
@@ -260,15 +254,12 @@ export const MENU_CATEGORIES: MenuCategory[] = [
     label: 'Reports & Outreach',
     icon: BarChart3,
     access: ['reports_outreach'],
+    items: [
+      { label: 'Report Hub', path: '/staff/report-hub', icon: BarChart3 },
+      { label: 'Circulation', path: '/staff/reports', icon: ArrowRightLeft },
+      { label: 'Annual Reports', path: '/staff/admin/annual-reports', icon: FileText },
+    ],
     subGroups: [
-      {
-        label: 'Items',
-        items: [
-          { label: 'Report Hub', path: '/staff/report-hub', icon: BarChart3 },
-          { label: 'Circulation', path: '/staff/reports', icon: ArrowRightLeft },
-          { label: 'Annual Reports', path: '/staff/admin/annual-reports', icon: FileText },
-        ],
-      },
       {
         label: 'Financial',
         defaultCollapsed: true,
@@ -325,16 +316,14 @@ export const MENU_CATEGORIES: MenuCategory[] = [
     label: 'Configuration',
     icon: Settings,
     access: ['configuration'],
+    items: [
+      { label: 'Settings Hub', path: '/staff/admin/settings', icon: Settings },
+      { label: 'Compliance', path: '/staff/admin/compliance', icon: Shield, featureFlag: 'compliance_enabled' },
+      { label: 'Unified Compliance', path: '/staff/admin/unified-compliance', icon: ShieldCheck, featureFlag: 'compliance_enabled' },
+      { label: 'Attendance', path: '/staff/admin/attendance', icon: UserCheck, featureFlag: 'events_enabled' },
+      { label: 'Analytics', path: '/staff/admin/analytics', icon: BarChart3 },
+    ],
     subGroups: [
-      {
-        label: 'Items',
-        items: [
-          { label: 'Settings Hub', path: '/staff/admin/settings', icon: Settings },
-          { label: 'Compliance', path: '/staff/admin/compliance', icon: Shield, featureFlag: 'compliance_enabled' },
-          { label: 'Unified Compliance', path: '/staff/admin/unified-compliance', icon: ShieldCheck, featureFlag: 'compliance_enabled' },
-          { label: 'Attendance', path: '/staff/admin/attendance', icon: UserCheck, featureFlag: 'events_enabled' },
-        ],
-      },
       {
         label: 'AI',
         defaultCollapsed: true,
