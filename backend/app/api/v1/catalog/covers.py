@@ -38,6 +38,7 @@ from ....core.rate_limit import limiter
 from ....models.catalog import CatalogItem, CatalogingStatus, SensitivityLevel
 from ....models.user import User, UserRole
 from ..auth import get_optional_user
+from ..dependencies import is_staff_or_admin
 from .helpers import _get_catalog_item_with_images
 
 logger = logging.getLogger(__name__)
@@ -169,10 +170,19 @@ def _weak_etag(item_id: int, url: str) -> str:
 
 
 def _visibility_ok(item: CatalogItem, user: User | None) -> bool:
-    """Apply the same visibility rules as ``GET /catalog/items/{id}``."""
-    if item.cataloging_status == CatalogingStatus.UNCATALOGED:
-        if not user or user.role not in (UserRole.STAFF, UserRole.ADMIN):
-            return False
+    """Apply the same visibility rules as ``GET /catalog/items/{id}``.
+
+    The previous implementation hard-coded ``(UserRole.STAFF, UserRole.ADMIN)``
+    for the non-cataloged bypass, which meant SUPER_ADMIN / DIRECTOR / LEGAL
+    saw 404 on covers for items they could see everywhere else. It also only
+    matched the ``UNCATALOGED`` state, not the other non-cataloged states.
+    Both gaps are fixed by mirroring the predicate used in
+    ``GET /catalog/items/{id}`` exactly.
+    """
+    if item.cataloging_status != CatalogingStatus.CATALOGED and not (
+        user is not None and is_staff_or_admin(user)
+    ):
+        return False
     if user is None:
         return item.sensitivity_level == SensitivityLevel.PUBLIC
     if user.role == UserRole.PATRON:

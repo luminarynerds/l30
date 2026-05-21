@@ -779,7 +779,22 @@ async def get_item_state_history(
 ):
     from ....models.catalog_state_event import CatalogStateEvent
 
-    await _get_catalog_item_with_images(db, item_id)
+    item = await _get_catalog_item_with_images(db, item_id)
+
+    # Visibility gate -- mirror ``GET /catalog/items/{id}`` exactly. Without
+    # this, anonymous callers could probe IDs to confirm existence and read
+    # the ``reason`` text of every state change on CONFIDENTIAL or
+    # non-cataloged items.
+    if item.cataloging_status != CatalogingStatus.CATALOGED and not (
+        current_user is not None and is_staff_or_admin(current_user)
+    ):
+        raise HTTPException(status_code=404, detail="We couldn't find that item. It may have been removed from the catalog.")
+    if not current_user:
+        if item.sensitivity_level != SensitivityLevel.PUBLIC:
+            raise HTTPException(status_code=404, detail="We couldn't find that item. It may have been removed from the catalog.")
+    elif current_user.role == UserRole.PATRON:
+        if item.sensitivity_level == SensitivityLevel.CONFIDENTIAL:
+            raise HTTPException(status_code=404, detail="We couldn't find that item. It may have been removed from the catalog.")
 
     is_staff = current_user and current_user.role in [
         UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR,
