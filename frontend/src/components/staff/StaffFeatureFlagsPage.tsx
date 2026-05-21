@@ -270,6 +270,11 @@ export const StaffFeatureFlagsPage: React.FC = () => {
           description: 'Volunteer roster, scheduling, hour tracking',
         },
         {
+          key: 'family_card_enabled' as const,
+          label: 'Family card',
+          description: 'Family / household linked accounts. Disable for libraries that do not run a family-card program.',
+        },
+        {
           key: 'ill_enabled' as const,
           label: 'Interlibrary Loan',
           description: 'ILL requests, lending, and tracking',

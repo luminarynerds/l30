@@ -57,6 +57,7 @@ export interface OrganizationFeatures {
   compliance_enabled: boolean;
   volunteers_enabled: boolean;
   notifications_enabled: boolean;
+  family_card_enabled: boolean;
   marketing_enabled: boolean;
   streaming_enabled: boolean;
   staff_scheduling_enabled: boolean;
@@ -146,6 +147,7 @@ const DEFAULT_FEATURES: OrganizationFeatures = {
   compliance_enabled: true,
   volunteers_enabled: true,
   notifications_enabled: true,
+  family_card_enabled: true,
   marketing_enabled: true,
   streaming_enabled: true,
   staff_scheduling_enabled: true,

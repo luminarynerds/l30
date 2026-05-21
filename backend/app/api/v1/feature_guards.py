@@ -120,6 +120,9 @@ require_volunteers_enabled = _make_feature_guard(
 require_notifications_enabled = _make_feature_guard(
     "notifications_enabled", "Notifications"
 )
+require_family_card_enabled = _make_feature_guard(
+    "family_card_enabled", "Family card"
+)
 require_marketing_enabled = _make_feature_guard(
     "marketing_enabled", "Marketing"
 )
