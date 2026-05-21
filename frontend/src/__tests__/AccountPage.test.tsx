@@ -410,6 +410,23 @@ describe('AccountPage flag cascade', () => {
     })
   })
 
+  it('does not mount the volunteer panel when ?tab=volunteer is bookmarked but volunteers_enabled is false', async () => {
+    vi.mocked(useOrganizationFeatures).mockReturnValue(featuresVolunteerOff as any)
+
+    render(
+      <MemoryRouter initialEntries={['/account?tab=volunteer']}>
+        <AccountPage />
+      </MemoryRouter>
+    )
+
+    await waitFor(() => {
+      const overviewButtons = screen.getAllByRole('button', { name: /overview/i })
+      expect(overviewButtons.length).toBeGreaterThan(0)
+      overviewButtons.forEach(b => expect(b).toHaveAttribute('aria-current', 'page'))
+      expect(screen.queryByRole('button', { name: /volunteer/i })).not.toBeInTheDocument()
+    })
+  })
+
   it('keeps the "My Library" heading when a flagged item drops but unflagged items remain', async () => {
     // Confirm at least one tab in My Library is always-on (e.g. checkouts),
     // so this test asserts that flag-only items leave the heading + unflagged

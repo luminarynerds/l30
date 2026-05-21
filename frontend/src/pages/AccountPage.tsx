@@ -75,6 +75,21 @@ type UnifiedCheckoutItem =
 
 type AccountTab = 'overview' | 'checkouts' | 'ebooks' | 'holds' | 'events' | 'family' | 'favorites' | 'lists' | 'history' | 'my-data' | 'settings' | 'notifications' | 'security' | 'author-dashboard' | 'volunteer'
 
+const ALL_TABS: AccountTab[] = ['overview', 'checkouts', 'ebooks', 'holds', 'events', 'family', 'favorites', 'lists', 'history', 'my-data', 'settings', 'notifications', 'security', 'author-dashboard', 'volunteer']
+
+// Single source of truth for tab -> org-feature flag. Consulted by both the
+// useState initializer (to avoid mounting a flag-disabled tab from a bookmarked
+// URL) and by rawNavSections (so the visible nav stays in sync). Tabs not
+// listed here are always available.
+const TAB_FLAGS: Partial<Record<AccountTab, keyof OrganizationFeatures>> = {
+  ebooks: 'indie_platform_enabled',
+  events: 'events_enabled',
+  family: 'family_card_enabled',
+  volunteer: 'volunteers_enabled',
+  notifications: 'notifications_enabled',
+  'author-dashboard': 'indie_platform_enabled',
+}
+
 interface OnboardingStatus {
   preferred_genres?: string[]
   reading_goal?: string
@@ -85,9 +100,14 @@ export default function AccountPage(): React.ReactElement {
   const { t } = useTranslation()
   const { user, token, isLoading, isAuthenticated, logout } = useAuth()
   const { isFeatureEnabled } = useOrganizationFeatures()
-  const [searchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
   const initialTab = searchParams.get('tab') as AccountTab | null
-  const [activeTab, setActiveTab] = useState<AccountTab>(initialTab && ['overview', 'checkouts', 'ebooks', 'holds', 'events', 'family', 'favorites', 'lists', 'history', 'my-data', 'settings', 'notifications', 'security', 'author-dashboard', 'volunteer'].includes(initialTab) ? initialTab : 'overview')
+  const [activeTab, setActiveTab] = useState<AccountTab>(() => {
+    if (!initialTab || !ALL_TABS.includes(initialTab as AccountTab)) return 'overview'
+    const flag = TAB_FLAGS[initialTab as AccountTab]
+    if (flag && !isFeatureEnabled(flag as Parameters<typeof isFeatureEnabled>[0])) return 'overview'
+    return initialTab as AccountTab
+  })
 
   const accountTracker = useJourneyTracker({ journeyType: "account_self_service" })
   const renewalTracker = useJourneyTracker({ journeyType: "renewal" })
@@ -527,11 +547,11 @@ export default function AccountPage(): React.ReactElement {
       items: [
         { id: 'overview' as const, label: t('account.tabOverview'), icon: User },
         { id: 'checkouts' as const, label: t('account.tabCheckouts'), icon: Book, badge: checkouts.length + indieBorrows.length + metislibCheckouts.filter(c => c.status === 'active').length || undefined, alert: overdueCount > 0 },
-        { id: 'ebooks' as const, label: t('account.tabEbooks'), icon: BookMarked, badge: indieBorrows.length || undefined, flag: 'indie_platform_enabled' },
+        { id: 'ebooks' as const, label: t('account.tabEbooks'), icon: BookMarked, badge: indieBorrows.length || undefined, flag: TAB_FLAGS['ebooks'] },
         { id: 'holds' as const, label: t('account.tabHolds'), icon: Clock, badge: holds.length || undefined, dot: holdsReadyCount > 0 },
-        { id: 'events' as const, label: t('account.tabEvents'), icon: Calendar, badge: myEvents.length || undefined, flag: 'events_enabled' },
-        { id: 'family' as const, label: t('account.tabFamily'), icon: Users, flag: 'family_card_enabled' },
-        { id: 'volunteer' as const, label: t('account.tabVolunteer'), icon: HandHeart, flag: 'volunteers_enabled' },
+        { id: 'events' as const, label: t('account.tabEvents'), icon: Calendar, badge: myEvents.length || undefined, flag: TAB_FLAGS['events'] },
+        { id: 'family' as const, label: t('account.tabFamily'), icon: Users, flag: TAB_FLAGS['family'] },
+        { id: 'volunteer' as const, label: t('account.tabVolunteer'), icon: HandHeart, flag: TAB_FLAGS['volunteer'] },
       ],
     },
     {
@@ -547,9 +567,9 @@ export default function AccountPage(): React.ReactElement {
       items: [
         { id: 'my-data' as const, label: 'My Data', icon: Database },
         { id: 'settings' as const, label: t('account.tabSettings'), icon: Settings },
-        { id: 'notifications' as const, label: t('account.tabNotifications'), icon: Bell, flag: 'notifications_enabled' },
+        { id: 'notifications' as const, label: t('account.tabNotifications'), icon: Bell, flag: TAB_FLAGS['notifications'] },
         { id: 'security' as const, label: t('account.tabSecurity'), icon: Shield },
-        ...(user?.indie_author ? [{ id: 'author-dashboard' as const, label: t('account.tabAuthorDashboard'), icon: BookMarked, flag: 'indie_platform_enabled' as const }] : []),
+        ...(user?.indie_author ? [{ id: 'author-dashboard' as const, label: t('account.tabAuthorDashboard'), icon: BookMarked, flag: TAB_FLAGS['author-dashboard'] }] : []),
       ],
     },
   ]
@@ -567,8 +587,9 @@ export default function AccountPage(): React.ReactElement {
     const visibleIds = new Set(navSections.flatMap(s => s.items.map(i => i.id)))
     if (!visibleIds.has(activeTab)) {
       setActiveTab('overview')
+      setSearchParams({ tab: 'overview' }, { replace: true })
     }
-  }, [navSections, activeTab])
+  }, [navSections, activeTab, setSearchParams])
 
   const initials = user ? `${(user.first_name || '')[0] || ''}${(user.last_name || '')[0] || ''}`.toUpperCase() : '?'
 
