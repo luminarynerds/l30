@@ -2,10 +2,10 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import {
   Plus, Edit2, FileDown, Mail, CheckCircle, XCircle, Send, Truck, Package, Save,
-  Search, Clock, FileText, ArrowRight, ChevronUp, ChevronDown,
+  Search, Clock, FileText, ArrowRight, ChevronUp, ChevronDown, X,
 } from "lucide-react"
 import toast from "react-hot-toast"
 import EditPurchaseOrderModal from "../../components/acquisition/EditPurchaseOrderModal"
@@ -195,6 +195,13 @@ export default function OrdersTab({ token, funds, vendors, orders, user, loadDat
   // Reset to page 1 whenever filters/search/sort change
   useEffect(() => { setPage(1) }, [statusFilter, search, sortKey, sortDir])
 
+  // Bulk selection
+  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set())
+  // Clear selection when search term changes (avoids confusion); preserve across filter changes.
+  useEffect(() => { setSelectedIds(new Set()) }, [search])
+  const [isBulkApproving, setIsBulkApproving] = useState(false)
+  const headerCheckboxRef = useRef<HTMLInputElement>(null)
+
   const filteredOrders = useMemo(() => {
     const filtered = orders.filter((o) => {
       if (statusFilter !== "all" && o.status !== statusFilter) return false
@@ -239,6 +246,56 @@ export default function OrdersTab({ token, funds, vendors, orders, user, loadDat
   const startIdx = (currentPage - 1) * PAGE_SIZE
   const endIdx = Math.min(startIdx + PAGE_SIZE, totalCount)
   const pagedOrders = filteredOrders.slice(startIdx, endIdx)
+
+  // Selection derivations — restricted to the currently-filtered universe so a stale
+  // selection from a prior filter doesn't drive master-checkbox / bulk-toolbar state.
+  const filteredIdSet = useMemo(() => new Set(filteredOrders.map((o) => o.id)), [filteredOrders])
+  const selectedInFilter = useMemo(
+    () => filteredOrders.filter((o) => selectedIds.has(o.id)),
+    [filteredOrders, selectedIds],
+  )
+  const allFilteredSelected = filteredOrders.length > 0 && selectedInFilter.length === filteredOrders.length
+  const someFilteredSelected = selectedInFilter.length > 0 && !allFilteredSelected
+
+  useEffect(() => {
+    if (headerCheckboxRef.current) {
+      headerCheckboxRef.current.indeterminate = someFilteredSelected
+    }
+  }, [someFilteredSelected])
+
+  const toggleRow = (id: number) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+
+  const toggleAllFiltered = () => {
+    setSelectedIds((prev) => {
+      if (allFilteredSelected) {
+        // Deselect everything in the current filter, preserve out-of-filter selections.
+        const next = new Set(prev)
+        for (const id of filteredIdSet) next.delete(id)
+        return next
+      }
+      // Select every filtered row (union with any prior selections).
+      const next = new Set(prev)
+      for (const id of filteredIdSet) next.add(id)
+      return next
+    })
+  }
+
+  const clearSelection = () => setSelectedIds(new Set())
+
+  // All selected rows that still exist in the loaded `orders` list — used for bulk actions.
+  const selectedOrders = useMemo(
+    () => orders.filter((o) => selectedIds.has(o.id)),
+    [orders, selectedIds],
+  )
+  const allSelectedPending =
+    selectedOrders.length > 0 && selectedOrders.every((o) => o.status === "pending_approval")
 
   const handleCreateNewPO = async () => {
     if (!token) return
@@ -384,7 +441,67 @@ export default function OrdersTab({ token, funds, vendors, orders, user, loadDat
     }
   }
 
+  const handleBulkApprove = async () => {
+    if (!token || selectedOrders.length === 0 || !allSelectedPending) return
+    setIsBulkApproving(true)
+    let successCount = 0
+    let failureCount = 0
+    for (const po of selectedOrders) {
+      try {
+        await apiFetch(token, `/purchase-orders/${po.id}/approve`, { method: "PATCH" })
+        successCount += 1
+      } catch {
+        failureCount += 1
+      }
+    }
+    if (failureCount === 0) {
+      toast.success(`Approved ${successCount} purchase order${successCount === 1 ? "" : "s"}`)
+    } else if (successCount === 0) {
+      toast.error(`Failed to approve ${failureCount} purchase order${failureCount === 1 ? "" : "s"}`)
+    } else {
+      toast.success(`Approved ${successCount}, failed ${failureCount}`)
+    }
+    clearSelection()
+    setIsBulkApproving(false)
+    loadData()
+  }
+
+  const handleBulkExportCsv = () => {
+    if (selectedOrders.length === 0) return
+    const headers = ["PO#", "Vendor", "Fund", "Status", "Date", "Items", "Total"]
+    const escape = (v: unknown): string => {
+      const s = v === null || v === undefined ? "" : String(v)
+      // Quote if contains comma, quote, or newline; double internal quotes.
+      if (/[",\n\r]/.test(s)) return `"${s.replace(/"/g, '""')}"`
+      return s
+    }
+    const rows = selectedOrders.map((o) => [
+      o.po_number ?? "",
+      o.vendor_name ?? "",
+      o.fund_name ?? "",
+      o.status ?? "",
+      formatCreatedAt(o.created_at),
+      o.total_items ?? 0,
+      (o.total_amount ?? 0).toFixed(2),
+    ])
+    const csv = [headers, ...rows].map((r) => r.map(escape).join(",")).join("\r\n")
+    // Prefix BOM so Excel detects UTF-8 correctly.
+    const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8;" })
+    const url = window.URL.createObjectURL(blob)
+    const a = document.createElement("a")
+    const today = new Date().toISOString().slice(0, 10)
+    a.href = url
+    a.download = `purchase-orders-${today}.csv`
+    a.click()
+    window.URL.revokeObjectURL(url)
+    toast.success(`Exported ${selectedOrders.length} purchase order${selectedOrders.length === 1 ? "" : "s"} to CSV`)
+  }
+
   const isAdmin = user?.role === "admin" || user?.role === "super_admin"
+
+  const approveDisabledReason = !allSelectedPending
+    ? "Approve only works when every selected order is Pending Approval"
+    : undefined
 
   return (
     <>
@@ -431,6 +548,54 @@ export default function OrdersTab({ token, funds, vendors, orders, user, loadDat
           ))}
         </div>
 
+        {/* Bulk action toolbar */}
+        {selectedIds.size > 0 && (
+          <div
+            role="region"
+            aria-label="Bulk actions for selected purchase orders"
+            className="flex flex-wrap items-center gap-3 px-4 py-3 rounded-xl bg-lsc-cream dark:bg-lsc-brown border border-lsc-border dark:border-earth-700"
+          >
+            <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream" aria-live="polite">
+              {selectedIds.size} selected
+            </span>
+            <button
+              type="button"
+              onClick={clearSelection}
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-white dark:hover:bg-lsc-dark/30"
+            >
+              <X aria-hidden="true" className="w-3.5 h-3.5" />
+              Clear selection
+            </button>
+            <div className="flex-1" />
+            {isAdmin && (
+              <button
+                type="button"
+                onClick={handleBulkApprove}
+                disabled={!allSelectedPending || isBulkApproving}
+                title={approveDisabledReason}
+                aria-label={
+                  approveDisabledReason
+                    ? `Approve selected (disabled: ${approveDisabledReason})`
+                    : `Approve ${selectedIds.size} selected purchase order${selectedIds.size === 1 ? "" : "s"}`
+                }
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium bg-status-success-600 hover:bg-status-success-700 text-white disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                <CheckCircle aria-hidden="true" className="w-4 h-4" />
+                {isBulkApproving ? "Approving…" : "Approve selected"}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleBulkExportCsv}
+              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium bg-lsc-rose hover:bg-lsc-rose/90 text-white"
+              aria-label={`Export ${selectedIds.size} selected purchase order${selectedIds.size === 1 ? "" : "s"} to CSV`}
+            >
+              <FileDown aria-hidden="true" className="w-4 h-4" />
+              Export CSV
+            </button>
+          </div>
+        )}
+
         {orders.length === 0 ? (
           <p className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">
             {t('staffAcquisition.noPurchaseOrdersYet')}
@@ -441,6 +606,21 @@ export default function OrdersTab({ token, funds, vendors, orders, user, loadDat
               <table className="w-full">
                 <thead className="bg-lsc-cream dark:bg-lsc-brown/50">
                   <tr>
+                    <th scope="col" className="px-4 py-3 text-left w-10">
+                      <input
+                        ref={headerCheckboxRef}
+                        type="checkbox"
+                        checked={allFilteredSelected}
+                        onChange={toggleAllFiltered}
+                        disabled={filteredOrders.length === 0}
+                        aria-label={
+                          allFilteredSelected
+                            ? `Deselect all ${filteredOrders.length} filtered purchase orders`
+                            : `Select all ${filteredOrders.length} filtered purchase orders`
+                        }
+                        className="w-4 h-4 rounded border-lsc-border text-lsc-rose focus:ring-lsc-rose"
+                      />
+                    </th>
                     <SortHeader label="PO #" sortKey="po_number" current={sortKey} dir={sortDir} onSort={handleSort} />
                     <SortHeader label="Vendor" sortKey="vendor_name" current={sortKey} dir={sortDir} onSort={handleSort} />
                     <th scope="col" className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Fund</th>
@@ -454,6 +634,15 @@ export default function OrdersTab({ token, funds, vendors, orders, user, loadDat
                 <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
                   {pagedOrders.map((order) => (
                     <tr key={order.id} className="hover:bg-lsc-cream dark:hover:bg-lsc-brown">
+                      <td className="px-4 py-3">
+                        <input
+                          type="checkbox"
+                          checked={selectedIds.has(order.id)}
+                          onChange={() => toggleRow(order.id)}
+                          aria-label={`Select order ${order.po_number}`}
+                          className="w-4 h-4 rounded border-lsc-border text-lsc-rose focus:ring-lsc-rose"
+                        />
+                      </td>
                       <td className="px-4 py-3 font-mono text-sm text-lsc-dark dark:text-lsc-cream">{order.po_number}</td>
                       <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70">{order.vendor_name}</td>
                       <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70">{order.fund_name}</td>
@@ -513,7 +702,7 @@ export default function OrdersTab({ token, funds, vendors, orders, user, loadDat
                   ))}
                   {pagedOrders.length === 0 && (
                     <tr>
-                      <td colSpan={8} className="px-4 py-8 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
+                      <td colSpan={9} className="px-4 py-8 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
                         No purchase orders match your filters.
                       </td>
                     </tr>
