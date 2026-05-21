@@ -11,6 +11,7 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, RotateCcw, Trophy, ImageOff, Camera, Bot } from 'lucide-react';
 import clsx from 'clsx';
 import toast from 'react-hot-toast';
+import { useQueryClient } from '@tanstack/react-query';
 import * as Sentry from '@/lib/sentry-lazy';
 import { api } from '@/lib/api-client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -65,6 +66,7 @@ const ROUNDS: ImageRound[] = [
 
 export default function RealOrFakeLab() {
   const { isAuthenticated } = useAuth();
+  const queryClient = useQueryClient();
   const [currentRound, setCurrentRound] = useState(0);
   const [guess, setGuess] = useState<'real' | 'fake' | null>(null);
   const [revealed, setRevealed] = useState(false);
@@ -102,6 +104,8 @@ export default function RealOrFakeLab() {
             total: score.total,
           })
           .then(res => {
+            queryClient.invalidateQueries({ queryKey: ['my-achievements'] });
+            queryClient.invalidateQueries({ queryKey: ['my-stats'] });
             if (res.is_first_completion) {
               toast.success(`Badge earned: ${res.badge.name}!`);
             }
