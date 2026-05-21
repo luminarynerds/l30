@@ -507,16 +507,44 @@ export default function KnowledgeBasePage(): React.ReactElement {
                     className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border border-lsc-border dark:border-earth-700 p-5"
                   >
                     <div className="flex items-start gap-4">
-                      <div className="w-12 h-16 bg-lsc-rose/20 rounded flex items-center justify-center flex-shrink-0">
-                        <BookOpen className="w-6 h-6 text-lsc-rose" />
-                      </div>
-                      <div>
+                      {rec.then_try_cover_url ? (
+                        <img
+                          src={rec.then_try_cover_url}
+                          alt={t('knowledgeBase.coverOf', { title: rec.then_try })}
+                          className="w-12 h-16 object-cover rounded flex-shrink-0"
+                          loading="lazy"
+                        />
+                      ) : (
+                        <div className="w-12 h-16 bg-lsc-rose/20 rounded flex items-center justify-center flex-shrink-0">
+                          <BookOpen className="w-6 h-6 text-lsc-rose" />
+                        </div>
+                      )}
+                      <div className="flex-1">
                         <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                           {t('knowledgeBase.ifYouLiked', { title: rec.if_you_liked, author: rec.if_you_liked_author })}
                         </p>
-                        <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{rec.then_try}</h4>
+                        {rec.then_try_catalog_id ? (
+                          <Link
+                            to={`/catalog/${rec.then_try_catalog_id}`}
+                            className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream hover:text-lsc-rose underline-offset-2 hover:underline"
+                          >
+                            {rec.then_try}
+                          </Link>
+                        ) : (
+                          <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{rec.then_try}</h4>
+                        )}
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('knowledgeBase.byAuthor', { author: rec.then_try_author })}</p>
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">{rec.reason}</p>
+                        {rec.then_try_catalog_id && (
+                          <div className="mt-3">
+                            <Link
+                              to={`/catalog/${rec.then_try_catalog_id}?action=hold`}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-lsc-rose text-white text-xs font-medium hover:bg-lsc-rose/90"
+                            >
+                              {t('knowledgeBase.placeHold', 'Place hold')}
+                            </Link>
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>

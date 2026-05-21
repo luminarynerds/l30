@@ -60,3 +60,67 @@ describe('KnowledgeBasePage filters (phase 1)', () => {
     expect(options).not.toContain('how-to')
   })
 })
+
+
+describe('Read-Alike card (phase 1)', () => {
+  beforeEach(async () => {
+    const api = await import('@/api/knowledge-base-api')
+    ;(api.getReadAlikes as ReturnType<typeof vi.fn>).mockResolvedValue({
+      items: [
+        {
+          id: 1,
+          if_you_liked: 'Project Hail Mary',
+          if_you_liked_author: 'Andy Weir',
+          then_try: 'The Kaiju Preservation Society',
+          then_try_author: 'John Scalzi',
+          reason: 'Both warm, optimistic SF.',
+          added_by_name: null,
+          created_at: '2026-05-20T00:00:00Z',
+          then_try_catalog_id: 42,
+          then_try_cover_url: 'https://example.com/kps.jpg',
+        },
+      ],
+      total: 1,
+    })
+  })
+
+  it('renders a catalog link and cover thumb when catalog_id is present', async () => {
+    const { default: userEvent } = await import('@testing-library/user-event')
+    render(<KnowledgeBasePage />)
+    await userEvent.click(await screen.findByRole('tab', { name: /read.alikes/i }))
+    await userEvent.type(screen.getByPlaceholderText(/book title/i), 'Project')
+    const link = await screen.findByRole('link', { name: /The Kaiju Preservation Society/i })
+    expect(link).toHaveAttribute('href', '/catalog/42')
+    expect(screen.getByRole('img', { name: /Cover of The Kaiju Preservation Society/i }))
+      .toHaveAttribute('src', expect.stringContaining('kps.jpg'))
+    expect(screen.getByRole('link', { name: /place hold/i })).toBeInTheDocument()
+  })
+
+  it('renders plain text + no place-hold button when no catalog match', async () => {
+    const api = await import('@/api/knowledge-base-api')
+    ;(api.getReadAlikes as ReturnType<typeof vi.fn>).mockResolvedValue({
+      items: [
+        {
+          id: 2,
+          if_you_liked: 'X',
+          if_you_liked_author: 'Y',
+          then_try: 'Unmatched',
+          then_try_author: 'Z',
+          reason: '...',
+          added_by_name: null,
+          created_at: '2026-05-20T00:00:00Z',
+          then_try_catalog_id: null,
+          then_try_cover_url: null,
+        },
+      ],
+      total: 1,
+    })
+    const { default: userEvent } = await import('@testing-library/user-event')
+    render(<KnowledgeBasePage />)
+    await userEvent.click(await screen.findByRole('tab', { name: /read.alikes/i }))
+    await userEvent.type(screen.getByPlaceholderText(/book title/i), 'X')
+    await screen.findByText('Unmatched')
+    expect(screen.queryByRole('link', { name: /^Unmatched$/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /place hold/i })).not.toBeInTheDocument()
+  })
+})
