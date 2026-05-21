@@ -19,7 +19,7 @@ from decimal import Decimal
 import httpx
 from fastapi import APIRouter, Body, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
@@ -501,8 +501,15 @@ async def check_catalog_existence(
         if isbn_10:
             isbns_to_check.append(isbn_10)
 
+    # Normalize stored ISBN on the DB side: production stores ISBNs
+    # either hyphenated (e.g. "978-0-13-110412-9") or unhyphenated.
+    # isbns_to_check is already hyphen/space-stripped via normalize_isbn,
+    # so we strip the same characters from CatalogItem.isbn for the compare.
+    normalized_db_isbn = func.replace(
+        func.replace(CatalogItem.isbn, "-", ""), " ", ""
+    )
     result = await db.execute(
-        select(CatalogItem.id).where(CatalogItem.isbn.in_(isbns_to_check)).limit(1)
+        select(CatalogItem.id).where(normalized_db_isbn.in_(isbns_to_check)).limit(1)
     )
     catalog_item = result.scalar_one_or_none()
 
@@ -529,10 +536,16 @@ async def check_previous_orders(
     # Import here to avoid circular import
     from ....models.acquisition import PurchaseOrder
 
+    # Normalize stored ISBN on the DB side (see check_catalog_existence
+    # for rationale). PurchaseOrderItem.isbn is staff-entered and may
+    # also be hyphenated.
+    normalized_po_isbn = func.replace(
+        func.replace(PurchaseOrderItem.isbn, "-", ""), " ", ""
+    )
     result = await db.execute(
         select(PurchaseOrder.po_number)
         .join(PurchaseOrderItem)
-        .where(PurchaseOrderItem.isbn.in_(isbns_to_check))
+        .where(normalized_po_isbn.in_(isbns_to_check))
         .distinct()
     )
     po_numbers = [row[0] for row in result.fetchall()]
