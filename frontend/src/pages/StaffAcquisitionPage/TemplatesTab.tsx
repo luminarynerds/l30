@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import ConfirmDialog from "@/components/ConfirmDialog"
-import { useState } from "react"
+import { useState, useId } from "react"
 import { Plus, Edit2, Trash2, Copy, X, Check, Save } from "lucide-react"
 import toast from "react-hot-toast"
 import AcquisitionErrorBoundary from "../../components/acquisition/AcquisitionErrorBoundary"
@@ -47,6 +47,14 @@ export default function TemplatesTab({ token, funds, vendors, templates, loadDat
   const [templatePOFundId, setTemplatePOFundId] = useState<number | null>(null)
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [pendingAction, setPendingAction] = useState<(() => void) | null>(null)
+  const templateNameId = useId()
+  const templateDescriptionId = useId()
+  const templateVendorId = useId()
+  const templateFundId = useId()
+  const templatePOVendorSelectId = useId()
+  const templatePOFundSelectId = useId()
+  const saveTemplateNameId = useId()
+  const saveTemplateDescriptionId = useId()
 
   const openCreateTemplate = () => {
     setEditingTemplate(null)
@@ -215,32 +223,32 @@ export default function TemplatesTab({ token, funds, vendors, templates, loadDat
       </div>
 
       {showTemplateForm && (
-        <ModalBackdrop onClose={() => setShowTemplateForm(false)} title="Dialog" role="alertdialog">
+        <ModalBackdrop onClose={() => setShowTemplateForm(false)} labelledBy="template-modal-title" role="alertdialog">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
             <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-              <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{editingTemplate ? "Edit Template" : "Create Template"}</h2>
+              <h2 id="template-modal-title" className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{editingTemplate ? "Edit Template" : "Create Template"}</h2>
               <button onClick={() => setShowTemplateForm(false)} className="p-2 text-lsc-dark/70 hover:text-lsc-dark rounded-xl" aria-label={t('aria.templatesTab.closeTemplateForm')}><X aria-hidden="true" className="w-5 h-5" /></button>
             </div>
             <form onSubmit={handleSaveTemplate} className="p-6 space-y-4">
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-earth-300 mb-1">Name *</label>
-                <input type="text" value={templateForm.name} onChange={(e) => setTemplateForm({ ...templateForm, name: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
+                <label htmlFor={templateNameId} className="block text-sm font-medium text-lsc-dark dark:text-earth-300 mb-1">Name *</label>
+                <input id={templateNameId} type="text" value={templateForm.name} onChange={(e) => setTemplateForm({ ...templateForm, name: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-earth-300 mb-1">Description</label>
-                <input type="text" value={templateForm.description} onChange={(e) => setTemplateForm({ ...templateForm, description: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
+                <label htmlFor={templateDescriptionId} className="block text-sm font-medium text-lsc-dark dark:text-earth-300 mb-1">Description</label>
+                <input id={templateDescriptionId} type="text" value={templateForm.description} onChange={(e) => setTemplateForm({ ...templateForm, description: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-earth-300 mb-1">Default Vendor</label>
-                  <select value={templateForm.vendor_id ?? ""} onChange={(e) => setTemplateForm({ ...templateForm, vendor_id: e.target.value ? parseInt(e.target.value) : null })} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream">
+                  <label htmlFor={templateVendorId} className="block text-sm font-medium text-lsc-dark dark:text-earth-300 mb-1">Default Vendor</label>
+                  <select id={templateVendorId} value={templateForm.vendor_id ?? ""} onChange={(e) => setTemplateForm({ ...templateForm, vendor_id: e.target.value ? parseInt(e.target.value) : null })} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream">
                     <option value="">None</option>
                     {vendors.map(v => <option key={v.id} value={v.id}>{v.name}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-earth-300 mb-1">Default Fund</label>
-                  <select value={templateForm.fund_id ?? ""} onChange={(e) => setTemplateForm({ ...templateForm, fund_id: e.target.value ? parseInt(e.target.value) : null })} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream">
+                  <label htmlFor={templateFundId} className="block text-sm font-medium text-lsc-dark dark:text-earth-300 mb-1">Default Fund</label>
+                  <select id={templateFundId} value={templateForm.fund_id ?? ""} onChange={(e) => setTemplateForm({ ...templateForm, fund_id: e.target.value ? parseInt(e.target.value) : null })} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream">
                     <option value="">None</option>
                     {funds.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
                   </select>
@@ -309,15 +317,15 @@ export default function TemplatesTab({ token, funds, vendors, templates, loadDat
                 Creating PO from template "<span className="font-medium">{selectedTemplateForPO.name}</span>" ({selectedTemplateForPO.item_count} items)
               </p>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Vendor (override)</label>
-                <select value={templatePOVendorId ?? ""} onChange={(e) => setTemplatePOVendorId(e.target.value ? parseInt(e.target.value) : null)} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream">
+                <label htmlFor={templatePOVendorSelectId} className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Vendor (override)</label>
+                <select id={templatePOVendorSelectId} value={templatePOVendorId ?? ""} onChange={(e) => setTemplatePOVendorId(e.target.value ? parseInt(e.target.value) : null)} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream">
                   <option value="">Use template default</option>
                   {vendors.map(v => <option key={v.id} value={v.id}>{v.name}</option>)}
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Fund (override)</label>
-                <select value={templatePOFundId ?? ""} onChange={(e) => setTemplatePOFundId(e.target.value ? parseInt(e.target.value) : null)} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream">
+                <label htmlFor={templatePOFundSelectId} className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Fund (override)</label>
+                <select id={templatePOFundSelectId} value={templatePOFundId ?? ""} onChange={(e) => setTemplatePOFundId(e.target.value ? parseInt(e.target.value) : null)} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream">
                   <option value="">Use template default</option>
                   {funds.map(f => <option key={f.id} value={f.id}>{f.name} (Available: {formatMoney(f.available_amount)})</option>)}
                 </select>
@@ -340,12 +348,12 @@ export default function TemplatesTab({ token, funds, vendors, templates, loadDat
             </div>
             <form onSubmit={handleConfirmSaveAsTemplate} className="p-6 space-y-4">
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-earth-300 mb-1">Template Name *</label>
-                <input type="text" value={saveTemplateForm.name} onChange={(e) => setSaveTemplateForm({ ...saveTemplateForm, name: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
+                <label htmlFor={saveTemplateNameId} className="block text-sm font-medium text-lsc-dark dark:text-earth-300 mb-1">Template Name *</label>
+                <input id={saveTemplateNameId} type="text" value={saveTemplateForm.name} onChange={(e) => setSaveTemplateForm({ ...saveTemplateForm, name: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-earth-300 mb-1">Description</label>
-                <input type="text" value={saveTemplateForm.description} onChange={(e) => setSaveTemplateForm({ ...saveTemplateForm, description: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
+                <label htmlFor={saveTemplateDescriptionId} className="block text-sm font-medium text-lsc-dark dark:text-earth-300 mb-1">Description</label>
+                <input id={saveTemplateDescriptionId} type="text" value={saveTemplateForm.description} onChange={(e) => setSaveTemplateForm({ ...saveTemplateForm, description: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
               </div>
               <div className="flex items-center gap-2">
                 <input type="checkbox" id="save-template-shared" checked={saveTemplateForm.is_shared} onChange={(e) => setSaveTemplateForm({ ...saveTemplateForm, is_shared: e.target.checked })} className="w-4 h-4 rounded border-lsc-border text-lsc-rose" />
