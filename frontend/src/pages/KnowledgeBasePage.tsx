@@ -26,6 +26,7 @@ import {
   markEntryHelpful,
   getReadAlikes,
   getFAQs,
+  getKnowledgeBaseCategoryCounts,
   type KnowledgeBaseEntry,
 } from '@/api/knowledge-base-api'
 import { useTranslation} from '@/i18n'
@@ -86,10 +87,6 @@ const CATEGORY_LABEL_KEYS: Record<string, string> = {
 export default function KnowledgeBasePage(): React.ReactElement {
   const { t } = useTranslation()
   const { isFeatureEnabled } = useOrganizationFeatures()
-  const filteredCategories = useMemo(
-    () => CATEGORY_DEFINITIONS.filter(c => !c.featureFlag || isFeatureEnabled(c.featureFlag)).map(c => c.value),
-    [isFeatureEnabled]
-  )
   const [activeTab, setActiveTab] = useState<'all' | 'faqs' | 'read-alikes' | 'troubleshooting'>('all')
   const [searchQuery, setSearchQuery] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState(searchQuery)
@@ -100,6 +97,25 @@ export default function KnowledgeBasePage(): React.ReactElement {
   const [readAlikeSearch, setReadAlikeSearch] = useState({ title: '', author: '' })
 
   usePageTitle(t('knowledgeBase.title'))
+
+  const { data: countsData } = useQuery({
+    queryKey: ['knowledge-base', 'category-counts'],
+    queryFn: getKnowledgeBaseCategoryCounts,
+    staleTime: 5 * 60 * 1000,
+  })
+
+  const filteredCategories = useMemo(() => {
+    const counts = countsData?.categories ?? {}
+    const flagAllowed = CATEGORY_DEFINITIONS.filter(c => !c.featureFlag || isFeatureEnabled(c.featureFlag))
+    if (!countsData) return flagAllowed.map(c => c.value)
+    return flagAllowed.filter(c => (counts[c.value] ?? 0) > 0).map(c => c.value)
+  }, [isFeatureEnabled, countsData])
+
+  const filteredEntryTypes = useMemo(() => {
+    const counts = countsData?.types ?? {}
+    if (!countsData) return ENTRY_TYPE_KEYS.map(et => et.value)
+    return ENTRY_TYPE_KEYS.filter(et => (counts[et.value] ?? 0) > 0).map(et => et.value)
+  }, [countsData])
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedSearch(searchQuery), 300)
@@ -237,7 +253,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
                 className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
               >
                 <option value="">{t('knowledgeBase.allTypes')}</option>
-                {ENTRY_TYPE_KEYS.map((type) => (
+                {ENTRY_TYPE_KEYS.filter(type => filteredEntryTypes.includes(type.value)).map((type) => (
                   <option key={type.value} value={type.value}>{t(type.labelKey)}</option>
                 ))}
               </select>
