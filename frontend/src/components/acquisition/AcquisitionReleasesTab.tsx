@@ -5,6 +5,7 @@
 import { useState } from "react"
 import toast from "react-hot-toast"
 import { useTranslation } from "@/i18n"
+import AcquisitionErrorBoundary from "./AcquisitionErrorBoundary"
 import CreatePOModal from "./releases/CreatePOModal"
 import ReleaseDetailDrawer from "./releases/ReleaseDetailDrawer"
 import ReleasesSummaryStats from "./releases/ReleasesSummaryStats"
@@ -84,6 +85,7 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
   }
 
   return (
+    <AcquisitionErrorBoundary fallbackMessage="Failed to load upcoming releases">
     <div className="space-y-6">
       <ReleasesSummaryStats
         total={r.stats.total}
@@ -145,5 +147,6 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
         />
       )}
     </div>
+    </AcquisitionErrorBoundary>
   )
 }

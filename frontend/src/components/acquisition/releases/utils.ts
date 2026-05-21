@@ -18,7 +18,12 @@ export const getStatusBadgeClass = (status: string): string => {
   return styles[status] || "bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70"
 }
 
-export const getAgeBadgeClass = (age: string, dark = true): string => {
+export const getAgeBadgeClass = (age: string | null | undefined, dark = true): string => {
+  if (!age) {
+    return dark
+      ? "bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70"
+      : "bg-earth-100 text-lsc-dark/70 dark:text-lsc-cream/70"
+  }
   if (age === "child") {
     return dark
       ? "bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-400"
