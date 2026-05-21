@@ -385,6 +385,21 @@ class MangaCatalogingService:
             )
             db.add(series_order)
 
+        # Sync the new catalog row into the BIBFRAME linked-data graph.
+        # Previously manga volumes committed without this call, which
+        # silently broke the documented 1:1 catalog<->BIBFRAME invariant
+        # for an entire content type (manga volumes were invisible to
+        # OPDS, RDF exports, and federated discovery).
+        try:
+            from .catalog_bibframe_sync import CatalogBibframeSync
+            await CatalogBibframeSync.create_from_catalog(db, catalog_item)
+        except Exception as exc:
+            import logging
+            logging.getLogger(__name__).warning(
+                "BIBFRAME sync failed for manga catalog_item %s: %s",
+                catalog_item.id, exc, exc_info=True,
+            )
+
         await db.commit()
 
         return {

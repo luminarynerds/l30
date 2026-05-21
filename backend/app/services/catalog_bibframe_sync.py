@@ -158,18 +158,40 @@ class CatalogBibframeSync:
         Handles deduplication: reuses existing Work if title matches.
         """
         try:
-            # Step 1: Get or create Work
-            work_result = await db.execute(
-                select(BibframeWork).where(
-                    BibframeWork.title == catalog_item.title
-                )
+            # Step 1: Get or create Work.
+            #
+            # Dedup by (title, work_type) plus the AUTHOR-role contributor
+            # when one is present on the catalog item. Title-only dedup
+            # collided unrelated books with identical titles ("Beloved",
+            # "Open", "Home") into one Work, and a later update on any
+            # child silently rewrote the shared title. Including
+            # ``work_type`` separates books from films and the contributor
+            # join scopes the lookup to the right author.
+            work_type = await CatalogBibframeSync._get_work_type(
+                ItemType(catalog_item.item_type)
             )
+            work_query = (
+                select(BibframeWork)
+                .where(
+                    BibframeWork.title == catalog_item.title,
+                    BibframeWork.work_type == work_type,
+                )
+                .limit(1)
+            )
+            if catalog_item.author:
+                work_query = (
+                    work_query
+                    .join(work_contributors, work_contributors.c.work_id == BibframeWork.id)
+                    .join(
+                        BibframeContributor,
+                        BibframeContributor.id == work_contributors.c.contributor_id,
+                    )
+                    .where(BibframeContributor.name == catalog_item.author)
+                )
+            work_result = await db.execute(work_query)
             work = work_result.scalar_one_or_none()
 
             if not work:
-                work_type = await CatalogBibframeSync._get_work_type(
-                    ItemType(catalog_item.item_type)
-                )
                 work = BibframeWork(
                     title=catalog_item.title,
                     work_type=work_type,
@@ -292,13 +314,17 @@ class CatalogBibframeSync:
             bibframe_item.circulation_status = bibframe_item_status
             bibframe_item.shelving_location = catalog_item.location or "Main"
 
-            # Update instance metadata if changed
+            # Update instance metadata if changed. ``publication_year`` was
+            # previously omitted, so catalog edits to that field silently
+            # drifted from the linked-data layer.
             if bibframe_item.instance:
                 isbn_10, isbn_13 = _split_isbn(catalog_item.isbn)
                 bibframe_item.instance.title = catalog_item.title
                 bibframe_item.instance.isbn_10 = isbn_10
                 bibframe_item.instance.isbn_13 = isbn_13
                 bibframe_item.instance.publisher = catalog_item.publisher
+                if hasattr(bibframe_item.instance, "publication_year"):
+                    bibframe_item.instance.publication_year = catalog_item.publication_year
 
                 # Update work metadata if needed
                 if bibframe_item.instance.work:
@@ -324,13 +350,26 @@ class CatalogBibframeSync:
         Does not delete Works/Instances to preserve linked data integrity.
         """
         try:
+            # Without a barcode there is no safe way to identify which
+            # BibframeItem belongs to this catalog row -- the previous
+            # title-only fallback silently deleted an unrelated item that
+            # happened to share a title (or raised ``MultipleResultsFound``
+            # when the title was non-unique). Skip the delete in that case
+            # and log loudly so manual cleanup can happen.
+            if not catalog_item.barcode:
+                import logging
+                logging.getLogger(__name__).warning(
+                    "Skipping BIBFRAME delete for catalog_item %s: no barcode "
+                    "to disambiguate; manual cleanup required if a stale "
+                    "BibframeItem remains.",
+                    catalog_item.id,
+                )
+                return
+
             # Find and delete the BIBFRAME item (but keep Work/Instance for reference)
             item_result = await db.execute(
                 select(BibframeItem).where(
                     BibframeItem.barcode == catalog_item.barcode
-                ) if catalog_item.barcode else
-                select(BibframeItem).join(BibframeInstance).join(BibframeWork).where(
-                    BibframeWork.title == catalog_item.title
                 )
             )
             bibframe_item = item_result.scalar_one_or_none()
