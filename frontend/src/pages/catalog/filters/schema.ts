@@ -22,6 +22,10 @@ export type FilterValueTypeMap = {
   'string': string
   'string-nullable': string | null
   'number-nullable': number | null
+  // Multi-select facets serialize as repeated URL params
+  // (`?subject_facets=Fiction&subject_facets=Memoir`) and round-trip through
+  // ``getAll`` / ``append`` rather than the scalar ``get`` / ``set`` path.
+  'string-array': string[]
 }
 
 export type FilterValueType = keyof FilterValueTypeMap
@@ -218,6 +222,41 @@ export const filterSchema = [
     ls: { key: 'max_lexile' },
     api: { sendAs: 'max_lexile' },
     isActive: isPresentNumber,
+  }),
+  // Multi-select facets. Previously written to URL by hand inside
+  // ``useCatalogSearch`` but never parsed back, so a reload/share silently
+  // emptied the chip set. Routing them through the schema-driven codec
+  // (``string-array`` value type, ``getAll`` reader, repeated ``append``
+  // writer) closes that ghost-toggle case.
+  defineFilter({
+    name: 'subject_facets',
+    valueType: 'string-array',
+    default: [],
+    scope: 'server',
+    url: { key: 'subject_facets' },
+    ls: { key: 'subject_facets' },
+    api: { sendAs: 'subject_facets' },
+    isActive: (v) => Array.isArray(v) && v.length > 0,
+  }),
+  defineFilter({
+    name: 'author_facets',
+    valueType: 'string-array',
+    default: [],
+    scope: 'server',
+    url: { key: 'author_facets' },
+    ls: { key: 'author_facets' },
+    api: { sendAs: 'author_facets' },
+    isActive: (v) => Array.isArray(v) && v.length > 0,
+  }),
+  defineFilter({
+    name: 'series_facets',
+    valueType: 'string-array',
+    default: [],
+    scope: 'server',
+    url: { key: 'series_facets' },
+    ls: { key: 'series_facets' },
+    api: { sendAs: 'series_facets' },
+    isActive: (v) => Array.isArray(v) && v.length > 0,
   }),
 ] as const
 
