@@ -129,8 +129,9 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
 
       // Bare `/` shortcut removed: it traps screen-reader & switch-control users who
       // need to type a literal slash (WCAG 2.1.4 Character Key Shortcuts). Only
-      // modifier-gated Cmd/Ctrl+K remains.
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      // modifier-gated Cmd/Ctrl+K remains, and only for non-staff users —
+      // staff Cmd+K opens the CommandPalette (see Layout.tsx).
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && !isStaffUser) {
         e.preventDefault()
         setIsExpanded(true)
       }
@@ -142,7 +143,7 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
 
     document.addEventListener('keydown', handleGlobalKeyDown)
     return () => document.removeEventListener('keydown', handleGlobalKeyDown)
-  }, [isExpanded])
+  }, [isExpanded, isStaffUser])
 
   useEffect(() => {
     if (isExpanded) {
@@ -308,7 +309,7 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
       )}
 
       {isExpanded && (
-        <ModalBackdrop onClose={handleClear} title="Dialog" role="alertdialog">
+        <ModalBackdrop onClose={handleClose} title="Dialog" role="alertdialog">
           <div className="mx-auto max-w-4xl px-3 py-2 sm:py-3 lg:pt-20">
             <div className="rounded-xl border border-[#333] bg-[#1A1A18] shadow-lg overflow-hidden">
               <div className="flex items-center gap-2 px-2 py-2 border-b border-[#333]">

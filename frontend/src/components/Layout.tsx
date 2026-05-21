@@ -308,7 +308,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
   )
 
 
-  // Ctrl+K is handled by HeaderSearch — one unified search for all users.
+  // Ctrl+K: CommandPalette for staff (registered above), HeaderSearch for patrons (HeaderSearch.tsx).
 
   const handleOpenLogin = useCallback(() => {
     setAuthModalMode('login')
