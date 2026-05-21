@@ -65,6 +65,8 @@ export interface OrganizationFeatures {
   digital_access_enabled: boolean;
   collection_management_enabled: boolean;
   patron_engagement_enabled: boolean;
+  community_outcomes_enabled: boolean;
+  impact_measurement_enabled: boolean;
   staff_wellness_enabled: boolean;
   faq_chatbot_enabled: boolean;
   financial_reports_enabled: boolean;
@@ -152,6 +154,7 @@ const DEFAULT_FEATURES: OrganizationFeatures = {
   digital_access_enabled: true,
   collection_management_enabled: true,
   patron_engagement_enabled: true,
+  impact_measurement_enabled: false,
   staff_wellness_enabled: true,
   faq_chatbot_enabled: true,
   financial_reports_enabled: true,

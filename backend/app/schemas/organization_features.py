@@ -106,6 +106,7 @@ class OrganizationFeaturesBase(BaseModel):
     book_club_waitlist_enabled: bool = False
     cohort_enabled: bool = False
     aggregate_trending_enabled: bool = True
+    impact_measurement_enabled: bool = False
 
     # Array configurations
     enabled_focus_modes: List[str] = Field(default_factory=list)
@@ -209,6 +210,7 @@ class OrganizationFeaturesUpdate(StrictInputSchema):
     book_club_waitlist_enabled: Optional[bool] = None
     cohort_enabled: Optional[bool] = None
     aggregate_trending_enabled: Optional[bool] = None
+    impact_measurement_enabled: Optional[bool] = None
 
     # Array configurations
     enabled_focus_modes: Optional[List[str]] = None
