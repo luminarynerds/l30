@@ -63,17 +63,14 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
         return true
       })
       .map((cat) => {
-        if (cat.items) {
-          return {
-            ...cat,
+        return {
+          ...cat,
+          ...(cat.items && {
             items: cat.items.filter((item) =>
               !item.featureFlag || isFeatureEnabled(item.featureFlag as FeatureFlag)
             ),
-          }
-        }
-        if (cat.subGroups) {
-          return {
-            ...cat,
+          }),
+          ...(cat.subGroups && {
             subGroups: cat.subGroups
               .map((sg) => ({
                 ...sg,
@@ -82,9 +79,8 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
                 ),
               }))
               .filter((sg) => sg.items.length > 0),
-          }
+          }),
         }
-        return cat
       })
       .filter((cat) => {
         const totalItems = cat.items?.length || cat.subGroups?.reduce((sum, sg) => sum + sg.items.length, 0) || 0
@@ -147,9 +143,9 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
   const favoriteItems = useMemo(() => {
     if (favoritePaths.length === 0) return []
     const allItems = filteredCategories.flatMap((cat) => {
-      if (cat.items) return cat.items
-      if (cat.subGroups) return cat.subGroups.flatMap((sg) => sg.items)
-      return []
+      const flat = cat.items ?? []
+      const fromSubGroups = cat.subGroups?.flatMap((sg) => sg.items) ?? []
+      return [...flat, ...fromSubGroups]
     })
     return favoritePaths
       .map((path) => allItems.find((item) => item.path === path))
@@ -174,9 +170,9 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
   const recentItems = useMemo(() => {
     if (recentPaths.length === 0) return []
     const allItems = filteredCategories.flatMap((cat) => {
-      if (cat.items) return cat.items
-      if (cat.subGroups) return cat.subGroups.flatMap((sg) => sg.items)
-      return []
+      const flat = cat.items ?? []
+      const fromSubGroups = cat.subGroups?.flatMap((sg) => sg.items) ?? []
+      return [...flat, ...fromSubGroups]
     })
     return recentPaths
       .map((path) => allItems.find((item) => item.path === path))
@@ -188,11 +184,12 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
     if (favoritePaths.length === 0) return
     const validPaths = new Set(
       filteredCategories.flatMap((cat) => {
-        if (cat.items) return cat.items.map((i) => i.path)
-        if (cat.subGroups) return cat.subGroups.flatMap((sg) => sg.items.map((i) => i.path))
-        return []
+        const flat = cat.items?.map((i) => i.path) ?? []
+        const fromSubGroups = cat.subGroups?.flatMap((sg) => sg.items.map((i) => i.path)) ?? []
+        return [...flat, ...fromSubGroups]
       }),
     )
+    if (validPaths.size === 0) return  // categories not yet loaded; do not prune
     const cleaned = favoritePaths.filter((p) => validPaths.has(p))
     if (cleaned.length < favoritePaths.length) {
       setFavoritePaths(cleaned)
@@ -207,9 +204,9 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
   // Collect all paths for precise active-route matching
   const allPaths = useMemo(
     () => filteredCategories.flatMap((c) => {
-      if (c.items) return c.items.map((i) => i.path)
-      if (c.subGroups) return c.subGroups.flatMap((sg) => sg.items.map((i) => i.path))
-      return []
+      const flat = c.items?.map((i) => i.path) ?? []
+      const fromSubGroups = c.subGroups?.flatMap((sg) => sg.items.map((i) => i.path)) ?? []
+      return [...flat, ...fromSubGroups]
     }),
     [filteredCategories],
   )

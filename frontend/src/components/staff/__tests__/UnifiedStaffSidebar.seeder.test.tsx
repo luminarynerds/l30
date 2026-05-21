@@ -59,19 +59,14 @@ beforeEach(() => {
 })
 
 const readSeeded = (): boolean => JSON.parse(store.get('staff-sidebar-favorites-seeded') || 'false')
+const readFavorites = (): string[] => JSON.parse(store.get('staff-sidebar-favorites') || '[]')
 
 describe('UnifiedStaffSidebar default favorites seeder', () => {
   it('seeds defaults when localStorage is fresh', async () => {
     setRole('staff')
     renderSidebar()
     await waitFor(() => expect(readSeeded()).toBe(true))
-    // Verify setItem was called with the full defaults at some point during seeding.
-    // (A subsequent prune effect may narrow the list if sub-group items are not
-    // included in the prune's validPaths scan, so we check call history.)
-    const favCalls = vi.mocked(localStorage.setItem).mock.calls
-      .filter(([k]) => k === 'staff-sidebar-favorites')
-      .map(([, v]) => JSON.parse(v as string))
-    expect(favCalls).toContainEqual(DEFAULT_FAVORITES_BY_ROLE.staff)
+    expect(readFavorites()).toEqual(DEFAULT_FAVORITES_BY_ROLE.staff)
   })
 
   it('does not re-seed once the sentinel is set, even if favorites are empty', async () => {
