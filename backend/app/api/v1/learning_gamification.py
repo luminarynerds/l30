@@ -459,6 +459,7 @@ async def complete_ai_literacy_lab(
             await db.flush()
 
         stats.total_xp = (stats.total_xp or 0) + (achievement.xp_value or 0)
+        stats.labs_completed = (stats.labs_completed or 0) + 1
 
         await db.commit()
 
