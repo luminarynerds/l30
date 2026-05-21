@@ -267,7 +267,6 @@ export const MENU_CATEGORIES: MenuCategory[] = [
           { label: 'Financial', path: '/staff/admin/financial', icon: Wallet },
           { label: 'Financial Config', path: '/staff/admin/financial-config', icon: Receipt },
           { label: 'Material Costs', path: '/staff/admin/material-costs', icon: Calculator },
-          { label: 'Pay Rates', path: '/staff/admin/pay-rates', icon: Banknote },
         ],
       },
       {
@@ -321,6 +320,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
       { label: 'Compliance', path: '/staff/admin/compliance', icon: Shield, featureFlag: 'compliance_enabled' },
       { label: 'Unified Compliance', path: '/staff/admin/unified-compliance', icon: ShieldCheck, featureFlag: 'compliance_enabled' },
       { label: 'Attendance', path: '/staff/admin/attendance', icon: UserCheck, featureFlag: 'events_enabled' },
+      { label: 'Pay Rates', path: '/staff/admin/pay-rates', icon: Banknote },
       { label: 'Analytics', path: '/staff/admin/analytics', icon: BarChart3 },
     ],
     subGroups: [
