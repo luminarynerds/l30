@@ -2,8 +2,11 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useState } from "react"
-import { Plus, Edit2, FileDown, Mail, CheckCircle, XCircle, Send, Truck, Package, Save } from "lucide-react"
+import { useEffect, useMemo, useState } from "react"
+import {
+  Plus, Edit2, FileDown, Mail, CheckCircle, XCircle, Send, Truck, Package, Save,
+  Search, Clock, FileText, ArrowRight, ChevronUp, ChevronDown,
+} from "lucide-react"
 import toast from "react-hot-toast"
 import EditPurchaseOrderModal from "../../components/acquisition/EditPurchaseOrderModal"
 import RejectPOModal from "../../components/acquisition/RejectPOModal"
@@ -22,6 +25,143 @@ interface OrdersTabProps {
   onSaveAsTemplate: (poId: number) => void
 }
 
+type SortKey = "po_number" | "vendor_name" | "created_at" | "status" | "total_amount"
+type SortDir = "asc" | "desc"
+
+const PAGE_SIZE = 25
+
+const STATUS_FILTERS: { value: string; label: string }[] = [
+  { value: "all", label: "All" },
+  { value: "draft", label: "Draft" },
+  { value: "pending_approval", label: "Pending Approval" },
+  { value: "approved", label: "Approved" },
+  { value: "submitted", label: "Submitted" },
+  { value: "ordered", label: "Ordered" },
+  { value: "shipped", label: "Shipped" },
+  { value: "partially_received", label: "Partially Received" },
+  { value: "received", label: "Received" },
+  { value: "cancelled", label: "Cancelled" },
+]
+
+// Badge config — reuses pipelineStageConfig palette from AcquisitionDashboard
+// for the shared statuses (draft, pending_approval, approved, submitted, received)
+// and extends with sensible tokens for the rest.
+const STATUS_BADGE: Record<string, { label: string; classes: string; Icon: typeof Clock }> = {
+  draft: {
+    label: "Draft",
+    classes: "bg-earth-100 text-earth-800 dark:bg-earth-700 dark:text-earth-100",
+    Icon: FileText,
+  },
+  pending_approval: {
+    label: "Pending Approval",
+    classes: "bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-200",
+    Icon: Clock,
+  },
+  approved: {
+    label: "Approved",
+    classes: "bg-lsc-rose/15 text-lsc-rose dark:bg-lsc-rose/25 dark:text-lsc-rose-light",
+    Icon: CheckCircle,
+  },
+  submitted: {
+    label: "Submitted",
+    classes: "bg-category-100 text-category-800 dark:bg-category-900/30 dark:text-category-200",
+    Icon: ArrowRight,
+  },
+  ordered: {
+    label: "Ordered",
+    classes: "bg-status-info-100 text-status-info-800 dark:bg-status-info-900/30 dark:text-status-info-200",
+    Icon: Send,
+  },
+  shipped: {
+    label: "Shipped",
+    classes: "bg-status-info-100 text-status-info-800 dark:bg-status-info-900/30 dark:text-status-info-200",
+    Icon: Truck,
+  },
+  partially_received: {
+    label: "Partially Received",
+    classes: "bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-200",
+    Icon: Package,
+  },
+  received: {
+    label: "Received",
+    classes: "bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-200",
+    Icon: CheckCircle,
+  },
+  cancelled: {
+    label: "Cancelled",
+    classes: "bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-200",
+    Icon: XCircle,
+  },
+}
+
+function titleCase(s: string): string {
+  return s.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
+}
+
+function formatCreatedAt(value: string | null | undefined): string {
+  if (!value) return "—"
+  const d = new Date(value)
+  if (isNaN(d.getTime())) return "—"
+  return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+}
+
+function StatusBadge({ status }: { status: string }) {
+  const cfg = STATUS_BADGE[status]
+  if (!cfg) {
+    return (
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded bg-earth-100 dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70">
+        {titleCase(status)}
+      </span>
+    )
+  }
+  const { Icon } = cfg
+  return (
+    <span className={`inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded ${cfg.classes}`}>
+      <Icon aria-hidden="true" className="w-3 h-3" />
+      {cfg.label}
+    </span>
+  )
+}
+
+interface SortHeaderProps {
+  label: string
+  sortKey: SortKey
+  current: SortKey
+  dir: SortDir
+  onSort: (k: SortKey) => void
+  align?: "left" | "right"
+}
+
+function SortHeader({ label, sortKey, current, dir, onSort, align = "left" }: SortHeaderProps) {
+  const active = current === sortKey
+  const ariaSort = active ? (dir === "asc" ? "ascending" : "descending") : "none"
+  return (
+    <th
+      scope="col"
+      aria-sort={ariaSort}
+      className={`px-4 py-3 text-${align} text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase`}
+    >
+      <button
+        type="button"
+        onClick={() => onSort(sortKey)}
+        className={`inline-flex items-center gap-1 uppercase tracking-wider hover:text-lsc-dark dark:hover:text-lsc-cream ${align === "right" ? "justify-end w-full" : ""}`}
+        aria-label={`Sort by ${label}${active ? `, currently ${ariaSort}` : ""}`}
+      >
+        {label}
+        {active ? (
+          dir === "asc"
+            ? <ChevronUp aria-hidden="true" className="w-3 h-3" />
+            : <ChevronDown aria-hidden="true" className="w-3 h-3" />
+        ) : (
+          <span aria-hidden="true" className="w-3 h-3 inline-block opacity-30">
+            <ChevronDown className="w-3 h-3" />
+          </span>
+        )}
+      </button>
+    </th>
+  )
+}
+
 export default function OrdersTab({ token, funds, vendors, orders, user, loadData, onSaveAsTemplate }: OrdersTabProps) {
   const { t } = useTranslation()
   const [selectedPO, setSelectedPO] = useState<PurchaseOrderDetail | null>(null)
@@ -29,6 +169,76 @@ export default function OrdersTab({ token, funds, vendors, orders, user, loadDat
   const [showRejectModal, setShowRejectModal] = useState(false)
   const [showReceiveModal, setShowReceiveModal] = useState(false)
   const [statusFilter, setStatusFilter] = useState("all")
+
+  // Search + debounced search
+  const [searchInput, setSearchInput] = useState("")
+  const [search, setSearch] = useState("")
+  useEffect(() => {
+    const id = setTimeout(() => setSearch(searchInput.trim().toLowerCase()), 200)
+    return () => clearTimeout(id)
+  }, [searchInput])
+
+  // Sort state — default: Date desc
+  const [sortKey, setSortKey] = useState<SortKey>("created_at")
+  const [sortDir, setSortDir] = useState<SortDir>("desc")
+  const handleSort = (k: SortKey) => {
+    if (k === sortKey) {
+      setSortDir((d) => (d === "asc" ? "desc" : "asc"))
+    } else {
+      setSortKey(k)
+      setSortDir(k === "created_at" || k === "total_amount" ? "desc" : "asc")
+    }
+  }
+
+  // Pagination
+  const [page, setPage] = useState(1)
+  // Reset to page 1 whenever filters/search/sort change
+  useEffect(() => { setPage(1) }, [statusFilter, search, sortKey, sortDir])
+
+  const filteredOrders = useMemo(() => {
+    const filtered = orders.filter((o) => {
+      if (statusFilter !== "all" && o.status !== statusFilter) return false
+      if (search) {
+        const po = (o.po_number || "").toLowerCase()
+        const vendor = (o.vendor_name || "").toLowerCase()
+        if (!po.includes(search) && !vendor.includes(search)) return false
+      }
+      return true
+    })
+
+    const dirMul = sortDir === "asc" ? 1 : -1
+    const sorted = [...filtered].sort((a, b) => {
+      const av: string | number = (() => {
+        switch (sortKey) {
+          case "po_number": return (a.po_number || "").toLowerCase()
+          case "vendor_name": return (a.vendor_name || "").toLowerCase()
+          case "created_at": return a.created_at ? new Date(a.created_at).getTime() : 0
+          case "status": return (a.status || "").toLowerCase()
+          case "total_amount": return a.total_amount ?? 0
+        }
+      })()
+      const bv: string | number = (() => {
+        switch (sortKey) {
+          case "po_number": return (b.po_number || "").toLowerCase()
+          case "vendor_name": return (b.vendor_name || "").toLowerCase()
+          case "created_at": return b.created_at ? new Date(b.created_at).getTime() : 0
+          case "status": return (b.status || "").toLowerCase()
+          case "total_amount": return b.total_amount ?? 0
+        }
+      })()
+      if (av < bv) return -1 * dirMul
+      if (av > bv) return 1 * dirMul
+      return 0
+    })
+    return sorted
+  }, [orders, statusFilter, search, sortKey, sortDir])
+
+  const totalCount = filteredOrders.length
+  const pageCount = Math.max(1, Math.ceil(totalCount / PAGE_SIZE))
+  const currentPage = Math.min(page, pageCount)
+  const startIdx = (currentPage - 1) * PAGE_SIZE
+  const endIdx = Math.min(startIdx + PAGE_SIZE, totalCount)
+  const pagedOrders = filteredOrders.slice(startIdx, endIdx)
 
   const handleCreateNewPO = async () => {
     if (!token) return
@@ -41,7 +251,7 @@ export default function OrdersTab({ token, funds, vendors, orders, user, loadDat
           notes: ''
         })
       })
-      
+
       const detail = await apiFetch<PurchaseOrderDetail>(token, `/purchase-orders/${newPO.id}`)
       setSelectedPO(detail)
       setShowEditModal(true)
@@ -174,19 +384,192 @@ export default function OrdersTab({ token, funds, vendors, orders, user, loadDat
     }
   }
 
+  const isAdmin = user?.role === "admin" || user?.role === "super_admin"
+
   return (
     <>
       <div className="space-y-4">
-        <div className="flex justify-between items-center"><h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Purchase Orders</h2><button onClick={handleCreateNewPO} className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium"><Plus aria-hidden="true" className="w-4 h-4" />New Order</button></div>
-        {user?.role === "admin" || user?.role === "super_admin" ? (
-          <div className="flex gap-2 mb-4">
-            <button onClick={() => setStatusFilter("all")} className={`px-3 py-1.5 rounded-xl text-sm font-medium ${statusFilter === "all" ? "bg-lsc-rose text-white" : "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80"}`}>All</button>
-            <button onClick={() => setStatusFilter("pending_approval")} className={`px-3 py-1.5 rounded-xl text-sm font-medium ${statusFilter === "pending_approval" ? "bg-lsc-rose text-white" : "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80"}`}>Pending Approval</button>
-            <button onClick={() => setStatusFilter("approved")} className={`px-3 py-1.5 rounded-xl text-sm font-medium ${statusFilter === "approved" ? "bg-lsc-rose text-white" : "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80"}`}>Approved</button>
-            <button onClick={() => setStatusFilter("draft")} className={`px-3 py-1.5 rounded-xl text-sm font-medium ${statusFilter === "draft" ? "bg-lsc-rose text-white" : "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80"}`}>Draft</button>
-          </div>
-        ) : null}
-        {orders.length === 0 ? <p className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">{t('staffAcquisition.noPurchaseOrdersYet')}</p> : <div className="overflow-x-auto"><table className="w-full"><thead className="bg-lsc-cream dark:bg-lsc-brown/50"><tr><th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">PO #</th><th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Vendor</th><th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Fund</th><th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Status</th><th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Items</th><th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Total</th><th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Actions</th></tr></thead><tbody className="divide-y divide-lsc-border dark:divide-earth-700">{orders.filter(o => statusFilter === "all" || o.status === statusFilter).map((order) => (<tr key={order.id} className="hover:bg-lsc-cream dark:hover:bg-lsc-brown"><td className="px-4 py-3 font-mono text-sm text-lsc-dark dark:text-lsc-cream">{order.po_number}</td><td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70">{order.vendor_name}</td><td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70">{order.fund_name}</td><td className="px-4 py-3"><span className="px-2 py-0.5 text-xs font-medium rounded bg-earth-100 dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70">{order.status.replace(/_/g, " ")}</span></td><td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70">{order.total_items}</td><td className="px-4 py-3 text-right font-semibold text-lsc-dark dark:text-lsc-cream">{formatMoney(order.total_amount)}</td><td className="px-4 py-3"><div className="flex items-center gap-2">{order.status === "draft" && (<button onClick={() => handleEditPO(order)} className="p-1.5 text-lsc-rose hover:bg-lsc-cream dark:hover:bg-lsc-dark/20 rounded" title="Edit" aria-label={`Edit order ${order.po_number}`}><Edit2 aria-hidden="true" className="w-4 h-4" /></button>)}{order.status === "draft" && order.total_items > 0 && (<button onClick={() => handleSubmitForApproval(order.id)} className="p-1.5 text-lsc-rose dark:text-lsc-rose-light hover:bg-earth-50 dark:hover:bg-earth-800/20 rounded" title="Submit for Approval" aria-label={`Submit order ${order.po_number} for approval`}><Send aria-hidden="true" className="w-4 h-4" /></button>)}<button onClick={() => handlePrintPO(order.id)} className="p-1.5 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded" title="Print PDF" aria-label={`Print PDF for order ${order.po_number}`}><FileDown aria-hidden="true" className="w-4 h-4" /></button>{order.total_items > 0 && (<button onClick={() => onSaveAsTemplate(order.id)} className="p-1.5 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded" title="Save as Template" aria-label={`Save order ${order.po_number} as template`}><Save aria-hidden="true" className="w-4 h-4" /></button>)}{order.status === "approved" && order.vendor_name && (<button onClick={() => handleEmailVendor(order.id)} className="p-1.5 text-lsc-rose dark:text-lsc-rose-light hover:bg-earth-50 dark:hover:bg-earth-800/20 rounded" title="Email to Vendor" aria-label={`Email order ${order.po_number} to vendor`}><Mail aria-hidden="true" className="w-4 h-4" /></button>)}{order.status === "approved" && order.total_items > 0 && (<button onClick={() => handleSubmitToVendor(order.id)} className="p-1.5 text-lsc-rose hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 rounded" title="Submit to Vendor" aria-label={`Submit order ${order.po_number} to vendor`}><Truck aria-hidden="true" className="w-4 h-4" /></button>)}{(order.status === "submitted" || order.status === "partially_received") && (<button onClick={() => handleOpenReceive(order)} className="p-1.5 text-status-success-600 hover:bg-status-success-50 dark:hover:bg-status-success-900/20 rounded" title="Receive Items" aria-label={`Receive items for order ${order.po_number}`}><Package aria-hidden="true" className="w-4 h-4" /></button>)}{order.status === "pending_approval" && (user?.role === "admin" || user?.role === "super_admin") && (<><button onClick={() => handleApprovePO(order.id)} className="p-1.5 text-status-success-600 hover:bg-status-success-50 dark:hover:bg-status-success-900/20 rounded" title="Approve" aria-label={`Approve order ${order.po_number}`}><CheckCircle aria-hidden="true" className="w-4 h-4" /></button><button onClick={() => handleRejectPO(order)} className="p-1.5 text-status-danger-600 hover:bg-status-danger-50 dark:hover:bg-status-danger-900/20 rounded" title="Reject" aria-label={`Reject order ${order.po_number}`}><XCircle aria-hidden="true" className="w-4 h-4" /></button></>)}</div></td></tr>))}</tbody></table></div>}
+        <div className="flex justify-between items-center">
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Purchase Orders</h2>
+          <button
+            onClick={handleCreateNewPO}
+            className="flex items-center gap-2 px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium"
+          >
+            <Plus aria-hidden="true" className="w-4 h-4" />New Order
+          </button>
+        </div>
+
+        {/* Search bar */}
+        <div className="relative max-w-md">
+          <Search aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50" />
+          <input
+            type="search"
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            placeholder="Search PO# or vendor"
+            aria-label="Search purchase orders by PO number or vendor name"
+            className="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-lsc-rose"
+          />
+        </div>
+
+        {/* Status filter chips — visible to all staff (admin-only action buttons remain gated below) */}
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter purchase orders by status">
+          {STATUS_FILTERS.map((f) => (
+            <button
+              key={f.value}
+              type="button"
+              onClick={() => setStatusFilter(f.value)}
+              aria-pressed={statusFilter === f.value}
+              className={`px-3 py-1.5 rounded-xl text-sm font-medium ${
+                statusFilter === f.value
+                  ? "bg-lsc-rose text-white"
+                  : "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80"
+              }`}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+
+        {orders.length === 0 ? (
+          <p className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">
+            {t('staffAcquisition.noPurchaseOrdersYet')}
+          </p>
+        ) : (
+          <>
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead className="bg-lsc-cream dark:bg-lsc-brown/50">
+                  <tr>
+                    <SortHeader label="PO #" sortKey="po_number" current={sortKey} dir={sortDir} onSort={handleSort} />
+                    <SortHeader label="Vendor" sortKey="vendor_name" current={sortKey} dir={sortDir} onSort={handleSort} />
+                    <th scope="col" className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Fund</th>
+                    <SortHeader label="Date" sortKey="created_at" current={sortKey} dir={sortDir} onSort={handleSort} />
+                    <SortHeader label="Status" sortKey="status" current={sortKey} dir={sortDir} onSort={handleSort} />
+                    <th scope="col" className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Items</th>
+                    <SortHeader label="Total" sortKey="total_amount" current={sortKey} dir={sortDir} onSort={handleSort} align="right" />
+                    <th scope="col" className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+                  {pagedOrders.map((order) => (
+                    <tr key={order.id} className="hover:bg-lsc-cream dark:hover:bg-lsc-brown">
+                      <td className="px-4 py-3 font-mono text-sm text-lsc-dark dark:text-lsc-cream">{order.po_number}</td>
+                      <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70">{order.vendor_name}</td>
+                      <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70">{order.fund_name}</td>
+                      <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70 whitespace-nowrap">{formatCreatedAt(order.created_at)}</td>
+                      <td className="px-4 py-3"><StatusBadge status={order.status} /></td>
+                      <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70">{order.total_items}</td>
+                      <td className="px-4 py-3 text-right font-semibold text-lsc-dark dark:text-lsc-cream">{formatMoney(order.total_amount)}</td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-2">
+                          {order.status === "draft" && (
+                            <button onClick={() => handleEditPO(order)} className="p-1.5 text-lsc-rose hover:bg-lsc-cream dark:hover:bg-lsc-dark/20 rounded" title="Edit" aria-label={`Edit order ${order.po_number}`}>
+                              <Edit2 aria-hidden="true" className="w-4 h-4" />
+                            </button>
+                          )}
+                          {order.status === "draft" && order.total_items > 0 && (
+                            <button onClick={() => handleSubmitForApproval(order.id)} className="p-1.5 text-lsc-rose dark:text-lsc-rose-light hover:bg-earth-50 dark:hover:bg-earth-800/20 rounded" title="Submit for Approval" aria-label={`Submit order ${order.po_number} for approval`}>
+                              <Send aria-hidden="true" className="w-4 h-4" />
+                            </button>
+                          )}
+                          <button onClick={() => handlePrintPO(order.id)} className="p-1.5 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded" title="Print PDF" aria-label={`Print PDF for order ${order.po_number}`}>
+                            <FileDown aria-hidden="true" className="w-4 h-4" />
+                          </button>
+                          {order.total_items > 0 && (
+                            <button onClick={() => onSaveAsTemplate(order.id)} className="p-1.5 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded" title="Save as Template" aria-label={`Save order ${order.po_number} as template`}>
+                              <Save aria-hidden="true" className="w-4 h-4" />
+                            </button>
+                          )}
+                          {order.status === "approved" && order.vendor_name && (
+                            <button onClick={() => handleEmailVendor(order.id)} className="p-1.5 text-lsc-rose dark:text-lsc-rose-light hover:bg-earth-50 dark:hover:bg-earth-800/20 rounded" title="Email to Vendor" aria-label={`Email order ${order.po_number} to vendor`}>
+                              <Mail aria-hidden="true" className="w-4 h-4" />
+                            </button>
+                          )}
+                          {order.status === "approved" && order.total_items > 0 && (
+                            <button onClick={() => handleSubmitToVendor(order.id)} className="p-1.5 text-lsc-rose hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 rounded" title="Submit to Vendor" aria-label={`Submit order ${order.po_number} to vendor`}>
+                              <Truck aria-hidden="true" className="w-4 h-4" />
+                            </button>
+                          )}
+                          {(order.status === "submitted" || order.status === "partially_received") && (
+                            <button onClick={() => handleOpenReceive(order)} className="p-1.5 text-status-success-600 hover:bg-status-success-50 dark:hover:bg-status-success-900/20 rounded" title="Receive Items" aria-label={`Receive items for order ${order.po_number}`}>
+                              <Package aria-hidden="true" className="w-4 h-4" />
+                            </button>
+                          )}
+                          {/* Approve/Reject remain admin-only (separate from filter gate above) */}
+                          {order.status === "pending_approval" && isAdmin && (
+                            <>
+                              <button onClick={() => handleApprovePO(order.id)} className="p-1.5 text-status-success-600 hover:bg-status-success-50 dark:hover:bg-status-success-900/20 rounded" title="Approve" aria-label={`Approve order ${order.po_number}`}>
+                                <CheckCircle aria-hidden="true" className="w-4 h-4" />
+                              </button>
+                              <button onClick={() => handleRejectPO(order)} className="p-1.5 text-status-danger-600 hover:bg-status-danger-50 dark:hover:bg-status-danger-900/20 rounded" title="Reject" aria-label={`Reject order ${order.po_number}`}>
+                                <XCircle aria-hidden="true" className="w-4 h-4" />
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                  {pagedOrders.length === 0 && (
+                    <tr>
+                      <td colSpan={8} className="px-4 py-8 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
+                        No purchase orders match your filters.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Pagination */}
+            {totalCount > 0 && (
+              <nav aria-label="Pagination" className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70" aria-live="polite">
+                  Showing {startIdx + 1}-{endIdx} of {totalCount}
+                </p>
+                {pageCount > 1 && (
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setPage((p) => Math.max(1, p - 1))}
+                      disabled={currentPage === 1}
+                      className="px-3 py-1.5 rounded-lg text-sm font-medium bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/70"
+                      aria-label="Previous page"
+                    >
+                      Previous
+                    </button>
+                    {Array.from({ length: pageCount }, (_, i) => i + 1).map((p) => (
+                      <button
+                        key={p}
+                        type="button"
+                        onClick={() => setPage(p)}
+                        aria-current={p === currentPage ? "page" : undefined}
+                        aria-label={`Page ${p}${p === currentPage ? `, current page` : ""}`}
+                        className={`min-w-[2.25rem] px-2 py-1.5 rounded-lg text-sm font-medium ${
+                          p === currentPage
+                            ? "bg-lsc-rose text-white"
+                            : "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/70"
+                        }`}
+                      >
+                        {p}
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
+                      disabled={currentPage === pageCount}
+                      className="px-3 py-1.5 rounded-lg text-sm font-medium bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/70"
+                      aria-label="Next page"
+                    >
+                      Next
+                    </button>
+                  </div>
+                )}
+              </nav>
+            )}
+          </>
+        )}
       </div>
 
       {showEditModal && selectedPO && (
