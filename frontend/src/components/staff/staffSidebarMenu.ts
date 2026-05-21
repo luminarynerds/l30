@@ -355,3 +355,13 @@ export const MENU_CATEGORIES: MenuCategory[] = [
 
 const KNOWN_CATEGORY_IDS = new Set(MENU_CATEGORIES.map(c => c.id))
 export const isKnownCategoryId = (id: string): boolean => KNOWN_CATEGORY_IDS.has(id)
+
+export const DEFAULT_FAVORITES_BY_ROLE: Record<string, string[]> = {
+  staff:       ['/staff/front-desk-hub', '/staff/circulation', '/staff/patrons', '/staff/holds/shelf', '/staff/cataloging'],
+  bookmobile:  ['/staff/front-desk-hub', '/staff/circulation', '/staff/patrons', '/staff/holds/shelf'],
+  homebond:    ['/staff/front-desk-hub', '/staff/patrons', '/staff/home-delivery'],
+  director:    ['/staff', '/staff/front-desk-hub', '/staff/cataloging', '/staff/reports', '/staff/library-hub'],
+  admin:       ['/staff', '/staff/front-desk-hub', '/staff/cataloging', '/staff/reports', '/staff/admin/settings'],
+  super_admin: ['/staff', '/staff/front-desk-hub', '/staff/cataloging', '/staff/reports', '/staff/admin/settings'],
+  legal:       ['/staff', '/staff/reports', '/staff/admin/annual-reports', '/staff/patrons'],
+}

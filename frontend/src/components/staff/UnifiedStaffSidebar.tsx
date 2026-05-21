@@ -14,7 +14,7 @@ import { clsx } from '../../utils/helpers'
 import { usePersistedState } from '@/hooks/usePersistedState'
 import { filterMenuItems } from '@/hooks/useStaffSidebarSearch'
 import { t } from '@/i18n'
-import { FeatureFlag, MenuItem, ROLE_SIDEBAR_ACCESS, MENU_CATEGORIES, isKnownCategoryId } from './staffSidebarMenu'
+import { FeatureFlag, MenuItem, ROLE_SIDEBAR_ACCESS, MENU_CATEGORIES, isKnownCategoryId, DEFAULT_FAVORITES_BY_ROLE } from './staffSidebarMenu'
 import { isActive as isActiveShared } from '../../utils/nav'
 
 // ---------------------------------------------------------------------------
@@ -102,6 +102,23 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
     'staff-sidebar-favorites',
     [],
   )
+
+  const [favoritesSeeded, setFavoritesSeeded] = usePersistedState<boolean>(
+    'staff-sidebar-favorites-seeded',
+    false,
+  )
+
+  useEffect(() => {
+    if (favoritesSeeded) return
+    if (!user) return // wait for auth to resolve
+    const role = (user.role || '').toLowerCase()
+    const defaults = DEFAULT_FAVORITES_BY_ROLE[role]
+    if (defaults && favoritePaths.length === 0) {
+      setFavoritePaths(defaults)
+    }
+    setFavoritesSeeded(true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- setters are stable from usePersistedState; favoritePaths intentionally not a dep
+  }, [user, favoritesSeeded])
 
   const toggleFavorite = useCallback((path: string) => {
     setFavoritePaths((prev) => {
