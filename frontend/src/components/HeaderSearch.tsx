@@ -309,7 +309,12 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
       )}
 
       {isExpanded && (
-        <ModalBackdrop onClose={handleClose} title="Dialog" role="alertdialog">
+        // ``role="dialog"`` with a real accessible name. The previous
+        // ``alertdialog`` + ``title="Dialog"`` combination was wrong on
+        // both axes: search is not an urgent interrupt (so the alert
+        // semantic mis-announces in screen readers), and ``"Dialog"`` is
+        // a meaningless accessible name.
+        <ModalBackdrop onClose={handleClose} title={t('catalog.search.modalLabel', 'Search')} role="dialog">
           <div className="mx-auto max-w-4xl px-3 py-2 sm:py-3 lg:pt-20">
             <div className="rounded-xl border border-[#333] bg-[#1A1A18] shadow-lg overflow-hidden">
               <div className="flex items-center gap-2 px-2 py-2 border-b border-[#333]">
