@@ -559,6 +559,8 @@ export default function AccountPage(): React.ReactElement {
       ...section,
       items: section.items.filter(item => !item.flag || isFeatureEnabled(item.flag as Parameters<typeof isFeatureEnabled>[0])),
     }))
+    // Drop sections whose every item was flag-culled. Today no section is
+    // exclusively flag-gated, but this keeps the cascade safe if one is added.
     .filter(section => section.items.length > 0)
 
   useEffect(() => {

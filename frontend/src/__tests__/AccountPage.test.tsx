@@ -410,7 +410,7 @@ describe('AccountPage flag cascade', () => {
     })
   })
 
-  it('hides the "My Library" section heading when every flagged item is off and the unflagged items are present', async () => {
+  it('keeps the "My Library" heading when a flagged item drops but unflagged items remain', async () => {
     // Confirm at least one tab in My Library is always-on (e.g. checkouts),
     // so this test asserts that flag-only items leave the heading + unflagged
     // items intact. The stronger "drop the heading" case requires every item
