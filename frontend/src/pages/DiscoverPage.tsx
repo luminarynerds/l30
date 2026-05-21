@@ -12,6 +12,7 @@ import {
 import { Cover } from '@/components/Cover'
 import ShelfChipRow from '@/components/discover/ShelfChipRow'
 import { type CatalogItem } from '@/api/catalog-api'
+import { type ContentFormat } from '@/api/domains/catalog/unified-search-api'
 import { getPublicStaffPicksLists, getPublicStaffPicksList } from '@/api/staff-picks-api'
 import { fetchApi } from '@/api/fetchApi'
 import { t } from '@/i18n'
@@ -358,6 +359,50 @@ function SidebarItem({ item, note }: {
         )}
       </div>
     </Link>
+  )
+}
+
+interface ChipGroupOption {
+  value: string
+  label: string
+}
+
+function ChipGroup({
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  label: string
+  value: string
+  onChange: (next: string) => void
+  options: ChipGroupOption[]
+}): React.ReactElement {
+  return (
+    <div className="flex items-center gap-2" role="radiogroup" aria-label={label}>
+      <span className="text-sm text-earth-700 dark:text-cream-300">{label}:</span>
+      <div className="flex flex-wrap gap-1.5">
+        {options.map((opt) => {
+          const selected = value === opt.value
+          return (
+            <button
+              key={opt.value || '__any__'}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              onClick={() => onChange(opt.value)}
+              className={`text-sm px-3 py-1 rounded-full focus-ring transition-colors ${
+                selected
+                  ? 'bg-lsc-rose text-white font-medium'
+                  : 'text-earth-700 dark:text-cream-300 bg-lsc-cream dark:bg-earth-800 hover:bg-lsc-rose/10'
+              }`}
+            >
+              {opt.label}
+            </button>
+          )
+        })}
+      </div>
+    </div>
   )
 }
 
