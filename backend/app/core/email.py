@@ -234,9 +234,7 @@ async def send_email(
             extra={"to_email": to_email, "subject": subject},
         )
 
-    # Resolve API key: prefer Resend, fall back to SendGrid (deprecated)
-    _api_key = settings.resend_api_key or settings.sendgrid_api_key
-    _provider = "resend" if settings.resend_api_key else "sendgrid"
+    _api_key = settings.resend_api_key
 
     if not _api_key:
         if settings.environment == "production":
@@ -271,48 +269,24 @@ async def send_email(
                 "content_type": "application/pdf",
             })
 
-        if _provider == "resend":
-            # Resend API (https://resend.com/docs/api-reference/emails/send-email)
-            payload = {
-                "from": f"{settings.app_name} <{settings.from_email}>",
-                "to": [to_email],
-                "subject": subject,
-                "html": html_content,
-            }
-            if email_headers:
-                payload["headers"] = email_headers
-            if attachments:
-                payload["attachments"] = attachments
-            if categories:
-                payload["tags"] = [{"name": c, "value": "1"} for c in categories[:5]]
+        # Resend API (https://resend.com/docs/api-reference/emails/send-email)
+        payload = {
+            "from": f"{settings.app_name} <{settings.from_email}>",
+            "to": [to_email],
+            "subject": subject,
+            "html": html_content,
+        }
+        if email_headers:
+            payload["headers"] = email_headers
+        if attachments:
+            payload["attachments"] = attachments
+        if categories:
+            payload["tags"] = [{"name": c, "value": "1"} for c in categories[:5]]
 
-            api_url = "https://api.resend.com/emails"
-            auth_header = f"Bearer {_api_key}"
-        else:
-            # SendGrid API (deprecated fallback)
-            payload = {
-                "personalizations": [{"to": [{"email": to_email}]}],
-                "from": {"email": settings.from_email, "name": settings.app_name},
-                "subject": subject,
-                "content": [{"type": "text/html", "value": html_content}],
-            }
-            if email_headers:
-                payload["headers"] = email_headers
-            if categories:
-                payload["categories"] = categories
-            if attachments:
-                payload["attachments"] = [{
-                    "content": a["content"],
-                    "filename": a["filename"],
-                    "type": "application/pdf",
-                    "disposition": "attachment",
-                } for a in attachments]
+        api_url = "https://api.resend.com/emails"
+        auth_header = f"Bearer {_api_key}"
 
-            api_url = "https://api.sendgrid.com/v3/mail/send"
-            auth_header = f"Bearer {_api_key}"
-
-        if _provider == "resend":
-            await _resend_pace()
+        await _resend_pace()
         async with httpx.AsyncClient(timeout=30.0) as client:
             response = await client.post(
                 api_url,
@@ -347,7 +321,7 @@ async def send_email(
                 except Exception:
                     pass
                 logger.error(
-                    f"{_provider} API error",
+                    "resend API error",
                     extra={
                         "to_email": to_email,
                         "subject": subject,
@@ -370,7 +344,7 @@ async def send_email(
             else:
                 await _track_email(
                     _template, to_email, success=False, subject=subject,
-                    error=f"{_provider} returned {response.status_code}",
+                    error=f"resend returned {response.status_code}",
                     error_type="api_error", http_status_code=response.status_code,
                 )
 
@@ -382,7 +356,7 @@ async def send_email(
         )
         await _track_email(
             _template, to_email, success=False, subject=subject,
-            error=f"{_provider} request timeout", error_type="timeout",
+            error="resend request timeout", error_type="timeout",
         )
         return False
     except httpx.RequestError as e:

@@ -526,7 +526,7 @@ class JobExecutionContext:
             )
 
         # Send email alert if configured
-        if settings.sendgrid_api_key:
+        if settings.resend_api_key:
             try:
                 from ..core.email import send_email
 

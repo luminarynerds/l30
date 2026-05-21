@@ -99,28 +99,6 @@ async def _probe_resend(settings) -> ProbeResult:
         return ProbeResult("resend", name, category, True, "error", _now(), _truncate(f"{type(e).__name__}: {e}"))
 
 
-async def _probe_sendgrid(settings) -> ProbeResult:
-    name, category = "Email (SendGrid, deprecated)", "Email"
-    api_key = getattr(settings, "sendgrid_api_key", "") or ""
-    if not api_key:
-        return ProbeResult("sendgrid", name, category, False, "unconfigured", None, "not configured")
-    try:
-        async with httpx.AsyncClient(timeout=PROBE_TIMEOUT_S) as client:
-            r = await client.get(
-                "https://api.sendgrid.com/v3/user/account",
-                headers={"Authorization": f"Bearer {api_key}"},
-            )
-        if r.status_code == 200:
-            return ProbeResult("sendgrid", name, category, True, "ok", _now(), None)
-        if r.status_code == 401:
-            return ProbeResult("sendgrid", name, category, True, "error", _now(), "401 -- invalid API key")
-        return ProbeResult("sendgrid", name, category, True, "error", _now(), f"HTTP {r.status_code}")
-    except httpx.TimeoutException:
-        return ProbeResult("sendgrid", name, category, True, "error", _now(), "timeout")
-    except Exception as e:  # noqa: BLE001
-        return ProbeResult("sendgrid", name, category, True, "error", _now(), _truncate(f"{type(e).__name__}: {e}"))
-
-
 async def _probe_twilio(settings) -> ProbeResult:
     name, category = "SMS (Twilio)", "SMS"
     sid = (getattr(settings, "twilio_account_sid", "") or "").strip()
@@ -305,7 +283,6 @@ async def _probe_webhook_signing(settings) -> ProbeResult:
 
 _PROBES: dict[str, Callable[[object], Awaitable[ProbeResult]]] = {
     "resend": _probe_resend,
-    "sendgrid": _probe_sendgrid,
     "twilio": _probe_twilio,
     "stripe": _probe_stripe,
     "s3": _probe_s3,
@@ -327,7 +304,6 @@ def _unconfigured_placeholder(integration_id: str, settings) -> ProbeResult:
     # minimal stub is not safe (could trigger network). Hard-code labels here.
     labels = {
         "resend": ("Email (Resend)", "Email", "resend_api_key"),
-        "sendgrid": ("Email (SendGrid, deprecated)", "Email", "sendgrid_api_key"),
         "twilio": ("SMS (Twilio)", "SMS", "twilio_account_sid"),
         "stripe": ("Payments (Stripe)", "Payments", "stripe_secret_key"),
         "s3": ("Object storage (S3 backups)", "Storage", "backup_s3_bucket"),

@@ -315,7 +315,7 @@ class TestEmailServiceDies:
             mock_client_cls.return_value = mock_client
 
             with patch("app.core.email.settings") as mock_settings:
-                mock_settings.sendgrid_api_key = "SG.test_key"
+                mock_settings.resend_api_key = "SG.test_key"
                 mock_settings.from_email = "noreply@test.com"
                 mock_settings.app_name = "LSC Test"
                 mock_settings.environment = "test"
@@ -342,7 +342,7 @@ class TestEmailServiceDies:
             mock_client_cls.return_value = mock_client
 
             with patch("app.core.email.settings") as mock_settings:
-                mock_settings.sendgrid_api_key = "SG.test_key"
+                mock_settings.resend_api_key = "SG.test_key"
                 mock_settings.from_email = "noreply@test.com"
                 mock_settings.app_name = "LSC Test"
                 mock_settings.environment = "test"
@@ -370,7 +370,7 @@ class TestEmailServiceDies:
             mock_client_cls.return_value = mock_client
 
             with patch("app.core.email.settings") as mock_settings:
-                mock_settings.sendgrid_api_key = "SG.test_key"
+                mock_settings.resend_api_key = "SG.test_key"
                 mock_settings.from_email = "noreply@test.com"
                 mock_settings.app_name = "LSC Test"
                 mock_settings.environment = "test"
@@ -389,7 +389,7 @@ class TestEmailServiceDies:
         from app.core.email import send_email
 
         with patch("app.core.email.settings") as mock_settings:
-            mock_settings.sendgrid_api_key = ""
+            mock_settings.resend_api_key = ""
             mock_settings.environment = "production"
             mock_settings.from_email = "noreply@test.com"
             mock_settings.app_name = "LSC Test"
@@ -408,7 +408,7 @@ class TestEmailServiceDies:
         from app.core.email import send_email
 
         with patch("app.core.email.settings") as mock_settings:
-            mock_settings.sendgrid_api_key = ""
+            mock_settings.resend_api_key = ""
             mock_settings.environment = "test"
 
             result = await send_email(
@@ -435,7 +435,7 @@ class TestEmailServiceDies:
                 mock_client_cls.return_value = mock_client
 
                 with patch("app.core.email.settings") as mock_settings:
-                    mock_settings.sendgrid_api_key = "SG.test_key"
+                    mock_settings.resend_api_key = "SG.test_key"
                     mock_settings.from_email = "noreply@test.com"
                     mock_settings.app_name = "LSC Test"
                     mock_settings.environment = "test"
@@ -1044,7 +1044,7 @@ class TestDNSFlaky:
             mock_client_cls.return_value = mock_client
 
             with patch("app.core.email.settings") as mock_settings:
-                mock_settings.sendgrid_api_key = "SG.test_key"
+                mock_settings.resend_api_key = "SG.test_key"
                 mock_settings.from_email = "noreply@test.com"
                 mock_settings.app_name = "LSC Test"
                 mock_settings.environment = "test"
@@ -1079,7 +1079,7 @@ class TestDNSFlaky:
             mock_client_cls.return_value = mock_client
 
             with patch("app.core.email.settings") as mock_settings:
-                mock_settings.sendgrid_api_key = "SG.test_key"
+                mock_settings.resend_api_key = "SG.test_key"
                 mock_settings.from_email = "noreply@test.com"
                 mock_settings.app_name = "LSC Test"
                 mock_settings.environment = "test"

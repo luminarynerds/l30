@@ -146,7 +146,7 @@ async def update_organization_features(
                 incoming_key = (email_marketing.get("sendgrid_api_key") or "").strip()
                 if incoming_key:
                     settings = get_settings()
-                    env_key = (settings.resend_api_key or settings.sendgrid_api_key or "").strip()
+                    env_key = (settings.resend_api_key or "").strip()
                     if env_key:
                         raise HTTPException(
                             status_code=status.HTTP_400_BAD_REQUEST,
