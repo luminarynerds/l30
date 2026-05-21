@@ -300,6 +300,37 @@ async def get_read_alikes(
     return responses
 
 
+@router.get("/categories/counts")
+async def get_category_counts(
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, dict[str, int]]:
+    """Return article counts per category and per entry_type.
+
+    Used by the frontend to hide categories/types with zero articles from
+    filter dropdowns. Honors feature-flag-hidden categories (returns 0 for them).
+    """
+    hidden = await _get_hidden_categories(db)
+
+    cat_q = select(KnowledgeEntry.category, func.count(KnowledgeEntry.id)).group_by(
+        KnowledgeEntry.category
+    )
+    type_q = (
+        select(KnowledgeEntry.entry_type, func.count(KnowledgeEntry.id))
+        .where(KnowledgeEntry.entry_type.is_not(None))
+        .group_by(KnowledgeEntry.entry_type)
+    )
+    if hidden:
+        cat_q = cat_q.where(KnowledgeEntry.category.notin_(hidden))
+        type_q = type_q.where(KnowledgeEntry.category.notin_(hidden))
+
+    cat_rows = (await db.execute(cat_q)).all()
+    type_rows = (await db.execute(type_q)).all()
+    return {
+        "categories": {row[0]: row[1] for row in cat_rows},
+        "types": {row[0]: row[1] for row in type_rows},
+    }
+
+
 @router.get("/faqs", response_model=List[KnowledgeEntryResponse])
 async def get_faqs(
     category: Optional[str] = Query(default=None, description="Filter by topic category"),

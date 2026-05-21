@@ -117,3 +117,22 @@ async def test_read_alikes_no_catalog_match_returns_none(client: AsyncClient, db
     body = resp.json()
     assert body[0]["then_try_catalog_id"] is None
     assert body[0]["then_try_cover_url"] is None
+
+
+@pytest.mark.asyncio
+async def test_categories_counts_endpoint(client: AsyncClient, db_session: AsyncSession):
+    db_session.add_all([
+        KnowledgeEntry(category="Borrowing & Returns", entry_type="faq", title="t1", content="c"),
+        KnowledgeEntry(category="Borrowing & Returns", entry_type="faq", title="t2", content="c"),
+        KnowledgeEntry(category="Digital Resources", entry_type="guide", title="t3", content="c"),
+    ])
+    await db_session.commit()
+
+    resp = await client.get("/api/v1/knowledge/categories/counts")
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["categories"]["Borrowing & Returns"] == 2
+    assert body["categories"]["Digital Resources"] == 1
+    assert body["categories"].get("AI Tools", 0) == 0
+    assert body["types"]["faq"] == 2
+    assert body["types"]["guide"] == 1
