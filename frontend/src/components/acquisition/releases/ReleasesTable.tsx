@@ -174,7 +174,7 @@ export default function ReleasesTable({
                   </td>
                   <td className="px-4 py-3">
                     <span className={"px-2 py-0.5 text-xs font-medium rounded capitalize " + getAgeBadgeClass(release.book.age_rating)}>
-                      {release.book.age_rating}
+                      {release.book.age_rating || "—"}
                     </span>
                   </td>
                   <td className="px-4 py-3">

@@ -62,7 +62,7 @@ export default function ReleaseDetailDrawer({ release, onClose, onAddToPO, forma
                     {release.library_status.replace("_", " ")}
                   </span>
                   <span className={"px-2 py-0.5 text-xs font-medium rounded capitalize " + getAgeBadgeClass(release.book.age_rating, false)}>
-                    {release.book.age_rating}
+                    {release.book.age_rating || "—"}
                   </span>
                 </div>
               </div>
