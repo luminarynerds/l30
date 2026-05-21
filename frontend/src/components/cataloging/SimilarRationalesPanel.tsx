@@ -85,26 +85,49 @@ export function SimilarRationalesPanel({
   if (trimmedDebounced.length < MIN_QUERY_CHARS) return null
 
   return (
-    <section aria-live="polite" aria-busy={loading}>
-      <h3>{t('acquisitionRationale.similar.title')}</h3>
+    <section
+      aria-live="polite"
+      aria-busy={loading}
+      className="rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-cream/40 dark:bg-lsc-brown/40 p-3"
+    >
+      <h3 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+        {t('acquisitionRationale.similar.title')}
+      </h3>
 
-      {loading && <p>{t('acquisitionRationale.similar.searching')}</p>}
+      {loading && (
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+          {t('acquisitionRationale.similar.searching')}
+        </p>
+      )}
 
       {!loading && hasSearched && hits.length === 0 && (
-        <p>{t('acquisitionRationale.similar.empty')}</p>
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+          {t('acquisitionRationale.similar.empty')}
+        </p>
       )}
 
       {!loading && hits.length > 0 && (
-        <ul>
+        <ul className="space-y-2">
           {hits.map((hit, idx) => {
             const useCase = pickPrimaryUseCase(hit)
             const key = hit.aku_id ?? `hit-${idx}`
             return (
-              <li key={key}>
-                {hit.title && <strong>{hit.title}</strong>}
-                {hit.body && <p>{hit.body}</p>}
+              <li
+                key={key}
+                className="rounded-lg border border-lsc-border/60 dark:border-earth-700/60 bg-lsc-white dark:bg-lsc-brown p-2"
+              >
+                {hit.title && (
+                  <strong className="block text-sm text-lsc-dark dark:text-lsc-cream">
+                    {hit.title}
+                  </strong>
+                )}
+                {hit.body && (
+                  <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 mt-1">
+                    {hit.body}
+                  </p>
+                )}
                 {useCase && (
-                  <small>
+                  <small className="block text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
                     {t('acquisitionRationale.similar.primaryUseCase', {
                       slug: useCase,
                     })}
