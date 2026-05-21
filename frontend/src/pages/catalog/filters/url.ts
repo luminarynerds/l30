@@ -73,6 +73,10 @@ const defaultUrlReader = (valueType: FilterValueType, raw: string): unknown => {
       const n = parseInt(raw, 10)
       return Number.isNaN(n) ? undefined : n
     }
+    case 'string-array':
+      // ``string-array`` filters are handled inline in ``parseFiltersFromUrl``
+      // via ``params.getAll``; never reach the scalar default path.
+      return undefined
   }
 }
 
@@ -86,6 +90,23 @@ export function parseFiltersFromUrl(params: URLSearchParams): Partial<CatalogFil
   for (const def of filterSchema) {
     if (!def.url) continue
     const candidateKeys = [def.url.key, ...(def.url.aliases ?? [])]
+
+    // ``string-array`` filters round-trip as repeated URL params; read them
+    // with ``getAll`` from every candidate key, drop blanks, and only set
+    // when at least one value is present. Previously these were written to
+    // the URL by the hook but never read back, silently emptying the chip
+    // set on reload or deep-link share.
+    if (def.valueType === 'string-array') {
+      const collected: string[] = []
+      for (const k of candidateKeys) {
+        for (const v of params.getAll(k)) {
+          if (v !== '') collected.push(v)
+        }
+      }
+      if (collected.length > 0) result[def.name] = collected
+      continue
+    }
+
     let raw: string | null = null
     for (const k of candidateKeys) {
       const v = params.get(k)
@@ -159,6 +180,10 @@ const defaultUrlWriter = (
       return value && typeof value === 'string' ? value : undefined
     case 'number-nullable':
       return typeof value === 'number' && Number.isFinite(value) ? String(value) : undefined
+    case 'string-array':
+      // Arrays are written inline in ``serializeFiltersToUrl`` via repeated
+      // ``append`` calls; never reach the scalar default writer path.
+      return undefined
   }
 }
 
@@ -170,6 +195,24 @@ const defaultUrlWriter = (
 export function serializeFiltersToUrl(filters: CatalogFilters, params: URLSearchParams): void {
   for (const def of filterSchema) {
     if (!def.url) continue
+
+    // Multi-select facets clear any existing values for the key first, then
+    // append one entry per array element. Without the delete, repeated
+    // ``serializeFiltersToUrl`` calls would accumulate stale facet values on
+    // the same key.
+    if (def.valueType === 'string-array') {
+      params.delete(def.url.key)
+      const arr = (filters as Record<string, unknown>)[def.name]
+      if (Array.isArray(arr)) {
+        for (const v of arr) {
+          if (typeof v === 'string' && v !== '') {
+            params.append(def.url.key, v)
+          }
+        }
+      }
+      continue
+    }
+
     const writer = FILTER_URL_WRITERS[def.name] ?? ((v: unknown) => defaultUrlWriter(def.valueType, def.url?.emptyAs, v))
     const written = writer((filters as Record<string, unknown>)[def.name])
     if (written === undefined) continue

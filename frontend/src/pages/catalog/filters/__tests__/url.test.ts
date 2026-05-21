@@ -192,4 +192,76 @@ describe('round-trip', () => {
     const reparsed = parseFiltersFromUrl(params)
     expect({ ...EMPTY_FILTERS, ...reparsed }).toEqual(original)
   })
+
+  // ---------- string-array (multi-select facets) ----------
+  //
+  // Pre-fix, ``useCatalogSearch`` wrote ``subject_facets`` / ``author_facets``
+  // / ``series_facets`` to the URL as repeated params but the codec never
+  // parsed them back, so a reload or deep-link share silently emptied the
+  // chip set even though the URL still carried the values. Slice C added
+  // a ``string-array`` value type to the schema and wired ``getAll`` /
+  // ``append`` round-tripping through the codec.
+
+  it('parses multi-select subject_facets via repeated params', () => {
+    const params = new URLSearchParams()
+    params.append('subject_facets', 'Fiction')
+    params.append('subject_facets', 'Memoir')
+    expect(parseFiltersFromUrl(params)).toEqual({
+      subject_facets: ['Fiction', 'Memoir'],
+    })
+  })
+
+  it('parses author_facets and series_facets independently', () => {
+    const params = new URLSearchParams()
+    params.append('author_facets', 'Le Guin, Ursula K.')
+    params.append('series_facets', 'Earthsea')
+    params.append('series_facets', 'Hainish')
+    expect(parseFiltersFromUrl(params)).toEqual({
+      author_facets: ['Le Guin, Ursula K.'],
+      series_facets: ['Earthsea', 'Hainish'],
+    })
+  })
+
+  it('drops blank facet values', () => {
+    const params = new URLSearchParams()
+    params.append('subject_facets', '')
+    params.append('subject_facets', 'Fiction')
+    params.append('subject_facets', '')
+    expect(parseFiltersFromUrl(params)).toEqual({
+      subject_facets: ['Fiction'],
+    })
+  })
+
+  it('omits the facet key entirely when no values are present', () => {
+    expect(parseFiltersFromUrl(sp({}))).toEqual({})
+  })
+
+  it('round-trips a multi-select facet selection through serialize+parse', () => {
+    const original: typeof EMPTY_FILTERS = {
+      ...EMPTY_FILTERS,
+      subject_facets: ['Fiction', 'Memoir', 'History'],
+      author_facets: ['Morrison, Toni'],
+      series_facets: ['Earthsea', 'Hainish'],
+    }
+    const params = new URLSearchParams()
+    serializeFiltersToUrl(original, params)
+    // Confirm the URL really contains repeated params -- not a comma-joined
+    // single value -- since OPDS readers, server logs, and shared links all
+    // depend on the standard repeated-param shape.
+    expect(params.getAll('subject_facets')).toEqual(['Fiction', 'Memoir', 'History'])
+    expect(params.getAll('series_facets')).toEqual(['Earthsea', 'Hainish'])
+    const reparsed = parseFiltersFromUrl(params)
+    expect({ ...EMPTY_FILTERS, ...reparsed }).toEqual(original)
+  })
+
+  it('serializing twice does not duplicate facet values', () => {
+    const filters: typeof EMPTY_FILTERS = {
+      ...EMPTY_FILTERS,
+      subject_facets: ['Fiction'],
+    }
+    const params = new URLSearchParams()
+    serializeFiltersToUrl(filters, params)
+    serializeFiltersToUrl(filters, params)
+    expect(params.getAll('subject_facets')).toEqual(['Fiction'])
+  })
 })
