@@ -189,19 +189,16 @@ export function useCatalogSearch() {
     const params = new URLSearchParams()
     if (subjectFilter) params.set('subject', subjectFilter)
     else if (searchQuery) params.set('q', searchQuery)
+    // ``serializeFiltersToUrl`` now writes the multi-select facet arrays
+    // (``subject_facets``, ``author_facets``, ``series_facets``) via the
+    // schema-driven ``string-array`` codec, so the hand-rolled
+    // ``params.append`` loops that used to live here are gone. The codec
+    // also parses them back on mount, closing the silent ghost-toggle that
+    // cleared the chip set on every reload or shared deep link.
     serializeFiltersToUrl(debouncedFilters, params)
     serializeSiblingBoolsToUrl({ showNewArrivals, showLargePrintOnly }, params)
     if (sortBy !== 'relevance') params.set('sort', sortBy)
     if (sortDirection !== 'desc') params.set('sort_dir', sortDirection)
-    for (const v of debouncedFilters.subject_facets ?? []) {
-      params.append('subject_facets', v)
-    }
-    for (const v of debouncedFilters.author_facets ?? []) {
-      params.append('author_facets', v)
-    }
-    for (const v of debouncedFilters.series_facets ?? []) {
-      params.append('series_facets', v)
-    }
 
     setSearchParams(params, { replace: true })
   }, [searchQuery, subjectFilter, debouncedFilters, showNewArrivals, sortBy, sortDirection])
