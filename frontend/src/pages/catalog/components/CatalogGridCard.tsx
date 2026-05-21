@@ -23,7 +23,6 @@ import {
 import { getMoodTags } from '../utils/catalogItemUtils'
 import { SHELF_TOP_BORDER_COLORS, SHELF_STATUS_LABELS } from '@/hooks/useShelfStatusMap'
 import ShelfBookmark from '@/components/shelf/ShelfBookmark'
-import { AddToListDropdown } from '@/components/reading-lists/AddToListDropdown'
 import { LexileBadge } from '@/components/LexileBadge'
 import { PlaceHoldModal } from './PlaceHoldModal'
 import { useAuth } from '@/contexts/AuthContext'
@@ -187,10 +186,12 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, hasCha
           </span>
         )}
 
-        {/* Shelf bookmark & reading list dropdown - top-left */}
+        {/* Shelf bookmark - top-left. The Add-to-List dropdown was removed
+            from the cover overlay because the dropdown menu was clipped by
+            the cover's overflow-hidden container. Adding to a list lives on
+            the item detail page. */}
         <div className="absolute top-2 left-2 flex items-center gap-1">
           <ShelfBookmark catalogItemId={item.id} />
-          <AddToListDropdown catalogItemId={item.id} />
         </div>
       </div>
 
