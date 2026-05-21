@@ -129,6 +129,9 @@ class BookResponse(BookBase):
     google_books_id: str | None = None
     raw_categories: list = []
     created_at: datetime | None = None
+    # tracker_books.age_rating is nullable in the DB; override BookBase to allow None
+    # so list endpoints don't 500 on legacy rows with no rating set.
+    age_rating: str | None = "adult"
     class Config:
         from_attributes = True
 

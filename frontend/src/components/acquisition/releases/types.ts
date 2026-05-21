@@ -12,7 +12,7 @@ export interface ReleaseBook {
   is_date_exact: boolean
   isbn_13: string | null
   isbn_10?: string | null
-  age_rating: string
+  age_rating: string | null
   cover_url: string | null
   description?: string | null
   publisher?: string | null
