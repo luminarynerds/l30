@@ -126,6 +126,7 @@ class OrganizationFeaturesService:
             compliance_enabled=True,
             volunteers_enabled=True,
             notifications_enabled=True,
+            family_card_enabled=True,
             marketing_enabled=True,
             streaming_enabled=True,
             staff_scheduling_enabled=True,

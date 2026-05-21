@@ -71,6 +71,7 @@ class OrganizationFeaturesBase(BaseModel):
     compliance_enabled: bool = True
     volunteers_enabled: bool = True
     notifications_enabled: bool = True
+    family_card_enabled: bool = True
     marketing_enabled: bool = True
     streaming_enabled: bool = True
     staff_scheduling_enabled: bool = True
@@ -175,6 +176,7 @@ class OrganizationFeaturesUpdate(StrictInputSchema):
     compliance_enabled: Optional[bool] = None
     volunteers_enabled: Optional[bool] = None
     notifications_enabled: Optional[bool] = None
+    family_card_enabled: Optional[bool] = None
     marketing_enabled: Optional[bool] = None
     streaming_enabled: Optional[bool] = None
     staff_scheduling_enabled: Optional[bool] = None
