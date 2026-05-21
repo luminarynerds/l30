@@ -2,8 +2,8 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useState, useEffect, useCallback } from "react"
-import { useNavigate } from "react-router-dom"
+import { useState, useEffect, useCallback, useRef, type KeyboardEvent } from "react"
+import { useNavigate, useSearchParams } from "react-router-dom"
 import { useAuth } from "../../contexts/AuthContext"
 import { AdminShell } from "../../components/shells/AdminShell"
 import { Loader2, DollarSign, Users, Search, Package, Calendar, FileText, LayoutDashboard } from "lucide-react"
@@ -29,11 +29,57 @@ const TABS = [
   { id: "releases", label: "Releases", icon: Calendar },
 ]
 
+const TAB_IDS = TABS.map((t) => t.id)
+const DEFAULT_TAB = "dashboard"
+
 export default function StaffAcquisitionPage(): React.ReactElement {
   const { t } = useTranslation()
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
-  const [activeTab, setActiveTab] = useState("dashboard")
+  const [searchParams, setSearchParams] = useSearchParams()
+  const rawTab = searchParams.get("tab")
+  const activeTab = rawTab && TAB_IDS.includes(rawTab) ? rawTab : DEFAULT_TAB
+  const setActiveTab = useCallback((tab: string) => {
+    setSearchParams({ tab }, { replace: false })
+  }, [setSearchParams])
+
+  // Normalize URL on mount: write ?tab=dashboard when missing/invalid (replace, no history entry).
+  useEffect(() => {
+    if (rawTab !== activeTab) {
+      setSearchParams({ tab: activeTab }, { replace: true })
+    }
+  }, [rawTab, activeTab, setSearchParams])
+
+  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({})
+  const onTablistKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const idx = TAB_IDS.indexOf(activeTab)
+    if (idx < 0) return
+    let nextIdx: number | null = null
+    if (e.key === "ArrowRight") nextIdx = (idx + 1) % TAB_IDS.length
+    else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + TAB_IDS.length) % TAB_IDS.length
+    else if (e.key === "Home") nextIdx = 0
+    else if (e.key === "End") nextIdx = TAB_IDS.length - 1
+    if (nextIdx === null) return
+    e.preventDefault()
+    const nextId = TAB_IDS[nextIdx]
+    if (!nextId) return
+    setActiveTab(nextId)
+    // Move focus to the newly active tab (auto-activation pattern).
+    requestAnimationFrame(() => {
+      tabRefs.current[nextId]?.focus()
+    })
+  }
+
+  // Per-tab document title; restore prior title on unmount.
+  useEffect(() => {
+    const prevTitle = document.title
+    const label = TABS.find((tab) => tab.id === activeTab)?.label ?? "Acquisitions"
+    document.title = `${label} — Acquisitions — l/30`
+    return () => {
+      document.title = prevTitle
+    }
+  }, [activeTab])
+
   const [isLoading, setIsLoading] = useState(false)
   const [funds, setFunds] = useState<Fund[]>([])
   const [vendors, setVendors] = useState<Vendor[]>([])
@@ -131,10 +177,10 @@ export default function StaffAcquisitionPage(): React.ReactElement {
 
   return (
     <AdminShell title="Acquisitions" subtitle={t('staffAcquisition.manageFundsVendorsAndPurchase')}>
-          <div className="flex gap-2 border-b border-lsc-border dark:border-earth-700 overflow-x-auto">
-            {TABS.map((tab) => (<button key={tab.id} onClick={() => setActiveTab(tab.id)} className={"flex items-center gap-2 px-4 py-2 font-medium border-b-2 transition-colors whitespace-nowrap " + (activeTab === tab.id ? "border-earth-600 text-lsc-rose" : "border-transparent text-lsc-dark/70 dark:text-lsc-cream/70")}><tab.icon aria-hidden="true" className="w-4 h-4" />{tab.label}</button>))}
+          <div role="tablist" aria-label="Acquisition sections" onKeyDown={onTablistKeyDown} className="flex gap-2 border-b border-lsc-border dark:border-earth-700 overflow-x-auto">
+            {TABS.map((tab) => (<button key={tab.id} ref={(el) => { tabRefs.current[tab.id] = el }} role="tab" id={`acq-tab-${tab.id}`} aria-selected={activeTab === tab.id} aria-controls={`acq-panel-${tab.id}`} tabIndex={activeTab === tab.id ? 0 : -1} onClick={() => setActiveTab(tab.id)} className={"flex items-center gap-2 px-4 py-2 font-medium border-b-2 transition-colors whitespace-nowrap " + (activeTab === tab.id ? "border-earth-600 text-lsc-rose" : "border-transparent text-lsc-dark/70 dark:text-lsc-cream/70")}><tab.icon aria-hidden="true" className="w-4 h-4" />{tab.label}</button>))}
           </div>
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
+          <div role="tabpanel" id={`acq-panel-${activeTab}`} aria-labelledby={`acq-tab-${activeTab}`} tabIndex={-1} className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
             {isLoading ? <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" /></div> : activeTab === "dashboard" ? (
               <DashboardTab token={token || ""} onNavigateTab={(tab: string) => setActiveTab(tab)} />
             ) : activeTab === "funds" ? (
