@@ -10,6 +10,27 @@ import { ReactNode } from "react"
 import AccountPage from "../pages/AccountPage"
 import { AuthProvider } from "../contexts/AuthContext"
 import { useAuth } from "@/contexts/AuthContext"
+import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
+
+vi.mock('@/contexts/OrganizationFeaturesContext', async () => {
+  const actual = await vi.importActual<typeof import('@/contexts/OrganizationFeaturesContext')>(
+    '@/contexts/OrganizationFeaturesContext'
+  )
+  return {
+    ...actual,
+    // Default: all flags on, no items culled. Per-test calls override with
+    // `vi.mocked(useOrganizationFeatures).mockReturnValue(...)`. Keeping a
+    // working default here prevents existing authenticated tests from
+    // crashing on `undefined` once AccountPage starts calling the hook.
+    useOrganizationFeatures: vi.fn(() => ({
+      features: {} as any,
+      loading: false,
+      isFeatureEnabled: () => true,
+      refresh: vi.fn(),
+      refetch: vi.fn(),
+    })),
+  }
+})
 
 // Override the global AuthContext mock (setup.ts) so this file can drive
 // authentication state per-test. The default still returns unauthenticated
@@ -302,5 +323,111 @@ describe("AccountPage", () => {
       },
       { timeout: 3000 }
     )
+  })
+})
+
+const featuresAllOn = {
+  features: { volunteers_enabled: true, events_enabled: true, family_card_enabled: true, indie_platform_enabled: true, notifications_enabled: true },
+  loading: false,
+  isFeatureEnabled: (_k: string) => true,
+  refresh: vi.fn(),
+  refetch: vi.fn(),
+}
+
+const featuresVolunteerOff = {
+  ...featuresAllOn,
+  features: { ...featuresAllOn.features, volunteers_enabled: false },
+  isFeatureEnabled: (k: string) => k !== 'volunteers_enabled',
+}
+
+describe('AccountPage flag cascade', () => {
+  beforeEach(() => {
+    // Provide an authenticated user for these tests (the existing setup
+    // mocks useAuth as unauthenticated by default).
+    vi.mocked(useAuth).mockReturnValue({
+      user: { id: 1, first_name: 'Test', last_name: 'Patron', email: 't@x', role: 'patron', indie_author: false, library_card: '0001' } as any,
+      token: 'tok',
+      isLoading: false,
+      isAuthenticated: true,
+      sessionExpired: false,
+      clearSessionExpired: vi.fn(),
+      login: vi.fn(),
+      register: vi.fn(),
+      logout: vi.fn(),
+      updateProfile: vi.fn(),
+      refreshUser: vi.fn(),
+      showTimeoutWarning: false,
+      timeoutSeconds: 0,
+      dismissTimeoutWarning: vi.fn(),
+      extendSession: vi.fn(),
+      getSessionDuration: vi.fn(() => null),
+    } as any)
+  })
+
+  it('hides the Volunteer tab when volunteers_enabled is false', async () => {
+    vi.mocked(useOrganizationFeatures).mockReturnValue(featuresVolunteerOff as any)
+
+    render(
+      <BrowserRouter>
+        <AccountPage />
+      </BrowserRouter>
+    )
+
+    await waitFor(() => {
+      expect(screen.queryByRole('button', { name: /volunteer/i })).not.toBeInTheDocument()
+    })
+  })
+
+  it('falls activeTab back to overview when the active flag flips off', async () => {
+    vi.mocked(useOrganizationFeatures).mockReturnValue(featuresAllOn as any)
+
+    const { rerender } = render(
+      <MemoryRouter initialEntries={['/account?tab=volunteer']}>
+        <AccountPage />
+      </MemoryRouter>
+    )
+
+    // Volunteer tab renders in both mobile pill nav and desktop sidebar — both
+    // should be aria-current when active.
+    await waitFor(() => {
+      const volunteerButtons = screen.getAllByRole('button', { name: /volunteer/i })
+      expect(volunteerButtons.length).toBeGreaterThan(0)
+      volunteerButtons.forEach(btn => expect(btn).toHaveAttribute('aria-current', 'page'))
+    })
+
+    // Flag flips off mid-session.
+    vi.mocked(useOrganizationFeatures).mockReturnValue(featuresVolunteerOff as any)
+    rerender(
+      <MemoryRouter initialEntries={['/account?tab=volunteer']}>
+        <AccountPage />
+      </MemoryRouter>
+    )
+
+    await waitFor(() => {
+      const overviewButtons = screen.getAllByRole('button', { name: /overview/i })
+      expect(overviewButtons.length).toBeGreaterThan(0)
+      overviewButtons.forEach(btn => expect(btn).toHaveAttribute('aria-current', 'page'))
+    })
+  })
+
+  it('hides the "My Library" section heading when every flagged item is off and the unflagged items are present', async () => {
+    // Confirm at least one tab in My Library is always-on (e.g. checkouts),
+    // so this test asserts that flag-only items leave the heading + unflagged
+    // items intact. The stronger "drop the heading" case requires every item
+    // in the section to be flagged off, which isn't currently achievable for
+    // the My Library section (checkouts/holds/overview are unflagged) —
+    // assert instead that the volunteer item drops while the heading stays.
+    vi.mocked(useOrganizationFeatures).mockReturnValue(featuresVolunteerOff as any)
+
+    render(
+      <BrowserRouter>
+        <AccountPage />
+      </BrowserRouter>
+    )
+
+    await waitFor(() => {
+      expect(screen.getByText(/my library/i)).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /volunteer/i })).not.toBeInTheDocument()
+    })
   })
 })

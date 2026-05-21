@@ -6,6 +6,8 @@ import * as Sentry from "@/lib/sentry-lazy"
 import { useState, useEffect, useCallback, lazy, Suspense } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '../contexts/AuthContext'
+import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
+import type { OrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 import {
   getMyCheckouts,
   getMyHolds,
@@ -82,6 +84,7 @@ interface OnboardingStatus {
 export default function AccountPage(): React.ReactElement {
   const { t } = useTranslation()
   const { user, token, isLoading, isAuthenticated, logout } = useAuth()
+  const { isFeatureEnabled } = useOrganizationFeatures()
   const [searchParams] = useSearchParams()
   const initialTab = searchParams.get('tab') as AccountTab | null
   const [activeTab, setActiveTab] = useState<AccountTab>(initialTab && ['overview', 'checkouts', 'ebooks', 'holds', 'events', 'family', 'favorites', 'lists', 'history', 'my-data', 'settings', 'notifications', 'security', 'author-dashboard', 'volunteer'].includes(initialTab) ? initialTab : 'overview')
@@ -507,20 +510,28 @@ export default function AccountPage(): React.ReactElement {
     return due > now && due <= threeDays
   }).length
 
-  type NavItem = { id: AccountTab; label: string; icon: React.ElementType; badge?: number | undefined; alert?: boolean | undefined; dot?: boolean | undefined }
+  type NavItem = {
+    id: AccountTab
+    label: string
+    icon: React.ElementType
+    badge?: number | undefined
+    alert?: boolean | undefined
+    dot?: boolean | undefined
+    flag?: keyof OrganizationFeatures
+  }
   type NavSection = { label: string; items: NavItem[] }
 
-  const navSections: NavSection[] = [
+  const rawNavSections: NavSection[] = [
     {
       label: t('account.navMyLibrary'),
       items: [
         { id: 'overview' as const, label: t('account.tabOverview'), icon: User },
         { id: 'checkouts' as const, label: t('account.tabCheckouts'), icon: Book, badge: checkouts.length + indieBorrows.length + metislibCheckouts.filter(c => c.status === 'active').length || undefined, alert: overdueCount > 0 },
-        { id: 'ebooks' as const, label: t('account.tabEbooks'), icon: BookMarked, badge: indieBorrows.length || undefined },
+        { id: 'ebooks' as const, label: t('account.tabEbooks'), icon: BookMarked, badge: indieBorrows.length || undefined, flag: 'indie_platform_enabled' },
         { id: 'holds' as const, label: t('account.tabHolds'), icon: Clock, badge: holds.length || undefined, dot: holdsReadyCount > 0 },
-        { id: 'events' as const, label: t('account.tabEvents'), icon: Calendar, badge: myEvents.length || undefined },
-        { id: 'family' as const, label: t('account.tabFamily'), icon: Users },
-        { id: 'volunteer' as const, label: t('account.tabVolunteer'), icon: HandHeart },
+        { id: 'events' as const, label: t('account.tabEvents'), icon: Calendar, badge: myEvents.length || undefined, flag: 'events_enabled' },
+        { id: 'family' as const, label: t('account.tabFamily'), icon: Users, flag: 'family_card_enabled' },
+        { id: 'volunteer' as const, label: t('account.tabVolunteer'), icon: HandHeart, flag: 'volunteers_enabled' },
       ],
     },
     {
@@ -536,12 +547,26 @@ export default function AccountPage(): React.ReactElement {
       items: [
         { id: 'my-data' as const, label: 'My Data', icon: Database },
         { id: 'settings' as const, label: t('account.tabSettings'), icon: Settings },
-        { id: 'notifications' as const, label: t('account.tabNotifications'), icon: Bell },
+        { id: 'notifications' as const, label: t('account.tabNotifications'), icon: Bell, flag: 'notifications_enabled' },
         { id: 'security' as const, label: t('account.tabSecurity'), icon: Shield },
-        ...(user?.indie_author ? [{ id: 'author-dashboard' as const, label: t('account.tabAuthorDashboard'), icon: BookMarked }] : []),
+        ...(user?.indie_author ? [{ id: 'author-dashboard' as const, label: t('account.tabAuthorDashboard'), icon: BookMarked, flag: 'indie_platform_enabled' as const }] : []),
       ],
     },
   ]
+
+  const navSections: NavSection[] = rawNavSections
+    .map(section => ({
+      ...section,
+      items: section.items.filter(item => !item.flag || isFeatureEnabled(item.flag as Parameters<typeof isFeatureEnabled>[0])),
+    }))
+    .filter(section => section.items.length > 0)
+
+  useEffect(() => {
+    const visibleIds = new Set(navSections.flatMap(s => s.items.map(i => i.id)))
+    if (!visibleIds.has(activeTab)) {
+      setActiveTab('overview')
+    }
+  }, [navSections, activeTab])
 
   const initials = user ? `${(user.first_name || '')[0] || ''}${(user.last_name || '')[0] || ''}`.toUpperCase() : '?'
 
