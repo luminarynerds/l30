@@ -39,6 +39,17 @@ export interface ReadAlike {
   reason: string
   added_by_name: string | null
   created_at: string
+  then_try_catalog_id?: number | null
+  then_try_cover_url?: string | null
+}
+
+export interface KnowledgeBaseCategoryCounts {
+  categories: Record<string, number>
+  types: Record<string, number>
+}
+
+export async function getKnowledgeBaseCategoryCounts(): Promise<KnowledgeBaseCategoryCounts> {
+  return fetchApi<KnowledgeBaseCategoryCounts>('/knowledge/categories/counts')
 }
 
 export async function getKnowledgeBaseEntries(params?: {

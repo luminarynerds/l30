@@ -26,6 +26,7 @@ import {
   markEntryHelpful,
   getReadAlikes,
   getFAQs,
+  getKnowledgeBaseCategoryCounts,
   type KnowledgeBaseEntry,
 } from '@/api/knowledge-base-api'
 import { useTranslation} from '@/i18n'
@@ -86,10 +87,6 @@ const CATEGORY_LABEL_KEYS: Record<string, string> = {
 export default function KnowledgeBasePage(): React.ReactElement {
   const { t } = useTranslation()
   const { isFeatureEnabled } = useOrganizationFeatures()
-  const filteredCategories = useMemo(
-    () => CATEGORY_DEFINITIONS.filter(c => !c.featureFlag || isFeatureEnabled(c.featureFlag)).map(c => c.value),
-    [isFeatureEnabled]
-  )
   const [activeTab, setActiveTab] = useState<'all' | 'faqs' | 'read-alikes' | 'troubleshooting'>('all')
   const [searchQuery, setSearchQuery] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState(searchQuery)
@@ -100,6 +97,25 @@ export default function KnowledgeBasePage(): React.ReactElement {
   const [readAlikeSearch, setReadAlikeSearch] = useState({ title: '', author: '' })
 
   usePageTitle(t('knowledgeBase.title'))
+
+  const { data: countsData } = useQuery({
+    queryKey: ['knowledge-base', 'category-counts'],
+    queryFn: getKnowledgeBaseCategoryCounts,
+    staleTime: 5 * 60 * 1000,
+  })
+
+  const filteredCategories = useMemo(() => {
+    const counts = countsData?.categories ?? {}
+    const flagAllowed = CATEGORY_DEFINITIONS.filter(c => !c.featureFlag || isFeatureEnabled(c.featureFlag))
+    if (!countsData) return flagAllowed.map(c => c.value)
+    return flagAllowed.filter(c => (counts[c.value] ?? 0) > 0).map(c => c.value)
+  }, [isFeatureEnabled, countsData])
+
+  const filteredEntryTypes = useMemo(() => {
+    const counts = countsData?.types ?? {}
+    if (!countsData) return ENTRY_TYPE_KEYS.map(et => et.value)
+    return ENTRY_TYPE_KEYS.filter(et => (counts[et.value] ?? 0) > 0).map(et => et.value)
+  }, [countsData])
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedSearch(searchQuery), 300)
@@ -237,7 +253,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
                 className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
               >
                 <option value="">{t('knowledgeBase.allTypes')}</option>
-                {ENTRY_TYPE_KEYS.map((type) => (
+                {ENTRY_TYPE_KEYS.filter(type => filteredEntryTypes.includes(type.value)).map((type) => (
                   <option key={type.value} value={type.value}>{t(type.labelKey)}</option>
                 ))}
               </select>
@@ -491,16 +507,44 @@ export default function KnowledgeBasePage(): React.ReactElement {
                     className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border border-lsc-border dark:border-earth-700 p-5"
                   >
                     <div className="flex items-start gap-4">
-                      <div className="w-12 h-16 bg-lsc-rose/20 rounded flex items-center justify-center flex-shrink-0">
-                        <BookOpen className="w-6 h-6 text-lsc-rose" />
-                      </div>
-                      <div>
+                      {rec.then_try_cover_url ? (
+                        <img
+                          src={rec.then_try_cover_url}
+                          alt={t('knowledgeBase.coverOf', { title: rec.then_try })}
+                          className="w-12 h-16 object-cover rounded flex-shrink-0"
+                          loading="lazy"
+                        />
+                      ) : (
+                        <div className="w-12 h-16 bg-lsc-rose/20 rounded flex items-center justify-center flex-shrink-0">
+                          <BookOpen className="w-6 h-6 text-lsc-rose" />
+                        </div>
+                      )}
+                      <div className="flex-1">
                         <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                           {t('knowledgeBase.ifYouLiked', { title: rec.if_you_liked, author: rec.if_you_liked_author })}
                         </p>
-                        <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{rec.then_try}</h4>
+                        {rec.then_try_catalog_id ? (
+                          <Link
+                            to={`/catalog/${rec.then_try_catalog_id}`}
+                            className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream hover:text-lsc-rose underline-offset-2 hover:underline"
+                          >
+                            {rec.then_try}
+                          </Link>
+                        ) : (
+                          <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{rec.then_try}</h4>
+                        )}
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('knowledgeBase.byAuthor', { author: rec.then_try_author })}</p>
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">{rec.reason}</p>
+                        {rec.then_try_catalog_id && (
+                          <div className="mt-3">
+                            <Link
+                              to={`/catalog/${rec.then_try_catalog_id}?action=hold`}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-lsc-rose text-white text-xs font-medium hover:bg-lsc-rose/90"
+                            >
+                              {t('knowledgeBase.placeHold', 'Place hold')}
+                            </Link>
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>

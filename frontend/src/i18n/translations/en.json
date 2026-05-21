@@ -8102,6 +8102,8 @@
     "lovedABook": "Loved a book? Enter its title or author to find similar reads.",
     "ifYouLiked": "If you liked \"{title}\" by {author}",
     "byAuthor": "by {author}",
+    "coverOf": "Cover of {title}",
+    "placeHold": "Place hold",
     "noRecommendationsFound": "No recommendations found. Try a different search.",
     "relatedArticles": "Related Articles",
     "tabs": {
