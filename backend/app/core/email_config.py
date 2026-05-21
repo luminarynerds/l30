@@ -33,7 +33,7 @@ def resolve_marketing_email_key(
     used for the actual send.
     """
     settings = get_settings()
-    env_key = (settings.resend_api_key or settings.sendgrid_api_key or "").strip()
+    env_key = (settings.resend_api_key or "").strip()
 
     db_key = ""
     if db_email_marketing_config:

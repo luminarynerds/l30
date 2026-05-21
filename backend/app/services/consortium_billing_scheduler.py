@@ -197,7 +197,7 @@ class ConsortiumBillingScheduler:
                 )
 
                 # Send invoices to members (optional - requires email configuration)
-                if hasattr(settings, "SENDGRID_API_KEY") and settings.SENDGRID_API_KEY:
+                if settings.resend_api_key:
                     await self._send_invoices_to_members(
                         session,
                         invoice_records,

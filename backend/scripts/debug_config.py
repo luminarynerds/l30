@@ -148,7 +148,7 @@ def show_sensitive_variables():
             "REDIS_PASSWORD",
         ],
         "APIs": [
-            "SENDGRID_API_KEY",
+            "RESEND_API_KEY",
             "SENTRY_DSN",
             "TWILIO_ACCOUNT_SID",
             "TWILIO_AUTH_TOKEN",

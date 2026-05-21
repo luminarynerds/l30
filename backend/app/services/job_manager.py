@@ -118,8 +118,7 @@ def init_scheduler() -> None:
     )
 
     # Daily overdue notifications at 6 AM (skip if no email provider)
-    _has_email = bool(settings.resend_api_key or settings.sendgrid_api_key)
-    if _has_email:
+    if settings.resend_api_key:
         scheduler.add_job(
             send_overdue_notifications,
             CronTrigger(hour=6, minute=0),

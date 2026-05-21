@@ -235,7 +235,7 @@ def init_scheduler() -> None:
     )
 
     # Daily overdue notifications at 6 AM (skip if no email provider)
-    if settings.resend_api_key or settings.sendgrid_api_key:
+    if settings.resend_api_key:
         _add_job_to_unified(
             send_overdue_notifications,
             CronTrigger(hour=6, minute=0),
@@ -747,7 +747,7 @@ def init_scheduler() -> None:
     )
 
     # Daily indie due-soon notifications at 7:30 AM (only if email configured)
-    if settings.resend_api_key or settings.sendgrid_api_key:
+    if settings.resend_api_key:
         _add_job_to_unified(
             send_indie_due_soon_notifications,
             CronTrigger(hour=7, minute=30),
