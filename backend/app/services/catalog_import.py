@@ -227,6 +227,22 @@ async def run_import(
     if items_to_add:
         db.add_all(items_to_add)
         await db.commit()
+        # Sync each newly-imported catalog row into the BIBFRAME graph.
+        # Bulk import previously committed without this call, leaving
+        # rich-MARC ingests invisible to the linked-data layer. Per-item
+        # failures are logged and skipped so a single bad row doesn't
+        # break the import; the catalog row still landed.
+        from .catalog_bibframe_sync import CatalogBibframeSync
+        for item in items_to_add:
+            try:
+                await CatalogBibframeSync.create_from_catalog(db, item)
+            except Exception as exc:
+                import logging
+                logging.getLogger(__name__).warning(
+                    "BIBFRAME sync failed for imported catalog_item %s: %s",
+                    item.id, exc, exc_info=True,
+                )
+        await db.commit()
 
     return ImportResult(
         imported=imported,
