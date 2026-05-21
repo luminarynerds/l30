@@ -303,7 +303,12 @@ class POFacadeService:
         """
         self._require_staff(current_user)
 
-        po = await self.repo.get_purchase_order_by_id(self.db, po_id)
+        po = await self.repo.get_purchase_order_by_id(
+            self.db,
+            po_id,
+            with_items=True,
+            with_relationships=True,
+        )
         if not po:
             raise ResourceNotFoundError(
                 code=ErrorCode.RESOURCE_NOT_FOUND,
@@ -320,7 +325,12 @@ class POFacadeService:
             setattr(po, field, value)
 
         await self.db.commit()
-        await self.db.refresh(po, attribute_names=["items"])
+        # Refresh items + vendor/fund: vendor_id/fund_id may have changed in
+        # this update, so the relationship cache loaded before commit could
+        # be stale. PurchaseOrderResponse.model_validate reads po.vendor.name
+        # and po.fund.name for the computed vendor_name/fund_name fields, so
+        # missing-greenlet errors otherwise.
+        await self.db.refresh(po, attribute_names=["items", "vendor", "fund"])
         return PurchaseOrderResponse.model_validate(po)
 
     async def delete_purchase_order(
