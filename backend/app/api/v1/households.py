@@ -27,8 +27,13 @@ from ...schemas.household import (
     FamilyAccountInfo,
 )
 from .auth import get_current_user
+from .feature_guards import require_family_card_enabled
 
-router = APIRouter(prefix="/households", tags=["households"])
+router = APIRouter(
+    prefix="/households",
+    tags=["households"],
+    dependencies=[Depends(require_family_card_enabled)],
+)
 
 
 # =============================================================================
