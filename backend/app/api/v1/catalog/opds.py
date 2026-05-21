@@ -821,6 +821,10 @@ async def get_opds_catalog(
     Preserved exactly as-is so existing Palace Project registrations keep
     working. New consumers should hit ``/opds`` instead.
     """
+    # Anonymous OPDS reader -- mirror ``_anonymous_visibility_filter`` (PUBLIC
+    # only). The previous predicate let SENSITIVE items reach anonymous
+    # Palace/Aldiko/etc. consumers, which no other path on this endpoint
+    # family does.
     result = await db.execute(
         select(CatalogItem)
         .options(selectinload(CatalogItem.images))
@@ -828,9 +832,7 @@ async def get_opds_catalog(
             CatalogItem.item_type == ItemType.book,
             CatalogItem.status == ItemStatus.available,
             CatalogItem.cataloging_status == CatalogingStatus.CATALOGED,
-            CatalogItem.sensitivity_level.in_(
-                [SensitivityLevel.PUBLIC, SensitivityLevel.SENSITIVE]
-            ),
+            CatalogItem.sensitivity_level == SensitivityLevel.PUBLIC,
         )
         .order_by(CatalogItem.updated_at.desc())
     )

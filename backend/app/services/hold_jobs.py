@@ -8,6 +8,7 @@ This module provides scheduled tasks for:
 - Hold expiration reminder notifications
 """
 
+import html
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
@@ -218,14 +219,17 @@ async def _send_hold_expired_notification(
 
     subject = f"Your hold has expired: {item.title}"
 
+    # User and item fields are HTML-escaped because they originate from
+    # patron and catalog input and would otherwise allow HTML/script
+    # injection in mail clients that render the body.
     html_content = f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2 style="color: {COLORS['heading']};">Hold Expired</h2>
-        <p>Hi {user.first_name},</p>
+        <p>Hi {html.escape(user.first_name or "")},</p>
         <p>Unfortunately, your hold has expired because it was not picked up within the allowed timeframe.</p>
         <div style="background-color: {COLORS['border']}; padding: 15px; border-radius: 8px; margin: 20px 0;">
-            <strong style="color: {COLORS['heading']};">{item.title}</strong>
-            {f'<br><span style="color: {COLORS["body"]};">by {item.author}</span>' if item.author else ''}
+            <strong style="color: {COLORS['heading']};">{html.escape(item.title or "")}</strong>
+            {f'<br><span style="color: {COLORS["body"]};">by {html.escape(item.author)}</span>' if item.author else ''}
         </div>
         <p>The item is now available to other patrons. If you would like to request this item again,
            you can place a new hold from your account.</p>
@@ -334,11 +338,11 @@ async def _send_hold_ready_notification(
     html_content = f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2 style="color: {COLORS['heading']};">Your Hold is Ready!</h2>
-        <p>Hi {user.first_name},</p>
+        <p>Hi {html.escape(user.first_name or "")},</p>
         <p>Great news! The item you placed on hold is now available for pickup:</p>
         <div style="background-color: {COLORS['border']}; padding: 15px; border-radius: 8px; margin: 20px 0;">
-            <strong style="color: {COLORS['heading']};">{item.title}</strong>
-            {f'<br><span style="color: {COLORS["body"]};">by {item.author}</span>' if item.author else ''}
+            <strong style="color: {COLORS['heading']};">{html.escape(item.title or "")}</strong>
+            {f'<br><span style="color: {COLORS["body"]};">by {html.escape(item.author)}</span>' if item.author else ''}
         </div>
         <p>Please pick up your item within <strong>{settings.hold_expiry_days} days</strong>
            or your hold will expire and the item will be made available to other patrons.</p>
@@ -561,11 +565,11 @@ async def _send_hold_expiration_reminder_notification(
     html_content = f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2 style="color: {COLORS['heading']};">Hold Expiration Reminder</h2>
-        <p>Hi {user.first_name},</p>
+        <p>Hi {html.escape(user.first_name or "")},</p>
         <p>This is a friendly reminder that your hold is expiring <strong>{days_message}</strong>!</p>
         <div style="background-color: {COLORS['border']}; padding: 15px; border-radius: 8px; margin: 20px 0;">
-            <strong style="color: {COLORS['heading']};">{item.title}</strong>
-            {f'<br><span style="color: {COLORS["body"]};">by {item.author}</span>' if item.author else ''}
+            <strong style="color: {COLORS['heading']};">{html.escape(item.title or "")}</strong>
+            {f'<br><span style="color: {COLORS["body"]};">by {html.escape(item.author)}</span>' if item.author else ''}
         </div>
         <div style="background-color: #FFF3E0; padding: 15px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #FF9800;">
             <p style="margin: 0;">
@@ -698,9 +702,12 @@ async def send_daily_expiring_holds_report() -> None:
             # Build report email
             items_html = ""
             for hold in holds:
-                patron_name = hold.user.full_name if hold.user else "Unknown"
-                item_title = hold.item.title if hold.item else "Unknown"
-                slot = hold.shelf_slot or "Unassigned"
+                # Patron + item + slot fields are HTML-escaped before
+                # interpolation -- staff-only audience but the same XSS
+                # vector applies to any HTML mail client.
+                patron_name = html.escape(hold.user.full_name) if hold.user else "Unknown"
+                item_title = html.escape(hold.item.title) if hold.item else "Unknown"
+                slot = html.escape(hold.shelf_slot) if hold.shelf_slot else "Unassigned"
                 on_way = " (ON WAY)" if hold.patron_on_way else ""
 
                 items_html += f"""
