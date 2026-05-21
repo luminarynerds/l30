@@ -197,16 +197,6 @@ export const MENU_CATEGORIES: MenuCategory[] = [
         ],
       },
       {
-        label: 'Learning',
-        defaultCollapsed: true,
-        items: [
-          { label: 'Sessions', path: '/staff/admin/sessions', icon: Calendar, featureFlag: 'learning_platform_enabled' },
-          { label: 'Course Templates', path: '/staff/admin/courses/templates', icon: Files, featureFlag: 'learning_platform_enabled' },
-          { label: 'Course Import', path: '/staff/admin/courses/import', icon: Upload, featureFlag: 'learning_platform_enabled' },
-          { label: 'Course Feedback', path: '/staff/admin/courses/feedback', icon: MessageSquareText, featureFlag: 'learning_platform_enabled' },
-        ],
-      },
-      {
         label: 'Scheduling',
         defaultCollapsed: true,
         items: [
@@ -331,6 +321,16 @@ export const MENU_CATEGORIES: MenuCategory[] = [
           { label: 'AI Settings', path: '/staff/admin/ai', icon: BrainCircuit, featureFlag: 'ai_tools_enabled' },
           { label: 'AI Agents', path: '/staff/admin/ai/agents', icon: Bot, featureFlag: 'ai_tools_enabled' },
           { label: 'AI Training', path: '/staff/admin/ai/training', icon: GraduationCap, featureFlag: 'ai_tools_enabled' },
+        ],
+      },
+      {
+        label: 'Learning',
+        defaultCollapsed: true,
+        items: [
+          { label: 'Sessions', path: '/staff/admin/sessions', icon: Calendar, featureFlag: 'learning_platform_enabled' },
+          { label: 'Course Templates', path: '/staff/admin/courses/templates', icon: Files, featureFlag: 'learning_platform_enabled' },
+          { label: 'Course Import', path: '/staff/admin/courses/import', icon: Upload, featureFlag: 'learning_platform_enabled' },
+          { label: 'Course Feedback', path: '/staff/admin/courses/feedback', icon: MessageSquareText, featureFlag: 'learning_platform_enabled' },
         ],
       },
       {

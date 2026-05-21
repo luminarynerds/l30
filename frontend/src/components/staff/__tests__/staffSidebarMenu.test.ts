@@ -31,9 +31,9 @@ describe('staffSidebarMenu — new IA', () => {
       expect(cat?.subGroups?.map(sg => sg.label) ?? []).toEqual(expected)
     }
     expectSubGroups('collection', ['Cataloging', 'Inventory', 'Display', 'Analysis'])
-    expectSubGroups('library_life', ['Programs', 'People', 'Families', 'Learning', 'Scheduling', 'Services'])
+    expectSubGroups('library_life', ['Programs', 'People', 'Families', 'Scheduling', 'Services'])
     expectSubGroups('reports_outreach', ['Financial', 'Marketing', 'Insights'])
-    expectSubGroups('configuration', ['AI', 'Support', 'Strategic'])
+    expectSubGroups('configuration', ['AI', 'Learning', 'Support', 'Strategic'])
   })
 
   it('keeps Front Desk, Help, Board, System as flat (no sub-groups)', () => {
