@@ -2,11 +2,12 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useState, useMemo } from "react"
+import { useState, useEffect, useMemo } from "react"
 import { Package, PackageOpen, Loader2 } from "lucide-react"
 import toast from "react-hot-toast"
 import StatusBadge from "../../components/acquisition/StatusBadge"
 import ReceiveItemsModal from "../../components/acquisition/ReceiveItemsModal"
+import MobileReceiveScreen from "../../components/acquisition/MobileReceiveScreen"
 import { type Fund, type Vendor, type PurchaseOrder, type PurchaseOrderDetail, apiFetch, formatMoney } from "./types"
 
 interface ReceivingTabProps {
@@ -18,6 +19,7 @@ interface ReceivingTabProps {
 }
 
 const RECEIVING_STATUSES = new Set(["submitted", "shipped", "partially_received"])
+const MOBILE_QUERY = "(max-width: 767px)"
 
 // Some backend payloads include expected_delivery; the list type doesn't declare it
 // so we widen here for the card without polluting the shared interface.
@@ -32,10 +34,34 @@ function formatDate(iso: string | null | undefined): string | null {
   return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })
 }
 
-export default function ReceivingTab({ token, orders, loadData }: ReceivingTabProps) {
+// Tiny inline media-query hook -- keeps the desktop-vs-tablet branch live on
+// resize so DevTools toggling actually flips the experience without close+reopen.
+function useMediaQuery(query: string): boolean {
+  const [matches, setMatches] = useState<boolean>(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return false
+    return window.matchMedia(query).matches
+  })
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return
+    const mql = window.matchMedia(query)
+    const handler = (e: MediaQueryListEvent) => setMatches(e.matches)
+    // Safari < 14 uses addListener/removeListener; modern uses addEventListener.
+    if (typeof mql.addEventListener === "function") {
+      mql.addEventListener("change", handler)
+      return () => mql.removeEventListener("change", handler)
+    }
+    mql.addListener(handler)
+    return () => mql.removeListener(handler)
+  }, [query])
+  return matches
+}
+
+export default function ReceivingTab(props: ReceivingTabProps) {
+  const { token: authToken, orders, loadData } = props
   const [selectedPO, setSelectedPO] = useState<PurchaseOrderDetail | null>(null)
   const [showReceiveModal, setShowReceiveModal] = useState(false)
   const [loadingId, setLoadingId] = useState<number | null>(null)
+  const isMobile = useMediaQuery(MOBILE_QUERY)
 
   const receivable = useMemo(
     () => orders.filter((o) => RECEIVING_STATUSES.has(o.status)),
@@ -43,10 +69,10 @@ export default function ReceivingTab({ token, orders, loadData }: ReceivingTabPr
   )
 
   const handleOpenReceive = async (po: PurchaseOrder) => {
-    if (!token) return
+    if (!authToken) return
     setLoadingId(po.id)
     try {
-      const detail = await apiFetch<PurchaseOrderDetail>(token, `/purchase-orders/${po.id}`)
+      const detail = await apiFetch<PurchaseOrderDetail>(authToken, `/purchase-orders/${po.id}`)
       setSelectedPO(detail)
       setShowReceiveModal(true)
     } catch (err) {
@@ -104,13 +130,13 @@ export default function ReceivingTab({ token, orders, loadData }: ReceivingTabPr
                   <div className="flex justify-between gap-2">
                     <dt className="text-lsc-dark/70 dark:text-lsc-cream/70">Vendor</dt>
                     <dd className="text-right text-lsc-dark dark:text-lsc-cream truncate max-w-[60%]">
-                      {order.vendor_name || "—"}
+                      {order.vendor_name || "-"}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-2">
                     <dt className="text-lsc-dark/70 dark:text-lsc-cream/70">Fund</dt>
                     <dd className="text-right text-lsc-dark dark:text-lsc-cream truncate max-w-[60%]">
-                      {order.fund_name || "—"}
+                      {order.fund_name || "-"}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-2">
@@ -154,20 +180,37 @@ export default function ReceivingTab({ token, orders, loadData }: ReceivingTabPr
       </div>
 
       {showReceiveModal && selectedPO && (
-        <ReceiveItemsModal
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          po={selectedPO as any}
-          token={token}
-          onClose={() => {
-            setShowReceiveModal(false)
-            setSelectedPO(null)
-          }}
-          onSuccess={() => {
-            setShowReceiveModal(false)
-            setSelectedPO(null)
-            loadData()
-          }}
-        />
+        isMobile ? (
+          <MobileReceiveScreen
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            po={selectedPO as any}
+            token={authToken}
+            onClose={() => {
+              setShowReceiveModal(false)
+              setSelectedPO(null)
+            }}
+            onSuccess={() => {
+              // Refresh data without forcing close -- MobileReceiveScreen
+              // controls its own close lifecycle (Save & close vs Save & continue).
+              loadData()
+            }}
+          />
+        ) : (
+          <ReceiveItemsModal
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            po={selectedPO as any}
+            token={authToken}
+            onClose={() => {
+              setShowReceiveModal(false)
+              setSelectedPO(null)
+            }}
+            onSuccess={() => {
+              setShowReceiveModal(false)
+              setSelectedPO(null)
+              loadData()
+            }}
+          />
+        )
       )}
     </>
   )
