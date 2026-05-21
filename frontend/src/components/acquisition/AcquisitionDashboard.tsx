@@ -16,10 +16,53 @@ import {
   CheckCircle,
   Package,
   FileText,
+  Focus,
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { fetchApi } from '@/api/fetchApi'
 import { t } from '@/i18n'
+import { useEssentialsMode } from '@/contexts/EssentialsModeContext'
+
+const FOCUS_MODE_STORAGE_KEY = 'l30:acq-dashboard:focus-mode'
+
+interface QueueItem {
+  count: number
+  label: string
+  tab: string
+}
+
+const computeQueueItems = (data: DashboardData): QueueItem[] => {
+  const pendingApproval = data.order_summary?.pending_approval ?? 0
+  const fundsOverUtilized = data.fund_summary?.funds_with_warnings ?? 0
+  const staleFromBottleneck = data.bottlenecks?.find(b => b.type === 'stale_selections')?.count
+  const staleSelections = staleFromBottleneck ?? (data.selection_summary?.total_pending ?? 0)
+  const awaitingReceiving = (data.order_summary?.submitted ?? 0) + (data.order_summary?.partially_received ?? 0)
+
+  return [
+    {
+      count: pendingApproval,
+      label: `${pendingApproval} ${pendingApproval === 1 ? 'purchase order' : 'purchase orders'} awaiting your approval`,
+      tab: 'orders',
+    },
+    {
+      count: fundsOverUtilized,
+      label: `${fundsOverUtilized} ${fundsOverUtilized === 1 ? 'fund' : 'funds'} above 90% utilization`,
+      tab: 'funds',
+    },
+    {
+      count: staleSelections,
+      label: staleFromBottleneck !== undefined
+        ? `${staleSelections} ${staleSelections === 1 ? 'selection item' : 'selection items'} pending for over 30 days`
+        : `${staleSelections} ${staleSelections === 1 ? 'selection item' : 'selection items'} pending review`,
+      tab: 'selection',
+    },
+    {
+      count: awaitingReceiving,
+      label: `${awaitingReceiving} ${awaitingReceiving === 1 ? 'PO' : 'POs'} awaiting receiving`,
+      tab: 'orders',
+    },
+  ].filter(item => item.count > 0)
+}
 
 const BOTTLENECK_LABELS: Record<string, string> = {
   stale_approvals: "Stale approvals",
@@ -123,11 +166,41 @@ interface Props {
 export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab }: Props) {
   const [data, setData] = useState<DashboardData | null>(null)
   const [loading, setLoading] = useState(true)
+  const { isEssentialsMode } = useEssentialsMode()
+  const [focusMode, setFocusMode] = useState(false)
 
   useEffect(() => {
     fetchDashboard()
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token])
+
+  // Initialize focus-mode pref: explicit localStorage wins; otherwise auto-ON for essentialsMode users.
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem(FOCUS_MODE_STORAGE_KEY)
+      if (stored === 'on') {
+        setFocusMode(true)
+      } else if (stored === 'off') {
+        setFocusMode(false)
+      } else if (isEssentialsMode) {
+        setFocusMode(true)
+      }
+    } catch {
+      // localStorage may be unavailable (private browsing); ignore
+    }
+  }, [isEssentialsMode])
+
+  const toggleFocusMode = () => {
+    setFocusMode(prev => {
+      const next = !prev
+      try {
+        localStorage.setItem(FOCUS_MODE_STORAGE_KEY, next ? 'on' : 'off')
+      } catch {
+        // ignore
+      }
+      return next
+    })
+  }
 
   const fetchDashboard = async () => {
     setLoading(true)
@@ -292,8 +365,67 @@ export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab
     },
   ]
 
+  const visibleQueueItems = computeQueueItems(data)
+
+  const focusToggle = (
+    <div className="flex items-center justify-end">
+      <button
+        type="button"
+        role="switch"
+        aria-checked={focusMode}
+        onClick={toggleFocusMode}
+        className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium rounded-xl border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-earth-50 dark:hover:bg-earth-700/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose transition-colors"
+      >
+        <Focus className="w-4 h-4" aria-hidden="true" />
+        <span>Focus mode</span>
+        <span
+          className={`text-xs font-semibold uppercase tracking-wide ${
+            focusMode ? 'text-lsc-rose' : 'text-lsc-dark/60 dark:text-lsc-cream/60'
+          }`}
+          aria-hidden="true"
+        >
+          {focusMode ? 'On' : 'Off'}
+        </span>
+      </button>
+    </div>
+  )
+
+  if (focusMode) {
+    return (
+      <div className="space-y-6">
+        {focusToggle}
+        <div className="space-y-3">
+          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            Today's queue
+          </h2>
+          {visibleQueueItems.length === 0 ? (
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
+              Nothing needs your attention right now.
+            </p>
+          ) : (
+            <ol className="space-y-2 list-decimal list-inside">
+              {visibleQueueItems.map((item) => (
+                <li key={`${item.tab}-${item.label}`}>
+                  <button
+                    type="button"
+                    onClick={() => onNavigateTab(item.tab)}
+                    className="inline-flex items-center gap-2 text-left text-base font-medium text-lsc-dark dark:text-lsc-cream hover:text-lsc-rose dark:hover:text-lsc-rose focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose rounded-lg px-1 py-0.5 transition-colors"
+                  >
+                    <span>{item.label}</span>
+                    <ArrowRight className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="space-y-6">
+      {focusToggle}
       {/* Summary Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {summaryCards.map((card) => (
