@@ -9,10 +9,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
 from ....core.shortcuts import get_or_404
-from ....models.catalog import CatalogItem
+from ....models.catalog import CatalogItem, CatalogingStatus, SensitivityLevel
 from ....models.availability_watch import AvailabilityWatch
-from ....models.user import User
+from ....models.user import User, UserRole
 from ..auth import get_current_user
+from ..dependencies import is_staff_or_admin
 
 router = APIRouter()
 
@@ -49,8 +50,19 @@ async def create_watch(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Watch a catalog item for availability. Sends a notification when returned."""
-    await get_or_404(db, CatalogItem, item_id, "Catalog item not found")
+    """Watch a catalog item for availability. Sends a notification when returned.
+
+    Visibility-gated: a patron can only watch items they can see via
+    ``GET /catalog/items/{id}``. Without this gate a patron who guesses an
+    item id could subscribe to availability notifications on CONFIDENTIAL
+    or non-cataloged records.
+    """
+    item = await get_or_404(db, CatalogItem, item_id, "Catalog item not found")
+
+    if item.cataloging_status != CatalogingStatus.CATALOGED and not is_staff_or_admin(current_user):
+        raise HTTPException(status_code=404, detail="Catalog item not found")
+    if current_user.role == UserRole.PATRON and item.sensitivity_level == SensitivityLevel.CONFIDENTIAL:
+        raise HTTPException(status_code=404, detail="Catalog item not found")
 
     result = await db.execute(
         select(AvailabilityWatch).where(
