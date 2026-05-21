@@ -65,10 +65,10 @@ describe('staffSidebarMenu — new IA', () => {
 })
 
 describe('isKnownCategoryId', () => {
-  it('returns true for current category IDs', () => {
-    expect(isKnownCategoryId('dashboard')).toBe(true)
-    expect(isKnownCategoryId('library_life')).toBe(true)
-    expect(isKnownCategoryId('configuration')).toBe(true)
+  it('returns true for every current category ID', () => {
+    for (const cat of MENU_CATEGORIES) {
+      expect(isKnownCategoryId(cat.id)).toBe(true)
+    }
   })
 
   it('returns false for retired category IDs', () => {

@@ -217,7 +217,8 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
       const cleaned = prev.filter(isKnownCategoryId)
       return cleaned.length === prev.length ? prev : cleaned
     })
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- setExpandedIdsList is stable (useCallback in usePersistedState); cleanup runs once at mount
+  }, [])
   const expandedIds = useMemo(() => new Set(expandedIdsList), [expandedIdsList])
 
   const toggleCategory = (catId: string) => {
