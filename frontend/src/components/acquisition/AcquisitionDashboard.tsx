@@ -21,6 +21,36 @@ import toast from "react-hot-toast"
 import { fetchApi } from '@/api/fetchApi'
 import { t } from '@/i18n'
 
+const BOTTLENECK_LABELS: Record<string, string> = {
+  stale_approvals: "Stale approvals",
+  stale_selections: "Stale selections",
+  low_budget: "Low budget",
+  over_budget: "Over budget",
+}
+
+const sentenceCase = (s: string): string => {
+  const spaced = s.replace(/_/g, " ")
+  return spaced.charAt(0).toUpperCase() + spaced.slice(1)
+}
+
+const humanizeDescription = (desc: string, count: number): string =>
+  desc.replace(/\(s\)/g, count === 1 ? "" : "s")
+
+const BOTTLENECK_TAB_MAP: Record<string, string> = {
+  stale_approvals: "orders",
+  stale_selections: "selection",
+  low_budget: "funds",
+  over_budget: "funds",
+}
+
+const ACTIVITY_TAB_MAP: Record<string, string> = {
+  order: "orders",
+  selection: "selection",
+  fund: "funds",
+  approval: "orders",
+  receiving: "orders",
+}
+
 interface FundSummary {
   total_allocated: number
   total_spent: number
@@ -172,12 +202,12 @@ export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab
   const pipelineStageConfig: Record<string, { label: string; color: string; icon: React.ReactNode }> = {
     selection: {
       label: "Selection",
-      color: "bg-earth-200 dark:bg-earth-600",
+      color: "bg-earth-700 dark:bg-earth-600",
       icon: <BookOpen className="w-4 h-4" />,
     },
     draft: {
       label: "Draft",
-      color: "bg-earth-300 dark:bg-earth-500",
+      color: "bg-earth-800 dark:bg-earth-500",
       icon: <FileText className="w-4 h-4" />,
     },
     pending: {
@@ -291,9 +321,9 @@ export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab
       {/* Fund Overview */}
       {data.fund_summary && (
         <div className="space-y-3">
-          <h4 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream uppercase tracking-wide">
+          <h2 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream uppercase tracking-wide">
             Fund Overview
-          </h4>
+          </h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {(() => {
               const fs = data.fund_summary
@@ -346,9 +376,9 @@ export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab
       {/* Order Pipeline */}
       {data.order_summary && (
         <div className="space-y-3">
-          <h4 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream uppercase tracking-wide">
+          <h2 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream uppercase tracking-wide">
             Order Pipeline
-          </h4>
+          </h2>
           <div className="flex items-center gap-1 overflow-x-auto pb-2">
             {([
               { stage: "draft", count: data.order_summary.draft ?? 0 },
@@ -365,19 +395,23 @@ export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab
 
               return (
                 <div key={stage.stage} className="flex items-center gap-1 flex-shrink-0">
-                  <div className="flex flex-col items-center gap-1.5 min-w-[80px]">
+                  <div
+                    role="group"
+                    aria-label={`${config.label}: ${stage.count} ${stage.count === 1 ? 'order' : 'orders'}`}
+                    className="flex flex-col items-center gap-1.5 min-w-[80px]"
+                  >
                     <div
                       className={`w-12 h-12 rounded-xl flex items-center justify-center text-white ${config.color}`}
                     >
-                      <span className="text-lg font-bold">{stage.count}</span>
+                      <span className="text-lg font-bold" aria-hidden="true">{stage.count}</span>
                     </div>
-                    <div className="flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
+                    <div className="flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/60" aria-hidden="true">
                       {config.icon}
                       <span>{config.label}</span>
                     </div>
                   </div>
                   {index < arr.length - 1 && (
-                    <ArrowRight className="w-4 h-4 text-lsc-dark/20 dark:text-lsc-cream/20 flex-shrink-0 mx-1" />
+                    <ArrowRight className="w-4 h-4 text-lsc-dark/20 dark:text-lsc-cream/20 flex-shrink-0 mx-1" aria-hidden="true" />
                   )}
                 </div>
               )
@@ -389,29 +423,40 @@ export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab
       {/* Bottleneck Alerts */}
       {(data.bottlenecks?.length ?? 0) > 0 && (
         <div className="space-y-3">
-          <h4 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream uppercase tracking-wide">
+          <h2 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream uppercase tracking-wide">
             Bottleneck Alerts
-          </h4>
-          <div className="space-y-2">
+          </h2>
+          <div
+            role="region"
+            aria-live="polite"
+            aria-label="Bottleneck alerts"
+            className="space-y-2"
+          >
             {data.bottlenecks.map((alert, index) => {
               const isCritical = alert.severity === "critical" || alert.severity === "error"
+              const label = BOTTLENECK_LABELS[alert.type] ?? sentenceCase(alert.type)
+              const targetTab = BOTTLENECK_TAB_MAP[alert.type]
+              const description = humanizeDescription(alert.description, alert.count)
               return (
-                <div
+                <button
                   key={index}
-                  className={`flex items-start gap-3 p-3 rounded-xl border ${
+                  type="button"
+                  onClick={() => targetTab && onNavigateTab(targetTab)}
+                  className={`w-full text-left flex items-start gap-3 p-3 rounded-xl border transition-colors hover:bg-opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose ${
                     isCritical
-                      ? "border-status-danger-300 dark:border-status-danger-700 bg-status-danger-50 dark:bg-status-danger-900/10"
-                      : "border-status-warning-300 dark:border-status-warning-700 bg-status-warning-50 dark:bg-status-warning-900/10"
+                      ? "border-status-danger-300 dark:border-status-danger-700 bg-status-danger-50 dark:bg-status-danger-900/10 hover:bg-status-danger-100 dark:hover:bg-status-danger-900/20"
+                      : "border-status-warning-300 dark:border-status-warning-700 bg-status-warning-50 dark:bg-status-warning-900/10 hover:bg-status-warning-100 dark:hover:bg-status-warning-900/20"
                   }`}
                 >
                   <AlertTriangle
                     className={`w-5 h-5 flex-shrink-0 mt-0.5 ${
                       isCritical ? "text-status-danger-500" : "text-status-warning-500"
                     }`}
+                    aria-hidden="true"
                   />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
-                      {alert.description}
+                      {description}
                     </p>
                     <div className="flex items-center gap-3 mt-1">
                       {alert.count > 0 && (
@@ -425,12 +470,16 @@ export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab
                           {alert.count} affected
                         </span>
                       )}
-                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 capitalize">
-                        {alert.type}
+                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
+                        {label}
                       </span>
                     </div>
                   </div>
-                </div>
+                  <ArrowRight
+                    className="w-4 h-4 flex-shrink-0 mt-1 text-lsc-dark/40 dark:text-lsc-cream/40"
+                    aria-hidden="true"
+                  />
+                </button>
               )
             })}
           </div>
@@ -440,23 +489,35 @@ export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab
       {/* Recent Activity */}
       {(data.recent_activity?.length ?? 0) > 0 && (
         <div className="space-y-3">
-          <h4 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream uppercase tracking-wide">
+          <h2 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream uppercase tracking-wide">
             Recent Activity
-          </h4>
-          <div className="border border-lsc-border dark:border-earth-700 rounded-xl divide-y divide-lsc-border/50 dark:divide-earth-700/50 bg-lsc-white dark:bg-earth-800">
-            {data.recent_activity.map((item, index) => (
-              <div key={item.entity_id ?? index} className="flex items-start gap-3 p-3">
-                <span className="mt-0.5 text-lsc-rose">{getActivityIcon(item.entity_type)}</span>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm text-lsc-dark dark:text-lsc-cream">
-                    {item.description}
-                  </p>
-                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-0.5">
-                    {formatTimestamp(item.timestamp)}
-                  </p>
-                </div>
-              </div>
-            ))}
+          </h2>
+          <div className="border border-lsc-border dark:border-earth-700 rounded-xl divide-y divide-lsc-border/50 dark:divide-earth-700/50 bg-lsc-white dark:bg-earth-800 overflow-hidden">
+            {data.recent_activity.map((item, index) => {
+              const targetTab = ACTIVITY_TAB_MAP[item.entity_type]
+              return (
+                <button
+                  key={item.entity_id ?? index}
+                  type="button"
+                  onClick={() => targetTab && onNavigateTab(targetTab)}
+                  className="w-full text-left flex items-start gap-3 p-3 hover:bg-earth-50 dark:hover:bg-earth-700/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-lsc-rose transition-colors"
+                >
+                  <span className="mt-0.5 text-lsc-rose" aria-hidden="true">{getActivityIcon(item.entity_type)}</span>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm text-lsc-dark dark:text-lsc-cream">
+                      {item.description}
+                    </p>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-0.5">
+                      {formatTimestamp(item.timestamp)}
+                    </p>
+                  </div>
+                  <ArrowRight
+                    className="w-4 h-4 flex-shrink-0 mt-1 text-lsc-dark/40 dark:text-lsc-cream/40"
+                    aria-hidden="true"
+                  />
+                </button>
+              )
+            })}
           </div>
         </div>
       )}
