@@ -55,9 +55,8 @@ class Settings(BaseSettings):
     # Public records clerk notification (public-form submissions)
     public_records_clerk_email: str | None = Field(default=None, alias="PUBLIC_RECORDS_CLERK_EMAIL")
 
-    # Email (SendGrid)
+    # Email (Resend)
     resend_api_key: str = Field(default="", alias="RESEND_API_KEY")
-    sendgrid_api_key: str = Field(default="", alias="SENDGRID_API_KEY")  # deprecated, use RESEND_API_KEY
     from_email: str = Field(default="noreply@l30.org", alias="FROM_EMAIL")
     email_daily_send_cap: int = Field(default=500, alias="EMAIL_DAILY_SEND_CAP")
     # Minimum seconds between consecutive Resend API calls from this worker.

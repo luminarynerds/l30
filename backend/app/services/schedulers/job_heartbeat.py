@@ -99,7 +99,7 @@ async def check_job_heartbeats() -> None:
         )
 
         # Send alert email
-        if settings.sendgrid_api_key:
+        if settings.resend_api_key:
             try:
                 from ...core.email import send_email
 
