@@ -11,6 +11,7 @@ import {
   updateRationale,
   getRationale,
 } from '@/api/acquisitionRationale'
+import { CHALLENGE_REASON_LABELS } from '@/api/domains/content/book-challenges-api'
 import type {
   BehaviorTag,
   SignalType,
@@ -20,44 +21,33 @@ import type {
 import { SignalLinkSelector } from './SignalLinkSelector'
 import { SimilarRationalesPanel } from './SimilarRationalesPanel'
 
-const SIGNAL_TYPES: SignalType[] = [
-  'desk_question',
-  'purchase_request',
-  'agent_conversation',
-  'staff_observation',
-  'review_publication',
-  'awards_list',
-  'banned_elsewhere',
-  'community_request',
-  'gap_in_collection',
-  'replacement',
-  'other',
-]
+const SIGNAL_TYPE_LABELS: Record<SignalType, string> = {
+  desk_question: 'Desk Question',
+  purchase_request: 'Purchase Request',
+  agent_conversation: 'Agent Conversation',
+  staff_observation: 'Staff Observation',
+  review_publication: 'Review Publication',
+  awards_list: 'Awards List',
+  banned_elsewhere: 'Banned Elsewhere',
+  community_request: 'Community Request',
+  gap_in_collection: 'Gap in Collection',
+  replacement: 'Replacement',
+  other: 'Other',
+}
+const SIGNAL_TYPES = Object.keys(SIGNAL_TYPE_LABELS) as SignalType[]
 
-const WEEDING_CONDITIONS: WeedingCondition[] = [
-  'ephemeral_2yr',
-  'current_5yr',
-  'foundational_indefinite',
-  'circ_threshold',
-  'damaged_only',
-  'signal_persistence',
-  'never_weed',
-]
+const WEEDING_CONDITION_LABELS: Record<WeedingCondition, string> = {
+  ephemeral_2yr: 'Ephemeral (2 years)',
+  current_5yr: 'Current (5 years)',
+  foundational_indefinite: 'Foundational (indefinite)',
+  circ_threshold: 'Circulation Threshold',
+  damaged_only: 'Damaged Only',
+  signal_persistence: 'Signal Persistence',
+  never_weed: 'Never Weed',
+}
+const WEEDING_CONDITIONS = Object.keys(WEEDING_CONDITION_LABELS) as WeedingCondition[]
 
-const CHALLENGE_REASONS: ChallengeReason[] = [
-  'sexual_content',
-  'lgbtq_content',
-  'violence',
-  'language',
-  'religious_viewpoint',
-  'political_viewpoint',
-  'age_inappropriate',
-  'racism',
-  'drugs_alcohol',
-  'anti_family',
-  'occult_supernatural',
-  'other',
-]
+const CHALLENGE_REASONS = Object.keys(CHALLENGE_REASON_LABELS) as ChallengeReason[]
 
 const SIGNAL_TABLES: Partial<Record<SignalType, string>> = {
   desk_question: 'reference_questions',
@@ -206,7 +196,7 @@ export function AcquisitionRationaleForm({
           <option value="">{t('acquisitionRationale.selectOption')}</option>
           {SIGNAL_TYPES.map((s) => (
             <option key={s} value={s}>
-              {s}
+              {SIGNAL_TYPE_LABELS[s]}
             </option>
           ))}
         </select>
@@ -302,7 +292,7 @@ export function AcquisitionRationaleForm({
         >
           {WEEDING_CONDITIONS.map((w) => (
             <option key={w} value={w}>
-              {w}
+              {WEEDING_CONDITION_LABELS[w]}
             </option>
           ))}
         </select>
@@ -335,7 +325,7 @@ export function AcquisitionRationaleForm({
                 }
                 className={checkboxClass}
               />
-              <span>{r}</span>
+              <span>{CHALLENGE_REASON_LABELS[r]}</span>
             </label>
           ))}
         </div>
