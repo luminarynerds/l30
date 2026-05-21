@@ -101,6 +101,8 @@ class ReadAlikeResponse(BaseModel):
     reason: str
     added_by_name: Optional[str] = None
     created_at: datetime
+    then_try_catalog_id: Optional[int] = None
+    then_try_cover_url: Optional[str] = None
 
     class Config:
         from_attributes = True
@@ -277,7 +279,25 @@ async def get_read_alikes(
     ).limit(limit)
 
     result = await db.execute(query)
-    return result.scalars().all()
+    entries = result.scalars().all()
+    responses: List[ReadAlikeResponse] = []
+    for e in entries:
+        cid, cover = await _resolve_catalog_match(db, e.then_try, e.then_try_author)
+        responses.append(
+            ReadAlikeResponse(
+                id=e.id,
+                if_you_liked=e.if_you_liked,
+                if_you_liked_author=e.if_you_liked_author,
+                then_try=e.then_try,
+                then_try_author=e.then_try_author,
+                reason=e.reason,
+                added_by_name=e.added_by_name,
+                created_at=e.created_at,
+                then_try_catalog_id=cid,
+                then_try_cover_url=cover,
+            )
+        )
+    return responses
 
 
 @router.get("/faqs", response_model=List[KnowledgeEntryResponse])
