@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useState } from "react"
+import { useState, useId } from "react"
 import { Plus, Search, Loader2, ShoppingCart, Trash2, X } from "lucide-react"
 import toast from "react-hot-toast"
 import AcquisitionErrorBoundary from "../../components/acquisition/AcquisitionErrorBoundary"
@@ -29,6 +29,8 @@ export default function SelectionTab({ token, selectionItems, vendors, funds, lo
   const [showConvertModal, setShowConvertModal] = useState(false)
   const [convertVendorId, setConvertVendorId] = useState<number>(0)
   const [convertFundId, setConvertFundId] = useState<number>(0)
+  const convertVendorSelectId = useId()
+  const convertFundSelectId = useId()
 
   const handleExternalSearch = async () => {
     if (!token || !searchQuery.trim()) return
@@ -114,8 +116,9 @@ export default function SelectionTab({ token, selectionItems, vendors, funds, lo
                 Creating PO from {selectedItems.length} selection item(s)
               </p>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Vendor *</label>
+                <label htmlFor={convertVendorSelectId} className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Vendor *</label>
                 <select
+                  id={convertVendorSelectId}
                   value={convertVendorId}
                   onChange={(e) => setConvertVendorId(parseInt(e.target.value))}
                   className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
@@ -125,8 +128,9 @@ export default function SelectionTab({ token, selectionItems, vendors, funds, lo
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Fund *</label>
+                <label htmlFor={convertFundSelectId} className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Fund *</label>
                 <select
+                  id={convertFundSelectId}
                   value={convertFundId}
                   onChange={(e) => setConvertFundId(parseInt(e.target.value))}
                   className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
