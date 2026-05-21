@@ -14,7 +14,7 @@ import { clsx } from '../../utils/helpers'
 import { usePersistedState } from '@/hooks/usePersistedState'
 import { filterMenuItems } from '@/hooks/useStaffSidebarSearch'
 import { t } from '@/i18n'
-import { FeatureFlag, MenuItem, ROLE_SIDEBAR_ACCESS, MENU_CATEGORIES } from './staffSidebarMenu'
+import { FeatureFlag, MenuItem, ROLE_SIDEBAR_ACCESS, MENU_CATEGORIES, isKnownCategoryId } from './staffSidebarMenu'
 import { isActive as isActiveShared } from '../../utils/nav'
 
 // ---------------------------------------------------------------------------
@@ -211,6 +211,13 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
     'staff-sidebar-expanded-categories',
     [],
   )
+  // One-pass cleanup of retired category IDs in persisted state.
+  useEffect(() => {
+    setExpandedIdsList((prev) => {
+      const cleaned = prev.filter(isKnownCategoryId)
+      return cleaned.length === prev.length ? prev : cleaned
+    })
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const expandedIds = useMemo(() => new Set(expandedIdsList), [expandedIdsList])
 
   const toggleCategory = (catId: string) => {

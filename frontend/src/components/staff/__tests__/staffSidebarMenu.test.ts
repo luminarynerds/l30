@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { describe, it, expect } from 'vitest'
-import { MENU_CATEGORIES, ROLE_SIDEBAR_ACCESS } from '../staffSidebarMenu'
+import { MENU_CATEGORIES, ROLE_SIDEBAR_ACCESS, isKnownCategoryId } from '../staffSidebarMenu'
 
 describe('staffSidebarMenu — new IA', () => {
   it('has exactly 9 top-level categories in the documented order', () => {
@@ -61,5 +61,20 @@ describe('staffSidebarMenu — new IA', () => {
     }
     const dupes = paths.filter((p, i) => paths.indexOf(p) !== i)
     expect(dupes).toEqual([])
+  })
+})
+
+describe('isKnownCategoryId', () => {
+  it('returns true for current category IDs', () => {
+    expect(isKnownCategoryId('dashboard')).toBe(true)
+    expect(isKnownCategoryId('library_life')).toBe(true)
+    expect(isKnownCategoryId('configuration')).toBe(true)
+  })
+
+  it('returns false for retired category IDs', () => {
+    expect(isKnownCategoryId('library')).toBe(false)
+    expect(isKnownCategoryId('volunteers')).toBe(false)
+    expect(isKnownCategoryId('admin')).toBe(false)
+    expect(isKnownCategoryId('marketing')).toBe(false)
   })
 })

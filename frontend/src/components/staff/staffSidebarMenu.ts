@@ -352,3 +352,6 @@ export const MENU_CATEGORIES: MenuCategory[] = [
     ],
   },
 ]
+
+const KNOWN_CATEGORY_IDS = new Set(MENU_CATEGORIES.map(c => c.id))
+export const isKnownCategoryId = (id: string): boolean => KNOWN_CATEGORY_IDS.has(id)
