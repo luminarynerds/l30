@@ -38,6 +38,32 @@ async def _get_hidden_categories(db: AsyncSession) -> list[str]:
     return hidden
 
 
+async def _resolve_catalog_match(
+    db: AsyncSession, title: Optional[str], author: Optional[str]
+) -> tuple[Optional[int], Optional[str]]:
+    """Find a single catalog_item by exact case-insensitive title + author.
+
+    Returns (None, None) when zero or more than one item matches — we don't
+    guess. Returns (id, cover_url) on a unique match.
+    """
+    if not title or not author:
+        return None, None
+    from ...models.catalog import CatalogItem
+
+    q = (
+        select(CatalogItem.id, CatalogItem.cover_url)
+        .where(
+            func.lower(CatalogItem.title) == title.strip().lower(),
+            func.lower(CatalogItem.author) == author.strip().lower(),
+        )
+        .limit(2)
+    )
+    rows = (await db.execute(q)).all()
+    if len(rows) == 1:
+        return rows[0][0], rows[0][1]
+    return None, None
+
+
 # ============================================================================
 # Schemas
 # ============================================================================
