@@ -123,7 +123,7 @@ export default function FairSchedulingDashboardPage(): React.ReactElement {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    if (!user || !['admin', 'director'].includes(user.role)) {
+    if (!user || !['super_admin', 'admin', 'director'].includes(user.role)) {
       navigate('/')
       return
     }
