@@ -6,7 +6,7 @@ import { useState, useEffect, useCallback, useRef, type KeyboardEvent } from "re
 import { useNavigate, useSearchParams } from "react-router-dom"
 import { useAuth } from "../../contexts/AuthContext"
 import { AdminShell } from "../../components/shells/AdminShell"
-import { Loader2, DollarSign, Users, Search, Package, Calendar, FileText, LayoutDashboard } from "lucide-react"
+import { Loader2, DollarSign, Users, Search, Package, Truck, Calendar, FileText, LayoutDashboard } from "lucide-react"
 import toast from "react-hot-toast"
 import AcquisitionReleasesTab from "../../components/acquisition/AcquisitionReleasesTab"
 import { useTranslation} from "@/i18n"
@@ -17,6 +17,7 @@ import FundsTab from "./FundsTab"
 import VendorsTab from "./VendorsTab"
 import SelectionTab from "./SelectionTab"
 import OrdersTab from "./OrdersTab"
+import ReceivingTab from "./ReceivingTab"
 import TemplatesTab from "./TemplatesTab"
 
 const TABS = [
@@ -25,6 +26,7 @@ const TABS = [
   { id: "vendors", label: "Vendors", icon: Users },
   { id: "selection", label: "Selection", icon: Search },
   { id: "orders", label: "Orders", icon: Package },
+  { id: "receiving", label: "Receiving", icon: Truck },
   { id: "templates", label: "Templates", icon: FileText },
   { id: "releases", label: "Releases", icon: Calendar },
 ]
@@ -122,6 +124,15 @@ export default function StaffAcquisitionPage(): React.ReactElement {
         setOrders(ordersData.items)
         setVendors(vendorsData.items)
         setFunds(fundsData.items)
+      } else if (activeTab === "receiving") {
+        const [ordersData, vendorsData, fundsData] = await Promise.all([
+          apiFetch<{ items: PurchaseOrder[] }>(token, "/purchase-orders"),
+          apiFetch<{ items: Vendor[] }>(token, "/vendors"),
+          apiFetch<{ items: Fund[] }>(token, "/funds"),
+        ])
+        setOrders(ordersData.items)
+        setVendors(vendorsData.items)
+        setFunds(fundsData.items)
       } else if (activeTab === "templates") {
         const [templatesData, vendorsData, fundsData] = await Promise.all([
           getOrderTemplates(),
@@ -191,6 +202,8 @@ export default function StaffAcquisitionPage(): React.ReactElement {
               <SelectionTab token={token || ""} selectionItems={selectionItems} vendors={vendors} funds={funds} loadData={loadData} setActiveTab={setActiveTab} />
             ) : activeTab === "orders" ? (
               <OrdersTab token={token || ""} funds={funds} vendors={vendors} orders={orders} user={user} loadData={loadData} onSaveAsTemplate={openSaveAsTemplate} />
+            ) : activeTab === "receiving" ? (
+              <ReceivingTab token={token || ""} vendors={vendors} funds={funds} orders={orders} loadData={loadData} />
             ) : activeTab === "templates" ? (
               <TemplatesTab token={token || ""} funds={funds} vendors={vendors} templates={templates} loadData={loadData} setActiveTab={setActiveTab} showSaveAsTemplate={showSaveAsTemplate} setShowSaveAsTemplate={setShowSaveAsTemplate} saveTemplatePOId={saveTemplatePOId} saveTemplateForm={saveTemplateForm} setSaveTemplateForm={setSaveTemplateForm} />
             ) : activeTab === "releases" ? (
