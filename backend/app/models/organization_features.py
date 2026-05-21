@@ -55,6 +55,7 @@ class OrganizationFeatures(Base, TimestampMixin):
     compliance_enabled = Column(Boolean, nullable=False, default=True)
     volunteers_enabled = Column(Boolean, nullable=False, default=True)
     notifications_enabled = Column(Boolean, nullable=False, default=True)
+    family_card_enabled = Column(Boolean, nullable=False, default=True)
     marketing_enabled = Column(Boolean, nullable=False, default=True)
     streaming_enabled = Column(Boolean, nullable=False, default=True)
     staff_scheduling_enabled = Column(Boolean, nullable=False, default=True)
