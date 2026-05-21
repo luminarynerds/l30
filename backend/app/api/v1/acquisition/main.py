@@ -87,7 +87,7 @@ async def create_fund(
     current_user: User = Depends(get_current_user),
 ):
     """Create a new fund"""
-    require_director(current_user)
+    await require_director(current_user)
 
     # Check for duplicate code
     existing = await db.execute(select(Fund).where(Fund.code == fund_in.code))
@@ -122,7 +122,7 @@ async def update_fund(
     current_user: User = Depends(get_current_user),
 ):
     """Update a fund"""
-    require_director(current_user)
+    await require_director(current_user)
 
     fund = await get_or_404(db, Fund, fund_id, "Fund not found")
 
@@ -148,7 +148,7 @@ async def rollover_funds(
     current_user: User = Depends(get_current_user),
 ):
     """Rollover funds from one fiscal year to another"""
-    require_director(current_user)
+    await require_director(current_user)
 
     # Get source funds
     result = await db.execute(
