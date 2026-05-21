@@ -316,8 +316,15 @@ export default function CatalogItemPage(): React.ReactElement {
           closeListDropdown(true)
           setShowShelfDropdown(false)
           break
-        case 'r':
-          if (!e.ctrlKey && !e.metaKey && item) {
+        case 'R':
+          // Read-aloud shortcut is now Shift+R, not bare ``r``. A
+          // single-letter shortcut on a content page traps screen-reader
+          // and switch-control users who need to type a literal "r" --
+          // exactly the WCAG 2.1.4 (Character Key Shortcuts) trap that
+          // HeaderSearch removed from its bare "/" shortcut. The input/
+          // textarea guard above doesn't cover contenteditable or speech-
+          // input dictation, so a modifier is the safer gate.
+          if (e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && item) {
             e.preventDefault()
             handleSpeak()
           }
@@ -931,8 +938,28 @@ export default function CatalogItemPage(): React.ReactElement {
             </div>
             <div className="flex items-center gap-2 flex-shrink-0">
               <button
-                onClick={item.item_type === 'ebook' && item.status === 'available' ? handleBorrowEbook : () => itemActions.setShowHoldModal(true)}
-                disabled={!user || !token || isBorrowing}
+                onClick={() => {
+                  // Mobile sticky bar previously disabled this primary CTA
+                  // for logged-out users with no in-band explanation -- an
+                  // opaque disabled state on the most prominent control on
+                  // mobile. Route through the same sign-in-toast flow that
+                  // ``FormatTabs.handlePlaceHoldOrWaitlist`` /
+                  // ``handleBorrowEbook`` already use.
+                  const isEbookBorrow = item.item_type === 'ebook' && item.status === 'available'
+                  if (!user || !token) {
+                    toast.error(t(
+                      isEbookBorrow ? 'toast.formatTabs.signInToBorrowThis' : 'toast.formatTabs.signInToPlaceA',
+                      isEbookBorrow ? 'Please sign in to borrow this eBook.' : 'Please sign in to place a hold.',
+                    ))
+                    return
+                  }
+                  if (isEbookBorrow) {
+                    handleBorrowEbook()
+                  } else {
+                    itemActions.setShowHoldModal(true)
+                  }
+                }}
+                disabled={isBorrowing}
                 className="px-4 py-2 bg-lsc-rose text-white rounded-xl text-sm font-medium hover:bg-lsc-rose/90 transition-colors disabled:opacity-50"
               >
                 {item.item_type === 'ebook' && item.status === 'available' ? 'Borrow eBook' : item.status === 'available' ? 'Place on Hold' : 'Join Waitlist'}
