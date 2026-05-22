@@ -6,7 +6,7 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { API_BASE } from '@/api/types'
 import {
-  Bell, CheckCheck, Loader2, List, Eye, Maximize2, Minimize2,
+  Bell, CheckCheck, Loader2, List, Eye, Rows2, Rows3,
   Settings, Trash2, Undo2
 } from 'lucide-react'
 import { NOTIFICATIONS_CHANGED_EVENT } from '../components/notifications/notifications-data'
@@ -292,7 +292,13 @@ export default function NotificationsPage(): React.ReactElement {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
+      // Skip when focus is on any interactive element: the bare `r` refresh
+      // key (and the focus-mode keys) must not fire while the patron is using
+      // a filter <select> or a button.
+      if (
+        e.target instanceof Element &&
+        e.target.closest('input, textarea, select, button, [contenteditable="true"]')
+      ) {
         return
       }
 
@@ -416,6 +422,8 @@ export default function NotificationsPage(): React.ReactElement {
               <div ref={viewToggleRef} className="flex items-center bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg p-1">
                 <Button variant="secondary"
                   onClick={() => setViewMode('list')}
+                  aria-pressed={viewMode === 'list'}
+                  className={clsx(viewMode === 'list' && 'ring-2 ring-lsc-rose')}
                   aria-label={t('aria.notifications.listView')}
                   title={t('notifications.listViewSeeAllNotifications')}
                 >
@@ -424,6 +432,8 @@ export default function NotificationsPage(): React.ReactElement {
                 </Button>
                 <Button variant="secondary"
                   onClick={() => setViewMode('focus')}
+                  aria-pressed={viewMode === 'focus'}
+                  className={clsx(viewMode === 'focus' && 'ring-2 ring-lsc-rose')}
                   aria-label={t('aria.notifications.focusView')}
                   title={t('notifications.focusViewOneNotificationAt')}
                 >
@@ -434,13 +444,15 @@ export default function NotificationsPage(): React.ReactElement {
 
               <Button variant="secondary" size="sm"
                 onClick={() => setViewDensity(prev => prev === 'comfortable' ? 'compact' : 'comfortable')}
+                aria-pressed={viewDensity === 'compact'}
+                className={clsx(viewDensity === 'compact' && 'ring-2 ring-lsc-rose')}
                 aria-label={viewDensity === 'comfortable' ? 'Switch to compact view' : 'Switch to comfortable view'}
                 title={viewDensity === 'comfortable' ? 'Compact view (less spacing)' : 'Comfortable view (more spacing)'}
               >
                 {viewDensity === 'comfortable' ? (
-                  <Minimize2 className="w-4 h-4" />
+                  <Rows3 className="w-4 h-4" />
                 ) : (
-                  <Maximize2 className="w-4 h-4" />
+                  <Rows2 className="w-4 h-4" />
                 )}
               </Button>
 

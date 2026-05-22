@@ -10,7 +10,6 @@ export function KeyboardShortcutsHelp(): React.ReactElement {
   return (
     <details className="mt-6 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 overflow-hidden">
       <summary className="px-4 py-3 cursor-pointer text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 transition-colors list-none flex items-center gap-2">
-        <span className="text-xs bg-lsc-cream dark:bg-earth-700 px-2 py-0.5 rounded font-mono">?</span>
         Keyboard shortcuts
       </summary>
       <div className="px-4 pb-4 pt-2 border-t border-lsc-border dark:border-earth-700">

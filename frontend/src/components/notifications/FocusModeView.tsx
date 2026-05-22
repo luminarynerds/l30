@@ -63,12 +63,20 @@ export function FocusModeView({
             <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               {focusIndex + 1} of {notifications.length}
             </span>
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1.5">
               {notifications.map((_, idx) => (
-                <Button variant="primary"
+                <button
+                  type="button"
                   key={idx}
                   onClick={() => setFocusIndex(idx)}
                   aria-label={`Go to notification ${idx + 1}`}
+                  aria-current={idx === focusIndex ? 'true' : undefined}
+                  className={clsx(
+                    'w-2.5 h-2.5 rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-1',
+                    idx === focusIndex
+                      ? 'bg-lsc-rose'
+                      : 'bg-lsc-border dark:bg-earth-700 hover:bg-lsc-rose/50'
+                  )}
                 />
               ))}
             </div>
