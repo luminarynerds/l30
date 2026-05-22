@@ -381,6 +381,32 @@ describe('EventsPageContent — URL filter write-back', () => {
   })
 })
 
+describe('EventsPageContent — linear view (events review enhancement #5)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    getEventsMock.mockResolvedValue(singleEventPayload())
+    getEventTagsMock.mockResolvedValue([])
+  })
+
+  it('suppresses the promotional rails but still lists events as flat cards', async () => {
+    const user = userEvent.setup()
+    renderPage()
+
+    // Default list view: the HappeningNow promotional rail is present.
+    expect(await screen.findByRole('region', { name: /upcoming events/i })).toBeInTheDocument()
+
+    // Switch to Linear view.
+    await user.click(screen.getByRole('button', { name: /linear view/i }))
+
+    // The rail is gone...
+    await vi.waitFor(() => {
+      expect(screen.queryByRole('region', { name: /upcoming events/i })).toBeNull()
+    })
+    // ...and the event still renders as a flat EventCard (title Link).
+    expect(screen.getByRole('link', { name: 'Storytime' })).toBeInTheDocument()
+  })
+})
+
 describe('EventsPageContent — dead modal-open path removed', () => {
   beforeEach(() => {
     vi.clearAllMocks()

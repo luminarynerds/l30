@@ -277,8 +277,9 @@ export default function EventsPage(): React.ReactElement {
 
       {/* Happening today / this week — promoted above filters so a patron
           on mobile sees today's storytime in the first viewport without
-          tapping through the utility bar. Renders null when empty. */}
-      {data && !showPastEvents && (
+          tapping through the utility bar. Renders null when empty.
+          Suppressed in linear view (a promotional rail). */}
+      {data && !showPastEvents && viewMode !== 'linear' && (
         <HappeningNowSection
           events={data.data}
           onEventClick={setDetailEvent}
@@ -290,12 +291,14 @@ export default function EventsPage(): React.ReactElement {
       <EventQuickChips filters={filters} setFilters={setFilters} />
 
       {/* This Week day-strip — Mon-Sun outlook complementing HappeningNow's
-          today focus. ThisWeekStrip is day-by-day; HappeningNow is at-a-glance. */}
-      <ThisWeekStrip
-        events={data?.data ?? []}
-        isLoading={isLoading}
-        scrollTargetRef={filterSectionRef}
-      />
+          today focus. A promotional rail; suppressed in linear view. */}
+      {viewMode !== 'linear' && (
+        <ThisWeekStrip
+          events={data?.data ?? []}
+          isLoading={isLoading}
+          scrollTargetRef={filterSectionRef}
+        />
+      )}
 
       {/* Sticky filter bar (shows when the inline filter section scrolls
           out of view — always-accessible escape hatch on mobile). */}
@@ -337,8 +340,9 @@ export default function EventsPage(): React.ReactElement {
           The three rails (Upcoming/Saved/Recommended) are collapsed inside a
           single "Your events" disclosure to keep the main list near the top
           of the page. Default-open only when the patron has any personalization
-          data (registrations, bookmarks, or preferences). */}
-      {!showPastEvents && !isLoading && data && (() => {
+          data (registrations, bookmarks, or preferences).
+          Suppressed in linear view alongside the other promotional rails. */}
+      {!showPastEvents && !isLoading && data && viewMode !== 'linear' && (() => {
         const hasMyEvents = personalization.registrations.some(
           r => new Date(r.eventStartTime) > new Date() && r.status !== 'cancelled'
         )
@@ -514,6 +518,34 @@ export default function EventsPage(): React.ReactElement {
               onRegister={setSelectedEvent}
               showPastEvents={showPastEvents}
             />
+          )}
+
+          {/* Linear View — one flat, chronological, de-duplicated list with
+              the promotional rails suppressed (events review enhancement #5).
+              Series occurrences appear inline at their own start times; each
+              card keeps its "Part of: <series>" link, so series context is
+              not lost. No featured/recommended exclusion — with the rails
+              gone, every event must appear here exactly once. */}
+          {viewMode === 'linear' && (
+            <div className="space-y-4">
+              {[...data.data]
+                .sort(
+                  (a, b) =>
+                    new Date(a.start_time).getTime() - new Date(b.start_time).getTime(),
+                )
+                .map((event) => (
+                  <EventCard
+                    key={event.id}
+                    event={event}
+                    onRegister={setSelectedEvent}
+                    isPast={showPastEvents || isPastEvent(event)}
+                    isBookmarked={personalization.isBookmarked(event.id)}
+                    onToggleBookmark={personalization.toggleBookmark}
+                    isRegistered={personalization.isRegistered(event.id)}
+                    onTagClick={(tag) => setFilters((prev) => ({ ...prev, tag }))}
+                  />
+                ))}
+            </div>
           )}
         </div>
       )}
