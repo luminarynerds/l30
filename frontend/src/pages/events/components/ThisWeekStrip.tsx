@@ -6,6 +6,7 @@ import { useMemo, type RefObject } from 'react'
 import { Link } from 'react-router-dom'
 import { Calendar } from 'lucide-react'
 import { useTranslation } from '@/i18n/I18nContext'
+import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
 import { formatTime } from '@/pages/events/utils/formatters'
 import type { Event } from '@/api/api'
 
@@ -52,6 +53,7 @@ const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'Ju
 
 export default function ThisWeekStrip({ events, isLoading, scrollTargetRef }: ThisWeekStripProps): React.ReactElement {
   const { t } = useTranslation()
+  const { settings } = useAccessibility()
 
   const today = useMemo(() => startOfLocalDay(new Date()), [])
 
@@ -97,9 +99,11 @@ export default function ThisWeekStrip({ events, isLoading, scrollTargetRef }: Th
     )
   }
 
-  const handleEmptyColumnClick = (count: number) => {
-    if (count > 0) return
-    scrollTargetRef?.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  const scrollToFilters = () => {
+    scrollTargetRef?.current?.scrollIntoView({
+      behavior: settings.reduceMotion ? 'auto' : 'smooth',
+      block: 'start',
+    })
   }
 
   return (
@@ -127,20 +131,16 @@ export default function ThisWeekStrip({ events, isLoading, scrollTargetRef }: Th
           const ariaLabel = `${weekdayLong} ${monthLong} ${d.getDate()}`
 
           return (
-            // eslint-disable-next-line jsx-a11y/click-events-have-key-events
             <section
               key={key}
               id={`events-day-${key}`}
               aria-label={ariaLabel}
               data-testid={`day-column-${key}`}
-              onClick={() => handleEmptyColumnClick(count)}
               className={`min-w-[140px] md:min-w-0 snap-start rounded-lg p-2 border ${
                 isToday
                   ? 'bg-lsc-rose/10 dark:bg-lsc-rose/20 border-lsc-rose/40'
                   : 'bg-lsc-white dark:bg-earth-800 border-lsc-border dark:border-earth-700'
-              } hover:bg-lsc-cream dark:hover:bg-earth-700/60 focus-within:ring-2 focus-within:ring-lsc-rose transition-colors ${
-                count === 0 ? 'cursor-pointer' : ''
-              }`}
+              } hover:bg-lsc-cream dark:hover:bg-earth-700/60 focus-within:ring-2 focus-within:ring-lsc-rose transition-colors`}
             >
               <div className="flex items-baseline justify-between mb-2">
                 <div className="text-xs font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -157,9 +157,20 @@ export default function ThisWeekStrip({ events, isLoading, scrollTargetRef }: Th
                 )}
               </div>
               {count === 0 ? (
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 italic">
-                  {t('events.thisWeek.noEvents', 'No events')}
-                </p>
+                scrollTargetRef ? (
+                  <button
+                    type="button"
+                    onClick={scrollToFilters}
+                    aria-label={t('events.thisWeek.noEventsBrowse', 'No events. Browse all events.')}
+                    className="w-full text-left text-xs text-lsc-dark/60 dark:text-lsc-cream/60 italic rounded px-1 py-0.5 hover:bg-lsc-cream dark:hover:bg-earth-700 focus:outline-none focus:ring-2 focus:ring-lsc-rose"
+                  >
+                    {t('events.thisWeek.noEvents', 'No events')}
+                  </button>
+                ) : (
+                  <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 italic">
+                    {t('events.thisWeek.noEvents', 'No events')}
+                  </p>
+                )
               ) : (
                 <ul className="space-y-1">
                   {visible.map((ev) => (

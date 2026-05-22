@@ -35,13 +35,9 @@ export default function FeaturedEventsSection({
         </div>
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {featuredEvents.map((event) => (
-            <div
+            <article
               key={event.id}
-              className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-md hover:shadow-lg transition-all cursor-pointer border-l-4 border-status-warning-400"
-              onClick={() => onEventClick(event)}
-              tabIndex={0}
-              onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onEventClick(event); } }}
-              role="article"
+              className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-md hover:shadow-lg transition-all border-l-4 border-status-warning-400"
               aria-label={t('events.featuredEventLabel', { title: event.title })}
             >
               <div className="flex items-start justify-between gap-2">
@@ -59,8 +55,14 @@ export default function FeaturedEventsSection({
                       </span>
                     )}
                   </div>
-                  <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2 line-clamp-2" title={event.title}>
-                    {event.title}
+                  <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2" title={event.title}>
+                    <button
+                      type="button"
+                      onClick={() => onEventClick(event)}
+                      className="w-full text-left line-clamp-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose rounded-sm"
+                    >
+                      {event.title}
+                    </button>
                   </h3>
                   <div className="flex flex-wrap gap-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                     <span className="flex items-center gap-1">
@@ -81,17 +83,14 @@ export default function FeaturedEventsSection({
               </div>
               {event.registration_required && (
                 <button
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    onRegister(event)
-                  }}
+                  onClick={() => onRegister(event)}
                   className="mt-3 w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold bg-forest-800 hover:bg-forest-900 text-white transition-colors"
                 >
                   <UserPlus aria-hidden="true" className="w-4 h-4" />
                   {event.spots_remaining === 0 ? t('events.waitlist') : t('events.register')}
                 </button>
               )}
-            </div>
+            </article>
           ))}
         </div>
       </div>
