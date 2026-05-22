@@ -10,7 +10,7 @@ from enum import Enum
 
 from sqlalchemy import Boolean, Column, DateTime, Index, Integer, String, Text, JSON
 from sqlalchemy import Enum as SQLEnum
-from sqlalchemy import ForeignKey
+from sqlalchemy import ForeignKey, UniqueConstraint
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
@@ -375,6 +375,62 @@ class NotificationHistory(Base):
 
     sent_at = Column(DateTime(timezone=True), nullable=False, index=True)
     success = Column(Boolean, default=True, nullable=False)
+
+    # Relationships
+    user = relationship("User")
+
+
+class NotificationDigestQueue(Base):
+    """Pending digest items for patrons in Digest Mode.
+
+    When a patron has Digest Mode enabled, the preference gate suppresses the
+    immediate per-event email and instead drops a lightweight row here. The
+    scheduled digest job (send_notification_digests) aggregates a patron's
+    pending rows into one summary email at their configured cadence, sends it,
+    and deletes the rows.
+
+    REQUIRED notification types are never queued here -- they always send
+    immediately and bypass the gate entirely.
+    """
+
+    __tablename__ = "notification_digest_queue"
+    __table_args__ = (
+        # Idempotency: the nightly sweep can run more than once a day on
+        # retry. dedup_key carries the source entity id (checkout/hold) so a
+        # re-run does not list the same item twice in one digest.
+        UniqueConstraint(
+            "user_id",
+            "notification_type",
+            "dedup_key",
+            name="uq_notification_digest_queue_dedup",
+        ),
+        Index("ix_notification_digest_queue_user", "user_id"),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+
+    # Stored as a plain string (not the SQLEnum) because the preference gate
+    # works in notification-type strings, and digest-eligible types are a
+    # patron-facing subset that need not be schema-coupled to NotificationType.
+    notification_type = Column(String(64), nullable=False)
+
+    # Short human-readable line shown in the digest email (e.g.
+    # "3 items due in 3 days"). Not full HTML -- the digest job renders the
+    # summary email itself.
+    summary = Column(String(500), nullable=False)
+    context_data = Column(JSON, nullable=True)
+
+    # Per-patron-per-type dedup token. Empty string when the caller has no
+    # natural key (the unique constraint still collapses repeat enqueues of
+    # the same type for the same patron before a digest is sent).
+    dedup_key = Column(String(128), nullable=False, default="")
+
+    created_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
 
     # Relationships
     user = relationship("User")

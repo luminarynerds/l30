@@ -478,8 +478,21 @@ async def _send_due_date_communications(db: AsyncSession, now: datetime) -> int:
         # overdue_day_* maps to overdue_notice (a REQUIRED type the gate always
         # allows). Routed through the gate either way so channel toggles, Quiet
         # Hours, and Digest Mode apply consistently with the nightly sweep.
-        ntype = "overdue_notice" if template.startswith("overdue_day_") else "due_date_reminder"
-        if not await should_send_email(user_id, ntype, db):
+        is_overdue = template.startswith("overdue_day_")
+        ntype = "overdue_notice" if is_overdue else "due_date_reminder"
+        count = len(patron_checkouts)
+        plural = "s" if count != 1 else ""
+        # overdue_notice is REQUIRED so summary is ignored (never digested);
+        # due_date_reminder gets a digest line for Digest Mode patrons.
+        summary = None if is_overdue else f"{count} item{plural} due soon"
+        if not await should_send_email(
+            user_id,
+            ntype,
+            db,
+            summary=summary,
+            context_data={"item_count": count, "template": template},
+            dedup_key=f"smartcomm:{template}:{now.date().isoformat()}",
+        ):
             continue
         if await _send_due_date_email(
             patron_checkouts[0].user, patron_checkouts, template, now

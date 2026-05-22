@@ -113,6 +113,7 @@ from .indie_lending_jobs import (
 )
 from .edi_jobs import poll_edi_inbound_messages, process_edi_retries
 from .saved_search_jobs import run_saved_search_notifier
+from .digest_jobs import send_notification_digests
 from ..update_checker import run_scheduled_check
 
 settings = get_settings()
@@ -447,6 +448,17 @@ def init_scheduler() -> None:
         CronTrigger(minute=10),
         id="event_reminders_24h",
         name="Event Reminders (24h before start)",
+        replace_existing=True,
+        misfire_grace_time=1800,
+    )
+
+    # Digest Mode batching: hourly at :20, sends batched summary emails to
+    # patrons whose configured digest time falls in the current hour.
+    scheduler.add_job(
+        send_notification_digests,
+        CronTrigger(minute=20),
+        id="notification_digests",
+        name="Notification Digest Batching",
         replace_existing=True,
         misfire_grace_time=1800,
     )

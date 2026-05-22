@@ -17,6 +17,13 @@ always delivered: they bypass channel toggles, Quiet Hours, and Digest Mode.
 This matches the frontend ``CRITICAL_NOTIFICATION_TYPES`` constant and the
 explicit promise on the preferences page that urgent notices always send.
 
+Digest Mode: when a patron has Digest Mode enabled, ``should_send_email``
+suppresses the immediate email AND -- if the caller passes digest content
+(``summary``) -- enqueues a row in ``notification_digest_queue``. The
+scheduled ``send_notification_digests`` job later batches those rows into one
+summary email at the patron's cadence. Callers that do not pass ``summary``
+keep the suppress-only behavior, so this is backward compatible.
+
 Timezone NOTE: Quiet Hours start/end and quiet days are evaluated against
 server time (UTC). Per-patron timezone is a known follow-up; see the PR.
 """
@@ -27,6 +34,7 @@ from datetime import datetime, timezone
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from ...models.notification import NotificationDigestQueue
 from ...models.notification_preference import UserNotificationPreference
 
 logger = logging.getLogger(__name__)
@@ -84,21 +92,64 @@ def _in_quiet_hours(pref: UserNotificationPreference, now: datetime) -> bool:
     return now_minutes >= start_minutes or now_minutes < end_minutes
 
 
+async def _enqueue_digest_item(
+    db: AsyncSession,
+    user_id: int,
+    notification_type: str,
+    summary: str,
+    context_data: dict | None,
+    dedup_key: str,
+) -> None:
+    """Add (or no-op-merge) one pending item to a patron's digest queue.
+
+    The ``(user_id, notification_type, dedup_key)`` unique constraint makes a
+    re-enqueue of the same source event idempotent: a sweep that runs twice in
+    one digest window will not list the item twice. The flush is wrapped in a
+    SAVEPOINT so a unique-violation does not poison the caller's transaction.
+    """
+    item = NotificationDigestQueue(
+        user_id=user_id,
+        notification_type=notification_type,
+        summary=summary[:500],
+        context_data=context_data,
+        dedup_key=(dedup_key or "")[:128],
+    )
+    try:
+        async with db.begin_nested():
+            db.add(item)
+            await db.flush()
+    except Exception:
+        # Most likely a duplicate (already queued this event). Suppression is
+        # still correct -- the patron will get the already-queued copy.
+        logger.debug(
+            "Digest item not enqueued (likely duplicate)",
+            extra={"user_id": user_id, "notification_type": notification_type},
+        )
+
+
 async def should_send_email(
     user_id: int,
     notification_type: str,
     db: AsyncSession,
     *,
     now: datetime | None = None,
+    summary: str | None = None,
+    context_data: dict | None = None,
+    dedup_key: str | None = None,
 ) -> bool:
     """Decide whether an email notification of ``notification_type`` may be sent.
 
     REQUIRED types always return True. Otherwise the patron's canonical
     preferences are consulted:
       * email channel toggled off -> False
-      * Digest Mode enabled -> False (immediate email suppressed; see PR for the
-        batching follow-up)
+      * Digest Mode enabled -> False; if ``summary`` is given, the item is also
+        enqueued for the batched digest email
       * inside Quiet Hours -> False
+
+    Digest batching: pass ``summary`` (a short human-readable line) and
+    optionally ``dedup_key`` (the source entity id, for idempotency) so a
+    digest-mode patron receives a batched summary instead of nothing. Callers
+    that omit ``summary`` keep the plain suppress behavior.
 
     Fails open: if preferences cannot be loaded, returns True so a transient
     error never silently drops a notification.
@@ -131,8 +182,13 @@ async def should_send_email(
         return False
 
     if pref.digest_enabled:
-        # Digest Mode: suppress the immediate per-event email. Daily/weekly
-        # batching is a documented follow-up.
+        # Digest Mode: suppress the immediate per-event email. When the caller
+        # supplies digest content, enqueue it for the batched summary email
+        # built by the send_notification_digests job.
+        if summary is not None:
+            await _enqueue_digest_item(
+                db, user_id, notification_type, summary, context_data, dedup_key or ""
+            )
         return False
 
     if _in_quiet_hours(pref, now or datetime.now(timezone.utc)):
