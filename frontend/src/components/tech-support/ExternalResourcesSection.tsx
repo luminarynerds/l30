@@ -17,14 +17,28 @@ interface ExternalResourcesSectionProps {
   sections: QuickAccessSection[]
 }
 
-// TODO(Agent 3 / I7): drop the title-keyed icon map in favor of a
-// stable `icon` field on QuickAccessSection (the type already has
-// an optional `icon?: string` — wire it up server-side).
-const sectionIconMap: Record<string, React.ReactNode> = {
-  'Internet & WiFi': <Wifi aria-hidden="true" className="w-4 h-4 text-lsc-rose/80 dark:text-lsc-rose-light/80" />,
-  'Devices': <Laptop aria-hidden="true" className="w-4 h-4 text-lsc-rose/80 dark:text-lsc-rose-light/80" />,
-  'Learning': <BookOpen aria-hidden="true" className="w-4 h-4 text-lsc-rose/80 dark:text-lsc-rose-light/80" />,
-  'Printing & Scanning': <Printer aria-hidden="true" className="w-4 h-4 text-lsc-rose/80 dark:text-lsc-rose-light/80" />,
+// Icon glyphs keyed by the stable lucide-react icon name carried on
+// QuickAccessSection.icon. Small on purpose — extend only when a new
+// section icon is actually used.
+const ICON_BY_NAME: Record<string, React.ReactNode> = {
+  Wifi: <Wifi aria-hidden="true" className="w-4 h-4 text-lsc-rose/80 dark:text-lsc-rose-light/80" />,
+  Laptop: <Laptop aria-hidden="true" className="w-4 h-4 text-lsc-rose/80 dark:text-lsc-rose-light/80" />,
+  BookOpen: <BookOpen aria-hidden="true" className="w-4 h-4 text-lsc-rose/80 dark:text-lsc-rose-light/80" />,
+  Printer: <Printer aria-hidden="true" className="w-4 h-4 text-lsc-rose/80 dark:text-lsc-rose-light/80" />,
+}
+
+const DEFAULT_SECTION_ICON = (
+  <ExternalLink
+    aria-hidden="true"
+    className="w-4 h-4 text-lsc-rose/80 dark:text-lsc-rose-light/80"
+  />
+)
+
+function pickSectionIcon(section: QuickAccessSection): React.ReactNode {
+  if (section.icon && section.icon in ICON_BY_NAME) {
+    return ICON_BY_NAME[section.icon]
+  }
+  return DEFAULT_SECTION_ICON
 }
 
 export default function ExternalResourcesSection({
@@ -58,7 +72,7 @@ export default function ExternalResourcesSection({
             className="bg-lsc-white/60 dark:bg-earth-800/60 rounded-lg p-3 border border-lsc-border/60 dark:border-earth-700/60"
           >
             <div className="flex items-center gap-1.5 mb-2">
-              {sectionIconMap[section.title]}
+              {pickSectionIcon(section)}
               <h3 className="text-sm font-medium text-lsc-dark/80 dark:text-earth-50/80">
                 {section.title}
               </h3>

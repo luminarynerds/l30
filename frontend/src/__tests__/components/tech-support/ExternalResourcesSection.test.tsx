@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { describe, it, expect } from 'vitest'
-import { render, screen } from '../../utils/test-utils'
+import { render, screen, within } from '../../utils/test-utils'
 import ExternalResourcesSection from '@/components/tech-support/ExternalResourcesSection'
 import type { QuickAccessSection } from '@/api/tech-support-api'
 
@@ -17,6 +17,7 @@ describe('ExternalResourcesSection', () => {
     const sections: QuickAccessSection[] = [
       {
         title: 'Internet & WiFi',
+        icon: 'Wifi',
         links: [{ name: 'Example ISP', url: 'https://example.com' }],
       },
     ]
@@ -33,6 +34,7 @@ describe('ExternalResourcesSection', () => {
     const sections: QuickAccessSection[] = [
       {
         title: 'Devices',
+        icon: 'Laptop',
         links: [
           { name: 'Vendor A', url: 'https://a.example' },
           { name: 'Vendor B', url: 'https://b.example' },
@@ -44,5 +46,45 @@ describe('ExternalResourcesSection', () => {
     const linkB = screen.getByRole('link', { name: /Vendor B \(opens in a new tab\)/i })
     expect(linkA).toHaveAttribute('target', '_blank')
     expect(linkB).toHaveAttribute('target', '_blank')
+  })
+
+  // I7 — section icon glyph is selected by `section.icon` (stable
+  // lucide name) NOT `section.title`. A renamed section whose icon is
+  // still 'Wifi' must keep the wifi glyph; this matters because section
+  // titles are i18n-volatile while icon strings are not.
+  it('selects the section icon by `section.icon` field, not title', () => {
+    const sections: QuickAccessSection[] = [
+      {
+        title: 'Renamed Connectivity',
+        icon: 'Wifi',
+        links: [{ name: 'Speed Test', url: 'https://speedtest.example' }],
+      },
+    ]
+    const { container } = render(<ExternalResourcesSection sections={sections} />)
+    // The wifi lucide icon renders with class `lucide-wifi` — verify
+    // an svg with that class is inside the section's heading row, not
+    // the default ExternalLink fallback.
+    const section = container.querySelector('section')!
+    const headingRow = within(section).getByText('Renamed Connectivity').parentElement!
+    const svg = headingRow.querySelector('svg')
+    expect(svg).not.toBeNull()
+    // lucide-react sets a class like "lucide lucide-wifi"
+    expect(svg!.getAttribute('class') || '').toMatch(/lucide-wifi/i)
+  })
+
+  it('falls back to a default icon when section.icon is missing or unknown', () => {
+    const sections: QuickAccessSection[] = [
+      {
+        title: 'Misc',
+        links: [{ name: 'Misc link', url: 'https://misc.example' }],
+      },
+    ]
+    const { container } = render(<ExternalResourcesSection sections={sections} />)
+    const section = container.querySelector('section')!
+    const headingRow = within(section).getByText('Misc').parentElement!
+    const svg = headingRow.querySelector('svg')
+    expect(svg).not.toBeNull()
+    // Default fallback is the ExternalLink icon — lucide class hint.
+    expect(svg!.getAttribute('class') || '').toMatch(/lucide-external-link/i)
   })
 })

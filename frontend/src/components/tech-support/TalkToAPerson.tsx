@@ -10,27 +10,39 @@ import type { TechHelpOption } from '@/api/tech-support-api'
  * Always-visible "talk to a person" block.
  *
  * Source: existing `getTechHelpOptions()` API. The hotline option is
- * identified by the presence of a `phone` field (a stable signal)
- * rather than its display title. Drop-in vs Appointments are still
- * keyed by title here — finalizing that off-display-strings is
- * Agent 3's I7.
+ * identified by the presence of a `phone` field (a stable signal).
+ * Drop-in vs Appointments are discriminated by `option.icon` — the
+ * data already carries a stable lucide-react icon name, so we key
+ * routing and the icon glyph off of that rather than the display
+ * title (which is i18n-volatile).
  */
 interface TalkToAPersonProps {
   options: TechHelpOption[]
 }
 
-// TODO(Agent 3 / I7): replace these title-keyed maps with stable
-// fields on TechHelpOption (e.g. option.kind: 'drop_in' | 'appointment' | 'hotline').
-const titleIconMap: Record<string, React.ReactNode> = {
-  'Drop-In Tech Help': <HelpCircle aria-hidden="true" className="w-6 h-6" />,
-  'Tech Appointments': <Calendar aria-hidden="true" className="w-6 h-6" />,
+// Stable icon-name -> glyph map. Keys match the lucide-react icon names
+// the backend stores in `TechHelpOption.icon`. Small by design — extend
+// only when a new help-option icon is actually used.
+const ICON_BY_NAME: Record<string, React.ReactNode> = {
+  HelpCircle: <HelpCircle aria-hidden="true" className="w-6 h-6" />,
+  Calendar: <Calendar aria-hidden="true" className="w-6 h-6" />,
+  Phone: <Phone aria-hidden="true" className="w-6 h-6" />,
 }
 
 function getIcon(option: TechHelpOption): React.ReactNode {
   if (option.phone) {
     return <Phone aria-hidden="true" className="w-6 h-6" />
   }
-  return titleIconMap[option.title] ?? <HelpCircle aria-hidden="true" className="w-6 h-6" />
+  if (option.icon && option.icon in ICON_BY_NAME) {
+    return ICON_BY_NAME[option.icon]
+  }
+  return <HelpCircle aria-hidden="true" className="w-6 h-6" />
+}
+
+// Appointments are identified by `icon === 'Calendar'` (stable data
+// field), not the display title.
+function isAppointment(option: TechHelpOption): boolean {
+  return option.icon === 'Calendar'
 }
 
 export default function TalkToAPerson({ options }: TalkToAPersonProps): React.ReactElement | null {
@@ -101,11 +113,11 @@ export default function TalkToAPerson({ options }: TalkToAPersonProps): React.Re
                   </a>
                 ) : (
                   <Link
-                    to={option.title === 'Tech Appointments' ? '/events' : '/guides'}
+                    to={isAppointment(option) ? '/events' : '/guides'}
                     className="inline-flex items-center justify-center w-full min-h-[44px] px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2"
-                    aria-label={option.title === 'Tech Appointments' ? undefined : `Learn more about ${option.title}`}
+                    aria-label={isAppointment(option) ? undefined : `Learn more about ${option.title}`}
                   >
-                    {option.title === 'Tech Appointments' ? 'Book Appointment' : 'Learn More'}
+                    {isAppointment(option) ? 'Book Appointment' : 'Learn More'}
                   </Link>
                 )}
               </div>
