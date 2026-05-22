@@ -2,11 +2,35 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { Check, ChevronLeft, ChevronRight, Loader2, Trash2 } from 'lucide-react'
+import { ArrowRight, Check, ChevronLeft, ChevronRight, Loader2, Trash2 } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { clsx } from '../../utils/helpers'
 import { formatDateTime, getNotificationIcon } from './notifications-data'
 import type { Notification } from './notifications-data'
+
+const ACTION_LINK_CLASS =
+  'inline-flex items-center justify-center gap-2 px-4 py-3 min-h-[48px] rounded-xl ' +
+  'text-base font-semibold bg-lsc-rose hover:bg-lsc-rose/90 text-white shadow-md ' +
+  'hover:shadow-lg transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose'
+
+function FocusModeAction({ notification }: { notification: Notification }): React.ReactElement | null {
+  const url = notification.action_url
+  const label = notification.action_label
+  if (!url || !label) return null
+  const isExternal = /^https?:\/\//i.test(url)
+  return isExternal ? (
+    <a href={url} className={ACTION_LINK_CLASS}>
+      {label}
+      <ArrowRight className="w-4 h-4" aria-hidden="true" />
+    </a>
+  ) : (
+    <Link to={url} className={ACTION_LINK_CLASS}>
+      {label}
+      <ArrowRight className="w-4 h-4" aria-hidden="true" />
+    </Link>
+  )
+}
 
 interface FocusModeViewProps {
   notifications: Notification[]
@@ -93,7 +117,9 @@ export function FocusModeView({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
-                  {(notification.link_url || notification.action_url) && (
+                  {notification.action_url && notification.action_label ? (
+                    <FocusModeAction notification={notification} />
+                  ) : (notification.link_url || notification.action_url) && (
                     <Button variant="primary"
                       onClick={() => onNotificationClick(notification)}
                     >
