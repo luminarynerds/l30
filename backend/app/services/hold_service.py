@@ -141,14 +141,13 @@ def is_hold_expired(hold: Hold, now: datetime | None = None) -> bool:
     if hold.status != HoldStatus.ready:
         return False
 
-    if now is None:
-        now = utc_now()
+    current_time = now if now is not None else utc_now()
 
     effective_expiration = get_effective_expiration(hold)
     if effective_expiration is None:
         return False
 
-    return _ensure_utc(effective_expiration) < _ensure_utc(now)
+    return _ensure_utc(effective_expiration) < _ensure_utc(current_time)
 
 
 async def check_and_expire_hold_collecting_notifications(
