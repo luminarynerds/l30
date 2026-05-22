@@ -4,7 +4,7 @@
  */
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { Link } from 'react-router-dom'
-import { MapPin, Users, Clock, UserPlus, Timer, History, Image, Sparkles, Tag, AlertTriangle, Bookmark, Accessibility, Hand, Captions, Ear, Smile, Type } from 'lucide-react'
+import { MapPin, Users, Clock, UserPlus, Timer, History, Image, Sparkles, Tag, AlertTriangle, Bookmark, Accessibility, Hand, Captions, Ear, Smile, Type, Info } from 'lucide-react'
 import { useTranslation } from '@/i18n/I18nContext'
 import { useCountdown } from '@/pages/events/hooks/useCountdown'
 import { getCategoryColorClasses, getCategoryBorderClasses, getCategoryDisplayName } from '@/pages/events/utils/eventCategoryColors'
@@ -125,6 +125,15 @@ export default function EventCard({ event, onRegister, isPast = false, isBookmar
   if (event.assistive_listening) affordances.push({ key: 'assistive', Icon: Ear, label: t('events.affordances.assistiveListening', 'Assistive listening') })
   if (event.sensory_friendly) affordances.push({ key: 'sensory', Icon: Smile, label: t('events.affordances.sensory', 'Sensory-friendly') })
   if (event.large_print_available) affordances.push({ key: 'largeprint', Icon: Type, label: t('events.affordances.largePrint', 'Large print available') })
+
+  // "What to expect" — structured sensory descriptors (events review
+  // enhancement #2). Surfaced as a native <details> so sensory-sensitive
+  // patrons can pre-assess an event. Rendered only when staff filled something in.
+  const sensoryRows: { key: string; label: string; value: string }[] = []
+  if (event.lighting) sensoryRows.push({ key: 'lighting', label: t('events.sensory.lighting.label', 'Lighting'), value: t(`events.sensory.lighting.${event.lighting}`, event.lighting) })
+  if (event.noise_level) sensoryRows.push({ key: 'noise', label: t('events.sensory.noise.label', 'Noise level'), value: t(`events.sensory.noise.${event.noise_level}`, event.noise_level) })
+  if (event.crowd_size) sensoryRows.push({ key: 'crowd', label: t('events.sensory.crowd.label', 'Expected crowd'), value: t(`events.sensory.crowd.${event.crowd_size}`, event.crowd_size) })
+  const hasSensoryInfo = Boolean(event.accessibility_notes) || sensoryRows.length > 0 || event.quiet_space_available === true
 
   return (
     <div
@@ -268,6 +277,35 @@ export default function EventCard({ event, onRegister, isPast = false, isBookmar
                   <p className="text-xs sm:text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 line-clamp-2" title={event.description}>
                     {event.description}
                   </p>
+                )}
+                {hasSensoryInfo && (
+                  <details className="mt-2">
+                    <summary className="inline-flex items-center gap-1.5 cursor-pointer text-xs sm:text-sm font-medium text-forest-800 dark:text-forest-300 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose rounded-sm">
+                      <Info aria-hidden="true" className="w-3.5 h-3.5" />
+                      {t('events.whatToExpect.summary', 'What to expect')}
+                    </summary>
+                    <div className="mt-1.5 space-y-1.5 text-xs sm:text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
+                      {sensoryRows.length > 0 && (
+                        <dl className="flex flex-wrap gap-x-4 gap-y-1">
+                          {sensoryRows.map(({ key, label, value }) => (
+                            <div key={key} className="flex items-center gap-1">
+                              <dt className="font-medium">{label}:</dt>
+                              <dd>{value}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                      )}
+                      {event.quiet_space_available && (
+                        <p className="flex items-center gap-1">
+                          <Smile aria-hidden="true" className="w-3.5 h-3.5 text-forest-700 dark:text-forest-300" />
+                          {t('events.sensory.quietSpace', 'A quiet space is available')}
+                        </p>
+                      )}
+                      {event.accessibility_notes && (
+                        <p className="whitespace-pre-line">{event.accessibility_notes}</p>
+                      )}
+                    </div>
+                  </details>
                 )}
                 <div className="flex flex-wrap items-center gap-2 mt-3">
                   {/* Past event badge */}

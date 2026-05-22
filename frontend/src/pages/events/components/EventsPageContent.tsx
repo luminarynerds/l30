@@ -10,6 +10,7 @@ import { getEvents, getEventTags, cancelRegistration, type Event } from '@/api/a
 import { getEventCategories, getEventAudiences } from '@/api/events-api'
 import { useTranslation } from '@/i18n/I18nContext'
 import RegistrationModal from '@/components/RegistrationModal'
+import SeriesRegistrationModal from '@/components/SeriesRegistrationModal'
 import EventDetailModal from '@/components/EventDetailModal'
 import EventFilters from '@/components/EventFilters'
 import EventCalendarView, { type CalendarViewMode } from '@/components/EventCalendarView'
@@ -21,7 +22,7 @@ import { useEventPersonalization } from '@/hooks/useEventPersonalization'
 import { MyEventsSection, SavedEventsSection, RecommendedEventsSection, EventPreferencesModal } from '@/components/events'
 import toast from 'react-hot-toast'
 import { EMPTY_STATE_KEYS, getRandomLoadingMessageKey } from '@/constants/brandMessages'
-import { groupEventsBySeries } from '@/pages/events/utils/eventsPageUtils'
+import { groupEventsBySeries, type SeriesGroup } from '@/pages/events/utils/eventsPageUtils'
 import { useEventsPageState } from '@/pages/events/hooks/useEventsPageState'
 import { useEventsFilterUrlSync } from '@/pages/events/hooks/useEventsFilterUrlSync'
 import ViewToggle from './ViewToggle'
@@ -64,6 +65,9 @@ export default function EventsPage(): React.ReactElement {
 
   const { settings } = useAccessibility()
   const filterSectionRef = useRef<HTMLDivElement>(null)
+
+  // Series chosen for the "register for all sessions" flow (enhancement #3).
+  const [selectedSeries, setSelectedSeries] = useState<SeriesGroup | null>(null)
 
   // URL <-> filter state sync (deep links + history). This hook is the single
   // owner of URL <-> filter sync for every param; the quick chips and filter
@@ -465,6 +469,7 @@ export default function EventsPage(): React.ReactElement {
                           group={group}
                           onEventClick={setDetailEvent}
                           onRegister={setSelectedEvent}
+                          onRegisterSeries={setSelectedSeries}
                         />
                       ))}
 
@@ -572,6 +577,15 @@ export default function EventsPage(): React.ReactElement {
         <RegistrationModal
           event={selectedEvent}
           onClose={() => { setSelectedEvent(null) }}
+        />
+      )}
+
+      {selectedSeries && (
+        <SeriesRegistrationModal
+          seriesId={selectedSeries.series_id}
+          seriesName={selectedSeries.series_name}
+          seriesEvents={selectedSeries.events}
+          onClose={() => { setSelectedSeries(null) }}
         />
       )}
 
