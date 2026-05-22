@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useState, useRef, useEffect, useCallback } from 'react'
+import { Link } from 'react-router-dom'
 import { Send, Loader, Bot, Plus, Ticket } from 'lucide-react'
 import { AdminShell } from '../components/shells/AdminShell'
 import api from '@/lib/api-client'
@@ -33,9 +34,13 @@ interface ChatResponse {
   review_message?: string
 }
 
-const CATEGORIES = ['technical', 'circulation', 'cataloging', 'patron', 'facilities', 'other']
-const SEVERITIES = ['low', 'medium', 'high', 'critical']
-const DESTINATIONS = ['it', 'director', 'maintenance', 'circulation_lead']
+// Must match the backend's accepted values (ticket_generator.py VALID_* sets).
+const CATEGORIES = ['configuration', 'bug', 'integration', 'data', 'workflow', 'other']
+const SEVERITIES = ['low', 'medium', 'high']
+const DESTINATIONS = ['library_team', 'l30_support']
+
+const formatOption = (v: string) =>
+  v.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase())
 
 function EscalationForm({
   draft,
@@ -81,21 +86,21 @@ function EscalationForm({
           onChange={e => set('category', e.target.value)}
           className="px-3 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-900 text-earth-700 dark:text-lsc-cream"
         >
-          {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+          {CATEGORIES.map(c => <option key={c} value={c}>{formatOption(c)}</option>)}
         </select>
         <select
           value={form.severity}
           onChange={e => set('severity', e.target.value)}
           className="px-3 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-900 text-earth-700 dark:text-lsc-cream"
         >
-          {SEVERITIES.map(s => <option key={s} value={s}>{s}</option>)}
+          {SEVERITIES.map(s => <option key={s} value={s}>{formatOption(s)}</option>)}
         </select>
         <select
           value={form.destination}
           onChange={e => set('destination', e.target.value)}
           className="px-3 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-900 text-earth-700 dark:text-lsc-cream"
         >
-          {DESTINATIONS.map(d => <option key={d} value={d}>{d}</option>)}
+          {DESTINATIONS.map(d => <option key={d} value={d}>{formatOption(d)}</option>)}
         </select>
       </div>
       <div className="flex gap-2 justify-end">
@@ -340,13 +345,13 @@ export default function StaffSupportAgentPage() {
             <p className="text-xs font-semibold text-earth-500 dark:text-earth-400 uppercase tracking-wider mb-2">
               Quick Links
             </p>
-            <a
-              href="/staff/support/tickets"
+            <Link
+              to="/staff/support/ai-tickets"
               className="flex items-center gap-2 text-sm text-earth-600 dark:text-earth-400 hover:text-lsc-rose transition-colors py-1.5"
             >
               <Ticket className="w-4 h-4" aria-hidden="true" />
               View Tickets
-            </a>
+            </Link>
           </div>
         </div>
       </div>
