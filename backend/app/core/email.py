@@ -606,7 +606,7 @@ async def send_hold_released_notification(
     book_author: str | None,
 ) -> bool:
     """Tell a patron their hold was released because the copy was checked out in person."""
-    catalog_url = routes.url(settings.frontend_url, "/catalog")
+    catalog_url = routes.url(settings.frontend_url, routes.catalog)
     author_line = (
         f"<p style=\"color: {COLORS['text_light']}; margin: 5px 0;\">by {book_author}</p>"
         if book_author else ""
