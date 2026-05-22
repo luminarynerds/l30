@@ -31,7 +31,7 @@ const FORMAT_TABS: FormatTab[] = [
   { value: 'dvd', label: 'DVDs', formats: ['dvd', 'bluray'] },
   { value: 'game', label: 'Games', formats: ['game'] },
   { value: 'equipment', label: 'Equipment', formats: ['equipment', 'kit', 'tool'] },
-  { value: 'periodicals', label: 'Periodicals', formats: ['magazine'] },
+  { value: 'magazine', label: 'Periodicals', formats: ['magazine'] },
 ]
 
 type ReadingLevel = '' | 'beginner' | 'intermediate' | 'advanced'
