@@ -51,10 +51,10 @@ app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 
 async def api_error_handler(request: Request, exc: APIError):
-    return JSONResponse(
-        status_code=exc.status_code or 500,
-        content={"detail": exc.message, "code": exc.code.value if exc.code else None},
-    )
+    content = {"detail": exc.message, "code": exc.code.value if exc.code else None}
+    if exc.details:
+        content["details"] = exc.details
+    return JSONResponse(status_code=exc.status_code or 500, content=content)
 
 
 app.add_exception_handler(APIError, api_error_handler)

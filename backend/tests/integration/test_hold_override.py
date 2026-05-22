@@ -326,3 +326,33 @@ async def test_override_cancel_renumbers_remaining_queue(
     assert ready_hold.status == HoldStatus.cancelled
     assert second_pending_hold.status == HoldStatus.pending
     assert second_pending_hold.position == 1
+
+
+@pytest.mark.asyncio
+async def test_quick_checkout_endpoint_override_bump(
+    staff_client, held_item, ready_hold, test_patron
+):
+    """POST quick-checkout with override_hold succeeds (201)."""
+    resp = await staff_client.post(
+        f"/api/v1/staff/patrons/{test_patron.id}/quick-checkout",
+        json={
+            "barcode": held_item.barcode,
+            "override_hold": True,
+            "hold_disposition": "bump_to_front",
+        },
+    )
+    assert resp.status_code == 201, resp.text
+    assert resp.json()["checkout"]["user_id"] == test_patron.id
+
+
+@pytest.mark.asyncio
+async def test_quick_checkout_endpoint_held_item_returns_409_context(
+    staff_client, held_item, ready_hold, test_patron
+):
+    """POST quick-checkout without override returns 409 carrying hold_override context."""
+    resp = await staff_client.post(
+        f"/api/v1/staff/patrons/{test_patron.id}/quick-checkout",
+        json={"barcode": held_item.barcode},
+    )
+    assert resp.status_code == 409, resp.text
+    assert "hold_override" in resp.text

@@ -364,6 +364,8 @@ class PatronPhotoResponse(BaseModel):
 class QuickCheckoutRequest(BaseModel):
     """Request for quick checkout from patron detail view."""
     barcode: str
+    override_hold: bool = False
+    hold_disposition: Optional[str] = None  # "bump_to_front" | "cancel"
 
 
 class QuickCheckoutResponse(BaseModel):
