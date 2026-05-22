@@ -2691,8 +2691,6 @@
     "exploreReadAndDiscover": "اقرأ واكتشف",
     "exploreLearnAndCreate": "تعلّم وأنشئ",
     "exploreCommunity": "المجتمع",
-    "aiAgents": "وكلاء الذكاء الاصطناعي",
-    "aiAgentsDesc": "مساعدو الذكاء الاصطناعي للبحث ومهام المكتبة",
     "suggestPurchase": "اقترح عملية شراء",
     "suggestPurchaseDesc": "أوصِ بمواد لكي تشتريها المكتبة",
     "myEbookCheckouts": "إعاراتي للكتب الإلكترونية",
@@ -6494,17 +6492,6 @@
     "failedToCancelBooking": "فشل في cancel booking",
     "pleaseSignInToView": "Please sign in to view your bookings.",
     "youHavenTBookedAny": "You haven't booked any consultations yet."
-  },
-  "libraryAgents": {
-    "leadershipStrategyCommunityPartnerships": "Leadership, strategy & community partnerships",
-    "researchLocalHistoryGenealogy": "Research, local history & genealogy",
-    "storyTimeReadingProgramsBilingual": "Story time, reading programs & bilingual fun",
-    "teenProgramsBookClubsGaming": "Teen programs, book clubs & gaming",
-    "checkoutsHoldsAccountsLibraryCards": "Checkouts, holds, accounts & library cards",
-    "ourCommunityBranchSmallBut": "Our community branch — small but mighty",
-    "markResponseAsHelpful": "Mark response as helpful",
-    "markResponseAsNotHelpful": "Mark response as not helpful",
-    "searchHoursEventsServices": "Search hours, events, services..."
   },
   "libraryVisitScheduling": {
     "failedToLoadSchools": "فشل في load schools",

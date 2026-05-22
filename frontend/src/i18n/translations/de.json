@@ -2693,8 +2693,6 @@
     "exploreReadAndDiscover": "Lesen & Entdecken",
     "exploreLearnAndCreate": "Lernen & Gestalten",
     "exploreCommunity": "Gemeinschaft",
-    "aiAgents": "KI-Agenten",
-    "aiAgentsDesc": "KI-Assistenten für Recherche und Bibliotheksaufgaben",
     "suggestPurchase": "Anschaffung vorschlagen",
     "suggestPurchaseDesc": "Materialien zur Anschaffung empfehlen",
     "myEbookCheckouts": "Meine eBook-Ausleihen",
@@ -6497,17 +6495,6 @@
     "failedToCancelBooking": "Fehler beim cancel booking",
     "pleaseSignInToView": "Please sign in to view your bookings.",
     "youHavenTBookedAny": "You haven't booked any consultations yet."
-  },
-  "libraryAgents": {
-    "leadershipStrategyCommunityPartnerships": "Leadership, strategy & community partnerships",
-    "researchLocalHistoryGenealogy": "Research, local history & genealogy",
-    "storyTimeReadingProgramsBilingual": "Story time, reading programs & bilingual fun",
-    "teenProgramsBookClubsGaming": "Teen programs, book clubs & gaming",
-    "checkoutsHoldsAccountsLibraryCards": "Checkouts, holds, accounts & library cards",
-    "ourCommunityBranchSmallBut": "Our community branch — small but mighty",
-    "markResponseAsHelpful": "Mark response as helpful",
-    "markResponseAsNotHelpful": "Mark response as not helpful",
-    "searchHoursEventsServices": "Search hours, events, services..."
   },
   "libraryVisitScheduling": {
     "failedToLoadSchools": "Fehler beim load schools",
