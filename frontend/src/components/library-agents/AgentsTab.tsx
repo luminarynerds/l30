@@ -6,7 +6,7 @@ import { Bot, Edit2, ToggleLeft, ToggleRight, Loader } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import { useTranslation } from '@/i18n'
 import type { LibraryAgent } from '../../api/library-agents-api'
-import { getAgentIcon } from '../patron-agents/patron-agents-data'
+import { getAgentIcon } from './agent-zones'
 
 export function AgentsTab({
   agents,
