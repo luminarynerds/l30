@@ -273,6 +273,8 @@ async def log_hold_overridden(
         item_identifier=_item_identifier(item),
         hold_id=getattr(hold, "id", None),
         before_state={
+            # Hardcoded: an override only ever acts on a ready hold, and the
+            # caller mutates hold.status before calling this helper.
             "status": "ready",
             "position": getattr(hold, "position", None),
         },
