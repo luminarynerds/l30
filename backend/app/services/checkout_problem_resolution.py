@@ -125,7 +125,7 @@ class CheckoutProblemResolver:
 
         # Get hold info
         stmt = select(Hold).where(
-            (Hold.item_id == item.id) & (Hold.status == HoldStatus.READY)
+            (Hold.item_id == item.id) & (Hold.status == HoldStatus.ready)
         )
         hold = (await self.session.execute(stmt)).scalars().first()
 

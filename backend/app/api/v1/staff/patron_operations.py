@@ -2415,16 +2415,33 @@ async def quick_checkout_for_patron(
     if not item:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Item not found with that barcode")
 
+    deferred_notifications: list = []
     checkout_response, checked_out_item = await checkout_item(
         patron=patron,
         item_id=item.id,
         db=db,
         is_staff_operation=True,
+        override_hold=checkout_data.override_hold,
+        hold_disposition=checkout_data.hold_disposition,
+        staff_user=staff_user,
+        deferred_notifications=deferred_notifications,
     )
+
+    # Capture ORM attributes before commit -- commit expires the objects, and
+    # a post-commit attribute access would trigger an async lazy load.
+    item_title = checked_out_item.title
+    patron_name = f"{patron.first_name} {patron.last_name}"
+
+    # Commit before sending email so we never notify for a bump that rolls back.
+    await db.commit()
+
+    from ....services.unified_circulation_service import send_bumped_hold_notification
+    for notification in deferred_notifications:
+        await send_bumped_hold_notification(notification)
 
     return QuickCheckoutResponse(
         checkout=checkout_response,
-        message=f"Checked out '{checked_out_item.title}' to {patron.first_name} {patron.last_name}",
+        message=f"Checked out '{item_title}' to {patron_name}",
     )
 
 

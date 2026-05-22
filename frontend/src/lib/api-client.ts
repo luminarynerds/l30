@@ -39,14 +39,17 @@ export class ApiError extends Error {
   detail: string
   isAuthError: boolean
   userMessage?: string
+  /** Structured error context (problem-resolution / hold-override blocks) from the response body. */
+  details?: unknown[]
 
-  constructor(message: string, status: number, detail: string) {
+  constructor(message: string, status: number, detail: string, details?: unknown[]) {
     super(message)
     this.name = 'ApiError'
     this.status = status
     this.detail = detail
     this.isAuthError = status === 401 || status === 403
     this.userMessage = detail
+    this.details = details
   }
 }
 
@@ -138,6 +141,7 @@ export async function apiClient<T = any>(path: string, options: RequestOptions =
 /** Parse error body and throw ApiError */
 async function parseAndThrow(res: Response): Promise<never> {
   let detail: string = res.statusText || 'Unknown error'
+  let details: unknown[] | undefined
 
   try {
     // Try to parse as JSON first
@@ -151,6 +155,11 @@ async function parseAndThrow(res: Response): Promise<never> {
         detail = rawDetail.map((d: { msg?: string }) => d.msg || JSON.stringify(d)).join('; ')
       } else if (rawDetail) {
         detail = String(rawDetail)
+      }
+      // Preserve the structured `details` array (problem-resolution and
+      // hold-override context blocks) so callers can act on it.
+      if (Array.isArray(errorBody.details)) {
+        details = errorBody.details
       }
     } catch (_parseError) {
       // If JSON parsing fails, try to get text content
@@ -172,7 +181,7 @@ async function parseAndThrow(res: Response): Promise<never> {
     detail = `${res.status} ${res.statusText}` || 'Request failed'
   }
 
-  throw new ApiError(detail, res.status, detail)
+  throw new ApiError(detail, res.status, detail, details)
 }
 
 // Alias used by most API modules

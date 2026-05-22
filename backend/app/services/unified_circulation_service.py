@@ -14,6 +14,7 @@ Key Design:
 """
 
 import logging
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Optional, Tuple
 
@@ -51,6 +52,37 @@ HOLD_EXPIRY_DAYS = 7
 
 # Distributed lock timeout for item copy checkout (seconds)
 _CHECKOUT_LOCK_TIMEOUT = 10
+
+
+@dataclass
+class BumpedHoldNotification:
+    """A bumped-patron email deferred until after the caller commits."""
+    to_email: str
+    first_name: str
+    book_title: str
+    book_author: Optional[str]
+    disposition: str  # "bump_to_front" | "cancel"
+
+
+async def send_bumped_hold_notification(notification: BumpedHoldNotification) -> None:
+    """Send a deferred bumped-hold email. Safe to call after commit; never raises."""
+    from ..core.email import (
+        send_hold_bumped_to_front_notification,
+        send_hold_released_notification,
+    )
+    try:
+        if notification.disposition == "bump_to_front":
+            await send_hold_bumped_to_front_notification(
+                notification.to_email, notification.first_name,
+                notification.book_title, notification.book_author,
+            )
+        else:
+            await send_hold_released_notification(
+                notification.to_email, notification.first_name,
+                notification.book_title, notification.book_author,
+            )
+    except Exception:
+        logger.exception("Failed to send bumped-hold notification")
 
 
 # =============================================================================
@@ -91,6 +123,10 @@ async def checkout_item(
     db: AsyncSession,
     is_staff_operation: bool = False,
     item_copy_id: Optional[int] = None,
+    override_hold: bool = False,
+    hold_disposition: Optional[str] = None,
+    staff_user: Optional[User] = None,
+    deferred_notifications: Optional[list] = None,
 ) -> Tuple[CheckoutResponse, CatalogItem]:
     """
     Universal checkout handler (RBAC variant).
@@ -239,50 +275,171 @@ async def checkout_item(
         if not item:
             raise ResourceNotFoundError(code=ErrorCode.CATALOG_ITEM_NOT_FOUND, message="Item not found")
 
-        # ROLE-BASED: Handle holds (staff can checkout on-hold items for ready patron)
+        # ROLE-BASED: Handle holds. Staff may override a hold belonging to
+        # another patron when a walk-in has the physical copy in hand.
         if item.status == ItemStatus.on_hold:
-            # Check if item is ready for THIS patron (works for both patron and staff)
-            hold_result = await db.execute(
+            own_hold_result = await db.execute(
                 select(Hold).where(
                     Hold.item_id == item.id,
                     Hold.user_id == patron.id,
                     Hold.status == HoldStatus.ready,
                 )
             )
-            hold = hold_result.scalar_one_or_none()
-            if hold:
-                # Patron's own ready hold -- fulfill it and proceed with checkout
-                hold.status = HoldStatus.fulfilled
-            elif is_staff_operation:
-                # Staff checking out for a patron who does NOT have the ready hold
-                # Get intelligent problem resolution
-                resolver = CheckoutProblemResolver(db)
-                problem = await resolver.resolve_problem(
-                    ErrorCode.ITEM_ON_HOLD,
-                    patron,
-                    item,
-                )
+            own_hold = own_hold_result.scalar_one_or_none()
 
-                raise ConflictError(
-                    code=ErrorCode.ITEM_ON_HOLD,
-                    message="Item is on hold for another patron",
-                    details=[{"problem": problem_details_to_dict(problem)}] if problem else None,
-                )
+            if own_hold:
+                # Patron's own ready hold -- fulfill it and proceed.
+                own_hold.status = HoldStatus.fulfilled
             else:
-                # Patron self-checkout but hold belongs to someone else
-                # Get intelligent problem resolution
-                resolver = CheckoutProblemResolver(db)
-                problem = await resolver.resolve_problem(
-                    ErrorCode.ITEM_ON_HOLD,
-                    patron,
-                    item,
+                # The ready hold belongs to a different patron.
+                other_hold_result = await db.execute(
+                    select(Hold)
+                    .where(
+                        Hold.item_id == item.id,
+                        Hold.status == HoldStatus.ready,
+                    )
+                    .order_by(Hold.position)
+                    .with_for_update()
                 )
+                other_hold = other_hold_result.scalars().first()
 
-                raise ConflictError(
-                    code=ErrorCode.ITEM_ON_HOLD,
-                    message="Item is on hold for another patron",
-                    details=[{"problem": problem_details_to_dict(problem)}] if problem else None,
-                )
+                if override_hold:
+                    if not is_staff_operation:
+                        raise ForbiddenError(
+                            code=ErrorCode.ITEM_ON_HOLD,
+                            message="Overriding a hold is a staff-only action.",
+                        )
+                    if hold_disposition not in ("bump_to_front", "cancel"):
+                        raise BusinessLogicError(
+                            code=ErrorCode.ITEM_ON_HOLD,
+                            message=(
+                                "A hold disposition (bump_to_front or cancel) "
+                                "is required to override a hold."
+                            ),
+                        )
+                    if other_hold is not None:
+                        bumped_user = await db.get(User, other_hold.user_id)
+                        bumped_title = item.title
+                        bumped_author = item.author
+
+                        if hold_disposition == "bump_to_front":
+                            # Keep the hold; send the patron to the front of
+                            # the queue as pending. The normal return flow
+                            # re-promotes them when the walk-in returns it.
+                            other_hold.status = HoldStatus.pending
+                            other_hold.notified_at = None
+                            other_hold.expires_at = None
+                            other_hold.shelf_slot = None
+                            other_hold.qr_pickup_code = None
+                        else:  # cancel
+                            other_hold.status = HoldStatus.cancelled
+                            other_hold.cancelled_at = utc_now()
+                            other_hold.cancelled_by = "staff"
+                            other_hold.cancellation_reason = (
+                                "Released by staff -- copy checked out in person."
+                            )
+                            remaining_result = await db.execute(
+                                select(Hold)
+                                .where(
+                                    Hold.item_id == item.id,
+                                    Hold.status.in_(
+                                        [HoldStatus.pending, HoldStatus.ready]
+                                    ),
+                                )
+                                .order_by(Hold.position)
+                                .with_for_update()
+                            )
+                            for idx, h in enumerate(
+                                remaining_result.scalars().all(), start=1
+                            ):
+                                h.position = idx
+
+                        from . import operations_audit_service as ops_audit
+                        await ops_audit.log_hold_overridden(
+                            db,
+                            staff=staff_user,
+                            bumped_patron=bumped_user,
+                            item=item,
+                            hold=other_hold,
+                            disposition=hold_disposition,
+                        )
+
+                        if (
+                            deferred_notifications is not None
+                            and bumped_user is not None
+                            and bumped_user.email
+                        ):
+                            deferred_notifications.append(
+                                BumpedHoldNotification(
+                                    to_email=bumped_user.email,
+                                    first_name=bumped_user.first_name,
+                                    book_title=bumped_title,
+                                    book_author=bumped_author,
+                                    disposition=hold_disposition,
+                                )
+                            )
+                    else:
+                        raise BusinessLogicError(
+                            code=ErrorCode.ITEM_ON_HOLD,
+                            message=(
+                                "This item is marked on hold but has no active "
+                                "hold to override. Ask a supervisor to check the "
+                                "item's status."
+                            ),
+                        )
+                    # Fall through: checkout proceeds; item -> checked_out below.
+
+                elif is_staff_operation:
+                    resolver = CheckoutProblemResolver(db)
+                    problem = await resolver.resolve_problem(
+                        ErrorCode.ITEM_ON_HOLD, patron, item,
+                    )
+                    bumped_user = (
+                        await db.get(User, other_hold.user_id)
+                        if other_hold else None
+                    )
+                    queue_count = (await db.execute(
+                        select(func.count())
+                        .select_from(Hold)
+                        .where(
+                            Hold.item_id == item.id,
+                            Hold.status.in_(
+                                [HoldStatus.pending, HoldStatus.ready]
+                            ),
+                        )
+                    )).scalar() or 0
+                    if bumped_user:
+                        _last = (bumped_user.last_name or "").strip()
+                        _suffix = f" {_last[0]}." if _last else ""
+                        held_patron_name = f"{bumped_user.first_name}{_suffix}"
+                    else:
+                        held_patron_name = "another patron"
+                    hold_override_block = {
+                        "hold_id": other_hold.id if other_hold else None,
+                        "held_patron_name": held_patron_name,
+                        "patron_on_way": bool(
+                            other_hold.patron_on_way if other_hold else False
+                        ),
+                        "queue_length": queue_count,
+                    }
+                    detail = {"hold_override": hold_override_block}
+                    if problem:
+                        detail["problem"] = problem_details_to_dict(problem)
+                    raise ConflictError(
+                        code=ErrorCode.ITEM_ON_HOLD,
+                        message="Item is on hold for another patron",
+                        details=[detail],
+                    )
+                else:
+                    resolver = CheckoutProblemResolver(db)
+                    problem = await resolver.resolve_problem(
+                        ErrorCode.ITEM_ON_HOLD, patron, item,
+                    )
+                    raise ConflictError(
+                        code=ErrorCode.ITEM_ON_HOLD,
+                        message="Item is on hold for another patron",
+                        details=[{"problem": problem_details_to_dict(problem)}] if problem else None,
+                    )
 
         elif item.status != ItemStatus.available:
             # Get intelligent problem resolution
