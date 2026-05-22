@@ -4,6 +4,13 @@
  */
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
+import React from 'react'
+
+// FocusTrap (used by ModalBackdrop) requires a real DOM — stub it in jsdom.
+vi.mock('focus-trap-react', () => ({
+  __esModule: true,
+  default: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}))
 
 // Both '@/i18n' and '@/i18n/I18nContext' need stubs — Button uses the latter.
 const tFn = (key: string) => key
@@ -31,7 +38,7 @@ describe('OverrideHoldModal', () => {
         onCancel={vi.fn()}
       />,
     )
-    expect(screen.getAllByText(/Jordan S\./).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/Jordan S\./).length).toBeGreaterThanOrEqual(2)
     expect(screen.getByText(/Casey Walk-In/)).toBeInTheDocument()
   })
 
