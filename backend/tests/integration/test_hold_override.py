@@ -330,9 +330,11 @@ async def test_override_cancel_renumbers_remaining_queue(
 
 @pytest.mark.asyncio
 async def test_quick_checkout_endpoint_override_bump(
-    staff_client, held_item, ready_hold, test_patron
+    staff_client, held_item, ready_hold, test_patron, test_db
 ):
-    """POST quick-checkout with override_hold succeeds (201)."""
+    """POST quick-checkout with override_hold succeeds (201) and bumps the held hold."""
+    from app.models.circulation import HoldStatus
+
     resp = await staff_client.post(
         f"/api/v1/staff/patrons/{test_patron.id}/quick-checkout",
         json={
@@ -344,15 +346,19 @@ async def test_quick_checkout_endpoint_override_bump(
     assert resp.status_code == 201, resp.text
     assert resp.json()["checkout"]["user_id"] == test_patron.id
 
+    await test_db.refresh(ready_hold)
+    assert ready_hold.status == HoldStatus.pending
+
 
 @pytest.mark.asyncio
 async def test_quick_checkout_endpoint_held_item_returns_409_context(
     staff_client, held_item, ready_hold, test_patron
 ):
-    """POST quick-checkout without override returns 409 carrying hold_override context."""
+    """POST quick-checkout without override returns 409 carrying the hold_override block."""
     resp = await staff_client.post(
         f"/api/v1/staff/patrons/{test_patron.id}/quick-checkout",
         json={"barcode": held_item.barcode},
     )
     assert resp.status_code == 409, resp.text
-    assert "hold_override" in resp.text
+    body = resp.json()
+    assert body["details"][0]["hold_override"]["hold_id"] == ready_hold.id
