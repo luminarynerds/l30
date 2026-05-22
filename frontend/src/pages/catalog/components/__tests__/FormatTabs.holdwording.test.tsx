@@ -70,8 +70,9 @@ describe('FormatTabs hold wording', () => {
     expect(screen.getByText(/email you when it's back/i)).toBeInTheDocument()
   })
 
-  it('shows a reserved badge for an on-hold item', () => {
+  it('shows a reserved badge and helper line for an on-hold item', () => {
     renderTabs('on_hold')
     expect(screen.getByText('On shelf, reserved')).toBeInTheDocument()
+    expect(screen.getByText(/next in line/i)).toBeInTheDocument()
   })
 })

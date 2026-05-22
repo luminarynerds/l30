@@ -122,6 +122,7 @@ export function FormatTabs({
   const badge = getAvailabilityBadge(activeFormat.status)
   const action = getPrimaryAction(currentItem, activeFormat)
   const isPhysical = !['ebook', 'audiobook'].includes(activeFormat.item_type)
+  const holdHelperText = isPhysical ? getHoldHelperText(activeFormat.status) : null
   const showWaitlist = !['available'].includes(activeFormat.status) && holdPosition.hasHold && isCurrentItem
 
   return (
@@ -226,9 +227,9 @@ export function FormatTabs({
           </Button>
         )}
 
-        {isCurrentItem && isPhysical && getHoldHelperText(activeFormat.status) && (
+        {isCurrentItem && holdHelperText && (
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-            {getHoldHelperText(activeFormat.status)}
+            {holdHelperText}
           </p>
         )}
 
