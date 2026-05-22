@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import HeroPick from '@/components/home/HeroPick'
 import type { HeroPickRead } from '@/api/home'
@@ -36,10 +36,17 @@ describe('HeroPick', () => {
     expect(emphasized.tagName).toBe('EM')
   })
 
-  it('falls back to /catalog/items/<id> when cta_href is empty', () => {
+  it('falls back to /catalog/<id> when cta_href is empty', () => {
     renderWithRouter(<HeroPick hero={baseHero} />)
     const cta = screen.getByRole('link', { name: 'Place a hold' })
-    expect(cta.getAttribute('href')).toBe('/catalog/items/42')
+    expect(cta.getAttribute('href')).toBe('/catalog/42')
+  })
+
+  it('falls back to a generative thumbnail when the cover image fails', () => {
+    renderWithRouter(<HeroPick hero={baseHero} />)
+    const img = screen.getByAltText(/The Test Title, by A. Tester, Book cover/)
+    fireEvent.error(img)
+    expect(screen.queryByAltText(/The Test Title, by A. Tester, Book cover/)).toBeNull()
   })
 
   it('honors cta_href when provided', () => {

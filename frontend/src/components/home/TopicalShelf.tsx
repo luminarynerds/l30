@@ -7,13 +7,56 @@
  * Renders a single shelf from GET /home/page (PR #670). The backend already
  * suppresses empty shelves, so we assume `items` has length >= 1.
  */
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import type { PublicShelfRead } from '@/api/home'
+import type { HomeItemCard, PublicShelfRead } from '@/api/home'
 import { coverProxyUrl, buildCoverAlt } from '@/pages/catalog/utils/catalogHelpers'
+import CatalogItemThumbnail from '@/pages/catalog/components/CatalogItemThumbnail'
 import { useTranslation } from '@/i18n/I18nContext'
 
 interface TopicalShelfProps {
   shelf: PublicShelfRead
+}
+
+function ShelfCard({ item }: { item: HomeItemCard }): React.ReactElement {
+  // The cover proxy 404s for items without a cover; fall back to the
+  // generative thumbnail instead of leaving a broken image.
+  const [imageError, setImageError] = useState(false)
+  return (
+    <Link
+      to={`/catalog/${item.id}`}
+      className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2 rounded-xl"
+    >
+      <div className="aspect-[2/3] rounded-xl overflow-hidden bg-lsc-cream dark:bg-earth-800 border border-lsc-border dark:border-earth-700 shadow-sm motion-safe:group-hover:scale-[1.02] motion-safe:transition-transform">
+        {imageError ? (
+          <CatalogItemThumbnail
+            title={item.title}
+            {...(item.item_type ? { itemType: item.item_type } : {})}
+            size="lg"
+            className="w-full"
+          />
+        ) : (
+          <img
+            src={coverProxyUrl(item.id)}
+            alt={buildCoverAlt(item.title, item.author, item.item_type)}
+            loading="lazy"
+            className="w-full h-full object-cover"
+            onError={() => setImageError(true)}
+          />
+        )}
+      </div>
+      <div className="pt-3 space-y-1">
+        <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream line-clamp-2 leading-snug">
+          {item.title}
+        </p>
+        {item.author && (
+          <p className="text-xs text-earth-600 dark:text-earth-400 line-clamp-1">
+            {item.author}
+          </p>
+        )}
+      </div>
+    </Link>
+  )
 }
 
 export default function TopicalShelf({ shelf }: TopicalShelfProps): React.ReactElement {
@@ -39,29 +82,7 @@ export default function TopicalShelf({ shelf }: TopicalShelfProps): React.ReactE
       <ul className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 md:gap-6 list-none p-0 m-0">
         {shelf.items.map((item) => (
           <li key={item.id}>
-            <Link
-              to={`/catalog/items/${item.id}`}
-              className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2 rounded-xl"
-            >
-              <div className="aspect-[2/3] rounded-xl overflow-hidden bg-lsc-cream dark:bg-earth-800 border border-lsc-border dark:border-earth-700 shadow-sm motion-safe:group-hover:scale-[1.02] motion-safe:transition-transform">
-                <img
-                  src={coverProxyUrl(item.id)}
-                  alt={buildCoverAlt(item.title, item.author, item.item_type)}
-                  loading="lazy"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              <div className="pt-3 space-y-1">
-                <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream line-clamp-2 leading-snug">
-                  {item.title}
-                </p>
-                {item.author && (
-                  <p className="text-xs text-earth-600 dark:text-earth-400 line-clamp-1">
-                    {item.author}
-                  </p>
-                )}
-              </div>
-            </Link>
+            <ShelfCard item={item} />
           </li>
         ))}
       </ul>
