@@ -109,3 +109,157 @@ async def test_log_hold_overridden_writes_audit_row(test_db, held_item, ready_ho
     assert rows[0].staff_id == staff_member.id
     assert rows[0].patron_id == hold_owner.id
     assert rows[0].hold_id == ready_hold.id
+
+
+@pytest.fixture
+async def test_patron(test_db):
+    user = User(
+        email="testpatron@test.com",
+        password_hash=hash_password("testpass123"),
+        first_name="Test",
+        last_name="Patron",
+        role=UserRole.PATRON,
+        is_active=True,
+        email_verified=True,
+    )
+    test_db.add(user)
+    await test_db.commit()
+    await test_db.refresh(user)
+    return user
+
+
+@pytest.mark.asyncio
+async def test_staff_checkout_on_held_item_raises_with_override_context(
+    test_db, held_item, ready_hold, test_patron, staff_member
+):
+    """Staff checkout (no override flag) raises ITEM_ON_HOLD carrying a hold_override block."""
+    from app.core.exceptions import ConflictError
+    from app.services.unified_circulation_service import checkout_item
+
+    with pytest.raises(ConflictError) as exc:
+        await checkout_item(
+            patron=test_patron,
+            item_id=held_item.id,
+            db=test_db,
+            is_staff_operation=True,
+        )
+    block = exc.value.details[0]["hold_override"]
+    assert block["hold_id"] == ready_hold.id
+    assert block["queue_length"] == 1
+    assert block["patron_on_way"] is False
+    assert block["held_patron_name"].startswith("Holden")
+
+
+@pytest.mark.asyncio
+async def test_override_bump_to_front_checks_out_and_requeues_hold(
+    test_db, held_item, ready_hold, test_patron, staff_member
+):
+    """override_hold + bump_to_front checks the item out and demotes the hold to pending front."""
+    from app.models.circulation import CheckoutStatus, HoldStatus
+    from app.models.catalog import ItemStatus
+    from app.services.unified_circulation_service import checkout_item
+
+    notifications: list = []
+    response, item = await checkout_item(
+        patron=test_patron,
+        item_id=held_item.id,
+        db=test_db,
+        is_staff_operation=True,
+        override_hold=True,
+        hold_disposition="bump_to_front",
+        staff_user=staff_member,
+        deferred_notifications=notifications,
+    )
+
+    assert response.user_id == test_patron.id
+    assert response.status == CheckoutStatus.active
+    assert item.status == ItemStatus.checked_out
+
+    await test_db.refresh(ready_hold)
+    assert ready_hold.status == HoldStatus.pending
+    assert ready_hold.position == 1
+    assert ready_hold.shelf_slot is None
+    assert ready_hold.expires_at is None
+    assert len(notifications) == 1
+    assert notifications[0].disposition == "bump_to_front"
+
+
+@pytest.mark.asyncio
+async def test_override_cancel_checks_out_and_cancels_hold(
+    test_db, held_item, ready_hold, test_patron, staff_member
+):
+    """override_hold + cancel checks the item out and cancels the bumped hold."""
+    from app.models.circulation import HoldStatus
+    from app.services.unified_circulation_service import checkout_item
+
+    notifications: list = []
+    await checkout_item(
+        patron=test_patron,
+        item_id=held_item.id,
+        db=test_db,
+        is_staff_operation=True,
+        override_hold=True,
+        hold_disposition="cancel",
+        staff_user=staff_member,
+        deferred_notifications=notifications,
+    )
+
+    await test_db.refresh(ready_hold)
+    assert ready_hold.status == HoldStatus.cancelled
+    assert ready_hold.cancelled_by == "staff"
+    assert notifications[0].disposition == "cancel"
+
+
+@pytest.mark.asyncio
+async def test_override_rejected_for_non_staff(test_db, held_item, ready_hold, test_patron):
+    """A non-staff caller passing override_hold is rejected."""
+    from app.core.exceptions import ForbiddenError
+    from app.services.unified_circulation_service import checkout_item
+
+    with pytest.raises(ForbiddenError):
+        await checkout_item(
+            patron=test_patron,
+            item_id=held_item.id,
+            db=test_db,
+            is_staff_operation=False,
+            override_hold=True,
+            hold_disposition="cancel",
+        )
+
+
+@pytest.mark.asyncio
+async def test_override_requires_disposition(test_db, held_item, ready_hold, test_patron, staff_member):
+    """override_hold without a disposition is rejected."""
+    from app.core.exceptions import BusinessLogicError
+    from app.services.unified_circulation_service import checkout_item
+
+    with pytest.raises(BusinessLogicError):
+        await checkout_item(
+            patron=test_patron,
+            item_id=held_item.id,
+            db=test_db,
+            is_staff_operation=True,
+            override_hold=True,
+            hold_disposition=None,
+            staff_user=staff_member,
+        )
+
+
+@pytest.mark.asyncio
+async def test_checkout_for_hold_owner_fulfills_without_override(
+    test_db, held_item, ready_hold, hold_owner
+):
+    """The hold owner's own ready hold is fulfilled on checkout -- the non-override
+    path through the rewritten on_hold branch (regression guard)."""
+    from app.models.circulation import CheckoutStatus, HoldStatus
+    from app.services.unified_circulation_service import checkout_item
+
+    response, item = await checkout_item(
+        patron=hold_owner,
+        item_id=held_item.id,
+        db=test_db,
+        is_staff_operation=True,
+    )
+    assert response.status == CheckoutStatus.active
+    await test_db.refresh(ready_hold)
+    assert ready_hold.status == HoldStatus.fulfilled
