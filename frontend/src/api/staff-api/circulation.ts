@@ -46,17 +46,26 @@ export interface PlaceHoldForPatronResponse {
 
 // ==================== Circulation Functions ====================
 
-export async function staffCheckoutItem(token: string, patronId: number, barcode: string): Promise<Checkout> {
+export interface HoldOverrideOptions {
+  override_hold: true
+  hold_disposition: 'bump_to_front' | 'cancel'
+}
+
+export async function staffCheckoutItem(
+  token: string,
+  patronId: number,
+  barcode: string,
+  override?: HoldOverrideOptions,
+): Promise<Checkout> {
   try {
     const response = await fetchApi<QuickCheckoutResponse>(`/staff/patrons/${patronId}/quick-checkout`, {
       method: 'POST',
       token,
-      body: { barcode },
+      body: override ? { barcode, ...override } : { barcode },
     })
     return response.checkout as unknown as Checkout
   } catch (error: unknown) {
     if (isApiError(error)) {
-       
       const err = new Error(error.detail || 'Checkout failed') as Error & { response?: unknown }
       err.response = error
       throw err
