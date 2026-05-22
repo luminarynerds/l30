@@ -271,6 +271,7 @@ async def _sweep_courtesy_reminders(db: AsyncSession) -> int:
                     db, user_id, NotificationType.DUE_DATE_REMINDER,
                     user.email, subject, True,
                 )
+                await _record_due_date_reminder_in_app(db, user_id, cos)
         except Exception as e:
             logger.error(
                 "Failed to send courtesy reminder",
@@ -278,6 +279,49 @@ async def _sweep_courtesy_reminders(db: AsyncSession) -> int:
             )
 
     return sent
+
+
+async def _record_due_date_reminder_in_app(
+    db: AsyncSession, user_id: int, checkouts: list[Checkout]
+) -> None:
+    """Stage one in-app DUE_DATE_REMINDER row for a patron's due-soon items.
+
+    Idempotent on ``due_date_reminder:{user_id}:{date}`` where date is the
+    earliest due date in the batch -- one row per patron per reminder window,
+    even if the sweep runs more than once. Failures are logged and swallowed
+    so an in-app feed row never blocks the email sweep.
+    """
+    try:
+        from ..models.notification import PatronNotificationCategory
+        from .patron_notification_service import record_in_app_notification
+
+        count = len(checkouts)
+        first = checkouts[0]
+        title = first.item.title if first.item else "a library item"
+        due_str = first.due_date.strftime("%B %d, %Y")
+        if count > 1:
+            message = f"{count} items are due on {due_str}, including \"{title}\"."
+        else:
+            message = f'"{title}" is due on {due_str}. Renew it online if no one is waiting.'
+
+        await record_in_app_notification(
+            db,
+            patron_id=user_id,
+            category=PatronNotificationCategory.DUE_DATE_REMINDER,
+            title=f"{count} item{'s' if count > 1 else ''} due soon",
+            message=message,
+            source_event_type="DueDateReminder",
+            source_event_id=f"due_date_reminder:{user_id}:{first.due_date.date().isoformat()}",
+            related_loan_id=str(first.id),
+            related_item_title=first.item.title if first.item else None,
+            action_url=routes.account_checkouts,
+            action_label="View checkouts",
+        )
+    except Exception as e:
+        logger.error(
+            "Failed to stage in-app due-date reminder",
+            extra={"user_id": user_id, "error": str(e)},
+        )
 
 
 def _build_courtesy_email(user: User, checkouts: list[Checkout]) -> str:

@@ -24,17 +24,26 @@ async def _build_pending_notification(next_hold: Hold, db: AsyncSession):
     Lazy-imports the dataclass from checkout_service to avoid a circular
     module dependency (checkout_service imports from this module).
 
-    Returns the notification, or None if the patron has no email on file
+    Also stages an in-app PatronNotification row for the patron, transactionally
+    with the hold promotion. The in-app row is created even when the patron has
+    no email -- a patron without email is exactly who needs the in-app feed.
+
+    Returns the email notification, or None if the patron has no email on file
     or the item lookup fails.
     """
     # Lazy import to avoid circular dependency at module load time.
     from .checkout_service import PendingHoldNotification
 
     user = await db.get(User, next_hold.user_id)
-    if not user or not user.email:
+    if not user:
         return None
     item = await db.get(CatalogItem, next_hold.item_id)
     if not item:
+        return None
+
+    await record_hold_ready_in_app(next_hold, user, item, db)
+
+    if not user.email:
         return None
     expires_at_formatted = (
         next_hold.expires_at.strftime("%B %d, %Y")
@@ -49,6 +58,42 @@ async def _build_pending_notification(next_hold: Hold, db: AsyncSession):
         pickup_location=item.location,
         expires_at=expires_at_formatted,
     )
+
+
+async def record_hold_ready_in_app(
+    hold: Hold, user: User, item: CatalogItem, db: AsyncSession
+) -> None:
+    """Stage an in-app HOLD_AVAILABLE notification for a just-promoted hold.
+
+    Idempotent on ``source_event_id`` (``hold_ready:{hold.id}``). A hold row
+    only ever transitions pending -> ready once, so keying on hold id alone is
+    safe. Failures are logged and swallowed: an in-app feed row must never
+    block a hold promotion.
+    """
+    try:
+        from app.models.notification import PatronNotificationCategory
+        from .patron_notification_service import record_in_app_notification
+        from app.core.frontend_routes import routes
+
+        title = item.title or "Your hold"
+        await record_in_app_notification(
+            db,
+            patron_id=hold.user_id,
+            category=PatronNotificationCategory.HOLD_AVAILABLE,
+            title="Your hold is ready for pickup",
+            message=f'"{title}" is ready. Please pick it up before it expires.',
+            source_event_type="HoldReady",
+            source_event_id=f"hold_ready:{hold.id}",
+            related_hold_id=str(hold.id),
+            related_item_title=item.title,
+            action_url=routes.account_holds,
+            action_label="View hold",
+        )
+    except Exception as e:
+        logger.error(
+            "Failed to stage in-app hold-ready notification",
+            extra={"hold_id": hold.id, "user_id": hold.user_id, "error": str(e)},
+        )
 
 # Configuration constants (From circulation_config -> time_config.circulation)
 # HOLD_EXPIRY_DAYS imported from circulation_config

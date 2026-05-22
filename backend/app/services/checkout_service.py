@@ -436,6 +436,13 @@ async def return_checkout(
         hold_expiry = waiting_settings.hold_duration_days if waiting_settings else 7
         next_hold.expires_at = utc_now() + timedelta(days=hold_expiry)
 
+        # Stage the in-app feed row transactionally with the hold promotion.
+        # Created even when the patron has no email on file.
+        if waiting_patron:
+            from .hold_service import record_hold_ready_in_app
+
+            await record_hold_ready_in_app(next_hold, waiting_patron, item, db)
+
         # Collect notification info to send AFTER commit
         if waiting_patron and waiting_patron.email:
             expires_at_formatted = (

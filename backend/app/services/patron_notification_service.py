@@ -240,3 +240,56 @@ patron_notification_service = NotificationQueueService()
 
 # Alias for backward compatibility
 PatronNotificationService = NotificationQueueService
+
+
+async def record_in_app_notification(
+    db: AsyncSession,
+    *,
+    patron_id: int,
+    category: PatronNotificationCategory,
+    title: str,
+    message: str,
+    source_event_type: str,
+    source_event_id: str,
+    related_loan_id: str | None = None,
+    related_hold_id: str | None = None,
+    related_fine_id: str | None = None,
+    related_item_title: str | None = None,
+    action_url: str | None = None,
+    action_label: str | None = None,
+) -> bool:
+    """Add a PatronNotification row to an existing session, transactionally.
+
+    Idempotent on ``source_event_id``: if a row with that id already exists,
+    nothing is added. Unlike ``create_notification_from_event``, this does NOT
+    open its own session or commit -- the caller owns the transaction, so the
+    in-app row commits atomically with the circulation state change that
+    triggered it. The caller is responsible for ``db.commit()``.
+
+    Returns True if a new row was staged, False if it was skipped as a dup.
+    """
+    existing = await db.execute(
+        select(PatronNotification.id).where(
+            PatronNotification.source_event_id == source_event_id
+        )
+    )
+    if existing.scalar_one_or_none() is not None:
+        return False
+
+    db.add(
+        PatronNotification(
+            patron_id=patron_id,
+            category=category,
+            title=title,
+            message=message,
+            source_event_type=source_event_type,
+            source_event_id=source_event_id,
+            related_loan_id=related_loan_id,
+            related_hold_id=related_hold_id,
+            related_fine_id=related_fine_id,
+            related_item_title=related_item_title,
+            action_url=action_url,
+            action_label=action_label,
+        )
+    )
+    return True
