@@ -44,7 +44,7 @@ interface UseCheckoutReturn {
 function categorizeError(err: unknown, fallbackMessage: string): { error: CheckoutError; problem?: any; holdOverride?: HoldOverrideInfo } {
   const message = err instanceof Error ? err.message : fallbackMessage
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const response = err instanceof Error ? (err as any).response : undefined
+  const response = err instanceof Error ? (err as any) : undefined
   const status: number | undefined = response?.status
 
   const detail0 = response?.details?.[0]
@@ -148,6 +148,7 @@ export function useCheckout(token: string | null): UseCheckoutReturn {
     setIsCheckingOut(true)
     setCheckoutSuccess(false)
     setCheckoutError(null)
+    setHoldOverride(null)
     setPendingBarcode(itemBarcode)
     try {
       const result = await staffCheckoutItem(token, patronId, itemBarcode)
