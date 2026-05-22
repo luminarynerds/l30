@@ -60,7 +60,7 @@ export default function EmergencyOperationsAssessmentPage(): React.ReactElement 
       return
     }
 
-    if (!["admin", "director", "manager"].includes(user?.role?.toLowerCase() ?? '')) {
+    if (!["admin", "director", "super_admin", "manager"].includes(user?.role?.toLowerCase() ?? '')) {
       navigate("/")
       return
     }

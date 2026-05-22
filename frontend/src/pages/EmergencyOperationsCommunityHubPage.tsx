@@ -104,7 +104,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
       return
     }
 
-    if (!["admin", "director"].includes(user?.role?.toLowerCase() ?? '')) {
+    if (!["admin", "director", "super_admin"].includes(user?.role?.toLowerCase() ?? '')) {
       navigate("/")
       return
     }

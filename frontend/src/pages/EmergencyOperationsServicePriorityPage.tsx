@@ -93,7 +93,7 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
       return
     }
 
-    if (!["admin", "director"].includes(user?.role?.toLowerCase() ?? '')) {
+    if (!["admin", "director", "super_admin"].includes(user?.role?.toLowerCase() ?? '')) {
       navigate("/")
       return
     }

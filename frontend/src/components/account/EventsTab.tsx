@@ -37,7 +37,7 @@ export function EventsTab({ events, eventsLoading, onRefresh }: EventsTabProps):
     if (!confirmed) return
     setCancellingId(reg.id)
     try {
-      await fetchApi(`/events/${reg.event_id}/register/${reg.id}?patron_email=${encodeURIComponent(user.email)}`, { method: 'DELETE' })
+      await fetchApi(`/events/${reg.event_id}/register/${reg.id}`, { method: 'DELETE' })
       toast.success(t('account.registrationCancelled'))
       onRefresh()
     } catch (_err) {
