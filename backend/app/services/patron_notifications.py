@@ -421,6 +421,7 @@ async def _sweep_overdue_notices(db: AsyncSession) -> int:
                     db, user_id, NotificationType.OVERDUE_NOTICE,
                     user.email, subject, True,
                 )
+                await _record_overdue_notice_in_app(db, user_id, cos, fine_per_day, now)
         except Exception as e:
             logger.error(
                 "Failed to send overdue notice",
@@ -428,6 +429,66 @@ async def _sweep_overdue_notices(db: AsyncSession) -> int:
             )
 
     return sent
+
+
+async def _record_overdue_notice_in_app(
+    db: AsyncSession,
+    user_id: int,
+    checkouts: list[Checkout],
+    fine_per_day: Decimal,
+    now: datetime,
+) -> None:
+    """Stage one in-app OVERDUE_NOTICE row for a patron's overdue items.
+
+    Idempotent on ``overdue_notice:{user_id}:{date}`` where date is today --
+    one row per patron per day, matching the 20-hour email dedup window, even
+    if the sweep runs more than once. Failures are logged and swallowed so an
+    in-app feed row never blocks the email sweep.
+    """
+    try:
+        from ..models.notification import PatronNotificationCategory
+        from .patron_notification_service import record_in_app_notification
+
+        count = len(checkouts)
+        first = checkouts[0]
+        title = first.item.title if first.item else "a library item"
+        total_fine = Decimal("0.00")
+        for co in checkouts:
+            # SQLite returns naive datetimes; normalize before subtracting.
+            due = co.due_date
+            if due.tzinfo is None:
+                due = due.replace(tzinfo=timezone.utc)
+            days_overdue = max((now - due).days, 1)
+            total_fine += fine_per_day * days_overdue
+        if count > 1:
+            message = (
+                f"{count} items are overdue, including \"{title}\". "
+                f"Accrued fines so far: ${total_fine:.2f}."
+            )
+        else:
+            message = (
+                f'"{title}" is overdue. Accrued fines so far: ${total_fine:.2f}. '
+                "Please return it as soon as you can."
+            )
+
+        await record_in_app_notification(
+            db,
+            patron_id=user_id,
+            category=PatronNotificationCategory.OVERDUE_NOTICE,
+            title=f"{count} overdue item{'s' if count > 1 else ''}",
+            message=message,
+            source_event_type="OverdueNotice",
+            source_event_id=f"overdue_notice:{user_id}:{now.date().isoformat()}",
+            related_loan_id=str(first.id),
+            related_item_title=first.item.title if first.item else None,
+            action_url=routes.account_checkouts,
+            action_label="View checkouts",
+        )
+    except Exception as e:
+        logger.error(
+            "Failed to stage in-app overdue notice",
+            extra={"user_id": user_id, "error": str(e)},
+        )
 
 
 def _build_overdue_email(
