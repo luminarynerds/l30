@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { Check, ChevronLeft, ChevronRight, Circle, Loader2, Trash2 } from 'lucide-react'
+import { Check, ChevronLeft, ChevronRight, Loader2, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { clsx } from '../../utils/helpers'
 import { formatDateTime, getNotificationIcon } from './notifications-data'
@@ -12,7 +12,7 @@ interface FocusModeViewProps {
   notifications: Notification[]
   focusIndex: number
   setFocusIndex: (idx: number) => void
-  processingIds: Set<number>
+  processingIds: Set<number | string>
   onMarkAsRead: (n: Notification) => void
   onDelete: (n: Notification) => void
   onNavigate: (direction: 'prev' | 'next') => void
@@ -93,31 +93,28 @@ export function FocusModeView({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
-                  {(notification.link_url || notification.related_goal_id || notification.related_milestone_id) && (
+                  {(notification.link_url || notification.action_url) && (
                     <Button variant="primary"
                       onClick={() => onNotificationClick(notification)}
                     >
                       View details
                     </Button>
                   )}
-                  <Button variant="primary"
-                    onClick={() => onMarkAsRead(notification)}
-                    disabled={isProcessing}
-                  >
-                    {isProcessing ? (
-                      <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
-                    ) : notification.is_read ? (
-                      <>
-                        <Circle className="w-4 h-4" />
-                        Mark unread
-                      </>
-                    ) : (
-                      <>
-                        <Check className="w-4 h-4" />
-                        Mark as read
-                      </>
-                    )}
-                  </Button>
+                  {!notification.is_read && (
+                    <Button variant="primary"
+                      onClick={() => onMarkAsRead(notification)}
+                      disabled={isProcessing}
+                    >
+                      {isProcessing ? (
+                        <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                      ) : (
+                        <>
+                          <Check className="w-4 h-4" />
+                          Mark as read
+                        </>
+                      )}
+                    </Button>
+                  )}
                   <Button variant="danger"
                     onClick={() => onDelete(notification)}
                     disabled={isProcessing}

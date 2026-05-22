@@ -47,7 +47,7 @@ export default function NotificationsPage(): React.ReactElement {
   const [page, setPage] = useState(1)
   const [totalPages, setTotalPages] = useState(1)
   const [totalCount, setTotalCount] = useState(0)
-  const [processingIds, setProcessingIds] = useState<Set<number>>(new Set())
+  const [processingIds, setProcessingIds] = useState<Set<number | string>>(new Set())
   const [markingAllRead, setMarkingAllRead] = useState(false)
   const [showMarkAllConfirm, setShowMarkAllConfirm] = useState(false)
   const [lastRefreshed, setLastRefreshed] = useState<number | null>(null)
@@ -70,29 +70,29 @@ export default function NotificationsPage(): React.ReactElement {
     setLoading(true)
     try {
       const params = new URLSearchParams()
-      params.append('page', page.toString())
       params.append('limit', perPage.toString())
+      params.append('offset', ((page - 1) * perPage).toString())
 
+      // The live feed exposes a single `category` filter; map it directly.
       if (typeFilter !== 'all') {
-        const typeMap: Record<string, string[]> = {
-          goals: ['goal_risk', 'progress'],
-          milestones: ['milestone'],
-          deadlines: ['deadline'],
-        }
-        const types = typeMap[typeFilter]
-        if (types) {
-          types.forEach(t => params.append('type', t))
-        }
+        params.append('category', typeFilter)
       }
 
-      if (readFilter !== 'all') {
-        params.append('is_read', readFilter === 'read' ? 'true' : 'false')
+      // The live feed only supports `unread_only`; there is no read-only
+      // server filter, so the "read" case is narrowed client-side below.
+      if (readFilter === 'unread') {
+        params.append('unread_only', 'true')
       }
 
-      const data = await api.get(`${API_BASE}/strategic/notifications?${params.toString()}`)
-      setNotifications(data.notifications || data || [])
-      setTotalPages(data.total_pages || 1)
-      setTotalCount(data.total || (data.notifications || data || []).length)
+      const data = await api.get(`${API_BASE}/notifications/live?${params.toString()}`)
+      let items: Notification[] = data.items || []
+      if (readFilter === 'read') {
+        items = items.filter(n => n.is_read)
+      }
+      setNotifications(items)
+      const total = typeof data.total === 'number' ? data.total : items.length
+      setTotalCount(total)
+      setTotalPages(Math.max(1, Math.ceil(total / perPage)))
       setLastRefreshed(Date.now())
     } catch {
       toast.error(t('notifications.failedToLoadNotifications'))
@@ -114,13 +114,16 @@ export default function NotificationsPage(): React.ReactElement {
   }, [typeFilter, readFilter])
 
   const handleMarkAsRead = async (notification: Notification) => {
+    // The live feed only supports marking read (one-way); already-read
+    // notifications cannot be toggled back to unread.
+    if (notification.is_read) return
     setProcessingIds(prev => new Set(prev).add(notification.id))
     try {
-      await api.put(`${API_BASE}/strategic/notifications/${notification.id}/read`, { is_read: !notification.is_read })
+      await api.post(`${API_BASE}/notifications/live/${notification.id}/read`)
       setNotifications(prev =>
-        prev.map(n => (n.id === notification.id ? { ...n, is_read: !n.is_read } : n))
+        prev.map(n => (n.id === notification.id ? { ...n, is_read: true } : n))
       )
-      toast.success(notification.is_read ? t('toast.notifications.markedAsUnread') : t('toast.notifications.markedAsRead'))
+      toast.success(t('toast.notifications.markedAsRead'))
     } catch {
       toast.error(t('notifications.failedToUpdateNotification'))
     } finally {
@@ -139,7 +142,7 @@ export default function NotificationsPage(): React.ReactElement {
 
     setProcessingIds(prev => new Set(prev).add(notification.id))
     try {
-      await api.delete(`${API_BASE}/strategic/notifications/${notification.id}`)
+      await api.delete(`${API_BASE}/notifications/live/${notification.id}`)
       setNotifications(prev => prev.filter(n => n.id !== notification.id))
       setTotalCount(prev => prev - 1)
       setDeletedNotification(notification)
@@ -172,6 +175,8 @@ export default function NotificationsPage(): React.ReactElement {
       clearTimeout(undoTimeoutRef.current)
     }
 
+    // The live feed has no un-dismiss endpoint, so undo is a local-only
+    // restore; a refresh will reconcile against the server.
     setNotifications(prev => {
       const restored = [...prev, deletedNotification]
       return restored.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
@@ -192,7 +197,7 @@ export default function NotificationsPage(): React.ReactElement {
   const handleMarkAllRead = async () => {
     setMarkingAllRead(true)
     try {
-      await api.post(`${API_BASE}/strategic/notifications/mark-all-read`)
+      await api.post(`${API_BASE}/notifications/live/read-all`)
       setNotifications(prev => prev.map(n => ({ ...n, is_read: true })))
       toast.success(t('notifications.allNotificationsMarkedAsRead'))
     } catch {
@@ -207,12 +212,13 @@ export default function NotificationsPage(): React.ReactElement {
       handleMarkAsRead(notification)
     }
 
-    if (notification.link_url) {
-      navigate(notification.link_url)
-    } else if (notification.related_goal_id) {
-      navigate(`/strategic-plan?goal=${notification.related_goal_id}`)
-    } else if (notification.related_milestone_id) {
-      navigate(`/strategic-plan?milestone=${notification.related_milestone_id}`)
+    const target = notification.link_url || notification.action_url
+    if (target) {
+      if (/^https?:\/\//i.test(target)) {
+        window.location.href = target
+      } else {
+        navigate(target)
+      }
     }
   }
 
@@ -295,7 +301,7 @@ export default function NotificationsPage(): React.ReactElement {
             Sign in to view notifications
           </h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
-            Please sign in to access your strategic planning notifications.
+            Please sign in to see your library notifications.
           </p>
         </div>
       </div>
@@ -316,7 +322,7 @@ export default function NotificationsPage(): React.ReactElement {
                   Notifications
                 </h1>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                  Strategic planning updates and alerts
+                  Holds, due dates, fines, and library updates
                 </p>
               </div>
             </div>
