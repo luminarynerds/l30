@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import * as Sentry from "@/lib/sentry-lazy"
-import { useState, useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { useMemo, useState, useEffect } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import {
   Monitor,
   Wifi,
@@ -33,6 +33,38 @@ import TalkToAPerson from '@/components/tech-support/TalkToAPerson'
 import FacilitiesSection from '@/components/tech-support/FacilitiesSection'
 import ClassesSection from '@/components/tech-support/ClassesSection'
 import ExternalResourcesSection from '@/components/tech-support/ExternalResourcesSection'
+import { GUIDES, findGuide } from '@/pages/guides/_data'
+
+/**
+ * QR triage params — fixed enum.
+ *
+ * Maps a generic service-desk / card-sleeve QR sticker (`/tech?p=…`)
+ * to the matching triage tile guide id. Per-context stickers (e.g. one
+ * AT the printer) link directly to /guides/* and bypass /tech.
+ *
+ * Add a value here only if there's a matching triage tile + guide.
+ */
+const QR_PARAM_TO_GUIDE_ID = {
+  password: 'password-reset',
+  login: 'library-card',
+  printer: 'check-print-jobs',
+  wifi: 'wifi-troubleshooting',
+} as const
+
+type QrParam = keyof typeof QR_PARAM_TO_GUIDE_ID
+
+/** Aria-live announcement strings keyed off the validated `?p=` value. */
+const QR_ANNOUNCEMENTS: Record<QrParam, string> = {
+  password: 'Tech help for resetting your password — choose an option below.',
+  login: 'Tech help for library card or login — choose an option below.',
+  printer: 'Tech help for printing — choose an option below.',
+  wifi: 'Tech help for WiFi — choose an option below.',
+}
+
+function parseQrParam(raw: string | null): QrParam | null {
+  if (!raw) return null
+  return raw in QR_PARAM_TO_GUIDE_ID ? (raw as QrParam) : null
+}
 
 const categories = [
   { id: 'basics', label: 'Computer Basics', icon: <Monitor aria-hidden="true" className="w-4 h-4" /> },
@@ -57,8 +89,13 @@ const categories = [
  */
 export default function TechSupportPage(): React.ReactElement {
   const { t } = useTranslation()
+  const [searchParams] = useSearchParams()
+  const qrParam = parseQrParam(searchParams.get('p'))
+  const highlightGuideId = qrParam ? QR_PARAM_TO_GUIDE_ID[qrParam] : null
+
   const [searchQuery, setSearchQuery] = useState('')
   const [activeCategory, setActiveCategory] = useState<string | null>(null)
+  const [liveMessage, setLiveMessage] = useState('')
 
   const [upcomingClasses, setUpcomingClasses] = useState<TechClass[]>([])
   const [techHelpOptions, setTechHelpOptions] = useState<TechHelpOption[]>([])
@@ -67,6 +104,16 @@ export default function TechSupportPage(): React.ReactElement {
   const [facilities, setFacilities] = useState<TechFacilitySection[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+
+  // E5 — Set the aria-live announcement post-mount so SRs reliably
+  // pick it up (live regions present at first render are often ignored).
+  useEffect(() => {
+    if (qrParam) {
+      setLiveMessage(QR_ANNOUNCEMENTS[qrParam])
+    } else {
+      setLiveMessage('')
+    }
+  }, [qrParam])
 
   useEffect(() => {
     const fetchData = async () => {
@@ -95,15 +142,30 @@ export default function TechSupportPage(): React.ReactElement {
     fetchData()
   }, [])
 
+  const normalizedSearch = searchQuery.toLowerCase().trim()
+
   const filteredResources = techResources.filter((resource) => {
     const matchesCategory = !activeCategory || resource.category === activeCategory
-    const normalizedSearch = searchQuery.toLowerCase().trim()
     const matchesSearch =
       !normalizedSearch ||
       resource.title.toLowerCase().includes(normalizedSearch) ||
       resource.description.toLowerCase().includes(normalizedSearch)
     return matchesCategory && matchesSearch
   })
+
+  // E4 — Merge matching /guides articles into the resources search.
+  // Category chips remain resource-only (guides have a different taxonomy).
+  // Match the lowercased localized title OR the stable guide id.
+  const matchingGuides = useMemo(() => {
+    if (!normalizedSearch) return []
+    return GUIDES.filter((g) => {
+      const title = t(g.titleKey).toLowerCase()
+      return (
+        title.includes(normalizedSearch) ||
+        g.id.toLowerCase().includes(normalizedSearch)
+      )
+    })
+  }, [normalizedSearch, t])
 
   return (
     <StandardPageLayout
@@ -122,8 +184,24 @@ export default function TechSupportPage(): React.ReactElement {
         </div>
       )}
 
-      {/* E1 — Triage tiles above the fold */}
-      <TriageTiles />
+      {/* E5 — aria-live announcement for QR deep-link landings.
+          Rendered only when ?p= resolved to a valid value, so the
+          status node toggles in (post-mount via useEffect) and SRs
+          reliably announce. Visually hidden via sr-only. */}
+      {qrParam && (
+        <div
+          data-testid="tech-qr-announcement"
+          role="status"
+          aria-live="polite"
+          className="sr-only"
+        >
+          {liveMessage}
+        </div>
+      )}
+
+      {/* E1 — Triage tiles above the fold. E2: pass the resolved
+          guide id so a QR-deep-link patron lands focus on the right tile. */}
+      <TriageTiles highlightGuideId={highlightGuideId} />
 
       {/* I2 — Talk to a person block */}
       <TalkToAPerson options={techHelpOptions} />
@@ -177,6 +255,49 @@ export default function TechSupportPage(): React.ReactElement {
           ))}
         </div>
 
+        {/* E4 — Step-by-step guides subsection, only when the search box
+            has content AND at least one guide matches. Renders above the
+            DB resource cards so the most actionable result wins. */}
+        {matchingGuides.length > 0 && (
+          <div
+            data-testid="tech-guides-results"
+            className="mb-6"
+            aria-labelledby="tech-guides-results-heading"
+          >
+            <h3
+              id="tech-guides-results-heading"
+              className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50 mb-3"
+            >
+              Step-by-step guides
+            </h3>
+            <div className="grid md:grid-cols-2 gap-4">
+              {matchingGuides.map((guide) => {
+                const resolved = findGuide(guide.id)
+                if (!resolved) return null
+                return (
+                  <Link
+                    key={guide.id}
+                    to={resolved.href}
+                    data-guide-id={guide.id}
+                    className="block bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5 hover:border-lsc-rose/40 transition-colors"
+                  >
+                    <h4 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-2">
+                      {t(guide.titleKey)}
+                    </h4>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
+                      {t(guide.descriptionKey)}
+                    </p>
+                    <div className="flex items-center justify-between text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                      <span>Step-by-step guide</span>
+                      <span>{guide.estimatedMinutes} min</span>
+                    </div>
+                  </Link>
+                )
+              })}
+            </div>
+          </div>
+        )}
+
         {filteredResources.length > 0 ? (
           <div className="grid md:grid-cols-2 gap-4">
             {filteredResources.map((resource) => (
@@ -198,7 +319,7 @@ export default function TechSupportPage(): React.ReactElement {
               </a>
             ))}
           </div>
-        ) : (
+        ) : matchingGuides.length === 0 ? (
           <div className="text-center py-12">
             <Monitor aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
             <h3 className="text-base font-medium text-lsc-dark dark:text-earth-50 mb-1">
@@ -208,7 +329,7 @@ export default function TechSupportPage(): React.ReactElement {
               Try adjusting your search or filters.
             </p>
           </div>
-        )}
+        ) : null}
       </section>
 
       {/* I6 — Facilities from API */}

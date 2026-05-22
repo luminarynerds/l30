@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { KeyRound, CreditCard, Printer, Wifi } from 'lucide-react'
 import { findGuide } from '@/pages/guides/_data'
@@ -13,11 +14,21 @@ import { findGuide } from '@/pages/guides/_data'
  * `/guides/*` walkthrough. Tiles are keyed on stable guide ids
  * (not display strings) so renames in the guides registry don't
  * silently break routing.
+ *
+ * When `highlightGuideId` is set (from `/tech?p=` QR deep-link),
+ * the matching tile is scrolled into view and given keyboard focus
+ * on mount. The page owns the param validation; this component
+ * just consumes a resolved guide id.
  */
 interface TriageTileMeta {
   guideId: string
   label: string
   icon: React.ReactNode
+}
+
+interface TriageTilesProps {
+  /** Stable guide id whose tile should receive focus + scroll on mount. */
+  highlightGuideId?: string | null
 }
 
 const TILES: TriageTileMeta[] = [
@@ -43,13 +54,29 @@ const TILES: TriageTileMeta[] = [
   },
 ]
 
-export default function TriageTiles(): React.ReactElement {
+export default function TriageTiles({
+  highlightGuideId,
+}: TriageTilesProps = {}): React.ReactElement {
   // Resolve hrefs at render time so a stale tile id surfaces loudly
   // (filtered out) rather than producing a broken link.
   const resolved = TILES.map((tile) => {
     const guide = findGuide(tile.guideId)
     return guide ? { ...tile, href: guide.href } : null
   }).filter((t): t is TriageTileMeta & { href: string } => t !== null)
+
+  const tileRefs = useRef<Record<string, HTMLAnchorElement | null>>({})
+
+  useEffect(() => {
+    if (!highlightGuideId) return
+    const target = tileRefs.current[highlightGuideId]
+    if (!target) return
+    // jsdom doesn't implement scrollIntoView — feature-check so the
+    // focus path still works under tests.
+    if (typeof target.scrollIntoView === 'function') {
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }
+    target.focus()
+  }, [highlightGuideId])
 
   return (
     <section
@@ -66,6 +93,9 @@ export default function TriageTiles(): React.ReactElement {
             key={tile.guideId}
             to={tile.href}
             data-guide-id={tile.guideId}
+            ref={(el) => {
+              tileRefs.current[tile.guideId] = el
+            }}
             className="group flex items-center gap-4 min-h-[88px] p-4 bg-lsc-white dark:bg-earth-800 border-2 border-lsc-rose/30 dark:border-lsc-rose/40 rounded-xl hover:border-lsc-rose hover:bg-lsc-rose/5 dark:hover:bg-lsc-rose/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2 transition-colors"
           >
             <span className="flex-shrink-0 inline-flex items-center justify-center w-12 h-12 rounded-xl bg-lsc-rose/10 dark:bg-lsc-rose/20 text-lsc-rose dark:text-lsc-rose-light group-hover:bg-lsc-rose/20 dark:group-hover:bg-lsc-rose/30">
