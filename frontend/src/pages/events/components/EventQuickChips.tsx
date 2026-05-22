@@ -2,19 +2,16 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useCallback, useMemo } from 'react'
+import { useCallback } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from '@/i18n/I18nContext'
 import type { EventFilters as Filters } from '@/api/api'
-
-type WhenValue = 'today' | 'weekend' | 'next7'
 
 interface EventQuickChipsProps {
   filters: Filters
   setFilters: (next: Filters | ((prev: Filters) => Filters)) => void
 }
 
-const VALID_WHEN: WhenValue[] = ['today', 'weekend', 'next7']
 const AUDIENCE_CHIPS: { value: string; key: string; fallback: string }[] = [
   { value: 'kids', key: 'events.quickChips.kids', fallback: 'Kids' },
   { value: 'teens', key: 'events.quickChips.teens', fallback: 'Teens' },
@@ -26,43 +23,19 @@ export default function EventQuickChips({ filters, setFilters }: EventQuickChips
   const { t } = useTranslation()
   const [searchParams, setSearchParams] = useSearchParams()
 
-  const whenParam = searchParams.get('when')
-  const currentWhen: WhenValue | null = useMemo(
-    () => (whenParam && (VALID_WHEN as string[]).includes(whenParam) ? (whenParam as WhenValue) : null),
-    [whenParam]
-  )
-  const dropInOnly = searchParams.get('drop_in') === '1'
-
-  // NOTE: URL -> filters hydration for `audiences` (and category/tag/search/past)
+  // URL -> filters hydration for `audiences` (and category/tag/search/past)
   // lives in `useEventsFilterUrlSync` in EventsPageContent; we own only the
-  // write-side for `audiences` so back-and-forth toggles keep the URL in sync.
-
-  const setWhen = useCallback(
-    (value: WhenValue | null) => {
-      const next = new URLSearchParams(searchParams)
-      if (value === null) {
-        next.delete('when')
-      } else {
-        next.set('when', value)
-      }
-      setSearchParams(next, { replace: true })
-    },
-    [searchParams, setSearchParams]
-  )
-
-  const toggleWhen = useCallback(
-    (value: WhenValue) => {
-      setWhen(currentWhen === value ? null : value)
-    },
-    [currentWhen, setWhen]
-  )
-
+  // write-side here so chip toggles keep the URL in sync.
   const toggleAudience = useCallback(
     (value: string) => {
       const current = filters.audiences ?? []
       const isOn = current.includes(value)
-      // This PR is single-select per the brief; multi-select is a separate ask.
-      const nextAudiences = isOn ? [] : [value]
+      // Multi-select, matching the EventFilters audience panel (OR semantics).
+      // Both controls write `filters.audiences`; keeping them both multi-select
+      // stops one from silently clobbering the other's selection.
+      const nextAudiences = isOn
+        ? current.filter((a) => a !== value)
+        : [...current, value]
 
       // Sync URL.
       const nextParams = new URLSearchParams(searchParams)
@@ -80,13 +53,6 @@ export default function EventQuickChips({ filters, setFilters }: EventQuickChips
     [filters.audiences, searchParams, setSearchParams, setFilters]
   )
 
-  const toggleDropIn = useCallback(() => {
-    const nextParams = new URLSearchParams(searchParams)
-    if (dropInOnly) nextParams.delete('drop_in')
-    else nextParams.set('drop_in', '1')
-    setSearchParams(nextParams, { replace: true })
-  }, [dropInOnly, searchParams, setSearchParams])
-
   const chipBase =
     'inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-full text-xs font-semibold border-2 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 focus:ring-offset-lsc-cream dark:focus:ring-offset-earth-900 touch-manipulation snap-start whitespace-nowrap'
   const chipOff =
@@ -99,30 +65,6 @@ export default function EventQuickChips({ filters, setFilters }: EventQuickChips
       aria-label={t('events.quickChips.label', 'Event quick filters')}
       className="flex md:flex-wrap gap-2 overflow-x-auto snap-x pb-1"
     >
-      <button
-        type="button"
-        aria-pressed={currentWhen === 'today'}
-        onClick={() => toggleWhen('today')}
-        className={`${chipBase} ${currentWhen === 'today' ? chipOn : chipOff}`}
-      >
-        {t('events.quickChips.today', 'Today')}
-      </button>
-      <button
-        type="button"
-        aria-pressed={currentWhen === 'weekend'}
-        onClick={() => toggleWhen('weekend')}
-        className={`${chipBase} ${currentWhen === 'weekend' ? chipOn : chipOff}`}
-      >
-        {t('events.quickChips.thisWeekend', 'This weekend')}
-      </button>
-      <button
-        type="button"
-        aria-pressed={currentWhen === 'next7'}
-        onClick={() => toggleWhen('next7')}
-        className={`${chipBase} ${currentWhen === 'next7' ? chipOn : chipOff}`}
-      >
-        {t('events.quickChips.next7', 'Next 7 days')}
-      </button>
       {AUDIENCE_CHIPS.map((chip) => {
         const on = (filters.audiences ?? []).includes(chip.value)
         return (
@@ -137,14 +79,6 @@ export default function EventQuickChips({ filters, setFilters }: EventQuickChips
           </button>
         )
       })}
-      <button
-        type="button"
-        aria-pressed={dropInOnly}
-        onClick={toggleDropIn}
-        className={`${chipBase} ${dropInOnly ? chipOn : chipOff}`}
-      >
-        {t('events.quickChips.dropInOnly', 'Drop-in only')}
-      </button>
     </nav>
   )
 }
