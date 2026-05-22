@@ -2,15 +2,11 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect } from 'vitest'
 import { useState } from 'react'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useLocation } from 'react-router-dom'
-
-vi.mock('@/features/accessibility/hooks/useAccessibility', () => ({
-  useAccessibility: () => ({ settings: {}, updateSetting: vi.fn() }),
-}))
 
 import EventQuickChips from '../EventQuickChips'
 import { useEventsFilterUrlSync } from '@/pages/events/hooks/useEventsFilterUrlSync'
