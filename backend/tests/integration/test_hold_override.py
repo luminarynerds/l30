@@ -111,23 +111,6 @@ async def test_log_hold_overridden_writes_audit_row(test_db, held_item, ready_ho
     assert rows[0].hold_id == ready_hold.id
 
 
-@pytest.fixture
-async def test_patron(test_db):
-    user = User(
-        email="testpatron@test.com",
-        password_hash=hash_password("testpass123"),
-        first_name="Test",
-        last_name="Patron",
-        role=UserRole.PATRON,
-        is_active=True,
-        email_verified=True,
-    )
-    test_db.add(user)
-    await test_db.commit()
-    await test_db.refresh(user)
-    return user
-
-
 @pytest.mark.asyncio
 async def test_staff_checkout_on_held_item_raises_with_override_context(
     test_db, held_item, ready_hold, test_patron, staff_member
