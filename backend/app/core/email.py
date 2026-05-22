@@ -559,6 +559,86 @@ async def send_hold_ready_notification(
     return await send_email(to_email, f"Your Hold is Ready: {book_title}", html)
 
 
+async def send_hold_bumped_to_front_notification(
+    to_email: str,
+    first_name: str,
+    book_title: str,
+    book_author: str | None,
+) -> bool:
+    """Tell a patron their ready copy was checked out in person but they keep their place."""
+    holds_url = routes.url(settings.frontend_url, routes.account_holds)
+    author_line = (
+        f"<p style=\"color: {COLORS['text_light']}; margin: 5px 0;\">by {book_author}</p>"
+        if book_author else ""
+    )
+    html = f"""
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: {COLORS['heading']};">You're still next in line</h2>
+        <p>Hi {first_name},</p>
+        <p>The copy of the item below that you were waiting for was checked out
+           in person at the library. You haven't lost your place &mdash; you are
+           still next in line, and we'll email you again as soon as it's returned.</p>
+        <div style="background-color: #F0EDE8; padding: 20px; border-radius: 8px; margin: 20px 0;">
+            <h3 style="color: {COLORS['heading']}; margin-top: 0;">{book_title}</h3>
+            {author_line}
+        </div>
+        <p style="text-align: center; margin: 30px 0;">
+            <a href="{holds_url}"
+               style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
+                      text-decoration: none; border-radius: 5px; display: inline-block;">
+                View My Holds
+            </a>
+        </p>
+        <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
+        <p style="color: {COLORS['text_light']}; font-size: 12px;">
+            {settings.app_name}<br>
+            This is an automated notification. Please do not reply to this email.
+        </p>
+    </div>
+    """
+    return await send_email(to_email, f"You're still next in line: {book_title}", html)
+
+
+async def send_hold_released_notification(
+    to_email: str,
+    first_name: str,
+    book_title: str,
+    book_author: str | None,
+) -> bool:
+    """Tell a patron their hold was released because the copy was checked out in person."""
+    catalog_url = routes.url(settings.frontend_url, "/catalog")
+    author_line = (
+        f"<p style=\"color: {COLORS['text_light']}; margin: 5px 0;\">by {book_author}</p>"
+        if book_author else ""
+    )
+    html = f"""
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: {COLORS['heading']};">Your hold was released</h2>
+        <p>Hi {first_name},</p>
+        <p>The item below was checked out in person at the library, and your hold
+           on it has been released. If you'd still like to read it, you're welcome
+           to place a new hold any time.</p>
+        <div style="background-color: #F0EDE8; padding: 20px; border-radius: 8px; margin: 20px 0;">
+            <h3 style="color: {COLORS['heading']}; margin-top: 0;">{book_title}</h3>
+            {author_line}
+        </div>
+        <p style="text-align: center; margin: 30px 0;">
+            <a href="{catalog_url}"
+               style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
+                      text-decoration: none; border-radius: 5px; display: inline-block;">
+                Browse the Catalog
+            </a>
+        </p>
+        <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
+        <p style="color: {COLORS['text_light']}; font-size: 12px;">
+            {settings.app_name}<br>
+            This is an automated notification. Please do not reply to this email.
+        </p>
+    </div>
+    """
+    return await send_email(to_email, f"Your hold was released: {book_title}", html)
+
+
 # ============================================================================
 # Card Application Notifications
 # ============================================================================
