@@ -30,7 +30,7 @@ function validateField(fieldName: string, value: string): string | undefined {
     case 'first_name': result = validateName(value, 'first'); break
     case 'last_name':  result = validateName(value, 'last');  break
     case 'email':      result = validateEmail(value);         break
-    case 'password':   result = validatePassword(value);      break
+    case 'password':   result = validatePassword(value, { enforceComplexity: true }); break
     case 'phone':      result = validatePhone(value);         break
     default: return undefined
   }

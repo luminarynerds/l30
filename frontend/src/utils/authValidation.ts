@@ -26,9 +26,18 @@ export function validateEmail(email: string): { isValid: boolean; error?: string
 }
 
 /**
- * Validate password strength
+ * Validate password strength.
+ *
+ * `enforceComplexity` adds the full character-class rules (lowercase,
+ * uppercase, special character) that the backend `validate_password`
+ * enforces. It is opt-in: login validation must not reject a pre-existing
+ * password on strength grounds, so it stays lenient; new-password flows
+ * (registration) pass `enforceComplexity: true`.
  */
-export function validatePassword(password: string): { isValid: boolean; error?: string } {
+export function validatePassword(
+  password: string,
+  options: { enforceComplexity?: boolean } = {}
+): { isValid: boolean; error?: string } {
   if (!password) {
     return { isValid: false, error: AUTH_CONFIG.VALIDATION_MESSAGES.PASSWORD_REQUIRED }
   }
@@ -39,6 +48,20 @@ export function validatePassword(password: string): { isValid: boolean; error?: 
 
   if (AUTH_CONFIG.PASSWORD.REQUIRE_DIGIT && !/\d/.test(password)) {
     return { isValid: false, error: AUTH_CONFIG.VALIDATION_MESSAGES.PASSWORD_NEEDS_DIGIT }
+  }
+
+  if (options.enforceComplexity) {
+    if (AUTH_CONFIG.PASSWORD.REQUIRE_LOWERCASE && !/[a-z]/.test(password)) {
+      return { isValid: false, error: AUTH_CONFIG.VALIDATION_MESSAGES.PASSWORD_NEEDS_LOWERCASE }
+    }
+
+    if (AUTH_CONFIG.PASSWORD.REQUIRE_UPPERCASE && !/[A-Z]/.test(password)) {
+      return { isValid: false, error: AUTH_CONFIG.VALIDATION_MESSAGES.PASSWORD_NEEDS_UPPERCASE }
+    }
+
+    if (AUTH_CONFIG.PASSWORD.REQUIRE_SPECIAL_CHAR && !/[!@#$%^&*(),.?":{}|<>]/.test(password)) {
+      return { isValid: false, error: AUTH_CONFIG.VALIDATION_MESSAGES.PASSWORD_NEEDS_SPECIAL }
+    }
   }
 
   if (COMMON_PASSWORDS.has(password.toLowerCase())) {
@@ -208,7 +231,7 @@ export function validateRegistration(data: {
     errors.email = emailValidation.error
   }
 
-  const passwordValidation = validatePassword(data.password)
+  const passwordValidation = validatePassword(data.password, { enforceComplexity: true })
   if (!passwordValidation.isValid && passwordValidation.error) {
     errors.password = passwordValidation.error
   }
