@@ -36,6 +36,7 @@ from ..job_failure_service import (
     cleanup_old_job_logs,
     process_retry_queue,
 )
+from ..notifications.preference_gate import should_send_email
 from .retention_jobs import _send_overdue_notification_email
 
 settings = get_settings()
@@ -482,7 +483,17 @@ async def _send_hold_expired_notification(
     """
 
     try:
-        email_sent = await send_email(user.email, subject, html_content)
+        # hold_cancelled is patron-toggleable: honor the email channel toggle,
+        # Quiet Hours, and Digest Mode. A gate-block is a preference, not a
+        # failure, so report success — otherwise the caller logs a false alarm.
+        # The gate needs a session; without one (db is None) fall through and
+        # send, matching prior behavior.
+        if db is not None and not await should_send_email(
+            user.id, "hold_cancelled", db
+        ):
+            email_sent = True
+        else:
+            email_sent = await send_email(user.email, subject, html_content)
     except Exception as e:
         logger.error(
             "Failed to send hold expired notification email",

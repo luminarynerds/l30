@@ -37,6 +37,7 @@ from ..job_failure_service import (
     cleanup_old_job_logs,
     process_retry_queue,
 )
+from ..notifications.preference_gate import should_send_email
 
 settings = get_settings()
 logger = get_logger(__name__)
@@ -472,7 +473,14 @@ async def _send_due_date_communications(db: AsyncSession, now: datetime) -> int:
         if template:
             grouped.setdefault((checkout.user_id, template), []).append(checkout)
 
-    for (_, template), patron_checkouts in grouped.items():
+    for (user_id, template), patron_checkouts in grouped.items():
+        # predue/due-today map to the patron-toggleable due_date_reminder type;
+        # overdue_day_* maps to overdue_notice (a REQUIRED type the gate always
+        # allows). Routed through the gate either way so channel toggles, Quiet
+        # Hours, and Digest Mode apply consistently with the nightly sweep.
+        ntype = "overdue_notice" if template.startswith("overdue_day_") else "due_date_reminder"
+        if not await should_send_email(user_id, ntype, db):
+            continue
         if await _send_due_date_email(
             patron_checkouts[0].user, patron_checkouts, template, now
         ):
