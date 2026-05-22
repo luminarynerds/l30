@@ -5,8 +5,24 @@
 import {
   Building2, Cpu, BookOpen, Heart, Gamepad2, ArrowLeftRight, MapPin,
 } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import type { LibraryAgent } from '../../api/library-agents-api'
-import type { LibraryZone } from './types'
+
+export interface LibraryZone {
+  id: string
+  name: string
+  icon: LucideIcon
+  description: string
+  colors: {
+    accent: string
+    bg: string
+    iconBg: string
+    iconText: string
+    text: string
+  }
+  gridClass: string
+  matchAgent: (agent: LibraryAgent) => boolean
+}
 
 export const LIBRARY_ZONES: LibraryZone[] = [
   {
@@ -121,8 +137,6 @@ export const LIBRARY_ZONES: LibraryZone[] = [
     matchAgent: (a) => a.role.toLowerCase().includes('branch'),
   },
 ]
-
-import type { LucideIcon } from 'lucide-react'
 
 export function getAgentIcon(agent: LibraryAgent): LucideIcon {
   for (const zone of LIBRARY_ZONES) {
