@@ -53,6 +53,7 @@ export default function NotificationsPage(): React.ReactElement {
   const [showMarkAllConfirm, setShowMarkAllConfirm] = useState(false)
   const [lastRefreshed, setLastRefreshed] = useState<number | null>(null)
   const [, setRefreshTick] = useState(0)
+  const [liveMessage, setLiveMessage] = useState('')
   const perPage = 20
 
   const [viewDensity, setViewDensity] = usePersistedState<ViewDensity>('notifications-density', 'comfortable')
@@ -60,6 +61,8 @@ export default function NotificationsPage(): React.ReactElement {
   const [focusIndex, setFocusIndex] = useState(0)
   const [deletedNotification, setDeletedNotification] = useState<Notification | null>(null)
   const undoTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+  const viewToggleRef = useRef<HTMLDivElement | null>(null)
+  const focusCardRef = useRef<HTMLDivElement | null>(null)
 
   // Re-render the "Updated Xs ago" label once a minute so it stays roughly
   // truthful between polls. This only ticks the label; the real refetch is
@@ -100,6 +103,13 @@ export default function NotificationsPage(): React.ReactElement {
       setTotalCount(total)
       setTotalPages(Math.max(1, Math.ceil(total / perPage)))
       setLastRefreshed(Date.now())
+      // Announce the result count for foreground fetches (filter changes,
+      // the Refresh button). Background polls stay silent to avoid noise.
+      if (!background) {
+        setLiveMessage(
+          `${total === 1 ? '1 notification' : `${total} notifications`}.`
+        )
+      }
     } catch {
       if (!background) {
         toast.error(t('notifications.failedToLoadNotifications'))
@@ -331,6 +341,28 @@ export default function NotificationsPage(): React.ReactElement {
     setFocusIndex(0)
   }, [notifications.length])
 
+  // Move focus into the focused card when entering Focus mode, and return it
+  // to the List/Focus toggle when leaving, so keyboard users aren't dropped at
+  // the top of the document on each switch.
+  const prevViewModeRef = useRef(viewMode)
+  useEffect(() => {
+    if (prevViewModeRef.current === viewMode) return
+    if (viewMode === 'focus') {
+      focusCardRef.current?.focus()
+    } else {
+      viewToggleRef.current?.querySelector('button')?.focus()
+    }
+    prevViewModeRef.current = viewMode
+  }, [viewMode])
+
+  // Announce the undo banner so screen-reader users know a delete can be
+  // reversed (announce-only; focus stays where the patron left it).
+  useEffect(() => {
+    if (deletedNotification) {
+      setLiveMessage('Notification deleted. Press the Undo button to restore it.')
+    }
+  }, [deletedNotification])
+
   const unreadCount = notifications.filter(n => !n.is_read).length
   const groupedNotifications = groupNotificationsByDate(notifications)
 
@@ -361,6 +393,9 @@ export default function NotificationsPage(): React.ReactElement {
   return (
     <div className="min-h-screen">
       <div className="max-w-4xl mx-auto">
+        <p className="sr-only" aria-live="polite" aria-atomic="true">
+          {liveMessage}
+        </p>
         <div className="mb-8">
           <div className="flex items-center justify-between gap-4 flex-wrap">
             <div className="flex items-center gap-3">
@@ -378,7 +413,7 @@ export default function NotificationsPage(): React.ReactElement {
             </div>
 
             <div className="flex items-center gap-2">
-              <div className="flex items-center bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg p-1">
+              <div ref={viewToggleRef} className="flex items-center bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg p-1">
                 <Button variant="secondary"
                   onClick={() => setViewMode('list')}
                   aria-label={t('aria.notifications.listView')}
@@ -532,6 +567,7 @@ export default function NotificationsPage(): React.ReactElement {
               onDelete={handleDelete}
               onNavigate={handleFocusNavigation}
               onNotificationClick={handleNotificationClick}
+              cardRef={focusCardRef}
             />
           ) : (
             <div>
