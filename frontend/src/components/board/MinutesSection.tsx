@@ -164,7 +164,7 @@ export default function MinutesSection({
 
     try {
       setSubmitting(true)
-      await api.post(`${API_BASE}/board/minutes`, {
+      await api.post(`${API_BASE}/board/meetings/${formData.meeting_id}/minutes`, {
         meeting_id: formData.meeting_id,
         status: formData.status || 'not_started',
         ...(formData.sections && { sections: formData.sections }),
@@ -191,7 +191,7 @@ export default function MinutesSection({
 
     try {
       setSubmitting(true)
-      await api.post(`${API_BASE}/board/minutes`, {
+      await api.post(`${API_BASE}/board/meetings/${editingMinutes.meeting_id}/minutes`, {
         meeting_id: editingMinutes.meeting_id,
         status: formData.status,
         ...(formData.sections && { sections: formData.sections }),
