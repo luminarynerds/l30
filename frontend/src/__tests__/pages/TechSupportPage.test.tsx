@@ -160,6 +160,42 @@ describe('TechSupportPage', () => {
   })
 
   // ============================================================
+  // I3 — Useful error rendering when fetches fail
+  // ============================================================
+  describe('error state', () => {
+    it('shows the outage banner and hides per-section empty-state copy when fetches fail', async () => {
+      vi.mocked(techSupportApi.getUpcomingClasses).mockRejectedValue(new Error('boom'))
+      vi.mocked(techSupportApi.getTechHelpOptions).mockRejectedValue(new Error('boom'))
+      vi.mocked(techSupportApi.getQuickAccessSections).mockRejectedValue(new Error('boom'))
+      vi.mocked(techSupportApi.getTechResources).mockRejectedValue(new Error('boom'))
+      vi.mocked(techSupportApi.getTechFacilities).mockRejectedValue(new Error('boom'))
+
+      render(<TechSupportPage />)
+
+      // Banner appears with the actionable copy.
+      await waitFor(() => {
+        expect(
+          screen.getByText(/We had trouble loading some tech support information/i),
+        ).toBeInTheDocument()
+      })
+
+      // Triage tiles (static) still render so patrons have a path.
+      expect(screen.getByTestId('tech-triage-tiles')).toBeInTheDocument()
+
+      // None of the per-section "deliberately empty" copy is in the DOM:
+      // "No tech resources found" is suppressed on error so a fetch
+      // failure doesn't look like an empty library.
+      expect(screen.queryByText(/No tech resources found/i)).toBeNull()
+      // Classes teaser ("See all classes" link) is hidden — that section
+      // is suppressed on error so we don't suggest the library has no
+      // classes.
+      expect(screen.queryByTestId('tech-classes-see-all')).toBeNull()
+      // Facilities + external resources sections are not rendered.
+      expect(screen.queryByTestId('tech-facilities')).toBeNull()
+    })
+  })
+
+  // ============================================================
   // E2 / E5 — ?p= deep-link routing + aria-live announcement
   // ============================================================
   describe('?p= QR triage deep-link', () => {

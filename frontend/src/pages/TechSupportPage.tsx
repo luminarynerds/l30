@@ -319,7 +319,11 @@ export default function TechSupportPage(): React.ReactElement {
               </a>
             ))}
           </div>
-        ) : matchingGuides.length === 0 ? (
+        ) : !error && matchingGuides.length === 0 ? (
+          // I3: When `error` is set, suppress the "No tech resources found"
+          // empty state — the top-of-page banner already explains the outage,
+          // and "no resources" copy would make the failure look like deliberate
+          // empty content.
           <div className="text-center py-12">
             <Monitor aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
             <h3 className="text-base font-medium text-lsc-dark dark:text-earth-50 mb-1">
@@ -332,14 +336,22 @@ export default function TechSupportPage(): React.ReactElement {
         ) : null}
       </section>
 
-      {/* I6 — Facilities from API */}
-      <FacilitiesSection sections={facilities} />
+      {/* I3: Skip per-section rendering on outage — the banner above is
+          the single source of truth. These components return null on
+          empty data anyway, but gating here documents the intent and is
+          directly testable. */}
+      {!error && (
+        <>
+          {/* I6 — Facilities from API */}
+          <FacilitiesSection sections={facilities} />
 
-      {/* I5 — Demoted Classes */}
-      <ClassesSection classes={upcomingClasses} />
+          {/* I5 — Demoted Classes */}
+          <ClassesSection classes={upcomingClasses} />
 
-      {/* I5 — Demoted external resources */}
-      <ExternalResourcesSection sections={quickAccessSections} />
+          {/* I5 — Demoted external resources */}
+          <ExternalResourcesSection sections={quickAccessSections} />
+        </>
+      )}
 
       {/* Related Services */}
       <section
