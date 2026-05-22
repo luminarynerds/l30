@@ -29,6 +29,11 @@ class TechClassLevel(str, Enum):
     advanced = "advanced"
 
 
+class TechFacilityKind(str, Enum):
+    computer_lab = "computer_lab"
+    printer = "printer"
+
+
 class TechHelpResource(TimestampMixin, Base):
     """A tech support learning resource (guide, video, worksheet, etc.)."""
     __tablename__ = "tech_help_resources"
@@ -85,5 +90,21 @@ class TechQuickLink(TimestampMixin, Base):
     section_icon = Column(String(50))
     name = Column(String(200), nullable=False)
     url = Column(String(500), nullable=False)
+    sort_order = Column(Integer, default=0)
+    is_active = Column(Boolean, default=True, server_default=text('true'), nullable=False)
+
+
+class TechFacility(TimestampMixin, Base):
+    """A facility fact — computer-lab stat or printer detail.
+
+    Replaces hardcoded JSX literals on the Tech Support page so prices and
+    counts can be edited without a frontend redeploy.
+    """
+    __tablename__ = "tech_facilities"
+
+    id = Column(Integer, primary_key=True, index=True)
+    kind = Column(SQLEnum(TechFacilityKind, values_callable=lambda x: [e.value for e in x]), nullable=False)
+    label = Column(String(200), nullable=False)
+    value = Column(Text, nullable=False)
     sort_order = Column(Integer, default=0)
     is_active = Column(Boolean, default=True, server_default=text('true'), nullable=False)
