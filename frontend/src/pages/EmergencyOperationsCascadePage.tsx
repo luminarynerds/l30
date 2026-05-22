@@ -50,7 +50,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
       return
     }
 
-    if (!["admin", "director"].includes(user?.role?.toLowerCase() ?? '')) {
+    if (!["admin", "director", "super_admin"].includes(user?.role?.toLowerCase() ?? '')) {
       navigate("/")
       return
     }
