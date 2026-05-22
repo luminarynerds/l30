@@ -92,6 +92,7 @@ export default function TalkToAPerson({ options }: TalkToAPersonProps): React.Re
                 {isHotline && option.phone ? (
                   <a
                     href={`tel:${option.phone.replace(/[^\d+]/g, '')}`}
+                    aria-label={`Call ${option.phone}`}
                     className="inline-flex items-center justify-center w-full min-h-[44px] px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2"
                     data-testid="tech-help-hotline-call"
                   >

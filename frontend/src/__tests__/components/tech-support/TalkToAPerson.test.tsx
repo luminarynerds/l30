@@ -58,4 +58,13 @@ describe('TalkToAPerson', () => {
     const link = screen.getByRole('link', { name: /Learn more about Drop-In Tech Help/i })
     expect(link).toHaveAttribute('href', '/guides')
   })
+
+  // I4 — hotline anchor exposes an SR-friendly accessible name including
+  // the dialed number (not just "Call Now"), so SR users navigating by
+  // link-list outside card context know which number they'll dial.
+  it('exposes "Call <phone>" as the hotline accessible name', () => {
+    render(<TalkToAPerson options={options} />)
+    const callBtn = screen.getByTestId('tech-help-hotline-call')
+    expect(callBtn).toHaveAttribute('aria-label', 'Call 555-123-4567')
+  })
 })

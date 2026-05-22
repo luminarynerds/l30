@@ -226,7 +226,7 @@ export default function TechSupportPage(): React.ReactElement {
                 aria-label={t('aria.techSupport.searchTechResources')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
+                className="w-full pl-10 pr-4 py-2.5 min-h-[44px] border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
               />
             </div>
           </div>
@@ -243,7 +243,7 @@ export default function TechSupportPage(): React.ReactElement {
               key={cat.id}
               onClick={() => setActiveCategory(activeCategory === cat.id ? null : cat.id)}
               aria-pressed={activeCategory === cat.id}
-              className={`flex items-center gap-2 px-4 py-2 rounded-full border transition-colors ${
+              className={`flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-full border transition-colors ${
                 activeCategory === cat.id
                   ? 'bg-lsc-rose text-white border-earth-600'
                   : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream/80 border-lsc-border dark:border-earth-700 hover:border-earth-400'

@@ -70,6 +70,7 @@ export default function ExternalResourcesSection({
                     href={link.url}
                     target="_blank"
                     rel="noopener noreferrer"
+                    aria-label={`${link.name} (opens in a new tab)`}
                     className="text-xs text-earth-700 dark:text-lsc-cream/80 underline hover:text-earth-900 dark:hover:text-white inline-flex items-center gap-1"
                   >
                     {link.name}
