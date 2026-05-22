@@ -36,11 +36,18 @@ const FORMAT_TABS: FormatTab[] = [
 
 type ReadingLevel = '' | 'beginner' | 'intermediate' | 'advanced'
 
+// Reading-level chips map to coarse min/max Lexile bands. Deliberately broad
+// -- the goal is "roughly my child's level", not Lexile-precision filtering.
+const READING_LEVEL_BANDS: Record<Exclude<ReadingLevel, ''>, { min: number; max: number | null }> = {
+  beginner: { min: 0, max: 500 },
+  intermediate: { min: 500, max: 1000 },
+  advanced: { min: 1000, max: null },
+}
+
 const LANGUAGE_OPTIONS = [
   { value: '', label: 'Any language' },
   { value: 'eng', label: 'English' },
   { value: 'spa', label: 'Spanish' },
-  { value: 'other', label: 'Other' },
 ] as const
 type LanguageChoice = (typeof LANGUAGE_OPTIONS)[number]['value']
 
@@ -417,11 +424,18 @@ export default function DiscoverPage(): React.ReactElement {
   // of ~12 cards. Backend has no exclude_ids param yet; this keeps the change
   // self-contained to a single component.
   const { data: browse, isLoading: browseLoading } = useQuery({
-    queryKey: ['discover-browse', activeFilter],
+    queryKey: ['discover-browse', activeFilter, language, readingLevel, largePrintOnly],
     queryFn: () => {
       const params = new URLSearchParams({ per_page: '20' })
       if (activeFilter) params.append('item_type', activeFilter)
-      return fetchApi(`/catalog?${params}`)
+      if (language) params.append('language', language)
+      if (largePrintOnly) params.append('is_large_print', 'true')
+      if (readingLevel) {
+        const band = READING_LEVEL_BANDS[readingLevel]
+        params.append('min_lexile', String(band.min))
+        if (band.max !== null) params.append('max_lexile', String(band.max))
+      }
+      return fetchApi(`/catalog/search?${params}`)
     },
     staleTime: 5 * 60 * 1000,
   })
