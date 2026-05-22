@@ -2282,7 +2282,9 @@
         "large": "Large"
       },
       "quietSpace": "A quiet space is available"
-    }
+    },
+    "linear": "Linear",
+    "linearView": "Linear view"
   },
   "faq": {
     "all": "All",

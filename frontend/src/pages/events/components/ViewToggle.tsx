@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useState, useRef } from 'react'
-import { Calendar, List, ChevronDown, CalendarDays, LayoutList } from 'lucide-react'
+import { Calendar, List, ChevronDown, CalendarDays, LayoutList, AlignJustify } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import { useTranslation } from '@/i18n/I18nContext'
 import type { ViewMode } from '@/pages/events/utils/eventsPageUtils'
@@ -172,6 +172,17 @@ export default function ViewToggle({ viewMode, onChange }: ViewToggleProps): Rea
       >
         <LayoutList className="w-4 h-4" aria-hidden="true" />
         <span className="hidden sm:inline">{t('events.agendaLabel')}</span>
+      </button>
+
+      {/* Linear View — flat chronological list, promotional rails suppressed */}
+      <button
+        onClick={() => onChange('linear')}
+        className={clsx(buttonBaseClass, viewMode === 'linear' ? activeClass : inactiveClass)}
+        aria-pressed={viewMode === 'linear'}
+        aria-label={t('events.linearView')}
+      >
+        <AlignJustify className="w-4 h-4" aria-hidden="true" />
+        <span className="hidden sm:inline">{t('events.linear')}</span>
       </button>
     </div>
   )
