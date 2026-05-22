@@ -246,3 +246,83 @@ async def test_checkout_for_hold_owner_fulfills_without_override(
     assert response.status == CheckoutStatus.active
     await test_db.refresh(ready_hold)
     assert ready_hold.status == HoldStatus.fulfilled
+
+
+@pytest.fixture
+async def queue_patron(test_db):
+    user = User(
+        email="queuepatron@test.com",
+        password_hash=hash_password("testpass123"),
+        first_name="Quincy",
+        last_name="Queue",
+        role=UserRole.PATRON,
+        is_active=True,
+        email_verified=True,
+    )
+    test_db.add(user)
+    await test_db.commit()
+    await test_db.refresh(user)
+    return user
+
+
+@pytest.fixture
+async def second_pending_hold(test_db, held_item, queue_patron):
+    """A pending hold behind ready_hold at position 2."""
+    hold = Hold(
+        user_id=queue_patron.id,
+        item_id=held_item.id,
+        status=HoldStatus.pending,
+        position=2,
+    )
+    test_db.add(hold)
+    await test_db.commit()
+    await test_db.refresh(hold)
+    return hold
+
+
+@pytest.mark.asyncio
+async def test_override_on_orphan_on_hold_item_raises(
+    test_db, held_item, test_patron, staff_member
+):
+    """An override on an item marked on_hold but with no ready hold raises,
+    rather than silently checking the item out with no audit trail."""
+    from app.core.exceptions import BusinessLogicError
+    from app.services.unified_circulation_service import checkout_item
+
+    with pytest.raises(BusinessLogicError):
+        await checkout_item(
+            patron=test_patron,
+            item_id=held_item.id,
+            db=test_db,
+            is_staff_operation=True,
+            override_hold=True,
+            hold_disposition="cancel",
+            staff_user=staff_member,
+            deferred_notifications=[],
+        )
+
+
+@pytest.mark.asyncio
+async def test_override_cancel_renumbers_remaining_queue(
+    test_db, held_item, ready_hold, second_pending_hold, test_patron, staff_member
+):
+    """After a cancel override, the remaining pending hold moves up to position 1."""
+    from app.models.circulation import HoldStatus
+    from app.services.unified_circulation_service import checkout_item
+
+    await checkout_item(
+        patron=test_patron,
+        item_id=held_item.id,
+        db=test_db,
+        is_staff_operation=True,
+        override_hold=True,
+        hold_disposition="cancel",
+        staff_user=staff_member,
+        deferred_notifications=[],
+    )
+
+    await test_db.refresh(ready_hold)
+    await test_db.refresh(second_pending_hold)
+    assert ready_hold.status == HoldStatus.cancelled
+    assert second_pending_hold.status == HoldStatus.pending
+    assert second_pending_hold.position == 1

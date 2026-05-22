@@ -378,6 +378,15 @@ async def checkout_item(
                                     disposition=hold_disposition,
                                 )
                             )
+                    else:
+                        raise BusinessLogicError(
+                            code=ErrorCode.ITEM_ON_HOLD,
+                            message=(
+                                "This item is marked on hold but has no active "
+                                "hold to override. Ask a supervisor to check the "
+                                "item's status."
+                            ),
+                        )
                     # Fall through: checkout proceeds; item -> checked_out below.
 
                 elif is_staff_operation:
@@ -399,12 +408,15 @@ async def checkout_item(
                             ),
                         )
                     )).scalar() or 0
+                    if bumped_user:
+                        _last = (bumped_user.last_name or "").strip()
+                        _suffix = f" {_last[0]}." if _last else ""
+                        held_patron_name = f"{bumped_user.first_name}{_suffix}"
+                    else:
+                        held_patron_name = "another patron"
                     hold_override_block = {
                         "hold_id": other_hold.id if other_hold else None,
-                        "held_patron_name": (
-                            f"{bumped_user.first_name} {bumped_user.last_name[:1]}."
-                            if bumped_user else "another patron"
-                        ),
+                        "held_patron_name": held_patron_name,
                         "patron_on_way": bool(
                             other_hold.patron_on_way if other_hold else False
                         ),
