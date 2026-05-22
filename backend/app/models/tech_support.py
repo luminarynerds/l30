@@ -9,6 +9,7 @@ from sqlalchemy import Enum as SQLEnum
 from app.models.mixins import TimestampMixin
 
 from ..core.database import Base
+from ..core.enum_helpers import EnumColumn
 from .mixins import TimestampMixin
 
 
@@ -103,7 +104,7 @@ class TechFacility(TimestampMixin, Base):
     __tablename__ = "tech_facilities"
 
     id = Column(Integer, primary_key=True, index=True)
-    kind = Column(SQLEnum(TechFacilityKind, values_callable=lambda x: [e.value for e in x]), nullable=False)
+    kind = EnumColumn(TechFacilityKind, nullable=False)
     label = Column(String(200), nullable=False)
     value = Column(Text, nullable=False)
     sort_order = Column(Integer, default=0)
