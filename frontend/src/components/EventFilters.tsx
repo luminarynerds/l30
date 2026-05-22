@@ -3,11 +3,31 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useState } from 'react'
-import { Search, X, Filter, History, Tag, ChevronDown, Users, Layers } from 'lucide-react'
+import { Search, X, Filter, History, Tag, ChevronDown, Users, Layers, Accessibility, Clock, DoorOpen } from 'lucide-react'
 import { useTranslation } from '@/i18n/I18nContext'
-import type { EventFilters } from '@/api/api'
+import type { EventFilters, EventWhenWindow } from '@/api/api'
 import { getCategoryDisplayName } from '@/pages/events/utils/eventCategoryColors'
 import { t } from '@/i18n'
+
+// Accessibility provisions a patron can filter by. `value` is the Event
+// column name — it is the contract shared with the backend whitelist and the
+// `accessibility` query param. AND semantics: an event must provide them all.
+const ACCESSIBILITY_OPTIONS: { value: string; key: string; fallback: string }[] = [
+  { value: 'wheelchair_accessible', key: 'events.filters.accessibility.wheelchair', fallback: 'Wheelchair accessible' },
+  { value: 'asl_provided', key: 'events.filters.accessibility.asl', fallback: 'ASL provided' },
+  { value: 'captioning_provided', key: 'events.filters.accessibility.captioning', fallback: 'Captioning provided' },
+  { value: 'assistive_listening', key: 'events.filters.accessibility.assistiveListening', fallback: 'Assistive listening' },
+  { value: 'sensory_friendly', key: 'events.filters.accessibility.sensory', fallback: 'Sensory-friendly' },
+  { value: 'large_print_available', key: 'events.filters.accessibility.largePrint', fallback: 'Large print available' },
+]
+
+// Labels for the time-window quick filter, reused for the active-filter pill.
+// `when`/`drop_in` are set by EventQuickChips; the panel just summarizes them.
+const WHEN_LABEL_KEYS: Record<EventWhenWindow, { key: string; fallback: string }> = {
+  today: { key: 'events.quickChips.today', fallback: 'Today' },
+  weekend: { key: 'events.quickChips.thisWeekend', fallback: 'This weekend' },
+  week: { key: 'events.quickChips.next7Days', fallback: 'Next 7 days' },
+}
 
 function deduplicateCategories(categories: string[]): { display: string; value: string }[] {
   const seen = new Map<string, string>()
@@ -120,6 +140,7 @@ export default function EventFilters({
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
     category: true,
     audience: false,
+    accessibility: false,
     tags: false,
   })
 
@@ -128,9 +149,11 @@ export default function EventFilters({
   }
 
   const selectedAudiences = filters.audiences ?? []
+  const selectedAccessibility = filters.accessibility ?? []
   const activeFilterCount =
-    [filters.category, filters.search, filters.tag].filter(Boolean).length +
-    (selectedAudiences.length > 0 ? 1 : 0)
+    [filters.category, filters.search, filters.tag, filters.when, filters.drop_in].filter(Boolean).length +
+    (selectedAudiences.length > 0 ? 1 : 0) +
+    (selectedAccessibility.length > 0 ? 1 : 0)
 
   const handleClearFilters = () => {
     onChange({})
@@ -166,6 +189,28 @@ export default function EventFilters({
     onChange(rest)
   }
 
+  // Accessibility provisions: multi-select with AND semantics (an event must
+  // provide every selected provision). Mirrors the audience handler.
+  const handleAccessibilityClick = (provision: string) => {
+    const current = filters.accessibility ?? []
+    const next = current.includes(provision)
+      ? current.filter(p => p !== provision)
+      : [...current, provision]
+    const rest = { ...filters }
+    if (next.length === 0) {
+      delete rest.accessibility
+    } else {
+      rest.accessibility = next
+    }
+    onChange(rest)
+  }
+
+  const handleClearAccessibility = () => {
+    const rest = { ...filters }
+    delete rest.accessibility
+    onChange(rest)
+  }
+
   const handleTagClick = (tag: string) => {
     const rest = { ...filters }
     if (filters.tag === tag) {
@@ -186,7 +231,7 @@ export default function EventFilters({
     onChange(rest)
   }
 
-  const clearFilter = (filterKey: 'category' | 'tag' | 'search') => {
+  const clearFilter = (filterKey: 'category' | 'tag' | 'search' | 'when' | 'drop_in') => {
     const rest = { ...filters }
     delete rest[filterKey]
     onChange(rest)
@@ -273,6 +318,52 @@ export default function EventFilters({
               </button>
             </span>
           ))}
+          {filters.when && (
+            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream">
+              <Clock className="w-3 h-3" aria-hidden="true" />
+              {t(WHEN_LABEL_KEYS[filters.when].key, WHEN_LABEL_KEYS[filters.when].fallback)}
+              <button
+                onClick={() => clearFilter('when')}
+                className="ml-1 hover:bg-lsc-border dark:hover:bg-earth-600 rounded-full p-0.5"
+                aria-label="Remove time filter"
+              >
+                <X className="w-3 h-3" />
+              </button>
+            </span>
+          )}
+          {filters.drop_in && (
+            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream">
+              <DoorOpen className="w-3 h-3" aria-hidden="true" />
+              {t('events.quickChips.dropIn', 'Drop-in only')}
+              <button
+                onClick={() => clearFilter('drop_in')}
+                className="ml-1 hover:bg-lsc-border dark:hover:bg-earth-600 rounded-full p-0.5"
+                aria-label="Remove drop-in filter"
+              >
+                <X className="w-3 h-3" />
+              </button>
+            </span>
+          )}
+          {selectedAccessibility.map((value) => {
+            const opt = ACCESSIBILITY_OPTIONS.find(o => o.value === value)
+            const label = opt ? t(opt.key, opt.fallback) : value
+            return (
+              <span
+                key={value}
+                className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+              >
+                <Accessibility className="w-3 h-3" aria-hidden="true" />
+                {label}
+                <button
+                  onClick={() => handleAccessibilityClick(value)}
+                  className="ml-1 hover:bg-lsc-border dark:hover:bg-earth-600 rounded-full p-0.5"
+                  aria-label={`Remove accessibility filter: ${label}`}
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
+            )
+          })}
           {filters.tag && (
             <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300">
               <Tag className="w-3 h-3" aria-hidden="true" />
@@ -384,6 +475,39 @@ export default function EventFilters({
             </div>
           </FilterSection>
         )}
+
+        {/* Accessibility Provisions Section — multi-select, AND semantics */}
+        <FilterSection
+          title={t('events.filters.filterByAccessibility', 'Accessibility provisions')}
+          icon={<Accessibility className="w-4 h-4" />}
+          isExpanded={expandedSections.accessibility ?? false}
+          onToggle={() => toggleSection('accessibility')}
+          hasActiveFilter={selectedAccessibility.length > 0}
+        >
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
+            {t('events.filters.accessibilityHint', 'Show only events that provide all selected provisions.')}
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            {ACCESSIBILITY_OPTIONS.map((opt) => (
+              <FilterChip
+                key={opt.value}
+                label={t(opt.key, opt.fallback)}
+                isSelected={selectedAccessibility.includes(opt.value)}
+                onClick={() => handleAccessibilityClick(opt.value)}
+              />
+            ))}
+            {selectedAccessibility.length > 0 && (
+              <button
+                onClick={handleClearAccessibility}
+                className="ml-1 inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium text-lsc-rose dark:text-lsc-rose-light hover:bg-lsc-rose/10 focus:outline-none focus:ring-2 focus:ring-lsc-rose"
+                aria-label={t('events.filters.clearAccessibility', 'Clear all accessibility filters')}
+              >
+                <X className="w-3 h-3" aria-hidden="true" />
+                {t('events.filters.clearAccessibility', 'Clear')}
+              </button>
+            )}
+          </div>
+        </FilterSection>
       </div>
 
       {/* Past Events Toggle */}

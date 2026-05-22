@@ -2073,7 +2073,18 @@
       "showPastEvents": "Show Past Events",
       "showingPastEvents": "Showing Past Events",
       "title": "Filters",
-      "clearAudiences": "Clear audiences"
+      "clearAudiences": "Clear audiences",
+      "clearAccessibility": "Clear accessibility",
+      "filterByAccessibility": "Accessibility provisions",
+      "accessibilityHint": "Show only events that provide all selected provisions.",
+      "accessibility": {
+        "wheelchair": "Wheelchair accessible",
+        "asl": "ASL provided",
+        "captioning": "Captioning provided",
+        "assistiveListening": "Assistive listening",
+        "sensory": "Sensory-friendly",
+        "largePrint": "Large print available"
+      }
     },
     "freeEvent": "Free Event",
     "happeningToday": "Happening Today",
@@ -2100,6 +2111,17 @@
     "photosAvailable": "Photos available",
     "preferences": "Preferences",
     "printCalendar": "Print Calendar",
+    "quickChips": {
+      "label": "Event quick filters",
+      "today": "Today",
+      "thisWeekend": "This weekend",
+      "next7Days": "Next 7 days",
+      "dropIn": "Drop-in only",
+      "kids": "Kids",
+      "teens": "Teens",
+      "adults": "Adults",
+      "seniors": "Seniors"
+    },
     "rating": {
       "outOf": "{rating} out of 5 stars",
       "reviewCount": "{count, plural, =1 {1 review} other {# reviews}}"
@@ -2147,6 +2169,7 @@
       "wheelchair": "Wheelchair accessible",
       "asl": "ASL provided",
       "captioning": "Captioning provided",
+      "assistiveListening": "Assistive listening",
       "sensory": "Sensory-friendly",
       "largePrint": "Large print available"
     },

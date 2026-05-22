@@ -3,14 +3,22 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useCallback } from 'react'
-import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from '@/i18n/I18nContext'
-import type { EventFilters as Filters } from '@/api/api'
+import type { EventFilters as Filters, EventWhenWindow } from '@/api/api'
 
 interface EventQuickChipsProps {
   filters: Filters
   setFilters: (next: Filters | ((prev: Filters) => Filters)) => void
 }
+
+// Time-window chips. Mutually exclusive (single-select): picking one replaces
+// any other, picking the active one clears it. `getEvents` expands the chosen
+// window into concrete start_time bounds for the backend.
+const WHEN_CHIPS: { value: EventWhenWindow; key: string; fallback: string }[] = [
+  { value: 'today', key: 'events.quickChips.today', fallback: 'Today' },
+  { value: 'weekend', key: 'events.quickChips.thisWeekend', fallback: 'This weekend' },
+  { value: 'week', key: 'events.quickChips.next7Days', fallback: 'Next 7 days' },
+]
 
 const AUDIENCE_CHIPS: { value: string; key: string; fallback: string }[] = [
   { value: 'kids', key: 'events.quickChips.kids', fallback: 'Kids' },
@@ -21,36 +29,51 @@ const AUDIENCE_CHIPS: { value: string; key: string; fallback: string }[] = [
 
 export default function EventQuickChips({ filters, setFilters }: EventQuickChipsProps): React.ReactElement {
   const { t } = useTranslation()
-  const [searchParams, setSearchParams] = useSearchParams()
 
-  // URL -> filters hydration for `audiences` (and category/tag/search/past)
-  // lives in `useEventsFilterUrlSync` in EventsPageContent; we own only the
-  // write-side here so chip toggles keep the URL in sync.
-  const toggleAudience = useCallback(
-    (value: string) => {
-      const current = filters.audiences ?? []
-      const isOn = current.includes(value)
-      // Multi-select, matching the EventFilters audience panel (OR semantics).
-      // Both controls write `filters.audiences`; keeping them both multi-select
-      // stops one from silently clobbering the other's selection.
-      const nextAudiences = isOn
-        ? current.filter((a) => a !== value)
-        : [...current, value]
+  // EventQuickChips only writes filter state; `useEventsFilterUrlSync` (wired
+  // in EventsPageContent) is the single owner of URL <-> filter sync for every
+  // param, so the chips don't touch the URL directly.
 
-      // Sync URL.
-      const nextParams = new URLSearchParams(searchParams)
-      nextParams.delete('audiences')
-      for (const a of nextAudiences) nextParams.append('audiences', a)
-      setSearchParams(nextParams, { replace: true })
-
-      // Sync filter state (drives the events query).
-      setFilters((prev: Filters) => {
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        const { audiences: _drop, ...rest } = prev
-        return nextAudiences.length > 0 ? { ...rest, audiences: nextAudiences } : rest
+  // Time-window: single-select. Re-clicking the active window clears it.
+  const toggleWhen = useCallback(
+    (value: EventWhenWindow) => {
+      setFilters((prev) => {
+        const next = { ...prev }
+        if (prev.when === value) delete next.when
+        else next.when = value
+        return next
       })
     },
-    [filters.audiences, searchParams, setSearchParams, setFilters]
+    [setFilters]
+  )
+
+  // Drop-in: an independent boolean toggle.
+  const toggleDropIn = useCallback(() => {
+    setFilters((prev) => {
+      const next = { ...prev }
+      if (prev.drop_in) delete next.drop_in
+      else next.drop_in = true
+      return next
+    })
+  }, [setFilters])
+
+  // Audience: multi-select, matching the EventFilters audience panel (OR
+  // semantics). Both controls write `filters.audiences`; keeping them both
+  // multi-select stops one from silently clobbering the other's selection.
+  const toggleAudience = useCallback(
+    (value: string) => {
+      setFilters((prev) => {
+        const current = prev.audiences ?? []
+        const nextAudiences = current.includes(value)
+          ? current.filter((a) => a !== value)
+          : [...current, value]
+        const next = { ...prev }
+        if (nextAudiences.length > 0) next.audiences = nextAudiences
+        else delete next.audiences
+        return next
+      })
+    },
+    [setFilters]
   )
 
   const chipBase =
@@ -65,6 +88,30 @@ export default function EventQuickChips({ filters, setFilters }: EventQuickChips
       aria-label={t('events.quickChips.label', 'Event quick filters')}
       className="flex md:flex-wrap gap-2 overflow-x-auto snap-x pb-1"
     >
+      {WHEN_CHIPS.map((chip) => {
+        const on = filters.when === chip.value
+        return (
+          <button
+            key={chip.value}
+            type="button"
+            aria-pressed={on}
+            onClick={() => toggleWhen(chip.value)}
+            className={`${chipBase} ${on ? chipOn : chipOff}`}
+          >
+            {t(chip.key, chip.fallback)}
+          </button>
+        )
+      })}
+
+      <button
+        type="button"
+        aria-pressed={!!filters.drop_in}
+        onClick={toggleDropIn}
+        className={`${chipBase} ${filters.drop_in ? chipOn : chipOff}`}
+      >
+        {t('events.quickChips.dropIn', 'Drop-in only')}
+      </button>
+
       {AUDIENCE_CHIPS.map((chip) => {
         const on = (filters.audiences ?? []).includes(chip.value)
         return (
