@@ -4,7 +4,7 @@
  */
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { Link } from 'react-router-dom'
-import { MapPin, Users, Clock, UserPlus, Timer, History, Image, Sparkles, Tag, AlertTriangle, Bookmark, Accessibility, Hand, Captions, Smile, Type } from 'lucide-react'
+import { MapPin, Users, Clock, UserPlus, Timer, History, Image, Sparkles, Tag, AlertTriangle, Bookmark, Accessibility, Hand, Captions, Ear, Smile, Type } from 'lucide-react'
 import { useTranslation } from '@/i18n/I18nContext'
 import { useCountdown } from '@/pages/events/hooks/useCountdown'
 import { getCategoryColorClasses, getCategoryBorderClasses, getCategoryDisplayName } from '@/pages/events/utils/eventCategoryColors'
@@ -122,6 +122,7 @@ export default function EventCard({ event, onRegister, isPast = false, isBookmar
   if (event.wheelchair_accessible) affordances.push({ key: 'wheelchair', Icon: Accessibility, label: t('events.affordances.wheelchair', 'Wheelchair accessible') })
   if (event.asl_provided) affordances.push({ key: 'asl', Icon: Hand, label: t('events.affordances.asl', 'ASL provided') })
   if (event.captioning_provided) affordances.push({ key: 'captions', Icon: Captions, label: t('events.affordances.captioning', 'Captioning provided') })
+  if (event.assistive_listening) affordances.push({ key: 'assistive', Icon: Ear, label: t('events.affordances.assistiveListening', 'Assistive listening') })
   if (event.sensory_friendly) affordances.push({ key: 'sensory', Icon: Smile, label: t('events.affordances.sensory', 'Sensory-friendly') })
   if (event.large_print_available) affordances.push({ key: 'largeprint', Icon: Type, label: t('events.affordances.largePrint', 'Large print available') })
 

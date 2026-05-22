@@ -343,6 +343,19 @@ async def events_sitemap(db: AsyncSession = Depends(get_db)) -> Response:
     )
 
 
+# Accessibility provisions a patron can filter the events list by. The
+# query-param token is the Event column name; the explicit whitelist keeps
+# an `accessibility=` value from reaching an arbitrary model attribute.
+_ACCESSIBILITY_FILTER_COLUMNS = {
+    "wheelchair_accessible": Event.wheelchair_accessible,
+    "asl_provided": Event.asl_provided,
+    "captioning_provided": Event.captioning_provided,
+    "assistive_listening": Event.assistive_listening,
+    "sensory_friendly": Event.sensory_friendly,
+    "large_print_available": Event.large_print_available,
+}
+
+
 @router.get("", response_model=PaginatedResponse[EventWithStats])
 @limiter.limit("60/minute")
 async def list_events(
@@ -370,6 +383,34 @@ async def list_events(
             "instances within a 183-day horizon (matches the iCal feed). "
             "Pagination still applies to the BASE event list before expansion, "
             "so one recurring parent may yield many response rows."
+        ),
+    ),
+    starts_after: datetime | None = Query(
+        None,
+        description=(
+            "Only events whose start_time is at or after this instant "
+            "(ISO 8601). AND-combined with `upcoming` and `starts_before`."
+        ),
+    ),
+    starts_before: datetime | None = Query(
+        None,
+        description=(
+            "Only events whose start_time is at or before this instant "
+            "(ISO 8601). Paired with `starts_after` to express the time-window "
+            "quick filters (today / this weekend / next 7 days)."
+        ),
+    ),
+    drop_in: bool = Query(
+        False,
+        description="If true, only drop-in events (no registration required).",
+    ),
+    accessibility: list[str] | None = Query(
+        None,
+        description=(
+            "Filter to events providing ALL listed accessibility provisions "
+            "(AND semantics). Repeat the param: "
+            "`?accessibility=wheelchair_accessible&accessibility=asl_provided`. "
+            "Unknown tokens are ignored."
         ),
     ),
     pagination: PaginationParams = Depends(),
@@ -429,6 +470,30 @@ async def list_events(
         )
         query = query.where(search_filter)
         count_query = count_query.where(search_filter)
+
+    if starts_after:
+        query = query.where(Event.start_time >= starts_after)
+        count_query = count_query.where(Event.start_time >= starts_after)
+
+    if starts_before:
+        query = query.where(Event.start_time <= starts_before)
+        count_query = count_query.where(Event.start_time <= starts_before)
+
+    if drop_in:
+        # A "drop-in" event is one that needs no registration — the same
+        # semantic the EventCard registration pill already uses.
+        query = query.where(Event.registration_required == False)
+        count_query = count_query.where(Event.registration_required == False)
+
+    if accessibility:
+        # AND semantics: an event must provide EVERY requested provision.
+        # Unknown tokens are skipped (the column map is the whitelist) so a
+        # stale client cannot 500 the list endpoint.
+        for token in accessibility:
+            column = _ACCESSIBILITY_FILTER_COLUMNS.get(token)
+            if column is not None:
+                query = query.where(column == True)
+                count_query = count_query.where(column == True)
 
     total_result = await db.execute(count_query)
     total = total_result.scalar() or 0

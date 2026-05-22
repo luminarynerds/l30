@@ -1262,3 +1262,131 @@ async def test_bulk_from_recurrence_children_inherit_accessibility_fields(
         assert ch.min_age == 3
         assert ch.max_age == 8
         assert ch.caregiver_required is True
+
+
+# ============================================================================
+# GET /events filtering: time window, drop-in, accessibility provisions
+# (PR2 — patron events filtering. The matching quick chips / filter panel
+#  were re-wired here after PR #1101 removed the dead, unwired controls.)
+# ============================================================================
+
+
+async def _create_event_at(db, *, title: str, start_offset_days: int, **overrides) -> Event:
+    """Create a published, tz-aware future event `start_offset_days` out.
+
+    tz-aware on purpose: the list endpoint compares start_time to
+    datetime.now(utc), which TypeErrors on the SQLite fallback when the
+    stored value is naive (see _create_recurring_published_event)."""
+    start = datetime.now(timezone.utc) + timedelta(days=start_offset_days)
+    defaults = dict(
+        title=title,
+        start_time=start,
+        end_time=start + timedelta(hours=1),
+        is_published=True,
+        registration_required=True,
+    )
+    defaults.update(overrides)
+    event = Event(**defaults)
+    db.add(event)
+    await db.commit()
+    await db.refresh(event)
+    return event
+
+
+@pytest.mark.asyncio
+async def test_list_events_starts_before_caps_window(test_db, client):
+    """`starts_before` excludes events that start after the given instant."""
+    await _create_event_at(test_db, title="Soon", start_offset_days=1)
+    await _create_event_at(test_db, title="Later", start_offset_days=10)
+
+    cutoff = (datetime.now(timezone.utc) + timedelta(days=3)).isoformat()
+    # pass via params= so httpx encodes the `+00:00` offset (a raw `+` in the
+    # query string would be decoded back to a space and fail validation).
+    resp = await client.get("/api/v1/events", params={"starts_before": cutoff})
+    assert resp.status_code == 200, resp.text
+    titles = [r["title"] for r in resp.json()["data"]]
+    assert titles == ["Soon"], titles
+
+
+@pytest.mark.asyncio
+async def test_list_events_starts_after_floors_window(test_db, client):
+    """`starts_after` excludes events that start before the given instant."""
+    await _create_event_at(test_db, title="Soon", start_offset_days=1)
+    await _create_event_at(test_db, title="Later", start_offset_days=10)
+
+    floor = (datetime.now(timezone.utc) + timedelta(days=5)).isoformat()
+    resp = await client.get("/api/v1/events", params={"starts_after": floor})
+    assert resp.status_code == 200, resp.text
+    titles = [r["title"] for r in resp.json()["data"]]
+    assert titles == ["Later"], titles
+
+
+@pytest.mark.asyncio
+async def test_list_events_drop_in_excludes_registration_events(test_db, client):
+    """`drop_in=true` returns only events with registration_required=False."""
+    await _create_event_at(
+        test_db, title="Sign Up", start_offset_days=2, registration_required=True
+    )
+    await _create_event_at(
+        test_db, title="Walk In", start_offset_days=3, registration_required=False
+    )
+
+    resp = await client.get("/api/v1/events?drop_in=true")
+    assert resp.status_code == 200, resp.text
+    titles = [r["title"] for r in resp.json()["data"]]
+    assert titles == ["Walk In"], titles
+
+
+@pytest.mark.asyncio
+async def test_list_events_accessibility_single_provision(test_db, client):
+    """A single `accessibility` token returns events with that flag set."""
+    await _create_event_at(
+        test_db, title="Ramp", start_offset_days=2, wheelchair_accessible=True
+    )
+    await _create_event_at(
+        test_db, title="ASL", start_offset_days=3, asl_provided=True
+    )
+    await _create_event_at(test_db, title="Plain", start_offset_days=4)
+
+    resp = await client.get("/api/v1/events?accessibility=wheelchair_accessible")
+    assert resp.status_code == 200, resp.text
+    titles = {r["title"] for r in resp.json()["data"]}
+    assert titles == {"Ramp"}, titles
+
+
+@pytest.mark.asyncio
+async def test_list_events_accessibility_multiple_is_and_semantics(test_db, client):
+    """Multiple `accessibility` tokens require ALL provisions (AND)."""
+    await _create_event_at(
+        test_db,
+        title="Both",
+        start_offset_days=2,
+        wheelchair_accessible=True,
+        asl_provided=True,
+    )
+    await _create_event_at(
+        test_db,
+        title="WheelchairOnly",
+        start_offset_days=3,
+        wheelchair_accessible=True,
+        asl_provided=False,
+    )
+
+    resp = await client.get(
+        "/api/v1/events?accessibility=wheelchair_accessible&accessibility=asl_provided"
+    )
+    assert resp.status_code == 200, resp.text
+    titles = [r["title"] for r in resp.json()["data"]]
+    assert titles == ["Both"], titles
+
+
+@pytest.mark.asyncio
+async def test_list_events_accessibility_unknown_token_ignored(test_db, client):
+    """An unknown `accessibility` token is dropped, not 500'd — a stale or
+    hand-edited client must never break the list endpoint."""
+    await _create_event_at(test_db, title="Plain", start_offset_days=2)
+
+    resp = await client.get("/api/v1/events?accessibility=not_a_real_column")
+    assert resp.status_code == 200, resp.text
+    titles = [r["title"] for r in resp.json()["data"]]
+    assert titles == ["Plain"], titles

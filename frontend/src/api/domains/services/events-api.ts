@@ -201,6 +201,49 @@ export interface EventReviewEditRequest {
   reason?: string
 }
 
+/**
+ * Semantic time-window for the events quick filters. Kept semantic on the
+ * client so the quick chips have an honest `aria-pressed` state and the
+ * window survives a deep link; `getEvents` expands it into concrete instants.
+ */
+export type EventWhenWindow = 'today' | 'weekend' | 'week'
+
+/**
+ * Expand a semantic time-window into concrete UTC instants for the backend
+ * `starts_after` / `starts_before` params. Computed against the caller's
+ * LOCAL clock so "today" / "this weekend" mean the patron's calendar days,
+ * not UTC days. `now` is injectable for tests.
+ */
+export function whenToRange(
+  when: EventWhenWindow,
+  now: Date = new Date(),
+): { starts_after?: string; starts_before?: string } {
+  if (when === 'today') {
+    const start = new Date(now)
+    start.setHours(0, 0, 0, 0)
+    const end = new Date(now)
+    end.setHours(23, 59, 59, 999)
+    return { starts_after: start.toISOString(), starts_before: end.toISOString() }
+  }
+  if (when === 'weekend') {
+    // getDay(): 0=Sun..6=Sat. Use this week's Sat+Sun when today is the
+    // weekend, otherwise the upcoming weekend. The `upcoming` floor keeps
+    // already-passed weekend events out.
+    const day = now.getDay()
+    const daysUntilSat = day === 0 ? -1 : 6 - day
+    const sat = new Date(now)
+    sat.setDate(sat.getDate() + daysUntilSat)
+    sat.setHours(0, 0, 0, 0)
+    const sun = new Date(sat)
+    sun.setDate(sun.getDate() + 1)
+    sun.setHours(23, 59, 59, 999)
+    return { starts_after: sat.toISOString(), starts_before: sun.toISOString() }
+  }
+  // 'week' — the next 7 days from now.
+  const end = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000)
+  return { starts_after: now.toISOString(), starts_before: end.toISOString() }
+}
+
 export interface EventFilters {
   upcoming?: boolean
   category?: string
@@ -216,6 +259,21 @@ export interface EventFilters {
   search?: string
   page?: number
   per_page?: number
+  /**
+   * Time-window quick filter. Semantic on the client (drives the quick-chip
+   * `aria-pressed` state and deep links); `getEvents` expands it into the
+   * concrete `starts_after` / `starts_before` instants the backend filters
+   * on, computed in the patron's local timezone.
+   */
+  when?: EventWhenWindow
+  /** Only drop-in events (those that need no registration). */
+  drop_in?: boolean
+  /**
+   * Accessibility provisions an event must ALL provide (AND semantics).
+   * Values are Event accessibility column names — e.g. `wheelchair_accessible`,
+   * `asl_provided` — sent as repeated `accessibility` query params.
+   */
+  accessibility?: string[]
   /**
    * When true, recurring events (those with `recurrence_rule`) are expanded
    * into virtual instances within a 183-day horizon by the backend.
@@ -341,6 +399,15 @@ export async function getEvents(filters: EventFilters = {}): Promise<EventsResul
     if (filters.page) params.set('page', String(filters.page))
     if (filters.per_page) params.set('per_page', String(filters.per_page))
     if (filters.expand_recurrence) params.set('expand_recurrence', 'true')
+    if (filters.drop_in) params.set('drop_in', 'true')
+    if (filters.accessibility && filters.accessibility.length > 0) {
+      for (const a of filters.accessibility) params.append('accessibility', a)
+    }
+    if (filters.when) {
+      const { starts_after, starts_before } = whenToRange(filters.when)
+      if (starts_after) params.set('starts_after', starts_after)
+      if (starts_before) params.set('starts_before', starts_before)
+    }
 
     const response = await fetchApi<EventsResult | Event[] | LegacyEventsResult>(`/events?${params}`)
     return normalizeEventsResult(response)
