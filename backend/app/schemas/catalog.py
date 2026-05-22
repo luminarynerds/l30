@@ -106,6 +106,9 @@ class CatalogItemCreate(StrictInputSchema, CatalogItemBase):
     call_number: str | None = Field(None, max_length=100)
     dewey_decimal: str | None = Field(None, max_length=50)
     lc_classification: str | None = Field(None, max_length=50)
+    # Item availability status. The staff "Add Item" form submits this; the
+    # strict create schema 422s on it unless it is declared here.
+    status: ItemStatus = ItemStatus.available
 
 
 class CatalogItemUpdate(StrictInputSchema):
