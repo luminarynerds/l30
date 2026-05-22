@@ -47,6 +47,12 @@ export interface EventFormData {
   assistive_listening: boolean
   sensory_friendly: boolean
   large_print_available: boolean
+  // Structured sensory descriptors (events review enhancement #2). The three
+  // string fields are '' when unset; otherwise a fixed lowercase vocabulary.
+  lighting: string
+  noise_level: string
+  crowd_size: string
+  quiet_space_available: boolean
   // Phase 2: recurrence
   recurrence_rule: string
   // Phase 2: presenters (dynamic rows)
@@ -91,6 +97,20 @@ const ACCESSIBILITY_FLAG_KEYS = [
   'large_print_available',
 ] as const
 
+// Structured sensory descriptors (events review enhancement #2). `i18n` is the
+// shared key segment used by both this form and the patron-facing EventCard;
+// `values` is the fixed lowercase vocabulary the backend schema validates.
+const SENSORY_FIELDS = [
+  { name: 'lighting', i18n: 'lighting', label: 'Lighting', help: 'Brightness level patrons can expect.', values: ['dim', 'moderate', 'bright'] },
+  { name: 'noise_level', i18n: 'noise', label: 'Noise level', help: 'Typical sound level during the event.', values: ['quiet', 'moderate', 'lively'] },
+  { name: 'crowd_size', i18n: 'crowd', label: 'Expected crowd', help: 'Roughly how busy the space will be.', values: ['small', 'medium', 'large'] },
+] as const
+
+/** Title-case a lowercase vocabulary token for an i18n fallback ("dim" → "Dim"). */
+function titleCase(token: string): string {
+  return token.charAt(0).toUpperCase() + token.slice(1)
+}
+
 function isValidUrl(value: string): boolean {
   try {
     const u = new URL(value)
@@ -126,6 +146,10 @@ function makeDefaultFormData(initial?: Partial<EventFormData>): EventFormData {
     assistive_listening: initial?.assistive_listening || false,
     sensory_friendly: initial?.sensory_friendly || false,
     large_print_available: initial?.large_print_available || false,
+    lighting: initial?.lighting || '',
+    noise_level: initial?.noise_level || '',
+    crowd_size: initial?.crowd_size || '',
+    quiet_space_available: initial?.quiet_space_available || false,
     recurrence_rule: initial?.recurrence_rule || '',
     presenters: initial?.presenters || [],
     min_age: initial?.min_age || '',
@@ -973,6 +997,67 @@ export default function EventForm({
               </p>
             </div>
           </div>
+
+          {/* Structured sensory environment (events review enhancement #2) */}
+          <fieldset className="border-t border-lsc-border dark:border-earth-700 pt-3">
+            <legend className="text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
+              {t('eventForm.section.sensoryEnvironment', 'Sensory environment')}
+            </legend>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
+              {t(
+                'eventForm.help.sensoryEnvironment',
+                'Optional. Helps sensory-sensitive patrons know what to expect before they arrive.',
+              )}
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {SENSORY_FIELDS.map((f) => (
+                <div key={f.name}>
+                  <label
+                    htmlFor={f.name}
+                    className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1"
+                  >
+                    {t(`events.sensory.${f.i18n}.label`, f.label)}
+                  </label>
+                  <select
+                    id={f.name}
+                    name={f.name}
+                    value={formData[f.name]}
+                    onChange={handleChange}
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
+                  >
+                    <option value="">{t('eventForm.field.notSpecified', 'Not specified')}</option>
+                    {f.values.map((v) => (
+                      <option key={v} value={v}>
+                        {t(`events.sensory.${f.i18n}.${v}`, titleCase(v))}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="mt-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                    {t(`eventForm.help.sensory.${f.i18n}`, f.help)}
+                  </p>
+                </div>
+              ))}
+            </div>
+            <label className="flex items-center gap-2 mt-3">
+              <input
+                type="checkbox"
+                id="quiet_space_available"
+                name="quiet_space_available"
+                checked={formData.quiet_space_available}
+                onChange={handleChange}
+                className="w-4 h-4 text-lsc-rose border-lsc-border dark:border-earth-700 rounded focus:ring-2 focus:ring-lsc-rose"
+              />
+              <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">
+                {t('eventForm.field.quietSpace', 'Quiet space available')}
+              </span>
+            </label>
+            <p className="ml-6 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+              {t(
+                'eventForm.help.quietSpace',
+                'A low-stimulation space patrons can step away to during the event.',
+              )}
+            </p>
+          </fieldset>
         </div>
       </details>
 

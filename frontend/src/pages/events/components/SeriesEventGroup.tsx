@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useState } from 'react'
-import { Clock, MapPin, Repeat } from 'lucide-react'
+import { CalendarPlus, Clock, MapPin, Repeat } from 'lucide-react'
 import { useTranslation } from '@/i18n/I18nContext'
 import { formatTime } from '@/pages/events/utils/formatters'
 import type { Event } from '@/api/api'
@@ -13,14 +13,19 @@ export default function SeriesEventGroup({
   group,
   onEventClick,
   onRegister,
+  onRegisterSeries,
 }: {
   group: SeriesGroup
   onEventClick: (event: Event) => void
   onRegister: (event: Event) => void
+  onRegisterSeries: (group: SeriesGroup) => void
 }): React.ReactElement {
   const { t } = useTranslation()
   const [isExpanded, setIsExpanded] = useState(false)
   const displayedEvents = isExpanded ? group.events : group.events.slice(0, 2)
+  // Show "register for all" only when at least one occurrence actually takes
+  // registrations — an all-drop-in series has nothing to register for.
+  const canRegisterSeries = group.events.some((e) => e.registration_required)
 
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border-2 border-dashed border-lsc-rose/30 dark:border-lsc-rose/40 overflow-hidden">
@@ -36,14 +41,26 @@ export default function SeriesEventGroup({
               {t('events.eventsInSeries', { count: group.events.length })}
             </span>
           </div>
-          {group.events.length > 2 && (
-            <button
-              onClick={() => setIsExpanded(!isExpanded)}
-              className="text-sm text-lsc-rose hover:text-lsc-rose/80 font-medium"
-            >
-              {isExpanded ? t('events.showLess') : t('events.showAll', { count: group.events.length })}
-            </button>
-          )}
+          <div className="flex items-center gap-3">
+            {canRegisterSeries && (
+              <button
+                type="button"
+                onClick={() => onRegisterSeries(group)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-lsc-rose text-white hover:bg-lsc-rose-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose"
+              >
+                <CalendarPlus aria-hidden="true" className="w-3.5 h-3.5" />
+                {t('events.registerForSeries', 'Register for all sessions')}
+              </button>
+            )}
+            {group.events.length > 2 && (
+              <button
+                onClick={() => setIsExpanded(!isExpanded)}
+                className="text-sm text-lsc-rose hover:text-lsc-rose/80 font-medium"
+              >
+                {isExpanded ? t('events.showLess') : t('events.showAll', { count: group.events.length })}
+              </button>
+            )}
+          </div>
         </div>
       </div>
 

@@ -16,6 +16,30 @@ import { useTranslation} from '@/i18n'
 import { AdminShell } from '../components/shells/AdminShell'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
+/**
+ * Copies the structured sensory descriptors (events review enhancement #2)
+ * from the form state onto the API payload. Extracted so the per-field
+ * guards live outside the page component's complexity budget.
+ */
+function applySensoryFields(eventData: EventCreate, formData: EventFormData): void {
+  if (formData.lighting) eventData.lighting = formData.lighting
+  if (formData.noise_level) eventData.noise_level = formData.noise_level
+  if (formData.crowd_size) eventData.crowd_size = formData.crowd_size
+  if (formData.quiet_space_available) eventData.quiet_space_available = true
+}
+
+/** Maps an event's persisted sensory fields back into edit-form defaults. */
+function sensoryInitialData(
+  event: Event,
+): Pick<EventFormData, 'lighting' | 'noise_level' | 'crowd_size' | 'quiet_space_available'> {
+  return {
+    lighting: event.lighting || '',
+    noise_level: event.noise_level || '',
+    crowd_size: event.crowd_size || '',
+    quiet_space_available: event.quiet_space_available || false,
+  }
+}
+
 export default function EventManagementPage(): React.ReactElement {
   const { t } = useTranslation()
   const { user, token } = useAuth()
@@ -134,6 +158,7 @@ export default function EventManagementPage(): React.ReactElement {
     if (formData.assistive_listening) eventData.assistive_listening = true
     if (formData.sensory_friendly) eventData.sensory_friendly = true
     if (formData.large_print_available) eventData.large_print_available = true
+    applySensoryFields(eventData, formData)
 
     if (editingEvent) {
       await updateMutation.mutateAsync({ id: editingEvent.id, data: eventData })
@@ -440,6 +465,7 @@ export default function EventManagementPage(): React.ReactElement {
                     assistive_listening: editingEvent.assistive_listening || false,
                     sensory_friendly: editingEvent.sensory_friendly || false,
                     large_print_available: editingEvent.large_print_available || false,
+                    ...sensoryInitialData(editingEvent),
                   } : undefined
                 }
                 isSubmitting={createMutation.isPending || updateMutation.isPending}

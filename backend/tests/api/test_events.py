@@ -1390,3 +1390,96 @@ async def test_list_events_accessibility_unknown_token_ignored(test_db, client):
     assert resp.status_code == 200, resp.text
     titles = [r["title"] for r in resp.json()["data"]]
     assert titles == ["Plain"], titles
+
+
+# ============================================================================
+# Structured sensory fields (events review enhancement #2): lighting,
+# noise_level, crowd_size, quiet_space_available — staff-set descriptors that
+# let sensory-sensitive patrons pre-assess an event.
+# ============================================================================
+
+
+@pytest.mark.asyncio
+async def test_event_create_with_sensory_fields_persists(
+    test_db, authed_client_factory, test_admin
+):
+    """Valid sensory descriptors round-trip on create."""
+    c = authed_client_factory(test_admin)
+    start = (datetime.now(timezone.utc) + timedelta(days=14)).isoformat()
+    end = (datetime.now(timezone.utc) + timedelta(days=14, hours=1)).isoformat()
+    resp = await c.post(
+        "/api/v1/events",
+        json={
+            "title": "Sensory-Friendly Storytime",
+            "start_time": start,
+            "end_time": end,
+            "lighting": "dim",
+            "noise_level": "quiet",
+            "crowd_size": "small",
+            "quiet_space_available": True,
+        },
+    )
+    assert resp.status_code in (200, 201), resp.text
+    body = resp.json()
+    assert body["lighting"] == "dim"
+    assert body["noise_level"] == "quiet"
+    assert body["crowd_size"] == "small"
+    assert body["quiet_space_available"] is True
+
+
+@pytest.mark.asyncio
+async def test_event_create_lowercases_sensory_value(
+    test_db, authed_client_factory, test_admin
+):
+    """Mixed-case sensory input is normalised to the lowercase vocabulary."""
+    c = authed_client_factory(test_admin)
+    start = (datetime.now(timezone.utc) + timedelta(days=14)).isoformat()
+    end = (datetime.now(timezone.utc) + timedelta(days=14, hours=1)).isoformat()
+    resp = await c.post(
+        "/api/v1/events",
+        json={
+            "title": "Loud Concert",
+            "start_time": start,
+            "end_time": end,
+            "noise_level": "LIVELY",
+            "crowd_size": "Large",
+        },
+    )
+    assert resp.status_code in (200, 201), resp.text
+    body = resp.json()
+    assert body["noise_level"] == "lively"
+    assert body["crowd_size"] == "large"
+
+
+@pytest.mark.asyncio
+async def test_event_create_rejects_invalid_sensory_value_with_422(
+    test_db, authed_client_factory, test_admin
+):
+    """A value outside the fixed vocabulary is a 422, not a DB-level 500."""
+    c = authed_client_factory(test_admin)
+    start = (datetime.now(timezone.utc) + timedelta(days=14)).isoformat()
+    end = (datetime.now(timezone.utc) + timedelta(days=14, hours=1)).isoformat()
+    resp = await c.post(
+        "/api/v1/events",
+        json={
+            "title": "Bad Lighting",
+            "start_time": start,
+            "end_time": end,
+            "lighting": "neon",
+        },
+    )
+    assert resp.status_code == 422, resp.text
+
+
+@pytest.mark.asyncio
+async def test_event_update_rejects_invalid_sensory_value_with_422(
+    test_db, authed_client_factory, test_admin
+):
+    """The same vocabulary guard applies on the staff update (PUT) path."""
+    event = await _create_published_event(test_db)
+    c = authed_client_factory(test_admin)
+    resp = await c.put(
+        f"/api/v1/events/{event.id}",
+        json={"crowd_size": "enormous"},
+    )
+    assert resp.status_code == 422, resp.text

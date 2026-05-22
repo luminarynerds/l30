@@ -3,12 +3,18 @@
 # ──────────────────────────────────────────────────────────────────────────────
 # Validation-Sync Report
 # Frontend files that consume this schema's constraints:
-#   - frontend/src/components/EventForm.tsx  (title min_length/maxLength, description maxLength, location maxLength, max_attendees min, min_age/max_age 0..120, recurrence_rule)
+#   - frontend/src/components/EventForm.tsx  (title min_length/maxLength, description maxLength, location maxLength, max_attendees min, min_age/max_age 0..120, recurrence_rule, lighting/noise_level/crowd_size vocab)
 # ──────────────────────────────────────────────────────────────────────────────
 from datetime import datetime, timezone
 from typing import List, Optional
 
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    Field,
+    ValidationInfo,
+    field_validator,
+    model_validator,
+)
 
 from ._base import StrictInputSchema
 
@@ -18,6 +24,37 @@ def ensure_timezone_aware(dt: datetime) -> datetime:
     if dt.tzinfo is None:
         return dt.replace(tzinfo=timezone.utc)
     return dt
+
+
+# Structured sensory descriptors (events review enhancement #2). Staff pick
+# from a fixed lowercase vocabulary so the values stay filterable and render
+# consistently for sensory-sensitive patrons. NULL / "" means "not specified".
+LIGHTING_VALUES = frozenset({"dim", "moderate", "bright"})
+NOISE_LEVEL_VALUES = frozenset({"quiet", "moderate", "lively"})
+CROWD_SIZE_VALUES = frozenset({"small", "medium", "large"})
+_SENSORY_VOCAB: dict[str, frozenset[str]] = {
+    "lighting": LIGHTING_VALUES,
+    "noise_level": NOISE_LEVEL_VALUES,
+    "crowd_size": CROWD_SIZE_VALUES,
+}
+
+
+def normalize_sensory_value(value: str | None, field_name: str) -> str | None:
+    """Lowercase and validate a structured sensory field against its vocabulary.
+
+    Returns None for blank input. Raises ValueError (surfaced by FastAPI as a
+    422, never a 500) for any token outside the field's allowed set, matching
+    the lowercase-enum convention used elsewhere in L30.
+    """
+    if value is None:
+        return None
+    cleaned = value.strip().lower()
+    if not cleaned:
+        return None
+    allowed = _SENSORY_VOCAB[field_name]
+    if cleaned not in allowed:
+        raise ValueError(f"{field_name} must be one of {sorted(allowed)}")
+    return cleaned
 
 
 class PresenterEntry(BaseModel):
@@ -58,6 +95,24 @@ class EventBase(BaseModel):
     large_print_available: bool = Field(default=False)
     accessibility_notes: str | None = Field(
         None, max_length=2000, description="Free-text per-event accessibility statement"
+    )
+
+    # Structured sensory descriptors — let sensory-sensitive patrons pre-assess
+    # an event. Validated against a fixed lowercase vocabulary on the input
+    # schemas (EventCreate / EventUpdate / EventBulkCreateRequest); EventResponse
+    # inherits the fields but no validator, so a historical bad row stays lenient.
+    lighting: str | None = Field(
+        None, description="Lighting level: dim | moderate | bright"
+    )
+    noise_level: str | None = Field(
+        None, description="Noise level: quiet | moderate | lively"
+    )
+    crowd_size: str | None = Field(
+        None, description="Expected crowd size: small | medium | large"
+    )
+    quiet_space_available: bool = Field(
+        default=False,
+        description="If true, a quiet / low-stimulation space is available during the event.",
     )
 
     # ------------------------------------------------------------------
@@ -134,6 +189,11 @@ class EventBase(BaseModel):
 
 
 class EventCreate(StrictInputSchema, EventBase):
+    @field_validator("lighting", "noise_level", "crowd_size", mode="after")
+    @classmethod
+    def validate_sensory_vocab(cls, v: str | None, info: ValidationInfo) -> str | None:
+        return normalize_sensory_value(v, info.field_name)
+
     @model_validator(mode="after")
     def validate_virtual_link(self) -> "EventCreate":
         if self.is_virtual and not self.virtual_link:
@@ -186,6 +246,17 @@ class EventUpdate(StrictInputSchema):
     min_age: Optional[int] = Field(None, ge=0, le=120)
     max_age: Optional[int] = Field(None, ge=0, le=120)
     caregiver_required: Optional[bool] = None
+
+    # Structured sensory descriptors (events review enhancement #2).
+    lighting: str | None = Field(None, description="Lighting level: dim | moderate | bright")
+    noise_level: str | None = Field(None, description="Noise level: quiet | moderate | lively")
+    crowd_size: str | None = Field(None, description="Expected crowd size: small | medium | large")
+    quiet_space_available: bool | None = None
+
+    @field_validator("lighting", "noise_level", "crowd_size", mode="after")
+    @classmethod
+    def validate_sensory_vocab(cls, v: str | None, info: ValidationInfo) -> str | None:
+        return normalize_sensory_value(v, info.field_name)
 
     @field_validator("start_time", mode="after")
     @classmethod
@@ -318,6 +389,11 @@ class EventBulkCreateRequest(StrictInputSchema, EventBase):
         default=False,
         description="If true, return the expansion preview without writing to the DB.",
     )
+
+    @field_validator("lighting", "noise_level", "crowd_size", mode="after")
+    @classmethod
+    def validate_sensory_vocab(cls, v: str | None, info: ValidationInfo) -> str | None:
+        return normalize_sensory_value(v, info.field_name)
 
     @model_validator(mode="after")
     def validate_virtual_link(self) -> "EventBulkCreateRequest":

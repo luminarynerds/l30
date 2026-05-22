@@ -245,3 +245,52 @@ describe('EventCard — tag chips', () => {
     expect(screen.getByRole('button', { name: 'craft' })).toBeInTheDocument()
   })
 })
+
+describe('EventCard — "What to expect" disclosure (events review enhancement #2)', () => {
+  it('renders structured sensory descriptors when staff set them', () => {
+    const event = createMockEvent({ lighting: 'dim', noise_level: 'quiet', crowd_size: 'small' })
+    renderCard(event)
+    expect(screen.getByText('What to expect')).toBeInTheDocument()
+    // The mock t() returns the raw value for the unknown vocab key.
+    expect(screen.getByText('dim')).toBeInTheDocument()
+    expect(screen.getByText('quiet')).toBeInTheDocument()
+    expect(screen.getByText('small')).toBeInTheDocument()
+  })
+
+  it('renders the disclosure for accessibility_notes alone', () => {
+    const event = createMockEvent({
+      lighting: null,
+      noise_level: null,
+      crowd_size: null,
+      quiet_space_available: false,
+      accessibility_notes: 'Side entrance has a ramp.',
+    })
+    renderCard(event)
+    expect(screen.getByText('What to expect')).toBeInTheDocument()
+    expect(screen.getByText('Side entrance has a ramp.')).toBeInTheDocument()
+  })
+
+  it('renders the quiet-space line when quiet_space_available is true', () => {
+    const event = createMockEvent({
+      lighting: null,
+      noise_level: null,
+      crowd_size: null,
+      quiet_space_available: true,
+      accessibility_notes: null,
+    })
+    renderCard(event)
+    expect(screen.getByText('A quiet space is available')).toBeInTheDocument()
+  })
+
+  it('does not render the disclosure when no sensory info is present', () => {
+    const event = createMockEvent({
+      lighting: null,
+      noise_level: null,
+      crowd_size: null,
+      quiet_space_available: false,
+      accessibility_notes: null,
+    })
+    renderCard(event)
+    expect(screen.queryByText('What to expect')).toBeNull()
+  })
+})
