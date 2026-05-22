@@ -59,7 +59,7 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
       return
     }
 
-    if (!["admin", "director", "manager"].includes(user?.role?.toLowerCase() ?? '')) {
+    if (!["admin", "director", "manager", "super_admin"].includes(user?.role?.toLowerCase() ?? '')) {
       navigate("/")
       return
     }
