@@ -29,6 +29,7 @@ const BusinessResourcesPage = lazy(() => import('../pages/BusinessResourcesPage'
 // AboutUsPage merged into AboutPage - redirect below
 const AccessibilityPage = lazy(() => import('../pages/AccessibilityPage'))
 const TechSupportPage = lazy(() => import('../pages/TechSupportPage'))
+const TechPosterPage = lazy(() => import('../pages/TechPosterPage'))
 const MakerspacePage = lazy(() => import('../pages/MakerspacePage'))
 const MyEquipmentPage = lazy(() => import("../pages/MyEquipmentPage"))
 const WiFiPage = lazy(() => import('../pages/WiFiPage'))
@@ -218,6 +219,7 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="about/library" element={<Navigate to="/about" replace />} />
       <Route path="about/digital-transition" element={<Navigate to="/about?tab=approach" replace />} />
       <Route path="about/ai-policy" element={<Navigate to="/about?tab=approach" replace />} />
+      <Route path="tech/poster" element={withAuth(<TechPosterPage />, ['staff', 'admin', 'director', 'legal', 'bookmobile', 'homebond', 'board_member'])} />
       <Route path="tech" element={<TechSupportPage />} />
       <Route path="makerspace" element={withFeature('makerspace_enabled', <MakerspacePage />)} />
       <Route path="equipment" element={withFeature('tech_services_enabled', withAuth(<MyEquipmentPage />))} />

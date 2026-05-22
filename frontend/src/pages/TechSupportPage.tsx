@@ -44,14 +44,15 @@ import { GUIDES, findGuide } from '@/pages/guides/_data'
  *
  * Add a value here only if there's a matching triage tile + guide.
  */
-const QR_PARAM_TO_GUIDE_ID = {
+// Exported for the staff QR poster (/tech/poster) — keep this the single source of truth.
+export const QR_PARAM_TO_GUIDE_ID = {
   password: 'password-reset',
   login: 'library-card',
   printer: 'check-print-jobs',
   wifi: 'wifi-troubleshooting',
 } as const
 
-type QrParam = keyof typeof QR_PARAM_TO_GUIDE_ID
+export type QrParam = keyof typeof QR_PARAM_TO_GUIDE_ID
 
 /** Aria-live announcement strings keyed off the validated `?p=` value. */
 const QR_ANNOUNCEMENTS: Record<QrParam, string> = {
