@@ -137,7 +137,8 @@ export function useCheckout(token: string | null): UseCheckoutReturn {
   const setItemBarcode = useCallback((barcode: string) => {
     setItemBarcodeRaw(barcode)
     if (checkoutError) setCheckoutError(null)
-  }, [checkoutError])
+    if (holdOverride) setHoldOverride(null)
+  }, [checkoutError, holdOverride])
 
   const clearCheckoutError = useCallback(() => setCheckoutError(null), [])
 
@@ -214,6 +215,8 @@ export function useCheckout(token: string | null): UseCheckoutReturn {
       setHoldOverride(null)
       onComplete(patronId)
     } catch (err: unknown) {
+      // On override failure, close the modal and surface the error inline --
+      // mirrors handleRetryCheckout. The operator re-scans to retry.
       const { error } = categorizeError(err, t('staffCirculation.checkoutFailed'))
       setCheckoutError(error)
       setHoldOverride(null)
