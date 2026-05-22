@@ -34,10 +34,38 @@ function escapeICalText(text: string): string {
     .replace(/\n/g, '\\n')
 }
 
+export interface ICalEventOptions {
+  /**
+   * When true, embed two VALARM reminders (1 day and 1 hour before the
+   * event) in the VEVENT. Opt-in: the patron's calendar app fires them
+   * offline, with no notification permissions. Used by the "Remind me"
+   * action on registered events.
+   */
+  alarms?: boolean
+}
+
+/**
+ * RFC 5545 VALARM blocks for a 1-day and a 1-hour DISPLAY reminder.
+ */
+function buildReminderAlarms(): string[] {
+  return [
+    'BEGIN:VALARM',
+    'TRIGGER:-P1D',
+    'ACTION:DISPLAY',
+    'DESCRIPTION:Event reminder (1 day before)',
+    'END:VALARM',
+    'BEGIN:VALARM',
+    'TRIGGER:-PT1H',
+    'ACTION:DISPLAY',
+    'DESCRIPTION:Event reminder (1 hour before)',
+    'END:VALARM',
+  ]
+}
+
 /**
  * Generates an iCal (.ics) file content for a single event
  */
-export function generateICalEvent(event: Event): string {
+export function generateICalEvent(event: Event, options: ICalEventOptions = {}): string {
   const startDate = new Date(event.start_time)
   const endDate = event.end_time
     ? new Date(event.end_time)
@@ -70,6 +98,10 @@ export function generateICalEvent(event: Event): string {
 
   if (event.category) {
     lines.push(`CATEGORIES:${escapeICalText(event.category)}`)
+  }
+
+  if (options.alarms) {
+    lines.push(...buildReminderAlarms())
   }
 
   lines.push('END:VEVENT', 'END:VCALENDAR')
@@ -125,10 +157,11 @@ export function generateICalFeed(events: Event[], title = 'Library Events'): str
 }
 
 /**
- * Downloads an iCal file for a single event
+ * Downloads an iCal file for a single event. Pass `{ alarms: true }` to
+ * include 1-day / 1-hour reminder VALARMs (the "Remind me" action).
  */
-export function downloadICalEvent(event: Event): void {
-  const icalContent = generateICalEvent(event)
+export function downloadICalEvent(event: Event, options: ICalEventOptions = {}): void {
+  const icalContent = generateICalEvent(event, options)
   const blob = new Blob([icalContent], { type: 'text/calendar;charset=utf-8' })
   const url = URL.createObjectURL(blob)
 

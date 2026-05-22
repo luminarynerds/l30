@@ -6,9 +6,10 @@
  * MyEventsSection - Shows user's registered events dashboard
  * Displays upcoming events the user has registered for with quick access to details and cancellation
  */
-import { Calendar, MapPin, Clock, X, ChevronRight, CalendarCheck } from 'lucide-react'
+import { Calendar, MapPin, Clock, X, ChevronRight, CalendarCheck, CalendarClock } from 'lucide-react'
 import type { StoredRegistration } from '@/hooks/useEventPersonalization'
 import type { Event } from '@/api/api'
+import { downloadICalEvent } from '@/utils/calendarExport'
 
 interface MyEventsSectionProps {
   registrations: StoredRegistration[]
@@ -190,6 +191,19 @@ export default function MyEventsSection({
                       >
                         <ChevronRight aria-hidden="true" className="w-4 h-4" />
                       </button>
+                      {/* Remind me: downloads an .ics with 1-day / 1-hour VALARMs
+                          (events review enhancement #4). Opt-in — the patron's
+                          calendar app fires the reminders offline. */}
+                      {event && (
+                        <button
+                          onClick={() => downloadICalEvent(event, { alarms: true })}
+                          className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose dark:hover:text-lsc-rose-light hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
+                          aria-label={`Download a calendar reminder for ${registration.eventTitle}`}
+                          title="Remind me — calendar file with 1-day and 1-hour alerts"
+                        >
+                          <CalendarClock aria-hidden="true" className="w-4 h-4" />
+                        </button>
+                      )}
                       <button
                         onClick={() => {
                           if (userEmail && confirm('Are you sure you want to cancel this registration?')) {

@@ -148,3 +148,18 @@ class Event(Base, TimestampMixin):
     caregiver_required = Column(
         Boolean, default=False, nullable=False, server_default="false"
     )
+
+    # ------------------------------------------------------------------
+    # Structured sensory descriptors (events review enhancement #2)
+    # ------------------------------------------------------------------
+    # Let sensory-sensitive patrons pre-assess an event without having to
+    # email staff. NULL means "staff have not specified it". The string
+    # columns are validated against a fixed lowercase vocabulary by the
+    # Pydantic input schemas — not the DB — so a historical bad row never
+    # 500s the list endpoint.
+    lighting = Column(String(20), nullable=True)  # dim | moderate | bright
+    noise_level = Column(String(20), nullable=True)  # quiet | moderate | lively
+    crowd_size = Column(String(20), nullable=True)  # small | medium | large
+    quiet_space_available = Column(
+        Boolean, default=False, nullable=False, server_default="false"
+    )

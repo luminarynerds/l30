@@ -2256,7 +2256,32 @@
     },
     "unavailable": "Events unavailable",
     "unavailableHelp": "Unable to load events at this time. Please try again later.",
-    "partOf": "Part of:"
+    "partOf": "Part of:",
+    "registerForSeries": "Register for all sessions",
+    "whatToExpect": {
+      "summary": "What to expect"
+    },
+    "sensory": {
+      "lighting": {
+        "label": "Lighting",
+        "dim": "Dim",
+        "moderate": "Moderate",
+        "bright": "Bright"
+      },
+      "noise": {
+        "label": "Noise level",
+        "quiet": "Quiet",
+        "moderate": "Moderate",
+        "lively": "Lively"
+      },
+      "crowd": {
+        "label": "Expected crowd",
+        "small": "Small",
+        "medium": "Medium",
+        "large": "Large"
+      },
+      "quietSpace": "A quiet space is available"
+    }
   },
   "faq": {
     "all": "All",
@@ -14253,7 +14278,8 @@
   "eventForm": {
     "section": {
       "series": "Series (recurring event group)",
-      "accessibility": "Accessibility"
+      "accessibility": "Accessibility",
+      "sensoryEnvironment": "Sensory environment"
     },
     "field": {
       "title": "Event Title",
@@ -14287,7 +14313,9 @@
       "captioningProvided": "Captioning provided",
       "assistiveListening": "Assistive listening available",
       "sensoryFriendly": "Sensory friendly",
-      "largePrintAvailable": "Large-print materials available"
+      "largePrintAvailable": "Large-print materials available",
+      "notSpecified": "Not specified",
+      "quietSpace": "Quiet space available"
     },
     "help": {
       "branch": "Which branch is hosting this event. Leave empty for system-wide.",
@@ -14302,7 +14330,14 @@
       "captioningProvided": "Live captions for spoken content (CART or auto-captions).",
       "assistiveListening": "Hearing-loop, FM, or infrared assistive listening devices available.",
       "sensoryFriendly": "Reduced noise, softer lighting, movement breaks welcome.",
-      "largePrintAvailable": "Handouts and signage available in large print on request."
+      "largePrintAvailable": "Handouts and signage available in large print on request.",
+      "sensoryEnvironment": "Optional. Helps sensory-sensitive patrons know what to expect before they arrive.",
+      "quietSpace": "A low-stimulation space patrons can step away to during the event.",
+      "sensory": {
+        "lighting": "Brightness level patrons can expect.",
+        "noise": "Typical sound level during the event.",
+        "crowd": "Roughly how busy the space will be."
+      }
     },
     "validation": {
       "titleRequired": "Title is required",
@@ -14684,6 +14719,27 @@
       "joinWaitlist": "Join waitlist",
       "borrowNow": "Borrow now",
       "viewDetails": "View Details"
+    }
+  },
+  "seriesRegistration": {
+    "title": {
+      "register": "Register for the Series",
+      "confirmed": "Series Registration Confirmed"
+    },
+    "sessionCount": "One registration covers all {{count}} upcoming sessions.",
+    "button": {
+      "registerAll": "Register for all sessions"
+    },
+    "success": {
+      "heading": "You're signed up",
+      "summary": "Registered for {{registered}} of {{total}} sessions in {{series}}."
+    },
+    "outcome": {
+      "registered": "Registered",
+      "alreadyRegistered": "Already registered",
+      "waitlisted": "Waitlisted",
+      "full": "Full",
+      "skipped": "No registration needed"
     }
   }
 }

@@ -43,6 +43,12 @@ export interface Event {
   assistive_listening?: boolean
   sensory_friendly?: boolean
   large_print_available?: boolean
+  // Structured sensory descriptors (events review enhancement #2). The string
+  // fields hold a fixed lowercase vocabulary; null/undefined = not specified.
+  lighting?: string | null
+  noise_level?: string | null
+  crowd_size?: string | null
+  quiet_space_available?: boolean
   // Phase 2: photo release flag — drives the consent checkbox in RegistrationModal.
   photos_will_be_taken?: boolean
   // Phase 2: optional recurrence + audience metadata (read-only on the patron side).
@@ -314,6 +320,11 @@ export interface EventCreate {
   assistive_listening?: boolean
   sensory_friendly?: boolean
   large_print_available?: boolean
+  // Structured sensory descriptors (events review enhancement #2).
+  lighting?: string | null
+  noise_level?: string | null
+  crowd_size?: string | null
+  quiet_space_available?: boolean
 }
 
 
@@ -438,6 +449,53 @@ export async function registerForEvent(eventId: number, data: RegistrationCreate
   } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Registration failed')
+    }
+    throw error
+  }
+}
+
+// ==================== Series registration (events review enhancement #3) ====================
+
+/** Per-occurrence outcome inside a bulk series registration. */
+export interface SeriesRegistrationOutcome {
+  event_id: number
+  start_time: string
+  status: 'registered' | 'already_registered' | 'waitlisted' | 'capacity_full' | 'error'
+  registration_id: number | null
+  waitlist_position: number | null
+  error: string | null
+}
+
+/** Response from POST /events/series/{series_id}/register. */
+export interface SeriesRegistrationResult {
+  series_id: string
+  series_name: string
+  total_upcoming: number
+  registered_count: number
+  already_registered_count: number
+  waitlisted_count: number
+  failed_count: number
+  outcomes: SeriesRegistrationOutcome[]
+}
+
+/**
+ * Register a patron for every upcoming occurrence in a series in one request.
+ * The send shape matches single-event registration (RegistrationCreate). The
+ * backend is idempotent — re-running reports each occurrence as
+ * already_registered rather than erroring.
+ */
+export async function registerForSeries(
+  seriesId: string,
+  data: RegistrationCreate,
+): Promise<SeriesRegistrationResult> {
+  try {
+    return await fetchApi<SeriesRegistrationResult>(
+      `/events/series/${encodeURIComponent(seriesId)}/register`,
+      { method: 'POST', body: data },
+    )
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Series registration failed')
     }
     throw error
   }
