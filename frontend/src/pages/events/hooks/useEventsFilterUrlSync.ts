@@ -51,6 +51,9 @@ export function useEventsFilterUrlSync({
     if (searchParams.get('tag')) n += 1
     if (searchParams.get('search')) n += 1
     if (searchParams.getAll('audiences').length > 0) n += 1
+    if (searchParams.get('when')) n += 1
+    if (searchParams.get('drop_in') === '1') n += 1
+    if (searchParams.getAll('accessibility').length > 0) n += 1
     if (searchParams.get('past') === '1') n += 1
     initialActiveFilterCountRef.current = n
   }
@@ -64,6 +67,9 @@ export function useEventsFilterUrlSync({
     const tag = searchParams.get('tag')
     const search = searchParams.get('search')
     const audiences = searchParams.getAll('audiences')
+    const when = searchParams.get('when')
+    const dropIn = searchParams.get('drop_in')
+    const accessibility = searchParams.getAll('accessibility')
     const past = searchParams.get('past')
 
     setFilters((prev) => {
@@ -72,6 +78,14 @@ export function useEventsFilterUrlSync({
       if (tag) next.tag = tag
       if (search) next.search = search
       if (audiences.length > 0 && !prev.audiences?.length) next.audiences = audiences
+      // `when` is a closed set; ignore anything else a hand-edited URL carries.
+      if ((when === 'today' || when === 'weekend' || when === 'week') && !prev.when) {
+        next.when = when
+      }
+      if (dropIn === '1' && !prev.drop_in) next.drop_in = true
+      if (accessibility.length > 0 && !prev.accessibility?.length) {
+        next.accessibility = accessibility
+      }
       return next
     })
 
@@ -91,16 +105,29 @@ export function useEventsFilterUrlSync({
         tag: filters.tag ?? null,
         search: filters.search ?? null,
         audiences: filters.audiences ?? null,
+        when: filters.when ?? null,
+        drop_in: filters.drop_in ?? null,
+        accessibility: filters.accessibility ?? null,
         past: showPastEvents ? '1' : null,
       }),
-    [filters.category, filters.tag, filters.search, filters.audiences, showPastEvents]
+    [
+      filters.category,
+      filters.tag,
+      filters.search,
+      filters.audiences,
+      filters.when,
+      filters.drop_in,
+      filters.accessibility,
+      showPastEvents,
+    ]
   )
 
   useEffect(() => {
     if (!hydratedRef.current) return
     const next = new URLSearchParams(searchParams)
 
-    // Replace owned params idempotently (don't disturb when/drop_in/audiences-from-chips).
+    // Replace every filter param idempotently — this hook is the single
+    // owner of URL <-> filter sync; the quick chips and panel only set state.
     const setOrDelete = (key: string, value: string | undefined | null) => {
       if (value) next.set(key, value)
       else next.delete(key)
@@ -108,11 +135,15 @@ export function useEventsFilterUrlSync({
     setOrDelete('category', filters.category)
     setOrDelete('tag', filters.tag)
     setOrDelete('search', filters.search)
+    setOrDelete('when', filters.when)
+    setOrDelete('drop_in', filters.drop_in ? '1' : null)
     setOrDelete('past', showPastEvents ? '1' : null)
 
-    // `audiences` is multi-value; mirror current state with repeated keys.
+    // Multi-value params; mirror current state with repeated keys.
     next.delete('audiences')
     for (const a of filters.audiences ?? []) next.append('audiences', a)
+    next.delete('accessibility')
+    for (const a of filters.accessibility ?? []) next.append('accessibility', a)
 
     // Avoid a no-op setSearchParams call (which still triggers a navigation).
     if (next.toString() !== searchParams.toString()) {

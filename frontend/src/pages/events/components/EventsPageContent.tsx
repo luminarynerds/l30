@@ -65,9 +65,10 @@ export default function EventsPage(): React.ReactElement {
   const { settings } = useAccessibility()
   const filterSectionRef = useRef<HTMLDivElement>(null)
 
-  // URL <-> filter state sync (deep links + history). Idempotent with the
-  // `when`/`drop_in` params owned by EventQuickChips. Returns an initial
-  // active-filter-count snapshot used for the mobile-collapse decision below.
+  // URL <-> filter state sync (deep links + history). This hook is the single
+  // owner of URL <-> filter sync for every param; the quick chips and filter
+  // panel only set state. Returns an initial active-filter-count snapshot used
+  // for the mobile-collapse decision below.
   const { initialActiveFilterCount } = useEventsFilterUrlSync({
     filters,
     setFilters,
