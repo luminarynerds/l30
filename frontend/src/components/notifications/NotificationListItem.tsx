@@ -80,26 +80,26 @@ export function NotificationListItem({
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-4">
             <div className="flex-1 min-w-0">
-              <Button variant="secondary"
+              <button
+                type="button"
                 onClick={() => onNotificationClick(notification)}
+                className="flex items-center gap-2 flex-wrap text-left rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose"
               >
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h3
-                    className={clsx(
-                      'font-medium group-hover:text-lsc-rose transition-colors leading-snug',
-                      viewDensity === 'comfortable' ? 'text-base' : 'text-sm',
-                      notification.is_read
-                        ? 'text-lsc-dark/80 dark:text-lsc-cream/80'
-                        : 'text-lsc-dark dark:text-lsc-cream'
-                    )}
-                  >
-                    {notification.title}
-                  </h3>
-                  {!notification.is_read && (
-                    <span className="w-2 h-2 rounded-full bg-lsc-rose flex-shrink-0" aria-label={t('aria.notifications.unread')} />
+                <span
+                  className={clsx(
+                    'font-medium hover:text-lsc-rose transition-colors leading-snug',
+                    viewDensity === 'comfortable' ? 'text-base' : 'text-sm',
+                    notification.is_read
+                      ? 'text-lsc-dark/80 dark:text-lsc-cream/80'
+                      : 'text-lsc-dark dark:text-lsc-cream'
                   )}
-                </div>
-              </Button>
+                >
+                  {notification.title}
+                </span>
+                {!notification.is_read && (
+                  <span className="w-2 h-2 rounded-full bg-lsc-rose flex-shrink-0" aria-label={t('aria.notifications.unread')} />
+                )}
+              </button>
               <p className={clsx(
                 'text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 leading-relaxed',
                 viewDensity === 'comfortable' ? 'text-sm' : 'text-xs'
