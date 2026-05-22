@@ -41,6 +41,7 @@ interface FocusModeViewProps {
   onDelete: (n: Notification) => void
   onNavigate: (direction: 'prev' | 'next') => void
   onNotificationClick: (n: Notification) => void
+  cardRef?: React.Ref<HTMLDivElement>
 }
 
 export function FocusModeView({
@@ -52,6 +53,7 @@ export function FocusModeView({
   onDelete,
   onNavigate,
   onNotificationClick,
+  cardRef,
 }: FocusModeViewProps): React.ReactElement {
   return (
     <div className="p-6 sm:p-8">
@@ -80,8 +82,11 @@ export function FocusModeView({
 
             return (
               <div
+                ref={cardRef}
+                tabIndex={-1}
                 className={clsx(
                   'p-6 rounded-xl border-2 transition-colors',
+                  'focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose',
                   notification.is_read
                     ? 'border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800'
                     : 'border-lsc-rose/30 bg-lsc-rose/5 dark:bg-lsc-rose/10'
