@@ -31,7 +31,6 @@ import {
   Compass,
   Bookmark,
   Sparkles,
-  Bot,
   GraduationCap,
   Feather,
   BookOpenCheck,
@@ -164,7 +163,6 @@ export function getNavConfig({
       heading: t('navigation.exploreLearnAndCreate'),
       items: [
         ...(isFeatureEnabled('ai_tools_enabled') ? [{ to: '/ai', label: t('navigation.aiTools'), icon: Sparkles, description: t('navigation.aiToolsDesc') }] : []),
-        ...(isFeatureEnabled('ai_tools_enabled') ? [{ to: '/ai/agents', label: t('navigation.aiAgents'), icon: Bot, description: t('navigation.aiAgentsDesc') }] : []),
         ...(isFeatureEnabled('banned_books_tracking_enabled') ? [{ to: '/banned-books', label: t('navigation.intellectualFreedom'), icon: Scale, description: t('navigation.intellectualFreedomDesc') }] : []),
         ...(isFeatureEnabled('learning_platform_enabled') ? [{ to: '/learn', label: t('navigation.learningAndClasses'), icon: GraduationCap, description: t('navigation.learningAndClassesDesc') }] : []),
         ...(isFeatureEnabled('indie_platform_enabled') ? [{ to: '/indie', label: t('navigation.localAuthors'), icon: Feather, description: t('navigation.localAuthorsDesc') }] : []),

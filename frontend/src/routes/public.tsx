@@ -98,7 +98,6 @@ const ProfessionalDevelopmentPage = lazy(() => import('../pages/ProfessionalDeve
 const LibrarianConsultationPage = lazy(() => import('../pages/LibrarianConsultationPage'))
 const FamilyReadingChallengesPage = lazy(() => import('../pages/FamilyReadingChallengesPage'))
 const LibraryVisitSchedulingPage = lazy(() => import('../pages/LibraryVisitSchedulingPage'))
-const LibraryAgentsPage = lazy(() => import('../pages/LibraryAgentsPage'))
 const ShiftSwapBoard = lazy(() => import('../pages/ShiftSwapBoard'))
 const PatronPositivityPage = lazy(() => import('../pages/PatronPositivityPage'))
 const MyReadingInsightsPage = lazy(() => import('../pages/MyReadingInsightsPage'))
@@ -190,7 +189,7 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="ai" element={withFeature('ai_tools_enabled', <AIToolsPage />)} />
       <Route path="ai/how-it-works" element={withFeature('ai_tools_enabled', <AIToolsHowItWorksPage />)} />
       <Route path="ai/legal" element={withFeature('ai_tools_enabled', <AiLegalPage />)} />
-      <Route path="ai/agents" element={withFeature('ai_tools_enabled', <LibraryAgentsPage />)} />
+      <Route path="ai/agents" element={<Navigate to="/ask-librarian" replace />} />
       <Route path="accessibility" element={<AccessibilityPage />} />
       <Route path="account" element={withAuth(<AccountPage />)} />
       <Route path="account/ban-tracker-subscriptions" element={withAuth(<BanTrackerSubscriptionsPage />)} />

@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useCallback, useEffect, useState } from "react";
-import { Send, Sparkles, Users, ArrowLeft } from "lucide-react";
-import { getAgents, chatWithAgent, type LibraryAgent } from "../api/library-agents-api";
+import { Send, Sparkles, Users, ArrowLeft, ThumbsUp, ThumbsDown } from "lucide-react";
+import { getAgents, chatWithAgent, submitAgentFeedback, type LibraryAgent } from "../api/library-agents-api";
 import toast from "react-hot-toast";
 import { getAgentIcon } from "../utils/icons";
 import { getUserMessage } from "../lib/api-client";
@@ -42,6 +42,7 @@ interface Message {
   text: string;
   timestamp: Date;
   conversationId?: number;
+  feedbackGiven?: "helpful" | "not-helpful";
 }
 
 interface ChatSession {
@@ -156,7 +157,7 @@ export default function AskLibrarianPage() {
         sender: "agent",
         text: response.response,
         timestamp: new Date(),
-        ...(response.session_id ? { conversationId: parseInt(response.session_id) } : {}),
+        conversationId: response.conversation_id,
       };
 
       setChatSession((prev) => {
@@ -171,6 +172,29 @@ export default function AskLibrarianPage() {
       toast.error(getUserMessage(err, "Failed to send message"));
     } finally {
       setIsTyping(false);
+    }
+  };
+
+  const handleFeedback = async (
+    messageId: string,
+    conversationId: number,
+    helpful: boolean
+  ) => {
+    try {
+      await submitAgentFeedback(conversationId, helpful);
+      setChatSession((prev) => {
+        if (!prev) return null;
+        return {
+          ...prev,
+          messages: prev.messages.map((m) =>
+            m.id === messageId
+              ? { ...m, feedbackGiven: helpful ? "helpful" : "not-helpful" }
+              : m
+          ),
+        };
+      });
+    } catch {
+      /* feedback is nice-to-have — fail quietly */
     }
   };
 
@@ -228,13 +252,49 @@ export default function AskLibrarianPage() {
                     }`}
                   >
                     <div
-                      className={`max-w-[80%] sm:max-w-xs px-4 py-2 rounded-lg ${
-                        message.sender === "user"
-                          ? "bg-lsc-rose text-white rounded-br-none"
-                          : "bg-lsc-border dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-bl-none"
+                      className={`flex flex-col ${
+                        message.sender === "user" ? "items-end" : "items-start"
                       }`}
                     >
-                      {message.text}
+                      <div
+                        className={`max-w-[80%] sm:max-w-xs px-4 py-2 rounded-lg ${
+                          message.sender === "user"
+                            ? "bg-lsc-rose text-white rounded-br-none"
+                            : "bg-lsc-border dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-bl-none"
+                        }`}
+                      >
+                        {message.text}
+                      </div>
+                      {message.sender === "agent" && message.conversationId != null && (
+                        message.feedbackGiven ? (
+                          <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1 px-1">
+                            {message.feedbackGiven === "helpful"
+                              ? "Thanks for the feedback"
+                              : "Thanks, we'll use this to improve"}
+                          </span>
+                        ) : (
+                          <div className="flex items-center gap-1 mt-1 px-1">
+                            <button
+                              type="button"
+                              onClick={() => handleFeedback(message.id, message.conversationId!, true)}
+                              aria-label="Mark this response as helpful"
+                              title="Helpful"
+                              className="text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-status-success-600 dark:hover:text-status-success-400 p-1 rounded focus:outline-none focus:ring-2 focus:ring-lsc-rose"
+                            >
+                              <ThumbsUp className="w-3.5 h-3.5" aria-hidden="true" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleFeedback(message.id, message.conversationId!, false)}
+                              aria-label="Mark this response as not helpful"
+                              title="Not helpful"
+                              className="text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-status-danger-600 dark:hover:text-status-danger-400 p-1 rounded focus:outline-none focus:ring-2 focus:ring-lsc-rose"
+                            >
+                              <ThumbsDown className="w-3.5 h-3.5" aria-hidden="true" />
+                            </button>
+                          </div>
+                        )
+                      )}
                     </div>
                   </div>
                 ))}

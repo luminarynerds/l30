@@ -54,6 +54,7 @@ export interface AgentMessageResponse {
   agent_role: string
   response: string
   session_id: string
+  conversation_id: number
   detected_intent: string | null
   suggested_followups: string[] | null
 }
