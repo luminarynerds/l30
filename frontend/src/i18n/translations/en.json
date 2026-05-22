@@ -900,7 +900,7 @@
     "newPasswordPlaceholder": "Min 8 characters, 1 number",
     "password": "Password",
     "passwordChanged": "Password changed successfully",
-    "passwordHint": "Use at least 8 characters",
+    "passwordHint": "Use at least 8 characters with an uppercase letter, a lowercase letter, a number, and a special character.",
     "passwordPlaceholder": "At least 8 characters",
     "passwordRequired": "Password is required",
     "passwordRequirements": "Password requirements: at least 8 characters long, and must include at least one number (0-9).",

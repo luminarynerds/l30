@@ -180,6 +180,37 @@ describe('Password Validation', () => {
 })
 
 
+describe('Password Validation — complexity (enforceComplexity)', () => {
+  it('accepts a fully compliant password', () => {
+    expect(validatePassword('SecurePass123!', { enforceComplexity: true }).isValid).toBe(true)
+  })
+
+  it('rejects a password with no lowercase letter', () => {
+    const result = validatePassword('SECUREPASS123!', { enforceComplexity: true })
+    expect(result.isValid).toBe(false)
+    expect(result.error?.toLowerCase()).toContain('lowercase')
+  })
+
+  it('rejects a password with no uppercase letter', () => {
+    const result = validatePassword('securepass123!', { enforceComplexity: true })
+    expect(result.isValid).toBe(false)
+    expect(result.error?.toLowerCase()).toContain('uppercase')
+  })
+
+  it('rejects a password with no special character', () => {
+    const result = validatePassword('SecurePass123', { enforceComplexity: true })
+    expect(result.isValid).toBe(false)
+    expect(result.error?.toLowerCase()).toContain('special')
+  })
+
+  it('stays lenient without enforceComplexity so login is unaffected', () => {
+    // The backend rejects this on complexity, but the lenient path used by
+    // login must still accept it — login never re-checks password strength.
+    expect(validatePassword('securepass123').isValid).toBe(true)
+  })
+})
+
+
 describe('Password Matching', () => {
   it('should validate matching passwords', () => {
     const result = validatePasswordMatch('MyPassword123', 'MyPassword123')
@@ -427,7 +458,7 @@ describe('Form-Level Validation', () => {
         first_name: 'John',
         last_name: 'Doe',
         email: 'john@example.com',
-        password: 'SecurePassword123',
+        password: 'SecurePassword123!',
         phone: '555-123-4567',
       })
 
@@ -455,7 +486,7 @@ describe('Form-Level Validation', () => {
         first_name: 'John',
         last_name: 'Doe',
         email: 'john@example.com',
-        password: 'SecurePassword123',
+        password: 'SecurePassword123!',
       })
 
       expect(result.isValid).toBe(true)
@@ -467,7 +498,7 @@ describe('Form-Level Validation', () => {
         first_name: 'John',
         last_name: 'Doe',
         email: 'john@example.com',
-        password: 'SecurePassword123',
+        password: 'SecurePassword123!',
         phone: 'invalid-phone',
       })
 
