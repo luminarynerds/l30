@@ -34,9 +34,6 @@ const FORMAT_TABS: FormatTab[] = [
   { value: 'periodicals', label: 'Periodicals', formats: ['magazine'] },
 ]
 
-// Reading-level chips map to existing min/max lexile filters (no schema
-// change). Bands are coarse on purpose -- the goal is "guide me toward
-// content at my child's level," not Lexile-precision filtering.
 type ReadingLevel = '' | 'beginner' | 'intermediate' | 'advanced'
 
 const LANGUAGE_OPTIONS = [
