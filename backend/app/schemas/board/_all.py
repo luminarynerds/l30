@@ -290,7 +290,6 @@ class BoardMinutesBase(BaseModel):
     quorum_count: Optional[str] = None
     recording_url: Optional[str] = None
     notes: Optional[str] = None
-    public_notes: Optional[str] = None
     plain_language_summary: Optional[str] = None
 
 
