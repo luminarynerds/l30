@@ -29,11 +29,11 @@ interface FormatTabsProps {
 function getAvailabilityBadge(status: string): { label: string; className: string } {
   switch (status) {
     case 'available':
-      return { label: 'Available', className: 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900 dark:text-status-success-200' }
+      return { label: 'On the shelf now', className: 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900 dark:text-status-success-200' }
     case 'checked_out':
-      return { label: 'Checked Out', className: 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900 dark:text-status-danger-200' }
+      return { label: 'Checked out', className: 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900 dark:text-status-danger-200' }
     case 'on_hold':
-      return { label: 'On Hold', className: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900 dark:text-status-warning-200' }
+      return { label: 'On shelf, reserved', className: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900 dark:text-status-warning-200' }
     default:
       return { label: getStatusConfig(status).label, className: getStatusConfig(status).className }
   }
@@ -45,10 +45,22 @@ function getPrimaryAction(_item: CatalogItem, format: FormatVariant): { label: s
       ? { label: 'Borrow eBook Now', variant: 'primary' }
       : { label: 'Join Waitlist', variant: 'primary' }
   }
-  if (format.status === 'available') {
-    return { label: 'Place on Hold', variant: 'primary' }
+  // Physical items: one consistent label regardless of on-shelf vs checked-out.
+  return { label: 'Place a hold', variant: 'primary' }
+}
+
+/** Contextual line under the hold button that explains what placing a hold does. */
+function getHoldHelperText(status: string): string | null {
+  switch (status) {
+    case 'available':
+      return "This copy is on the shelf — place a hold and we'll set it aside for you."
+    case 'on_hold':
+      return "It's on the shelf being set aside for another reader. Place a hold to be next in line."
+    case 'checked_out':
+      return "Someone's reading this now. Place a hold and we'll email you when it's back."
+    default:
+      return null
   }
-  return { label: 'Join Waitlist', variant: 'primary' }
 }
 
 export function FormatTabs({
@@ -212,6 +224,12 @@ export function FormatTabs({
           >
             View this edition
           </Button>
+        )}
+
+        {isCurrentItem && isPhysical && getHoldHelperText(activeFormat.status) && (
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+            {getHoldHelperText(activeFormat.status)}
+          </p>
         )}
 
         {!isLoggedIn && isCurrentItem && (
