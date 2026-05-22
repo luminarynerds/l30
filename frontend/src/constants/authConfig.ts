@@ -71,8 +71,9 @@ export const AUTH_CONFIG = {
   PASSWORD: {
     MIN_LENGTH: 8,
     REQUIRE_DIGIT: true,
-    REQUIRE_SPECIAL_CHAR: false,
-    REQUIRE_UPPERCASE: false,
+    REQUIRE_LOWERCASE: true,
+    REQUIRE_UPPERCASE: true,
+    REQUIRE_SPECIAL_CHAR: true,
   },
 
   // Library card format
@@ -101,6 +102,9 @@ export const AUTH_CONFIG = {
     PASSWORD_REQUIRED: "Please enter your password",
     PASSWORD_TOO_SHORT: "Your password needs to be at least 8 characters - a bit longer for better security!",
     PASSWORD_NEEDS_DIGIT: 'Add a number to your password (0-9) to make it stronger',
+    PASSWORD_NEEDS_LOWERCASE: 'Add a lowercase letter (a-z) to make it stronger',
+    PASSWORD_NEEDS_UPPERCASE: 'Add an uppercase letter (A-Z) to make it stronger',
+    PASSWORD_NEEDS_SPECIAL: 'Add a special character (like ! @ # $) to make it stronger',
     PASSWORD_TOO_COMMON: "That password is too easy to guess. Try something more unique that only you would know!",
     PASSWORD_MISMATCH: "Those passwords don't match. Try typing them both again?",
     CARD_REQUIRED: DEFAULT_CARD.MESSAGES.CARD_REQUIRED,

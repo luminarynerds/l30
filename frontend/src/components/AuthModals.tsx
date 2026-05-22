@@ -548,7 +548,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                     </button>
                   </div>
                   <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                    Password requirements: at least 8 characters long, and must include at least one number (0-9).
+                    Password requirements: at least 8 characters, including an uppercase letter, a lowercase letter, a number, and a special character (like ! @ # $).
                   </p>
                 </div>
 
