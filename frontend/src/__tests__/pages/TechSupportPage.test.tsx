@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, screen, waitFor, within } from '../utils/test-utils'
+import { render, screen, waitFor, within, userEvent } from '../utils/test-utils'
 import TechSupportPage from '@/pages/TechSupportPage'
 import * as techSupportApi from '@/api/tech-support-api'
 
@@ -157,5 +157,155 @@ describe('TechSupportPage', () => {
     })
     // Old title is gone
     expect(screen.queryByText(/Tech Support Center/i)).toBeNull()
+  })
+
+  // ============================================================
+  // E2 / E5 — ?p= deep-link routing + aria-live announcement
+  // ============================================================
+  describe('?p= QR triage deep-link', () => {
+    beforeEach(() => {
+      // jsdom doesn't implement scrollIntoView on Element.prototype.
+      // Stub so the on-mount focus effect can run without throwing.
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      ;(Element.prototype as any).scrollIntoView = vi.fn()
+    })
+
+    it('focuses the printer tile and announces on ?p=printer', async () => {
+      render(<TechSupportPage />, {
+        routerProps: { initialEntries: ['/tech?p=printer'] },
+      })
+      const tiles = await screen.findByTestId('tech-triage-tiles')
+      const printerLink = within(tiles).getByRole('link', {
+        name: /Printing isn't working/i,
+      })
+      await waitFor(() => expect(printerLink).toHaveFocus())
+
+      // aria-live polite region exists and announces printing context
+      await waitFor(() => {
+        const status = screen.getByTestId('tech-qr-announcement')
+        expect(status).toHaveAttribute('aria-live', 'polite')
+        expect(status).toHaveTextContent(/printing/i)
+      })
+    })
+
+    it('focuses the password tile and announces on ?p=password', async () => {
+      render(<TechSupportPage />, {
+        routerProps: { initialEntries: ['/tech?p=password'] },
+      })
+      const tiles = await screen.findByTestId('tech-triage-tiles')
+      const passwordLink = within(tiles).getByRole('link', {
+        name: /Reset my password/i,
+      })
+      await waitFor(() => expect(passwordLink).toHaveFocus())
+      await waitFor(() => {
+        expect(screen.getByTestId('tech-qr-announcement')).toHaveTextContent(
+          /password/i,
+        )
+      })
+    })
+
+    it('focuses the library-card tile on ?p=login', async () => {
+      render(<TechSupportPage />, {
+        routerProps: { initialEntries: ['/tech?p=login'] },
+      })
+      const tiles = await screen.findByTestId('tech-triage-tiles')
+      const loginLink = within(tiles).getByRole('link', {
+        name: /Can't log in \/ library card/i,
+      })
+      await waitFor(() => expect(loginLink).toHaveFocus())
+    })
+
+    it('focuses the wifi tile on ?p=wifi', async () => {
+      render(<TechSupportPage />, {
+        routerProps: { initialEntries: ['/tech?p=wifi'] },
+      })
+      const tiles = await screen.findByTestId('tech-triage-tiles')
+      const wifiLink = within(tiles).getByRole('link', {
+        name: /WiFi won't connect/i,
+      })
+      await waitFor(() => expect(wifiLink).toHaveFocus())
+    })
+
+    it('does not announce or auto-focus on unknown ?p= value', async () => {
+      render(<TechSupportPage />, {
+        routerProps: { initialEntries: ['/tech?p=foo'] },
+      })
+      await screen.findByTestId('tech-triage-tiles')
+      // Announcement region is not rendered for invalid values
+      expect(screen.queryByTestId('tech-qr-announcement')).toBeNull()
+      // No triage tile should have stolen focus
+      const tiles = screen.getByTestId('tech-triage-tiles')
+      const links = within(tiles).getAllByRole('link')
+      for (const link of links) {
+        expect(link).not.toHaveFocus()
+      }
+    })
+
+    it('does not announce when ?p= is missing', async () => {
+      render(<TechSupportPage />, {
+        routerProps: { initialEntries: ['/tech'] },
+      })
+      await screen.findByTestId('tech-triage-tiles')
+      expect(screen.queryByTestId('tech-qr-announcement')).toBeNull()
+    })
+  })
+
+  // ============================================================
+  // E4 — Search merges /guides matches above resource cards
+  // ============================================================
+  describe('Resources search includes /guides articles', () => {
+    it('shows a guides subsection above resources when search matches a guide', async () => {
+      const user = userEvent.setup()
+      // Resources fetched as empty so we can isolate the guide-match behavior.
+      vi.mocked(techSupportApi.getTechResources).mockResolvedValue([])
+      render(<TechSupportPage />)
+      await screen.findByTestId('tech-triage-tiles')
+
+      const searchInput = screen.getByLabelText(/Search tech resources/i)
+      await user.type(searchInput,'password')
+
+      const guidesSection = await screen.findByTestId('tech-guides-results')
+      const passwordGuideLink = within(guidesSection).getByRole('link', {
+        name: /Reset Your Password/i,
+      })
+      expect(passwordGuideLink).toHaveAttribute('href', '/guides/password-reset')
+    })
+
+    it('matches a guide by id substring (e.g. "wifi" -> wifi-troubleshooting)', async () => {
+      const user = userEvent.setup()
+      vi.mocked(techSupportApi.getTechResources).mockResolvedValue([])
+      render(<TechSupportPage />)
+      await screen.findByTestId('tech-triage-tiles')
+
+      const searchInput = screen.getByLabelText(/Search tech resources/i)
+      await user.type(searchInput,'wifi')
+
+      const guidesSection = await screen.findByTestId('tech-guides-results')
+      expect(
+        within(guidesSection).getByRole('link', { name: /WiFi Troubleshooting/i }),
+      ).toHaveAttribute('href', '/guides/wifi-troubleshooting')
+    })
+
+    it('hides the guides subsection when the search box is empty', async () => {
+      vi.mocked(techSupportApi.getTechResources).mockResolvedValue([])
+      render(<TechSupportPage />)
+      await screen.findByTestId('tech-triage-tiles')
+      expect(screen.queryByTestId('tech-guides-results')).toBeNull()
+    })
+
+    it('shows the empty state when neither guides nor resources match', async () => {
+      const user = userEvent.setup()
+      vi.mocked(techSupportApi.getTechResources).mockResolvedValue([])
+      render(<TechSupportPage />)
+      await screen.findByTestId('tech-triage-tiles')
+
+      const searchInput = screen.getByLabelText(/Search tech resources/i)
+      await user.type(searchInput,'xyz123nomatch')
+
+      await waitFor(() => {
+        expect(screen.queryByTestId('tech-guides-results')).toBeNull()
+      })
+      expect(screen.getByText(/No tech resources found/i)).toBeInTheDocument()
+    })
   })
 })
