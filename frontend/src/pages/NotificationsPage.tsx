@@ -9,6 +9,7 @@ import {
   Bell, CheckCheck, Loader2, List, Eye, Maximize2, Minimize2,
   Settings, Trash2, Undo2
 } from 'lucide-react'
+import { NOTIFICATIONS_CHANGED_EVENT } from '../components/notifications/notifications-data'
 import { useAuth } from '../contexts/AuthContext'
 import api from '../api/api'
 import toast from 'react-hot-toast'
@@ -60,14 +61,19 @@ export default function NotificationsPage(): React.ReactElement {
   const [deletedNotification, setDeletedNotification] = useState<Notification | null>(null)
   const undoTimeoutRef = useRef<NodeJS.Timeout | null>(null)
 
-  // Update "last refreshed" display every 30s
+  // Re-render the "Updated Xs ago" label once a minute so it stays roughly
+  // truthful between polls. This only ticks the label; the real refetch is
+  // the poll below.
   useEffect(() => {
     const interval = setInterval(() => setRefreshTick(t => t + 1), 30000)
     return () => clearInterval(interval)
   }, [])
 
-  const fetchNotifications = useCallback(async () => {
-    setLoading(true)
+  // `background: true` is used by the poll and visibility-resume refresh: it
+  // skips the loading skeleton and the error toast so a routine refetch never
+  // blanks the list or nags the patron.
+  const fetchNotifications = useCallback(async ({ background = false }: { background?: boolean } = {}) => {
+    if (!background) setLoading(true)
     try {
       const params = new URLSearchParams()
       params.append('limit', perPage.toString())
@@ -95,19 +101,63 @@ export default function NotificationsPage(): React.ReactElement {
       setTotalPages(Math.max(1, Math.ceil(total / perPage)))
       setLastRefreshed(Date.now())
     } catch {
-      toast.error(t('notifications.failedToLoadNotifications'))
-      setNotifications([])
+      if (!background) {
+        toast.error(t('notifications.failedToLoadNotifications'))
+        setNotifications([])
+      }
     } finally {
-      setLoading(false)
+      if (!background) setLoading(false)
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, typeFilter, readFilter])
+
+  // Keep a ref to the latest fetch so the poll effect below doesn't tear down
+  // and restart its timer on every filter change.
+  const fetchRef = useRef(fetchNotifications)
+  useEffect(() => {
+    fetchRef.current = fetchNotifications
+  }, [fetchNotifications])
 
   useEffect(() => {
     if (isAuthenticated) {
       fetchNotifications()
     }
   }, [isAuthenticated, fetchNotifications])
+
+  // Real 60s background poll (matches the bell dropdown's cadence), paused
+  // while the tab is hidden so it stays calm and cheap.
+  useEffect(() => {
+    if (!isAuthenticated) return
+
+    let interval: ReturnType<typeof setInterval> | null = null
+
+    const start = () => {
+      if (interval) return
+      interval = setInterval(() => fetchRef.current({ background: true }), 60000)
+    }
+    const stop = () => {
+      if (interval) {
+        clearInterval(interval)
+        interval = null
+      }
+    }
+
+    const handleVisibility = () => {
+      if (document.hidden) {
+        stop()
+      } else {
+        fetchRef.current({ background: true })
+        start()
+      }
+    }
+
+    if (!document.hidden) start()
+    document.addEventListener('visibilitychange', handleVisibility)
+    return () => {
+      stop()
+      document.removeEventListener('visibilitychange', handleVisibility)
+    }
+  }, [isAuthenticated])
 
   useEffect(() => {
     setPage(1)
@@ -123,6 +173,7 @@ export default function NotificationsPage(): React.ReactElement {
       setNotifications(prev =>
         prev.map(n => (n.id === notification.id ? { ...n, is_read: true } : n))
       )
+      window.dispatchEvent(new Event(NOTIFICATIONS_CHANGED_EVENT))
       toast.success(t('toast.notifications.markedAsRead'))
     } catch {
       toast.error(t('notifications.failedToUpdateNotification'))
@@ -146,17 +197,14 @@ export default function NotificationsPage(): React.ReactElement {
       setNotifications(prev => prev.filter(n => n.id !== notification.id))
       setTotalCount(prev => prev - 1)
       setDeletedNotification(notification)
+      window.dispatchEvent(new Event(NOTIFICATIONS_CHANGED_EVENT))
 
       undoTimeoutRef.current = setTimeout(() => {
         setDeletedNotification(null)
       }, 12000)
 
-      toast.success(
-        <div className="flex items-center gap-2">
-          <span>Notification deleted</span>
-        </div>,
-        { duration: 5000 }
-      )
+      // Plain string so react-hot-toast keeps its default role="status".
+      toast.success('Notification deleted', { duration: 5000 })
     } catch {
       toast.error(t('notifications.failedToDeleteNotification'))
     } finally {
@@ -183,6 +231,7 @@ export default function NotificationsPage(): React.ReactElement {
     })
     setTotalCount(prev => prev + 1)
     setDeletedNotification(null)
+    window.dispatchEvent(new Event(NOTIFICATIONS_CHANGED_EVENT))
     toast.success(t('toast.notifications.notificationRestored'))
   }
 
@@ -199,6 +248,7 @@ export default function NotificationsPage(): React.ReactElement {
     try {
       await api.post(`${API_BASE}/notifications/live/read-all`)
       setNotifications(prev => prev.map(n => ({ ...n, is_read: true })))
+      window.dispatchEvent(new Event(NOTIFICATIONS_CHANGED_EVENT))
       toast.success(t('notifications.allNotificationsMarkedAsRead'))
     } catch {
       toast.error(t('notifications.failedToMarkAllAs'))
