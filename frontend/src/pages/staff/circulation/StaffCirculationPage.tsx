@@ -14,6 +14,7 @@ import { usePatronKeyboardShortcuts } from "@/hooks/usePatronKeyboardShortcuts"
 import { useKeyboardPreferences } from "@/hooks/useKeyboardPreferences"
 import KeyboardShortcutsHelpModal from "@/components/staff/KeyboardShortcutsHelpModal"
 import ProblemResolutionModal from "@/components/staff/ProblemResolutionModal"
+import { OverrideHoldModal } from "@/components/staff/OverrideHoldModal"
 import { useTranslation } from "@/i18n"
 import { useJourneyTracker } from "@/hooks/useJourneyTracker"
 import { useState } from "react"
@@ -430,6 +431,18 @@ export default function StaffCirculationPage(): React.ReactElement {
             }
           }}
           onRetryCheckout={() => checkout.handleRetryCheckout(search.selectedPatron!.id, handleCheckoutRefresh)}
+        />
+      )}
+
+      {checkout.holdOverride && search.selectedPatron && (
+        <OverrideHoldModal
+          holdOverride={checkout.holdOverride}
+          walkInPatronName={`${search.selectedPatron.first_name} ${search.selectedPatron.last_name}`}
+          isSubmitting={checkout.isCheckingOut}
+          onConfirm={(disposition) =>
+            checkout.handleOverrideCheckout(search.selectedPatron!.id, disposition, handleCheckoutRefresh)
+          }
+          onCancel={checkout.clearHoldOverride}
         />
       )}
     </AdminShell>

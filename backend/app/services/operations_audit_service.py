@@ -250,6 +250,44 @@ async def log_hold_cancelled(
     ))
 
 
+async def log_hold_overridden(
+    db: AsyncSession,
+    *,
+    staff: Optional[User],
+    bumped_patron: Optional[User],
+    item: Any,
+    hold: Any,
+    disposition: str,
+    correlation_id: Optional[str] = None,
+    ip_address: Optional[str] = None,
+) -> bool:
+    """Log a staff override of another patron's hold during checkout."""
+    return await _safe_add(db, OperationsAuditLog(
+        category=OperationCategory.CIRCULATION.value,
+        operation_type=OperationType.HOLD_OVERRIDDEN.value,
+        patron_id=bumped_patron.id if bumped_patron else None,
+        patron_identifier=_user_identifier(bumped_patron),
+        staff_id=staff.id if staff else None,
+        staff_identifier=_user_identifier(staff),
+        item_id=getattr(item, "id", None),
+        item_identifier=_item_identifier(item),
+        hold_id=getattr(hold, "id", None),
+        before_state={
+            # Hardcoded: an override only ever acts on a ready hold, and the
+            # caller mutates hold.status before calling this helper.
+            "status": "ready",
+            "position": getattr(hold, "position", None),
+        },
+        after_state={
+            "disposition": disposition,
+            "status": str(getattr(hold, "status", None)),
+        },
+        reason=f"Hold overridden by staff ({disposition})",
+        correlation_id=correlation_id,
+        ip_address=ip_address,
+    ))
+
+
 # ---------------------------------------------------------------------------
 # Fine audit logging
 # ---------------------------------------------------------------------------

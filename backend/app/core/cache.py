@@ -426,6 +426,8 @@ async def invalidate_cache(pattern: str, _retries: int = 2) -> int:
     for attempt in range(_retries + 1):
         try:
             client = await get_redis()
+            if client is None:
+                return 0
             keys = []
             # Use SCAN to find keys matching pattern (safer than KEYS for large datasets)
             async for key in client.scan_iter(match=pattern, count=100):

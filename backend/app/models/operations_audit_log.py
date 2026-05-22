@@ -58,6 +58,7 @@ class OperationType(str, Enum):
     HOLD_FULFILLED = "hold_fulfilled"
     HOLD_CANCELLED = "hold_cancelled"
     HOLD_EXPIRED = "hold_expired"
+    HOLD_OVERRIDDEN = "hold_overridden"
 
     # Fine operations
     FINE_ASSESSED = "fine_assessed"
