@@ -17,10 +17,10 @@ import { getPublicStaffPicksLists, getPublicStaffPicksList } from '@/api/staff-p
 import { fetchApi } from '@/api/fetchApi'
 import { t } from '@/i18n'
 
-// Tabs map to ContentFormat[] (post-PR #940 the /search/unified `formats`
-// param drives the SQL-authoritative item_types filter). Equipment rolls up
-// kit/tool because those are device-with-accessory checkouts that share the
-// same patron mental model ("a thing the library lends, not a book").
+// Each tab's `formats` list is sent as repeated `item_types` query params to
+// /catalog/search, which OR-joins them in SQL. Equipment rolls up kit/tool
+// because those are device-with-accessory checkouts that share the same
+// patron mental model ("a thing the library lends, not a book").
 // Periodicals = magazine only today; widens if we ever ingest serials.
 type FormatTab = { value: string; label: string; formats?: ContentFormat[] }
 const FORMAT_TABS: FormatTab[] = [
@@ -427,7 +427,8 @@ export default function DiscoverPage(): React.ReactElement {
     queryKey: ['discover-browse', activeFilter, language, readingLevel, largePrintOnly],
     queryFn: () => {
       const params = new URLSearchParams({ per_page: '20' })
-      if (activeFilter) params.append('item_type', activeFilter)
+      const activeTab = FORMAT_TABS.find((tab) => tab.value === activeFilter)
+      for (const fmt of activeTab?.formats ?? []) params.append('item_types', fmt)
       if (language) params.append('language', language)
       if (largePrintOnly) params.append('is_large_print', 'true')
       if (readingLevel) {
