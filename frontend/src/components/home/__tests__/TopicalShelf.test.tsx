@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import TopicalShelf from '@/components/home/TopicalShelf'
 import type { PublicShelfRead } from '@/api/home'
@@ -47,10 +47,17 @@ describe('TopicalShelf', () => {
     renderWithRouter(<TopicalShelf shelf={shelf} />)
     const links = screen.getAllByRole('link')
     // 2 item links + 1 see-more
-    const itemLinks = links.filter((l) => l.getAttribute('href')?.startsWith('/catalog/items/'))
+    const itemLinks = links.filter((l) => /^\/catalog\/\d+$/.test(l.getAttribute('href') ?? ''))
     expect(itemLinks).toHaveLength(2)
-    expect(itemLinks[0]?.getAttribute('href')).toBe('/catalog/items/101')
-    expect(itemLinks[1]?.getAttribute('href')).toBe('/catalog/items/102')
+    expect(itemLinks[0]?.getAttribute('href')).toBe('/catalog/101')
+    expect(itemLinks[1]?.getAttribute('href')).toBe('/catalog/102')
+  })
+
+  it('falls back to a generative thumbnail when the cover image fails', () => {
+    renderWithRouter(<TopicalShelf shelf={shelf} />)
+    const img = screen.getByAltText(/Mystery One, by Author A, Book cover/)
+    fireEvent.error(img)
+    expect(screen.queryByAltText(/Mystery One, by Author A, Book cover/)).toBeNull()
   })
 
   it('renders covers with descriptive alt text', () => {

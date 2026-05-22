@@ -9,10 +9,12 @@
  * PR #671 enforces the same constraint, so we trust the payload here and
  * lean on react-markdown's default sanitization.
  */
+import { useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import { Link } from 'react-router-dom'
 import type { HeroPickRead } from '@/api/home'
 import { coverProxyUrl, buildCoverAlt } from '@/pages/catalog/utils/catalogHelpers'
+import CatalogItemThumbnail from '@/pages/catalog/components/CatalogItemThumbnail'
 
 interface HeroPickProps {
   hero: HeroPickRead
@@ -20,21 +22,33 @@ interface HeroPickProps {
 
 export default function HeroPick({ hero }: HeroPickProps): React.ReactElement {
   const { item, annotation_md, cta_label, cta_href } = hero
-  const href = cta_href && cta_href.trim().length > 0 ? cta_href : `/catalog/items/${item.id}`
-  const coverSrc = coverProxyUrl(item.id)
+  const href = cta_href && cta_href.trim().length > 0 ? cta_href : `/catalog/${item.id}`
   const alt = buildCoverAlt(item.title, item.author, item.item_type)
+  // The cover proxy 404s for items without a cover; fall back to the
+  // generative thumbnail instead of leaving a broken image.
+  const [imageError, setImageError] = useState(false)
 
   return (
-    <article className="rounded-2xl bg-lsc-white dark:bg-earth-800/40 border border-lsc-border dark:border-earth-700 overflow-hidden">
+    <article className="rounded-xl bg-lsc-white dark:bg-earth-800/40 border border-lsc-border dark:border-earth-700 overflow-hidden">
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-6 md:gap-8 p-6 md:p-8">
         <div className="flex justify-center lg:justify-start">
           <div className="w-full max-w-[18rem] aspect-[2/3] rounded-xl overflow-hidden bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-700 shadow-sm">
-            <img
-              src={coverSrc}
-              alt={alt}
-              loading="lazy"
-              className="w-full h-full object-cover"
-            />
+            {imageError ? (
+              <CatalogItemThumbnail
+                title={item.title}
+                {...(item.item_type ? { itemType: item.item_type } : {})}
+                size="lg"
+                className="w-full"
+              />
+            ) : (
+              <img
+                src={coverProxyUrl(item.id)}
+                alt={alt}
+                loading="lazy"
+                className="w-full h-full object-cover"
+                onError={() => setImageError(true)}
+              />
+            )}
           </div>
         </div>
         <div className="flex flex-col justify-center gap-4">
