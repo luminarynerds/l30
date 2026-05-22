@@ -1,0 +1,131 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, beforeEach, vi } from 'vitest'
+
+const getAgentsMock = vi.fn()
+const chatWithAgentMock = vi.fn()
+const submitAgentFeedbackMock = vi.fn()
+
+vi.mock('../../api/library-agents-api', () => ({
+  getAgents: (...args: unknown[]) => getAgentsMock(...args),
+  chatWithAgent: (...args: unknown[]) => chatWithAgentMock(...args),
+  submitAgentFeedback: (...args: unknown[]) => submitAgentFeedbackMock(...args),
+}))
+
+vi.mock('react-hot-toast', () => ({
+  default: { error: vi.fn(), success: vi.fn() },
+}))
+
+// usePageTitle pulls in BrandingContext; it only sets document.title, which is
+// irrelevant here. Stub it so the page renders without a BrandingProvider.
+vi.mock('@/hooks/usePageTitle', () => ({ usePageTitle: vi.fn() }))
+
+import AskLibrarianPage from '../AskLibrarianPage'
+
+const agent = {
+  id: 7,
+  name: 'Ada Reference',
+  role: 'Reference Librarian',
+  department: 'Adult Services',
+  greeting_message: 'Hi, I can help with research.',
+  avatar_color: '#0ea5e9',
+  initials: 'AR',
+  emoji: '',
+  specialties: ['Research', 'Genealogy'],
+  bio: 'Ada has helped patrons for years.',
+  is_active: true,
+}
+
+// session_id is a UUID — parseInt() of it is NaN. Feedback must target the
+// integer conversation_id instead; the assertions below pin that.
+const chatResponse = {
+  agent_name: agent.name,
+  agent_role: agent.role,
+  response: 'Here is what I found.',
+  session_id: 'b7e2c1a0-4f3d-4c9a-9e1b-2d6f8a0c3e57',
+  conversation_id: 4242,
+  detected_intent: null,
+  suggested_followups: null,
+}
+
+beforeEach(() => {
+  vi.clearAllMocks()
+  getAgentsMock.mockResolvedValue([agent])
+  chatWithAgentMock.mockResolvedValue(chatResponse)
+  submitAgentFeedbackMock.mockResolvedValue(undefined)
+})
+
+/** Render the page, open a chat, send one message, and wait for the reply. */
+async function openChatAndSendMessage(user: ReturnType<typeof userEvent.setup>) {
+  render(<AskLibrarianPage />)
+  await waitFor(() => expect(screen.getByText('Ada Reference')).toBeInTheDocument())
+
+  await user.click(screen.getByRole('button', { name: /chat with ada reference/i }))
+  await waitFor(() =>
+    expect(screen.getByText('Hi, I can help with research.')).toBeInTheDocument(),
+  )
+
+  await user.type(
+    screen.getByLabelText('Message Ada Reference'),
+    'What books do you have?',
+  )
+  await user.click(screen.getByRole('button', { name: 'Send message' }))
+  await waitFor(() =>
+    expect(screen.getByText('Here is what I found.')).toBeInTheDocument(),
+  )
+}
+
+describe('AskLibrarianPage', () => {
+  it('lists the available librarians once loaded', async () => {
+    render(<AskLibrarianPage />)
+    await waitFor(() => expect(screen.getByText('Ada Reference')).toBeInTheDocument())
+    expect(screen.getByText('Reference Librarian')).toBeInTheDocument()
+    expect(getAgentsMock).toHaveBeenCalled()
+  })
+
+  it('opens a chat showing the greeting, with no feedback controls on it', async () => {
+    const user = userEvent.setup()
+    render(<AskLibrarianPage />)
+    await waitFor(() => expect(screen.getByText('Ada Reference')).toBeInTheDocument())
+
+    await user.click(screen.getByRole('button', { name: /chat with ada reference/i }))
+    expect(await screen.findByText('Hi, I can help with research.')).toBeInTheDocument()
+    // The greeting is local-only (no conversation_id), so it carries no thumbs.
+    expect(screen.queryByRole('button', { name: /mark this response/i })).toBeNull()
+  })
+
+  it('submits thumbs-up feedback against the conversation_id, not the session_id', async () => {
+    const user = userEvent.setup()
+    await openChatAndSendMessage(user)
+
+    await user.click(screen.getByRole('button', { name: 'Mark this response as helpful' }))
+
+    // Regression guard: the earlier bug stored parseInt(session_id) — NaN for a
+    // UUID — as the id. Feedback must be sent against the integer conversation_id.
+    await waitFor(() =>
+      expect(submitAgentFeedbackMock).toHaveBeenCalledWith(4242, true),
+    )
+    expect(await screen.findByText('Thanks for the feedback')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /mark this response/i })).toBeNull()
+  })
+
+  it('submits thumbs-down feedback', async () => {
+    const user = userEvent.setup()
+    await openChatAndSendMessage(user)
+
+    await user.click(
+      screen.getByRole('button', { name: 'Mark this response as not helpful' }),
+    )
+
+    await waitFor(() =>
+      expect(submitAgentFeedbackMock).toHaveBeenCalledWith(4242, false),
+    )
+    expect(
+      await screen.findByText("Thanks, we'll use this to improve"),
+    ).toBeInTheDocument()
+  })
+})
