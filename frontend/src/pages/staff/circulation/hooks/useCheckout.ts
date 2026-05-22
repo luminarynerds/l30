@@ -8,6 +8,7 @@ import type { Checkout } from "@/api/api"
 import toast from "react-hot-toast"
 import { useTranslation } from "@/i18n"
 import type { CheckoutError, CheckoutErrorType } from "../components/InlineErrorDisplay"
+import type { HoldOverrideInfo, HoldDisposition } from "@/components/staff/OverrideHoldModal"
 
 interface UseCheckoutReturn {
   itemBarcode: string
@@ -26,6 +27,9 @@ interface UseCheckoutReturn {
   handleCheckout: (e: React.FormEvent, patronId: number, onComplete: (patronId: number) => void) => void
   handleRetryCheckout: (patronId: number, onComplete: (patronId: number) => void) => void
   clearProblemModal: () => void
+  holdOverride: HoldOverrideInfo | null
+  handleOverrideCheckout: (patronId: number, disposition: HoldDisposition, onComplete: (patronId: number) => void) => void
+  clearHoldOverride: () => void
   // Most-recent successful checkout (used by the print/email slip toolbar).
   // Persists past the 1.5s checkoutSuccess pulse so staff can still send a
   // slip after the success state has cleared.
@@ -37,15 +41,30 @@ interface UseCheckoutReturn {
  * Categorize an error into a typed CheckoutError based on HTTP status and message content.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-function categorizeError(err: unknown, fallbackMessage: string): { error: CheckoutError; problem?: any } {
+function categorizeError(err: unknown, fallbackMessage: string): { error: CheckoutError; problem?: any; holdOverride?: HoldOverrideInfo } {
   const message = err instanceof Error ? err.message : fallbackMessage
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const response = err instanceof Error ? (err as any).response : undefined
   const status: number | undefined = response?.status
 
-  // Check for problem resolution details first
-  if (response?.details && response.details[0]?.problem) {
-    const problemData = response.details[0].problem
+  const detail0 = response?.details?.[0]
+
+  // A hold-override block means staff can override -- surface it for the modal.
+  if (detail0?.hold_override) {
+    const ho = detail0.hold_override
+    const holdOverride: HoldOverrideInfo = {
+      holdId: ho.hold_id ?? null,
+      heldPatronName: ho.held_patron_name ?? "another patron",
+      patronOnWay: !!ho.patron_on_way,
+      queueLength: ho.queue_length ?? 0,
+    }
+    const type = categorizeByStatus(status, message)
+    return { error: { type, message }, holdOverride }
+  }
+
+  // Check for problem resolution details.
+  if (detail0?.problem) {
+    const problemData = detail0.problem
     const type = categorizeByStatus(status, message)
     return {
       error: {
@@ -108,6 +127,7 @@ export function useCheckout(token: string | null): UseCheckoutReturn {
   const [problemModal, setProblemModal] = useState<any>(null)
   const [showProblemModal, setShowProblemModal] = useState(false)
   const [lastCheckout, setLastCheckout] = useState<Checkout | null>(null)
+  const [holdOverride, setHoldOverride] = useState<HoldOverrideInfo | null>(null)
 
   const openProblemModal = useCallback(() => {
     if (problemModal) setShowProblemModal(true)
@@ -138,10 +158,12 @@ export function useCheckout(token: string | null): UseCheckoutReturn {
       setPendingBarcode("")
       onComplete(patronId)
     } catch (err: unknown) {
-      const { error, problem } = categorizeError(err, t('staffCirculation.checkoutFailed'))
-      setCheckoutError(error)
-      if (problem) {
-        setProblemModal(problem)
+      const { error, problem, holdOverride: ho } = categorizeError(err, t('staffCirculation.checkoutFailed'))
+      if (ho) {
+        setHoldOverride(ho)
+      } else {
+        setCheckoutError(error)
+        if (problem) setProblemModal(problem)
       }
     } finally {
       setIsCheckingOut(false)
@@ -170,6 +192,42 @@ export function useCheckout(token: string | null): UseCheckoutReturn {
     }
   }
 
+  const handleOverrideCheckout = async (
+    patronId: number,
+    disposition: HoldDisposition,
+    onComplete: (patronId: number) => void,
+  ) => {
+    if (!token || !pendingBarcode) return
+    setIsCheckingOut(true)
+    setCheckoutError(null)
+    try {
+      const result = await staffCheckoutItem(token, patronId, pendingBarcode, {
+        override_hold: true,
+        hold_disposition: disposition,
+      })
+      setLastCheckout(result)
+      toast.success(t('staffCirculation.itemCheckedOut'))
+      setCheckoutSuccess(true)
+      setTimeout(() => setCheckoutSuccess(false), 1500)
+      setItemBarcodeRaw("")
+      setPendingBarcode("")
+      setHoldOverride(null)
+      onComplete(patronId)
+    } catch (err: unknown) {
+      const { error } = categorizeError(err, t('staffCirculation.checkoutFailed'))
+      setCheckoutError(error)
+      setHoldOverride(null)
+    } finally {
+      setIsCheckingOut(false)
+    }
+  }
+
+  const clearHoldOverride = useCallback(() => {
+    setHoldOverride(null)
+    setItemBarcodeRaw("")
+    setPendingBarcode("")
+  }, [])
+
   const clearProblemModal = () => {
     setProblemModal(null)
     setShowProblemModal(false)
@@ -196,5 +254,8 @@ export function useCheckout(token: string | null): UseCheckoutReturn {
     clearProblemModal,
     lastCheckout,
     clearLastCheckout,
+    holdOverride,
+    handleOverrideCheckout,
+    clearHoldOverride,
   }
 }
