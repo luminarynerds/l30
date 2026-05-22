@@ -10,6 +10,7 @@ from datetime import datetime, timedelta
 from typing import List, Optional, Dict, Any, Tuple
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import and_, or_, desc, func, select
+from sqlalchemy.orm import selectinload
 
 from ..models import (
     OfflineMode, OfflineModeStatus, PaperBackupForm, PaperBackupSubmission,
@@ -451,9 +452,9 @@ class EmergencyContactService:
     ) -> CascadeExecutionLog:
         """Execute emergency contact cascade"""
         result = await db.execute(
-            select(EmergencyContactCascade).where(
-                EmergencyContactCascade.id == cascade_id
-            )
+            select(EmergencyContactCascade)
+            .options(selectinload(EmergencyContactCascade.contacts))
+            .where(EmergencyContactCascade.id == cascade_id)
         )
         cascade = result.scalars().first()
 
