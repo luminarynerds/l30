@@ -24,9 +24,9 @@ function LocationProbe({ onLoc }: { onLoc: (search: string) => void }) {
   return null
 }
 
-// Mirror the real EventsPageContent wiring: shared URL-sync hook owns
-// hydration of category/tag/search/audiences/past; EventQuickChips owns
-// the write-side of when/drop_in/audiences.
+// Mirror the real EventsPageContent wiring: the shared URL-sync hook owns
+// hydration of category/tag/search/audiences/past; EventQuickChips owns the
+// write-side of `audiences`.
 function HarnessInner({
   initial,
   onLoc,
@@ -66,25 +66,17 @@ function Harness({
 }
 
 describe('EventQuickChips', () => {
-  it('toggling Today writes ?when=today to URL', async () => {
-    const user = userEvent.setup()
-    let lastSearch = ''
-    render(<Harness onLoc={(s) => { lastSearch = s }} />)
-    await user.click(screen.getByRole('button', { name: /today/i }))
-    expect(lastSearch).toContain('when=today')
+  it('renders only audience chips — no dead time/drop-in chips', () => {
+    render(<Harness />)
+    expect(screen.getByRole('button', { name: /kids/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /seniors/i })).toBeInTheDocument()
+    // The when/drop-in chips were filter no-ops; they must not render until wired.
+    expect(screen.queryByRole('button', { name: /today/i })).toBeNull()
+    expect(screen.queryByRole('button', { name: /this weekend/i })).toBeNull()
+    expect(screen.queryByRole('button', { name: /drop-in/i })).toBeNull()
   })
 
-  it('toggling Today twice clears the when param', async () => {
-    const user = userEvent.setup()
-    let lastSearch = ''
-    render(<Harness onLoc={(s) => { lastSearch = s }} />)
-    const btn = screen.getByRole('button', { name: /today/i })
-    await user.click(btn)
-    await user.click(btn)
-    expect(lastSearch).not.toContain('when=')
-  })
-
-  it('toggling Kids writes ?audiences=kids and sets filters', async () => {
+  it('toggling Kids writes ?audiences=kids and presses the chip', async () => {
     const user = userEvent.setup()
     let lastSearch = ''
     render(<Harness onLoc={(s) => { lastSearch = s }} />)
@@ -97,7 +89,7 @@ describe('EventQuickChips', () => {
   it('aria-pressed flips on toggle', async () => {
     const user = userEvent.setup()
     render(<Harness />)
-    const btn = screen.getByRole('button', { name: /this weekend/i })
+    const btn = screen.getByRole('button', { name: /teens/i })
     expect(btn.getAttribute('aria-pressed')).toBe('false')
     await user.click(btn)
     expect(btn.getAttribute('aria-pressed')).toBe('true')
@@ -105,27 +97,31 @@ describe('EventQuickChips', () => {
     expect(btn.getAttribute('aria-pressed')).toBe('false')
   })
 
-  it('selecting Adults after Kids replaces (single-select)', async () => {
+  it('selecting Adults after Kids keeps both (multi-select, matches the filter panel)', async () => {
     const user = userEvent.setup()
     let lastSearch = ''
     render(<Harness onLoc={(s) => { lastSearch = s }} />)
     await user.click(screen.getByRole('button', { name: /kids/i }))
     await user.click(screen.getByRole('button', { name: /adults/i }))
+    expect(lastSearch).toContain('audiences=kids')
     expect(lastSearch).toContain('audiences=adults')
-    expect(lastSearch).not.toContain('audiences=kids')
+    expect(screen.getByRole('button', { name: /kids/i }).getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getByRole('button', { name: /adults/i }).getAttribute('aria-pressed')).toBe('true')
   })
 
-  it('hydrates from URL on mount', () => {
-    render(<Harness initialEntries={['/events?when=weekend&audiences=teens']} />)
-    expect(screen.getByRole('button', { name: /this weekend/i }).getAttribute('aria-pressed')).toBe('true')
-    expect(screen.getByRole('button', { name: /teens/i }).getAttribute('aria-pressed')).toBe('true')
-  })
-
-  it('Drop-in only toggles ?drop_in=1', async () => {
+  it('deselecting a chip removes only that audience from the URL', async () => {
     const user = userEvent.setup()
     let lastSearch = ''
     render(<Harness onLoc={(s) => { lastSearch = s }} />)
-    await user.click(screen.getByRole('button', { name: /drop-in only/i }))
-    expect(lastSearch).toContain('drop_in=1')
+    const kidsBtn = screen.getByRole('button', { name: /kids/i })
+    await user.click(kidsBtn)
+    await user.click(kidsBtn)
+    expect(lastSearch).not.toContain('audiences=kids')
+  })
+
+  it('hydrates audiences from URL on mount', () => {
+    render(<Harness initialEntries={['/events?audiences=teens&audiences=kids']} />)
+    expect(screen.getByRole('button', { name: /teens/i }).getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getByRole('button', { name: /kids/i }).getAttribute('aria-pressed')).toBe('true')
   })
 })

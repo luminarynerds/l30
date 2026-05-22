@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 
@@ -122,7 +122,7 @@ describe('ThisWeekStrip', () => {
     expect(timeEl?.getAttribute('datetime')).toBe(start)
   })
 
-  it('calls scroll target on empty column click', async () => {
+  it('empty day exposes a keyboard-operable button that scrolls to the filters', async () => {
     const user = userEvent.setup()
     const scrollIntoView = vi.fn()
     const fakeRef = { current: { scrollIntoView } as unknown as HTMLElement }
@@ -130,7 +130,9 @@ describe('ThisWeekStrip', () => {
     const today = new Date()
     today.setHours(0, 0, 0, 0)
     const col = screen.getByTestId(`day-column-${dayKey(today)}`)
-    await user.click(col)
+    // A real <button> (not a click-only <section>) — keyboard-operable by default.
+    const browseBtn = within(col).getByRole('button')
+    await user.click(browseBtn)
     expect(scrollIntoView).toHaveBeenCalled()
   })
 

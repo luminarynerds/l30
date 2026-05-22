@@ -50,13 +50,9 @@ export default function SeriesEventGroup({
       {/* Series Events */}
       <div className="divide-y divide-lsc-border/50 dark:divide-earth-600/50">
         {displayedEvents.map((event) => (
-          <div
+          <article
             key={event.id}
-            className="flex items-center gap-4 p-4 hover:bg-lsc-cream/50 dark:hover:bg-earth-700/30 cursor-pointer transition-colors"
-            onClick={() => onEventClick(event)}
-            tabIndex={0}
-            onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onEventClick(event); } }}
-            role="article"
+            className="flex items-center gap-4 p-4 hover:bg-lsc-cream/50 dark:hover:bg-earth-700/30 transition-colors"
           >
             <div className="w-12 h-12 flex-shrink-0 bg-lsc-cream dark:bg-earth-700 rounded-lg flex flex-col items-center justify-center">
               <span className="text-xs text-lsc-rose dark:text-lsc-rose-light font-medium">
@@ -67,8 +63,14 @@ export default function SeriesEventGroup({
               </span>
             </div>
             <div className="flex-1 min-w-0">
-              <h4 className="font-medium text-lsc-dark dark:text-lsc-cream line-clamp-1" title={event.title}>
-                {event.title}
+              <h4 className="font-medium text-lsc-dark dark:text-lsc-cream" title={event.title}>
+                <button
+                  type="button"
+                  onClick={() => onEventClick(event)}
+                  className="w-full text-left line-clamp-1 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose rounded-sm"
+                >
+                  {event.title}
+                </button>
               </h4>
               <div className="flex items-center gap-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                 <span className="flex items-center gap-1">
@@ -85,16 +87,13 @@ export default function SeriesEventGroup({
             </div>
             {event.registration_required && (
               <button
-                onClick={(e) => {
-                  e.stopPropagation()
-                  onRegister(event)
-                }}
+                onClick={() => onRegister(event)}
                 className="flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-lsc-rose text-white hover:bg-lsc-rose/90"
               >
                 {event.spots_remaining === 0 ? t('events.waitlist') : t('events.register')}
               </button>
             )}
-          </div>
+          </article>
         ))}
       </div>
     </div>

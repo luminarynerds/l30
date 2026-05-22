@@ -234,3 +234,14 @@ describe('EventCard — accessibility affordances', () => {
     expect(screen.queryByRole('list', { name: 'Accessibility features' })).toBeNull()
   })
 })
+
+describe('EventCard — tag chips', () => {
+  it('renders each tag as a real button, not role="listitem"', () => {
+    const event = createMockEvent({ id: 7, title: 'Tagged Event', tags: ['stem', 'craft'] })
+    renderCard(event)
+    // Tag chips are clickable filters. If one still carried role="listitem"
+    // (which overrides the button role) these queries would fail.
+    expect(screen.getByRole('button', { name: 'stem' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'craft' })).toBeInTheDocument()
+  })
+})

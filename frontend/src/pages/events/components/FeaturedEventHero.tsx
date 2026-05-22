@@ -105,19 +105,9 @@ export default function FeaturedEventHero({
           )}
         </div>
 
-        {/* Title */}
-        <h2
-          className="max-w-2xl cursor-pointer text-2xl font-serif font-bold text-cream-50 md:text-3xl"
-          onClick={() => onEventClick(event)}
-          onKeyDown={(e: React.KeyboardEvent) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault()
-              onEventClick(event)
-            }
-          }}
-          tabIndex={0}
-          role="button"
-        >
+        {/* Title — a plain heading. The "Learn more" button below is the
+            event's action; the heading must not double as a control. */}
+        <h2 className="max-w-2xl text-2xl font-serif font-bold text-cream-50 md:text-3xl">
           {event.title}
         </h2>
 

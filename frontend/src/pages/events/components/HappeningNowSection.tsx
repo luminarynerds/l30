@@ -43,13 +43,9 @@ export default function HappeningNowSection({
           </div>
           <div className="flex flex-wrap gap-3">
             {todayEvents.map((event) => (
-              <div
+              <article
                 key={event.id}
-                className="flex-1 min-w-[250px] max-w-md bg-lsc-white dark:bg-earth-800 rounded-xl p-3 shadow-sm hover:shadow-md transition-all cursor-pointer"
-                onClick={() => onEventClick(event)}
-                tabIndex={0}
-                onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onEventClick(event); } }}
-                role="article"
+                className="flex-1 min-w-[250px] max-w-md bg-lsc-white dark:bg-earth-800 rounded-xl p-3 shadow-sm hover:shadow-md transition-all"
                 aria-label={t('events.eventLabel', { title: event.title })}
               >
                 <div className="flex items-start gap-3">
@@ -59,8 +55,14 @@ export default function HappeningNowSection({
                     </span>
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream line-clamp-1" title={event.title}>
-                      {event.title}
+                    <h3 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream" title={event.title}>
+                      <button
+                        type="button"
+                        onClick={() => onEventClick(event)}
+                        className="w-full text-left line-clamp-1 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose rounded-sm"
+                      >
+                        {event.title}
+                      </button>
                     </h3>
                     <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                       {formatTime(event.start_time)} {event.location && `at ${event.location}`}
@@ -73,17 +75,14 @@ export default function HappeningNowSection({
                   </div>
                   {event.registration_required && (
                     <button
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        onRegister(event)
-                      }}
+                      onClick={() => onRegister(event)}
                       className="flex-shrink-0 px-2 py-1 rounded-lg text-xs font-medium bg-lsc-rose text-white hover:bg-lsc-rose/90"
                     >
                       {t('events.register')}
                     </button>
                   )}
                 </div>
-              </div>
+              </article>
             ))}
           </div>
         </div>
@@ -105,13 +104,9 @@ export default function HappeningNowSection({
           </div>
           <div className="flex flex-wrap gap-2">
             {thisWeekEvents.slice(0, 6).map((event) => (
-              <div
+              <article
                 key={event.id}
-                className="flex items-center gap-2 bg-lsc-white dark:bg-earth-800 rounded-lg px-3 py-2 shadow-sm hover:shadow-md transition-all cursor-pointer"
-                onClick={() => onEventClick(event)}
-                tabIndex={0}
-                onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onEventClick(event); } }}
-                role="article"
+                className="flex items-center gap-2 bg-lsc-white dark:bg-earth-800 rounded-lg px-3 py-2 shadow-sm hover:shadow-md transition-all"
                 aria-label={t('events.eventLabel', { title: event.title })}
               >
                 <div className="text-center">
@@ -123,14 +118,20 @@ export default function HappeningNowSection({
                   </div>
                 </div>
                 <div className="border-l border-lsc-border dark:border-earth-700 pl-2">
-                  <h3 className="font-medium text-xs text-lsc-dark dark:text-lsc-cream line-clamp-1 max-w-[150px]" title={event.title}>
-                    {event.title}
+                  <h3 className="font-medium text-xs text-lsc-dark dark:text-lsc-cream max-w-[150px]" title={event.title}>
+                    <button
+                      type="button"
+                      onClick={() => onEventClick(event)}
+                      className="w-full text-left line-clamp-1 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose rounded-sm"
+                    >
+                      {event.title}
+                    </button>
                   </h3>
                   <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                     {formatTime(event.start_time)}
                   </p>
                 </div>
-              </div>
+              </article>
             ))}
             {!settings.noFOMO && thisWeekEvents.length > 6 && (
               <div className="flex items-center px-3 py-2 text-sm text-lsc-rose dark:text-lsc-rose-light font-medium">

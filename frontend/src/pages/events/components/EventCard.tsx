@@ -285,13 +285,12 @@ export default function EventCard({ event, onRegister, isPast = false, isBookmar
 
                   {/* Event Tags Pills */}
                   {!settings.quietMode && event.tags && event.tags.length > 0 && (
-                    <div className="flex flex-wrap gap-1" role="list" aria-label={t('aria.eventCard.eventTags')}>
+                    <div className="flex flex-wrap gap-1" role="group" aria-label={t('aria.eventCard.eventTags')}>
                       {event.tags.slice(0, 3).map((tag) => (
                         <button
                           key={tag}
                           onClick={(e) => { e.stopPropagation(); onTagClick?.(tag) }}
                           className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-forest-800 dark:bg-forest-700 text-white border border-forest-700 dark:border-forest-600 hover:bg-forest-900 dark:hover:bg-forest-600 transition-colors cursor-pointer"
-                          role="listitem"
                         >
                           <Tag className="w-2.5 h-2.5" aria-hidden="true" />
                           {tag}
