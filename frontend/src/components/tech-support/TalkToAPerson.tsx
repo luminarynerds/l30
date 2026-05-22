@@ -23,10 +23,11 @@ interface TalkToAPersonProps {
 // Stable icon-name -> glyph map. Keys match the lucide-react icon names
 // the backend stores in `TechHelpOption.icon`. Small by design — extend
 // only when a new help-option icon is actually used.
+// Stored kebab-case in tech_help_options.icon (lucide-icon-name convention).
 const ICON_BY_NAME: Record<string, React.ReactNode> = {
-  HelpCircle: <HelpCircle aria-hidden="true" className="w-6 h-6" />,
-  Calendar: <Calendar aria-hidden="true" className="w-6 h-6" />,
-  Phone: <Phone aria-hidden="true" className="w-6 h-6" />,
+  'help-circle': <HelpCircle aria-hidden="true" className="w-6 h-6" />,
+  'calendar': <Calendar aria-hidden="true" className="w-6 h-6" />,
+  'phone': <Phone aria-hidden="true" className="w-6 h-6" />,
 }
 
 function getIcon(option: TechHelpOption): React.ReactNode {
@@ -39,10 +40,10 @@ function getIcon(option: TechHelpOption): React.ReactNode {
   return <HelpCircle aria-hidden="true" className="w-6 h-6" />
 }
 
-// Appointments are identified by `icon === 'Calendar'` (stable data
-// field), not the display title.
+// Appointments are identified by `icon === 'calendar'` (stable data
+// field, stored kebab-case), not the display title.
 function isAppointment(option: TechHelpOption): boolean {
-  return option.icon === 'Calendar'
+  return option.icon === 'calendar'
 }
 
 export default function TalkToAPerson({ options }: TalkToAPersonProps): React.ReactElement | null {

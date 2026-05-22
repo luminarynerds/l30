@@ -14,10 +14,11 @@ describe('ExternalResourcesSection', () => {
   })
 
   it('renders each section heading and its links', () => {
+    // section.icon stored kebab-case in tech_quick_links.section_icon.
     const sections: QuickAccessSection[] = [
       {
         title: 'Internet & WiFi',
-        icon: 'Wifi',
+        icon: 'wifi',
         links: [{ name: 'Example ISP', url: 'https://example.com' }],
       },
     ]
@@ -34,7 +35,7 @@ describe('ExternalResourcesSection', () => {
     const sections: QuickAccessSection[] = [
       {
         title: 'Devices',
-        icon: 'Laptop',
+        icon: 'laptop',
         links: [
           { name: 'Vendor A', url: 'https://a.example' },
           { name: 'Vendor B', url: 'https://b.example' },
@@ -49,14 +50,14 @@ describe('ExternalResourcesSection', () => {
   })
 
   // I7 — section icon glyph is selected by `section.icon` (stable
-  // lucide name) NOT `section.title`. A renamed section whose icon is
-  // still 'Wifi' must keep the wifi glyph; this matters because section
-  // titles are i18n-volatile while icon strings are not.
+  // lucide name, kebab-case) NOT `section.title`. A renamed section
+  // whose icon is still 'wifi' must keep the wifi glyph; this matters
+  // because section titles are i18n-volatile while icon strings are not.
   it('selects the section icon by `section.icon` field, not title', () => {
     const sections: QuickAccessSection[] = [
       {
         title: 'Renamed Connectivity',
-        icon: 'Wifi',
+        icon: 'wifi',
         links: [{ name: 'Speed Test', url: 'https://speedtest.example' }],
       },
     ]

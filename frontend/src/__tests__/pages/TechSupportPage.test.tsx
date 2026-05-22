@@ -15,13 +15,13 @@ const mockHelpOptions: techSupportApi.TechHelpOption[] = [
     description: 'Walk in any time during open hours.',
     schedule: 'Mon-Fri 10am-4pm',
     location: 'Main Floor',
-    icon: 'HelpCircle',
+    icon: 'help-circle',
   },
   {
     title: 'Tech Appointments',
     description: 'Book a 1-on-1 session.',
     schedule: 'By appointment',
-    icon: 'Calendar',
+    icon: 'calendar',
   },
   {
     title: 'Tech Help Hotline',

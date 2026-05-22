@@ -20,11 +20,12 @@ interface ExternalResourcesSectionProps {
 // Icon glyphs keyed by the stable lucide-react icon name carried on
 // QuickAccessSection.icon. Small on purpose — extend only when a new
 // section icon is actually used.
+// Stored kebab-case in tech_quick_links.section_icon (lucide-icon-name convention).
 const ICON_BY_NAME: Record<string, React.ReactNode> = {
-  Wifi: <Wifi aria-hidden="true" className="w-4 h-4 text-lsc-rose/80 dark:text-lsc-rose-light/80" />,
-  Laptop: <Laptop aria-hidden="true" className="w-4 h-4 text-lsc-rose/80 dark:text-lsc-rose-light/80" />,
-  BookOpen: <BookOpen aria-hidden="true" className="w-4 h-4 text-lsc-rose/80 dark:text-lsc-rose-light/80" />,
-  Printer: <Printer aria-hidden="true" className="w-4 h-4 text-lsc-rose/80 dark:text-lsc-rose-light/80" />,
+  'wifi': <Wifi aria-hidden="true" className="w-4 h-4 text-lsc-rose/80 dark:text-lsc-rose-light/80" />,
+  'laptop': <Laptop aria-hidden="true" className="w-4 h-4 text-lsc-rose/80 dark:text-lsc-rose-light/80" />,
+  'book-open': <BookOpen aria-hidden="true" className="w-4 h-4 text-lsc-rose/80 dark:text-lsc-rose-light/80" />,
+  'printer': <Printer aria-hidden="true" className="w-4 h-4 text-lsc-rose/80 dark:text-lsc-rose-light/80" />,
 }
 
 const DEFAULT_SECTION_ICON = (

@@ -7,19 +7,21 @@ import { render, screen } from '../../utils/test-utils'
 import TalkToAPerson from '@/components/tech-support/TalkToAPerson'
 import type { TechHelpOption } from '@/api/tech-support-api'
 
+// Icon strings are stored kebab-case in tech_help_options.icon
+// (lucide-icon-name convention) — fixtures must match prod shape.
 const options: TechHelpOption[] = [
   {
     title: 'Drop-In Tech Help',
     description: 'Walk in any time during open hours.',
     schedule: 'Mon-Fri 10am-4pm',
     location: 'Main Floor',
-    icon: 'HelpCircle',
+    icon: 'help-circle',
   },
   {
     title: 'Tech Appointments',
     description: 'Book a 1-on-1 session.',
     schedule: 'By appointment',
-    icon: 'Calendar',
+    icon: 'calendar',
   },
   {
     title: 'Tech Help Hotline',
@@ -71,15 +73,15 @@ describe('TalkToAPerson', () => {
   })
 
   // I7 — routing must key on stable `icon` field, not the display title.
-  // A renamed appointments option (still icon: 'Calendar') must still
+  // A renamed appointments option (still icon: 'calendar') must still
   // route to /events.
-  it('routes to /events when icon === "Calendar" regardless of title', () => {
+  it('routes to /events when icon === "calendar" regardless of title', () => {
     const renamedOptions: TechHelpOption[] = [
       {
         title: 'Schedule 1-on-1 Time',
         description: 'Book a 1-on-1 session.',
         schedule: 'By appointment',
-        icon: 'Calendar',
+        icon: 'calendar',
       },
     ]
     render(<TalkToAPerson options={renamedOptions} />)
@@ -97,7 +99,7 @@ describe('TalkToAPerson', () => {
         title: 'Friendly Helpers',
         description: 'We help with phones, computers, anything.',
         schedule: 'Mon-Fri',
-        icon: 'HelpCircle',
+        icon: 'help-circle',
       },
     ]
     const { container } = render(<TalkToAPerson options={renamedOptions} />)
