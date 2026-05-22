@@ -2259,7 +2259,8 @@
     "partOf": "Part of:",
     "registerForSeries": "Register for all sessions",
     "whatToExpect": {
-      "summary": "What to expect"
+      "summary": "What to expect",
+      "title": "Accessibility & what to expect"
     },
     "sensory": {
       "lighting": {
