@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import * as Sentry from "@/lib/sentry-lazy"
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useId } from 'react'
 import { useTranslation} from '../i18n/I18nContext'
 import toast from 'react-hot-toast'
 import { fetchApi } from '@/api/fetchApi'
@@ -52,6 +52,7 @@ const CATEGORY_COLORS: { [key: string]: string } = {
 
 export default function ProfessionalDevelopmentPage() {
   const { t } = useTranslation()
+  const schoolSelectId = useId()
   const [loading, setLoading] = useState(true)
   const [modules, setModules] = useState<TrainingModule[]>([])
   const [completions, setCompletions] = useState<ModuleCompletion[]>([])
@@ -214,10 +215,11 @@ export default function ProfessionalDevelopmentPage() {
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6 mb-8">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
+              <label htmlFor={schoolSelectId} className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                 Select School
               </label>
               <select
+                id={schoolSelectId}
                 value={selectedSchoolId}
                 onChange={(e) => setSelectedSchoolId(e.target.value)}
                 className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-earth-100"
@@ -231,10 +233,12 @@ export default function ProfessionalDevelopmentPage() {
               </select>
             </div>
 
-            <div className="flex items-end gap-4">
+            <div role="group" aria-label="Professional development view" className="flex items-end gap-4">
               <button
+                type="button"
                 onClick={() => setView('browse')}
-                className={`flex-1 px-4 py-2 rounded-lg font-medium transition ${
+                aria-pressed={view === 'browse'}
+                className={`min-h-[44px] flex-1 px-4 py-2 rounded-lg font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-earth-600 focus-visible:ring-offset-2 ${
                   view === 'browse'
                     ? 'bg-earth-600 text-white'
                     : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-earth-200 dark:hover:bg-earth-600'
@@ -243,8 +247,10 @@ export default function ProfessionalDevelopmentPage() {
                 Browse Modules
               </button>
               <button
+                type="button"
                 onClick={() => setView('progress')}
-                className={`flex-1 px-4 py-2 rounded-lg font-medium transition ${
+                aria-pressed={view === 'progress'}
+                className={`min-h-[44px] flex-1 px-4 py-2 rounded-lg font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-earth-600 focus-visible:ring-offset-2 ${
                   view === 'progress'
                     ? 'bg-earth-600 text-white'
                     : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-earth-200 dark:hover:bg-earth-600'
@@ -253,8 +259,10 @@ export default function ProfessionalDevelopmentPage() {
                 My Progress
               </button>
               <button
+                type="button"
                 onClick={() => setView('certificates')}
-                className={`flex-1 px-4 py-2 rounded-lg font-medium transition ${
+                aria-pressed={view === 'certificates'}
+                className={`min-h-[44px] flex-1 px-4 py-2 rounded-lg font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-earth-600 focus-visible:ring-offset-2 ${
                   view === 'certificates'
                     ? 'bg-earth-600 text-white'
                     : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-earth-200 dark:hover:bg-earth-600'

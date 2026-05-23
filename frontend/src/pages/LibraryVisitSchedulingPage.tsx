@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import * as Sentry from "@/lib/sentry-lazy"
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useId } from 'react'
 import { useTranslation} from '../i18n/I18nContext'
 import toast from 'react-hot-toast'
 import { Button } from '@/components/ui/Button'
@@ -39,6 +39,12 @@ interface VisitRequest {
 
 export default function LibraryVisitSchedulingPage() {
   const { t } = useTranslation()
+  const schoolSelectId = useId()
+  const requestedDateId = useId()
+  const teacherNameId = useId()
+  const gradeLevelId = useId()
+  const numberOfStudentsId = useId()
+  const purposeId = useId()
   const [loading, setLoading] = useState(true)
   const [visits, setVisits] = useState<LibraryVisit[]>([])
   const [requests, setRequests] = useState<VisitRequest[]>([])
@@ -165,10 +171,11 @@ export default function LibraryVisitSchedulingPage() {
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6 mb-8">
           <div className="flex flex-col md:flex-row gap-4 items-end">
             <div className="flex-1">
-              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
+              <label htmlFor={schoolSelectId} className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                 School
               </label>
               <select
+                id={schoolSelectId}
                 value={selectedSchoolId}
                 onChange={(e) => setSelectedSchoolId(e.target.value)}
                 className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-earth-100"
@@ -182,18 +189,20 @@ export default function LibraryVisitSchedulingPage() {
               </select>
             </div>
 
-            <div className="flex gap-2 w-full md:w-auto">
+            <div role="group" aria-label="Library visits view" className="flex gap-2 w-full md:w-auto">
               <Button variant="primary"
+                aria-pressed={view === 'scheduled'}
                 onClick={() => setView('scheduled')}
               >
                 Scheduled Visits
               </Button>
               <Button variant="danger"
+                aria-pressed={view === 'requests'}
                 onClick={() => setView('requests')}
               >
                 My Requests
                 {requests.filter((r) => r.status === 'pending').length > 0 && (
-                  <span>
+                  <span aria-label={`${requests.filter((r) => r.status === 'pending').length} pending requests`}>
                     {requests.filter((r) => r.status === 'pending').length}
                   </span>
                 )}
@@ -391,11 +400,13 @@ export default function LibraryVisitSchedulingPage() {
 
               <div className="space-y-4 mb-6">
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
+                  <label htmlFor={requestedDateId} className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                     Requested Date *
                   </label>
                   <input
+                    id={requestedDateId}
                     type="date"
+                    required
                     value={requestedDate}
                     onChange={(e) => setRequestedDate(e.target.value)}
                     className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-earth-100"
@@ -403,11 +414,13 @@ export default function LibraryVisitSchedulingPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
+                  <label htmlFor={teacherNameId} className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                     Teacher Name *
                   </label>
                   <input
+                    id={teacherNameId}
                     type="text"
+                    required
                     value={teacherName}
                     onChange={(e) => setTeacherName(e.target.value)}
                     placeholder={t('placeholder.escalationModal.yourName')}
@@ -416,11 +429,13 @@ export default function LibraryVisitSchedulingPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
+                  <label htmlFor={gradeLevelId} className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                     Grade Level *
                   </label>
                   <input
+                    id={gradeLevelId}
                     type="text"
+                    required
                     value={gradeLevel}
                     onChange={(e) => setGradeLevel(e.target.value)}
                     placeholder={t('placeholder.libraryVisitScheduling.eg3rdGrade')}
@@ -429,11 +444,13 @@ export default function LibraryVisitSchedulingPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
+                  <label htmlFor={numberOfStudentsId} className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                     Number of Students *
                   </label>
                   <input
+                    id={numberOfStudentsId}
                     type="number"
+                    required
                     min="1"
                     value={numberOfStudents}
                     onChange={(e) => setNumberOfStudents(e.target.value)}
@@ -443,10 +460,12 @@ export default function LibraryVisitSchedulingPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
+                  <label htmlFor={purposeId} className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                     Purpose/Goals *
                   </label>
                   <textarea
+                    id={purposeId}
+                    required
                     value={purpose}
                     onChange={(e) => setPurpose(e.target.value)}
                     placeholder={t('libraryVisitScheduling.whatWouldYouLikeTo')}

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import * as Sentry from "@/lib/sentry-lazy"
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useId } from 'react'
 import { useTranslation} from '../i18n/I18nContext'
 import toast from 'react-hot-toast'
 import { fetchApi } from '@/api/fetchApi'
@@ -115,24 +115,28 @@ function ConsultationCalendar({ selectedDate, onDateChange, highlightedDates }: 
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
       <div className="flex items-center justify-between mb-6">
-        <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream">{monthName}</h3>
+        <h2 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream">{monthName}</h2>
         <div className="flex gap-2">
           <button
+            type="button"
             onClick={handlePrevMonth}
-            className="px-3 py-1 bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-earth-200 dark:hover:bg-earth-600 transition"
+            aria-label="Previous month"
+            className="min-h-[44px] min-w-[44px] px-3 py-2 bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-earth-200 dark:hover:bg-earth-600 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-earth-600 focus-visible:ring-offset-2"
           >
             Prev
           </button>
           <button
+            type="button"
             onClick={handleNextMonth}
-            className="px-3 py-1 bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-earth-200 dark:hover:bg-earth-600 transition"
+            aria-label="Next month"
+            className="min-h-[44px] min-w-[44px] px-3 py-2 bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-earth-200 dark:hover:bg-earth-600 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-earth-600 focus-visible:ring-offset-2"
           >
             Next
           </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-7 gap-1 mb-4">
+      <div className="grid grid-cols-7 gap-1 mb-4" aria-hidden="true">
         {weekDays.map((day) => (
           <div key={day} className="text-center text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 p-2">
             {day}
@@ -141,24 +145,32 @@ function ConsultationCalendar({ selectedDate, onDateChange, highlightedDates }: 
       </div>
 
       <div className="grid grid-cols-7 gap-1">
-        {allDays.map((day, idx) => (
-          <button
-            key={idx}
-            onClick={() => handleDayClick(day)}
-            disabled={day === 0}
-            className={`p-2 rounded-lg text-sm font-medium transition ${
-              day === 0
-                ? 'bg-transparent'
-                : isDateHighlighted(day)
+        {allDays.map((day, idx) => {
+          if (day === 0) {
+            return <div key={idx} aria-hidden="true" className="min-h-[44px]" />
+          }
+          const dayDate = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), day)
+          const dayLabel = dayDate.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
+          const highlighted = isDateHighlighted(day)
+          return (
+            <button
+              type="button"
+              key={idx}
+              onClick={() => handleDayClick(day)}
+              aria-label={highlighted ? `${dayLabel} (consultations available)` : dayLabel}
+              aria-pressed={selectedDate.toDateString() === dayDate.toDateString()}
+              className={`min-h-[44px] min-w-[44px] p-2 rounded-lg text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-earth-600 focus-visible:ring-offset-2 ${
+                highlighted
                   ? 'bg-status-success-500 text-white hover:bg-status-success-600'
                   : isToday(day)
                     ? 'border-2 border-earth-600 text-lsc-dark dark:text-lsc-cream dark:border-earth-400'
                     : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-earth-200 dark:hover:bg-earth-600'
-            }`}
-          >
-            {day || ''}
-          </button>
-        ))}
+              }`}
+            >
+              {day}
+            </button>
+          )
+        })}
       </div>
     </div>
   )
@@ -373,6 +385,7 @@ interface BookingConfirmationModalProps {
 function BookingConfirmationModal({ slot, isOpen, onConfirm, onClose, isLoading }: BookingConfirmationModalProps) {
   const { t } = useTranslation()
   const [notes, setNotes] = useState('')
+  const notesId = useId()
 
   const formatDate = (dateStr: string) => {
     return new Date(dateStr).toLocaleDateString('en-US', {
@@ -435,10 +448,11 @@ function BookingConfirmationModal({ slot, isOpen, onConfirm, onClose, isLoading 
         </div>
 
         <div className="mb-6">
-          <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
+          <label htmlFor={notesId} className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
             Notes (optional)
           </label>
           <textarea
+            id={notesId}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder={t('librarianConsultation.anySpecificTopicsYouD')}
@@ -641,16 +655,19 @@ export default function LibrarianConsultationPage() {
 
         {/* School Selector */}
         {schools.length > 0 && (
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6 mb-8">
-            <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
+          <fieldset className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6 mb-8">
+            <legend className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-3 px-1">
               Select Your School
-            </label>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+            </legend>
+            <div role="radiogroup" aria-label="Select your school" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
               {schools.map((school) => (
                 <button
+                  type="button"
+                  role="radio"
+                  aria-checked={selectedSchool?.id === school.id}
                   key={school.id}
                   onClick={() => setSelectedSchool(school)}
-                  className={`p-4 rounded-lg text-left transition border-2 ${
+                  className={`min-h-[44px] p-4 rounded-lg text-left transition border-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-earth-600 focus-visible:ring-offset-2 ${
                     selectedSchool?.id === school.id
                       ? 'bg-earth-600 text-white border-earth-700'
                       : 'bg-earth-50 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-700 hover:border-earth-400 dark:hover:border-earth-500'
@@ -663,16 +680,18 @@ export default function LibrarianConsultationPage() {
                 </button>
               ))}
             </div>
-          </div>
+          </fieldset>
         )}
 
         {selectedSchool && (
           <>
-            {/* Tab Navigation */}
-            <div className="flex gap-4 mb-8">
+            {/* View Toggle */}
+            <div role="group" aria-label="Consultation view" className="flex gap-4 mb-8">
               <button
+                type="button"
                 onClick={() => setView('available')}
-                className={`px-6 py-3 rounded-lg font-medium transition ${
+                aria-pressed={view === 'available'}
+                className={`min-h-[44px] px-6 py-3 rounded-lg font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-earth-600 focus-visible:ring-offset-2 ${
                   view === 'available'
                     ? 'bg-earth-600 text-white shadow-lg'
                     : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream border border-lsc-border dark:border-earth-700 hover:border-earth-400 dark:hover:border-earth-500'
@@ -681,8 +700,10 @@ export default function LibrarianConsultationPage() {
                 Available Slots ({filteredSlots.length})
               </button>
               <button
+                type="button"
                 onClick={() => setView('booked')}
-                className={`px-6 py-3 rounded-lg font-medium transition relative ${
+                aria-pressed={view === 'booked'}
+                className={`min-h-[44px] px-6 py-3 rounded-lg font-medium transition relative focus:outline-none focus-visible:ring-2 focus-visible:ring-earth-600 focus-visible:ring-offset-2 ${
                   view === 'booked'
                     ? 'bg-earth-600 text-white shadow-lg'
                     : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream border border-lsc-border dark:border-earth-700 hover:border-earth-400 dark:hover:border-earth-500'
@@ -690,7 +711,7 @@ export default function LibrarianConsultationPage() {
               >
                 My Bookings
                 {userRegistrations.length > 0 && (
-                  <span className="absolute -top-2 -right-2 bg-status-danger-500 text-white text-xs font-bold rounded-full h-6 w-6 flex items-center justify-center">
+                  <span aria-label={`${userRegistrations.length} bookings`} className="absolute -top-2 -right-2 bg-status-danger-500 text-white text-xs font-bold rounded-full h-6 w-6 flex items-center justify-center">
                     {userRegistrations.length}
                   </span>
                 )}
@@ -710,11 +731,13 @@ export default function LibrarianConsultationPage() {
 
                   {consultationTypes.length > 0 && (
                     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6">
-                      <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-4">Filter by Type</h3>
-                      <div className="space-y-2">
+                      <h2 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-4">Filter by Type</h2>
+                      <div role="group" aria-label="Filter consultations by type" className="space-y-2">
                         <button
+                          type="button"
                           onClick={() => setFilterType('')}
-                          className={`w-full text-left px-4 py-2 rounded-lg transition ${
+                          aria-pressed={filterType === ''}
+                          className={`min-h-[44px] w-full text-left px-4 py-2 rounded-lg transition focus:outline-none focus-visible:ring-2 focus-visible:ring-earth-600 focus-visible:ring-offset-2 ${
                             filterType === ''
                               ? 'bg-earth-600 text-white'
                               : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-earth-200 dark:hover:bg-earth-600'
@@ -724,9 +747,11 @@ export default function LibrarianConsultationPage() {
                         </button>
                         {consultationTypes.map((type) => (
                           <button
+                            type="button"
                             key={type}
                             onClick={() => setFilterType(type)}
-                            className={`w-full text-left px-4 py-2 rounded-lg transition ${
+                            aria-pressed={filterType === type}
+                            className={`min-h-[44px] w-full text-left px-4 py-2 rounded-lg transition focus:outline-none focus-visible:ring-2 focus-visible:ring-earth-600 focus-visible:ring-offset-2 ${
                               filterType === type
                                 ? 'bg-earth-600 text-white'
                                 : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-earth-200 dark:hover:bg-earth-600'

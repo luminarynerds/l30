@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import * as Sentry from "@/lib/sentry-lazy"
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useId } from 'react'
 import { useTranslation} from '../i18n/I18nContext'
 import toast from 'react-hot-toast'
 import { fetchApi } from '@/api/fetchApi'
@@ -41,6 +41,9 @@ interface ChallengeRegistration {
 
 export default function FamilyReadingChallengesPage() {
   const { t } = useTranslation()
+  const schoolSelectId = useId()
+  const familyNameId = useId()
+  const studentAgeId = useId()
   const [loading, setLoading] = useState(false)
   const [challenges, setChallenges] = useState<ReadingChallenge[]>([])
   const [registrations, setRegistrations] = useState<ChallengeRegistration[]>([])
@@ -154,10 +157,11 @@ export default function FamilyReadingChallengesPage() {
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6 mb-8">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
+              <label htmlFor={schoolSelectId} className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                 School
               </label>
               <select
+                id={schoolSelectId}
                 value={selectedSchoolId}
                 onChange={(e) => setSelectedSchoolId(e.target.value)}
                 className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-earth-100"
@@ -171,10 +175,12 @@ export default function FamilyReadingChallengesPage() {
               </select>
             </div>
 
-            <div className="flex gap-2 items-end">
+            <div role="group" aria-label="Challenges view" className="flex gap-2 items-end">
               <button
+                type="button"
                 onClick={() => setView('challenges')}
-                className={`flex-1 px-4 py-2 rounded-lg font-medium transition ${
+                aria-pressed={view === 'challenges'}
+                className={`min-h-[44px] flex-1 px-4 py-2 rounded-lg font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-earth-600 focus-visible:ring-offset-2 ${
                   view === 'challenges'
                     ? 'bg-earth-600 text-white'
                     : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream'
@@ -183,8 +189,10 @@ export default function FamilyReadingChallengesPage() {
                 Available Challenges
               </button>
               <button
+                type="button"
                 onClick={() => setView('myProgress')}
-                className={`flex-1 px-4 py-2 rounded-lg font-medium transition relative ${
+                aria-pressed={view === 'myProgress'}
+                className={`min-h-[44px] flex-1 px-4 py-2 rounded-lg font-medium transition relative focus:outline-none focus-visible:ring-2 focus-visible:ring-earth-600 focus-visible:ring-offset-2 ${
                   view === 'myProgress'
                     ? 'bg-earth-600 text-white'
                     : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream'
@@ -192,7 +200,7 @@ export default function FamilyReadingChallengesPage() {
               >
                 My Challenges
                 {registrations.length > 0 && (
-                  <span className="absolute -top-2 -right-2 bg-status-danger-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                  <span aria-label={`${registrations.length} registered`} className="absolute -top-2 -right-2 bg-status-danger-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
                     {registrations.length}
                   </span>
                 )}
@@ -407,11 +415,13 @@ export default function FamilyReadingChallengesPage() {
 
               <div className="space-y-4 mb-6">
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
+                  <label htmlFor={familyNameId} className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                     Family Name *
                   </label>
                   <input
+                    id={familyNameId}
                     type="text"
+                    required
                     value={familyName}
                     onChange={(e) => setFamilyName(e.target.value)}
                     placeholder={t('placeholder.familyReadingChallenges.enterFamilyName')}
@@ -420,11 +430,13 @@ export default function FamilyReadingChallengesPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
+                  <label htmlFor={studentAgeId} className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                     Student Age *
                   </label>
                   <input
+                    id={studentAgeId}
                     type="number"
+                    required
                     min="3"
                     max="18"
                     value={studentAge}
