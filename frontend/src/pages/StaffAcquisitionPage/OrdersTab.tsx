@@ -11,6 +11,9 @@ import toast from "react-hot-toast"
 import EditPurchaseOrderModal from "../../components/acquisition/EditPurchaseOrderModal"
 import RejectPOModal from "../../components/acquisition/RejectPOModal"
 import ReceiveItemsModal from "../../components/acquisition/ReceiveItemsModal"
+import EDIBadge from "../../components/acquisition/edi/EDIBadge"
+import { groupTransactionsByPO } from "../../components/acquisition/edi/ediStatus"
+import { getEDITransactions, type EDITransaction } from "@/api/domains/admin/edi-api"
 import { useTranslation} from "@/i18n"
 import { type Fund, type Vendor, type PurchaseOrder, type PurchaseOrderDetail, apiFetch, formatMoney, API_BASE } from "./types"
 import { getAccessToken } from "@/utils/tokenStore"
@@ -194,6 +197,31 @@ export default function OrdersTab({ token, funds, vendors, orders, user, loadDat
   const [page, setPage] = useState(1)
   // Reset to page 1 whenever filters/search/sort change
   useEffect(() => { setPage(1) }, [statusFilter, search, sortKey, sortDir])
+
+  // EDI transactions for the visible PO universe — fetched once per loadData.
+  // Single network call rather than per-row N+1; capped at 500 (well above
+  // anything a small library will ship pre-archive).
+  const [ediByPO, setEdiByPO] = useState<Map<number, EDITransaction[]>>(() => new Map())
+  useEffect(() => {
+    if (!token) return
+    let cancelled = false
+    getEDITransactions({ per_page: 500 })
+      .then((res) => {
+        if (cancelled) return
+        setEdiByPO(groupTransactionsByPO(res.items))
+      })
+      .catch(() => {
+        // Non-fatal — silently degrade to no-badges if the EDI endpoint
+        // is unreachable; orders table still works as before.
+        if (cancelled) return
+        setEdiByPO(new Map())
+      })
+    return () => {
+      cancelled = true
+    }
+    // Re-fetch when orders change so a freshly-sent EDI order picks up
+    // its badge without a hard refresh.
+  }, [token, orders])
 
   // Bulk selection
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set())
@@ -647,7 +675,16 @@ export default function OrdersTab({ token, funds, vendors, orders, user, loadDat
                       <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70">{order.vendor_name}</td>
                       <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70">{order.fund_name}</td>
                       <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70 whitespace-nowrap">{formatCreatedAt(order.created_at)}</td>
-                      <td className="px-4 py-3"><StatusBadge status={order.status} /></td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <StatusBadge status={order.status} />
+                          <EDIBadge
+                            poId={order.id}
+                            poNumber={order.po_number}
+                            transactions={ediByPO.get(order.id) ?? []}
+                          />
+                        </div>
+                      </td>
                       <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70">{order.total_items}</td>
                       <td className="px-4 py-3 text-right font-semibold text-lsc-dark dark:text-lsc-cream">{formatMoney(order.total_amount)}</td>
                       <td className="px-4 py-3">

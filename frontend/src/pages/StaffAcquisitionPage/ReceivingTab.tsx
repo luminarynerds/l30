@@ -10,6 +10,15 @@ import ReceiveItemsModal from "../../components/acquisition/ReceiveItemsModal"
 import MobileReceiveScreen from "../../components/acquisition/MobileReceiveScreen"
 import { type Fund, type Vendor, type PurchaseOrder, type PurchaseOrderDetail, apiFetch, formatMoney } from "./types"
 
+// TODO(edi-provenance): Per-ItemCopy "received via EDI" badge.
+// ItemCopy doesn't carry an acquired_via_edi column. Deriving it client-side
+// would require: (a) fetching every DESADV transaction for the parent PO,
+// (b) parsing each DESADV's line items by ISBN, (c) cross-referencing each
+// ItemCopy ISBN against the union. That's O(items * desadv-lines) per render
+// across all visible POs — not justified without first observing whether the
+// signal would change clerk behavior. Revisit with a backend-supplied field
+// or a single bulk endpoint if/when staff requests this distinction.
+
 interface ReceivingTabProps {
   token: string
   vendors: Vendor[]
