@@ -392,7 +392,7 @@ export default function StaffCirculationPage(): React.ReactElement {
                   className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden"
                 >
                   <summary className="cursor-pointer px-4 py-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream select-none">
-                    {t('staffCirculation.quickMessage')}
+                    {t('staffCirculation.quickMessage.heading')}
                   </summary>
                   <div className="px-1 pb-1">
                     <QuickMessagePanel patron={search.selectedPatron} token={token} />

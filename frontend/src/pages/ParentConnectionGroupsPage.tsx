@@ -309,7 +309,7 @@ export default function ParentConnectionGroupsPage() {
 
       {/* Filter */}
       <div className="flex items-center gap-2 flex-wrap">
-        <span className="text-sm text-lsc-dark/85 dark:text-lsc-cream/85">{t('Filter by type')}:</span>
+        <span className="text-sm text-lsc-dark/85 dark:text-lsc-cream/85">{t('filterByType')}:</span>
         <button
           type="button"
           onClick={() => setFilterType('')}
