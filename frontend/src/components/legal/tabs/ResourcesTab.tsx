@@ -65,7 +65,7 @@ export default function ResourcesTab({
   )
 
   return (
-    <div role="tabpanel" id="tabpanel-resources" aria-labelledby="tab-resources">
+    <div>
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 mb-6">
         <div className="flex gap-4">
           <div className="flex-1 relative">

@@ -4,7 +4,7 @@
  */
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { FileText, Scale, Shield, Users } from 'lucide-react'
+import { Scale } from 'lucide-react'
 import StandardPageLayout from '@/components/StandardPageLayout'
 import {
   getLegalCollections,
@@ -23,18 +23,15 @@ import ResourcesTab from '../components/legal/tabs/ResourcesTab'
 import { useTranslation } from '@/i18n'
 import LegalTriageWizard, { RestartTriageLink } from '../components/legal/LegalTriageWizard'
 
-type TabId = 'resources' | 'clinics' | 'forms' | 'privacy'
-
-const TABS: { id: TabId; label: string; icon: React.ReactNode }[] = [
-  { id: 'resources', label: 'Legal Resources', icon: <Scale aria-hidden="true" className="w-4 h-4" /> },
-  { id: 'clinics', label: 'Free Legal Clinics', icon: <Users aria-hidden="true" className="w-4 h-4" /> },
-  { id: 'forms', label: 'Common Forms', icon: <FileText aria-hidden="true" className="w-4 h-4" /> },
-  { id: 'privacy', label: 'Online Privacy & Removal', icon: <Shield aria-hidden="true" className="w-4 h-4" /> },
-]
+/**
+ * Section ids — used as both the React landmark id and the wizard's
+ * jump target. Keep these in sync with the wizard's onJumpToSection
+ * callsite (LegalTriageWizard handlers pass these strings).
+ */
+type SectionId = 'resources' | 'clinics' | 'forms' | 'privacy'
 
 export default function LegalResourcesPage(): React.ReactElement {
   const { t } = useTranslation()
-  const [activeTab, setActiveTab] = useState<TabId>('resources')
   const [searchQuery, setSearchQuery] = useState('')
   const [guidesLimit, setGuidesLimit] = useState(6)
   const [activeCategory, setActiveCategory] = useState<number | null>(null)
@@ -110,7 +107,10 @@ export default function LegalResourcesPage(): React.ReactElement {
         topics={topics}
         providers={providers}
         onSelectTopic={setActiveCategory}
-        onSelectTab={(tab) => setActiveTab(tab as TabId)}
+        onSelectTab={(_section) => {
+          // Wizard jump semantics added in a follow-up commit.
+          // No-op for now; section is rendered below regardless.
+        }}
       />
       <QuickAccessProviders providers={providers} />
       <div className="mb-6">
@@ -118,34 +118,20 @@ export default function LegalResourcesPage(): React.ReactElement {
       </div>
       <FeaturedCollections collections={collections} isLoading={collectionsLoading} />
 
-      <div className="border-b border-lsc-border dark:border-earth-700 mb-6">
-        <div
-          role="tablist"
-          aria-label={t('aria.legalResources.legalResourceSections')}
-          className="flex gap-2 sm:gap-3 md:gap-6 overflow-x-auto scrollbar-hide"
+      {/* I1 — Always-visible stacked sections (no tabs). Ordering: Resources
+          first because that's where the wizard most often routes patrons. */}
+      <section
+        aria-labelledby="legal-resources-heading"
+        className="mb-10 pt-2"
+        data-section-id={'resources' satisfies SectionId}
+      >
+        <h2
+          id="legal-resources-heading"
+          tabIndex={-1}
+          className="font-serif text-xl font-semibold text-lsc-dark dark:text-earth-50 mb-4"
         >
-          {TABS.map((tab) => (
-            <button
-              key={tab.id}
-              role="tab"
-              aria-selected={activeTab === tab.id}
-              id={`tab-${tab.id}`}
-              aria-controls={`tabpanel-${tab.id}`}
-              onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-1 sm:gap-2 px-2 sm:px-3 md:px-4 pb-3 border-b-2 transition-colors whitespace-nowrap flex-shrink-0 text-xs sm:text-sm md:text-base ${
-                activeTab === tab.id
-                  ? 'border-lsc-rose text-lsc-rose dark:text-lsc-rose-light'
-                  : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-earth-50'
-              }`}
-            >
-              {tab.icon}
-              <span className="font-medium">{tab.label}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {activeTab === 'resources' && (
+          Legal Resources
+        </h2>
         <ResourcesTab
           topics={topics}
           topicsLoading={topicsLoading}
@@ -158,20 +144,57 @@ export default function LegalResourcesPage(): React.ReactElement {
           guidesLimit={guidesLimit}
           onShowMore={() => setGuidesLimit((prev) => prev + 6)}
         />
-      )}
+      </section>
 
-      {activeTab === 'clinics' && <ClinicsTab clinics={clinics} isLoading={clinicsLoading} />}
+      <section
+        aria-labelledby="legal-clinics-heading"
+        className="mb-10 pt-2"
+        data-section-id={'clinics' satisfies SectionId}
+      >
+        <h2
+          id="legal-clinics-heading"
+          tabIndex={-1}
+          className="font-serif text-xl font-semibold text-lsc-dark dark:text-earth-50 mb-4"
+        >
+          Free Legal Clinics
+        </h2>
+        <ClinicsTab clinics={clinics} isLoading={clinicsLoading} />
+      </section>
 
-      {activeTab === 'forms' && (
+      <section
+        aria-labelledby="legal-forms-heading"
+        className="mb-10 pt-2"
+        data-section-id={'forms' satisfies SectionId}
+      >
+        <h2
+          id="legal-forms-heading"
+          tabIndex={-1}
+          className="font-serif text-xl font-semibold text-lsc-dark dark:text-earth-50 mb-4"
+        >
+          Common Forms
+        </h2>
         <FormsTab
           forms={forms}
           isLoading={formsLoading}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
         />
-      )}
+      </section>
 
-      {activeTab === 'privacy' && <PrivacyTab />}
+      <section
+        aria-labelledby="legal-privacy-heading"
+        className="mb-10 pt-2"
+        data-section-id={'privacy' satisfies SectionId}
+      >
+        <h2
+          id="legal-privacy-heading"
+          tabIndex={-1}
+          className="font-serif text-xl font-semibold text-lsc-dark dark:text-earth-50 mb-4"
+        >
+          Online Privacy & Removal
+        </h2>
+        <PrivacyTab />
+      </section>
     </StandardPageLayout>
   )
 }

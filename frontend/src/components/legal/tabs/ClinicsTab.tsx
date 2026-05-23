@@ -35,7 +35,7 @@ export default function ClinicsTab({ clinics, isLoading }: ClinicsTabProps): Rea
   const [view, setView] = useState<'list' | 'map'>('list')
 
   return (
-    <div role="tabpanel" id="tabpanel-clinics" aria-labelledby="tab-clinics" className="space-y-6">
+    <div className="space-y-6">
       <div className="flex gap-2 mb-4">
         <button
           onClick={() => setView('list')}
