@@ -140,8 +140,13 @@ export class ErrorBoundary extends Component<Props, State> {
     return { hasError: true, error }
   }
 
-  componentDidCatch(error: Error, _errorInfo: React.ErrorInfo): void {
-    Sentry.captureException(error)
+  componentDidCatch(error: Error, errorInfo: React.ErrorInfo): void {
+    // Forward errorInfo.componentStack so Sentry payloads include the
+    // React component tree where the error originated, not just the JS
+    // stack. Saves a debugging hop when triaging boundary-caught errors.
+    Sentry.captureException(error, {
+      contexts: { react: { componentStack: errorInfo.componentStack ?? '' } },
+    })
   }
 
   handleRefresh = (): void => {
