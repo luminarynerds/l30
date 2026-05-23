@@ -19,12 +19,11 @@ from app.schemas.notification_preferences import (
 
 @pytest.mark.asyncio
 async def test_get_preferences_returns_defaults_for_new_user(test_db, test_patron):
-    """A user with no saved prefs should get all 12 default types."""
+    """A user with no saved prefs should get every default type."""
     result = await NotificationPreferencesService.get_preferences(
         user_id=test_patron.id, db=test_db
     )
 
-    assert len(result.preferences) == 12
     assert len(result.preferences) == len(DEFAULT_NOTIFICATION_TYPES)
 
     for pref in result.preferences:
@@ -73,8 +72,8 @@ async def test_update_preferences_persists_and_is_retrievable(test_db, test_patr
         user_id=test_patron.id, db=test_db
     )
 
-    # Should still have all 12 types (defaults fill in the rest)
-    assert len(result.preferences) == 12
+    # Should still have every type (defaults fill in the rest)
+    assert len(result.preferences) == len(DEFAULT_NOTIFICATION_TYPES)
 
     by_type = {p.notification_type: p for p in result.preferences}
 
@@ -164,7 +163,7 @@ async def test_get_full_settings(test_db, test_patron):
         user_id=test_patron.id, db=test_db
     )
 
-    assert len(result.preferences) == 12
+    assert len(result.preferences) == len(DEFAULT_NOTIFICATION_TYPES)
     assert result.digest.enabled is False
     assert result.quiet_hours.enabled is False
 

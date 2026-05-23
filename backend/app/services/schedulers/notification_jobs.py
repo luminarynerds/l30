@@ -37,6 +37,10 @@ from ..job_failure_service import (
     cleanup_old_job_logs,
     process_retry_queue,
 )
+from ..notifications.preference_gate import (
+    should_send_email,
+    should_send_email_by_email,
+)
 
 settings = get_settings()
 logger = get_logger(__name__)
@@ -472,7 +476,27 @@ async def _send_due_date_communications(db: AsyncSession, now: datetime) -> int:
         if template:
             grouped.setdefault((checkout.user_id, template), []).append(checkout)
 
-    for (_, template), patron_checkouts in grouped.items():
+    for (user_id, template), patron_checkouts in grouped.items():
+        # predue/due-today map to the patron-toggleable due_date_reminder type;
+        # overdue_day_* maps to overdue_notice (a REQUIRED type the gate always
+        # allows). Routed through the gate either way so channel toggles, Quiet
+        # Hours, and Digest Mode apply consistently with the nightly sweep.
+        is_overdue = template.startswith("overdue_day_")
+        ntype = "overdue_notice" if is_overdue else "due_date_reminder"
+        count = len(patron_checkouts)
+        plural = "s" if count != 1 else ""
+        # overdue_notice is REQUIRED so summary is ignored (never digested);
+        # due_date_reminder gets a digest line for Digest Mode patrons.
+        summary = None if is_overdue else f"{count} item{plural} due soon"
+        if not await should_send_email(
+            user_id,
+            ntype,
+            db,
+            summary=summary,
+            context_data={"item_count": count, "template": template},
+            dedup_key=f"smartcomm:{template}:{now.date().isoformat()}",
+        ):
+            continue
         if await _send_due_date_email(
             patron_checkouts[0].user, patron_checkouts, template, now
         ):
@@ -870,6 +894,22 @@ async def send_event_reminders() -> None:
                         "event_time": event_time_str,
                         "event_location": location_str,
                     }
+
+                    # Honor channel toggle / Quiet Hours / Digest Mode when
+                    # the registration email resolves to a known user. True
+                    # guest registrations (no matching account) send freely.
+                    # On gate-block do NOT set reminder_sent_at -- the 23-25h
+                    # scan window naturally retries on the next hourly tick,
+                    # so a Quiet-Hours suppression can still resolve before
+                    # the window closes. event_reminder is NOT in
+                    # REQUIRED_NOTIFICATION_TYPES, so the bypass for critical
+                    # types does not apply here.
+                    if not await should_send_email_by_email(
+                        reg.patron_email,
+                        "event_reminder",
+                        db,
+                    ):
+                        continue
 
                     sent = await sender.send_templated(
                         notification_type=_SenderNotificationType.EVENT_REMINDER,
