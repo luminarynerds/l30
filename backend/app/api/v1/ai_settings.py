@@ -222,14 +222,14 @@ async def test_generation(
     _validate_ollama_url(base_url)
 
     result = await db.execute(
-        select(AIConfiguration).where(AIConfiguration.config_key == "meeting_brief")
+        select(AIConfiguration).where(AIConfiguration.config_key == "agent_chat")
     )
-    brief_config = result.scalar_one_or_none()
+    agent_chat_config = result.scalar_one_or_none()
 
     # Use provided model or default
     model = request.model
-    if not model and brief_config and brief_config.config_value:
-        model = brief_config.config_value.get("model", "llama3.2:3b")
+    if not model and agent_chat_config and agent_chat_config.config_value:
+        model = agent_chat_config.config_value.get("model", "llama3.2:3b")
     if not model:
         model = "llama3.2:3b"
 

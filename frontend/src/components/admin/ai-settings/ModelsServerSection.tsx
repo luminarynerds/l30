@@ -40,7 +40,7 @@ export function ModelsServerSection({ onBack }: ModelsServerSectionProps) {
   const [ollamaStatus, setOllamaStatus] = useState<OllamaStatus | null>(null)
   const [, setConfigs] = useState<AIConfig[]>([])
   const [stats, setStats] = useState<AIStats | null>(null)
-  const [briefConfig, setBriefConfig] = useState<Record<string, unknown>>({})
+  const [agentChatConfig, setAgentChatConfig] = useState<Record<string, unknown>>({})
   const [ollamaConfig, setOllamaConfig] = useState<Record<string, unknown>>({})
 
   // Model allowlist
@@ -70,9 +70,9 @@ export function ModelsServerSection({ onBack }: ModelsServerSectionProps) {
       setOllamaStatus(statusRes)
       setConfigs(configsRes)
       setStats(statsRes)
-      const brief = configsRes.find((c: AIConfig) => c.config_key === "meeting_brief")
+      const agentChat = configsRes.find((c: AIConfig) => c.config_key === "agent_chat")
       const ollama = configsRes.find((c: AIConfig) => c.config_key === "ollama")
-      if (brief) setBriefConfig(brief.config_value)
+      if (agentChat) setAgentChatConfig(agentChat.config_value)
       if (ollama) setOllamaConfig(ollama.config_value)
     } catch {
       toast.error(t("admin.adminAISettings.failedToLoadAiSettings"))
@@ -113,9 +113,9 @@ export function ModelsServerSection({ onBack }: ModelsServerSectionProps) {
     try {
       const result = await api.post("/api/v1/admin/ai/test-generation", {
         prompt: testPrompt,
-        system_prompt: testSystemPrompt || briefConfig.system_prompt,
-        model: briefConfig.model,
-        temperature: briefConfig.temperature,
+        system_prompt: testSystemPrompt || undefined,
+        model: agentChatConfig.model,
+        temperature: agentChatConfig.temperature,
         max_tokens: 500,
       })
       setTestResult(result)
@@ -198,8 +198,8 @@ export function ModelsServerSection({ onBack }: ModelsServerSectionProps) {
         if (activeTab === "config") {
           return (
             <ConfigTab
-              briefConfig={briefConfig}
-              setBriefConfig={setBriefConfig}
+              agentChatConfig={agentChatConfig}
+              setAgentChatConfig={setAgentChatConfig}
               ollamaStatus={ollamaStatus}
               saving={saving}
               onSaveConfig={saveConfig}
