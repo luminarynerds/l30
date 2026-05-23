@@ -833,7 +833,7 @@ def init_scheduler() -> None:
     )
 
     # Compliance deadline check at 8 AM
-    from .compliance_deadline_scheduler import check_compliance_deadlines
+    from ..compliance_deadline_scheduler import check_compliance_deadlines
     scheduler.add_job(
         check_compliance_deadlines,
         CronTrigger(hour=8, minute=0),
@@ -844,7 +844,7 @@ def init_scheduler() -> None:
     )
 
     # Compliance escalation check (every Monday at 9 AM)
-    from .compliance_deadline_scheduler import escalate_overdue_compliance_items
+    from ..compliance_deadline_scheduler import escalate_overdue_compliance_items
     scheduler.add_job(
         escalate_overdue_compliance_items,
         CronTrigger(day_of_week=0, hour=9, minute=0),  # Monday 9 AM
@@ -868,7 +868,7 @@ def init_scheduler() -> None:
     )
 
     # Initialize tech booking scheduled jobs
-    from .tech_booking_scheduler import initialize_tech_booking_jobs
+    from ..tech_booking_scheduler import initialize_tech_booking_jobs
     initialize_tech_booking_jobs(scheduler)
 
     scheduler.start()

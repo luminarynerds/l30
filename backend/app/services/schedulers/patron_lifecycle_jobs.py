@@ -98,7 +98,7 @@ async def send_home_delivery_reminders() -> None:
 
     try:
         async with AsyncSessionLocal() as db:
-            from .delivery_notification_service import (
+            from ..delivery_notification_service import (
                 DeliveryNotificationService,
                 DeliveryNotificationScheduler,
                 NotificationConfig,
@@ -162,7 +162,7 @@ async def send_home_delivery_feedback_requests() -> None:
 
     try:
         async with AsyncSessionLocal() as db:
-            from .delivery_notification_service import (
+            from ..delivery_notification_service import (
                 DeliveryNotificationService,
                 DeliveryNotificationScheduler,
                 NotificationConfig,
