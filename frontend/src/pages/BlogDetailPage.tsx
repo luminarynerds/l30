@@ -16,6 +16,38 @@ import { usePageMeta } from "@/hooks/usePageMeta"
 import { useBranding } from '@/contexts/BrandingContext'
 import { useTranslation } from '@/i18n/I18nContext'
 
+/**
+ * Slugify heading text for in-page anchors.
+ * Lowercase, non-alphanumeric runs collapsed to `-`, trimmed, capped at 60 chars.
+ */
+function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60)
+    .replace(/-+$/g, "")
+}
+
+/**
+ * Resolve a (possibly relative) image path against the canonical site origin.
+ * Returns absolute https URLs unchanged.
+ */
+function absoluteImageUrl(path: string | null | undefined, origin: string): string | undefined {
+  if (!path) return undefined
+  if (/^https?:\/\//i.test(path)) return path
+  if (!origin) return path
+  return `${origin}${path.startsWith("/") ? "" : "/"}${path}`
+}
+
+/**
+ * JSON-stringify and escape `</` so a post title containing `</script>`
+ * cannot break out of the surrounding <script type="application/ld+json"> tag.
+ */
+function safeJsonLd(data: unknown): string {
+  return JSON.stringify(data).replace(/</g, "\\u003c")
+}
+
 export default function BlogDetailPage(): React.ReactElement {
   const branding = useBranding()
   const { t } = useTranslation()
@@ -43,11 +75,13 @@ export default function BlogDetailPage(): React.ReactElement {
     : 0
 
   // SEO meta
+  const ogImage = absoluteImageUrl(post?.featured_image, branding.domain)
   usePageMeta({
     title: post?.title,
     description: post?.meta_description || post?.tldr || undefined,
     canonicalPath: post ? `/blog/${post.slug}` : undefined,
     ogType: "article",
+    ogImage,
   })
 
   // RSS feed auto-discovery
@@ -91,18 +125,35 @@ export default function BlogDetailPage(): React.ReactElement {
     images.forEach((img) => img.setAttribute("loading", "lazy"))
   }, [post])
 
-  // Extract headings for TOC
+  // Extract headings for TOC. Slugified ids let users deep-link to a section
+  // by URL fragment (e.g. /blog/foo#why-it-matters) and survive page reflows.
   const headings = useMemo(() => {
     if (!post?.body) return []
     const parser = new DOMParser()
     const doc = parser.parseFromString(post.body, "text/html")
     const nodes = doc.querySelectorAll("h2, h3")
-    return Array.from(nodes).map((node, i) => {
-      const id = `heading-${i}`
+    const seen = new Map<string, number>()
+    return Array.from(nodes).map((node) => {
+      const text = node.textContent || ""
+      const base = slugify(text) || "section"
+      const count = seen.get(base) || 0
+      seen.set(base, count + 1)
+      const id = count === 0 ? base : `${base}-${count + 1}`
       const level = node.tagName === "H2" ? 2 : 3
-      return { id, text: node.textContent || "", level }
+      return { id, text, level }
     })
   }, [post?.body])
+
+  // Word count derived from sanitized body text for Article JSON-LD.
+  // Plain (non-memoized) since it runs only on data updates and produces a number.
+  const wordCount = ((): number => {
+    if (!post?.body) return 0
+    const parser = new DOMParser()
+    const doc = parser.parseFromString(post.body, "text/html")
+    const text = (doc.body.textContent || "").trim()
+    if (!text) return 0
+    return text.split(/\s+/).filter(Boolean).length
+  })()
 
   // Inject IDs into rendered headings
   useEffect(() => {
@@ -175,8 +226,82 @@ export default function BlogDetailPage(): React.ReactElement {
     ADD_ATTR: ["data-callout-type"],
   })
 
+  // JSON-LD structured data for Article + breadcrumb trail.
+  const canonicalUrl = `${branding.domain}/blog/${post.slug}`
+  const articleImage = absoluteImageUrl(post.featured_image, branding.domain)
+  const logoUrl = absoluteImageUrl("/og-image.png", branding.domain)
+
+  const articleLd: Record<string, unknown> = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: post.title,
+    datePublished: post.published_at || undefined,
+    dateModified: post.updated_at || post.published_at || undefined,
+    author: {
+      "@type": "Person",
+      name: post.author_name,
+    },
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": canonicalUrl,
+    },
+    publisher: {
+      "@type": "Organization",
+      name: branding.library_name,
+      logo: logoUrl
+        ? { "@type": "ImageObject", url: logoUrl }
+        : undefined,
+    },
+  }
+  if (articleImage) {
+    articleLd.image = [articleImage]
+  }
+  if (post.tags && post.tags.length > 0) {
+    articleLd.articleSection = post.tags.map((t) => t.name)
+  }
+  if (wordCount > 0) {
+    articleLd.wordCount = wordCount
+  }
+
+  const breadcrumbLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Home",
+        item: `${branding.domain}/`,
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Blog",
+        item: `${branding.domain}/blog`,
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: post.title,
+        item: canonicalUrl,
+      },
+    ],
+  }
+
   return (
     <div className={focusMode ? "blog-focus-active" : ""}>
+      {/* JSON-LD structured data for SEO. Injected inline (no helmet); script
+          tags in body are valid per Google's structured data guidance. */}
+      <script
+        type="application/ld+json"
+        data-testid="blog-article-ld"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(articleLd) }}
+      />
+      <script
+        type="application/ld+json"
+        data-testid="blog-breadcrumb-ld"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbLd) }}
+      />
       {/* Reading progress bar */}
       <div
         className="fixed top-0 left-0 h-1 bg-lsc-rose z-50 transition-[width] duration-150"
