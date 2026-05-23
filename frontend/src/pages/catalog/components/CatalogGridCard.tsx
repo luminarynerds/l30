@@ -109,6 +109,8 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, hasCha
     <Link
       to={catalogItemLink(item.id, item.title, source)}
       state={{ fromCatalog: true }}
+      onMouseEnter={prefetchItem}
+      onFocus={prefetchItem}
       className={clsx(
         'block rounded-xl motion-safe:transition-all motion-safe:duration-150',
         'hover:shadow-lg motion-safe:hover:-translate-y-0.5',

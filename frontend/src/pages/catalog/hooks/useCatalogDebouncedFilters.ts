@@ -46,7 +46,14 @@ export function useCatalogDebouncedFilters(searchQuery: string, submittedQuery: 
     language: filters.language,
     min_lexile: filters.min_lexile,
     max_lexile: filters.max_lexile,
-  }), [filters.item_type, filters.status, debouncedYearMin, debouncedYearMax, debouncedLocation, debouncedPublisher, filters.reading_time, filters.access, filters.topic, filters.language, filters.min_lexile, filters.max_lexile])
+    // Multi-select facets are pass-through (no debounce — chip clicks aren't
+    // typing) but must be included so chip serialization and the queryKey
+    // arrays in useCatalogSearch see them. Dropping them here silently
+    // emptied the chip set / facet queryKey on every render.
+    subject_facets: filters.subject_facets,
+    author_facets: filters.author_facets,
+    series_facets: filters.series_facets,
+  }), [filters.item_type, filters.status, debouncedYearMin, debouncedYearMax, debouncedLocation, debouncedPublisher, filters.reading_time, filters.access, filters.topic, filters.language, filters.min_lexile, filters.max_lexile, filters.subject_facets, filters.author_facets, filters.series_facets])
 
   return { activeQuery, debouncedFilters, debouncedSearchQuery }
 }

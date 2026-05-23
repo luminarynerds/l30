@@ -101,7 +101,7 @@ export default function StaffPositivityHubPage(): React.ReactElement {
     }
     if (nextIndex !== null) {
       e.preventDefault()
-      focusTab(tabOrder[nextIndex])
+      focusTab(tabOrder[nextIndex]!)
     }
   }
 

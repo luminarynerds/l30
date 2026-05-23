@@ -52,6 +52,7 @@ function renderResults(
     onClearFilters: vi.fn(),
     onBrowseFormat: vi.fn(),
     shelfStatusMap: new Map(),
+    languageFilter: '',
     ...overrides,
   }
   return render(

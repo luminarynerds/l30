@@ -6,7 +6,7 @@
  * dropdown. The iCal button must hit /api/v1/events/{id}/calendar.ics rather
  * than the old client-side blob generator.
  */
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect } from 'vitest'
 
 describe('EventDetailPage iCal download URL', () => {
   it('builds the per-event backend .ics URL', () => {
