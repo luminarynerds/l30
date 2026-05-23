@@ -5,6 +5,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, waitFor, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
+import toast from 'react-hot-toast'
 
 vi.mock('react-hot-toast', () => ({
   default: { success: vi.fn(), error: vi.fn() },
@@ -85,6 +86,8 @@ describe('StaffBlogPage — Trash view', () => {
     mockPublishBlogPost.mockReset()
     mockUnpublishBlogPost.mockReset()
     mockScheduleBlogPost.mockReset()
+    vi.mocked(toast.success).mockClear()
+    vi.mocked(toast.error).mockClear()
     mockGetBlogAnalytics.mockResolvedValue({
       total_views: 0,
       total_posts: 0,
@@ -174,6 +177,46 @@ describe('StaffBlogPage — Trash view', () => {
 
     await waitFor(() => {
       expect(mockRestoreBlogPost).toHaveBeenCalledWith('test-token', 2)
+    })
+  })
+
+  it('shows an error toast when restore fails', async () => {
+    mockGetAdminPosts
+      .mockResolvedValueOnce({
+        items: [PUBLISHED_POST],
+        total: 1,
+        page: 1,
+        per_page: 20,
+        draft_count: 0,
+        published_count: 1,
+        scheduled_count: 0,
+      })
+      .mockResolvedValue({
+        items: [DELETED_POST],
+        total: 1,
+        page: 1,
+        per_page: 20,
+        draft_count: 0,
+        published_count: 0,
+        scheduled_count: 0,
+      })
+    mockRestoreBlogPost.mockRejectedValueOnce(new Error('boom'))
+
+    renderPage()
+    await waitFor(() => expect(mockGetAdminPosts).toHaveBeenCalled())
+
+    fireEvent.change(screen.getByLabelText('Filter by status'), {
+      target: { value: 'trash' },
+    })
+
+    await waitFor(() => {
+      expect(screen.getByText('Old Post')).toBeInTheDocument()
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: /Restore Old Post/i }))
+
+    await waitFor(() => {
+      expect(vi.mocked(toast.error)).toHaveBeenCalledWith('Failed to restore')
     })
   })
 

@@ -152,6 +152,7 @@ export default function StaffBlogPage(): React.ReactElement {
   const [bulkDeleteConfirm, setBulkDeleteConfirm] = useState(false)
   const [scheduleConfirm, setScheduleConfirm] = useState<BlogPostListItem | null>(null)
   const [scheduleDate, setScheduleDate] = useState<string>("")
+  const [restoringIds, setRestoringIds] = useState<Set<number>>(new Set())
 
   const loadPosts = useCallback(
     async (page = 1) => {
@@ -239,13 +240,20 @@ export default function StaffBlogPage(): React.ReactElement {
   }
 
   const handleRestore = async (post: BlogPostListItem) => {
-    if (!token) return
+    if (!token || restoringIds.has(post.id)) return
+    setRestoringIds((prev) => new Set(prev).add(post.id))
     try {
       await restoreBlogPost(token, post.id)
       toast.success("Post restored")
-      loadPosts()
+      await loadPosts()
     } catch {
       toast.error("Failed to restore")
+    } finally {
+      setRestoringIds((prev) => {
+        const next = new Set(prev)
+        next.delete(post.id)
+        return next
+      })
     }
   }
 
@@ -493,7 +501,8 @@ export default function StaffBlogPage(): React.ReactElement {
                       {inTrashView ? (
                         <button
                           onClick={() => handleRestore(post)}
-                          className="inline-flex items-center gap-1 px-2 py-1.5 text-sm rounded-lg hover:bg-forest-50 dark:hover:bg-forest-900/30 transition-colors text-forest-600 dark:text-forest-400"
+                          disabled={restoringIds.has(post.id)}
+                          className="inline-flex items-center gap-1 px-2 py-1.5 text-sm rounded-lg hover:bg-forest-50 dark:hover:bg-forest-900/30 transition-colors text-forest-600 dark:text-forest-400 disabled:opacity-50 disabled:cursor-not-allowed"
                           aria-label={`Restore ${post.title}`}
                         >
                           <RotateCcw className="w-4 h-4" aria-hidden="true" />
