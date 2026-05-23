@@ -29,6 +29,7 @@ import {
 } from 'lucide-react'
 import { useTranslation } from '@/i18n/I18nContext'
 import { type CatalogItem } from '@/api/api'
+import { getCatalogItem } from '@/api/domains/catalog/catalog-api'
 import { getSourceLabel } from '@/api/domains/catalog/unified-search-api'
 import { clsx } from '@/utils/helpers'
 import CatalogItemThumbnail from './CatalogItemThumbnail'

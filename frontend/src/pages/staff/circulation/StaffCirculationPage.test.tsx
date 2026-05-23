@@ -6,6 +6,7 @@ import { describe, it, expect, vi, beforeAll, beforeEach } from "vitest"
 import { render, screen } from "@testing-library/react"
 import "@testing-library/jest-dom/vitest"
 import { MemoryRouter } from "react-router-dom"
+import { loadLanguage } from "@/i18n/translations"
 
 // Provide a staff user so the page doesn't redirect-to-/account.
 vi.mock("@/contexts/AuthContext", () => ({

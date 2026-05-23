@@ -21,7 +21,7 @@ import {
 } from '../api/api'
 import TransparencyLog from '@/components/banned-books/TransparencyLog'
 import { useTranslation} from '@/i18n'
-import { formatEnumLabel } from '@/utils/format-utils'
+import { nextBannedBooksWeek } from '@/utils/bannedBooksWeek'
 import { friendlyErrorMessage } from '@/utils/friendlyError'
 import { TurnstileWidget } from '@/components/TurnstileWidget'
 

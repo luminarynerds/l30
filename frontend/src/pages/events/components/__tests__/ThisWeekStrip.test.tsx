@@ -28,10 +28,7 @@ function wrap(node: React.ReactNode) {
 
 function makeEvent(partial: Partial<Event> & { id: number; start_time: string; title: string }): Event {
   return {
-    id: partial.id,
-    title: partial.title,
     description: null,
-    start_time: partial.start_time,
     end_time: null,
     location: null,
     is_virtual: false,

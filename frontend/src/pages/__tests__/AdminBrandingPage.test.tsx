@@ -98,7 +98,7 @@ describe('AdminBrandingPage', () => {
     await user.click(screen.getByRole('button', { name: /save changes/i }))
 
     await waitFor(() => expect(mockPut).toHaveBeenCalledTimes(1))
-    const [url, payload] = mockPut.mock.calls[0]
+    const [url, payload] = mockPut.mock.calls[0]!
     expect(url).toBe('/branding')
     expect(payload.contact_email).toBe('new@test.example')
     expect(payload.library_name).toBe('Test Library')
