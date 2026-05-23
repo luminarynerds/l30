@@ -156,8 +156,12 @@ async def get_family_challenge(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Challenge not found")
 
     school_id = getattr(challenge.program, "partner_id", None) if challenge.program else None
-    if school_id is not None:
-        assert_teacher_access_to_school(current_user, school_id)
+    if school_id is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Challenge has no associated school",
+        )
+    assert_teacher_access_to_school(current_user, school_id)
 
     return challenge
 
