@@ -58,7 +58,7 @@ async def process_outreach_overdue_checkouts() -> None:
 
     try:
         async with AsyncSessionLocal() as db:
-            from .outreach_service import send_bulk_checkout_overdue_notifications
+            from ..outreach_service import send_bulk_checkout_overdue_notifications
 
             notifications_sent = await send_bulk_checkout_overdue_notifications(db)
 
@@ -81,7 +81,7 @@ async def send_outreach_visit_reminders() -> None:
 
     try:
         async with AsyncSessionLocal() as db:
-            from .outreach_service import send_visit_reminders
+            from ..outreach_service import send_visit_reminders
 
             reminders_sent = await send_visit_reminders(db)
 
@@ -104,7 +104,7 @@ async def send_outreach_deposit_warnings() -> None:
 
     try:
         async with AsyncSessionLocal() as db:
-            from .outreach_service import send_deposit_expiry_warnings
+            from ..outreach_service import send_deposit_expiry_warnings
 
             warnings_sent = await send_deposit_expiry_warnings(db)
 
@@ -128,7 +128,7 @@ async def aggregate_outreach_statistics() -> None:
 
     try:
         async with AsyncSessionLocal() as db:
-            from .outreach_service import (
+            from ..outreach_service import (
                 generate_monthly_outreach_statistics,
                 sync_outreach_to_program_statistics,
             )
