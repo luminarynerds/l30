@@ -5,6 +5,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { FileText, Scale, Shield, Users } from 'lucide-react'
+import StandardPageLayout from '@/components/StandardPageLayout'
 import {
   getLegalCollections,
   getLegalForms,
@@ -83,107 +84,94 @@ export default function LegalResourcesPage(): React.ReactElement {
   const collections = collectionsData?.collections || []
 
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
-      <div className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700">
-        <div className="max-w-6xl mx-auto px-4 py-8">
-          <div className="flex items-center gap-4">
-            <div className="p-3 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
-              <Scale aria-hidden="true" className="w-8 h-8 text-lsc-rose dark:text-lsc-rose-light" />
-            </div>
-            <div>
-              <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-earth-50">
-                Legal Resource Center
-              </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-                Free legal information, forms, and connections to legal aid services
-              </p>
-            </div>
-          </div>
-        </div>
+    <StandardPageLayout
+      title={t('legalResources.pageTitle', 'Legal Help')}
+      subtitle={t(
+        'legalResources.pageSubtitle',
+        'Free legal information, forms, and connections to legal aid — start with the questions below.',
+      )}
+      icon={Scale}
+    >
+      {/* Legal disclaimer banner — kept above the wizard so patrons see it
+          before engaging with any legal content. */}
+      <div
+        role="note"
+        aria-label={t('aria.legalResources.legalDisclaimer')}
+        className="bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-border dark:border-earth-800 rounded-xl p-4 mb-6"
+      >
+        <p className="text-sm text-lsc-dark dark:text-lsc-rose-light/50">
+          <strong>Disclaimer:</strong> The information provided here is for general educational purposes only and does not constitute legal advice.
+          For specific legal matters, please consult with a qualified attorney or legal aid service.
+        </p>
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 pt-6">
+      <LegalTriageWizard
+        key={triageKey}
+        topics={topics}
+        providers={providers}
+        onSelectTopic={setActiveCategory}
+        onSelectTab={(tab) => setActiveTab(tab as TabId)}
+      />
+      <QuickAccessProviders providers={providers} />
+      <div className="mb-6">
+        <RestartTriageLink onRestart={() => setTriageKey((k) => k + 1)} />
+      </div>
+      <FeaturedCollections collections={collections} isLoading={collectionsLoading} />
+
+      <div className="border-b border-lsc-border dark:border-earth-700 mb-6">
         <div
-          role="note"
-          aria-label={t('aria.legalResources.legalDisclaimer')}
-          className="bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-border dark:border-earth-800 rounded-xl p-4"
+          role="tablist"
+          aria-label={t('aria.legalResources.legalResourceSections')}
+          className="flex gap-2 sm:gap-3 md:gap-6 overflow-x-auto scrollbar-hide"
         >
-          <p className="text-sm text-lsc-dark dark:text-lsc-rose-light/50">
-            <strong>Disclaimer:</strong> The information provided here is for general educational purposes only and does not constitute legal advice.
-            For specific legal matters, please consult with a qualified attorney or legal aid service.
-          </p>
+          {TABS.map((tab) => (
+            <button
+              key={tab.id}
+              role="tab"
+              aria-selected={activeTab === tab.id}
+              id={`tab-${tab.id}`}
+              aria-controls={`tabpanel-${tab.id}`}
+              onClick={() => setActiveTab(tab.id)}
+              className={`flex items-center gap-1 sm:gap-2 px-2 sm:px-3 md:px-4 pb-3 border-b-2 transition-colors whitespace-nowrap flex-shrink-0 text-xs sm:text-sm md:text-base ${
+                activeTab === tab.id
+                  ? 'border-lsc-rose text-lsc-rose dark:text-lsc-rose-light'
+                  : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-earth-50'
+              }`}
+            >
+              {tab.icon}
+              <span className="font-medium">{tab.label}</span>
+            </button>
+          ))}
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 py-8">
-        <LegalTriageWizard
-          key={triageKey}
+      {activeTab === 'resources' && (
+        <ResourcesTab
           topics={topics}
-          providers={providers}
-          onSelectTopic={setActiveCategory}
-          onSelectTab={(tab) => setActiveTab(tab as TabId)}
+          topicsLoading={topicsLoading}
+          guides={guides}
+          guidesLoading={guidesLoading}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          activeCategory={activeCategory}
+          onActiveCategoryChange={setActiveCategory}
+          guidesLimit={guidesLimit}
+          onShowMore={() => setGuidesLimit((prev) => prev + 6)}
         />
-        <QuickAccessProviders providers={providers} />
-        <div className="mb-6">
-          <RestartTriageLink onRestart={() => setTriageKey((k) => k + 1)} />
-        </div>
-        <FeaturedCollections collections={collections} isLoading={collectionsLoading} />
+      )}
 
-        <div className="border-b border-lsc-border dark:border-earth-700 mb-6">
-          <div
-            role="tablist"
-            aria-label={t('aria.legalResources.legalResourceSections')}
-            className="flex gap-2 sm:gap-3 md:gap-6 overflow-x-auto scrollbar-hide"
-          >
-            {TABS.map((tab) => (
-              <button
-                key={tab.id}
-                role="tab"
-                aria-selected={activeTab === tab.id}
-                id={`tab-${tab.id}`}
-                aria-controls={`tabpanel-${tab.id}`}
-                onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-1 sm:gap-2 px-2 sm:px-3 md:px-4 pb-3 border-b-2 transition-colors whitespace-nowrap flex-shrink-0 text-xs sm:text-sm md:text-base ${
-                  activeTab === tab.id
-                    ? 'border-lsc-rose text-lsc-rose dark:text-lsc-rose-light'
-                    : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-earth-50'
-                }`}
-              >
-                {tab.icon}
-                <span className="font-medium">{tab.label}</span>
-              </button>
-            ))}
-          </div>
-        </div>
+      {activeTab === 'clinics' && <ClinicsTab clinics={clinics} isLoading={clinicsLoading} />}
 
-        {activeTab === 'resources' && (
-          <ResourcesTab
-            topics={topics}
-            topicsLoading={topicsLoading}
-            guides={guides}
-            guidesLoading={guidesLoading}
-            searchQuery={searchQuery}
-            onSearchChange={setSearchQuery}
-            activeCategory={activeCategory}
-            onActiveCategoryChange={setActiveCategory}
-            guidesLimit={guidesLimit}
-            onShowMore={() => setGuidesLimit((prev) => prev + 6)}
-          />
-        )}
+      {activeTab === 'forms' && (
+        <FormsTab
+          forms={forms}
+          isLoading={formsLoading}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+        />
+      )}
 
-        {activeTab === 'clinics' && <ClinicsTab clinics={clinics} isLoading={clinicsLoading} />}
-
-        {activeTab === 'forms' && (
-          <FormsTab
-            forms={forms}
-            isLoading={formsLoading}
-            searchQuery={searchQuery}
-            onSearchChange={setSearchQuery}
-          />
-        )}
-
-        {activeTab === 'privacy' && <PrivacyTab />}
-      </div>
-    </div>
+      {activeTab === 'privacy' && <PrivacyTab />}
+    </StandardPageLayout>
   )
 }
