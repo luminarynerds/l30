@@ -23,6 +23,7 @@ from ...core.config import get_settings
 from ...services.metislib_client import get_metislib_client
 from ...services.metislib_errors import MetisLibError
 from ...models.board import BoardMeeting
+from ...models.blog import BlogPost, BlogPostStatus, BlogTag
 from ...models.event import Event
 from ...models.learning import Course, CourseLifecycleStage
 
@@ -147,6 +148,7 @@ async def _inject_meta(
     robots: Optional[str] = None,
     preload_images: Optional[list[str]] = None,
     body_hero_html: Optional[str] = None,
+    article_meta: Optional[dict] = None,
 ) -> str:
     """Replace generic meta tags in index.html with page-specific ones.
 
@@ -163,6 +165,14 @@ async def _inject_meta(
     replaces root's children, so this is crawler-only and incurs no
     user-visible flash. Caller is responsible for HTML-safety (use
     ``_escape`` for any user-controlled substrings).
+
+    ``article_meta`` accepts a dict of OG ``article:*`` property/value
+    pairs (e.g. ``published_time``, ``author``, ``section``, ``tag``).
+    The full property name is ``article:<key>``. Tags are injected before
+    ``</head>`` rather than via placeholder substitution so adding new
+    fields doesn't require extending ``_REQUIRED_PLACEHOLDERS``. List
+    values emit one ``<meta>`` per entry (mirroring how og:article:tag is
+    rendered by unfurlers).
     """
     html = await _get_index_html()
     html = html.replace(
@@ -235,6 +245,24 @@ async def _inject_meta(
             f'<div id="root">{body_hero_html}',
             1,
         )
+    if article_meta:
+        meta_tags: list[str] = []
+        for key, value in article_meta.items():
+            if value is None:
+                continue
+            values = value if isinstance(value, (list, tuple)) else [value]
+            for v in values:
+                if v is None:
+                    continue
+                meta_tags.append(
+                    f'<meta property="article:{_escape(key)}" content="{_escape(str(v))}" />'
+                )
+        if meta_tags:
+            html = html.replace(
+                "</head>",
+                "  " + "\n  ".join(meta_tags) + "\n  </head>",
+                1,
+            )
     return html
 
 
@@ -1005,5 +1033,263 @@ async def seo_event_detail(event_id: int, db: AsyncSession = Depends(get_db)):
             og_type="article",
             image=event.image_url or None,
             json_ld=json_ld_payload,
+        )
+    )
+
+
+# ---------------------------------------------------------------------------
+# Blog SSR
+#
+# Three handlers: /seo/blog (list), /seo/blog/{slug} (post detail),
+# /seo/blog/tag/{tag_slug} (tag-filtered list). Each emits per-page
+# <title>/og/canonical for crawlers and social-share unfurlers; the detail
+# handler additionally emits og:type=article + article:published_time +
+# article:author + per-tag article:tag (injected before </head>, NOT through
+# _REQUIRED_PLACEHOLDERS) plus a schema.org BlogPosting + BreadcrumbList
+# JSON-LD payload.
+# ---------------------------------------------------------------------------
+
+
+def _strip_tags(raw: str) -> str:
+    """Strip HTML tags and collapse whitespace for plain-text description fallback.
+
+    The blog body is HTML — drop tags then squeeze runs of whitespace so the
+    truncated meta description reads naturally. Keep this trivially regex-only;
+    pulling in a real HTML parser for a 160-char description is overkill.
+    """
+    import re
+    no_tags = re.sub(r"<[^>]+>", " ", raw or "")
+    return re.sub(r"\s+", " ", no_tags).strip()
+
+
+def _absolute_url(url: Optional[str]) -> Optional[str]:
+    """Promote a possibly-relative URL to absolute against settings.frontend_url.
+
+    Featured images may be stored as ``/uploads/foo.jpg`` (relative to the
+    site root) or as full ``https://…`` URLs. og:image MUST be absolute or
+    unfurlers (Slack, Twitter) drop the image silently.
+    """
+    if not url:
+        return None
+    if url.startswith(("http://", "https://", "//")):
+        return url
+    base = get_settings().frontend_url.rstrip("/")
+    if url.startswith("/"):
+        return f"{base}{url}"
+    return f"{base}/{url}"
+
+
+def _blogpost_jsonld(post: BlogPost, *, canonical_url: str) -> dict:
+    """Build a schema.org BlogPosting payload for a single published post."""
+    settings = get_settings()
+    image = _absolute_url(post.featured_image)
+    payload: dict = {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        "headline": post.title,
+        "url": canonical_url,
+        "mainEntityOfPage": canonical_url,
+        "author": {
+            "@type": "Person",
+            "name": post.author_name or settings.library_name,
+        },
+        "publisher": {
+            "@type": "Organization",
+            "name": settings.library_name,
+            "url": settings.frontend_url.rstrip("/"),
+        },
+    }
+    if post.published_at:
+        payload["datePublished"] = post.published_at.isoformat()
+    if post.updated_at:
+        payload["dateModified"] = post.updated_at.isoformat()
+    elif post.published_at:
+        payload["dateModified"] = post.published_at.isoformat()
+    if image:
+        payload["image"] = image
+    if post.tldr:
+        payload["description"] = post.tldr
+    if post.tags:
+        payload["keywords"] = ", ".join(t.name for t in post.tags)
+    return payload
+
+
+def _blog_breadcrumb_jsonld(post: BlogPost, *, canonical_url: str) -> dict:
+    """BreadcrumbList: Home > Blog > <Post Title>."""
+    settings = get_settings()
+    base = settings.frontend_url.rstrip("/")
+    return {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{base}/"},
+            {"@type": "ListItem", "position": 2, "name": "Blog", "item": f"{base}/blog"},
+            {"@type": "ListItem", "position": 3, "name": post.title, "item": canonical_url},
+        ],
+    }
+
+
+@router.get("/seo/blog", response_class=HTMLResponse)
+async def seo_blog_list(db: AsyncSession = Depends(get_db)):
+    """Return the blog landing shell with per-page meta + Blog JSON-LD.
+
+    Description is intentionally static rather than derived from the latest
+    post: static description is stable across deploys, doesn't churn with
+    publishing cadence, and keeps the list-page card consistent in unfurlers.
+    """
+    settings = get_settings()
+    library = settings.library_name
+    base = settings.frontend_url.rstrip("/")
+    canonical_url = f"{base}/blog"
+
+    title = f"{library} Blog"
+    description = (
+        f"Stories, updates, and announcements from {library}. Read about new "
+        "programs, staff picks, and what's happening at your library."
+    )
+
+    json_ld: dict = {
+        "@context": "https://schema.org",
+        "@type": "Blog",
+        "name": title,
+        "url": canonical_url,
+        "publisher": {
+            "@type": "Organization",
+            "name": library,
+            "url": base,
+        },
+    }
+
+    return HTMLResponse(
+        await _inject_meta(
+            title=title,
+            description=_truncate_for_meta(description, limit=160),
+            canonical_url=canonical_url,
+            og_type="website",
+            json_ld=json_ld,
+        )
+    )
+
+
+@router.get("/seo/blog/tag/{tag_slug}", response_class=HTMLResponse)
+async def seo_blog_tag(tag_slug: str, db: AsyncSession = Depends(get_db)):
+    """Return the tag-filtered blog list shell.
+
+    404 + ``robots="noindex,follow"`` when the tag slug is unknown so
+    crawlers don't index stale or typoed tag URLs. Canonical points at
+    ``/blog?tag={slug}`` (the SPA's actual filtered-list URL) so unfurlers
+    deep-link correctly.
+    """
+    settings = get_settings()
+    library = settings.library_name
+    base = settings.frontend_url.rstrip("/")
+
+    try:
+        result = await db.execute(select(BlogTag).where(BlogTag.slug == tag_slug))
+        tag = result.scalar_one_or_none()
+    except Exception:
+        logger.exception("seo_blog_tag: DB read failed; returning unmodified shell")
+        return HTMLResponse(await _get_index_html())
+
+    if tag is None:
+        return HTMLResponse(
+            await _inject_meta(
+                title=f"Tag not found — Blog | {library}",
+                description="This blog tag could not be found.",
+                canonical_url=f"{base}/blog",
+                og_type="website",
+                robots="noindex,follow",
+            ),
+            status_code=404,
+        )
+
+    canonical_url = f"{base}/blog?tag={tag_slug}"
+    title = f"{library} Blog — #{tag.name}"
+    description = (
+        f"Posts tagged #{tag.name} on the {library} blog. Browse stories, "
+        "updates, and announcements filtered by topic."
+    )
+
+    return HTMLResponse(
+        await _inject_meta(
+            title=title,
+            description=_truncate_for_meta(description, limit=160),
+            canonical_url=canonical_url,
+            og_type="website",
+        )
+    )
+
+
+@router.get("/seo/blog/{slug}", response_class=HTMLResponse)
+async def seo_blog_post_detail(slug: str, db: AsyncSession = Depends(get_db)):
+    """Return index.html with post-specific meta + BlogPosting JSON-LD.
+
+    Visibility filter: ``status == published``. Anything else (draft,
+    scheduled, missing) returns 404 + ``robots="noindex,follow"`` so
+    crawlers never index a private slug. Canonical matches the SPA route
+    ``/blog/{slug}``. og:image is promoted to absolute via ``_absolute_url``.
+    """
+    from sqlalchemy.orm import selectinload
+
+    settings = get_settings()
+    library = settings.library_name
+    base = settings.frontend_url.rstrip("/")
+
+    try:
+        result = await db.execute(
+            select(BlogPost)
+            .options(selectinload(BlogPost.tags))
+            .where(BlogPost.slug == slug)
+        )
+        post = result.scalar_one_or_none()
+    except Exception:
+        logger.exception("seo_blog_post_detail: DB read failed; returning unmodified shell")
+        return HTMLResponse(await _get_index_html())
+
+    if post is None or post.status != BlogPostStatus.published:
+        return HTMLResponse(
+            await _inject_meta(
+                title=f"Post not found — Blog | {library}",
+                description="This blog post could not be found or is not currently available.",
+                canonical_url=f"{base}/blog",
+                og_type="website",
+                robots="noindex,follow",
+            ),
+            status_code=404,
+        )
+
+    canonical_url = f"{base}/blog/{post.slug}"
+    title = post.title or f"Blog post — {library}"
+
+    # Description fallback chain: meta_description -> tldr -> body[:160] stripped.
+    raw_desc = post.meta_description or post.tldr or _strip_tags(post.body)
+    description = _truncate_for_meta(raw_desc or f"Read this post on the {library} blog.", limit=160)
+
+    image = _absolute_url(post.featured_image)
+
+    article_meta: dict = {}
+    if post.published_at:
+        article_meta["published_time"] = post.published_at.isoformat()
+    if post.updated_at:
+        article_meta["modified_time"] = post.updated_at.isoformat()
+    if post.author_name:
+        article_meta["author"] = post.author_name
+    if post.tags:
+        article_meta["tag"] = [t.name for t in post.tags]
+
+    json_ld_payload: list[dict] = [
+        _blogpost_jsonld(post, canonical_url=canonical_url),
+        _blog_breadcrumb_jsonld(post, canonical_url=canonical_url),
+    ]
+
+    return HTMLResponse(
+        await _inject_meta(
+            title=title,
+            description=description,
+            canonical_url=canonical_url,
+            og_type="article",
+            image=image,
+            json_ld=json_ld_payload,
+            article_meta=article_meta or None,
         )
     )
