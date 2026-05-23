@@ -11534,7 +11534,16 @@
       "activeChildcare": "Active Childcare Sessions",
       "activeGroups": "Active Connection Groups",
       "pendingEnrollments": "Pending Enrollments",
-      "upcomingVisits": "Upcoming Home Visits"
+      "upcomingVisits": "Upcoming Home Visits",
+      "subtitle": "Overview of parent onboarding services and activities",
+      "activeGroupsLabel": "Active Groups",
+      "activeChildcareLabel": "Active Childcare",
+      "upcomingVisitsLabel": "Upcoming Visits",
+      "recentSessions": "Recent Sessions",
+      "noRecentSessions": "No recent sessions",
+      "noOverdueCheckIns": "No overdue check-ins",
+      "upcomingHomeVisitsSection": "Upcoming Home Visits",
+      "noUpcomingHomeVisits": "No upcoming home visits"
     },
     "sessions": {
       "title": "Onboarding Sessions",
