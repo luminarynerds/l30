@@ -33,7 +33,7 @@ import { useAccessibility } from '@/features/accessibility/hooks/useAccessibilit
 import ShareButton from '@/components/ShareButton'
 import EventReviewForm from '@/components/EventReviewForm'
 import RegistrationModal from '@/components/RegistrationModal'
-import { downloadICalEvent, generateGoogleCalendarUrl, generateOutlookCalendarUrl } from '@/utils/calendarExport'
+import { generateGoogleCalendarUrl, generateOutlookCalendarUrl } from '@/utils/calendarExport'
 import { useBranding } from '@/contexts/BrandingContext'
 import { useAuth } from '@/contexts/AuthContext'
 import { getMyEventRegistrations, type MyEventRegistration } from '@/services/api'

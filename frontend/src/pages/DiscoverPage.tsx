@@ -38,11 +38,6 @@ const FORMAT_TABS: FormatTab[] = [
 // change). Bands are coarse on purpose -- the goal is "guide me toward
 // content at my child's level," not Lexile-precision filtering.
 type ReadingLevel = '' | 'beginner' | 'intermediate' | 'advanced'
-const READING_LEVEL_BANDS: Record<Exclude<ReadingLevel, ''>, { min: number; max: number | null }> = {
-  beginner: { min: 0, max: 500 },
-  intermediate: { min: 500, max: 1000 },
-  advanced: { min: 1000, max: null },
-}
 
 const LANGUAGE_OPTIONS = [
   { value: '', label: 'Any language' },
@@ -412,8 +407,6 @@ export default function DiscoverPage(): React.ReactElement {
   const [language, setLanguage] = useState<LanguageChoice>('')
   const [readingLevel, setReadingLevel] = useState<ReadingLevel>('')
   const [largePrintOnly, setLargePrintOnly] = useState(false)
-
-  const activeTab = FORMAT_TABS.find((t) => t.value === activeFilter) ?? FORMAT_TABS[0]!
 
   // New arrivals for featured carousel
   const { data: featured, isLoading: featuredLoading } = useQuery({

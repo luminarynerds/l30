@@ -127,7 +127,7 @@ describe('BannedBooksPage — reconsideration form', () => {
     fireEvent.click(screen.getByRole('button', { name: /Submit Request/i }))
 
     await waitFor(() => expect(submitMock).toHaveBeenCalledTimes(1))
-    const payload = submitMock.mock.calls[0][0]
+    const payload = submitMock.mock.calls[0]![0]
     expect(payload).toMatchObject({
       title: 'Test Book',
       primary_reason: 'other',

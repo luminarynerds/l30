@@ -265,12 +265,12 @@ describe('BookCard', () => {
 
 describe('FeaturedSlide', () => {
   it('renders a status badge (carousel was previously missing one)', () => {
-    wrap(<FeaturedSlide item={makeItem({ status: 'available' })} color="bg-lsc-rose" />)
+    wrap(<FeaturedSlide item={makeItem({ status: 'available' })} color="bg-lsc-rose" eager={false} />)
     expect(screen.getByTestId('status-badge').getAttribute('data-status')).toBe('available')
   })
 
   it('cover link aria-label is composed title-first', () => {
-    wrap(<FeaturedSlide item={makeItem({ title: 'Wildflower Season', item_type: 'book' as CatalogItem['item_type'], status: 'on_order' })} color="bg-lsc-rose" />)
+    wrap(<FeaturedSlide item={makeItem({ title: 'Wildflower Season', item_type: 'book' as CatalogItem['item_type'], status: 'on_order' })} color="bg-lsc-rose" eager={false} />)
     expect(screen.getByRole('link', { name: 'Wildflower Season, book, On order' })).toBeTruthy()
   })
 
@@ -279,7 +279,7 @@ describe('FeaturedSlide', () => {
     // link's aria-label can't cover it the way it does in BookCard. The
     // badge itself must be aria-hidden or it announces twice / out of order.
     const { container } = wrap(
-      <FeaturedSlide item={makeItem({ status: 'on_order' })} color="bg-lsc-rose" />,
+      <FeaturedSlide item={makeItem({ status: 'on_order' })} color="bg-lsc-rose" eager={false} />,
     )
     const badge = Array.from(container.querySelectorAll('*')).find(
       (el) => el.children.length === 0 && el.textContent === 'On order',
@@ -289,14 +289,14 @@ describe('FeaturedSlide', () => {
   })
 
   it('swaps View Details for Place hold when the item is available', () => {
-    wrap(<FeaturedSlide item={makeItem({ status: 'available', item_type: 'book' as CatalogItem['item_type'] })} color="bg-lsc-rose" />)
+    wrap(<FeaturedSlide item={makeItem({ status: 'available', item_type: 'book' as CatalogItem['item_type'] })} color="bg-lsc-rose" eager={false} />)
     expect(screen.getByText('Place hold')).toBeTruthy()
     // Old generic CTA shouldn't appear when a specific one is chosen.
     expect(screen.queryByText('View Details')).toBeNull()
   })
 
   it('falls back to View Details when no primary action applies', () => {
-    wrap(<FeaturedSlide item={makeItem({ status: 'withdrawn' })} color="bg-lsc-rose" />)
+    wrap(<FeaturedSlide item={makeItem({ status: 'withdrawn' })} color="bg-lsc-rose" eager={false} />)
     expect(screen.getByText('View Details')).toBeTruthy()
   })
 })

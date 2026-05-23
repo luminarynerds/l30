@@ -88,6 +88,9 @@ describe('catalog filter schema — derived type equality', () => {
       language: 'server',
       min_lexile: 'server',
       max_lexile: 'server',
+      subject_facets: 'server',
+      author_facets: 'server',
+      series_facets: 'server',
     } satisfies Record<FilterName, string>)
   })
 })
