@@ -50,12 +50,36 @@ export interface TechResource {
   difficulty_level?: string
 }
 
+export interface TechFacility {
+  id: number
+  label: string
+  value: string
+}
+
+export interface TechFacilitySection {
+  kind: string
+  facilities: TechFacility[]
+}
+
+/**
+ * Report a failed tech-support fetch to Sentry, then rethrow so the
+ * caller's error state can surface an outage instead of rendering
+ * cheerful empty content.
+ */
+function reportAndRethrow(error: unknown): never {
+  if (isApiError(error)) {
+    Sentry.captureException(new Error(error.detail))
+  } else {
+    Sentry.captureException(error)
+  }
+  throw error
+}
+
 export async function getUpcomingClasses(): Promise<TechClass[]> {
   try {
     return await fetchApi<TechClass[]>('/tech-support/classes')
   } catch (error: unknown) {
-    if (isApiError(error)) Sentry.captureException(new Error(error.detail))
-    return []
+    reportAndRethrow(error)
   }
 }
 
@@ -63,8 +87,7 @@ export async function getTechHelpOptions(): Promise<TechHelpOption[]> {
   try {
     return await fetchApi<TechHelpOption[]>('/tech-support/help-options')
   } catch (error: unknown) {
-    if (isApiError(error)) Sentry.captureException(new Error(error.detail))
-    return []
+    reportAndRethrow(error)
   }
 }
 
@@ -72,8 +95,7 @@ export async function getQuickAccessSections(): Promise<QuickAccessSection[]> {
   try {
     return await fetchApi<QuickAccessSection[]>('/tech-support/quick-links')
   } catch (error: unknown) {
-    if (isApiError(error)) Sentry.captureException(new Error(error.detail))
-    return []
+    reportAndRethrow(error)
   }
 }
 
@@ -82,7 +104,14 @@ export async function getTechResources(category?: string): Promise<TechResource[
     const params = category ? `?category=${category}` : ''
     return await fetchApi<TechResource[]>(`/tech-support/resources${params}`)
   } catch (error: unknown) {
-    if (isApiError(error)) Sentry.captureException(new Error(error.detail))
-    return []
+    reportAndRethrow(error)
+  }
+}
+
+export async function getTechFacilities(): Promise<TechFacilitySection[]> {
+  try {
+    return await fetchApi<TechFacilitySection[]>('/tech-support/facilities')
+  } catch (error: unknown) {
+    reportAndRethrow(error)
   }
 }

@@ -180,8 +180,8 @@ from .tech_booking import (
     TechTopic, SkillLevel, BookingStatus, TechFollowUpStatus,
 )
 from .tech_support import (
-    TechHelpResource, TechClass, TechHelpOption, TechQuickLink,
-    TechResourceCategory, TechClassLevel
+    TechHelpResource, TechClass, TechHelpOption, TechQuickLink, TechFacility,
+    TechResourceCategory, TechClassLevel, TechFacilityKind
 )
 from .gamification import (
     Achievement,

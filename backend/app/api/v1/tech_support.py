@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
 from ...models.tech_support import (
-    TechHelpResource, TechClass, TechHelpOption, TechQuickLink
+    TechHelpResource, TechClass, TechHelpOption, TechQuickLink, TechFacility
 )
 
 
@@ -71,6 +71,19 @@ class QuickAccessSectionOut(BaseModel):
     title: str
     icon: Optional[str] = None
     links: List[QuickLinkOut]
+
+
+class TechFacilityOut(BaseModel):
+    id: int
+    label: str
+    value: str
+
+    model_config = {"from_attributes": True}
+
+
+class TechFacilitySectionOut(BaseModel):
+    kind: str
+    facilities: List[TechFacilityOut]
 
 
 # ---------- Endpoints ----------
@@ -145,5 +158,28 @@ async def get_quick_links(db: AsyncSession = Depends(get_db)):
         sections[link.section_title]["links"].append({
             "name": link.name,
             "url": link.url,
+        })
+    return list(sections.values())
+
+
+@router.get("/facilities", response_model=List[TechFacilitySectionOut])
+async def get_facilities(db: AsyncSession = Depends(get_db)):
+    """Get facility facts (computer-lab stats, printers) grouped by kind."""
+    result = await db.execute(
+        select(TechFacility)
+        .where(TechFacility.is_active == True)
+        .order_by(TechFacility.kind, TechFacility.sort_order)
+    )
+    facilities = result.scalars().all()
+
+    sections: dict = {}
+    for facility in facilities:
+        kind = facility.kind.value
+        if kind not in sections:
+            sections[kind] = {"kind": kind, "facilities": []}
+        sections[kind]["facilities"].append({
+            "id": facility.id,
+            "label": facility.label,
+            "value": facility.value,
         })
     return list(sections.values())

@@ -20,8 +20,8 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 from sqlalchemy import select
 from app.core.database import AsyncSessionLocal
 from app.models.tech_support import (
-    TechHelpResource, TechClass, TechHelpOption, TechQuickLink,
-    TechResourceCategory, TechClassLevel,
+    TechHelpResource, TechClass, TechHelpOption, TechQuickLink, TechFacility,
+    TechResourceCategory, TechClassLevel, TechFacilityKind,
 )
 from datetime import datetime, timedelta
 
@@ -329,6 +329,44 @@ async def seed_quick_links(db):
     print(f"  Seeded {order - 1} tech quick links.")
 
 
+async def seed_facilities(db):
+    """Seed tech facility facts (computer-lab stats, printers).
+
+    Idempotent: no-ops if rows already exist. The tech_facilities_001
+    migration also seeds these rows; this guard keeps both paths safe.
+    """
+    print("Seeding tech facilities...")
+
+    result = await db.execute(select(TechFacility).limit(1))
+    if result.scalar_one_or_none():
+        print("  Tech facilities already seeded, skipping.")
+        return
+
+    facilities = [
+        TechFacility(kind=TechFacilityKind.computer_lab, label="Computers available",
+                     value="12", sort_order=1),
+        TechFacility(kind=TechFacilityKind.computer_lab, label="B&W printing",
+                     value="$0.10/page", sort_order=2),
+        TechFacility(kind=TechFacilityKind.computer_lab, label="Color printing",
+                     value="$0.25/page", sort_order=3),
+        TechFacility(kind=TechFacilityKind.computer_lab, label="WiFi",
+                     value="Free throughout building", sort_order=4),
+        TechFacility(kind=TechFacilityKind.printer, label="Main Floor Computer Lab",
+                     value="B&W and color printing available. Use library computers or "
+                           "bring your own device via WiFi.",
+                     sort_order=1),
+        TechFacility(kind=TechFacilityKind.printer, label="Second Floor Reference Area",
+                     value="B&W printing only.", sort_order=2),
+    ]
+
+    for f in facilities:
+        db.add(f)
+        print(f"  Created facility: [{f.kind.value}] {f.label}")
+
+    await db.commit()
+    print(f"  Seeded {len(facilities)} tech facilities.")
+
+
 async def main():
     """Main seed function."""
     print("=" * 60)
@@ -350,6 +388,7 @@ async def main():
             await seed_classes(db)
             await seed_help_options(db)
             await seed_quick_links(db)
+            await seed_facilities(db)
 
             print("\n" + "=" * 60)
             print("Tech support data seeded successfully!")
