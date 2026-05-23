@@ -13,6 +13,7 @@ import { validatePOBudget } from '@/api/domains/admin/acquisition-po-api'
 import { fetchApi } from '@/api/fetchApi'
 import { useTranslation} from '@/i18n'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
+import EDIHistorySection from './edi/EDIHistorySection'
 
 interface PurchaseOrderItem {
   id: number
@@ -425,6 +426,9 @@ export default function EditPurchaseOrderModal({
           )}
 
           <hr className="border-lsc-border dark:border-earth-700" />
+
+          {/* EDI History Section — silently renders nothing when this PO has no EDI activity */}
+          <EDIHistorySection poId={purchaseOrder.id} />
 
           {/* Line Items Section */}
           <div>
