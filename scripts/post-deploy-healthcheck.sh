@@ -139,23 +139,64 @@ else
         fail "no /assets/*.{js,css} chunks referenced in index.html" \
              "check vite build output"
     else
+        # Race guard: the upstream brotli regen in deploy-frontend-cp.sh runs
+        # `xargs -P 4` for parallel compression. We've observed this check
+        # firing before the last few .br/.gz writes are flushed (busybox xargs
+        # + alpine overlayfs metadata propagation). Retry-with-backoff lets
+        # genuine stragglers settle before we declare failure.
+        # See feedback_l30_deploy_frontend_healthcheck_race.md.
         MISSING=0
         TOTAL=0
+        FAILED_CHUNKS=""
         while IFS= read -r chunk; do
             TOTAL=$((TOTAL+1))
-            # chunk is like /assets/index-abc123.js
             check=$(docker exec l30-frontend sh -c \
                 "for ext in '' .br .gz; do
                      [ -f $DIST_ROOT${chunk}\$ext ] || echo MISSING:$DIST_ROOT${chunk}\$ext
                  done" 2>/dev/null)
             if [ -n "$check" ]; then
+                FAILED_CHUNKS="${FAILED_CHUNKS}${chunk}"$'\n'
+            fi
+        done <<< "$CHUNKS"
+
+        # Retry only the chunks that failed first pass, with exponential backoff.
+        if [ -n "$FAILED_CHUNKS" ]; then
+            for attempt in 1 2 3; do
+                sleep_s=$((attempt * 2))
+                yellow "  $(echo -n "$FAILED_CHUNKS" | grep -c .) chunk(s) missing sibling(s); retry $attempt/3 after ${sleep_s}s..."
+                sleep "$sleep_s"
+                STILL_FAILED=""
+                while IFS= read -r chunk; do
+                    [ -z "$chunk" ] && continue
+                    check=$(docker exec l30-frontend sh -c \
+                        "for ext in '' .br .gz; do
+                             [ -f $DIST_ROOT${chunk}\$ext ] || echo MISSING:$DIST_ROOT${chunk}\$ext
+                         done" 2>/dev/null)
+                    if [ -n "$check" ]; then
+                        STILL_FAILED="${STILL_FAILED}${chunk}"$'\n'
+                    fi
+                done <<< "$FAILED_CHUNKS"
+                FAILED_CHUNKS="$STILL_FAILED"
+                [ -z "$FAILED_CHUNKS" ] && break
+            done
+        fi
+
+        # Anything still missing after retries is a real failure.
+        if [ -n "$FAILED_CHUNKS" ]; then
+            while IFS= read -r chunk; do
+                [ -z "$chunk" ] && continue
                 MISSING=$((MISSING+1))
+                check=$(docker exec l30-frontend sh -c \
+                    "for ext in '' .br .gz; do
+                         [ -f $DIST_ROOT${chunk}\$ext ] || echo MISSING:$DIST_ROOT${chunk}\$ext
+                     done" 2>/dev/null)
                 while IFS= read -r line; do
                     fail "$line absent" \
                          "stale compressed sibling for ${chunk}; bash scripts/deploy-frontend-cp.sh (rm stale .br/.gz)"
                 done <<< "$check"
-            fi
-        done <<< "$CHUNKS"
+            done <<< "$FAILED_CHUNKS"
+        fi
+
         if [ "$MISSING" -eq 0 ]; then
             ok "all $TOTAL chunks have matching .br + .gz"
         fi
