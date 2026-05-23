@@ -26,8 +26,9 @@ from ..core.frontend_routes import routes
 from ..core.logging import get_logger
 from ..models.catalog import CatalogItem
 from ..models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
-from ..models.notification import NotificationHistory, NotificationPreferences, NotificationType
+from ..models.notification import NotificationHistory, NotificationType
 from ..models.user import User
+from .notifications.preference_gate import should_send_email
 
 settings = get_settings()
 logger = get_logger(__name__)
@@ -78,16 +79,6 @@ async def _record_notification(
     db.add(record)
 
 
-async def _get_patron_prefs(
-    db: AsyncSession, user_id: int
-) -> NotificationPreferences | None:
-    stmt = select(NotificationPreferences).where(
-        NotificationPreferences.user_id == user_id
-    )
-    result = await db.execute(stmt)
-    return result.scalar_one_or_none()
-
-
 # ---------------------------------------------------------------------------
 # Hold Available Sweep
 # ---------------------------------------------------------------------------
@@ -119,8 +110,9 @@ async def _sweep_hold_available(db: AsyncSession) -> int:
         if not user or not user.email or not item:
             continue
 
-        prefs = await _get_patron_prefs(db, user.id)
-        if prefs and not prefs.email_hold_ready:
+        # hold_ready is a REQUIRED type: the gate always allows it. Routed
+        # through the gate anyway so all sweep sends share one decision path.
+        if not await should_send_email(user.id, "hold_ready", db):
             continue
 
         pickup = hold.pickup_location.name if hold.pickup_location else None
@@ -236,18 +228,33 @@ async def _sweep_courtesy_reminders(db: AsyncSession) -> int:
     for user_id, cos in user_checkouts.items():
         user = cos[0].user
 
-        prefs = await _get_patron_prefs(db, user_id)
-        if prefs and not prefs.email_due_date_reminder:
-            continue
-
-        # Dedup: check if we already sent a due-date reminder for this user today
+        # Dedup: check if we already sent a due-date reminder for this user
+        # today. Done before the gate so a digest-mode patron is not enqueued
+        # twice for the same day.
         already = await _was_recently_notified(
             db, user_id, NotificationType.DUE_DATE_REMINDER, hours=20,
         )
         if already:
             continue
 
-        subject = f"Friendly reminder: {len(cos)} item{'s' if len(cos) > 1 else ''} due in 3 days"
+        item_count = len(cos)
+        plural = "s" if item_count > 1 else ""
+        subject = f"Friendly reminder: {item_count} item{plural} due in 3 days"
+
+        # due_date_reminder is non-required: honor the patron's email toggle,
+        # Quiet Hours, and Digest Mode. For digest-mode patrons the gate
+        # enqueues this summary line instead of sending now; the date-keyed
+        # dedup_key collapses repeat sweep runs within the same day.
+        if not await should_send_email(
+            user_id,
+            "due_date_reminder",
+            db,
+            summary=f"{item_count} item{plural} due in 3 days",
+            context_data={"item_count": item_count},
+            dedup_key=f"courtesy:{datetime.now(timezone.utc).date().isoformat()}",
+        ):
+            continue
+
         html = _build_courtesy_email(user, cos)
 
         try:
@@ -341,8 +348,9 @@ async def _sweep_overdue_notices(db: AsyncSession) -> int:
     for user_id, cos in user_checkouts.items():
         user = cos[0].user
 
-        prefs = await _get_patron_prefs(db, user_id)
-        if prefs and not prefs.email_overdue_notice:
+        # overdue_notice is a REQUIRED type: the gate always allows it. Routed
+        # through the gate anyway so all sweep sends share one decision path.
+        if not await should_send_email(user_id, "overdue_notice", db):
             continue
 
         # Dedup: skip if we already sent an overdue notice today
