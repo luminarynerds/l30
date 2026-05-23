@@ -32,6 +32,7 @@ import {
   Bookmark,
   Sparkles,
   GraduationCap,
+  Home,
   Feather,
   BookOpenCheck,
   ListChecks,
@@ -193,6 +194,7 @@ export function getNavConfig({
           key: 'for-teachers',
           heading: t('navigation.forTeachers'),
           items: [
+            { to: '/teacher', label: t('navigation.teacherHome'), icon: Home, description: t('navigation.teacherHomeDesc') },
             { to: '/teacher/reading-dashboard', label: t('navigation.teacherReadingDashboard'), icon: BookOpenCheck, description: t('navigation.teacherReadingDashboardDesc') },
             { to: '/teacher/reading-lists', label: t('navigation.teacherReadingLists'), icon: ListChecks, description: t('navigation.teacherReadingListsDesc') },
             { to: '/teacher/professional-development', label: t('navigation.professionalDevelopment'), icon: Award, description: t('navigation.professionalDevelopmentDesc') },

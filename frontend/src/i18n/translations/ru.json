@@ -2712,6 +2712,8 @@
     "familyReadingChallengesDesc": "Челленджи по чтению для семей учеников",
     "libraryVisitScheduling": "Посещения библиотеки",
     "libraryVisitSchedulingDesc": "Запланируйте посещение библиотеки классом",
+    "teacherHome": "Teacher Hub",
+    "teacherHomeDesc": "Overview of all teacher tools and resources",
     "reserveAComputer": "Забронировать компьютер",
     "reserveAComputerDesc": "Book a session on a public-use computer",
     "myCheckouts": "Мои выдачи",
@@ -7479,6 +7481,10 @@
     "briefDescriptionOfTheIssue": "Brief description of the issue",
     "whatSHappeningIncludeAny": "What's happening? Include any error messages.",
     "estimatedFixTimeOptional": "Estimated Fix Time (optional)"
+  },
+  "teacherHome": {
+    "title": "Teacher Hub",
+    "subtitle": "Your starting point for reading dashboards, lists, consultations, and class visits."
   },
   "teacherReadingDashboard": {
     "pleaseLogInToAccess": "Please log in to access this dashboard",
