@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "lint:undef": "node scripts/check-undefined-imports.mjs",
     "lint": "eslint src --report-unused-disable-directives --max-warnings 0",
     "test": "vitest",
     "test:coverage": "vitest --coverage",
