@@ -181,8 +181,8 @@ export function PatronSettingsSection({ onBack }: PatronSettingsSectionProps) {
                                 <td className="py-2 px-2"><input type="number" min="0" max="10" step="0.01" value={editingPolicy.fine_rate} onChange={(e) => setEditingPolicy({ ...editingPolicy, fine_rate: e.target.value })} className="w-20 px-2 py-1 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream" /></td>
                                 <td className="py-2 px-2 text-right">
                                   <div className="flex items-center justify-end gap-1">
-                                    <button onClick={handleSaveType} className="p-1.5 text-status-success-600 hover:bg-status-success-50 dark:hover:bg-status-success-900/20 rounded-lg" aria-label={`Save ${name}`}><Check className="w-4 h-4" /></button>
-                                    <button onClick={handleCancelEdit} className="p-1.5 text-earth-600 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg" aria-label="Cancel editing"><X className="w-4 h-4" /></button>
+                                    <button onClick={handleSaveType} className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] p-1.5 text-status-success-600 hover:bg-status-success-50 dark:hover:bg-status-success-900/20 rounded-lg" aria-label={`Save ${name}`}><Check className="w-4 h-4" /></button>
+                                    <button onClick={handleCancelEdit} className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] p-1.5 text-earth-600 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg" aria-label="Cancel editing"><X className="w-4 h-4" /></button>
                                   </div>
                                 </td>
                               </>
@@ -194,7 +194,7 @@ export function PatronSettingsSection({ onBack }: PatronSettingsSectionProps) {
                                 <td className="py-2 px-2 text-lsc-dark/70 dark:text-lsc-cream/70">{policy.renewal_limit}</td>
                                 <td className="py-2 px-2 text-lsc-dark/70 dark:text-lsc-cream/70">${policy.fine_rate}</td>
                                 <td className="py-2 px-2 text-right">
-                                  <button onClick={() => handleEditType(name)} className="p-1.5 text-status-warning-600 hover:bg-status-warning-50 dark:hover:bg-status-warning-900/20 rounded-lg" aria-label={`Edit ${name}`}><Pencil className="w-4 h-4" /></button>
+                                  <button onClick={() => handleEditType(name)} className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] p-1.5 text-status-warning-600 hover:bg-status-warning-50 dark:hover:bg-status-warning-900/20 rounded-lg" aria-label={`Edit ${name}`}><Pencil className="w-4 h-4" /></button>
                                 </td>
                               </>
                             )}
