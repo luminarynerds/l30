@@ -97,6 +97,7 @@ class BlogPostListItem(BaseModel):
     read_time_minutes: int
     view_count: int = 0
     created_at: datetime
+    deleted_at: datetime | None = None
     tags: list[TagResponse] = []
 
     class Config:

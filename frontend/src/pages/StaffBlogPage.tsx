@@ -5,7 +5,7 @@
 // frontend/src/pages/StaffBlogPage.tsx
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
-import { Plus, Search, Edit2, Trash2, Eye, EyeOff, Clock, BarChart3, CheckSquare, Square } from "lucide-react"
+import { Plus, Search, Edit2, Trash2, Eye, EyeOff, Clock, BarChart3, CheckSquare, Square, RotateCcw } from "lucide-react"
 import toast from "react-hot-toast"
 import { useAuth } from "@/contexts/AuthContext"
 import { AdminShell } from "@/components/shells/AdminShell"
@@ -14,6 +14,7 @@ import {
   getAdminPosts,
   getBlogAnalytics,
   deleteBlogPost,
+  restoreBlogPost,
   publishBlogPost,
   unpublishBlogPost,
   scheduleBlogPost,
@@ -122,11 +123,26 @@ function AnalyticsPanel({ analytics }: { analytics: BlogAnalytics }) {
   )
 }
 
+function formatRelativeTime(iso: string): string {
+  const then = new Date(iso).getTime()
+  if (Number.isNaN(then)) return ""
+  const diffSec = Math.floor((Date.now() - then) / 1000)
+  if (diffSec < 60) return `${diffSec}s ago`
+  const diffMin = Math.floor(diffSec / 60)
+  if (diffMin < 60) return `${diffMin}m ago`
+  const diffHr = Math.floor(diffMin / 60)
+  if (diffHr < 24) return `${diffHr}h ago`
+  const diffDay = Math.floor(diffHr / 24)
+  if (diffDay < 30) return `${diffDay}d ago`
+  return new Date(iso).toLocaleDateString()
+}
+
 export default function StaffBlogPage(): React.ReactElement {
   const { token } = useAuth()
   const navigate = useNavigate()
   const [searchQuery, setSearchQuery] = useState("")
   const [statusFilter, setStatusFilter] = useState<string>("")
+  const inTrashView = statusFilter === "trash"
   const [postsData, setPostsData] = useState<BlogPostListResponse | null>(null)
   const [analytics, setAnalytics] = useState<BlogAnalytics | null>(null)
   const [isLoading, setIsLoading] = useState(false)
@@ -219,6 +235,17 @@ export default function StaffBlogPage(): React.ReactElement {
       loadPosts()
     } catch {
       toast.error("Failed to delete")
+    }
+  }
+
+  const handleRestore = async (post: BlogPostListItem) => {
+    if (!token) return
+    try {
+      await restoreBlogPost(token, post.id)
+      toast.success("Post restored")
+      loadPosts()
+    } catch {
+      toast.error("Failed to restore")
     }
   }
 
@@ -339,11 +366,12 @@ export default function StaffBlogPage(): React.ReactElement {
           <option value="draft">Drafts</option>
           <option value="published">Published</option>
           <option value="scheduled">Scheduled</option>
+          <option value="trash">Trash</option>
         </select>
       </div>
 
       {/* Bulk action bar */}
-      {selectedIds.size > 0 && (
+      {!inTrashView && selectedIds.size > 0 && (
         <div className="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-lsc-cream dark:bg-earth-800 border border-lsc-rose/30">
           <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
             {selectedIds.size} selected
@@ -383,15 +411,17 @@ export default function StaffBlogPage(): React.ReactElement {
           <table className="w-full">
             <thead className="bg-lsc-cream dark:bg-lsc-brown/50">
               <tr>
-                <th className="px-4 py-3 w-10">
-                  <button onClick={toggleSelectAll} className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-lg" aria-label="Select all">
-                    {postsData && selectedIds.size === postsData.items.length ? (
-                      <CheckSquare className="w-4 h-4 text-lsc-rose" />
-                    ) : (
-                      <Square className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/40" />
-                    )}
-                  </button>
-                </th>
+                {!inTrashView && (
+                  <th className="px-4 py-3 w-10">
+                    <button onClick={toggleSelectAll} className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-lg" aria-label="Select all">
+                      {postsData && selectedIds.size === postsData.items.length ? (
+                        <CheckSquare className="w-4 h-4 text-lsc-rose" />
+                      ) : (
+                        <Square className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/40" />
+                      )}
+                    </button>
+                  </th>
+                )}
                 <th className="px-4 py-3 text-left text-xs font-semibold uppercase text-lsc-dark/70 dark:text-lsc-cream/60">
                   Title
                 </th>
@@ -412,20 +442,27 @@ export default function StaffBlogPage(): React.ReactElement {
             <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
               {postsData?.items.map((post) => (
                 <tr key={post.id} className={`hover:bg-lsc-cream/30 dark:hover:bg-earth-800/50 ${selectedIds.has(post.id) ? "bg-lsc-rose/5" : ""}`}>
-                  <td className="px-4 py-3">
-                    <button onClick={() => toggleSelect(post.id)} className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-lg" aria-label={`Select ${post.title}`}>
-                      {selectedIds.has(post.id) ? (
-                        <CheckSquare className="w-4 h-4 text-lsc-rose" />
-                      ) : (
-                        <Square className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/40" />
-                      )}
-                    </button>
-                  </td>
+                  {!inTrashView && (
+                    <td className="px-4 py-3">
+                      <button onClick={() => toggleSelect(post.id)} className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-lg" aria-label={`Select ${post.title}`}>
+                        {selectedIds.has(post.id) ? (
+                          <CheckSquare className="w-4 h-4 text-lsc-rose" />
+                        ) : (
+                          <Square className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/40" />
+                        )}
+                      </button>
+                    </td>
+                  )}
                   <td className="px-4 py-3">
                     <p className="font-medium text-lsc-dark dark:text-lsc-cream">{post.title}</p>
                     <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mt-0.5">
                       {post.author_name} &middot; {post.read_time_minutes} min read
                     </p>
+                    {inTrashView && post.deleted_at && (
+                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/50 mt-0.5">
+                        Deleted {formatRelativeTime(post.deleted_at)}
+                      </p>
+                    )}
                   </td>
                   <td className="px-4 py-3">
                     <StatusBadge variant={
@@ -453,6 +490,17 @@ export default function StaffBlogPage(): React.ReactElement {
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center justify-end gap-2">
+                      {inTrashView ? (
+                        <button
+                          onClick={() => handleRestore(post)}
+                          className="inline-flex items-center gap-1 px-2 py-1.5 text-sm rounded-lg hover:bg-forest-50 dark:hover:bg-forest-900/30 transition-colors text-forest-600 dark:text-forest-400"
+                          aria-label={`Restore ${post.title}`}
+                        >
+                          <RotateCcw className="w-4 h-4" aria-hidden="true" />
+                          Restore
+                        </button>
+                      ) : (
+                      <>
                       <button
                         onClick={() => navigate(`/staff/blog/${post.id}/edit`)}
                         className="p-1.5 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
@@ -510,12 +558,19 @@ export default function StaffBlogPage(): React.ReactElement {
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
+                      </>
+                      )}
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
+          {postsData && postsData.items.length === 0 && (
+            <p className="px-4 py-8 text-center text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
+              {inTrashView ? "No deleted posts." : "No posts found."}
+            </p>
+          )}
         </div>
       )}
 
