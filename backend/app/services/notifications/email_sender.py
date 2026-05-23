@@ -420,6 +420,5 @@ class EmailSenderService:
             NotificationType.OVERDUE_NOTICE: DBNotificationType.OVERDUE_NOTICE,
             NotificationType.HOLD_READY: DBNotificationType.HOLD_READY,
             NotificationType.HOLD_EXPIRING: DBNotificationType.HOLD_EXPIRING,
-            NotificationType.REVIEW_RESPONSE: DBNotificationType.REVIEW_RESPONSE,
         }
         return mapping.get(notification_type, DBNotificationType.CHECKOUT_RECEIPT)
