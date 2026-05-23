@@ -165,6 +165,8 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(indie_reading_lists.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
     blog = _lazy_import("app.api.v1.blog")
     app.include_router(blog.router, prefix="/api/v1")
+    blog_bookmarks = _lazy_import("app.api.v1.blog_bookmarks")
+    app.include_router(blog_bookmarks.router, prefix="/api/v1")
     setup_wizard = _lazy_import("app.api.v1.setup")
     app.include_router(setup_wizard.router, prefix="/api/v1")
     catalog_import_mod = _lazy_import('app.api.v1.catalog.import_router')
