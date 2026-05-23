@@ -24,7 +24,7 @@ import sqlalchemy as sa
 
 
 revision: str = "notification_digest_queue_001"
-down_revision: Union[str, None] = "events_sensory_fields_001"
+down_revision: Union[str, None] = "tech_quick_links_seed_icons_002"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
