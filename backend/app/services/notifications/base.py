@@ -308,5 +308,6 @@ class BaseNotificationService:
             NotificationType.OVERDUE_NOTICE: DBNotificationType.OVERDUE_NOTICE,
             NotificationType.HOLD_READY: DBNotificationType.HOLD_READY,
             NotificationType.HOLD_EXPIRING: DBNotificationType.HOLD_EXPIRING,
+            NotificationType.EVENT_REGISTRATION_CANCELLED: DBNotificationType.EVENT_REGISTRATION_CANCELLED,
         }
         return mapping.get(notification_type, DBNotificationType.CHECKOUT_RECEIPT)
