@@ -22,6 +22,7 @@ import CatalogSearchPanel, { type CatalogComboboxState } from './header-search/C
 import SiteSearchPanel from './header-search/SiteSearchPanel'
 import StaffSearchPanel from './header-search/StaffSearchPanel'
 import { STAFF_TYPE_FILTERS, type StaffSearchEntityType } from './header-search/staff-search-utils'
+import { useScrollLock } from '../hooks/useScrollLock'
 
 interface HeaderSearchProps {
   className?: string
@@ -145,14 +146,7 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
     return () => document.removeEventListener('keydown', handleGlobalKeyDown)
   }, [isExpanded, isStaffUser])
 
-  useEffect(() => {
-    if (isExpanded) {
-      document.body.style.overflow = 'hidden'
-      return () => {
-        document.body.style.overflow = ''
-      }
-    }
-  }, [isExpanded])
+  useScrollLock(isExpanded)
 
   useEffect(() => {
     return () => {

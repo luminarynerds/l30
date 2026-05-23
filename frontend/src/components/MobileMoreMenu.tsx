@@ -54,6 +54,7 @@ import LanguageSwitcher from './LanguageSwitcher'
 import { clsx } from '@/utils/helpers'
 import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
 import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
+import { useScrollLock } from '../hooks/useScrollLock'
 
 interface MobileMoreMenuProps {
   onOpenAuth: () => void
@@ -119,15 +120,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
     }
   }, [isOpen, handleClose])
 
-  // Prevent body scroll when menu is open
-  useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden'
-      return () => {
-        document.body.style.overflow = ''
-      }
-    }
-  }, [isOpen])
+  useScrollLock(isOpen)
 
   const isActive = (path: string): boolean => {
     // Split off optional query string so links like '/account?tab=checkouts'
