@@ -2710,6 +2710,8 @@
     "familyReadingChallengesDesc": "可与学生家庭分享的阅读挑战",
     "libraryVisitScheduling": "图书馆参观",
     "libraryVisitSchedulingDesc": "安排班级参观图书馆",
+    "teacherHome": "Teacher Hub",
+    "teacherHomeDesc": "Overview of all teacher tools and resources",
     "reserveAComputerDesc": "Book a session on a public-use computer",
     "myCheckouts": "我的借阅",
     "skipToMobileMenu": "跳至移动菜单",
@@ -7476,6 +7478,10 @@
     "briefDescriptionOfTheIssue": "Brief description of the issue",
     "whatSHappeningIncludeAny": "What's happening? Include any error messages.",
     "estimatedFixTimeOptional": "Estimated Fix Time (optional)"
+  },
+  "teacherHome": {
+    "title": "Teacher Hub",
+    "subtitle": "Your starting point for reading dashboards, lists, consultations, and class visits."
   },
   "teacherReadingDashboard": {
     "pleaseLogInToAccess": "Please log in to access this dashboard",
