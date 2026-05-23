@@ -44,6 +44,7 @@ import {
   Users,
   Calendar,
   Loader2,
+  MapPin,
 } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import { useAuth } from '../contexts/AuthContext'
@@ -59,9 +60,10 @@ import { useScrollLock } from '../hooks/useScrollLock'
 
 interface MobileMoreMenuProps {
   onOpenAuth: () => void
+  isTinyPhone?: boolean
 }
 
-export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): React.ReactElement {
+export default function MobileMoreMenu({ onOpenAuth, isTinyPhone = false }: MobileMoreMenuProps): React.ReactElement {
   const [isOpen, setIsOpen] = useState(false)
   const [showLanguages, setShowLanguages] = useState(false)
   const location = useLocation()
@@ -192,6 +194,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
             // Single-section area — render with no subheading to avoid duplicate
             heading: null,
             items: [
+              ...(!isTinyPhone && isFeatureEnabled('front_desk_enabled') ? [{ to: '/branches', label: t('navigation.hoursAndLocations'), icon: MapPin, description: t('navigation.hoursAndLocationsDesc') }] : []),
               ...(isFeatureEnabled('board_features_enabled') ? [{ to: '/board/meetings', label: t('navigation.boardAndGovernance'), icon: Gavel, description: t('navigation.boardAndGovernanceDesc') }] : []),
               ...(isFeatureEnabled('makerspace_enabled') ? [{ to: '/makerspace', label: t('navigation.makerspace'), icon: Wrench, description: t('navigation.makerspaceDesc') }] : []),
             ],
@@ -199,7 +202,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
         ],
       },
     ],
-    [t, isFeatureEnabled]
+    [t, isFeatureEnabled, isTinyPhone]
   )
 
   // Strip out empty sections and empty areas (when feature flags hide everything)
