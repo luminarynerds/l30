@@ -1626,3 +1626,120 @@ async def send_waitlist_archived_notice_email(user, club) -> bool:
         categories=["book_club_waitlist_archived_notice"],
         notification_type="book_club_waitlist_archived_notice",
     )
+
+
+async def send_teacher_application_received(
+    to_email: str,
+    first_name: str,
+) -> bool:
+    """Send confirmation email when a teacher application is submitted."""
+    html = f"""
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: {COLORS['heading']};">We received your teacher application</h2>
+        <p>Hi {first_name},</p>
+        <p>
+            Thanks for applying for a teacher account with {settings.app_name}.
+            A librarian will review your application and follow up by email.
+        </p>
+        <div style="background-color: #F0EDE8; padding: 20px; border-radius: 8px; margin: 20px 0;">
+            <h3 style="color: {COLORS['heading']}; margin-top: 0;">What happens next?</h3>
+            <p style="color: {COLORS['body']}; margin: 0;">
+                A staff member will review your application and let you know
+                the decision by email. You can also stop by the library and
+                ask for help at the front desk if you have questions.
+            </p>
+        </div>
+        <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
+        <p style="color: {COLORS['text_light']}; font-size: 12px;">
+            {settings.app_name}<br>
+            This is an automated notification. Please do not reply to this email.
+        </p>
+    </div>
+    """
+    return await send_email(
+        to_email,
+        "We received your teacher application",
+        html,
+        categories=["teacher_application_received"],
+        notification_type="teacher_application_received",
+    )
+
+
+async def send_teacher_application_approved(
+    to_email: str,
+    first_name: str,
+    school_name: str,
+) -> bool:
+    """Send notification when a teacher application is approved."""
+    html = f"""
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: {COLORS['heading']};">Welcome, teacher!</h2>
+        <p>Hi {first_name},</p>
+        <p>
+            Good news -- your teacher application has been <strong>approved</strong>.
+            Your account is now linked to <strong>{school_name}</strong> and you
+            have access to teacher-only features at {settings.app_name}.
+        </p>
+        <div style="background-color: #F0EDE8; padding: 20px; border-radius: 8px; margin: 20px 0;">
+            <p style="color: {COLORS['body']}; margin: 0;">
+                Sign in to your account to start using teacher tools. If something
+                doesn't look right, reply to this email or visit the library.
+            </p>
+        </div>
+        <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
+        <p style="color: {COLORS['text_light']}; font-size: 12px;">
+            {settings.app_name}<br>
+            This is an automated notification. Please do not reply to this email.
+        </p>
+    </div>
+    """
+    return await send_email(
+        to_email,
+        "Your teacher application was approved",
+        html,
+        categories=["teacher_application_approved"],
+        notification_type="teacher_application_approved",
+    )
+
+
+async def send_teacher_application_denied(
+    to_email: str,
+    first_name: str,
+    denial_reason: str,
+) -> bool:
+    """Send notification when a teacher application is denied."""
+    reason_block = ""
+    if denial_reason:
+        reason_block = f"""
+        <div style="background-color: #F0EDE8; padding: 20px; border-radius: 8px; margin: 20px 0;">
+            <h3 style="color: {COLORS['heading']}; margin-top: 0;">Reason</h3>
+            <p style="color: {COLORS['body']}; margin: 0; white-space: pre-wrap;">{denial_reason}</p>
+        </div>
+        """
+    html = f"""
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: {COLORS['heading']};">Update on your teacher application</h2>
+        <p>Hi {first_name},</p>
+        <p>
+            Thanks for applying for a teacher account with {settings.app_name}.
+            Unfortunately, we were not able to approve your application at this time.
+        </p>
+        {reason_block}
+        <p style="color: {COLORS['body']};">
+            If you think this was a mistake or circumstances have changed,
+            please reply to this email or stop by the library.
+        </p>
+        <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
+        <p style="color: {COLORS['text_light']}; font-size: 12px;">
+            {settings.app_name}<br>
+            This is an automated notification. Please do not reply to this email.
+        </p>
+    </div>
+    """
+    return await send_email(
+        to_email,
+        "Update on your teacher application",
+        html,
+        categories=["teacher_application_denied"],
+        notification_type="teacher_application_denied",
+    )
