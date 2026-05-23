@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { Check, Circle, Loader2, Trash2 } from 'lucide-react'
+import { Check, Loader2, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { clsx } from '../../utils/helpers'
 import { useTranslation } from '@/i18n'
@@ -101,20 +101,20 @@ export function NotificationListItem({
             </div>
 
             <div className="flex items-center gap-1">
-              <Button variant="primary" size="sm"
-                onClick={() => onMarkAsRead(notification)}
-                disabled={isProcessing}
-                aria-label={notification.is_read ? 'Mark as unread' : 'Mark as read (x)'}
-                title={notification.is_read ? 'Mark as unread' : 'Mark as read (x)'}
-              >
-                {isProcessing ? (
-                  <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
-                ) : notification.is_read ? (
-                  <Circle className="w-4 h-4" />
-                ) : (
-                  <Check className="w-4 h-4" />
-                )}
-              </Button>
+              {!notification.is_read && (
+                <Button variant="primary" size="sm"
+                  onClick={() => onMarkAsRead(notification)}
+                  disabled={isProcessing}
+                  aria-label="Mark as read (x)"
+                  title="Mark as read (x)"
+                >
+                  {isProcessing ? (
+                    <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                  ) : (
+                    <Check className="w-4 h-4" />
+                  )}
+                </Button>
+              )}
               <Button variant="danger" size="sm"
                 onClick={() => onDelete(notification)}
                 disabled={isProcessing}
