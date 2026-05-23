@@ -126,6 +126,8 @@ export interface RegistrationCreate {
   patron_email: string
   patron_phone?: string
   reminder_requested?: boolean
+  accommodation_requested?: boolean
+  accommodation_details?: string | null
   // Phase 2: photo-release consent. null = not asked (event has
   // photos_will_be_taken=false); true/false = patron's explicit answer.
   photo_release_granted?: boolean | null
