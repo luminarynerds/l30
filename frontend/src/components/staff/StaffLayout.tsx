@@ -59,7 +59,7 @@ export const StaffLayout: React.FC<StaffLayoutProps> = ({
       {/* Full sidebar at lg+ */}
       <div
         className={`hidden lg:flex lg:flex-col lg:sticky lg:top-0 lg:self-start lg:max-h-screen lg:overflow-y-auto lg:overflow-x-hidden transition-all duration-200 ${
-          sidebarCollapsed ? 'lg:w-20' : 'lg:w-68'
+          sidebarCollapsed ? 'lg:w-20' : 'lg:w-64'
         }`}
       >
         <UnifiedStaffSidebar
