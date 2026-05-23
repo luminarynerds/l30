@@ -13,7 +13,13 @@ interface LegalTriageWizardProps {
   topics: LegalTopic[]
   providers: LegalProviderSummary[]
   onSelectTopic: (topicId: number | null) => void
-  onSelectTab: (tab: string) => void
+  /**
+   * Called when the wizard wants to route the patron to one of the
+   * always-visible page sections. The page is responsible for
+   * scrolling + focusing the matching `<section>` landmark.
+   * Stable section ids: 'resources' | 'clinics' | 'forms' | 'privacy'.
+   */
+  onJumpToSection: (section: string) => void
 }
 
 const STORAGE_KEY = 'legal-triage-dismissed'
@@ -42,7 +48,7 @@ export default function LegalTriageWizard({
   topics,
   providers,
   onSelectTopic,
-  onSelectTab,
+  onJumpToSection,
 }: LegalTriageWizardProps): React.ReactElement | null {
   const [visible, setVisible] = useState(!isDismissed())
   const [step, setStep] = useState<Step>('topic')
@@ -72,20 +78,20 @@ export default function LegalTriageWizard({
 
   const handleGoToResources = useCallback(() => {
     onSelectTopic(selectedTopicId)
-    onSelectTab('resources')
+    onJumpToSection('resources')
     handleDismiss()
-  }, [selectedTopicId, onSelectTopic, onSelectTab, handleDismiss])
+  }, [selectedTopicId, onSelectTopic, onJumpToSection, handleDismiss])
 
   const handleGoToClinics = useCallback(() => {
-    onSelectTab('clinics')
+    onJumpToSection('clinics')
     handleDismiss()
-  }, [onSelectTab, handleDismiss])
+  }, [onJumpToSection, handleDismiss])
 
   if (!visible) return null
 
   const stepNumber = step === 'topic' ? 1 : step === 'urgency' ? 2 : 3
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const filteredProviders = selectedTopicId
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     ? providers.filter((p) => (p as any).topic_ids?.includes(selectedTopicId))
     : providers
 

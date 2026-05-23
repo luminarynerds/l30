@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Scale } from 'lucide-react'
 import StandardPageLayout from '@/components/StandardPageLayout'
@@ -30,9 +30,21 @@ import LegalTriageWizard, { RestartTriageLink } from '../components/legal/LegalT
  */
 type SectionId = 'resources' | 'clinics' | 'forms' | 'privacy'
 
+const SECTION_LABELS: Record<SectionId, string> = {
+  resources: 'Legal Resources',
+  clinics: 'Free Legal Clinics',
+  forms: 'Common Forms',
+  privacy: 'Online Privacy & Removal',
+}
+
+function isSectionId(value: string): value is SectionId {
+  return value === 'resources' || value === 'clinics' || value === 'forms' || value === 'privacy'
+}
+
 export default function LegalResourcesPage(): React.ReactElement {
   const { t } = useTranslation()
   const [searchQuery, setSearchQuery] = useState('')
+  const [jumpAnnouncement, setJumpAnnouncement] = useState('')
   const [guidesLimit, setGuidesLimit] = useState(6)
   const [activeCategory, setActiveCategory] = useState<number | null>(null)
   const [triageKey, setTriageKey] = useState(0)
@@ -80,6 +92,19 @@ export default function LegalResourcesPage(): React.ReactElement {
   const providers = providersData?.providers || []
   const collections = collectionsData?.collections || []
 
+  // E2/E5 — Wizard jump semantics: scroll the matching section into
+  // view, focus its <h2> (which is tabIndex=-1 for programmatic focus),
+  // and announce via aria-live for screen-reader users. Mirrors the
+  // /tech ?p= aria-live pattern.
+  const handleJumpToSection = useCallback((section: string) => {
+    if (!isSectionId(section)) return
+    const heading = document.getElementById(`legal-${section}-heading`)
+    if (!heading) return
+    heading.scrollIntoView({ block: 'start', behavior: 'smooth' })
+    heading.focus({ preventScroll: true })
+    setJumpAnnouncement(`Jumped to ${SECTION_LABELS[section]}`)
+  }, [])
+
   return (
     <StandardPageLayout
       title={t('legalResources.pageTitle', 'Legal Help')}
@@ -102,15 +127,24 @@ export default function LegalResourcesPage(): React.ReactElement {
         </p>
       </div>
 
+      {/* E5 — aria-live status region for wizard section-jumps. Always
+          rendered (no conditional mount) so SRs can announce updates
+          reliably; sr-only so it stays visually hidden. */}
+      <div
+        data-testid="legal-jump-announcement"
+        role="status"
+        aria-live="polite"
+        className="sr-only"
+      >
+        {jumpAnnouncement}
+      </div>
+
       <LegalTriageWizard
         key={triageKey}
         topics={topics}
         providers={providers}
         onSelectTopic={setActiveCategory}
-        onSelectTab={(_section) => {
-          // Wizard jump semantics added in a follow-up commit.
-          // No-op for now; section is rendered below regardless.
-        }}
+        onJumpToSection={handleJumpToSection}
       />
       <QuickAccessProviders providers={providers} />
       <div className="mb-6">
