@@ -200,10 +200,10 @@ export default function ParentOnboardingDashboardPage() {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-              {t('Parent Onboarding Dashboard')}
+              {t('parentOnboarding.dashboard.title')}
             </h1>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-              {t('Overview of parent onboarding services and activities')}
+              {t('parentOnboarding.dashboard.subtitle')}
             </p>
           </div>
           <button
@@ -222,42 +222,42 @@ export default function ParentOnboardingDashboardPage() {
           aria-label={t('Dashboard statistics')}
         >
           <StatCard
-            label={t('Active Families')}
+            label={t('parentOnboarding.dashboard.activeFamilies')}
             value={dashboard.active_families}
             icon={<Users className="w-5 h-5 text-lsc-rose" aria-hidden="true" />}
           />
           <StatCard
-            label={t('Upcoming Sessions')}
+            label={t('parentOnboarding.dashboard.upcomingSessions')}
             value={dashboard.upcoming_sessions}
             icon={<Calendar className="w-5 h-5 text-status-info-500" aria-hidden="true" />}
           />
           <StatCard
-            label={t('Overdue Check-ins')}
+            label={t('parentOnboarding.dashboard.overdueCheckIns')}
             value={dashboard.overdue_check_ins}
             icon={<AlertTriangle className="w-5 h-5 text-status-danger-500" aria-hidden="true" />}
             {...(dashboard.overdue_check_ins > 0 && {
               color: 'text-status-danger-600 dark:text-status-danger-400',
               urgent: true,
-              urgentLabel: `${t('Overdue Check-ins')}: ${dashboard.overdue_check_ins} - ${t('urgent')}`,
+              urgentLabel: `${t('parentOnboarding.dashboard.overdueCheckIns')}: ${dashboard.overdue_check_ins} - ${t('urgent')}`,
             })}
           />
           <StatCard
-            label={t('Active Childcare')}
+            label={t('parentOnboarding.dashboard.activeChildcareLabel')}
             value={dashboard.active_childcare_sessions}
             icon={<Baby className="w-5 h-5 text-pink-500" aria-hidden="true" />}
           />
           <StatCard
-            label={t('Active Groups')}
+            label={t('parentOnboarding.dashboard.activeGroupsLabel')}
             value={dashboard.active_connection_groups}
             icon={<UsersRound className="w-5 h-5 text-category-500" aria-hidden="true" />}
           />
           <StatCard
-            label={t('Pending Enrollments')}
+            label={t('parentOnboarding.dashboard.pendingEnrollments')}
             value={dashboard.pending_enrollments}
             icon={<ClipboardList className="w-5 h-5 text-status-warning-500" aria-hidden="true" />}
           />
           <StatCard
-            label={t('Upcoming Visits')}
+            label={t('parentOnboarding.dashboard.upcomingVisitsLabel')}
             value={dashboard.upcoming_home_visits}
             icon={<Home className="w-5 h-5 text-teal-500" aria-hidden="true" />}
           />
@@ -269,13 +269,13 @@ export default function ParentOnboardingDashboardPage() {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
             <div className="flex items-center justify-between mb-4">
               <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
-                {t('Recent Sessions')}
+                {t('parentOnboarding.dashboard.recentSessions')}
               </h2>
               <Calendar className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/50" aria-hidden="true" />
             </div>
             {dashboard.recent_sessions.length === 0 ? (
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 text-center py-6">
-                {t('No recent sessions')}
+                {t('parentOnboarding.dashboard.noRecentSessions')}
               </p>
             ) : (
               <div className="space-y-3">
@@ -307,13 +307,13 @@ export default function ParentOnboardingDashboardPage() {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
             <div className="flex items-center justify-between mb-4">
               <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
-                {t('Overdue Check-ins')}
+                {t('parentOnboarding.dashboard.overdueCheckIns')}
               </h2>
               <Clock className="w-5 h-5 text-status-danger-400" aria-hidden="true" />
             </div>
             {dashboard.overdue_assignments.length === 0 ? (
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 text-center py-6">
-                {t('No overdue check-ins')}
+                {t('parentOnboarding.dashboard.noOverdueCheckIns')}
               </p>
             ) : (
               <div className="space-y-3">
@@ -345,13 +345,13 @@ export default function ParentOnboardingDashboardPage() {
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
-              {t('Upcoming Home Visits')}
+              {t('parentOnboarding.dashboard.upcomingHomeVisitsSection')}
             </h2>
             <Home className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/50" aria-hidden="true" />
           </div>
           {dashboard.upcoming_visits.length === 0 ? (
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 text-center py-6">
-              {t('No upcoming home visits')}
+              {t('parentOnboarding.dashboard.noUpcomingHomeVisits')}
             </p>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">

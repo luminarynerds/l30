@@ -237,7 +237,7 @@ export default function ParentConnectionGroupsPage() {
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-            {t('Parent Connection Groups')}
+            {t('parentOnboarding.connectionGroups.title')}
           </h1>
           <p className="text-sm text-lsc-dark/85 dark:text-lsc-cream/85 mt-1">
             {t('parentOnboarding.connectionGroups.subtitleStaff')}
