@@ -25,7 +25,7 @@ export default function PrivacyTab(): React.ReactElement {
   const { t } = useTranslation()
 
   return (
-    <div role="tabpanel" id="tabpanel-privacy" aria-labelledby="tab-privacy" className="space-y-8">
+    <div className="space-y-8">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
         <div className="flex items-start gap-4">
           <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl">
@@ -47,9 +47,9 @@ export default function PrivacyTab(): React.ReactElement {
       <div>
         <div className="flex items-center gap-2 mb-4">
           <CheckCircle aria-hidden="true" className="w-5 h-5 text-lsc-rose" />
-          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50">
             Step-by-Step Removal Guide
-          </h2>
+          </h3>
         </div>
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
           {REMOVAL_STEPS.map((item) => (
@@ -61,7 +61,7 @@ export default function PrivacyTab(): React.ReactElement {
                 <span className="w-8 h-8 bg-lsc-rose text-white rounded-full flex items-center justify-center font-semibold text-sm">
                   {item.step}
                 </span>
-                <h3 className="font-medium text-lsc-dark dark:text-earth-50">{item.title}</h3>
+                <h4 className="font-medium text-lsc-dark dark:text-earth-50">{item.title}</h4>
               </div>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{item.description}</p>
             </div>
@@ -72,9 +72,9 @@ export default function PrivacyTab(): React.ReactElement {
       <div>
         <div className="flex items-center gap-2 mb-4">
           <Shield aria-hidden="true" className="w-5 h-5 text-lsc-rose" />
-          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50">
             Google's Official Removal Tools
-          </h2>
+          </h3>
         </div>
         <div className="grid md:grid-cols-2 gap-4">
           {GOOGLE_REMOVAL_RESOURCES.map((resource) => (
@@ -85,7 +85,7 @@ export default function PrivacyTab(): React.ReactElement {
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-2">
-                    <h3 className="font-medium text-lsc-dark dark:text-earth-50">{resource.name}</h3>
+                    <h4 className="font-medium text-lsc-dark dark:text-earth-50">{resource.name}</h4>
                     <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light rounded text-xs font-medium">
                       Official
                     </span>
@@ -95,7 +95,8 @@ export default function PrivacyTab(): React.ReactElement {
                     href={resource.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-sm text-lsc-rose hover:text-lsc-rose/80 font-medium"
+                    aria-label={`Visit ${resource.name} (opens in a new tab)`}
+                    className="inline-flex items-center gap-1 min-h-[44px] text-sm text-lsc-rose hover:text-lsc-rose/80 font-medium"
                   >
                     Visit Resource
                     <ExternalLink aria-hidden="true" className="w-3 h-3" />
@@ -110,9 +111,9 @@ export default function PrivacyTab(): React.ReactElement {
       <div>
         <div className="flex items-center gap-2 mb-4">
           <Trash2 aria-hidden="true" className="w-5 h-5 text-lsc-rose" />
-          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50">
             Data Broker Opt-Out Links
-          </h2>
+          </h3>
         </div>
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           People-search websites collect and display personal information. You can request removal from these sites directly.
@@ -124,11 +125,12 @@ export default function PrivacyTab(): React.ReactElement {
               href={resource.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 hover:border-lsc-rose dark:hover:border-lsc-rose transition-colors group"
+              aria-label={`Opt out from ${resource.name} (opens in a new tab)`}
+              className="block bg-lsc-white dark:bg-earth-800 rounded-xl p-4 min-h-[44px] border border-lsc-border dark:border-earth-700 hover:border-lsc-rose dark:hover:border-lsc-rose transition-colors group"
             >
-              <h3 className="font-medium text-lsc-dark dark:text-earth-50 mb-1 group-hover:text-lsc-rose transition-colors">
+              <h4 className="font-medium text-lsc-dark dark:text-earth-50 mb-1 group-hover:text-lsc-rose transition-colors">
                 {resource.name}
-              </h3>
+              </h4>
               <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{resource.description}</p>
               <span className="inline-flex items-center gap-1 text-xs text-lsc-rose mt-2">
                 Opt Out <ExternalLink aria-hidden="true" className="w-3 h-3" />
@@ -141,9 +143,9 @@ export default function PrivacyTab(): React.ReactElement {
       <div>
         <div className="flex items-center gap-2 mb-4">
           <Scale aria-hidden="true" className="w-5 h-5 text-lsc-rose" />
-          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50">
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50">
             Privacy Rights & Additional Resources
-          </h2>
+          </h3>
         </div>
         <div className="grid md:grid-cols-2 gap-4">
           {OTHER_REMOVAL_RESOURCES.map((resource) => (
@@ -154,7 +156,7 @@ export default function PrivacyTab(): React.ReactElement {
               <div className="flex items-start gap-4">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-2">
-                    <h3 className="font-medium text-lsc-dark dark:text-earth-50">{resource.name}</h3>
+                    <h4 className="font-medium text-lsc-dark dark:text-earth-50">{resource.name}</h4>
                     <span
                       className={`px-2 py-0.5 rounded text-xs font-medium ${
                         resource.type === 'official'
@@ -170,7 +172,8 @@ export default function PrivacyTab(): React.ReactElement {
                     href={resource.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-sm text-lsc-rose hover:text-lsc-rose/80 font-medium"
+                    aria-label={`Visit ${resource.name} (opens in a new tab)`}
+                    className="inline-flex items-center gap-1 min-h-[44px] text-sm text-lsc-rose hover:text-lsc-rose/80 font-medium"
                   >
                     Visit Resource
                     <ExternalLink aria-hidden="true" className="w-3 h-3" />

@@ -2,9 +2,10 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { FileText, Scale, Shield, Users } from 'lucide-react'
+import { Scale } from 'lucide-react'
+import StandardPageLayout from '@/components/StandardPageLayout'
 import {
   getLegalCollections,
   getLegalForms,
@@ -22,19 +23,28 @@ import ResourcesTab from '../components/legal/tabs/ResourcesTab'
 import { useTranslation } from '@/i18n'
 import LegalTriageWizard, { RestartTriageLink } from '../components/legal/LegalTriageWizard'
 
-type TabId = 'resources' | 'clinics' | 'forms' | 'privacy'
+/**
+ * Section ids — used as both the React landmark id and the wizard's
+ * jump target. Keep these in sync with the wizard's onJumpToSection
+ * callsite (LegalTriageWizard handlers pass these strings).
+ */
+type SectionId = 'resources' | 'clinics' | 'forms' | 'privacy'
 
-const TABS: { id: TabId; label: string; icon: React.ReactNode }[] = [
-  { id: 'resources', label: 'Legal Resources', icon: <Scale aria-hidden="true" className="w-4 h-4" /> },
-  { id: 'clinics', label: 'Free Legal Clinics', icon: <Users aria-hidden="true" className="w-4 h-4" /> },
-  { id: 'forms', label: 'Common Forms', icon: <FileText aria-hidden="true" className="w-4 h-4" /> },
-  { id: 'privacy', label: 'Online Privacy & Removal', icon: <Shield aria-hidden="true" className="w-4 h-4" /> },
-]
+const SECTION_LABELS: Record<SectionId, string> = {
+  resources: 'Legal Resources',
+  clinics: 'Free Legal Clinics',
+  forms: 'Common Forms',
+  privacy: 'Online Privacy & Removal',
+}
+
+function isSectionId(value: string): value is SectionId {
+  return value === 'resources' || value === 'clinics' || value === 'forms' || value === 'privacy'
+}
 
 export default function LegalResourcesPage(): React.ReactElement {
   const { t } = useTranslation()
-  const [activeTab, setActiveTab] = useState<TabId>('resources')
   const [searchQuery, setSearchQuery] = useState('')
+  const [jumpAnnouncement, setJumpAnnouncement] = useState('')
   const [guidesLimit, setGuidesLimit] = useState(6)
   const [activeCategory, setActiveCategory] = useState<number | null>(null)
   const [triageKey, setTriageKey] = useState(0)
@@ -82,108 +92,145 @@ export default function LegalResourcesPage(): React.ReactElement {
   const providers = providersData?.providers || []
   const collections = collectionsData?.collections || []
 
+  // E2/E5 — Wizard jump semantics: scroll the matching section into
+  // view, focus its <h2> (which is tabIndex=-1 for programmatic focus),
+  // and announce via aria-live for screen-reader users. Mirrors the
+  // /tech ?p= aria-live pattern.
+  const handleJumpToSection = useCallback((section: string) => {
+    if (!isSectionId(section)) return
+    const heading = document.getElementById(`legal-${section}-heading`)
+    if (!heading) return
+    heading.scrollIntoView({ block: 'start', behavior: 'smooth' })
+    heading.focus({ preventScroll: true })
+    setJumpAnnouncement(`Jumped to ${SECTION_LABELS[section]}`)
+  }, [])
+
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
-      <div className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700">
-        <div className="max-w-6xl mx-auto px-4 py-8">
-          <div className="flex items-center gap-4">
-            <div className="p-3 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
-              <Scale aria-hidden="true" className="w-8 h-8 text-lsc-rose dark:text-lsc-rose-light" />
-            </div>
-            <div>
-              <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-earth-50">
-                Legal Resource Center
-              </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-                Free legal information, forms, and connections to legal aid services
-              </p>
-            </div>
-          </div>
-        </div>
+    <StandardPageLayout
+      title={t('legalResources.pageTitle', 'Legal Help')}
+      subtitle={t(
+        'legalResources.pageSubtitle',
+        'Free legal information, forms, and connections to legal aid — start with the questions below.',
+      )}
+      icon={Scale}
+    >
+      {/* Legal disclaimer banner — kept above the wizard so patrons see it
+          before engaging with any legal content. I4: solid text tokens
+          for AA contrast in both themes (was dark:text-lsc-rose-light/50,
+          which is sub-AA on bg-lsc-dark/20). */}
+      <div
+        role="note"
+        aria-label={t('aria.legalResources.legalDisclaimer')}
+        className="bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-border dark:border-earth-800 rounded-xl p-4 mb-6"
+      >
+        <p className="text-sm text-lsc-dark dark:text-lsc-cream">
+          <strong>Disclaimer:</strong> The information provided here is for general educational purposes only and does not constitute legal advice.
+          For specific legal matters, please consult with a qualified attorney or legal aid service.
+        </p>
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 pt-6">
-        <div
-          role="note"
-          aria-label={t('aria.legalResources.legalDisclaimer')}
-          className="bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-border dark:border-earth-800 rounded-xl p-4"
+      {/* E5 — aria-live status region for wizard section-jumps. Always
+          rendered (no conditional mount) so SRs can announce updates
+          reliably; sr-only so it stays visually hidden. */}
+      <div
+        data-testid="legal-jump-announcement"
+        role="status"
+        aria-live="polite"
+        className="sr-only"
+      >
+        {jumpAnnouncement}
+      </div>
+
+      <LegalTriageWizard
+        key={triageKey}
+        topics={topics}
+        providers={providers}
+        onSelectTopic={setActiveCategory}
+        onJumpToSection={handleJumpToSection}
+      />
+      <QuickAccessProviders providers={providers} />
+      <div className="mb-6">
+        <RestartTriageLink onRestart={() => setTriageKey((k) => k + 1)} />
+      </div>
+      <FeaturedCollections collections={collections} isLoading={collectionsLoading} />
+
+      {/* I1 — Always-visible stacked sections (no tabs). Ordering: Resources
+          first because that's where the wizard most often routes patrons. */}
+      <section
+        aria-labelledby="legal-resources-heading"
+        className="mb-10 pt-2"
+        data-section-id={'resources' satisfies SectionId}
+      >
+        <h2
+          id="legal-resources-heading"
+          tabIndex={-1}
+          className="font-serif text-xl font-semibold text-lsc-dark dark:text-earth-50 mb-4"
         >
-          <p className="text-sm text-lsc-dark dark:text-lsc-rose-light/50">
-            <strong>Disclaimer:</strong> The information provided here is for general educational purposes only and does not constitute legal advice.
-            For specific legal matters, please consult with a qualified attorney or legal aid service.
-          </p>
-        </div>
-      </div>
-
-      <div className="max-w-6xl mx-auto px-4 py-8">
-        <LegalTriageWizard
-          key={triageKey}
+          Legal Resources
+        </h2>
+        <ResourcesTab
           topics={topics}
-          providers={providers}
-          onSelectTopic={setActiveCategory}
-          onSelectTab={(tab) => setActiveTab(tab as TabId)}
+          topicsLoading={topicsLoading}
+          guides={guides}
+          guidesLoading={guidesLoading}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          activeCategory={activeCategory}
+          onActiveCategoryChange={setActiveCategory}
+          guidesLimit={guidesLimit}
+          onShowMore={() => setGuidesLimit((prev) => prev + 6)}
         />
-        <QuickAccessProviders providers={providers} />
-        <div className="mb-6">
-          <RestartTriageLink onRestart={() => setTriageKey((k) => k + 1)} />
-        </div>
-        <FeaturedCollections collections={collections} isLoading={collectionsLoading} />
+      </section>
 
-        <div className="border-b border-lsc-border dark:border-earth-700 mb-6">
-          <div
-            role="tablist"
-            aria-label={t('aria.legalResources.legalResourceSections')}
-            className="flex gap-2 sm:gap-3 md:gap-6 overflow-x-auto scrollbar-hide"
-          >
-            {TABS.map((tab) => (
-              <button
-                key={tab.id}
-                role="tab"
-                aria-selected={activeTab === tab.id}
-                id={`tab-${tab.id}`}
-                aria-controls={`tabpanel-${tab.id}`}
-                onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-1 sm:gap-2 px-2 sm:px-3 md:px-4 pb-3 border-b-2 transition-colors whitespace-nowrap flex-shrink-0 text-xs sm:text-sm md:text-base ${
-                  activeTab === tab.id
-                    ? 'border-lsc-rose text-lsc-rose dark:text-lsc-rose-light'
-                    : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-earth-50'
-                }`}
-              >
-                {tab.icon}
-                <span className="font-medium">{tab.label}</span>
-              </button>
-            ))}
-          </div>
-        </div>
+      <section
+        aria-labelledby="legal-clinics-heading"
+        className="mb-10 pt-2"
+        data-section-id={'clinics' satisfies SectionId}
+      >
+        <h2
+          id="legal-clinics-heading"
+          tabIndex={-1}
+          className="font-serif text-xl font-semibold text-lsc-dark dark:text-earth-50 mb-4"
+        >
+          Free Legal Clinics
+        </h2>
+        <ClinicsTab clinics={clinics} isLoading={clinicsLoading} />
+      </section>
 
-        {activeTab === 'resources' && (
-          <ResourcesTab
-            topics={topics}
-            topicsLoading={topicsLoading}
-            guides={guides}
-            guidesLoading={guidesLoading}
-            searchQuery={searchQuery}
-            onSearchChange={setSearchQuery}
-            activeCategory={activeCategory}
-            onActiveCategoryChange={setActiveCategory}
-            guidesLimit={guidesLimit}
-            onShowMore={() => setGuidesLimit((prev) => prev + 6)}
-          />
-        )}
+      <section
+        aria-labelledby="legal-forms-heading"
+        className="mb-10 pt-2"
+        data-section-id={'forms' satisfies SectionId}
+      >
+        <h2
+          id="legal-forms-heading"
+          tabIndex={-1}
+          className="font-serif text-xl font-semibold text-lsc-dark dark:text-earth-50 mb-4"
+        >
+          Common Forms
+        </h2>
+        <FormsTab
+          forms={forms}
+          isLoading={formsLoading}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+        />
+      </section>
 
-        {activeTab === 'clinics' && <ClinicsTab clinics={clinics} isLoading={clinicsLoading} />}
-
-        {activeTab === 'forms' && (
-          <FormsTab
-            forms={forms}
-            isLoading={formsLoading}
-            searchQuery={searchQuery}
-            onSearchChange={setSearchQuery}
-          />
-        )}
-
-        {activeTab === 'privacy' && <PrivacyTab />}
-      </div>
-    </div>
+      <section
+        aria-labelledby="legal-privacy-heading"
+        className="mb-10 pt-2"
+        data-section-id={'privacy' satisfies SectionId}
+      >
+        <h2
+          id="legal-privacy-heading"
+          tabIndex={-1}
+          className="font-serif text-xl font-semibold text-lsc-dark dark:text-earth-50 mb-4"
+        >
+          Online Privacy & Removal
+        </h2>
+        <PrivacyTab />
+      </section>
+    </StandardPageLayout>
   )
 }

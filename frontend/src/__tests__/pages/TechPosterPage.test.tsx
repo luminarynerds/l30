@@ -56,12 +56,13 @@ describe('TechPosterPage', () => {
     vi.clearAllMocks()
   })
 
-  it('renders the three destination groups', () => {
+  it('renders all four destination groups under the category-neutral title', () => {
     render(<TechPosterPage />)
-    expect(screen.getByRole('heading', { name: /Tech Help QR Poster/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /Help QR Poster/i })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /Quick triage launchpad/i })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /Pre-scoped triage/i })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /Direct to a guide/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /Legal help/i })).toBeInTheDocument()
   })
 
   it('defaults to the /tech launchpad URL and shows a QR for it', () => {
@@ -101,6 +102,38 @@ describe('TechPosterPage', () => {
 
     const url = screen.getByTestId('tech-poster-url')
     expect(url.textContent).toMatch(/\/guides\/wireless-printing$/)
+  })
+
+  it('encodes /legal when the Legal Help (main page) card is picked', async () => {
+    const user = userEvent.setup()
+    render(<TechPosterPage />)
+
+    const destinations = screen.getByTestId('tech-poster-destinations')
+    const legalBtn = within(destinations).getByRole('button', { name: /Legal Help \(main page\)/i })
+    await user.click(legalBtn)
+
+    const url = screen.getByTestId('tech-poster-url')
+    expect(url.textContent).toMatch(/\/legal$/)
+    expect(legalBtn).toHaveAttribute('aria-pressed', 'true')
+
+    const qr = screen.getByTestId('tech-poster-qr')
+    expect(qr.getAttribute('aria-label')).toMatch(/\/legal$/)
+  })
+
+  it('encodes /legal/calculators when the Legal calculators card is picked', async () => {
+    const user = userEvent.setup()
+    render(<TechPosterPage />)
+
+    const destinations = screen.getByTestId('tech-poster-destinations')
+    const calcBtn = within(destinations).getByRole('button', { name: /Legal calculators/i })
+    await user.click(calcBtn)
+
+    const url = screen.getByTestId('tech-poster-url')
+    expect(url.textContent).toMatch(/\/legal\/calculators$/)
+    expect(calcBtn).toHaveAttribute('aria-pressed', 'true')
+
+    const qr = screen.getByTestId('tech-poster-qr')
+    expect(qr.getAttribute('aria-label')).toMatch(/\/legal\/calculators$/)
   })
 })
 

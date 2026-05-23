@@ -29,7 +29,7 @@ import StandardPageLayout from '@/components/StandardPageLayout'
 import { GUIDES } from '@/pages/guides/_data'
 import { QR_PARAM_TO_GUIDE_ID, type QrParam } from '@/pages/TechSupportPage'
 
-type DestinationKind = 'launchpad' | 'triage' | 'guide'
+type DestinationKind = 'launchpad' | 'triage' | 'guide' | 'legal'
 
 interface Destination {
   key: string
@@ -53,6 +53,28 @@ const TRIAGE_CAPTIONS: Record<QrParam, string> = {
   printer: 'Tech help: printing',
   wifi: 'Tech help: WiFi',
 }
+
+/**
+ * Legal-help destinations.
+ *
+ * /legal/wizard is intentionally omitted — it's auth-gated, so a QR-scanning
+ * patron would land on a login redirect, which is worse UX than not surfacing
+ * the destination.
+ */
+const LEGAL_DESTINATIONS: ReadonlyArray<Omit<Destination, 'kind'>> = [
+  {
+    key: 'legal-main',
+    path: '/legal',
+    label: 'Legal Help (main page)',
+    caption: 'Free legal info, forms, and clinics.',
+  },
+  {
+    key: 'legal-calculators',
+    path: '/legal/calculators',
+    label: 'Legal calculators',
+    caption: 'Self-help calculators for fees, deadlines, and filings.',
+  },
+]
 
 function buildDestinations(guideLabels: Record<string, string>): Destination[] {
   const launchpad: Destination = {
@@ -79,7 +101,12 @@ function buildDestinations(guideLabels: Record<string, string>): Destination[] {
     caption: guideLabels[g.id] ?? g.id,
   }))
 
-  return [launchpad, ...triage, ...guideDests]
+  const legal: Destination[] = LEGAL_DESTINATIONS.map((d) => ({
+    ...d,
+    kind: 'legal',
+  }))
+
+  return [launchpad, ...triage, ...guideDests, ...legal]
 }
 
 function DestinationCard({
@@ -124,13 +151,14 @@ export default function TechPosterPage(): React.ReactElement {
     return map
   }, [t])
 
-  const { launchpad, triageGroup, guideGroup, byKey } = useMemo(() => {
+  const { launchpad, triageGroup, guideGroup, legalGroup, byKey } = useMemo(() => {
     const all = buildDestinations(guideLabels)
     const lp = all.find((d) => d.kind === 'launchpad')!
     return {
       launchpad: lp,
       triageGroup: all.filter((d) => d.kind === 'triage'),
       guideGroup: all.filter((d) => d.kind === 'guide'),
+      legalGroup: all.filter((d) => d.kind === 'legal'),
       byKey: new Map(all.map((d) => [d.key, d])),
     }
   }, [guideLabels])
@@ -142,8 +170,8 @@ export default function TechPosterPage(): React.ReactElement {
 
   return (
     <StandardPageLayout
-      title="Tech Help QR Poster"
-      subtitle="Pick a destination, then print a QR code poster or sticker for it."
+      title="Help QR Poster"
+      subtitle="Pick a tech-help or legal-help destination, then print a QR code poster or sticker for it."
       icon={QrCode}
     >
       <style>{`
@@ -200,6 +228,25 @@ export default function TechPosterPage(): React.ReactElement {
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {guideGroup.map((d) => (
+                <DestinationCard
+                  key={d.key}
+                  dest={d}
+                  selected={selected.key === d.key}
+                  onClick={() => setSelectedKey(d.key)}
+                />
+              ))}
+            </div>
+          </section>
+
+          <section aria-labelledby="poster-legal-heading">
+            <h2 id="poster-legal-heading" className="text-lg font-semibold mb-2">
+              Legal help
+            </h2>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
+              Stickers for the legal-resources shelf, clinic flyers, or court-forms binders.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {legalGroup.map((d) => (
                 <DestinationCard
                   key={d.key}
                   dest={d}
