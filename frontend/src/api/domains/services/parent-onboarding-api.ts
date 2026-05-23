@@ -645,10 +645,10 @@ export async function decideApprovalRequest(
 // DEPRECATED: kept as a re-export only because the polish-PR page still
 // imports it; removed from the staff page in this PR. Sibling fix-PR will
 // delete this entirely once no callers remain.
-export async function leaveConnectionGroup(groupId: number): Promise<{ message: string }> {
-  // Backend route does not exist at /leave; this function was already broken
-  // pre-this-PR. New code should call removeConnectionGroupMember instead.
-  return api.post<{ message: string }>(`${API_BASE}/parent-onboarding/connection-groups/${groupId}/leave`, undefined);
+// Backend route is DELETE /connection-groups/{group_id}/members/{user_id} —
+// the previous POST /leave 404d. Test in __tests__ asserts this signature.
+export async function leaveConnectionGroup(groupId: number, userId: number): Promise<void> {
+  return api.delete<void>(`${API_BASE}/parent-onboarding/connection-groups/${groupId}/members/${userId}`);
 }
 
 // ============================================================================

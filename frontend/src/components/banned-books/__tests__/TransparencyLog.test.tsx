@@ -118,7 +118,7 @@ describe('TransparencyLog', () => {
     await waitFor(() => {
       expect(mockedGetPublicChallenges).toHaveBeenCalled()
     })
-    const firstCall = mockedGetPublicChallenges.mock.calls[0][0]
+    const firstCall = mockedGetPublicChallenges.mock.calls[0]![0]
     expect(firstCall).toMatchObject({ page: 1 })
     expect(firstCall.outcome).toBeUndefined()
 
@@ -129,7 +129,7 @@ describe('TransparencyLog', () => {
     await waitFor(() => {
       const calls = mockedGetPublicChallenges.mock.calls
       expect(calls.length).toBeGreaterThan(1)
-      const lastCall = calls[calls.length - 1][0]
+      const lastCall = calls[calls.length - 1]![0]
       expect(lastCall.outcome).toBe('removed')
       expect(lastCall.page).toBe(1)
     })
