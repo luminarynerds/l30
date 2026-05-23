@@ -65,7 +65,7 @@ describe('TechPosterPage', () => {
     expect(screen.getByRole('heading', { name: /Legal help/i })).toBeInTheDocument()
   })
 
-  it('defaults to the /tech launchpad URL and shows a QR for it', () => {
+  it('defaults to the /tech launchpad URL and shows a QR for it (with qr=tech-launchpad)', () => {
     render(<TechPosterPage />)
     const qr = screen.getByTestId('tech-poster-qr')
     expect(qr).toBeInTheDocument()
@@ -73,10 +73,10 @@ describe('TechPosterPage', () => {
 
     const url = screen.getByTestId('tech-poster-url')
     // jsdom origin is http://localhost:3000 by default
-    expect(url.textContent).toMatch(/\/tech$/)
+    expect(url.textContent).toMatch(/\/tech\?qr=tech-launchpad$/)
   })
 
-  it('updates the encoded URL when a triage destination is picked (?p=printer)', async () => {
+  it('updates the encoded URL when a triage destination is picked (?p=printer&qr=tech-p-printer)', async () => {
     const user = userEvent.setup()
     render(<TechPosterPage />)
 
@@ -85,11 +85,12 @@ describe('TechPosterPage', () => {
     await user.click(printingBtn)
 
     const url = screen.getByTestId('tech-poster-url')
-    expect(url.textContent).toMatch(/\/tech\?p=printer$/)
+    expect(url.textContent).toContain('/tech?p=printer')
+    expect(url.textContent).toContain('qr=tech-p-printer')
     expect(printingBtn).toHaveAttribute('aria-pressed', 'true')
   })
 
-  it('updates the encoded URL when a guide destination is picked', async () => {
+  it('updates the encoded URL when a guide destination is picked (qr=guide-<id>)', async () => {
     const user = userEvent.setup()
     render(<TechPosterPage />)
 
@@ -101,10 +102,11 @@ describe('TechPosterPage', () => {
     await user.click(guideBtn!)
 
     const url = screen.getByTestId('tech-poster-url')
-    expect(url.textContent).toMatch(/\/guides\/wireless-printing$/)
+    expect(url.textContent).toContain('/guides/wireless-printing')
+    expect(url.textContent).toContain('qr=guide-wireless-printing')
   })
 
-  it('encodes /legal when the Legal Help (main page) card is picked', async () => {
+  it('encodes /legal with qr=legal-main when the Legal Help (main page) card is picked', async () => {
     const user = userEvent.setup()
     render(<TechPosterPage />)
 
@@ -113,14 +115,14 @@ describe('TechPosterPage', () => {
     await user.click(legalBtn)
 
     const url = screen.getByTestId('tech-poster-url')
-    expect(url.textContent).toMatch(/\/legal$/)
+    expect(url.textContent).toMatch(/\/legal\?qr=legal-main$/)
     expect(legalBtn).toHaveAttribute('aria-pressed', 'true')
 
     const qr = screen.getByTestId('tech-poster-qr')
-    expect(qr.getAttribute('aria-label')).toMatch(/\/legal$/)
+    expect(qr.getAttribute('aria-label')).toMatch(/\/legal\?qr=legal-main$/)
   })
 
-  it('encodes /legal/calculators when the Legal calculators card is picked', async () => {
+  it('encodes /legal/calculators with qr=legal-calculators when the Legal calculators card is picked', async () => {
     const user = userEvent.setup()
     render(<TechPosterPage />)
 
@@ -129,11 +131,11 @@ describe('TechPosterPage', () => {
     await user.click(calcBtn)
 
     const url = screen.getByTestId('tech-poster-url')
-    expect(url.textContent).toMatch(/\/legal\/calculators$/)
+    expect(url.textContent).toMatch(/\/legal\/calculators\?qr=legal-calculators$/)
     expect(calcBtn).toHaveAttribute('aria-pressed', 'true')
 
     const qr = screen.getByTestId('tech-poster-qr')
-    expect(qr.getAttribute('aria-label')).toMatch(/\/legal\/calculators$/)
+    expect(qr.getAttribute('aria-label')).toMatch(/\/legal\/calculators\?qr=legal-calculators$/)
   })
 })
 
