@@ -85,7 +85,7 @@ def upgrade() -> None:
 
     facilities_table = sa.table(
         "tech_facilities",
-        sa.column("kind", sa.String),
+        sa.column("kind", facility_kind),
         sa.column("label", sa.String),
         sa.column("value", sa.Text),
         sa.column("sort_order", sa.Integer),
