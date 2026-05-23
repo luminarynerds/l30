@@ -8801,6 +8801,33 @@
     "checkBackLaterOrPost": "Check back later or post your own shift!",
     "youHavenTPostedAny": "You haven't posted any swaps yet"
   },
+  "acquisitionsEdi": {
+    "badge": {
+      "sent": "EDI · Sent",
+      "received": "EDI · Received",
+      "failed": "EDI · Failed"
+    },
+    "badgeAriaLabel": "View EDI history for PO {poNumber}",
+    "drawerTitle": "EDI history for PO {poNumber}",
+    "sectionHeading": "EDI History",
+    "transactionsHeading": "EDI transactions",
+    "shipmentHeading": "Shipment notice (DESADV)",
+    "carrier": "Carrier",
+    "trackingNumber": "Tracking #",
+    "shipDate": "Ship date",
+    "itemsShipped": "Items shipped",
+    "colId": "ID",
+    "colType": "Type",
+    "colDirection": "Direction",
+    "colStatus": "Status",
+    "colCreatedAt": "Created",
+    "colFilename": "Filename",
+    "noTransactions": "No EDI transactions for this purchase order.",
+    "loadingShipment": "Loading shipment notice…",
+    "shipmentLoadFailed": "Failed to load shipment notice: {error}",
+    "loadingHistory": "Loading EDI history…",
+    "historyLoadFailed": "Failed to load EDI history: {error}"
+  },
   "staffAcquisition": {
     "selectItemsAndEnsureVendors": "Select items and ensure vendors/funds exist",
     "pleaseSelectAVendorAnd": "Please select a vendor and fund",
