@@ -37,6 +37,7 @@ class NotificationType(str, Enum):
     EVENT_REMINDER = "event_reminder"
     EVENT_CANCELLED = "event_cancelled"
     EVENT_UPDATED = "event_updated"
+    EVENT_REGISTRATION_CANCELLED = "event_registration_cancelled"
 
     # Training/Learning notifications
     TRAINING_NEW_COURSE = "training_new_course"
