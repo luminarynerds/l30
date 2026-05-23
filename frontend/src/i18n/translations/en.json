@@ -3490,6 +3490,10 @@
         "label": "Website Analytics",
         "description": "Public site traffic, sessions, and content performance"
       },
+      "qrPosterScans": {
+        "label": "QR Poster Scans",
+        "description": "How often each physical QR sticker is being scanned, by location"
+      },
       "communityOutcomes": {
         "label": "Community Activity",
         "description": "Community activity counts, program-reach, and partnerships dashboard"

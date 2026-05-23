@@ -11,7 +11,7 @@ import {
   PlayCircle, BookOpen, Activity, Layers,
   Shield, MapPin, ShieldCheck, Eye, Globe,
   Share2, LineChart, Layers3, GraduationCap,
-  PieChart, ScrollText, Calendar, Sparkles, HeartHandshake,
+  PieChart, ScrollText, Calendar, Sparkles, HeartHandshake, QrCode,
 } from "lucide-react";
 import { useTranslation } from "@/i18n";
 import NavigationHub, { type HubCategory } from "../../components/navigation/NavigationHub";
@@ -173,6 +173,7 @@ export default function ReportHubPage() {
           { label: t("reportHub.items.schoolImpact.label"), to: "/staff/admin/school-impact", description: t("reportHub.items.schoolImpact.description"), icon: BookOpen, keywords: ["school", "impact", "literacy", "education"] },
           { label: t("reportHub.items.learningAnalytics.label"), to: "/learn/analytics", description: t("reportHub.items.learningAnalytics.description"), icon: GraduationCap, keywords: ["learning", "course", "literacy", "completion"] },
           { label: t("reportHub.items.websiteAnalytics.label"), to: "/staff/admin/website-analytics", description: t("reportHub.items.websiteAnalytics.description"), icon: Globe, keywords: ["website", "traffic", "seo", "public"] },
+          { label: t("reportHub.items.qrPosterScans.label"), to: "/staff/qr-scans", description: t("reportHub.items.qrPosterScans.description"), icon: QrCode, keywords: ["qr", "poster", "scan", "sticker", "tracking", "physical"] },
           { label: t("reportHub.items.communityOutcomes.label"), to: "/staff/admin/community-outcomes", description: t("reportHub.items.communityOutcomes.description"), icon: HeartHandshake, keywords: ["community", "outcomes", "impact", "trends"] },
         ],
       },
