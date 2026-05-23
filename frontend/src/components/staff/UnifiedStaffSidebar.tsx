@@ -43,6 +43,9 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
   const { user } = useAuth()
   const { isFeatureEnabled } = useOrganizationFeatures()
 
+  // Role-scoped key prefix so each role's persisted state is isolated
+  const roleKey = user?.role ?? 'anon'
+
   // Resolve sidebar access from role + board membership
   const profileAbilities = useMemo(() => {
     const role = (user?.role || '').toLowerCase()
@@ -95,14 +98,32 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
   )
 
   const [favoritePaths, setFavoritePaths] = usePersistedState<string[]>(
-    'staff-sidebar-favorites',
+    `staff-sidebar-favorites-${roleKey}`,
     [],
   )
 
   const [favoritesSeeded, setFavoritesSeeded] = usePersistedState<boolean>(
-    'staff-sidebar-favorites-seeded',
+    `staff-sidebar-favorites-seeded-${roleKey}`,
     false,
   )
+
+
+  // One-time cleanup: remove legacy un-scoped keys left by earlier versions
+  useEffect(() => {
+    if (!roleKey || roleKey === 'anon') return
+    const legacyKeys = [
+      'staff-sidebar-favorites',
+      'staff-sidebar-favorites-seeded',
+      'staff-recents',
+      'staff-sidebar-show-full-nav',
+      'staff-sidebar-expanded-categories',
+      'staff-sidebar-collapsed-subgroups',
+    ]
+    for (const k of legacyKeys) {
+      localStorage.removeItem(k)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional one-shot on mount when role known
+  }, [roleKey])
 
   useEffect(() => {
     if (favoritesSeeded) return
@@ -153,7 +174,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
   }, [favoritePaths, filteredCategories])
 
   // Recents — last 5 visited staff paths, persisted
-  const [recentPaths, setRecentPaths] = usePersistedState<string[]>('staff-recents', [])
+  const [recentPaths, setRecentPaths] = usePersistedState<string[]>(`staff-recents-${roleKey}`, [])
   useEffect(() => {
     const path = location.pathname
     // Only track staff routes; skip non-leaf hub paths if not in menu
@@ -197,7 +218,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
   }, [filteredCategories]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const [showFullNav, setShowFullNav] = usePersistedState<boolean>(
-    'staff-sidebar-show-full-nav',
+    `staff-sidebar-show-full-nav-${roleKey}`,
     true,
   )
 
@@ -222,7 +243,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
 
   // Multi-expand: any number of categories can be open at once, persisted
   const [expandedIdsList, setExpandedIdsList] = usePersistedState<string[]>(
-    'staff-sidebar-expanded-categories',
+    `staff-sidebar-expanded-categories-${roleKey}`,
     [],
   )
   // One-pass cleanup of retired category IDs in persisted state.
@@ -295,7 +316,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
   }, [])
 
   const [collapsedSubGroupsList, setCollapsedSubGroupsList] = usePersistedState<string[]>(
-    'staff-sidebar-collapsed-subgroups',
+    `staff-sidebar-collapsed-subgroups-${roleKey}`,
     defaultCollapsedKeys,
   )
   const collapsedSubGroups = useMemo(() => new Set(collapsedSubGroupsList), [collapsedSubGroupsList])
