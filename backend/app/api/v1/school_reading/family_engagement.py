@@ -86,6 +86,7 @@ from ._shared import (
     _strip_patron_identifiers,
     _PATRON_ID_FIELDS,
 )
+from ._notifications import _notify_librarian_of_teacher_action
 
 router = APIRouter()
 
@@ -392,6 +393,21 @@ async def register_family_in_challenge(
     db.add(registration)
     await db.commit()
     await db.refresh(registration)
+
+    # Librarian notification (best-effort; never 500s the caller).
+    program_partner_id = (
+        getattr(challenge.program, "partner_id", None) if challenge.program else None
+    )
+    await _notify_librarian_of_teacher_action(
+        db,
+        teacher=current_user,
+        school_id=program_partner_id,
+        action_type="family_challenge_join",
+        payload={
+            "challenge_id": challenge_id,
+            "family_name": registration.family_name,
+        },
+    )
 
     return registration
 
@@ -788,6 +804,29 @@ async def complete_training_module(
 
     await db.commit()
     await db.refresh(completion)
+
+    # Librarian notification (best-effort; never 500s the caller).
+    # Resolve school_id via the module's partner_id (lazy-fetched).
+    module_partner_id = None
+    try:
+        m_result = await db.execute(
+            select(TeacherTrainingModule).where(TeacherTrainingModule.id == module_id)
+        )
+        m_row = m_result.scalar_one_or_none()
+        module_partner_id = getattr(m_row, "partner_id", None) if m_row else None
+    except Exception:
+        module_partner_id = body.partnerId
+    await _notify_librarian_of_teacher_action(
+        db,
+        teacher=current_user,
+        school_id=module_partner_id or body.partnerId,
+        action_type="training_module_complete",
+        payload={
+            "module_id": module_id,
+            "quiz_score": score,
+            "passed": completion.passed_assessment,
+        },
+    )
 
     return completion
 
@@ -1191,6 +1230,22 @@ async def register_for_consultation(
     await db.commit()
     await db.refresh(attendee)
 
+    # Librarian notification (best-effort; targets the slot's specific
+    # librarian rather than broadcasting).
+    await _notify_librarian_of_teacher_action(
+        db,
+        teacher=current_user,
+        school_id=slot.partner_id,
+        action_type="consultation_book",
+        payload={
+            "slot_id": slot.id,
+            "title": slot.title,
+            "scheduled_date": slot.scheduled_date.isoformat() if slot.scheduled_date else None,
+            "start_time": slot.start_time,
+        },
+        target_user_id=slot.librarian_id,
+    )
+
     return {"message": "Successfully registered for consultation", "attendee_id": attendee.id}
 
 
@@ -1349,6 +1404,13 @@ async def unregister_from_consultation(
             status_code=status.HTTP_400_BAD_REQUEST, detail="Cannot cancel a completed consultation"
         )
 
+    # Capture cancel-grace inputs BEFORE we delete the attendee row.
+    booked_at = getattr(attendee, "registered_at", None)
+    slot_partner_id = slot.partner_id
+    slot_librarian_id = slot.librarian_id
+    slot_title = slot.title
+    slot_id = slot.id
+
     # Delete attendee record and decrement participant count
     await db.delete(attendee)
     slot.current_participants = max(0, slot.current_participants - 1)
@@ -1358,6 +1420,17 @@ async def unregister_from_consultation(
         slot.is_booked = False
 
     await db.commit()
+
+    # Librarian notification (skip-noise: <60s after book = silent cancel).
+    await _notify_librarian_of_teacher_action(
+        db,
+        teacher=current_user,
+        school_id=slot_partner_id,
+        action_type="consultation_cancel",
+        payload={"slot_id": slot_id, "title": slot_title},
+        target_user_id=slot_librarian_id,
+        booked_at=booked_at,
+    )
 
     # No response body for 204 NO_CONTENT
 
@@ -1439,6 +1512,21 @@ async def create_library_visit_request(
         .where(LibraryVisitRequest.id == row.id)
     )
     row = result.scalar_one()
+
+    # Librarian notification (best-effort; never 500s the caller).
+    await _notify_librarian_of_teacher_action(
+        db,
+        teacher=current_user,
+        school_id=row.school_id,
+        action_type="library_visit_request",
+        payload={
+            "request_id": row.id,
+            "requested_date": row.requested_date.isoformat() if row.requested_date else None,
+            "number_of_students": row.number_of_students,
+            "grade_level": row.grade_level,
+        },
+    )
+
     return _serialize_visit(row)
 
 
@@ -1497,8 +1585,21 @@ async def cancel_library_visit_request(
             detail="You can only cancel your own visit requests",
         )
 
+    booked_at = row.created_at
+    school_id = row.school_id
     row.status = "cancelled"
     await db.commit()
+
+    # Librarian notification (skip-noise: <60s after request = silent cancel).
+    await _notify_librarian_of_teacher_action(
+        db,
+        teacher=current_user,
+        school_id=school_id,
+        action_type="library_visit_cancel",
+        payload={"request_id": request_id},
+        booked_at=booked_at,
+    )
+
     return {"status": "cancelled", "id": request_id}
 
 
@@ -1703,6 +1804,21 @@ async def create_reading_list_request(
         .where(ReadingListRequest.id == row.id)
     )
     row = result.scalar_one()
+
+    # Librarian notification (best-effort; never 500s the caller).
+    await _notify_librarian_of_teacher_action(
+        db,
+        teacher=current_user,
+        school_id=school_id,
+        action_type="reading_list_request",
+        payload={
+            "request_id": row.id,
+            "reading_list_id": list_id,
+            "list_title": row.reading_list.name if row.reading_list else None,
+            "copies": row.copies,
+        },
+    )
+
     return _serialize_reading_list_request(row)
 
 
