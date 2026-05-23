@@ -40,18 +40,31 @@ export default function BlogListPage(): React.ReactElement {
     queryFn: getBlogTags,
   })
 
-  // RSS feed auto-discovery
+  // RSS feed auto-discovery — main feed plus per-tag feed when filtering by tag.
   useEffect(() => {
-    const link = document.createElement("link")
-    link.rel = "alternate"
-    link.type = "application/atom+xml"
-    link.title = `${branding.library_short_name} Blog`
-    link.href = "/api/v1/blog/feed"
-    document.head.appendChild(link)
-    return () => {
-      document.head.removeChild(link)
+    const links: HTMLLinkElement[] = []
+    const makeLink = (href: string, title: string) => {
+      const el = document.createElement("link")
+      el.rel = "alternate"
+      el.type = "application/atom+xml"
+      el.title = title
+      el.href = href
+      document.head.appendChild(el)
+      links.push(el)
     }
-  }, [])
+    makeLink("/api/v1/blog/feed", `${branding.library_short_name} Blog`)
+    if (activeTag) {
+      makeLink(
+        `/api/v1/blog/feed/tag/${activeTag}`,
+        `${branding.library_short_name} Blog — #${activeTag}`,
+      )
+    }
+    return () => {
+      for (const el of links) {
+        document.head.removeChild(el)
+      }
+    }
+  }, [activeTag, branding.library_short_name])
 
   const handleSearchChange = useCallback(
     (value: string) => {
