@@ -8,25 +8,61 @@ import the same authorization gate and patron-PII scrub without circular
 imports.
 """
 
-from fastapi import HTTPException, status
+from fastapi import Depends, HTTPException, status
 
+from ..auth import get_current_user
 from ....models.user import User, UserRole
+
+# Roles that may view any school's data (no per-school binding).
+_STAFF_LEVEL_ROLES = frozenset({
+    UserRole.STAFF,
+    UserRole.ADMIN,
+    UserRole.SUPER_ADMIN,
+    UserRole.DIRECTOR,
+})
 
 
 def require_teacher_or_staff(user: User):
     """Allow teachers (real role) and elevated staff roles."""
-    if user.role in (
-        UserRole.STAFF,
-        UserRole.ADMIN,
-        UserRole.SUPER_ADMIN,
-        UserRole.DIRECTOR,
-        UserRole.TEACHER,
-    ):
+    if user.role in _STAFF_LEVEL_ROLES or user.role == UserRole.TEACHER:
         return
     raise HTTPException(
         status_code=status.HTTP_403_FORBIDDEN,
         detail="Teacher or staff access required",
     )
+
+
+def assert_teacher_access_to_school(user: User, school_id: int) -> None:
+    """Enforce per-teacher school binding for the given school_id.
+
+    Staff-level roles pass through (they manage all schools). Teachers must
+    match the row's school. Use this AFTER fetching a record whose school is
+    determined by lookup (e.g. a consultation slot's partner_id) rather than
+    by the URL itself; use ``require_teacher_of_school`` as a FastAPI
+    dependency when the school_id is a path parameter.
+    """
+    require_teacher_or_staff(user)
+    if user.role == UserRole.TEACHER and user.school_id != school_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Teachers can only access their assigned school",
+        )
+
+
+async def require_teacher_of_school(
+    school_id: int,
+    current_user: User = Depends(get_current_user),
+) -> User:
+    """FastAPI dependency: authenticate + role-gate + school-scope.
+
+    Use this as ``current_user: User = Depends(require_teacher_of_school)``
+    on any route whose path includes ``{school_id}``. Combines:
+    - ``get_current_user`` for authentication
+    - ``require_teacher_or_staff`` for role gating
+    - Per-teacher school scoping (staff sees any school)
+    """
+    assert_teacher_access_to_school(current_user, school_id)
+    return current_user
 
 
 # --------------------------------------------------------------------------

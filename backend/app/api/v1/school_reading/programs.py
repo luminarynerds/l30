@@ -79,7 +79,13 @@ from ....schemas.reading import (
 from ..auth import get_current_user
 from ..dependencies import check_staff_access
 from ..feature_guards import require_for_teachers_enabled
-from ._shared import require_teacher_or_staff, _strip_patron_identifiers, _PATRON_ID_FIELDS
+from ._shared import (
+    assert_teacher_access_to_school,
+    require_teacher_of_school,
+    require_teacher_or_staff,
+    _strip_patron_identifiers,
+    _PATRON_ID_FIELDS,
+)
 
 router = APIRouter()
 
@@ -139,6 +145,7 @@ async def list_school_programs(
     request: Request,
     school_id: int,
     active_only: bool = Query(False),
+    current_user: User = Depends(require_teacher_of_school),
     db: AsyncSession = Depends(get_db),
 ):
     """List all reading programs for a school."""
@@ -389,15 +396,13 @@ async def create_bulk_checkout_request_for_reading_program(
     request: Request,
     school_id: int,
     checkout_data: dict,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_teacher_of_school),
     db: AsyncSession = Depends(get_db),
 ):
     """
     Create a bulk checkout request tied to a reading program.
     Teachers can request collections of books for their class aligned with a reading program.
     """
-    require_teacher_or_staff(current_user)
-
     # Verify school exists
     await get_or_404(db, OutreachPartner, school_id, "School not found")
 
@@ -449,6 +454,7 @@ async def list_school_bulk_checkouts(
     request: Request,
     school_id: int,
     status_filter: str = Query("all", description="Filter by status: all, active, returned"),
+    current_user: User = Depends(require_teacher_of_school),
     db: AsyncSession = Depends(get_db),
 ):
     """List all bulk checkout requests for a school."""
@@ -488,6 +494,7 @@ async def list_school_bulk_checkouts(
 async def get_program_book_recommendations(
     request: Request,
     checkout_id: int,
+    current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -496,6 +503,7 @@ async def get_program_book_recommendations(
     """
     # Get the bulk checkout
     checkout = await get_or_404(db, BulkCheckout, checkout_id, "Bulk checkout not found")
+    assert_teacher_access_to_school(current_user, checkout.partner_id)
 
     # Extract program ID from notes (if present)
     # In real implementation, you might want a foreign key relationship
