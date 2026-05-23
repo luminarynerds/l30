@@ -110,17 +110,6 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
     })
   }, [location.pathname, handleClose])
 
-  // Close on escape key
-  useEffect(() => {
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') handleClose()
-    }
-    if (isOpen) {
-      document.addEventListener('keydown', handleEscape)
-      return () => document.removeEventListener('keydown', handleEscape)
-    }
-  }, [isOpen, handleClose])
-
   useScrollLock(isOpen)
 
   const isActive = (path: string): boolean => {
@@ -283,10 +272,18 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
           focusTrapOptions={{
             initialFocus: () => closeButtonRef.current,
             allowOutsideClick: true,
-            escapeDeactivates: false,
-            fallbackFocus: () => closeButtonRef.current || document.body,
+            // Escape is handled by the FocusTrap (was duplicated with a manual
+            // document-level keydown listener — removed).
+            escapeDeactivates: true,
+            // Fallback must be focusable; document.body is not. Trigger button
+            // is rendered alongside the drawer in the same parent.
+            fallbackFocus: () => closeButtonRef.current || triggerButtonRef.current,
             returnFocusOnDeactivate: true,
             onDeactivate: () => {
+              // Sync visual state when ESC deactivates the trap so the drawer
+              // actually closes. returnFocusOnDeactivate handles focus return;
+              // the explicit trigger-focus call is belt-and-suspenders.
+              handleClose()
               triggerButtonRef.current?.focus()
             },
           }}
