@@ -28,8 +28,9 @@ import { useTranslation } from '@/i18n'
 import StandardPageLayout from '@/components/StandardPageLayout'
 import { GUIDES } from '@/pages/guides/_data'
 import { QR_PARAM_TO_GUIDE_ID, type QrParam } from '@/pages/TechSupportPage'
+import { buildQrTargetUrl, type QrDestinationKind } from '@/pages/_qrSlug'
 
-type DestinationKind = 'launchpad' | 'triage' | 'guide' | 'legal'
+type DestinationKind = QrDestinationKind
 
 interface Destination {
   key: string
@@ -166,7 +167,9 @@ export default function TechPosterPage(): React.ReactElement {
   const selected: Destination = byKey.get(selectedKey) ?? launchpad
 
   const origin = typeof window !== 'undefined' ? window.location.origin : ''
-  const targetUrl = `${origin}${selected.path}`
+  // Encode a stable `qr=<slug>` so Umami can attribute the scan to this
+  // specific sticker without us needing a separate beacon endpoint.
+  const targetUrl = buildQrTargetUrl(origin, { kind: selected.kind, path: selected.path })
 
   return (
     <StandardPageLayout
