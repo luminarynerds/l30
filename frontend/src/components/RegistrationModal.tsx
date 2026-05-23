@@ -186,7 +186,6 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
                 {registrationStatus === 'waitlisted' && waitlistResult
                   ? t(
                       'waitlist.success.bodyWithPosition',
-                      'You are #{{position}} on the waitlist for {{title}}. We will email you if a spot opens.',
                       { position: waitlistResult.position, title: event.title }
                     )
                   : registrationStatus === 'waitlisted'

@@ -10,9 +10,9 @@ vi.mock('../../../api/discover-shelves-api', () => ({
   getDiscoverShelves: vi.fn(),
 }))
 
-import { getDiscoverShelves } from '../../../api/discover-shelves-api'
+import { getDiscoverShelves, type DiscoverShelfSummary } from '../../../api/discover-shelves-api'
 
-const mockShelves = [
+const mockShelves: DiscoverShelfSummary[] = [
   { id: 1, slug: 'ohio', title: 'Local Ohio authors', description: null, audience: 'all', display_order: 10, item_count: 8 },
   { id: 2, slug: 'cozy', title: 'Cozy mysteries', description: null, audience: 'adults', display_order: 20, item_count: 3 },
   { id: 3, slug: 'empty', title: 'Empty shelf', description: null, audience: 'all', display_order: 30, item_count: 0 },

@@ -35,6 +35,7 @@ const mockStats: bookChallengesApi.BookChallengeStats = {
     SEXUAL_CONTENT: 1,
     LANGUAGE: 2,
   },
+  available_years: [],
 }
 
 const mockBranches: branchApi.Branch[] = [
@@ -167,6 +168,7 @@ describe('AboutPage', () => {
       resolved_this_year: 3,
       outcomes: {},
       reasons: {},
+      available_years: [],
     }
 
     vi.mocked(bookChallengesApi.getPublicStats).mockResolvedValue(

@@ -32,11 +32,18 @@ vi.mock('@/contexts/AuthContext', () => ({
 vi.mock('@/i18n', () => ({
   useTranslation: () => ({
     language: 'en-US',
-    t: (key: string, paramsOrFallback?: Record<string, unknown> | string, params?: Record<string, unknown>) => {
-      if (typeof paramsOrFallback === 'string' && params) {
-        // simulate placeholder interpolation
-        let out = paramsOrFallback
-        for (const [k, v] of Object.entries(params)) {
+    t: (key: string, paramsOrFallback?: Record<string, unknown> | string) => {
+      // Match real i18n shape: (key, params) -> ICU interpolate the key's
+      // template against params; (key, fallbackString) -> fallback verbatim.
+      // The real impl looks up the key in translations/en.json; the mock
+      // hardcodes the small set of keys this test cares about.
+      const TEMPLATES: Record<string, string> = {
+        'waitlist.success.bodyWithPosition':
+          'You are #{{position}} on the waitlist for {{title}}. We will email you if a spot opens.',
+      }
+      if (typeof paramsOrFallback === 'object' && paramsOrFallback !== null) {
+        let out = TEMPLATES[key] ?? key
+        for (const [k, v] of Object.entries(paramsOrFallback)) {
           out = out.replace(new RegExp(`{{${k}}}`, 'g'), String(v))
         }
         return out
