@@ -3,68 +3,159 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import {
+  BookCheck,
+  CalendarClock,
   AlertTriangle,
-  Clock,
-  Award,
-  TrendingUp,
+  CircleDollarSign,
+  Receipt,
+  Lock,
+  Unlock,
   MessageCircle,
+  Search,
+  ShieldAlert,
+  Bell,
 } from 'lucide-react'
 
 export type ViewDensity = 'comfortable' | 'compact'
 export type ViewMode = 'list' | 'focus'
-export type TypeFilter = 'all' | 'goals' | 'milestones' | 'deadlines'
+
+/**
+ * Live patron notification categories. Mirrors the backend
+ * `PatronNotificationCategory` enum plus the `panic_alert` pseudo-category
+ * surfaced by the merged `/notifications/live` feed.
+ */
+export type TypeFilter =
+  | 'all'
+  | 'hold_available'
+  | 'hold_expiring'
+  | 'hold_cancelled'
+  | 'checkout_receipt'
+  | 'due_date_reminder'
+  | 'overdue_notice'
+  | 'fine_assessed'
+  | 'fine_paid'
+  | 'account_blocked'
+  | 'account_unblocked'
+  | 'reference_chat_reply'
+  | 'catalog_saved_search_match'
+  | 'panic_alert'
+
 export type ReadFilter = 'all' | 'read' | 'unread'
 
 export interface Notification {
-  id: number
+  id: number | string
   type: string
+  category?: string
   title: string
   message: string
   is_read: boolean
   created_at: string
+  source_event_type?: string
+  related_loan_id?: string | null
+  related_hold_id?: string | null
+  related_fine_id?: string | null
+  related_item_title?: string | null
+  action_url?: string | null
+  action_label?: string | null
   link_url?: string
-  related_goal_id?: number
-  related_milestone_id?: number
 }
 
 export const notificationConfig: Record<string, { icon: React.ElementType; colorClass: string; bgClass: string; label: string }> = {
-  goal_risk: {
+  hold_available: {
+    icon: BookCheck,
+    colorClass: 'text-status-success-600 dark:text-status-success-400',
+    bgClass: 'bg-status-success-100 dark:bg-status-success-900/30',
+    label: 'Hold Ready',
+  },
+  hold_expiring: {
+    icon: CalendarClock,
+    colorClass: 'text-status-warning-600 dark:text-status-warning-400',
+    bgClass: 'bg-status-warning-100 dark:bg-status-warning-900/30',
+    label: 'Hold Expiring',
+  },
+  hold_cancelled: {
     icon: AlertTriangle,
     colorClass: 'text-status-warning-600 dark:text-status-warning-400',
     bgClass: 'bg-status-warning-100 dark:bg-status-warning-900/30',
-    label: 'Goal Risk',
+    label: 'Hold Cancelled',
   },
-  deadline: {
-    icon: Clock,
-    colorClass: 'text-status-warning-600 dark:text-status-warning-400',
-    bgClass: 'bg-status-warning-100 dark:bg-status-warning-900/30',
-    label: 'Deadline',
-  },
-  milestone: {
-    icon: Award,
-    colorClass: 'text-status-success-600 dark:text-status-success-400',
-    bgClass: 'bg-status-success-100 dark:bg-status-success-900/30',
-    label: 'Milestone',
-  },
-  progress: {
-    icon: TrendingUp,
+  checkout_receipt: {
+    icon: Receipt,
     colorClass: 'text-lsc-rose dark:text-lsc-rose-light',
     bgClass: 'bg-earth-100 dark:bg-earth-800/30',
-    label: 'Progress',
+    label: 'Checkout',
   },
-  comment: {
+  due_date_reminder: {
+    icon: CalendarClock,
+    colorClass: 'text-status-warning-600 dark:text-status-warning-400',
+    bgClass: 'bg-status-warning-100 dark:bg-status-warning-900/30',
+    label: 'Due Date',
+  },
+  overdue_notice: {
+    icon: AlertTriangle,
+    colorClass: 'text-status-danger-600 dark:text-status-danger-400',
+    bgClass: 'bg-status-danger-100 dark:bg-status-danger-900/30',
+    label: 'Overdue',
+  },
+  fine_assessed: {
+    icon: CircleDollarSign,
+    colorClass: 'text-status-danger-600 dark:text-status-danger-400',
+    bgClass: 'bg-status-danger-100 dark:bg-status-danger-900/30',
+    label: 'Fine',
+  },
+  fine_paid: {
+    icon: CircleDollarSign,
+    colorClass: 'text-status-success-600 dark:text-status-success-400',
+    bgClass: 'bg-status-success-100 dark:bg-status-success-900/30',
+    label: 'Fine Paid',
+  },
+  account_blocked: {
+    icon: Lock,
+    colorClass: 'text-status-danger-600 dark:text-status-danger-400',
+    bgClass: 'bg-status-danger-100 dark:bg-status-danger-900/30',
+    label: 'Account Blocked',
+  },
+  account_unblocked: {
+    icon: Unlock,
+    colorClass: 'text-status-success-600 dark:text-status-success-400',
+    bgClass: 'bg-status-success-100 dark:bg-status-success-900/30',
+    label: 'Account Restored',
+  },
+  reference_chat_reply: {
     icon: MessageCircle,
     colorClass: 'text-category-600 dark:text-category-400',
     bgClass: 'bg-category-100 dark:bg-category-900/30',
-    label: 'Comment',
+    label: 'Reference Reply',
+  },
+  catalog_saved_search_match: {
+    icon: Search,
+    colorClass: 'text-category-600 dark:text-category-400',
+    bgClass: 'bg-category-100 dark:bg-category-900/30',
+    label: 'New Arrival',
+  },
+  panic_alert: {
+    icon: ShieldAlert,
+    colorClass: 'text-status-danger-600 dark:text-status-danger-400',
+    bgClass: 'bg-status-danger-100 dark:bg-status-danger-900/40',
+    label: 'Alert',
   },
 }
 
 export const typeFilterOptions: { value: TypeFilter; label: string }[] = [
   { value: 'all', label: 'All Types' },
-  { value: 'goals', label: 'Goals' },
-  { value: 'milestones', label: 'Milestones' },
-  { value: 'deadlines', label: 'Deadlines' },
+  { value: 'hold_available', label: 'Hold Ready' },
+  { value: 'hold_expiring', label: 'Hold Expiring' },
+  { value: 'hold_cancelled', label: 'Hold Cancelled' },
+  { value: 'checkout_receipt', label: 'Checkout' },
+  { value: 'due_date_reminder', label: 'Due Date' },
+  { value: 'overdue_notice', label: 'Overdue' },
+  { value: 'fine_assessed', label: 'Fine' },
+  { value: 'fine_paid', label: 'Fine Paid' },
+  { value: 'account_blocked', label: 'Account Blocked' },
+  { value: 'account_unblocked', label: 'Account Restored' },
+  { value: 'reference_chat_reply', label: 'Reference Reply' },
+  { value: 'catalog_saved_search_match', label: 'New Arrivals' },
+  { value: 'panic_alert', label: 'Alerts' },
 ]
 
 export const readFilterOptions: { value: ReadFilter; label: string }[] = [
@@ -123,5 +214,5 @@ export function groupNotificationsByDate(notifications: Notification[]): Map<str
 }
 
 export function getNotificationIcon(type: string): { icon: React.ElementType; colorClass: string; bgClass: string; label: string } {
-  return notificationConfig[type] ?? notificationConfig['progress']!
+  return notificationConfig[type] ?? { icon: Bell, colorClass: 'text-lsc-rose dark:text-lsc-rose-light', bgClass: 'bg-earth-100 dark:bg-earth-800/30', label: 'Notification' }
 }
