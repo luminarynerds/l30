@@ -41,7 +41,7 @@ export type Fine = components['schemas']['FineResponse']
 export type FinesSummary = components['schemas']['FineSummary']
 
 /** Job response (spec: JobResponse) */
-export type JobResponse = components['schemas']['app__schemas__common__JobResponse']
+export type JobResponse = components['schemas']['JobResponse']
 
 /** Pagination metadata returned by paginated endpoints */
 export interface PaginationInfo {
