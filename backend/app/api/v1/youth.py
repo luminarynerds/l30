@@ -107,7 +107,8 @@ async def get_upcoming_youth_events(
         return [
             UpcomingYouthEvent(
                 id=row[0], title=row[1], program_date=row[2],
-                start_time=row[3], end_time=row[4],
+                start_time=str(row[3])[:5] if row[3] else "",
+                end_time=str(row[4])[:5] if row[4] else None,
                 location_name=row[5], audience=row[6],
                 registration_count=row[8] or 0,
                 capacity=row[7],
