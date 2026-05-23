@@ -396,7 +396,7 @@ export function CirculationPolicySection({ onBack }: CirculationPolicySectionPro
                               type="button"
                               onClick={() => handleEdit(p)}
                               aria-label={`Edit policy ${p.id}`}
-                              className="p-1.5 rounded-lg text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-rose hover:bg-lsc-cream dark:hover:bg-earth-700 focus:outline-none focus:ring-2 focus:ring-lsc-rose/50"
+                              className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] p-1.5 rounded-lg text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-rose hover:bg-lsc-cream dark:hover:bg-earth-700 focus:outline-none focus:ring-2 focus:ring-lsc-rose/50"
                             >
                               <Pencil className="w-4 h-4" aria-hidden="true" />
                             </button>
@@ -404,7 +404,7 @@ export function CirculationPolicySection({ onBack }: CirculationPolicySectionPro
                               type="button"
                               onClick={() => void handleDelete(p)}
                               aria-label={`Delete policy ${p.id}`}
-                              className="p-1.5 rounded-lg text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-status-warning-600 hover:bg-lsc-cream dark:hover:bg-earth-700 focus:outline-none focus:ring-2 focus:ring-lsc-rose/50"
+                              className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] p-1.5 rounded-lg text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-status-warning-600 hover:bg-lsc-cream dark:hover:bg-earth-700 focus:outline-none focus:ring-2 focus:ring-lsc-rose/50"
                             >
                               <Trash2 className="w-4 h-4" aria-hidden="true" />
                             </button>

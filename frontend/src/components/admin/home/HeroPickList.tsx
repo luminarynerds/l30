@@ -140,7 +140,7 @@ export function HeroPickList() {
                 <StatusPill status={status} />
                 <button
                   onClick={() => setEditingId(p.id)}
-                  className="p-1.5 rounded hover:bg-earth-100 dark:hover:bg-earth-700 text-earth-400"
+                  className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] p-1.5 rounded hover:bg-earth-100 dark:hover:bg-earth-700 text-earth-400"
                   aria-label={t('common.edit', 'Edit')}
                 >
                   <Pencil className="w-3.5 h-3.5" />
@@ -158,7 +158,7 @@ export function HeroPickList() {
                       deleteMutation.mutate(p.id)
                     }
                   }}
-                  className="p-1.5 rounded hover:bg-status-danger-50 dark:hover:bg-status-danger-900/20 text-status-danger-400"
+                  className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] p-1.5 rounded hover:bg-status-danger-50 dark:hover:bg-status-danger-900/20 text-status-danger-400"
                   aria-label={t('common.delete', 'Delete')}
                 >
                   <Trash2 className="w-3.5 h-3.5" />
