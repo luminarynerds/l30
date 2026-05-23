@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
   BookOpen,
@@ -10,7 +11,7 @@ import {
   TrendingUp,
   AlertCircle,
   Download,
-  Plus,
+  ArrowRight,
   Award,
   Calendar,
   Zap,
@@ -272,10 +273,6 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
                   <Calendar className="w-5 h-5 text-education-primary" />
                   Reading Programs
                 </h2>
-                <button className="flex items-center gap-2 px-3 py-1.5 text-sm bg-education-primary text-white rounded-lg hover:bg-education-primary/90 transition-colors">
-                  <Plus className="w-4 h-4" />
-                  New Program
-                </button>
               </div>
 
               {/* Filter buttons */}
@@ -338,33 +335,27 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
                   ))
                 )}
               </div>
-              <button className="mt-4 w-full px-3 py-2 text-sm bg-education-primary text-white rounded-lg hover:bg-education-primary/90 transition-colors">
-                Manage Badges
-              </button>
             </div>
           </div>
         </div>
 
         {/* Reading Lists Section */}
-        <div className="bg-lsc-white dark:bg-earth-900 rounded-lg border border-lsc-dark/10 dark:border-lsc-cream/10 shadow-sm">
-          <div className="p-6 border-b border-lsc-dark/5 dark:border-lsc-cream/5">
-            <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">
-              Shared Reading Lists
-            </h2>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-              Curated reading lists from librarians aligned with your curriculum
-            </p>
+        <Link
+          to="/teacher/reading-lists"
+          className="block bg-lsc-white dark:bg-earth-900 rounded-lg border border-lsc-dark/10 dark:border-lsc-cream/10 shadow-sm hover:border-education-primary/40 transition-colors"
+        >
+          <div className="p-6 flex items-center justify-between gap-4">
+            <div>
+              <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">
+                Shared Reading Lists
+              </h2>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+                Browse curated reading lists from librarians and request copies for your classroom.
+              </p>
+            </div>
+            <ArrowRight className="w-5 h-5 text-education-primary flex-shrink-0" />
           </div>
-          <div className="p-6">
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
-              No shared reading lists yet. Coordinate with your librarian to create curriculum-aligned collections.
-            </p>
-            <button className="flex items-center gap-2 px-4 py-2 bg-education-primary text-white rounded-lg hover:bg-education-primary/90 transition-colors">
-              <Plus className="w-4 h-4" />
-              Request Reading List
-            </button>
-          </div>
-        </div>
+        </Link>
       </div>
     </div>
   )
@@ -431,11 +422,10 @@ function ProgramCard({ program }: { program: ReadingProgram }): React.ReactEleme
           </span>
         )}
       </div>
-      <div className="flex items-center justify-between text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+      <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
         <span>
           {startDate.toLocaleDateString()} - {endDate.toLocaleDateString()}
         </span>
-        <button className="text-education-primary hover:underline font-medium">View Details</button>
       </div>
     </div>
   )
