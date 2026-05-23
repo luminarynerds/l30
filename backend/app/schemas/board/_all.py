@@ -7,7 +7,7 @@ Pydantic schemas for board governance module.
 from datetime import datetime
 from typing import List, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from .._base import StrictInputSchema
 
 # ============ Board Member Schemas ============
@@ -1048,6 +1048,14 @@ class BoardReportResponse(BoardReportBase):
     created_at: datetime | None = None
     generated_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
+
+    @field_validator("file_powerpoint", "file_pdf", mode="before")
+    @classmethod
+    def _bytes_to_presence_bool(cls, v):
+        # Model columns are BYTEA; the response should expose only a "file present?" flag.
+        if isinstance(v, (bytes, bytearray, memoryview)):
+            return len(v) > 0
+        return v
 
     class Config:
         from_attributes = True
