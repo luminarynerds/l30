@@ -8,6 +8,7 @@ import toast from 'react-hot-toast'
 import { useTranslation } from '@/i18n'
 import { fetchApi } from '@/lib/api-client'
 import { useAuth } from '@/contexts/AuthContext'
+import ConfirmDialog from '../ConfirmDialog'
 import type { MyEventRegistration } from '../../services/api'
 
 interface EventsTabProps {
@@ -27,14 +28,14 @@ export function EventsTab({ events, eventsLoading, onRefresh }: EventsTabProps):
   const { t } = useTranslation()
   const { user } = useAuth()
   const [cancellingId, setCancellingId] = useState<number | null>(null)
+  const [confirmingReg, setConfirmingReg] = useState<MyEventRegistration | null>(null)
 
-  async function handleCancel(reg: MyEventRegistration): Promise<void> {
+  async function performCancel(reg: MyEventRegistration): Promise<void> {
     if (!user?.email) {
       toast.error(t('account.failedToCancelRegistration'))
+      setConfirmingReg(null)
       return
     }
-    const confirmed = window.confirm(t('account.confirmCancelRegistration', { title: reg.event_title }))
-    if (!confirmed) return
     setCancellingId(reg.id)
     try {
       await fetchApi(`/events/${reg.event_id}/register/${reg.id}`, { method: 'DELETE' })
@@ -44,6 +45,7 @@ export function EventsTab({ events, eventsLoading, onRefresh }: EventsTabProps):
       toast.error(t('account.failedToCancelRegistration'))
     } finally {
       setCancellingId(null)
+      setConfirmingReg(null)
     }
   }
 
@@ -166,7 +168,7 @@ export function EventsTab({ events, eventsLoading, onRefresh }: EventsTabProps):
                         {t('account.viewEvent')}
                       </a>
                       <button
-                        onClick={() => handleCancel(reg)}
+                        onClick={() => setConfirmingReg(reg)}
                         disabled={isCancelling}
                         className="inline-flex items-center gap-1 text-sm text-status-danger-600 hover:text-status-danger-700 dark:text-status-danger-400 disabled:opacity-50"
                       >
@@ -185,6 +187,21 @@ export function EventsTab({ events, eventsLoading, onRefresh }: EventsTabProps):
           })}
         </ul>
       )}
+
+      <ConfirmDialog
+        isOpen={!!confirmingReg}
+        title={t('account.cancelRegistration')}
+        message={confirmingReg ? t('account.confirmCancelRegistration', { title: confirmingReg.event_title }) : ''}
+        confirmText={t('account.cancelRegistration')}
+        confirmVariant="danger"
+        loading={cancellingId !== null}
+        onConfirm={() => {
+          if (confirmingReg) {
+            void performCancel(confirmingReg)
+          }
+        }}
+        onCancel={() => setConfirmingReg(null)}
+      />
     </div>
   )
 }
