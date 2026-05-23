@@ -30,12 +30,20 @@ vi.mock('@/utils/friendlyError', () => ({
   friendlyErrorMessage: (e: Error) => e.message,
 }))
 
-// Mock the Turnstile widget — auto-verify with a stable test token.
+// Mock the Turnstile widget — click-driven verify (matches working pattern in
+// SeriesRegistrationModal.test.tsx). Calling onVerify in the render body would
+// combine with the page's setForm(f => ({ ...f, turnstile_token })) (new object
+// every call) to produce an infinite render loop that hangs vitest.
 vi.mock('@/components/TurnstileWidget', () => ({
-  TurnstileWidget: ({ onVerify }: { onVerify: (token: string) => void }) => {
-    onVerify('test-turnstile-token')
-    return <div data-testid="turnstile-mock" />
-  },
+  TurnstileWidget: ({ onVerify }: { onVerify: (token: string) => void }) => (
+    <button
+      type="button"
+      data-testid="turnstile-mock"
+      onClick={() => onVerify('test-turnstile-token')}
+    >
+      mock-verify
+    </button>
+  ),
 }))
 
 const submitMock = vi.fn()
@@ -93,8 +101,12 @@ describe('BannedBooksPage — reconsideration form', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Submit a Request Online/i }))
     fireEvent.click(await screen.findByRole('button', { name: /Submit Request/i }))
 
-    const alert = await screen.findByRole('alert')
+    // Use the form-specific testid; TransparencyLog can render its own
+    // role=alert error if its query fails, which collides with a plain
+    // findByRole('alert') lookup.
+    const alert = await screen.findByTestId('reconsideration-form-error')
     expect(alert).toBeTruthy()
+    expect(alert.getAttribute('role')).toBe('alert')
     expect(alert.textContent || '').toMatch(/title/i)
     expect(submitMock).not.toHaveBeenCalled()
   })
@@ -123,6 +135,9 @@ describe('BannedBooksPage — reconsideration form', () => {
       target: { value: 'Jane Patron' },
     })
     fireEvent.click(screen.getByLabelText(/I confirm that I have read/i))
+
+    // Click-driven Turnstile mock: emit the token before submitting.
+    fireEvent.click(screen.getByTestId('turnstile-mock'))
 
     fireEvent.click(screen.getByRole('button', { name: /Submit Request/i }))
 
