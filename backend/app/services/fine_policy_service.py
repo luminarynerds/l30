@@ -478,6 +478,13 @@ async def apply_fine_policy(
     )
     db.add(new_fine)
 
+    # Flush so new_fine.id is populated, then stage the in-app feed row
+    # transactionally with the fine creation.
+    await db.flush()
+    from .fine_service import record_fine_assessed_in_app
+
+    await record_fine_assessed_in_app(new_fine, checkout, db)
+
     return new_fine, True
 
 
