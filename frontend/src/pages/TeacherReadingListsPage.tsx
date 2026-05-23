@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import * as Sentry from "@/lib/sentry-lazy"
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useId } from 'react'
 import { useTranslation} from '../i18n/I18nContext'
 import toast from 'react-hot-toast'
 import { fetchApi } from '@/api/fetchApi'
@@ -44,6 +44,11 @@ interface ListRequest {
 
 export default function TeacherReadingListsPage() {
   const { t } = useTranslation()
+  const schoolSelectId = useId()
+  const gradeSelectId = useId()
+  const topicSelectId = useId()
+  const searchInputId = useId()
+  const requestCopiesId = useId()
   const [loading, setLoading] = useState(true)
   const [lists, setLists] = useState<ReadingList[]>([])
   const [selectedList, setSelectedList] = useState<ReadingList | null>(null)
@@ -179,10 +184,11 @@ export default function TeacherReadingListsPage() {
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6 mb-8">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
             <div>
-              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
+              <label htmlFor={schoolSelectId} className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                 School
               </label>
               <select
+                id={schoolSelectId}
                 value={selectedSchoolId}
                 onChange={(e) => setSelectedSchoolId(e.target.value)}
                 className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-earth-100"
@@ -197,10 +203,11 @@ export default function TeacherReadingListsPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
+              <label htmlFor={gradeSelectId} className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                 Grade Level
               </label>
               <select
+                id={gradeSelectId}
                 value={filterGrade}
                 onChange={(e) => setFilterGrade(e.target.value)}
                 className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-earth-100"
@@ -215,10 +222,11 @@ export default function TeacherReadingListsPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
+              <label htmlFor={topicSelectId} className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                 Topic
               </label>
               <select
+                id={topicSelectId}
                 value={filterTopic}
                 onChange={(e) => setFilterTopic(e.target.value)}
                 className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-earth-100"
@@ -233,13 +241,13 @@ export default function TeacherReadingListsPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
+              <label htmlFor={searchInputId} className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                 Search
               </label>
               <input
+                id={searchInputId}
                 type="text"
                 placeholder={t('placeholder.teacherReadingLists.searchLists')}
-                aria-label={t('aria.teacherReadingLists.searchLists')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500 dark:placeholder-earth-400"
@@ -247,10 +255,12 @@ export default function TeacherReadingListsPage() {
             </div>
           </div>
 
-          <div className="flex gap-2 justify-center">
+          <div role="group" aria-label="Reading lists view" className="flex gap-2 justify-center">
             <button
+              type="button"
               onClick={() => setView('browse')}
-              className={`px-6 py-2 rounded-lg font-medium transition ${
+              aria-pressed={view === 'browse'}
+              className={`min-h-[44px] px-6 py-2 rounded-lg font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-earth-600 focus-visible:ring-offset-2 ${
                 view === 'browse'
                   ? 'bg-earth-600 text-white'
                   : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream'
@@ -259,8 +269,10 @@ export default function TeacherReadingListsPage() {
               Browse Lists
             </button>
             <button
+              type="button"
               onClick={() => setView('requests')}
-              className={`px-6 py-2 rounded-lg font-medium transition relative ${
+              aria-pressed={view === 'requests'}
+              className={`min-h-[44px] px-6 py-2 rounded-lg font-medium transition relative focus:outline-none focus-visible:ring-2 focus-visible:ring-earth-600 focus-visible:ring-offset-2 ${
                 view === 'requests'
                   ? 'bg-earth-600 text-white'
                   : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream'
@@ -268,7 +280,7 @@ export default function TeacherReadingListsPage() {
             >
               My Requests
               {listRequests.length > 0 && (
-                <span className="absolute -top-2 -right-2 bg-status-danger-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                <span aria-label={`${listRequests.length} requests`} className="absolute -top-2 -right-2 bg-status-danger-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
                   {listRequests.length}
                 </span>
               )}
@@ -514,10 +526,11 @@ export default function TeacherReadingListsPage() {
               </p>
 
               <div className="mb-6">
-                <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
+                <label htmlFor={requestCopiesId} className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
                   Number of Copies
                 </label>
                 <input
+                  id={requestCopiesId}
                   type="number"
                   min="1"
                   max="50"

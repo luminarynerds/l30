@@ -137,7 +137,7 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
     return (
       <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
         <div className="max-w-4xl mx-auto px-4 text-center">
-          <AlertCircle className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/70 mx-auto mb-4" />
+          <AlertCircle className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/70 mx-auto mb-4" aria-hidden="true" />
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Authentication Required</h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">{t('teacherReadingDashboard.pleaseLogInToAccess')}</p>
         </div>
@@ -214,7 +214,7 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="p-2 bg-education-primary/10 rounded-lg">
-                <BookOpen className="w-8 h-8 text-education-primary" />
+                <BookOpen className="w-8 h-8 text-education-primary" aria-hidden="true" />
               </div>
               <div>
                 <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
@@ -226,10 +226,11 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
               </div>
             </div>
             <button
+              type="button"
               onClick={handleExportProgress}
-              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-education-primary text-white hover:bg-education-primary/90 transition-colors"
+              className="flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-lg bg-education-primary text-white hover:bg-education-primary/90 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-education-primary focus-visible:ring-offset-2"
             >
-              <Download className="w-4 h-4" />
+              <Download className="w-4 h-4" aria-hidden="true" />
               Export Report
             </button>
           </div>
@@ -270,18 +271,20 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
             <div className="p-6 border-b border-lsc-dark/5 dark:border-lsc-cream/5">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-                  <Calendar className="w-5 h-5 text-education-primary" />
+                  <Calendar className="w-5 h-5 text-education-primary" aria-hidden="true" />
                   Reading Programs
                 </h2>
               </div>
 
               {/* Filter buttons */}
-              <div className="flex gap-2">
+              <div role="group" aria-label="Filter reading programs by status" className="flex gap-2">
                 {(['all', 'active', 'completed'] as const).map((filter) => (
                   <button
+                    type="button"
                     key={filter}
                     onClick={() => setSelectedFilter(filter)}
-                    className={`px-3 py-1 text-sm rounded-full transition-colors ${
+                    aria-pressed={selectedFilter === filter}
+                    className={`min-h-[44px] px-3 py-2 text-sm rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-education-primary focus-visible:ring-offset-2 ${
                       selectedFilter === filter
                         ? 'bg-education-primary text-white'
                         : 'bg-lsc-dark/5 dark:bg-lsc-cream/5 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-dark/10 dark:hover:bg-lsc-cream/10'
@@ -311,7 +314,7 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
             {/* School Badges */}
             <div className="bg-lsc-white dark:bg-earth-900 rounded-lg border border-lsc-dark/10 dark:border-lsc-cream/10 shadow-sm p-6">
               <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                <Award className="w-5 h-5 text-status-warning-500 dark:text-status-warning-400" />
+                <Award className="w-5 h-5 text-status-warning-500 dark:text-status-warning-400" aria-hidden="true" />
                 School Badges
               </h2>
               <div className="space-y-3">
@@ -353,7 +356,7 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
                 Browse curated reading lists from librarians and request copies for your classroom.
               </p>
             </div>
-            <ArrowRight className="w-5 h-5 text-education-primary flex-shrink-0" />
+            <ArrowRight className="w-5 h-5 text-education-primary flex-shrink-0" aria-hidden="true" />
           </div>
         </Link>
       </div>
@@ -378,7 +381,7 @@ function MetricCard({
     <div className="bg-lsc-white dark:bg-earth-900 rounded-lg border border-lsc-dark/10 dark:border-lsc-cream/10 p-4 shadow-sm hover:shadow-md transition-shadow">
       <div className="flex items-start justify-between mb-2">
         <span className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm font-medium">{label}</span>
-        <div className="text-education-primary">{icon}</div>
+        <div className="text-education-primary" aria-hidden="true">{icon}</div>
       </div>
       <div className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-1">{value}</div>
       {trend && <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{trend}</p>}
