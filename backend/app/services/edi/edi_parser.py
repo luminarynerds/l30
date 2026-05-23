@@ -498,13 +498,17 @@ class EDIParser:
                         pass
 
             elif segment_id == "MEA":
-                # Measurements (weight)
+                # Measurements (weight). EDIFACT D96A composite C174:
+                # position 010 = Measure unit qualifier (6411), position 020 =
+                # Measurement value (6314). Unit comes FIRST, value SECOND.
                 if len(elements) >= 4:
                     components = self._split_components(elements[3])
-                    if len(components) >= 2:
-                        result.total_weight = self._parse_decimal(components[0])
+                    if components:
+                        result.weight_unit = components[0] or "LB"
                         if len(components) >= 2:
-                            result.weight_unit = components[1] or "LB"
+                            # _parse_decimal returns None silently for empty
+                            # values and logs a warning for unparseable ones.
+                            result.total_weight = self._parse_decimal(components[1])
 
             elif segment_id == "LIN":
                 if current_item:
