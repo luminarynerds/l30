@@ -306,7 +306,7 @@ class TestHoldNotifications:
         await test_db.commit()
 
         with patch(
-            'app.services.scheduler_service.send_email', new_callable=AsyncMock
+            'app.services.schedulers.circulation_jobs.send_email', new_callable=AsyncMock
         ) as mock_email:
             mock_email.return_value = True
             # In real system, notification sent during promotion
@@ -339,7 +339,7 @@ class TestHoldNotifications:
         await test_db.commit()
 
         with patch(
-            'app.services.scheduler_service.send_email', new_callable=AsyncMock
+            'app.services.schedulers.circulation_jobs.send_email', new_callable=AsyncMock
         ) as mock_email:
             mock_email.return_value = True
             await mock_email(
@@ -382,19 +382,24 @@ class TestHoldExpiration:
 
         # Run expiration job
         with patch(
-            'app.services.scheduler_service.send_email', new_callable=AsyncMock
+            'app.services.schedulers.circulation_jobs.send_email', new_callable=AsyncMock
         ) as mock_email:
             mock_email.return_value = True
             await expire_old_holds()
 
         # Assert
+        # expire_old_holds() uses its own AsyncSessionLocal session; refresh
+        # cached instances on the test session before asserting cross-session
+        # state.
         result = await test_db.execute(select(Hold).where(Hold.id == hold_id))
         expired_hold = result.scalar_one()
+        await test_db.refresh(expired_hold)
         assert expired_hold.status == HoldStatus.expired
 
         # Item released back to available if no more holds
         result = await test_db.execute(select(CatalogItem).where(CatalogItem.id == item_id))
         item = result.scalar_one()
+        await test_db.refresh(item)
         assert item.status == ItemStatus.available
 
     @pytest.mark.asyncio
@@ -421,13 +426,14 @@ class TestHoldExpiration:
         item_id = test_catalog_item.id
 
         with patch(
-            'app.services.scheduler_service.send_email', new_callable=AsyncMock
+            'app.services.schedulers.circulation_jobs.send_email', new_callable=AsyncMock
         ):
             await expire_old_holds()
 
-        # Item should be released
+        # Item should be released (refresh: job uses its own session)
         result = await test_db.execute(select(CatalogItem).where(CatalogItem.id == item_id))
         item = result.scalar_one()
+        await test_db.refresh(item)
         assert item.status == ItemStatus.available
 
     @pytest.mark.asyncio
@@ -490,19 +496,21 @@ class TestHoldExpiration:
         hold2_id = hold2.id
 
         with patch(
-            'app.services.scheduler_service.send_email', new_callable=AsyncMock
+            'app.services.schedulers.circulation_jobs.send_email', new_callable=AsyncMock
         ) as mock_email:
             mock_email.return_value = True
             await expire_old_holds()
 
-        # Hold 1 should be expired
+        # Hold 1 should be expired (refresh: job uses its own session)
         result = await test_db.execute(select(Hold).where(Hold.id == hold1_id))
         h1 = result.scalar_one()
+        await test_db.refresh(h1)
         assert h1.status == HoldStatus.expired
 
         # Hold 2 should be promoted to ready
         result = await test_db.execute(select(Hold).where(Hold.id == hold2_id))
         h2 = result.scalar_one()
+        await test_db.refresh(h2)
         assert h2.status == HoldStatus.ready
         assert h2.notified_at is not None
         assert h2.expires_at is not None

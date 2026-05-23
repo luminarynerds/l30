@@ -276,6 +276,10 @@ async def expire_old_holds() -> None:
                     # Try to advance the next hold in queue with lock
                     next_hold_stmt = (
                         select(Hold)
+                        .options(
+                            selectinload(Hold.user),
+                            selectinload(Hold.item),
+                        )
                         .where(
                             and_(
                                 Hold.item_id == hold.item_id,
@@ -452,7 +456,7 @@ async def _send_hold_expired_notification(
     Returns:
         True if email was sent successfully, False otherwise
     """
-    from .sms_service import SMSService
+    from ..sms_service import SMSService
 
     subject = f"Your hold has expired: {item.title}"
 
@@ -563,7 +567,7 @@ async def _send_hold_ready_notification(
     Returns:
         True if email was sent successfully, False otherwise
     """
-    from .sms_service import SMSService
+    from ..sms_service import SMSService
 
     subject = f"Your hold is ready: {item.title}"
 
