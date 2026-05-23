@@ -31,11 +31,12 @@ server time (UTC). Per-patron timezone is a known follow-up; see the PR.
 import logging
 from datetime import datetime, timezone
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...models.notification import NotificationDigestQueue
 from ...models.notification_preference import UserNotificationPreference
+from ...models.user import User
 
 logger = logging.getLogger(__name__)
 
@@ -195,3 +196,62 @@ async def should_send_email(
         return False
 
     return True
+
+
+async def should_send_email_by_email(
+    email: str | None,
+    notification_type: str,
+    db: AsyncSession,
+    *,
+    now: datetime | None = None,
+    summary: str | None = None,
+    context_data: dict | None = None,
+    dedup_key: str | None = None,
+) -> bool:
+    """Email-resolve variant of ``should_send_email`` for callers without a user_id.
+
+    Used by senders whose source row keys patrons by email rather than user_id
+    (e.g. ``EventRegistration.patron_email`` — registration is open to
+    non-account holders). The patron's email is resolved to a User row via a
+    case-insensitive match; if found, the call delegates to ``should_send_email``
+    so the same channel-toggle / Quiet Hours / Digest Mode rules apply.
+
+    If no matching user is found, the registration is a true guest with no
+    preferences to honor and the send is allowed (returns True). REQUIRED
+    types short-circuit to True without needing a lookup.
+
+    Fails open: if the lookup itself errors, returns True so a transient DB
+    issue never silently drops a notification.
+    """
+    if notification_type in REQUIRED_NOTIFICATION_TYPES:
+        return True
+
+    if not email:
+        return True
+
+    try:
+        normalized = email.strip().lower()
+        stmt = select(User.id).where(func.lower(User.email) == normalized)
+        result = await db.execute(stmt)
+        user_id = result.scalar_one_or_none()
+    except Exception:
+        logger.warning(
+            "User-by-email lookup failed; failing open",
+            extra={"notification_type": notification_type},
+            exc_info=True,
+        )
+        return True
+
+    if user_id is None:
+        # Guest registration -- no account, no preferences to honor.
+        return True
+
+    return await should_send_email(
+        user_id,
+        notification_type,
+        db,
+        now=now,
+        summary=summary,
+        context_data=context_data,
+        dedup_key=dedup_key,
+    )

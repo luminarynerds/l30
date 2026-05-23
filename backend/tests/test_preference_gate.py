@@ -16,6 +16,7 @@ from app.services.notifications.preference_gate import (
     REQUIRED_NOTIFICATION_TYPES,
     _in_quiet_hours,
     should_send_email,
+    should_send_email_by_email,
 )
 
 
@@ -166,6 +167,68 @@ async def test_quiet_hours_blocks_non_required(test_db, test_patron):
     assert (
         await should_send_email(
             test_patron.id, "due_date_reminder", test_db, now=awake
+        )
+        is True
+    )
+
+
+# --- should_send_email_by_email (email-resolve variant) ---
+
+
+@pytest.mark.asyncio
+async def test_by_email_channel_off_blocks_send(test_db, test_patron):
+    """Resolved-by-email: event channel off for the patron blocks the send."""
+    pref = UserNotificationPreference(
+        user_id=test_patron.id,
+        channel_preferences={"event_reminder": {"email": False}},
+    )
+    test_db.add(pref)
+    await test_db.commit()
+
+    assert (
+        await should_send_email_by_email(
+            test_patron.email, "event_reminder", test_db
+        )
+        is False
+    )
+
+
+@pytest.mark.asyncio
+async def test_by_email_quiet_hours_blocks_authenticated(test_db, test_patron):
+    """Resolved-by-email: Quiet Hours suppresses the send when 'now' is inside."""
+    pref = UserNotificationPreference(
+        user_id=test_patron.id,
+        channel_preferences={"event_reminder": {"email": True}},
+        quiet_hours_enabled=True,
+        quiet_hours_start="22:00",
+        quiet_hours_end="08:00",
+        quiet_hours_days=[0, 1, 2, 3, 4, 5, 6],
+    )
+    test_db.add(pref)
+    await test_db.commit()
+
+    quiet = datetime(2026, 5, 18, 2, 0, tzinfo=timezone.utc)
+    awake = datetime(2026, 5, 18, 14, 0, tzinfo=timezone.utc)
+    assert (
+        await should_send_email_by_email(
+            test_patron.email, "event_reminder", test_db, now=quiet
+        )
+        is False
+    )
+    assert (
+        await should_send_email_by_email(
+            test_patron.email, "event_reminder", test_db, now=awake
+        )
+        is True
+    )
+
+
+@pytest.mark.asyncio
+async def test_by_email_guest_registration_sends_freely(test_db):
+    """Resolved-by-email: a guest (no matching user) has no prefs to honor."""
+    assert (
+        await should_send_email_by_email(
+            "unknown-guest@example.com", "event_reminder", test_db
         )
         is True
     )

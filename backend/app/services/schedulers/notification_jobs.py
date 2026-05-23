@@ -37,7 +37,10 @@ from ..job_failure_service import (
     cleanup_old_job_logs,
     process_retry_queue,
 )
-from ..notifications.preference_gate import should_send_email
+from ..notifications.preference_gate import (
+    should_send_email,
+    should_send_email_by_email,
+)
 
 settings = get_settings()
 logger = get_logger(__name__)
@@ -891,6 +894,22 @@ async def send_event_reminders() -> None:
                         "event_time": event_time_str,
                         "event_location": location_str,
                     }
+
+                    # Honor channel toggle / Quiet Hours / Digest Mode when
+                    # the registration email resolves to a known user. True
+                    # guest registrations (no matching account) send freely.
+                    # On gate-block do NOT set reminder_sent_at -- the 23-25h
+                    # scan window naturally retries on the next hourly tick,
+                    # so a Quiet-Hours suppression can still resolve before
+                    # the window closes. event_reminder is NOT in
+                    # REQUIRED_NOTIFICATION_TYPES, so the bypass for critical
+                    # types does not apply here.
+                    if not await should_send_email_by_email(
+                        reg.patron_email,
+                        "event_reminder",
+                        db,
+                    ):
+                        continue
 
                     sent = await sender.send_templated(
                         notification_type=_SenderNotificationType.EVENT_REMINDER,
