@@ -115,13 +115,15 @@ export default function LegalResourcesPage(): React.ReactElement {
       icon={Scale}
     >
       {/* Legal disclaimer banner — kept above the wizard so patrons see it
-          before engaging with any legal content. */}
+          before engaging with any legal content. I4: solid text tokens
+          for AA contrast in both themes (was dark:text-lsc-rose-light/50,
+          which is sub-AA on bg-lsc-dark/20). */}
       <div
         role="note"
         aria-label={t('aria.legalResources.legalDisclaimer')}
         className="bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-border dark:border-earth-800 rounded-xl p-4 mb-6"
       >
-        <p className="text-sm text-lsc-dark dark:text-lsc-rose-light/50">
+        <p className="text-sm text-lsc-dark dark:text-lsc-cream">
           <strong>Disclaimer:</strong> The information provided here is for general educational purposes only and does not constitute legal advice.
           For specific legal matters, please consult with a qualified attorney or legal aid service.
         </p>

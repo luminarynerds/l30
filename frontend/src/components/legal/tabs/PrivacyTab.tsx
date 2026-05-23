@@ -95,7 +95,8 @@ export default function PrivacyTab(): React.ReactElement {
                     href={resource.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-sm text-lsc-rose hover:text-lsc-rose/80 font-medium"
+                    aria-label={`Visit ${resource.name} (opens in a new tab)`}
+                    className="inline-flex items-center gap-1 min-h-[44px] text-sm text-lsc-rose hover:text-lsc-rose/80 font-medium"
                   >
                     Visit Resource
                     <ExternalLink aria-hidden="true" className="w-3 h-3" />
@@ -124,7 +125,8 @@ export default function PrivacyTab(): React.ReactElement {
               href={resource.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 hover:border-lsc-rose dark:hover:border-lsc-rose transition-colors group"
+              aria-label={`Opt out from ${resource.name} (opens in a new tab)`}
+              className="block bg-lsc-white dark:bg-earth-800 rounded-xl p-4 min-h-[44px] border border-lsc-border dark:border-earth-700 hover:border-lsc-rose dark:hover:border-lsc-rose transition-colors group"
             >
               <h4 className="font-medium text-lsc-dark dark:text-earth-50 mb-1 group-hover:text-lsc-rose transition-colors">
                 {resource.name}
@@ -170,7 +172,8 @@ export default function PrivacyTab(): React.ReactElement {
                     href={resource.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-sm text-lsc-rose hover:text-lsc-rose/80 font-medium"
+                    aria-label={`Visit ${resource.name} (opens in a new tab)`}
+                    className="inline-flex items-center gap-1 min-h-[44px] text-sm text-lsc-rose hover:text-lsc-rose/80 font-medium"
                   >
                     Visit Resource
                     <ExternalLink aria-hidden="true" className="w-3 h-3" />

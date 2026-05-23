@@ -34,7 +34,8 @@ export default function QuickAccessProviders({ providers }: QuickAccessProviders
               {provider.phone && (
                 <a
                   href={`tel:${provider.phone.replace(/[^\d+]/g, '')}`}
-                  className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose dark:hover:text-lsc-rose-light transition-colors"
+                  aria-label={`Call ${provider.name} at ${provider.phone}`}
+                  className="flex items-center gap-2 min-h-[44px] text-lsc-dark dark:text-lsc-cream hover:text-lsc-rose dark:hover:text-lsc-rose-light transition-colors"
                 >
                   <Phone aria-hidden="true" className="w-4 h-4" />
                   {provider.phone}

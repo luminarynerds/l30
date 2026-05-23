@@ -91,7 +91,7 @@ export default function ResourcesTab({
           <button
             onClick={() => onActiveCategoryChange(null)}
             aria-pressed={activeCategory === null}
-            className={`flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 rounded-full border transition-colors text-xs sm:text-sm ${
+            className={`flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 min-h-[44px] rounded-full border transition-colors text-xs sm:text-sm ${
               activeCategory === null
                 ? 'bg-lsc-rose text-white border-earth-600'
                 : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream/80 border-lsc-border dark:border-earth-700 hover:border-earth-400'
@@ -105,7 +105,7 @@ export default function ResourcesTab({
               key={topic.id}
               onClick={() => onActiveCategoryChange(activeCategory === topic.id ? null : topic.id)}
               aria-pressed={activeCategory === topic.id}
-              className={`flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 rounded-full border transition-colors text-xs sm:text-sm ${
+              className={`flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 min-h-[44px] rounded-full border transition-colors text-xs sm:text-sm ${
                 activeCategory === topic.id
                   ? 'bg-lsc-rose text-white border-earth-600'
                   : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream/80 border-lsc-border dark:border-earth-700 hover:border-earth-400'
