@@ -265,7 +265,11 @@ export default function AccountPage(): React.ReactElement {
   }, [token])
 
   const fetchEvents = useCallback(async () => {
-    if (!token) return
+    // Gate on isAuthenticated, not token. fetchApi handles its own auth (cookie
+    // + 401-refresh-retry), and React-state `token` can be briefly null during
+    // rotation right after another auth'd call — which would silently skip the
+    // refetch and leave a cancelled registration visible.
+    if (!isAuthenticated) return
     setEventsLoading(true)
     try {
       const data = await getMyEventRegistrations()
@@ -276,7 +280,7 @@ export default function AccountPage(): React.ReactElement {
       setEventsLoading(false)
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token])
+  }, [isAuthenticated])
 
   const loadNotificationPrefs = useCallback(async () => {
     if (!token) return
@@ -797,6 +801,9 @@ export default function AccountPage(): React.ReactElement {
                   events={myEvents}
                   eventsLoading={eventsLoading}
                   onRefresh={fetchEvents}
+                  onCancelled={(registrationId) =>
+                    setMyEvents((prev) => prev.filter((r) => r.id !== registrationId))
+                  }
                 />
               )}
 

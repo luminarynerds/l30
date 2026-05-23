@@ -15,6 +15,7 @@ interface EventsTabProps {
   events: MyEventRegistration[]
   eventsLoading: boolean
   onRefresh: () => void
+  onCancelled?: (registrationId: number) => void
 }
 
 function statusBadgeClass(status: string): string {
@@ -24,7 +25,7 @@ function statusBadgeClass(status: string): string {
   return 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'
 }
 
-export function EventsTab({ events, eventsLoading, onRefresh }: EventsTabProps): React.ReactElement {
+export function EventsTab({ events, eventsLoading, onRefresh, onCancelled }: EventsTabProps): React.ReactElement {
   const { t } = useTranslation()
   const { user } = useAuth()
   const [cancellingId, setCancellingId] = useState<number | null>(null)
@@ -39,6 +40,10 @@ export function EventsTab({ events, eventsLoading, onRefresh }: EventsTabProps):
     setCancellingId(reg.id)
     try {
       await fetchApi(`/events/${reg.event_id}/register/${reg.id}`, { method: 'DELETE' })
+      // Optimistically drop the cancelled registration from the visible list so
+      // the UI updates instantly even if the parent's refetch is gated by a
+      // briefly-null auth token. The refetch still runs as a backup.
+      onCancelled?.(reg.id)
       toast.success(t('account.registrationCancelled'))
       onRefresh()
     } catch (_err) {
