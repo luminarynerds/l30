@@ -924,16 +924,16 @@ async def generate_agent_response(
 
             # Load generation settings (temperature, max_tokens, model)
             result = await db.execute(
-                select(AIConfiguration).where(AIConfiguration.config_key == "meeting_brief")
+                select(AIConfiguration).where(AIConfiguration.config_key == "agent_chat")
             )
-            brief_config = result.scalar_one_or_none()
+            agent_chat_config = result.scalar_one_or_none()
             config_temperature = 0.7
             config_max_tokens = 500
             config_model = None
-            if brief_config and brief_config.config_value:
-                config_temperature = brief_config.config_value.get("temperature", 0.7)
-                config_max_tokens = brief_config.config_value.get("max_tokens", 500)
-                config_model = brief_config.config_value.get("model")
+            if agent_chat_config and agent_chat_config.config_value:
+                config_temperature = agent_chat_config.config_value.get("temperature", 0.7)
+                config_max_tokens = agent_chat_config.config_value.get("max_tokens", 500)
+                config_model = agent_chat_config.config_value.get("model")
 
             if config_model and config_model != ollama.model:
                 ollama = get_ollama_service(model=config_model)
