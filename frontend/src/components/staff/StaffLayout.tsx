@@ -69,7 +69,7 @@ export const StaffLayout: React.FC<StaffLayoutProps> = ({
       </div>
 
       {/* Collapsed rail at md (768-1023px): icons only, no toggle (tap a row to navigate, hamburger still opens overlay below md) */}
-      <div className="hidden md:flex lg:hidden md:flex-col md:sticky md:top-0 md:self-start md:max-h-screen md:overflow-y-auto md:overflow-x-hidden md:w-20 transition-all duration-200">
+      <div className="hidden md:flex lg:hidden md:flex-col md:sticky md:top-0 md:z-10 md:self-start md:max-h-screen md:overflow-y-auto md:overflow-x-hidden md:w-20 transition-all duration-200">
         <UnifiedStaffSidebar collapsed={true} />
       </div>
 
