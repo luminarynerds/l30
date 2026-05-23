@@ -112,7 +112,7 @@ export const StaffLayout: React.FC<StaffLayoutProps> = ({
           </h2>
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="p-2 hover:bg-lsc-cream/50 dark:hover:bg-earth-700 rounded-lg focus-visible:ring-2 focus-visible:ring-lsc-rose transition-colors"
+            className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] p-2 hover:bg-lsc-cream/50 dark:hover:bg-earth-700 rounded-lg focus-visible:ring-2 focus-visible:ring-lsc-rose transition-colors"
             aria-label={sidebarOpen ? 'Close navigation' : 'Open navigation'}
             aria-expanded={sidebarOpen}
             aria-controls="mobile-staff-sidebar"

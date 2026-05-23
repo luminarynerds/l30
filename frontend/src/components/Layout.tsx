@@ -527,7 +527,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                     to="/ask-librarian"
                     aria-label={t('navigation.askALibrarian', 'Ask a librarian')}
                     title={t('navigation.askALibrarian', 'Ask a librarian')}
-                    className="inline-flex items-center justify-center p-2 rounded-lg text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose-light/10 hover:text-lsc-rose dark:hover:text-lsc-rose-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose motion-safe:transition-colors"
+                    className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] p-2 rounded-lg text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose-light/10 hover:text-lsc-rose dark:hover:text-lsc-rose-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose motion-safe:transition-colors"
                   >
                     <HelpCircle aria-hidden="true" className="w-5 h-5" />
                   </Link>
@@ -576,7 +576,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                     to="/ask-librarian"
                     aria-label={t('navigation.askALibrarian', 'Ask a librarian')}
                     title={t('navigation.askALibrarian', 'Ask a librarian')}
-                    className="inline-flex items-center justify-center p-2 rounded-lg text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose-light/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose"
+                    className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] p-2 rounded-lg text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose-light/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose"
                   >
                     <HelpCircle aria-hidden="true" className="w-5 h-5" />
                   </Link>
