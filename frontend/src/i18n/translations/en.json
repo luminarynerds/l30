@@ -3633,6 +3633,8 @@
     "familyReadingChallengesDesc": "Reading challenges to share with students' families",
     "libraryVisitScheduling": "Library Visits",
     "libraryVisitSchedulingDesc": "Schedule a class visit to the library",
+    "teacherHome": "Teacher Hub",
+    "teacherHomeDesc": "Overview of all teacher tools and resources",
     "reserveAComputer": "Reserve a computer",
     "reserveAComputerDesc": "Book a session on a public-use computer",
     "blog": "Blog",
@@ -9587,6 +9589,10 @@
     "briefDescriptionOfTheIssue": "Brief description of the issue",
     "whatSHappeningIncludeAny": "What's happening? Include any error messages.",
     "estimatedFixTimeOptional": "Estimated Fix Time (optional)"
+  },
+  "teacherHome": {
+    "title": "Teacher Hub",
+    "subtitle": "Your starting point for reading dashboards, lists, consultations, and class visits."
   },
   "teacherReadingDashboard": {
     "pleaseLogInToAccess": "Please log in to access this dashboard",

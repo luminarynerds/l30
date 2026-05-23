@@ -2710,6 +2710,8 @@
     "familyReadingChallengesDesc": "تحديات قراءة لمشاركتها مع عائلات الطلاب",
     "libraryVisitScheduling": "زيارات المكتبة",
     "libraryVisitSchedulingDesc": "حدد موعد زيارة صفية للمكتبة",
+    "teacherHome": "Teacher Hub",
+    "teacherHomeDesc": "Overview of all teacher tools and resources",
     "reserveAComputerDesc": "Book a session on a public-use computer",
     "myCheckouts": "إعاراتي",
     "skipToMobileMenu": "الانتقال إلى القائمة المتنقلة",
@@ -7476,6 +7478,10 @@
     "briefDescriptionOfTheIssue": "Brief description of the issue",
     "whatSHappeningIncludeAny": "What's happening? Include any error messages.",
     "estimatedFixTimeOptional": "Estimated Fix Time (optional)"
+  },
+  "teacherHome": {
+    "title": "Teacher Hub",
+    "subtitle": "Your starting point for reading dashboards, lists, consultations, and class visits."
   },
   "teacherReadingDashboard": {
     "pleaseLogInToAccess": "Please log in to access this dashboard",

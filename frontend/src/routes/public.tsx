@@ -19,6 +19,7 @@ const PaperLogRedeemPage = lazy(() => import('../pages/programs/PaperLogRedeemPa
 const ReadingLogsPage = lazy(() => import('../pages/ReadingLogsPage'))
 const ReadingMinutesPage = lazy(() => import('../pages/ReadingMinutesPage'))
 const TeacherReadingDashboardPage = lazy(() => import('../pages/TeacherReadingDashboardPage'))
+const TeacherHomePage = lazy(() => import('../pages/TeacherHomePage'))
 const DigitalResourcesPage = lazyWithRetry(() => import('../pages/DigitalResourcesPage'), 'digital-resources-page')
 const AIToolsPage = lazy(() => import('../pages/AIToolsPage'))
 const AIToolsHowItWorksPage = lazy(() => import('../pages/AIToolsHowItWorksPage'))
@@ -265,7 +266,7 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="youth/teen-mentors" element={withFeature('community_features_enabled', <YouthTeenMentorsPage />)} />
       <Route path="youth/makerspace" element={withFeature('community_features_enabled', <YouthMakerspacePage />)} />
       <Route path="youth/archives" element={withFeature('community_features_enabled', <YouthCommunityArchivesPage />)} />
-      <Route path="teacher" element={<Navigate to="/teacher/reading-dashboard" replace />} />
+      <Route path="teacher" element={withAuthFeature('for_teachers_enabled', <TeacherHomePage />, ['teacher', 'staff', 'admin', 'super_admin', 'director'])} />
       <Route path="teacher/reading-dashboard" element={withAuthFeature('for_teachers_enabled', <TeacherReadingDashboardPage />, ['teacher', 'staff', 'admin', 'super_admin', 'director'])} />
       <Route path="teacher/reading-lists" element={withAuthFeature('for_teachers_enabled', <TeacherReadingListsPage />)} />
       <Route path="teacher/professional-development" element={withAuthFeature('for_teachers_enabled', <ProfessionalDevelopmentPage />)} />
