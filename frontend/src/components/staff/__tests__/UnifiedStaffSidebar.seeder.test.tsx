@@ -58,8 +58,8 @@ beforeEach(() => {
   vi.mocked(localStorage.clear).mockImplementation(() => { store.clear() })
 })
 
-const readSeeded = (): boolean => JSON.parse(store.get('staff-sidebar-favorites-seeded') || 'false')
-const readFavorites = (): string[] => JSON.parse(store.get('staff-sidebar-favorites') || '[]')
+const readSeeded = (role = 'staff'): boolean => JSON.parse(store.get(`staff-sidebar-favorites-seeded-${role}`) || 'false')
+const readFavorites = (role = 'staff'): string[] => JSON.parse(store.get(`staff-sidebar-favorites-${role}`) || '[]')
 
 describe('UnifiedStaffSidebar default favorites seeder', () => {
   it('seeds defaults when localStorage is fresh', async () => {
@@ -70,14 +70,14 @@ describe('UnifiedStaffSidebar default favorites seeder', () => {
   })
 
   it('does not re-seed once the sentinel is set, even if favorites are empty', async () => {
-    store.set('staff-sidebar-favorites-seeded', 'true')
-    store.set('staff-sidebar-favorites', '[]')
+    store.set('staff-sidebar-favorites-seeded-staff', 'true')
+    store.set('staff-sidebar-favorites-staff', '[]')
     setRole('staff')
     renderSidebar()
     await waitFor(() => expect(readSeeded()).toBe(true))
     // Seeder must NOT write defaults — check no setItem call wrote the staff defaults
     const favCalls = vi.mocked(localStorage.setItem).mock.calls
-      .filter(([k]) => k === 'staff-sidebar-favorites')
+      .filter(([k]) => k === 'staff-sidebar-favorites-staff')
       .map(([, v]) => JSON.parse(v as string))
     expect(favCalls).not.toContainEqual(DEFAULT_FAVORITES_BY_ROLE.staff)
   })
@@ -88,7 +88,7 @@ describe('UnifiedStaffSidebar default favorites seeder', () => {
     await waitFor(() => expect(readSeeded()).toBe(true))
     // No defaults for unknown_role — no favorites write from seeder
     const favCalls = vi.mocked(localStorage.setItem).mock.calls
-      .filter(([k]) => k === 'staff-sidebar-favorites')
+      .filter(([k]) => k === 'staff-sidebar-favorites-unknown_role')
     expect(favCalls).toHaveLength(0)
   })
 })
