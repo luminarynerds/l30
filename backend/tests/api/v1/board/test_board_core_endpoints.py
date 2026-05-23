@@ -281,12 +281,22 @@ class TestBoardMinutesEndpoints:
     """Test board minutes endpoints."""
 
     async def test_create_minutes(self, client: AsyncClient):
-        """Test creating meeting minutes."""
+        """Test creating meeting minutes via the meeting-scoped endpoint.
+
+        Regression for the 2026-05-22 smoke-test bugs:
+        - BUG-2 (#1106) used the flat /api/v1/board/minutes URL, which is GET-only;
+          the create endpoint is meeting-scoped.
+        - BUG-5b (#1108) sent a stray `public_notes` field the model has no column
+          for, returning 500.
+        This test asserts the endpoint is reachable with a valid payload and does
+        not 405/500. Auth/meeting-existence variants are accepted (401/403/404).
+        """
         minutes_data = {
             "meeting_id": 1,
-            "content": "Meeting minutes..."
+            "status": "draft",
+            "notes": "Meeting minutes...",
         }
-        response = await client.post("/api/v1/board/minutes", json=minutes_data)
+        response = await client.post("/api/v1/board/meetings/1/minutes", json=minutes_data)
         assert response.status_code in [200, 201, 401, 403, 404]
 
     async def test_get_minutes(self, client: AsyncClient):

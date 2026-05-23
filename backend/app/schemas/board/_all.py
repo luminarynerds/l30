@@ -317,11 +317,6 @@ class BoardMinutesResponse(BoardMinutesBase):
         from_attributes = True
 
 
-class BoardMinutesPublish(BaseModel):
-    public_notes: Optional[str] = None
-    plain_language_summary: Optional[str] = None
-
-
 # ============ Board Document Schemas ============
 
 
