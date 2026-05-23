@@ -79,7 +79,7 @@ from ....schemas.reading import (
 from ..auth import get_current_user
 from ..dependencies import check_staff_access
 from ..feature_guards import require_for_teachers_enabled
-from ._shared import require_teacher_or_staff, _strip_patron_identifiers, _PATRON_ID_FIELDS
+from ._shared import require_teacher_or_staff, require_teacher_of_school, _strip_patron_identifiers, _PATRON_ID_FIELDS
 
 router = APIRouter()
 
@@ -179,6 +179,7 @@ async def get_all_partnership_tiers(request: Request):
 async def get_school_partnership_tier(
     request: Request,
     school_id: int,
+    current_user: User = Depends(require_teacher_of_school),
     db: AsyncSession = Depends(get_db),
 ):
     """Get partnership tier info for a school."""
@@ -239,6 +240,7 @@ async def upgrade_partnership_tier(
 async def get_school_tier_benefits(
     request: Request,
     school_id: int,
+    current_user: User = Depends(require_teacher_of_school),
     db: AsyncSession = Depends(get_db),
 ):
     """Get details on benefits available at school's current tier."""

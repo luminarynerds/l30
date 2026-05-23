@@ -79,7 +79,13 @@ from ....schemas.reading import (
 from ..auth import get_current_user
 from ..dependencies import check_staff_access
 from ..feature_guards import require_for_teachers_enabled
-from ._shared import require_teacher_or_staff, _strip_patron_identifiers, _PATRON_ID_FIELDS
+from ._shared import (
+    require_teacher_or_staff,
+    require_teacher_of_school,
+    assert_teacher_access_to_school,
+    _strip_patron_identifiers,
+    _PATRON_ID_FIELDS,
+)
 
 router = APIRouter()
 
@@ -137,6 +143,7 @@ async def list_school_reading_lists(
     request: Request,
     school_id: int,
     active_only: bool = Query(False),
+    current_user: User = Depends(require_teacher_of_school),
     db: AsyncSession = Depends(get_db),
 ):
     """List all reading lists for a school."""
@@ -170,6 +177,7 @@ async def list_school_reading_lists(
 async def get_reading_list(
     request: Request,
     list_id: int,
+    current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """Get a specific reading list with all items."""
@@ -180,6 +188,8 @@ async def get_reading_list(
 
     if not reading_list:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reading list not found")
+
+    assert_teacher_access_to_school(current_user, reading_list.partner_id)
 
     return reading_list
 
@@ -197,7 +207,8 @@ async def add_item_to_reading_list(
     require_teacher_or_staff(current_user)
 
     # Verify reading list exists
-    await get_or_404(db, SharedReadingList, list_id, "Reading list not found")
+    reading_list = await get_or_404(db, SharedReadingList, list_id, "Reading list not found")
+    assert_teacher_access_to_school(current_user, reading_list.partner_id)
 
     # Create list item
     list_item = SharedReadingListItem(
@@ -297,6 +308,7 @@ async def list_school_badges(
     request: Request,
     school_id: int,
     active_only: bool = Query(False),
+    current_user: User = Depends(require_teacher_of_school),
     db: AsyncSession = Depends(get_db),
 ):
     """List all badges for a school."""

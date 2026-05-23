@@ -79,7 +79,13 @@ from ....schemas.reading import (
 from ..auth import get_current_user
 from ..dependencies import check_staff_access
 from ..feature_guards import require_for_teachers_enabled
-from ._shared import require_teacher_or_staff, _strip_patron_identifiers, _PATRON_ID_FIELDS
+from ._shared import (
+    require_teacher_or_staff,
+    require_teacher_of_school,
+    assert_teacher_access_to_school,
+    _strip_patron_identifiers,
+    _PATRON_ID_FIELDS,
+)
 
 router = APIRouter()
 
@@ -130,6 +136,7 @@ async def create_family_reading_challenge(
 async def get_family_challenge(
     request: Request,
     challenge_id: int,
+    current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """Get family reading challenge details by challenge id.
@@ -139,7 +146,18 @@ async def get_family_challenge(
     ``/family-challenges/{school_id}`` (list challenges for a school). No
     frontend caller used the old path at the time of the rename.
     """
-    challenge = await get_or_404(db, FamilyReadingChallenge, challenge_id, "Challenge not found")
+    result = await db.execute(
+        select(FamilyReadingChallenge)
+        .options(selectinload(FamilyReadingChallenge.program))
+        .where(FamilyReadingChallenge.id == challenge_id)
+    )
+    challenge = result.scalar_one_or_none()
+    if challenge is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Challenge not found")
+
+    school_id = getattr(challenge.program, "partner_id", None) if challenge.program else None
+    if school_id is not None:
+        assert_teacher_access_to_school(current_user, school_id)
 
     return challenge
 
@@ -242,6 +260,7 @@ async def list_family_challenge_registrations_for_school(
 async def list_family_challenges_for_school(
     request: Request,
     school_id: int,
+    current_user: User = Depends(require_teacher_of_school),
     db: AsyncSession = Depends(get_db),
 ):
     """List family reading challenges for a school.
@@ -414,6 +433,7 @@ async def create_take_home_bundle(
 async def list_take_home_bundles(
     request: Request,
     school_id: int,
+    current_user: User = Depends(require_teacher_of_school),
     db: AsyncSession = Depends(get_db),
 ):
     """List take-home reading bundles for a school. Staff only."""
@@ -457,6 +477,7 @@ async def list_take_home_bundles(
 async def list_bundle_distributions(
     request: Request,
     school_id: int,
+    current_user: User = Depends(require_teacher_of_school),
     db: AsyncSession = Depends(get_db),
 ):
     """List bundle distributions for a school. Staff only."""
@@ -577,6 +598,7 @@ async def list_training_modules(
     request: Request,
     school_id: int,
     category: Optional[str] = Query(None),
+    current_user: User = Depends(require_teacher_of_school),
     db: AsyncSession = Depends(get_db),
 ):
     """List training modules for a school."""
@@ -1064,6 +1086,7 @@ async def renew_ambassador_certification(
 async def list_consultation_slots(
     request: Request,
     school_id: int,
+    current_user: User = Depends(require_teacher_of_school),
     db: AsyncSession = Depends(get_db),
 ):
     """List available librarian consultation slots for a school."""
@@ -1136,6 +1159,9 @@ async def register_for_consultation(
     # Verify slot exists
     slot = await get_or_404(db, LibrarianConsultationSlot, slot_id, "Slot not found")
 
+    # Per-teacher school scope: teachers may only register for slots at their school.
+    assert_teacher_access_to_school(current_user, slot.partner_id)
+
     if slot.current_participants >= slot.max_participants:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Slot is full")
 
@@ -1177,17 +1203,20 @@ async def register_for_consultation(
 @limiter.limit("120/minute")
 async def list_active_schools(
     request: Request,
+    current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """List all active school partners. Public endpoint."""
+    """List active school partners. Teachers see only their assigned school."""
+    conditions = [
+        OutreachPartner.partner_type == "school",
+        OutreachPartner.status == OutreachPartnerStatus.ACTIVE.value,
+    ]
+    if current_user.role == UserRole.TEACHER:
+        conditions.append(OutreachPartner.id == current_user.school_id)
+
     query = (
         select(OutreachPartner)
-        .where(
-            and_(
-                OutreachPartner.partner_type == "school",
-                OutreachPartner.status == OutreachPartnerStatus.ACTIVE.value,
-            )
-        )
+        .where(and_(*conditions))
         .order_by(OutreachPartner.name)
     )
 
@@ -1381,6 +1410,8 @@ async def create_library_visit_request(
     db: AsyncSession = Depends(get_db),
 ):
     """Teacher submits a request for a library visit at their school."""
+    # Per-teacher school scope: payload.school_id must match the teacher's school.
+    assert_teacher_access_to_school(current_user, payload.school_id)
     await get_or_404(db, OutreachPartner, payload.school_id, "School not found")
 
     row = LibraryVisitRequest(
@@ -1555,7 +1586,7 @@ async def reject_library_visit_request(
 async def list_scheduled_library_visits(
     request: Request,
     school_id: int,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_teacher_of_school),
     db: AsyncSession = Depends(get_db),
 ):
     """List all scheduled visits at the given school. No teacher filter -
@@ -1627,7 +1658,7 @@ async def create_reading_list_request(
     school_id: int,
     list_id: int,
     payload: ReadingListRequestCreate,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_teacher_of_school),
     db: AsyncSession = Depends(get_db),
 ):
     """Teacher requests copies of a reading list for their classroom."""
