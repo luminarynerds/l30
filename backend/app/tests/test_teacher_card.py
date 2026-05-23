@@ -21,7 +21,11 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from fastapi import HTTPException
 
-from app.api.v1.school_reading._shared import require_teacher_or_staff
+from app.api.v1.school_reading._shared import (
+    assert_teacher_access_to_school,
+    require_teacher_of_school,
+    require_teacher_or_staff,
+)
 from app.models.user import User, UserRole
 
 
@@ -117,6 +121,72 @@ def test_dashboard_staff_can_view_any_school(role: UserRole):
     staff = _user(role, school_id=None)
     _teacher_dashboard_scope_check(staff, 5)
     _teacher_dashboard_scope_check(staff, 6)
+
+
+# ---------------------------------------------------------------------------
+# assert_teacher_access_to_school — inline helper for routes that resolve the
+# school by parent-row lookup (slot, list, etc.) rather than URL parameter.
+# ---------------------------------------------------------------------------
+
+
+def test_assert_access_teacher_own_school():
+    assert_teacher_access_to_school(_user(UserRole.TEACHER, school_id=5), 5)
+
+
+def test_assert_access_teacher_other_school_denied():
+    with pytest.raises(HTTPException) as exc:
+        assert_teacher_access_to_school(_user(UserRole.TEACHER, school_id=5), 6)
+    assert exc.value.status_code == 403
+
+
+@pytest.mark.parametrize(
+    "role",
+    [UserRole.STAFF, UserRole.ADMIN, UserRole.DIRECTOR, UserRole.SUPER_ADMIN],
+)
+def test_assert_access_staff_any_school(role: UserRole):
+    assert_teacher_access_to_school(_user(role), 5)
+    assert_teacher_access_to_school(_user(role), 6)
+
+
+def test_assert_access_patron_denied():
+    with pytest.raises(HTTPException) as exc:
+        assert_teacher_access_to_school(_user(UserRole.PATRON), 5)
+    assert exc.value.status_code == 403
+
+
+# ---------------------------------------------------------------------------
+# require_teacher_of_school — FastAPI dependency wrapping the assert.
+# Invoked manually here so we don't need a full app/TestClient.
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.asyncio
+async def test_require_dep_teacher_own_school_returns_user():
+    teacher = _user(UserRole.TEACHER, school_id=5)
+    out = await require_teacher_of_school(school_id=5, current_user=teacher)
+    assert out is teacher
+
+
+@pytest.mark.asyncio
+async def test_require_dep_teacher_other_school_403():
+    teacher = _user(UserRole.TEACHER, school_id=5)
+    with pytest.raises(HTTPException) as exc:
+        await require_teacher_of_school(school_id=6, current_user=teacher)
+    assert exc.value.status_code == 403
+
+
+@pytest.mark.asyncio
+async def test_require_dep_staff_any_school():
+    staff = _user(UserRole.STAFF)
+    out = await require_teacher_of_school(school_id=42, current_user=staff)
+    assert out is staff
+
+
+@pytest.mark.asyncio
+async def test_require_dep_patron_denied():
+    with pytest.raises(HTTPException) as exc:
+        await require_teacher_of_school(school_id=5, current_user=_user(UserRole.PATRON))
+    assert exc.value.status_code == 403
 
 
 # ---------------------------------------------------------------------------
