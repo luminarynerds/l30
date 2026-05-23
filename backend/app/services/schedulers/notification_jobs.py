@@ -501,7 +501,23 @@ async def _send_due_date_communications(db: AsyncSession, now: datetime) -> int:
             patron_checkouts[0].user, patron_checkouts, template, now
         ):
             sent += 1
+            # Escalation tiers (day 1/7/14/30) also stage an in-app
+            # OVERDUE_NOTICE row, sharing the same key namespace as
+            # _sweep_overdue_notices so the two paths together emit at
+            # most one in-app row per patron per UTC day. Pre-due and
+            # due-today templates remain email-only here; they are
+            # covered by the courtesy-reminder sweep's separate key.
+            if template.startswith("overdue_day_"):
+                from ..patron_notifications import (
+                    _record_overdue_notice_in_app,
+                )
 
+                fine_per_day = get_overdue_fine_per_day()
+                await _record_overdue_notice_in_app(
+                    db, user_id, patron_checkouts, fine_per_day, now
+                )
+
+    await db.commit()
     return sent
 
 

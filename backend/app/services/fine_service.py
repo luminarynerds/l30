@@ -316,7 +316,68 @@ async def check_and_create_overdue_fine(
 
     # Audit: record the fine assessment
     await ops_audit.log_fine_assessed(db, patron=user, fine=fine, checkout=checkout)
+
+    # Stage the in-app feed row transactionally with the fine creation.
+    await record_fine_assessed_in_app(fine, checkout, db)
     return fine
+
+
+async def record_fine_assessed_in_app(
+    fine: Fine, checkout: Checkout, db: AsyncSession
+) -> None:
+    """Stage an in-app FINE_ASSESSED notification for a newly created fine.
+
+    Idempotent on ``source_event_id`` (``fine_assessed:{fine.id}``). One fine
+    is assessed once, so keying on fine id alone is safe. Call this only for
+    genuinely new fines -- updates to an existing fine are not a new
+    assessment. The caller must have flushed so ``fine.id`` is populated.
+    Failures are logged and swallowed: an in-app feed row must never block a
+    fine assessment.
+    """
+    try:
+        from app.models.notification import PatronNotificationCategory
+        from .patron_notification_service import record_in_app_notification
+        from app.core.frontend_routes import routes
+
+        if fine.id is None:
+            return
+        amount = Decimal(str(fine.amount or 0))
+        item_title = None
+        if checkout.item_id is not None:
+            from ..models.catalog import CatalogItem
+
+            item = await db.get(CatalogItem, checkout.item_id)
+            item_title = item.title if item is not None else None
+        if item_title:
+            message = (
+                f'A ${amount:.2f} fine was assessed for "{item_title}". '
+                "You can pay it online from your account."
+            )
+        else:
+            message = (
+                f"A ${amount:.2f} fine was assessed on your account. "
+                "You can pay it online from your account."
+            )
+
+        await record_in_app_notification(
+            db,
+            patron_id=fine.user_id,
+            category=PatronNotificationCategory.FINE_ASSESSED,
+            title=f"A ${amount:.2f} fine was assessed",
+            message=message,
+            source_event_type="FineAssessed",
+            source_event_id=f"fine_assessed:{fine.id}",
+            related_fine_id=str(fine.id),
+            related_loan_id=str(checkout.id) if checkout.id is not None else None,
+            related_item_title=item_title,
+            action_url=routes.account_fines,
+            action_label="Pay fine",
+        )
+    except Exception as e:
+        logger.error(
+            "Failed to stage in-app fine-assessed notification",
+            extra={"fine_id": fine.id, "user_id": fine.user_id, "error": str(e)},
+        )
 
 
 async def get_user_fines_summary(
