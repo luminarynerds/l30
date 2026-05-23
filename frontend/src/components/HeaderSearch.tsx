@@ -285,7 +285,7 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
           <button
             type="button"
             onClick={() => setIsExpanded(true)}
-            className="flex items-center justify-center w-10 h-10 rounded-xl text-[#4D4D4A] dark:text-[#A8A8A2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A86060]"
+            className="flex items-center justify-center w-11 h-11 rounded-xl text-[#4D4D4A] dark:text-[#A8A8A2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A86060]"
             aria-label={t('catalog.searchButton')}
             aria-expanded={isExpanded}
           >
@@ -299,7 +299,7 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
           type="button"
           onClick={() => setIsExpanded(true)}
           className={clsx(
-            'flex items-center justify-center w-10 h-10 rounded-xl text-[#4D4D4A] dark:text-[#A8A8A2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A86060]',
+            'flex items-center justify-center w-11 h-11 rounded-xl text-[#4D4D4A] dark:text-[#A8A8A2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A86060]',
             !variant && 'lg:hidden'
           )}
           aria-label={t('catalog.searchButton')}
