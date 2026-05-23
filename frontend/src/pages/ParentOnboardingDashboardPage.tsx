@@ -75,7 +75,7 @@ function StatCard({
   )
 }
 
-function StatusBadge({ status, t }: { status: string; t: (k: string) => string }) {
+function StatusBadge({ status, t }: { status: string; t: (k: string, fallback?: string) => string }) {
   const base = 'inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium'
   const colors: Record<string, string> = {
     scheduled: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
@@ -90,14 +90,14 @@ function StatusBadge({ status, t }: { status: string; t: (k: string) => string }
   return (
     <span
       className={`${base} ${colors[status] ?? 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300'}`}
-      aria-label={`${t('Status')}: ${human}`}
+      aria-label={`${t('common.status', 'Status')}: ${human}`}
     >
       {human}
     </span>
   )
 }
 
-function RiskPill({ level, t }: { level: string; t: (k: string) => string }) {
+function RiskPill({ level, t }: { level: string; t: (k: string, fallback?: string) => string }) {
   // Risk level needs a non-colour signal (icon for high) plus an explicit
   // accessible name so screen readers announce the urgency, not just "high".
   const isHigh = level === 'high'
@@ -107,11 +107,11 @@ function RiskPill({ level, t }: { level: string; t: (k: string) => string }) {
     : isMedium
     ? 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300'
     : 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300'
-  const urgencySuffix = isHigh ? ` - ${t('urgent')}` : ''
+  const urgencySuffix = isHigh ? ` - ${t('common.urgent', 'urgent')}` : ''
   return (
     <span
       className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${tone}`}
-      aria-label={`${t('Risk level')}: ${level}${urgencySuffix}`}
+      aria-label={`${t('common.riskLevel', 'Risk level')}: ${level}${urgencySuffix}`}
     >
       {isHigh && <AlertTriangle aria-hidden="true" className="w-3 h-3" />}
       {level}
@@ -149,10 +149,10 @@ export default function ParentOnboardingDashboardPage() {
           className="flex items-center justify-center min-h-[60vh]"
           role="status"
           aria-live="polite"
-          aria-label={t('Loading parent onboarding dashboard')}
+          aria-label={t('parentOnboarding.dashboard.loadingAriaLabel', 'Loading parent onboarding dashboard')}
         >
           <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" aria-hidden="true" />
-          <span className="sr-only">{t('Loading parent onboarding dashboard')}</span>
+          <span className="sr-only">{t('parentOnboarding.dashboard.loadingAriaLabel', 'Loading parent onboarding dashboard')}</span>
         </div>
       </AdminShell>
     )
@@ -167,12 +167,12 @@ export default function ParentOnboardingDashboardPage() {
             className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl p-6 text-center"
           >
             <AlertTriangle className="w-8 h-8 text-status-danger-500 mx-auto mb-2" aria-hidden="true" />
-            <p className="text-status-danger-700 dark:text-status-danger-300">{t('Failed to load dashboard data')}</p>
+            <p className="text-status-danger-700 dark:text-status-danger-300">{t('parentOnboarding.dashboard.failedToLoadData', 'Failed to load dashboard data')}</p>
             <button
               onClick={() => refetch()}
               className="mt-3 px-4 py-2 bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300 rounded-lg text-sm hover:bg-status-danger-200 dark:hover:bg-status-danger-900/50"
             >
-              {t('Retry')}
+              {t('common.retry', 'Retry')}
             </button>
           </div>
         </div>
@@ -184,12 +184,12 @@ export default function ParentOnboardingDashboardPage() {
     try {
       const result = await refetch()
       if (result.error) {
-        toast.error(t('Failed to refresh dashboard'))
+        toast.error(t('parentOnboarding.dashboard.refreshFailed', 'Failed to refresh dashboard'))
       } else {
-        toast.success(t('Dashboard refreshed'))
+        toast.success(t('parentOnboarding.dashboard.refreshSuccess', 'Dashboard refreshed'))
       }
     } catch {
-      toast.error(t('Failed to refresh dashboard'))
+      toast.error(t('parentOnboarding.dashboard.refreshFailed', 'Failed to refresh dashboard'))
     }
   }
 
@@ -211,7 +211,7 @@ export default function ParentOnboardingDashboardPage() {
             className="flex items-center gap-2 px-3 py-2 text-sm bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-border dark:hover:bg-earth-600 transition-colors"
           >
             <RefreshCw className="w-4 h-4" aria-hidden="true" />
-            {t('Refresh')}
+            {t('common.refresh', 'Refresh')}
           </button>
         </div>
 
@@ -219,7 +219,7 @@ export default function ParentOnboardingDashboardPage() {
         <div
           className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4"
           aria-live="polite"
-          aria-label={t('Dashboard statistics')}
+          aria-label={t('parentOnboarding.dashboard.statisticsAriaLabel', 'Dashboard statistics')}
         >
           <StatCard
             label={t('parentOnboarding.dashboard.activeFamilies')}
@@ -232,13 +232,13 @@ export default function ParentOnboardingDashboardPage() {
             icon={<Calendar className="w-5 h-5 text-status-info-500" aria-hidden="true" />}
           />
           <StatCard
-            label={t('parentOnboarding.dashboard.overdueCheckIns')}
+            label={t('parentOnboarding.dashboard.overdueCheckIns', 'Overdue Check-ins')}
             value={dashboard.overdue_check_ins}
             icon={<AlertTriangle className="w-5 h-5 text-status-danger-500" aria-hidden="true" />}
             {...(dashboard.overdue_check_ins > 0 && {
               color: 'text-status-danger-600 dark:text-status-danger-400',
               urgent: true,
-              urgentLabel: `${t('parentOnboarding.dashboard.overdueCheckIns')}: ${dashboard.overdue_check_ins} - ${t('urgent')}`,
+              urgentLabel: `${t('parentOnboarding.dashboard.overdueCheckIns', 'Overdue Check-ins')}: ${dashboard.overdue_check_ins} - ${t('common.urgent', 'urgent')}`,
             })}
           />
           <StatCard
@@ -307,7 +307,7 @@ export default function ParentOnboardingDashboardPage() {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
             <div className="flex items-center justify-between mb-4">
               <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
-                {t('parentOnboarding.dashboard.overdueCheckIns')}
+                {t('parentOnboarding.dashboard.overdueCheckIns', 'Overdue Check-ins')}
               </h2>
               <Clock className="w-5 h-5 text-status-danger-400" aria-hidden="true" />
             </div>
@@ -328,7 +328,7 @@ export default function ParentOnboardingDashboardPage() {
                       </p>
                       <div className="flex items-center gap-2 mt-1">
                         <span className="text-xs text-status-danger-600 dark:text-status-danger-400">
-                          {t('Due')}: {assignment.next_check_in_due ? formatDate(assignment.next_check_in_due) : t('N/A')}
+                          {t('common.due', 'Due')}: {assignment.next_check_in_due ? formatDate(assignment.next_check_in_due) : t('common.na', 'N/A')}
                         </span>
                         <RiskPill level={assignment.risk_level} t={t} />
                       </div>
@@ -369,7 +369,7 @@ export default function ParentOnboardingDashboardPage() {
                   <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 space-y-1">
                     <p>{formatDate(visit.scheduled_date)}{visit.scheduled_time ? ` at ${visit.scheduled_time}` : ''}</p>
                     <p className="capitalize">{visit.purpose.replace(/_/g, ' ')}</p>
-                    {visit.visitor_name && <p>{t('Visitor')}: {visit.visitor_name}</p>}
+                    {visit.visitor_name && <p>{t('common.visitor', 'Visitor')}: {visit.visitor_name}</p>}
                   </div>
                 </div>
               ))}
