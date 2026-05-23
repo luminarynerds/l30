@@ -8959,7 +8959,8 @@
       "sendFailedToast": "Failed to send message",
       "sendingMessage": "Sending message...",
       "toPrefix": "To:",
-      "send": "Send"
+      "send": "Send",
+      "heading": "Quick Message"
     },
     "renewAllItemsTitle": "Renew All Items",
     "renewAllItemsConfirm": "Renew all eligible items for {{name}}? This will extend due dates on all renewable checkouts.",
@@ -11645,7 +11646,10 @@
       "emergencyContact": "Emergency Contact Name",
       "emergencyPhone": "Emergency Contact Phone",
       "checkIn": "Check In",
-      "checkOut": "Check Out"
+      "checkOut": "Check Out",
+      "pageTitle": "Childcare Sessions",
+      "pageSubtitle": "Browse and register for upcoming childcare sessions during library programs.",
+      "noUpcoming": "No upcoming childcare sessions available"
     },
     "connectionGroups": {
       "title": "Parent Connection Groups",

@@ -206,10 +206,10 @@ export default function ChildcarePage() {
       {/* Header */}
       <div>
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-          {t('Childcare Sessions')}
+          {t('parentOnboarding.childcare.pageTitle')}
         </h1>
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-          {t('Browse and register for upcoming childcare sessions during library programs.')}
+          {t('parentOnboarding.childcare.pageSubtitle')}
         </p>
       </div>
 
@@ -217,7 +217,7 @@ export default function ChildcarePage() {
       {sessions.length === 0 ? (
         <div className="text-center py-12">
           <Baby className="w-12 h-12 text-lsc-dark/20 dark:text-lsc-cream/60 mx-auto mb-3" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/60">{t('No upcoming childcare sessions available')}</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/60">{t('parentOnboarding.childcare.noUpcoming')}</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

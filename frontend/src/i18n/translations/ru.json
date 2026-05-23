@@ -7003,7 +7003,10 @@
     "checkInItem": "Check in item",
     "deselectPatron": "Deselect patron",
     "noActivityYet": "No activity yet",
-    "sessionActivity": "Session activity"
+    "sessionActivity": "Session activity",
+    "quickMessage": {
+      "heading": "Quick Message"
+    }
   },
   "staffContentFlags": {
     "provideContextForYourAction": "Provide context for your action...",
@@ -9318,7 +9321,10 @@
       "emergencyContact": "Emergency Contact Name",
       "emergencyPhone": "Emergency Contact Phone",
       "checkIn": "Check In",
-      "checkOut": "Check Out"
+      "checkOut": "Check Out",
+      "pageTitle": "Childcare Sessions",
+      "pageSubtitle": "Browse and register for upcoming childcare sessions during library programs.",
+      "noUpcoming": "No upcoming childcare sessions available"
     },
     "connectionGroups": {
       "title": "Parent Connection Groups",
