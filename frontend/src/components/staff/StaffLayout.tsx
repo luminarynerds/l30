@@ -2,9 +2,10 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
 import { Menu, X, Loader2 } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
+import { useScrollLock } from '../../hooks/useScrollLock'
 import { useAuth } from '../../contexts/AuthContext'
 import { usePreferences } from '../../contexts/PreferencesContext'
 import { UnifiedStaffSidebar } from './UnifiedStaffSidebar'
@@ -34,15 +35,7 @@ export const StaffLayout: React.FC<StaffLayoutProps> = ({
 
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
-  // Prevent body scroll when mobile sidebar is open
-  useEffect(() => {
-    if (sidebarOpen) {
-      document.body.style.overflow = 'hidden'
-      return () => {
-        document.body.style.overflow = ''
-      }
-    }
-  }, [sidebarOpen])
+  useScrollLock(sidebarOpen)
 
   if (authLoading) {
     return (
