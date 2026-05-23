@@ -28,6 +28,7 @@ const ReadingLogsReviewPage = lazy(() => import('../pages/ReadingLogsReview'))
 const StaffPatronsPage = lazyWithRetry(() => import('../pages/StaffPatronsPage'), 'staff-patrons')
 const PendingFineWaiversPage = lazyWithRetry(() => import('../pages/staff/fines/PendingFineWaiversPage'), 'pending-fine-waivers')
 const StaffCardApplicationsPage = lazy(() => import('../pages/StaffCardApplicationsPage'))
+const StaffTeacherApplicationsPage = lazy(() => import('../pages/StaffTeacherApplicationsPage'))
 const StaffTrainingDashboard = lazy(() => import('../pages/StaffTrainingDashboard'))
 const StaffStrategicPage = lazy(() => import('../pages/StaffStrategicPage'))
 const StaffRFIDPage = lazy(() => import('../pages/StaffRFIDPage'))
@@ -254,6 +255,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="reading-review" element={<RequireFeature feature="gamification_enabled"><Auth><ReadingLogsReviewPage /></Auth></RequireFeature>} />
       <Route path="patrons" element={<Auth><StaffPatronsPage /></Auth>} />
       <Route path="card-applications" element={<Auth><StaffCardApplicationsPage /></Auth>} />
+      <Route path="teacher-applications" element={<Auth><StaffTeacherApplicationsPage /></Auth>} />
       <Route path="training" element={<RequireFeature feature="training_modules_enabled"><Auth><StaffTrainingDashboard /></Auth></RequireFeature>} />
       <Route path="strategic" element={<RequireFeature feature="board_features_enabled"><Auth><StaffStrategicPage /></Auth></RequireFeature>} />
       <Route path="strategic/analytics" element={<Navigate to="/staff/admin/strategic/analytics" replace />} />
