@@ -74,7 +74,7 @@ export function ClinicFormModal({ onClose, onSave, topics, saving }: ClinicFormM
               placeholder={t('placeholder.adminLegal.egFamilyLawFree')}
             />
           </div>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">Topic</label>
               <select aria-label="Topic"
@@ -99,7 +99,7 @@ export function ClinicFormModal({ onClose, onSave, topics, saving }: ClinicFormM
               />
             </div>
           </div>
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">Date *</label>
               <input

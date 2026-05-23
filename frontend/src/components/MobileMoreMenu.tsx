@@ -130,7 +130,17 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
   }, [isOpen])
 
   const isActive = (path: string): boolean => {
-    return location.pathname.startsWith(path)
+    // Split off optional query string so links like '/account?tab=checkouts'
+    // can compare query params against the current URL, not just pathname.
+    const [pathOnly, queryStr] = path.split('?')
+    if (!location.pathname.startsWith(pathOnly)) return false
+    if (!queryStr) return true
+    const expected = new URLSearchParams(queryStr)
+    const actual = new URLSearchParams(location.search)
+    for (const [k, v] of expected) {
+      if (actual.get(k) !== v) return false
+    }
+    return true
   }
   const isStaffUser = Boolean(user && ['staff', 'admin', 'super_admin', 'director'].includes(user.role))
 
