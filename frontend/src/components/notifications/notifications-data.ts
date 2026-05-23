@@ -20,6 +20,14 @@ export type ViewDensity = 'comfortable' | 'compact'
 export type ViewMode = 'list' | 'focus'
 
 /**
+ * Dispatched on `window` whenever the patron changes notification read state
+ * (mark read, mark all read, delete, undo). The nav bell dropdown listens for
+ * it and re-fetches its unread count so the badge doesn't stay stale until its
+ * own 60s poll.
+ */
+export const NOTIFICATIONS_CHANGED_EVENT = 'l30:notifications:changed'
+
+/**
  * Live patron notification categories. Mirrors the backend
  * `PatronNotificationCategory` enum plus the `panic_alert` pseudo-category
  * surfaced by the merged `/notifications/live` feed.

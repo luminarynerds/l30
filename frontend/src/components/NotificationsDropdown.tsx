@@ -12,6 +12,7 @@ import {
 import { clsx } from '@/utils/helpers'
 import api from '../api/api'
 import { t } from '@/i18n'
+import { NOTIFICATIONS_CHANGED_EVENT } from './notifications/notifications-data'
 
 const notificationConfig: Record<string, { icon: React.ElementType; colorClass: string; bgClass: string }> = {
   panic_alert: {
@@ -121,7 +122,13 @@ export default function NotificationsDropdown({ className, variant }: Notificati
     if (variant === 'mobile') return
     fetchUnreadCount()
     const interval = setInterval(fetchUnreadCount, 60000)
-    return () => clearInterval(interval)
+    // Refresh the badge immediately when the notifications page reports a
+    // read-state change, instead of waiting up to 60s for the next poll.
+    window.addEventListener(NOTIFICATIONS_CHANGED_EVENT, fetchUnreadCount)
+    return () => {
+      clearInterval(interval)
+      window.removeEventListener(NOTIFICATIONS_CHANGED_EVENT, fetchUnreadCount)
+    }
   }, [fetchUnreadCount, variant])
 
   useEffect(() => {
