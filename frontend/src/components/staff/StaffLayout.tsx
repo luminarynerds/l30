@@ -2,8 +2,9 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Menu, X, Loader2 } from 'lucide-react'
+import FocusTrap from 'focus-trap-react'
 import { useAuth } from '../../contexts/AuthContext'
 import { usePreferences } from '../../contexts/PreferencesContext'
 import { UnifiedStaffSidebar } from './UnifiedStaffSidebar'
@@ -33,6 +34,16 @@ export const StaffLayout: React.FC<StaffLayoutProps> = ({
 
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
+  // Prevent body scroll when mobile sidebar is open
+  useEffect(() => {
+    if (sidebarOpen) {
+      document.body.style.overflow = 'hidden'
+      return () => {
+        document.body.style.overflow = ''
+      }
+    }
+  }, [sidebarOpen])
+
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
@@ -47,15 +58,6 @@ export const StaffLayout: React.FC<StaffLayoutProps> = ({
 
   return (
     <div className="flex h-full min-h-screen overflow-hidden">
-      {/* Mobile sidebar overlay backdrop */}
-      {sidebarOpen && (
-        <div
-          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
-          onClick={() => setSidebarOpen(false)}
-          aria-hidden="true"
-        />
-      )}
-
       {/* Full sidebar at lg+ */}
       <div
         className={`hidden lg:flex lg:flex-col lg:sticky lg:top-0 lg:self-start lg:max-h-screen lg:overflow-y-auto lg:overflow-x-hidden transition-all duration-200 ${
@@ -73,12 +75,33 @@ export const StaffLayout: React.FC<StaffLayoutProps> = ({
         <UnifiedStaffSidebar collapsed={true} />
       </div>
 
-      {/* Mobile sidebar - overlay (<md) */}
-      <UnifiedStaffSidebar
-        isOpen={sidebarOpen}
-        onClose={() => setSidebarOpen(false)}
-        isMobile={true}
-      />
+      {/* Mobile sidebar - modal overlay (<md) */}
+      {sidebarOpen && (
+        <FocusTrap
+          active={sidebarOpen}
+          focusTrapOptions={{
+            initialFocus: false,
+            allowOutsideClick: true,
+            escapeDeactivates: true,
+            returnFocusOnDeactivate: true,
+            onDeactivate: () => setSidebarOpen(false),
+          }}
+        >
+          <div>
+            {/* Backdrop — click to close */}
+            <div
+              className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+              onClick={() => setSidebarOpen(false)}
+              aria-hidden="true"
+            />
+            <UnifiedStaffSidebar
+              isOpen={sidebarOpen}
+              onClose={() => setSidebarOpen(false)}
+              isMobile={true}
+            />
+          </div>
+        </FocusTrap>
+      )}
 
       {/* Main content area — note: <main id="main-content"> is already in the outer Layout wrapper */}
       <div className="flex-1 min-w-0 overflow-auto">
