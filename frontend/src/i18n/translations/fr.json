@@ -1523,7 +1523,15 @@
       "alertAcknowledged": "Alerte reconnaissable",
       "comingSoon": "Ce programme arrive bientôt! Revenez plus tard.",
       "requestCreated": "Demande créée avec succès"
-    }
+    },
+    "status": "Status",
+    "urgent": "urgent",
+    "riskLevel": "Risk level",
+    "due": "Due",
+    "na": "N/A",
+    "visitor": "Visitor",
+    "facilitator": "Facilitator",
+    "moreCount": "more"
   },
   "contact": {
     "address": "Adresse",
@@ -9702,7 +9710,12 @@
       "activeChildcare": "Séances de garde d'enfants actives",
       "activeGroups": "Groupes de rencontre actifs",
       "pendingEnrollments": "Inscriptions en attente",
-      "upcomingVisits": "Prochaines visites à domicile"
+      "upcomingVisits": "Prochaines visites à domicile",
+      "loadingAriaLabel": "Loading parent onboarding dashboard",
+      "failedToLoadData": "Failed to load dashboard data",
+      "refreshFailed": "Failed to refresh dashboard",
+      "refreshSuccess": "Dashboard refreshed",
+      "statisticsAriaLabel": "Dashboard statistics"
     },
     "sessions": {
       "title": "Séances d'accueil",
@@ -9786,7 +9799,10 @@
         "single_parents": "Parents célibataires",
         "postpartum_support": "Soutien post-partum",
         "general": "Tous les parents sont les bienvenus"
-      }
+      },
+      "failedToLoad": "Failed to load connection groups",
+      "noGroupsAvailable": "No groups available at this time",
+      "membersCountSuffix": "members"
     },
     "serviceEnrollment": {
       "title": "Services sociaux",
@@ -9828,7 +9844,14 @@
       "time": "Heure de la visite",
       "itemsBrought": "Articles apportés",
       "servicesDiscussed": "Services abordés",
-      "followUpNeeded": "Suivi nécessaire"
+      "followUpNeeded": "Suivi nécessaire",
+      "failedToLoad": "Failed to load home visits",
+      "listSubtitle": "View your scheduled and past home visits.",
+      "refreshedToast": "Refreshed",
+      "noVisitsScheduled": "No home visits scheduled",
+      "pastVisits": "Past Visits",
+      "outcomes": "Outcomes",
+      "rescheduledTo": "Rescheduled to"
     },
     "wizard": {
       "step1": "Informations familiales",

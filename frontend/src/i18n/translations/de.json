@@ -1492,7 +1492,15 @@
       "alertAcknowledged": "Alert acknowledged",
       "comingSoon": "This program is coming soon! Check back later.",
       "requestCreated": "Request erstellt erfolgreich"
-    }
+    },
+    "status": "Status",
+    "urgent": "urgent",
+    "riskLevel": "Risk level",
+    "due": "Due",
+    "na": "N/A",
+    "visitor": "Visitor",
+    "facilitator": "Facilitator",
+    "moreCount": "more"
   },
   "contact": {
     "address": "Address",
@@ -9262,7 +9270,12 @@
       "noRecentSessions": "No recent sessions",
       "noOverdueCheckIns": "No overdue check-ins",
       "upcomingHomeVisitsSection": "Upcoming Home Visits",
-      "noUpcomingHomeVisits": "No upcoming home visits"
+      "noUpcomingHomeVisits": "No upcoming home visits",
+      "loadingAriaLabel": "Loading parent onboarding dashboard",
+      "failedToLoadData": "Failed to load dashboard data",
+      "refreshFailed": "Failed to refresh dashboard",
+      "refreshSuccess": "Dashboard refreshed",
+      "statisticsAriaLabel": "Dashboard statistics"
     },
     "sessions": {
       "title": "Onboarding Sessions",
@@ -9349,7 +9362,10 @@
         "single_parents": "Single Parents",
         "postpartum_support": "Postpartum Support",
         "general": "All Parents Welcome"
-      }
+      },
+      "failedToLoad": "Failed to load connection groups",
+      "noGroupsAvailable": "No groups available at this time",
+      "membersCountSuffix": "members"
     },
     "serviceEnrollment": {
       "title": "Social Services",
@@ -9391,7 +9407,14 @@
       "time": "Visit Time",
       "itemsBrought": "Items Brought",
       "servicesDiscussed": "Services Discussed",
-      "followUpNeeded": "Follow-up Needed"
+      "followUpNeeded": "Follow-up Needed",
+      "failedToLoad": "Failed to load home visits",
+      "listSubtitle": "View your scheduled and past home visits.",
+      "refreshedToast": "Refreshed",
+      "noVisitsScheduled": "No home visits scheduled",
+      "pastVisits": "Past Visits",
+      "outcomes": "Outcomes",
+      "rescheduledTo": "Rescheduled to"
     },
     "wizard": {
       "step1": "Family Info",
