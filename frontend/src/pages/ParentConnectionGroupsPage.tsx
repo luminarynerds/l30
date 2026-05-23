@@ -212,7 +212,7 @@ export default function ParentConnectionGroupsPage() {
       <div className="max-w-4xl mx-auto p-6">
         <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl p-6 text-center">
           <AlertTriangle className="w-8 h-8 text-status-danger-500 mx-auto mb-2" aria-hidden="true" />
-          <p className="text-status-danger-700 dark:text-status-danger-300">{t('Failed to load connection groups')}</p>
+          <p className="text-status-danger-700 dark:text-status-danger-300">{t('parentOnboarding.connectionGroups.failedToLoad', 'Failed to load connection groups')}</p>
         </div>
       </div>
     )
@@ -343,7 +343,7 @@ export default function ParentConnectionGroupsPage() {
       {sortedGroups.length === 0 ? (
         <div className="text-center py-12">
           <UsersRound className="w-12 h-12 text-lsc-dark/20 dark:text-lsc-cream/85 mx-auto mb-3" aria-hidden="true" />
-          <p className="text-lsc-dark/85 dark:text-lsc-cream/85">{t('No groups available at this time')}</p>
+          <p className="text-lsc-dark/85 dark:text-lsc-cream/85">{t('parentOnboarding.connectionGroups.noGroupsAvailable', 'No groups available at this time')}</p>
         </div>
       ) : (
         <ul
@@ -406,7 +406,7 @@ export default function ParentConnectionGroupsPage() {
                         <Calendar className="w-3.5 h-3.5 text-lsc-dark/85 dark:text-lsc-cream/85" aria-hidden="true" />
                       )}
                       <span>
-                        {t('Next')}: {formatDate(group.next_meeting_date)}
+                        {t('common.next', 'Next')}: {formatDate(group.next_meeting_date)}
                       </span>
                       {stale && (
                         <span className="sr-only">
@@ -431,7 +431,7 @@ export default function ParentConnectionGroupsPage() {
                     typeof group.current_members === 'number' && (
                       <div className="flex items-center gap-2">
                         <Users className="w-3.5 h-3.5 text-lsc-dark/85 dark:text-lsc-cream/85" aria-hidden="true" />
-                        {group.current_members}/{group.max_members} {t('members')}
+                        {group.current_members}/{group.max_members} {t('parentOnboarding.connectionGroups.membersCountSuffix', 'members')}
                       </div>
                     )
                   )}
@@ -440,7 +440,7 @@ export default function ParentConnectionGroupsPage() {
                   {!isConfidential && group.facilitator_name && (
                     <div className="flex items-center gap-2">
                       <UsersRound className="w-3.5 h-3.5 text-lsc-dark/85 dark:text-lsc-cream/85" aria-hidden="true" />
-                      {t('Facilitator')}: {group.facilitator_name}
+                      {t('common.facilitator', 'Facilitator')}: {group.facilitator_name}
                     </div>
                   )}
                 </div>
@@ -457,7 +457,7 @@ export default function ParentConnectionGroupsPage() {
                     ))}
                     {group.topics.length > 4 && (
                       <span className="text-xs text-lsc-dark/85 dark:text-lsc-cream/85">
-                        +{group.topics.length - 4} {t('more')}
+                        +{group.topics.length - 4} {t('common.moreCount', 'more')}
                       </span>
                     )}
                   </div>

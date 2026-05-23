@@ -68,12 +68,12 @@ export default function ParentHomeVisitsPage() {
       <div className="max-w-4xl mx-auto p-6">
         <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl p-6 text-center">
           <AlertTriangle className="w-8 h-8 text-status-danger-500 mx-auto mb-2" />
-          <p className="text-status-danger-700 dark:text-status-danger-300">{t('Failed to load home visits')}</p>
+          <p className="text-status-danger-700 dark:text-status-danger-300">{t('parentOnboarding.homeVisits.failedToLoad', 'Failed to load home visits')}</p>
           <button
             onClick={() => refetch()}
             className="mt-3 px-4 py-2 bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300 rounded-lg text-sm"
           >
-            {t('Retry')}
+            {t('common.retry', 'Retry')}
           </button>
         </div>
       </div>
@@ -100,28 +100,28 @@ export default function ParentHomeVisitsPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-            {t('Home Visits')}
+            {t('parentOnboarding.homeVisits.title', 'Home Visits')}
           </h1>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-            {t('View your scheduled and past home visits.')}
+            {t('parentOnboarding.homeVisits.listSubtitle', 'View your scheduled and past home visits.')}
           </p>
         </div>
         <button
           onClick={() => {
             refetch()
-            toast.success(t('Refreshed'))
+            toast.success(t('parentOnboarding.homeVisits.refreshedToast', 'Refreshed'))
           }}
           className="flex items-center gap-2 px-3 py-2 text-sm bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-border dark:hover:bg-earth-600 transition-colors"
         >
           <RefreshCw className="w-4 h-4" />
-          {t('Refresh')}
+          {t('common.refresh', 'Refresh')}
         </button>
       </div>
 
       {visits.length === 0 ? (
         <div className="text-center py-12">
           <Home className="w-12 h-12 text-lsc-dark/20 dark:text-lsc-cream/60 mx-auto mb-3" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/60">{t('No home visits scheduled')}</p>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/60">{t('parentOnboarding.homeVisits.noVisitsScheduled', 'No home visits scheduled')}</p>
         </div>
       ) : (
         <>
@@ -191,7 +191,7 @@ export default function ParentHomeVisitsPage() {
 
                       {visit.rescheduled_to && (
                         <p className="text-xs text-status-warning-600 dark:text-status-warning-400 mt-2">
-                          {t('Rescheduled to')}: {formatDate(visit.rescheduled_to)}
+                          {t('parentOnboarding.homeVisits.rescheduledTo', 'Rescheduled to')}: {formatDate(visit.rescheduled_to)}
                         </p>
                       )}
                     </div>
@@ -205,7 +205,7 @@ export default function ParentHomeVisitsPage() {
           {pastVisits.length > 0 && (
             <div>
               <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
-                {t('Past Visits')}
+                {t('parentOnboarding.homeVisits.pastVisits', 'Past Visits')}
               </h2>
               <div className="space-y-3">
                 {pastVisits.map((visit: ParentHomeVisit) => {
@@ -240,7 +240,7 @@ export default function ParentHomeVisitsPage() {
                       </div>
                       {visit.outcomes && (
                         <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
-                          <span className="font-medium">{t('Outcomes')}:</span> {visit.outcomes}
+                          <span className="font-medium">{t('parentOnboarding.homeVisits.outcomes', 'Outcomes')}:</span> {visit.outcomes}
                         </p>
                       )}
                       {visit.resources_delivered && visit.resources_delivered.length > 0 && (
