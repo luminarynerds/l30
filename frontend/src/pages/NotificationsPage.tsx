@@ -6,9 +6,10 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { API_BASE } from '@/api/types'
 import {
-  Bell, CheckCheck, Loader2, List, Eye, Maximize2, Minimize2,
+  Bell, CheckCheck, Loader2, List, Eye, Rows2, Rows3,
   Settings, Trash2, Undo2
 } from 'lucide-react'
+import { NOTIFICATIONS_CHANGED_EVENT } from '../components/notifications/notifications-data'
 import { useAuth } from '../contexts/AuthContext'
 import api from '../api/api'
 import toast from 'react-hot-toast'
@@ -52,6 +53,7 @@ export default function NotificationsPage(): React.ReactElement {
   const [showMarkAllConfirm, setShowMarkAllConfirm] = useState(false)
   const [lastRefreshed, setLastRefreshed] = useState<number | null>(null)
   const [, setRefreshTick] = useState(0)
+  const [liveMessage, setLiveMessage] = useState('')
   const perPage = 20
 
   const [viewDensity, setViewDensity] = usePersistedState<ViewDensity>('notifications-density', 'comfortable')
@@ -59,15 +61,22 @@ export default function NotificationsPage(): React.ReactElement {
   const [focusIndex, setFocusIndex] = useState(0)
   const [deletedNotification, setDeletedNotification] = useState<Notification | null>(null)
   const undoTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+  const viewToggleRef = useRef<HTMLDivElement | null>(null)
+  const focusCardRef = useRef<HTMLDivElement | null>(null)
 
-  // Update "last refreshed" display every 30s
+  // Re-render the "Updated Xs ago" label once a minute so it stays roughly
+  // truthful between polls. This only ticks the label; the real refetch is
+  // the poll below.
   useEffect(() => {
     const interval = setInterval(() => setRefreshTick(t => t + 1), 30000)
     return () => clearInterval(interval)
   }, [])
 
-  const fetchNotifications = useCallback(async () => {
-    setLoading(true)
+  // `background: true` is used by the poll and visibility-resume refresh: it
+  // skips the loading skeleton and the error toast so a routine refetch never
+  // blanks the list or nags the patron.
+  const fetchNotifications = useCallback(async ({ background = false }: { background?: boolean } = {}) => {
+    if (!background) setLoading(true)
     try {
       const params = new URLSearchParams()
       params.append('limit', perPage.toString())
@@ -94,20 +103,71 @@ export default function NotificationsPage(): React.ReactElement {
       setTotalCount(total)
       setTotalPages(Math.max(1, Math.ceil(total / perPage)))
       setLastRefreshed(Date.now())
+      // Announce the result count for foreground fetches (filter changes,
+      // the Refresh button). Background polls stay silent to avoid noise.
+      if (!background) {
+        setLiveMessage(
+          `${total === 1 ? '1 notification' : `${total} notifications`}.`
+        )
+      }
     } catch {
-      toast.error(t('notifications.failedToLoadNotifications'))
-      setNotifications([])
+      if (!background) {
+        toast.error(t('notifications.failedToLoadNotifications'))
+        setNotifications([])
+      }
     } finally {
-      setLoading(false)
+      if (!background) setLoading(false)
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, typeFilter, readFilter])
+
+  // Keep a ref to the latest fetch so the poll effect below doesn't tear down
+  // and restart its timer on every filter change.
+  const fetchRef = useRef(fetchNotifications)
+  useEffect(() => {
+    fetchRef.current = fetchNotifications
+  }, [fetchNotifications])
 
   useEffect(() => {
     if (isAuthenticated) {
       fetchNotifications()
     }
   }, [isAuthenticated, fetchNotifications])
+
+  // Real 60s background poll (matches the bell dropdown's cadence), paused
+  // while the tab is hidden so it stays calm and cheap.
+  useEffect(() => {
+    if (!isAuthenticated) return
+
+    let interval: ReturnType<typeof setInterval> | null = null
+
+    const start = () => {
+      if (interval) return
+      interval = setInterval(() => fetchRef.current({ background: true }), 60000)
+    }
+    const stop = () => {
+      if (interval) {
+        clearInterval(interval)
+        interval = null
+      }
+    }
+
+    const handleVisibility = () => {
+      if (document.hidden) {
+        stop()
+      } else {
+        fetchRef.current({ background: true })
+        start()
+      }
+    }
+
+    if (!document.hidden) start()
+    document.addEventListener('visibilitychange', handleVisibility)
+    return () => {
+      stop()
+      document.removeEventListener('visibilitychange', handleVisibility)
+    }
+  }, [isAuthenticated])
 
   useEffect(() => {
     setPage(1)
@@ -123,6 +183,7 @@ export default function NotificationsPage(): React.ReactElement {
       setNotifications(prev =>
         prev.map(n => (n.id === notification.id ? { ...n, is_read: true } : n))
       )
+      window.dispatchEvent(new Event(NOTIFICATIONS_CHANGED_EVENT))
       toast.success(t('toast.notifications.markedAsRead'))
     } catch {
       toast.error(t('notifications.failedToUpdateNotification'))
@@ -146,17 +207,14 @@ export default function NotificationsPage(): React.ReactElement {
       setNotifications(prev => prev.filter(n => n.id !== notification.id))
       setTotalCount(prev => prev - 1)
       setDeletedNotification(notification)
+      window.dispatchEvent(new Event(NOTIFICATIONS_CHANGED_EVENT))
 
       undoTimeoutRef.current = setTimeout(() => {
         setDeletedNotification(null)
       }, 12000)
 
-      toast.success(
-        <div className="flex items-center gap-2">
-          <span>Notification deleted</span>
-        </div>,
-        { duration: 5000 }
-      )
+      // Plain string so react-hot-toast keeps its default role="status".
+      toast.success('Notification deleted', { duration: 5000 })
     } catch {
       toast.error(t('notifications.failedToDeleteNotification'))
     } finally {
@@ -183,6 +241,7 @@ export default function NotificationsPage(): React.ReactElement {
     })
     setTotalCount(prev => prev + 1)
     setDeletedNotification(null)
+    window.dispatchEvent(new Event(NOTIFICATIONS_CHANGED_EVENT))
     toast.success(t('toast.notifications.notificationRestored'))
   }
 
@@ -199,6 +258,7 @@ export default function NotificationsPage(): React.ReactElement {
     try {
       await api.post(`${API_BASE}/notifications/live/read-all`)
       setNotifications(prev => prev.map(n => ({ ...n, is_read: true })))
+      window.dispatchEvent(new Event(NOTIFICATIONS_CHANGED_EVENT))
       toast.success(t('notifications.allNotificationsMarkedAsRead'))
     } catch {
       toast.error(t('notifications.failedToMarkAllAs'))
@@ -232,7 +292,13 @@ export default function NotificationsPage(): React.ReactElement {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
+      // Skip when focus is on any interactive element: the bare `r` refresh
+      // key (and the focus-mode keys) must not fire while the patron is using
+      // a filter <select> or a button.
+      if (
+        e.target instanceof Element &&
+        e.target.closest('input, textarea, select, button, [contenteditable="true"]')
+      ) {
         return
       }
 
@@ -281,6 +347,28 @@ export default function NotificationsPage(): React.ReactElement {
     setFocusIndex(0)
   }, [notifications.length])
 
+  // Move focus into the focused card when entering Focus mode, and return it
+  // to the List/Focus toggle when leaving, so keyboard users aren't dropped at
+  // the top of the document on each switch.
+  const prevViewModeRef = useRef(viewMode)
+  useEffect(() => {
+    if (prevViewModeRef.current === viewMode) return
+    if (viewMode === 'focus') {
+      focusCardRef.current?.focus()
+    } else {
+      viewToggleRef.current?.querySelector('button')?.focus()
+    }
+    prevViewModeRef.current = viewMode
+  }, [viewMode])
+
+  // Announce the undo banner so screen-reader users know a delete can be
+  // reversed (announce-only; focus stays where the patron left it).
+  useEffect(() => {
+    if (deletedNotification) {
+      setLiveMessage('Notification deleted. Press the Undo button to restore it.')
+    }
+  }, [deletedNotification])
+
   const unreadCount = notifications.filter(n => !n.is_read).length
   const groupedNotifications = groupNotificationsByDate(notifications)
 
@@ -311,6 +399,9 @@ export default function NotificationsPage(): React.ReactElement {
   return (
     <div className="min-h-screen">
       <div className="max-w-4xl mx-auto">
+        <p className="sr-only" aria-live="polite" aria-atomic="true">
+          {liveMessage}
+        </p>
         <div className="mb-8">
           <div className="flex items-center justify-between gap-4 flex-wrap">
             <div className="flex items-center gap-3">
@@ -328,9 +419,11 @@ export default function NotificationsPage(): React.ReactElement {
             </div>
 
             <div className="flex items-center gap-2">
-              <div className="flex items-center bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg p-1">
+              <div ref={viewToggleRef} className="flex items-center bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg p-1">
                 <Button variant="secondary"
                   onClick={() => setViewMode('list')}
+                  aria-pressed={viewMode === 'list'}
+                  className={clsx(viewMode === 'list' && 'ring-2 ring-lsc-rose')}
                   aria-label={t('aria.notifications.listView')}
                   title={t('notifications.listViewSeeAllNotifications')}
                 >
@@ -339,6 +432,8 @@ export default function NotificationsPage(): React.ReactElement {
                 </Button>
                 <Button variant="secondary"
                   onClick={() => setViewMode('focus')}
+                  aria-pressed={viewMode === 'focus'}
+                  className={clsx(viewMode === 'focus' && 'ring-2 ring-lsc-rose')}
                   aria-label={t('aria.notifications.focusView')}
                   title={t('notifications.focusViewOneNotificationAt')}
                 >
@@ -349,13 +444,15 @@ export default function NotificationsPage(): React.ReactElement {
 
               <Button variant="secondary" size="sm"
                 onClick={() => setViewDensity(prev => prev === 'comfortable' ? 'compact' : 'comfortable')}
+                aria-pressed={viewDensity === 'compact'}
+                className={clsx(viewDensity === 'compact' && 'ring-2 ring-lsc-rose')}
                 aria-label={viewDensity === 'comfortable' ? 'Switch to compact view' : 'Switch to comfortable view'}
                 title={viewDensity === 'comfortable' ? 'Compact view (less spacing)' : 'Comfortable view (more spacing)'}
               >
                 {viewDensity === 'comfortable' ? (
-                  <Minimize2 className="w-4 h-4" />
+                  <Rows3 className="w-4 h-4" />
                 ) : (
-                  <Maximize2 className="w-4 h-4" />
+                  <Rows2 className="w-4 h-4" />
                 )}
               </Button>
 
@@ -482,6 +579,7 @@ export default function NotificationsPage(): React.ReactElement {
               onDelete={handleDelete}
               onNavigate={handleFocusNavigation}
               onNotificationClick={handleNotificationClick}
+              cardRef={focusCardRef}
             />
           ) : (
             <div>

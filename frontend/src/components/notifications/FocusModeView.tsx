@@ -2,11 +2,35 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { Check, ChevronLeft, ChevronRight, Loader2, Trash2 } from 'lucide-react'
+import { ArrowRight, Check, ChevronLeft, ChevronRight, Loader2, Trash2 } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { clsx } from '../../utils/helpers'
 import { formatDateTime, getNotificationIcon } from './notifications-data'
 import type { Notification } from './notifications-data'
+
+const ACTION_LINK_CLASS =
+  'inline-flex items-center justify-center gap-2 px-4 py-3 min-h-[48px] rounded-xl ' +
+  'text-base font-semibold bg-lsc-rose hover:bg-lsc-rose/90 text-white shadow-md ' +
+  'hover:shadow-lg transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose'
+
+function FocusModeAction({ notification }: { notification: Notification }): React.ReactElement | null {
+  const url = notification.action_url
+  const label = notification.action_label
+  if (!url || !label) return null
+  const isExternal = /^https?:\/\//i.test(url)
+  return isExternal ? (
+    <a href={url} className={ACTION_LINK_CLASS}>
+      {label}
+      <ArrowRight className="w-4 h-4" aria-hidden="true" />
+    </a>
+  ) : (
+    <Link to={url} className={ACTION_LINK_CLASS}>
+      {label}
+      <ArrowRight className="w-4 h-4" aria-hidden="true" />
+    </Link>
+  )
+}
 
 interface FocusModeViewProps {
   notifications: Notification[]
@@ -17,6 +41,7 @@ interface FocusModeViewProps {
   onDelete: (n: Notification) => void
   onNavigate: (direction: 'prev' | 'next') => void
   onNotificationClick: (n: Notification) => void
+  cardRef?: React.Ref<HTMLDivElement>
 }
 
 export function FocusModeView({
@@ -28,6 +53,7 @@ export function FocusModeView({
   onDelete,
   onNavigate,
   onNotificationClick,
+  cardRef,
 }: FocusModeViewProps): React.ReactElement {
   return (
     <div className="p-6 sm:p-8">
@@ -37,12 +63,20 @@ export function FocusModeView({
             <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               {focusIndex + 1} of {notifications.length}
             </span>
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1.5">
               {notifications.map((_, idx) => (
-                <Button variant="primary"
+                <button
+                  type="button"
                   key={idx}
                   onClick={() => setFocusIndex(idx)}
                   aria-label={`Go to notification ${idx + 1}`}
+                  aria-current={idx === focusIndex ? 'true' : undefined}
+                  className={clsx(
+                    'w-2.5 h-2.5 rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-1',
+                    idx === focusIndex
+                      ? 'bg-lsc-rose'
+                      : 'bg-lsc-border dark:bg-earth-700 hover:bg-lsc-rose/50'
+                  )}
                 />
               ))}
             </div>
@@ -56,8 +90,11 @@ export function FocusModeView({
 
             return (
               <div
+                ref={cardRef}
+                tabIndex={-1}
                 className={clsx(
                   'p-6 rounded-xl border-2 transition-colors',
+                  'focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose',
                   notification.is_read
                     ? 'border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800'
                     : 'border-lsc-rose/30 bg-lsc-rose/5 dark:bg-lsc-rose/10'
@@ -93,7 +130,9 @@ export function FocusModeView({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
-                  {(notification.link_url || notification.action_url) && (
+                  {notification.action_url && notification.action_label ? (
+                    <FocusModeAction notification={notification} />
+                  ) : (notification.link_url || notification.action_url) && (
                     <Button variant="primary"
                       onClick={() => onNotificationClick(notification)}
                     >
