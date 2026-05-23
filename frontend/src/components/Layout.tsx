@@ -657,6 +657,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
             ))}
             <MobileMoreMenu
               onOpenAuth={handleOpenLogin}
+              isTinyPhone={isTinyPhone}
             />
           </div>
         </nav>

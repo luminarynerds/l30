@@ -17,7 +17,7 @@
  * ND-friendliness: continuous remeasurement on every pixel of resize is
  * disorienting for users with vestibular / attention sensitivities (the
  * row appears to "breathe" as items pop in and out). We snap to Tailwind
- * breakpoint buckets [640, 768, 1024, 1280, 1536] so reflow only happens
+ * breakpoint buckets [640, 768, 1024, 1152, 1280, 1536] so reflow only happens
  * when the container crosses a meaningful threshold. We also honor
  * prefers-reduced-motion at the CSS layer (no transitions on the visible
  * row; NavDropdown children already use motion-safe:).
@@ -39,7 +39,7 @@ const SAFE_RIGHT_PADDING = 8
 
 // Tailwind sm/md/lg/xl/2xl. Below 640 the mobile nav takes over and
 // MoreOverflow is not rendered, so 0 is a valid "pre-sm" bucket marker.
-const SNAP_POINTS = [640, 768, 1024, 1280, 1536] as const
+const SNAP_POINTS = [640, 768, 1024, 1152, 1280, 1536] as const
 
 function bucketFor(width: number): number {
   let bucket = 0
