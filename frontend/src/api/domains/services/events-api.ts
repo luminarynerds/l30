@@ -547,7 +547,7 @@ export async function joinEventWaitlist(
   }
 }
 
-export async function getWaitlistPosition(
+export async function getEventWaitlistPosition(
   eventId: number,
   email: string,
 ): Promise<WaitlistPositionResult> {
