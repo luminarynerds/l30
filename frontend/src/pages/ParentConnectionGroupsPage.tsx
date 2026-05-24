@@ -201,7 +201,7 @@ export default function ParentConnectionGroupsPage() {
         <Loader2
           className="w-8 h-8 motion-safe:animate-spin text-lsc-rose"
           role="status"
-          aria-label={t('parentOnboarding.connectionGroups.pageStrings.loadingLabel')}
+          aria-label={t('parentOnboarding.connectionGroups.pageStrings.loadingLabel', 'Loading')}
         />
       </div>
     )
@@ -237,10 +237,10 @@ export default function ParentConnectionGroupsPage() {
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-            {t('parentOnboarding.connectionGroups.title')}
+            {t('parentOnboarding.connectionGroups.title', 'Parent Connection Groups')}
           </h1>
           <p className="text-sm text-lsc-dark/85 dark:text-lsc-cream/85 mt-1">
-            {t('parentOnboarding.connectionGroups.subtitleStaff')}
+            {t('parentOnboarding.connectionGroups.subtitleStaff', 'Manage parent connection group enrollment.')}
           </p>
         </div>
         <button
@@ -251,7 +251,7 @@ export default function ParentConnectionGroupsPage() {
           className={`inline-flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors disabled:opacity-50 ${FOCUS_RING}`}
         >
           <Download className="w-4 h-4" aria-hidden="true" />
-          {t('parentOnboarding.connectionGroups.pageStrings.exportCsv')}
+          {t('parentOnboarding.connectionGroups.pageStrings.exportCsv', 'Export CSV')}
         </button>
       </div>
 
@@ -263,7 +263,7 @@ export default function ParentConnectionGroupsPage() {
       >
         <div className="bg-lsc-cream/40 dark:bg-earth-800/60 rounded-xl p-4">
           <div className="text-sm font-medium text-lsc-dark/85 dark:text-lsc-cream/85">
-            {t('parentOnboarding.connectionGroups.pageStrings.kpiActiveGroups')}
+            {t('parentOnboarding.connectionGroups.pageStrings.kpiActiveGroups', 'Active groups')}
           </div>
           <div
             className="text-2xl font-serif text-lsc-dark dark:text-lsc-cream mt-1"
@@ -274,7 +274,7 @@ export default function ParentConnectionGroupsPage() {
         </div>
         <div className="bg-lsc-cream/40 dark:bg-earth-800/60 rounded-xl p-4">
           <div className="text-sm font-medium text-lsc-dark/85 dark:text-lsc-cream/85">
-            {t('parentOnboarding.connectionGroups.pageStrings.kpiActiveMembers')}
+            {t('parentOnboarding.connectionGroups.pageStrings.kpiActiveMembers', 'Active members')}
           </div>
           <div
             className="text-2xl font-serif text-lsc-dark dark:text-lsc-cream mt-1"
@@ -285,7 +285,7 @@ export default function ParentConnectionGroupsPage() {
         </div>
         <div className="bg-lsc-cream/40 dark:bg-earth-800/60 rounded-xl p-4">
           <div className="text-sm font-medium text-lsc-dark/85 dark:text-lsc-cream/85">
-            {t('parentOnboarding.connectionGroups.pageStrings.kpiCapacityUtilization')}
+            {t('parentOnboarding.connectionGroups.pageStrings.kpiCapacityUtilization', 'Capacity used')}
           </div>
           <div
             className="text-2xl font-serif text-lsc-dark dark:text-lsc-cream mt-1"
@@ -296,7 +296,7 @@ export default function ParentConnectionGroupsPage() {
         </div>
         <div className="bg-lsc-cream/40 dark:bg-earth-800/60 rounded-xl p-4">
           <div className="text-sm font-medium text-lsc-dark/85 dark:text-lsc-cream/85">
-            {t('parentOnboarding.connectionGroups.pageStrings.kpiFullGroups')}
+            {t('parentOnboarding.connectionGroups.pageStrings.kpiFullGroups', 'Groups full')}
           </div>
           <div
             className="text-2xl font-serif text-lsc-dark dark:text-lsc-cream mt-1"
@@ -320,7 +320,7 @@ export default function ParentConnectionGroupsPage() {
           }`}
         >
           {filterType === '' && <Check className="w-3.5 h-3.5" aria-hidden="true" />}
-          {t('parentOnboarding.connectionGroups.pageStrings.allFilter')}
+          {t('parentOnboarding.connectionGroups.pageStrings.allFilter', 'All')}
         </button>
         {(Object.entries(GROUP_TYPE_KEYS) as [ConnectionGroupType, string][]).map(([type, key]) => (
           <button
@@ -411,7 +411,7 @@ export default function ParentConnectionGroupsPage() {
                       {stale && (
                         <span className="sr-only">
                           {' '}
-                          — {t('parentOnboarding.connectionGroups.pageStrings.pastMeetingSr')}
+                          — {t('parentOnboarding.connectionGroups.pageStrings.pastMeetingSr', 'Past meeting date — needs scheduling')}
                         </span>
                       )}
                     </div>
@@ -473,7 +473,7 @@ export default function ParentConnectionGroupsPage() {
                     <UserPlus className="w-4 h-4" aria-hidden="true" />
                     {isConfidential
                       ? t('connectionGroups.confidential.requestButton')
-                      : t('parentOnboarding.connectionGroups.enroll.enrollAction')}
+                      : t('parentOnboarding.connectionGroups.enroll.enrollAction', 'Enroll patron')}
                   </button>
                   <button
                     type="button"
@@ -482,7 +482,7 @@ export default function ParentConnectionGroupsPage() {
                     className={`flex items-center justify-center gap-1.5 px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors ${FOCUS_RING}`}
                   >
                     <Users className="w-4 h-4" aria-hidden="true" />
-                    {t('parentOnboarding.connectionGroups.enroll.viewMembersAction')}
+                    {t('parentOnboarding.connectionGroups.enroll.viewMembersAction', 'View members')}
                   </button>
                   {isConfidential && (
                     <Link

@@ -9802,7 +9802,10 @@
       },
       "failedToLoad": "Failed to load connection groups",
       "noGroupsAvailable": "No groups available at this time",
-      "membersCountSuffix": "members"
+      "membersCountSuffix": "members",
+      "pageStrings": {
+        "allFilter": "All"
+      }
     },
     "serviceEnrollment": {
       "title": "Services sociaux",

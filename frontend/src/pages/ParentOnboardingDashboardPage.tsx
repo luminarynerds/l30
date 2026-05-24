@@ -200,10 +200,10 @@ export default function ParentOnboardingDashboardPage() {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-              {t('parentOnboarding.dashboard.title')}
+              {t('parentOnboarding.dashboard.title', 'Parent Onboarding Dashboard')}
             </h1>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-              {t('parentOnboarding.dashboard.subtitle')}
+              {t('parentOnboarding.dashboard.subtitle', 'Overview of parent onboarding services and activities')}
             </p>
           </div>
           <button
@@ -222,12 +222,12 @@ export default function ParentOnboardingDashboardPage() {
           aria-label={t('parentOnboarding.dashboard.statisticsAriaLabel', 'Dashboard statistics')}
         >
           <StatCard
-            label={t('parentOnboarding.dashboard.activeFamilies')}
+            label={t('parentOnboarding.dashboard.activeFamilies', 'Active Families')}
             value={dashboard.active_families}
             icon={<Users className="w-5 h-5 text-lsc-rose" aria-hidden="true" />}
           />
           <StatCard
-            label={t('parentOnboarding.dashboard.upcomingSessions')}
+            label={t('parentOnboarding.dashboard.upcomingSessions', 'Upcoming Sessions')}
             value={dashboard.upcoming_sessions}
             icon={<Calendar className="w-5 h-5 text-status-info-500" aria-hidden="true" />}
           />
@@ -242,22 +242,22 @@ export default function ParentOnboardingDashboardPage() {
             })}
           />
           <StatCard
-            label={t('parentOnboarding.dashboard.activeChildcareLabel')}
+            label={t('parentOnboarding.dashboard.activeChildcareLabel', 'Active Childcare')}
             value={dashboard.active_childcare_sessions}
             icon={<Baby className="w-5 h-5 text-pink-500" aria-hidden="true" />}
           />
           <StatCard
-            label={t('parentOnboarding.dashboard.activeGroupsLabel')}
+            label={t('parentOnboarding.dashboard.activeGroupsLabel', 'Active Groups')}
             value={dashboard.active_connection_groups}
             icon={<UsersRound className="w-5 h-5 text-category-500" aria-hidden="true" />}
           />
           <StatCard
-            label={t('parentOnboarding.dashboard.pendingEnrollments')}
+            label={t('parentOnboarding.dashboard.pendingEnrollments', 'Pending Enrollments')}
             value={dashboard.pending_enrollments}
             icon={<ClipboardList className="w-5 h-5 text-status-warning-500" aria-hidden="true" />}
           />
           <StatCard
-            label={t('parentOnboarding.dashboard.upcomingVisitsLabel')}
+            label={t('parentOnboarding.dashboard.upcomingVisitsLabel', 'Upcoming Visits')}
             value={dashboard.upcoming_home_visits}
             icon={<Home className="w-5 h-5 text-teal-500" aria-hidden="true" />}
           />
@@ -269,13 +269,13 @@ export default function ParentOnboardingDashboardPage() {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
             <div className="flex items-center justify-between mb-4">
               <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
-                {t('parentOnboarding.dashboard.recentSessions')}
+                {t('parentOnboarding.dashboard.recentSessions', 'Recent Sessions')}
               </h2>
               <Calendar className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/50" aria-hidden="true" />
             </div>
             {dashboard.recent_sessions.length === 0 ? (
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 text-center py-6">
-                {t('parentOnboarding.dashboard.noRecentSessions')}
+                {t('parentOnboarding.dashboard.noRecentSessions', 'No recent sessions')}
               </p>
             ) : (
               <div className="space-y-3">
@@ -313,7 +313,7 @@ export default function ParentOnboardingDashboardPage() {
             </div>
             {dashboard.overdue_assignments.length === 0 ? (
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 text-center py-6">
-                {t('parentOnboarding.dashboard.noOverdueCheckIns')}
+                {t('parentOnboarding.dashboard.noOverdueCheckIns', 'No overdue check-ins')}
               </p>
             ) : (
               <div className="space-y-3">
@@ -345,13 +345,13 @@ export default function ParentOnboardingDashboardPage() {
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
-              {t('parentOnboarding.dashboard.upcomingHomeVisitsSection')}
+              {t('parentOnboarding.dashboard.upcomingHomeVisitsSection', 'Upcoming Home Visits')}
             </h2>
             <Home className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/50" aria-hidden="true" />
           </div>
           {dashboard.upcoming_visits.length === 0 ? (
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 text-center py-6">
-              {t('parentOnboarding.dashboard.noUpcomingHomeVisits')}
+              {t('parentOnboarding.dashboard.noUpcomingHomeVisits', 'No upcoming home visits')}
             </p>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">

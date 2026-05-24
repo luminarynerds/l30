@@ -11715,7 +11715,8 @@
         "groupUpdated": "Group updated",
         "groupUpdateFailed": "Could not update group. Please try again.",
         "pastMeetingSr": "Past meeting date — needs scheduling",
-        "loadingLabel": "Loading"
+        "loadingLabel": "Loading",
+        "allFilter": "All"
       },
       "subtitleStaff": "Manage parent connection group enrollment.",
       "enroll": {
