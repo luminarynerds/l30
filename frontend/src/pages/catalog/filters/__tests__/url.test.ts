@@ -15,14 +15,12 @@ import { EMPTY_FILTERS, EMPTY_SIBLING_BOOLS } from '../types'
 const sp = (init: Record<string, string>) => new URLSearchParams(init)
 
 describe('parseFiltersFromUrl', () => {
-  it('reads item_type from `type` and `item_type` aliases', () => {
-    expect(parseFiltersFromUrl(sp({ type: 'ebook' }))).toEqual({ item_type: 'ebook' })
+  it('reads item_type from the canonical `item_type` key', () => {
     expect(parseFiltersFromUrl(sp({ item_type: 'audiobook' }))).toEqual({ item_type: 'audiobook' })
   })
 
-  it('primary `type` key wins when both aliases are present', () => {
-    expect(parseFiltersFromUrl(sp({ type: 'ebook', item_type: 'audiobook' })))
-      .toEqual({ item_type: 'ebook' })
+  it('ignores the legacy `type` alias (dropped in #886)', () => {
+    expect(parseFiltersFromUrl(sp({ type: 'ebook' }))).toEqual({})
   })
 
   it('accepts status only when it is `available` or `all`', () => {
@@ -89,8 +87,7 @@ describe('parseSiblingBoolsFromUrl', () => {
 })
 
 describe('hasAnyFilterUrlParam', () => {
-  it('returns true for filter keys, aliases, sibling bool keys, and non-filter sentinel keys', () => {
-    expect(hasAnyFilterUrlParam(sp({ type: 'ebook' }))).toBe(true)
+  it('returns true for filter keys, sibling bool keys, and non-filter sentinel keys', () => {
     expect(hasAnyFilterUrlParam(sp({ item_type: 'ebook' }))).toBe(true)
     expect(hasAnyFilterUrlParam(sp({ is_new: 'true' }))).toBe(true)
     expect(hasAnyFilterUrlParam(sp({ q: 'cats' }))).toBe(true)
@@ -121,21 +118,21 @@ describe('serializeFiltersToUrl', () => {
       topic: 'young_adult',
     }, params)
     expect(Array.from(params.entries()).sort()).toEqual([
+      ['item_type', 'ebook'],
       ['language', 'eng'],
       ['location', 'Adult'],
       ['min_lexile', '500'],
       ['publisher', 'Penguin'],
       ['status', 'available'],
-      ['type', 'ebook'],
       ['year_min', '2010'],
     ])
   })
 
-  it('uses primary `type` key for item_type even though `item_type` is a read alias', () => {
+  it('writes item_type under its canonical key (#886)', () => {
     const params = new URLSearchParams()
     serializeFiltersToUrl({ ...EMPTY_FILTERS, item_type: 'audiobook' }, params)
-    expect(params.get('type')).toBe('audiobook')
-    expect(params.has('item_type')).toBe(false)
+    expect(params.get('item_type')).toBe('audiobook')
+    expect(params.has('type')).toBe(false)
   })
 
   it('omits status when value is `all` or empty', () => {

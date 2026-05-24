@@ -5,24 +5,7 @@
 import { useMemo } from 'react'
 import { useDebounce } from '@/hooks/useDebounce'
 import { FILTER_DEBOUNCE_DELAY } from '@/pages/catalog/utils/catalogPageConstants'
-
-interface CatalogFilters {
-  item_type: string
-  status: string
-  year_min: string
-  year_max: string
-  location: string
-  publisher: string
-  reading_time: string
-  access: string
-  topic: string
-  language: string
-  min_lexile: number | null
-  max_lexile: number | null
-  subject_facets: string[]
-  author_facets: string[]
-  series_facets: string[]
-}
+import type { CatalogFilters } from '@/pages/catalog/utils/catalogFilters'
 
 export function useCatalogDebouncedFilters(searchQuery: string, submittedQuery: string, filters: CatalogFilters) {
   const debouncedSearchQuery = useDebounce(searchQuery, FILTER_DEBOUNCE_DELAY)

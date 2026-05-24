@@ -103,7 +103,7 @@ export const filterSchema = [
     valueType: 'string-nullable',
     default: '',
     scope: 'server',
-    url: { key: 'type', aliases: ['item_type'] },
+    url: { key: 'item_type' },
     ls: { key: 'item_type' },
     api: { sendAs: 'item_type' },
     isActive: isNonEmptyString,
