@@ -1022,7 +1022,24 @@
     "yourCardNumber": "Your Card Number",
     "zipCode": "ZIP Code",
     "enterTheEmailUsedIn": "Enter the email used in your application",
-    "yourLibraryCardNumber": "Your Library Card Number"
+    "yourLibraryCardNumber": "Your Library Card Number",
+    "statusPage": {
+      "title": "Application Status",
+      "subtitle": "This page shows the current status of the library card application linked to this private link.",
+      "loading": "Looking up your application…",
+      "invalidTitle": "Link not valid",
+      "invalidBody": "This status link is invalid or has expired. If you need help, please contact the library directly.",
+      "pendingLabel": "Pending Review",
+      "underReviewLabel": "Under Review",
+      "approvedLabel": "Approved",
+      "deniedLabel": "Denied",
+      "pendingBlurb": "Your application is in the review queue. A decision is usually made within a few business days.",
+      "underReviewBlurb": "A staff member is currently reviewing your application.",
+      "approvedBlurb": "Your application was approved. Watch your email for next steps — we'll send your card details separately.",
+      "deniedBlurb": "Your application could not be approved at this time. If you believe this is an error, please contact the library directly.",
+      "submittedAtLabel": "Submitted",
+      "reviewedAtLabel": "Reviewed"
+    }
   },
   "catalog": {
     "activeFilters": "Active filters:",

@@ -76,6 +76,11 @@ class LibraryCardApplication(Base):
     # Generated card number (assigned upon approval)
     assigned_card_number = Column(String(50), nullable=True, unique=True, index=True)
 
+    # Random token for unauthenticated status lookup via emailed link.
+    # Nullable so legacy rows (pre-Issue #1028) just have no public link;
+    # those patrons must contact the library directly.
+    check_token = Column(String(64), nullable=True, unique=True, index=True)
+
     # Timestamps, server_default=func.now())
 
     # Relationships
