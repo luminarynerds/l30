@@ -81,13 +81,13 @@ export default function StaffImpactSection(): React.ReactElement {
   ]
 
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-8">
-      <h3 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">
+    <section className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-8">
+      <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">
         {t(
           'aITools.staffImpactHeading',
           "AI Didn't Replace Our Staff. It Let Them Be Librarians Again.",
         )}
-      </h3>
+      </h2>
       <div className="space-y-8">
         <div className="bg-lsc-cream dark:bg-lsc-dark/20 rounded-xl p-6">
           <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-6">
@@ -116,6 +116,6 @@ export default function StaffImpactSection(): React.ReactElement {
           </ul>
         </div>
       </div>
-    </div>
+    </section>
   )
 }
