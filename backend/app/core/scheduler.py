@@ -19,6 +19,7 @@ from ..services.ebook_card_tasks import (
 )
 from ..services.ban_tracker_digest_service import run_subscription_digest_job
 from ..services.home_visit_safety_tasks import scan_and_notify_overdue_visits
+from ..tasks.blog_publisher import publish_scheduled_blog_posts
 from ..core.database import AsyncSessionLocal
 from ..middleware.rate_limit_middleware import _in_memory_fallback, WINDOW_SECONDS
 
@@ -171,7 +172,21 @@ def init_scheduler() -> AsyncIOScheduler:
         misfire_grace_time=300,
     )
 
-    logger.info("Scheduler initialized with 7 jobs")
+    # Promote scheduled blog posts whose time has arrived (every minute).
+    # Replaces the previous inline auto-publish that ran on every public
+    # list/feed read — that pattern (a) wrote on the anonymous read path and
+    # (b) left scheduled posts stuck if no one viewed the blog over a quiet
+    # weekend.
+    scheduler.add_job(
+        publish_scheduled_blog_posts,
+        CronTrigger(minute="*"),
+        id="publish_scheduled_blog_posts",
+        name="Publish Scheduled Blog Posts",
+        replace_existing=True,
+        misfire_grace_time=120,
+    )
+
+    logger.info("Scheduler initialized with 9 jobs")
     return scheduler
 
 
