@@ -65,8 +65,14 @@ async def list_posts(
             post.published_at = post.scheduled_at
     await db.commit()
 
-    base_query = select(BlogPost).where(BlogPost.status == BlogPostStatus.published)
-    count_query = select(func.count(BlogPost.id)).where(BlogPost.status == BlogPostStatus.published)
+    base_query = select(BlogPost).where(
+        BlogPost.status == BlogPostStatus.published,
+        BlogPost.deleted_at.is_(None),
+    )
+    count_query = select(func.count(BlogPost.id)).where(
+        BlogPost.status == BlogPostStatus.published,
+        BlogPost.deleted_at.is_(None),
+    )
 
     if tag:
         base_query = base_query.join(BlogPostTag).join(BlogTag).where(BlogTag.slug == tag)
@@ -108,7 +114,7 @@ async def list_tags(db: AsyncSession = Depends(get_db)):
     query = (
         select(BlogTag, func.count(BlogPost.id).label("post_count"))
         .join(BlogPostTag, BlogTag.id == BlogPostTag.tag_id)
-        .join(BlogPost, and_(BlogPostTag.post_id == BlogPost.id, BlogPost.status == BlogPostStatus.published))
+        .join(BlogPost, and_(BlogPostTag.post_id == BlogPost.id, BlogPost.status == BlogPostStatus.published, BlogPost.deleted_at.is_(None)))
         .group_by(BlogTag.id)
         .order_by(BlogTag.name)
     )
@@ -130,6 +136,7 @@ async def get_series(series_name: str, db: AsyncSession = Depends(get_db)):
             and_(
                 BlogPost.series_name == series_name,
                 BlogPost.status == BlogPostStatus.published,
+                BlogPost.deleted_at.is_(None),
             )
         )
         .order_by(BlogPost.series_order.asc())
@@ -144,7 +151,11 @@ async def get_series(series_name: str, db: AsyncSession = Depends(get_db)):
 @router.get("/sitemap.xml")
 async def get_sitemap(db: AsyncSession = Depends(get_db)):
     site_url = get_settings().frontend_url.rstrip("/")
-    query = select(BlogPost).where(BlogPost.status == BlogPostStatus.published).order_by(BlogPost.published_at.desc())
+    query = (
+        select(BlogPost)
+        .where(BlogPost.status == BlogPostStatus.published, BlogPost.deleted_at.is_(None))
+        .order_by(BlogPost.published_at.desc())
+    )
     result = await db.execute(query)
     posts = result.scalars().all()
     urlset = Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
@@ -184,7 +195,7 @@ async def get_feed(request: Request, db: AsyncSession = Depends(get_db)):
 
     query = (
         select(BlogPost)
-        .where(BlogPost.status == BlogPostStatus.published)
+        .where(BlogPost.status == BlogPostStatus.published, BlogPost.deleted_at.is_(None))
         .order_by(BlogPost.published_at.desc())
         .limit(20)
     )
@@ -395,7 +406,7 @@ async def get_post(slug: str, request: Request, db: AsyncSession = Depends(get_d
     query = (
         select(BlogPost)
         .options(selectinload(BlogPost.tags))
-        .where(and_(BlogPost.slug == slug, BlogPost.status == BlogPostStatus.published))
+        .where(and_(BlogPost.slug == slug, BlogPost.status == BlogPostStatus.published, BlogPost.deleted_at.is_(None)))
     )
     result = await db.execute(query)
     post = result.scalars().unique().one_or_none()
@@ -429,7 +440,7 @@ async def get_related_posts(slug: str, db: AsyncSession = Depends(get_db)):
     post_query = (
         select(BlogPost)
         .options(selectinload(BlogPost.tags))
-        .where(and_(BlogPost.slug == slug, BlogPost.status == BlogPostStatus.published))
+        .where(and_(BlogPost.slug == slug, BlogPost.status == BlogPostStatus.published, BlogPost.deleted_at.is_(None)))
     )
     result = await db.execute(post_query)
     post = result.scalars().unique().one_or_none()
@@ -448,6 +459,7 @@ async def get_related_posts(slug: str, db: AsyncSession = Depends(get_db)):
                 BlogPostTag.tag_id.in_(tag_ids),
                 BlogPost.id != post.id,
                 BlogPost.status == BlogPostStatus.published,
+                BlogPost.deleted_at.is_(None),
             )
         )
         .group_by(BlogPost.id)
@@ -584,16 +596,42 @@ async def delete_post(
     db: AsyncSession = Depends(get_db),
     current_user=Depends(require_staff),
 ):
-    """Delete a blog post (staff only)."""
-    query = select(BlogPost).where(BlogPost.id == post_id)
+    """Soft-delete a blog post (staff only). The row stays in the DB with
+    `deleted_at` set; all public read paths filter it out. A staff member can
+    POST /posts/{id}/restore within the retention window to bring it back."""
+    query = select(BlogPost).where(BlogPost.id == post_id, BlogPost.deleted_at.is_(None))
     result = await db.execute(query)
     post = result.scalar_one_or_none()
     if not post:
         raise HTTPException(status_code=404, detail="Post not found")
 
-    await db.delete(post)
+    post.deleted_at = datetime.now(timezone.utc)
     await db.commit()
-    await _cleanup_orphan_tags(db)
+
+
+@router.post("/posts/{post_id}/restore", response_model=BlogPostResponse)
+async def restore_post(
+    post_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user=Depends(require_staff),
+):
+    """Restore a soft-deleted blog post (staff only)."""
+    query = select(BlogPost).options(selectinload(BlogPost.tags)).where(BlogPost.id == post_id)
+    result = await db.execute(query)
+    post = result.scalar_one_or_none()
+    if not post:
+        raise HTTPException(status_code=404, detail="Post not found")
+    if post.deleted_at is None:
+        raise HTTPException(status_code=400, detail="Post is not deleted")
+    post.deleted_at = None
+    await db.commit()
+    # Re-fetch fresh -- after commit the post is expired and partial refresh
+    # leaves other attrs lazy-loading on access (known L30 async-property landmine).
+    result = await db.execute(
+        select(BlogPost).options(selectinload(BlogPost.tags)).where(BlogPost.id == post_id)
+    )
+    post = result.scalar_one()
+    return _post_to_response(post)
 
 
 @router.put("/posts/{post_id}/publish", response_model=BlogPostResponse)
@@ -787,13 +825,19 @@ async def bulk_publish(post_ids: list[int], db: AsyncSession = Depends(get_db), 
 
 @router.post("/posts/bulk/delete")
 async def bulk_delete(post_ids: list[int], db: AsyncSession = Depends(get_db), current_user=Depends(require_staff)):
+    """Soft-delete the given post IDs. Returns the actual number of rows that
+    transitioned from not-deleted to deleted (silent skips for missing IDs
+    or already-deleted rows)."""
+    now = datetime.now(timezone.utc)
+    deleted = 0
     for pid in post_ids:
-        result = await db.execute(select(BlogPost).where(BlogPost.id == pid))
+        result = await db.execute(select(BlogPost).where(BlogPost.id == pid, BlogPost.deleted_at.is_(None)))
         post = result.scalar_one_or_none()
         if post:
-            await db.delete(post)
+            post.deleted_at = now
+            deleted += 1
     await db.commit()
-    await _cleanup_orphan_tags(db)
+    return {"deleted": deleted, "requested": len(post_ids)}
     return {"deleted": len(post_ids)}
 
 
