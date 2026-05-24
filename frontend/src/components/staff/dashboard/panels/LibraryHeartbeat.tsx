@@ -2,8 +2,8 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useState, useEffect } from 'react'
 import { Activity } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
 import { dashboardApi } from '@/services/dashboardApi'
 
 interface PulseData {
@@ -14,27 +14,24 @@ interface PulseData {
 }
 
 export default function LibraryHeartbeat() {
-  const [data, setData] = useState<PulseData | null>(null)
-
-  useEffect(() => {
-    const fetchPulse = () => {
-      Promise.all([
+  const { data } = useQuery<PulseData>({
+    queryKey: ['staff-dashboard', 'library-heartbeat'],
+    queryFn: async () => {
+      const [comp, patrons, circ] = await Promise.all([
         dashboardApi.getComparisonStats(),
         dashboardApi.getActivePatrons(),
         dashboardApi.getCirculationSnapshot(),
-      ]).then(([comp, patrons, circ]) => {
-        setData({
-          checkouts: comp.checkouts_today,
-          returns: comp.returns_today,
-          overdue: circ.overdue_items,
-          activePatrons: patrons.active_today,
-        })
-      }).catch(() => {})
-    }
-    fetchPulse()
-    const id = setInterval(fetchPulse, 30_000)
-    return () => clearInterval(id)
-  }, [])
+      ])
+      return {
+        checkouts: comp.checkouts_today,
+        returns: comp.returns_today,
+        overdue: circ.overdue_items,
+        activePatrons: patrons.active_today,
+      }
+    },
+    refetchInterval: 30_000,
+    refetchIntervalInBackground: false,
+  })
 
   if (!data) return null
 
