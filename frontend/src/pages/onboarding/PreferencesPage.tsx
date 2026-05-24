@@ -4,14 +4,13 @@
  */
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { API_BASE } from '@/api/types';
 import {
   BookOpen, Wand2, Rocket, Heart, User, History,
   Baby, Palette, Globe, FlaskConical, Swords, Music,
   Book, Headphones, Tablet, Newspaper,
   ArrowRight, ArrowLeft, Check,
 } from 'lucide-react'
-import api from '@/lib/api-client'
+import { patronOnboardingApi } from '@/api/domains/patron/patron-onboarding-api'
 import { useOnboarding } from '@/contexts/OnboardingContext'
 import { t } from '@/i18n'
 
@@ -69,10 +68,10 @@ export default function PreferencesPage(): React.ReactElement {
     if (!canContinue) return
     setSaving(true)
     try {
-      await api.patch(`${API_BASE}/patrons/me/preferences`, {
+      await patronOnboardingApi.savePreferences({
         preferred_genres: selectedGenres,
         preferred_formats: selectedFormats,
-        reading_goal: readingGoal,
+        reading_goal: readingGoal as 'casual' | 'regular' | 'avid',
       })
     } catch {
       // Continue even if save fails
@@ -83,7 +82,7 @@ export default function PreferencesPage(): React.ReactElement {
 
   const handleSkip = async () => {
     try {
-      await api.post(`${API_BASE}/patrons/me/onboarding/skip`, { current_step: 2 })
+      await patronOnboardingApi.skip(2)
     } catch {
       // ignore
     }

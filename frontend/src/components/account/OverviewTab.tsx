@@ -78,7 +78,7 @@ interface OverviewTabProps {
   indieBorrowsLoading: boolean
   holdsLoading: boolean
   eventsLoading: boolean
-  onboardingStatus?: { preferred_genres?: string[] }
+  onboardingStatus?: { preferred_genres?: string[] | null }
   onSetTab: (tab: string) => void
   onRenew: (id: number) => void
   renewingId: number | null

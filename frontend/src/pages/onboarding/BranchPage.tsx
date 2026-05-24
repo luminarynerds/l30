@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import api from '@/lib/api-client'
 import { useOnboarding } from '@/contexts/OnboardingContext'
+import { patronOnboardingApi } from '@/api/domains/patron/patron-onboarding-api'
 import { useTranslation} from '@/i18n'
 
 interface Branch {
@@ -49,7 +50,7 @@ export default function BranchPage(): React.ReactElement {
     if (!selectedBranchId) return
     setSaving(true)
     try {
-      await api.patch(`${API_BASE}/patrons/me/home-branch`, { branch_id: selectedBranchId })
+      await patronOnboardingApi.setHomeBranch(selectedBranchId)
     } catch {
       // Continue even if save fails
     }
@@ -59,7 +60,7 @@ export default function BranchPage(): React.ReactElement {
 
   const handleSkip = async () => {
     try {
-      await api.post(`${API_BASE}/patrons/me/onboarding/skip`, { current_step: 3 })
+      await patronOnboardingApi.skip(3)
     } catch {
       // ignore
     }
