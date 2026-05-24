@@ -1,11 +1,24 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import hashlib
+import os
 import re
+import uuid as _uuid
 from datetime import datetime, timedelta, timezone
 from xml.etree.ElementTree import Element, SubElement, tostring
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
+from fastapi import (
+    APIRouter,
+    Depends,
+    File,
+    HTTPException,
+    Query,
+    Request,
+    Response,
+    UploadFile,
+    status,
+)
+from pydantic import BaseModel
 from sqlalchemy import and_, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -26,6 +39,24 @@ from app.api.v1.dependencies import require_staff
 from app.core.config import get_settings
 
 router = APIRouter(prefix="/blog", tags=["blog"])
+
+
+def _extract_client_ip(request: Request) -> str:
+    """Return the originating client IP for view-counter dedup.
+
+    Behind nginx, `request.client.host` is always the proxy container IP,
+    so prefer the first hop in `X-Forwarded-For` when one is present. Falls
+    back to `request.client.host` (or empty string) when XFF is absent or
+    whitespace-only.
+    """
+    xff = (request.headers.get("x-forwarded-for") or "").strip()
+    if xff:
+        first = xff.split(",")[0].strip()
+        if first:
+            return first
+    if request.client is not None:
+        return request.client.host or ""
+    return ""
 
 
 def slugify(text: str) -> str:
@@ -202,29 +233,152 @@ async def get_feed(request: Request, db: AsyncSession = Depends(get_db)):
     result = await db.execute(query)
     posts = result.scalars().all()
 
+    settings = get_settings()
+    xml_bytes = _build_atom_feed(
+        posts,
+        feed_title=f"{settings.library_name} Blog",
+        feed_id=f"{site_url}/blog",
+        site_link=f"{site_url}/blog",
+        self_link=f"{api_url}/api/v1/blog/feed",
+        site_url=site_url,
+    )
+    return Response(content=xml_bytes, media_type="application/atom+xml")
+
+
+@router.get("/feed/tag/{tag_slug}")
+async def get_tag_feed(tag_slug: str, request: Request, db: AsyncSession = Depends(get_db)):
+    """Atom XML feed of 20 most recent published posts for a given tag."""
+    tag_result = await db.execute(select(BlogTag).where(BlogTag.slug == tag_slug))
+    tag = tag_result.scalar_one_or_none()
+    if not tag:
+        raise HTTPException(status_code=404, detail="Tag not found")
+
+    settings = get_settings()
+    site_url = settings.frontend_url.rstrip("/")
+    api_url = str(request.base_url).rstrip("/")
+
+    # Auto-publish any scheduled posts whose time has arrived
+    now = datetime.now(timezone.utc)
+    scheduled_result = await db.execute(
+        select(BlogPost).where(
+            BlogPost.status == BlogPostStatus.scheduled,
+            BlogPost.scheduled_at <= now,
+        ).with_for_update(skip_locked=True)
+    )
+    for post in scheduled_result.scalars().all():
+        post.status = BlogPostStatus.published
+        if not post.published_at:
+            post.published_at = post.scheduled_at
+    await db.commit()
+
+    query = (
+        select(BlogPost)
+        .where(
+            BlogPost.status == BlogPostStatus.published,
+            BlogPost.tags.any(BlogTag.slug == tag_slug),
+        )
+        .order_by(BlogPost.published_at.desc())
+        .limit(20)
+    )
+    result = await db.execute(query)
+    posts = result.scalars().all()
+
+    xml_bytes = _build_atom_feed(
+        posts,
+        feed_title=f"{settings.library_name} Blog — #{tag.name}",
+        feed_id=f"{site_url}/blog?tag={tag.slug}",
+        site_link=f"{site_url}/blog?tag={tag.slug}",
+        self_link=f"{api_url}/api/v1/blog/feed/tag/{tag.slug}",
+        site_url=site_url,
+    )
+    return Response(content=xml_bytes, media_type="application/atom+xml")
+
+
+# Sentinel tokens to inject CDATA in entry content. ElementTree escapes any
+# raw `<![CDATA[...]]>` placed in element text, so we substitute these tokens
+# in the serialized XML string after `tostring()`.
+_CDATA_OPEN = "\x00CDATA_OPEN\x00"
+_CDATA_CLOSE = "\x00CDATA_CLOSE\x00"
+
+
+def _build_atom_feed(
+    posts,
+    *,
+    feed_title: str,
+    feed_id: str,
+    site_link: str,
+    self_link: str,
+    site_url: str,
+) -> str:
     feed = Element("feed", xmlns="http://www.w3.org/2005/Atom")
-    SubElement(feed, "title").text = "L30 Library Blog"
-    SubElement(feed, "id").text = f"{site_url}/blog"
-    SubElement(feed, "link", href=f"{site_url}/blog")
-    SubElement(feed, "link", rel="self", href=f"{api_url}/api/v1/blog/feed")
+    SubElement(feed, "title").text = feed_title
+    SubElement(feed, "id").text = feed_id
+    SubElement(feed, "link", href=site_link)
+    SubElement(feed, "link", rel="self", href=self_link)
 
     if posts:
-        SubElement(feed, "updated").text = posts[0].published_at.isoformat() if posts[0].published_at else ""
+        SubElement(feed, "updated").text = (
+            posts[0].published_at.isoformat() if posts[0].published_at else ""
+        )
 
     for post in posts:
         entry = SubElement(feed, "entry")
         SubElement(entry, "title").text = post.title
         SubElement(entry, "id").text = f"{site_url}/blog/{post.slug}"
         SubElement(entry, "link", href=f"{site_url}/blog/{post.slug}")
-        SubElement(entry, "published").text = post.published_at.isoformat() if post.published_at else ""
-        SubElement(entry, "updated").text = (post.updated_at or post.published_at or post.created_at).isoformat()
+        SubElement(entry, "published").text = (
+            post.published_at.isoformat() if post.published_at else ""
+        )
+        SubElement(entry, "updated").text = (
+            post.updated_at or post.published_at or post.created_at
+        ).isoformat()
         author = SubElement(entry, "author")
         SubElement(author, "name").text = post.author_name
         if post.tldr:
             SubElement(entry, "summary").text = post.tldr
+        # type="html" with the body wrapped in CDATA. Sanitization (bleach/nh3)
+        # is not yet in place; until it ships, callers should treat content as
+        # trusted-staff HTML.
+        content = SubElement(entry, "content", type="html")
+        content.text = f"{_CDATA_OPEN}{post.body or ''}{_CDATA_CLOSE}"
 
-    xml_bytes = tostring(feed, encoding="unicode", xml_declaration=True)
-    return Response(content=xml_bytes, media_type="application/atom+xml")
+    xml_str = tostring(feed, encoding="unicode", xml_declaration=True)
+    # Substitute sentinel tokens with real CDATA delimiters. ElementTree has
+    # escaped any literal `<`/`>`/`&` inside the body, so we restore the body
+    # bytes too by unescaping the CDATA-wrapped span.
+    return _restore_cdata_sections(xml_str)
+
+
+def _restore_cdata_sections(xml_str: str) -> str:
+    """Replace sentinel tokens with `<![CDATA[...]]>` and undo XML escaping
+    inside the wrapped content. Outside the CDATA spans, escaping is preserved.
+    """
+    out_parts: list[str] = []
+    remaining = xml_str
+    while True:
+        open_idx = remaining.find(_CDATA_OPEN)
+        if open_idx == -1:
+            out_parts.append(remaining)
+            break
+        close_idx = remaining.find(_CDATA_CLOSE, open_idx + len(_CDATA_OPEN))
+        if close_idx == -1:
+            out_parts.append(remaining)
+            break
+        out_parts.append(remaining[:open_idx])
+        inner_escaped = remaining[open_idx + len(_CDATA_OPEN) : close_idx]
+        inner = (
+            inner_escaped.replace("&lt;", "<")
+            .replace("&gt;", ">")
+            .replace("&quot;", '"')
+            .replace("&apos;", "'")
+            .replace("&amp;", "&")
+        )
+        # Defense in depth: a literal `]]>` inside the body would close the
+        # CDATA section early. Split it across two sections.
+        inner = inner.replace("]]>", "]]]]><![CDATA[>")
+        out_parts.append(f"<![CDATA[{inner}]]>")
+        remaining = remaining[close_idx + len(_CDATA_CLOSE) :]
+    return "".join(out_parts)
 
 
 # NOTE: /posts/admin must be registered before /posts/{slug} to avoid
@@ -432,9 +586,10 @@ async def get_post(slug: str, request: Request, db: AsyncSession = Depends(get_d
     if not post:
         raise HTTPException(status_code=404, detail="Post not found")
 
-    # Record view with 1-hour dedup per visitor
+    # Record view with 1-hour dedup per visitor.
+    client_ip = _extract_client_ip(request)
     viewer_hash = hashlib.sha256(
-        f"{request.client.host}:{request.headers.get('user-agent', '')}".encode()
+        f"{client_ip}:{request.headers.get('user-agent', '')}".encode()
     ).hexdigest()
     one_hour_ago = datetime.now(timezone.utc) - timedelta(hours=1)
     existing = await db.execute(
@@ -696,6 +851,58 @@ async def unpublish_post(
     return _post_to_response(post)
 
 
+class _SchedulePayload(BaseModel):
+    scheduled_at: datetime
+
+
+@router.put("/posts/{post_id}/schedule", response_model=BlogPostResponse)
+async def schedule_post(
+    post_id: int,
+    payload: _SchedulePayload,
+    db: AsyncSession = Depends(get_db),
+    current_user=Depends(require_staff),
+):
+    """Schedule a draft post for future publication (staff only)."""
+    query = (
+        select(BlogPost)
+        .options(selectinload(BlogPost.tags))
+        .where(BlogPost.id == post_id)
+    )
+    result = await db.execute(query)
+    post = result.scalars().unique().one_or_none()
+    if not post:
+        raise HTTPException(status_code=404, detail="Post not found")
+
+    if post.status != BlogPostStatus.draft:
+        raise HTTPException(
+            status_code=400,
+            detail="Only draft posts can be scheduled",
+        )
+
+    scheduled_at = payload.scheduled_at
+    if scheduled_at.tzinfo is None:
+        # Treat naive datetimes as UTC rather than rejecting; clients sending
+        # ISO strings without tz are common. Future-dated check below still
+        # applies.
+        scheduled_at = scheduled_at.replace(tzinfo=timezone.utc)
+
+    if scheduled_at <= datetime.now(timezone.utc):
+        raise HTTPException(
+            status_code=400,
+            detail="scheduled_at must be in the future",
+        )
+
+    post.status = BlogPostStatus.scheduled
+    post.scheduled_at = scheduled_at
+
+    await db.commit()
+    # `updated_at` has onupdate=func.now() so flush expires it; reload all
+    # scalar attrs (and `tags`) inside the async context to avoid a sync
+    # lazy-load during response serialization.
+    await db.refresh(post, ["updated_at", "tags"])
+    return _post_to_response(post)
+
+
 # ============================================================================
 # Version History Endpoints
 # ============================================================================
@@ -804,28 +1011,107 @@ async def restore_version(
     return _post_to_response(post)
 
 
+# ----------------------------------------------------------------------------
+# Media (images for the staff editor)
+#
+# Storage layout: <STORAGE_LOCAL_PATH>/blog/<uuid>.<ext>
+# `STORAGE_LOCAL_PATH` defaults to `/app/uploads`, which is the persistent
+# named volume `l30_uploads` declared on the backend service in
+# docker-compose.prod.yml. Files are served back through the existing
+# `/uploads/...` StaticFiles mount in app.main.
+# ----------------------------------------------------------------------------
+
+_BLOG_MEDIA_ALLOWED_MIMES = {
+    "image/jpeg",
+    "image/png",
+    "image/gif",
+    "image/webp",
+}
+_BLOG_MEDIA_MIME_TO_EXT = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/gif": "gif",
+    "image/webp": "webp",
+}
+_BLOG_MEDIA_MAX_BYTES = 5 * 1024 * 1024  # 5 MB; matches BlogFormPage.tsx
+
+
+def _blog_media_dir() -> str:
+    base = get_settings().storage_local_path or "/app/uploads"
+    return os.path.join(base, "blog")
+
+
+@router.post("/media", status_code=status.HTTP_201_CREATED)
+async def upload_media(
+    file: UploadFile = File(...),
+    current_user=Depends(require_staff),
+):
+    """Upload an image for use in a blog post (staff only).
+
+    - mime must be one of jpeg/png/gif/webp
+    - size capped at 5 MB
+    - written to the `l30_uploads` named volume at /app/uploads/blog/<uuid>.<ext>
+    - returns `{ "url": "/uploads/blog/<filename>" }` for editor insertion
+    """
+    mime = (file.content_type or "").lower().split(";")[0].strip()
+    if mime not in _BLOG_MEDIA_ALLOWED_MIMES:
+        raise HTTPException(
+            status_code=415,
+            detail=f"Unsupported media type: {mime or 'unknown'}",
+        )
+
+    # Read up to limit+1 to detect oversize without buffering arbitrarily.
+    data = await file.read(_BLOG_MEDIA_MAX_BYTES + 1)
+    if len(data) > _BLOG_MEDIA_MAX_BYTES:
+        raise HTTPException(status_code=413, detail="Image must be under 5MB")
+    if not data:
+        raise HTTPException(status_code=400, detail="Empty upload")
+
+    upload_dir = _blog_media_dir()
+    os.makedirs(upload_dir, exist_ok=True)
+    ext = _BLOG_MEDIA_MIME_TO_EXT[mime]
+    filename = f"{_uuid.uuid4().hex}.{ext}"
+    filepath = os.path.join(upload_dir, filename)
+    with open(filepath, "wb") as f:
+        f.write(data)
+
+    return {"url": f"/uploads/blog/{filename}"}
+
+
 @router.get("/media")
 async def list_media(current_user=Depends(require_staff)):
-    import os as _os
-    upload_dir = "/app/uploads/blog"
-    if not _os.path.exists(upload_dir):
+    upload_dir = _blog_media_dir()
+    if not os.path.exists(upload_dir):
         return []
     files = []
-    for f in sorted(_os.listdir(upload_dir), key=lambda x: _os.path.getmtime(_os.path.join(upload_dir, x)), reverse=True):
-        filepath = _os.path.join(upload_dir, f)
-        if _os.path.isfile(filepath):
-            stat = _os.stat(filepath)
-            files.append({"filename": f, "url": f"/uploads/blog/{f}", "size": stat.st_size, "uploaded_at": stat.st_mtime})
+    for f in sorted(
+        os.listdir(upload_dir),
+        key=lambda x: os.path.getmtime(os.path.join(upload_dir, x)),
+        reverse=True,
+    ):
+        filepath = os.path.join(upload_dir, f)
+        if os.path.isfile(filepath):
+            stat = os.stat(filepath)
+            files.append(
+                {
+                    "filename": f,
+                    "url": f"/uploads/blog/{f}",
+                    "size": stat.st_size,
+                    "uploaded_at": stat.st_mtime,
+                }
+            )
     return files
 
 
 @router.delete("/media/{filename}")
 async def delete_media(filename: str, current_user=Depends(require_staff)):
-    import os as _os
-    filepath = _os.path.join("/app/uploads/blog", filename)
-    if not _os.path.isfile(filepath):
+    # Block path traversal — `filename` must be a bare basename.
+    if "/" in filename or "\\" in filename or filename in {"", ".", ".."}:
+        raise HTTPException(400, "Invalid filename")
+    filepath = os.path.join(_blog_media_dir(), filename)
+    if not os.path.isfile(filepath):
         raise HTTPException(404, "File not found")
-    _os.remove(filepath)
+    os.remove(filepath)
     return {"message": "Deleted"}
 
 
