@@ -31,6 +31,7 @@ export interface BlogPostListItem {
   read_time_minutes: number
   view_count: number
   created_at: string
+  deleted_at?: string | null
   tags: BlogTag[]
 }
 
@@ -205,6 +206,13 @@ export async function updateBlogPost(token: string, id: number, data: Partial<Bl
 export async function deleteBlogPost(token: string, id: number): Promise<void> {
   return apiFetch(`/posts/${id}`, {
     method: "DELETE",
+    headers: authHeaders(token),
+  })
+}
+
+export async function restoreBlogPost(token: string, id: number): Promise<void> {
+  await apiFetch(`/posts/${id}/restore`, {
+    method: "POST",
     headers: authHeaders(token),
   })
 }

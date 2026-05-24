@@ -318,14 +318,27 @@ async def list_posts_admin(
     """List all posts including drafts (staff only)."""
     base_query = select(BlogPost)
     count_query = select(func.count(BlogPost.id))
+    order_col = BlogPost.created_at.desc()
 
-    if status_filter:
+    if status_filter == "trash":
+        # Trash view: only soft-deleted, ordered by deletion time.
+        base_query = base_query.where(BlogPost.deleted_at.is_not(None))
+        count_query = count_query.where(BlogPost.deleted_at.is_not(None))
+        order_col = BlogPost.deleted_at.desc()
+    elif status_filter:
         try:
             status_enum = BlogPostStatus(status_filter)
         except ValueError:
             raise HTTPException(status_code=400, detail=f"Invalid status: {status_filter}")
-        base_query = base_query.where(BlogPost.status == status_enum)
-        count_query = count_query.where(BlogPost.status == status_enum)
+        base_query = base_query.where(
+            BlogPost.status == status_enum, BlogPost.deleted_at.is_(None)
+        )
+        count_query = count_query.where(
+            BlogPost.status == status_enum, BlogPost.deleted_at.is_(None)
+        )
+    else:
+        base_query = base_query.where(BlogPost.deleted_at.is_(None))
+        count_query = count_query.where(BlogPost.deleted_at.is_(None))
 
     if q:
         search = f"%{q}%"
@@ -338,7 +351,7 @@ async def list_posts_admin(
     offset = (page - 1) * per_page
     query = (
         base_query.options(selectinload(BlogPost.tags))
-        .order_by(BlogPost.created_at.desc())
+        .order_by(order_col)
         .offset(offset)
         .limit(per_page)
     )
@@ -347,13 +360,19 @@ async def list_posts_admin(
 
     # Global counts (unaffected by filters) for the staff dashboard header
     draft_result = await db.execute(
-        select(func.count(BlogPost.id)).where(BlogPost.status == BlogPostStatus.draft)
+        select(func.count(BlogPost.id)).where(
+            BlogPost.status == BlogPostStatus.draft, BlogPost.deleted_at.is_(None)
+        )
     )
     published_result = await db.execute(
-        select(func.count(BlogPost.id)).where(BlogPost.status == BlogPostStatus.published)
+        select(func.count(BlogPost.id)).where(
+            BlogPost.status == BlogPostStatus.published, BlogPost.deleted_at.is_(None)
+        )
     )
     scheduled_result = await db.execute(
-        select(func.count(BlogPost.id)).where(BlogPost.status == BlogPostStatus.scheduled)
+        select(func.count(BlogPost.id)).where(
+            BlogPost.status == BlogPostStatus.scheduled, BlogPost.deleted_at.is_(None)
+        )
     )
 
     return BlogPostListResponse(
@@ -920,5 +939,6 @@ def _post_to_list_item(post: BlogPost) -> BlogPostListItem:
         read_time_minutes=post.read_time_minutes,
         view_count=post.view_count or 0,
         created_at=post.created_at,
+        deleted_at=post.deleted_at,
         tags=[TagResponse(id=t.id, name=t.name, slug=t.slug) for t in post.tags],
     )
