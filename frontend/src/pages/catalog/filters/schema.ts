@@ -173,8 +173,10 @@ export const filterSchema = [
     name: 'reading_time',
     valueType: 'string',
     default: '',
+    // #888: still client-post (no backend predicate), but the selection now
+    // round-trips through the URL so reload/share preserves it.
     scope: 'client-post',
-    url: null,
+    url: { key: 'reading_time' },
     ls: { key: 'reading_time' },
     api: null,
     isActive: (v) => v !== '',
@@ -183,8 +185,9 @@ export const filterSchema = [
     name: 'access',
     valueType: 'string',
     default: '',
+    // #888: URL-serialized; see reading_time above.
     scope: 'client-post',
-    url: null,
+    url: { key: 'access' },
     ls: { key: 'access' },
     api: null,
     isActive: (v) => v !== '',
@@ -193,8 +196,9 @@ export const filterSchema = [
     name: 'topic',
     valueType: 'string',
     default: '',
+    // #888: URL-serialized; see reading_time above.
     scope: 'client-post',
-    url: null,
+    url: { key: 'topic' },
     ls: { key: 'topic' },
     api: null,
     isActive: (v) => v !== '',
@@ -304,9 +308,10 @@ export const siblingBoolSchema = [
     name: 'showLargePrintOnly',
     default: false,
     scope: 'server',
-    // Not exposed via unified-search today; only the `/catalog/` fallback
-    // surfaces `is_large_print`. Tracked in #887.
-    url: null,
+    // #888: URL-serialized as `is_large_print=true` so the toggle survives
+    // reload / deep-link share. unified-search forwards is_large_print to
+    // /search/unified, which honors it on the local source.
+    url: { key: 'is_large_print' },
     ls: { key: 'showLargePrintOnly' },
     api: { sendAs: 'is_large_print' },
   }),

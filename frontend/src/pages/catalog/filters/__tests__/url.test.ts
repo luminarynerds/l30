@@ -48,12 +48,16 @@ describe('parseFiltersFromUrl', () => {
       .toEqual({ language: 'engxxxxxxx' })
   })
 
-  it('ignores filters with `url: null` in the schema', () => {
+  it('round-trips reading_time / access / topic through the URL (#888)', () => {
     expect(parseFiltersFromUrl(sp({
       reading_time: 'short',
       access: 'audio',
       topic: 'young_adult',
-    }))).toEqual({})
+    }))).toEqual({
+      reading_time: 'short',
+      access: 'audio',
+      topic: 'young_adult',
+    })
   })
 
   it('round-trips location through the URL (PR #941 / issue #884)', () => {
@@ -81,8 +85,9 @@ describe('parseSiblingBoolsFromUrl', () => {
     expect(parseSiblingBoolsFromUrl(sp({ is_new: 'yes' }))).toEqual({ showNewArrivals: false })
   })
 
-  it('omits sibling bools with `url: null` (showLargePrintOnly)', () => {
-    expect(parseSiblingBoolsFromUrl(sp({}))).toEqual({})
+  it('reads showLargePrintOnly from is_large_print=true (#888)', () => {
+    expect(parseSiblingBoolsFromUrl(sp({ is_large_print: 'true' })))
+      .toEqual({ showLargePrintOnly: true })
   })
 })
 
@@ -112,9 +117,9 @@ describe('serializeFiltersToUrl', () => {
       year_min: '2010',
       min_lexile: 500,
       language: 'eng',
-      // skipped (no url config): reading_time, access, topic
       location: 'Adult',
       publisher: 'Penguin',
+      // #888: reading_time / access / topic now serialize too.
       topic: 'young_adult',
     }, params)
     expect(Array.from(params.entries()).sort()).toEqual([
@@ -124,6 +129,7 @@ describe('serializeFiltersToUrl', () => {
       ['location', 'Adult'],
       ['min_lexile', '500'],
       ['publisher', 'Penguin'],
+      ['topic', 'young_adult'],
       ['year_min', '2010'],
     ])
   })
@@ -165,9 +171,15 @@ describe('serializeSiblingBoolsToUrl', () => {
     expect(params.has('is_new')).toBe(false)
   })
 
-  it('never writes large-print bool (no url config in schema)', () => {
+  it('writes is_large_print=true when showLargePrintOnly is true (#888)', () => {
     const params = new URLSearchParams()
     serializeSiblingBoolsToUrl({ showNewArrivals: false, showLargePrintOnly: true }, params)
+    expect(params.get('is_large_print')).toBe('true')
+  })
+
+  it('omits is_large_print when false', () => {
+    const params = new URLSearchParams()
+    serializeSiblingBoolsToUrl(EMPTY_SIBLING_BOOLS, params)
     expect(params.has('is_large_print')).toBe(false)
   })
 })
