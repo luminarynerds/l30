@@ -133,9 +133,9 @@ describe("AdminCoursesPage Duplicate row action (W2-D)", () => {
         <AdminCoursesPage />
       </MemoryRouter>,
     )
-    const [dupBtn] = await screen.findAllByRole("button", {
+    const dupBtn = (await screen.findAllByRole("button", {
       name: /duplicateCourse|duplicate my course/i,
-    })
+    }))[0]!
     fireEvent.click(dupBtn)
 
     // Modal opens; clone has NOT been called yet (UX upgrade over plan spec:
@@ -156,9 +156,9 @@ describe("AdminCoursesPage Duplicate row action (W2-D)", () => {
         <AdminCoursesPage />
       </MemoryRouter>,
     )
-    const [dupBtn] = await screen.findAllByRole("button", {
+    const dupBtn = (await screen.findAllByRole("button", {
       name: /duplicateCourse|duplicate my course/i,
-    })
+    }))[0]!
     fireEvent.click(dupBtn)
 
     await screen.findByRole("dialog")
