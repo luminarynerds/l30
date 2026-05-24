@@ -542,7 +542,12 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const register = async (data: RegisterData): Promise<User> => {
     const newUser = await apiRegister(data)
-    await login(data.email, data.password)
+    // NOTE: Cloudflare Turnstile tokens are single-use server-side. In dev
+    // (CF_TURNSTILE_SECRET unset) the backend fails open and re-using the
+    // token here is harmless; in prod the auto-login will reject the spent
+    // token (400 captcha failed) until a follow-up issue wires a second
+    // widget or has /register return a session. Threaded for completeness.
+    await login(data.email, data.password, data.turnstile_token)
     return newUser
   }
 

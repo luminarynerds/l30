@@ -47,6 +47,7 @@ export interface CardApplicationCreate {
   zip_code: string
   id_type?: string
   id_number_last4?: string
+  turnstile_token?: string
 }
 
 export interface CardApplicationReview {
