@@ -5,7 +5,6 @@
 import { MarkdownContent } from '../MarkdownContent'
 import { SandboxPlayer } from '../SandboxPlayer'
 import { LessonQuiz } from './LessonQuiz'
-import { LessonSurvey } from './LessonSurvey'
 import type {
   ArticleContent,
   Lesson,
@@ -58,9 +57,6 @@ export function LessonBody({
         <SandboxPlayer content={content as SandboxContent | null} onComplete={onComplete} />
       )}
       {lesson.lesson_type === 'lab' && <LabBody content={content as ArticleContent | null} />}
-      {lesson.lesson_type === 'survey' && (
-        <LessonSurvey content={content as { survey_id?: number } | null} onComplete={onComplete} />
-      )}
     </div>
   )
 }

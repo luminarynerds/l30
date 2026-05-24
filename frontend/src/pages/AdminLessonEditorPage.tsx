@@ -764,6 +764,17 @@ export default function AdminLessonEditorPage() {
             {saving ? "Saving..." : "Save Lesson"}
           </button>
         </div>
+
+        {/* Demand-collection link for the (currently dormant) per-lesson
+            alternate-format authoring. See AlternateFormatsRequestPage. */}
+        <div className="mt-8 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 border-t border-lsc-border dark:border-earth-700 pt-4">
+          <a
+            href="/staff/admin/alternate-formats-request"
+            className="underline focus:outline-none focus:ring-2 focus:ring-lsc-rose rounded"
+          >
+            Alternate formats (audio / visual / text) -- request when you would use this
+          </a>
+        </div>
       </form>
     </AdminShell>
   );
