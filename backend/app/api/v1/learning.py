@@ -31,6 +31,7 @@ from ...models.learning import (
     ExternalResourceEnrollment,
     Lesson,
     LessonProgress,
+    LessonType,
     Module,
     Skill,
     UserPreferences,
@@ -1457,6 +1458,54 @@ async def create_lesson(
     db.add(lesson)
     await db.commit()
     await db.refresh(lesson)
+    return lesson
+
+
+@router.post(
+    "/admin/modules/{module_id}/lessons/stub",
+    response_model=LessonResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def create_stub_lesson(
+    module_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_admin),
+):
+    """Create a minimal empty lesson (admin authoring stub) -- Wave 1 / W1-B.
+
+    The FE routes the admin into the rich lesson editor after creating a
+    stub, so they don't have to fill out the LessonCreate form just to get
+    a row to edit. Stubs that the admin never fills in (title=='' AND
+    content body empty) get swept nightly after 24h by
+    ``app.services.lesson_sweep_service`` -- the sweep emails the course's
+    ``created_by_id`` admin first (when not NULL) and defers entirely if
+    the daily email cap can't cover the notification batch (per
+    ``feedback_l30_email_safeguard_cap_masks_failure``).
+    """
+    module = await db.get(Module, module_id)
+    if not module:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Module not found"
+        )
+    # Append-at-end: max(sort_order) + 1, defaulting to 0 for the first lesson.
+    next_sort = await db.scalar(
+        select(func.coalesce(func.max(Lesson.sort_order), -1) + 1).where(
+            Lesson.module_id == module_id
+        )
+    )
+    lesson = Lesson(
+        module_id=module_id,
+        title="",
+        lesson_type=LessonType.ARTICLE.value,
+        content={"body": ""},
+        sort_order=int(next_sort or 0),
+    )
+    db.add(lesson)
+    await db.commit()
+    # Refresh + eager-load the `variants` relationship so LessonResponse
+    # serialization doesn't trip MissingGreenlet on lazy access. New stubs
+    # always have zero variants, but pydantic still reads the attr.
+    await db.refresh(lesson, attribute_names=["variants"])
     return lesson
 
 

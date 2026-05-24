@@ -20,6 +20,7 @@ from ..services.ebook_card_tasks import (
 from ..services.ban_tracker_digest_service import run_subscription_digest_job
 from ..services.home_visit_safety_tasks import scan_and_notify_overdue_visits
 from ..tasks.blog_publisher import publish_scheduled_blog_posts
+from ..tasks.lesson_sweep import sweep_empty_lessons_job
 from ..core.database import AsyncSessionLocal
 from ..middleware.rate_limit_middleware import _in_memory_fallback, WINDOW_SECONDS
 
@@ -186,7 +187,21 @@ def init_scheduler() -> AsyncIOScheduler:
         misfire_grace_time=120,
     )
 
-    logger.info("Scheduler initialized with 9 jobs")
+    # Course-authoring empty-stub sweep (Wave 1 / W1-B). Daily at 02:00 UTC.
+    # Deletes lessons that have been empty (title='' + empty body) for >24h,
+    # emailing the course creator first. Defers if the daily email cap can't
+    # cover the notifications -- see lesson_sweep_service for the rationale
+    # (feedback_l30_email_safeguard_cap_masks_failure).
+    scheduler.add_job(
+        sweep_empty_lessons_job,
+        CronTrigger(hour=2, minute=0),
+        id="sweep_empty_lessons",
+        name="Sweep Empty Course-Authoring Stub Lessons",
+        replace_existing=True,
+        misfire_grace_time=3600,
+    )
+
+    logger.info("Scheduler initialized with 10 jobs")
     return scheduler
 
 

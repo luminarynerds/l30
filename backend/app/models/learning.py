@@ -243,7 +243,7 @@ class Module(Base):
     )
 
 
-class Lesson(Base):
+class Lesson(Base, TimestampMixin):
     __tablename__ = "lessons"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -264,6 +264,9 @@ class Lesson(Base):
     audio_narration_url = Column(String(500))
     preferred_break_interval = Column(Integer)  # minutes between suggested breaks
     facilitator_notes = Column(Text)  # Staff/admin-only notes for facilitating this lesson
+    # created_at / updated_at provided by TimestampMixin.
+    # Required by the W1-B stub-lesson nightly sweep (lesson_sweep_service)
+    # to identify lessons that have been empty for >24h.
 
     # Relationships
     module = relationship("Module", back_populates="lessons")
