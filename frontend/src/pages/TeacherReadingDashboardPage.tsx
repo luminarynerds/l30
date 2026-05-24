@@ -2,8 +2,8 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useState, useId } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
   BookOpen,
@@ -57,25 +57,58 @@ interface ReadingProgram {
   is_active: boolean
 }
 
+interface SchoolListEntry {
+  id: number
+  name: string
+}
+
 export default function TeacherReadingDashboardPage(): React.ReactElement {
   const { t } = useTranslation()
   const { user, token } = useAuth()
-  // For teachers we lock the school to their user.school_id (the only one they can see).
-  // For staff/admin we keep the schoolId state mutable for future picker (the existing placeholder).
+  const schoolPickerId = useId()
   const isTeacher = user?.role === 'teacher'
-  const [schoolId, _setSchoolId] = useState<number | null>(
-    isTeacher && typeof user?.school_id === 'number' ? user.school_id : null,
-  )
   const [selectedFilter, setSelectedFilter] = useState<'all' | 'active' | 'completed'>('all')
 
-  // Teachers are pinned to their own school_id. Staff/admin see whatever is
-  // selected in the (future) picker. We still fall back to 1 to keep the
-  // dashboard renderable in non-teacher contexts; the backend enforces access.
-  const effectiveSchoolId =
+  // Staff/admin pick a school; teachers are pinned to their own user.school_id.
+  // URL-synced (?school_id=N) so the choice is shareable + survives reloads.
+  const [searchParams, setSearchParams] = useSearchParams()
+  const urlSchoolIdRaw = searchParams.get('school_id')
+  const urlSchoolId =
+    urlSchoolIdRaw && /^\d+$/.test(urlSchoolIdRaw) ? Number(urlSchoolIdRaw) : null
+
+  // Fetch the list of schools the user can see. Backend scopes this list
+  // (teachers see only their own school; staff/admin see all active partners),
+  // so we only need to render the picker for non-teachers.
+  const {
+    data: schools = [],
+    isLoading: schoolsLoading,
+  } = useQuery<SchoolListEntry[], Error>({
+    queryKey: ['school-partnerships-schools'],
+    queryFn: async () => {
+      const data = await fetchApi('/school-partnerships/schools')
+      // Endpoint can return a bare list OR { schools: [...] }; tolerate both.
+      const list = Array.isArray(data)
+        ? data
+        : ((data as { schools?: SchoolListEntry[] })?.schools ?? [])
+      return list as SchoolListEntry[]
+    },
+    enabled: !!token && !isTeacher,
+  })
+
+  // Teachers: pinned to their user.school_id (no picker, no fallback).
+  // Staff/admin: ?school_id= -> first school in the list -> null (no fallback to 1).
+  const effectiveSchoolId: number | null =
     isTeacher && typeof user?.school_id === 'number'
       ? user.school_id
-      : schoolId || 1
+      : (urlSchoolId ?? schools[0]?.id ?? null)
   const defaultSchoolId = effectiveSchoolId
+
+  const handlePickSchool = (newId: number) => {
+    // Preserve any other params already on the URL.
+    const next = new URLSearchParams(searchParams)
+    next.set('school_id', String(newId))
+    setSearchParams(next, { replace: false })
+  }
 
   // All hooks run unconditionally so hook count is stable across renders
   // (rule-of-hooks). The auth gate moved below; the `enabled: !!token`
@@ -93,7 +126,7 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
         `/school-partnerships/teacher-dashboard/${defaultSchoolId}`,
       )) as DashboardData
     },
-    enabled: !!token,
+    enabled: !!token && !!defaultSchoolId,
     retry: (failureCount, err) => {
       // Don't retry 403s; the school mismatch isn't going to fix itself.
       const status = (err as Error & { status?: number }).status
@@ -114,7 +147,7 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
         `/school-partnerships/schools/${defaultSchoolId}/programs`,
       )) as ReadingProgram[]
     },
-    enabled: !!token,
+    enabled: !!token && !!defaultSchoolId,
   })
 
   // Fetch school badges
@@ -129,7 +162,7 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
         `/school-partnerships/schools/${defaultSchoolId}/badges`,
       )) as SchoolBadge[]
     },
-    enabled: !!token,
+    enabled: !!token && !!defaultSchoolId,
   })
 
   // Auth gate runs after all hooks (rule-of-hooks).
@@ -157,6 +190,36 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-3">
             This dashboard is for a school you&apos;re not registered as a teacher at.
             Contact the library if this looks wrong.
+          </p>
+        </div>
+      </div>
+    )
+  }
+
+  // Staff/admin: no school selected yet. Either the schools query is in
+  // flight, or it resolved to an empty list (no partner schools onboarded).
+  if (!isTeacher && !defaultSchoolId) {
+    if (schoolsLoading) {
+      return (
+        <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
+          <div className="max-w-6xl mx-auto px-4 text-center">
+            <div className="inline-block">
+              <div className="w-12 h-12 border-4 border-lsc-dark/20 border-t-lsc-dark dark:border-lsc-cream/20 dark:border-t-lsc-cream rounded-full motion-safe:animate-spin"></div>
+            </div>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-4">Loading schools...</p>
+          </div>
+        </div>
+      )
+    }
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
+        <div className="max-w-2xl mx-auto px-4 text-center">
+          <AlertCircle className="w-12 h-12 text-lsc-dark/70 dark:text-lsc-cream/70 mx-auto mb-4" aria-hidden="true" />
+          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+            No partner schools yet
+          </h1>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-3">
+            Once a school partner is onboarded, you&apos;ll be able to view its reading dashboard here.
           </p>
         </div>
       </div>
@@ -234,6 +297,30 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
               Export Report
             </button>
           </div>
+          {/* Staff/admin school picker. Teachers are pinned to their school
+              and never see this control. */}
+          {!isTeacher && schools.length > 0 && (
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <label
+                htmlFor={schoolPickerId}
+                className="text-sm font-medium text-lsc-dark dark:text-lsc-cream"
+              >
+                School:
+              </label>
+              <select
+                id={schoolPickerId}
+                value={defaultSchoolId ?? ''}
+                onChange={(e) => handlePickSchool(Number(e.target.value))}
+                className="min-h-[44px] px-3 py-2 rounded-lg border border-lsc-dark/20 dark:border-lsc-cream/20 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus-visible:ring-2 focus-visible:ring-education-primary focus-visible:ring-offset-2"
+              >
+                {schools.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
         </div>
       </div>
 

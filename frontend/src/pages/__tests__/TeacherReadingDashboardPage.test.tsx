@@ -5,6 +5,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, waitFor, fireEvent } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { MemoryRouter } from 'react-router-dom'
 
 // i18n mock: return the key (or interpolate {{title}} naively) so we can assert.
 vi.mock('@/i18n', () => ({
@@ -33,11 +34,14 @@ vi.mock('@/lib/sentry-lazy', () => ({
 // Per-file override of the global AuthContext mock (setup.ts mocks user=null).
 // Dashboard gates render on user + token, so without this it shows the auth
 // gate instead of any data path.
+const TEACHER_AUTH = {
+  user: { id: 7, role: 'teacher', school_id: 1 },
+  token: 'test-token',
+}
+type MockAuth = { user: { id: number; role: string; school_id?: number }; token: string }
+let mockAuth: MockAuth = TEACHER_AUTH
 vi.mock('@/contexts/AuthContext', () => ({
-  useAuth: () => ({
-    user: { id: 7, role: 'teacher', school_id: 1 },
-    token: 'test-token',
-  }),
+  useAuth: () => mockAuth,
 }))
 
 const mockFetchApi = vi.fn()
@@ -96,18 +100,21 @@ const BADGE = {
   created_at: '2026-01-01T00:00:00Z',
 }
 
-function renderPage() {
+function renderPage(initialEntries: string[] = ['/']) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
-    <QueryClientProvider client={qc}>
-      <TeacherReadingDashboardPage />
-    </QueryClientProvider>,
+    <MemoryRouter initialEntries={initialEntries}>
+      <QueryClientProvider client={qc}>
+        <TeacherReadingDashboardPage />
+      </QueryClientProvider>
+    </MemoryRouter>,
   )
 }
 
 describe('TeacherReadingDashboardPage', () => {
   beforeEach(() => {
     mockFetchApi.mockReset()
+    mockAuth = TEACHER_AUTH
   })
 
   afterEach(() => {
@@ -230,5 +237,93 @@ describe('TeacherReadingDashboardPage', () => {
       expect(screen.queryByText('Winter Wonders')).not.toBeInTheDocument()
     })
     expect(screen.getByText('Spring Reading Sprint')).toBeInTheDocument()
+  })
+
+  it('renders a school picker for staff and defaults to the first school (no || 1 fallback)', async () => {
+    mockAuth = { user: { id: 99, role: 'staff' }, token: 'test-token' }
+
+    const SCHOOLS = [
+      { id: 7, name: 'Maple Elementary' },
+      { id: 9, name: 'Oak Middle School' },
+    ]
+
+    mockFetchApi.mockImplementation((path: string) => {
+      if (path.endsWith('/school-partnerships/schools')) {
+        return Promise.resolve(SCHOOLS)
+      }
+      if (path.includes('/teacher-dashboard/')) return Promise.resolve(DASHBOARD)
+      if (path.endsWith('/programs')) return Promise.resolve([PROGRAM_ACTIVE])
+      if (path.endsWith('/badges')) return Promise.resolve([])
+      return Promise.resolve({})
+    })
+
+    renderPage()
+
+    // Picker shows up labelled "School:" with both options
+    await waitFor(() => {
+      expect(screen.getByLabelText(/School:/i)).toBeInTheDocument()
+    })
+    const picker = screen.getByLabelText(/School:/i) as HTMLSelectElement
+    expect(picker.value).toBe('7') // first school in list, NOT a hardcoded || 1
+
+    // Both schools are options
+    expect(screen.getByRole('option', { name: 'Maple Elementary' })).toBeInTheDocument()
+    expect(screen.getByRole('option', { name: 'Oak Middle School' })).toBeInTheDocument()
+
+    // Downstream queries used the picked school id (7), not 1.
+    await waitFor(() => {
+      const calls = mockFetchApi.mock.calls.map((c) => c[0] as string)
+      expect(calls.some((u) => u.includes('/teacher-dashboard/7'))).toBe(true)
+      expect(calls.some((u) => u.endsWith('/schools/7/programs'))).toBe(true)
+    })
+    const calls = mockFetchApi.mock.calls.map((c) => c[0] as string)
+    expect(calls.every((u) => !u.includes('/teacher-dashboard/1'))).toBe(true)
+  })
+
+  it('reads ?school_id= from the URL for staff/admin instead of defaulting to first', async () => {
+    mockAuth = { user: { id: 99, role: 'admin' }, token: 'test-token' }
+    const SCHOOLS = [
+      { id: 7, name: 'Maple Elementary' },
+      { id: 9, name: 'Oak Middle School' },
+    ]
+    mockFetchApi.mockImplementation((path: string) => {
+      if (path.endsWith('/school-partnerships/schools')) return Promise.resolve(SCHOOLS)
+      if (path.includes('/teacher-dashboard/')) return Promise.resolve(DASHBOARD)
+      if (path.endsWith('/programs')) return Promise.resolve([])
+      if (path.endsWith('/badges')) return Promise.resolve([])
+      return Promise.resolve({})
+    })
+
+    renderPage(['/?school_id=9'])
+
+    await waitFor(() => {
+      const picker = screen.getByLabelText(/School:/i) as HTMLSelectElement
+      expect(picker.value).toBe('9')
+    })
+    await waitFor(() => {
+      const calls = mockFetchApi.mock.calls.map((c) => c[0] as string)
+      expect(calls.some((u) => u.includes('/teacher-dashboard/9'))).toBe(true)
+    })
+  })
+
+  it('does NOT render the school picker for teachers (pinned to user.school_id)', async () => {
+    // mockAuth defaults to TEACHER_AUTH (role: 'teacher', school_id: 1)
+    mockFetchApi.mockImplementation((path: string) => {
+      if (path.includes('/teacher-dashboard/')) return Promise.resolve(DASHBOARD)
+      if (path.endsWith('/programs')) return Promise.resolve([])
+      if (path.endsWith('/badges')) return Promise.resolve([])
+      return Promise.resolve({})
+    })
+
+    renderPage()
+
+    await waitFor(() => {
+      expect(screen.getByText('Maple Elementary')).toBeInTheDocument()
+    })
+
+    expect(screen.queryByLabelText(/School:/i)).not.toBeInTheDocument()
+    // Schools list endpoint should not have been called for teachers.
+    const calls = mockFetchApi.mock.calls.map((c) => c[0] as string)
+    expect(calls.every((u) => !u.endsWith('/school-partnerships/schools'))).toBe(true)
   })
 })
