@@ -80,6 +80,10 @@ class OrganizationFeatures(Base, TimestampMixin):
     # Parent onboarding
     parent_onboarding_enabled = Column(Boolean, nullable=False, default=True)
 
+    # Lone-worker safety check-in for staff home visits. Default OFF until
+    # the library reviews the supervisor notification path + cron schedule.
+    home_visit_safety_enabled = Column(Boolean, nullable=False, default=False)
+
     # Reading shelf expansion toggles
     reading_shelf_enabled = Column(Boolean, nullable=False, default=True)
     reading_goals_enabled = Column(Boolean, nullable=False, default=False)

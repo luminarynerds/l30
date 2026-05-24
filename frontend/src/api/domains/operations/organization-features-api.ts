@@ -105,6 +105,7 @@ export interface OrganizationFeatures {
   aggregate_trending_enabled: boolean
   impact_measurement_enabled: boolean
 
+  home_visit_safety_enabled: boolean
   // Array configurations
   enabled_focus_modes: string[]
   enabled_themes: string[]
@@ -202,6 +203,7 @@ export interface OrganizationFeaturesUpdate {
   aggregate_trending_enabled?: boolean
   impact_measurement_enabled?: boolean
 
+  home_visit_safety_enabled?: boolean
   // Array configurations
   enabled_focus_modes?: string[]
   enabled_themes?: string[]

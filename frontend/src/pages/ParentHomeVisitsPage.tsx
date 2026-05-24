@@ -2,7 +2,8 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
 import * as Sentry from "@/lib/sentry-lazy"
 import {
   Loader2,
@@ -13,9 +14,15 @@ import {
   User,
   AlertTriangle,
   RefreshCw,
+  ShieldCheck,
+  ShieldAlert,
 } from 'lucide-react'
 import {
   getMyHomeVisits,
+  homeVisitSafetyCheckin,
+  homeVisitSafetyCheckout,
+  listEligibleSafetyBuddies,
+  updateHomeVisit,
   type ParentHomeVisit,
 } from '@/api/parent-onboarding-api'
 import { useTranslation } from '@/i18n'
@@ -23,6 +30,7 @@ import toast from 'react-hot-toast'
 import { AdminShell } from '../components/shells/AdminShell'
 import { parseDate } from '@/utils/format-utils'
 import { getStatusConfig, todayLocalYMD } from './parentHomeVisitsHelpers'
+import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
 
 function formatDate(d: string): string {
   const parsed = parseDate(d)
@@ -36,6 +44,179 @@ const PURPOSE_LABELS: Record<string, string> = {
   check_in: 'Check-in',
   service_enrollment: 'Service Enrollment',
   follow_up: 'Follow-up',
+}
+
+// Computes whether a visit is currently overdue on safety check-out
+// independent of the backend `safety_overdue_flagged_at` stamp -- this
+// lets the UI flag a visit as overdue immediately, even before the
+// next scheduler tick has run.
+function isSafetyOverdue(visit: ParentHomeVisit, now: Date = new Date()): boolean {
+  if (!visit.safety_checkin_at) return false
+  if (visit.safety_checkout_at) return false
+  if (!visit.safety_checkout_due_at) return false
+  return new Date(visit.safety_checkout_due_at).getTime() < now.getTime()
+}
+
+// Buttons + status line for the lone-worker safety mechanic. Gated by
+// `home_visit_safety_enabled`; renders nothing when the flag is off.
+// Kept inline (rather than a separate file) because it is tightly
+// coupled to the visit-card layout and has no reuse outside this page.
+export function HomeVisitSafetyPanel({
+  visit,
+  onUpdated,
+}: {
+  visit: ParentHomeVisit
+  onUpdated?: () => void
+}) {
+  const { t } = useTranslation()
+  const { isFeatureEnabled } = useOrganizationFeatures()
+  const queryClient = useQueryClient()
+  const [duration, setDuration] = useState<number>(60)
+
+  const enabled = isFeatureEnabled('home_visit_safety_enabled')
+
+  // Lazy-load the eligible-buddy list only when the flag is on AND the
+  // visit has not been checked in yet (buddy choice is locked at
+  // check-in time). `enabled` gates both flag-off and post-checkin so
+  // we don't burn a request when neither case needs the list.
+  const buddyListQuery = useQuery({
+    queryKey: ['eligible-safety-buddies'],
+    queryFn: listEligibleSafetyBuddies,
+    enabled: enabled && !visit.safety_checkin_at,
+    staleTime: 60_000,
+  })
+
+  const buddyAssignMutation = useMutation({
+    mutationFn: (newBuddyId: number | null) =>
+      updateHomeVisit(visit.id, { safety_buddy_user_id: newBuddyId }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['my-home-visits'] })
+      toast.success(t('Safety buddy updated'))
+      onUpdated?.()
+    },
+    onError: (err) => {
+      Sentry.captureException(err)
+      toast.error(t('Could not update safety buddy'))
+    },
+  })
+
+  const checkinMutation = useMutation({
+    mutationFn: () => homeVisitSafetyCheckin(visit.id, duration),
+    onSuccess: (resp) => {
+      if (resp.buddy_warning) {
+        toast(resp.buddy_warning, { icon: '⚠', duration: 6000 })
+      } else {
+        toast.success(t('Safe arrival recorded'))
+      }
+      queryClient.invalidateQueries({ queryKey: ['my-home-visits'] })
+      onUpdated?.()
+    },
+    onError: (err) => {
+      Sentry.captureException(err)
+      toast.error(t('Could not record check-in'))
+    },
+  })
+
+  const checkoutMutation = useMutation({
+    mutationFn: () => homeVisitSafetyCheckout(visit.id),
+    onSuccess: () => {
+      toast.success(t('Safe departure recorded'))
+      queryClient.invalidateQueries({ queryKey: ['my-home-visits'] })
+      onUpdated?.()
+    },
+    onError: (err) => {
+      Sentry.captureException(err)
+      toast.error(t('Could not record check-out'))
+    },
+  })
+
+  if (!enabled) return null
+
+  const checkedIn = !!visit.safety_checkin_at
+  const checkedOut = !!visit.safety_checkout_at
+  const overdue = isSafetyOverdue(visit)
+  const buddies = buddyListQuery.data ?? []
+
+  return (
+    <div className="mt-3 pt-3 border-t border-lsc-border dark:border-earth-700">
+      {!checkedIn && (
+        <label className="flex items-center gap-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
+          <span>{t('Safety buddy')}</span>
+          <select
+            value={visit.safety_buddy_user_id ?? ''}
+            onChange={(e) => {
+              const v = e.target.value
+              buddyAssignMutation.mutate(v === '' ? null : Number(v))
+            }}
+            disabled={buddyAssignMutation.isPending || buddyListQuery.isLoading}
+            className="px-2 py-1 border border-lsc-border dark:border-earth-600 rounded text-sm bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+            aria-label={t('Assign a safety buddy for this visit')}
+          >
+            <option value="">{t('— no buddy assigned —')}</option>
+            {buddies.map((b) => (
+              <option key={b.id} value={b.id}>{b.full_name}</option>
+            ))}
+          </select>
+        </label>
+      )}
+      <div className="flex flex-wrap items-center gap-2">
+        {!checkedIn && (
+          <>
+            <label className="flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+              <span>{t('Expected duration (min)')}</span>
+              <input
+                type="number"
+                min={5}
+                max={480}
+                value={duration}
+                onChange={(e) => setDuration(Math.max(5, Math.min(480, Number(e.target.value) || 60)))}
+                className="w-16 px-2 py-1 border border-lsc-border dark:border-earth-600 rounded text-sm bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                aria-label={t('Expected visit duration in minutes')}
+              />
+            </label>
+            <button
+              type="button"
+              onClick={() => checkinMutation.mutate()}
+              disabled={checkinMutation.isPending}
+              className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium rounded-lg bg-status-success-600 text-white hover:bg-status-success-700 disabled:opacity-60"
+            >
+              <ShieldCheck className="w-4 h-4" />
+              {t('Mark Safe Arrival')}
+            </button>
+          </>
+        )}
+        {checkedIn && !checkedOut && (
+          <button
+            type="button"
+            onClick={() => checkoutMutation.mutate()}
+            disabled={checkoutMutation.isPending}
+            className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium rounded-lg bg-status-info-600 text-white hover:bg-status-info-700 disabled:opacity-60"
+          >
+            <ShieldCheck className="w-4 h-4" />
+            {t('Mark Safe Departure')}
+          </button>
+        )}
+        {checkedIn && (
+          <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+            {t('Arrived')}: {new Date(visit.safety_checkin_at as string).toLocaleTimeString()}
+            {checkedOut && (
+              <> · {t('Departed')}: {new Date(visit.safety_checkout_at as string).toLocaleTimeString()}</>
+            )}
+          </span>
+        )}
+        {overdue && (
+          <span
+            role="status"
+            aria-label={t('Safety check-out overdue')}
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/40 dark:text-status-danger-200"
+          >
+            <ShieldAlert className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>{t('Check-out overdue')}</span>
+          </span>
+        )}
+      </div>
+    </div>
+  )
 }
 
 export default function ParentHomeVisitsPage() {
@@ -194,6 +375,8 @@ export default function ParentHomeVisitsPage() {
                           {t('parentOnboarding.homeVisits.rescheduledTo', 'Rescheduled to')}: {formatDate(visit.rescheduled_to)}
                         </p>
                       )}
+
+                      <HomeVisitSafetyPanel visit={visit} />
                     </div>
                   )
                 })}

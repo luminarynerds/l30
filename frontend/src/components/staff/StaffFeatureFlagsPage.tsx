@@ -429,6 +429,11 @@ export const StaffFeatureFlagsPage: React.FC = () => {
           label: 'Beta Features',
           description: 'Enable early-access / beta features. Default off.',
         },
+        {
+          key: 'home_visit_safety_enabled' as const,
+          label: 'Home-Visit Lone-Worker Check-In',
+          description: 'Staff safe-arrival / safe-departure check-in on home visits, with overdue-checkout alerting to a buddy + supervisors. Default off — opt in once the supervisor notification path is in place.',
+        },
       ],
     },
   ];

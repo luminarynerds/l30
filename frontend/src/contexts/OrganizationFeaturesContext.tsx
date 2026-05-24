@@ -89,6 +89,7 @@ const DEFAULT_FEATURES: OrganizationFeatures = {
   printing_enabled: true,
   processing_queue_enabled: true,
   parent_onboarding_enabled: true,
+  home_visit_safety_enabled: false,
   serials_enabled: true,
   enabled_focus_modes: [],
   enabled_themes: [],
