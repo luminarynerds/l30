@@ -11,8 +11,10 @@ Provides endpoints for:
 import logging
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import select
+from typing import List
+
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -22,13 +24,23 @@ from ...core.database import get_db
 from ...core.exceptions import InternalServerError
 from ...core.error_codes import ErrorCode
 from ...models.learning import (
-    Course, Enrollment, Lesson, LessonProgress, Module, QuizAttempt
+    Course, Enrollment, Lesson, LessonProgress, Module,
+    QuizAttempt, QuizQuestion
 )
 from ...models.user import User, UserRole
-from ...schemas.learning import QuizResult, QuizSubmission
+from ...schemas.learning import (
+    AdminQuizQuestionCreate,
+    AdminQuizQuestionResponse,
+    AdminQuizQuestionUpdate,
+    QuizQuestionReorderItem,
+    QuizResult,
+    QuizSubmission,
+)
 from ...services.quiz_service import QuizService
 from .auth import get_current_user
-from .dependencies import can_access_course, is_staff_or_admin
+from .dependencies import (
+    can_access_course, is_staff_or_admin, require_admin,
+)
 
 router = APIRouter(prefix="/learning", tags=["learning-quizzes"])
 
@@ -326,3 +338,159 @@ async def get_lessons__lesson_id__quiz_submit(
         "started_at": progress.started_at,
     }
 
+# ── Admin authoring (Wave 1 / W1-C) ──────────────────────────────────────
+# Lesson-scoped POST/PUT/DELETE/reorder for quiz_questions. Previously
+# the table existed but had no admin write path - questions were only
+# authorable via DB seeder. Guards:
+#   - DELETE returns 409 if quiz_attempts exist for the lesson (coarse).
+#   - PUT warn-logs (does not block) on options reorder when attempts
+#     exist; instructors legitimately fix typos.
+
+
+@router.post(
+    "/admin/lessons/{lesson_id}/quiz-questions",
+    response_model=AdminQuizQuestionResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def admin_create_quiz_question(
+    lesson_id: int,
+    body: AdminQuizQuestionCreate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_admin),
+):
+    """Create a new quiz question scoped to a lesson."""
+    lesson = await db.get(Lesson, lesson_id)
+    if not lesson:
+        raise HTTPException(status_code=404, detail="Lesson not found")
+
+    question = QuizQuestion(
+        lesson_id=lesson_id,
+        question_text=body.question_text,
+        question_type=body.question_type,
+        options=[opt.model_dump() for opt in body.options],
+        explanation=body.explanation,
+        sort_order=body.sort_order,
+    )
+    db.add(question)
+    await db.commit()
+    await db.refresh(question)
+    return question
+
+
+@router.put(
+    "/admin/lessons/{lesson_id}/quiz-questions/{question_id}",
+    response_model=AdminQuizQuestionResponse,
+)
+async def admin_update_quiz_question(
+    lesson_id: int,
+    question_id: int,
+    body: AdminQuizQuestionUpdate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_admin),
+):
+    """Full-replace update of a quiz question.
+
+    Warn-logs (does not block) when ``options`` changes while
+    quiz_attempts already reference this lesson, because historical
+    score correctness may degrade. Instructors legitimately fix typos,
+    so blocking is wrong; logging gives ops a paper trail.
+    """
+    question = await db.get(QuizQuestion, question_id)
+    if not question or question.lesson_id != lesson_id:
+        raise HTTPException(status_code=404, detail="Question not found")
+
+    new_options = [opt.model_dump() for opt in body.options]
+    if new_options != (question.options or []):
+        attempts_exist = await db.scalar(
+            select(QuizAttempt.id)
+            .where(QuizAttempt.lesson_id == lesson_id)
+            .limit(1)
+        )
+        if attempts_exist:
+            logger.warning(
+                "quiz_question options changed for lesson_id=%s "
+                "question_id=%s while quiz_attempts exist (historical "
+                "score correctness may degrade)",
+                lesson_id,
+                question_id,
+            )
+
+    question.question_text = body.question_text
+    question.question_type = body.question_type
+    question.options = new_options
+    question.explanation = body.explanation
+    question.sort_order = body.sort_order
+    await db.commit()
+    await db.refresh(question)
+    return question
+
+
+@router.delete(
+    "/admin/lessons/{lesson_id}/quiz-questions/{question_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+async def admin_delete_quiz_question(
+    lesson_id: int,
+    question_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_admin),
+):
+    """Delete a quiz question. 409 if quiz_attempts exist for the lesson.
+
+    Coarse guard (lesson-level, not question-level) because
+    QuizAttempt.answers stores per-question selections inside JSONB so
+    there is no FK we can lean on. No override flag this round; if an
+    admin truly needs to delete despite attempts, they archive the
+    lesson instead.
+    """
+    question = await db.get(QuizQuestion, question_id)
+    if not question or question.lesson_id != lesson_id:
+        raise HTTPException(status_code=404, detail="Question not found")
+
+    attempts_count = await db.scalar(
+        select(func.count(QuizAttempt.id))
+        .where(QuizAttempt.lesson_id == lesson_id)
+    )
+    if attempts_count and attempts_count > 0:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                f"Cannot delete: {attempts_count} quiz_attempts "
+                f"reference this lesson."
+            ),
+        )
+    await db.delete(question)
+    await db.commit()
+
+
+@router.patch("/admin/lessons/{lesson_id}/quiz-questions/reorder")
+async def admin_reorder_quiz_questions(
+    lesson_id: int,
+    body: List[QuizQuestionReorderItem],
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_admin),
+):
+    """Bulk sort_order update for a lesson's questions, one transaction.
+
+    Silently skips items whose ``question_id`` either doesn't exist or
+    belongs to a different lesson — the lesson_id WHERE clause prevents
+    cross-lesson reorders. Returns a count of rows actually touched so
+    the caller can detect drift.
+    """
+    ids = [item.question_id for item in body]
+    if not ids:
+        return {"reordered": 0}
+
+    result = await db.execute(
+        select(QuizQuestion).where(
+            QuizQuestion.id.in_(ids),
+            QuizQuestion.lesson_id == lesson_id,
+        )
+    )
+    by_id = {q.id: q for q in result.scalars().all()}
+    for item in body:
+        target = by_id.get(item.question_id)
+        if target is not None:
+            target.sort_order = item.sort_order
+    await db.commit()
+    return {"reordered": len(by_id)}

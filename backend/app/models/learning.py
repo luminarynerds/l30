@@ -25,7 +25,6 @@ class LessonType(str, Enum):
     QUIZ = "quiz"
     SANDBOX = "sandbox"
     LAB = "lab"
-    SURVEY = "survey"
 
 
 class ProgressStatus(str, Enum):
@@ -104,6 +103,17 @@ class Course(Base, TimestampMixin):
     # Soft delete
     deleted_at = Column(DateTime(timezone=True), nullable=True, index=True)
     deleted_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+
+    # Authoring audit: who created this course. NULL for historical
+    # rows pre-dating Wave 1 of the course-authoring friction strip;
+    # populated on POST /courses and POST /admin/courses/{id}/clone.
+    # ON DELETE SET NULL so user removal doesn't cascade-drop courses.
+    created_by_id = Column(
+        Integer,
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
 
     # Relationships
     modules = relationship(
@@ -233,7 +243,7 @@ class Module(Base):
     )
 
 
-class Lesson(Base):
+class Lesson(Base, TimestampMixin):
     __tablename__ = "lessons"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -254,6 +264,9 @@ class Lesson(Base):
     audio_narration_url = Column(String(500))
     preferred_break_interval = Column(Integer)  # minutes between suggested breaks
     facilitator_notes = Column(Text)  # Staff/admin-only notes for facilitating this lesson
+    # created_at / updated_at provided by TimestampMixin.
+    # Required by the W1-B stub-lesson nightly sweep (lesson_sweep_service)
+    # to identify lessons that have been empty for >24h.
 
     # Relationships
     module = relationship("Module", back_populates="lessons")

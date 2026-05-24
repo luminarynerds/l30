@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import * as Sentry from "@/lib/sentry-lazy"
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { API_BASE } from '@/api/types';
@@ -21,6 +21,7 @@ import CourseDetailsSection from '../components/training/CourseDetailsSection'
 import PrerequisitesSection from '../components/training/PrerequisitesSection'
 import ModulesSection from '../components/training/ModulesSection'
 import LessonFormModal from '../components/training/LessonFormModal'
+import CourseSaveStatusBar, { type CourseSaveStatus } from '../components/training/CourseSaveStatusBar'
 
 export default function AdminCourseFormPage() {
   const { t } = useTranslation()
@@ -65,6 +66,24 @@ export default function AdminCourseFormPage() {
     content: {},
     sort_order: 0,
   });
+
+  // ---- Autosave (W1-A) ---------------------------------------------------
+  // Edit-form only. New-course creation still goes through explicit handleSubmit
+  // (no id to PUT against yet). Course-level autosave is the W2-A precondition:
+  // routing to a lesson editor before this lands would silently drop edits.
+  const [autoSaveStatus, setAutoSaveStatus] = useState<CourseSaveStatus>('idle');
+  const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
+  const [autoSaveError, setAutoSaveError] = useState<string | undefined>(undefined);
+  const [autoSavePaused, setAutoSavePaused] = useState(false);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isInitialLoadRef = useRef(true);
+  const formDataRef = useRef(formData);
+  formDataRef.current = formData;
+  // Locked when a 4xx fires; releases as soon as the user edits a field
+  // (formData reference changes). Compared by reference, not by deep equality
+  // — that's the whole point of the gate.
+  const validationLockRef = useRef<CourseFormData | null>(null);
+  // ------------------------------------------------------------------------
 
   const fetchCourse = useCallback(async () => {
     try {
@@ -139,6 +158,161 @@ export default function AdminCourseFormPage() {
   useEffect(() => {
     fetchAvailableCourses();
   }, [fetchAvailableCourses]);
+
+  // ---- Autosave (W1-A) ---------------------------------------------------
+
+  const buildAutosavePayload = useCallback(() => {
+    const fd = formDataRef.current;
+    return {
+      title: fd.title.trim(),
+      description: fd.description.trim() || null,
+      thumbnail_url: fd.thumbnail_url.trim() || null,
+      access_level: fd.access_level,
+      difficulty: fd.difficulty || null,
+      estimated_minutes: fd.estimated_minutes ? parseInt(fd.estimated_minutes) : null,
+      sensory_warning: fd.sensory_warning.trim() || null,
+      quiz_passing_threshold: parseInt(fd.quiz_passing_threshold) || 70,
+      prerequisite_course_ids: fd.prerequisite_course_ids,
+    };
+  }, []);
+
+  // Manual save (button + Cmd-S) intentionally bypasses autoSavePaused.
+  // Pause stops automatic saves; explicit user intent (button/keybind) still saves.
+  const performSave = useCallback(async () => {
+    if (!isEdit || !id) return;
+    setAutoSaveStatus('saving');
+    try {
+      await api.put(`${API_BASE}/learning/courses/${id}`, buildAutosavePayload());
+      setLastSavedAt(new Date());
+      setAutoSaveStatus('saved');
+      setAutoSaveError(undefined);
+      Sentry.addBreadcrumb({
+        category: 'authoring',
+        message: 'course_autosave_succeeded',
+        level: 'info',
+        data: { courseId: id },
+      });
+    } catch (err: unknown) {
+      // ApiError exposes `.status`; fall back to other common shapes.
+      const e = err as {
+        status?: number;
+        response?: { status?: number; data?: { detail?: string } };
+        detail?: string;
+        body?: { detail?: string };
+        message?: string;
+      };
+      const statusCode = e?.status ?? e?.response?.status ?? 0;
+      if (statusCode >= 400 && statusCode < 500) {
+        const detail =
+          e?.body?.detail ||
+          e?.detail ||
+          e?.response?.data?.detail ||
+          e?.message ||
+          'Validation error';
+        // Lock to the current formData snapshot — the gate releases as soon
+        // as the user edits a field (which changes the formData reference).
+        validationLockRef.current = formDataRef.current;
+        setAutoSaveError(detail);
+        setAutoSaveStatus('validation-error');
+        setAutoSavePaused(true);
+        Sentry.addBreadcrumb({
+          category: 'authoring',
+          message: 'course_autosave_validation_error',
+          level: 'warning',
+          data: { courseId: id, status: statusCode },
+        });
+      } else {
+        setAutoSaveStatus('failed-retry');
+        Sentry.addBreadcrumb({
+          category: 'authoring',
+          message: 'course_autosave_failed',
+          level: 'warning',
+          data: { courseId: id, status: statusCode },
+        });
+      }
+    }
+  }, [id, isEdit, buildAutosavePayload]);
+
+  // Debounced autosave triggered by formData changes.
+  // Validation errors lock the autosave to the formData snapshot in effect at
+  // the moment of failure; the lock releases as soon as formData diverges
+  // (i.e. the user edited a field), even if `autoSavePaused` hasn't flipped
+  // via state yet (same-tick state batching).
+  useEffect(() => {
+    // Skip the initial mount + the post-fetch hydration so we don't autosave
+    // the fixture we just loaded.
+    if (isInitialLoadRef.current) {
+      isInitialLoadRef.current = false;
+      return;
+    }
+    if (!isEdit || loading) return;
+
+    // Validation-error gate: if formData hasn't changed since the failure,
+    // stay paused; if it has, release the lock + unpause.
+    if (validationLockRef.current) {
+      if (validationLockRef.current === formData) return;
+      validationLockRef.current = null;
+      if (autoSavePaused) {
+        setAutoSavePaused(false);
+      }
+    } else if (autoSavePaused) {
+      return;
+    }
+
+    setAutoSaveStatus((prev) => (prev === 'saving' ? prev : 'writing'));
+
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => {
+      performSave();
+    }, 2000);
+
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    };
+  }, [formData, isEdit, loading, autoSavePaused, performSave]);
+
+  // Cmd-S / Ctrl-S triggers immediate save.
+  // Manual save (button + Cmd-S) intentionally bypasses autoSavePaused.
+  // Pause stops automatic saves; explicit user intent (button/keybind) still saves.
+  const performSaveRef = useRef(performSave);
+  performSaveRef.current = performSave;
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 's') {
+        e.preventDefault();
+        if (debounceRef.current) clearTimeout(debounceRef.current);
+        performSaveRef.current();
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, []);
+
+  // beforeunload guard while a save is in flight or pending.
+  useEffect(() => {
+    const handler = (e: BeforeUnloadEvent) => {
+      if (autoSaveStatus === 'writing' || autoSaveStatus === 'saving') {
+        e.preventDefault();
+        // Modern browsers ignore the string but still require returnValue set.
+        e.returnValue = '';
+      }
+    };
+    window.addEventListener('beforeunload', handler);
+    return () => window.removeEventListener('beforeunload', handler);
+  }, [autoSaveStatus]);
+
+  const toggleAutoSavePause = useCallback(() => {
+    setAutoSavePaused((p) => {
+      if (p) {
+        // Manually resuming clears any stale validation-error gate.
+        validationLockRef.current = null;
+        if (autoSaveStatus === 'validation-error') setAutoSaveStatus('idle');
+      }
+      return !p;
+    });
+  }, [autoSaveStatus]);
+
+  // ------------------------------------------------------------------------
 
   const togglePrerequisite = (courseId: number) => {
     setFormData((prev) => {
@@ -425,6 +599,19 @@ export default function AdminCourseFormPage() {
       maxWidth="max-w-4xl"
     >
       <form onSubmit={handleSubmit} noValidate>
+        {isEdit && (
+          <CourseSaveStatusBar
+            status={autoSaveStatus}
+            lastSavedAt={lastSavedAt}
+            errorMessage={autoSaveError}
+            onManualSave={() => {
+              if (debounceRef.current) clearTimeout(debounceRef.current);
+              void performSave();
+            }}
+            paused={autoSavePaused}
+            onTogglePause={toggleAutoSavePause}
+          />
+        )}
         <CourseDetailsSection
           formData={formData}
           errors={errors}

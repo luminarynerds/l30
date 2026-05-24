@@ -10,7 +10,6 @@ Provides:
 """
 import logging
 from datetime import datetime, timezone
-from typing import Optional
 
 from .config import get_settings
 from .email_safeguard_config import (
@@ -359,3 +358,36 @@ async def get_email_stats() -> dict:
             "status": "unknown",
             "message": f"Error retrieving stats: {str(e)}",
         }
+
+
+async def email_cap_remaining() -> int:
+    """Return the remaining outbound-email budget for the current UTC day.
+
+    Wraps the Redis-backed daily counter that gates :func:`send_email`.
+    Used by jobs that decide whether to defer (versus partially-run and
+    have notifications silently dropped -- see
+    ``feedback_l30_email_safeguard_cap_masks_failure``).
+
+    Returns:
+        Remaining sends (``max(0, daily_cap - daily_count)``). Fails open
+        and returns the full ``daily_cap`` when Redis is unavailable, to
+        match :func:`check_daily_cap`'s fail-open semantics.
+    """
+    try:
+        stats = await get_email_stats()
+        cap = int(stats.get("daily_cap") or 0)
+        count = stats.get("daily_count")
+        # -1 is the Redis-unavailable sentinel in get_email_stats(); treat
+        # as "no enforcement possible" and fail open to the full cap.
+        if count is None or int(count) < 0:
+            return cap
+        return max(0, cap - int(count))
+    except Exception as e:
+        logger.warning(
+            "Email safeguards: email_cap_remaining failed, failing open",
+            extra={"error": str(e), "error_type": type(e).__name__},
+        )
+        try:
+            return await get_daily_send_cap()
+        except Exception:
+            return get_settings().email_daily_send_cap
