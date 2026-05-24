@@ -190,6 +190,10 @@ class ReadingLogEntryResponse(BaseModel):
     id: int
     registration_id: int
     logged_at: datetime
+    # Actual reading date for paper-log/redeemed entries (issue #828).
+    # NULL for direct self-logs; clients should prefer this when displaying
+    # "date read" and fall back to logged_at.date() when absent.
+    entry_date: Optional[date] = None
     books_read: int
     minutes_read: int
     pages_read: int
