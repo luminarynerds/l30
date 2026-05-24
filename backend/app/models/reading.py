@@ -271,6 +271,10 @@ class ReadingLogEntry(Base):
 
     # Reading activity
     logged_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    # Paper-log/redeemed entries carry the actual reading date the patron
+    # wrote (issue #828). For direct self-logs this is left NULL and the
+    # logged_at timestamp is authoritative.
+    entry_date = Column(Date, nullable=True)
     books_read = Column(Integer, default=0, nullable=False)
     minutes_read = Column(Integer, default=0, nullable=False)
     pages_read = Column(Integer, default=0, nullable=False)
