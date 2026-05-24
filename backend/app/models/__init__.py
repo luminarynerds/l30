@@ -1486,6 +1486,7 @@ from .session import ModuleSession, SessionRSVP  # noqa: F401
 
 from .blog import BlogPost, BlogPostStatus, BlogPostTag, BlogPostVersion, BlogPostView, BlogTag
 from .blog_bookmark import BlogPostBookmark  # noqa: F401
+from .blog_subscription import BlogEmailSubscription  # noqa: F401
 
 from .home import HomeHeroPick, HomeShelf, HomePageConfig, HomeShelfQueryKind  # noqa: F401
 
