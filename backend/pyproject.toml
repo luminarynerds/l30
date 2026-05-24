@@ -56,6 +56,7 @@ dependencies = [
     "mako>=1.3.12",
     "python-docx>=1.2.0",
     "packaging>=24.0",
+    "nh3>=0.2.17",  # Server-side HTML sanitization for blog rich-text fields (defense in depth alongside frontend DOMPurify)
 ]
 
 [project.optional-dependencies]
