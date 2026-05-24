@@ -155,3 +155,20 @@ class BlogAnalyticsResponse(BaseModel):
     views_last_30_days: int
     top_posts: list[dict]
     views_by_day: list[dict]
+
+
+# ============================================================================
+# Patron bookmark schemas
+# ============================================================================
+
+
+class BlogBookmarkCreateResponse(BaseModel):
+    post_id: int
+    created_at: datetime
+    already_bookmarked: bool
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class BlogPostBookmarkedResponse(BlogPostResponse):
+    bookmarked_at: datetime
