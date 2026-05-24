@@ -170,6 +170,13 @@ async def update_onboarding(
         onboarding.notes = request.notes
 
     await db.commit()
+
+    # Recalculate progress_percentage so PATCH callers can't leave
+    # status/percentage out of sync (e.g. status=completed with 0%).
+    # update_progress walks all checklist relationships and issues its
+    # own commit, so the flush above is required for status changes
+    # to be visible in that recalculation.
+    await StaffOnboardingService.update_progress(db, onboarding_id)
     await db.refresh(onboarding)
     return onboarding
 

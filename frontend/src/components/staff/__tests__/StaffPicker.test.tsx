@@ -1,0 +1,102 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Luminary Nerds
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+
+const getMock = vi.fn()
+vi.mock('@/lib/api-client', () => ({
+  api: {
+    get: (url: string) => getMock(url),
+  },
+}))
+
+import { StaffPicker } from '../StaffPicker'
+
+beforeEach(() => {
+  getMock.mockReset()
+})
+
+function setup(initialValue: number | null = null) {
+  const onChange = vi.fn()
+  let currentValue = initialValue
+  const utils = render(
+    <StaffPicker
+      id='manager_id'
+      label='Manager'
+      value={currentValue}
+      onChange={(v) => {
+        currentValue = v
+        onChange(v)
+      }}
+    />,
+  )
+  return { onChange, ...utils }
+}
+
+describe('StaffPicker', () => {
+  it('does not query until the user types 2+ characters', async () => {
+    const user = userEvent.setup()
+    setup()
+    const input = screen.getByLabelText(/Manager/i)
+    await user.type(input, 'a')
+    // 250ms debounce -> give it some time then assert no call
+    await new Promise((r) => setTimeout(r, 350))
+    expect(getMock).not.toHaveBeenCalled()
+  })
+
+  it('queries the users endpoint with the debounced search term and a role filter', async () => {
+    const user = userEvent.setup()
+    getMock.mockResolvedValue({ data: { users: [], total: 0, page: 1, limit: 10 } })
+    setup()
+    const input = screen.getByLabelText(/Manager/i)
+    await user.type(input, 'jo')
+    await waitFor(
+      () => {
+        expect(getMock).toHaveBeenCalled()
+      },
+      { timeout: 2000 },
+    )
+    const urls = getMock.mock.calls.map((c) => c[0] as string)
+    // Search term forwarded as the `search=` param.
+    expect(urls.every((u) => u.includes('search=jo'))).toBe(true)
+    // At least one request per allowed staff role; defaults to four.
+    expect(urls.some((u) => u.includes('role=staff'))).toBe(true)
+    expect(urls.some((u) => u.includes('role=admin'))).toBe(true)
+  })
+
+  it('stamps the selected user id (not free-typed text) when a result is clicked', async () => {
+    const user = userEvent.setup()
+    getMock.mockResolvedValue({
+      data: {
+        users: [
+          {
+            id: 42,
+            email: 'jo@library.org',
+            first_name: 'Jo',
+            last_name: 'Lin',
+            role: 'staff',
+          },
+        ],
+        total: 1,
+        page: 1,
+        limit: 10,
+      },
+    })
+    const onChange = vi.fn()
+    render(
+      <StaffPicker id='manager_id' label='Manager' value={null} onChange={onChange} />,
+    )
+    const input = screen.getByLabelText(/Manager/i)
+    await user.type(input, 'jo')
+    const option = await screen.findByRole('option', { name: /Jo Lin/i })
+    await user.click(option)
+    expect(onChange).toHaveBeenCalledWith(42)
+    // onChange receives the id, not a parsed integer of free-typed text.
+    const arg = onChange.mock.calls.at(-1)?.[0]
+    expect(typeof arg).toBe('number')
+    expect(arg).toBe(42)
+  })
+})
