@@ -642,11 +642,9 @@ export async function decideApprovalRequest(
   );
 }
 
-// DEPRECATED: kept as a re-export only because the polish-PR page still
-// imports it; removed from the staff page in this PR. Sibling fix-PR will
-// delete this entirely once no callers remain.
-// Backend route is DELETE /connection-groups/{group_id}/members/{user_id} —
-// the previous POST /leave 404d. Test in __tests__ asserts this signature.
+// Issues DELETE /api/v1/parent-onboarding/connection-groups/{group_id}/members/{user_id} —
+// the only self-leave route the backend exposes (see PR #825). The 2-arg shape
+// the vitest already asserts was dropped from #825's squash-merge; this restores it.
 export async function leaveConnectionGroup(groupId: number, userId: number): Promise<void> {
   return api.delete<void>(`${API_BASE}/parent-onboarding/connection-groups/${groupId}/members/${userId}`);
 }
