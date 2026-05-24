@@ -132,16 +132,11 @@ async def register(
     # Invalidate patron report cache after new registration
     await invalidate_patron_reports()
 
-    # Auto-detect residency if zip code is available
-    if user.zip_code:
-        try:
-            from app.services.patron_type_service import detect_residency
-            is_resident = await detect_residency(db, zip_code=user.zip_code, state=user.state)
-            if is_resident is not None:
-                user.is_resident = is_resident
-                await db.commit()
-        except Exception as e:
-            logger.warning(f"Residency detection failed for user {user.id}: {e}")
+    # NOTE: Residency is intentionally NOT auto-detected at signup.
+    # The registration payload stores address as a single freeform string
+    # (UserCreate.address), so user.zip_code/state are unpopulated here and
+    # detect_residency() was a silent no-op. Residency is set by staff during
+    # card-application review (or via the admin residency_override).
 
     # Send the plain token to user via email (they need this to verify)
     try:
