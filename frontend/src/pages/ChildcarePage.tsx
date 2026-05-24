@@ -18,14 +18,19 @@ import {
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import {
+  getChildcareRoster,
   listChildcareSessions,
   registerForChildcare,
+  type ChildcareRegistration,
   type ChildcareSession,
   type ChildcareSessionStatus,
 } from '@/api/parent-onboarding-api'
 import { useTranslation, useLanguage } from '@/i18n'
 import { AdminShell } from '../components/shells/AdminShell'
+import StaffChildcareCheckoutModal from '../components/staff/parent-onboarding/StaffChildcareCheckoutModal'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
+import { useAuth } from '@/contexts/AuthContext'
+import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
 import { parseDate } from '@/utils/format-utils'
 
 function formatDate(d: string, locale: string): string {
@@ -37,6 +42,59 @@ function formatDate(d: string, locale: string): string {
     // Fallback if locale tag is unsupported by the runtime
     return parsed.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })
   }
+}
+
+// Staff-only roster panel: lists registrations for a session with a
+// per-row Check Out button. Lazily-loaded -- only rendered when the
+// staff user expands the disclosure on a given card.
+function StaffRosterPanel({
+  sessionId,
+  onCheckout,
+}: {
+  sessionId: number
+  onCheckout: (reg: ChildcareRegistration) => void
+}) {
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['childcare-roster', sessionId],
+    queryFn: () => getChildcareRoster(sessionId),
+  })
+
+  if (isLoading) return <p className="text-xs">Loading roster...</p>
+  if (error) return <p className="text-xs text-status-danger-700">Failed to load roster.</p>
+  const entries = data?.entries ?? []
+  if (entries.length === 0) return <p className="text-xs">No registrations yet.</p>
+
+  return (
+    <ul className="space-y-2 text-xs">
+      {entries.map((e) => {
+        const reg = e.registration
+        const canCheckout = reg.status !== 'checked_out'
+        return (
+          <li
+            key={reg.id}
+            className="flex items-center justify-between gap-2 p-2 rounded border border-lsc-border dark:border-earth-700"
+          >
+            <div>
+              <div className="font-medium">{reg.child_name}</div>
+              <div className="text-lsc-dark/70 dark:text-lsc-cream/70">
+                Parent: {e.parent_name}
+                {' · '}
+                {(reg.authorized_pickup?.length ?? 0)} authorized
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => onCheckout(reg)}
+              disabled={!canCheckout}
+              className="px-2 py-1 text-xs rounded bg-lsc-rose text-white disabled:opacity-50"
+            >
+              {canCheckout ? 'Check out' : 'Checked out'}
+            </button>
+          </li>
+        )
+      })}
+    </ul>
+  )
 }
 
 function SessionStatusBadge({ status }: { status: ChildcareSessionStatus }) {
@@ -67,6 +125,16 @@ export default function ChildcarePage() {
   const { t } = useTranslation()
   const { language } = useLanguage()
   const queryClient = useQueryClient()
+  const { user } = useAuth()
+  const { isFeatureEnabled } = useOrganizationFeatures()
+
+  const isStaff = !!user && ['staff', 'admin', 'super_admin', 'director'].includes(user.role)
+  const pickupFlagOn = isFeatureEnabled('pickup_authorization_enabled')
+  const showStaffRoster = isStaff && pickupFlagOn
+
+  // Staff: per-session roster expansion + checkout-modal target.
+  const [expandedRosterSessionId, setExpandedRosterSessionId] = useState<number | null>(null)
+  const [checkoutTarget, setCheckoutTarget] = useState<ChildcareRegistration | null>(null)
 
   const [showRegisterModal, setShowRegisterModal] = useState(false)
   const [selectedSessionId, setSelectedSessionId] = useState<number | null>(null)
@@ -286,11 +354,44 @@ export default function ChildcarePage() {
                       {isFull ? t('Session Full') : t('Registration not available')}
                     </p>
                   )}
+
+                  {showStaffRoster && (
+                    <div className="mt-3 pt-3 border-t border-lsc-border dark:border-earth-700">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedRosterSessionId((prev) =>
+                            prev === session.id ? null : session.id,
+                          )
+                        }
+                        aria-expanded={expandedRosterSessionId === session.id}
+                        className="w-full text-left text-xs font-medium"
+                      >
+                        {expandedRosterSessionId === session.id ? 'Hide roster' : 'View roster (staff)'}
+                      </button>
+                      {expandedRosterSessionId === session.id && (
+                        <div className="mt-2">
+                          <StaffRosterPanel
+                            sessionId={session.id}
+                            onCheckout={(reg) => setCheckoutTarget(reg)}
+                          />
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
             )
           })}
         </div>
+      )}
+
+      {checkoutTarget && (
+        <StaffChildcareCheckoutModal
+          registration={checkoutTarget}
+          open={!!checkoutTarget}
+          onClose={() => setCheckoutTarget(null)}
+        />
       )}
 
       {/* Registration Modal */}

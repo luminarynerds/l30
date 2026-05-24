@@ -105,6 +105,7 @@ class OrganizationFeaturesBase(BaseModel):
     customer_display_enabled: bool = False
     book_club_history_enabled: bool = False
     book_club_waitlist_enabled: bool = False
+    pickup_authorization_enabled: bool = False
     cohort_enabled: bool = False
     aggregate_trending_enabled: bool = True
     impact_measurement_enabled: bool = False
@@ -210,6 +211,7 @@ class OrganizationFeaturesUpdate(StrictInputSchema):
     customer_display_enabled: Optional[bool] = None
     book_club_history_enabled: Optional[bool] = None
     book_club_waitlist_enabled: Optional[bool] = None
+    pickup_authorization_enabled: Optional[bool] = None
     cohort_enabled: Optional[bool] = None
     aggregate_trending_enabled: Optional[bool] = None
     impact_measurement_enabled: Optional[bool] = None

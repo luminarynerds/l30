@@ -174,6 +174,13 @@ export interface ChildcareSession {
   created_at: string;
 }
 
+export interface AuthorizedPickupEntry {
+  name: string;
+  phone: string;
+  relationship: string;
+  id_required: boolean;
+}
+
 export interface ChildcareRegistration {
   id: number;
   session_id: number;
@@ -190,6 +197,21 @@ export interface ChildcareRegistration {
   checked_in_at?: string;
   checked_out_at?: string;
   registered_at: string;
+  authorized_pickup?: AuthorizedPickupEntry[];
+  checked_out_by_name?: string | null;
+  checked_out_by_phone?: string | null;
+  pickup_override_reason?: string | null;
+}
+
+export interface ChildcareRosterEntry {
+  registration: ChildcareRegistration;
+  parent_name: string;
+  parent_email?: string | null;
+}
+
+export interface ChildcareRosterResponse {
+  session_id: number;
+  entries: ChildcareRosterEntry[];
 }
 
 export interface ParentConnectionGroup {
@@ -490,9 +512,29 @@ export async function registerForChildcare(sessionId: number, data: {
 }
 
 export async function updateChildcareRegistration(registrationId: number, data: {
-  status: ChildcareRegistrationStatus;
+  status?: ChildcareRegistrationStatus;
+  special_needs_notes?: string;
+  authorized_pickup?: AuthorizedPickupEntry[];
 }): Promise<ChildcareRegistration> {
   return api.patch<ChildcareRegistration>(`${API_BASE}/parent-onboarding/childcare/registrations/${registrationId}`, data);
+}
+
+export async function getChildcareRoster(sessionId: number): Promise<ChildcareRosterResponse> {
+  return api.get<ChildcareRosterResponse>(`${API_BASE}/parent-onboarding/childcare/sessions/${sessionId}/roster`);
+}
+
+export async function checkoutChildcareRegistration(
+  registrationId: number,
+  data: {
+    picked_up_by_name: string;
+    picked_up_by_phone: string;
+    staff_override_reason?: string;
+  },
+): Promise<ChildcareRegistration> {
+  return api.post<ChildcareRegistration>(
+    `${API_BASE}/parent-onboarding/childcare/registrations/${registrationId}/checkout`,
+    data,
+  );
 }
 
 // ============================================================================

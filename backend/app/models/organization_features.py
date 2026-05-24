@@ -116,6 +116,13 @@ class OrganizationFeatures(Base, TimestampMixin):
     # staff feature-flags admin page.
     book_club_waitlist_enabled = Column(Boolean, nullable=False, default=False)
 
+    # Childcare authorized-pickup enforcement. Parents list adults they
+    # authorize to pick up the child; staff checkout endpoint validates
+    # the named pickup person against that list. Default OFF -- existing
+    # childcare registrations were created without a pickup list and
+    # silently flipping enforcement on would block checkouts at the desk.
+    pickup_authorization_enabled = Column(Boolean, nullable=False, default=False)
+
     # Learning-path cohorts V1: opt-in pair-up + shared discussion wall.
     # Default OFF: opt-in per library while the feature bakes in. Toggled
     # via the staff feature-flags admin page.

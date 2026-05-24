@@ -361,6 +361,17 @@ class ChildcareRegistration(Base, TimestampMixin):
     checked_in_at = Column(DateTime(timezone=True), nullable=True)
     checked_out_at = Column(DateTime(timezone=True), nullable=True)
 
+    # List of adults authorized to pick this child up. Each entry:
+    #   {"name": str, "phone": str, "relationship": str, "id_required": bool}
+    # SQLite (tests) stores as JSON text; Postgres uses native JSONB.
+    authorized_pickup = Column(JSONB, nullable=False, default=list, server_default="[]")
+
+    # Audit columns populated by the checkout endpoint after the
+    # validate_pickup_authorization() guard succeeds.
+    checked_out_by_name = Column(String(200), nullable=True)
+    checked_out_by_phone = Column(String(50), nullable=True)
+    pickup_override_reason = Column(Text, nullable=True)
+
     patron = relationship("User", foreign_keys=[patron_id])
     session = relationship("ChildcareSession", back_populates="registrations")
 
