@@ -26,6 +26,9 @@ export type FilterValueTypeMap = {
   // (`?subject_facets=Fiction&subject_facets=Memoir`) and round-trip through
   // ``getAll`` / ``append`` rather than the scalar ``get`` / ``set`` path.
   'string-array': string[]
+  // Boolean filters serialize as `key=true` (omitted when false). Used for
+  // toggles like `available_only` (#887) and `available_for_hold` (#889).
+  'boolean': boolean
 }
 
 export type FilterValueType = keyof FilterValueTypeMap
@@ -103,21 +106,40 @@ export const filterSchema = [
     valueType: 'string-nullable',
     default: '',
     scope: 'server',
-    url: { key: 'type', aliases: ['item_type'] },
+    url: { key: 'item_type' },
     ls: { key: 'item_type' },
     api: { sendAs: 'item_type' },
     isActive: isNonEmptyString,
   }),
   defineFilter({
-    name: 'status',
-    valueType: 'string-nullable',
-    default: '',
+    name: 'available_only',
+    valueType: 'boolean',
+    default: false,
     scope: 'server',
-    // Serializer writes `status=available` only; `status=all` is omitted.
-    url: { key: 'status', emptyAs: 'all' },
-    ls: { key: 'status' },
-    api: { sendAs: 'status' },
-    isActive: isNonEmptyString,
+    // #887 collapsed the previous faux-enum `status` field (only ever `''`
+    // vs `'available'`) to a single boolean. The API client still maps this
+    // to `status=available` on the wire to preserve the backend contract.
+    // Serializer writes `available_only=true` only; false is URL-absent.
+    url: { key: 'available_only' },
+    ls: { key: 'available_only' },
+    api: { sendAs: 'available_only' },
+    isActive: (v) => v === true,
+  }),
+  defineFilter({
+    name: 'available_for_hold',
+    valueType: 'boolean',
+    default: false,
+    // #889 surfaces the backend `available_for_hold` Query param (see
+    // backend/app/api/v1/catalog/browse.py:441). When true, returns only
+    // items where placing a hold is meaningful (i.e. not lost, withdrawn,
+    // missing, reference, or restricted). Different from `available_only`
+    // (status=available) because a checked-out title is "holdable" but
+    // not "available now".
+    scope: 'server',
+    url: { key: 'available_for_hold' },
+    ls: { key: 'available_for_hold' },
+    api: { sendAs: 'available_for_hold' },
+    isActive: (v) => v === true,
   }),
   defineFilter({
     name: 'year_min',
@@ -167,8 +189,10 @@ export const filterSchema = [
     name: 'reading_time',
     valueType: 'string',
     default: '',
+    // #888: still client-post (no backend predicate), but the selection now
+    // round-trips through the URL so reload/share preserves it.
     scope: 'client-post',
-    url: null,
+    url: { key: 'reading_time' },
     ls: { key: 'reading_time' },
     api: null,
     isActive: (v) => v !== '',
@@ -177,8 +201,9 @@ export const filterSchema = [
     name: 'access',
     valueType: 'string',
     default: '',
+    // #888: URL-serialized; see reading_time above.
     scope: 'client-post',
-    url: null,
+    url: { key: 'access' },
     ls: { key: 'access' },
     api: null,
     isActive: (v) => v !== '',
@@ -187,8 +212,9 @@ export const filterSchema = [
     name: 'topic',
     valueType: 'string',
     default: '',
+    // #888: URL-serialized; see reading_time above.
     scope: 'client-post',
-    url: null,
+    url: { key: 'topic' },
     ls: { key: 'topic' },
     api: null,
     isActive: (v) => v !== '',
@@ -298,9 +324,10 @@ export const siblingBoolSchema = [
     name: 'showLargePrintOnly',
     default: false,
     scope: 'server',
-    // Not exposed via unified-search today; only the `/catalog/` fallback
-    // surfaces `is_large_print`. Tracked in #887.
-    url: null,
+    // #888: URL-serialized as `is_large_print=true` so the toggle survives
+    // reload / deep-link share. unified-search forwards is_large_print to
+    // /search/unified, which honors it on the local source.
+    url: { key: 'is_large_print' },
     ls: { key: 'showLargePrintOnly' },
     api: { sendAs: 'is_large_print' },
   }),

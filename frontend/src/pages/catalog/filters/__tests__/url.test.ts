@@ -15,21 +15,25 @@ import { EMPTY_FILTERS, EMPTY_SIBLING_BOOLS } from '../types'
 const sp = (init: Record<string, string>) => new URLSearchParams(init)
 
 describe('parseFiltersFromUrl', () => {
-  it('reads item_type from `type` and `item_type` aliases', () => {
-    expect(parseFiltersFromUrl(sp({ type: 'ebook' }))).toEqual({ item_type: 'ebook' })
+  it('reads item_type from the canonical `item_type` key', () => {
     expect(parseFiltersFromUrl(sp({ item_type: 'audiobook' }))).toEqual({ item_type: 'audiobook' })
   })
 
-  it('primary `type` key wins when both aliases are present', () => {
-    expect(parseFiltersFromUrl(sp({ type: 'ebook', item_type: 'audiobook' })))
-      .toEqual({ item_type: 'ebook' })
+  it('ignores the legacy `type` alias (dropped in #886)', () => {
+    expect(parseFiltersFromUrl(sp({ type: 'ebook' }))).toEqual({})
   })
 
-  it('accepts status only when it is `available` or `all`', () => {
-    expect(parseFiltersFromUrl(sp({ status: 'available' }))).toEqual({ status: 'available' })
-    expect(parseFiltersFromUrl(sp({ status: 'all' }))).toEqual({ status: 'all' })
-    expect(parseFiltersFromUrl(sp({ status: 'checked_out' }))).toEqual({})
-    expect(parseFiltersFromUrl(sp({ status: '' }))).toEqual({})
+  it('parses available_only=true; treats anything else as URL-absent (#887)', () => {
+    expect(parseFiltersFromUrl(sp({ available_only: 'true' }))).toEqual({ available_only: true })
+    expect(parseFiltersFromUrl(sp({ available_only: 'false' }))).toEqual({})
+    expect(parseFiltersFromUrl(sp({ available_only: '1' }))).toEqual({})
+    expect(parseFiltersFromUrl(sp({ available_only: '' }))).toEqual({})
+  })
+
+  it('parses available_for_hold=true; anything else URL-absent (#889)', () => {
+    expect(parseFiltersFromUrl(sp({ available_for_hold: 'true' })))
+      .toEqual({ available_for_hold: true })
+    expect(parseFiltersFromUrl(sp({ available_for_hold: 'false' }))).toEqual({})
   })
 
   it('parseInt-round-trips year and lexile fields, dropping NaN', () => {
@@ -50,12 +54,16 @@ describe('parseFiltersFromUrl', () => {
       .toEqual({ language: 'engxxxxxxx' })
   })
 
-  it('ignores filters with `url: null` in the schema', () => {
+  it('round-trips reading_time / access / topic through the URL (#888)', () => {
     expect(parseFiltersFromUrl(sp({
       reading_time: 'short',
       access: 'audio',
       topic: 'young_adult',
-    }))).toEqual({})
+    }))).toEqual({
+      reading_time: 'short',
+      access: 'audio',
+      topic: 'young_adult',
+    })
   })
 
   it('round-trips location through the URL (PR #941 / issue #884)', () => {
@@ -83,14 +91,14 @@ describe('parseSiblingBoolsFromUrl', () => {
     expect(parseSiblingBoolsFromUrl(sp({ is_new: 'yes' }))).toEqual({ showNewArrivals: false })
   })
 
-  it('omits sibling bools with `url: null` (showLargePrintOnly)', () => {
-    expect(parseSiblingBoolsFromUrl(sp({}))).toEqual({})
+  it('reads showLargePrintOnly from is_large_print=true (#888)', () => {
+    expect(parseSiblingBoolsFromUrl(sp({ is_large_print: 'true' })))
+      .toEqual({ showLargePrintOnly: true })
   })
 })
 
 describe('hasAnyFilterUrlParam', () => {
-  it('returns true for filter keys, aliases, sibling bool keys, and non-filter sentinel keys', () => {
-    expect(hasAnyFilterUrlParam(sp({ type: 'ebook' }))).toBe(true)
+  it('returns true for filter keys, sibling bool keys, and non-filter sentinel keys', () => {
     expect(hasAnyFilterUrlParam(sp({ item_type: 'ebook' }))).toBe(true)
     expect(hasAnyFilterUrlParam(sp({ is_new: 'true' }))).toBe(true)
     expect(hasAnyFilterUrlParam(sp({ q: 'cats' }))).toBe(true)
@@ -111,41 +119,42 @@ describe('serializeFiltersToUrl', () => {
     serializeFiltersToUrl({
       ...EMPTY_FILTERS,
       item_type: 'ebook',
-      status: 'available',
+      available_only: true,
       year_min: '2010',
       min_lexile: 500,
       language: 'eng',
-      // skipped (no url config): reading_time, access, topic
       location: 'Adult',
       publisher: 'Penguin',
+      // #888: reading_time / access / topic now serialize too.
       topic: 'young_adult',
     }, params)
     expect(Array.from(params.entries()).sort()).toEqual([
+      ['available_only', 'true'],
+      ['item_type', 'ebook'],
       ['language', 'eng'],
       ['location', 'Adult'],
       ['min_lexile', '500'],
       ['publisher', 'Penguin'],
-      ['status', 'available'],
-      ['type', 'ebook'],
+      ['topic', 'young_adult'],
       ['year_min', '2010'],
     ])
   })
 
-  it('uses primary `type` key for item_type even though `item_type` is a read alias', () => {
+  it('writes item_type under its canonical key (#886)', () => {
     const params = new URLSearchParams()
     serializeFiltersToUrl({ ...EMPTY_FILTERS, item_type: 'audiobook' }, params)
-    expect(params.get('type')).toBe('audiobook')
-    expect(params.has('item_type')).toBe(false)
+    expect(params.get('item_type')).toBe('audiobook')
+    expect(params.has('type')).toBe(false)
   })
 
-  it('omits status when value is `all` or empty', () => {
+  it('omits available_only when false (#887)', () => {
     const a = new URLSearchParams()
-    serializeFiltersToUrl({ ...EMPTY_FILTERS, status: 'all' }, a)
-    expect(a.has('status')).toBe(false)
+    serializeFiltersToUrl({ ...EMPTY_FILTERS, available_only: false }, a)
+    expect(a.has('available_only')).toBe(false)
 
     const b = new URLSearchParams()
-    serializeFiltersToUrl({ ...EMPTY_FILTERS, status: '' }, b)
-    expect(b.has('status')).toBe(false)
+    serializeFiltersToUrl({ ...EMPTY_FILTERS, available_only: true }, b)
+    expect(b.get('available_only')).toBe('true')
   })
 
   it('omits null/empty numeric and string fields', () => {
@@ -168,9 +177,15 @@ describe('serializeSiblingBoolsToUrl', () => {
     expect(params.has('is_new')).toBe(false)
   })
 
-  it('never writes large-print bool (no url config in schema)', () => {
+  it('writes is_large_print=true when showLargePrintOnly is true (#888)', () => {
     const params = new URLSearchParams()
     serializeSiblingBoolsToUrl({ showNewArrivals: false, showLargePrintOnly: true }, params)
+    expect(params.get('is_large_print')).toBe('true')
+  })
+
+  it('omits is_large_print when false', () => {
+    const params = new URLSearchParams()
+    serializeSiblingBoolsToUrl(EMPTY_SIBLING_BOOLS, params)
     expect(params.has('is_large_print')).toBe(false)
   })
 })
@@ -180,7 +195,7 @@ describe('round-trip', () => {
     const original: typeof EMPTY_FILTERS = {
       ...EMPTY_FILTERS,
       item_type: 'ebook',
-      status: 'available',
+      available_only: true,
       year_min: '2010',
       year_max: '2020',
       language: 'eng',

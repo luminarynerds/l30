@@ -311,7 +311,7 @@ export function useCatalogSearch() {
             ? [debouncedFilters.item_type as ContentFormat]
             : undefined
       const sources = isIndieFilter ? ['indie' as ContentSource] : undefined
-      const availableOnly = debouncedFilters.status === 'available' ? true : undefined
+      const availableOnly = debouncedFilters.available_only ? true : undefined
       const limit = preferPagination ? 20 : 100
       const offset = preferPagination ? (currentPage - 1) * 20 : 0
 
@@ -323,6 +323,9 @@ export function useCatalogSearch() {
         formats,
         sources,
         available_only: availableOnly,
+        // #889: forward holdability toggle to unified-search. The backend
+        // exposes it as a Query param on /catalog/search (browse.py:441).
+        available_for_hold: debouncedFilters.available_for_hold ? true : undefined,
         year_min: yearMin && !isNaN(yearMin) ? yearMin : undefined,
         year_max: yearMax && !isNaN(yearMax) ? yearMax : undefined,
         limit,
@@ -526,8 +529,13 @@ export function useCatalogSearch() {
         setSortBy('relevance')
         setSortDirection('desc')
       }
-    } else if (group === 'status') {
-      setFilters(prev => ({ ...prev, status: value || null }))
+    } else if (group === 'available_only') {
+      // #887: the legacy faux-enum status was collapsed to a boolean. Truthy
+      // `value` (any non-empty string) enables; empty `value` clears.
+      setFilters(prev => ({ ...prev, available_only: Boolean(value) }))
+    } else if (group === 'available_for_hold') {
+      // #889: holdability toggle. Same convention as `available_only`.
+      setFilters(prev => ({ ...prev, available_for_hold: Boolean(value) }))
     } else if (group === 'location' || group === 'publisher'
       || group === 'reading_time' || group === 'access' || group === 'topic'
       || group === 'language') {
@@ -578,6 +586,9 @@ export function useCatalogSearch() {
       setShowLargePrintOnly(false)
     } else if (key === 'min_lexile' || key === 'max_lexile') {
       setFilters(prev => ({ ...prev, [key]: null }))
+    } else if (key === 'available_only' || key === 'available_for_hold') {
+      // #887 / #889: boolean toggles can't take '' as the cleared value.
+      setFilters(prev => ({ ...prev, [key]: false }))
     } else {
       setFilters(prev => ({ ...prev, [key]: '' }))
     }

@@ -38,10 +38,6 @@ const NON_FILTER_HAS_URL_KEYS = ['q', 'sort', 'sort_dir'] as const
 type FilterUrlReader = (raw: string) => unknown
 
 const FILTER_URL_READERS: Partial<Record<string, FilterUrlReader>> = {
-  // Only `available` / `all` are valid URL states for status; anything else
-  // falls through to the schema default. Matches legacy useCatalogSearch
-  // initializer (lines 87-90 of the legacy file).
-  status: (raw) => (raw === 'available' || raw === 'all' ? raw : undefined),
   // parseInt round-trip: drops NaN, normalizes `2026.5` -> `'2026'`.
   year_min: (raw) => {
     const n = parseInt(raw, 10)
@@ -77,6 +73,10 @@ const defaultUrlReader = (valueType: FilterValueType, raw: string): unknown => {
       // ``string-array`` filters are handled inline in ``parseFiltersFromUrl``
       // via ``params.getAll``; never reach the scalar default path.
       return undefined
+    case 'boolean':
+      // Only ``true`` round-trips; any other value (including the explicit
+      // string ``false``) is treated as URL-absent so the default false wins.
+      return raw === 'true' ? true : undefined
   }
 }
 
@@ -163,10 +163,7 @@ export function hasAnyFilterUrlParam(params: URLSearchParams): boolean {
 
 type FilterUrlWriter = (value: unknown) => string | undefined
 
-const FILTER_URL_WRITERS: Partial<Record<string, FilterUrlWriter>> = {
-  // Drop `status=all` (default-equivalent) from the URL.
-  status: (v) => (v === 'all' || v === '' || v == null ? undefined : String(v)),
-}
+const FILTER_URL_WRITERS: Partial<Record<string, FilterUrlWriter>> = {}
 
 const defaultUrlWriter = (
   valueType: FilterValueType,
@@ -184,6 +181,9 @@ const defaultUrlWriter = (
       // Arrays are written inline in ``serializeFiltersToUrl`` via repeated
       // ``append`` calls; never reach the scalar default writer path.
       return undefined
+    case 'boolean':
+      // Booleans collapse to URL-absent when false so default state stays clean.
+      return value === true ? 'true' : undefined
   }
 }
 

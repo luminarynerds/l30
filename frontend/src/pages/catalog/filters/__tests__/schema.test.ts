@@ -60,6 +60,12 @@ describe('catalog filter schema — derived type equality', () => {
         case 'number-nullable':
           expect(f.default === null || typeof f.default === 'number').toBe(true)
           break
+        case 'boolean':
+          expect(typeof f.default).toBe('boolean')
+          break
+        case 'string-array':
+          expect(Array.isArray(f.default)).toBe(true)
+          break
       }
     }
   })
@@ -77,7 +83,8 @@ describe('catalog filter schema — derived type equality', () => {
     const byName = Object.fromEntries(filterSchema.map((f) => [f.name, f.scope]))
     expect(byName).toStrictEqual({
       item_type: 'server',
-      status: 'server',
+      available_only: 'server',
+      available_for_hold: 'server',
       year_min: 'server',
       year_max: 'server',
       location: 'server',

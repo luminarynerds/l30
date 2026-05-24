@@ -25,7 +25,6 @@ import { MultiSelectFilterGroup } from './MultiSelectFilterGroup'
 interface CatalogFilterSidebarProps {
   filters: {
     item_type: string | null
-    status: string | null
     location: string
     publisher: string
     reading_time: string
@@ -38,10 +37,12 @@ interface CatalogFilterSidebarProps {
   showNewArrivals: boolean
   showLargePrintOnly: boolean
   availableNowOnly: boolean
+  availableForHold: boolean
   onFilterChange: (key: string, value: string) => void
   onToggleNewArrivals: () => void
   onToggleLargePrint: () => void
   onToggleAvailableNow: () => void
+  onToggleAvailableForHold: () => void
   onClearFilters: () => void
   isDrawerOpen: boolean
   onDrawerClose: () => void
@@ -61,7 +62,7 @@ interface CatalogFilterSidebarProps {
 
 type FilterContentProps = Pick<
   CatalogFilterSidebarProps,
-  'filters' | 'availableNowOnly' | 'onFilterChange' | 'onToggleAvailableNow' | 'minLexile' | 'maxLexile' | 'onLexileChange' | 'facets' | 'subjectFacetSelections' | 'onSubjectFacetsChange' | 'authorFacetSelections' | 'onAuthorFacetsChange' | 'seriesFacetSelections' | 'onSeriesFacetsChange' | 'announceToScreenReader'
+  'filters' | 'availableNowOnly' | 'availableForHold' | 'onFilterChange' | 'onToggleAvailableNow' | 'onToggleAvailableForHold' | 'minLexile' | 'maxLexile' | 'onLexileChange' | 'facets' | 'subjectFacetSelections' | 'onSubjectFacetsChange' | 'authorFacetSelections' | 'onAuthorFacetsChange' | 'seriesFacetSelections' | 'onSeriesFacetsChange' | 'announceToScreenReader'
 >
 
 // ---------------------------------------------------------------------------
@@ -436,8 +437,10 @@ function TextFilterInput({
 function FilterContent({
   filters,
   availableNowOnly,
+  availableForHold,
   onFilterChange,
   onToggleAvailableNow,
+  onToggleAvailableForHold,
   minLexile,
   maxLexile,
   onLexileChange,
@@ -482,31 +485,33 @@ function FilterContent({
 
   return (
     <>
-      {/* Availability radio group -- always open: highest-priority filter */}
+      {/* Availability -- single checkbox after #887 collapsed the faux-enum
+          status field to `available_only: boolean`. Unchecked = all items
+          (default); checked = only items currently available. The
+          `available_for_hold` toggle (#889) surfaces the backend filter
+          that returns only items where placing a hold is meaningful. */}
       <CollapsibleSection
         title={t('catalog.filterGroups.availability')}
         defaultOpen
-        hasActive={availableNowOnly}
+        hasActive={availableNowOnly || availableForHold}
       >
         <label className="flex items-center gap-[10px] py-[7px] text-sm text-lsc-dark dark:text-lsc-cream cursor-pointer">
           <input
-            type="radio"
-            name="availability"
-            checked={!availableNowOnly}
-            onChange={() => { if (availableNowOnly) onToggleAvailableNow() }}
-            className="w-[18px] h-[18px] accent-lsc-rose cursor-pointer flex-shrink-0"
-          />
-          <span>{t('catalog.filterOptions.allItems')}</span>
-        </label>
-        <label className="flex items-center gap-[10px] py-[7px] text-sm text-lsc-dark dark:text-lsc-cream cursor-pointer">
-          <input
-            type="radio"
-            name="availability"
+            type="checkbox"
             checked={availableNowOnly}
-            onChange={() => { if (!availableNowOnly) onToggleAvailableNow() }}
+            onChange={onToggleAvailableNow}
             className="w-[18px] h-[18px] accent-lsc-rose cursor-pointer flex-shrink-0"
           />
           <span>{t('catalog.filterOptions.availableNow')}</span>
+        </label>
+        <label className="flex items-center gap-[10px] py-[7px] text-sm text-lsc-dark dark:text-lsc-cream cursor-pointer">
+          <input
+            type="checkbox"
+            checked={availableForHold}
+            onChange={onToggleAvailableForHold}
+            className="w-[18px] h-[18px] accent-lsc-rose cursor-pointer flex-shrink-0"
+          />
+          <span>{t('catalog.filterOptions.availableForHold', 'Holdable only')}</span>
         </label>
       </CollapsibleSection>
 
@@ -684,8 +689,10 @@ export default function CatalogFilterSidebar(props: CatalogFilterSidebarProps) {
   const filterContentProps: FilterContentProps = {
     filters: rest.filters,
     availableNowOnly: rest.availableNowOnly,
+    availableForHold: rest.availableForHold,
     onFilterChange: rest.onFilterChange,
     onToggleAvailableNow: rest.onToggleAvailableNow,
+    onToggleAvailableForHold: rest.onToggleAvailableForHold,
     ...(rest.minLexile !== undefined ? { minLexile: rest.minLexile } : {}),
     ...(rest.maxLexile !== undefined ? { maxLexile: rest.maxLexile } : {}),
     ...(rest.onLexileChange ? { onLexileChange: rest.onLexileChange } : {}),
