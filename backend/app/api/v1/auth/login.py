@@ -594,10 +594,18 @@ async def request_magic_link(
     """
     ip_address = request.client.host if request.client else None
 
+    # Cloudflare Turnstile bot verification — fails open in dev when
+    # CF_TURNSTILE_SECRET is unset; rejects bogus tokens when secret is set.
     if not await verify_turnstile(magic_link_request.turnstile_token, ip_address):
+        log_security_event(
+            "MAGIC_LINK_FAILED",
+            ip_address=ip_address,
+            severity="WARNING",
+            details={"reason": "turnstile_failed"},
+        )
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Captcha verification failed. Please retry."
+            detail="Captcha verification failed. Please retry.",
         )
 
     result = await db.execute(
