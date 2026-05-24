@@ -139,9 +139,11 @@ async def redeem_code(
             author=e.get("author"),
             notes=e.get("notes"),
             source="paper_log",
+            # logged_at defaults via server_default (redemption time);
+            # entry_date preserves the date the patron wrote on paper
+            # so daily-progress analytics reflect actual reading days.
+            entry_date=e["entry_date"],
         )
-        # logged_at defaults via server_default; entry_date is a paper-log
-        # concept we surface in notes if needed (model has no separate column).
         db.add(row)
         created.append(row)
 
