@@ -71,6 +71,9 @@ export interface ReadingLogEntry {
   id: number
   registration_id: number
   logged_at: string
+  // Actual reading date for paper-log/redeemed entries (issue #828).
+  // Null for direct self-logs; prefer this for display when present.
+  entry_date: string | null
   books_read: number
   minutes_read: number
   pages_read: number
