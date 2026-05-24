@@ -4,29 +4,30 @@
  */
 import * as Sentry from "@/lib/sentry-lazy"
 import React, { useEffect, useRef, useState, useCallback } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { API_BASE } from '@/api/types';
 import { Save, ArrowLeft, Loader2, BookOpen, History, ArrowRight } from 'lucide-react';
 import {
   getCourseStageHistory,
+  createStubLesson,
   type CourseStageTransitionRow,
 } from '@/api/domains/learning/courses-api';
 import api from '../api/api';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { useTranslation } from '@/i18n'
 import { AdminShell } from '@/components/shells'
-import { AvailableCourse, Lesson, Module, CourseFormData } from '../components/training/training-types'
+import { AvailableCourse, Module, CourseFormData } from '../components/training/training-types'
 import CourseDetailsSection from '../components/training/CourseDetailsSection'
 import PrerequisitesSection from '../components/training/PrerequisitesSection'
 import ModulesSection from '../components/training/ModulesSection'
-import LessonFormModal from '../components/training/LessonFormModal'
 import CourseSaveStatusBar, { type CourseSaveStatus } from '../components/training/CourseSaveStatusBar'
 
 export default function AdminCourseFormPage() {
   const { t } = useTranslation()
   const { id } = useParams<{ id?: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
   const isEdit = Boolean(id && id !== 'new');
 
   const [formData, setFormData] = useState<CourseFormData>({
@@ -56,16 +57,10 @@ export default function AdminCourseFormPage() {
     title: string;
   } | null>(null);
 
-  const [editingLesson, setEditingLesson] = useState<{
-    moduleIndex: number;
-    lessonIndex: number | null;
-  } | null>(null);
-  const [lessonForm, setLessonForm] = useState<Lesson>({
-    title: '',
-    lesson_type: 'article',
-    content: {},
-    sort_order: 0,
-  });
+  // W2-A: stub-lesson creation error (inline, not toast) so the admin sees the
+  // failure in the modules section instead of the "+ Add lesson" click feeling
+  // like a silent no-op.
+  const [stubError, setStubError] = useState<string | null>(null);
 
   // ---- Autosave (W1-A) ---------------------------------------------------
   // Edit-form only. New-course creation still goes through explicit handleSubmit
@@ -314,6 +309,27 @@ export default function AdminCourseFormPage() {
 
   // ------------------------------------------------------------------------
 
+  // W2-A: when returning from AdminLessonEditorPage, scroll the just-edited
+  // lesson card into view + briefly outline it. The card carries
+  // `data-lesson-id`; Task 2 (W2-B) adds the attribute, so for now this
+  // silently no-ops if the selector doesn't match.
+  useEffect(() => {
+    const editedId = (location.state as { editedLessonId?: number } | null)?.editedLessonId;
+    if (!editedId) return;
+    // Wait one tick for the lesson list to render after data reload.
+    const t = setTimeout(() => {
+      const card = document.querySelector(`[data-lesson-id="${editedId}"]`);
+      if (card instanceof HTMLElement) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          card.classList.add('ring-2', 'ring-amber-400');
+          setTimeout(() => card.classList.remove('ring-2', 'ring-amber-400'), 1500);
+        }
+      }
+    }, 100);
+    return () => clearTimeout(t);
+  }, [location.state]);
+
   const togglePrerequisite = (courseId: number) => {
     setFormData((prev) => {
       const current = prev.prerequisite_course_ids;
@@ -491,68 +507,44 @@ export default function AdminCourseFormPage() {
     });
   };
 
-  const openLessonForm = (moduleIndex: number, lessonIndex: number | null = null) => {
-    const module = modules[moduleIndex];
-    if (!module) return;
+  // W2-A: route "+ Add lesson" / "Edit lesson" into AdminLessonEditorPage
+  // instead of opening the raw-JSON-textarea modal. Course-level autosave
+  // (W1-A) protects unsaved course edits during the navigation.
+  const handleOpenLesson = useCallback(
+    async (moduleIndex: number, lessonIndex?: number | null) => {
+      const module = modules[moduleIndex];
+      if (!module) return;
+      setStubError(null);
 
-    if (lessonIndex !== null) {
-      const lesson = module.lessons[lessonIndex];
-      if (lesson) {
-        setLessonForm({
-          title: lesson.title,
-          lesson_type: lesson.lesson_type,
-          content: lesson.content || {},
-          sort_order: lesson.sort_order,
-          ...(lesson.id && { id: lesson.id }),
-          ...(lesson.estimated_minutes && { estimated_minutes: lesson.estimated_minutes }),
-          ...(lesson.sensory_notes && { sensory_notes: lesson.sensory_notes }),
-        });
-      }
-    } else {
-      setLessonForm({
-        title: '',
-        lesson_type: 'article',
-        content: {},
-        sort_order: module.lessons.length,
-      });
-    }
-    setEditingLesson({ moduleIndex, lessonIndex });
-  };
-
-  const closeLessonForm = () => {
-    setEditingLesson(null);
-    setLessonForm({ title: '', lesson_type: 'article', content: {}, sort_order: 0 });
-  };
-
-  const saveLesson = () => {
-    if (!editingLesson) return;
-    if (!lessonForm.title.trim()) {
-      toast.error(t('admin.adminCourseForm.lessonTitleIsRequired'));
-      return;
-    }
-
-    const { moduleIndex, lessonIndex } = editingLesson;
-
-    setModules((prev) => {
-      const updated = [...prev];
-      const module = updated[moduleIndex];
-      if (!module) return updated;
-
-      const moduleLessons = [...module.lessons];
-
-      if (lessonIndex !== null) {
-        moduleLessons[lessonIndex] = { ...lessonForm };
-      } else {
-        moduleLessons.push({ ...lessonForm, isNew: true });
+      if (lessonIndex !== undefined && lessonIndex !== null) {
+        const lesson = module.lessons[lessonIndex];
+        if (lesson?.id) {
+          navigate(
+            `/staff/admin/courses/${id}/lessons/${lesson.id}`,
+            { state: { returnToCourseId: id } },
+          );
+          return;
+        }
       }
 
-      updated[moduleIndex] = { ...module, lessons: moduleLessons };
-      return updated;
-    });
-
-    closeLessonForm();
-    toast.success(lessonIndex !== null ? 'Lesson updated' : 'Lesson added');
-  };
+      // No lessonIndex (or lesson lacks a server-side id) -> create stub.
+      if (!module.id) {
+        setStubError('Save the course first to add lessons to a new module.');
+        return;
+      }
+      try {
+        const stub = await createStubLesson(module.id);
+        navigate(
+          `/staff/admin/courses/${id}/lessons/${stub.id}`,
+          { state: { returnToCourseId: id } },
+        );
+      } catch (err) {
+        Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
+        setStubError('Could not create lesson. Check your connection and try again.');
+      }
+    },
+    [modules, id, navigate],
+  );
 
   const deleteLesson = (moduleIndex: number, lessonIndex: number) => {
     setModules((prev) => {
@@ -634,12 +626,18 @@ export default function AdminCourseFormPage() {
           onDeleteModule={(index, title) => setDeleteModuleConfirm({ index, title })}
           onToggleModule={toggleModule}
           onMoveModule={moveModule}
-          onOpenLessonForm={openLessonForm}
+          onOpenLessonForm={handleOpenLesson}
           onDeleteLesson={(moduleIndex, lessonIndex, title) =>
             setDeleteLessonConfirm({ moduleIndex, lessonIndex, title })
           }
           onMoveLesson={moveLesson}
         />
+
+        {stubError && (
+          <div role="alert" className="mt-2 mb-4 text-sm text-status-danger-600 dark:text-status-danger-400">
+            {stubError}
+          </div>
+        )}
 
         {isEdit && id && <StageHistoryPanel courseId={parseInt(id, 10)} t={t} />}
 
@@ -689,17 +687,6 @@ export default function AdminCourseFormPage() {
           </button>
         </div>
       </form>
-
-      {editingLesson && (
-        <LessonFormModal
-          editingLesson={editingLesson}
-          lessonForm={lessonForm}
-          setLessonForm={setLessonForm}
-          onSave={saveLesson}
-          onClose={closeLessonForm}
-          courseId={id}
-        />
-      )}
 
       <ConfirmDialog
         isOpen={!!deleteModuleConfirm}
