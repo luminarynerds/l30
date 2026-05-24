@@ -59,23 +59,20 @@ export interface DiscoveryResponse {
 }
 
 export async function getAdminCommunityResources(): Promise<CommunityResourceLink[]> {
-  const response = await api.get('/admin/community-resources')
-  return response.data
+  return await api.get('/admin/community-resources')
 }
 
 export async function createCommunityResource(
   data: CommunityResourceLinkCreate
 ): Promise<CommunityResourceLink> {
-  const response = await api.post('/admin/community-resources', data)
-  return response.data
+  return await api.post('/admin/community-resources', data)
 }
 
 export async function updateCommunityResource(
   id: number,
   data: CommunityResourceLinkUpdate
 ): Promise<CommunityResourceLink> {
-  const response = await api.patch(`/admin/community-resources/${id}`, data)
-  return response.data
+  return await api.patch(`/admin/community-resources/${id}`, data)
 }
 
 export async function deleteCommunityResource(id: number): Promise<void> {
@@ -83,13 +80,11 @@ export async function deleteCommunityResource(id: number): Promise<void> {
 }
 
 export async function discoverCommunityResources(): Promise<DiscoveryResponse> {
-  const response = await api.post('/admin/community-resources/discover')
-  return response.data
+  return await api.post('/admin/community-resources/discover')
 }
 
 export async function saveDiscoveredResources(
   suggestions: DiscoverySuggestion[]
 ): Promise<CommunityResourceLink[]> {
-  const response = await api.post('/admin/community-resources/discover/save', suggestions)
-  return response.data
+  return await api.post('/admin/community-resources/discover/save', suggestions)
 }

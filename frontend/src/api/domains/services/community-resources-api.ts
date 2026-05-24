@@ -24,6 +24,5 @@ export interface PublicCommunityResourcesResponse {
 export async function getCommunityResources(
   pageContext: string
 ): Promise<PublicCommunityResourcesResponse> {
-  const response = await api.get(`/community-resources?page_context=${pageContext}`)
-  return response.data
+  return await api.get(`/community-resources?page_context=${pageContext}`)
 }
