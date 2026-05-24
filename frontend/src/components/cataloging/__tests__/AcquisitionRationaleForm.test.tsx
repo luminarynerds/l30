@@ -107,7 +107,7 @@ describe('AcquisitionRationaleForm', () => {
     render(<AcquisitionRationaleForm catalogItemId={5} onSaved={() => {}} />)
     await screen.findByLabelText(/What prompted this acquisition\?/i)
     expect(screen.queryByLabelText(/anticipated this could be challenged/i)).toBeNull()
-    const lgbtqCheckbox = screen.getByLabelText('lgbtq_content')
+    const lgbtqCheckbox = screen.getByLabelText('LGBTQ+ Content')
     fireEvent.click(lgbtqCheckbox)
     expect(
       await screen.findByLabelText(/anticipated this could be challenged/i),
