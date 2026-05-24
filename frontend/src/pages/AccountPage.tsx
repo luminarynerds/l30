@@ -89,12 +89,6 @@ const TAB_FLAGS: Partial<Record<AccountTab, keyof OrganizationFeatures>> = {
   'author-dashboard': 'indie_platform_enabled',
 }
 
-interface OnboardingStatus {
-  preferred_genres?: string[]
-  reading_goal?: string
-  home_branch_name?: string
-}
-
 export default function AccountPage(): React.ReactElement {
   const { t } = useTranslation()
   const { user, token, isLoading, isAuthenticated, logout } = useAuth()
