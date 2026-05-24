@@ -96,7 +96,7 @@ def _categorize_reason(raw: str) -> str:
     if any(kw in raw_lower for kw in ("race", "racial", "racism", "crt", "critical race")):
         return "race"
     if any(kw in raw_lower for kw in ("violen", "profanity", "language", "profane")):
-        return "violence_language"
+        return "violence_profanity"
     if any(kw in raw_lower for kw in ("religion", "religious", "witchcraft", "occult")):
         return "religion"
     if any(kw in raw_lower for kw in ("drug", "alcohol", "substance")):
