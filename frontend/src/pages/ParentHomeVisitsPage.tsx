@@ -129,7 +129,7 @@ export default function ParentHomeVisitsPage() {
           {upcomingVisits.length > 0 && (
             <div>
               <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
-                {t('parentOnboarding.dashboard.upcomingVisitsLabel')}
+                {t('parentOnboarding.dashboard.upcomingVisitsLabel', 'Upcoming Visits')}
               </h2>
               <div className="space-y-3">
                 {upcomingVisits.map((visit: ParentHomeVisit) => {
