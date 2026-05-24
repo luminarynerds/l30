@@ -28,12 +28,10 @@ vi.mock('../../components/shells/AdminShell', () => ({
 }))
 
 const listMock = vi.fn()
-const joinMock = vi.fn()
 const leaveMock = vi.fn()
 
 vi.mock('@/api/parent-onboarding-api', () => ({
   listConnectionGroups: (...args: unknown[]) => listMock(...args),
-  joinConnectionGroup: (...args: unknown[]) => joinMock(...args),
   leaveConnectionGroup: (...args: unknown[]) => leaveMock(...args),
 }))
 
@@ -61,7 +59,6 @@ const sampleGroup = {
 describe('ParentConnectionGroupsPage', () => {
   beforeEach(() => {
     listMock.mockReset()
-    joinMock.mockReset()
     leaveMock.mockReset()
     listMock.mockResolvedValue({ groups: [sampleGroup], total: 1 })
   })
