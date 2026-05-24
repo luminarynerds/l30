@@ -57,6 +57,7 @@ export default function RegisterPage(): React.ReactElement {
   const [emailSuggestion, setEmailSuggestion] = useState<string | null>(null)
   const [cardDelivery, setCardDelivery] = useState<CardDelivery>(null)
   const [licenseData] = useState<Record<string, string> | null>(null)
+  const [turnstileToken, setTurnstileToken] = useState('')
 
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [touchedFields, setTouchedFields] = useState<Record<string, boolean>>({})
@@ -207,7 +208,7 @@ export default function RegisterPage(): React.ReactElement {
     setIsLoading(true)
     try {
       trackStage('verification_sent')
-      const newUser = await register(formData)
+      const newUser = await register({ ...formData, turnstile_token: turnstileToken || undefined })
       setLibraryCard(newUser.library_card || '')
       sessionStorage.setItem('cardDelivery', cardDelivery || 'print')
       sessionStorage.setItem('registrationData', JSON.stringify({ cardDelivery, licenseData }))
@@ -335,6 +336,8 @@ export default function RegisterPage(): React.ReactElement {
                   error={error}
                   errorRef={errorRef}
                   isLoading={isLoading}
+                  turnstileVerified={!!turnstileToken}
+                  onTurnstileVerify={setTurnstileToken}
                   onChange={handleChange}
                   onBlur={handleBlur}
                   onBack={() => { setRegistrationStep(1); setError('') }}

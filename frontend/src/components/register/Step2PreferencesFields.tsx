@@ -6,6 +6,7 @@ import { RefObject } from 'react'
 import { Loader2, Check } from 'lucide-react'
 import { useTranslation } from '../../i18n/I18nContext'
 import { AddressSuggestion } from '@/api/auth-api'
+import { TurnstileWidget } from '@/components/TurnstileWidget'
 
 export type CardDelivery = 'print' | 'text' | null
 
@@ -28,6 +29,8 @@ interface Props {
   error: string
   errorRef: RefObject<HTMLDivElement>
   isLoading: boolean
+  turnstileVerified: boolean
+  onTurnstileVerify: (token: string) => void
   onChange: (field: string, value: string) => void
   onBlur: (field: string) => void
   onBack: () => void
@@ -60,6 +63,8 @@ export function Step2PreferencesFields({
   error,
   errorRef,
   isLoading,
+  turnstileVerified,
+  onTurnstileVerify,
   onChange,
   onBlur,
   onBack,
@@ -199,6 +204,8 @@ export function Step2PreferencesFields({
         </div>
       )}
 
+      <TurnstileWidget onVerify={onTurnstileVerify} />
+
       <div className="flex gap-3">
         <button
           type="button"
@@ -209,7 +216,7 @@ export function Step2PreferencesFields({
         </button>
         <button
           type="submit"
-          disabled={isLoading}
+          disabled={isLoading || !turnstileVerified}
           className="flex-1 py-4 px-6 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-border text-white disabled:text-lsc-dark/70 dark:text-lsc-cream/60 font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
         >
           {isLoading ? (

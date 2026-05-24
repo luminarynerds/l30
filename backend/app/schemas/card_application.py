@@ -36,6 +36,11 @@ class CardApplicationCreate(StrictInputSchema):
     id_type: Optional[str] = Field(None, max_length=50)
     id_number_last4: Optional[str] = Field(None, min_length=4, max_length=4)
 
+    # Cloudflare Turnstile token from the frontend widget. The endpoint is
+    # public + PII-persisting; without this gate the only bot defense is the
+    # rate limiter (fail-open in dev when CF_TURNSTILE_SECRET is unset).
+    turnstile_token: Optional[str] = None
+
     @field_validator("id_number_last4")
     @classmethod
     def validate_id_last4(cls, v: Optional[str]) -> Optional[str]:
@@ -109,8 +114,14 @@ class CardApplicationCoppaResponse(BaseModel):
 
     No PII is persisted.  The response directs the applicant (or their
     parent/guardian) to complete registration in person at a branch.
+
+    ``detail`` mirrors ``message`` so the frontend's standardized
+    ``error.detail`` fallback surfaces a helpful string instead of the generic
+    "Failed to submit application" copy.  ``message``,  ``applicant_age``,
+    and ``minimum_online_age`` are preserved for structured consumers.
     """
     consent_required: bool = True
+    detail: str
     message: str
     applicant_age: int
     minimum_online_age: int
