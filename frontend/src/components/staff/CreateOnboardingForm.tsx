@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import toast from 'react-hot-toast';
-import { onboardingApi } from '@/api/onboarding-api';
+import { onboardingApi } from '@/api/staff-onboarding-api';
 import { Loader2 } from 'lucide-react';
 import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'

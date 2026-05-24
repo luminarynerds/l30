@@ -6,12 +6,11 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { API_BASE } from '@/api/types';
 import {
   PartyPopper, Search, Bookmark, Calendar, CreditCard,
   CheckCircle2, ArrowRight, BookOpen,
 } from 'lucide-react'
-import api from '@/lib/api-client'
+import { patronOnboardingApi } from '@/api/domains/patron/patron-onboarding-api'
 import { useAuth } from '@/contexts/AuthContext'
 import { useOnboarding } from '@/contexts/OnboardingContext'
 import { useBranding } from '@/contexts/BrandingContext'
@@ -38,13 +37,6 @@ const CHECKLIST_ITEMS = [
   { id: 'event', icon: Calendar, label: 'Join a program or event', route: '/events' },
 ]
 
-interface OnboardingStatus {
-  preferred_genres?: string[]
-  preferred_formats?: string[]
-  reading_goal?: string
-  home_branch_name?: string
-}
-
 export default function CompletePage(): React.ReactElement {
   const navigate = useNavigate()
   const branding = useBranding()
@@ -52,9 +44,9 @@ export default function CompletePage(): React.ReactElement {
   const { completeWelcomeWizard } = useOnboarding()
   const [completed, setCompleted] = useState(false)
 
-  const { data: status } = useQuery<OnboardingStatus>({
+  const { data: status } = useQuery({
     queryKey: ['onboarding-status'],
-    queryFn: () => api.get(`${API_BASE}/patrons/me/onboarding-status`),
+    queryFn: () => patronOnboardingApi.getStatus(),
   })
 
   useEffect(() => {
@@ -62,7 +54,7 @@ export default function CompletePage(): React.ReactElement {
     setCompleted(true)
     const markDone = async () => {
       try {
-        await api.post(`${API_BASE}/patrons/me/onboarding/step`, { step: 5 })
+        await patronOnboardingApi.completeStep(5)
         completeWelcomeWizard()
       } catch {
         // Non-blocking

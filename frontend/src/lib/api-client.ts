@@ -37,16 +37,21 @@ function doRefresh(): Promise<string | null> {
 export class ApiError extends Error {
   status: number
   detail: string
+  // Raw parsed JSON body (when the response was JSON). Lets callers inspect
+  // structured FastAPI detail dicts (e.g. 409 conflicts with `existing_card_number`)
+  // without losing fields to the legacy stringified `detail`.
+  body?: unknown
   isAuthError: boolean
   userMessage?: string
   /** Structured error context (problem-resolution / hold-override blocks) from the response body. */
   details?: unknown[]
 
-  constructor(message: string, status: number, detail: string, details?: unknown[]) {
+  constructor(message: string, status: number, detail: string, details?: unknown[], body?: unknown) {
     super(message)
     this.name = 'ApiError'
     this.status = status
     this.detail = detail
+    this.body = body
     this.isAuthError = status === 401 || status === 403
     this.userMessage = detail
     this.details = details
@@ -142,17 +147,33 @@ export async function apiClient<T = any>(path: string, options: RequestOptions =
 async function parseAndThrow(res: Response): Promise<never> {
   let detail: string = res.statusText || 'Unknown error'
   let details: unknown[] | undefined
+  let parsedBody: unknown = undefined
 
   try {
     // Try to parse as JSON first
     try {
       const errorBody = await res.json()
+      parsedBody = errorBody
       // Support both FastAPI format ({detail: ...}) and app format ({error: {message: ...}})
       const rawDetail = errorBody.detail ?? errorBody.error?.message ?? errorBody.message
       if (typeof rawDetail === 'string') {
         detail = rawDetail
       } else if (Array.isArray(rawDetail)) {
         detail = rawDetail.map((d: { msg?: string }) => d.msg || JSON.stringify(d)).join('; ')
+      } else if (rawDetail && typeof rawDetail === 'object') {
+        // Structured detail (FastAPI allows dict in HTTPException(detail=...))
+        // Prefer a human-readable `message` field; fall back to JSON so callers
+        // never see "[object Object]".
+        const obj = rawDetail as Record<string, unknown>
+        if (typeof obj.message === 'string') {
+          detail = obj.message
+        } else {
+          try {
+            detail = JSON.stringify(rawDetail)
+          } catch {
+            detail = String(rawDetail)
+          }
+        }
       } else if (rawDetail) {
         detail = String(rawDetail)
       }
@@ -181,7 +202,7 @@ async function parseAndThrow(res: Response): Promise<never> {
     detail = `${res.status} ${res.statusText}` || 'Request failed'
   }
 
-  throw new ApiError(detail, res.status, detail, details)
+  throw new ApiError(detail, res.status, detail, details, parsedBody)
 }
 
 // Alias used by most API modules
