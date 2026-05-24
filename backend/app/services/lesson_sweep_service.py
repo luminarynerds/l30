@@ -101,7 +101,7 @@ async def find_sweep_candidates(db: AsyncSession) -> List[Lesson]:
     )
     result = await db.execute(stmt)
     rows = list(result.scalars().all())
-    return [l for l in rows if _looks_empty(l)]
+    return [lesson for lesson in rows if _looks_empty(lesson)]
 
 
 async def _build_recipients(
@@ -144,9 +144,9 @@ def _render_digest_html(recipient: dict) -> str:
     purpose -- this stays in the service file so the email format moves
     with the sweep policy."""
     lesson_lines = "".join(
-        f"<li>Module #{l.module_id} -- lesson #{l.id}"
-        f" (created {l.created_at.strftime('%Y-%m-%d %H:%M UTC')})</li>"
-        for l in recipient["lessons"]
+        f"<li>Module #{lesson.module_id} -- lesson #{lesson.id}"
+        f" (created {lesson.created_at.strftime('%Y-%m-%d %H:%M UTC')})</li>"
+        for lesson in recipient["lessons"]
     )
     return (
         '<!doctype html><html><body style="font-family:system-ui;'
