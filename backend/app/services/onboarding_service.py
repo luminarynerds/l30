@@ -273,7 +273,9 @@ class StaffOnboardingService:
                 completed_items += 1
 
         # Calculate percentage
-        progress_percentage = (completed_items // total_items * 100) if total_items > 0 else 0
+        # NOTE: multiply BEFORE integer-divide; the old `// total_items * 100`
+        # form floored to 0 until everything was complete.
+        progress_percentage = (completed_items * 100) // total_items if total_items > 0 else 0
         onboarding.progress_percentage = progress_percentage
         await db.commit()
 
@@ -421,7 +423,17 @@ class TrainingModuleService:
             assignment.status = status
             if status == TrainingModuleStatus.completed:
                 assignment.completed_at = datetime.now(timezone.utc)
-                assignment.passed = (score or 0) >= 80  # Default passing score
+                # Look up the module's passing_score; fall back to 80 if the
+                # assignment has no attached module (legacy/ad-hoc rows).
+                module_result = await db.execute(
+                    select(TrainingModule.passing_score).where(
+                        TrainingModule.id == assignment.training_module_id
+                    )
+                )
+                threshold = module_result.scalar_one_or_none()
+                if threshold is None:
+                    threshold = 80
+                assignment.passed = (score or 0) >= threshold
 
         if score is not None:
             assignment.score = score
