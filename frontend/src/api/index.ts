@@ -25,10 +25,6 @@ export * from './domains/notifications'
 // Prefer the makerspace string-union; learning's interface is available via direct import.
 export type { WaitlistStatus } from './domains/makerspace/makerspace-api'
 
-// Disambiguate: both makerspace and services/events export `getWaitlistPosition`.
-// They are different functions; expose only the events one under the barrel default name.
-// Makerspace's is available via direct import from './domains/makerspace/makerspace-api'.
-export { getWaitlistPosition } from './events-api'
 
 // Core/shared APIs.
 export * from './auth-api'

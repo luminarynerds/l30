@@ -804,7 +804,7 @@ export async function joinWaitlist(
   }
 }
 
-export async function getWaitlistPosition(
+export async function getMakerspaceWaitlistPosition(
   token: string,
   waitlistId: number
 ): Promise<WaitlistPosition> {

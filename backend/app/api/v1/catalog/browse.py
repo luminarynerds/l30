@@ -420,6 +420,14 @@ async def search_catalog(
     ),
     publication_year: int | None = Query(None, description="Filter by exact publication year"),
     item_type: ItemType | None = Query(None),
+    item_types: list[ItemType] = Query(
+        default=[],
+        description=(
+            "Filter by item type (multi-select, OR within group). Use in "
+            "place of item_type to match several types in one request, e.g. "
+            "item_types=dvd&item_types=bluray."
+        ),
+    ),
     status: ItemStatus | None = Query(None),
     year_min: int | None = Query(None, description="Minimum publication year"),
     year_max: int | None = Query(None, description="Maximum publication year"),
@@ -487,7 +495,8 @@ async def search_catalog(
         subject_facets=subject_facets,
         author_facets=author_facets,
         series_facets=series_facets,
-        publication_year=publication_year, item_type=item_type, status=status,
+        publication_year=publication_year, item_type=item_type,
+        item_types=item_types or None, status=status,
         year_min=year_min, year_max=year_max, location=location,
         min_lexile=min_lexile, max_lexile=max_lexile,
         cataloging_status=cataloging_status, sensitivity_level=sensitivity_level,
