@@ -118,6 +118,7 @@ export const mockOrganizationFeatures = {
   book_club_waitlist_enabled: false,
   community_outcomes_enabled: true,
   impact_measurement_enabled: false,
+  home_visit_safety_enabled: false,
   family_card_enabled: true,
   front_desk_enabled: true,
   migration_enabled: true,

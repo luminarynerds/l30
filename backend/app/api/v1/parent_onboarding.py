@@ -50,6 +50,8 @@ from ...schemas.parent_onboarding import (
     ParentHomeVisitComplete, ParentHomeVisitCreate,
     ParentHomeVisitListResponse, ParentHomeVisitResponse,
     ParentHomeVisitUpdate,
+    HomeVisitSafetyCheckinRequest, HomeVisitSafetyResponse,
+    OverdueHomeVisitListResponse, OverdueHomeVisitSummary,
     ParentOnboardingDashboard,
     ParentOnboardingSessionComplete, ParentOnboardingSessionCreate,
     ParentOnboardingSessionListResponse, ParentOnboardingSessionResponse,
@@ -63,10 +65,11 @@ from ...schemas.parent_onboarding import (
 from ...services.organization_features_service import OrganizationFeaturesService
 from ...services.parent_onboarding_service import (
     CareCoordinatorService, ChildcareService, ConnectionGroupService,
-    HomeVisitService, ParentOnboardingDashboardService,
+    HomeVisitSafetyService, HomeVisitService, ParentOnboardingDashboardService,
     ParentOnboardingSessionService, PickupNotAuthorized,
     ResourceGuideService, ServiceEnrollmentService,
 )
+from ...services.organization_features_service import OrganizationFeaturesService
 from .auth import get_current_user
 from .dependencies import require_authenticated, require_staff
 
@@ -1293,6 +1296,192 @@ async def list_my_home_visits(
     return ParentHomeVisitListResponse(
         visits=[ParentHomeVisitResponse.model_validate(v) for v in visits],
         total=total, limit=limit, offset=offset,
+    )
+
+
+# ----------------------------------------------------------------------------
+# Lone-worker safety check-in mechanic (feature flag: home_visit_safety_enabled)
+#
+# NOTE: All three literal-suffix routes below (/safety-checkin,
+# /safety-checkout, and the /home-visits/overdue list) MUST stay above
+# /home-visits/{visit_id} declared further down. FastAPI matches routes
+# in declaration order; /{visit_id} would otherwise swallow the literal
+# "overdue" segment with a 422 coercion error.
+# ----------------------------------------------------------------------------
+
+async def require_home_visit_safety_enabled(
+    db: AsyncSession = Depends(get_db),
+) -> None:
+    """Block safety routes when the org-wide flag is off."""
+    enabled = await OrganizationFeaturesService.is_feature_enabled(
+        db, "home_visit_safety_enabled"
+    )
+    if not enabled:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Home visit safety check-in is not enabled",
+        )
+
+
+@router.get(
+    "/home-visits/eligible-buddies",
+    dependencies=[Depends(require_home_visit_safety_enabled)],
+)
+async def list_eligible_safety_buddies(
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+) -> list[dict]:
+    """Return a slim list of users eligible to be assigned as a safety buddy.
+
+    "Eligible" = active users with staff / library_admin / admin / director /
+    super_admin role. Returned shape is deliberately minimal (id + full_name)
+    so the consuming `<select>` does not leak email or any other PII.
+    """
+    eligible_roles = [
+        UserRole.STAFF.value, UserRole.LIBRARY_ADMIN.value,
+        UserRole.ADMIN.value, UserRole.DIRECTOR.value,
+        UserRole.SUPER_ADMIN.value,
+    ]
+    result = await db.execute(
+        select(User.id, User.first_name, User.last_name)
+        .where(User.role.in_(eligible_roles), User.is_active.is_(True))
+        .order_by(User.last_name, User.first_name)
+    )
+    rows = result.all()
+    return [
+        {"id": row[0], "full_name": f"{row[1]} {row[2]}".strip()}
+        for row in rows
+    ]
+
+
+@router.get(
+    "/home-visits/overdue",
+    response_model=OverdueHomeVisitListResponse,
+    dependencies=[Depends(require_home_visit_safety_enabled)],
+)
+async def list_overdue_home_visits(
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """List currently-overdue safety check-outs (admin/director-only).
+
+    "Overdue" = staff checked-in safely, the due-at deadline has passed,
+    but no safe-departure check-out has been recorded. Includes both
+    already-flagged-and-notified visits and brand-new ones still pending
+    the next scanner pass, so the staff view shows the full picture.
+    """
+    # Admin / director / super_admin can view; ordinary staff cannot.
+    if current_user.role not in (UserRole.ADMIN, UserRole.DIRECTOR, UserRole.SUPER_ADMIN):
+        raise HTTPException(status_code=403, detail="Admin or Director role required")
+
+    now = datetime.now(timezone.utc)
+    visits = await HomeVisitSafetyService.list_overdue(db, include_flagged=True, now=now)
+
+    rows: list[OverdueHomeVisitSummary] = []
+    for v in visits:
+        minutes_overdue = int(
+            max(0, (now - v.safety_checkout_due_at).total_seconds() // 60)
+        )
+        rows.append(
+            OverdueHomeVisitSummary(
+                visit_id=v.id,
+                visitor_id=v.visitor_id,
+                visitor_name=(v.visitor.full_name if v.visitor else None),
+                safety_buddy_user_id=v.safety_buddy_user_id,
+                safety_buddy_name=(v.safety_buddy.full_name if v.safety_buddy else None),
+                safety_checkin_at=v.safety_checkin_at,
+                safety_checkout_due_at=v.safety_checkout_due_at,
+                safety_overdue_flagged_at=v.safety_overdue_flagged_at,
+                address=v.address,
+                scheduled_date=v.scheduled_date,
+                minutes_overdue=minutes_overdue,
+            )
+        )
+    return OverdueHomeVisitListResponse(visits=rows, total=len(rows))
+
+
+@router.post(
+    "/home-visits/{visit_id}/safety-checkin",
+    response_model=HomeVisitSafetyResponse,
+    dependencies=[Depends(require_home_visit_safety_enabled)],
+)
+async def home_visit_safety_checkin(
+    visit_id: int,
+    payload: HomeVisitSafetyCheckinRequest,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Staff marks 'arrived safely'. Sets check-in time and due-at deadline.
+
+    Returns a warning string if no `safety_buddy_user_id` was assigned;
+    the visit still proceeds but the staff member is alerted that there
+    is no per-visit buddy escalation path (supervisors will still be
+    notified by the scanner).
+    """
+    visit = await HomeVisitService.get_visit(db, visit_id)
+    if not visit:
+        raise HTTPException(status_code=404, detail="Home visit not found")
+    # Only the assigned visitor (or admins/directors) can check in.
+    if (
+        visit.visitor_id != current_user.id
+        and current_user.role not in (UserRole.ADMIN, UserRole.DIRECTOR, UserRole.SUPER_ADMIN)
+    ):
+        raise HTTPException(status_code=403, detail="Only the assigned visitor can safety check-in")
+
+    await HomeVisitSafetyService.mark_safe_arrival(
+        db,
+        visit,
+        visit_duration_minutes=payload.visit_duration_minutes,
+    )
+
+    warning: Optional[str] = None
+    if visit.safety_buddy_user_id is None:
+        warning = (
+            "No safety buddy assigned to this visit. Supervisors will still be "
+            "notified if you do not check out on time, but no per-visit buddy "
+            "alert will be sent. Assign a buddy in the visit details."
+        )
+
+    return HomeVisitSafetyResponse(
+        visit_id=visit.id,
+        safety_checkin_at=visit.safety_checkin_at,
+        safety_checkout_at=visit.safety_checkout_at,
+        safety_checkout_due_at=visit.safety_checkout_due_at,
+        safety_buddy_user_id=visit.safety_buddy_user_id,
+        buddy_warning=warning,
+    )
+
+
+@router.post(
+    "/home-visits/{visit_id}/safety-checkout",
+    response_model=HomeVisitSafetyResponse,
+    dependencies=[Depends(require_home_visit_safety_enabled)],
+)
+async def home_visit_safety_checkout(
+    visit_id: int,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Staff marks 'left safely'. Stops the overdue scanner for this visit."""
+    visit = await HomeVisitService.get_visit(db, visit_id)
+    if not visit:
+        raise HTTPException(status_code=404, detail="Home visit not found")
+    if (
+        visit.visitor_id != current_user.id
+        and current_user.role not in (UserRole.ADMIN, UserRole.DIRECTOR, UserRole.SUPER_ADMIN)
+    ):
+        raise HTTPException(status_code=403, detail="Only the assigned visitor can safety check-out")
+    if visit.safety_checkin_at is None:
+        raise HTTPException(status_code=409, detail="Cannot check out before checking in")
+
+    await HomeVisitSafetyService.mark_safe_departure(db, visit)
+    return HomeVisitSafetyResponse(
+        visit_id=visit.id,
+        safety_checkin_at=visit.safety_checkin_at,
+        safety_checkout_at=visit.safety_checkout_at,
+        safety_checkout_due_at=visit.safety_checkout_due_at,
+        safety_buddy_user_id=visit.safety_buddy_user_id,
+        buddy_warning=None,
     )
 
 

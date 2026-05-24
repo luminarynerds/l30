@@ -566,8 +566,20 @@ class ParentHomeVisit(Base, TimestampMixin):
     follow_up_needed = Column(Boolean, default=False, nullable=False)
     next_visit_date = Column(Date, nullable=True)
 
+    # Lone-worker safety check-in (feature flag: home_visit_safety_enabled).
+    # checkout_due_at = safety_checkin_at + visit_duration_minutes + grace.
+    # overdue_flagged_at is set by the periodic scan when checkout_due_at
+    # passes without safety_checkout_at being set; its presence guarantees
+    # the buddy + supervisors were notified at most once per visit.
+    safety_checkin_at = Column(DateTime(timezone=True), nullable=True)
+    safety_checkout_at = Column(DateTime(timezone=True), nullable=True)
+    safety_checkout_due_at = Column(DateTime(timezone=True), nullable=True, index=True)
+    safety_buddy_user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    safety_overdue_flagged_at = Column(DateTime(timezone=True), nullable=True)
+
     patron = relationship("User", foreign_keys=[patron_id])
     visitor = relationship("User", foreign_keys=[visitor_id])
+    safety_buddy = relationship("User", foreign_keys=[safety_buddy_user_id])
     parent_session = relationship("ParentOnboardingSession")
 
     __table_args__ = (

@@ -706,6 +706,7 @@ class ParentHomeVisitCreate(StrictInputSchema):
     scheduled_date: date
     scheduled_time: Optional[str] = Field(None, pattern=r"^\d{2}:\d{2}$")
     address: Optional[str] = Field(None, max_length=1000)
+    safety_buddy_user_id: Optional[int] = None
 
 
 class ParentHomeVisitUpdate(StrictInputSchema):
@@ -720,6 +721,7 @@ class ParentHomeVisitUpdate(StrictInputSchema):
     services_discussed: Optional[list[dict]] = None
     follow_up_needed: Optional[bool] = None
     next_visit_date: Optional[date] = None
+    safety_buddy_user_id: Optional[int] = None
 
 
 class ParentHomeVisitComplete(BaseModel):
@@ -749,6 +751,11 @@ class ParentHomeVisitResponse(BaseModel):
     services_discussed: list[dict] = []
     follow_up_needed: bool
     next_visit_date: Optional[date] = None
+    safety_checkin_at: Optional[datetime] = None
+    safety_checkout_at: Optional[datetime] = None
+    safety_checkout_due_at: Optional[datetime] = None
+    safety_buddy_user_id: Optional[int] = None
+    safety_overdue_flagged_at: Optional[datetime] = None
     created_at: datetime | None = None
     updated_at: datetime | None = None
     class Config:
@@ -761,6 +768,48 @@ class ParentHomeVisitListResponse(BaseModel):
     total: int
     limit: int
     offset: int
+
+
+class HomeVisitSafetyCheckinRequest(StrictInputSchema):
+    """Body for POST /home-visits/{id}/safety-checkin.
+
+    `visit_duration_minutes` is required (no column on ParentHomeVisit -- the
+    expected duration is supplied at check-in time so this PR doesn't expand
+    the data model beyond the safety fields). Grace period is a module
+    constant; callers cannot extend it past the configured ceiling.
+    """
+    visit_duration_minutes: int = Field(..., ge=5, le=480)
+
+
+class HomeVisitSafetyResponse(BaseModel):
+    """Response for the two safety-action endpoints."""
+    visit_id: int
+    safety_checkin_at: Optional[datetime] = None
+    safety_checkout_at: Optional[datetime] = None
+    safety_checkout_due_at: Optional[datetime] = None
+    safety_buddy_user_id: Optional[int] = None
+    buddy_warning: Optional[str] = None
+
+
+class OverdueHomeVisitSummary(BaseModel):
+    """One row in the staff overdue-visits report."""
+    visit_id: int
+    visitor_id: Optional[int] = None
+    visitor_name: Optional[str] = None
+    safety_buddy_user_id: Optional[int] = None
+    safety_buddy_name: Optional[str] = None
+    safety_checkin_at: datetime
+    safety_checkout_due_at: datetime
+    safety_overdue_flagged_at: Optional[datetime] = None
+    address: Optional[str] = None
+    scheduled_date: date
+    minutes_overdue: int
+
+
+class OverdueHomeVisitListResponse(BaseModel):
+    """Staff overdue list payload."""
+    visits: list[OverdueHomeVisitSummary]
+    total: int
 
 
 # ============================================================================
