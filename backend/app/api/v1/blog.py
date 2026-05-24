@@ -1,10 +1,14 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
+import base64
 import hashlib
+import hmac
 import os
 import re
+import secrets
 import uuid as _uuid
 from datetime import datetime, timedelta, timezone
+from typing import Optional
 from xml.etree.ElementTree import Element, SubElement, tostring
 
 from fastapi import (
@@ -25,7 +29,7 @@ from sqlalchemy.orm import selectinload
 
 from app.core.database import get_db
 from app.models.blog import BlogPost, BlogPostStatus, BlogPostTag, BlogPostVersion, BlogPostView, BlogTag
-from app.models.user import User
+from app.models.user import User, UserRole
 from app.schemas.blog import (
     BlogAuthorSummary,
     BlogPostCreate,
@@ -37,6 +41,7 @@ from app.schemas.blog import (
     BlogPostVersionResponse,
     TagResponse,
 )
+from app.api.v1.auth.helpers import get_optional_user
 from app.api.v1.dependencies import require_staff
 from app.core.config import get_settings
 
@@ -59,6 +64,84 @@ def _extract_client_ip(request: Request) -> str:
     if request.client is not None:
         return request.client.host or ""
     return ""
+
+
+# ============================================================================
+# Preview share-link signing (stdlib HMAC; itsdangerous not a project dep)
+# ============================================================================
+
+_PREVIEW_TOKEN_TTL_SECONDS = 7 * 24 * 60 * 60  # 7 days
+_PREVIEW_TOKEN_PURPOSE = b"blog-preview-v1"
+
+
+def _b64url_encode(raw: bytes) -> str:
+    return base64.urlsafe_b64encode(raw).rstrip(b"=").decode("ascii")
+
+
+def _b64url_decode(token: str) -> bytes:
+    padding = "=" * (-len(token) % 4)
+    return base64.urlsafe_b64decode(token + padding)
+
+
+def _sign_preview_token(post_id: int, ttl_seconds: int = _PREVIEW_TOKEN_TTL_SECONDS) -> tuple[str, datetime]:
+    """Mint a timed token binding `post_id`. Returns (token, expires_at)."""
+    settings = get_settings()
+    expires_at = datetime.now(timezone.utc) + timedelta(seconds=ttl_seconds)
+    exp_unix = int(expires_at.timestamp())
+    payload = f"{post_id}.{exp_unix}".encode("ascii")
+    sig = hmac.new(
+        settings.secret_key.encode("utf-8"),
+        _PREVIEW_TOKEN_PURPOSE + b"|" + payload,
+        hashlib.sha256,
+    ).digest()
+    token = f"{_b64url_encode(payload)}.{_b64url_encode(sig)}"
+    return token, expires_at
+
+
+class PreviewTokenError(Exception):
+    """Base class for preview token validation failures."""
+
+
+class PreviewTokenExpired(PreviewTokenError):
+    pass
+
+
+class PreviewTokenInvalid(PreviewTokenError):
+    pass
+
+
+def _verify_preview_token(token: str) -> int:
+    """Verify a preview token. Returns the signed post_id or raises."""
+    settings = get_settings()
+    if not token or "." not in token:
+        raise PreviewTokenInvalid("malformed token")
+    try:
+        payload_b64, sig_b64 = token.split(".", 1)
+        payload = _b64url_decode(payload_b64)
+        provided_sig = _b64url_decode(sig_b64)
+    except (ValueError, base64.binascii.Error):
+        raise PreviewTokenInvalid("malformed token")
+    expected_sig = hmac.new(
+        settings.secret_key.encode("utf-8"),
+        _PREVIEW_TOKEN_PURPOSE + b"|" + payload,
+        hashlib.sha256,
+    ).digest()
+    if not secrets.compare_digest(expected_sig, provided_sig):
+        raise PreviewTokenInvalid("bad signature")
+    try:
+        post_id_str, exp_str = payload.decode("ascii").split(".", 1)
+        post_id = int(post_id_str)
+        exp_unix = int(exp_str)
+    except (ValueError, UnicodeDecodeError):
+        raise PreviewTokenInvalid("malformed payload")
+    if datetime.now(timezone.utc).timestamp() > exp_unix:
+        raise PreviewTokenExpired("token expired")
+    return post_id
+
+
+class PreviewLinkResponse(BaseModel):
+    url: str
+    expires_at: datetime
 
 
 def slugify(text: str) -> str:
@@ -565,14 +648,83 @@ async def get_admin_post(
 # ============================================================================
 
 
+def _is_staff_role(user: Optional[User]) -> bool:
+    return user is not None and user.role in {
+        UserRole.STAFF,
+        UserRole.ADMIN,
+        UserRole.SUPER_ADMIN,
+        UserRole.DIRECTOR,
+        UserRole.LEGAL,
+    }
+
+
 @router.get("/posts/preview/{slug}", response_model=BlogPostResponse)
-async def preview_post(slug: str, db: AsyncSession = Depends(get_db), current_user=Depends(require_staff)):
+async def preview_post(
+    slug: str,
+    sig: Optional[str] = Query(None),
+    db: AsyncSession = Depends(get_db),
+    current_user: Optional[User] = Depends(get_optional_user),
+):
+    """Preview a post.
+
+    Two ways to access:
+    - Staff (or higher) bearer token -- existing behavior, any status.
+    - Signed share-link `sig` query param -- bypasses auth iff signature
+      matches the post resolved by `slug`. Token TTL: 7 days.
+    """
     query = select(BlogPost).options(selectinload(BlogPost.tags)).where(BlogPost.slug == slug)
     result = await db.execute(query)
     post = result.scalars().unique().one_or_none()
+
+    if sig is not None:
+        try:
+            signed_post_id = _verify_preview_token(sig)
+        except PreviewTokenExpired:
+            raise HTTPException(status_code=410, detail="Preview link expired")
+        except PreviewTokenInvalid:
+            raise HTTPException(status_code=401, detail="Invalid preview link")
+        if not post or signed_post_id != post.id:
+            # Don't leak whether post exists when sig doesn't match it.
+            raise HTTPException(status_code=401, detail="Invalid preview link")
+        return _post_to_response(post)
+
+    # No sig -- fall back to existing staff-auth behavior.
+    if not _is_staff_role(current_user):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Not authenticated",
+        )
     if not post:
         raise HTTPException(status_code=404, detail="Post not found")
     return _post_to_response(post)
+
+
+@router.post("/posts/{post_id}/preview-link", response_model=PreviewLinkResponse)
+async def create_preview_link(
+    post_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user=Depends(require_staff),
+):
+    """Generate a short-lived signed share URL for an unpublished post.
+
+    Lets staff send drafts to external reviewers (board chairs, town counsel)
+    without giving them a staff account. Token is HMAC-signed with the app
+    secret_key and expires in 7 days.
+    """
+    result = await db.execute(select(BlogPost).where(BlogPost.id == post_id))
+    post = result.scalar_one_or_none()
+    if not post:
+        raise HTTPException(status_code=404, detail="Post not found")
+    if post.status == BlogPostStatus.published:
+        raise HTTPException(
+            status_code=400,
+            detail="Preview share links are only for unpublished posts",
+        )
+    token, expires_at = _sign_preview_token(post.id)
+    settings = get_settings()
+    base = settings.frontend_url.rstrip("/")
+    url = f"{base}/blog/preview/{post.slug}?sig={token}"
+    return PreviewLinkResponse(url=url, expires_at=expires_at)
 
 
 @router.get("/posts/{slug}", response_model=BlogPostResponse)
