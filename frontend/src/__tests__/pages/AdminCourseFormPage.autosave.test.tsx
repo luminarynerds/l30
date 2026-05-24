@@ -83,9 +83,6 @@ vi.mock('../../components/training/PrerequisitesSection', () => ({
 vi.mock('../../components/training/ModulesSection', () => ({
   default: () => <div data-testid="modules-section" />,
 }))
-vi.mock('../../components/training/LessonFormModal', () => ({
-  default: () => null,
-}))
 
 // Stage history panel does its own GET on mount; stub it.
 vi.mock('@/api/domains/learning/courses-api', () => ({

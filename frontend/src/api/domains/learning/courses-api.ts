@@ -525,6 +525,15 @@ export async function createLesson(data: LessonCreateData): Promise<Lesson> {
   })
 }
 
+// POST /learning/admin/modules/{module_id}/lessons/stub -- creates an empty
+// lesson row that the admin then navigates into the rich editor to fill in.
+// W2-A: replaces the LessonFormModal raw-JSON-textarea path.
+export async function createStubLesson(moduleId: number): Promise<Lesson> {
+  return authFetch(`${API_BASE}/learning/admin/modules/${moduleId}/lessons/stub`, {
+    method: 'POST',
+  })
+}
+
 export async function updateLesson(id: number, data: LessonUpdateData): Promise<Lesson> {
   return authFetch(`${API_BASE}/learning/lessons/${id}`, {
     method: 'PUT',
