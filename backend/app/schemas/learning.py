@@ -80,6 +80,58 @@ class QuizQuestionResponse(QuizQuestionBase):
         from_attributes = True
 
 
+# ── Admin authoring (Wave 1 / W1-C) ──────────────────────────────────────
+# Lesson-scoped POST/PUT/DELETE/reorder for QuizQuestion. Distinct from
+# the existing QuizQuestionCreate (which takes lesson_id in the body) so
+# we don't break LessonWithQuiz/QuizStartResponse callers downstream.
+
+_ALLOWED_QUIZ_QUESTION_TYPES = {"multiple_choice", "true_false", "short_answer"}
+
+
+class AdminQuizQuestionCreate(StrictInputSchema, QuizQuestionBase):
+    """Body for POST /admin/lessons/{lesson_id}/quiz-questions.
+
+    lesson_id is in the path, not the body — preventing creator-spoof via
+    mismatched body field. extra='forbid' inherited from StrictInputSchema.
+    """
+
+    @field_validator("question_type")
+    @classmethod
+    def _validate_question_type(cls, v: str) -> str:
+        if v not in _ALLOWED_QUIZ_QUESTION_TYPES:
+            allowed = ", ".join(sorted(_ALLOWED_QUIZ_QUESTION_TYPES))
+            raise ValueError(f"question_type must be one of: {allowed}")
+        return v
+
+
+class AdminQuizQuestionUpdate(AdminQuizQuestionCreate):
+    """Body for PUT /admin/lessons/{lesson_id}/quiz-questions/{question_id}.
+
+    Full replace, not partial — PATCH-the-whole-lesson with embedded
+    questions was rejected as a data-loss footgun.
+    """
+
+
+class AdminQuizQuestionResponse(QuizQuestionBase):
+    """Response for admin quiz-question writes. Includes lesson_id (the
+    existing QuizQuestionResponse omits it because it's nested inside
+    LessonWithQuiz where the parent already supplies the lesson context).
+    """
+
+    id: int
+    lesson_id: int
+
+    class Config:
+        from_attributes = True
+
+
+class QuizQuestionReorderItem(StrictInputSchema):
+    """One item of the PATCH /reorder body."""
+
+    question_id: int
+    sort_order: int
+
+
 # Lesson Variant schemas
 class LessonVariantBase(BaseModel):
     variant_type: str  # audio, visual, text_only, interactive
