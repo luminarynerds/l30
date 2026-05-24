@@ -115,6 +115,7 @@ from .edi_jobs import poll_edi_inbound_messages, process_edi_retries
 from .saved_search_jobs import run_saved_search_notifier
 from .digest_jobs import send_notification_digests
 from ..update_checker import run_scheduled_check
+from ...tasks.lesson_sweep import sweep_empty_lessons_job
 
 settings = get_settings()
 logger = get_logger(__name__)
@@ -826,6 +827,21 @@ def init_scheduler() -> None:
         id="engagement_longitudinal_dispatch",
         name="Engagement Longitudinal Survey Dispatch",
         replace_existing=True,
+        misfire_grace_time=3600,
+    )
+
+
+    # Course-authoring empty-stub sweep (Wave 1 / W1-B). Daily at 02:00 UTC.
+    # Deletes lessons that have been empty (title='' + empty body) for >24h,
+    # emailing the course creator first. Defers if the daily email cap can't
+    # cover the notifications -- see lesson_sweep_service for the rationale
+    # (feedback_l30_email_safeguard_cap_masks_failure).
+    _add_job_to_unified(
+        sweep_empty_lessons_job,
+        CronTrigger(hour=2, minute=0),
+        "sweep_empty_lessons",
+        ScheduleType.SYSTEM_MAINTENANCE,
+        "Sweep Empty Course-Authoring Stub Lessons",
         misfire_grace_time=3600,
     )
 
