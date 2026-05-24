@@ -22,6 +22,17 @@ class TagBase(BaseModel):
     name: str = Field(..., min_length=1, max_length=100)
 
 
+class BlogAuthorSummary(BaseModel):
+    """Compact User summary for blog bylines (avoids leaking PII fields)."""
+
+    id: int
+    full_name: str
+    role: str | None = None
+
+    class Config:
+        from_attributes = True
+
+
 class BlogPostBase(BaseModel):
     title: str = Field(..., min_length=1, max_length=500)
     slug: str | None = Field(None, max_length=500)
@@ -44,6 +55,11 @@ class BlogPostBase(BaseModel):
 class BlogPostCreate(StrictInputSchema, BlogPostBase):
     status: str = "draft"
     scheduled_at: datetime | None = None
+    # Structured author wiring. If omitted on Create, the endpoint
+    # defaults author_id to current_user.id. Legacy author_name /
+    # author_role above remain accepted for back-compat.
+    author_id: int | None = None
+    co_author_ids: list[int] = Field(default_factory=list)
 
 
 class BlogPostUpdate(StrictInputSchema):
@@ -60,6 +76,11 @@ class BlogPostUpdate(StrictInputSchema):
     status: str | None = None
     scheduled_at: datetime | None = None
     featured_image: str | None = None
+    # Update can clear or change author_id; explicit None means "unset".
+    # co_author_ids=[] means "remove all co-authors"; co_author_ids=None
+    # (field omitted from payload) leaves co-authors untouched.
+    author_id: int | None = None
+    co_author_ids: list[int] | None = None
 
     @field_validator("body", "tldr", mode="before")
     @classmethod
@@ -77,6 +98,14 @@ class BlogPostResponse(BaseModel):
     featured_image: str | None = None
     author_name: str
     author_role: str | None
+    # Structured author + co-authors. `author_id` is the FK; `author`
+    # is the resolved nested summary; `byline` is the computed display
+    # string (FK first, then legacy fallback). Existing clients that
+    # only read author_name/author_role keep working.
+    author_id: int | None = None
+    author: BlogAuthorSummary | None = None
+    co_authors: list[BlogAuthorSummary] = []
+    byline: str = ""
     status: str
     published_at: datetime | None
     scheduled_at: datetime | None

@@ -4,7 +4,7 @@ import enum
 import math
 import re
 
-from sqlalchemy import Column, DateTime, Enum as SQLEnum, ForeignKey, Integer, String, Text
+from sqlalchemy import Column, DateTime, Enum as SQLEnum, ForeignKey, Integer, String, Table, Text
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
@@ -17,6 +17,29 @@ class BlogPostStatus(str, enum.Enum):
     scheduled = "scheduled"
 
 
+# M2M join table for additional (co-)authors on a blog post.
+# `author_id` on BlogPost identifies the primary author; this table
+# attaches zero or more additional User rows. Kept separate from the
+# tags pattern (which has its own BlogPostTag model) because we don't
+# need extra columns on the link.
+blog_post_co_authors = Table(
+    "blog_post_co_authors",
+    Base.metadata,
+    Column(
+        "post_id",
+        Integer,
+        ForeignKey("blog_posts.id", ondelete="CASCADE"),
+        primary_key=True,
+    ),
+    Column(
+        "user_id",
+        Integer,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        primary_key=True,
+    ),
+)
+
+
 class BlogPost(Base):
     __tablename__ = "blog_posts"
 
@@ -27,8 +50,20 @@ class BlogPost(Base):
     tldr = Column(Text, nullable=True)
     meta_description = Column(Text, nullable=True)
     featured_image = Column(String(500), nullable=True)
+    # Legacy free-text byline fields. Kept for backward compatibility +
+    # fallback rendering when author_id is null. Do NOT drop these
+    # without a follow-up backfill-confidence PR.
     author_name = Column(String(255), nullable=False, default="")
     author_role = Column(String(255), nullable=True)
+    # Structured byline: FK to the authoring User. When set, the
+    # response byline is computed from User.full_name + role; otherwise
+    # falls back to author_name/author_role above.
+    author_id = Column(
+        Integer,
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
     status = Column(
         SQLEnum(BlogPostStatus, name="blog_post_status_enum", native_enum=False),
         default=BlogPostStatus.draft,
@@ -46,6 +81,16 @@ class BlogPost(Base):
     deleted_at = Column(DateTime(timezone=True), nullable=True, index=True)
 
     tags = relationship("BlogTag", secondary="blog_post_tags", back_populates="posts")
+    # lazy="selectin" on both author + co_authors to avoid the
+    # MissingGreenlet landmine when Pydantic serializes a BlogPost
+    # outside an async-context-aware lazy loader. Pass foreign_keys=
+    # explicitly because User has many incoming FKs.
+    author = relationship("User", foreign_keys=[author_id], lazy="selectin")
+    co_authors = relationship(
+        "User",
+        secondary=blog_post_co_authors,
+        lazy="selectin",
+    )
 
     def calculate_read_time(self) -> int:
         """Calculate read time from body word count. ~238 words per minute."""

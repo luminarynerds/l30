@@ -25,7 +25,9 @@ from sqlalchemy.orm import selectinload
 
 from app.core.database import get_db
 from app.models.blog import BlogPost, BlogPostStatus, BlogPostTag, BlogPostVersion, BlogPostView, BlogTag
+from app.models.user import User
 from app.schemas.blog import (
+    BlogAuthorSummary,
     BlogPostCreate,
     BlogPostListItem,
     BlogPostListResponse,
@@ -680,6 +682,13 @@ async def create_post(
         slug = f"{base_slug}-{suffix}"
         suffix += 1
 
+    # Resolve author_id: explicit > current_user fallback.
+    author_id = post_in.author_id if post_in.author_id is not None else current_user.id
+    if author_id is not None:
+        author_user = await db.get(User, author_id)
+        if author_user is None:
+            raise HTTPException(status_code=400, detail=f"author_id {author_id} not found")
+
     post = BlogPost(
         title=post_in.title,
         slug=slug,
@@ -689,6 +698,7 @@ async def create_post(
         featured_image=post_in.featured_image,
         author_name=post_in.author_name,
         author_role=post_in.author_role,
+        author_id=author_id,
         status=BlogPostStatus(post_in.status),
         series_name=post_in.series_name,
         series_order=post_in.series_order,
@@ -701,12 +711,25 @@ async def create_post(
         post.scheduled_at = post_in.scheduled_at
 
     await _sync_tags(db, post, post_in.tags)
+    await _sync_co_authors(db, post, post_in.co_author_ids, author_id)
 
     db.add(post)
     await db.commit()
-    await db.refresh(post, ["tags"])
 
-    return _post_to_response(post)
+    # Re-SELECT with eager loads so the response doesn't hit the
+    # MissingGreenlet trap when serializing onupdate-expired columns
+    # (e.g. updated_at) or the just-changed `author` relationship.
+    reload = await db.execute(
+        select(BlogPost)
+        .options(
+            selectinload(BlogPost.tags),
+            selectinload(BlogPost.author),
+            selectinload(BlogPost.co_authors),
+        )
+        .where(BlogPost.id == post.id)
+    )
+    fresh = reload.scalar_one()
+    return _post_to_response(fresh)
 
 
 @router.put("/posts/{post_id}", response_model=BlogPostResponse)
@@ -717,7 +740,14 @@ async def update_post(
     current_user=Depends(require_staff),
 ):
     """Update a blog post (staff only)."""
-    query = select(BlogPost).options(selectinload(BlogPost.tags)).where(BlogPost.id == post_id)
+    query = (
+        select(BlogPost)
+        .options(
+            selectinload(BlogPost.tags),
+            selectinload(BlogPost.co_authors),
+        )
+        .where(BlogPost.id == post_id)
+    )
     result = await db.execute(query)
     post = result.scalars().unique().one_or_none()
     if not post:
@@ -740,6 +770,10 @@ async def update_post(
 
     update_data = post_in.model_dump(exclude_unset=True)
     tags_data = update_data.pop("tags", None)
+    co_author_ids = update_data.pop("co_author_ids", None)
+    # author_id may legitimately be present-and-None (explicit unset)
+    author_id_provided = "author_id" in update_data
+    new_author_id = update_data.pop("author_id", None) if author_id_provided else None
 
     if "slug" in update_data and update_data["slug"] != post.slug:
         existing = await db.execute(select(BlogPost).where(BlogPost.slug == update_data["slug"]))
@@ -752,16 +786,40 @@ async def update_post(
     for field, value in update_data.items():
         setattr(post, field, value)
 
+    if author_id_provided:
+        if new_author_id is not None:
+            author_user = await db.get(User, new_author_id)
+            if author_user is None:
+                raise HTTPException(status_code=400, detail=f"author_id {new_author_id} not found")
+        post.author_id = new_author_id
+
     if "body" in update_data:
         post.read_time_minutes = post.calculate_read_time()
 
     if tags_data is not None:
         await _sync_tags(db, post, tags_data)
 
-    await db.commit()
-    await db.refresh(post, ["tags"])
+    if co_author_ids is not None:
+        await _sync_co_authors(db, post, co_author_ids, post.author_id)
 
-    return _post_to_response(post)
+    await db.commit()
+
+    # Re-SELECT with eager loads — see create_post above.
+    # populate_existing() forces the cached instance's relationships to
+    # be re-resolved against the eager-load options instead of returning
+    # the stale `author` from the identity map.
+    reload = await db.execute(
+        select(BlogPost)
+        .options(
+            selectinload(BlogPost.tags),
+            selectinload(BlogPost.author),
+            selectinload(BlogPost.co_authors),
+        )
+        .where(BlogPost.id == post.id)
+        .execution_options(populate_existing=True)
+    )
+    fresh = reload.scalar_one()
+    return _post_to_response(fresh)
 
 
 @router.delete("/posts/{post_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -1168,6 +1226,40 @@ async def _sync_tags(db: AsyncSession, post: BlogPost, tag_names: list[str]):
         post.tags.append(tag)
 
 
+async def _sync_co_authors(
+    db: AsyncSession,
+    post: BlogPost,
+    co_author_ids: list[int] | None,
+    primary_author_id: int | None,
+) -> None:
+    """Sync the co_authors M2M.
+
+    - None/empty list clears all co-authors (caller distinguishes "leave
+      untouched" by passing None at the route layer before calling this).
+    - Validates each user exists; raises 400 if any are missing.
+    - Silently drops primary_author_id if it appears in co_author_ids
+      (UI footgun, not a security issue).
+    """
+    ids = list(dict.fromkeys(co_author_ids or []))  # dedupe, preserve order
+    if primary_author_id is not None:
+        ids = [i for i in ids if i != primary_author_id]
+    if not ids:
+        post.co_authors = []
+        return
+    result = await db.execute(select(User).where(User.id.in_(ids)))
+    users = list(result.scalars().all())
+    found_ids = {u.id for u in users}
+    missing = [i for i in ids if i not in found_ids]
+    if missing:
+        raise HTTPException(
+            status_code=400,
+            detail=f"co_author_ids not found: {missing}",
+        )
+    # Preserve caller-supplied ordering
+    by_id = {u.id: u for u in users}
+    post.co_authors = [by_id[i] for i in ids]
+
+
 async def _cleanup_orphan_tags(db: AsyncSession):
     """Remove tags with no associated posts."""
     orphan_query = (
@@ -1184,6 +1276,37 @@ async def _cleanup_orphan_tags(db: AsyncSession):
         await db.commit()
 
 
+def _user_to_author_summary(user: User | None) -> BlogAuthorSummary | None:
+    if user is None:
+        return None
+    role = user.staff_role or (user.role.value if hasattr(user.role, "value") else user.role)
+    return BlogAuthorSummary(id=user.id, full_name=user.full_name, role=role)
+
+
+def _compute_byline(post: BlogPost) -> str:
+    """Compose the byline display string.
+
+    Prefer the structured author FK (current). Fall back to legacy
+    free-text author_name/author_role strings for posts that pre-date
+    the FK (and for posts the backfill couldn't match).
+    """
+    if post.author is not None:
+        name = post.author.full_name
+        role = post.author.staff_role or (
+            post.author.role.value
+            if hasattr(post.author.role, "value")
+            else post.author.role
+        )
+        return f"{name}, {role}" if role else name
+    if post.author_name:
+        return (
+            f"{post.author_name}, {post.author_role}"
+            if post.author_role
+            else post.author_name
+        )
+    return ""
+
+
 def _post_to_response(post: BlogPost) -> BlogPostResponse:
     return BlogPostResponse(
         id=post.id,
@@ -1195,6 +1318,12 @@ def _post_to_response(post: BlogPost) -> BlogPostResponse:
         featured_image=post.featured_image,
         author_name=post.author_name,
         author_role=post.author_role,
+        author_id=post.author_id,
+        author=_user_to_author_summary(post.author),
+        co_authors=[
+            _user_to_author_summary(u) for u in (post.co_authors or [])
+        ],
+        byline=_compute_byline(post),
         status=post.status.value if hasattr(post.status, "value") else post.status,
         published_at=post.published_at,
         scheduled_at=post.scheduled_at,
