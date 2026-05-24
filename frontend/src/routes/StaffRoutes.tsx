@@ -154,6 +154,7 @@ const AdminSessionsPage = lazy(() => import('../pages/AdminSessionsPage'))
 const AdminCoursesPage = lazy(() => import('../pages/AdminCoursesPage'))
 const AdminCourseFormPage = lazy(() => import('../pages/AdminCourseFormPage'))
 const AdminLessonEditorPage = lazy(() => import('../pages/AdminLessonEditorPage'))
+const AlternateFormatsRequestPage = lazy(() => import('../pages/AlternateFormatsRequestPage'))
 const AdminCourseTemplatesPage = lazy(() => import('../pages/AdminCourseTemplatesPage'))
 const AdminCourseBulkImportPage = lazy(() => import('../pages/AdminCourseBulkImportPage'))
 const AdminCourseFeedbackPage = lazy(() => import('../pages/AdminCourseFeedbackPage'))
@@ -399,6 +400,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="admin/courses/new" element={<RequireFeature feature="learning_platform_enabled"><Auth><AdminCourseFormPage /></Auth></RequireFeature>} />
       <Route path="admin/courses/:id/edit" element={<RequireFeature feature="learning_platform_enabled"><Auth><AdminCourseFormPage /></Auth></RequireFeature>} />
       <Route path="admin/courses/:courseId/lessons/:lessonId" element={<RequireFeature feature="learning_platform_enabled"><Auth><AdminLessonEditorPage /></Auth></RequireFeature>} />
+      <Route path="admin/alternate-formats-request" element={<RequireFeature feature="learning_platform_enabled"><Auth><AlternateFormatsRequestPage /></Auth></RequireFeature>} />
       <Route path="admin/courses/templates" element={<RequireFeature feature="learning_platform_enabled"><Auth><AdminCourseTemplatesPage /></Auth></RequireFeature>} />
       <Route path="admin/courses/import" element={<RequireFeature feature="learning_platform_enabled"><Auth><AdminCourseBulkImportPage /></Auth></RequireFeature>} />
       <Route path="admin/courses/feedback" element={<RequireFeature feature="learning_platform_enabled"><Auth><AdminCourseFeedbackPage /></Auth></RequireFeature>} />

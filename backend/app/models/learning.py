@@ -25,7 +25,6 @@ class LessonType(str, Enum):
     QUIZ = "quiz"
     SANDBOX = "sandbox"
     LAB = "lab"
-    SURVEY = "survey"
 
 
 class ProgressStatus(str, Enum):
