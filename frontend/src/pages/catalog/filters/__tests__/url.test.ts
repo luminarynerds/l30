@@ -23,11 +23,11 @@ describe('parseFiltersFromUrl', () => {
     expect(parseFiltersFromUrl(sp({ type: 'ebook' }))).toEqual({})
   })
 
-  it('accepts status only when it is `available` or `all`', () => {
-    expect(parseFiltersFromUrl(sp({ status: 'available' }))).toEqual({ status: 'available' })
-    expect(parseFiltersFromUrl(sp({ status: 'all' }))).toEqual({ status: 'all' })
-    expect(parseFiltersFromUrl(sp({ status: 'checked_out' }))).toEqual({})
-    expect(parseFiltersFromUrl(sp({ status: '' }))).toEqual({})
+  it('parses available_only=true; treats anything else as URL-absent (#887)', () => {
+    expect(parseFiltersFromUrl(sp({ available_only: 'true' }))).toEqual({ available_only: true })
+    expect(parseFiltersFromUrl(sp({ available_only: 'false' }))).toEqual({})
+    expect(parseFiltersFromUrl(sp({ available_only: '1' }))).toEqual({})
+    expect(parseFiltersFromUrl(sp({ available_only: '' }))).toEqual({})
   })
 
   it('parseInt-round-trips year and lexile fields, dropping NaN', () => {
@@ -108,7 +108,7 @@ describe('serializeFiltersToUrl', () => {
     serializeFiltersToUrl({
       ...EMPTY_FILTERS,
       item_type: 'ebook',
-      status: 'available',
+      available_only: true,
       year_min: '2010',
       min_lexile: 500,
       language: 'eng',
@@ -118,12 +118,12 @@ describe('serializeFiltersToUrl', () => {
       topic: 'young_adult',
     }, params)
     expect(Array.from(params.entries()).sort()).toEqual([
+      ['available_only', 'true'],
       ['item_type', 'ebook'],
       ['language', 'eng'],
       ['location', 'Adult'],
       ['min_lexile', '500'],
       ['publisher', 'Penguin'],
-      ['status', 'available'],
       ['year_min', '2010'],
     ])
   })
@@ -135,14 +135,14 @@ describe('serializeFiltersToUrl', () => {
     expect(params.has('type')).toBe(false)
   })
 
-  it('omits status when value is `all` or empty', () => {
+  it('omits available_only when false (#887)', () => {
     const a = new URLSearchParams()
-    serializeFiltersToUrl({ ...EMPTY_FILTERS, status: 'all' }, a)
-    expect(a.has('status')).toBe(false)
+    serializeFiltersToUrl({ ...EMPTY_FILTERS, available_only: false }, a)
+    expect(a.has('available_only')).toBe(false)
 
     const b = new URLSearchParams()
-    serializeFiltersToUrl({ ...EMPTY_FILTERS, status: '' }, b)
-    expect(b.has('status')).toBe(false)
+    serializeFiltersToUrl({ ...EMPTY_FILTERS, available_only: true }, b)
+    expect(b.get('available_only')).toBe('true')
   })
 
   it('omits null/empty numeric and string fields', () => {
@@ -177,7 +177,7 @@ describe('round-trip', () => {
     const original: typeof EMPTY_FILTERS = {
       ...EMPTY_FILTERS,
       item_type: 'ebook',
-      status: 'available',
+      available_only: true,
       year_min: '2010',
       year_max: '2020',
       language: 'eng',

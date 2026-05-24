@@ -346,7 +346,6 @@ export default function CatalogPage(): React.ReactElement {
         <CatalogFilterSidebar
           filters={{
             item_type: filters.item_type,
-            status: filters.status,
             location: filters.location,
             publisher: filters.publisher,
             reading_time: filters.reading_time,
@@ -358,12 +357,12 @@ export default function CatalogPage(): React.ReactElement {
           }}
           showNewArrivals={showNewArrivals}
           showLargePrintOnly={showLargePrintOnly}
-          availableNowOnly={filters.status === 'available'}
+          availableNowOnly={filters.available_only}
           onFilterChange={handleFacetSelect}
           onToggleNewArrivals={() => setShowNewArrivals(prev => !prev)}
           onToggleLargePrint={() => setShowLargePrintOnly(prev => !prev)}
           onToggleAvailableNow={() => {
-            handleFacetSelect('status', filters.status === 'available' ? '' : 'available')
+            handleFacetSelect('available_only', filters.available_only ? '' : 'true')
           }}
           onClearFilters={handleClearFilters}
           isDrawerOpen={isDrawerOpen}

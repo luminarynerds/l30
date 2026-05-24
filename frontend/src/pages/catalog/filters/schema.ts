@@ -26,6 +26,9 @@ export type FilterValueTypeMap = {
   // (`?subject_facets=Fiction&subject_facets=Memoir`) and round-trip through
   // ``getAll`` / ``append`` rather than the scalar ``get`` / ``set`` path.
   'string-array': string[]
+  // Boolean filters serialize as `key=true` (omitted when false). Used for
+  // toggles like `available_only` (#887) and `available_for_hold` (#889).
+  'boolean': boolean
 }
 
 export type FilterValueType = keyof FilterValueTypeMap
@@ -109,15 +112,18 @@ export const filterSchema = [
     isActive: isNonEmptyString,
   }),
   defineFilter({
-    name: 'status',
-    valueType: 'string-nullable',
-    default: '',
+    name: 'available_only',
+    valueType: 'boolean',
+    default: false,
     scope: 'server',
-    // Serializer writes `status=available` only; `status=all` is omitted.
-    url: { key: 'status', emptyAs: 'all' },
-    ls: { key: 'status' },
-    api: { sendAs: 'status' },
-    isActive: isNonEmptyString,
+    // #887 collapsed the previous faux-enum `status` field (only ever `''`
+    // vs `'available'`) to a single boolean. The API client still maps this
+    // to `status=available` on the wire to preserve the backend contract.
+    // Serializer writes `available_only=true` only; false is URL-absent.
+    url: { key: 'available_only' },
+    ls: { key: 'available_only' },
+    api: { sendAs: 'available_only' },
+    isActive: (v) => v === true,
   }),
   defineFilter({
     name: 'year_min',

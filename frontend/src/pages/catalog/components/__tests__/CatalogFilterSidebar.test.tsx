@@ -29,7 +29,6 @@ function renderSidebar(overrides: Partial<React.ComponentProps<typeof CatalogFil
   const props: React.ComponentProps<typeof CatalogFilterSidebar> = {
     filters: {
       item_type: '',
-      status: '',
       location: '',
       publisher: '',
       reading_time: '',
@@ -95,9 +94,8 @@ describe('CatalogFilterSidebar -- LanguageFacet', () => {
     const { props } = renderSidebar({
       filters: {
         item_type: '',
-        status: '',
         location: '',
-          publisher: '',
+        publisher: '',
         reading_time: '',
         access: '',
         topic: '',

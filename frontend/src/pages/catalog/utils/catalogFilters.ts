@@ -7,7 +7,7 @@ import { toTitleCaseLabel } from './catalogSearchCopy'
 
 export interface CatalogFilters {
   item_type: string | null
-  status: string | null
+  available_only: boolean
   year_min: string
   year_max: string
   location: string
@@ -25,7 +25,7 @@ export interface CatalogFilters {
 
 export const EMPTY_FILTERS: CatalogFilters = {
   item_type: '',
-  status: '',
+  available_only: false,
   year_min: '',
   year_max: '',
   location: '',
@@ -50,8 +50,8 @@ export function buildActiveFilterChips(
   if (filters.item_type) {
     chips.push({ key: 'item_type', label: `Format: ${FORMAT_LABELS[filters.item_type] || toTitleCaseLabel(filters.item_type)}` })
   }
-  if (filters.status) {
-    chips.push({ key: 'status', label: `Availability: ${filters.status === 'available' ? 'Available Now' : toTitleCaseLabel(filters.status)}` })
+  if (filters.available_only) {
+    chips.push({ key: 'available_only', label: 'Availability: Available Now' })
   }
   if (filters.year_min) {
     chips.push({ key: 'year_min', label: `Year From: ${filters.year_min}` })

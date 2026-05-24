@@ -160,10 +160,13 @@ export default function CatalogSearchBar({
     setSurpriseError(null)
     try {
       const itemType = searchParams.get('item_type')
-      const statusParam = searchParams.get('status')
+      // #887: catalog filter URL switched from `status=available` to
+      // `available_only=true`; translate back to the backend's status enum
+      // for the random-item endpoint, which still takes the original shape.
+      const availableOnly = searchParams.get('available_only') === 'true'
       const result = await getRandomItem({
         ...(itemType && { item_type: itemType }),
-        ...(statusParam && { status: statusParam }),
+        ...(availableOnly && { status: 'available' }),
       })
       if (result.item) {
         navigate(`/catalog/${result.item.id}`)

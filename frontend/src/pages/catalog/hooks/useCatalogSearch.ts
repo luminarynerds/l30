@@ -311,7 +311,7 @@ export function useCatalogSearch() {
             ? [debouncedFilters.item_type as ContentFormat]
             : undefined
       const sources = isIndieFilter ? ['indie' as ContentSource] : undefined
-      const availableOnly = debouncedFilters.status === 'available' ? true : undefined
+      const availableOnly = debouncedFilters.available_only ? true : undefined
       const limit = preferPagination ? 20 : 100
       const offset = preferPagination ? (currentPage - 1) * 20 : 0
 
@@ -526,8 +526,10 @@ export function useCatalogSearch() {
         setSortBy('relevance')
         setSortDirection('desc')
       }
-    } else if (group === 'status') {
-      setFilters(prev => ({ ...prev, status: value || null }))
+    } else if (group === 'available_only') {
+      // #887: the legacy faux-enum status was collapsed to a boolean. Truthy
+      // `value` (any non-empty string) enables; empty `value` clears.
+      setFilters(prev => ({ ...prev, available_only: Boolean(value) }))
     } else if (group === 'location' || group === 'publisher'
       || group === 'reading_time' || group === 'access' || group === 'topic'
       || group === 'language') {

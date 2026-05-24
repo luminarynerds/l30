@@ -71,6 +71,16 @@ export function readFiltersFromStorage(rawFilters: unknown): CatalogFilters {
         result[def.name] = raw
         break
       }
+      case 'boolean': {
+        if (typeof raw !== 'boolean') break
+        result[def.name] = raw
+        break
+      }
+      case 'string-array': {
+        if (!Array.isArray(raw)) break
+        result[def.name] = raw.filter((v): v is string => typeof v === 'string')
+        break
+      }
     }
   }
   return result as CatalogFilters

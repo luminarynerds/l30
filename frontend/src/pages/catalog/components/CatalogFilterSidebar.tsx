@@ -25,7 +25,6 @@ import { MultiSelectFilterGroup } from './MultiSelectFilterGroup'
 interface CatalogFilterSidebarProps {
   filters: {
     item_type: string | null
-    status: string | null
     location: string
     publisher: string
     reading_time: string
@@ -482,7 +481,9 @@ function FilterContent({
 
   return (
     <>
-      {/* Availability radio group -- always open: highest-priority filter */}
+      {/* Availability -- single checkbox after #887 collapsed the faux-enum
+          status field to `available_only: boolean`. Unchecked = all items
+          (default); checked = only items currently available. */}
       <CollapsibleSection
         title={t('catalog.filterGroups.availability')}
         defaultOpen
@@ -490,20 +491,9 @@ function FilterContent({
       >
         <label className="flex items-center gap-[10px] py-[7px] text-sm text-lsc-dark dark:text-lsc-cream cursor-pointer">
           <input
-            type="radio"
-            name="availability"
-            checked={!availableNowOnly}
-            onChange={() => { if (availableNowOnly) onToggleAvailableNow() }}
-            className="w-[18px] h-[18px] accent-lsc-rose cursor-pointer flex-shrink-0"
-          />
-          <span>{t('catalog.filterOptions.allItems')}</span>
-        </label>
-        <label className="flex items-center gap-[10px] py-[7px] text-sm text-lsc-dark dark:text-lsc-cream cursor-pointer">
-          <input
-            type="radio"
-            name="availability"
+            type="checkbox"
             checked={availableNowOnly}
-            onChange={() => { if (!availableNowOnly) onToggleAvailableNow() }}
+            onChange={onToggleAvailableNow}
             className="w-[18px] h-[18px] accent-lsc-rose cursor-pointer flex-shrink-0"
           />
           <span>{t('catalog.filterOptions.availableNow')}</span>

@@ -22,13 +22,13 @@ describe('readFiltersFromStorage', () => {
   it('reads valid fields and defaults the rest', () => {
     expect(readFiltersFromStorage({
       item_type: 'ebook',
-      status: 'available',
+      available_only: true,
       year_min: '2010',
       min_lexile: 500,
     })).toEqual({
       ...EMPTY_FILTERS,
       item_type: 'ebook',
-      status: 'available',
+      available_only: true,
       year_min: '2010',
       min_lexile: 500,
     })
@@ -36,11 +36,11 @@ describe('readFiltersFromStorage', () => {
 
   it('drops fields whose runtime type does not match the schema declaration', () => {
     expect(readFiltersFromStorage({
-      item_type: 42,           // expected string-nullable
-      status: { weird: true }, // expected string-nullable
-      year_min: null,          // expected string
-      min_lexile: 'low',       // expected number-nullable
-      max_lexile: NaN,         // not finite
+      item_type: 42,                  // expected string-nullable
+      available_only: { weird: true }, // expected boolean
+      year_min: null,                 // expected string
+      min_lexile: 'low',              // expected number-nullable
+      max_lexile: NaN,                // not finite
     })).toEqual(EMPTY_FILTERS)
   })
 
@@ -96,7 +96,7 @@ describe('round-trip', () => {
     const original = {
       ...EMPTY_FILTERS,
       item_type: 'ebook',
-      status: 'available',
+      available_only: true,
       year_min: '2010',
       year_max: '2020',
       location: 'Adult Fiction',
