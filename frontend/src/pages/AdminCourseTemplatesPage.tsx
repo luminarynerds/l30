@@ -63,7 +63,7 @@ export default function AdminCourseTemplatesPage() {
           await api.post(`/learning/modules/${moduleId}/lessons`, {
             title: lessonTemplate.title,
             lesson_type: lessonTemplate.type,
-            content: { body: `# ${lessonTemplate.title}\\Add your content here...` },
+            content: { body: `# ${lessonTemplate.title}\n\nAdd your content here...` },
             estimated_minutes: lessonTemplate.estimatedMinutes,
             xp_reward: Math.round(lessonTemplate.estimatedMinutes * 0.5),
             sort_order: j,
@@ -72,7 +72,7 @@ export default function AdminCourseTemplatesPage() {
       }
 
       toast.success(t('admin.adminCourseTemplates.courseCreatedFromTemplate'));
-      navigate(`/admin/courses/${courseId}/edit`);
+      navigate(`/staff/admin/courses/${courseId}/edit`);
     } catch (err: unknown) {
       const error = err as { response?: { data?: { detail?: string } } };
       toast.error(error.response?.data?.detail || t('toast.adminCourseTemplates.failedToCreateCourse'));
@@ -161,7 +161,7 @@ export default function AdminCourseTemplatesPage() {
       </div>
 
       {selectedTemplate && (
-        <ModalBackdrop onClose={() => handleCreateFromTemplate(selectedTemplate)} title="Dialog">
+        <ModalBackdrop onClose={() => setSelectedTemplate(null)} title="Dialog">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg max-w-md w-full p-6">
             <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
               Create from "{selectedTemplate.name}"

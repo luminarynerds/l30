@@ -301,7 +301,7 @@ export default function AdminCourseBulkImportPage() {
                 </div>
                 {result.success && result.courseId && (
                   <button
-                    onClick={() => navigate(`/admin/courses/${result.courseId}/edit`)}
+                    onClick={() => navigate(`/staff/admin/courses/${result.courseId}/edit`)}
                     className="text-sm text-lsc-rose hover:underline"
                   >
                     Edit

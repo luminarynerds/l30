@@ -28,6 +28,7 @@ import {
   Upload,
   Clock,
   Calendar,
+  LayoutTemplate,
 } from 'lucide-react';
 import {
   getAllCoursesAdmin,
@@ -588,6 +589,22 @@ export default function AdminCoursesPage() {
               {t('admin.adminCourses.reviewDueChip', { count: reviewDueCount })}
             </Link>
           )}
+          <Link
+            to="/staff/admin/courses/templates"
+            className="
+              border border-lsc-border dark:border-earth-700
+              text-lsc-dark dark:text-lsc-cream px-5 py-3 rounded-lg
+              flex items-center gap-2 font-medium
+              hover:bg-lsc-cream dark:hover:bg-earth-700 motion-safe:transition-colors
+              focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2
+              dark:focus:ring-offset-earth-800
+              min-h-[44px]
+            "
+            aria-label="Use template"
+          >
+            <LayoutTemplate className="w-5 h-5" aria-hidden="true" />
+            Use template
+          </Link>
           <Link
             to="/staff/admin/courses/import"
             className="

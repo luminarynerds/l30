@@ -346,7 +346,7 @@ export default function AdminLessonEditorPage() {
       subtitle={LESSON_TYPE_CONFIG[lesson.lesson_type].description}
       icon={
         <button
-          onClick={() => navigate(`/admin/courses/${courseId}/edit`)}
+          onClick={() => navigate(`/staff/admin/courses/${courseId}/edit`)}
           className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
         >
           <ArrowLeft className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
@@ -761,7 +761,7 @@ export default function AdminLessonEditorPage() {
         <div className="flex justify-end gap-4">
           <button
             type="button"
-            onClick={() => navigate(`/admin/courses/${courseId}/edit`)}
+            onClick={() => navigate(`/staff/admin/courses/${courseId}/edit`)}
             className="px-6 py-3 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
           >
             Cancel
