@@ -308,6 +308,52 @@ class TestPaperLogRedeem:
         )
         assert r.status_code == 404
 
+    async def test_redeem_persists_entry_date_distinct_from_today(
+        self,
+        staff_client,
+        features_paper_log_on,
+        program,
+        staff_registration,
+        test_db,
+    ):
+        """Issue #828: paper-log entries must preserve the patron-written
+        reading date, not collapse onto the redemption timestamp."""
+        await self._generate_code(staff_client, program, staff_registration)
+        await test_db.refresh(staff_registration)
+        code = staff_registration.paper_log_code
+
+        day_a = date.today() - timedelta(days=5)
+        day_b = date.today() - timedelta(days=2)
+        payload = {
+            "code": code,
+            "entries": [
+                {"entry_date": day_a.isoformat(), "books_read": 1, "minutes_read": 20},
+                {"entry_date": day_b.isoformat(), "books_read": 1, "minutes_read": 30},
+            ],
+        }
+        r = await staff_client.post("/api/v1/reading-programs/redeem", json=payload)
+        assert r.status_code == 200, r.text
+
+        from sqlalchemy import select
+
+        rows = (
+            (
+                await test_db.execute(
+                    select(ReadingLogEntry)
+                    .where(ReadingLogEntry.registration_id == staff_registration.id)
+                    .order_by(ReadingLogEntry.entry_date)
+                )
+            )
+            .scalars()
+            .all()
+        )
+        assert len(rows) == 2
+        assert rows[0].entry_date == day_a
+        assert rows[1].entry_date == day_b
+        # logged_at remains the redemption timestamp; entry_date is distinct.
+        assert rows[0].entry_date != rows[0].logged_at.date()
+        assert rows[1].entry_date != rows[1].logged_at.date()
+
 
 @pytest.mark.asyncio
 class TestResetPaperLogCode:
