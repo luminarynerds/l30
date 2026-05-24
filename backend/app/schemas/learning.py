@@ -7,7 +7,7 @@
 # ──────────────────────────────────────────────────────────────────────────────
 from datetime import datetime
 from enum import Enum
-from typing import Any, List, Optional
+from typing import Any, List, Literal, Optional
 
 from pydantic import BaseModel, Field, computed_field, field_validator
 
@@ -303,6 +303,55 @@ class CourseCloneRequest(StrictInputSchema):
 
 
 # ──────────────────────────────────────────────────────────────────────────────
+# Bulk import (Wave 1 / W1-D)
+# ──────────────────────────────────────────────────────────────────────────────
+# Nested payload for POST /learning/admin/courses/import. Replaces the
+# client-side orchestration in AdminCourseBulkImportPage (which fired 5+
+# sequential POSTs and left orphans on mid-stream failure). LessonType is
+# validated by Pydantic against the enum BEFORE any DB insert — `podcast`
+# raises 422 cleanly rather than bubbling a 500 mid-transaction. Quiz
+# questions reuse AdminQuizQuestionCreate (no lesson_id in body — set
+# server-side from the freshly-created lesson).
+
+
+class CourseImportLesson(StrictInputSchema, LessonBase):
+    """Lesson in a bulk-import payload, with optional nested quiz questions.
+
+    Inherits LessonBase (title, lesson_type-as-enum, content,
+    sort_order, ...) so type validation is identical to LessonCreate.
+    `module_id` is intentionally absent — set server-side after the parent
+    Module is flushed.
+    """
+
+    quiz_questions: List[AdminQuizQuestionCreate] = Field(default_factory=list)
+
+
+class CourseImportModule(StrictInputSchema, ModuleBase):
+    """Module in a bulk-import payload, with nested lessons.
+
+    `course_id` is intentionally absent — set server-side after the parent
+    Course is flushed.
+    """
+
+    lessons: List[CourseImportLesson] = Field(default_factory=list)
+
+
+class CourseImportPayload(StrictInputSchema):
+    """Top-level body for POST /learning/admin/courses/import.
+
+    `target_stage` is constrained to `draft` via Literal so anyone trying to
+    publish-on-import gets a clean 422 — publishing must go through
+    /admin/courses/{id}/transition to preserve audit-trail integrity. The
+    column server-default ('draft') is the actual landing stage; this field
+    is here so the FE can be explicit and the spec is self-documenting.
+    """
+
+    course: CourseCreate
+    modules: List[CourseImportModule] = Field(default_factory=list)
+    target_stage: Literal["draft"] = "draft"
+
+
+# ──────────────────────────────────────────────────────────────────────────────
 # Course ↔ Skill (Wave 5)
 # ──────────────────────────────────────────────────────────────────────────────
 
@@ -365,6 +414,52 @@ class CourseResponse(CourseBase):
 
 class CourseWithModules(CourseResponse):
     modules: List[ModuleResponse] = []
+
+
+# Bulk-import (W1-D) response models. Distinct from CourseWithModules:
+# nests quiz_questions under each lesson so the FE bulk-import wizard can
+# confirm the full tree round-tripped. CourseWithModules uses
+# LessonResponse which strips quiz_questions to keep the patron course
+# detail payload tight.
+class CourseImportQuizQuestionResponse(BaseModel):
+    id: int
+    question_text: str
+    question_type: str
+    options: Optional[List[Any]] = None
+    explanation: Optional[str] = None
+    sort_order: int
+
+    class Config:
+        from_attributes = True
+
+
+class CourseImportLessonResponse(BaseModel):
+    id: int
+    module_id: int
+    title: str
+    lesson_type: str
+    content: dict
+    sort_order: int
+    quiz_questions: List[CourseImportQuizQuestionResponse] = []
+
+    class Config:
+        from_attributes = True
+
+
+class CourseImportModuleResponse(BaseModel):
+    id: int
+    course_id: int
+    title: str
+    description: Optional[str] = None
+    sort_order: int
+    lessons: List[CourseImportLessonResponse] = []
+
+    class Config:
+        from_attributes = True
+
+
+class CourseImportResponse(CourseResponse):
+    modules: List[CourseImportModuleResponse] = []
 
 
 class CourseListItem(CourseResponse):

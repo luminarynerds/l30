@@ -14,6 +14,7 @@ from typing import List, Literal, Optional
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile, status
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -33,6 +34,7 @@ from ...models.learning import (
     LessonProgress,
     LessonType,
     Module,
+    QuizQuestion,
     Skill,
     UserPreferences,
 )
@@ -42,7 +44,7 @@ from ...schemas.learning import (
     AssignCourseRequest,
     CourseBrief,
     CourseCloneRequest,
-    CourseCreate, CourseListItem, CourseListItemAdmin, CoursePublishToggleRequest, CourseResponse,
+    CourseCreate, CourseImportPayload, CourseImportResponse, CourseListItem, CourseListItemAdmin, CoursePublishToggleRequest, CourseResponse,
     CourseStageTransitionHistoryItem,
     CourseStageTransitionRequest, CourseUpdate, LastReviewedBy, ReviewQueueResponse,
     CourseWithModules, EnrolledCourse, EnrollmentResponse,
@@ -1314,6 +1316,177 @@ async def clone_course(
         module_count=module_count,
         lesson_count=lesson_count,
     )
+
+
+# ============ BULK IMPORT (Wave 1 / W1-D) ============
+
+
+@router.post(
+    "/admin/courses/import",
+    response_model=CourseImportResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def import_course(
+    body: CourseImportPayload,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_admin),
+):
+    """All-or-nothing nested course import (Wave 1 / W1-D).
+
+    Replaces the client-side bulk-import orchestration in
+    AdminCourseBulkImportPage (which fired 5+ sequential POSTs and left
+    orphans on mid-stream failure). Single transaction: any error rolls
+    back the whole tree.
+
+    Behavior:
+      * Always lands in `draft` (Pydantic Literal["draft"] on target_stage
+        rejects 'published' with 422 — publishing must go through
+        /admin/courses/{id}/transition to keep the audit trail intact).
+      * Duplicate title (case-insensitive, ignoring soft-deleted) → 422
+        BEFORE any insert, mirroring clone_course's pre-check convention.
+      * IntegrityError → 409 as defensive belt-and-suspenders (the
+        pre-check should catch the title case; this catches anything
+        else, e.g. an FK that fails at flush time).
+      * created_by_id populated from current_user.id (Task 1 column).
+      * sort_order is client-supplied at every level — import order is
+        meaningful.
+      * Response uses selectinload across Course→Module→Lesson→QuizQuestion
+        so async Pydantic serialization doesn't trip MissingGreenlet
+        (per feedback_l30_async_property_landmine).
+    """
+    # 1) Duplicate-title pre-check (mirrors clone_course, learning.py:1213-1221).
+    #    Live courses only — soft-deleted titles don't collide.
+    incoming_title = body.course.title.strip()
+    dup_q = select(Course.id).where(
+        func.lower(Course.title) == incoming_title.lower(),
+        Course.deleted_at.is_(None),
+    )
+    if (await db.execute(dup_q)).scalar_one_or_none() is not None:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="A course with that title already exists",
+        )
+
+    # 2) Validate prerequisite IDs exist (mirrors create_course, learning.py:486-499).
+    prereq_ids = body.course.prerequisite_course_ids or []
+    if prereq_ids:
+        prereq_result = await db.execute(
+            select(Course.id).where(Course.id.in_(prereq_ids))
+        )
+        existing_prereq_ids = {row[0] for row in prereq_result.all()}
+        missing_ids = set(prereq_ids) - existing_prereq_ids
+        if missing_ids:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=(
+                    f"The following prerequisite course IDs do not exist: "
+                    f"{sorted(missing_ids)}"
+                ),
+            )
+
+    # 3) Build the tree inside a single transaction.
+    course_id: Optional[int] = None
+    try:
+        course = Course(
+            title=body.course.title,
+            description=body.course.description,
+            thumbnail_url=body.course.thumbnail_url,
+            access_level=body.course.access_level,
+            difficulty=body.course.difficulty,
+            estimated_minutes=body.course.estimated_minutes,
+            sensory_warning=body.course.sensory_warning,
+            quiz_passing_threshold=body.course.quiz_passing_threshold,
+            prerequisite_course_ids=body.course.prerequisite_course_ids,
+            duration_days=body.course.duration_days,
+            lifecycle_stage=CourseLifecycleStage.DRAFT,
+            created_by_id=current_user.id,
+        )
+        db.add(course)
+        await db.flush()
+        course_id = course.id
+
+        for mod in body.modules:
+            module = Module(
+                course_id=course.id,
+                title=mod.title,
+                description=mod.description,
+                sort_order=mod.sort_order,
+            )
+            db.add(module)
+            await db.flush()
+
+            for lsn in mod.lessons:
+                # Wave 1 W1-D: lesson import surface is intentionally narrow (title/lesson_type/
+                # sort_order/content). xp_reward, summary, preferred_break_interval flow via
+                # the rich editor (W2-A) only. Widen LessonBase + this constructor together
+                # when the import wizard grows beyond the minimal-shape contract.
+                # lesson_type is a LessonType enum from Pydantic — store its
+                # string value (the Lesson.lesson_type column is String, not
+                # SQLEnum, per the model).
+                lesson = Lesson(
+                    module_id=module.id,
+                    title=lsn.title,
+                    lesson_type=(
+                        lsn.lesson_type.value
+                        if hasattr(lsn.lesson_type, "value")
+                        else lsn.lesson_type
+                    ),
+                    content=lsn.content,
+                    estimated_minutes=lsn.estimated_minutes,
+                    sensory_notes=lsn.sensory_notes,
+                    sort_order=lsn.sort_order,
+                    facilitator_notes=lsn.facilitator_notes,
+                    visual_aid_url=lsn.visual_aid_url,
+                    audio_narration_url=lsn.audio_narration_url,
+                )
+                db.add(lesson)
+                await db.flush()
+
+                for q in lsn.quiz_questions:
+                    question = QuizQuestion(
+                        lesson_id=lesson.id,
+                        question_text=q.question_text,
+                        question_type=q.question_type,
+                        options=[opt.model_dump() for opt in q.options],
+                        explanation=q.explanation,
+                        sort_order=q.sort_order,
+                    )
+                    db.add(question)
+
+        await db.commit()
+
+    except IntegrityError as exc:
+        await db.rollback()
+        # Title-as-uniqueness is pre-checked above; remaining IntegrityErrors
+        # are likely FK or any future unique constraints. 409 is the right
+        # signal for the FE to surface "collision" without retrying.
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=str(exc.orig),
+        )
+    except HTTPException:
+        await db.rollback()
+        raise
+    except Exception:
+        await db.rollback()
+        logger.exception("Bulk course import failed; rolled back")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Course import failed; no changes persisted",
+        )
+
+    # 4) Re-fetch with selectinload across the whole tree so async
+    #    serialization doesn't trip MissingGreenlet on relationship access.
+    result = await db.execute(
+        select(Course)
+        .where(Course.id == course_id)
+        .options(
+            selectinload(Course.modules)
+            .selectinload(Module.lessons)
+            .selectinload(Lesson.quiz_questions),
+        )
+    )
+    return result.scalar_one()
 
 
 # ============ SKILL → COURSES (Wave 5) ============
