@@ -166,21 +166,13 @@ async def list_posts(
     per_page: int = Query(12, ge=1, le=50),
     db: AsyncSession = Depends(get_db),
 ):
-    """List published blog posts, newest first."""
-    # Auto-publish any scheduled posts whose time has arrived
-    now = datetime.now(timezone.utc)
-    scheduled_result = await db.execute(
-        select(BlogPost).where(
-            BlogPost.status == BlogPostStatus.scheduled,
-            BlogPost.scheduled_at <= now,
-        ).with_for_update(skip_locked=True)
-    )
-    for post in scheduled_result.scalars().all():
-        post.status = BlogPostStatus.published
-        if not post.published_at:
-            post.published_at = post.scheduled_at
-    await db.commit()
+    """List published blog posts, newest first.
 
+    Note: scheduled-post promotion (scheduled → published) lives in the
+    `publish_scheduled_blog_posts` APScheduler job (runs every minute) — this
+    read path no longer writes, removing the prior write-amplification on
+    anonymous list traffic.
+    """
     base_query = select(BlogPost).where(
         BlogPost.status == BlogPostStatus.published,
         BlogPost.deleted_at.is_(None),
@@ -295,20 +287,8 @@ async def get_feed(request: Request, db: AsyncSession = Depends(get_db)):
     """Atom XML feed of 20 most recent published posts."""
     site_url = get_settings().frontend_url.rstrip("/")
     api_url = str(request.base_url).rstrip("/")
-    # Auto-publish any scheduled posts whose time has arrived
-    now = datetime.now(timezone.utc)
-    scheduled_result = await db.execute(
-        select(BlogPost).where(
-            BlogPost.status == BlogPostStatus.scheduled,
-            BlogPost.scheduled_at <= now,
-        ).with_for_update(skip_locked=True)
-    )
-    for post in scheduled_result.scalars().all():
-        post.status = BlogPostStatus.published
-        if not post.published_at:
-            post.published_at = post.scheduled_at
-    await db.commit()
-
+    # Scheduled-post promotion lives in publish_scheduled_blog_posts (APScheduler,
+    # every minute) — the feed read path no longer writes.
     query = (
         select(BlogPost)
         .where(BlogPost.status == BlogPostStatus.published, BlogPost.deleted_at.is_(None))
