@@ -33,4 +33,4 @@ export const wrongnessLog: WrongnessEntry[] = [
 ]
 
 /** Date this section was last reviewed by a human. ISO YYYY-MM-DD. */
-export const wrongnessLogReviewedDate = '2026-05-18'
+export const wrongnessLogReviewedDate = '2026-05-24'

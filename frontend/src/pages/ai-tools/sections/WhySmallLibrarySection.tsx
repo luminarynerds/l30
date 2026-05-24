@@ -36,7 +36,7 @@ export default function WhySmallLibrarySection(): React.ReactElement {
         <p>
           {t(
             'aITools.whyPara4',
-            'Marlene approved the pilot. Within months, we had a writing assistant running on a computer in our server room. Then we expanded. Now we have a whole suite of tools, and the results speak for themselves. Nothing leaves the building. Nothing gets sold. Nothing gets used to train corporate models.',
+            'The board approved the pilot. Within months, we had a writing assistant running on a computer in our server room. Then we expanded. Now we have a whole suite of tools, and the results speak for themselves. Nothing leaves the building. Nothing gets sold. Nothing gets used to train corporate models.',
           )}
         </p>
         <p className="font-semibold text-lsc-dark dark:text-lsc-cream">

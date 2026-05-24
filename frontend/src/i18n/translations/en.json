@@ -5965,7 +5965,7 @@
     "runsOnOurComputersBody": "The AI tools on this page run on Llama 3.2 via Ollama on a Dell PowerEdge R720 in our building. No prompt, no answer, no question leaves our network.",
     "runsOnOurComputersTitle": "Runs on our computers",
     "safetyGuardrails": "Safety Guardrails",
-    "safetyHeading": "Safety, Transparency, and Hardware",
+    "safetyHeading": "Safety and Transparency",
     "suggestImprovementsBody": "Several of our best prompts came from patron feedback.",
     "suggestImprovementsTitle": "Suggest improvements",
     "systemPromptsHeading": "System Prompts • The personality layer",
