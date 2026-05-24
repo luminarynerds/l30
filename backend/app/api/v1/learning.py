@@ -496,7 +496,14 @@ async def create_course(
                 detail=f"The following prerequisite course IDs do not exist: {sorted(missing_ids)}"
             )
 
-    course = Course(**course_in.model_dump())
+    # Wave 1 (course-authoring friction strip): stamp the creator so sweep
+    # emails (W1-B) know whom to notify and the import endpoint (W1-D) can
+    # carry creator attribution forward. Historical rows pre-dating this
+    # column stay NULL — no backfill is possible.
+    course = Course(
+        **course_in.model_dump(),
+        created_by_id=current_user.id,
+    )
     db.add(course)
     await db.commit()
     await db.refresh(course)
@@ -1226,6 +1233,10 @@ async def clone_course(
         xp_reward=source.xp_reward,
         prerequisite_course_ids=list(source.prerequisite_course_ids or []),
         duration_days=source.duration_days,
+        # Wave 1 (course-authoring friction strip): the clone is owned by the
+        # admin who triggered the clone, NOT the source course's creator.
+        # The new draft is the caller's now — they will iterate on it.
+        created_by_id=current_user.id,
     )
     db.add(new_course)
 

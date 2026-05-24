@@ -105,6 +105,17 @@ class Course(Base, TimestampMixin):
     deleted_at = Column(DateTime(timezone=True), nullable=True, index=True)
     deleted_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
+    # Authoring audit: who created this course. NULL for historical
+    # rows pre-dating Wave 1 of the course-authoring friction strip;
+    # populated on POST /courses and POST /admin/courses/{id}/clone.
+    # ON DELETE SET NULL so user removal doesn't cascade-drop courses.
+    created_by_id = Column(
+        Integer,
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+
     # Relationships
     modules = relationship(
         "Module",

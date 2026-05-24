@@ -288,6 +288,11 @@ class CourseResponse(CourseBase):
     lifecycle_stage: CourseLifecycleStage = CourseLifecycleStage.DRAFT
     created_at: datetime | None = None
     updated_at: Optional[datetime] = None
+    # Wave 1 (course-authoring friction strip): user.id of the staff member
+    # who created the course. NULL for historical rows pre-dating the column
+    # and for any course whose creator user was later deleted (FK ON DELETE
+    # SET NULL). Surfaced to admins so sweep emails know who to notify.
+    created_by_id: Optional[int] = None
     # Wave 5: skills this course builds. Empty list when the course has no
     # tagged skills yet — the frontend chip strip simply renders nothing.
     skills: List[SkillBrief] = Field(default_factory=list)
