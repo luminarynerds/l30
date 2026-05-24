@@ -290,6 +290,133 @@ class TestReviewApplication:
         assert app_row.assigned_card_number is None
 
     @pytest.mark.asyncio
+    async def test_staff_approve_links_anon_application_by_email(
+        self, staff_client, test_db, test_user_data
+    ):
+        """#688: anon-submit application (user_id NULL) must link to the
+        existing user account by email at approval time, so the patron's
+        TMP card becomes the real assigned card."""
+        from app.core.security import hash_password
+        from app.models.user import User, UserRole
+
+        user = User(
+            email=test_user_data["email"],
+            password_hash=hash_password(test_user_data["password"]),
+            first_name="Anon",
+            last_name="Submitter",
+            role=UserRole.PATRON,
+            is_active=True,
+            email_verified=True,
+        )
+        test_db.add(user)
+        await test_db.commit()
+        await test_db.refresh(user)
+
+        app_row = await _insert_application(
+            test_db,
+            email=test_user_data["email"],
+            status=CardApplicationStatus.pending,
+            submitted_at=datetime.now(timezone.utc) - timedelta(hours=1),
+        )
+        assert app_row.user_id is None
+
+        with patch(
+            "app.api.v1.card_applications.send_card_application_approved",
+            new=AsyncMock(return_value=True),
+        ):
+            resp = await staff_client.post(
+                f"/api/v1/card-applications/staff/{app_row.id}/review",
+                json={"status": "approved", "review_notes": "linked by email"},
+            )
+
+        assert resp.status_code == 200, resp.text
+        card_number = resp.json()["assigned_card_number"]
+        assert card_number
+
+        await test_db.refresh(app_row)
+        await test_db.refresh(user)
+        assert app_row.user_id == user.id, "application back-linked to user"
+        assert user.library_card == card_number, "user's card updated to approved card"
+
+    @pytest.mark.asyncio
+    async def test_staff_approve_anon_no_email_match_does_not_link(
+        self, staff_client, test_db
+    ):
+        """#688: when no user exists with the application's email, approval
+        proceeds (issues card_number) but leaves the application unlinked."""
+        app_row = await _insert_application(
+            test_db,
+            email="nobody@example.com",
+            status=CardApplicationStatus.pending,
+            submitted_at=datetime.now(timezone.utc) - timedelta(hours=1),
+        )
+
+        with patch(
+            "app.api.v1.card_applications.send_card_application_approved",
+            new=AsyncMock(return_value=True),
+        ):
+            resp = await staff_client.post(
+                f"/api/v1/card-applications/staff/{app_row.id}/review",
+                json={"status": "approved", "review_notes": "no match"},
+            )
+
+        assert resp.status_code == 200, resp.text
+        assert resp.json()["assigned_card_number"]
+
+        await test_db.refresh(app_row)
+        assert app_row.user_id is None
+        assert app_row.assigned_card_number is not None
+
+    @pytest.mark.asyncio
+    async def test_staff_approve_anon_email_match_with_existing_card_returns_409(
+        self, staff_client, test_db, test_user_data
+    ):
+        """#688: same overwrite-protection as the user_id path — if the
+        email-matched user already has a library_card, refuse with 409."""
+        from app.core.security import hash_password
+        from app.models.user import User, UserRole
+
+        user = User(
+            email=test_user_data["email"],
+            password_hash=hash_password(test_user_data["password"]),
+            first_name="Has",
+            last_name="Card",
+            role=UserRole.PATRON,
+            is_active=True,
+            email_verified=True,
+            library_card="LIB-EXISTING",
+        )
+        test_db.add(user)
+        await test_db.commit()
+
+        app_row = await _insert_application(
+            test_db,
+            email=test_user_data["email"],
+            status=CardApplicationStatus.pending,
+            submitted_at=datetime.now(timezone.utc) - timedelta(hours=1),
+        )
+        assert app_row.user_id is None
+
+        with patch(
+            "app.api.v1.card_applications.send_card_application_approved",
+            new=AsyncMock(return_value=True),
+        ) as mock_send:
+            resp = await staff_client.post(
+                f"/api/v1/card-applications/staff/{app_row.id}/review",
+                json={"status": "approved", "review_notes": "should 409"},
+            )
+
+        assert resp.status_code == 409, resp.text
+        message = resp.json()["error"]["message"]
+        assert isinstance(message, dict)
+        assert message["existing_card_number"] == "LIB-EXISTING"
+        mock_send.assert_not_awaited()
+
+        await test_db.refresh(app_row)
+        assert app_row.status == CardApplicationStatus.pending
+        assert app_row.assigned_card_number is None
+
+    @pytest.mark.asyncio
     async def test_staff_deny_sends_denial_email_with_reason(
         self, staff_client, test_db
     ):

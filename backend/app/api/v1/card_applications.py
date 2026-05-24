@@ -516,12 +516,22 @@ async def review_application(
 
     # If approving, refuse early when the linked user already has a card.
     # Overwriting silently is destructive; staff should consciously
-    # deactivate the old card first.
-    if data.status == CardApplicationStatus.approved and application.user_id:
-        user_result = await db.execute(
-            select(User).where(User.id == application.user_id)
-        )
-        linked_user = user_result.scalar_one_or_none()
+    # deactivate the old card first. Anon-submit applications carry no
+    # user_id, so probe by email for the same overwrite-protection (#688).
+    if data.status == CardApplicationStatus.approved:
+        linked_user = None
+        if application.user_id:
+            user_result = await db.execute(
+                select(User).where(User.id == application.user_id)
+            )
+            linked_user = user_result.scalar_one_or_none()
+        elif application.email:
+            email_match = await db.execute(
+                select(User).where(User.email == application.email)
+            )
+            email_matches = email_match.scalars().all()
+            if len(email_matches) == 1:
+                linked_user = email_matches[0]
         if linked_user and linked_user.library_card:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
@@ -559,15 +569,27 @@ async def review_application(
 
         application.assigned_card_number = card_number
 
-        # If linked to a user, update their library_card field. The guard
-        # above already rejected the case where the user already has one.
+        # Link the card to a user account. Prefer the explicit
+        # application.user_id; otherwise fall back to a unique-email match
+        # (#688: anon-submit applications register later and would
+        # otherwise leave the user on a TMP card after approval).
+        target_user = None
         if application.user_id:
             user_result = await db.execute(
                 select(User).where(User.id == application.user_id)
             )
-            user = user_result.scalar_one_or_none()
-            if user and not user.library_card:
-                user.library_card = card_number
+            target_user = user_result.scalar_one_or_none()
+        elif application.email:
+            user_result = await db.execute(
+                select(User).where(User.email == application.email)
+            )
+            email_matches = user_result.scalars().all()
+            if len(email_matches) == 1:
+                target_user = email_matches[0]
+                application.user_id = target_user.id
+
+        if target_user and not target_user.library_card:
+            target_user.library_card = card_number
 
     await db.commit()
 
