@@ -3,7 +3,17 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 /**
- * First-run onboarding: migration wizard with welcome framing.
+ * Library-admin first-run data-migration entry point (NOT patron onboarding).
+ *
+ * Despite the `Onboarding*` filename and the `/onboarding/migration` route, this
+ * page is a welcome-framed wrapper around the library-admin MigrationWizardPage
+ * used to import legacy library data on first deploy. The patron onboarding flow
+ * lives at /onboarding/welcome -> /onboarding/preferences -> /onboarding/branch ->
+ * /onboarding/tour -> /onboarding/complete (see frontend/src/routes/public.tsx).
+ *
+ * A rename to AdminInitialMigrationPage + route /admin/initial-migration would
+ * be clearer but has non-trivial blast radius (hardcoded redirect in
+ * AdminMigrationWizardPage.tsx:60, any external bookmarks/emails). Deferred.
  */
 import { Library } from 'lucide-react'
 import MigrationWizardPage from './MigrationWizardPage'
