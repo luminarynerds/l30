@@ -17,10 +17,10 @@ import { getPublicStaffPicksLists, getPublicStaffPicksList } from '@/api/staff-p
 import { fetchApi } from '@/api/fetchApi'
 import { t } from '@/i18n'
 
-// Tabs map to ContentFormat[] (post-PR #940 the /search/unified `formats`
-// param drives the SQL-authoritative item_types filter). Equipment rolls up
-// kit/tool because those are device-with-accessory checkouts that share the
-// same patron mental model ("a thing the library lends, not a book").
+// Each tab's `formats` list is sent as repeated `item_types` query params to
+// /catalog/search, which OR-joins them in SQL. Equipment rolls up kit/tool
+// because those are device-with-accessory checkouts that share the same
+// patron mental model ("a thing the library lends, not a book").
 // Periodicals = magazine only today; widens if we ever ingest serials.
 type FormatTab = { value: string; label: string; formats?: ContentFormat[] }
 const FORMAT_TABS: FormatTab[] = [
@@ -31,19 +31,23 @@ const FORMAT_TABS: FormatTab[] = [
   { value: 'dvd', label: 'DVDs', formats: ['dvd', 'bluray'] },
   { value: 'game', label: 'Games', formats: ['game'] },
   { value: 'equipment', label: 'Equipment', formats: ['equipment', 'kit', 'tool'] },
-  { value: 'periodicals', label: 'Periodicals', formats: ['magazine'] },
+  { value: 'magazine', label: 'Periodicals', formats: ['magazine'] },
 ]
 
-// Reading-level chips map to existing min/max lexile filters (no schema
-// change). Bands are coarse on purpose -- the goal is "guide me toward
-// content at my child's level," not Lexile-precision filtering.
 type ReadingLevel = '' | 'beginner' | 'intermediate' | 'advanced'
+
+// Reading-level chips map to coarse min/max Lexile bands. Deliberately broad
+// -- the goal is "roughly my child's level", not Lexile-precision filtering.
+const READING_LEVEL_BANDS: Record<Exclude<ReadingLevel, ''>, { min: number; max: number | null }> = {
+  beginner: { min: 0, max: 500 },
+  intermediate: { min: 500, max: 1000 },
+  advanced: { min: 1000, max: null },
+}
 
 const LANGUAGE_OPTIONS = [
   { value: '', label: 'Any language' },
   { value: 'eng', label: 'English' },
   { value: 'spa', label: 'Spanish' },
-  { value: 'other', label: 'Other' },
 ] as const
 type LanguageChoice = (typeof LANGUAGE_OPTIONS)[number]['value']
 
@@ -420,11 +424,19 @@ export default function DiscoverPage(): React.ReactElement {
   // of ~12 cards. Backend has no exclude_ids param yet; this keeps the change
   // self-contained to a single component.
   const { data: browse, isLoading: browseLoading } = useQuery({
-    queryKey: ['discover-browse', activeFilter],
+    queryKey: ['discover-browse', activeFilter, language, readingLevel, largePrintOnly],
     queryFn: () => {
       const params = new URLSearchParams({ per_page: '20' })
-      if (activeFilter) params.append('item_type', activeFilter)
-      return fetchApi(`/catalog?${params}`)
+      const activeTab = FORMAT_TABS.find((tab) => tab.value === activeFilter)
+      for (const fmt of activeTab?.formats ?? []) params.append('item_types', fmt)
+      if (language) params.append('language', language)
+      if (largePrintOnly) params.append('is_large_print', 'true')
+      if (readingLevel) {
+        const band = READING_LEVEL_BANDS[readingLevel]
+        params.append('min_lexile', String(band.min))
+        if (band.max !== null) params.append('max_lexile', String(band.max))
+      }
+      return fetchApi(`/catalog/search?${params}`)
     },
     staleTime: 5 * 60 * 1000,
   })
