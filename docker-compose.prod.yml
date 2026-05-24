@@ -142,6 +142,7 @@ services:
       - EMBEDDING_DIMENSION=${EMBEDDING_DIMENSION:-768}
       - WORKERS=2
       - RATE_LIMIT_ENABLED=true
+      - EDI_POLLING_ENABLED=true
       - TRUSTED_HOSTS=l30.org,www.l30.org,localhost,l30-nginx
       - API_DOCS_ENABLED=false
       - SEARCH_ENGINE=${SEARCH_ENGINE:-postgresql}
