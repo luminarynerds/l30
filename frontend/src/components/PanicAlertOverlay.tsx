@@ -7,6 +7,7 @@ import { ShieldAlert, MapPin, Volume2, VolumeX } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import { useAuth } from '../contexts/AuthContext'
 import { usePanicAlert } from '../contexts/PanicAlertContext'
+import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 import { getActivePanicAlerts, getPanicAlert, acknowledgePanicAlert, type PanicAlert, type PanicAlertList } from '@/api/panic-alert-api'
 import { useAlertAudio, DEFAULT_ALERT_SOUND, type AlertSoundPreset } from '@/hooks/useAlertAudio'
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
@@ -21,6 +22,8 @@ const MANAGER_ROLES = ['admin', 'super_admin', 'staff', 'director']
 export default function PanicAlertOverlay() {
   const { user, isAuthenticated } = useAuth()
   const { preferences } = usePanicAlert()
+  const { isFeatureEnabled } = useOrganizationFeatures()
+  const emergencyServicesEnabled = isFeatureEnabled('emergency_services_enabled')
   const soundPreference: AlertSoundPreset =
     (preferences?.sound_preference as AlertSoundPreset | undefined) ?? DEFAULT_ALERT_SOUND
   const { start: startAlarm, stop: stopAlarm } = useAlertAudio({ preset: soundPreference })
@@ -38,9 +41,10 @@ export default function PanicAlertOverlay() {
 
   const isManager = user && MANAGER_ROLES.includes(user.role)
 
-  // Poll for active alerts: 5s when alerts active, 15s when idle
+  // Poll for active alerts: 5s when alerts active, 15s when idle.
+  // Skip entirely when emergency_services flag is off — backend 404s on the route.
   useEffect(() => {
-    if (!isAuthenticated || !isManager) return
+    if (!isAuthenticated || !isManager || !emergencyServicesEnabled) return
 
     const poll = async () => {
       try {
@@ -58,7 +62,7 @@ export default function PanicAlertOverlay() {
     return () => {
       if (pollIntervalRef.current) clearInterval(pollIntervalRef.current)
     }
-  }, [isAuthenticated, isManager, activeAlerts.length])
+  }, [isAuthenticated, isManager, activeAlerts.length, emergencyServicesEnabled])
 
   // Trigger alarm when NEW alerts appear
   useEffect(() => {
@@ -157,7 +161,7 @@ export default function PanicAlertOverlay() {
     }
   }
 
-  if (!isManager || !showBanner || dismissed || activeAlerts.length === 0) {
+  if (!emergencyServicesEnabled || !isManager || !showBanner || dismissed || activeAlerts.length === 0) {
     return null
   }
 
