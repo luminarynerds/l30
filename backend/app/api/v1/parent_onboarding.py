@@ -860,10 +860,19 @@ async def list_connection_group_members(
 
     Endpoint is staff-only, so the confidential-omit-keys behavior on the
     list/detail surface does not apply here; staff see the full shape.
+
+    For CONFIDENTIAL groups, the staff floor is tightened: only the
+    facilitator and admin/director/super_admin may see member identities.
+    Same gate as approval actions — admin/director/super_admin or facilitator.
     """
     group = await ConnectionGroupService.get_group(db, group_id)
     if group is None:
         raise HTTPException(status_code=404, detail="Group not found")
+    if group.confidential and not await _caller_can_approve(db, current_user, group):
+        raise HTTPException(
+            status_code=403,
+            detail="Insufficient role for confidential group roster",
+        )
     rows = await ConnectionGroupService.list_members(db, group_id)
     active = sum(1 for r in rows if r["status"] == "active")
     waitlisted = sum(1 for r in rows if r["status"] == "waitlisted")

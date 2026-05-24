@@ -22,7 +22,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
-from ...models.user import User
+from ...models.user import User, UserRole
 from ...models.onboarding import (
     StaffOnboarding, OnboardingStatus, PreArrivalChecklistItem,
     TrainingModule, TrainingModuleAssignment, Policy, PolicyAcknowledgment,
@@ -55,7 +55,7 @@ from ...services.onboarding_service import (
     ProbationService
 )
 from .auth import get_current_user
-from .dependencies import require_authenticated, require_staff
+from .dependencies import require_authenticated, require_staff, require_role
 from app.core.datetime_utils import utc_now
 
 router = APIRouter(prefix="/onboarding", tags=["onboarding"])
@@ -68,10 +68,16 @@ router = APIRouter(prefix="/onboarding", tags=["onboarding"])
 @router.post("", status_code=status.HTTP_201_CREATED, response_model=StaffOnboardingBasicResponse)
 async def create_onboarding(
     request: StaffOnboardingCreateRequest,
-    current_user: User = Depends(require_staff),
+    current_user: User = Depends(
+        require_role(UserRole.ADMIN, UserRole.DIRECTOR, UserRole.SUPER_ADMIN)
+    ),
     db: AsyncSession = Depends(get_db),
 ):
-    """Create a new staff onboarding record (staff only)."""
+    """Create a new staff onboarding record (admin/director/super_admin only).
+
+    Matches StaffOnboardingPage's MANAGER_ROLES gate; previously the wider
+    `require_staff` allowed STAFF/LEGAL to mutate records the UI hid from them.
+    """
     try:
         onboarding = await StaffOnboardingService.create_onboarding(
             db=db,
@@ -126,10 +132,15 @@ async def get_onboarding(
 async def update_onboarding(
     onboarding_id: int,
     request: StaffOnboardingUpdateRequest,
-    current_user: User = Depends(require_staff),
+    current_user: User = Depends(
+        require_role(UserRole.ADMIN, UserRole.DIRECTOR, UserRole.SUPER_ADMIN)
+    ),
     db: AsyncSession = Depends(get_db),
 ):
-    """Update onboarding record (staff only)."""
+    """Update onboarding record (admin/director/super_admin only).
+
+    Matches StaffOnboardingPage's MANAGER_ROLES gate; see create_onboarding.
+    """
     onboarding = await StaffOnboardingService.get_onboarding(db, onboarding_id)
     if not onboarding:
         raise HTTPException(
