@@ -129,8 +129,6 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, hasCha
           : t('catalog.card.ariaLabelMinimal', { title: item.title, status: statusLabel(item.status) }))
         + (moods.length > 0 ? t('catalog.card.ariaLabelMoodSuffix', { moods: moods.join(' · ') }) : '')
       }
-      onMouseEnter={prefetchItem}
-      onFocus={prefetchItem}
     >
       {/* Visually-hidden status text used for the link's accessible name. */}
       <span id={statusId} className="sr-only">
