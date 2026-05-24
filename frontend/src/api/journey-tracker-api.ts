@@ -16,10 +16,25 @@ export interface JourneyEventPayload {
   error_code?: string
 }
 
+// Module-level snapshot of the patron_engagement_enabled feature flag.
+// Defaults to true to match DEFAULT_FEATURES and OrganizationFeaturesContext's
+// loading-state behavior (isFeatureEnabled returns true while features === null).
+// OrganizationFeaturesProvider calls setJourneyTrackingEnabled() to keep this
+// in sync after each features fetch (initial + 30s refresh interval).
+// When false, sendJourneyEvent/sendJourneyEventBatch are no-ops — avoids 404
+// noise because the backend mounts the journey_analytics router behind
+// require_patron_engagement_enabled.
+let journeyTrackingEnabled = true
+
+export function setJourneyTrackingEnabled(enabled: boolean): void {
+  journeyTrackingEnabled = enabled
+}
+
 export async function sendJourneyEvent(
   event: JourneyEventPayload,
   opts?: { isNewUser?: boolean; accessibilityMode?: boolean }
 ): Promise<void> {
+  if (!journeyTrackingEnabled) return
   const token = getAccessToken()
   const headers: Record<string, string> = {}
   if (opts?.isNewUser) headers["x-new-user"] = "true"
@@ -37,6 +52,7 @@ export async function sendJourneyEventBatch(
   events: JourneyEventPayload[],
   opts?: { isNewUser?: boolean; accessibilityMode?: boolean }
 ): Promise<void> {
+  if (!journeyTrackingEnabled) return
   const token = getAccessToken()
   const headers: Record<string, string> = {}
   if (opts?.isNewUser) headers["x-new-user"] = "true"

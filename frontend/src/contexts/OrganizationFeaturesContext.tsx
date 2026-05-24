@@ -6,6 +6,7 @@ import * as Sentry from "@/lib/sentry-lazy"
 import { createContext, useContext, useState, useEffect, useCallback, useMemo, ReactNode } from 'react';
 import { getOrganizationFeatures } from '../api/organization-features-api';
 import type { OrganizationFeatures } from '../api/organization-features-api';
+import { setJourneyTrackingEnabled } from '../api/journey-tracker-api';
 
 // Re-export the canonical OrganizationFeatures type (defined in
 // api/domains/operations/organization-features-api.ts) so existing
@@ -133,6 +134,18 @@ export function OrganizationFeaturesProvider({ children }: { children: ReactNode
     const interval = setInterval(fetchFeatures, 30_000);
     return () => clearInterval(interval);
   }, [fetchFeatures]);
+
+  // Sync the patron_engagement_enabled flag into the journey-tracker module
+  // so sendJourneyEvent/sendJourneyEventBatch can no-op when the backend
+  // journey_analytics router is gated off (avoids 404 noise).
+  // Cast: imported OrganizationFeatures type is narrower than the local
+  // re-declaration and the runtime payload; runtime always carries the flag.
+  const patronEngagementEnabled =
+    (features as { patron_engagement_enabled?: boolean } | null)?.patron_engagement_enabled;
+  useEffect(() => {
+    if (patronEngagementEnabled === undefined) return;
+    setJourneyTrackingEnabled(patronEngagementEnabled);
+  }, [patronEngagementEnabled]);
 
   const isFeatureEnabled = useCallback((featureName: keyof OrganizationFeatures): boolean => {
     if (features === null) return true; // Still loading, show content by default
