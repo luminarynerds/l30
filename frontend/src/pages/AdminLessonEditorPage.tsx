@@ -4,7 +4,7 @@
  */
 import * as Sentry from "@/lib/sentry-lazy"
 import React, { useCallback, useEffect, useState } from "react";
-import { useParams, useNavigate, useSearchParams } from "react-router-dom";
+import { useParams, useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import toast from "react-hot-toast";
 import DOMPurify from "dompurify";
 import api from "../api/api";
@@ -84,7 +84,13 @@ export default function AdminLessonEditorPage() {
   const { courseId, lessonId } = useParams<{ courseId: string; lessonId: string }>();
   const [_searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const isNew = lessonId === 'new';
+
+  // W2-A: when the admin arrived from AdminCourseFormPage via the "+ Add lesson"
+  // / "Edit lesson" routes, hop back to that exact course-id on save. Falls
+  // back to the URL :courseId param when state is missing (deep-link / refresh).
+  const returnToCourseId = (location.state as { returnToCourseId?: string } | null)?.returnToCourseId ?? courseId;
 
   const [loading, setLoading] = useState(!isNew);
   const [saving, setSaving] = useState(false);
@@ -214,7 +220,12 @@ export default function AdminLessonEditorPage() {
       }
 
       toast.success(t('toast.adminLessonEditor.lessonSaved'));
-      navigate(`/admin/courses/${courseId}/edit`);
+      // W2-A: navigate back with editedLessonId so the course form can
+      // scroll-restore + highlight the lesson card the admin just edited.
+      navigate(
+        `/staff/admin/courses/${returnToCourseId}/edit`,
+        { state: { editedLessonId: lessonId ? parseInt(lessonId, 10) : undefined } },
+      );
     } catch (err: unknown) {
       const error = err as { response?: { data?: { detail?: string } } };
       toast.error(error.response?.data?.detail || t('toast.adminLessonEditor.failedToSaveLesson'));
@@ -335,7 +346,7 @@ export default function AdminLessonEditorPage() {
       subtitle={LESSON_TYPE_CONFIG[lesson.lesson_type].description}
       icon={
         <button
-          onClick={() => navigate(`/admin/courses/${courseId}/edit`)}
+          onClick={() => navigate(`/staff/admin/courses/${courseId}/edit`)}
           className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
         >
           <ArrowLeft className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
@@ -750,7 +761,7 @@ export default function AdminLessonEditorPage() {
         <div className="flex justify-end gap-4">
           <button
             type="button"
-            onClick={() => navigate(`/admin/courses/${courseId}/edit`)}
+            onClick={() => navigate(`/staff/admin/courses/${courseId}/edit`)}
             className="px-6 py-3 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
           >
             Cancel

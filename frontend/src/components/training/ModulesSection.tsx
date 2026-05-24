@@ -8,11 +8,10 @@ import {
   ChevronDown,
   ChevronUp,
   GripVertical,
-  FileText,
 } from 'lucide-react';
 import { useTranslation } from '@/i18n';
 import { Module } from './training-types';
-import LessonTypeBadge from './LessonTypeBadge';
+import LessonCard, { type LessonCardLesson } from "./LessonCard";
 
 interface Props {
   modules: Module[];
@@ -227,85 +226,16 @@ export default function ModulesSection({
                         {visibleLessons.map((lesson, lIndex) => {
                           const actualLessonIndex = module.lessons.findIndex((l) => l === lesson);
                           return (
-                            <li
+                            <LessonCard
                               key={lesson.id || `new-${lIndex}`}
-                              className="
-                                flex items-center justify-between
-                                p-3 rounded-lg
-                                bg-lsc-cream/30 dark:bg-earth-700/30
-                                border border-lsc-border/50 dark:border-earth-700/50
-                              "
-                            >
-                              <div className="flex items-center gap-3">
-                                <LessonTypeBadge type={lesson.lesson_type} />
-                                <span className="text-sm text-lsc-dark dark:text-lsc-cream">
-                                  {lesson.title || 'Untitled lesson'}
-                                </span>
-                                {lesson.estimated_minutes && (
-                                  <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-                                    {lesson.estimated_minutes} min
-                                  </span>
-                                )}
-                              </div>
-                              <div className="flex items-center gap-1">
-                                <button
-                                  type="button"
-                                  onClick={() => onMoveLesson(actualIndex, actualLessonIndex, 'up')}
-                                  disabled={lIndex === 0}
-                                  className="
-                                    p-2 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70
-                                    hover:bg-lsc-cream dark:hover:bg-earth-600
-                                    disabled:opacity-50 disabled:cursor-not-allowed
-                                    focus:outline-none focus:ring-2 focus:ring-lsc-rose
-                                    min-w-[44px] min-h-[44px] flex items-center justify-center
-                                  "
-                                  aria-label={`Move ${lesson.title || 'lesson'} up`}
-                                >
-                                  <ChevronUp className="w-4 h-4" aria-hidden="true" />
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => onMoveLesson(actualIndex, actualLessonIndex, 'down')}
-                                  disabled={lIndex === visibleLessons.length - 1}
-                                  className="
-                                    p-2 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70
-                                    hover:bg-lsc-cream dark:hover:bg-earth-600
-                                    disabled:opacity-50 disabled:cursor-not-allowed
-                                    focus:outline-none focus:ring-2 focus:ring-lsc-rose
-                                    min-w-[44px] min-h-[44px] flex items-center justify-center
-                                  "
-                                  aria-label={`Move ${lesson.title || 'lesson'} down`}
-                                >
-                                  <ChevronDown className="w-4 h-4" aria-hidden="true" />
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => onOpenLessonForm(actualIndex, actualLessonIndex)}
-                                  className="
-                                    p-2 rounded-lg text-lsc-rose
-                                    hover:bg-lsc-rose/10
-                                    focus:outline-none focus:ring-2 focus:ring-lsc-rose
-                                    min-w-[44px] min-h-[44px] flex items-center justify-center
-                                  "
-                                  aria-label={`Edit lesson: ${lesson.title}`}
-                                >
-                                  <FileText className="w-4 h-4" aria-hidden="true" />
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => onDeleteLesson(actualIndex, actualLessonIndex, lesson.title || 'this lesson')}
-                                  className="
-                                    p-2 rounded-lg text-status-danger-600 dark:text-status-danger-400
-                                    hover:bg-status-danger-100 dark:bg-status-danger-900/30 dark:hover:bg-status-danger-900/20
-                                    focus:outline-none focus:ring-2 focus:ring-status-danger-500
-                                    min-w-[44px] min-h-[44px] flex items-center justify-center
-                                  "
-                                  aria-label={`Delete lesson: ${lesson.title}`}
-                                >
-                                  <Trash2 className="w-4 h-4" aria-hidden="true" />
-                                </button>
-                              </div>
-                            </li>
+                              lesson={lesson as LessonCardLesson}
+                              onEdit={() => onOpenLessonForm(actualIndex, actualLessonIndex)}
+                              onDelete={() => onDeleteLesson(actualIndex, actualLessonIndex, lesson.title || 'this lesson')}
+                              onMoveUp={() => onMoveLesson(actualIndex, actualLessonIndex, 'up')}
+                              onMoveDown={() => onMoveLesson(actualIndex, actualLessonIndex, 'down')}
+                              canMoveUp={lIndex > 0}
+                              canMoveDown={lIndex !== visibleLessons.length - 1}
+                            />
                           );
                         })}
                       </ul>
