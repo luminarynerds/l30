@@ -84,6 +84,7 @@ describe('catalog filter schema — derived type equality', () => {
     expect(byName).toStrictEqual({
       item_type: 'server',
       available_only: 'server',
+      available_for_hold: 'server',
       year_min: 'server',
       year_max: 'server',
       location: 'server',

@@ -19,6 +19,7 @@ export function useCatalogDebouncedFilters(searchQuery: string, submittedQuery: 
   const debouncedFilters = useMemo(() => ({
     item_type: filters.item_type,
     available_only: filters.available_only,
+    available_for_hold: filters.available_for_hold,
     year_min: debouncedYearMin,
     year_max: debouncedYearMax,
     location: debouncedLocation,
@@ -36,7 +37,7 @@ export function useCatalogDebouncedFilters(searchQuery: string, submittedQuery: 
     subject_facets: filters.subject_facets,
     author_facets: filters.author_facets,
     series_facets: filters.series_facets,
-  }), [filters.item_type, filters.available_only, debouncedYearMin, debouncedYearMax, debouncedLocation, debouncedPublisher, filters.reading_time, filters.access, filters.topic, filters.language, filters.min_lexile, filters.max_lexile, filters.subject_facets, filters.author_facets, filters.series_facets])
+  }), [filters.item_type, filters.available_only, filters.available_for_hold, debouncedYearMin, debouncedYearMax, debouncedLocation, debouncedPublisher, filters.reading_time, filters.access, filters.topic, filters.language, filters.min_lexile, filters.max_lexile, filters.subject_facets, filters.author_facets, filters.series_facets])
 
   return { activeQuery, debouncedFilters, debouncedSearchQuery }
 }

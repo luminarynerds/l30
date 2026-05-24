@@ -358,11 +358,15 @@ export default function CatalogPage(): React.ReactElement {
           showNewArrivals={showNewArrivals}
           showLargePrintOnly={showLargePrintOnly}
           availableNowOnly={filters.available_only}
+          availableForHold={filters.available_for_hold}
           onFilterChange={handleFacetSelect}
           onToggleNewArrivals={() => setShowNewArrivals(prev => !prev)}
           onToggleLargePrint={() => setShowLargePrintOnly(prev => !prev)}
           onToggleAvailableNow={() => {
             handleFacetSelect('available_only', filters.available_only ? '' : 'true')
+          }}
+          onToggleAvailableForHold={() => {
+            handleFacetSelect('available_for_hold', filters.available_for_hold ? '' : 'true')
           }}
           onClearFilters={handleClearFilters}
           isDrawerOpen={isDrawerOpen}

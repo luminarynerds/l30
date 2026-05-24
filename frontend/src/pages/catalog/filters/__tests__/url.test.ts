@@ -30,6 +30,12 @@ describe('parseFiltersFromUrl', () => {
     expect(parseFiltersFromUrl(sp({ available_only: '' }))).toEqual({})
   })
 
+  it('parses available_for_hold=true; anything else URL-absent (#889)', () => {
+    expect(parseFiltersFromUrl(sp({ available_for_hold: 'true' })))
+      .toEqual({ available_for_hold: true })
+    expect(parseFiltersFromUrl(sp({ available_for_hold: 'false' }))).toEqual({})
+  })
+
   it('parseInt-round-trips year and lexile fields, dropping NaN', () => {
     expect(parseFiltersFromUrl(sp({
       year_min: '2010',

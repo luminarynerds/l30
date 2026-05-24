@@ -126,6 +126,22 @@ export const filterSchema = [
     isActive: (v) => v === true,
   }),
   defineFilter({
+    name: 'available_for_hold',
+    valueType: 'boolean',
+    default: false,
+    // #889 surfaces the backend `available_for_hold` Query param (see
+    // backend/app/api/v1/catalog/browse.py:441). When true, returns only
+    // items where placing a hold is meaningful (i.e. not lost, withdrawn,
+    // missing, reference, or restricted). Different from `available_only`
+    // (status=available) because a checked-out title is "holdable" but
+    // not "available now".
+    scope: 'server',
+    url: { key: 'available_for_hold' },
+    ls: { key: 'available_for_hold' },
+    api: { sendAs: 'available_for_hold' },
+    isActive: (v) => v === true,
+  }),
+  defineFilter({
     name: 'year_min',
     valueType: 'string',
     default: '',
