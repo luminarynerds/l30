@@ -8,7 +8,7 @@ import { useParams, useNavigate } from "react-router-dom"
 import { useEditor, EditorContent } from "@tiptap/react"
 import StarterKit from "@tiptap/starter-kit"
 import Link from "@tiptap/extension-link"
-import Image from "@tiptap/extension-image"
+import { BlogImage } from "@/extensions/blog-image"
 import { Callout, type CalloutType } from "@/extensions/callout"
 import {
   Bold,
@@ -21,6 +21,7 @@ import {
   Code,
   Link as LinkIcon,
   Image as ImageIcon,
+  ImagePlus,
   ArrowLeft,
   Save,
   Eye,
@@ -45,6 +46,9 @@ import { AdminShell } from "@/components/shells/AdminShell"
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 import { useAutoSave } from "@/hooks/useAutoSave"
 import AutoSaveIndicator from "@/components/AutoSaveIndicator"
+import ImageAltModal from "@/components/blog/ImageAltModal"
+import MediaLibraryPanel from "@/components/blog/MediaLibraryPanel"
+import { validateBlogBodyImages } from "@/lib/blog-image-validation"
 import {
   createBlogPost,
   updateBlogPost,
@@ -98,6 +102,8 @@ export default function BlogFormPage(): React.ReactElement {
   const [isUploading, setIsUploading] = useState(false)
   const [focusMode, setFocusMode] = useState(false)
   const [showCalloutPicker, setShowCalloutPicker] = useState(false)
+  const [showMediaLibrary, setShowMediaLibrary] = useState(false)
+  const [pendingAltImage, setPendingAltImage] = useState<{ url: string; suggestedAlt: string } | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const contentLoadedRef = useRef(false)
 
@@ -108,7 +114,7 @@ export default function BlogFormPage(): React.ReactElement {
         heading: { levels: [2, 3, 4] },
       }),
       Link.configure({ openOnClick: false }),
-      Image,
+      BlogImage,
       Callout,
     ],
     content: formData.body,
@@ -403,8 +409,13 @@ export default function BlogFormPage(): React.ReactElement {
       setIsUploading(true)
       try {
         const result = await uploadBlogMedia(token, file)
-        const alt = window.prompt("Image alt text (for accessibility):", file.name.replace(/\.[^.]+$/, "")) || ""
-        editor.chain().focus().setImage({ src: result.url, alt }).run()
+        // Open accessible alt-text modal instead of window.prompt().
+        // Empty alt without role="presentation" silently passes axe but
+        // hides info from screen readers; the modal forces an explicit choice.
+        setPendingAltImage({
+          url: result.url,
+          suggestedAlt: file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " "),
+        })
       } catch (err) {
         toast.error(err instanceof Error ? err.message : "Upload failed")
       } finally {
@@ -412,6 +423,33 @@ export default function BlogFormPage(): React.ReactElement {
       }
     },
     [token, editor]
+  )
+
+  const handleAltConfirm = useCallback(
+    ({ alt, decorative }: { alt: string; decorative: boolean }) => {
+      if (!editor || !pendingAltImage) return
+      const attrs: { src: string; alt: string; role?: string } = {
+        src: pendingAltImage.url,
+        alt: decorative ? "" : alt,
+      }
+      if (decorative) attrs.role = "presentation"
+      editor.chain().focus().setImage(attrs).run()
+      setPendingAltImage(null)
+    },
+    [editor, pendingAltImage]
+  )
+
+  const handleMediaInsert = useCallback(
+    ({ url, alt, decorative }: { url: string; alt: string; decorative: boolean }) => {
+      if (!editor) return
+      const attrs: { src: string; alt: string; role?: string } = {
+        src: url,
+        alt: decorative ? "" : alt,
+      }
+      if (decorative) attrs.role = "presentation"
+      editor.chain().focus().setImage(attrs).run()
+    },
+    [editor]
   )
 
   const addImage = () => {
@@ -815,6 +853,13 @@ export default function BlogFormPage(): React.ReactElement {
                   <ToolbarButton onClick={addImage} active={false} label="Upload image">
                     {isUploading ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <ImageIcon className="w-4 h-4" />}
                   </ToolbarButton>
+                  <ToolbarButton
+                    onClick={() => setShowMediaLibrary(true)}
+                    active={false}
+                    label="Insert from media library"
+                  >
+                    <ImagePlus className="w-4 h-4" />
+                  </ToolbarButton>
 
                   <div className="w-px h-5 bg-lsc-border dark:bg-earth-700 mx-0.5" />
 
@@ -1119,12 +1164,24 @@ export default function BlogFormPage(): React.ReactElement {
                 </span>
                 <span className="text-lsc-dark dark:text-lsc-cream">Author name</span>
               </li>
-              <li className="flex items-center gap-2">
-                <span className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${!formData.body.includes("<img") || formData.body.includes('alt="') ? "bg-forest-100 text-forest-700" : "bg-status-warning-100 text-status-warning-700"}`}>
-                  {!formData.body.includes("<img") || formData.body.includes('alt="') ? "\u2713" : "!"}
-                </span>
-                <span className="text-lsc-dark dark:text-lsc-cream">Image alt text</span>
-              </li>
+              {(() => {
+                const imageCheck = validateBlogBodyImages(formData.body)
+                const ok = imageCheck.valid
+                return (
+                  <li className="flex items-center gap-2">
+                    <span className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${ok ? "bg-forest-100 text-forest-700" : "bg-status-warning-100 text-status-warning-700"}`}>
+                      {ok ? "\u2713" : "!"}
+                    </span>
+                    <span className="text-lsc-dark dark:text-lsc-cream">
+                      {imageCheck.totalImages === 0
+                        ? "Image alt text"
+                        : ok
+                          ? `Image alt text (${imageCheck.totalImages} image${imageCheck.totalImages === 1 ? "" : "s"})`
+                          : `${imageCheck.failingImages} of ${imageCheck.totalImages} image${imageCheck.totalImages === 1 ? "" : "s"} missing alt text`}
+                    </span>
+                  </li>
+                )
+              })()}
             </ul>
             <div className="flex justify-end gap-3 pt-2">
               <button
@@ -1144,6 +1201,25 @@ export default function BlogFormPage(): React.ReactElement {
           </div>
         </ModalBackdrop>
       )}
+
+      {/* Accessible alt-text modal (replaces window.prompt) */}
+      {pendingAltImage && (
+        <ImageAltModal
+          isOpen={!!pendingAltImage}
+          imageUrl={pendingAltImage.url}
+          initialAlt={pendingAltImage.suggestedAlt}
+          onConfirm={handleAltConfirm}
+          onCancel={() => setPendingAltImage(null)}
+        />
+      )}
+
+      {/* Media library (previously-uploaded images) */}
+      <MediaLibraryPanel
+        isOpen={showMediaLibrary}
+        token={token}
+        onClose={() => setShowMediaLibrary(false)}
+        onInsert={handleMediaInsert}
+      />
     </AdminShell>
   )
 }
