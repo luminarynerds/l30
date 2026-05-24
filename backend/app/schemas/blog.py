@@ -2,8 +2,9 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.core.sanitization import _sanitize_html
 from app.schemas._base import StrictInputSchema
 
 
@@ -34,6 +35,11 @@ class BlogPostBase(BaseModel):
     tags: list[str] = Field(default_factory=list)
     featured_image: str | None = None
 
+    @field_validator("body", "tldr", mode="before")
+    @classmethod
+    def _sanitize_rich_text(cls, value):
+        return _sanitize_html(value)
+
 
 class BlogPostCreate(StrictInputSchema, BlogPostBase):
     status: str = "draft"
@@ -54,6 +60,11 @@ class BlogPostUpdate(StrictInputSchema):
     status: str | None = None
     scheduled_at: datetime | None = None
     featured_image: str | None = None
+
+    @field_validator("body", "tldr", mode="before")
+    @classmethod
+    def _sanitize_rich_text(cls, value):
+        return _sanitize_html(value)
 
 
 class BlogPostResponse(BaseModel):
