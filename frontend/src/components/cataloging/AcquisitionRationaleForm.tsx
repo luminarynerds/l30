@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useState, useEffect, type FormEvent } from 'react'
+import { Loader2, Check } from 'lucide-react'
 import { useTranslation } from '@/i18n'
 import {
   listBehaviorTags,
@@ -10,6 +11,7 @@ import {
   updateRationale,
   getRationale,
 } from '@/api/acquisitionRationale'
+import { CHALLENGE_REASON_LABELS } from '@/api/domains/content/book-challenges-api'
 import type {
   BehaviorTag,
   SignalType,
@@ -19,50 +21,59 @@ import type {
 import { SignalLinkSelector } from './SignalLinkSelector'
 import { SimilarRationalesPanel } from './SimilarRationalesPanel'
 
-const SIGNAL_TYPES: SignalType[] = [
-  'desk_question',
-  'purchase_request',
-  'agent_conversation',
-  'staff_observation',
-  'review_publication',
-  'awards_list',
-  'banned_elsewhere',
-  'community_request',
-  'gap_in_collection',
-  'replacement',
-  'other',
-]
+const SIGNAL_TYPE_LABELS: Record<SignalType, string> = {
+  desk_question: 'Desk Question',
+  purchase_request: 'Purchase Request',
+  agent_conversation: 'Agent Conversation',
+  staff_observation: 'Staff Observation',
+  review_publication: 'Review Publication',
+  awards_list: 'Awards List',
+  banned_elsewhere: 'Banned Elsewhere',
+  community_request: 'Community Request',
+  gap_in_collection: 'Gap in Collection',
+  replacement: 'Replacement',
+  other: 'Other',
+}
+const SIGNAL_TYPES = Object.keys(SIGNAL_TYPE_LABELS) as SignalType[]
 
-const WEEDING_CONDITIONS: WeedingCondition[] = [
-  'ephemeral_2yr',
-  'current_5yr',
-  'foundational_indefinite',
-  'circ_threshold',
-  'damaged_only',
-  'signal_persistence',
-  'never_weed',
-]
+const WEEDING_CONDITION_LABELS: Record<WeedingCondition, string> = {
+  ephemeral_2yr: 'Ephemeral (2 years)',
+  current_5yr: 'Current (5 years)',
+  foundational_indefinite: 'Foundational (indefinite)',
+  circ_threshold: 'Circulation Threshold',
+  damaged_only: 'Damaged Only',
+  signal_persistence: 'Signal Persistence',
+  never_weed: 'Never Weed',
+}
+const WEEDING_CONDITIONS = Object.keys(WEEDING_CONDITION_LABELS) as WeedingCondition[]
 
-const CHALLENGE_REASONS: ChallengeReason[] = [
-  'sexual_content',
-  'lgbtq_content',
-  'violence',
-  'language',
-  'religious_viewpoint',
-  'political_viewpoint',
-  'age_inappropriate',
-  'racism',
-  'drugs_alcohol',
-  'anti_family',
-  'occult_supernatural',
-  'other',
-]
+const CHALLENGE_REASONS = Object.keys(CHALLENGE_REASON_LABELS) as ChallengeReason[]
 
 const SIGNAL_TABLES: Partial<Record<SignalType, string>> = {
   desk_question: 'reference_questions',
   purchase_request: 'patron_purchase_requests',
   agent_conversation: 'agent_conversations',
 }
+
+const labelTextClass =
+  'block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1'
+
+const inputClass =
+  'w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 ' +
+  'bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream ' +
+  'focus:outline-none focus:ring-2 focus:ring-lsc-rose'
+
+const checkboxClass =
+  'w-4 h-4 rounded border-lsc-border text-lsc-rose focus:ring-2 focus:ring-lsc-rose'
+
+const checkboxLabelClass =
+  'flex items-start gap-2 text-sm text-lsc-dark dark:text-lsc-cream py-1 cursor-pointer'
+
+const fieldsetClass =
+  'border border-lsc-border dark:border-earth-700 rounded-xl p-3'
+
+const legendClass =
+  'px-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream/80'
 
 export interface AcquisitionRationaleFormProps {
   catalogItemId: number
@@ -165,20 +176,27 @@ export function AcquisitionRationaleForm({
   const allowedSignalTable = signalType ? SIGNAL_TABLES[signalType] : undefined
 
   return (
-    <form onSubmit={handleSave} aria-label={t('acquisitionRationale.title')}>
-      <h2>{t('acquisitionRationale.title')}</h2>
+    <form
+      onSubmit={handleSave}
+      aria-label={t('acquisitionRationale.title')}
+      className="space-y-4 mt-4 pt-4 border-t border-lsc-border dark:border-earth-700"
+    >
+      <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+        {t('acquisitionRationale.title')}
+      </h2>
 
-      <label>
-        {t('acquisitionRationale.signalLabel')}
+      <label className="block">
+        <span className={labelTextClass}>{t('acquisitionRationale.signalLabel')}</span>
         <select
           value={signalType}
           onChange={(e) => setSignalType(e.target.value as SignalType | '')}
           required
+          className={inputClass}
         >
           <option value="">{t('acquisitionRationale.selectOption')}</option>
           {SIGNAL_TYPES.map((s) => (
             <option key={s} value={s}>
-              {s}
+              {SIGNAL_TYPE_LABELS[s]}
             </option>
           ))}
         </select>
@@ -197,26 +215,33 @@ export function AcquisitionRationaleForm({
         />
       )}
 
-      <label>
-        {t('acquisitionRationale.signalNote')}
-        <textarea value={signalNote} onChange={(e) => setSignalNote(e.target.value)} />
+      <label className="block">
+        <span className={labelTextClass}>{t('acquisitionRationale.signalNote')}</span>
+        <textarea
+          value={signalNote}
+          onChange={(e) => setSignalNote(e.target.value)}
+          rows={2}
+          className={inputClass}
+        />
       </label>
 
-      <label>
-        {t('acquisitionRationale.policyClauseLabel')}
+      <label className="block">
+        <span className={labelTextClass}>{t('acquisitionRationale.policyClauseLabel')}</span>
         <input
           type="text"
           value={policyClause}
           onChange={(e) => setPolicyClause(e.target.value)}
+          className={inputClass}
         />
       </label>
 
-      <label>
-        {t('acquisitionRationale.primaryUseCaseLabel')}
+      <label className="block">
+        <span className={labelTextClass}>{t('acquisitionRationale.primaryUseCaseLabel')}</span>
         <select
           value={primaryUseCase}
           onChange={(e) => setPrimaryUseCase(e.target.value)}
           required
+          className={inputClass}
         >
           <option value="">{t('acquisitionRationale.selectOption')}</option>
           {Object.entries(tagsByCategory).map(([cat, items]) => (
@@ -231,92 +256,114 @@ export function AcquisitionRationaleForm({
         </select>
       </label>
 
-      <fieldset>
-        <legend>{t('acquisitionRationale.secondaryUseCaseLabel')}</legend>
-        {tags.map((tag) => (
-          <label key={tag.slug}>
-            <input
-              type="checkbox"
-              checked={secondaryUseCases.includes(tag.slug)}
-              disabled={tag.slug === primaryUseCase}
-              onChange={(e) =>
-                setSecondaryUseCases((prev) =>
-                  e.target.checked
-                    ? [...prev, tag.slug]
-                    : prev.filter((s) => s !== tag.slug),
-                )
-              }
-            />
-            {tag.label}
-          </label>
-        ))}
+      <fieldset className={fieldsetClass}>
+        <legend className={legendClass}>
+          {t('acquisitionRationale.secondaryUseCaseLabel')}
+        </legend>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4">
+          {tags.map((tag) => (
+            <label key={tag.slug} className={checkboxLabelClass}>
+              <input
+                type="checkbox"
+                checked={secondaryUseCases.includes(tag.slug)}
+                disabled={tag.slug === primaryUseCase}
+                onChange={(e) =>
+                  setSecondaryUseCases((prev) =>
+                    e.target.checked
+                      ? [...prev, tag.slug]
+                      : prev.filter((s) => s !== tag.slug),
+                  )
+                }
+                className={checkboxClass}
+              />
+              <span>{tag.label}</span>
+            </label>
+          ))}
+        </div>
       </fieldset>
 
-      <label>
-        {t('acquisitionRationale.weedingConditionLabel')}
+      <label className="block">
+        <span className={labelTextClass}>{t('acquisitionRationale.weedingConditionLabel')}</span>
         <select
           value={weedingCondition}
           onChange={(e) => setWeedingCondition(e.target.value as WeedingCondition)}
           required
+          className={inputClass}
         >
           {WEEDING_CONDITIONS.map((w) => (
             <option key={w} value={w}>
-              {w}
+              {WEEDING_CONDITION_LABELS[w]}
             </option>
           ))}
         </select>
       </label>
 
-      <label>
-        {t('acquisitionRationale.weedingNoteLabel')}
-        <textarea value={weedingNote} onChange={(e) => setWeedingNote(e.target.value)} />
+      <label className="block">
+        <span className={labelTextClass}>{t('acquisitionRationale.weedingNoteLabel')}</span>
+        <textarea
+          value={weedingNote}
+          onChange={(e) => setWeedingNote(e.target.value)}
+          rows={2}
+          className={inputClass}
+        />
       </label>
 
-      <fieldset>
-        <legend>{t('acquisitionRationale.anticipatedChallengesLabel')}</legend>
-        {CHALLENGE_REASONS.map((r) => (
-          <label key={r}>
-            <input
-              type="checkbox"
-              checked={anticipated.includes(r)}
-              onChange={(e) =>
-                setAnticipated((prev) =>
-                  e.target.checked ? [...prev, r] : prev.filter((x) => x !== r),
-                )
-              }
-            />
-            {r}
-          </label>
-        ))}
+      <fieldset className={fieldsetClass}>
+        <legend className={legendClass}>
+          {t('acquisitionRationale.anticipatedChallengesLabel')}
+        </legend>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4">
+          {CHALLENGE_REASONS.map((r) => (
+            <label key={r} className={checkboxLabelClass}>
+              <input
+                type="checkbox"
+                checked={anticipated.includes(r)}
+                onChange={(e) =>
+                  setAnticipated((prev) =>
+                    e.target.checked ? [...prev, r] : prev.filter((x) => x !== r),
+                  )
+                }
+                className={checkboxClass}
+              />
+              <span>{CHALLENGE_REASON_LABELS[r]}</span>
+            </label>
+          ))}
+        </div>
       </fieldset>
 
       {anticipated.length > 0 && (
-        <label>
+        <label className={checkboxLabelClass}>
           <input
             type="checkbox"
             checked={acknowledged}
             onChange={(e) => setAcknowledged(e.target.checked)}
+            className={checkboxClass}
           />
-          {t('acquisitionRationale.anticipatedAcknowledgeLabel')}
+          <span>{t('acquisitionRationale.anticipatedAcknowledgeLabel')}</span>
         </label>
       )}
 
-      <label>
+      <label className={checkboxLabelClass}>
         <input
           type="checkbox"
           checked={patronVisible}
           onChange={(e) => setPatronVisible(e.target.checked)}
+          className={checkboxClass}
         />
-        {t('acquisitionRationale.patronVisibleLabel')}
+        <span>{t('acquisitionRationale.patronVisibleLabel')}</span>
       </label>
 
       {patronVisible && (
-        <label>
-          {t('acquisitionRationale.publicSummaryLabel')}
+        <label className="block">
+          <span className={labelTextClass}>
+            {t('acquisitionRationale.publicSummaryLabel')}
+          </span>
           <textarea
             value={publicSummary}
             onChange={(e) => setPublicSummary(e.target.value)}
             required
+            rows={3}
+            className={inputClass}
           />
         </label>
       )}
@@ -328,11 +375,26 @@ export function AcquisitionRationaleForm({
         }
       />
 
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <p role="alert" className="text-sm text-lsc-rose">
+          {error}
+        </p>
+      )}
 
-      <button type="submit" disabled={!valid || saving}>
-        {saving ? t('acquisitionRationale.saving') : t('acquisitionRationale.save')}
-      </button>
+      <div className="flex justify-end">
+        <button
+          type="submit"
+          disabled={!valid || saving}
+          className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-rose/50 text-white rounded-xl font-medium flex items-center gap-2 transition-colors"
+        >
+          {saving ? (
+            <Loader2 aria-hidden="true" className="w-4 h-4 motion-safe:animate-spin" />
+          ) : (
+            <Check aria-hidden="true" className="w-4 h-4" />
+          )}
+          {saving ? t('acquisitionRationale.saving') : t('acquisitionRationale.save')}
+        </button>
+      </div>
     </form>
   )
 }
