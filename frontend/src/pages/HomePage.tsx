@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { lazy, Suspense, useEffect, useMemo } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { getEvents } from '@/api/api'
@@ -22,7 +22,7 @@ import SectionDivider from '@/components/SectionDivider'
 import Skeleton from '@/components/Skeleton'
 
 import { useTranslation } from '@/i18n/I18nContext'
-import { useHomepageQuotes } from "@/hooks/useHomepageQuotes"
+import { useHomePageQuote } from '@/hooks/useHomePageQuote'
 import { useOnboarding } from '@/contexts/OnboardingContext'
 import { useEssentialsMode } from '@/contexts/EssentialsModeContext'
 import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
@@ -43,26 +43,7 @@ export default function HomePage(): React.ReactElement {
   usePageTitle('')
   const navigate = useNavigate()
   const { t, language } = useTranslation()
-  const { data: libraryQuotes = [] } = useHomepageQuotes(language)
-  const todaysQuote = useMemo(() => {
-    if (libraryQuotes.length === 0) return null
-    const today = new Date().toISOString().slice(0, 10)
-    const storageKey = `lsc-homepage-quote-${language}-${today}`
-    let pick: number
-    try {
-      const cached = sessionStorage.getItem(storageKey)
-      const cachedNum = cached === null ? NaN : parseInt(cached, 10)
-      if (Number.isInteger(cachedNum) && cachedNum >= 0 && cachedNum < libraryQuotes.length) {
-        pick = cachedNum
-      } else {
-        pick = Math.floor(Math.random() * libraryQuotes.length)
-        sessionStorage.setItem(storageKey, String(pick))
-      }
-    } catch {
-      pick = Math.floor(Math.random() * libraryQuotes.length)
-    }
-    return libraryQuotes[pick] ?? null
-  }, [libraryQuotes, language])
+  const todaysQuote = useHomePageQuote(language)
   const { shouldShowPatronOnboarding } = useOnboarding()
   const { isEssentialsMode } = useEssentialsMode()
   const { isFeatureEnabled } = useOrganizationFeatures()
@@ -322,7 +303,7 @@ export default function HomePage(): React.ReactElement {
 
       <section className="py-24 md:py-32 text-center max-w-3xl mx-auto px-6 space-y-16 motion-safe:animate-hero-fade-up-3">
         {todaysQuote && (
-          <blockquote className="space-y-10">
+          <blockquote className="space-y-10" aria-live="off">
             <p className="font-serif text-3xl md:text-4xl lg:text-5xl font-bold text-gradient-warm leading-snug italic tracking-tight pb-3">
               "{todaysQuote.quote_text}"
             </p>
