@@ -599,13 +599,6 @@ export async function getConnectionGroup(id: number): Promise<ParentConnectionGr
   return api.get(`${API_BASE}/parent-onboarding/connection-groups/${id}`);
 }
 
-export async function joinConnectionGroup(groupId: number): Promise<{ message: string }> {
-  // DEPRECATED: backend route advertises Deprecation header. Kept for the
-  // patron-side self-join path (no UI in this PR). New staff flow is
-  // enrollPatronInGroup.
-  return api.post<{ message: string }>(`${API_BASE}/parent-onboarding/connection-groups/${groupId}/join`, undefined);
-}
-
 export interface GroupMemberDetail {
   id: number;
   group_id: number;

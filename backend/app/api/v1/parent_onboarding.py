@@ -15,7 +15,7 @@ Provides endpoints for the 7-component parent onboarding system:
 from datetime import date, datetime, timezone
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import JSONResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -41,7 +41,7 @@ from ...schemas.parent_onboarding import (
     ChildcareRosterEntry, ChildcareRosterResponse,
     ChildcareSessionCreate, ChildcareSessionListResponse,
     ChildcareSessionResponse, ChildcareSessionUpdate,
-    EnrollMemberResponse, GroupMemberDetailResponse, GroupMemberResponse,
+    EnrollMemberResponse, GroupMemberDetailResponse,
     GroupMembersListResponse, StaffEnrollRequest,
     ParentConnectionGroupCreate, ParentConnectionGroupListResponse,
     ParentConnectionGroupResponse, ParentConnectionGroupUpdate,
@@ -779,30 +779,6 @@ async def update_connection_group(
 
 _REMOVAL_REASONS = {"patron_request", "attendance_lapse", "safety", "program_ended", "other"}
 _ADMIN_ROLES = {UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR}
-
-
-@router.post("/connection-groups/{group_id}/join", response_model=GroupMemberResponse, status_code=status.HTTP_201_CREATED)
-async def join_connection_group(
-    group_id: int,
-    response: Response,
-    current_user: User = Depends(require_authenticated),
-    db: AsyncSession = Depends(get_db),
-):
-    """DEPRECATED: patron self-join. Use POST /enroll instead (staff-mediated).
-
-    Kept for backward compatibility; emits RFC 8594 Deprecation + Link headers
-    so we can monitor remaining callers before removing the route.
-    """
-    response.headers["Deprecation"] = "true"
-    response.headers["Link"] = (
-        '</api/v1/parent-onboarding/connection-groups/{group_id}/enroll>; '
-        'rel="successor-version"'
-    )
-    try:
-        member = await ConnectionGroupService.join_group(db, group_id, current_user.id)
-        return GroupMemberResponse.model_validate(member)
-    except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
 
 
 @router.post(

@@ -16,7 +16,7 @@ vi.mock('@/lib/api-client', () => {
   return { api, default: api }
 })
 
-import { joinConnectionGroup, leaveConnectionGroup } from '../parent-onboarding-api'
+import { leaveConnectionGroup } from '../parent-onboarding-api'
 
 describe('parent-onboarding-api connection groups', () => {
   beforeEach(() => {
@@ -56,19 +56,4 @@ describe('parent-onboarding-api connection groups', () => {
     })
   })
 
-  describe('joinConnectionGroup', () => {
-    it('issues POST to /connection-groups/{group_id}/join (regression guard)', async () => {
-      post.mockResolvedValue({ id: 1 })
-
-      await joinConnectionGroup(99)
-
-      expect(post).toHaveBeenCalledTimes(1)
-      expect(post).toHaveBeenCalledWith(
-        '/api/v1/parent-onboarding/connection-groups/99/join',
-        undefined,
-      )
-      // The leave fix must not have collateral-damaged the join path.
-      expect(del).not.toHaveBeenCalled()
-    })
-  })
 })

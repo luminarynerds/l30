@@ -410,36 +410,6 @@ class ConnectionGroupService:
         return list(result.unique().scalars().all()), total
 
     @staticmethod
-    async def join_group(
-        db: AsyncSession, group_id: int, patron_id: int
-    ) -> ParentConnectionGroupMember:
-        """Join a connection group."""
-        group = await ConnectionGroupService.get_group(db, group_id)
-        if not group:
-            raise ValueError("Connection group not found")
-        if not group.is_active:
-            raise ValueError("Connection group is not active")
-
-        active_count = sum(1 for m in group.members if m.status == GroupMemberStatus.active)
-        if active_count >= group.max_members:
-            # Add to waitlist
-            member = ParentConnectionGroupMember(
-                group_id=group_id, patron_id=patron_id,
-                joined_date=date.today(), status=GroupMemberStatus.waitlisted,
-            )
-        else:
-            member = ParentConnectionGroupMember(
-                group_id=group_id, patron_id=patron_id,
-                joined_date=date.today(), status=GroupMemberStatus.active,
-            )
-
-        db.add(member)
-        await db.flush()
-        await db.refresh(member)
-        logger.info("Patron %s joined connection group %s (status: %s)", patron_id, group_id, member.status)
-        return member
-
-    @staticmethod
     async def staff_enroll(
         db: AsyncSession,
         *,
