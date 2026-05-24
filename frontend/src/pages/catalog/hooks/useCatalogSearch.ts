@@ -586,6 +586,9 @@ export function useCatalogSearch() {
       setShowLargePrintOnly(false)
     } else if (key === 'min_lexile' || key === 'max_lexile') {
       setFilters(prev => ({ ...prev, [key]: null }))
+    } else if (key === 'available_only' || key === 'available_for_hold') {
+      // #887 / #889: boolean toggles can't take '' as the cleared value.
+      setFilters(prev => ({ ...prev, [key]: false }))
     } else {
       setFilters(prev => ({ ...prev, [key]: '' }))
     }
