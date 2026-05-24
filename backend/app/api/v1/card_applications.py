@@ -36,6 +36,7 @@ from ...schemas.card_application import (
     CardApplicationCoppaResponse,
     CardApplicationCreate,
     CardApplicationListResponse,
+    CardApplicationPublicStatusResponse,
     CardApplicationResponse,
     CardApplicationReview,
     CardApplicationStats,
@@ -197,7 +198,10 @@ async def submit_application(  # noqa: role-check -- public library card applica
             # Older denial -- clean slate, fall through.
             continue
 
-    # Create the application
+    # Create the application. check_token is the random handle the patron
+    # uses to view application status via the emailed link (Issue #1028).
+    # 32 url-safe bytes (~256 bits) makes brute-force discovery infeasible,
+    # so no rate-limit on the token endpoint.
     application = LibraryCardApplication(
         user_id=current_user.id if current_user else None,
         first_name=data.first_name,
@@ -213,6 +217,7 @@ async def submit_application(  # noqa: role-check -- public library card applica
         id_type=data.id_type,
         id_number_last4=data.id_number_last4,
         status=CardApplicationStatus.pending,
+        check_token=secrets.token_urlsafe(32),
     )
 
     db.add(application)
@@ -225,6 +230,7 @@ async def submit_application(  # noqa: role-check -- public library card applica
         await send_card_application_received(
             to_email=application.email,
             first_name=application.first_name,
+            check_token=application.check_token,
         )
     except Exception as exc:
         logger.warning(
@@ -233,6 +239,42 @@ async def submit_application(  # noqa: role-check -- public library card applica
         )
 
     return _build_application_response(application)
+
+
+@router.get(
+    "/check-by-token/{token}",
+    response_model=CardApplicationPublicStatusResponse,
+    status_code=status.HTTP_200_OK,
+)
+async def check_application_by_token(  # noqa: role-check -- public token-gated status
+    token: str,
+    db: AsyncSession = Depends(get_db),
+):
+    """Public, token-gated status lookup for a card application.
+
+    Patrons reach this via a link in their submission-confirmation email.
+    Response is intentionally narrow: status + key timestamps only, NO PII.
+    Returns 404 (not 403) on bad/unknown token to avoid leaking that any
+    given token-shaped string exists in our DB (email-existence oracle).
+    """
+    if not token:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+
+    result = await db.execute(
+        select(LibraryCardApplication).where(
+            LibraryCardApplication.check_token == token
+        )
+    )
+    application = result.scalar_one_or_none()
+
+    if application is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+
+    return CardApplicationPublicStatusResponse(
+        status=application.status,
+        submitted_at=application.submitted_at,
+        reviewed_at=application.reviewed_at,
+    )
 
 
 @router.get("/check/{email}", response_model=CardApplicationResponse)

@@ -72,6 +72,18 @@ export interface CardApplicationStats {
   average_review_time_hours: number | null
 }
 
+/**
+ * Public, token-gated status view of a card application (Issue #1028).
+ * Deliberately narrow: no PII, just status + key timestamps. No calendar
+ * "estimated_decision_by" -- the email already promises "within N business
+ * days" and a calendar date would conflict with that across weekends.
+ */
+export interface CardApplicationPublicStatus {
+  status: CardApplicationStatus
+  submitted_at: string
+  reviewed_at: string | null
+}
+
 // ==================== Public API Functions ====================
 
 /**
@@ -89,6 +101,29 @@ export async function submitCardApplication(
   } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to submit application')
+    }
+    throw error
+  }
+}
+
+/**
+ * Look up application status by emailed check_token (Issue #1028).
+ * Public endpoint -- no auth. Response carries no PII.
+ * Throws 404 for unknown/missing tokens (oracle-safe).
+ */
+export async function checkApplicationByToken(
+  token: string,
+): Promise<CardApplicationPublicStatus> {
+  try {
+    return await fetchApi<CardApplicationPublicStatus>(
+      `/card-applications/check-by-token/${encodeURIComponent(token)}`,
+    )
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      if (error.status === 404) {
+        throw new Error('This status link is invalid or has expired.')
+      }
+      throw new Error(error.detail || 'Failed to check application status')
     }
     throw error
   }

@@ -115,6 +115,12 @@ class FrontendRoutes(BaseSettings):
         default="/indie/dashboard", alias="ROUTE_INDIE_DASHBOARD"
     )
 
+    # --- Card application ---
+    card_application_status: str = Field(
+        default="/card-application/status/{token}",
+        alias="ROUTE_CARD_APPLICATION_STATUS",
+    )
+
     # --- Assets ---
     logo: str = Field(default="/logo.png", alias="ROUTE_LOGO")
 

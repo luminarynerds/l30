@@ -124,6 +124,22 @@ class CardApplicationListResponse(BaseModel):
     offset: int
 
 
+class CardApplicationPublicStatusResponse(BaseModel):
+    """Public, token-gated status view of a card application.
+
+    Deliberately narrow: NO PII. Carries only the fields needed for the
+    patron to understand where their application stands. See Issue #1028.
+
+    Note: deliberately NOT exposing a calendar "estimated_decision_by".
+    The email copy promises "within N business days", and a precise
+    calendar date here would conflict with that promise across weekends
+    and holidays. The UI surfaces the same "few business days" copy.
+    """
+    status: CardApplicationStatus
+    submitted_at: datetime
+    reviewed_at: Optional[datetime] = None
+
+
 # ============================================================================
 # Statistics Schemas
 # ============================================================================

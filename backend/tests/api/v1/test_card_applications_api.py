@@ -408,3 +408,134 @@ class TestListApplicationsSort:
         assert resp.status_code == 200
         returned = [app["email"] for app in resp.json()["applications"]]
         assert returned == emails
+
+
+# ============================================================================
+# Public token-gated status endpoint (Issue #1028)
+# ============================================================================
+
+
+# Exact set of keys allowed in the public token response. Treat this as the
+# PII guard -- any field added to CardApplicationPublicStatusResponse must be
+# added here, after a deliberate review.
+_PUBLIC_STATUS_ALLOWED_KEYS = {
+    "status",
+    "submitted_at",
+    "reviewed_at",
+}
+
+# Fields we want explicitly confirmed absent. (Belt-and-suspenders for keys
+# that would be especially damaging to leak via this anonymous endpoint.)
+_PUBLIC_STATUS_FORBIDDEN_KEYS = {
+    "first_name",
+    "last_name",
+    "full_name",
+    "email",
+    "phone",
+    "date_of_birth",
+    "address_line1",
+    "address_line2",
+    "city",
+    "state",
+    "zip_code",
+    "id_type",
+    "id_number_last4",
+    "review_notes",
+    "denial_reason",
+    "user_id",
+    "reviewed_by_id",
+    "reviewed_by_name",
+    "assigned_card_number",
+    "check_token",
+}
+
+
+class TestCheckByToken:
+    @pytest.mark.asyncio
+    async def test_submit_generates_check_token_and_passes_to_email(
+        self, client, test_db
+    ):
+        with patch(
+            "app.api.v1.card_applications.send_card_application_received",
+            new=AsyncMock(return_value=True),
+        ) as mock_send:
+            resp = await client.post(
+                "/api/v1/card-applications", json=_base_payload()
+            )
+        assert resp.status_code == 201, resp.text
+        kwargs = mock_send.await_args.kwargs
+        token = kwargs.get("check_token")
+        assert token, "expected check_token kwarg on confirmation email"
+        # token_urlsafe(32) -> ~43 chars; reject empty/short tokens.
+        assert isinstance(token, str) and len(token) >= 40
+
+    @pytest.mark.asyncio
+    async def test_check_by_token_returns_status_and_omits_pii(
+        self, client, test_db
+    ):
+        submitted = datetime.now(timezone.utc) - timedelta(hours=1)
+        app_row = await _insert_application(
+            test_db,
+            email="alex.patron@example.com",
+            status=CardApplicationStatus.pending,
+            submitted_at=submitted,
+        )
+        # Backfill a token directly (the fixture predates the column).
+        app_row.check_token = "tok_test_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        await test_db.commit()
+
+        resp = await client.get(
+            f"/api/v1/card-applications/check-by-token/{app_row.check_token}"
+        )
+        assert resp.status_code == 200, resp.text
+        body = resp.json()
+
+        # Response shape: exactly the allowed keys, nothing else.
+        assert set(body.keys()) == _PUBLIC_STATUS_ALLOWED_KEYS
+
+        # Forbidden PII fields explicitly NOT present.
+        for forbidden in _PUBLIC_STATUS_FORBIDDEN_KEYS:
+            assert forbidden not in body, (
+                f"PII leak: {forbidden!r} returned by public token endpoint"
+            )
+
+        assert body["status"] == "pending"
+        assert body["submitted_at"] is not None
+        assert body["reviewed_at"] is None
+
+    @pytest.mark.asyncio
+    async def test_check_by_token_unknown_returns_404_not_403(self, client):
+        """404 (not 403) so the route is not an email-existence oracle."""
+        resp = await client.get(
+            "/api/v1/card-applications/check-by-token/"
+            "completely-bogus-token-value-that-should-never-match"
+        )
+        assert resp.status_code == 404, resp.text
+
+    @pytest.mark.asyncio
+    async def test_check_by_token_reviewed_exposes_reviewed_at(
+        self, client, test_db
+    ):
+        """Once reviewed, reviewed_at populates; assigned_card_number stays out."""
+        submitted = datetime.now(timezone.utc) - timedelta(days=2)
+        reviewed = datetime.now(timezone.utc) - timedelta(hours=1)
+        app_row = await _insert_application(
+            test_db,
+            email="alex.patron@example.com",
+            status=CardApplicationStatus.approved,
+            submitted_at=submitted,
+            reviewed_at=reviewed,
+            assigned_card_number="LSC-ABC123",
+        )
+        app_row.check_token = "tok_reviewed_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        await test_db.commit()
+
+        resp = await client.get(
+            f"/api/v1/card-applications/check-by-token/{app_row.check_token}"
+        )
+        assert resp.status_code == 200, resp.text
+        body = resp.json()
+        assert body["status"] == "approved"
+        assert body["reviewed_at"] is not None
+        # The assigned_card_number is NOT leaked through this endpoint.
+        assert "assigned_card_number" not in body
