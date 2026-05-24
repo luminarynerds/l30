@@ -190,6 +190,14 @@ export interface UnifiedSearchParams {
   language?: string[]
   /** Drops indie source (large-print is a physical-book property). */
   is_large_print?: boolean
+  /**
+   * #889: Filter by holdability. When true, returns only items where placing a
+   * hold is meaningful (i.e. not lost/withdrawn/missing/reference/restricted).
+   * Forwarded to /catalog/search; the /search/unified endpoint passes it
+   * through to the local source while indie/digital sources are inherently
+   * holdable.
+   */
+  available_for_hold?: boolean
   /** Free-text publisher contains-match (local source only). */
   publisher?: string
   /** Free-text location/shelf contains-match (local source only). */
@@ -280,6 +288,11 @@ export async function unifiedSearch(
     urlParams.set('is_large_print', String(params.is_large_print))
   }
 
+  // #889: forward holdability filter when set.
+  if (params.available_for_hold !== undefined) {
+    urlParams.set('available_for_hold', String(params.available_for_hold))
+  }
+
   if (params.publisher) urlParams.set('publisher', params.publisher)
   if (params.location) urlParams.set('location', params.location)
 
@@ -308,6 +321,9 @@ export async function unifiedSearch(
     }
     if (params.formats && params.formats.length > 0) fallbackParams.set('item_type', params.formats[0]!)
     if (params.available_only) fallbackParams.set('status', 'available')
+    if (params.available_for_hold !== undefined) {
+      fallbackParams.set('available_for_hold', String(params.available_for_hold))
+    }
     if (params.year_min !== undefined) fallbackParams.set('year_min', String(params.year_min))
     if (params.year_max !== undefined) fallbackParams.set('year_max', String(params.year_max))
     if (params.min_lexile != null) fallbackParams.set('min_lexile', String(params.min_lexile))

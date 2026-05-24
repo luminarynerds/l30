@@ -29,7 +29,6 @@ function renderSidebar(overrides: Partial<React.ComponentProps<typeof CatalogFil
   const props: React.ComponentProps<typeof CatalogFilterSidebar> = {
     filters: {
       item_type: '',
-      status: '',
       location: '',
       publisher: '',
       reading_time: '',
@@ -42,10 +41,12 @@ function renderSidebar(overrides: Partial<React.ComponentProps<typeof CatalogFil
     showNewArrivals: false,
     showLargePrintOnly: false,
     availableNowOnly: false,
+    availableForHold: false,
     onFilterChange: vi.fn(),
     onToggleNewArrivals: vi.fn(),
     onToggleLargePrint: vi.fn(),
     onToggleAvailableNow: vi.fn(),
+    onToggleAvailableForHold: vi.fn(),
     onClearFilters: vi.fn(),
     isDrawerOpen: false,
     onDrawerClose: vi.fn(),
@@ -95,9 +96,8 @@ describe('CatalogFilterSidebar -- LanguageFacet', () => {
     const { props } = renderSidebar({
       filters: {
         item_type: '',
-        status: '',
         location: '',
-          publisher: '',
+        publisher: '',
         reading_time: '',
         access: '',
         topic: '',
