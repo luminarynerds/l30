@@ -100,6 +100,7 @@ export interface OrganizationFeatures {
   customer_display_enabled: boolean
   book_club_history_enabled: boolean
   book_club_waitlist_enabled: boolean
+  pickup_authorization_enabled: boolean
   cohort_enabled: boolean
   aggregate_trending_enabled: boolean
   impact_measurement_enabled: boolean
@@ -196,6 +197,7 @@ export interface OrganizationFeaturesUpdate {
   customer_display_enabled?: boolean
   book_club_history_enabled?: boolean
   book_club_waitlist_enabled?: boolean
+  pickup_authorization_enabled?: boolean
   cohort_enabled?: boolean
   aggregate_trending_enabled?: boolean
   impact_measurement_enabled?: boolean

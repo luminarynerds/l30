@@ -147,6 +147,7 @@ export const mockOrganizationFeatures = {
   processing_queue_enabled: true,
   parent_onboarding_enabled: true,
   serials_enabled: true,
+  pickup_authorization_enabled: false,
   cohort_enabled: false,
   aggregate_trending_enabled: true,
   enabled_focus_modes: ['deep_dive', 'pomodoro'] as string[],

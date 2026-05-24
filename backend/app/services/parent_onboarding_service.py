@@ -280,6 +280,81 @@ class ChildcareService:
         logger.info("Registered child for childcare session %s", session_id)
         return registration
 
+    @staticmethod
+    def validate_pickup_authorization(
+        registration: ChildcareRegistration,
+        *,
+        picked_up_by_name: str,
+        picked_up_by_phone: str,
+        staff_override_reason: Optional[str],
+    ) -> Optional[dict]:
+        """Decide whether this checkout is allowed.
+
+        Returns:
+          * matched entry dict -- pickup name+phone matched an authorized
+            entry; router should populate audit columns from this entry.
+          * ``None`` -- a staff override is being used (either legacy
+            registration with no list, or matched-nothing-but-reason-given);
+            router should populate audit columns from request body and
+            persist ``pickup_override_reason``.
+
+        Raises ``PickupNotAuthorized`` (translated to 422 by the router)
+        when no match exists and no override reason was provided.
+        """
+        authorized = list(registration.authorized_pickup or [])
+        has_list = len(authorized) > 0
+
+        # Try to match an entry: case-insensitive name + exact digits-only
+        # phone so "(555) 222-3333" matches "5552223333".
+        def _digits(s: str) -> str:
+            return "".join(ch for ch in (s or "") if ch.isdigit())
+
+        target_name = (picked_up_by_name or "").strip().lower()
+        target_phone = _digits(picked_up_by_phone)
+
+        for entry in authorized:
+            if not isinstance(entry, dict):
+                continue
+            entry_name = str(entry.get("name", "")).strip().lower()
+            entry_phone = _digits(str(entry.get("phone", "")))
+            if entry_name == target_name and entry_phone == target_phone:
+                return entry
+
+        # No match. Staff override path?
+        if staff_override_reason and staff_override_reason.strip():
+            return None
+
+        # Reject. Surface who IS authorized so staff sees the allowlist.
+        if has_list:
+            names = ", ".join(
+                str(e.get("name", "?")) for e in authorized if isinstance(e, dict)
+            )
+            detail = (
+                f"'{picked_up_by_name}' is not on the authorized pickup list. "
+                f"Authorized adults: {names}. Provide staff_override_reason "
+                f"to override."
+            )
+        else:
+            detail = (
+                "This registration has no authorized pickup list on file. "
+                "Provide staff_override_reason to check the child out."
+            )
+        raise PickupNotAuthorized(detail=detail, has_authorized_list=has_list)
+
+
+class PickupNotAuthorized(Exception):
+    """Raised by ChildcareService.validate_pickup_authorization on rejection.
+
+    Carries a human-readable ``detail`` (for the 422 body) and a
+    ``has_authorized_list`` flag so the frontend can distinguish "no list
+    on file, ask for override" from "list exists, this name isn't on it".
+    """
+
+    def __init__(self, detail: str, *, has_authorized_list: bool) -> None:
+        super().__init__(detail)
+        self.detail = detail
+        self.has_authorized_list = has_authorized_list
+
 
 class ConnectionGroupService:
     """Service for parent connection groups."""
