@@ -13,8 +13,13 @@ rather than relying on ON CONFLICT.
 """
 from typing import Sequence, Union
 
+import datetime
+
 from alembic import op
 import sqlalchemy as sa
+
+
+_NOW = datetime.datetime.now(datetime.timezone.utc)
 
 
 revision: str = "board_retention_002"
@@ -70,6 +75,8 @@ def upgrade() -> None:
             "is_permanent": perm,
             "description": desc,
             "legal_authority": authority,
+            "created_at": _NOW,
+            "updated_at": _NOW,
         }
         for rt, years, perm, desc, authority in DEFAULTS
         if rt not in existing
@@ -85,6 +92,8 @@ def upgrade() -> None:
         sa.column("is_permanent", sa.Boolean),
         sa.column("description", sa.Text),
         sa.column("legal_authority", sa.String),
+        sa.column("created_at", sa.DateTime(timezone=True)),
+        sa.column("updated_at", sa.DateTime(timezone=True)),
     )
     op.bulk_insert(schedules_table, new_rows)
 
