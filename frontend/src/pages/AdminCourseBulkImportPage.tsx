@@ -141,44 +141,34 @@ export default function AdminCourseBulkImportPage() {
 
     for (const course of parsedCourses) {
       try {
-        // Create the course
-        const courseResponse = await api.post("/learning/courses", {
-          title: course.title,
-          description: course.description || null,
-          access_level: course.access_level || "patron",
-          difficulty: course.difficulty || "beginner",
-          estimated_minutes: course.estimated_minutes || null,
-          xp_reward: 100,
-        });
-
-        const courseId = (courseResponse.data?.id ?? courseResponse.id);
-
-        // Create modules and lessons
-        for (let i = 0; i < course.modules.length; i++) {
-          const moduleData = course.modules[i]!;
-
-          const moduleResponse = await api.post(`/learning/courses/${courseId}/modules`, {
+        // Single transactional POST per course (Wave 1 / W1-D). The server
+        // inserts the full {course, modules, lessons, quiz_questions} tree
+        // in one transaction; any failure rolls back the whole course.
+        const payload = {
+          course: {
+            title: course.title,
+            description: course.description || null,
+            access_level: course.access_level || "patron",
+            difficulty: course.difficulty || "beginner",
+            estimated_minutes: course.estimated_minutes || null,
+          },
+          modules: course.modules.map((moduleData, i) => ({
             title: moduleData.title,
             description: moduleData.description || null,
             sort_order: i,
-          });
-
-          const moduleId = moduleResponse.data.id;
-
-          // Create lessons
-          for (let j = 0; j < moduleData.lessons.length; j++) {
-            const lessonData = moduleData.lessons[j]!;
-
-            await api.post(`/learning/modules/${moduleId}/lessons`, {
+            lessons: moduleData.lessons.map((lessonData, j) => ({
               title: lessonData.title,
               lesson_type: lessonData.lesson_type,
-              content: lessonData.content || { body: "" },
-              estimated_minutes: lessonData.estimated_minutes || 10,
-              xp_reward: 10,
               sort_order: j,
-            });
-          }
-        }
+              content: lessonData.content || { body: "" },
+              quiz_questions: [],
+            })),
+          })),
+          target_stage: "draft" as const,
+        };
+
+        const resp = await api.post("/learning/admin/courses/import", payload);
+        const courseId = (resp.data?.id ?? resp.id);
 
         importResults.push({
           success: true,
@@ -186,11 +176,25 @@ export default function AdminCourseBulkImportPage() {
           courseId,
         });
       } catch (_err) {
-        const error = _err as { response?: { data?: { detail?: string } }; message?: string };
+        // Structured error from /import: { detail: { error, path } } at 422,
+        // or detail string at 409 (title collision). Fall back to message.
+        const error = _err as {
+          response?: { status?: number; data?: { detail?: string | { error?: string; path?: string } } };
+          message?: string;
+        };
+        const detail = error.response?.data?.detail;
+        let message: string;
+        if (typeof detail === "string") {
+          message = detail;
+        } else if (detail && typeof detail === "object") {
+          message = detail.path ? `${detail.error ?? "Import failed"} at ${detail.path}` : (detail.error ?? "Import failed");
+        } else {
+          message = error.message || "Import failed";
+        }
         importResults.push({
           success: false,
           courseTitle: course.title,
-          error: error.response?.data?.detail || error.message || "Import failed",
+          error: message,
         });
       }
     }
