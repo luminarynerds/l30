@@ -9,14 +9,20 @@ lesson type was speculative scaffolding -- zero prod rows ever used it
 (verified 2026-05-24). Remove the enum value so the editor surface
 shrinks and the schema accurately reflects what is shipped.
 
-PG enum-value removal requires a rename-recreate dance (there is no
-``ALTER TYPE ... DROP VALUE``). SQLite uses TEXT for enums; the upgrade
-is a no-op there. The pre-check guards against the rare case where a
-``survey`` row sneaks in between spec-time verification and deploy --
-that row blocks the migration rather than silently breaking.
+IMPORTANT: prod's `lessons.lesson_type` is stored as ``varchar(20)``,
+NOT as a PG enum. Earlier drafts of this migration assumed an
+``ALTER TYPE lessontype`` rename-recreate dance; that statement errors
+in prod with "type lessontype does not exist" because no such enum was
+ever created (SQLAlchemy ``Enum(..., native_enum=False)`` was used).
 
-See ``feedback_l30_alembic_enum_bulk_insert_pg_vs_sqlite`` for prior
-art on PG-vs-SQLite enum DDL gotchas.
+The actual removal of ``survey`` is therefore a code-level change only
+(Python ``LessonType`` enum + FE union + downstream cleanup). This
+migration's job is just to guard data integrity: refuse to advance if
+any ``survey`` rows exist, so a future runtime-enum check doesn't
+silently swallow them.
+
+The PG enum-drop branch is kept (gated on enum existence) for forward
+compatibility with environments that DID adopt the native enum.
 """
 from typing import Sequence, Union
 
@@ -35,21 +41,41 @@ LESSON_TYPE_VALUES_WITHOUT_SURVEY = ("article", "video", "quiz", "sandbox", "lab
 LESSON_TYPE_VALUES_WITH_SURVEY = LESSON_TYPE_VALUES_WITHOUT_SURVEY + ("survey",)
 
 
+def _native_enum_exists(bind, name: str) -> bool:
+    """True iff a PG enum type with ``name`` exists in the connected DB."""
+    if bind.dialect.name != "postgresql":
+        return False
+    return bool(
+        bind.execute(
+            sa.text(
+                "SELECT 1 FROM pg_type WHERE typname = :n AND typtype = 'e'"
+            ),
+            {"n": name},
+        ).scalar()
+    )
+
+
 def upgrade() -> None:
     bind = op.get_bind()
-    if bind.dialect.name != "postgresql":
-        return  # SQLite: TEXT-backed enum, nothing to do.
 
-    # Loud assertion: any rows still on 'survey' must block this migration.
+    # Data-integrity guard runs on every dialect. Refuse to advance the
+    # schema if any 'survey' row still exists -- the code paths that read
+    # this column will not survive seeing an unknown value.
     rows = bind.execute(
         sa.text("SELECT COUNT(*) FROM lessons WHERE lesson_type = 'survey'")
     ).scalar()
     if rows:
         raise RuntimeError(
-            f"Refusing to drop 'survey' enum value: {rows} lesson(s) still use it. "
-            "Migrate those rows to another type before re-running."
+            f"Refusing to drop 'survey' from LessonType: {rows} lesson(s) "
+            "still use it. Migrate those rows to another type first."
         )
 
+    # If the prod schema does NOT use a PG enum (current state for L30),
+    # the column is varchar and there is nothing to alter at the DB level.
+    if not _native_enum_exists(bind, "lessontype"):
+        return
+
+    # Otherwise: rename-recreate the enum to drop the value.
     op.execute("ALTER TYPE lessontype RENAME TO lessontype_old")
     new_type = sa.Enum(*LESSON_TYPE_VALUES_WITHOUT_SURVEY, name="lessontype")
     new_type.create(bind, checkfirst=False)
@@ -62,7 +88,7 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     bind = op.get_bind()
-    if bind.dialect.name != "postgresql":
+    if not _native_enum_exists(bind, "lessontype"):
         return
     op.execute("ALTER TYPE lessontype RENAME TO lessontype_old")
     old_type = sa.Enum(*LESSON_TYPE_VALUES_WITH_SURVEY, name="lessontype")
