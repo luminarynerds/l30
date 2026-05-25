@@ -125,7 +125,7 @@ class MigrationWizardService:
         return job
 
     @classmethod
-    async def get_job(db: AsyncSession, job_id: int) -> Optional[MigrationJob]:
+    async def get_job(cls, db: AsyncSession, job_id: int) -> Optional[MigrationJob]:
         """Fetch migration job by ID."""
         result = await db.execute(select(MigrationJob).where(MigrationJob.id == job_id))
         return result.scalar_one_or_none()
