@@ -73,7 +73,6 @@ class MigrationWizardService:
         # Analyze in background (immediately for now, can be async task later)
         await cls.analyze(db, job)
 
-        await db.commit()
         return job
 
     @classmethod

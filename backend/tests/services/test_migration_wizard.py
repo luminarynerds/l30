@@ -72,3 +72,35 @@ async def test_get_job_returns_existing_job(wizard_db, staff_user):
 async def test_get_job_returns_none_for_missing(wizard_db):
     fetched = await MigrationWizardService.get_job(wizard_db, 999_999)
     assert fetched is None
+
+
+@pytest.mark.asyncio
+async def test_upload_does_not_double_commit(wizard_db, staff_user, monkeypatch, tmp_path):
+    """upload() must not call db.commit() after analyze() already did.
+
+    Counts commits via a spy; expected count is 1 (from analyze()).
+    A count of 2 indicates the bug; post-fix it is 1.
+    """
+    commit_count = {"n": 0}
+    original_commit = wizard_db.commit
+
+    async def counting_commit():
+        commit_count["n"] += 1
+        await original_commit()
+
+    monkeypatch.setattr(wizard_db, "commit", counting_commit)
+
+    # Koha CSV with mappable columns so analyze runs through.
+    csv_bytes = b"surname,firstname,email\nDoe,Jane,jane@example.com\n"
+
+    # Redirect TEMP_DIR so the test does not litter /tmp on the VPS.
+    monkeypatch.setattr(MigrationWizardService, "TEMP_DIR", tmp_path)
+
+    await MigrationWizardService.upload(
+        wizard_db,
+        content=csv_bytes,
+        filename="patrons.csv",
+        source_system=MigrationSourceSystem.KOHA,
+        user_id=staff_user.id,
+    )
+    assert commit_count["n"] == 1, f"expected 1 commit, got {commit_count['n']}"
