@@ -457,11 +457,28 @@ class MigrationWizardService:
 
     @staticmethod
     def _parse_koha_csv(content: bytes) -> tuple[list[dict[str, str]], list[str]]:
-        """Parse Koha CSV export."""
-        text = content.decode("utf-8", errors="replace")
-        reader = csv_mod.DictReader(io.StringIO(text))
+        """Parse Koha CSV export.
+
+        Handles two real-world Koha export quirks the generic parser misses:
+        * UTF-8 BOM at start of file (most Koha sqlreport exports include it).
+        * Semicolon delimiter in locales where Koha generated CSV via Perl
+          Text::CSV with the locale default.
+        """
+        # Decode with utf-8-sig to strip a leading BOM if present.
+        text = content.decode("utf-8-sig", errors="replace")
+
+        # Sniff delimiter from the first line; default to comma if Sniffer
+        # can't decide (e.g. single-column files).
+        first_line = text.split("\n", 1)[0]
+        try:
+            dialect = csv_mod.Sniffer().sniff(first_line, delimiters=",;\t|")
+            delimiter = dialect.delimiter
+        except csv_mod.Error:
+            delimiter = ","
+
+        reader = csv_mod.DictReader(io.StringIO(text), delimiter=delimiter)
         rows = list(reader) if reader.fieldnames else []
-        columns = reader.fieldnames or []
+        columns = list(reader.fieldnames) if reader.fieldnames else []
         return rows, columns
 
     @staticmethod
