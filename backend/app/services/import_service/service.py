@@ -1091,6 +1091,24 @@ class ImportService:
         phone_val = data.get("phone", "").strip()
         if phone_val:
             user.set_phone(phone_val)
+        # Resolve home_branch (Branch.code string from the import CSV) to
+        # Branch.id. Missing/unknown codes log a warning and leave
+        # home_branch_id=None -- mirrors how invalid patron_type falls back
+        # to PATRON instead of failing the whole row.
+        home_branch_code = data.get("home_branch", "").strip().upper()
+        if home_branch_code:
+            from app.models.multi_branch import Branch
+            result = await db.execute(
+                select(Branch.id).where(Branch.code == home_branch_code)
+            )
+            branch_id = result.scalar_one_or_none()
+            if branch_id is not None:
+                user.home_branch_id = branch_id
+            else:
+                logger.warning(
+                    "home_branch code %r did not resolve to a Branch; leaving home_branch_id=None for user %r",
+                    home_branch_code, data.get("email"),
+                )
         db.add(user)
         await db.flush()
         return user.id, "users", reset_token
