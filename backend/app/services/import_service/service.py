@@ -1095,7 +1095,7 @@ class ImportService:
         # Branch.id. Missing/unknown codes log a warning and leave
         # home_branch_id=None -- mirrors how invalid patron_type falls back
         # to PATRON instead of failing the whole row.
-        home_branch_code = data.get("home_branch", "").strip()
+        home_branch_code = data.get("home_branch", "").strip().upper()
         if home_branch_code:
             from app.models.multi_branch import Branch
             result = await db.execute(
