@@ -293,6 +293,15 @@ class User(Base):
         Integer, nullable=True, index=True
     )
 
+    # Patron differentiation axis (Koha categorycode equivalent). Nullable;
+    # staff users typically leave this NULL. See models/patron_category.py.
+    patron_category_id = Column(
+        Integer,
+        ForeignKey("patron_categories.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+
     # Family Account Linking - Groups accounts into households for unified views
     # When a child's link is approved, they get the same household_id as parent
     # This allows unified holds/checkouts/fines views
