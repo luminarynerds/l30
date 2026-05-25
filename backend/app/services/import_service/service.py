@@ -1215,7 +1215,30 @@ class ImportService:
             return_date = _parse_date(return_date_str)
 
         status = CheckoutStatus.returned if return_date else CheckoutStatus.active
-        due_date = checkout_date.replace(day=min(checkout_date.day + 21, 28))
+
+        # due_date precedence: explicit input (preserves historical truth from
+        # source ILS) > circulation_policy resolution. The previous code did
+        # checkout_date.replace(day=min(day+21, 28)), which clipped the day-of-month
+        # at 28 instead of adding days -- 2024-01-10 -> 2024-01-28 instead of 2024-01-31.
+        from datetime import timedelta
+        from app.services import circulation_policy
+
+        due_date_str = data.get("due_date", "").strip()
+        if due_date_str:
+            due_date = _parse_date(due_date_str)
+            if due_date is None:
+                raise ValueError(f"Invalid due_date: '{due_date_str}'")
+        else:
+            user_row = await db.execute(select(User).where(User.id == patron_id))
+            user = user_row.scalar_one()
+            item_row_full = await db.execute(
+                select(CatalogItem).where(CatalogItem.id == item_row.catalog_item_id)
+            )
+            catalog_item = item_row_full.scalar_one()
+            loan_days = await circulation_policy.get_loan_period_days(
+                user, catalog_item, db
+            )
+            due_date = checkout_date + timedelta(days=loan_days)
 
         checkout = Checkout(
             user_id=patron_id,
