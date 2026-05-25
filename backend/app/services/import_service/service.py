@@ -1109,6 +1109,28 @@ class ImportService:
                     "home_branch code %r did not resolve to a Branch; leaving home_branch_id=None for user %r",
                     home_branch_code, data.get("email"),
                 )
+        # Resolve patron_category (PatronCategory.code, e.g. "STUDENT") to
+        # PatronCategory.id. Missing/unknown codes log a warning and leave
+        # patron_category_id=None -- mirrors the home_branch fallback.
+        # Accept "categorycode" as an alias for Koha-export compatibility.
+        category_code = (
+            data.get("patron_category", "").strip()
+            or data.get("categorycode", "").strip()
+        ).upper()
+        if category_code:
+            from app.models.patron_category import PatronCategory
+            result = await db.execute(
+                select(PatronCategory.id).where(PatronCategory.code == category_code)
+            )
+            category_id = result.scalar_one_or_none()
+            if category_id is not None:
+                user.patron_category_id = category_id
+            else:
+                logger.warning(
+                    "patron_category code %r did not resolve to a PatronCategory; "
+                    "leaving patron_category_id=None for user %r",
+                    category_code, data.get("email"),
+                )
         db.add(user)
         await db.flush()
         return user.id, "users", reset_token
