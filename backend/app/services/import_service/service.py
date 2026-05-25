@@ -1116,10 +1116,15 @@ class ImportService:
     @staticmethod
     async def _create_catalog_item(db: AsyncSession, data: dict) -> tuple[int, str]:
         item_type_str = data.get("item_type", "book").strip().lower()
+        local_type = None
         try:
             item_type = ItemType(item_type_str)
         except ValueError:
-            item_type = ItemType.book
+            # Source ILS used a taxonomy outside L30's 13-value enum.
+            # Collapse to 'other' and preserve the original label in
+            # local_type so display + filter UIs don't lose semantics.
+            item_type = ItemType.other
+            local_type = item_type_str or None
 
         pub_year = None
         if data.get("publication_year"):
@@ -1137,6 +1142,7 @@ class ImportService:
             publisher=data.get("publisher", "").strip() or None,
             publication_year=pub_year,
             item_type=item_type,
+            local_type=local_type,
             status=ItemStatus.available,
             description=data.get("description", "").strip() or None,
             call_number=data.get("call_number", "").strip() or None,

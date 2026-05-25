@@ -514,3 +514,48 @@ async def test_circulation_import_math_does_not_clip_at_day_28(
     assert fetched.due_date.date() == date(2024, 1, 31), (
         "2024-01-10 + 21 days should be 2024-01-31; got " + repr(fetched.due_date) + ". The min(day+21, 28) bug returns 2024-01-28."
     )
+
+
+@pytest.mark.asyncio
+async def test_create_catalog_item_unknown_type_populates_local_type(db_session):
+    """When source item_type doesnt match the enum, fall back to other + local_type."""
+    from app.services.import_service import ImportService
+    from app.models.catalog import CatalogItem, ItemType
+
+    data = {
+        "title": "Local History Microfiche Collection",
+        "author": "Various",
+        "item_type": "microfiche",  # NOT in L30s 13-value enum
+    }
+    item_id, table = await ImportService._create_catalog_item(db_session, data)
+    await db_session.commit()
+    assert table == "catalog_items"
+
+    fetched = await db_session.get(CatalogItem, item_id)
+    assert fetched.item_type == ItemType.other, (
+        f"unknown item_type should collapse to other; got {fetched.item_type!r}"
+    )
+    assert fetched.local_type == "microfiche", (
+        f"local_type should preserve original microfiche; got {fetched.local_type!r}"
+    )
+
+
+@pytest.mark.asyncio
+async def test_create_catalog_item_known_type_leaves_local_type_null(db_session):
+    """When source item_type matches the enum, local_type stays NULL."""
+    from app.services.import_service import ImportService
+    from app.models.catalog import CatalogItem, ItemType
+
+    data = {
+        "title": "Ordinary Book",
+        "author": "An Author",
+        "item_type": "book",
+    }
+    item_id, _table = await ImportService._create_catalog_item(db_session, data)
+    await db_session.commit()
+
+    fetched = await db_session.get(CatalogItem, item_id)
+    assert fetched.item_type == ItemType.book
+    assert fetched.local_type is None, (
+        f"local_type should be None when item_type fits the enum; got {fetched.local_type!r}"
+    )
