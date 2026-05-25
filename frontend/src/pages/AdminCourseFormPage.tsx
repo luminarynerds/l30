@@ -22,6 +22,7 @@ import CourseDetailsSection from '../components/training/CourseDetailsSection'
 import PrerequisitesSection from '../components/training/PrerequisitesSection'
 import ModulesSection from '../components/training/ModulesSection'
 import CourseSaveStatusBar, { type CourseSaveStatus } from '../components/training/CourseSaveStatusBar'
+import WhatsMissingPanel from '@/components/training/WhatsMissingPanel'
 
 export default function AdminCourseFormPage() {
   const { t } = useTranslation()
@@ -591,6 +592,8 @@ export default function AdminCourseFormPage() {
       maxWidth="max-w-4xl"
     >
       <form onSubmit={handleSubmit} noValidate>
+        <div className="flex flex-col lg:flex-row gap-6">
+          <div className="flex-1 min-w-0">
         {isEdit && (
           <CourseSaveStatusBar
             status={autoSaveStatus}
@@ -685,6 +688,33 @@ export default function AdminCourseFormPage() {
           >
             Cancel
           </button>
+        </div>
+          </div>
+          {isEdit && id && (
+            <div className="lg:w-72 shrink-0">
+              <WhatsMissingPanel
+                courseId={id}
+                course={{
+                  title: formData.title,
+                  thumbnail_url: formData.thumbnail_url,
+                  access_level: formData.access_level,
+                  difficulty: formData.difficulty,
+                }}
+                modules={modules.map(m => ({
+                  id: m.id,
+                  title: m.title,
+                  sort_order: m.sort_order,
+                  lessons: m.lessons.map(l => ({
+                    id: l.id,
+                    title: l.title,
+                    lesson_type: l.lesson_type,
+                    content: l.content,
+                    sort_order: l.sort_order,
+                  })),
+                }))}
+              />
+            </div>
+          )}
         </div>
       </form>
 
