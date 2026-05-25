@@ -122,3 +122,13 @@ def test_koha_mapping_does_not_map_borrowernumber_to_barcode():
     assert mapping.get("borrowernumber") != "barcode", (
         f"borrowernumber must not map to barcode, got mapping={mapping}"
     )
+
+
+def test_koha_mapping_matches_prefixed_columns():
+    """Real Koha exports prefix columns ('patron.surname'); strict equality drops them."""
+    columns = ["patron.cardnumber", "patron.surname", "patron.firstname", "patron.email"]
+    mapping = MigrationWizardService._koha_field_mapping(columns)
+    assert mapping.get("patron.cardnumber") == "barcode"
+    assert mapping.get("patron.surname") == "last_name"
+    assert mapping.get("patron.firstname") == "first_name"
+    assert mapping.get("patron.email") == "email"

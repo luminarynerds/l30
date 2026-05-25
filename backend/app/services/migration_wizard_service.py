@@ -519,7 +519,7 @@ class MigrationWizardService:
         }
         for col in columns:
             for koha_col, lsc_field in koha_to_lsc.items():
-                if koha_col.lower() == col.lower():
+                if koha_col.lower() in col.lower():
                     mapping[col] = lsc_field
                     break
         return mapping
