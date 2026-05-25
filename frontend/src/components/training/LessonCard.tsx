@@ -4,6 +4,7 @@
  */
 import { ChevronUp, ChevronDown, Edit2, Trash2 } from 'lucide-react';
 import LessonTypeBadge from './LessonTypeBadge';
+import { checkLesson } from '@/lib/authoring-checks';
 
 export interface LessonCardLesson {
   id?: number;
@@ -23,24 +24,6 @@ interface Props {
   canMoveDown: boolean;
 }
 
-// W2-B: per-lesson completeness check. Lightweight, no schema lookup --
-// surfaces the same patterns the W3 "what's missing" panel will expand on.
-function whatsMissing(lesson: LessonCardLesson): string | null {
-  if (lesson.lesson_type === 'article') {
-    const body = typeof lesson.content?.body === 'string' ? (lesson.content.body as string) : '';
-    if (!body.trim()) return 'empty body';
-  }
-  if (lesson.lesson_type === 'video') {
-    const url = typeof lesson.content?.video_url === 'string' ? (lesson.content.video_url as string) : '';
-    if (!url.trim()) return 'missing video URL';
-  }
-  if (lesson.lesson_type === 'quiz') {
-    const qs = Array.isArray(lesson.content?.questions) ? (lesson.content.questions as unknown[]) : [];
-    if (qs.length === 0) return 'no quiz questions';
-  }
-  return null;
-}
-
 export default function LessonCard({
   lesson,
   onEdit,
@@ -50,7 +33,11 @@ export default function LessonCard({
   canMoveUp,
   canMoveDown,
 }: Props) {
-  const missing = whatsMissing(lesson);
+  // W2-B / W3: per-lesson completeness check sourced from the shared
+  // authoring-checks engine so this pill cannot disagree with the
+  // Wave 3 "what's missing" side panel.
+  const issues = checkLesson(lesson);
+  const missing = issues.length > 0 ? issues[0]?.message ?? null : null;
   const displayTitle = lesson.title.trim() || '(untitled)';
 
   return (
