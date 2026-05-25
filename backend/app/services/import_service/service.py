@@ -1115,7 +1115,8 @@ class ImportService:
 
     @staticmethod
     async def _create_catalog_item(db: AsyncSession, data: dict) -> tuple[int, str]:
-        item_type_str = data.get("item_type", "book").strip().lower()
+        item_type_raw = data.get("item_type", "book").strip()
+        item_type_str = item_type_raw.lower()
         local_type = None
         try:
             item_type = ItemType(item_type_str)
@@ -1124,7 +1125,7 @@ class ImportService:
             # Collapse to 'other' and preserve the original label in
             # local_type so display + filter UIs don't lose semantics.
             item_type = ItemType.other
-            local_type = item_type_str or None
+            local_type = item_type_raw or None
 
         pub_year = None
         if data.get("publication_year"):

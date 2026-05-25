@@ -627,3 +627,29 @@ async def test_create_fine_known_reason_leaves_local_fine_type_null(db_session):
     fetched = await db_session.get(Fine, fine_id)
     assert fetched.fine_type == FineType.overdue
     assert fetched.local_fine_type is None
+
+
+@pytest.mark.asyncio
+async def test_create_catalog_item_preserves_local_type_case(db_session):
+    """local_type must preserve the source's original case (Koha 'Microfiche', Sirsi 'ARCHIVE').
+
+    The enum lookup is case-insensitive, but the preserved label keeps
+    librarian-facing casing so display UIs show 'Microfiche (other)' not
+    'microfiche (other)'.
+    """
+    from app.services.import_service import ImportService
+    from app.models.catalog import CatalogItem, ItemType
+
+    data = {
+        "title": "Mixed-Case Microfiche",
+        "item_type": "Microfiche",  # mixed case deliberately
+    }
+    item_id, _table = await ImportService._create_catalog_item(db_session, data)
+    await db_session.commit()
+
+    fetched = await db_session.get(CatalogItem, item_id)
+    assert fetched.item_type == ItemType.other
+    assert fetched.local_type == "Microfiche", (
+        f"local_type should preserve 'Microfiche' (original case); "
+        f"got {fetched.local_type!r}"
+    )
