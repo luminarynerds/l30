@@ -12,8 +12,11 @@ Usage:
     python -m scripts.import_patrons_cli --csv patrons.csv --dry-run
     python -m scripts.import_patrons_cli --csv patrons.csv --send-emails
 
-CSV columns (header row required):
-    email (required), first_name, last_name, phone, address, barcode, patron_type
+CSV columns (header row required). Matches backend/app/templates/import_templates/patron_import_template.csv:
+    name (required), email (required), barcode, phone, address, patron_type, home_branch
+
+    Legacy alternative: first_name + last_name in place of name -- both forms
+    accepted by ImportService._create_patron.
 """
 from __future__ import annotations
 
