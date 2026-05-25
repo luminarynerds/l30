@@ -28,7 +28,9 @@ CANONICAL_CATEGORIES = [
 
 def upgrade() -> None:
     """Create patron_categories table, add User FK, seed canonical rows."""
-    # Table -- idempotent; init_db.py may have auto-created it at startup.
+    # Table -- idempotent across re-runs of this migration. IF NOT EXISTS guards
+    # protect against alembic stamp/upgrade quirks where the upgrade transaction
+    # is partially applied and retried.
     op.execute("""
         CREATE TABLE IF NOT EXISTS patron_categories (
             id SERIAL PRIMARY KEY,
@@ -78,8 +80,7 @@ def downgrade() -> None:
         op.execute(
             "DROP INDEX IF EXISTS ix_users_patron_category_id"
         )
-        op.drop_constraint("fk_users_patron_category_id", "users", type_="foreignkey")
-        op.drop_column("users", "patron_category_id")
+        op.execute("ALTER TABLE users DROP COLUMN IF EXISTS patron_category_id")
 
     if "patron_categories" in inspector.get_table_names():
         op.execute(
