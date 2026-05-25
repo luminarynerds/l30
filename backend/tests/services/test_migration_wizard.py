@@ -262,3 +262,99 @@ async def test_import_patron_populates_phone_hash(wizard_db):
         f"phone_hash not populated; got {fetched.phone_hash!r}, expected {expected_hash!r}"
     )
     assert fetched.phone_last4 == "5309"
+
+
+@pytest.mark.asyncio
+async def test_import_patron_resolves_home_branch_code_to_id(wizard_db):
+    """_create_patron must look up home_branch (Branch.code) and set home_branch_id."""
+    from app.services.import_service import ImportService
+    from app.models.multi_branch import Branch
+
+    # The wizard_db fixture creates User + MigrationJob only. Add Branch.
+    async with wizard_db.bind.begin() as conn:
+        await conn.run_sync(Branch.__table__.create)
+
+    branch = Branch(
+        id=1,
+        library_system_id=1,
+        code="MAIN",
+        name="Main Branch",
+    )
+    wizard_db.add(branch)
+    await wizard_db.commit()
+
+    data = {
+        "email": "branchtest@example.com",
+        "name": "Branch Test",
+        "barcode": "L-BR-1",
+        "patron_type": "patron",
+        "home_branch": "MAIN",
+    }
+    user_id, table, _token = await ImportService._create_patron(wizard_db, data)
+    await wizard_db.commit()
+
+    from app.models.user import User
+    fetched = await wizard_db.get(User, user_id)
+    assert fetched.home_branch_id == 1, (
+        f"home_branch=MAIN should resolve to Branch.id=1; got home_branch_id={fetched.home_branch_id!r}"
+    )
+
+
+@pytest.mark.asyncio
+async def test_import_patron_unknown_home_branch_does_not_crash(wizard_db):
+    """Unknown home_branch should leave home_branch_id=None, not raise."""
+    from app.services.import_service import ImportService
+    from app.models.multi_branch import Branch
+
+    # Create the branches table so the lookup query can run (no rows needed).
+    async with wizard_db.bind.begin() as conn:
+        await conn.run_sync(Branch.__table__.create)
+
+    data = {
+        "email": "nobranch@example.com",
+        "name": "No Branch",
+        "barcode": "L-NB-1",
+        "patron_type": "patron",
+        "home_branch": "GHOST",
+    }
+    user_id, _table, _token = await ImportService._create_patron(wizard_db, data)
+    await wizard_db.commit()
+
+    from app.models.user import User
+    fetched = await wizard_db.get(User, user_id)
+    assert fetched.home_branch_id is None
+
+
+@pytest.mark.asyncio
+async def test_import_patron_home_branch_is_case_insensitive(wizard_db):
+    """Lowercase home_branch in CSV must resolve same as uppercase (parity with _create_hold)."""
+    from app.services.import_service import ImportService
+    from app.models.multi_branch import Branch
+
+    async with wizard_db.bind.begin() as conn:
+        await conn.run_sync(Branch.__table__.create)
+
+    branch = Branch(
+        id=1,
+        library_system_id=1,
+        code="MAIN",
+        name="Main Branch",
+    )
+    wizard_db.add(branch)
+    await wizard_db.commit()
+
+    data = {
+        "email": "lower@example.com",
+        "name": "Lower Case",
+        "barcode": "L-LC-1",
+        "patron_type": "patron",
+        "home_branch": "main",  # lowercase deliberately
+    }
+    user_id, _table, _token = await ImportService._create_patron(wizard_db, data)
+    await wizard_db.commit()
+
+    from app.models.user import User
+    fetched = await wizard_db.get(User, user_id)
+    assert fetched.home_branch_id == 1, (
+        f"lowercase main should resolve to Branch.id=1; got home_branch_id={fetched.home_branch_id!r}"
+    )
