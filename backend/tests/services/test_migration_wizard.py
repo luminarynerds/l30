@@ -9,12 +9,12 @@ from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sess
 from sqlalchemy.pool import StaticPool
 
 from app.models.migration_job import MigrationJob, MigrationJobStatus, MigrationSourceSystem
-from app.models.user import User
+from app.models.user import User, UserRole
 from app.services.migration_wizard_service import MigrationWizardService
 
 
 @pytest.fixture
-async def db_session():
+async def wizard_db():
     """Fresh in-memory SQLite for each test — only the tables we need."""
     engine = create_async_engine(
         "sqlite+aiosqlite:///:memory:",
@@ -31,22 +31,24 @@ async def db_session():
 
 
 @pytest.fixture
-async def staff_user(db_session):
+async def staff_user(wizard_db):
     """Persisted staff user to own migration jobs."""
     user = User(
         email="staff@example.com",
         password_hash="x",
         first_name="Staff",
         last_name="One",
+        role=UserRole.STAFF,
+        is_active=True,
     )
-    db_session.add(user)
-    await db_session.commit()
-    await db_session.refresh(user)
+    wizard_db.add(user)
+    await wizard_db.commit()
+    await wizard_db.refresh(user)
     return user
 
 
 @pytest.mark.asyncio
-async def test_get_job_returns_existing_job(db_session, staff_user):
+async def test_get_job_returns_existing_job(wizard_db, staff_user):
     """get_job must accept cls as @classmethod requires."""
     job = MigrationJob(
         status=MigrationJobStatus.READY,
@@ -56,17 +58,17 @@ async def test_get_job_returns_existing_job(db_session, staff_user):
         file_size_bytes=10,
         created_by_id=staff_user.id,
     )
-    db_session.add(job)
-    await db_session.commit()
-    await db_session.refresh(job)
+    wizard_db.add(job)
+    await wizard_db.commit()
+    await wizard_db.refresh(job)
 
-    # This call crashes today: db is passed in the cls slot.
-    fetched = await MigrationWizardService.get_job(db_session, job.id)
+    # Before the cls-parameter fix, db was bound to cls and this crashed.
+    fetched = await MigrationWizardService.get_job(wizard_db, job.id)
     assert fetched is not None
     assert fetched.id == job.id
 
 
 @pytest.mark.asyncio
-async def test_get_job_returns_none_for_missing(db_session):
-    fetched = await MigrationWizardService.get_job(db_session, 999_999)
+async def test_get_job_returns_none_for_missing(wizard_db):
+    fetched = await MigrationWizardService.get_job(wizard_db, 999_999)
     assert fetched is None
