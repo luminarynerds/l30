@@ -124,14 +124,14 @@ describe('ChildcarePage a11y', () => {
     // getByLabelText fails if the label is not associated to the input.
     // These calls are the assertion.
     const childName = screen.getByLabelText(/Child Name/i) as HTMLInputElement
-    const childAge = screen.getByLabelText(/Child Age/i) as HTMLInputElement
+    const childAgeYears = screen.getByLabelText(/Child Age \(in years\)/i) as HTMLInputElement
     const ecName = screen.getByLabelText(/Emergency Contact Name/i) as HTMLInputElement
     const ecPhone = screen.getByLabelText(/Emergency Contact Phone/i) as HTMLInputElement
     const allergies = screen.getByLabelText(/Allergies/i) as HTMLInputElement
     const specialNeeds = screen.getByLabelText(/Special Needs/i) as HTMLTextAreaElement
 
     expect(childName.tagName).toBe('INPUT')
-    expect(childAge.tagName).toBe('INPUT')
+    expect(childAgeYears.tagName).toBe('INPUT')
     expect(ecName.tagName).toBe('INPUT')
     expect(ecPhone.tagName).toBe('INPUT')
     expect(allergies.tagName).toBe('INPUT')
@@ -146,13 +146,13 @@ describe('ChildcarePage a11y', () => {
     await openModal()
 
     const childName = screen.getByLabelText(/Child Name/i)
-    const childAge = screen.getByLabelText(/Child Age/i)
+    const childAgeYears = screen.getByLabelText(/Child Age \(in years\)/i)
     const ecName = screen.getByLabelText(/Emergency Contact Name/i)
     const ecPhone = screen.getByLabelText(/Emergency Contact Phone/i)
     const allergies = screen.getByLabelText(/Allergies/i)
 
     expect(childName.getAttribute('aria-required')).toBe('true')
-    expect(childAge.getAttribute('aria-required')).toBe('true')
+    expect(childAgeYears.getAttribute('aria-required')).toBe('true')
     expect(ecName.getAttribute('aria-required')).toBe('true')
     expect(ecPhone.getAttribute('aria-required')).toBe('true')
 
@@ -160,8 +160,8 @@ describe('ChildcarePage a11y', () => {
     expect(allergies.getAttribute('aria-required')).not.toBe('true')
 
     // Age: text + inputMode="numeric" (NOT type="number" — avoids scroll-change gotcha).
-    expect(childAge.getAttribute('type')).toBe('text')
-    expect(childAge.getAttribute('inputmode')).toBe('numeric')
+    expect(childAgeYears.getAttribute('type')).toBe('text')
+    expect(childAgeYears.getAttribute('inputmode')).toBe('numeric')
   })
 
   it('shows inline error text with role="alert" and links aria-describedby when a required field is empty', async () => {
@@ -202,7 +202,7 @@ describe('ChildcarePage a11y', () => {
     mockRegister.mockResolvedValue({})
 
     fireEvent.change(screen.getByLabelText(/Child Name/i), { target: { value: 'Alex' } })
-    fireEvent.change(screen.getByLabelText(/Child Age/i), { target: { value: '5' } })
+    fireEvent.change(screen.getByLabelText(/Child Age \(in years\)/i), { target: { value: '3' } })
     fireEvent.change(screen.getByLabelText(/Emergency Contact Name/i), { target: { value: 'Jamie' } })
     fireEvent.change(screen.getByLabelText(/Emergency Contact Phone/i), { target: { value: '555-0100' } })
 
@@ -211,12 +211,61 @@ describe('ChildcarePage a11y', () => {
     await waitFor(() => {
       expect(mockRegister).toHaveBeenCalledTimes(1)
     })
+    // Regression guard: backend expects `child_age_months` (0-60), not the
+    // hand-typed years value. Form collects years, client converts.
+    // See ChildcareRegistrationCreate in app/schemas/parent_onboarding.py.
     expect(mockRegister).toHaveBeenCalledWith(7, expect.objectContaining({
       child_name: 'Alex',
-      child_age: 5,
+      child_age_months: 36, // 3 years * 12
       emergency_contact_name: 'Jamie',
       emergency_contact_phone: '555-0100',
     }))
+    // Belt-and-braces: never resurrect the old field name (would 422 on
+    // backend's StrictInputSchema/extra=forbid).
+    const callArgs = mockRegister.mock.calls[0][1]
+    expect(callArgs).not.toHaveProperty('child_age')
+    expect(callArgs).not.toHaveProperty('allergies')
+    expect(callArgs).not.toHaveProperty('special_needs')
+  })
+
+  it('rejects ages over 5 years inline (backend caps child_age_months at 60)', async () => {
+    await openModal()
+
+    fireEvent.change(screen.getByLabelText(/Child Name/i), { target: { value: 'Alex' } })
+    fireEvent.change(screen.getByLabelText(/Child Age \(in years\)/i), { target: { value: '7' } })
+    fireEvent.change(screen.getByLabelText(/Emergency Contact Name/i), { target: { value: 'Jamie' } })
+    fireEvent.change(screen.getByLabelText(/Emergency Contact Phone/i), { target: { value: '555-0100' } })
+
+    const submit = screen.getAllByRole('button', { name: /Register/i }).pop()!
+    fireEvent.click(submit)
+
+    await waitFor(() => {
+      expect(screen.getByLabelText(/Child Age \(in years\)/i).getAttribute('aria-invalid')).toBe('true')
+    })
+    expect(mockRegister).not.toHaveBeenCalled()
+  })
+
+  it('folds the allergies input into special_needs_notes (no backend field for allergies)', async () => {
+    await openModal()
+    mockRegister.mockResolvedValue({})
+
+    fireEvent.change(screen.getByLabelText(/Child Name/i), { target: { value: 'Alex' } })
+    fireEvent.change(screen.getByLabelText(/Child Age \(in years\)/i), { target: { value: '2' } })
+    fireEvent.change(screen.getByLabelText(/Emergency Contact Name/i), { target: { value: 'Jamie' } })
+    fireEvent.change(screen.getByLabelText(/Emergency Contact Phone/i), { target: { value: '555-0100' } })
+    fireEvent.change(screen.getByLabelText(/Allergies/i), { target: { value: 'peanut' } })
+    fireEvent.change(screen.getByLabelText(/Special Needs/i), { target: { value: 'needs nap' } })
+
+    const submit = screen.getAllByRole('button', { name: /Register/i }).pop()!
+    fireEvent.click(submit)
+
+    await waitFor(() => {
+      expect(mockRegister).toHaveBeenCalledTimes(1)
+    })
+    const payload = mockRegister.mock.calls[0][1] as Record<string, unknown>
+    expect(payload.child_age_months).toBe(24)
+    expect(payload.special_needs_notes).toMatch(/Allergies: peanut/)
+    expect(payload.special_needs_notes).toMatch(/needs nap/)
   })
 
   it('labels the modal via aria-labelledby pointing at the session-aware heading', async () => {
@@ -259,9 +308,9 @@ describe('ChildcarePage staff roster + checkout wiring', () => {
         {
           registration: {
             id: 99, session_id: 7, patron_id: 1, child_name: 'Mae',
-            child_age: 4, status: 'checked_in',
+            child_age_months: 48, status: 'checked_in',
             emergency_contact_name: 'E', emergency_contact_phone: '555',
-            registered_at: '2026-06-01T00:00:00Z',
+            created_at: '2026-06-01T00:00:00Z',
             authorized_pickup: [
               { name: 'Aunt Jo', phone: '5552223333', relationship: 'aunt', id_required: false },
             ],
