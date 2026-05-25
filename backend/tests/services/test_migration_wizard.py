@@ -236,3 +236,29 @@ async def test_rollback_cascades_to_children(db_session, staff_user_for_cascade)
     assert fetched_review is None, (
         "Cascade did not fire; bulk SQL delete left an orphan Review row"
     )
+
+
+@pytest.mark.asyncio
+async def test_import_patron_populates_phone_hash(wizard_db):
+    """ImportService._create_patron must populate phone_hash for search-by-phone."""
+    from app.services.import_service import ImportService
+    from app.core.encryption import hash_pii
+
+    data = {
+        "email": "phonecheck@example.com",
+        "name": "Phone Check",
+        "phone": "555-867-5309",
+        "barcode": "L-PHONE-1",
+        "patron_type": "patron",
+    }
+    user_id, table, _token = await ImportService._create_patron(wizard_db, data)
+    await wizard_db.commit()
+    assert table == "users"
+
+    fetched = await wizard_db.get(User, user_id)
+    # Blind index must be populated; matches the hash of the normalized number.
+    expected_hash = hash_pii("5558675309", field="phone")
+    assert fetched.phone_hash == expected_hash, (
+        f"phone_hash not populated; got {fetched.phone_hash!r}, expected {expected_hash!r}"
+    )
+    assert fetched.phone_last4 == "5309"
