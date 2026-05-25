@@ -63,6 +63,11 @@ class Fine(Base, TimestampMixin):
         default=FineType.overdue,
         nullable=False,
     )
+    # Free-form local-taxonomy label when fine_type collapses to 'other'.
+    # Populated by bulk import when the source ILS uses a debit_type_code
+    # outside L30's 4-value FineType (Koha RENT/RESERVE/PROCESSING_FEE,
+    # Sirsi LOST_PROCESSING, etc.). NULL for fines that fit the canonical enum.
+    local_fine_type = Column(String(50), nullable=True)
     status = Column(
         SQLEnum(FineStatus, name="finestatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=FineStatus.unpaid,

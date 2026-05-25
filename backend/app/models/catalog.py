@@ -129,6 +129,12 @@ class CatalogItem(Base, TimestampMixin):
         nullable=False,
         index=True,
     )
+    # Free-form local-taxonomy label when item_type collapses to 'other'.
+    # Populated by bulk import when the source ILS uses an item type that
+    # doesn't fit L30's 13-value ItemType enum (Koha "Microfiche", Sirsi
+    # "ARCHIVE", etc.). NULL for items that fit the canonical enum.
+    # Display: render as "{local_type} (other)" when both are set.
+    local_type = Column(String(50), nullable=True)
 
     # Physical binding for print books; NULL for all non-book item_types.
     # Indexed sparsely (partial WHERE binding IS NOT NULL) by alembic migration

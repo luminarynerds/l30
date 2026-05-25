@@ -514,3 +514,142 @@ async def test_circulation_import_math_does_not_clip_at_day_28(
     assert fetched.due_date.date() == date(2024, 1, 31), (
         "2024-01-10 + 21 days should be 2024-01-31; got " + repr(fetched.due_date) + ". The min(day+21, 28) bug returns 2024-01-28."
     )
+
+
+@pytest.mark.asyncio
+async def test_create_catalog_item_unknown_type_populates_local_type(db_session):
+    """When source item_type doesnt match the enum, fall back to other + local_type."""
+    from app.services.import_service import ImportService
+    from app.models.catalog import CatalogItem, ItemType
+
+    data = {
+        "title": "Local History Microfiche Collection",
+        "author": "Various",
+        "item_type": "microfiche",  # NOT in L30s 13-value enum
+    }
+    item_id, table = await ImportService._create_catalog_item(db_session, data)
+    await db_session.commit()
+    assert table == "catalog_items"
+
+    fetched = await db_session.get(CatalogItem, item_id)
+    assert fetched.item_type == ItemType.other, (
+        f"unknown item_type should collapse to other; got {fetched.item_type!r}"
+    )
+    assert fetched.local_type == "microfiche", (
+        f"local_type should preserve original microfiche; got {fetched.local_type!r}"
+    )
+
+
+@pytest.mark.asyncio
+async def test_create_catalog_item_known_type_leaves_local_type_null(db_session):
+    """When source item_type matches the enum, local_type stays NULL."""
+    from app.services.import_service import ImportService
+    from app.models.catalog import CatalogItem, ItemType
+
+    data = {
+        "title": "Ordinary Book",
+        "author": "An Author",
+        "item_type": "book",
+    }
+    item_id, _table = await ImportService._create_catalog_item(db_session, data)
+    await db_session.commit()
+
+    fetched = await db_session.get(CatalogItem, item_id)
+    assert fetched.item_type == ItemType.book
+    assert fetched.local_type is None, (
+        f"local_type should be None when item_type fits the enum; got {fetched.local_type!r}"
+    )
+
+
+@pytest.mark.asyncio
+async def test_create_fine_unknown_reason_populates_local_fine_type(db_session):
+    """Unknown source fine reason -> collapse to 'other' + preserve in local_fine_type."""
+    from app.services.import_service import ImportService
+    from app.models.fine import Fine, FineType
+    from app.models.user import User, UserRole
+
+    user = User(
+        email="finetest@example.com",
+        password_hash="x",
+        first_name="Fine",
+        last_name="Test",
+        role=UserRole.PATRON,
+        is_active=True,
+        library_card="FINE-1",
+    )
+    db_session.add(user)
+    await db_session.commit()
+
+    data = {
+        "patron_barcode": "FINE-1",
+        "amount": "5.00",
+        "reason": "PROCESSING_FEE",  # NOT in L30's 4-value FineType
+    }
+    fine_id, table = await ImportService._create_fine(db_session, data)
+    await db_session.commit()
+    assert table == "fines"
+
+    fetched = await db_session.get(Fine, fine_id)
+    assert fetched.fine_type == FineType.other
+    assert fetched.local_fine_type == "PROCESSING_FEE", (
+        f"local_fine_type should preserve 'PROCESSING_FEE' (original case); "
+        f"got {fetched.local_fine_type!r}"
+    )
+
+
+@pytest.mark.asyncio
+async def test_create_fine_known_reason_leaves_local_fine_type_null(db_session):
+    """Known reasons leave local_fine_type NULL."""
+    from app.services.import_service import ImportService
+    from app.models.fine import Fine, FineType
+    from app.models.user import User, UserRole
+
+    user = User(
+        email="finetest2@example.com",
+        password_hash="x",
+        first_name="Fine",
+        last_name="Test2",
+        role=UserRole.PATRON,
+        is_active=True,
+        library_card="FINE-2",
+    )
+    db_session.add(user)
+    await db_session.commit()
+
+    data = {
+        "patron_barcode": "FINE-2",
+        "amount": "2.50",
+        "reason": "overdue",
+    }
+    fine_id, _table = await ImportService._create_fine(db_session, data)
+    await db_session.commit()
+
+    fetched = await db_session.get(Fine, fine_id)
+    assert fetched.fine_type == FineType.overdue
+    assert fetched.local_fine_type is None
+
+
+@pytest.mark.asyncio
+async def test_create_catalog_item_preserves_local_type_case(db_session):
+    """local_type must preserve the source's original case (Koha 'Microfiche', Sirsi 'ARCHIVE').
+
+    The enum lookup is case-insensitive, but the preserved label keeps
+    librarian-facing casing so display UIs show 'Microfiche (other)' not
+    'microfiche (other)'.
+    """
+    from app.services.import_service import ImportService
+    from app.models.catalog import CatalogItem, ItemType
+
+    data = {
+        "title": "Mixed-Case Microfiche",
+        "item_type": "Microfiche",  # mixed case deliberately
+    }
+    item_id, _table = await ImportService._create_catalog_item(db_session, data)
+    await db_session.commit()
+
+    fetched = await db_session.get(CatalogItem, item_id)
+    assert fetched.item_type == ItemType.other
+    assert fetched.local_type == "Microfiche", (
+        f"local_type should preserve 'Microfiche' (original case); "
+        f"got {fetched.local_type!r}"
+    )
