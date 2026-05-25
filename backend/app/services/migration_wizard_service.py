@@ -13,7 +13,7 @@ from pathlib import Path
 from datetime import datetime, timedelta
 from typing import Any, Optional
 
-from sqlalchemy import delete, select
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.catalog import CatalogItem
@@ -415,9 +415,9 @@ class MigrationWizardService:
                 continue
 
             try:
-                await db.execute(
-                    delete(model_class).where(model_class.id == record_id)
-                )
+                obj = await db.get(model_class, record_id)
+                if obj is not None:
+                    await db.delete(obj)
                 rolled_back += 1
             except Exception as e:
                 rollback_errors[f"{table_name}_{record_id}"] = str(e)

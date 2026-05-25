@@ -159,3 +159,80 @@ def test_parse_koha_csv_still_handles_plain_comma_csv():
     rows, columns = MigrationWizardService._parse_koha_csv(content)
     assert columns == ["cardnumber", "surname"]
     assert rows[0] == {"cardnumber": "12345", "surname": "Doe"}
+
+
+@pytest.fixture
+async def staff_user_for_cascade(db_session):
+    """Staff user persisted via the conftest db_session (full DB)."""
+    from app.models.user import User, UserRole
+    user = User(
+        email="cascade_staff@example.com",
+        password_hash="x",
+        first_name="Cascade",
+        last_name="Staff",
+        role=UserRole.STAFF,
+        is_active=True,
+    )
+    db_session.add(user)
+    await db_session.commit()
+    await db_session.refresh(user)
+    return user
+
+
+@pytest.mark.asyncio
+async def test_rollback_cascades_to_children(db_session, staff_user_for_cascade):
+    """Rollback must use db.delete(obj) so cascade='all, delete-orphan' fires.
+
+    Uses conftest's db_session fixture (full DB with all tables) because
+    CatalogItem cascades to 7+ tables that the lightweight wizard_db
+    fixture does not create.
+    """
+    from datetime import datetime, timedelta
+    from app.models.catalog import CatalogItem, ItemType, ItemStatus
+    from app.models.review import Review
+
+    item = CatalogItem(
+        title="Cascade Test Title",
+        item_type=ItemType.book,
+        status=ItemStatus.available,
+    )
+    db_session.add(item)
+    await db_session.flush()
+
+    review = Review(
+        catalog_item_id=item.id,
+        user_id=staff_user_for_cascade.id,
+        rating=5,
+        body="ok",
+    )
+    db_session.add(review)
+    await db_session.commit()
+    await db_session.refresh(review)
+    item_id = item.id
+    review_id = review.id
+
+    job = MigrationJob(
+        status=MigrationJobStatus.COMPLETED,
+        source_system=MigrationSourceSystem.KOHA,
+        original_filename="cascade.csv",
+        file_path="/tmp/cascade.csv",
+        file_size_bytes=10,
+        created_by_id=staff_user_for_cascade.id,
+        rollback_available_until=datetime.utcnow() + timedelta(hours=1),
+        options={
+            "_created_records": [{"id": item_id, "table": "catalog_items"}],
+        },
+    )
+    db_session.add(job)
+    await db_session.commit()
+
+    await MigrationWizardService.rollback(db_session, job)
+
+    # Parent gone
+    fetched_item = await db_session.get(CatalogItem, item_id)
+    assert fetched_item is None, "CatalogItem not deleted by rollback"
+    # Cascade fired — child gone too
+    fetched_review = await db_session.get(Review, review_id)
+    assert fetched_review is None, (
+        "Cascade did not fire; bulk SQL delete left an orphan Review row"
+    )
