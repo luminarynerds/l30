@@ -7,8 +7,11 @@ import uuid
 from pathlib import Path
 
 import pymarc
+from sqlalchemy import select
 
 from ..api.v1.catalog.import_schemas import ImportPreviewRecord, ImportResult
+from ..models.subject import CatalogItemSubject, Subject
+from .catalog_subjects import parse_subjects_field
 
 logger = logging.getLogger(__name__)
 
@@ -132,6 +135,37 @@ def _find_upload_file(upload_id: str) -> Path | None:
     return None
 
 
+async def _attach_subjects(db, item, subjects_raw: str | None) -> None:
+    """Upsert Subject rows for each parsed subject and link them to item.
+
+    Idempotent: existing Subject rows are reused (matched on label); existing
+    CatalogItemSubject links are skipped. ``position`` preserves the source
+    order from the delimiter-split (matters for MARC 6XX-derived data).
+    """
+    labels = parse_subjects_field(subjects_raw)
+    if not labels:
+        return
+    for position, label in enumerate(labels):
+        existing = await db.execute(select(Subject).where(Subject.label == label))
+        subject = existing.scalar_one_or_none()
+        if subject is None:
+            subject = Subject(label=label, slug=label.lower().strip())
+            db.add(subject)
+            await db.flush()
+        link_exists = await db.execute(
+            select(CatalogItemSubject).where(
+                CatalogItemSubject.catalog_item_id == item.id,
+                CatalogItemSubject.subject_id == subject.id,
+            )
+        )
+        if link_exists.scalar_one_or_none() is None:
+            db.add(CatalogItemSubject(
+                catalog_item_id=item.id,
+                subject_id=subject.id,
+                position=position,
+            ))
+
+
 async def run_import(
     upload_id: str,
     fmt: str,
@@ -203,19 +237,22 @@ async def run_import(
                 except ValueError:
                     pass
 
-            items_to_add.append(
-                CatalogItem(
-                    title=title[:500],
-                    author=(rec.get("author") or None),
-                    isbn=isbn,
-                    item_type=item_type,
-                    status=ItemStatus.available,
-                    publication_year=pub_year,
-                    publisher=(rec.get("publisher") or None),
-                    description=(rec.get("description") or None),
-                    subjects=(rec.get("subjects") or None),
-                )
+            new_item = CatalogItem(
+                title=title[:500],
+                author=(rec.get("author") or None),
+                isbn=isbn,
+                item_type=item_type,
+                status=ItemStatus.available,
+                publication_year=pub_year,
+                publisher=(rec.get("publisher") or None),
+                description=(rec.get("description") or None),
+                subjects=(rec.get("subjects") or None),
             )
+            # Stash the raw subjects string on a transient attribute so the
+            # post-commit normalization loop can parse it without re-walking
+            # raw_records (which is offset by skipped rows + ISBN dedup hits).
+            new_item._subjects_raw_for_import = rec.get("subjects")  # type: ignore[attr-defined]
+            items_to_add.append(new_item)
             imported += 1
         except Exception as exc:
             if skip_invalid:
@@ -227,6 +264,17 @@ async def run_import(
     if items_to_add:
         db.add_all(items_to_add)
         await db.commit()
+
+        # Normalize subjects into Subject / CatalogItemSubject. The legacy
+        # text column items_to_add[*].subjects is preserved for back-compat;
+        # read paths increasingly use the join table. parse_subjects_field
+        # handles the three production shapes (comma, semicolon, array literal).
+        for item in items_to_add:
+            await _attach_subjects(
+                db, item, getattr(item, "_subjects_raw_for_import", None),
+            )
+        await db.commit()
+
         # Sync each newly-imported catalog row into the BIBFRAME graph.
         # Bulk import previously committed without this call, leaving
         # rich-MARC ingests invisible to the linked-data layer. Per-item
