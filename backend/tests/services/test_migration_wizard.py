@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sess
 from sqlalchemy.pool import StaticPool
 
 from app.models.migration_job import MigrationJob, MigrationJobStatus, MigrationSourceSystem
+from app.models.patron_category import PatronCategory
 from app.models.user import User, UserRole
 from app.services.migration_wizard_service import MigrationWizardService
 
@@ -22,6 +23,7 @@ async def wizard_db():
         connect_args={"check_same_thread": False},
     )
     async with engine.begin() as conn:
+        await conn.run_sync(PatronCategory.__table__.create)
         await conn.run_sync(User.__table__.create)
         await conn.run_sync(MigrationJob.__table__.create)
     Session = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
@@ -653,3 +655,51 @@ async def test_create_catalog_item_preserves_local_type_case(db_session):
         f"local_type should preserve 'Microfiche' (original case); "
         f"got {fetched.local_type!r}"
     )
+
+
+@pytest.mark.asyncio
+async def test_create_patron_resolves_patron_category_code_to_id(wizard_db):
+    """_create_patron must look up patron_category by code and set FK."""
+    from app.services.import_service import ImportService
+    from app.models.patron_category import PatronCategory
+    from app.models.user import User
+
+    category = PatronCategory(id=10, code="STUDENT", label="Student", is_active=True)
+    wizard_db.add(category)
+    await wizard_db.commit()
+
+    data = {
+        "email": "pctest@example.com",
+        "name": "PC Test",
+        "barcode": "PC-1",
+        "patron_type": "patron",
+        "patron_category": "STUDENT",
+    }
+    user_id, _table, _token = await ImportService._create_patron(wizard_db, data)
+    await wizard_db.commit()
+
+    fetched = await wizard_db.get(User, user_id)
+    assert fetched.patron_category_id == 10, (
+        f"patron_category='STUDENT' should resolve to id=10; "
+        f"got patron_category_id={fetched.patron_category_id!r}"
+    )
+
+
+@pytest.mark.asyncio
+async def test_create_patron_unknown_patron_category_does_not_crash(wizard_db):
+    """Unknown patron_category should leave the FK NULL, not raise."""
+    from app.services.import_service import ImportService
+    from app.models.user import User
+
+    data = {
+        "email": "pctest2@example.com",
+        "name": "PC Test2",
+        "barcode": "PC-2",
+        "patron_type": "patron",
+        "patron_category": "GHOST",
+    }
+    user_id, _table, _token = await ImportService._create_patron(wizard_db, data)
+    await wizard_db.commit()
+
+    fetched = await wizard_db.get(User, user_id)
+    assert fetched.patron_category_id is None

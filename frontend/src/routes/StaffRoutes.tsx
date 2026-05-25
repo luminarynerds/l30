@@ -183,6 +183,7 @@ const QrAnalyticsPage = lazy(() => import('../pages/QrAnalyticsPage'))
 const AdminLegalPage = lazy(() => import('../pages/AdminLegalPage'))
 const AdminMetaTagsPage = lazy(() => import('../pages/AdminMetaTagsPage'))
 const AdminMoodCategoriesPage = lazy(() => import('../pages/AdminMoodCategoriesPage'))
+const AdminPatronCategoriesPage = lazy(() => import('../pages/AdminPatronCategoriesPage'))
 const AdminSocialSharingPage = lazy(() => import('../pages/AdminSocialSharingPage'))
 const AdminEDISettingsPage = lazy(() => import('../pages/AdminEDISettingsPage'))
 const AdminLinkHealthPage = lazy(() => import('../pages/AdminLinkHealthPage'))
@@ -446,6 +447,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="admin/sms" element={<Navigate to="/staff/admin/outreach#sms" replace />} />
       <Route path="admin/meta-tags" element={<AdminAuth><AdminMetaTagsPage /></AdminAuth>} />
       <Route path="admin/mood-categories" element={<AdminAuth><AdminMoodCategoriesPage /></AdminAuth>} />
+      <Route path="admin/patron-categories" element={<AdminAuth><AdminPatronCategoriesPage /></AdminAuth>} />
       <Route path="admin/social-sharing" element={<AdminAuth><AdminSocialSharingPage /></AdminAuth>} />
       <Route path="admin/edi" element={<RequireFeature feature="acquisition_enabled"><AdminAuth><AdminEDISettingsPage /></AdminAuth></RequireFeature>} />
       <Route path="admin/recommendations" element={<Navigate to="/staff/admin/ai#recommendations" replace />} />
