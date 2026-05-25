@@ -115,7 +115,7 @@ There is no production-grade rollback. Options:
 
 ## Known limitations (do not be surprised by these)
 
-- Wizard UI at `/staff/admin/migration` is broken (CRIT-1 from the 2026-05-24 audit). Do not tell the library to use it.
+- Wizard UI at `/staff/admin/migration` is gated by `require_migration_enabled` (off in prod) and not librarian-facing. The underlying wizard service was fixed in PR #1211 (2026-05-25); future enablement is blocked by the deferred subsystems listed in that PR, not by service-layer bugs. Until then, use the `/api/v1/catalog/import/*` endpoints documented above plus `backend/scripts/import_patrons_cli.py`.
 - ContentFormat is mapped from ItemType at search time, not stored separately on `CatalogItem`. If the imported `item_type` is one of `{book, dvd, audiobook, cd}` it appears in search. Other types may not (`feedback_l30_unified_search_contentformat_dual_layer`).
 - Imported patrons receive no notifications other than the welcome email this runbook triggers. They will get holds/checkout notifications once those events happen normally.
 - There is no in-app "your library is in setup mode" banner. Whatever is in the DB at DNS-cutover time is what patrons see.
