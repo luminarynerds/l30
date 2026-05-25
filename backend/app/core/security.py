@@ -37,6 +37,7 @@ settings = get_settings()
 def generate_library_card() -> str:
     """Generate a unique library card number."""
     import string
+    from .branding import branding
 
     # Format: LSC-XXXX-XXXX where X is alphanumeric
     # SECURITY: Use secrets module for cryptographically secure generation

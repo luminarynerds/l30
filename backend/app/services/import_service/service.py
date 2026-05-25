@@ -1030,8 +1030,23 @@ class ImportService:
         raise ValueError(f"Unsupported job type: {job_type}")
 
     @staticmethod
-    async def _create_patron(db: AsyncSession, data: dict) -> tuple[int, str]:
-        from app.core.security import hash_password, generate_library_card
+    async def _create_patron(db: AsyncSession, data: dict) -> tuple[int, str, str]:
+        """Create a patron user from a row of import data.
+
+        Returns (user_id, "users", plaintext_reset_token). The plaintext token
+        is returned (and not stored anywhere except the hashed copy on User)
+        so the caller can email it as a "set your password" link. Mirrors the
+        forgot-password flow at app/api/v1/auth/password.py:78-83; we also set
+        email_verified=True because forgot-password requires it (password.py:75)
+        and import implies the operator is vouching for the addresses.
+        """
+        from app.core.security import (
+            create_reset_token,
+            generate_library_card,
+            get_reset_token_expiry,
+            hash_password,
+            hash_reset_token,
+        )
         import secrets
 
         name = data.get("name", "").strip()
@@ -1043,14 +1058,18 @@ class ImportService:
             first_name = parts[0]
             last_name = parts[1] if len(parts) > 1 else ""
 
-        # Generate a random temporary password for imported patrons
-        temp_password = secrets.token_urlsafe(16)
+        # Random password the patron will replace via the reset link. Kept
+        # cryptographically random so the account is never reachable if the
+        # welcome email is dropped.
+        temp_password = secrets.token_urlsafe(32)
 
         patron_type_str = data.get("patron_type", "").strip().lower()
         try:
             role = UserRole(patron_type_str) if patron_type_str else UserRole.PATRON
         except ValueError:
             role = UserRole.PATRON
+
+        reset_token = create_reset_token()
 
         user = User(
             email=data.get("email", "").strip(),
@@ -1059,13 +1078,16 @@ class ImportService:
             last_name=last_name,
             role=role,
             is_active=True,
+            email_verified=True,
+            reset_token=hash_reset_token(reset_token),
+            reset_token_expires=get_reset_token_expiry(),
             library_card=data.get("barcode", "").strip() or generate_library_card(),
             phone=data.get("phone", "").strip() or None,
             address=data.get("address", "").strip() or None,
         )
         db.add(user)
         await db.flush()
-        return user.id, "users"
+        return user.id, "users", reset_token
 
     @staticmethod
     async def _create_catalog_item(db: AsyncSession, data: dict) -> tuple[int, str]:

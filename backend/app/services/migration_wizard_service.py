@@ -301,7 +301,11 @@ class MigrationWizardService:
                                 parts.append(mapped_row["last_name"])
                             if parts:
                                 mapped_row["name"] = " ".join(parts)
-                        record_id, table = await ImportService._create_patron(db, mapped_row)
+                        # _create_patron now returns (id, table, reset_token);
+                        # wizard ignores the token. Wizard is broken (CRIT-1
+                        # in the 2026-05-24 migration audit) and out of scope
+                        # for the new-library plan.
+                        record_id, table, _ = await ImportService._create_patron(db, mapped_row)
                     elif record_type == "catalog":
                         record_id, table = await ImportService._create_catalog_item(db, mapped_row)
                     elif record_type == "holding":
