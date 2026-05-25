@@ -559,3 +559,71 @@ async def test_create_catalog_item_known_type_leaves_local_type_null(db_session)
     assert fetched.local_type is None, (
         f"local_type should be None when item_type fits the enum; got {fetched.local_type!r}"
     )
+
+
+@pytest.mark.asyncio
+async def test_create_fine_unknown_reason_populates_local_fine_type(db_session):
+    """Unknown source fine reason -> collapse to 'other' + preserve in local_fine_type."""
+    from app.services.import_service import ImportService
+    from app.models.fine import Fine, FineType
+    from app.models.user import User, UserRole
+
+    user = User(
+        email="finetest@example.com",
+        password_hash="x",
+        first_name="Fine",
+        last_name="Test",
+        role=UserRole.PATRON,
+        is_active=True,
+        library_card="FINE-1",
+    )
+    db_session.add(user)
+    await db_session.commit()
+
+    data = {
+        "patron_barcode": "FINE-1",
+        "amount": "5.00",
+        "reason": "PROCESSING_FEE",  # NOT in L30's 4-value FineType
+    }
+    fine_id, table = await ImportService._create_fine(db_session, data)
+    await db_session.commit()
+    assert table == "fines"
+
+    fetched = await db_session.get(Fine, fine_id)
+    assert fetched.fine_type == FineType.other
+    assert fetched.local_fine_type == "PROCESSING_FEE", (
+        f"local_fine_type should preserve 'PROCESSING_FEE' (original case); "
+        f"got {fetched.local_fine_type!r}"
+    )
+
+
+@pytest.mark.asyncio
+async def test_create_fine_known_reason_leaves_local_fine_type_null(db_session):
+    """Known reasons leave local_fine_type NULL."""
+    from app.services.import_service import ImportService
+    from app.models.fine import Fine, FineType
+    from app.models.user import User, UserRole
+
+    user = User(
+        email="finetest2@example.com",
+        password_hash="x",
+        first_name="Fine",
+        last_name="Test2",
+        role=UserRole.PATRON,
+        is_active=True,
+        library_card="FINE-2",
+    )
+    db_session.add(user)
+    await db_session.commit()
+
+    data = {
+        "patron_barcode": "FINE-2",
+        "amount": "2.50",
+        "reason": "overdue",
+    }
+    fine_id, _table = await ImportService._create_fine(db_session, data)
+    await db_session.commit()
+
+    fetched = await db_session.get(Fine, fine_id)
+    assert fetched.fine_type == FineType.overdue
+    assert fetched.local_fine_type is None

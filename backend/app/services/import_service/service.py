@@ -1319,11 +1319,14 @@ class ImportService:
             raise ValueError(f"Invalid amount: '{data.get('amount')}'")
 
         # Resolve fine type from reason
-        reason = data.get("reason", "other").strip().lower()
+        reason = data.get("reason", "other").strip()
+        reason_lower = reason.lower()
+        local_fine_type = None
         try:
-            fine_type = FineType(reason)
+            fine_type = FineType(reason_lower)
         except ValueError:
             fine_type = FineType.other
+            local_fine_type = reason or None
 
         # Optionally resolve checkout via item barcode
         checkout_id = None
@@ -1355,6 +1358,7 @@ class ImportService:
             user_id=patron_id,
             checkout_id=checkout_id,
             fine_type=fine_type,
+            local_fine_type=local_fine_type,
             status=FineStatus.unpaid,
             amount=amount,
             amount_paid=Decimal("0.00"),
