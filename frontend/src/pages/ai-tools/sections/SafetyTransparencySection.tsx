@@ -104,7 +104,7 @@ export default function SafetyTransparencySection(): React.ReactElement {
   return (
     <section id="safety" className="scroll-mt-24">
       <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">
-        {t('aITools.safetyHeading', 'Safety, Transparency, and Hardware')}
+        {t('aITools.safetyHeading', 'Safety and Transparency')}
       </h2>
       <div className="grid md:grid-cols-2 gap-6 mb-6">
         <BulletCard

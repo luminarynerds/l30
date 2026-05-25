@@ -57,16 +57,16 @@ export default function HardwareSection(): React.ReactElement {
   ]
 
   return (
-    <div
+    <section
       id="hardware"
       className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-6 scroll-mt-24"
     >
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+        <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
           {t('aITools.hardwareHeading', 'The Actual Hardware')}
-        </h3>
+        </h2>
         <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-          {t('aITools.hardwareLastUpdated', 'Last updated: March 2026')}
+          {t('aITools.hardwareLastUpdated', 'Last updated: May 2026')}
         </span>
       </div>
       <dl className="space-y-4 max-w-2xl">
@@ -80,6 +80,6 @@ export default function HardwareSection(): React.ReactElement {
           </div>
         ))}
       </dl>
-    </div>
+    </section>
   )
 }

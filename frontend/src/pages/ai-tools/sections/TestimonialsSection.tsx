@@ -29,10 +29,10 @@ export default function TestimonialsSection(): React.ReactElement {
   ]
 
   return (
-    <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-border dark:border-earth-700 rounded-xl p-8 mb-8">
-      <h3 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">
+    <section className="bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-border dark:border-earth-700 rounded-xl p-8 mb-8">
+      <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">
         {t('aITools.testimonialsHeading', 'What Folks Are Saying')}
-      </h3>
+      </h2>
       <div className="space-y-6">
         {testimonials.map(testimonial => (
           <div key={testimonial.attribution} className="border-l-4 border-lsc-rose pl-6">
@@ -51,6 +51,6 @@ export default function TestimonialsSection(): React.ReactElement {
           'More stories from patrons like Marcus Williams, Sarah Nguyen, and others are available at the library.',
         )}
       </p>
-    </div>
+    </section>
   )
 }

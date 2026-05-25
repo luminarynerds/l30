@@ -179,15 +179,6 @@ export default function DataFlowMatrix(): React.ReactElement {
 
   const patronRows: ToolRow[] = [
     {
-      tool: t('aITools.matrixToolErnie', 'Ask Ernie (reference chat)'),
-      audience: 'patron',
-      model: 'Llama 3.2 (3B)',
-      runsWhere: localOllama,
-      leavesNetwork: 'no',
-      retention: retentionSession,
-      optOut: optOutNotUse,
-    },
-    {
       tool: t('aITools.matrixToolReader', "What Should I Read Next? (reader's advisory)"),
       audience: 'patron',
       model: 'Llama 3.2 (3B)',

@@ -47,13 +47,13 @@ export default function RubricSection(): React.ReactElement {
   ]
 
   return (
-    <div
+    <section
       id="rubric"
       className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-8 mb-8 scroll-mt-24"
     >
-      <h3 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">
+      <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">
         {t('aITools.rubricHeading', 'How We Evaluate Every AI Feature')}
-      </h3>
+      </h2>
       <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-8">
         {t(
           'aITools.rubricLead',
@@ -71,6 +71,6 @@ export default function RubricSection(): React.ReactElement {
           </div>
         ))}
       </div>
-    </div>
+    </section>
   )
 }
