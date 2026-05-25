@@ -1082,9 +1082,15 @@ class ImportService:
             reset_token=hash_reset_token(reset_token),
             reset_token_expires=get_reset_token_expiry(),
             library_card=data.get("barcode", "").strip() or generate_library_card(),
-            phone=data.get("phone", "").strip() or None,
             address=data.get("address", "").strip() or None,
         )
+        # Route phone through set_phone() so the phone_hash blind index and
+        # phone_last4 columns populate. User(phone=...) goes through the
+        # EncryptedPIIField descriptor, which only encrypts and skips both
+        # derived columns -- breaking search-by-phone for imported patrons.
+        phone_val = data.get("phone", "").strip()
+        if phone_val:
+            user.set_phone(phone_val)
         db.add(user)
         await db.flush()
         return user.id, "users", reset_token
