@@ -33,20 +33,20 @@ export interface HomepageQuoteUpdate {
 }
 
 export async function getHomepageQuotes(locale: string): Promise<HomepageQuotePublic[]> {
-  return await api.get(`/homepage-quotes?locale=${encodeURIComponent(locale)}`)
+  return api.get(`/homepage-quotes?locale=${encodeURIComponent(locale)}`)
 }
 
 export async function adminListHomepageQuotes(locale?: string): Promise<HomepageQuoteAdmin[]> {
   const qs = locale ? `?locale=${encodeURIComponent(locale)}` : ''
-  return await api.get(`/admin/homepage-quotes${qs}`)
+  return api.get(`/admin/homepage-quotes${qs}`)
 }
 
 export async function adminCreateHomepageQuote(data: HomepageQuoteCreate): Promise<HomepageQuoteAdmin> {
-  return await api.post('/admin/homepage-quotes', data)
+  return api.post('/admin/homepage-quotes', data)
 }
 
 export async function adminUpdateHomepageQuote(id: number, data: HomepageQuoteUpdate): Promise<HomepageQuoteAdmin> {
-  return await api.put(`/admin/homepage-quotes/${id}`, data)
+  return api.put(`/admin/homepage-quotes/${id}`, data)
 }
 
 export async function adminDeleteHomepageQuote(id: number): Promise<void> {

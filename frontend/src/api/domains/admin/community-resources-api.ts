@@ -59,20 +59,20 @@ export interface DiscoveryResponse {
 }
 
 export async function getAdminCommunityResources(): Promise<CommunityResourceLink[]> {
-  return await api.get('/admin/community-resources')
+  return api.get('/admin/community-resources')
 }
 
 export async function createCommunityResource(
   data: CommunityResourceLinkCreate
 ): Promise<CommunityResourceLink> {
-  return await api.post('/admin/community-resources', data)
+  return api.post('/admin/community-resources', data)
 }
 
 export async function updateCommunityResource(
   id: number,
   data: CommunityResourceLinkUpdate
 ): Promise<CommunityResourceLink> {
-  return await api.patch(`/admin/community-resources/${id}`, data)
+  return api.patch(`/admin/community-resources/${id}`, data)
 }
 
 export async function deleteCommunityResource(id: number): Promise<void> {
@@ -80,11 +80,11 @@ export async function deleteCommunityResource(id: number): Promise<void> {
 }
 
 export async function discoverCommunityResources(): Promise<DiscoveryResponse> {
-  return await api.post('/admin/community-resources/discover')
+  return api.post('/admin/community-resources/discover')
 }
 
 export async function saveDiscoveredResources(
   suggestions: DiscoverySuggestion[]
 ): Promise<CommunityResourceLink[]> {
-  return await api.post('/admin/community-resources/discover/save', suggestions)
+  return api.post('/admin/community-resources/discover/save', suggestions)
 }
