@@ -589,7 +589,7 @@ export default function AdminCourseFormPage() {
         </button>
       }
       loading={loading}
-      maxWidth="max-w-4xl"
+      maxWidth="max-w-6xl"
     >
       <form onSubmit={handleSubmit} noValidate>
         <div className="flex flex-col lg:flex-row gap-6">
