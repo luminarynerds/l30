@@ -358,3 +358,159 @@ async def test_import_patron_home_branch_is_case_insensitive(wizard_db):
     assert fetched.home_branch_id == 1, (
         f"lowercase main should resolve to Branch.id=1; got home_branch_id={fetched.home_branch_id!r}"
     )
+
+
+@pytest.mark.asyncio
+async def test_circulation_import_preserves_explicit_due_date(db_session, monkeypatch):
+    from datetime import date
+    from app.services.import_service import ImportService
+    from app.models.catalog import CatalogItem, ItemType, ItemStatus
+    from app.models.inventory import ItemCopy, ItemCondition
+    from app.models.circulation import Checkout
+    from app.models.user import User, UserRole
+
+    user = User(
+        email="circ@example.com",
+        password_hash="x",
+        first_name="Circ",
+        last_name="User",
+        role=UserRole.PATRON,
+        is_active=True,
+        library_card="CIRC-1",
+    )
+    db_session.add(user)
+    item = CatalogItem(title="T", item_type=ItemType.book, status=ItemStatus.available)
+    db_session.add(item)
+    await db_session.flush()
+    copy = ItemCopy(
+        catalog_item_id=item.id,
+        barcode="COPY-CIRC-1",
+        condition=ItemCondition.GOOD,
+        copy_number=1,
+    )
+    db_session.add(copy)
+    await db_session.commit()
+
+    data = {
+        "patron_barcode": "CIRC-1",
+        "item_barcode": "COPY-CIRC-1",
+        "checkout_date": "2024-01-15",
+        "due_date": "2024-01-29",  # explicit 14-day loan
+        "return_date": "2024-01-25",
+    }
+    checkout_id, table = await ImportService._create_circulation(db_session, data)
+    await db_session.commit()
+    assert table == "checkouts"
+
+    fetched = await db_session.get(Checkout, checkout_id)
+    assert fetched.due_date.date() == date(2024, 1, 29), (
+        "explicit due_date 2024-01-29 should be preserved; got " + repr(fetched.due_date)
+    )
+
+
+@pytest.mark.asyncio
+async def test_circulation_import_falls_back_to_policy_when_due_date_missing(
+    db_session, monkeypatch
+):
+    from datetime import date
+    from app.services.import_service import ImportService
+    from app.models.catalog import CatalogItem, ItemType, ItemStatus
+    from app.models.inventory import ItemCopy, ItemCondition
+    from app.models.circulation import Checkout
+    from app.models.user import User, UserRole
+
+    user = User(
+        email="circ2@example.com",
+        password_hash="x",
+        first_name="Circ",
+        last_name="Two",
+        role=UserRole.PATRON,
+        is_active=True,
+        library_card="CIRC-2",
+    )
+    db_session.add(user)
+    item = CatalogItem(title="T2", item_type=ItemType.book, status=ItemStatus.available)
+    db_session.add(item)
+    await db_session.flush()
+    copy = ItemCopy(
+        catalog_item_id=item.id,
+        barcode="COPY-CIRC-2",
+        condition=ItemCondition.GOOD,
+        copy_number=1,
+    )
+    db_session.add(copy)
+    await db_session.commit()
+
+    async def fake_loan_period(user, item, db, collection_id=None):
+        return 14
+    monkeypatch.setattr(
+        "app.services.circulation_policy.get_loan_period_days",
+        fake_loan_period,
+    )
+
+    data = {
+        "patron_barcode": "CIRC-2",
+        "item_barcode": "COPY-CIRC-2",
+        "checkout_date": "2024-01-15",
+    }
+    checkout_id, _table = await ImportService._create_circulation(db_session, data)
+    await db_session.commit()
+
+    fetched = await db_session.get(Checkout, checkout_id)
+    assert fetched.due_date.date() == date(2024, 1, 29), (
+        "policy fallback should give 2024-01-29 (14 days from 2024-01-15); got " + repr(fetched.due_date)
+    )
+
+
+@pytest.mark.asyncio
+async def test_circulation_import_math_does_not_clip_at_day_28(
+    db_session, monkeypatch
+):
+    from datetime import date
+    from app.services.import_service import ImportService
+    from app.models.catalog import CatalogItem, ItemType, ItemStatus
+    from app.models.inventory import ItemCopy, ItemCondition
+    from app.models.circulation import Checkout
+    from app.models.user import User, UserRole
+
+    user = User(
+        email="circ3@example.com",
+        password_hash="x",
+        first_name="Circ",
+        last_name="Three",
+        role=UserRole.PATRON,
+        is_active=True,
+        library_card="CIRC-3",
+    )
+    db_session.add(user)
+    item = CatalogItem(title="T3", item_type=ItemType.book, status=ItemStatus.available)
+    db_session.add(item)
+    await db_session.flush()
+    copy = ItemCopy(
+        catalog_item_id=item.id,
+        barcode="COPY-CIRC-3",
+        condition=ItemCondition.GOOD,
+        copy_number=1,
+    )
+    db_session.add(copy)
+    await db_session.commit()
+
+    async def fake_loan_period(user, item, db, collection_id=None):
+        return 21
+    monkeypatch.setattr(
+        "app.services.circulation_policy.get_loan_period_days",
+        fake_loan_period,
+    )
+
+    data = {
+        "patron_barcode": "CIRC-3",
+        "item_barcode": "COPY-CIRC-3",
+        "checkout_date": "2024-01-10",  # +21 days = 2024-01-31, NOT 2024-01-28
+    }
+    checkout_id, _table = await ImportService._create_circulation(db_session, data)
+    await db_session.commit()
+
+    fetched = await db_session.get(Checkout, checkout_id)
+    assert fetched.due_date.date() == date(2024, 1, 31), (
+        "2024-01-10 + 21 days should be 2024-01-31; got " + repr(fetched.due_date) + ". The min(day+21, 28) bug returns 2024-01-28."
+    )
