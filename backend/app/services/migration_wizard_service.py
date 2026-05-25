@@ -503,7 +503,7 @@ class MigrationWizardService:
         """Suggest L30 field mapping for Koha columns."""
         mapping = {}
         koha_to_lsc = {
-            "borrowernumber": "barcode",
+            "cardnumber": "barcode",
             "surname": "last_name",
             "firstname": "first_name",
             "email": "email",

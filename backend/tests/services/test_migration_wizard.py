@@ -104,3 +104,21 @@ async def test_upload_does_not_double_commit(wizard_db, staff_user, monkeypatch,
         user_id=staff_user.id,
     )
     assert commit_count["n"] == 1, f"expected 1 commit, got {commit_count['n']}"
+
+
+def test_koha_mapping_uses_cardnumber_not_borrowernumber():
+    """cardnumber is the patron-facing barcode in Koha; borrowernumber is the PK."""
+    columns = ["cardnumber", "surname", "firstname", "email"]
+    mapping = MigrationWizardService._koha_field_mapping(columns)
+    assert mapping.get("cardnumber") == "barcode", (
+        f"expected cardnumber -> barcode, got mapping={mapping}"
+    )
+
+
+def test_koha_mapping_does_not_map_borrowernumber_to_barcode():
+    """borrowernumber is Koha's internal PK; it must not become the L30 barcode."""
+    columns = ["borrowernumber", "surname"]
+    mapping = MigrationWizardService._koha_field_mapping(columns)
+    assert mapping.get("borrowernumber") != "barcode", (
+        f"borrowernumber must not map to barcode, got mapping={mapping}"
+    )
