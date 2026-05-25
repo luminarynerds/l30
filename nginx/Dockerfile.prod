@@ -19,12 +19,6 @@ COPY ./nginx/waf-module-loader.conf /etc/nginx/waf-module-loader.conf
 COPY ./nginx/run-nginx.sh /usr/local/bin/run-nginx.sh
 RUN chmod +x /usr/local/bin/run-nginx.sh
 
-# Copy static pages (Valentine's page)
-COPY ./public/sandbox/valentines.html /usr/share/nginx/html/openletter.html
-
-# Copy alt and nextgen frontends (placeholder pages)
-COPY ./public/alt/ /usr/share/nginx/alt/
-COPY ./public/nextgen/ /usr/share/nginx/nextgen/
 COPY ./public/404.html /usr/share/nginx/html/404.html
 COPY ./nginx/error-pages/50x.html /usr/share/nginx/html/50x.html
 
