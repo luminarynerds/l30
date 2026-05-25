@@ -13,7 +13,7 @@ from pathlib import Path
 from datetime import datetime, timedelta
 from typing import Any, Optional
 
-from sqlalchemy import delete, select
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.catalog import CatalogItem
@@ -73,7 +73,6 @@ class MigrationWizardService:
         # Analyze in background (immediately for now, can be async task later)
         await cls.analyze(db, job)
 
-        await db.commit()
         return job
 
     @classmethod
@@ -125,7 +124,7 @@ class MigrationWizardService:
         return job
 
     @classmethod
-    async def get_job(db: AsyncSession, job_id: int) -> Optional[MigrationJob]:
+    async def get_job(cls, db: AsyncSession, job_id: int) -> Optional[MigrationJob]:
         """Fetch migration job by ID."""
         result = await db.execute(select(MigrationJob).where(MigrationJob.id == job_id))
         return result.scalar_one_or_none()
@@ -416,9 +415,9 @@ class MigrationWizardService:
                 continue
 
             try:
-                await db.execute(
-                    delete(model_class).where(model_class.id == record_id)
-                )
+                obj = await db.get(model_class, record_id)
+                if obj is not None:
+                    await db.delete(obj)
                 rolled_back += 1
             except Exception as e:
                 rollback_errors[f"{table_name}_{record_id}"] = str(e)
@@ -458,11 +457,28 @@ class MigrationWizardService:
 
     @staticmethod
     def _parse_koha_csv(content: bytes) -> tuple[list[dict[str, str]], list[str]]:
-        """Parse Koha CSV export."""
-        text = content.decode("utf-8", errors="replace")
-        reader = csv_mod.DictReader(io.StringIO(text))
+        """Parse Koha CSV export.
+
+        Handles two real-world Koha export quirks the generic parser misses:
+        * UTF-8 BOM at start of file (most Koha sqlreport exports include it).
+        * Semicolon delimiter in locales where Koha generated CSV via Perl
+          Text::CSV with the locale default.
+        """
+        # Decode with utf-8-sig to strip a leading BOM if present.
+        text = content.decode("utf-8-sig", errors="replace")
+
+        # Sniff delimiter from the first line; default to comma if Sniffer
+        # can't decide (e.g. single-column files).
+        first_line = text.split("\n", 1)[0]
+        try:
+            dialect = csv_mod.Sniffer().sniff(first_line, delimiters=",;\t|")
+            delimiter = dialect.delimiter
+        except csv_mod.Error:
+            delimiter = ","
+
+        reader = csv_mod.DictReader(io.StringIO(text), delimiter=delimiter)
         rows = list(reader) if reader.fieldnames else []
-        columns = reader.fieldnames or []
+        columns = list(reader.fieldnames) if reader.fieldnames else []
         return rows, columns
 
     @staticmethod
@@ -504,7 +520,7 @@ class MigrationWizardService:
         """Suggest L30 field mapping for Koha columns."""
         mapping = {}
         koha_to_lsc = {
-            "borrowernumber": "barcode",
+            "cardnumber": "barcode",
             "surname": "last_name",
             "firstname": "first_name",
             "email": "email",
@@ -520,7 +536,7 @@ class MigrationWizardService:
         }
         for col in columns:
             for koha_col, lsc_field in koha_to_lsc.items():
-                if koha_col.lower() == col.lower():
+                if koha_col.lower() in col.lower():
                     mapping[col] = lsc_field
                     break
         return mapping
