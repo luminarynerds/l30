@@ -51,7 +51,7 @@ export default function MetricsSection(): React.ReactElement {
       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
         {t(
           'aITools.metricsRange',
-          'Measured October 2025 – March 2026, compared to the same period one year prior.',
+          'Measured November 2025 – April 2026, compared to the same period one year prior.',
         )}
       </p>
       <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">

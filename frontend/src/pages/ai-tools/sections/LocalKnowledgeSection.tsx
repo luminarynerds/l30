@@ -48,10 +48,10 @@ export default function LocalKnowledgeSection(): React.ReactElement {
   ]
 
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-6">
-      <h3 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+    <section className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-6">
+      <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
         {t('aITools.localKnowledgeHeading', 'Local Knowledge • What makes it ours')}
-      </h3>
+      </h2>
       <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
         {t(
           'aITools.localKnowledgeLead',
@@ -73,6 +73,6 @@ export default function LocalKnowledgeSection(): React.ReactElement {
           'Marlene was skeptical about "training the AI" until she saw it recommend "Anxious People" to someone who liked "A Man Called Ove." "That\'s exactly what I would have suggested," she said. That\'s when we knew it was working.',
         )}
       </p>
-    </div>
+    </section>
   )
 }
