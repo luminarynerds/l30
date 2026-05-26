@@ -204,17 +204,40 @@ export interface ChildcareRegistration {
   checked_out_by_name?: string | null;
   checked_out_by_phone?: string | null;
   pickup_override_reason?: string | null;
+  // Staff-side audit fields populated by the roster check-in flow.
+  // Distinct from checked_out_by_name (the *adult* picking up).
+  checked_in_by_staff_id?: number | null;
+  checked_out_by_staff_id?: number | null;
+  no_show_flagged_by_staff_id?: number | null;
+  no_show_flagged_at?: string | null;
+  no_show_reason?: string | null;
 }
 
 export interface ChildcareRosterEntry {
   registration: ChildcareRegistration;
   parent_name: string;
   parent_email?: string | null;
+  // Pre-resolved staff display names; null when the FK is NULL or the
+  // staff account was deleted (FK is ON DELETE SET NULL).
+  checked_in_by_name?: string | null;
+  checked_out_by_staff_name?: string | null;
+  no_show_flagged_by_name?: string | null;
+}
+
+export interface ChildcareRosterCounts {
+  registered: number;
+  checked_in: number;
+  checked_out: number;
+  no_show: number;
+  cancelled: number;
 }
 
 export interface ChildcareRosterResponse {
   session_id: number;
   entries: ChildcareRosterEntry[];
+  // Optional only for backward-compat with the original #1037 shape; the
+  // server now always populates it.
+  counts?: ChildcareRosterCounts;
 }
 
 export type MeetingFrequency = 'weekly' | 'biweekly' | 'monthly';
@@ -635,6 +658,9 @@ export async function updateChildcareRegistration(registrationId: number, data: 
   status?: ChildcareRegistrationStatus;
   special_needs_notes?: string;
   authorized_pickup?: AuthorizedPickupEntry[];
+  // no_show_reason is only meaningful when status === "no_show"; the
+  // backend silently drops it for any other transition.
+  no_show_reason?: string;
 }): Promise<ChildcareRegistration> {
   return api.patch<ChildcareRegistration>(`${API_BASE}/parent-onboarding/childcare/registrations/${registrationId}`, data);
 }

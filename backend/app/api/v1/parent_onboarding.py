@@ -15,7 +15,7 @@ Provides endpoints for the 7-component parent onboarding system:
 from datetime import date, datetime, timezone
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from fastapi.responses import JSONResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -41,7 +41,7 @@ from ...schemas.parent_onboarding import (
     ChildcareCheckoutRequest,
     ChildcareRegistrationCreate, ChildcareRegistrationResponse,
     ChildcareRegistrationUpdate,
-    ChildcareRosterEntry, ChildcareRosterResponse,
+    ChildcareRosterCounts, ChildcareRosterEntry, ChildcareRosterResponse,
     ChildcareSessionCreate, ChildcareSessionListResponse,
     ChildcareSessionResponse, ChildcareSessionUpdate,
     EnrollMemberResponse, GroupMemberDetailResponse,
@@ -84,6 +84,9 @@ from ...services.parent_onboarding_service import (
 from ...services.organization_features_service import OrganizationFeaturesService
 from ...services import home_visit_day_plan_service as day_plan_service
 from ...services import pii_access_log_service
+# pii_audit imported *after* models to avoid a known circular when this
+# module is loaded before app.models.__init__ finishes resolving.
+from ...core.pii_audit import log_pii_access
 from .auth import get_current_user
 from .dependencies import require_authenticated, require_library_admin, require_staff
 
@@ -491,7 +494,7 @@ async def update_childcare_registration(
     if (
         pickup_flag_on
         and data.status is not None
-        and str(data.status) == "checked_out"
+        and data.status.value == "checked_out"
     ):
         raise HTTPException(
             status_code=400,
@@ -501,13 +504,51 @@ async def update_childcare_registration(
             ),
         )
 
+    # Compare via .value because ChildcareRegistrationStatus is a
+    # ``(str, Enum)`` mixin -- ``str(enum_member)`` returns
+    # ``"ChildcareRegistrationStatus.checked_in"``, not ``"checked_in"``,
+    # so the previous ``str(data.status) == "checked_in"`` check was
+    # silently dead. ``data.status.value`` returns the lowercase string.
+    status_value = data.status.value if data.status is not None else None
+
+    # Status transitions that are *staff operations* on the floor
+    # (signing kids in, marking no-shows, recording check-outs) require
+    # the caller to actually be staff. The ownership gate above already
+    # blocks unrelated patrons; this second gate blocks the registering
+    # patron from forging their own check-in/no-show audit row.
+    # ``cancelled`` is the one self-service patron mutation and is left
+    # un-gated. ``checked_out`` is already routed through the dedicated
+    # /checkout endpoint when pickup_flag_on; this branch covers the
+    # legacy (flag off) path.
+    _STAFF_ONLY_TRANSITIONS = {"checked_in", "checked_out", "no_show"}
+    if status_value in _STAFF_ONLY_TRANSITIONS and not _is_staff(current_user):
+        raise HTTPException(
+            status_code=403,
+            detail="Staff role required for check-in / check-out / no-show.",
+        )
+
+    # no_show_reason is only meaningful when the transition is no_show;
+    # drop it silently if attached to any other status so a confused
+    # client can't accidentally annotate an unrelated transition.
+    if "no_show_reason" in payload and status_value != "no_show":
+        payload.pop("no_show_reason")
+
     for key, value in payload.items():
         setattr(registration, key, value)
-    # Auto-set check-in/out timestamps
-    if data.status and str(data.status) == "checked_in" and not registration.checked_in_at:
-        registration.checked_in_at = datetime.now(timezone.utc)
-    if data.status and str(data.status) == "checked_out" and not registration.checked_out_at:
-        registration.checked_out_at = datetime.now(timezone.utc)
+    # Auto-set check-in/out timestamps + staff-audit triad. The
+    # ``not registration.checked_in_at`` guards make re-flips idempotent:
+    # a second PATCH ``checked_in`` on an already-checked-in row keeps
+    # the original timestamp + staff_id so we don't rewrite history.
+    now = datetime.now(timezone.utc)
+    if status_value == "checked_in" and not registration.checked_in_at:
+        registration.checked_in_at = now
+        registration.checked_in_by_staff_id = current_user.id
+    if status_value == "checked_out" and not registration.checked_out_at:
+        registration.checked_out_at = now
+        registration.checked_out_by_staff_id = current_user.id
+    if status_value == "no_show" and not registration.no_show_flagged_at:
+        registration.no_show_flagged_at = now
+        registration.no_show_flagged_by_staff_id = current_user.id
     await db.flush()
     await db.refresh(registration)
     return ChildcareRegistrationResponse.model_validate(registration)
@@ -579,6 +620,9 @@ async def checkout_childcare_registration(
 
     registration.status = ChildcareRegistrationStatus.checked_out
     registration.checked_out_at = datetime.now(timezone.utc)
+    # Stamp the staff member who operated this checkout. This is distinct
+    # from checked_out_by_name (the adult who picked the child up).
+    registration.checked_out_by_staff_id = current_user.id
     await db.flush()
     await db.refresh(registration)
     return ChildcareRegistrationResponse.model_validate(registration)
@@ -589,36 +633,47 @@ async def checkout_childcare_registration(
     response_model=ChildcareRosterResponse,
 )
 async def get_childcare_roster(
+    request: Request,
     session_id: int,
     current_user: User = Depends(require_authenticated),
     db: AsyncSession = Depends(get_db),
 ):
     """Staff-only roster for a childcare session.
 
-    Returns kids + their parent + authorized-pickup list. Returns 404 when
-    the pickup_authorization feature flag is off.
+    Returns kids + their parent + authorized-pickup list + status counts.
+    Writes a single batched ``pii_access_log`` row covering every patron
+    whose registration appears in the response (one row per request, not
+    per registration, to keep the audit table from exploding under
+    polling).
+
+    Originally gated behind ``pickup_authorization_enabled`` (the flag
+    introduced in PR #1037). Loosened in this PR: the roster is also the
+    surface the check-in / no-show flow lives on, which is independent of
+    whether the library has enabled the authorized-pickup feature. The
+    parent_onboarding flag at the router level still applies.
     """
-    if not await OrganizationFeaturesService.is_feature_enabled(
-        db, "pickup_authorization_enabled"
-    ):
-        raise HTTPException(
-            status_code=404,
-            detail="Pickup authorization feature is not enabled",
-        )
     if not _is_staff(current_user):
         raise HTTPException(status_code=403, detail="Staff only")
 
-    # selectinload patron so Pydantic serialization doesn't trip
-    # MissingGreenlet on the relationship.
+    # selectinload patron AND the three staff-audit relationships so
+    # Pydantic serialization doesn't trip MissingGreenlet
+    # (memory: feedback_l30_async_property_landmine).
     result = await db.execute(
         select(ChildcareRegistration)
         .where(ChildcareRegistration.session_id == session_id)
-        .options(selectinload(ChildcareRegistration.patron))
+        .options(
+            selectinload(ChildcareRegistration.patron),
+            selectinload(ChildcareRegistration.checked_in_by),
+            selectinload(ChildcareRegistration.checked_out_by),
+            selectinload(ChildcareRegistration.no_show_flagged_by),
+        )
         .order_by(ChildcareRegistration.id)
     )
     registrations = list(result.scalars().all())
 
     entries: list[ChildcareRosterEntry] = []
+    counts = ChildcareRosterCounts()
+    patron_ids: list[int] = []
     for reg in registrations:
         parent = reg.patron
         if parent is None:
@@ -627,15 +682,71 @@ async def get_childcare_roster(
         else:
             parent_name = f"{parent.first_name} {parent.last_name}".strip() or parent.email
             parent_email = parent.email
+            patron_ids.append(parent.id)
+
+        def _staff_name(u: Optional[User]) -> Optional[str]:
+            if u is None:
+                return None
+            return f"{u.first_name} {u.last_name}".strip() or u.email
+
         entries.append(
             ChildcareRosterEntry(
                 registration=ChildcareRegistrationResponse.model_validate(reg),
                 parent_name=parent_name,
                 parent_email=parent_email,
+                checked_in_by_name=_staff_name(reg.checked_in_by),
+                checked_out_by_staff_name=_staff_name(reg.checked_out_by),
+                no_show_flagged_by_name=_staff_name(reg.no_show_flagged_by),
             )
         )
 
-    return ChildcareRosterResponse(session_id=session_id, entries=entries)
+        # Tally counts. ``reg.status`` is either the enum or the raw
+        # string (depends on driver); normalize via the enum's .value
+        # when it's an enum, else use the str directly.
+        s = reg.status.value if hasattr(reg.status, "value") else str(reg.status)
+        if s == "registered":
+            counts.registered += 1
+        elif s == "checked_in":
+            counts.checked_in += 1
+        elif s == "checked_out":
+            counts.checked_out += 1
+        elif s == "no_show":
+            counts.no_show += 1
+        elif s == "cancelled":
+            counts.cancelled += 1
+
+    # PII access audit: one batched row per roster read covering every
+    # parent whose record appeared (memory feedback_l30_pii_access_log_dual_flow:
+    # the middleware-batched path is the right shape for a multi-record read).
+    # The minor-child fields are listed under fields_accessed so a compliance
+    # query can find "who looked at child PII when".
+    if patron_ids:
+        await log_pii_access(
+            db=db,
+            user_id=current_user.id,
+            user_role=current_user.role,
+            endpoint=str(request.url.path),
+            fields_accessed=[
+                "child_name",
+                "child_age_months",
+                "emergency_contact_name",
+                "emergency_contact_phone",
+                "special_needs_notes",
+                "authorized_pickup",
+            ],
+            fields_redacted=[],
+            patron_ids_accessed=patron_ids,
+            ip_address=request.client.host if request.client else None,
+            additional_context={
+                "reason": "childcare_roster_view",
+                "session_id": session_id,
+                "registration_count": len(registrations),
+            },
+        )
+
+    return ChildcareRosterResponse(
+        session_id=session_id, entries=entries, counts=counts
+    )
 
 
 # ============================================================================
