@@ -737,7 +737,7 @@ async def get_post(slug: str, request: Request, db: AsyncSession = Depends(get_d
         db.add(BlogPostView(post_id=post.id, viewer_hash=viewer_hash))
         post.view_count = (post.view_count or 0) + 1
         await db.commit()
-        await db.refresh(post, ["updated_at", "tags"])
+        post = await _refetch_post_by_id(db, post.id)
 
     return _post_to_response(post)
 
@@ -1016,7 +1016,7 @@ async def publish_post(
         post.published_at = datetime.now(timezone.utc)
 
     await db.commit()
-    await db.refresh(post, ["updated_at", "tags"])
+    post = await _refetch_post_by_id(db, post.id)
 
     return _post_to_response(post)
 
@@ -1036,7 +1036,7 @@ async def unpublish_post(
 
     post.status = BlogPostStatus.draft
     await db.commit()
-    await db.refresh(post, ["updated_at", "tags"])
+    post = await _refetch_post_by_id(db, post.id)
 
     return _post_to_response(post)
 
@@ -1085,10 +1085,7 @@ async def schedule_post(
     post.scheduled_at = scheduled_at
 
     await db.commit()
-    # `updated_at` has onupdate=func.now() so flush expires it; reload all
-    # scalar attrs (and `tags`) inside the async context to avoid a sync
-    # lazy-load during response serialization.
-    await db.refresh(post, ["updated_at", "tags"])
+    post = await _refetch_post_by_id(db, post.id)
     return _post_to_response(post)
 
 
@@ -1196,7 +1193,7 @@ async def restore_version(
     post.read_time_minutes = post.calculate_read_time()
 
     await db.commit()
-    await db.refresh(post, ["updated_at", "tags"])
+    post = await _refetch_post_by_id(db, post.id)
     return _post_to_response(post)
 
 
@@ -1436,6 +1433,25 @@ def _compute_byline(post: BlogPost) -> str:
             else post.author_name
         )
     return ""
+
+
+async def _refetch_post_by_id(db: AsyncSession, post_id: int) -> BlogPost:
+    """Re-fetch a BlogPost with relationships eager-loaded.
+
+    Use after db.commit() to avoid MissingGreenlet during response
+    serialization. The partial-refresh pattern (db.refresh(post,
+    ["updated_at", "tags"])) introduced in PR #1233 proved insufficient
+    -- L30-BACKEND-3 continued firing after that fix shipped because
+    the post object retained expired-attribute state on attributes
+    outside the refresh list (and access patterns from _post_to_response
+    triggered sync lazy-load in async context).
+    """
+    result = await db.execute(
+        select(BlogPost)
+        .options(selectinload(BlogPost.tags))
+        .where(BlogPost.id == post_id)
+    )
+    return result.scalars().unique().one()
 
 
 def _post_to_response(post: BlogPost) -> BlogPostResponse:
