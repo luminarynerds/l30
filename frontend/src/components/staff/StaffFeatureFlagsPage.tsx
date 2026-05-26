@@ -434,6 +434,11 @@ export const StaffFeatureFlagsPage: React.FC = () => {
           label: 'Home-Visit Lone-Worker Check-In',
           description: 'Staff safe-arrival / safe-departure check-in on home visits, with overdue-checkout alerting to a buddy + supervisors. Default off — opt in once the supervisor notification path is in place.',
         },
+        {
+          key: 'home_visit_day_plan_enabled' as const,
+          label: 'Home-Visit Day Plan (Map + Access Notes)',
+          description: 'Map-aware "Today\'s route" view for staff home visitors -- ordered stops, geocoded pins, drive/walk ETAs, per-patron accessibility notes (steps, dog, language, parking), manual sort, and a print-friendly mode. Geocoding uses the public Nominatim instance; confirm volume is low-volume before enabling. Default off.',
+        },
       ],
     },
   ];

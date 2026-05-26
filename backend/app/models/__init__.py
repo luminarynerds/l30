@@ -717,6 +717,7 @@ from .parent_onboarding import (
     ChildcareSession, ChildcareRegistration,
     ParentConnectionGroup, ParentConnectionGroupMember,
     ServiceEnrollmentFacilitation, ParentHomeVisit,
+    HomeVisitAccessNotes, HomeVisitGeocodeCache,
     ParentOnboardingStatus, CareAssignmentStatus, CheckInFrequency,
     RiskLevel, CareCheckInType, ChildcareSessionStatus,
     ChildcareRegistrationStatus, ConnectionGroupType, GroupMemberStatus,
@@ -726,6 +727,18 @@ from .parent_onboarding import (
     ParentOnboardingFollowup, ParentOnboardingReferral, PartnerAgency,
     FollowupStatus, FollowupPriority, ReferralStatus,
 )
+# PR #1215 added PatronCategory + users.patron_category_id FK but didn't
+# register the class with Base.metadata via this __init__. Without that
+# registration, `alembic check`, `Base.metadata.create_all`, and the
+# test conftest all raise NoReferencedTableError on the FK. One-line fix:
+from .patron_category import PatronCategory
+# PIIAccessLog lives in app.core.pii_audit (re-exported via
+# app.models.pii_access_log) but isn't imported anywhere that triggers
+# Base.metadata registration -- which means tests that exercise the
+# granular pii_access_log write path (like the home-visit day plan and
+# the staff support triage routes) fail with "no such table" in SQLite.
+# Importing it here ensures it lands in Base.metadata at app start.
+from .pii_access_log import PIIAccessLog
 from .reading_goal import ReadingGoal as ReadingGoalModel  # DB model for yearly targets
 from .generated_content import ContentType, GeneratedContent
 from .collection_alert import (

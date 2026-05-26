@@ -1284,3 +1284,121 @@ class ReferralResponse(BaseModel):
 class ReferralListResponse(BaseModel):
     referrals: list[ReferralResponse]
     total: int
+
+
+# ============================================================================
+# Component 7b: Home Visit Day Plan (map-aware "Today's route" view)
+# ----------------------------------------------------------------------------
+# Feature flag: ``home_visit_day_plan_enabled`` (org-wide, default off).
+# Endpoints under /api/v1/parent-onboarding/home-visits/day-plan and
+# /api/v1/parent-onboarding/home-visit-access-notes.
+# ============================================================================
+
+
+class HomeVisitAccessNotesRead(BaseModel):
+    """Per-patron residence accessibility notes (read shape).
+
+    All boolean fields default to false in the DB; nullable text fields
+    return None when the staff hasn't filled them in. The response shape
+    is denormalized -- the patron_id stays in the URL, not the body, so
+    the consuming UI doesn't have to thread it through.
+    """
+    has_steps: bool = False
+    has_elevator: bool = False
+    multi_floor: bool = False
+    dog_on_premises: bool = False
+    dog_safety_note: Optional[str] = None
+    primary_language: Optional[str] = None
+    needs_interpreter: bool = False
+    buzzer_or_intercom: Optional[str] = None
+    parking_notes: Optional[str] = None
+    other_notes: Optional[str] = None
+    updated_at: Optional[datetime] = None
+    updated_by_id: Optional[int] = None
+
+    class Config:
+        from_attributes = True
+
+
+class HomeVisitAccessNotesUpsert(StrictInputSchema):
+    """PUT body for /home-visit-access-notes/{patron_id}.
+
+    All fields optional so partial updates are explicit. Server-side, a
+    missing field is left unchanged; existing rows are upserted on
+    (patron_id) and a new row is created with defaults if none exists.
+
+    ``primary_language`` accepts ISO 639-1 codes optionally with region
+    (e.g. ``es-MX``), max 20 chars; format validation is intentionally
+    loose -- not all languages staff might enter are in 639-1.
+    """
+    has_steps: Optional[bool] = None
+    has_elevator: Optional[bool] = None
+    multi_floor: Optional[bool] = None
+    dog_on_premises: Optional[bool] = None
+    dog_safety_note: Optional[str] = Field(None, max_length=500)
+    primary_language: Optional[str] = Field(None, max_length=20)
+    needs_interpreter: Optional[bool] = None
+    buzzer_or_intercom: Optional[str] = Field(None, max_length=500)
+    parking_notes: Optional[str] = Field(None, max_length=500)
+    other_notes: Optional[str] = Field(None, max_length=2000)
+
+
+class DayPlanLeg(BaseModel):
+    """Routing leg between two consecutive day-plan stops.
+
+    ``provider`` is either 'osrm' (real routing) or 'haversine' (great-circle
+    distance + speed estimate fallback when OSRM is unreachable). The UI
+    surfaces the provider so staff know whether the ETA is real or a guess.
+    """
+    drive_minutes: int
+    walk_minutes: int
+    distance_km: float
+    provider: str  # 'osrm' | 'haversine'
+
+
+class DayPlanStop(BaseModel):
+    """One stop on a staff visitor's day plan."""
+    visit_id: int
+    sort_index: int
+    scheduled_time: Optional[str] = None
+    patron_id: int
+    patron_name: Optional[str] = None
+    address: Optional[str] = None
+    lat: Optional[float] = None
+    lng: Optional[float] = None
+    purpose: HomeVisitPurpose
+    status: HomeVisitStatus
+    access_notes: Optional[HomeVisitAccessNotesRead] = None
+    leg_from_previous: Optional[DayPlanLeg] = None
+    manual_order: bool = False
+
+
+class DayPlanResponse(BaseModel):
+    """Day-plan response. The frontend consumes the entire shape per page load."""
+    date: date
+    visitor_id: int
+    stops: list[DayPlanStop]
+    total_drive_minutes: int = 0
+    total_distance_km: float = 0.0
+    warnings: list[str] = []
+
+
+class DayPlanSortPatch(StrictInputSchema):
+    """PATCH body for /home-visits/{id}/day-plan-sort.
+
+    ``sort_index`` = None resets the stop to auto-order by scheduled_time.
+    A positive integer places the stop at that 1-based position. The server
+    re-normalizes neighbouring indexes so the manual ordering is dense.
+    """
+    sort_index: Optional[int] = Field(None, ge=1, le=100)
+
+
+class GeocodeManualOverride(StrictInputSchema):
+    """POST body for manual-pin entry on un-geocoded visits.
+
+    Used by the "Drop pin manually" UI on the Today view. Lat/lng are
+    written to both the visit row AND the geocode cache (provider='manual')
+    so future visits to the same address benefit from the human input.
+    """
+    lat: float = Field(..., ge=-90, le=90)
+    lng: float = Field(..., ge=-180, le=180)
