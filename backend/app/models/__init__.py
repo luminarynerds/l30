@@ -1571,3 +1571,8 @@ from .acquisition_rationale import (  # noqa: F401
 from .user_hub import UserHubFavorite, UserHubVisit  # noqa: F401
 
 from .impact import OutcomeIndicator, TheoryOfChangeClaim  # noqa: F401
+
+# Patron consent records (family-snapshot pane, future expansion).
+# Imported here so ``Base.metadata.create_all`` in test bootstrap sees
+# the table -- see ``feedback_l30_models_init_fk_target_missing``.
+from .patron_consent import PatronConsent  # noqa: F401

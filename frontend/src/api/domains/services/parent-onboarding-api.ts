@@ -1499,3 +1499,89 @@ export async function setHomeVisitAccessNotes(
     notes,
   );
 }
+
+// ============================================================================
+// Family Snapshot pane (read-only, consent-gated)
+//
+// Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-session-family-snapshot.md
+// Every backend GET/POST here writes a pii_access_log row server-side.
+// ============================================================================
+
+export type FamilySnapshotConsentStatus = 'granted' | 'revoked' | 'not_requested';
+
+export interface FamilySnapshotMember {
+  first_name_revealed: string;
+  age_range: string;
+  is_parent: boolean;
+}
+
+export interface FamilySnapshot {
+  patron_id: number;
+  consent_status: FamilySnapshotConsentStatus;
+  consent_recorded_at?: string | null;
+  language_preference?: string | null;
+  language_preference_label?: string | null;
+  household_size?: number | null;
+  household_members: FamilySnapshotMember[];
+  household_notes_summary?: string | null;
+  baby_age_months?: number | null;
+  sensitive_fields_hidden: boolean;
+}
+
+export interface PatronFamilySnapshotConsentStatus {
+  patron_id: number;
+  consent_status: FamilySnapshotConsentStatus;
+  consent_recorded_at?: string | null;
+  recorded_by_staff_id?: number | null;
+}
+
+export interface PatronConsentDecision {
+  granted: boolean;
+  notes?: string | null;
+}
+
+export interface PatronConsentRecord {
+  id: number;
+  patron_id: number;
+  consent_type: string;
+  granted: boolean;
+  recorded_by_staff_id: number | null;
+  recorded_at: string;
+  revoked_at: string | null;
+  notes: string | null;
+}
+
+export async function getSessionFamilySnapshot(
+  sessionId: number,
+): Promise<FamilySnapshot> {
+  return api.get(
+    `${API_BASE}/parent-onboarding/sessions/${sessionId}/family-snapshot`,
+  );
+}
+
+export async function revealSessionFamilySnapshot(
+  sessionId: number,
+): Promise<FamilySnapshot> {
+  return api.post(
+    `${API_BASE}/parent-onboarding/sessions/${sessionId}/family-snapshot/reveal`,
+    null,
+  );
+}
+
+export async function getPatronFamilySnapshotConsent(
+  patronId: number,
+): Promise<PatronFamilySnapshotConsentStatus> {
+  return api.get(
+    `${API_BASE}/parent-onboarding/patrons/${patronId}/consent/family-snapshot`,
+  );
+}
+
+export async function recordPatronFamilySnapshotConsent(
+  patronId: number,
+  decision: PatronConsentDecision,
+): Promise<PatronConsentRecord> {
+  return api.post(
+    `${API_BASE}/parent-onboarding/patrons/${patronId}/consent/family-snapshot`,
+    decision,
+  );
+}

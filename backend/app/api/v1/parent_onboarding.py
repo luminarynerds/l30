@@ -88,6 +88,13 @@ from ...services.parent_onboarding_service import (
 from ...services.organization_features_service import OrganizationFeaturesService
 from ...services import home_visit_day_plan_service as day_plan_service
 from ...services import pii_access_log_service
+from ...services import family_snapshot_service
+from ...schemas.family_snapshot import (
+    FamilySnapshotResponse,
+    PatronConsentDecision,
+    PatronConsentRead,
+    PatronConsentStatusResponse,
+)
 # pii_audit imported *after* models to avoid a known circular when this
 # module is loaded before app.models.__init__ finishes resolving.
 from ...core.pii_audit import log_pii_access
@@ -3548,3 +3555,192 @@ async def get_weekly_summary_report(
             "Content-Disposition": f'attachment; filename="{filename}"',
         },
     )
+
+
+# ============================================================================
+# Family Snapshot pane (read-only, consent-gated)
+#
+# Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-session-family-snapshot.md
+# Phase F (PII reveal). Every successful read writes one row to
+# ``pii_access_log`` via the granular service. Reveal action writes a
+# separate row tagged ``action="reveal"`` so the audit trail distinguishes
+# passive view from sensitive-data unmask.
+# ============================================================================
+
+
+# NOTE: literal sub-route ``/sessions/{session_id}/family-snapshot/reveal``
+# is declared BEFORE the plain ``/sessions/{session_id}/family-snapshot``
+# GET so a future refactor that adds a path param converter can't shadow
+# it. See ``feedback_l30_fastapi_literal_before_param_route``.
+
+@router.post(
+    "/sessions/{session_id}/family-snapshot/reveal",
+    response_model=FamilySnapshotResponse,
+)
+async def reveal_session_family_snapshot(
+    session_id: int,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Return the full (un-redacted) family-snapshot payload.
+
+    Requires an active ``family_snapshot`` consent on the patron. Writes
+    a ``pii_access_log`` row with ``action="reveal"``; the load-only GET
+    writes ``action="read"``. The reveal write is the audit trail -- a
+    staff member cannot see child first names or full household notes
+    without leaving a record.
+    """
+    session = await ParentOnboardingSessionService.get_session(db, session_id)
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
+
+    consent = await family_snapshot_service.get_consent_status(
+        db, session.patron_id
+    )
+    if consent.consent_status != "granted":
+        # 403 (not 404) so the UI can distinguish "no consent on file"
+        # from "session id is bogus".
+        raise HTTPException(
+            status_code=403,
+            detail="Patron has not consented to family-snapshot data sharing.",
+        )
+
+    payload = await family_snapshot_service.build_family_snapshot(
+        db, session=session, reveal=True
+    )
+
+    try:
+        await pii_access_log_service.log_access(
+            db,
+            user_id=current_user.id,
+            patron_id=session.patron_id,
+            subject_type="parent_onboarding.family_snapshot.reveal",
+            subject_id=session.id,
+            action="reveal",
+            user_role=current_user.role,
+            reason="staff_reveal",
+        )
+    except ValueError:
+        # ``log_access`` only raises on unknown ``action``; we control
+        # the input. Defensive except so an audit failure can never
+        # break the staff-facing surface.
+        pass
+
+    await db.commit()
+    return payload
+
+
+@router.get(
+    "/sessions/{session_id}/family-snapshot",
+    response_model=FamilySnapshotResponse,
+)
+async def get_session_family_snapshot(
+    session_id: int,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Return the redacted family-snapshot for a parent-onboarding session.
+
+    Sensitive fields (child first names, full household notes) are
+    initial-redacted / truncated when consent is granted, and entirely
+    omitted when consent is missing or revoked. Language preference is
+    surfaced regardless -- it's not gated by minor-data consent because
+    the coordinator needs it to run the conversation.
+
+    Writes one ``pii_access_log`` row per call.
+    """
+    session = await ParentOnboardingSessionService.get_session(db, session_id)
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
+
+    payload = await family_snapshot_service.build_family_snapshot(
+        db, session=session, reveal=False
+    )
+
+    try:
+        await pii_access_log_service.log_access(
+            db,
+            user_id=current_user.id,
+            patron_id=session.patron_id,
+            subject_type="parent_onboarding.family_snapshot",
+            subject_id=session.id,
+            action="read",
+            user_role=current_user.role,
+            reason="staff_view",
+        )
+    except ValueError:
+        pass
+
+    await db.commit()
+    return payload
+
+
+@router.get(
+    "/patrons/{patron_id}/consent/family-snapshot",
+    response_model=PatronConsentStatusResponse,
+)
+async def get_patron_family_snapshot_consent(
+    patron_id: int,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Lightweight read for the consent state on a patron.
+
+    Used by the UI to render the "Record consent" affordance without
+    pulling the full snapshot.
+    """
+    return await family_snapshot_service.get_consent_status(db, patron_id)
+
+
+@router.post(
+    "/patrons/{patron_id}/consent/family-snapshot",
+    response_model=PatronConsentRead,
+    status_code=status.HTTP_201_CREATED,
+)
+async def record_patron_family_snapshot_consent(
+    patron_id: int,
+    data: PatronConsentDecision,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Record (or revoke) a patron's family-snapshot consent.
+
+    Staff capture this verbally during a session. Recording ``granted=False``
+    writes a row with ``revoked_at = now()`` so the "we asked, they said
+    no" event survives in the audit history.
+    """
+    # Validate patron exists; consent rows reference users.id with
+    # ON DELETE CASCADE so creating a dangling row is technically safe,
+    # but 404 here is friendlier than letting the DB raise.
+    patron_stmt = select(User).where(User.id == patron_id)
+    patron = (await db.execute(patron_stmt)).scalar_one_or_none()
+    if patron is None:
+        raise HTTPException(status_code=404, detail="Patron not found")
+
+    row = await family_snapshot_service.record_consent(
+        db,
+        patron_id=patron_id,
+        granted=data.granted,
+        recorded_by_staff_id=current_user.id,
+        notes=data.notes,
+    )
+
+    # The consent decision itself is a small piece of PII (we now know
+    # what the patron answered). Log under a distinct subject_type so
+    # the audit viewer can filter consent changes.
+    try:
+        await pii_access_log_service.log_access(
+            db,
+            user_id=current_user.id,
+            patron_id=patron_id,
+            subject_type="patron_consent.family_snapshot",
+            subject_id=row.id,
+            action="read",
+            user_role=current_user.role,
+            reason="record_consent",
+        )
+    except ValueError:
+        pass
+
+    await db.commit()
+    return PatronConsentRead.model_validate(row)
