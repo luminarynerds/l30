@@ -58,22 +58,23 @@ def _native_enum_exists(bind, name: str) -> bool:
 def upgrade() -> None:
     bind = op.get_bind()
 
-    # Data-integrity guard runs on every dialect. Refuse to advance the
-    # schema if any 'survey' row still exists -- the code paths that read
-    # this column will not survive seeing an unknown value.
-    rows = bind.execute(
-        sa.text("SELECT COUNT(*) FROM lessons WHERE lesson_type = 'survey'")
-    ).scalar()
-    if rows:
-        raise RuntimeError(
-            f"Refusing to drop 'survey' from LessonType: {rows} lesson(s) "
-            "still use it. Migrate those rows to another type first."
-        )
+    if not op.get_context().as_sql:
+        # Data-integrity guard runs on every dialect. Refuse to advance the
+        # schema if any 'survey' row still exists -- the code paths that read
+        # this column will not survive seeing an unknown value.
+        rows = bind.execute(
+            sa.text("SELECT COUNT(*) FROM lessons WHERE lesson_type = 'survey'")
+        ).scalar()
+        if rows:
+            raise RuntimeError(
+                f"Refusing to drop 'survey' from LessonType: {rows} lesson(s) "
+                "still use it. Migrate those rows to another type first."
+            )
 
-    # If the prod schema does NOT use a PG enum (current state for L30),
-    # the column is varchar and there is nothing to alter at the DB level.
-    if not _native_enum_exists(bind, "lessontype"):
-        return
+        # If the prod schema does NOT use a PG enum (current state for L30),
+        # the column is varchar and there is nothing to alter at the DB level.
+        if not _native_enum_exists(bind, "lessontype"):
+            return
 
     # Otherwise: rename-recreate the enum to drop the value.
     op.execute("ALTER TYPE lessontype RENAME TO lessontype_old")
@@ -88,8 +89,9 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     bind = op.get_bind()
-    if not _native_enum_exists(bind, "lessontype"):
-        return
+    if not op.get_context().as_sql:
+        if not _native_enum_exists(bind, "lessontype"):
+            return
     op.execute("ALTER TYPE lessontype RENAME TO lessontype_old")
     old_type = sa.Enum(*LESSON_TYPE_VALUES_WITH_SURVEY, name="lessontype")
     old_type.create(bind, checkfirst=False)

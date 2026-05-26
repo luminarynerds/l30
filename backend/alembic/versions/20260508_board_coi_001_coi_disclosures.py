@@ -17,12 +17,13 @@ depends_on = None
 
 
 def upgrade() -> None:
-    conn = op.get_bind()
-    result = conn.execute(
-        sa.text("SELECT 1 FROM information_schema.tables WHERE table_name = 'board_coi_disclosures'")
-    )
-    if result.scalar():
-        return
+    if not op.get_context().as_sql:
+        conn = op.get_bind()
+        result = conn.execute(
+            sa.text("SELECT 1 FROM information_schema.tables WHERE table_name = 'board_coi_disclosures'")
+        )
+        if result.scalar():
+            return
 
     op.create_table(
         "board_coi_disclosures",

@@ -106,7 +106,7 @@ def upgrade() -> None:
     nudges_table = sa.table(
         "nudges",
         sa.column("slug", sa.String),
-        sa.column("trigger_conditions", sa.JSON),
+        sa.column("trigger_conditions", sa.String),
         sa.column("content_title", sa.String),
         sa.column("content_body", sa.Text),
         sa.column("content_cta_label", sa.String),

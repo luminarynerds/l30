@@ -243,6 +243,10 @@ def upgrade() -> None:
 
     # Backfill from the legacy text column. Skipped automatically on a fresh
     # DB where catalog_items is empty (the SELECT just returns no rows).
+    if op.get_context().as_sql:
+        # Per-row backfill depends on runtime catalog_items rows; cannot be
+        # previewed offline.
+        return
     bind = op.get_bind()
     backfill_subjects(bind)
 
