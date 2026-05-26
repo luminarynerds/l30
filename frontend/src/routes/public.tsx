@@ -28,6 +28,7 @@ const BusinessResourcesPage = lazyWithRetry(() => import('../pages/BusinessResou
 // CommunityResourcesPage merged into LifeSituationsPage - redirect below
 // AboutUsPage merged into AboutPage - redirect below
 const AccessibilityPage = lazyWithRetry(() => import('../pages/AccessibilityPage'), 'accessibility-page')
+const SecurityPage = lazyWithRetry(() => import('../pages/SecurityPage'), 'security-page')
 const TechSupportPage = lazyWithRetry(() => import('../pages/TechSupportPage'), 'tech-support-page')
 const TechPosterPage = lazyWithRetry(() => import('../pages/TechPosterPage'), 'tech-poster-page')
 const MakerspacePage = lazyWithRetry(() => import('../pages/MakerspacePage'), 'makerspace-page')
@@ -194,6 +195,7 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="ai/legal" element={withFeature('ai_tools_enabled', <AiLegalPage />)} />
       <Route path="ai/agents" element={<Navigate to="/ask-librarian" replace />} />
       <Route path="accessibility" element={<AccessibilityPage />} />
+      <Route path="security" element={<SecurityPage />} />
       <Route path="account" element={withAuth(<AccountPage />)} />
       <Route path="account/ban-tracker-subscriptions" element={withAuth(<BanTrackerSubscriptionsPage />)} />
       <Route path="account/preferences" element={withAuth(<Navigate to="/account?tab=settings" replace />)} />
