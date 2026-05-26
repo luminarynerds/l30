@@ -50,8 +50,13 @@ fi
 # =============================================================================
 if git diff --cached --name-only | grep -q "backend/app/api/"; then
   echo ""
-  echo "🔒 Linting route guards (warn-only)..."
-  python backend/scripts/check_route_guards.py
+  echo "🔒 Linting route guards..."
+  if ! python3 backend/scripts/check_route_guards.py; then
+    echo "❌ Route guard check FAILED"
+    echo "    Add Depends(require_role(...)) / require_staff / require_admin / etc."
+    echo "    or '# noqa: role-check' for public routes"
+    CHECKS_FAILED=1
+  fi
 fi
 
 # =============================================================================

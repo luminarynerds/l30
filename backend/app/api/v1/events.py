@@ -2466,7 +2466,7 @@ async def get_waitlist_position(
 
 
 @router.delete("/{event_id}/waitlist", status_code=status.HTTP_204_NO_CONTENT)
-async def leave_waitlist(
+async def leave_waitlist(  # noqa: role-check (per-entry cancel_token)
     event_id: int,
     email: str = Query(...),
     token: str = Query(..., description="cancel_token from the waitlist join response"),
@@ -2502,7 +2502,7 @@ async def leave_waitlist(
     response_model=RegistrationResponse,
     status_code=status.HTTP_201_CREATED,
 )
-async def claim_waitlist_spot(
+async def claim_waitlist_spot(  # noqa: role-check (magic-link claim_token)
     event_id: int,
     token: str = Query(..., description="claim_token from the spot-available email"),
     db: AsyncSession = Depends(get_db),
