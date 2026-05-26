@@ -15,6 +15,8 @@ import {
   UserPlus,
   Download,
   Lock,
+  Plus,
+  MoreVertical,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import {
@@ -23,11 +25,18 @@ import {
   type ConnectionGroupType,
 } from '@/api/parent-onboarding-api'
 import { useTranslation } from '@/i18n'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useRef, useEffect } from 'react'
 import { AdminShell } from '../components/shells/AdminShell'
 import { parseDate } from '@/utils/format-utils'
+import { useAuth } from '@/contexts/AuthContext'
 import { EnrollPatronModal } from '@/components/staff/parent-onboarding/EnrollPatronModal'
 import { GroupMembersDrawer } from '@/components/staff/parent-onboarding/GroupMembersDrawer'
+import {
+  ArchiveGroupDialog,
+  CreateGroupModal,
+  EditGroupModal,
+  MeetingsDrawer,
+} from '@/components/staff/parent-onboarding/ConnectionGroupLifecycleModals'
 
 // Stable, namespaced i18n keys for group type labels.
 // Keys live under `parentOnboarding.connectionGroups.types.*` in the locale files.
@@ -135,6 +144,10 @@ function downloadCsv(filename: string, contents: string): void {
 
 export default function ParentConnectionGroupsPage() {
   const { t } = useTranslation()
+  const { user } = useAuth()
+  // library_admin gate: matches the server-side require_library_admin dep so
+  // we hide buttons that would 403 anyway. Backend re-enforces — this is UX.
+  const isLibraryAdmin = user?.role === 'library_admin'
   const [filterType, setFilterType] = useState<ConnectionGroupType | ''>('')
   // Controlled live-region message — derived state from mutations does NOT
   // re-announce reliably, so we drive announcements off explicit setLiveMsg
@@ -142,6 +155,13 @@ export default function ParentConnectionGroupsPage() {
   const [liveMsg] = useState('')
   const [enrollFor, setEnrollFor] = useState<ParentConnectionGroup | null>(null)
   const [membersFor, setMembersFor] = useState<ParentConnectionGroup | null>(null)
+  // Admin lifecycle state. Each holds the group that the modal/drawer is
+  // currently targeting. `createOpen` is the only one without a group ref
+  // because creation builds a new one.
+  const [createOpen, setCreateOpen] = useState(false)
+  const [editFor, setEditFor] = useState<ParentConnectionGroup | null>(null)
+  const [archiveFor, setArchiveFor] = useState<ParentConnectionGroup | null>(null)
+  const [meetingsFor, setMeetingsFor] = useState<ParentConnectionGroup | null>(null)
 
   const {
     data,
@@ -243,16 +263,29 @@ export default function ParentConnectionGroupsPage() {
             {t('parentOnboarding.connectionGroups.subtitleStaff', 'Manage parent connection group enrollment.')}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={onExportCsv}
-          disabled={groups.length === 0}
-          data-testid="conngroups-export-csv"
-          className={`inline-flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors disabled:opacity-50 ${FOCUS_RING}`}
-        >
-          <Download className="w-4 h-4" aria-hidden="true" />
-          {t('parentOnboarding.connectionGroups.pageStrings.exportCsv', 'Export CSV')}
-        </button>
+        <div className="flex items-center gap-2 flex-wrap">
+          {isLibraryAdmin && (
+            <button
+              type="button"
+              onClick={() => setCreateOpen(true)}
+              data-testid="conngroups-new-group"
+              className={`inline-flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 transition-colors ${FOCUS_RING}`}
+            >
+              <Plus className="w-4 h-4" aria-hidden="true" />
+              {t('parentOnboarding.connectionGroups.admin.newGroup')}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onExportCsv}
+            disabled={groups.length === 0}
+            data-testid="conngroups-export-csv"
+            className={`inline-flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors disabled:opacity-50 ${FOCUS_RING}`}
+          >
+            <Download className="w-4 h-4" aria-hidden="true" />
+            {t('parentOnboarding.connectionGroups.pageStrings.exportCsv', 'Export CSV')}
+          </button>
+        </div>
       </div>
 
       {/* KPI strip — client-side aggregates over the active groups list.
@@ -360,13 +393,23 @@ export default function ParentConnectionGroupsPage() {
                 data-testid={isConfidential ? 'conngroups-card-confidential' : 'conngroups-card'}
                 className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5 flex flex-col"
               >
-                <div className="flex items-start justify-between mb-2">
+                <div className="flex items-start justify-between gap-2 mb-2">
                   <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream flex-1">
                     {group.name}
                   </h3>
-                  <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${GROUP_TYPE_COLORS[group.group_type]}`}>
-                    {t(GROUP_TYPE_KEYS[group.group_type])}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${GROUP_TYPE_COLORS[group.group_type]}`}>
+                      {t(GROUP_TYPE_KEYS[group.group_type])}
+                    </span>
+                    {isLibraryAdmin && (
+                      <AdminKebabMenu
+                        group={group}
+                        onEdit={() => setEditFor(group)}
+                        onArchive={() => setArchiveFor(group)}
+                        onManageMeetings={() => setMeetingsFor(group)}
+                      />
+                    )}
+                  </div>
                 </div>
 
                 {isConfidential && (
@@ -514,6 +557,124 @@ export default function ParentConnectionGroupsPage() {
         onClose={() => setMembersFor(null)}
       />
     )}
+    {isLibraryAdmin && (
+      <>
+        <CreateGroupModal isOpen={createOpen} onClose={() => setCreateOpen(false)} />
+        {editFor && (
+          <EditGroupModal
+            group={editFor}
+            activeMemberCount={editFor.current_members ?? editFor.member_count}
+            isOpen={editFor !== null}
+            onClose={() => setEditFor(null)}
+          />
+        )}
+        {archiveFor && (
+          <ArchiveGroupDialog
+            group={archiveFor}
+            isOpen={archiveFor !== null}
+            onClose={() => setArchiveFor(null)}
+          />
+        )}
+        {meetingsFor && (
+          <MeetingsDrawer
+            group={meetingsFor}
+            isOpen={meetingsFor !== null}
+            onClose={() => setMeetingsFor(null)}
+          />
+        )}
+      </>
+    )}
     </AdminShell>
+  )
+}
+
+// Small kebab menu component. Lives in this file because it's only used by
+// the page and doesn't merit its own module. ARIA semantics: button with
+// aria-haspopup="menu" + a <ul role="menu"> popover that closes on outside
+// click and ESC. Each menu item is a <button role="menuitem">.
+function AdminKebabMenu({
+  group, onEdit, onArchive, onManageMeetings,
+}: {
+  group: ParentConnectionGroup
+  onEdit: () => void
+  onArchive: () => void
+  onManageMeetings: () => void
+}) {
+  const { t } = useTranslation()
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    function onClickOutside(e: MouseEvent) {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
+    }
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('mousedown', onClickOutside)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onClickOutside)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={t('parentOnboarding.connectionGroups.admin.groupActions')}
+        data-testid="conngroups-card-kebab"
+        className={`p-1 rounded text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 ${FOCUS_RING}`}
+      >
+        <MoreVertical className="w-4 h-4" aria-hidden="true" />
+      </button>
+      {open && (
+        <ul
+          role="menu"
+          aria-label={t('parentOnboarding.connectionGroups.admin.groupActions')}
+          className="absolute right-0 mt-1 z-10 w-48 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg shadow-lg py-1 text-sm"
+          data-testid={`conngroups-card-menu-${group.id}`}
+        >
+          <li role="none">
+            <button
+              role="menuitem"
+              type="button"
+              onClick={() => { setOpen(false); onEdit() }}
+              className={`w-full text-left px-3 py-2 hover:bg-lsc-cream dark:hover:bg-earth-700 ${FOCUS_RING}`}
+              data-testid="conngroups-card-edit"
+            >
+              {t('parentOnboarding.connectionGroups.admin.editGroup')}
+            </button>
+          </li>
+          <li role="none">
+            <button
+              role="menuitem"
+              type="button"
+              onClick={() => { setOpen(false); onManageMeetings() }}
+              className={`w-full text-left px-3 py-2 hover:bg-lsc-cream dark:hover:bg-earth-700 ${FOCUS_RING}`}
+              data-testid="conngroups-card-manage-meetings"
+            >
+              {t('parentOnboarding.connectionGroups.admin.manageMeetings')}
+            </button>
+          </li>
+          <li role="none">
+            <button
+              role="menuitem"
+              type="button"
+              onClick={() => { setOpen(false); onArchive() }}
+              className={`w-full text-left px-3 py-2 hover:bg-lsc-cream dark:hover:bg-earth-700 text-status-danger-700 dark:text-status-danger-300 ${FOCUS_RING}`}
+              data-testid="conngroups-card-archive"
+            >
+              {t('parentOnboarding.connectionGroups.admin.archiveGroup')}
+            </button>
+          </li>
+        </ul>
+      )}
+    </div>
   )
 }

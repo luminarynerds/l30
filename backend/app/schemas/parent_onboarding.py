@@ -413,6 +413,9 @@ class ParentConnectionGroupCreate(StrictInputSchema):
     confidential_card_description: Optional[str] = Field(None, max_length=300)
     confidential_approval_message: Optional[str] = Field(None, max_length=500)
     estimated_response_window_hours: int = Field(48, ge=1, le=336)
+    # Optional cohort window. Both nullable — "leave blank for ongoing" per spec.
+    cohort_start_date: Optional[date] = None
+    cohort_end_date: Optional[date] = None
 
     @model_validator(mode="after")
     def _default_confidential_for_sensitive_types(self):
@@ -439,6 +442,8 @@ class ParentConnectionGroupUpdate(StrictInputSchema):
     confidential_card_description: Optional[str] = Field(None, max_length=300)
     confidential_approval_message: Optional[str] = Field(None, max_length=500)
     estimated_response_window_hours: Optional[int] = Field(None, ge=1, le=336)
+    cohort_start_date: Optional[date] = None
+    cohort_end_date: Optional[date] = None
 
 
 class ParentConnectionGroupResponse(BaseModel):
@@ -467,9 +472,144 @@ class ParentConnectionGroupResponse(BaseModel):
     confidential_card_description: Optional[str] = None
     confidential_approval_message: Optional[str] = None
     estimated_response_window_hours: int = 48
+    cohort_start_date: Optional[date] = None
+    cohort_end_date: Optional[date] = None
+    archived_at: Optional[datetime] = None
+    archived_by_id: Optional[int] = None
+    archive_reason: Optional[str] = None
+    archive_notes: Optional[str] = None
     created_at: datetime | None = None
     class Config:
         from_attributes = True
+
+
+# ============================================================================
+# Lifecycle: archive / unarchive / meeting instances (cg_lifecycle_001).
+# ============================================================================
+#
+# Archive reasons + cancel reasons are *closed* enums on the wire. Backend
+# accepts the string value; frontend renders via i18n keys whose names match
+# the enum value 1:1 so the mapping stays mechanical (see spec i18n section).
+
+
+_ARCHIVE_REASONS = ("cohort_complete", "low_attendance", "facilitator_departed", "other")
+_CANCEL_REASONS = ("facilitator_sick", "venue_unavailable", "weather", "low_rsvp", "other")
+
+
+class ArchiveGroupRequest(StrictInputSchema):
+    """Body for POST /connection-groups/{id}/archive.
+
+    notify_members defaults to False: archiving is the "this cohort is done"
+    path and most cohorts don't need an email blast. Admin opts in per spec
+    UX, and the optional patron_message is what they write into the email.
+    """
+    archive_reason: str = Field(..., max_length=40)
+    archive_notes: Optional[str] = Field(None, max_length=2000)
+    notify_members: bool = False
+    patron_message: Optional[str] = Field(None, max_length=2000)
+
+    @field_validator("archive_reason")
+    @classmethod
+    def _validate_archive_reason(cls, v: str) -> str:
+        if v not in _ARCHIVE_REASONS:
+            raise ValueError(
+                f"archive_reason must be one of: {', '.join(_ARCHIVE_REASONS)}"
+            )
+        return v
+
+
+class ArchiveGroupResponse(BaseModel):
+    """Response for archive + unarchive endpoints."""
+    id: int
+    is_active: bool
+    archived_at: Optional[datetime] = None
+    archived_by_id: Optional[int] = None
+    archive_reason: Optional[str] = None
+    archive_notes: Optional[str] = None
+    notified_member_count: int = 0
+    email_dispatched: bool = False
+    # email_partial is set to True if the daily-cap safeguard truncated the
+    # send mid-batch. Caller surfaces this in a toast or admin log entry.
+    email_partial: bool = False
+
+
+class CapacityConflictDetail(BaseModel):
+    """422 body when PATCH lowers max_members below the current active count.
+
+    Carries the affected member ids so the admin can act before retrying
+    (no UI scrape needed). The `excess` count is the number that must be
+    removed to bring active <= new max.
+    """
+    error: str = "capacity_below_active_members"
+    requested_max_members: int
+    current_active_count: int
+    excess: int
+    affected_member_ids: list[int]
+
+
+class GroupMeetingResponse(BaseModel):
+    """A single meeting instance row."""
+    id: int
+    group_id: int
+    meeting_date: date
+    scheduled_time: Optional[str] = None
+    location: Optional[str] = None
+    status: str
+    cancelled_reason: Optional[str] = None
+    cancelled_at: Optional[datetime] = None
+    cancelled_by_id: Optional[int] = None
+    rescheduled_to_meeting_id: Optional[int] = None
+    staff_notes: Optional[str] = None
+    patron_message: Optional[str] = None
+    email_dispatched_at: Optional[datetime] = None
+    email_dispatched_count: int = 0
+    class Config:
+        from_attributes = True
+
+
+class GroupMeetingsListResponse(BaseModel):
+    """Response for GET /connection-groups/{id}/meetings."""
+    meetings: list[GroupMeetingResponse]
+    total: int
+
+
+class CancelMeetingRequest(StrictInputSchema):
+    """Body for POST /connection-groups/{id}/meetings/{meeting_id}/cancel."""
+    reason: str = Field(..., max_length=40)
+    notes: Optional[str] = Field(None, max_length=2000)
+    patron_message: Optional[str] = Field(None, max_length=500)
+
+    @field_validator("reason")
+    @classmethod
+    def _validate_reason(cls, v: str) -> str:
+        if v not in _CANCEL_REASONS:
+            raise ValueError(
+                f"reason must be one of: {', '.join(_CANCEL_REASONS)}"
+            )
+        return v
+
+
+class RescheduleMeetingRequest(StrictInputSchema):
+    """Body for POST /connection-groups/{id}/meetings/{meeting_id}/reschedule.
+
+    new_location is optional — if absent we reuse the group's default location
+    (mirrors the same behavior as lazy materialization).
+    """
+    new_date: date
+    new_time: Optional[str] = Field(None, pattern=r"^\d{2}:\d{2}$")
+    new_location: Optional[str] = Field(None, max_length=300)
+    notes: Optional[str] = Field(None, max_length=2000)
+    patron_message: Optional[str] = Field(None, max_length=500)
+
+
+class MeetingDispatchResponse(BaseModel):
+    """Shared response shape for cancel + reschedule endpoints."""
+    meeting: GroupMeetingResponse
+    # On reschedule the new row is created; the old row is the historical one.
+    new_meeting: Optional[GroupMeetingResponse] = None
+    notified_member_count: int = 0
+    email_dispatched: bool = False
+    email_partial: bool = False
 
 
 class ConfidentialJoinRequest(BaseModel):
