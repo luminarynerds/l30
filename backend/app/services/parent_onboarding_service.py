@@ -268,11 +268,16 @@ class ChildcareService:
         *,
         branch_id: Optional[int] = None,
         from_date: Optional[date] = None,
+        to_date: Optional[date] = None,
         status: Optional[ChildcareSessionStatus] = None,
         limit: int = 50,
         offset: int = 0,
     ) -> tuple[list[ChildcareSession], int]:
-        """List childcare sessions."""
+        """List childcare sessions.
+
+        Date filters are inclusive on both ends: ``from_date <= session.date
+        <= to_date``. Pass either, both, or neither.
+        """
         query = select(ChildcareSession).options(selectinload(ChildcareSession.registrations))
         count_query = select(func.count(ChildcareSession.id))
 
@@ -282,6 +287,9 @@ class ChildcareService:
         if from_date:
             query = query.where(ChildcareSession.date >= from_date)
             count_query = count_query.where(ChildcareSession.date >= from_date)
+        if to_date:
+            query = query.where(ChildcareSession.date <= to_date)
+            count_query = count_query.where(ChildcareSession.date <= to_date)
         if status:
             query = query.where(ChildcareSession.status == status)
             count_query = count_query.where(ChildcareSession.status == status)
@@ -290,6 +298,51 @@ class ChildcareService:
         query = query.order_by(ChildcareSession.date, ChildcareSession.start_time).limit(limit).offset(offset)
         result = await db.execute(query)
         return list(result.unique().scalars().all()), total
+
+    @staticmethod
+    async def update_session(
+        db: AsyncSession, session_id: int, updates: dict
+    ) -> ChildcareSession:
+        """Update an existing childcare session.
+
+        Reads the session with its ``registrations`` collection eagerly
+        loaded (needed both for the ``max_children`` validation below and so
+        the caller can compute ``registered_count`` without a second
+        round-trip / a ``MissingGreenlet`` (memory:
+        ``feedback_l30_async_property_landmine``)).
+
+        Raises ``ValueError`` for:
+          * missing session ("not found" -> 404 at router layer)
+          * ``max_children`` set below current active registration count
+            ("max_children below active count" -> 422)
+        """
+        session = await ChildcareService.get_session(db, session_id)
+        if not session:
+            raise ValueError("Childcare session not found")
+
+        # Capacity floor: an admin cannot under-cut their already-registered
+        # families. Status transitions to ``cancelled`` are allowed even
+        # with active registrations -- that's the librarian's call to make.
+        if "max_children" in updates and updates["max_children"] is not None:
+            active_count = sum(
+                1 for r in (session.registrations or [])
+                if r.status in (
+                    ChildcareRegistrationStatus.registered,
+                    ChildcareRegistrationStatus.checked_in,
+                )
+            )
+            if updates["max_children"] < active_count:
+                raise ValueError(
+                    f"max_children below active count "
+                    f"({updates['max_children']} < {active_count})"
+                )
+
+        for key, value in updates.items():
+            setattr(session, key, value)
+
+        await db.flush()
+        await db.refresh(session)
+        return session
 
     @staticmethod
     async def register_child(

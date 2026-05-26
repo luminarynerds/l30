@@ -11762,6 +11762,48 @@
         "heading": "Sign in {name}?",
         "confirm": "Sign in",
         "cancel": "Cancel"
+      },
+      "sessions": {
+        "filters": {
+          "statusLabel": "Status",
+          "branchLabel": "Branch",
+          "fromDateLabel": "From",
+          "toDateLabel": "To",
+          "resetButton": "Reset filters",
+          "allBranches": "All branches",
+          "allStatuses": "All statuses",
+          "fromToHelp": "Sessions on or between these dates."
+        },
+        "create": {
+          "button": "New session",
+          "heading": "Create childcare session",
+          "branchLabel": "Branch",
+          "roomLabel": "Room ID (optional)",
+          "dateLabel": "Date",
+          "startLabel": "Start time",
+          "endLabel": "End time",
+          "maxChildrenLabel": "Max children",
+          "ageMinLabel": "Min age (months)",
+          "ageMinHelp": "0 = newborn",
+          "ageMaxLabel": "Max age (months)",
+          "ageMaxHelp": "60 = 5 years",
+          "staffLabel": "Assigned staff ID (optional)",
+          "submitButton": "Create session",
+          "cancelButton": "Cancel",
+          "errorEndBeforeStart": "End time must be after start time.",
+          "errorAgeMinGtMax": "Min age must be less than or equal to max age.",
+          "errorGeneric": "Could not create session. Please try again.",
+          "createdToast": "Session created."
+        },
+        "empty": {
+          "matchingFilters": "No sessions match these filters. Try a wider date range.",
+          "noSessionsAtAll": "No childcare sessions scheduled."
+        },
+        "card": {
+          "branchLabel": "Branch",
+          "rangeLabel": "Ages {min}-{max} months",
+          "rosterLabel": "{registered}/{capacity} registered"
+        }
       }
     },
     "connectionGroups": {
