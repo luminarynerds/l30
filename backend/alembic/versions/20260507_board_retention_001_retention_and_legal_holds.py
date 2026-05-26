@@ -29,13 +29,13 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
-    bind = op.get_bind()
-
-    result = bind.execute(
-        sa.text("SELECT 1 FROM information_schema.tables WHERE table_name='board_record_retention_schedules'")
-    )
-    if result.fetchone():
-        return
+    if not op.get_context().as_sql:
+        bind = op.get_bind()
+        result = bind.execute(
+            sa.text("SELECT 1 FROM information_schema.tables WHERE table_name='board_record_retention_schedules'")
+        )
+        if result.fetchone():
+            return
 
     op.create_table(
         "board_record_retention_schedules",

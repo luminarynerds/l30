@@ -28,17 +28,17 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
-    bind = op.get_bind()
-
     # Idempotency: check if column already exists
-    result = bind.execute(
-        sa.text(
-            "SELECT 1 FROM information_schema.columns "
-            "WHERE table_name='board_minutes' AND column_name='is_sealed'"
+    if not op.get_context().as_sql:
+        bind = op.get_bind()
+        result = bind.execute(
+            sa.text(
+                "SELECT 1 FROM information_schema.columns "
+                "WHERE table_name='board_minutes' AND column_name='is_sealed'"
+            )
         )
-    )
-    if result.fetchone():
-        return
+        if result.fetchone():
+            return
 
     # Sealing columns
     op.add_column("board_minutes", sa.Column("is_sealed", sa.Boolean(), server_default=sa.text("false"), nullable=False))

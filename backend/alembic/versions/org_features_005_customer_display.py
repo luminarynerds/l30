@@ -22,9 +22,12 @@ depends_on = None
 
 
 def upgrade() -> None:
-    bind = op.get_bind()
-    inspector = sa.inspect(bind)
-    existing_cols = {c["name"] for c in inspector.get_columns("organization_features")}
+    if op.get_context().as_sql:
+        existing_cols: set[str] = set()
+    else:
+        bind = op.get_bind()
+        inspector = sa.inspect(bind)
+        existing_cols = {c["name"] for c in inspector.get_columns("organization_features")}
     if "customer_display_enabled" not in existing_cols:
         op.add_column(
             "organization_features",

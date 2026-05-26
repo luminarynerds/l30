@@ -40,15 +40,16 @@ depends_on: Union[str, Sequence[str], None] = None
 
 def upgrade() -> None:
     # course_skills may already exist if created manually before this migration
-    bind = op.get_bind()
-    result = bind.execute(
-        sa.text(
-            "SELECT 1 FROM information_schema.tables "
-            "WHERE table_name='course_skills'"
+    if not op.get_context().as_sql:
+        bind = op.get_bind()
+        result = bind.execute(
+            sa.text(
+                "SELECT 1 FROM information_schema.tables "
+                "WHERE table_name='course_skills'"
+            )
         )
-    )
-    if result.fetchone():
-        return
+        if result.fetchone():
+            return
     op.create_table(
         "course_skills",
         sa.Column("id", sa.Integer(), primary_key=True, nullable=False),

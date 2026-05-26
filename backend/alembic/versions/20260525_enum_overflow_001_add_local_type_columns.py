@@ -24,17 +24,21 @@ def upgrade() -> None:
     collapses to enum 'other'. Nullable; no backfill needed (existing rows
     fit the canonical enums by construction).
     """
-    bind = op.get_bind()
-    inspector = sa.inspect(bind)
+    if op.get_context().as_sql:
+        catalog_cols: set[str] = set()
+        fines_cols: set[str] = set()
+    else:
+        bind = op.get_bind()
+        inspector = sa.inspect(bind)
+        catalog_cols = {c["name"] for c in inspector.get_columns("catalog_items")}
+        fines_cols = {c["name"] for c in inspector.get_columns("fines")}
 
-    catalog_cols = {c["name"] for c in inspector.get_columns("catalog_items")}
     if "local_type" not in catalog_cols:
         op.add_column(
             "catalog_items",
             sa.Column("local_type", sa.String(length=50), nullable=True),
         )
 
-    fines_cols = {c["name"] for c in inspector.get_columns("fines")}
     if "local_fine_type" not in fines_cols:
         op.add_column(
             "fines",
@@ -48,13 +52,17 @@ def downgrade() -> None:
     Operator-level: downgrading is destructive of import-preserved labels,
     so prefer rolling forward in production.
     """
-    bind = op.get_bind()
-    inspector = sa.inspect(bind)
+    if op.get_context().as_sql:
+        catalog_cols = {"local_type"}
+        fines_cols = {"local_fine_type"}
+    else:
+        bind = op.get_bind()
+        inspector = sa.inspect(bind)
+        catalog_cols = {c["name"] for c in inspector.get_columns("catalog_items")}
+        fines_cols = {c["name"] for c in inspector.get_columns("fines")}
 
-    fines_cols = {c["name"] for c in inspector.get_columns("fines")}
     if "local_fine_type" in fines_cols:
         op.drop_column("fines", "local_fine_type")
 
-    catalog_cols = {c["name"] for c in inspector.get_columns("catalog_items")}
     if "local_type" in catalog_cols:
         op.drop_column("catalog_items", "local_type")

@@ -49,6 +49,12 @@ def _existing_indexes(inspector, table: str) -> set[str]:
 
 
 def upgrade() -> None:
+    if op.get_context().as_sql:
+        # Offline --sql preview: assume the column still exists and emit
+        # the drop unconditionally; the operator pipes to psql.
+        op.drop_column("courses", "is_published")
+        return
+
     bind = op.get_bind()
     inspector = sa.inspect(bind)
     cols = _existing_cols(inspector, "courses")
@@ -65,9 +71,12 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    bind = op.get_bind()
-    inspector = sa.inspect(bind)
-    cols = _existing_cols(inspector, "courses")
+    if op.get_context().as_sql:
+        cols: set[str] = set()
+    else:
+        bind = op.get_bind()
+        inspector = sa.inspect(bind)
+        cols = _existing_cols(inspector, "courses")
     if "is_published" in cols:
         return
 

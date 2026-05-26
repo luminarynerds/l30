@@ -45,15 +45,20 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
-    bind = op.get_bind()
-    inspector = sa.inspect(bind)
+    if op.get_context().as_sql:
+        existing_cols: set[str] = set()
+        existing_indexes: set[str] = set()
+    else:
+        bind = op.get_bind()
+        inspector = sa.inspect(bind)
 
-    # If the table itself is missing (fresh install where 001 hasn't run
-    # yet -- shouldn't happen, but be defensive), skip.
-    if "pii_access_log" not in inspector.get_table_names():
-        return
+        # If the table itself is missing (fresh install where 001 hasn't run
+        # yet -- shouldn't happen, but be defensive), skip.
+        if "pii_access_log" not in inspector.get_table_names():
+            return
 
-    existing_cols = {c["name"] for c in inspector.get_columns("pii_access_log")}
+        existing_cols = {c["name"] for c in inspector.get_columns("pii_access_log")}
+        existing_indexes = {ix["name"] for ix in inspector.get_indexes("pii_access_log")}
 
     if "patron_id" not in existing_cols:
         op.add_column(
@@ -86,7 +91,6 @@ def upgrade() -> None:
             sa.Column("reason", sa.Text(), nullable=True),
         )
 
-    existing_indexes = {ix["name"] for ix in inspector.get_indexes("pii_access_log")}
     if "ix_pii_access_log_patron_timestamp" not in existing_indexes:
         op.create_index(
             "ix_pii_access_log_patron_timestamp",
@@ -102,12 +106,20 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    bind = op.get_bind()
-    inspector = sa.inspect(bind)
-    if "pii_access_log" not in inspector.get_table_names():
-        return
+    if op.get_context().as_sql:
+        existing_indexes = {
+            "ix_pii_access_log_user_timestamp",
+            "ix_pii_access_log_patron_timestamp",
+        }
+        existing_cols = {"reason", "action", "subject_id", "subject_type", "patron_id"}
+    else:
+        bind = op.get_bind()
+        inspector = sa.inspect(bind)
+        if "pii_access_log" not in inspector.get_table_names():
+            return
+        existing_indexes = {ix["name"] for ix in inspector.get_indexes("pii_access_log")}
+        existing_cols = {c["name"] for c in inspector.get_columns("pii_access_log")}
 
-    existing_indexes = {ix["name"] for ix in inspector.get_indexes("pii_access_log")}
     if "ix_pii_access_log_user_timestamp" in existing_indexes:
         op.drop_index(
             "ix_pii_access_log_user_timestamp", table_name="pii_access_log"
@@ -117,7 +129,6 @@ def downgrade() -> None:
             "ix_pii_access_log_patron_timestamp", table_name="pii_access_log"
         )
 
-    existing_cols = {c["name"] for c in inspector.get_columns("pii_access_log")}
     for col in ("reason", "action", "subject_id", "subject_type", "patron_id"):
         if col in existing_cols:
             op.drop_column("pii_access_log", col)

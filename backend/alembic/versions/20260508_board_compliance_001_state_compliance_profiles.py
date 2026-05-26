@@ -28,14 +28,14 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
-    bind = op.get_bind()
-
     # Idempotency check
-    result = bind.execute(
-        sa.text("SELECT 1 FROM information_schema.tables WHERE table_name='board_state_compliance_profiles'")
-    )
-    if result.fetchone():
-        return
+    if not op.get_context().as_sql:
+        bind = op.get_bind()
+        result = bind.execute(
+            sa.text("SELECT 1 FROM information_schema.tables WHERE table_name='board_state_compliance_profiles'")
+        )
+        if result.fetchone():
+            return
 
     op.create_table(
         "board_state_compliance_profiles",
@@ -66,7 +66,8 @@ def upgrade() -> None:
     op.create_index("ix_board_state_compliance_profiles_is_active", "board_state_compliance_profiles", ["is_active"])
 
     # Seed Utah profile
-    bind.execute(sa.text("""
+    exec_reasons_json = '[{"code": "personnel", "citation": "52-4-205(1)(a)", "description": "Discussion of the character, professional competence, or physical or mental health of an individual"}, {"code": "litigation", "citation": "52-4-205(1)(c)", "description": "Strategy sessions with respect to pending or reasonably imminent litigation"}, {"code": "property", "citation": "52-4-205(1)(d)", "description": "Strategy sessions with respect to the purchase, exchange, or lease of real property"}, {"code": "attorney_client", "citation": "52-4-205(1)(e)", "description": "Strategy sessions with respect to security matters or the deployment of security personnel"}, {"code": "security", "citation": "52-4-205(1)(f)", "description": "Discussion regarding deployment of security personnel, devices, or systems"}, {"code": "investigative", "citation": "52-4-205(1)(g)", "description": "Investigative proceedings regarding allegations of criminal misconduct"}]'
+    op.execute(sa.text("""
         INSERT INTO board_state_compliance_profiles (
             state_code, state_name, is_active,
             notice_lead_hours, emergency_notice_rule, open_meeting_law_citation,
@@ -83,9 +84,7 @@ def upgrade() -> None:
             'Utah Code 63G-2',
             'permanent', 'permanent'
         )
-    """), {
-        "exec_reasons": '[{"code": "personnel", "citation": "52-4-205(1)(a)", "description": "Discussion of the character, professional competence, or physical or mental health of an individual"}, {"code": "litigation", "citation": "52-4-205(1)(c)", "description": "Strategy sessions with respect to pending or reasonably imminent litigation"}, {"code": "property", "citation": "52-4-205(1)(d)", "description": "Strategy sessions with respect to the purchase, exchange, or lease of real property"}, {"code": "attorney_client", "citation": "52-4-205(1)(e)", "description": "Strategy sessions with respect to security matters or the deployment of security personnel"}, {"code": "security", "citation": "52-4-205(1)(f)", "description": "Discussion regarding deployment of security personnel, devices, or systems"}, {"code": "investigative", "citation": "52-4-205(1)(g)", "description": "Investigative proceedings regarding allegations of criminal misconduct"}]'
-    })
+    """).bindparams(exec_reasons=exec_reasons_json))
 
 
 def downgrade() -> None:
