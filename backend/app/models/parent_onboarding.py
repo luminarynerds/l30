@@ -426,8 +426,33 @@ class ParentConnectionGroup(Base, TimestampMixin):
         Integer, nullable=False, server_default="48", default=48,
     )
 
+    # Cohort lifecycle (cg_lifecycle_001).
+    # cohort_start_date / cohort_end_date are *informational* — the v1 archive
+    # is admin-driven, not date-driven. A future daily-job can auto-archive when
+    # cohort_end_date passes, but that's not in scope here (spec Open Q1).
+    cohort_start_date = Column(Date, nullable=True)
+    cohort_end_date = Column(Date, nullable=True)
+
+    # Archive audit columns.
+    # is_active is the *operative* flag the UI/queries filter on; archived_at
+    # is the timestamped audit row. The two are kept in sync via the archive
+    # service path (admins should never flip is_active directly).
+    archived_at = Column(DateTime(timezone=True), nullable=True)
+    archived_by_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True, index=True,
+    )
+    archive_reason = Column(String(40), nullable=True)
+    archive_notes = Column(Text, nullable=True)
+
     facilitator = relationship("User", foreign_keys=[facilitator_id])
+    archived_by = relationship("User", foreign_keys=[archived_by_id])
     members = relationship("ParentConnectionGroupMember", back_populates="group")
+    meetings = relationship(
+        "ParentConnectionGroupMeeting",
+        back_populates="group",
+        order_by="ParentConnectionGroupMeeting.meeting_date",
+    )
 
     __table_args__ = (
         Index("idx_connection_group_branch_active", "branch_id", "is_active"),
@@ -490,6 +515,86 @@ class ParentConnectionGroupMember(Base, TimestampMixin):
 
     __table_args__ = (
         Index("idx_group_member_unique", "group_id", "patron_id", unique=True),
+    )
+
+
+class ParentConnectionGroupMeeting(Base, TimestampMixin):
+    """A single meeting instance within a connection group.
+
+    The parent ``ParentConnectionGroup`` row carries only the recurring
+    metadata (frequency, day-of-week, time). Concrete dated instances live
+    here so admins can cancel / reschedule individual meetings without
+    touching the recurring schedule. Instances are generated *lazily* by
+    ``ConnectionGroupService.list_meetings`` — the first read for a group
+    materializes the next 8 upcoming dates and stores them. We deliberately
+    chose lazy generation over a recurring-events background job to match
+    L30's "no scheduled background work unless necessary" preference, and
+    because cancel/reschedule audit columns only make sense on persisted
+    rows, not on the-fly virtual occurrences.
+    """
+    __tablename__ = "parent_connection_group_meetings"
+
+    id = Column(Integer, primary_key=True, index=True)
+    group_id = Column(
+        Integer,
+        ForeignKey("parent_connection_groups.id", ondelete="CASCADE"),
+        nullable=False, index=True,
+    )
+
+    meeting_date = Column(Date, nullable=False, index=True)
+    # scheduled_time mirrors group.meeting_time at materialization. We persist
+    # a per-instance copy so a reschedule that changes the time on this one
+    # meeting only doesn't lie about other dates' times.
+    scheduled_time = Column(String(5), nullable=True)  # HH:MM
+    location = Column(String(300), nullable=True)
+
+    # status state machine: scheduled -> {cancelled, rescheduled, completed}.
+    # "rescheduled" means a new row was created (linked via
+    # rescheduled_to_meeting_id) and this row is the historical record.
+    status = Column(String(20), nullable=False, server_default="scheduled", default="scheduled")
+
+    # Cancel audit.
+    cancelled_reason = Column(String(40), nullable=True)
+    cancelled_at = Column(DateTime(timezone=True), nullable=True)
+    cancelled_by_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True, index=True,
+    )
+
+    # Reschedule audit. Self-FK with SET NULL: if the new meeting is later
+    # deleted (shouldn't happen in v1; included for safety), the historical
+    # row stays intact but the pointer goes null.
+    rescheduled_to_meeting_id = Column(
+        Integer,
+        ForeignKey("parent_connection_group_meetings.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+
+    staff_notes = Column(Text, nullable=True)  # never sent to patrons
+    patron_message = Column(Text, nullable=True)  # included in patron emails
+
+    # Email dispatch audit. Distinct from staff_notes / patron_message
+    # because the email-cap safeguard may partial-send; the count + the
+    # most recent dispatch timestamp let us debug "did 12 of 18 actually
+    # get notified?" without trawling Resend's dashboard.
+    email_dispatched_at = Column(DateTime(timezone=True), nullable=True)
+    email_dispatched_count = Column(Integer, nullable=False, server_default="0", default=0)
+
+    group = relationship("ParentConnectionGroup", back_populates="meetings")
+    cancelled_by = relationship("User", foreign_keys=[cancelled_by_id])
+    # NOTE: self-relationships left implicit (just the FK column). We don't
+    # need a back-populated "rescheduled_from" relationship for v1.
+
+    __table_args__ = (
+        # Composite unique: a group can't have two meetings on the same date.
+        # Reschedules create a new row on the NEW date; the old row stays at
+        # the original date with status='rescheduled'. So this never collides.
+        Index(
+            "uq_connection_group_meeting_date",
+            "group_id", "meeting_date",
+            unique=True,
+        ),
+        Index("idx_connection_group_meeting_status", "group_id", "status"),
     )
 
 

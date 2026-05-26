@@ -7,6 +7,11 @@ from .api_key import APIKey
 
 from app.core.database import Base
 from .user import User, UserRole, RefreshToken
+# PatronCategory must be imported before users.patron_category_id FK can
+# resolve at metadata-collection time. PR #1215 added the column but missed
+# the export here — surfaced as `NoReferencedTableError` in any test that
+# creates tables from Base.metadata.
+from .patron_category import PatronCategory
 from .catalog import CatalogItem, ItemType, ItemStatus, CatalogingStatus
 from .catalog_authority import AuthorityTerm, AuthorityTermRelation
 from .subject import Subject, CatalogItemSubject

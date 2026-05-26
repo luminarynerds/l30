@@ -217,6 +217,8 @@ export interface ChildcareRosterResponse {
   entries: ChildcareRosterEntry[];
 }
 
+export type MeetingFrequency = 'weekly' | 'biweekly' | 'monthly';
+
 export interface ParentConnectionGroup {
   id: number;
   name: string;
@@ -227,10 +229,17 @@ export interface ParentConnectionGroup {
   // "do not render" rather than 0/null.
   facilitator_id?: number;
   facilitator_name?: string;
+  branch_id?: number;
   meeting_schedule?: string;
   meeting_location?: string;
+  meeting_frequency?: MeetingFrequency;
+  meeting_day_of_week?: string | null;
+  meeting_time?: string | null;
+  location?: string | null;
+  languages?: string[];
   max_members: number;
   current_members?: number;
+  member_count?: number;
   is_active: boolean;
   next_meeting_date?: string;
   topics?: string[];
@@ -240,6 +249,13 @@ export interface ParentConnectionGroup {
   confidential_card_description?: string | null;
   confidential_approval_message?: string | null;
   estimated_response_window_hours?: number;
+  // Lifecycle (cg_lifecycle_001).
+  cohort_start_date?: string | null;
+  cohort_end_date?: string | null;
+  archived_at?: string | null;
+  archived_by_id?: number | null;
+  archive_reason?: string | null;
+  archive_notes?: string | null;
 }
 
 export interface ConfidentialJoinRequestResult {
@@ -645,17 +661,171 @@ export async function checkoutChildcareRegistration(
 // Connection Groups API
 // ============================================================================
 
-export async function createConnectionGroup(data: {
+export interface ConnectionGroupCreatePayload {
   name: string;
   description?: string;
   group_type: ConnectionGroupType;
   facilitator_id?: number;
-  meeting_schedule?: string;
-  meeting_location?: string;
-  max_members: number;
-  topics?: string[];
-}): Promise<ParentConnectionGroup> {
+  branch_id: number;
+  meeting_frequency?: MeetingFrequency;
+  meeting_day_of_week?: string | null;
+  meeting_time?: string | null;
+  location?: string | null;
+  languages?: string[];
+  max_members?: number;
+  confidential?: boolean;
+  confidential_card_description?: string | null;
+  confidential_approval_message?: string | null;
+  estimated_response_window_hours?: number;
+  cohort_start_date?: string | null;
+  cohort_end_date?: string | null;
+}
+
+export interface ConnectionGroupUpdatePayload extends Partial<Omit<ConnectionGroupCreatePayload, 'branch_id'>> {
+  is_active?: boolean;
+}
+
+export async function createConnectionGroup(
+  data: ConnectionGroupCreatePayload,
+): Promise<ParentConnectionGroup> {
   return api.post<ParentConnectionGroup>(`${API_BASE}/parent-onboarding/connection-groups`, data);
+}
+
+export async function updateConnectionGroup(
+  groupId: number,
+  data: ConnectionGroupUpdatePayload,
+): Promise<ParentConnectionGroup> {
+  return api.patch<ParentConnectionGroup>(
+    `${API_BASE}/parent-onboarding/connection-groups/${groupId}`,
+    data,
+  );
+}
+
+export type ArchiveReason =
+  | 'cohort_complete'
+  | 'low_attendance'
+  | 'facilitator_departed'
+  | 'other';
+
+export interface ArchiveGroupRequest {
+  archive_reason: ArchiveReason;
+  archive_notes?: string;
+  notify_members?: boolean;
+  patron_message?: string;
+}
+
+export interface ArchiveGroupResponse {
+  id: number;
+  is_active: boolean;
+  archived_at?: string | null;
+  archived_by_id?: number | null;
+  archive_reason?: string | null;
+  archive_notes?: string | null;
+  notified_member_count?: number;
+  email_dispatched?: boolean;
+  email_partial?: boolean;
+}
+
+export async function archiveConnectionGroup(
+  groupId: number,
+  payload: ArchiveGroupRequest,
+): Promise<ArchiveGroupResponse> {
+  return api.post<ArchiveGroupResponse>(
+    `${API_BASE}/parent-onboarding/connection-groups/${groupId}/archive`,
+    payload,
+  );
+}
+
+export async function unarchiveConnectionGroup(
+  groupId: number,
+): Promise<ArchiveGroupResponse> {
+  return api.post<ArchiveGroupResponse>(
+    `${API_BASE}/parent-onboarding/connection-groups/${groupId}/unarchive`,
+    {},
+  );
+}
+
+export type CancelMeetingReason =
+  | 'facilitator_sick'
+  | 'venue_unavailable'
+  | 'weather'
+  | 'low_rsvp'
+  | 'other';
+
+export type MeetingStatus = 'scheduled' | 'cancelled' | 'rescheduled' | 'completed';
+
+export interface GroupMeeting {
+  id: number;
+  group_id: number;
+  meeting_date: string;
+  scheduled_time?: string | null;
+  location?: string | null;
+  status: MeetingStatus;
+  cancelled_reason?: string | null;
+  cancelled_at?: string | null;
+  cancelled_by_id?: number | null;
+  rescheduled_to_meeting_id?: number | null;
+  staff_notes?: string | null;
+  patron_message?: string | null;
+  email_dispatched_at?: string | null;
+  email_dispatched_count?: number;
+}
+
+export interface GroupMeetingsListResponse {
+  meetings: GroupMeeting[];
+  total: number;
+}
+
+export interface CancelMeetingRequest {
+  reason: CancelMeetingReason;
+  notes?: string;
+  patron_message?: string;
+}
+
+export interface RescheduleMeetingRequest {
+  new_date: string;
+  new_time?: string | null;
+  new_location?: string | null;
+  notes?: string;
+  patron_message?: string;
+}
+
+export interface MeetingDispatchResponse {
+  meeting: GroupMeeting;
+  new_meeting?: GroupMeeting | null;
+  notified_member_count: number;
+  email_dispatched: boolean;
+  email_partial: boolean;
+}
+
+export async function listConnectionGroupMeetings(
+  groupId: number,
+): Promise<GroupMeetingsListResponse> {
+  return api.get<GroupMeetingsListResponse>(
+    `${API_BASE}/parent-onboarding/connection-groups/${groupId}/meetings`,
+  );
+}
+
+export async function cancelConnectionGroupMeeting(
+  groupId: number,
+  meetingId: number,
+  payload: CancelMeetingRequest,
+): Promise<MeetingDispatchResponse> {
+  return api.post<MeetingDispatchResponse>(
+    `${API_BASE}/parent-onboarding/connection-groups/${groupId}/meetings/${meetingId}/cancel`,
+    payload,
+  );
+}
+
+export async function rescheduleConnectionGroupMeeting(
+  groupId: number,
+  meetingId: number,
+  payload: RescheduleMeetingRequest,
+): Promise<MeetingDispatchResponse> {
+  return api.post<MeetingDispatchResponse>(
+    `${API_BASE}/parent-onboarding/connection-groups/${groupId}/meetings/${meetingId}/reschedule`,
+    payload,
+  );
 }
 
 export async function listConnectionGroups(params?: {

@@ -1650,6 +1650,220 @@ async def send_waitlist_archived_notice_email(user, club) -> bool:
     )
 
 
+# ============================================================================
+# Parent Connection Group Lifecycle Notifications (cg_lifecycle_001)
+# ============================================================================
+# Three transactional sends covering admin lifecycle actions on connection
+# groups. Each has its own Resend tag name — Resend 422s on duplicates
+# (feedback_resend_tag_name_uniqueness). Send ONE per patron; cap-safeguard
+# may drop sends mid-batch, so callers ALWAYS log
+# "EMAIL_SEND <tag> user=X group=Y" BEFORE invoking these
+# (feedback_l30_email_safeguard_cap_masks_failure).
+
+
+def _connection_group_url(group_id: int) -> str:
+    """Patron-facing URL for a connection-group detail page."""
+    s = get_settings()
+    base = (s.frontend_url or "").rstrip("/")
+    return f"{base}/parent-onboarding/connection-groups/{group_id}"
+
+
+def _format_date_friendly(d) -> str:
+    """Mon, May 25, 2026 — a friendlier rendering than ISO for emails.
+    Falls back to ISO if the input isn't a date (defensive)."""
+    try:
+        return d.strftime("%a, %b %-d, %Y")
+    except Exception:
+        return str(d)
+
+
+def _format_time_friendly(t: str | None) -> str:
+    """6:30 PM-style. Backend stores HH:MM strings (24h)."""
+    if not t:
+        return ""
+    try:
+        hh, mm = t.split(":")
+        h = int(hh)
+        suffix = "AM" if h < 12 else "PM"
+        h12 = h % 12 or 12
+        return f"{h12}:{mm} {suffix}"
+    except Exception:
+        return t
+
+
+async def send_connection_group_meeting_cancelled_email(
+    user, group, meeting, patron_message: str | None = None,
+) -> bool:
+    """Notify a member that a single meeting was cancelled.
+    Resend tag: ``connection_group_meeting_cancelled``."""
+    first_name = getattr(user, "first_name", None) or "there"
+    group_url = _connection_group_url(group.id)
+    when = _format_date_friendly(meeting.meeting_date)
+    when_time = _format_time_friendly(meeting.scheduled_time)
+    when_full = f"{when} at {when_time}" if when_time else when
+
+    optional_message = ""
+    if patron_message:
+        # Trust patron_message text but escape angle brackets defensively.
+        safe = (patron_message
+                .replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;"))
+        optional_message = f"""
+        <div style="background-color: #F0EDE8; padding: 20px; border-radius: 8px; margin: 20px 0;">
+            <p style="color: {COLORS['body']}; margin: 0; white-space: pre-wrap;">{safe}</p>
+        </div>"""
+
+    html = f"""
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: {COLORS['heading']};">A meeting has been cancelled</h2>
+        <p>Hi {first_name},</p>
+        <p>
+            The <strong>{group.name}</strong> meeting on
+            <strong>{when_full}</strong> has been cancelled.
+        </p>
+        {optional_message}
+        <p>
+            The rest of the group's schedule is unaffected. You can see
+            upcoming meetings on the group page.
+        </p>
+        <p style="text-align: center; margin: 30px 0;">
+            <a href="{group_url}"
+               style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
+                      text-decoration: none; border-radius: 5px; display: inline-block;">
+                View {group.name}
+            </a>
+        </p>
+        <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
+        <p style="color: {COLORS['text_light']}; font-size: 12px;">
+            {get_settings().app_name}<br>
+            This is an automated notification. Please do not reply to this email.
+        </p>
+    </div>
+    """
+    return await send_email(
+        user.email,
+        f"{group.name}: meeting on {when} cancelled",
+        html,
+        categories=["connection_group_meeting_cancelled"],
+        notification_type="connection_group_meeting_cancelled",
+    )
+
+
+async def send_connection_group_meeting_rescheduled_email(
+    user, group, old_meeting, new_meeting, patron_message: str | None = None,
+) -> bool:
+    """Notify a member that a meeting was moved to a new date.
+    Resend tag: ``connection_group_meeting_rescheduled``."""
+    first_name = getattr(user, "first_name", None) or "there"
+    group_url = _connection_group_url(group.id)
+    old_when = _format_date_friendly(old_meeting.meeting_date)
+    new_when = _format_date_friendly(new_meeting.meeting_date)
+    new_time = _format_time_friendly(new_meeting.scheduled_time)
+    new_full = f"{new_when} at {new_time}" if new_time else new_when
+
+    optional_message = ""
+    if patron_message:
+        safe = (patron_message
+                .replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;"))
+        optional_message = f"""
+        <div style="background-color: #F0EDE8; padding: 20px; border-radius: 8px; margin: 20px 0;">
+            <p style="color: {COLORS['body']}; margin: 0; white-space: pre-wrap;">{safe}</p>
+        </div>"""
+
+    location_line = ""
+    if new_meeting.location and new_meeting.location != old_meeting.location:
+        location_line = (
+            f"<p>The new location is "
+            f"<strong>{new_meeting.location}</strong>.</p>"
+        )
+
+    html = f"""
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: {COLORS['heading']};">A meeting has been rescheduled</h2>
+        <p>Hi {first_name},</p>
+        <p>
+            The <strong>{group.name}</strong> meeting originally on
+            <strong>{old_when}</strong> has been moved to
+            <strong>{new_full}</strong>.
+        </p>
+        {location_line}
+        {optional_message}
+        <p style="text-align: center; margin: 30px 0;">
+            <a href="{group_url}"
+               style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
+                      text-decoration: none; border-radius: 5px; display: inline-block;">
+                View {group.name}
+            </a>
+        </p>
+        <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
+        <p style="color: {COLORS['text_light']}; font-size: 12px;">
+            {get_settings().app_name}<br>
+            This is an automated notification. Please do not reply to this email.
+        </p>
+    </div>
+    """
+    return await send_email(
+        user.email,
+        f"{group.name}: meeting moved to {new_when}",
+        html,
+        categories=["connection_group_meeting_rescheduled"],
+        notification_type="connection_group_meeting_rescheduled",
+    )
+
+
+async def send_connection_group_archived_email(
+    user, group, patron_message: str | None = None,
+) -> bool:
+    """Notify a member when admin archives a group with the 'send wrap-up
+    message' toggle enabled. Resend tag: ``connection_group_archived``.
+    Opt-in path — admins explicitly tick the box in the archive dialog."""
+    first_name = getattr(user, "first_name", None) or "there"
+
+    optional_message = ""
+    if patron_message:
+        safe = (patron_message
+                .replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;"))
+        optional_message = f"""
+        <div style="background-color: #F0EDE8; padding: 20px; border-radius: 8px; margin: 20px 0;">
+            <p style="color: {COLORS['body']}; margin: 0; white-space: pre-wrap;">{safe}</p>
+        </div>"""
+
+    html = f"""
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: {COLORS['heading']};">Thank you for being part of {group.name}</h2>
+        <p>Hi {first_name},</p>
+        <p>
+            The <strong>{group.name}</strong> group has wrapped up. We
+            wanted to let you know directly rather than have the page
+            quietly disappear from your list.
+        </p>
+        {optional_message}
+        <p>
+            There are other groups and programs you can join — feel free
+            to browse them from your account, or ask a librarian for a
+            recommendation.
+        </p>
+        <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
+        <p style="color: {COLORS['text_light']}; font-size: 12px;">
+            {get_settings().app_name}<br>
+            This is an automated notification. Please do not reply to this email.
+        </p>
+    </div>
+    """
+    return await send_email(
+        user.email,
+        f"{group.name} has wrapped up",
+        html,
+        categories=["connection_group_archived"],
+        notification_type="connection_group_archived",
+    )
+
+
 async def send_teacher_application_received(
     to_email: str,
     first_name: str,
