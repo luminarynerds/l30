@@ -67,8 +67,9 @@ if git diff --cached --name-only | grep -q "backend/app/models/"; then
     ENUM_CHECK_EXIT=$?
 
     if [ $ENUM_CHECK_EXIT -ne 0 ]; then
-      echo "⚠️  Enum column check found issues (non-blocking)"
+      echo "❌ Enum column check FAILED"
       echo "    Run: python3 backend/scripts/check_enum_columns.py --fix-hint"
+      CHECKS_FAILED=1
     else
       echo "✅ Enum column check passed!"
     fi
