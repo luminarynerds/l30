@@ -25,6 +25,7 @@ from ...core.database import get_db
 from ...models.parent_onboarding import (
     CareCoordinatorAssignment, CareCoordinatorCheckIn,
     ChildcareRegistration, ChildcareRegistrationStatus, ChildcareSession,
+    HomeVisitAccessNotes,
     ParentConnectionGroup, ParentConnectionGroupMeeting, ParentConnectionGroupMember,
     ParentHomeVisit, ParentOnboardingSession,
     ParentResourceGuideItem, ParentResourceGuideSection,
@@ -59,6 +60,9 @@ from ...schemas.parent_onboarding import (
     HomeVisitSafetyCheckinRequest, HomeVisitSafetyResponse,
     HomeVisitStatusHistoryItem, HomeVisitStatusHistoryResponse,
     OverdueHomeVisitListResponse, OverdueHomeVisitSummary,
+    DayPlanResponse, DayPlanSortPatch,
+    GeocodeManualOverride,
+    HomeVisitAccessNotesRead, HomeVisitAccessNotesUpsert,
     ParentOnboardingDashboard,
     ParentOnboardingSessionComplete, ParentOnboardingSessionCreate,
     ParentOnboardingSessionListResponse, ParentOnboardingSessionResponse,
@@ -78,6 +82,8 @@ from ...services.parent_onboarding_service import (
     ResourceGuideService, ServiceEnrollmentService,
 )
 from ...services.organization_features_service import OrganizationFeaturesService
+from ...services import home_visit_day_plan_service as day_plan_service
+from ...services import pii_access_log_service
 from .auth import get_current_user
 from .dependencies import require_authenticated, require_library_admin, require_staff
 
@@ -1905,6 +1911,7 @@ async def home_visit_safety_checkout(
     "/home-visits/conflicts",
     response_model=HomeVisitConflictResponse,
 )
+
 async def check_home_visit_conflicts(
     visitor_id: int = Query(..., description="Visitor whose calendar to check"),
     date_param: date = Query(..., alias="date"),
@@ -1940,6 +1947,249 @@ async def check_home_visit_conflicts(
         has_conflict=bool(items),
         conflicting_visits=items,
     )
+
+
+# ----------------------------------------------------------------------------
+# Day Plan / Map View (feature flag: home_visit_day_plan_enabled)
+#
+# NOTE: All five literal routes below (/day-plan, /day-plan-sort,
+# /access-notes/*, /geocode) MUST stay above /home-visits/{visit_id}
+# declared further down. FastAPI matches routes in declaration order;
+# /{visit_id} would otherwise swallow "day-plan" and 422 on int coercion.
+# This is the exact trap documented in feedback_l30_fastapi_literal_before_param_route
+# and the existing /home-visits/my route already follows this pattern.
+# ----------------------------------------------------------------------------
+
+async def require_home_visit_day_plan_enabled(
+    db: AsyncSession = Depends(get_db),
+) -> None:
+    """Block day-plan routes when the org-wide flag is off."""
+    enabled = await OrganizationFeaturesService.is_feature_enabled(
+        db, "home_visit_day_plan_enabled"
+    )
+    if not enabled:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Home visit day plan is not enabled",
+        )
+
+
+@router.get(
+    "/home-visits/day-plan",
+    response_model=DayPlanResponse,
+    dependencies=[Depends(require_home_visit_day_plan_enabled)],
+)
+async def get_home_visit_day_plan(
+    plan_date: date = Query(..., alias="date"),
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Return the current staff member's day plan for a given date.
+
+    Day plan = ordered list of stops (visits assigned to current_user on
+    ``date``), geocoded lat/lng for each, access notes joined from the
+    per-patron table, and routing legs between consecutive stops.
+
+    Visitor scoping is hard-coded to ``current_user.id``; admins viewing
+    another visitor's plan would be a separate spec.
+    """
+    plan = await day_plan_service.assemble_day_plan(
+        db, visitor_id=current_user.id, plan_date=plan_date
+    )
+    # Audit PII access: viewing the day plan reveals each patron's
+    # address + access notes. One row per patron, action='read'.
+    for stop in plan.stops:
+        if stop.access_notes is not None:
+            try:
+                await pii_access_log_service.log_access(
+                    db,
+                    user_id=current_user.id,
+                    patron_id=stop.patron_id,
+                    subject_type="home_visit_access_notes",
+                    action="read",
+                    user_role=current_user.role,
+                    reason="day_plan_view",
+                )
+            except ValueError:
+                # log_access only raises on an unknown action; we control
+                # the input above, so this is unreachable. Defensive
+                # except so an audit failure can never break the page.
+                pass
+    return plan
+
+
+@router.patch(
+    "/home-visits/{visit_id}/day-plan-sort",
+    response_model=DayPlanResponse,
+    dependencies=[Depends(require_home_visit_day_plan_enabled)],
+)
+async def patch_home_visit_day_plan_sort(
+    visit_id: int,
+    payload: DayPlanSortPatch,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Set or clear ``day_plan_sort_index`` for one visit, then re-return the plan.
+
+    ``sort_index=None`` clears the manual override and reverts the stop to
+    auto-order by scheduled_time.
+
+    Only the assigned visitor (or admin/director/super_admin) can reorder
+    their own day plan. Admins viewing another visitor's plan would need
+    a separate spec; today this is a hard rule.
+    """
+    visit = await HomeVisitService.get_visit(db, visit_id)
+    if not visit:
+        raise HTTPException(status_code=404, detail="Home visit not found")
+    if (
+        visit.visitor_id != current_user.id
+        and current_user.role
+        not in (UserRole.ADMIN, UserRole.DIRECTOR, UserRole.SUPER_ADMIN)
+    ):
+        raise HTTPException(
+            status_code=403, detail="Only the assigned visitor can reorder a day plan"
+        )
+
+    visit.day_plan_sort_index = payload.sort_index
+    await db.flush()
+
+    return await day_plan_service.assemble_day_plan(
+        db, visitor_id=visit.visitor_id, plan_date=visit.scheduled_date
+    )
+
+
+@router.post(
+    "/home-visits/{visit_id}/geocode",
+    response_model=ParentHomeVisitResponse,
+    dependencies=[Depends(require_home_visit_day_plan_enabled)],
+)
+async def post_home_visit_geocode(
+    visit_id: int,
+    payload: Optional[GeocodeManualOverride] = None,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Manually pin a visit's coordinates, or trigger an automatic re-geocode.
+
+    With a ``GeocodeManualOverride`` body, writes the staff-entered lat/lng
+    to both the visit row and the geocode cache (provider='manual').
+    Without a body, looks up the address via Nominatim again (skipping the
+    cache freshness check) and stores the result.
+
+    Either way, returns the updated visit so the UI can re-render the pin.
+    """
+    visit = await HomeVisitService.get_visit(db, visit_id)
+    if not visit:
+        raise HTTPException(status_code=404, detail="Home visit not found")
+    if not visit.address:
+        raise HTTPException(status_code=400, detail="Visit has no address to geocode")
+
+    if payload is not None:
+        await day_plan_service.upsert_manual_geocode(
+            db, visit.address, payload.lat, payload.lng
+        )
+        visit.geocoded_lat = payload.lat
+        visit.geocoded_lng = payload.lng
+    else:
+        coords = await day_plan_service.get_or_geocode_address(db, visit.address)
+        if coords is None:
+            raise HTTPException(
+                status_code=502, detail="Could not geocode this address"
+            )
+        visit.geocoded_lat, visit.geocoded_lng = coords
+
+    await db.flush()
+    await db.refresh(visit)
+    return ParentHomeVisitResponse.model_validate(visit)
+
+
+@router.get(
+    "/home-visit-access-notes/{patron_id}",
+    response_model=HomeVisitAccessNotesRead,
+    dependencies=[Depends(require_home_visit_day_plan_enabled)],
+)
+async def get_home_visit_access_notes(
+    patron_id: int,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Return per-patron access notes (steps, dog, language, parking).
+
+    Restricted to admin/director/super_admin OR any staff with a current
+    or upcoming visit to the patron. Implements the spec's "narrow the
+    PII surface" recommendation -- "any staff" would be over-broad.
+
+    Writes a ``pii_access_log`` row on every successful read.
+    """
+    is_admin = current_user.role in (
+        UserRole.ADMIN, UserRole.DIRECTOR, UserRole.SUPER_ADMIN, UserRole.LIBRARY_ADMIN
+    )
+    if not is_admin:
+        allowed = await day_plan_service.staff_has_visit_access(
+            db, current_user.id, patron_id
+        )
+        if not allowed:
+            raise HTTPException(
+                status_code=403,
+                detail="Access notes are limited to staff with a current or upcoming visit to this patron",
+            )
+
+    row = await day_plan_service.get_or_create_access_notes(db, patron_id)
+    try:
+        await pii_access_log_service.log_access(
+            db,
+            user_id=current_user.id,
+            patron_id=patron_id,
+            subject_type="home_visit_access_notes",
+            subject_id=row.id,
+            action="read",
+            user_role=current_user.role,
+            reason="staff_view",
+        )
+    except ValueError:
+        pass
+    return HomeVisitAccessNotesRead.model_validate(row)
+
+
+@router.put(
+    "/home-visit-access-notes/{patron_id}",
+    response_model=HomeVisitAccessNotesRead,
+    dependencies=[Depends(require_home_visit_day_plan_enabled)],
+)
+async def put_home_visit_access_notes(
+    patron_id: int,
+    payload: HomeVisitAccessNotesUpsert,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Upsert per-patron access notes.
+
+    Same visibility rule as the GET: admin/director OR staff with a
+    current/upcoming visit. Missing fields in ``payload`` leave existing
+    columns unchanged (partial update). ``updated_by_id`` and ``updated_at``
+    are set on every write so the audit trail is complete.
+    """
+    is_admin = current_user.role in (
+        UserRole.ADMIN, UserRole.DIRECTOR, UserRole.SUPER_ADMIN, UserRole.LIBRARY_ADMIN
+    )
+    if not is_admin:
+        allowed = await day_plan_service.staff_has_visit_access(
+            db, current_user.id, patron_id
+        )
+        if not allowed:
+            raise HTTPException(
+                status_code=403,
+                detail="Access notes are limited to staff with a current or upcoming visit to this patron",
+            )
+
+    row = await day_plan_service.get_or_create_access_notes(db, patron_id)
+    for key, value in payload.model_dump(exclude_unset=True).items():
+        setattr(row, key, value)
+    row.updated_by_id = current_user.id
+    row.updated_at = datetime.now(timezone.utc)
+    await db.flush()
+    await db.refresh(row)
+    return HomeVisitAccessNotesRead.model_validate(row)
 
 
 @router.get("/home-visits/{visit_id}", response_model=ParentHomeVisitResponse)

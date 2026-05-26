@@ -106,6 +106,7 @@ export interface OrganizationFeatures {
   impact_measurement_enabled: boolean
 
   home_visit_safety_enabled: boolean
+  home_visit_day_plan_enabled: boolean
   // Array configurations
   enabled_focus_modes: string[]
   enabled_themes: string[]
@@ -204,6 +205,7 @@ export interface OrganizationFeaturesUpdate {
   impact_measurement_enabled?: boolean
 
   home_visit_safety_enabled?: boolean
+  home_visit_day_plan_enabled?: boolean
   // Array configurations
   enabled_focus_modes?: string[]
   enabled_themes?: string[]

@@ -213,6 +213,7 @@ const ParentOnboardingDashboardPage = lazy(() => import('../pages/ParentOnboardi
 const ParentOnboardingSessionPage = lazy(() => import('../pages/ParentOnboardingSessionPage'))
 const ChildcarePage = lazy(() => import('../pages/ChildcarePage'))
 const ParentHomeVisitsPage = lazy(() => import('../pages/ParentHomeVisitsPage'))
+const ParentHomeVisitsTodayPage = lazy(() => import('../pages/ParentHomeVisitsTodayPage'))
 const ParentConnectionGroupsPage = lazy(() => import('../pages/ParentConnectionGroupsPage'))
 const ConnectionGroupsApprovalsPage = lazy(() => import('../pages/ConnectionGroupsApprovalsPage'))
 const ParentResourcesPage = lazy(() => import('../pages/ParentResourcesPage'))
@@ -492,6 +493,8 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="parent-onboarding/sessions/:id" element={<RequireFeature feature="parent_onboarding_enabled"><Auth><ParentOnboardingSessionPage /></Auth></RequireFeature>} />
       <Route path="parent-onboarding/childcare" element={<RequireFeature feature="parent_onboarding_enabled"><Auth><ChildcarePage /></Auth></RequireFeature>} />
       <Route path="parent-onboarding/home-visits" element={<RequireFeature feature="parent_onboarding_enabled"><Auth><ParentHomeVisitsPage /></Auth></RequireFeature>} />
+      {/* Today's route view. Gated on the day-plan flag (not just parent_onboarding) -- if a library turns it off, the page disappears entirely. */}
+      <Route path="parent-onboarding/home-visits/today" element={<RequireFeature feature="home_visit_day_plan_enabled"><Auth><ParentHomeVisitsTodayPage /></Auth></RequireFeature>} />
       <Route path="parent-onboarding/connection-groups" element={<RequireFeature feature="parent_onboarding_enabled"><Auth><ParentConnectionGroupsPage /></Auth></RequireFeature>} />
       <Route path="parent-onboarding/connection-groups/approvals" element={<RequireFeature feature="parent_onboarding_enabled"><Auth><ConnectionGroupsApprovalsPage /></Auth></RequireFeature>} />
       <Route path="parent-onboarding/resources" element={<RequireFeature feature="parent_onboarding_enabled"><Auth><ParentResourcesPage /></Auth></RequireFeature>} />

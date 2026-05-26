@@ -91,6 +91,7 @@ const DEFAULT_FEATURES: OrganizationFeatures = {
   processing_queue_enabled: true,
   parent_onboarding_enabled: true,
   home_visit_safety_enabled: false,
+  home_visit_day_plan_enabled: false,
   serials_enabled: true,
   enabled_focus_modes: [],
   enabled_themes: [],

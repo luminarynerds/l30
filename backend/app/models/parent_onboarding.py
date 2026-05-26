@@ -15,8 +15,8 @@ Comprehensive system for serving new families in crisis, providing:
 from enum import Enum
 
 from sqlalchemy import (
-    Boolean, Column, Date, DateTime, Float, Index, Integer, String, Text,
-    ForeignKey,
+    Boolean, CheckConstraint, Column, Date, DateTime, Float, Index,
+    Integer, Numeric, String, Text, ForeignKey, UniqueConstraint,
 )
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
@@ -702,6 +702,18 @@ class ParentHomeVisit(Base, TimestampMixin):
     safety_buddy_user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
     safety_overdue_flagged_at = Column(DateTime(timezone=True), nullable=True)
 
+    # Day-plan / map view (feature flag: home_visit_day_plan_enabled).
+    # geocoded_lat/lng are populated from the geocode cache (or staff manual
+    # entry) on visit-create and on the first day-plan view. NULL = not yet
+    # geocoded; the day-plan response surfaces a warning so the UI can show
+    # a "couldn't locate" badge and a manual-pin button.
+    # day_plan_sort_index = NULL means "auto-order by scheduled_time".
+    # Any non-NULL value puts the stop at that 1-based position in the day
+    # plan, regardless of scheduled_time. Reset-to-auto = set back to NULL.
+    geocoded_lat = Column(Numeric(precision=9, scale=6), nullable=True)
+    geocoded_lng = Column(Numeric(precision=9, scale=6), nullable=True)
+    day_plan_sort_index = Column(Integer, nullable=True)
+
     patron = relationship("User", foreign_keys=[patron_id])
     visitor = relationship("User", foreign_keys=[visitor_id])
     safety_buddy = relationship("User", foreign_keys=[safety_buddy_user_id])
@@ -932,3 +944,94 @@ class ParentOnboardingReferral(Base, TimestampMixin):
     session = relationship("ParentOnboardingSession", foreign_keys=[session_id])
     partner_agency = relationship("PartnerAgency", foreign_keys=[partner_agency_id])
     made_by = relationship("User", foreign_keys=[made_by_id])
+
+
+# ============================================================================
+# Component 7b: Day-plan map cache + per-patron access notes
+# ============================================================================
+
+
+class HomeVisitGeocodeCache(Base):
+    """Cached lat/lng for an address string.
+
+    Keyed by sha256(normalized address) so case + whitespace + punctuation
+    variants of the same address share a single cache entry. We never want
+    to re-geocode "123 Main St" and "123 main st." as two distinct lookups
+    against a public Nominatim instance.
+
+    ``provider``:
+      - ``'nominatim'`` -- geocoded against the public Nominatim API; eligible
+        for lazy refresh after 90 days.
+      - ``'manual'``    -- staff entered coords directly via the
+        "drop pin manually" UI on an un-geocoded stop. Never auto-expires
+        because the staff override is, by definition, more accurate than
+        what Nominatim would return.
+
+    Address text is stored too, only for staff-debug ("which address did
+    we mean by this hash?"). Lookups are never on raw text -- always hash.
+    """
+
+    __tablename__ = "home_visit_geocode_cache"
+
+    address_hash = Column(String(64), primary_key=True)
+    address_raw = Column(Text, nullable=False)
+    lat = Column(Numeric(precision=9, scale=6), nullable=False)
+    lng = Column(Numeric(precision=9, scale=6), nullable=False)
+    geocoded_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    provider = Column(String(20), nullable=False)
+
+    __table_args__ = (
+        CheckConstraint(
+            "provider IN ('nominatim', 'manual')",
+            name="ck_home_visit_geocode_cache_provider",
+        ),
+    )
+
+
+class HomeVisitAccessNotes(Base):
+    """Per-patron residence accessibility notes (steps, dog, language, parking).
+
+    Keyed on ``patron_id``, not ``visit_id``: the notes describe the
+    *home*, not the visit. Three visits to the same family in a month
+    should share one set of access notes; updating "added a fence the
+    dog can clear" should be visible on the next visit without
+    re-entering it.
+
+    PII surface: ``primary_language``, ``dog_*``, and the free-form
+    ``other_notes`` describe a private residence and household. Route
+    handlers MUST write ``pii_access_log`` rows on reads and restrict
+    access to staff with a current or upcoming visit to the patron.
+    """
+
+    __tablename__ = "home_visit_access_notes"
+
+    # SQLite tooling (test fixtures) doesn't autoincrement BigInteger PKs;
+    # use Integer for compatibility -- range is still plenty for residence
+    # notes, where one row per patron caps at the patron count.
+    id = Column(Integer, primary_key=True, autoincrement=True, index=True)
+    patron_id = Column(
+        Integer,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+
+    has_steps = Column(Boolean, nullable=False, default=False)
+    has_elevator = Column(Boolean, nullable=False, default=False)
+    multi_floor = Column(Boolean, nullable=False, default=False)
+    dog_on_premises = Column(Boolean, nullable=False, default=False)
+    dog_safety_note = Column(Text, nullable=True)
+    primary_language = Column(String(20), nullable=True)
+    needs_interpreter = Column(Boolean, nullable=False, default=False)
+    buzzer_or_intercom = Column(Text, nullable=True)
+    parking_notes = Column(Text, nullable=True)
+    other_notes = Column(Text, nullable=True)
+
+    updated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    patron = relationship("User", foreign_keys=[patron_id])
+    updated_by = relationship("User", foreign_keys=[updated_by_id])
+
+    __table_args__ = (
+        UniqueConstraint("patron_id", name="uq_home_visit_access_notes_patron_id"),
+    )

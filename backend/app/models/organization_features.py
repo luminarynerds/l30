@@ -84,6 +84,11 @@ class OrganizationFeatures(Base, TimestampMixin):
     # the library reviews the supervisor notification path + cron schedule.
     home_visit_safety_enabled = Column(Boolean, nullable=False, default=False)
 
+    # Map-aware "Today's route" day-plan view for staff home visits.
+    # Default OFF until Sam validates a real day plan in production and
+    # confirms the Nominatim public-instance volume is within policy.
+    home_visit_day_plan_enabled = Column(Boolean, nullable=False, default=False)
+
     # Reading shelf expansion toggles
     reading_shelf_enabled = Column(Boolean, nullable=False, default=True)
     reading_goals_enabled = Column(Boolean, nullable=False, default=False)
