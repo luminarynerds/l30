@@ -150,7 +150,7 @@ export default function ThisWeekStrip({ events, isLoading, scrollTargetRef }: Th
                 {count > 0 && (
                   <span
                     className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-lsc-rose text-white"
-                    aria-label={t('events.thisWeek.countLabel', `${count} events`)}
+                    aria-label={t('events.thisWeek.countLabel', { defaultValue: '{{count}} events', count })}
                   >
                     {count}
                   </span>
@@ -193,7 +193,7 @@ export default function ThisWeekStrip({ events, isLoading, scrollTargetRef }: Th
                         className="block text-[11px] font-medium text-lsc-rose dark:text-lsc-rose-light hover:underline focus:outline-none focus:ring-2 focus:ring-lsc-rose rounded px-1.5 py-0.5"
                         data-testid={`day-overflow-${key}`}
                       >
-                        {t('events.thisWeek.moreCount', `+${overflow} more`)}
+                        {t('events.thisWeek.moreCount', { defaultValue: '+{{overflow}} more', overflow })}
                       </a>
                     </li>
                   )}
