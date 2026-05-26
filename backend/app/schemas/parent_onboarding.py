@@ -194,6 +194,25 @@ class ResourceGuideSectionUpdate(StrictInputSchema):
     branch_id: Optional[int] = None
 
 
+class ResourceGuideItemTranslation(BaseModel):
+    """Per-language override for an item's user-facing copy.
+
+    Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-resources-multilingual.md
+
+    `eligibility` is intentionally absent: the source-of-truth schema has
+    no `eligibility` column today, so there is nothing to translate. If a
+    future spec adds the column, add it here in lockstep.
+    """
+    title: Optional[str] = Field(None, max_length=300)
+    description: Optional[str] = Field(None, max_length=2000)
+
+    class Config:
+        # Permissive on read (existing rows may carry future fields from a
+        # later schema), strict-by-default on write via StrictInputSchema
+        # callers below.
+        extra = "ignore"
+
+
 class ResourceGuideItemCreate(StrictInputSchema):
     """Schema for adding an item to a section."""
     title: str = Field(..., min_length=1, max_length=300)
@@ -201,16 +220,30 @@ class ResourceGuideItemCreate(StrictInputSchema):
     contact_info: Optional[str] = Field(None, max_length=300)
     url: Optional[str] = Field(None, max_length=500)
     languages: list[str] = []
+    # Per-language overrides keyed by ISO 639-1 code. Empty {} on create
+    # is the common case; staff add translations via PATCH later.
+    translations: dict[str, ResourceGuideItemTranslation] = {}
     display_order: int = 0
 
 
 class ResourceGuideItemUpdate(StrictInputSchema):
-    """Schema for updating a guide item."""
+    """Schema for updating a guide item.
+
+    `translations` is diff-merged in the route handler, not replaced
+    wholesale. To remove a single language, callers send
+    `{"translations": {"es": null}}`. Pass `None` (omitted entirely) to
+    leave translations untouched.
+    """
     title: Optional[str] = Field(None, max_length=300)
     description: Optional[str] = Field(None, max_length=2000)
     contact_info: Optional[str] = Field(None, max_length=300)
     url: Optional[str] = Field(None, max_length=500)
     languages: Optional[list[str]] = None
+    # Optional[None | dict[str, ResourceGuideItemTranslation | None]] in
+    # spirit; pydantic doesn't let us express "value can be explicitly
+    # null to delete" through the schema, so the route handler accepts
+    # raw dict and validates each entry by hand.
+    translations: Optional[dict[str, Optional[ResourceGuideItemTranslation]]] = None
     display_order: Optional[int] = None
 
 
@@ -220,6 +253,13 @@ class ResourceGuideItemResponse(BaseModel):
     Verification trail fields (spec
     docs/superpowers/specs/2026-05-18-l30-parent-onboarding-resources-verification-trail.md):
     `stale` and `open_flag_count` are computed at response time, not stored.
+
+    Multilingual (spec
+    docs/superpowers/specs/2026-05-18-l30-parent-onboarding-resources-multilingual.md):
+    When the route is called with `?lang=es`, the top-level `title` and
+    `description` are substituted with the Spanish translation if
+    present. The full `translations` map is always returned so the staff
+    edit UI can render every language without a second fetch.
     """
     id: int
     section_id: int
@@ -228,6 +268,7 @@ class ResourceGuideItemResponse(BaseModel):
     contact_info: Optional[str] = None
     url: Optional[str] = None
     languages: list[str] = []
+    translations: dict[str, ResourceGuideItemTranslation] = {}
     display_order: int
     last_verified_at: Optional[datetime] = None
     verified_by_id: Optional[int] = None

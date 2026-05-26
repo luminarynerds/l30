@@ -21,6 +21,10 @@ vi.mock('@/i18n', () => ({
       return `${key} ${tail}`
     },
   }),
+  // Page now calls useLanguage() to power the multilingual-default
+  // effect (feat/parent-resources-multilingual). Stable English UI
+  // lang short-circuits the effect without affecting handout flows.
+  useLanguage: () => ({ language: 'en', setLanguage: vi.fn(), isRTL: false }),
 }))
 
 vi.mock('@/lib/sentry-lazy', () => ({

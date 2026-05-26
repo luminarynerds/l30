@@ -294,7 +294,10 @@ async def list_check_ins(
 # ============================================================================
 
 def _build_item_response(
-    item: ParentResourceGuideItem, *, stale_after_months: int
+    item: ParentResourceGuideItem,
+    *,
+    stale_after_months: int,
+    lang: Optional[str] = None,
 ) -> ResourceGuideItemResponse:
     """Compose an ItemResponse with the computed verification-trail fields.
 
@@ -302,6 +305,13 @@ def _build_item_response(
     so the route does NOT trigger lazy loads inside Pydantic serialization
     (feedback_l30_async_property_landmine). Callers must guarantee
     `item.verified_by` and `item.flags` are eager-loaded.
+
+    When `lang` is provided (ISO 639-1, lowercase), the top-level `title`
+    and `description` are replaced by the matching entry in
+    `item.translations[lang]` if present. Falsy / missing translation
+    fields fall back to the source-language columns so a partial
+    translation never blanks the card. The full `translations` map is
+    always returned so the staff edit UI can render every language.
     """
     verified_by_name: Optional[str] = None
     if item.verified_by is not None:
@@ -313,14 +323,33 @@ def _build_item_response(
         else:
             email = getattr(item.verified_by, "email", None) or ""
             verified_by_name = email.split("@", 1)[0] if email else f"#{item.verified_by_id}"
+
+    # Multilingual: substitute title/description if a translation exists.
+    translations_raw: dict = dict(item.translations or {})
+    title_out: str = item.title
+    description_out: Optional[str] = item.description
+    if lang:
+        # Empty string and missing key both fall back; only a non-empty
+        # translated string overrides. This keeps a half-filled
+        # translation document from blanking the UI.
+        entry = translations_raw.get(lang) or {}
+        if isinstance(entry, dict):
+            t_title = entry.get("title")
+            if isinstance(t_title, str) and t_title.strip():
+                title_out = t_title
+            t_desc = entry.get("description")
+            if isinstance(t_desc, str) and t_desc.strip():
+                description_out = t_desc
+
     return ResourceGuideItemResponse(
         id=item.id,
         section_id=item.section_id,
-        title=item.title,
-        description=item.description,
+        title=title_out,
+        description=description_out,
         contact_info=item.contact_info,
         url=item.url,
         languages=list(item.languages or []),
+        translations=translations_raw,
         display_order=item.display_order,
         last_verified_at=item.last_verified_at,
         verified_by_id=item.verified_by_id,
@@ -331,7 +360,10 @@ def _build_item_response(
 
 
 def _build_section_response(
-    section: ParentResourceGuideSection, *, stale_after_months: int
+    section: ParentResourceGuideSection,
+    *,
+    stale_after_months: int,
+    lang: Optional[str] = None,
 ) -> ResourceGuideSectionResponse:
     return ResourceGuideSectionResponse(
         id=section.id,
@@ -341,7 +373,7 @@ def _build_section_response(
         is_active=section.is_active,
         branch_id=section.branch_id,
         items=[
-            _build_item_response(it, stale_after_months=stale_after_months)
+            _build_item_response(it, stale_after_months=stale_after_months, lang=lang)
             for it in section.items
         ],
         created_at=getattr(section, "created_at", None),
@@ -398,14 +430,33 @@ def _build_flag_response(flag: ParentResourceGuideFlag) -> ResourceGuideFlagResp
 @router.get("/resource-guide/sections", response_model=list[ResourceGuideSectionResponse])
 async def list_resource_guide_sections(
     branch_id: Optional[int] = None,
+    lang: Optional[str] = Query(
+        None,
+        max_length=10,
+        pattern=r"^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$",
+        description=(
+            "Optional ISO 639-1 code (lowercase, with optional region tag) "
+            "to substitute title/description with that language's "
+            "translation when present."
+        ),
+    ),
     db: AsyncSession = Depends(get_db),
 ):
-    """List resource guide sections with items (public)."""
+    """List resource guide sections with items (public).
+
+    Multilingual: when `lang` is provided, items whose `translations[lang]`
+    has a non-empty `title`/`description` get those substituted at the
+    top level. Items lacking that language are still returned -- the
+    client decides whether to mark them with a fallback marker. The
+    `translations` map is always present in each item for the staff edit
+    surface.
+    """
     from ...core.config import get_settings
     stale_months = get_settings().parent_resource_stale_after_months
     sections = await ResourceGuideService.list_sections(db, branch_id=branch_id)
     return [
-        _build_section_response(s, stale_after_months=stale_months) for s in sections
+        _build_section_response(s, stale_after_months=stale_months, lang=lang)
+        for s in sections
     ]
 
 
@@ -460,15 +511,46 @@ async def update_resource_guide_item(
     current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
-    """Update a resource guide item (staff-only)."""
+    """Update a resource guide item (staff-only).
+
+    `translations` is diff-merged: each key in the incoming map either
+    sets (or replaces) a single language's entry, or -- when the value
+    is null -- removes that language. Languages not mentioned in the
+    payload are preserved untouched. Omitting `translations` from the
+    payload leaves the whole map alone (the common case for non-i18n
+    edits).
+    """
     result = await db.execute(
         select(ParentResourceGuideItem).where(ParentResourceGuideItem.id == item_id)
     )
     item = result.scalar_one_or_none()
     if not item:
         raise HTTPException(status_code=404, detail="Item not found")
-    for key, value in data.model_dump(exclude_unset=True).items():
+
+    payload = data.model_dump(exclude_unset=True)
+    # Translations need merge semantics; pop them out of the generic
+    # setattr loop and handle separately. The Pydantic schema validates
+    # each entry's shape; the merge below preserves languages the caller
+    # didn't mention.
+    incoming_translations = payload.pop("translations", None)
+    for key, value in payload.items():
         setattr(item, key, value)
+
+    if incoming_translations is not None:
+        # Copy existing JSONB into a plain dict so SQLAlchemy detects the
+        # mutation (assigning back to item.translations triggers the
+        # dirty flag; in-place mutation of a JSONB column can be missed
+        # without MutableDict tracking, which is not configured here).
+        merged: dict = dict(item.translations or {})
+        for lang_code, entry in incoming_translations.items():
+            if entry is None:
+                # Explicit null = delete this language.
+                merged.pop(lang_code, None)
+            else:
+                # Pydantic gave us a model_dump'd dict; store as-is.
+                merged[lang_code] = entry
+        item.translations = merged
+
     await db.flush()
     await db.refresh(item)
     return ResourceGuideItemResponse.model_validate(item)
