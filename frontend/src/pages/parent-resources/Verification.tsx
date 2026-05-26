@@ -271,7 +271,7 @@ export function FlagOutOfDateModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl max-w-md w-full p-6"
+        className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6"
         data-testid="flag-modal"
       >
         <h2
