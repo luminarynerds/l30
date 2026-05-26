@@ -45,9 +45,14 @@ def _existing_indexes(inspector, table: str) -> set[str]:
 
 
 def upgrade() -> None:
-    bind = op.get_bind()
-    inspector = sa.inspect(bind)
-    cols = _existing_cols(inspector, "courses")
+    offline = op.get_context().as_sql
+    if offline:
+        inspector = None
+        cols: set[str] = set()
+    else:
+        bind = op.get_bind()
+        inspector = sa.inspect(bind)
+        cols = _existing_cols(inspector, "courses")
 
     # 1. Add the four new columns with server defaults so existing rows
     #    don't violate NOT NULL on lifecycle_stage.
@@ -120,7 +125,7 @@ def upgrade() -> None:
     )
 
     # 4. Indexes on the two filter-heavy lifecycle columns.
-    existing_idx = _existing_indexes(inspector, "courses")
+    existing_idx = set() if offline else _existing_indexes(inspector, "courses")
     if "ix_courses_lifecycle_stage" not in existing_idx:
         op.create_index(
             "ix_courses_lifecycle_stage",
@@ -141,7 +146,8 @@ def upgrade() -> None:
         )
 
     # 5. Create the append-only audit table.
-    if "course_stage_transitions" not in inspector.get_table_names():
+    existing_tables = set() if offline else set(inspector.get_table_names())
+    if "course_stage_transitions" not in existing_tables:
         op.create_table(
             "course_stage_transitions",
             sa.Column("id", sa.Integer(), primary_key=True),
@@ -175,17 +181,35 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    bind = op.get_bind()
-    inspector = sa.inspect(bind)
+    offline = op.get_context().as_sql
+    if offline:
+        inspector = None
+        existing_tables = {"course_stage_transitions"}
+        existing_idx = {
+            "ix_courses_review_due_at",
+            "ix_courses_last_reviewed_at",
+            "ix_courses_lifecycle_stage",
+        }
+        cols = {
+            "review_due_at",
+            "last_reviewed_by_id",
+            "last_reviewed_at",
+            "lifecycle_stage",
+        }
+    else:
+        bind = op.get_bind()
+        inspector = sa.inspect(bind)
+        existing_tables = set(inspector.get_table_names())
+        existing_idx = _existing_indexes(inspector, "courses")
+        cols = _existing_cols(inspector, "courses")
 
-    if "course_stage_transitions" in inspector.get_table_names():
+    if "course_stage_transitions" in existing_tables:
         op.drop_index(
             "ix_course_stage_transitions_course_id",
             table_name="course_stage_transitions",
         )
         op.drop_table("course_stage_transitions")
 
-    existing_idx = _existing_indexes(inspector, "courses")
     for idx_name in (
         "ix_courses_review_due_at",
         "ix_courses_last_reviewed_at",
@@ -194,7 +218,6 @@ def downgrade() -> None:
         if idx_name in existing_idx:
             op.drop_index(idx_name, table_name="courses")
 
-    cols = _existing_cols(inspector, "courses")
     for col_name in (
         "review_due_at",
         "last_reviewed_by_id",

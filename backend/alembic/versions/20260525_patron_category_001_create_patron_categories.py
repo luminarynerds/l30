@@ -72,17 +72,22 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     """Drop FK, drop column, drop table."""
-    bind = op.get_bind()
-    inspector = sa.inspect(bind)
+    if op.get_context().as_sql:
+        user_cols = {"patron_category_id"}
+        existing_tables = {"patron_categories"}
+    else:
+        bind = op.get_bind()
+        inspector = sa.inspect(bind)
+        user_cols = {c["name"] for c in inspector.get_columns("users")}
+        existing_tables = set(inspector.get_table_names())
 
-    user_cols = {c["name"] for c in inspector.get_columns("users")}
     if "patron_category_id" in user_cols:
         op.execute(
             "DROP INDEX IF EXISTS ix_users_patron_category_id"
         )
         op.execute("ALTER TABLE users DROP COLUMN IF EXISTS patron_category_id")
 
-    if "patron_categories" in inspector.get_table_names():
+    if "patron_categories" in existing_tables:
         op.execute(
             "DROP INDEX IF EXISTS ix_patron_categories_code"
         )

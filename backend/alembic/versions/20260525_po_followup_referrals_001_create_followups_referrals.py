@@ -150,12 +150,14 @@ def upgrade() -> None:
     # CHECK constraint: at least one of (partner_agency_id, agency_name_freetext)
     # must be populated. Probe the catalog to keep this idempotent across
     # re-runs (alembic stamps + replays do happen during onboarding).
-    bind = op.get_bind()
-    has_check = bind.execute(sa.text(
-        "SELECT 1 FROM pg_constraint "
-        "WHERE conname = 'ck_referrals_agency_or_freetext' AND conrelid = "
-        "'parent_onboarding_referrals'::regclass"
-    )).first()
+    has_check = False
+    if not op.get_context().as_sql:
+        bind = op.get_bind()
+        has_check = bind.execute(sa.text(
+            "SELECT 1 FROM pg_constraint "
+            "WHERE conname = 'ck_referrals_agency_or_freetext' AND conrelid = "
+            "'parent_onboarding_referrals'::regclass"
+        )).first() is not None
     if not has_check:
         op.execute(
             "ALTER TABLE parent_onboarding_referrals "
@@ -172,9 +174,16 @@ def downgrade() -> None:
     forward-and-back, but the reverse path keeps the migration playable
     on a fresh dev DB.
     """
-    bind = op.get_bind()
-    inspector = sa.inspect(bind)
-    existing = set(inspector.get_table_names())
+    if op.get_context().as_sql:
+        existing = {
+            "parent_onboarding_referrals",
+            "parent_onboarding_followups",
+            "partner_agencies",
+        }
+    else:
+        bind = op.get_bind()
+        inspector = sa.inspect(bind)
+        existing = set(inspector.get_table_names())
 
     if "parent_onboarding_referrals" in existing:
         op.execute(

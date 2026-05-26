@@ -30,11 +30,12 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
-    bind = op.get_bind()
-    inspector = sa.inspect(bind)
-    if "notification_digest_queue" in inspector.get_table_names():
-        # init_db.py already created it from the SQLAlchemy model.
-        return
+    if not op.get_context().as_sql:
+        bind = op.get_bind()
+        inspector = sa.inspect(bind)
+        if "notification_digest_queue" in inspector.get_table_names():
+            # init_db.py already created it from the SQLAlchemy model.
+            return
 
     op.create_table(
         "notification_digest_queue",
@@ -75,10 +76,11 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    bind = op.get_bind()
-    inspector = sa.inspect(bind)
-    if "notification_digest_queue" not in inspector.get_table_names():
-        return
+    if not op.get_context().as_sql:
+        bind = op.get_bind()
+        inspector = sa.inspect(bind)
+        if "notification_digest_queue" not in inspector.get_table_names():
+            return
     op.drop_index(
         "ix_notification_digest_queue_user",
         table_name="notification_digest_queue",

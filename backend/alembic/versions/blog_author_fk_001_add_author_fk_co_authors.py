@@ -37,11 +37,16 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
-    bind = op.get_bind()
-    inspector = sa.inspect(bind)
+    if op.get_context().as_sql:
+        blog_post_columns: set[str] = set()
+        existing_tables: set[str] = set()
+    else:
+        bind = op.get_bind()
+        inspector = sa.inspect(bind)
+        blog_post_columns = {c["name"] for c in inspector.get_columns("blog_posts")}
+        existing_tables = set(inspector.get_table_names())
 
     # ---- 1. blog_posts.author_id -----------------------------------------
-    blog_post_columns = {c["name"] for c in inspector.get_columns("blog_posts")}
     if "author_id" not in blog_post_columns:
         op.add_column(
             "blog_posts",
@@ -85,7 +90,7 @@ def upgrade() -> None:
     )
 
     # ---- 3. blog_post_co_authors M2M -------------------------------------
-    if "blog_post_co_authors" not in inspector.get_table_names():
+    if "blog_post_co_authors" not in existing_tables:
         op.create_table(
             "blog_post_co_authors",
             sa.Column(
@@ -104,13 +109,18 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    bind = op.get_bind()
-    inspector = sa.inspect(bind)
+    if op.get_context().as_sql:
+        existing_tables = {"blog_post_co_authors"}
+        blog_post_columns = {"author_id"}
+    else:
+        bind = op.get_bind()
+        inspector = sa.inspect(bind)
+        existing_tables = set(inspector.get_table_names())
+        blog_post_columns = {c["name"] for c in inspector.get_columns("blog_posts")}
 
-    if "blog_post_co_authors" in inspector.get_table_names():
+    if "blog_post_co_authors" in existing_tables:
         op.drop_table("blog_post_co_authors")
 
-    blog_post_columns = {c["name"] for c in inspector.get_columns("blog_posts")}
     if "author_id" in blog_post_columns:
         # Index + FK names match what upgrade() created. drop_constraint
         # is a no-op on SQLite (which the test suite may use) but works

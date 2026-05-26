@@ -22,10 +22,16 @@ depends_on = None
 
 
 def upgrade() -> None:
-    bind = op.get_bind()
-    inspector = sa.inspect(bind)
+    offline = op.get_context().as_sql
+    if offline:
+        inspector = None
+        has_saved_searches = False
+    else:
+        bind = op.get_bind()
+        inspector = sa.inspect(bind)
+        has_saved_searches = inspector.has_table("saved_searches")
 
-    if not inspector.has_table("saved_searches"):
+    if not has_saved_searches:
         op.create_table(
             "saved_searches",
             sa.Column(
@@ -91,10 +97,13 @@ def upgrade() -> None:
         )
 
     # Indexes (idempotent — IF NOT EXISTS lets reruns be safe)
-    existing_indexes = {
-        ix["name"]
-        for ix in inspector.get_indexes("saved_searches")
-    } if inspector.has_table("saved_searches") else set()
+    if offline:
+        existing_indexes: set[str] = set()
+    else:
+        existing_indexes = {
+            ix["name"]
+            for ix in inspector.get_indexes("saved_searches")
+        } if inspector.has_table("saved_searches") else set()
 
     if "ix_saved_searches_user_id" not in existing_indexes:
         op.create_index(
