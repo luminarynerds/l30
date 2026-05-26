@@ -11,6 +11,60 @@ export default function AccessibilityPage(): JSX.Element {
   const { t } = useTranslation()
   return (
     <div className="space-y-8">
+      {/* Software Accessibility Conformance — for procurement, school IT, and a11y reviewers */}
+      <section
+        id="software-conformance"
+        className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-cream dark:border-lsc-brown"
+        aria-labelledby="software-conformance-heading"
+      >
+        <h2 id="software-conformance-heading" className="font-serif text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+          Software Accessibility Conformance Statement
+        </h2>
+
+        <dl className="space-y-3 text-lsc-dark/80 dark:text-lsc-cream/80">
+          <div>
+            <dt className="font-semibold inline">Target standard: </dt>
+            <dd className="inline">Web Content Accessibility Guidelines (WCAG) 2.1, Level AA</dd>
+          </div>
+          <div>
+            <dt className="font-semibold inline">Conformance status: </dt>
+            <dd className="inline">Partially conformant — the L30 platform substantially meets WCAG 2.1 AA. Known gaps are documented below and tracked in our public issue queue.</dd>
+          </div>
+          <div>
+            <dt className="font-semibold inline">Self-evaluation date: </dt>
+            <dd className="inline"><time dateTime="2026-05-26">May 26, 2026</time></dd>
+          </div>
+          <div>
+            <dt className="font-semibold inline">Evaluation method: </dt>
+            <dd className="inline">Automated axe-core scans on every public page in our test suite, plus manual keyboard, screen-reader (NVDA, VoiceOver), and color-contrast review. Third-party audit not yet commissioned; available on request.</dd>
+          </div>
+          <div>
+            <dt className="font-semibold inline">VPAT / ACR: </dt>
+            <dd className="inline">Available on request — email <a href="mailto:accessibility@l30.org" className="underline">accessibility@l30.org</a>.</dd>
+          </div>
+        </dl>
+
+        <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mt-6 mb-2">Known gaps</h3>
+        <ul className="list-disc pl-6 space-y-1 text-lsc-dark/80 dark:text-lsc-cream/80 text-sm">
+          <li>Some legacy admin views ship without complete keyboard-only flows — replacements in progress.</li>
+          <li>Color contrast in a few branded-theme combinations needs re-checking after recent BrandingContext changes.</li>
+          <li>Alt-text coverage on user-uploaded images depends on staff entry; admin tooling for review is being added.</li>
+        </ul>
+
+        <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mt-6 mb-2">How we work on accessibility</h3>
+        <ul className="list-disc pl-6 space-y-1 text-lsc-dark/80 dark:text-lsc-cream/80 text-sm">
+          <li>Every public-facing page has an automated accessibility test in our test suite.</li>
+          <li>Calm-mode, focus-mode, high-contrast theme, and customizable text density ship as core features, not add-ons.</li>
+          <li>We treat keyboard navigation as a primary input, not a fallback.</li>
+          <li>Patron-facing accessibility services are listed below; the rest of this page is for end-user accommodations.</li>
+        </ul>
+
+        <p className="mt-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+          Found a problem? Email <a href="mailto:accessibility@l30.org" className="underline">accessibility@l30.org</a>.
+          For security-relevant accessibility issues, please use our <a href="/security" className="underline">responsible-disclosure policy</a>.
+        </p>
+      </section>
+
       {/* Header */}
       <div className="bg-gradient-to-r from-lsc-rose to-lsc-rose dark:from-lsc-brown dark:to-earth-800 rounded-xl p-8 text-white">
         <div className="flex items-center gap-4 mb-4">
