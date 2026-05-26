@@ -3418,3 +3418,133 @@ async def print_session_handout_packet(
             ),
         },
     )
+
+
+# ============================================================================
+# Component: Weekly Summary Export (CSV)
+# ============================================================================
+#
+# Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-dashboard-weekly-export.md
+#
+# Generates an anonymized 7-day rollup of parent-onboarding activity for
+# board packets. Patron names redact to F.L. initials at serialization
+# time. See parent_onboarding_report_service for the (non-soft-able)
+# anonymization rules.
+#
+# PDF format is reserved for a follow-up PR once weasyprint lands in the
+# backend image; current behavior returns 422 for format=pdf.
+
+from datetime import timedelta  # noqa: E402
+
+from fastapi.responses import StreamingResponse  # noqa: E402
+
+from ...services import parent_onboarding_report_service  # noqa: E402
+
+
+@router.get(
+    "/reports/weekly-summary",
+    summary="Anonymized 7-day rollup of parent-onboarding activity (CSV)",
+)
+async def get_weekly_summary_report(
+    format: str = Query(..., description="Output format: 'csv' (PDF deferred)"),
+    end_date: Optional[date] = Query(
+        None,
+        description=(
+            "End of the reporting window (exclusive). Defaults to today "
+            "in the server timezone. The report covers [end_date - 7, end_date)."
+        ),
+    ),
+    coordinator_id: Optional[str] = Query(
+        None,
+        description=(
+            "Restrict the report to one coordinator's activity. "
+            "Pass an integer user id or the literal string 'me' to use the "
+            "requester's id. Omit for a whole-team report."
+        ),
+    ),
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Return the anonymized weekly summary report.
+
+    Staff-role gated. No feature flag (gated by the parent-onboarding
+    module flag at the router level).
+
+    PDF is intentionally rejected with 422 until weasyprint is added to
+    the backend image; the spec defers PDF to v1.1.
+    """
+    if format not in {"csv", "pdf"}:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="format must be 'csv' or 'pdf'",
+        )
+    if format == "pdf":
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="PDF export is not yet available; use format=csv",
+        )
+
+    today = datetime.now(timezone.utc).date()
+    effective_end_date = end_date or today
+    # Guard against silly future dates. +1 leeway for clients on the
+    # other side of a day boundary in a positive UTC offset.
+    if effective_end_date > today + timedelta(days=1):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="end_date must not be more than one day in the future",
+        )
+
+    # Resolve coordinator scope.
+    coordinator: Optional[User] = None
+    resolved_coordinator_id: Optional[int] = None
+    if coordinator_id is not None and coordinator_id != "":
+        if coordinator_id == "me":
+            coordinator = current_user
+            resolved_coordinator_id = current_user.id
+        else:
+            try:
+                coord_int = int(coordinator_id)
+            except (TypeError, ValueError):
+                raise HTTPException(
+                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    detail="coordinator_id must be an integer or 'me'",
+                )
+            coord_row = (
+                await db.execute(select(User).where(User.id == coord_int))
+            ).scalar_one_or_none()
+            if coord_row is None:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail="coordinator not found",
+                )
+            coordinator = coord_row
+            resolved_coordinator_id = coord_int
+
+    summary = await parent_onboarding_report_service.compute_weekly_summary(
+        db,
+        end_date=effective_end_date,
+        coordinator=coordinator,
+    )
+
+    csv_body = parent_onboarding_report_service.render_csv(summary)
+    filename = parent_onboarding_report_service.filename_for(summary, "csv")
+
+    # Audit log — write only on a successful render so 4xx paths don't
+    # pollute the log. See parent_onboarding_export_log model docstring.
+    await parent_onboarding_report_service.write_export_audit_log(
+        db,
+        user_id=current_user.id,
+        fmt="csv",
+        start_date=summary.start_date,
+        end_date=summary.end_date,
+        coordinator_id=resolved_coordinator_id,
+        row_count=len(summary.activity),
+    )
+
+    return StreamingResponse(
+        iter([csv_body]),
+        media_type="text/csv; charset=utf-8",
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"',
+        },
+    )

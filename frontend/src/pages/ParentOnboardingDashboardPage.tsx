@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useMemo } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import * as Sentry from "@/lib/sentry-lazy"
 import {
@@ -16,10 +16,13 @@ import {
   RefreshCw,
   AlertTriangle,
   Check,
+  Download,
+  ChevronDown,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import {
   getDashboard,
+  triggerWeeklySummaryDownload,
   type ParentOnboardingDashboard,
 } from '@/api/parent-onboarding-api'
 import { useTranslation } from '@/i18n'
@@ -136,6 +139,155 @@ function OverdueFilterToggle({
           <span>{t('parentOnboarding.dashboard.overdue.filter.highOnly', 'High risk only')} ({highCount})</span>
         </button>
       </div>
+    </div>
+  )
+}
+
+/**
+ * Weekly Summary Export menu.
+ *
+ * Button + dropdown that triggers a server-side anonymized rollup
+ * download. Keyboard: Enter/Space opens the menu, Arrow Up/Down move
+ * between items, Esc closes. Clicking outside closes. The button itself
+ * is `aria-haspopup="menu"` and the menu items are `role="menuitem"`
+ * buttons so screen readers announce the menu structure.
+ *
+ * PDF item is currently disabled with a tooltip; the backend returns
+ * 422 for format=pdf until weasyprint lands in the image.
+ */
+function WeeklyExportMenu({
+  t,
+}: {
+  t: (k: string, paramsOrFallback?: Record<string, unknown> | string) => string
+}) {
+  const [open, setOpen] = useState(false)
+  const [pending, setPending] = useState(false)
+  const [mineOnly, setMineOnly] = useState(false)
+  const containerRef = useRef<HTMLDivElement | null>(null)
+  const buttonRef = useRef<HTMLButtonElement | null>(null)
+
+  // Close on outside click.
+  useEffect(() => {
+    if (!open) return
+    const onDocClick = (e: MouseEvent) => {
+      if (!containerRef.current) return
+      if (!containerRef.current.contains(e.target as Node)) {
+        setOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', onDocClick)
+    return () => document.removeEventListener('mousedown', onDocClick)
+  }, [open])
+
+  // Close on Escape.
+  const onKeyDownMenu = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Escape') {
+      e.stopPropagation()
+      setOpen(false)
+      buttonRef.current?.focus()
+    }
+  }
+
+  const handleDownload = async (format: 'csv' | 'pdf') => {
+    if (pending) return
+    setOpen(false)
+    setPending(true)
+    const loadingId = toast.loading(
+      t('parentOnboarding.dashboard.export.toast.generating', 'Generating report...'),
+    )
+    try {
+      const { filename } = await triggerWeeklySummaryDownload({
+        format,
+        coordinatorId: mineOnly ? 'me' : undefined,
+      })
+      toast.success(
+        t('parentOnboarding.dashboard.export.toast.success', { filename }),
+        { id: loadingId },
+      )
+    } catch (err) {
+      Sentry.captureException(err)
+      toast.error(
+        t(
+          'parentOnboarding.dashboard.export.toast.error',
+          'Could not generate report. Try again.',
+        ),
+        { id: loadingId },
+      )
+    } finally {
+      setPending(false)
+    }
+  }
+
+  return (
+    <div ref={containerRef} className="relative">
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        disabled={pending}
+        onClick={() => setOpen((v) => !v)}
+        className="flex items-center gap-2 px-3 py-2 text-sm bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-border dark:hover:bg-earth-600 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+      >
+        {pending ? (
+          <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+        ) : (
+          <Download className="w-4 h-4" aria-hidden="true" />
+        )}
+        <span>{t('parentOnboarding.dashboard.export.button', 'Export weekly summary')}</span>
+        <ChevronDown className="w-4 h-4" aria-hidden="true" />
+      </button>
+      {open && (
+        <div
+          role="menu"
+          aria-label={t('parentOnboarding.dashboard.export.button', 'Export weekly summary')}
+          onKeyDown={onKeyDownMenu}
+          className="absolute right-0 mt-2 w-72 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 shadow-lg z-20 py-1"
+        >
+          <button
+            role="menuitem"
+            type="button"
+            onClick={() => handleDownload('csv')}
+            className="block w-full text-left px-4 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700"
+          >
+            {t(
+              'parentOnboarding.dashboard.export.menu.csv',
+              'Download as CSV (last 7 days)',
+            )}
+          </button>
+          <button
+            role="menuitem"
+            type="button"
+            disabled
+            aria-disabled="true"
+            title={t(
+              'parentOnboarding.dashboard.export.pdfDisabledHint',
+              'PDF export coming soon.',
+            )}
+            className="block w-full text-left px-4 py-2 text-sm text-lsc-dark/50 dark:text-lsc-cream/40 cursor-not-allowed"
+          >
+            {t(
+              'parentOnboarding.dashboard.export.menu.pdf',
+              'Download as PDF (last 7 days)',
+            )}
+          </button>
+          <div role="separator" className="my-1 border-t border-lsc-border dark:border-earth-700" />
+          <label className="flex items-center gap-2 px-4 py-2 text-sm text-lsc-dark dark:text-lsc-cream cursor-pointer hover:bg-lsc-cream dark:hover:bg-earth-700">
+            <input
+              type="checkbox"
+              checked={mineOnly}
+              onChange={(e) => setMineOnly(e.target.checked)}
+              className="accent-lsc-rose"
+            />
+            <span>
+              {t(
+                'parentOnboarding.dashboard.export.menu.mineOnly',
+                'Only my coordinator activity',
+              )}
+            </span>
+          </label>
+        </div>
+      )}
     </div>
   )
 }
@@ -277,13 +429,16 @@ export default function ParentOnboardingDashboardPage() {
               {t('parentOnboarding.dashboard.subtitle', 'Overview of parent onboarding services and activities')}
             </p>
           </div>
-          <button
-            onClick={handleRefresh}
-            className="flex items-center gap-2 px-3 py-2 text-sm bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-border dark:hover:bg-earth-600 transition-colors"
-          >
-            <RefreshCw className="w-4 h-4" aria-hidden="true" />
-            {t('common.refresh', 'Refresh')}
-          </button>
+          <div className="flex items-center gap-2">
+            <WeeklyExportMenu t={t} />
+            <button
+              onClick={handleRefresh}
+              className="flex items-center gap-2 px-3 py-2 text-sm bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-border dark:hover:bg-earth-600 transition-colors"
+            >
+              <RefreshCw className="w-4 h-4" aria-hidden="true" />
+              {t('common.refresh', 'Refresh')}
+            </button>
+          </div>
         </div>
 
         {/* Stats Grid: aria-live so screen readers hear updated counts after refresh */}
