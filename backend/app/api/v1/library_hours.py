@@ -96,7 +96,7 @@ async def get_library_hours(db: AsyncSession = Depends(get_db)):
     )
 
 
-@router.get("/is-open", response_model=IsOpenResponse)
+@router.api_route("/is-open", methods=["GET", "HEAD"], response_model=IsOpenResponse)
 async def check_is_open(db: AsyncSession = Depends(get_db)):
     """Public — is the library open right now?"""
     # Use library local timezone so open/closed matches wall-clock time
