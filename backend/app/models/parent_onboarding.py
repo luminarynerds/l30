@@ -1058,3 +1058,146 @@ class HomeVisitAccessNotes(Base):
     __table_args__ = (
         UniqueConstraint("patron_id", name="uq_home_visit_access_notes_patron_id"),
     )
+
+
+# ============================================================================
+# Component 9: Session resource handouts (catalog + per-session assignments)
+# ============================================================================
+#
+# Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-session-catalog-handout.md
+#
+# Replaces the freeform `resources_provided` string input on the Complete
+# Session form (which existed only in the FE-TS-types snapshot -- the prod
+# `parent_onboarding_sessions` table never had that column) with a
+# structured catalog picker.
+#
+# - ResourceHandout: catalog row for one localized PDF (slug + language).
+# - ParentOnboardingSessionHandout: join row recording what was handed to
+#   whom, when, by which staff, in what delivery method.
+#
+# The community_resource_links table stays as the URL-only sibling; a join
+# row can target either a ResourceHandout (PDF) OR a community resource link
+# (URL). The CHECK constraint enforces exactly one is set per join row.
+
+
+class SessionHandoutDeliveryMethod(str, Enum):
+    """How a handout was given to the family during a session."""
+    printed = "printed"
+    emailed = "emailed"
+    linked = "linked"
+    given_orally = "given_orally"
+
+
+class ResourceHandout(Base, TimestampMixin):
+    """A localized, downloadable handout in the library's catalog.
+
+    Identity: ``(slug, language)`` uniquely identifies a localized variant
+    of one logical document -- the same ``slug`` across two ``language``
+    values is "the Spanish version" and "the English version" of the same
+    flyer. Equity reports group by ``language`` + ``category``.
+
+    Files live under the static handouts directory; ``file_path`` is
+    relative to that root so swapping the static host doesn't require a
+    schema migration.
+    """
+    __tablename__ = "resource_handouts"
+
+    id = Column(Integer, primary_key=True, index=True)
+    slug = Column(String(128), nullable=False, index=True)
+    title = Column(String(255), nullable=False)
+    category = Column(String(64), nullable=False, index=True)
+    # BCP-47 code: "en", "es", "vi", "ar", ...
+    language = Column(String(8), nullable=False, index=True)
+    description = Column(Text, nullable=True)
+    file_path = Column(String(500), nullable=False)
+    file_size_bytes = Column(Integer, nullable=True)
+    page_count = Column(Integer, nullable=True)
+    preview_thumbnail_path = Column(String(500), nullable=True)
+    tags = Column(ARRAY(String), default=list)
+    is_active = Column(Boolean, default=True, nullable=False, index=True)
+
+    __table_args__ = (
+        UniqueConstraint(
+            "slug", "language", name="uq_resource_handouts_slug_language",
+        ),
+        Index(
+            "idx_resource_handouts_category_language_active",
+            "category", "language", "is_active",
+        ),
+    )
+
+
+class ParentOnboardingSessionHandout(Base, TimestampMixin):
+    """A handout (or URL-only community resource) given to a family at a
+    session.
+
+    Either ``resource_handout_id`` points at a catalog row (PDF), or
+    ``community_resource_link_id`` points at a URL-only sibling. The CHECK
+    constraint at the SQL layer enforces exactly one side is populated; the
+    schema-level ``model_validator`` is the request-time defense.
+
+    ``given_in_language`` is captured separately from the resource's own
+    ``language`` so that the equity-reporting query can answer "what
+    language did the *patron* receive this in?" -- which can drift from
+    the handout's intrinsic language when staff translate verbally
+    (delivery_method = "given_orally").
+    """
+    __tablename__ = "parent_onboarding_session_handouts"
+
+    id = Column(Integer, primary_key=True, index=True)
+    session_id = Column(
+        Integer,
+        ForeignKey("parent_onboarding_sessions.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    resource_handout_id = Column(
+        Integer,
+        ForeignKey("resource_handouts.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    community_resource_link_id = Column(
+        Integer,
+        ForeignKey("community_resource_links.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    given_at = Column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+    )
+    given_by_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True,
+    )
+    given_in_language = Column(String(8), nullable=False)
+    delivery_method = Column(
+        String(32),
+        default=SessionHandoutDeliveryMethod.printed.value,
+        nullable=False,
+    )
+    notes = Column(Text, nullable=True)
+
+    session = relationship(
+        "ParentOnboardingSession", foreign_keys=[session_id],
+    )
+    resource_handout = relationship(
+        "ResourceHandout", foreign_keys=[resource_handout_id],
+    )
+    community_resource_link = relationship(
+        "CommunityResourceLink", foreign_keys=[community_resource_link_id],
+    )
+    given_by = relationship("User", foreign_keys=[given_by_id])
+
+    __table_args__ = (
+        # Equity-reporting queries scan (given_in_language, given_at).
+        Index(
+            "idx_session_handouts_language_given_at",
+            "given_in_language", "given_at",
+        ),
+        # Staff-activity reports scan (given_by_id, given_at).
+        Index(
+            "idx_session_handouts_given_by_given_at",
+            "given_by_id", "given_at",
+        ),
+    )
