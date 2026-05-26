@@ -48,6 +48,7 @@ import { useAutoSave } from "@/hooks/useAutoSave"
 import AutoSaveIndicator from "@/components/AutoSaveIndicator"
 import ImageAltModal from "@/components/blog/ImageAltModal"
 import MediaLibraryPanel from "@/components/blog/MediaLibraryPanel"
+import ConfirmDialog from "@/components/ConfirmDialog"
 import { validateBlogBodyImages } from "@/lib/blog-image-validation"
 import {
   createBlogPost,
@@ -99,6 +100,7 @@ export default function BlogFormPage(): React.ReactElement {
   const [versions, setVersions] = useState<BlogPostVersionListItem[]>([])
   const [selectedVersion, setSelectedVersion] = useState<BlogPostVersionResponse | null>(null)
   const [loadingVersions, setLoadingVersions] = useState(false)
+  const [versionToRestore, setVersionToRestore] = useState<number | null>(null)
   const [isUploading, setIsUploading] = useState(false)
   const [focusMode, setFocusMode] = useState(false)
   const [showCalloutPicker, setShowCalloutPicker] = useState(false)
@@ -259,7 +261,6 @@ export default function BlogFormPage(): React.ReactElement {
 
   const handleRestore = async (versionId: number) => {
     if (!token || !id) return
-    if (!window.confirm("Restore this version? The current content will be saved as a new version.")) return
     try {
       const restored = await restorePostVersion(token, parseInt(id), versionId)
       setFormData({
@@ -600,7 +601,7 @@ export default function BlogFormPage(): React.ReactElement {
                   <ArrowLeft className="w-3 h-3" /> Back to list
                 </button>
                 <button
-                  onClick={() => handleRestore(selectedVersion.id)}
+                  onClick={() => setVersionToRestore(selectedVersion.id)}
                   className="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-xl bg-lsc-rose text-white hover:bg-lsc-rose/90"
                 >
                   <RotateCcw className="w-3.5 h-3.5" /> Restore this version
@@ -1201,6 +1202,22 @@ export default function BlogFormPage(): React.ReactElement {
           </div>
         </ModalBackdrop>
       )}
+
+      {/* Version restore confirmation (replaces window.confirm) */}
+      <ConfirmDialog
+        isOpen={versionToRestore !== null}
+        title="Restore this version?"
+        message="The current content will be saved as a new version before this one is restored."
+        confirmText="Restore version"
+        confirmVariant="primary"
+        onConfirm={async () => {
+          if (versionToRestore !== null) {
+            await handleRestore(versionToRestore)
+          }
+          setVersionToRestore(null)
+        }}
+        onCancel={() => setVersionToRestore(null)}
+      />
 
       {/* Accessible alt-text modal (replaces window.prompt) */}
       {pendingAltImage && (
