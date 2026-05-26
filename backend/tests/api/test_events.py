@@ -1483,3 +1483,35 @@ async def test_event_update_rejects_invalid_sensory_value_with_422(
         json={"crowd_size": "enormous"},
     )
     assert resp.status_code == 422, resp.text
+
+
+# ---------------------------------------------------------------------------
+# _ical_fold UTF-8 boundary safety (L30-BACKEND-5)
+# ---------------------------------------------------------------------------
+
+
+def test_ical_fold_handles_multibyte_lead_at_boundary():
+    """RFC 5545 fold must not split UTF-8 multibyte sequences.
+
+    L30-BACKEND-5 fired when an event description put an em-dash (U+2014,
+    UTF-8 \xe2\x80\x94) such that its lead byte landed at byte 75 -- the
+    fold boundary. The walk-back only stripped trailing continuation bytes
+    and left the lone lead byte; the resulting \xe2\r\n \x80\x94 byte
+    sequence then failed UTF-8 decode.
+    """
+    from app.api.v1.events import _ical_fold
+
+    prefix = "DESCRIPTION:"
+    padding = "x" * (75 - len(prefix) - 1)  # \xe2 lands at byte 75
+    line = prefix + padding + "\u2014 copies available for purchase."
+
+    encoded = line.encode("utf-8")
+    assert encoded[74] == 0xE2, "test setup: em-dash lead must be at byte 75"
+
+    # Pre-fix this raised UnicodeDecodeError; post-fix it returns the folded line.
+    folded = _ical_fold(line)
+    assert "\u2014" in folded  # em-dash preserved
+    # And the fold boundary moved the whole codepoint to the continuation line.
+    head, tail = folded.split("\r\n ", 1)
+    assert "\u2014" not in head
+    assert tail.startswith("\u2014")
