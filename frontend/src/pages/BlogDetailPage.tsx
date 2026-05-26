@@ -48,6 +48,19 @@ function safeJsonLd(data: unknown): string {
   return JSON.stringify(data).replace(/</g, "\\u003c")
 }
 
+/**
+ * Return `author_role` only when it isn't already a trailing suffix of
+ * `author_name` (e.g. "Marlene W., Director" + "Director" -> dedupe).
+ * Prevents "Marlene W., Director, Director" in bylines.
+ */
+function displayRole(authorName: string, authorRole: string | null | undefined): string | null {
+  if (!authorRole) return null
+  const name = authorName.toLowerCase().trimEnd()
+  const role = authorRole.toLowerCase().trim()
+  if (name.endsWith(`, ${role}`) || name.endsWith(` ${role}`) || name === role) return null
+  return authorRole
+}
+
 export default function BlogDetailPage(): React.ReactElement {
   const branding = useBranding()
   const { t } = useTranslation()
@@ -345,7 +358,7 @@ export default function BlogDetailPage(): React.ReactElement {
             <span className="flex items-center gap-1.5">
               <User className="w-4 h-4" aria-hidden="true" />
               {post.author_name}
-              {post.author_role && `, ${post.author_role}`}
+              {(() => { const r = displayRole(post.author_name, post.author_role); return r ? `, ${r}` : null })()}
             </span>
             {publishedDate && (
               <span className="flex items-center gap-1.5">
@@ -588,7 +601,7 @@ export default function BlogDetailPage(): React.ReactElement {
           </div>
           <div>
             <p className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{post.author_name}</p>
-            {post.author_role && <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">{post.author_role}</p>}
+            {(() => { const r = displayRole(post.author_name, post.author_role); return r ? <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">{r}</p> : null })()}
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
               Director of the Little Schitt Creek Library. Writing about library technology, digital literacy, and building better community spaces.
             </p>
