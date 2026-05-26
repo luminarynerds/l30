@@ -31,7 +31,7 @@ class FeatureRequest(BaseModel):
 
 
 @router.post("", status_code=201)
-async def submit_feature_request(
+async def submit_feature_request(  # noqa: role-check (public form)
     body: FeatureRequest,
     user: Optional[User] = Depends(get_current_user_optional),
 ):

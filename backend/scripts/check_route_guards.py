@@ -42,6 +42,8 @@ ROLE_GUARDS = {
     "require_board_member",
     "get_current_staff_or_admin",
     "require_setup_token",
+    "require_library_admin",  # parent-onboarding admin gate
+    "require_teacher_of_school",  # school_reading teacher gate
 }
 
 MUTATING_METHODS = {"post", "put", "patch", "delete"}
