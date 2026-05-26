@@ -648,15 +648,21 @@ async def create_childcare_session(
 async def list_childcare_sessions(
     branch_id: Optional[int] = None,
     from_date: Optional[date] = None,
+    to_date: Optional[date] = None,
     status_filter: Optional[str] = Query(None, alias="status"),
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0),
     current_user: User = Depends(require_authenticated),
     db: AsyncSession = Depends(get_db),
 ):
-    """List childcare sessions."""
+    """List childcare sessions.
+
+    Filters are inclusive on both ends. ``from_date`` and ``to_date`` are
+    independent -- callers may pass either, both, or neither. ``status``
+    accepts any value from :class:`ChildcareSessionStatus`.
+    """
     sessions, total = await ChildcareService.list_sessions(
-        db, branch_id=branch_id, from_date=from_date,
+        db, branch_id=branch_id, from_date=from_date, to_date=to_date,
         status=status_filter, limit=limit, offset=offset,
     )
     return ChildcareSessionListResponse(
@@ -668,6 +674,51 @@ async def list_childcare_sessions(
             for s in sessions
         ],
         total=total, limit=limit, offset=offset,
+    )
+
+
+@router.patch(
+    "/childcare/sessions/{session_id}",
+    response_model=ChildcareSessionResponse,
+)
+async def update_childcare_session(
+    session_id: int,
+    data: ChildcareSessionUpdate,
+    # NOTE: gated to library_admin to match the pattern used by other
+    # parent-onboarding admin endpoints in this module (resource-guide
+    # sections, etc.). ``require_library_admin`` is STRICT -- only the
+    # LIBRARY_ADMIN role passes; ADMIN / SUPER_ADMIN / DIRECTOR are NOT
+    # included. This is intentional; see app/api/v1/dependencies.py.
+    current_user: User = Depends(require_library_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    """Update an existing childcare session (library_admin only).
+
+    Wires the previously orphaned :class:`ChildcareSessionUpdate` schema.
+    ``branch_id`` and ``date`` are immutable post-create (mutating them
+    would orphan existing registrations); the schema does not expose them.
+
+    Returns 404 if the session does not exist. Returns 422 if
+    ``max_children`` would drop below the current count of active
+    registrations (``registered`` + ``checked_in``).
+    """
+    updates = data.model_dump(exclude_unset=True)
+    try:
+        session = await ChildcareService.update_session(db, session_id, updates)
+    except ValueError as e:
+        # Service surfaces "not found" and "max_children below active count"
+        # as ValueError; map to the appropriate HTTP status.
+        msg = str(e)
+        if "not found" in msg.lower():
+            raise HTTPException(status_code=404, detail=msg)
+        raise HTTPException(status_code=422, detail=msg)
+
+    return ChildcareSessionResponse(
+        **{k: v for k, v in session.__dict__.items() if not k.startswith("_") and k != "registrations"},
+        registered_count=len([
+            r for r in (session.registrations or [])
+            if r.status in ("registered", "checked_in")
+        ]),
     )
 
 

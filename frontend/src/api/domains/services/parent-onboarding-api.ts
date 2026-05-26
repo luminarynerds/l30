@@ -156,22 +156,29 @@ export interface CareCheckIn {
   created_at: string;
 }
 
+// Matches backend `ChildcareSessionResponse` in
+// app/schemas/parent_onboarding.py. The PREVIOUS shape of this interface
+// (name / location / capacity / description / age_range_min / age_range_max
+// / staff_assigned / notes) did not match the backend response and would
+// render `undefined` on every card -- the prod page worked only because
+// the childcare_sessions table was empty. Field names + units MUST stay
+// aligned with `ChildcareSessionResponse` since the backend uses
+// `extra="forbid"` on input schemas (memory:
+// `feedback_l30_openapi_handwritten_drift`).
 export interface ChildcareSession {
   id: number;
-  name: string;
-  description?: string;
+  branch_id: number;
+  room_id?: number | null;
+  staff_id?: number | null;
   date: string;
   start_time: string;
   end_time: string;
-  location: string;
-  capacity: number;
-  registered_count: number;
+  max_children: number;
+  age_range_min_months: number;
+  age_range_max_months: number;
   status: ChildcareSessionStatus;
-  age_range_min?: number;
-  age_range_max?: number;
-  staff_assigned?: string[];
-  notes?: string;
-  created_at: string;
+  registered_count: number;
+  created_at?: string | null;
 }
 
 export interface AuthorizedPickupEntry {
@@ -664,17 +671,25 @@ export async function listCheckIns(assignmentId: number, params?: {
 // Childcare API
 // ============================================================================
 
+// Request payload mirrors backend `ChildcareSessionCreate`
+// (StrictInputSchema, extra="forbid"). DO NOT add fields here that the
+// backend schema does not accept -- doing so will 422 every submission
+// (memory: `feedback_l30_openapi_handwritten_drift`).
+//
+// Time fields are HH:MM strings (regex-validated server-side). Age fields
+// are MONTHS (0-60 is the practical band). `max_children` is bounded
+// 1..20 by the backend; surface inline validation rather than relying on
+// the 422 to bubble up.
 export async function createChildcareSession(data: {
-  name: string;
-  description?: string;
+  branch_id: number;
+  room_id?: number | null;
+  staff_id?: number | null;
   date: string;
   start_time: string;
   end_time: string;
-  location: string;
-  capacity: number;
-  age_range_min?: number;
-  age_range_max?: number;
-  notes?: string;
+  max_children?: number;
+  age_range_min_months?: number;
+  age_range_max_months?: number;
 }): Promise<ChildcareSession> {
   return api.post<ChildcareSession>(`${API_BASE}/parent-onboarding/childcare/sessions`, data);
 }
@@ -683,10 +698,30 @@ export async function listChildcareSessions(params?: {
   status?: ChildcareSessionStatus;
   branch_id?: number;
   from_date?: string;
+  to_date?: string;
   limit?: number;
   offset?: number;
 }): Promise<{ sessions: ChildcareSession[]; total: number }> {
   return api.get(`${API_BASE}/parent-onboarding/childcare/sessions${buildQueryString(params)}`);
+}
+
+// PATCH on the session itself. Backend wires this to the previously
+// orphaned `ChildcareSessionUpdate` schema and gates on `require_library_admin`
+// (STRICT -- only LIBRARY_ADMIN passes; ADMIN / SUPER_ADMIN / DIRECTOR do
+// NOT, by design; see app/api/v1/dependencies.py). `branch_id` and `date`
+// are immutable post-create and the schema doesn't expose them.
+export async function updateChildcareSession(sessionId: number, data: {
+  room_id?: number | null;
+  staff_id?: number | null;
+  start_time?: string;
+  end_time?: string;
+  max_children?: number;
+  status?: ChildcareSessionStatus;
+}): Promise<ChildcareSession> {
+  return api.patch<ChildcareSession>(
+    `${API_BASE}/parent-onboarding/childcare/sessions/${sessionId}`,
+    data,
+  );
 }
 
 // Request payload mirrors backend `ChildcareRegistrationCreate`
