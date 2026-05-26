@@ -208,9 +208,9 @@ export function HomeVisitSafetyPanel({
         )}
         {checkedIn && (
           <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-            {t('Arrived')}: {new Date(visit.safety_checkin_at as string).toLocaleTimeString()}
+            {t('parentOnboarding.homeVisits.arrived')}: {new Date(visit.safety_checkin_at as string).toLocaleTimeString()}
             {checkedOut && (
-              <> · {t('Departed')}: {new Date(visit.safety_checkout_at as string).toLocaleTimeString()}</>
+              <> · {t('parentOnboarding.homeVisits.departed')}: {new Date(visit.safety_checkout_at as string).toLocaleTimeString()}</>
             )}
           </span>
         )}
@@ -352,7 +352,7 @@ export function HomeVisitActions({
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border border-lsc-border dark:border-earth-600 hover:bg-lsc-border dark:hover:bg-earth-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-rose"
           >
             <CalendarClock className="w-4 h-4" aria-hidden="true" />
-            {t('parentOnboarding.homeVisits.mutations.reschedule', 'Reschedule')}
+            {t('parentOnboarding.homeVisits.mutations.reschedule.submit', 'Reschedule')}
           </button>
         )}
         {canCancel && (
@@ -362,7 +362,7 @@ export function HomeVisitActions({
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-lg bg-white dark:bg-earth-800 text-status-danger-700 dark:text-status-danger-300 border border-status-danger-300 dark:border-status-danger-700 hover:bg-status-danger-50 dark:hover:bg-status-danger-900/30 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-status-danger-500"
           >
             <CalendarX className="w-4 h-4" aria-hidden="true" />
-            {t('parentOnboarding.homeVisits.mutations.cancel', 'Cancel visit')}
+            {t('parentOnboarding.homeVisits.mutations.cancel.title', 'Cancel visit')}
           </button>
         )}
       </div>
