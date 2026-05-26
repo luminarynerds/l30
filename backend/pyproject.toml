@@ -144,6 +144,7 @@ dev = [
     "aiosqlite>=0.19.0",
     "jsonschema>=4.20.0",
     "faker>=22.0.0",
+    "libcst>=1.1.0",  # AST refactor scripts (scripts/destyle/)
 ]
 
 # ============================================================================
