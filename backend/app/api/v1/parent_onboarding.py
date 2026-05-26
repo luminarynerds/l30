@@ -2879,3 +2879,296 @@ async def delete_referral(
         raise HTTPException(status_code=404, detail="Referral not found")
     await ReferralService.delete(db, referral)
     await db.commit()
+
+
+# ============================================================================
+# Component 9: Session resource handouts (catalog + per-session assignments)
+# ============================================================================
+#
+# Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-session-catalog-handout.md
+#
+# Route ordering: the literal "/sessions/{session_id}/handouts" subpaths are
+# kept contiguous below so future refactors don't interleave a more-general
+# "/sessions/{any}" handler in between.
+
+from ...models.parent_onboarding import (  # noqa: E402
+    ParentOnboardingSessionHandout, ResourceHandout,
+)
+from ...schemas.parent_onboarding import (  # noqa: E402
+    ResourceHandoutListResponse, ResourceHandoutResponse,
+    SessionHandoutCreate, SessionHandoutListResponse, SessionHandoutResponse,
+)
+from ...services.parent_onboarding_service import (  # noqa: E402
+    ResourceHandoutService, SessionHandoutService,
+)
+
+
+# Static URL prefix where handout PDFs and thumbnails are served. Stored as
+# a config setting so the relative ``file_path`` in the DB doesn't have to
+# bake in a host. Default matches the spec's "/static/handouts/" / "/static/
+# packets/" layout.
+_HANDOUT_STATIC_PREFIX = "/static/handouts"
+
+
+def _file_url(relative_path: Optional[str]) -> Optional[str]:
+    if not relative_path:
+        return None
+    # Already absolute? Pass through. Catalog rows might point at an
+    # external CDN someday and we don't want to mangle that.
+    if relative_path.startswith(("http://", "https://", "/")):
+        return relative_path
+    return f"{_HANDOUT_STATIC_PREFIX}/{relative_path.lstrip('/')}"
+
+
+def _compose_handout_response(
+    handout: ResourceHandout,
+) -> ResourceHandoutResponse:
+    return ResourceHandoutResponse(
+        id=handout.id,
+        slug=handout.slug,
+        title=handout.title,
+        category=handout.category,
+        language=handout.language,
+        description=handout.description,
+        file_url=_file_url(handout.file_path) or "",
+        file_size_bytes=handout.file_size_bytes,
+        page_count=handout.page_count,
+        preview_thumbnail_url=_file_url(handout.preview_thumbnail_path),
+        tags=list(handout.tags or []),
+        is_active=handout.is_active,
+    )
+
+
+def _compose_session_handout_response(
+    assignment: ParentOnboardingSessionHandout,
+) -> SessionHandoutResponse:
+    """Surface a join row with display title + given-by name composed.
+
+    The relationships are eager-loaded by the service layer; this composer
+    only reads attributes that are guaranteed to be in-session.
+    """
+    display_title: Optional[str] = None
+    if assignment.resource_handout is not None:
+        display_title = assignment.resource_handout.title
+    elif assignment.community_resource_link is not None:
+        display_title = assignment.community_resource_link.name
+
+    given_by_name: Optional[str] = None
+    if assignment.given_by is not None:
+        first = assignment.given_by.first_name or ""
+        last = assignment.given_by.last_name or ""
+        full = f"{first} {last}".strip()
+        given_by_name = full or assignment.given_by.email
+
+    return SessionHandoutResponse(
+        id=assignment.id,
+        session_id=assignment.session_id,
+        resource_handout_id=assignment.resource_handout_id,
+        community_resource_link_id=assignment.community_resource_link_id,
+        display_title=display_title,
+        given_at=assignment.given_at,
+        given_by_id=assignment.given_by_id,
+        given_by_name=given_by_name,
+        given_in_language=assignment.given_in_language,
+        delivery_method=assignment.delivery_method,
+        notes=assignment.notes,
+        created_at=assignment.created_at,
+        updated_at=assignment.updated_at,
+    )
+
+
+# ----- Catalog (staff-readable, admin CRUD deferred) ------------------------
+
+
+@router.get(
+    "/handouts",
+    response_model=ResourceHandoutListResponse,
+)
+async def list_resource_handouts(
+    language: Optional[str] = Query(
+        None, max_length=8, description="BCP-47 language code",
+    ),
+    category: Optional[str] = Query(None, max_length=64),
+    search: Optional[str] = Query(None, max_length=200),
+    is_active: bool = Query(True),
+    limit: int = Query(25, ge=1, le=100),
+    offset: int = Query(0, ge=0),
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Filter the resource-handout catalog (language + category + search).
+
+    Used by the session-page picker; default ``is_active=True`` keeps
+    deprecated handouts out of staff view. Returns the unpaginated
+    ``total`` so the FE can render "All resources (47)".
+    """
+    rows, total = await ResourceHandoutService.list_catalog(
+        db,
+        language=language,
+        category=category,
+        search=search,
+        is_active=is_active,
+        limit=limit,
+        offset=offset,
+    )
+    return ResourceHandoutListResponse(
+        handouts=[_compose_handout_response(r) for r in rows],
+        total=total,
+    )
+
+
+# ----- Session assignments --------------------------------------------------
+
+
+@router.get(
+    "/sessions/{session_id}/handouts",
+    response_model=SessionHandoutListResponse,
+)
+async def list_session_handouts(
+    session_id: int,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """List handouts/links given to a family during a session."""
+    session = await ParentOnboardingSessionService.get_session(db, session_id)
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
+    rows, total = await SessionHandoutService.list_for_session(db, session_id)
+
+    # PII access log: this read surfaces patron-linked handout history.
+    # The session belongs to a patron, and the handout list reveals what
+    # services were referenced for that family. Action ``read`` per the
+    # ALLOWED_ACTIONS contract in pii_access_log_service.
+    try:
+        await pii_access_log_service.log_access(
+            db,
+            user_id=current_user.id,
+            patron_id=session.patron_id,
+            subject_type="parent_onboarding_session_handouts",
+            subject_id=session_id,
+            action="read",
+            user_role=current_user.role,
+        )
+    except Exception:  # noqa: BLE001
+        # PII log failure must not 500 the read; the middleware-batched
+        # flow already captures the access at a coarser grain.
+        pass
+
+    return SessionHandoutListResponse(
+        handouts=[_compose_session_handout_response(r) for r in rows],
+        total=total,
+    )
+
+
+@router.post(
+    "/sessions/{session_id}/handouts",
+    response_model=SessionHandoutResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def create_session_handout(
+    session_id: int,
+    data: SessionHandoutCreate,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Record a handout (or URL-only link) given to the family.
+
+    Pass exactly one of ``resource_handout_id`` or
+    ``community_resource_link_id``; the request schema enforces this. The
+    server validates that the referenced row exists before write.
+    """
+    session = await ParentOnboardingSessionService.get_session(db, session_id)
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
+
+    if data.resource_handout_id is not None:
+        handout = await ResourceHandoutService.get(db, data.resource_handout_id)
+        if handout is None:
+            raise HTTPException(
+                status_code=400, detail="Unknown resource_handout_id",
+            )
+    if data.community_resource_link_id is not None:
+        # The model lives in app.models.community_resource; lazy import to
+        # keep this module's imports tidy.
+        from ...models.community_resource import CommunityResourceLink
+        crl = (await db.execute(
+            select(CommunityResourceLink).where(
+                CommunityResourceLink.id == data.community_resource_link_id,
+            )
+        )).scalar_one_or_none()
+        if crl is None:
+            raise HTTPException(
+                status_code=400, detail="Unknown community_resource_link_id",
+            )
+
+    assignment = await SessionHandoutService.create(
+        db,
+        session_id=session_id,
+        data=data.model_dump(),
+        given_by_id=current_user.id,
+    )
+    await db.commit()
+    assignment = await SessionHandoutService.get(db, assignment.id) or assignment
+    return _compose_session_handout_response(assignment)
+
+
+@router.delete(
+    "/sessions/{session_id}/handouts/{assignment_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+async def delete_session_handout(
+    session_id: int,
+    assignment_id: int,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Hard-delete a session-handout assignment.
+
+    Only deletes the join row; the underlying catalog handout (or community
+    resource link) is untouched. Path includes ``session_id`` so a
+    misrouted delete on the wrong session 404s instead of silently
+    succeeding.
+    """
+    assignment = await SessionHandoutService.get(db, assignment_id)
+    if assignment is None or assignment.session_id != session_id:
+        raise HTTPException(
+            status_code=404, detail="Handout assignment not found",
+        )
+    await SessionHandoutService.delete(db, assignment)
+    await db.commit()
+
+
+# ----- Print packet (501 stub, behind the Resources print-handout-mode dep) -
+
+
+@router.post(
+    "/sessions/{session_id}/handouts/print-packet",
+    status_code=status.HTTP_501_NOT_IMPLEMENTED,
+)
+async def print_session_handout_packet(
+    session_id: int,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Generate a single PDF bundling the session's checked handouts.
+
+    Currently returns 501. PR #1217 shipped the Resources page handout
+    builder (FE-only, client-side print), but the server-side PDF
+    generator that this spec depends on is its own follow-up PR. See spec
+    "Out of Scope" + "Dependencies".
+
+    The structured 501 body tells the FE to render the
+    "Print packet (not available yet)" disabled state.
+    """
+    session = await ParentOnboardingSessionService.get_session(db, session_id)
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
+    return JSONResponse(
+        status_code=status.HTTP_501_NOT_IMPLEMENTED,
+        content={
+            "detail": "Print packet generator is not available yet.",
+            "dependent_spec": (
+                "2026-05-18-l30-resources-print-handout-mode"
+            ),
+        },
+    )

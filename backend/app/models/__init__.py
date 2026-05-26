@@ -726,6 +726,9 @@ from .parent_onboarding import (
     # Session follow-ups + referrals (feat/session-followup-referrals):
     ParentOnboardingFollowup, ParentOnboardingReferral, PartnerAgency,
     FollowupStatus, FollowupPriority, ReferralStatus,
+    # Session resource handouts (feat/session-catalog-handout):
+    ResourceHandout, ParentOnboardingSessionHandout,
+    SessionHandoutDeliveryMethod,
 )
 # PR #1215 added PatronCategory + users.patron_category_id FK but didn't
 # register the class with Base.metadata via this __init__. Without that

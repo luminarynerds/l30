@@ -1432,3 +1432,105 @@ class GeocodeManualOverride(StrictInputSchema):
     """
     lat: float = Field(..., ge=-90, le=90)
     lng: float = Field(..., ge=-180, le=180)
+
+
+# ----------------------------------------------------------------------------
+# Component 9: Resource handouts (catalog + per-session assignments)
+# ----------------------------------------------------------------------------
+# Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-session-catalog-handout.md
+
+
+class ResourceHandoutResponse(BaseModel):
+    """Read shape for a single catalog row.
+
+    Note the path-vs-url naming: the DB stores ``file_path`` /
+    ``preview_thumbnail_path`` (relative to the static handouts root); the
+    API surfaces them as ``file_url`` / ``preview_thumbnail_url`` for the
+    frontend, which is rendering a real URL. The compose helper in the
+    route handler joins them with the static prefix.
+    """
+    id: int
+    slug: str
+    title: str
+    category: str
+    language: str
+    description: Optional[str] = None
+    file_url: str
+    file_size_bytes: Optional[int] = None
+    page_count: Optional[int] = None
+    preview_thumbnail_url: Optional[str] = None
+    tags: list[str] = []
+    is_active: bool
+
+    class Config:
+        from_attributes = True
+
+
+class ResourceHandoutListResponse(BaseModel):
+    handouts: list[ResourceHandoutResponse]
+    total: int
+
+
+class SessionHandoutCreate(StrictInputSchema):
+    """Schema for assigning a handout (or community-resource link) to a
+    session.
+
+    Caller supplies EITHER ``resource_handout_id`` (catalog PDF) OR
+    ``community_resource_link_id`` (URL-only). The ``model_validator``
+    below enforces exactly-one-set; the DB-level CHECK is the
+    belt-and-suspenders defense.
+
+    ``given_in_language`` is required (BCP-47): equity reports group by
+    this column, so we never want it to drift to NULL.
+    """
+    resource_handout_id: Optional[int] = None
+    community_resource_link_id: Optional[int] = None
+    given_at: Optional[datetime] = None
+    given_in_language: str = Field(..., min_length=2, max_length=8)
+    delivery_method: str = Field(
+        "printed",
+        pattern=r"^(printed|emailed|linked|given_orally)$",
+    )
+    notes: Optional[str] = None
+
+    @model_validator(mode="after")
+    def _check_exactly_one_target(self):
+        has_handout = self.resource_handout_id is not None
+        has_link = self.community_resource_link_id is not None
+        if not has_handout and not has_link:
+            raise ValueError(
+                "Either resource_handout_id or community_resource_link_id "
+                "is required.",
+            )
+        if has_handout and has_link:
+            raise ValueError(
+                "Set exactly one of resource_handout_id or "
+                "community_resource_link_id, not both.",
+            )
+        return self
+
+
+class SessionHandoutResponse(BaseModel):
+    id: int
+    session_id: int
+    resource_handout_id: Optional[int] = None
+    community_resource_link_id: Optional[int] = None
+    # Composed: surfaces the handout title or the link name so the FE can
+    # render a row without a second round-trip.
+    display_title: Optional[str] = None
+    given_at: datetime
+    given_by_id: Optional[int] = None
+    given_by_name: Optional[str] = None
+    given_in_language: str
+    delivery_method: str
+    notes: Optional[str] = None
+    created_at: Optional[datetime] = None
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+
+class SessionHandoutListResponse(BaseModel):
+    handouts: list[SessionHandoutResponse]
+    total: int

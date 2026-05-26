@@ -30,6 +30,7 @@ import { useTranslation } from '@/i18n'
 import { AdminShell } from '../components/shells/AdminShell'
 import { parseDate } from '@/utils/format-utils'
 import { SessionFollowupsAndReferrals } from '@/components/staff/parent-onboarding/SessionFollowupsAndReferrals'
+import { SessionResourceHandouts } from '@/components/staff/parent-onboarding/SessionResourceHandouts'
 
 /**
  * Build a Sentry-safe payload from an API error.
@@ -595,6 +596,13 @@ export default function ParentOnboardingSessionPage() {
 
           {/* First-class follow-ups + referrals (PR feat/session-followup-referrals). */}
           <SessionFollowupsAndReferrals sessionId={sessionId} />
+
+          {/* Structured resource-handouts picker (PR feat/session-catalog-handout).
+              `patronLanguage` is intentionally undefined here today: the family-
+              snapshot spec will surface a real value, at which point the
+              "Suggested for this family" group lights up. The picker still
+              works without it -- it just doesn't auto-filter. */}
+          <SessionResourceHandouts sessionId={sessionId} />
         </div>
       )}
     </AdminShell>
