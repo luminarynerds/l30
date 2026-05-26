@@ -6,6 +6,10 @@ from .api_key import APIKey
 # must be imported here so the mapper can resolve string-based references.
 
 from app.core.database import Base
+# patron_categories is FK'd from users.patron_category_id (PR #1215). The
+# referenced model MUST register on Base.metadata before `User`, or
+# SQLAlchemy's create_all in test bootstrap raises NoReferencedTableError.
+from .patron_category import PatronCategory
 from .user import User, UserRole, RefreshToken
 from .catalog import CatalogItem, ItemType, ItemStatus, CatalogingStatus
 from .catalog_authority import AuthorityTerm, AuthorityTermRelation
@@ -713,6 +717,9 @@ from .parent_onboarding import (
     ChildcareRegistrationStatus, ConnectionGroupType, GroupMemberStatus,
     MeetingFrequency, EnrollmentFacilitationStatus, HomeVisitPurpose,
     HomeVisitStatus,
+    # Session follow-ups + referrals (feat/session-followup-referrals):
+    ParentOnboardingFollowup, ParentOnboardingReferral, PartnerAgency,
+    FollowupStatus, FollowupPriority, ReferralStatus,
 )
 from .reading_goal import ReadingGoal as ReadingGoalModel  # DB model for yearly targets
 from .generated_content import ContentType, GeneratedContent

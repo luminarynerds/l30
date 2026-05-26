@@ -11892,7 +11892,88 @@
       "previous": "Previous",
       "submit": "Complete Session",
       "cancel": "Cancel"
-    }
+    },
+    "followups": {
+      "heading": "Follow-up tasks",
+      "add": "Add follow-up",
+      "title": "Title",
+      "description": "Description",
+      "assignee": "Assignee",
+      "due": "Due date",
+      "priority": "Priority",
+      "priorityLevel": {
+        "low": "Low",
+        "normal": "Normal",
+        "high": "High"
+      },
+      "markDone": "Mark done",
+      "markDoneHint": "Add a completion note so the next coordinator knows what happened.",
+      "completionNote": "Completion note",
+      "confirm": "Save",
+      "cancel": "Cancel",
+      "save": "Save follow-up",
+      "delete": "Delete",
+      "deleteAria": "Delete follow-up: {{title}}",
+      "loading": "Loading follow-ups...",
+      "loadError": "We couldn't load this session's follow-ups.",
+      "empty": "No follow-ups yet. Add one to track a next step.",
+      "dueTomorrow": "Due tomorrow",
+      "overdueBy": "Overdue by {{days}} days",
+      "status": {
+        "open": "Open",
+        "in_progress": "In progress",
+        "completed": "Done",
+        "cancelled": "Cancelled"
+      },
+      "toast": {
+        "created": "Follow-up created.",
+        "createError": "Could not create the follow-up. Please retry.",
+        "completed": "Follow-up marked done.",
+        "completeError": "Could not mark this follow-up done.",
+        "deleted": "Follow-up deleted.",
+        "deleteError": "Could not delete this follow-up."
+      }
+    },
+    "referrals": {
+      "heading": "Referrals",
+      "add": "Add referral",
+      "agency": "Partner agency",
+      "agencyFreetext": "Agency name (not on file)",
+      "agencyUnknown": "Unknown agency",
+      "agencyListboxLabel": "Partner agency matches",
+      "freetextToggle": "This agency isn't on file -- capture name as free text.",
+      "purpose": "Purpose",
+      "notes": "Notes",
+      "warmHandoff": "Warm handoff (we called ahead)",
+      "patronConsent": "Patron consented to share contact info",
+      "convertToFollowup": "Convert to follow-up",
+      "save": "Save referral",
+      "cancel": "Cancel",
+      "delete": "Delete",
+      "deleteAria": "Delete referral to {{agency}}",
+      "loading": "Loading referrals...",
+      "loadError": "We couldn't load this session's referrals.",
+      "empty": "No referrals yet. Add one to record a handoff.",
+      "legacyNote": "Imported from older record.",
+      "status": {
+        "made": "Made",
+        "scheduled": "Appointment scheduled",
+        "completed": "Completed",
+        "declined_by_patron": "Patron declined",
+        "declined_by_agency": "Agency declined"
+      },
+      "toast": {
+        "created": "Referral recorded.",
+        "createError": "Could not record the referral. Please retry.",
+        "deleted": "Referral deleted.",
+        "deleteError": "Could not delete this referral."
+      }
+    },
+    "reminder": {
+      "subject": "Follow-up due tomorrow: {{count}} tasks",
+      "overdueSubject": "Follow-ups overdue: {{count}} tasks"
+    },
+    "required": "required"
   },
   "parentResources": {
     "handout": {

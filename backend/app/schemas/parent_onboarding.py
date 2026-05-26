@@ -969,3 +969,178 @@ class ParentOnboardingDashboard(BaseModel):
 # Forward-ref resolution for HomeVisitRescheduleResponse (declared
 # before ParentHomeVisitResponse so its self-references resolve).
 HomeVisitRescheduleResponse.model_rebuild()
+
+
+# ============================================================================
+# Component 8: Session follow-ups + referrals
+# ============================================================================
+#
+# Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-session-followup-referrals.md
+#
+# All input schemas extend StrictInputSchema (extra=forbid) per the L30
+# strict-input convention -- this keeps the OpenAPI contract honest and
+# catches typos at request validation time rather than as a silent drop.
+
+
+class PartnerAgencyBase(StrictInputSchema):
+    name: str = Field(..., min_length=1, max_length=255)
+    slug: str = Field(..., min_length=1, max_length=64)
+    agency_type: Optional[str] = Field(None, max_length=64)
+    contact_phone: Optional[str] = Field(None, max_length=32)
+    contact_email: Optional[str] = Field(None, max_length=255)
+    website_url: Optional[str] = Field(None, max_length=500)
+    service_area: Optional[str] = Field(None, max_length=255)
+    languages_served: list[str] = []
+    notes: Optional[str] = None
+    is_active: bool = True
+
+
+class PartnerAgencyResponse(BaseModel):
+    id: int
+    name: str
+    slug: str
+    agency_type: Optional[str] = None
+    contact_phone: Optional[str] = None
+    contact_email: Optional[str] = None
+    website_url: Optional[str] = None
+    service_area: Optional[str] = None
+    languages_served: list[str] = []
+    notes: Optional[str] = None
+    is_active: bool
+    created_at: Optional[datetime] = None
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+
+class PartnerAgencyListResponse(BaseModel):
+    agencies: list[PartnerAgencyResponse]
+    total: int
+
+
+# ----- Follow-ups -----------------------------------------------------------
+
+class FollowupCreate(StrictInputSchema):
+    """Schema for creating a follow-up task on a session.
+
+    `session_id` is taken from the URL, not the body, so it is not declared
+    here; including it would let a malicious payload retarget the followup
+    to a different session.
+    """
+    title: str = Field(..., min_length=1, max_length=200)
+    description: Optional[str] = None
+    assignee_id: Optional[int] = None
+    due_date: date
+    priority: str = Field("normal", pattern=r"^(low|normal|high)$")
+
+
+class FollowupUpdate(StrictInputSchema):
+    """Schema for partial-update of a follow-up. Cannot change session_id."""
+    title: Optional[str] = Field(None, min_length=1, max_length=200)
+    description: Optional[str] = None
+    assignee_id: Optional[int] = None
+    due_date: Optional[date] = None
+    status: Optional[str] = Field(
+        None, pattern=r"^(open|in_progress|completed|cancelled)$",
+    )
+    priority: Optional[str] = Field(None, pattern=r"^(low|normal|high)$")
+
+
+class FollowupComplete(StrictInputSchema):
+    """Schema for the dedicated /complete endpoint -- adds a completion note."""
+    completion_note: Optional[str] = None
+
+
+class FollowupResponse(BaseModel):
+    id: int
+    session_id: int
+    title: str
+    description: Optional[str] = None
+    assignee_id: Optional[int] = None
+    assignee_name: Optional[str] = None
+    due_date: date
+    status: str
+    priority: str
+    completed_at: Optional[datetime] = None
+    completed_by_id: Optional[int] = None
+    completion_note: Optional[str] = None
+    created_at: Optional[datetime] = None
+    updated_at: Optional[datetime] = None
+    created_by_id: Optional[int] = None
+
+    class Config:
+        from_attributes = True
+
+
+class FollowupListResponse(BaseModel):
+    followups: list[FollowupResponse]
+    total: int
+
+
+# ----- Referrals ------------------------------------------------------------
+
+class ReferralCreate(StrictInputSchema):
+    """Schema for creating a referral on a session.
+
+    Caller supplies EITHER `partner_agency_id` (canonical row) OR
+    `agency_name_freetext` (no row yet). The model_validator below enforces
+    that at least one is present; the DB-level CHECK constraint is a
+    belt-and-suspenders defense.
+    """
+    partner_agency_id: Optional[int] = None
+    agency_name_freetext: Optional[str] = Field(None, max_length=255)
+    purpose: str = Field(..., min_length=1, max_length=255)
+    status: str = Field(
+        "made",
+        pattern=r"^(made|scheduled|completed|declined_by_patron|declined_by_agency)$",
+    )
+    warm_handoff: bool = False
+    patron_consent_to_share: bool = False
+    notes: Optional[str] = None
+
+    @model_validator(mode="after")
+    def _check_agency_present(self):
+        if self.partner_agency_id is None and not self.agency_name_freetext:
+            raise ValueError(
+                "Either partner_agency_id or agency_name_freetext is required.",
+            )
+        return self
+
+
+class ReferralUpdate(StrictInputSchema):
+    partner_agency_id: Optional[int] = None
+    agency_name_freetext: Optional[str] = Field(None, max_length=255)
+    purpose: Optional[str] = Field(None, min_length=1, max_length=255)
+    status: Optional[str] = Field(
+        None,
+        pattern=r"^(made|scheduled|completed|declined_by_patron|declined_by_agency)$",
+    )
+    warm_handoff: Optional[bool] = None
+    patron_consent_to_share: Optional[bool] = None
+    notes: Optional[str] = None
+
+
+class ReferralResponse(BaseModel):
+    id: int
+    session_id: int
+    partner_agency_id: Optional[int] = None
+    partner_agency_name: Optional[str] = None
+    agency_name_freetext: Optional[str] = None
+    purpose: str
+    status: str
+    warm_handoff: bool
+    patron_consent_to_share: bool
+    notes: Optional[str] = None
+    made_at: datetime
+    made_by_id: Optional[int] = None
+    created_at: Optional[datetime] = None
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+
+class ReferralListResponse(BaseModel):
+    referrals: list[ReferralResponse]
+    total: int

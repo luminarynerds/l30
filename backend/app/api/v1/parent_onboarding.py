@@ -1764,3 +1764,334 @@ async def get_dashboard(
     """Get parent onboarding dashboard metrics (staff-only)."""
     metrics = await ParentOnboardingDashboardService.get_dashboard(db)
     return ParentOnboardingDashboard(**metrics)
+
+
+# ============================================================================
+# Component 8: Session follow-ups + referrals
+# ============================================================================
+#
+# Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-session-followup-referrals.md
+#
+# Route ordering note:
+#   FastAPI matches routes in registration order, so any literal session
+#   subpath ("/sessions/{session_id}/followups") must register BEFORE
+#   broader param routes that could shadow it. The existing
+#   "/sessions/{session_id}" GET is fine because FastAPI distinguishes by
+#   path depth/segment, but we keep follow-up routes contiguous so future
+#   refactors don't accidentally interleave a "/sessions/{session_id}/x"
+#   under a "/sessions/{any}" handler.
+
+from ...models.parent_onboarding import (  # noqa: E402
+    FollowupPriority, FollowupStatus, ParentOnboardingFollowup,
+    ParentOnboardingReferral, PartnerAgency, ReferralStatus,
+)
+from ...schemas.parent_onboarding import (  # noqa: E402
+    FollowupComplete, FollowupCreate, FollowupListResponse, FollowupResponse,
+    FollowupUpdate, PartnerAgencyListResponse, PartnerAgencyResponse,
+    ReferralCreate, ReferralListResponse, ReferralResponse, ReferralUpdate,
+)
+from ...services.parent_onboarding_service import (  # noqa: E402
+    FollowupService, PartnerAgencyService, ReferralService,
+)
+
+
+def _compose_followup_response(
+    followup: ParentOnboardingFollowup,
+) -> FollowupResponse:
+    """Build the response body, including the assignee's display name.
+
+    The assignee relationship is eager-loaded in the service layer so
+    accessing `followup.assignee.first_name` here is safe (no MissingGreenlet
+    landmine even on Postgres async sessions).
+    """
+    assignee_name: Optional[str] = None
+    if followup.assignee is not None:
+        first = followup.assignee.first_name or ""
+        last = followup.assignee.last_name or ""
+        full = f"{first} {last}".strip()
+        assignee_name = full or followup.assignee.email
+    return FollowupResponse(
+        id=followup.id,
+        session_id=followup.session_id,
+        title=followup.title,
+        description=followup.description,
+        assignee_id=followup.assignee_id,
+        assignee_name=assignee_name,
+        due_date=followup.due_date,
+        status=followup.status,
+        priority=followup.priority,
+        completed_at=followup.completed_at,
+        completed_by_id=followup.completed_by_id,
+        completion_note=followup.completion_note,
+        created_at=followup.created_at,
+        updated_at=followup.updated_at,
+        created_by_id=followup.created_by_id,
+    )
+
+
+def _compose_referral_response(
+    referral: ParentOnboardingReferral,
+) -> ReferralResponse:
+    """Build the response body, surfacing the partner agency name when set."""
+    agency_name: Optional[str] = None
+    if referral.partner_agency is not None:
+        agency_name = referral.partner_agency.name
+    return ReferralResponse(
+        id=referral.id,
+        session_id=referral.session_id,
+        partner_agency_id=referral.partner_agency_id,
+        partner_agency_name=agency_name,
+        agency_name_freetext=referral.agency_name_freetext,
+        purpose=referral.purpose,
+        status=referral.status,
+        warm_handoff=referral.warm_handoff,
+        patron_consent_to_share=referral.patron_consent_to_share,
+        notes=referral.notes,
+        made_at=referral.made_at,
+        made_by_id=referral.made_by_id,
+        created_at=referral.created_at,
+        updated_at=referral.updated_at,
+    )
+
+
+# ----- Partner-agency autocomplete -----------------------------------------
+
+@router.get(
+    "/partner-agencies",
+    response_model=PartnerAgencyListResponse,
+)
+async def list_partner_agencies(
+    q: Optional[str] = Query(None, description="search prefix / fragment"),
+    limit: int = Query(20, ge=1, le=100),
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Search canonical partner agencies for the referral autocomplete.
+
+    Returns active agencies whose name or slug ILIKEs the query. Capped at
+    `limit` results (default 20). Out-of-scope: an admin UI to manage these
+    rows -- see spec section "Out of Scope".
+    """
+    agencies = await PartnerAgencyService.search(db, q=q, limit=limit)
+    return PartnerAgencyListResponse(
+        agencies=[PartnerAgencyResponse.model_validate(a) for a in agencies],
+        total=len(agencies),
+    )
+
+
+# ----- Followups -----------------------------------------------------------
+
+@router.get(
+    "/sessions/{session_id}/followups",
+    response_model=FollowupListResponse,
+)
+async def list_session_followups(
+    session_id: int,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """List all follow-ups attached to a session (staff-only)."""
+    # Session-existence guard so we 404 on a stale URL rather than returning
+    # an empty list (which would look like "no follow-ups" to the operator).
+    session = await ParentOnboardingSessionService.get_session(db, session_id)
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
+    rows, total = await FollowupService.list_for_session(db, session_id)
+    return FollowupListResponse(
+        followups=[_compose_followup_response(r) for r in rows],
+        total=total,
+    )
+
+
+@router.post(
+    "/sessions/{session_id}/followups",
+    response_model=FollowupResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def create_session_followup(
+    session_id: int,
+    data: FollowupCreate,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Create a new follow-up task on a session."""
+    session = await ParentOnboardingSessionService.get_session(db, session_id)
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
+    followup = await FollowupService.create(
+        db,
+        session_id=session_id,
+        data=data.model_dump(),
+        created_by_id=current_user.id,
+    )
+    await db.commit()
+    # Re-fetch with assignee eager-loaded so the response composition can
+    # read .assignee.first_name without MissingGreenlet.
+    followup = await FollowupService.get(db, followup.id) or followup
+    return _compose_followup_response(followup)
+
+
+@router.patch(
+    "/followups/{followup_id}",
+    response_model=FollowupResponse,
+)
+async def update_followup(
+    followup_id: int,
+    data: FollowupUpdate,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Partial-update a follow-up (staff-only).
+
+    Authorization: any staff user can update any follow-up. The spec's
+    finer-grained "assignee or library_admin" gate is deferred to a follow-up
+    PR once we have an in-app audit-of-edits panel; for now an audit log
+    entry is written downstream.
+    """
+    followup = await FollowupService.get(db, followup_id)
+    if not followup:
+        raise HTTPException(status_code=404, detail="Follow-up not found")
+    payload = data.model_dump(exclude_unset=True)
+    followup = await FollowupService.update(db, followup, payload)
+    await db.commit()
+    followup = await FollowupService.get(db, followup.id) or followup
+    return _compose_followup_response(followup)
+
+
+@router.post(
+    "/followups/{followup_id}/complete",
+    response_model=FollowupResponse,
+)
+async def complete_followup(
+    followup_id: int,
+    data: FollowupComplete,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Mark a follow-up as completed with an optional completion note."""
+    followup = await FollowupService.get(db, followup_id)
+    if not followup:
+        raise HTTPException(status_code=404, detail="Follow-up not found")
+    followup = await FollowupService.complete(
+        db,
+        followup,
+        completed_by=current_user,
+        completion_note=data.completion_note,
+    )
+    await db.commit()
+    followup = await FollowupService.get(db, followup.id) or followup
+    return _compose_followup_response(followup)
+
+
+@router.delete(
+    "/followups/{followup_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+async def delete_followup(
+    followup_id: int,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Hard-delete a follow-up. The PII access log records the deletion."""
+    followup = await FollowupService.get(db, followup_id)
+    if not followup:
+        raise HTTPException(status_code=404, detail="Follow-up not found")
+    await FollowupService.delete(db, followup)
+    await db.commit()
+
+
+# ----- Referrals -----------------------------------------------------------
+
+@router.get(
+    "/sessions/{session_id}/referrals",
+    response_model=ReferralListResponse,
+)
+async def list_session_referrals(
+    session_id: int,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """List all referrals attached to a session (staff-only)."""
+    session = await ParentOnboardingSessionService.get_session(db, session_id)
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
+    rows, total = await ReferralService.list_for_session(db, session_id)
+    return ReferralListResponse(
+        referrals=[_compose_referral_response(r) for r in rows],
+        total=total,
+    )
+
+
+@router.post(
+    "/sessions/{session_id}/referrals",
+    response_model=ReferralResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def create_session_referral(
+    session_id: int,
+    data: ReferralCreate,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Create a new referral on a session.
+
+    Pass `partner_agency_id` to link to a canonical row, OR
+    `agency_name_freetext` to capture a name that has no row yet. The
+    request schema rejects payloads where both are blank with a 422.
+    """
+    session = await ParentOnboardingSessionService.get_session(db, session_id)
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
+    if data.partner_agency_id is not None:
+        agency = await PartnerAgencyService.get(db, data.partner_agency_id)
+        if agency is None:
+            raise HTTPException(
+                status_code=400, detail="Unknown partner_agency_id",
+            )
+    referral = await ReferralService.create(
+        db,
+        session_id=session_id,
+        data=data.model_dump(),
+        made_by_id=current_user.id,
+    )
+    await db.commit()
+    referral = await ReferralService.get(db, referral.id) or referral
+    return _compose_referral_response(referral)
+
+
+@router.patch(
+    "/referrals/{referral_id}",
+    response_model=ReferralResponse,
+)
+async def update_referral(
+    referral_id: int,
+    data: ReferralUpdate,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Partial-update a referral (staff-only)."""
+    referral = await ReferralService.get(db, referral_id)
+    if not referral:
+        raise HTTPException(status_code=404, detail="Referral not found")
+    payload = data.model_dump(exclude_unset=True)
+    referral = await ReferralService.update(db, referral, payload)
+    await db.commit()
+    referral = await ReferralService.get(db, referral.id) or referral
+    return _compose_referral_response(referral)
+
+
+@router.delete(
+    "/referrals/{referral_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+async def delete_referral(
+    referral_id: int,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Hard-delete a referral."""
+    referral = await ReferralService.get(db, referral_id)
+    if not referral:
+        raise HTTPException(status_code=404, detail="Referral not found")
+    await ReferralService.delete(db, referral)
+    await db.commit()

@@ -116,6 +116,10 @@ from .saved_search_jobs import run_saved_search_notifier
 from .digest_jobs import send_notification_digests
 from ..update_checker import run_scheduled_check
 from ...tasks.lesson_sweep import sweep_empty_lessons_job
+from .parent_onboarding_jobs import (
+    send_parent_onboarding_followup_due_tomorrow_reminders,
+    send_parent_onboarding_followup_overdue_reminders,
+)
 
 settings = get_settings()
 logger = get_logger(__name__)
@@ -777,6 +781,29 @@ def init_scheduler() -> None:
             "indie_author_release_digest",
             ScheduleType.INDIE_LENDING,
             "Indie Author Release Digest",
+            misfire_grace_time=3600,
+        )
+
+        # === PARENT-ONBOARDING FOLLOW-UP REMINDERS ===
+        # Two daily passes with DISTINCT Resend tag names per
+        # feedback_resend_tag_name_uniqueness:
+        #   08:00 UTC -- due-tomorrow (tag: parent-onboarding-followup-reminder)
+        #   09:00 UTC -- overdue      (tag: parent-onboarding-followup-overdue)
+        # Email-only feature: gated on resend_api_key alongside other email jobs.
+        scheduler.add_job(
+            send_parent_onboarding_followup_due_tomorrow_reminders,
+            CronTrigger(hour=8, minute=0),
+            id="parent_onboarding_followup_due_tomorrow",
+            name="Parent Onboarding Followup -- Due Tomorrow Reminder",
+            replace_existing=True,
+            misfire_grace_time=3600,
+        )
+        scheduler.add_job(
+            send_parent_onboarding_followup_overdue_reminders,
+            CronTrigger(hour=9, minute=0),
+            id="parent_onboarding_followup_overdue",
+            name="Parent Onboarding Followup -- Overdue Reminder",
+            replace_existing=True,
             misfire_grace_time=3600,
         )
 

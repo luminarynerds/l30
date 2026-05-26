@@ -1696,3 +1696,245 @@ class ParentOnboardingDashboardService:
             "overdue_assignments": overdue_assignments,
             "upcoming_visits": upcoming_visits,
         }
+
+
+# ============================================================================
+# Component 8: Session follow-ups + referrals
+# ============================================================================
+#
+# Service classes for the first-class follow-up and referral records.
+# Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-session-followup-referrals.md
+#
+# Conventions in this module (consistent with the older services above):
+#   - Static methods on a per-noun service class.
+#   - Callers commit; services flush + refresh.
+#   - List endpoints return (rows, total) so the route can shape pagination.
+#   - All session-scoped lookups go through the noun service, not the
+#     ParentOnboardingSessionService, so the surface stays cohesive.
+
+from ..models.parent_onboarding import (  # noqa: E402  (extends the imports above)
+    FollowupStatus, ParentOnboardingFollowup, ParentOnboardingReferral,
+    PartnerAgency,
+)
+from ..models.user import User  # noqa: E402
+
+
+class PartnerAgencyService:
+    """Lookup + simple writes for canonical partner-agency rows.
+
+    The admin UI for managing this table is out of scope here -- see the spec.
+    Only the autocomplete/search and a thin create-from-promotion path are
+    used by this PR; the rest is wired for an upcoming admin spec.
+    """
+
+    @staticmethod
+    async def search(
+        db: AsyncSession,
+        *,
+        q: Optional[str] = None,
+        limit: int = 20,
+    ) -> list[PartnerAgency]:
+        query = select(PartnerAgency).where(PartnerAgency.is_active.is_(True))
+        if q:
+            # ilike on both name and slug -- agencies are often referenced
+            # both ways ("WIC" vs "eastside-wic-clinic"). Cap at 20 results;
+            # this is an autocomplete, not a report.
+            pattern = f"%{q.strip()}%"
+            query = query.where(
+                (PartnerAgency.name.ilike(pattern))
+                | (PartnerAgency.slug.ilike(pattern))
+            )
+        query = query.order_by(PartnerAgency.name).limit(limit)
+        result = await db.execute(query)
+        return list(result.scalars().all())
+
+    @staticmethod
+    async def get(db: AsyncSession, agency_id: int) -> Optional[PartnerAgency]:
+        result = await db.execute(
+            select(PartnerAgency).where(PartnerAgency.id == agency_id)
+        )
+        return result.scalar_one_or_none()
+
+
+class FollowupService:
+    """CRUD + lifecycle helpers for session follow-ups."""
+
+    @staticmethod
+    async def list_for_session(
+        db: AsyncSession, session_id: int,
+    ) -> tuple[list[ParentOnboardingFollowup], int]:
+        # selectinload the assignee so response composition doesn't trigger
+        # MissingGreenlet on .assignee.first_name access (see
+        # feedback_l30_async_property_landmine). The N here is bounded by
+        # follow-ups-per-session (low cardinality), so eager-loading is cheap.
+        query = (
+            select(ParentOnboardingFollowup)
+            .where(ParentOnboardingFollowup.session_id == session_id)
+            .options(selectinload(ParentOnboardingFollowup.assignee))
+            .order_by(ParentOnboardingFollowup.due_date.asc())
+        )
+        rows = list((await db.execute(query)).scalars().all())
+        return rows, len(rows)
+
+    @staticmethod
+    async def get(
+        db: AsyncSession, followup_id: int,
+    ) -> Optional[ParentOnboardingFollowup]:
+        result = await db.execute(
+            select(ParentOnboardingFollowup)
+            .where(ParentOnboardingFollowup.id == followup_id)
+            .options(selectinload(ParentOnboardingFollowup.assignee))
+        )
+        return result.scalar_one_or_none()
+
+    @staticmethod
+    async def create(
+        db: AsyncSession,
+        *,
+        session_id: int,
+        data: dict,
+        created_by_id: Optional[int] = None,
+    ) -> ParentOnboardingFollowup:
+        followup = ParentOnboardingFollowup(
+            session_id=session_id,
+            created_by_id=created_by_id,
+            **data,
+        )
+        db.add(followup)
+        await db.flush()
+        await db.refresh(followup)
+        return followup
+
+    @staticmethod
+    async def update(
+        db: AsyncSession,
+        followup: ParentOnboardingFollowup,
+        data: dict,
+    ) -> ParentOnboardingFollowup:
+        for key, value in data.items():
+            if hasattr(followup, key):
+                setattr(followup, key, value)
+        await db.flush()
+        await db.refresh(followup)
+        return followup
+
+    @staticmethod
+    async def complete(
+        db: AsyncSession,
+        followup: ParentOnboardingFollowup,
+        *,
+        completed_by: User,
+        completion_note: Optional[str] = None,
+    ) -> ParentOnboardingFollowup:
+        # Idempotent: re-completing a follow-up just updates the note +
+        # timestamp. The status moves to "completed" regardless of prior
+        # state so an "in_progress -> completed" transition works.
+        followup.status = FollowupStatus.completed.value
+        followup.completed_at = datetime.now(timezone.utc)
+        followup.completed_by_id = completed_by.id
+        if completion_note is not None:
+            followup.completion_note = completion_note
+        await db.flush()
+        await db.refresh(followup)
+        return followup
+
+    @staticmethod
+    async def delete(
+        db: AsyncSession, followup: ParentOnboardingFollowup,
+    ) -> None:
+        await db.delete(followup)
+        await db.flush()
+
+    @staticmethod
+    async def list_due_on(
+        db: AsyncSession, target_date: date,
+    ) -> list[ParentOnboardingFollowup]:
+        """Open follow-ups with `due_date == target_date`, grouped by assignee.
+
+        The reminder task uses this for both due-tomorrow and overdue passes.
+        `in_progress` rows are included so a stalled item doesn't fall off
+        the radar; `completed` and `cancelled` rows are excluded.
+        """
+        query = (
+            select(ParentOnboardingFollowup)
+            .where(
+                ParentOnboardingFollowup.due_date == target_date,
+                ParentOnboardingFollowup.status.in_(
+                    [FollowupStatus.open.value, FollowupStatus.in_progress.value]
+                ),
+                ParentOnboardingFollowup.assignee_id.isnot(None),
+            )
+            .options(
+                selectinload(ParentOnboardingFollowup.assignee),
+                selectinload(ParentOnboardingFollowup.session),
+            )
+            .order_by(ParentOnboardingFollowup.assignee_id)
+        )
+        return list((await db.execute(query)).scalars().all())
+
+
+class ReferralService:
+    """CRUD helpers for session referrals."""
+
+    @staticmethod
+    async def list_for_session(
+        db: AsyncSession, session_id: int,
+    ) -> tuple[list[ParentOnboardingReferral], int]:
+        query = (
+            select(ParentOnboardingReferral)
+            .where(ParentOnboardingReferral.session_id == session_id)
+            .options(selectinload(ParentOnboardingReferral.partner_agency))
+            .order_by(ParentOnboardingReferral.made_at.desc())
+        )
+        rows = list((await db.execute(query)).scalars().all())
+        return rows, len(rows)
+
+    @staticmethod
+    async def get(
+        db: AsyncSession, referral_id: int,
+    ) -> Optional[ParentOnboardingReferral]:
+        result = await db.execute(
+            select(ParentOnboardingReferral)
+            .where(ParentOnboardingReferral.id == referral_id)
+            .options(selectinload(ParentOnboardingReferral.partner_agency))
+        )
+        return result.scalar_one_or_none()
+
+    @staticmethod
+    async def create(
+        db: AsyncSession,
+        *,
+        session_id: int,
+        data: dict,
+        made_by_id: Optional[int] = None,
+    ) -> ParentOnboardingReferral:
+        referral = ParentOnboardingReferral(
+            session_id=session_id,
+            made_by_id=made_by_id,
+            **data,
+        )
+        db.add(referral)
+        await db.flush()
+        # Re-fetch with eager-loaded partner agency so the response
+        # composition can read agency.name without triggering a lazy load.
+        return await ReferralService.get(db, referral.id) or referral
+
+    @staticmethod
+    async def update(
+        db: AsyncSession,
+        referral: ParentOnboardingReferral,
+        data: dict,
+    ) -> ParentOnboardingReferral:
+        for key, value in data.items():
+            if hasattr(referral, key):
+                setattr(referral, key, value)
+        await db.flush()
+        await db.refresh(referral)
+        return referral
+
+    @staticmethod
+    async def delete(
+        db: AsyncSession, referral: ParentOnboardingReferral,
+    ) -> None:
+        await db.delete(referral)
+        await db.flush()
