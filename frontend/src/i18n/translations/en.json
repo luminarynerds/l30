@@ -11714,7 +11714,40 @@
       "checkOut": "Check Out",
       "pageTitle": "Childcare Sessions",
       "pageSubtitle": "Browse and register for upcoming childcare sessions during library programs.",
-      "noUpcoming": "No upcoming childcare sessions available"
+      "noUpcoming": "No upcoming childcare sessions available",
+      "roster": {
+        "loading": "Loading roster...",
+        "loadFailed": "Failed to load roster.",
+        "empty": "No children registered for this session yet.",
+        "countsLabel": "Roster counts",
+        "countRegistered": "Registered: {count}",
+        "countCheckedIn": "Checked in: {count}",
+        "countCheckedOut": "Checked out: {count}",
+        "countNoShow": "No-shows: {count}",
+        "checkInButton": "Check in",
+        "checkInError": "Check-in failed. Please try again.",
+        "checkOutButton": "Check out",
+        "noShowButton": "Mark no-show",
+        "noShowConfirmed": "Marked as no-show.",
+        "noShowError": "No-show update failed. Please try again.",
+        "alreadyCheckedOut": "Already checked out",
+        "allergyChip": "Allergy: {text}",
+        "allergyChipShort": "Allergy",
+        "specialNeedsChip": "Special needs noted",
+        "parentLine": "Parent: {name}",
+        "checkoutNeedsFlag": "Enable pickup authorization to record who picked up."
+      },
+      "noShowModal": {
+        "heading": "Mark {name} as no-show",
+        "reasonLabel": "Reason (optional)",
+        "cancel": "Cancel",
+        "confirm": "Mark as no-show"
+      },
+      "checkInModal": {
+        "heading": "Sign in {name}?",
+        "confirm": "Sign in",
+        "cancel": "Cancel"
+      }
     },
     "connectionGroups": {
       "title": "Parent Connection Groups",
@@ -11969,9 +12002,30 @@
         "confirmedToast": "Visit confirmed",
         "markComplete": "Mark complete",
         "completedToast": "Visit marked complete",
-        "reschedule": "Reschedule",
+        "reschedule": {
+          "title": "Reschedule visit",
+          "newDate": "New date",
+          "newTime": "New time",
+          "duration": "Duration (minutes)",
+          "reason": "Reason for reschedule",
+          "conflictWarning": "Heads up: this visitor has {{count}} other visit on this day",
+          "submit": "Reschedule"
+        },
         "rescheduledToast": "Visit rescheduled",
-        "cancel": "Cancel visit",
+        "cancel": {
+          "title": "Cancel visit",
+          "reasonLabel": "Reason",
+          "reasonOther": "Specify reason",
+          "notifyCheck": "I have notified the family or will within 1 hour",
+          "confirm": "Cancel this visit",
+          "reasons": {
+            "familyCancelled": "Family canceled",
+            "familyNoShow": "Family no-show",
+            "staffUnavailable": "Staff unavailable",
+            "weather": "Weather",
+            "other": "Other"
+          }
+        },
         "cancelledToast": "Visit cancelled",
         "complete": {
           "title": "Complete visit",
@@ -11987,29 +12041,6 @@
           "referralsPlaceholder": "e.g. WIC office, school counselor",
           "referralsHelp": "Separate multiple referrals with commas",
           "submit": "Save outcomes"
-        },
-        "reschedule": {
-          "title": "Reschedule visit",
-          "newDate": "New date",
-          "newTime": "New time",
-          "duration": "Duration (minutes)",
-          "reason": "Reason for reschedule",
-          "conflictWarning": "Heads up: this visitor has {{count}} other visit on this day",
-          "submit": "Reschedule"
-        },
-        "cancel": {
-          "title": "Cancel visit",
-          "reasonLabel": "Reason",
-          "reasonOther": "Specify reason",
-          "notifyCheck": "I have notified the family or will within 1 hour",
-          "confirm": "Cancel this visit",
-          "reasons": {
-            "familyCancelled": "Family canceled",
-            "familyNoShow": "Family no-show",
-            "staffUnavailable": "Staff unavailable",
-            "weather": "Weather",
-            "other": "Other"
-          }
         },
         "errors": {
           "confirmFailed": "Could not confirm visit",

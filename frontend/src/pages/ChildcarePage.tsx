@@ -21,7 +21,9 @@ import {
   getChildcareRoster,
   listChildcareSessions,
   registerForChildcare,
+  updateChildcareRegistration,
   type ChildcareRegistration,
+  type ChildcareRegistrationStatus,
   type ChildcareSession,
   type ChildcareSessionStatus,
 } from '@/api/parent-onboarding-api'
@@ -44,56 +46,287 @@ function formatDate(d: string, locale: string): string {
   }
 }
 
-// Staff-only roster panel: lists registrations for a session with a
-// per-row Check Out button. Lazily-loaded -- only rendered when the
-// staff user expands the disclosure on a given card.
+// Render child age in months as a compact "Ny Mm" display. Backend stores
+// child_age_months capped at 60; 36mo -> "3y 0m", 18 -> "1y 6m".
+function formatChildAge(months: number | undefined | null): string {
+  if (months == null) return ''
+  const safe = Math.max(0, Math.floor(months))
+  const y = Math.floor(safe / 12)
+  const m = safe % 12
+  if (y === 0) return `${m}mo`
+  return `${y}y ${m}m`
+}
+
+// One row's status -> tailwind badge color. Mirrors SessionStatusBadge's
+// palette but for registration-level status.
+function regStatusBadgeClasses(status: ChildcareRegistrationStatus | string): string {
+  const map: Record<string, string> = {
+    registered: 'bg-status-info-100 text-status-info-800 dark:bg-status-info-900/30 dark:text-status-info-400',
+    checked_in: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400',
+    checked_out: 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300',
+    no_show: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
+    cancelled: 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300',
+  }
+  return map[status as string] ?? 'bg-earth-100 text-earth-800'
+}
+
+// Staff-only roster panel: count chips + per-row check-in / check-out /
+// no-show controls. Lazily-loaded -- only rendered when staff expand the
+// disclosure on a card. Re-fetched after any mutation so the count chips
+// stay in sync with the row badges.
 function StaffRosterPanel({
   sessionId,
+  pickupFlagOn,
   onCheckout,
+  onMarkNoShow,
 }: {
   sessionId: number
+  pickupFlagOn: boolean
   onCheckout: (reg: ChildcareRegistration) => void
+  onMarkNoShow: (reg: ChildcareRegistration) => void
 }) {
+  const { t } = useTranslation()
+  const queryClient = useQueryClient()
+
   const { data, isLoading, error } = useQuery({
     queryKey: ['childcare-roster', sessionId],
     queryFn: () => getChildcareRoster(sessionId),
   })
 
-  if (isLoading) return <p className="text-xs">Loading roster...</p>
-  if (error) return <p className="text-xs text-status-danger-700">Failed to load roster.</p>
+  // Check-in is a single-click PATCH (no pickup-auth dance needed); we
+  // optimistically refetch the roster + the session list afterwards so the
+  // count chips and the "spots left" counter both refresh.
+  const checkInMutation = useMutation({
+    mutationFn: (registrationId: number) =>
+      updateChildcareRegistration(registrationId, { status: 'checked_in' }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['childcare-roster', sessionId] })
+      queryClient.invalidateQueries({ queryKey: ['childcare-sessions'] })
+      toast.success(t('parentOnboarding.childcare.roster.checkInButton'))
+    },
+    onError: (err) => {
+      Sentry.captureException(err)
+      toast.error(t('parentOnboarding.childcare.roster.checkInError'))
+    },
+  })
+
+  if (isLoading) return <p className="text-xs">{t('parentOnboarding.childcare.roster.loading')}</p>
+  if (error) return <p className="text-xs text-status-danger-700">{t('parentOnboarding.childcare.roster.loadFailed')}</p>
   const entries = data?.entries ?? []
-  if (entries.length === 0) return <p className="text-xs">No registrations yet.</p>
+  if (entries.length === 0) {
+    return <p className="text-xs">{t('parentOnboarding.childcare.roster.empty')}</p>
+  }
+
+  // Counts may be omitted by a stale backend (the field was added in this
+  // PR); fall back to client-side tally in that case.
+  const counts = data?.counts ?? entries.reduce(
+    (acc, e) => {
+      const s = e.registration.status as string
+      if (s === 'registered') acc.registered++
+      else if (s === 'checked_in') acc.checked_in++
+      else if (s === 'checked_out') acc.checked_out++
+      else if (s === 'no_show') acc.no_show++
+      else if (s === 'cancelled') acc.cancelled++
+      return acc
+    },
+    { registered: 0, checked_in: 0, checked_out: 0, no_show: 0, cancelled: 0 },
+  )
 
   return (
-    <ul className="space-y-2 text-xs">
-      {entries.map((e) => {
-        const reg = e.registration
-        const canCheckout = reg.status !== 'checked_out'
-        return (
-          <li
-            key={reg.id}
-            className="flex items-center justify-between gap-2 p-2 rounded border border-lsc-border dark:border-earth-700"
-          >
-            <div>
-              <div className="font-medium">{reg.child_name}</div>
-              <div className="text-lsc-dark/70 dark:text-lsc-cream/70">
-                Parent: {e.parent_name}
-                {' · '}
-                {(reg.authorized_pickup?.length ?? 0)} authorized
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => onCheckout(reg)}
-              disabled={!canCheckout}
-              className="px-2 py-1 text-xs rounded bg-lsc-rose text-white disabled:opacity-50"
+    <div className="space-y-2 text-xs">
+      {/* Count chips */}
+      <ul
+        className="flex flex-wrap gap-1.5"
+        aria-label={t('parentOnboarding.childcare.roster.countsLabel')}
+      >
+        <li className={`px-2 py-0.5 rounded ${regStatusBadgeClasses('registered')}`}>
+          {t('parentOnboarding.childcare.roster.countRegistered', { count: counts.registered })}
+        </li>
+        <li className={`px-2 py-0.5 rounded ${regStatusBadgeClasses('checked_in')}`}>
+          {t('parentOnboarding.childcare.roster.countCheckedIn', { count: counts.checked_in })}
+        </li>
+        <li className={`px-2 py-0.5 rounded ${regStatusBadgeClasses('checked_out')}`}>
+          {t('parentOnboarding.childcare.roster.countCheckedOut', { count: counts.checked_out })}
+        </li>
+        <li className={`px-2 py-0.5 rounded ${regStatusBadgeClasses('no_show')}`}>
+          {t('parentOnboarding.childcare.roster.countNoShow', { count: counts.no_show })}
+        </li>
+      </ul>
+
+      <ul className="space-y-2" data-testid="roster-row-list">
+        {entries.map((e) => {
+          const reg = e.registration
+          const status = reg.status as string
+          const hasAllergy = !!(reg.special_needs_notes && /allerg/i.test(reg.special_needs_notes))
+          const isRegistered = status === 'registered'
+          const isCheckedIn = status === 'checked_in'
+          const isCheckedOut = status === 'checked_out'
+          const ageDisplay = formatChildAge(reg.child_age_months)
+          return (
+            <li
+              key={reg.id}
+              className="flex items-start justify-between gap-2 p-2 rounded border border-lsc-border dark:border-earth-700"
+              data-testid={`roster-row-${reg.id}`}
             >
-              {canCheckout ? 'Check out' : 'Checked out'}
-            </button>
-          </li>
-        )
-      })}
-    </ul>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="font-medium">{reg.child_name}</span>
+                  {ageDisplay && (
+                    <span className="text-lsc-dark/60 dark:text-lsc-cream/60">{ageDisplay}</span>
+                  )}
+                  <span
+                    className={`inline-flex items-center px-1.5 py-0.5 rounded ${regStatusBadgeClasses(status)}`}
+                  >
+                    {status.replace(/_/g, ' ')}
+                  </span>
+                  {hasAllergy && (
+                    <span
+                      className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400"
+                      aria-label={t('parentOnboarding.childcare.roster.allergyChip', { text: reg.special_needs_notes ?? '' })}
+                    >
+                      <AlertTriangle className="w-3 h-3" aria-hidden="true" />
+                      <span>{t('parentOnboarding.childcare.roster.allergyChipShort')}</span>
+                    </span>
+                  )}
+                </div>
+                <div className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">
+                  {t('parentOnboarding.childcare.roster.parentLine', { name: e.parent_name })}
+                </div>
+              </div>
+              <div className="flex flex-col gap-1 shrink-0">
+                {isRegistered && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => checkInMutation.mutate(reg.id)}
+                      disabled={checkInMutation.isPending}
+                      data-testid={`check-in-${reg.id}`}
+                      className="px-2 py-1 text-xs rounded bg-status-success-700 text-white disabled:opacity-50"
+                    >
+                      {t('parentOnboarding.childcare.roster.checkInButton')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onMarkNoShow(reg)}
+                      data-testid={`mark-no-show-${reg.id}`}
+                      className="px-2 py-1 text-xs rounded border border-status-danger-300 text-status-danger-700 dark:text-status-danger-300"
+                    >
+                      {t('parentOnboarding.childcare.roster.noShowButton')}
+                    </button>
+                  </>
+                )}
+                {isCheckedIn && (
+                  <button
+                    type="button"
+                    onClick={() => onCheckout(reg)}
+                    disabled={!pickupFlagOn}
+                    title={pickupFlagOn ? undefined : t('parentOnboarding.childcare.roster.checkoutNeedsFlag')}
+                    data-testid={`check-out-${reg.id}`}
+                    className="px-2 py-1 text-xs rounded bg-lsc-rose text-white disabled:opacity-50"
+                  >
+                    {t('parentOnboarding.childcare.roster.checkOutButton')}
+                  </button>
+                )}
+                {isCheckedOut && (
+                  <span className="px-2 py-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                    {t('parentOnboarding.childcare.roster.alreadyCheckedOut')}
+                  </span>
+                )}
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  )
+}
+
+// Lightweight no-show modal. Captures an optional reason (<=500 chars per
+// schema). Confirm patches status=no_show with the reason; cancel just
+// closes.
+function NoShowModal({
+  registration,
+  onClose,
+}: {
+  registration: ChildcareRegistration
+  onClose: () => void
+}) {
+  const { t } = useTranslation()
+  const queryClient = useQueryClient()
+  const headingId = useId()
+  const reasonId = useId()
+  const [reason, setReason] = useState('')
+
+  const mutation = useMutation({
+    mutationFn: () =>
+      updateChildcareRegistration(registration.id, {
+        status: 'no_show',
+        ...(reason.trim() && { no_show_reason: reason.trim().slice(0, 500) }),
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['childcare-roster', registration.session_id] })
+      queryClient.invalidateQueries({ queryKey: ['childcare-sessions'] })
+      toast.success(t('parentOnboarding.childcare.roster.noShowConfirmed'))
+      onClose()
+    },
+    onError: (err) => {
+      Sentry.captureException(err)
+      toast.error(t('parentOnboarding.childcare.roster.noShowError'))
+    },
+  })
+
+  return (
+    <ModalBackdrop onClose={onClose} labelledBy={headingId}>
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 w-full max-w-md p-6">
+        <div className="flex items-center justify-between mb-3">
+          <h2
+            id={headingId}
+            className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream"
+          >
+            {t('parentOnboarding.childcare.noShowModal.heading', { name: registration.child_name })}
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t('aria.authModals.close')}
+            className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg"
+          >
+            <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60" aria-hidden="true" />
+          </button>
+        </div>
+        <div>
+          <label htmlFor={reasonId} className="block text-sm font-medium mb-1">
+            {t('parentOnboarding.childcare.noShowModal.reasonLabel')}
+          </label>
+          <textarea
+            id={reasonId}
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            maxLength={500}
+            rows={3}
+            className="w-full text-sm border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+          />
+        </div>
+        <div className="flex gap-2 justify-end mt-4">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-3 py-2 text-sm border border-lsc-border dark:border-earth-600 rounded-lg"
+          >
+            {t('parentOnboarding.childcare.noShowModal.cancel')}
+          </button>
+          <button
+            type="button"
+            onClick={() => mutation.mutate()}
+            disabled={mutation.isPending}
+            data-testid="no-show-confirm"
+            className="px-3 py-2 text-sm bg-status-danger-700 text-white rounded-lg disabled:opacity-50"
+          >
+            {t('parentOnboarding.childcare.noShowModal.confirm')}
+          </button>
+        </div>
+      </div>
+    </ModalBackdrop>
   )
 }
 
@@ -134,11 +367,17 @@ export default function ChildcarePage() {
 
   const isStaff = !!user && ['staff', 'admin', 'super_admin', 'director'].includes(user.role)
   const pickupFlagOn = isFeatureEnabled('pickup_authorization_enabled')
-  const showStaffRoster = isStaff && pickupFlagOn
+  // Roster (check-in / no-show) is independent of pickup_authorization;
+  // staff need check-in capability whether or not the library has opted
+  // into the authorized-pickup workflow. The checkout button inside the
+  // roster respects pickupFlagOn separately.
+  const showStaffRoster = isStaff
 
-  // Staff: per-session roster expansion + checkout-modal target.
+  // Staff: per-session roster expansion + checkout-modal target + no-show
+  // modal target.
   const [expandedRosterSessionId, setExpandedRosterSessionId] = useState<number | null>(null)
   const [checkoutTarget, setCheckoutTarget] = useState<ChildcareRegistration | null>(null)
+  const [noShowTarget, setNoShowTarget] = useState<ChildcareRegistration | null>(null)
 
   const [showRegisterModal, setShowRegisterModal] = useState(false)
   const [selectedSessionId, setSelectedSessionId] = useState<number | null>(null)
@@ -398,7 +637,9 @@ export default function ChildcarePage() {
                         <div className="mt-2">
                           <StaffRosterPanel
                             sessionId={session.id}
+                            pickupFlagOn={pickupFlagOn}
                             onCheckout={(reg) => setCheckoutTarget(reg)}
+                            onMarkNoShow={(reg) => setNoShowTarget(reg)}
                           />
                         </div>
                       )}
@@ -416,6 +657,13 @@ export default function ChildcarePage() {
           registration={checkoutTarget}
           open={!!checkoutTarget}
           onClose={() => setCheckoutTarget(null)}
+        />
+      )}
+
+      {noShowTarget && (
+        <NoShowModal
+          registration={noShowTarget}
+          onClose={() => setNoShowTarget(null)}
         />
       )}
 

@@ -41,10 +41,12 @@ vi.mock('../components/shells/AdminShell', () => ({
 const mockList = vi.fn()
 const mockRegister = vi.fn()
 const mockRoster = vi.fn()
+const mockUpdate = vi.fn()
 vi.mock('@/api/parent-onboarding-api', () => ({
   listChildcareSessions: (...args: unknown[]) => mockList(...args),
   registerForChildcare: (...args: unknown[]) => mockRegister(...args),
   getChildcareRoster: (...args: unknown[]) => mockRoster(...args),
+  updateChildcareRegistration: (...args: unknown[]) => mockUpdate(...args),
 }))
 
 // Default: patron user. Tests that need a staff user override via
@@ -325,8 +327,10 @@ describe('ChildcarePage staff roster + checkout wiring', () => {
     const toggle = await screen.findByRole('button', { name: /View roster/i })
     fireEvent.click(toggle)
 
-    // Roster row appears + the Check out button.
-    const checkoutBtn = await screen.findByRole('button', { name: /Check out$/i })
+    // Roster row appears + the Check out button. Looked up via data-testid
+    // because the live button label is now an i18n key path, which the
+    // test's passthrough mock returns verbatim ("parentOnboarding...").
+    const checkoutBtn = await screen.findByTestId('check-out-99')
     fireEvent.click(checkoutBtn)
 
     // The stubbed modal renders with the correct registration id.
@@ -336,5 +340,162 @@ describe('ChildcarePage staff roster + checkout wiring', () => {
     })
     // Confirm the roster query was invoked for the correct session.
     expect(mockRoster).toHaveBeenCalledWith(7)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Roster check-in / no-show wiring (this PR).
+// ---------------------------------------------------------------------------
+
+describe('ChildcarePage staff roster check-in + no-show', () => {
+  beforeEach(() => {
+    mockList.mockReset()
+    mockRoster.mockReset()
+    mockUpdate.mockReset()
+    mockList.mockResolvedValue({ sessions: [session], total: 1 })
+    vi.mocked(useAuth).mockReturnValue({
+      user: { id: 2, role: 'staff', email: 's@example.com' },
+      isAuthenticated: true,
+    } as unknown as ReturnType<typeof useAuth>)
+    // Roster works without pickup flag now (PR widens gate).
+    vi.mocked(useOrganizationFeatures).mockReturnValue({
+      features: null,
+      loading: false,
+      isFeatureEnabled: (_: string) => false,
+      fetchFeatures: vi.fn(),
+    } as unknown as ReturnType<typeof useOrganizationFeatures>)
+  })
+
+  function makeReg(overrides: Record<string, unknown> = {}) {
+    return {
+      registration: {
+        id: 42, session_id: 7, patron_id: 1,
+        child_name: 'Mae',
+        child_age_months: 48,
+        status: 'registered',
+        emergency_contact_name: 'E', emergency_contact_phone: '555',
+        created_at: '2026-06-01T00:00:00Z',
+        authorized_pickup: [],
+        ...overrides,
+      },
+      parent_name: 'Parent P',
+      parent_email: 'pp@example.com',
+    }
+  }
+
+  it('renders count chips from the roster response', async () => {
+    mockRoster.mockResolvedValue({
+      session_id: 7,
+      entries: [makeReg({ status: 'registered' }), makeReg({ id: 43, status: 'checked_in' })],
+      counts: { registered: 1, checked_in: 1, checked_out: 0, no_show: 0, cancelled: 0 },
+    })
+
+    renderPage()
+    fireEvent.click(await screen.findByRole('button', { name: /View roster/i }))
+
+    // Wait for roster panel to render.
+    const list = await screen.findByLabelText('parentOnboarding.childcare.roster.countsLabel')
+    expect(list).toBeInTheDocument()
+    // The list has 4 chip <li>s (registered / checked_in / checked_out /
+    // no_show). i18n is passthrough in the mock so we assert structure
+    // rather than the translated copy.
+    const chips = list.querySelectorAll('li')
+    expect(chips.length).toBe(4)
+  })
+
+  it('clicking Check in for a registered row issues PATCH status=checked_in', async () => {
+    mockRoster.mockResolvedValue({
+      session_id: 7,
+      entries: [makeReg({ id: 42, status: 'registered' })],
+      counts: { registered: 1, checked_in: 0, checked_out: 0, no_show: 0, cancelled: 0 },
+    })
+    mockUpdate.mockResolvedValue({})
+
+    renderPage()
+    fireEvent.click(await screen.findByRole('button', { name: /View roster/i }))
+
+    const btn = await screen.findByTestId('check-in-42')
+    fireEvent.click(btn)
+
+    await waitFor(() => {
+      expect(mockUpdate).toHaveBeenCalledTimes(1)
+    })
+    expect(mockUpdate).toHaveBeenCalledWith(42, expect.objectContaining({ status: 'checked_in' }))
+  })
+
+  it('Mark no-show opens a modal that PATCHes status=no_show with the reason', async () => {
+    mockRoster.mockResolvedValue({
+      session_id: 7,
+      entries: [makeReg({ id: 51, status: 'registered' })],
+      counts: { registered: 1, checked_in: 0, checked_out: 0, no_show: 0, cancelled: 0 },
+    })
+    mockUpdate.mockResolvedValue({})
+
+    renderPage()
+    fireEvent.click(await screen.findByRole('button', { name: /View roster/i }))
+    fireEvent.click(await screen.findByTestId('mark-no-show-51'))
+
+    // Type a reason + confirm.
+    const reasonField = await screen.findByLabelText(/Reason/i)
+    fireEvent.change(reasonField, { target: { value: 'never showed' } })
+    fireEvent.click(screen.getByTestId('no-show-confirm'))
+
+    await waitFor(() => {
+      expect(mockUpdate).toHaveBeenCalledTimes(1)
+    })
+    expect(mockUpdate).toHaveBeenCalledWith(51, expect.objectContaining({
+      status: 'no_show',
+      no_show_reason: 'never showed',
+    }))
+  })
+
+  it('omits no_show_reason from the payload when the field is left blank', async () => {
+    mockRoster.mockResolvedValue({
+      session_id: 7,
+      entries: [makeReg({ id: 52, status: 'registered' })],
+      counts: { registered: 1, checked_in: 0, checked_out: 0, no_show: 0, cancelled: 0 },
+    })
+    mockUpdate.mockResolvedValue({})
+
+    renderPage()
+    fireEvent.click(await screen.findByRole('button', { name: /View roster/i }))
+    fireEvent.click(await screen.findByTestId('mark-no-show-52'))
+    fireEvent.click(await screen.findByTestId('no-show-confirm'))
+
+    await waitFor(() => {
+      expect(mockUpdate).toHaveBeenCalledTimes(1)
+    })
+    const payload = mockUpdate.mock.calls[0][1] as Record<string, unknown>
+    expect(payload.status).toBe('no_show')
+    expect(payload).not.toHaveProperty('no_show_reason')
+  })
+
+  it('checked_in rows show Check out disabled when pickup_authorization is OFF', async () => {
+    mockRoster.mockResolvedValue({
+      session_id: 7,
+      entries: [makeReg({ id: 60, status: 'checked_in' })],
+      counts: { registered: 0, checked_in: 1, checked_out: 0, no_show: 0, cancelled: 0 },
+    })
+
+    renderPage()
+    fireEvent.click(await screen.findByRole('button', { name: /View roster/i }))
+
+    const btn = await screen.findByTestId('check-out-60')
+    expect((btn as HTMLButtonElement).disabled).toBe(true)
+  })
+
+  it('roster panel renders for staff even with pickup_authorization OFF', async () => {
+    // Regression guard for the gate-widening done in this PR. Pre-PR the
+    // disclosure was hidden until pickup_authorization_enabled flipped on;
+    // the check-in flow shouldn't depend on that flag.
+    mockRoster.mockResolvedValue({
+      session_id: 7,
+      entries: [],
+      counts: { registered: 0, checked_in: 0, checked_out: 0, no_show: 0, cancelled: 0 },
+    })
+
+    renderPage()
+    // The disclosure button is visible without the pickup flag.
+    expect(await screen.findByRole('button', { name: /View roster/i })).toBeInTheDocument()
   })
 })
