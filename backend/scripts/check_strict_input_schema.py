@@ -101,8 +101,8 @@ def main() -> int:
             continue
         if STRICT in bases:
             continue
-        # Check via *Base chain.
-        if any(b.endswith("Base") and _inherits_strict(b, classes) for b in bases):
+        # Check via any parent in the same schema tree (not just *Base).
+        if any(_inherits_strict(b, classes) for b in bases):
             continue
         violations.append((path, lineno, name))
 

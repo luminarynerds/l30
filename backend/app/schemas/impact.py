@@ -7,6 +7,8 @@ from typing import Optional
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from app.schemas._base import StrictInputSchema
+
 
 class DirectionBetter(str, Enum):
     up = "up"
@@ -42,7 +44,7 @@ class EvidenceStrength(str, Enum):
 # ---------------------------------------------------------------------
 
 
-class OutcomeIndicatorCreate(BaseModel):
+class OutcomeIndicatorCreate(StrictInputSchema):
     """Payload to propose a new outcome indicator (lands as draft)."""
 
     slug: str = Field(min_length=3, max_length=120, pattern=r"^[a-z0-9_]+$")
@@ -95,7 +97,7 @@ class OutcomeIndicatorResponse(BaseModel):
 # ---------------------------------------------------------------------
 
 
-class ClaimCreate(BaseModel):
+class ClaimCreate(StrictInputSchema):
     """Payload to draft a theory-of-change claim.
 
     Must reference exactly one of ``contributing_program_id`` or

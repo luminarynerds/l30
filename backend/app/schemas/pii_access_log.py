@@ -16,15 +16,15 @@ from typing import Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.schemas._base import StrictInputSchema
+
 # Validated client-side and at the service layer. Kept narrow on purpose --
 # new actions should be added deliberately, not by free-text drift.
 PIIAccessAction = Literal["read", "reveal", "export", "print"]
 
 
-class PIIAccessLogCreate(BaseModel):
+class PIIAccessLogCreate(StrictInputSchema):
     """Payload posted by the staff frontend when patron PII is viewed."""
-
-    model_config = ConfigDict(extra="forbid")
 
     patron_id: int = Field(
         ...,
