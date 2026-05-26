@@ -48,6 +48,7 @@ import { useAutoSave } from "@/hooks/useAutoSave"
 import AutoSaveIndicator from "@/components/AutoSaveIndicator"
 import ImageAltModal from "@/components/blog/ImageAltModal"
 import MediaLibraryPanel from "@/components/blog/MediaLibraryPanel"
+import ConfirmDialog from "@/components/ConfirmDialog"
 import { validateBlogBodyImages } from "@/lib/blog-image-validation"
 import {
   createBlogPost,
@@ -99,6 +100,9 @@ export default function BlogFormPage(): React.ReactElement {
   const [versions, setVersions] = useState<BlogPostVersionListItem[]>([])
   const [selectedVersion, setSelectedVersion] = useState<BlogPostVersionResponse | null>(null)
   const [loadingVersions, setLoadingVersions] = useState(false)
+  const [versionToRestore, setVersionToRestore] = useState<number | null>(null)
+  const [linkModalOpen, setLinkModalOpen] = useState(false)
+  const [linkUrlInput, setLinkUrlInput] = useState("")
   const [isUploading, setIsUploading] = useState(false)
   const [focusMode, setFocusMode] = useState(false)
   const [showCalloutPicker, setShowCalloutPicker] = useState(false)
@@ -259,7 +263,6 @@ export default function BlogFormPage(): React.ReactElement {
 
   const handleRestore = async (versionId: number) => {
     if (!token || !id) return
-    if (!window.confirm("Restore this version? The current content will be saved as a new version.")) return
     try {
       const restored = await restorePostVersion(token, parseInt(id), versionId)
       setFormData({
@@ -389,10 +392,17 @@ export default function BlogFormPage(): React.ReactElement {
   }
 
   const addLink = () => {
-    const url = window.prompt("Enter URL:")
-    if (url && editor) {
-      editor.chain().focus().setLink({ href: url }).run()
+    setLinkUrlInput("")
+    setLinkModalOpen(true)
+  }
+
+  const handleLinkInsert = () => {
+    const trimmed = linkUrlInput.trim()
+    if (trimmed && editor) {
+      editor.chain().focus().setLink({ href: trimmed }).run()
     }
+    setLinkModalOpen(false)
+    setLinkUrlInput("")
   }
 
   const handleImageUpload = useCallback(
@@ -600,7 +610,7 @@ export default function BlogFormPage(): React.ReactElement {
                   <ArrowLeft className="w-3 h-3" /> Back to list
                 </button>
                 <button
-                  onClick={() => handleRestore(selectedVersion.id)}
+                  onClick={() => setVersionToRestore(selectedVersion.id)}
                   className="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-xl bg-lsc-rose text-white hover:bg-lsc-rose/90"
                 >
                   <RotateCcw className="w-3.5 h-3.5" /> Restore this version
@@ -1202,6 +1212,22 @@ export default function BlogFormPage(): React.ReactElement {
         </ModalBackdrop>
       )}
 
+      {/* Version restore confirmation (replaces window.confirm) */}
+      <ConfirmDialog
+        isOpen={versionToRestore !== null}
+        title="Restore this version?"
+        message="The current content will be saved as a new version before this one is restored."
+        confirmText="Restore version"
+        confirmVariant="primary"
+        onConfirm={async () => {
+          if (versionToRestore !== null) {
+            await handleRestore(versionToRestore)
+          }
+          setVersionToRestore(null)
+        }}
+        onCancel={() => setVersionToRestore(null)}
+      />
+
       {/* Accessible alt-text modal (replaces window.prompt) */}
       {pendingAltImage && (
         <ImageAltModal
@@ -1211,6 +1237,50 @@ export default function BlogFormPage(): React.ReactElement {
           onConfirm={handleAltConfirm}
           onCancel={() => setPendingAltImage(null)}
         />
+      )}
+
+      {/* Link URL modal (replaces window.prompt) */}
+      {linkModalOpen && (
+        <ModalBackdrop onClose={() => setLinkModalOpen(false)} title="Insert link">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 max-w-sm mx-4 space-y-4">
+            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Insert link</h2>
+            <div className="space-y-1">
+              <label htmlFor="blog-link-url" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                URL
+              </label>
+              <input
+                id="blog-link-url"
+                type="url"
+                value={linkUrlInput}
+                onChange={(e) => setLinkUrlInput(e.target.value)}
+                autoFocus
+                placeholder="https://example.com"
+                className="w-full px-3 py-2 text-sm rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault()
+                    handleLinkInsert()
+                  }
+                }}
+              />
+            </div>
+            <div className="flex justify-end gap-3">
+              <button
+                onClick={() => setLinkModalOpen(false)}
+                className="px-4 py-2 text-sm rounded-xl border border-lsc-border dark:border-earth-700"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleLinkInsert}
+                disabled={!linkUrlInput.trim()}
+                className="px-4 py-2 text-sm rounded-xl bg-lsc-rose text-white font-medium hover:bg-lsc-rose/90 disabled:opacity-50"
+              >
+                Insert
+              </button>
+            </div>
+          </div>
+        </ModalBackdrop>
       )}
 
       {/* Media library (previously-uploaded images) */}
