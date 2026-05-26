@@ -328,7 +328,12 @@ export interface ParentHomeVisit {
   follow_up_date?: string;
   completed_at?: string;
   cancelled_reason?: string;
+  // Reschedule back-link id added by home_visit_mutations_001. The
+  // older `rescheduled_to` string field is kept for back-compat (it was
+  // a date) but new code should reach for `rescheduled_to_id` and look
+  // up the replacement visit in the list.
   rescheduled_to?: string;
+  rescheduled_to_id?: number | null;
   created_at: string;
   // Lone-worker safety check-in fields (feature flag: home_visit_safety_enabled).
   // All five are optional/nullable so old visits load without changes.
@@ -337,6 +342,69 @@ export interface ParentHomeVisit {
   safety_checkout_due_at?: string | null;
   safety_buddy_user_id?: number | null;
   safety_overdue_flagged_at?: string | null;
+}
+
+// ---- Status-mutation request/response types (home_visit_mutations_001) ----
+
+export interface HomeVisitConfirmRequest {
+  reason?: string;
+}
+
+export interface HomeVisitCompleteRequest {
+  outcomes: string;
+  resources_delivered: string[];
+  follow_up_needed?: boolean;
+  follow_up_date?: string;
+  follow_up_notes?: string;
+  referrals?: string[];
+}
+
+export interface HomeVisitCancelRequest {
+  cancelled_reason: string;
+  notify_acknowledged?: boolean;
+}
+
+export interface HomeVisitRescheduleRequest {
+  new_scheduled_date: string;
+  new_scheduled_time?: string;
+  duration_minutes?: number;
+  reason: string;
+}
+
+export interface HomeVisitRescheduleResult {
+  visit: ParentHomeVisit;
+  replacement_visit: ParentHomeVisit;
+}
+
+export interface HomeVisitConflictItem {
+  id: number;
+  scheduled_date: string;
+  scheduled_time?: string;
+  patron_id: number;
+  patron_name?: string;
+  status: HomeVisitStatus;
+}
+
+export interface HomeVisitConflictCheck {
+  has_conflict: boolean;
+  conflicting_visits: HomeVisitConflictItem[];
+}
+
+export interface HomeVisitStatusHistoryItem {
+  id: number;
+  visit_id: number;
+  from_status?: HomeVisitStatus;
+  to_status: HomeVisitStatus;
+  changed_by_id?: number;
+  changed_by_name?: string;
+  changed_at: string;
+  reason?: string;
+  metadata_json?: Record<string, unknown> | null;
+}
+
+export interface HomeVisitStatusHistoryResult {
+  history: HomeVisitStatusHistoryItem[];
+  total: number;
 }
 
 export interface HomeVisitSafetyResponse {
@@ -791,14 +859,72 @@ export async function updateHomeVisit(id: number, data: Partial<ParentHomeVisit>
   return api.patch<ParentHomeVisit>(`${API_BASE}/parent-onboarding/home-visits/${id}`, data);
 }
 
-export async function updateHomeVisitStatus(id: number, data: {
-  status: HomeVisitStatus;
-  outcomes?: string;
-  resources_delivered?: string[];
-  follow_up_needed?: boolean;
-  follow_up_date?: string;
-}): Promise<ParentHomeVisit> {
-  return api.post<ParentHomeVisit>(`${API_BASE}/parent-onboarding/home-visits/${id}/status`, data);
+// ----------------------------------------------------------------------------
+// Status-mutation client functions (home_visit_mutations_001).
+//
+// These replace the dead `updateHomeVisitStatus` (POST .../status, which the
+// backend never had a route for -- every call would 404). Each function maps
+// 1:1 to a backend route that validates the transition, writes a history row,
+// and emits a pii_access_log entry.
+// ----------------------------------------------------------------------------
+
+export async function confirmHomeVisit(
+  visitId: number,
+  data: HomeVisitConfirmRequest = {},
+): Promise<ParentHomeVisit> {
+  return api.post<ParentHomeVisit>(
+    `${API_BASE}/parent-onboarding/home-visits/${visitId}/confirm`,
+    data,
+  );
+}
+
+export async function completeHomeVisitWithOutcomes(
+  visitId: number,
+  data: HomeVisitCompleteRequest,
+): Promise<ParentHomeVisit> {
+  return api.post<ParentHomeVisit>(
+    `${API_BASE}/parent-onboarding/home-visits/${visitId}/complete-with-outcomes`,
+    data,
+  );
+}
+
+export async function cancelHomeVisit(
+  visitId: number,
+  data: HomeVisitCancelRequest,
+): Promise<ParentHomeVisit> {
+  return api.post<ParentHomeVisit>(
+    `${API_BASE}/parent-onboarding/home-visits/${visitId}/cancel`,
+    data,
+  );
+}
+
+export async function rescheduleHomeVisit(
+  visitId: number,
+  data: HomeVisitRescheduleRequest,
+): Promise<HomeVisitRescheduleResult> {
+  return api.post<HomeVisitRescheduleResult>(
+    `${API_BASE}/parent-onboarding/home-visits/${visitId}/reschedule`,
+    data,
+  );
+}
+
+export async function checkHomeVisitConflicts(params: {
+  visitor_id: number;
+  date: string;
+  exclude_visit_id?: number;
+}): Promise<HomeVisitConflictCheck> {
+  return api.get<HomeVisitConflictCheck>(
+    `${API_BASE}/parent-onboarding/home-visits/conflicts${buildQueryString(params)}`,
+  );
+}
+
+export async function getHomeVisitStatusHistory(
+  visitId: number,
+  limit = 50,
+): Promise<HomeVisitStatusHistoryResult> {
+  return api.get<HomeVisitStatusHistoryResult>(
+    `${API_BASE}/parent-onboarding/home-visits/${visitId}/history?limit=${limit}`,
+  );
 }
 
 export async function getMyHomeVisits(params?: {

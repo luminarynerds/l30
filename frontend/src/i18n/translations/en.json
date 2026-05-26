@@ -11810,7 +11810,62 @@
       "noVisitsScheduled": "No home visits scheduled",
       "pastVisits": "Past Visits",
       "outcomes": "Outcomes",
-      "rescheduledTo": "Rescheduled to"
+      "rescheduledTo": "Rescheduled to",
+      "mutations": {
+        "actionsAriaLabel": "Visit actions",
+        "confirm": "Confirm",
+        "confirmedToast": "Visit confirmed",
+        "markComplete": "Mark complete",
+        "completedToast": "Visit marked complete",
+        "reschedule": "Reschedule",
+        "rescheduledToast": "Visit rescheduled",
+        "cancel": "Cancel visit",
+        "cancelledToast": "Visit cancelled",
+        "complete": {
+          "title": "Complete visit",
+          "outcomesLabel": "Outcomes",
+          "outcomesPlaceholder": "What happened? What was discussed?",
+          "resourcesLabel": "Resources delivered",
+          "otherResourcePlaceholder": "Other (free-form)",
+          "otherResourceAria": "Other resource delivered",
+          "followUpToggle": "Follow-up needed",
+          "followUpDate": "Follow-up date",
+          "followUpNotes": "Follow-up notes",
+          "referralsLabel": "Referrals made",
+          "referralsPlaceholder": "e.g. WIC office, school counselor",
+          "referralsHelp": "Separate multiple referrals with commas",
+          "submit": "Save outcomes"
+        },
+        "reschedule": {
+          "title": "Reschedule visit",
+          "newDate": "New date",
+          "newTime": "New time",
+          "duration": "Duration (minutes)",
+          "reason": "Reason for reschedule",
+          "conflictWarning": "Heads up: this visitor has {{count}} other visit on this day",
+          "submit": "Reschedule"
+        },
+        "cancel": {
+          "title": "Cancel visit",
+          "reasonLabel": "Reason",
+          "reasonOther": "Specify reason",
+          "notifyCheck": "I have notified the family or will within 1 hour",
+          "confirm": "Cancel this visit",
+          "reasons": {
+            "familyCancelled": "Family canceled",
+            "familyNoShow": "Family no-show",
+            "staffUnavailable": "Staff unavailable",
+            "weather": "Weather",
+            "other": "Other"
+          }
+        },
+        "errors": {
+          "confirmFailed": "Could not confirm visit",
+          "completeFailed": "Could not save outcomes",
+          "rescheduleFailed": "Could not reschedule visit",
+          "cancelFailed": "Could not cancel visit"
+        }
+      }
     },
     "wizard": {
       "step1": "Family Info",
