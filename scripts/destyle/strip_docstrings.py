@@ -86,3 +86,65 @@ def find_internal_docstrings(tree: cst.Module, file_path: str) -> list[Docstring
     finder = _Finder()
     tree.visit(finder)
     return finder.hits
+
+
+class _Stripper(cst.CSTTransformer):
+    def _is_router_decorated(self, node: cst.FunctionDef) -> bool:
+        for dec in node.decorators:
+            try:
+                rendered = cst.Module(body=[]).code_for_node(dec.decorator)
+            except Exception:
+                continue
+            for marker in ROUTER_DECORATORS:
+                if rendered.startswith(marker):
+                    return True
+        return False
+
+    def _remove_docstring(
+        self, body: cst.IndentedBlock
+    ) -> cst.IndentedBlock:
+        stmts = list(body.body)
+        if not stmts:
+            return body
+        first = stmts[0]
+        if not isinstance(first, cst.SimpleStatementLine):
+            return body
+        if not first.body or not isinstance(first.body[0], cst.Expr):
+            return body
+        val = first.body[0].value
+        if not isinstance(val, (cst.SimpleString, cst.ConcatenatedString)):
+            return body
+        new_stmts = stmts[1:]
+        if not new_stmts:
+            new_stmts = [
+                cst.SimpleStatementLine(body=[cst.Pass()])
+            ]
+        return body.with_changes(body=new_stmts)
+
+    def leave_FunctionDef(
+        self,
+        original_node: cst.FunctionDef,
+        updated_node: cst.FunctionDef,
+    ) -> cst.FunctionDef:
+        if self._is_router_decorated(original_node):
+            return updated_node
+        if isinstance(updated_node.body, cst.IndentedBlock):
+            new_body = self._remove_docstring(updated_node.body)
+            return updated_node.with_changes(body=new_body)
+        return updated_node
+
+    def leave_ClassDef(
+        self,
+        original_node: cst.ClassDef,
+        updated_node: cst.ClassDef,
+    ) -> cst.ClassDef:
+        if isinstance(updated_node.body, cst.IndentedBlock):
+            new_body = self._remove_docstring(updated_node.body)
+            return updated_node.with_changes(body=new_body)
+        return updated_node
+
+
+def strip_docstrings(tree: cst.Module, file_path: str) -> cst.Module:
+    if _is_excluded_path(file_path):
+        return tree
+    return tree.visit(_Stripper())

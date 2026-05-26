@@ -50,3 +50,22 @@ def test_finds_internal_class_and_method():
     names = {h.qualified_name for h in hits}
     assert "_Helper" in names
     assert "_Helper.run" in names
+
+
+from scripts.destyle.strip_docstrings import strip_docstrings
+
+
+def test_strip_removes_internal_docstring():
+    tree = cst.parse_module(ROUTE_MODULE)
+    stripped = strip_docstrings(tree, file_path="app/api/v1/items.py")
+    code = stripped.code
+    assert "Lowercase and strip whitespace." not in code
+    assert "Private helper class." not in code
+    assert "Do the thing." not in code
+
+
+def test_strip_keeps_router_docstring():
+    tree = cst.parse_module(ROUTE_MODULE)
+    stripped = strip_docstrings(tree, file_path="app/api/v1/items.py")
+    code = stripped.code
+    assert "List all items." in code
