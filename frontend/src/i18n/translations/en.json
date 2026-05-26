@@ -12032,7 +12032,8 @@
           "saturday": "Saturday",
           "sunday": "Sunday"
         }
-      }
+      },
+      "filterByType": "Filter by type"
     },
     "serviceEnrollment": {
       "title": "Social Services",
@@ -12181,7 +12182,9 @@
           "interpreter": "Needs interpreter",
           "primaryLanguage": "Primary language: {{language}}"
         }
-      }
+      },
+      "arrived": "Arrived",
+      "departed": "Departed"
     },
     "wizard": {
       "step1": "Family Info",
@@ -12315,7 +12318,21 @@
       "subject": "Follow-up due tomorrow: {{count}} tasks",
       "overdueSubject": "Follow-ups overdue: {{count}} tasks"
     },
-    "required": "required"
+    "required": "required",
+    "resources": {
+      "loadFailed": "Couldn't load resources",
+      "pageTitle": "Parent Resources",
+      "heading": "Parent Resources",
+      "intro": "A handout-friendly list of community supports for new parents.",
+      "expandAll": "Expand all",
+      "collapseAll": "Collapse all",
+      "print": "Print",
+      "empty": "No resources yet.",
+      "sectionEmpty": "No items in this section.",
+      "copiedAddress": "Copied",
+      "website": "Website",
+      "eligibility": "Eligibility"
+    }
   },
   "parentResources": {
     "handout": {
