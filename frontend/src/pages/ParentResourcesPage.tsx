@@ -32,11 +32,13 @@ import {
   type ResourceGuideSection,
   type ResourceGuideItem,
 } from '@/api/parent-onboarding-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation, useLanguage } from '@/i18n'
 import { useState, useMemo, useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { AdminShell } from '../components/shells/AdminShell'
 import { HandoutToolbar } from './parent-resources/HandoutToolbar'
+import { LanguageChip } from './parent-resources/LanguageChip'
+import { LanguageFilter } from './parent-resources/LanguageFilter'
 import { HandoutCoverSheet } from './parent-resources/HandoutCoverSheet'
 import {
   FlagOutOfDateModal,
@@ -166,11 +168,31 @@ function buildDefaultSelection(sections: ResourceGuideSection[]): HandoutSelecti
 
 export default function ParentResourcesPage() {
   const { t } = useTranslation()
+  const { language: uiLanguage } = useLanguage()
   const queryClient = useQueryClient()
   const isStaff = useStaffPredicate()
   const [expandedSections, setExpandedSections] = useState<Set<number>>(new Set())
   const [searchParams, setSearchParams] = useSearchParams()
   const handoutMode = searchParams.get('handout') === 'building'
+
+  // Multilingual filter -- the URL is the source of truth so back-button
+  // restores and copy-pasted links land filtered. Empty string = "All
+  // languages" (see spec section "Page-level filter").
+  //
+  // Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-resources-multilingual.md
+  const langFilter = (searchParams.get('lang') ?? '').toLowerCase()
+
+  function setLangFilter(code: string) {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev)
+      if (code === '') {
+        next.delete('lang')
+      } else {
+        next.set('lang', code)
+      }
+      return next
+    })
+  }
 
   const [largeType, setLargeType] = useState(false)
   const [qrCodes, setQrCodes] = useState(false)
@@ -190,8 +212,10 @@ export default function ParentResourcesPage() {
     isLoading,
     error,
   } = useQuery<ResourceGuideSection[]>({
-    queryKey: ['parent-onboarding-resource-guide'],
-    queryFn: getResourceGuide,
+    // Cache key includes the active language so each filter state has
+    // its own response (backend substitutes title/description per lang).
+    queryKey: ['parent-onboarding-resource-guide', langFilter || 'source'],
+    queryFn: () => getResourceGuide({ lang: langFilter || undefined }),
   })
 
   async function handleVerify(item: ResourceGuideItem) {
@@ -351,6 +375,74 @@ export default function ParentResourcesPage() {
     }
   }, [sections, selection])
 
+  // Multilingual: union of every code mentioned in any item's `languages`
+  // array. This drives both the filter dropdown options and the visible
+  // chip rows. De-duplicated lowercase codes; LanguageFilter sorts by
+  // autonym before render.
+  const availableLanguageCodes = useMemo(() => {
+    if (!sections) return [] as string[]
+    const seen = new Set<string>()
+    for (const section of sections) {
+      for (const item of section.items) {
+        for (const code of item.languages ?? []) {
+          if (code) seen.add(code.toLowerCase())
+        }
+      }
+    }
+    return Array.from(seen)
+  }, [sections])
+
+  // Counts for the filter status line. visibleCount is the number of
+  // items whose `languages` includes the current filter; totalCount is
+  // every item on the page (denominator stays stable as the filter
+  // changes so the ratio reads sensibly).
+  const { visibleItemCount, totalItemCount } = useMemo(() => {
+    if (!sections) return { visibleItemCount: 0, totalItemCount: 0 }
+    let total = 0
+    let visible = 0
+    for (const section of sections) {
+      for (const item of section.items) {
+        total += 1
+        if (
+          langFilter === '' ||
+          (item.languages ?? []).some(
+            (c) => c.toLowerCase() === langFilter,
+          )
+        ) {
+          visible += 1
+        }
+      }
+    }
+    return { visibleItemCount: visible, totalItemCount: total }
+  }, [sections, langFilter])
+
+  // Default behavior: on first page load (no `lang` in URL), if any item
+  // on the page carries a translation in the staff's UI language, set
+  // the filter to that language so they immediately see the
+  // localized variant. Otherwise leave it empty (show everything in
+  // English) -- avoids the "empty filter trap" in untranslated
+  // environments. Only runs when the URL has NO `lang` at all; staff
+  // who explicitly cleared the filter back to "All" stay cleared.
+  useEffect(() => {
+    if (searchParams.has('lang')) return
+    if (!sections || sections.length === 0) return
+    const code = uiLanguage.toLowerCase()
+    if (code === 'en') return // English is the source-of-truth language.
+    const anyItemHasTranslation = sections.some((section) =>
+      section.items.some(
+        (item) =>
+          item.translations && item.translations[code] !== undefined,
+      ),
+    )
+    if (anyItemHasTranslation) {
+      setLangFilter(code)
+    }
+    // Intentionally no exhaustive deps -- this is a one-time effect on
+    // first sections-ready render. Re-running on lang changes would
+    // fight the user's explicit "All languages" choice.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sections, uiLanguage])
+
   function handlePreviewPrint() {
     window.print()
   }
@@ -444,6 +536,20 @@ export default function ParentResourcesPage() {
           onCancel={exitHandoutMode}
           onPreviewPrint={handlePreviewPrint}
         />
+      )}
+
+      {/* Multilingual filter -- hidden in print + handout-build mode so
+          the printed packet doesn't carry the staff control. */}
+      {!handoutMode && availableLanguageCodes.length > 0 && (
+        <div className="print:hidden" data-testid="language-filter-region">
+          <LanguageFilter
+            availableCodes={availableLanguageCodes}
+            selected={langFilter}
+            onSelect={setLangFilter}
+            visibleCount={visibleItemCount}
+            totalCount={totalItemCount}
+          />
+        </div>
       )}
 
       {/* Sections */}
@@ -540,9 +646,36 @@ export default function ParentResourcesPage() {
                       <p className="p-5 text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
                         {t('parentOnboarding.resources.sectionEmpty')}
                       </p>
-                    ) : (
+                    ) : (() => {
+                      // Multilingual: when a `?lang=` filter is active,
+                      // hide items that don't list that code in their
+                      // `languages` array. If the filter wipes the whole
+                      // section out, show the per-section empty state but
+                      // KEEP the section header visible (spec: staff still
+                      // want to see the structure even when a section has
+                      // nothing in the active language).
+                      const langMatchingItems = langFilter
+                        ? section.items.filter((it) =>
+                            (it.languages ?? []).some(
+                              (c) => c.toLowerCase() === langFilter,
+                            ),
+                          )
+                        : section.items
+                      if (langMatchingItems.length === 0) {
+                        return (
+                          <p
+                            className="p-5 text-sm text-lsc-dark/70 dark:text-lsc-cream/60 italic"
+                            data-testid={`section-empty-for-language-${section.id}`}
+                          >
+                            {t('parentResources.section.emptyForLanguage', {
+                              language: langFilter,
+                            })}
+                          </p>
+                        )
+                      }
+                      return (
                       <div className="divide-y divide-lsc-border dark:divide-earth-700">
-                        {section.items.map((item: ResourceGuideItem) => {
+                        {langMatchingItems.map((item: ResourceGuideItem) => {
                           const itemPicked = isItemSelected(section.id, item.id)
                           const itemHiddenInPrint =
                             handoutMode && !itemPicked
@@ -555,6 +688,38 @@ export default function ParentResourcesPage() {
                             isItemStale && !handoutMode
                               ? 'border-l-4 border-l-lsc-rose'
                               : ''
+
+                          // Multilingual rendering: the backend already
+                          // substituted title/description for the active
+                          // ?lang= when a translation existed. We use the
+                          // `translations` map to decide *display details*:
+                          //  - what `lang=` attribute to put on the span
+                          //    (drives AT voice switching)
+                          //  - whether to show the "(in English)" fallback
+                          //    marker so parents know not to expect
+                          //    translated copy in this card.
+                          const hasTitleTranslation = Boolean(
+                            langFilter &&
+                              item.translations?.[langFilter]?.title,
+                          )
+                          const hasDescriptionTranslation = Boolean(
+                            langFilter &&
+                              item.translations?.[langFilter]?.description,
+                          )
+                          const itemLangCodes = (item.languages ?? []).filter(
+                            (c) => c.length > 0,
+                          )
+                          const titleLang = hasTitleTranslation
+                            ? langFilter
+                            : 'en'
+                          const descriptionLang = hasDescriptionTranslation
+                            ? langFilter
+                            : 'en'
+                          // Only show the fallback marker when a language
+                          // is selected AND we're actually falling back.
+                          const showTitleFallback = Boolean(
+                            langFilter && !hasTitleTranslation,
+                          )
                           return (
                           <div
                             key={item.id}
@@ -583,11 +748,57 @@ export default function ParentResourcesPage() {
                                 data-handout-item-title
                                 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-1"
                               >
-                                {item.title}
+                                {/* `lang` attribute drives AT voice
+                                    switching (load-bearing a11y for
+                                    parents using screen readers). When
+                                    falling back to English source copy,
+                                    we still mark it as English so the
+                                    reader doesn't mispronounce English
+                                    in a Spanish voice. */}
+                                <span lang={titleLang}>{item.title}</span>
+                                {showTitleFallback && (
+                                  <span
+                                    className="ml-1 text-xs font-normal italic text-lsc-dark/60 dark:text-lsc-cream/60"
+                                    data-testid={`translation-fallback-marker-${item.id}`}
+                                  >
+                                    {t('parentResources.translation.fallback')}
+                                  </span>
+                                )}
                               </h3>
+                              {/* Per-item language chip row. Each chip is
+                                  a real <button> with aria-pressed; clicking
+                                  toggles the page filter. Hidden in
+                                  handout-build mode + in print so the
+                                  packet doesn't carry the staff control. */}
+                              {!handoutMode && itemLangCodes.length > 0 && (
+                                <div
+                                  className="flex flex-wrap gap-1 mb-2 print:hidden"
+                                  data-testid={`language-chips-${item.id}`}
+                                >
+                                  {itemLangCodes.map((code) => (
+                                    <LanguageChip
+                                      key={code}
+                                      code={code.toLowerCase()}
+                                      active={
+                                        langFilter === code.toLowerCase()
+                                      }
+                                      onSelect={(c) => {
+                                        // Clicking the active chip clears
+                                        // the filter (UX shortcut for
+                                        // "go back to All").
+                                        setLangFilter(
+                                          langFilter === c ? '' : c,
+                                        )
+                                      }}
+                                    />
+                                  ))}
+                                </div>
+                              )}
                               {item.description && (
                                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
-                                  {item.description}
+                                  <span lang={descriptionLang}>
+                                    {item.description}
+                                  </span>
                                 </p>
                               )}
                               <div
@@ -667,7 +878,8 @@ export default function ParentResourcesPage() {
                           )
                         })}
                       </div>
-                    )}
+                      )
+                    })()}
                   </div>
                 )}
               </div>

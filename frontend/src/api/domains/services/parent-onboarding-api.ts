@@ -492,6 +492,18 @@ export interface ParentOnboardingDashboard {
   upcoming_visits: ParentHomeVisit[];
 }
 
+/** Per-language override of an item's user-facing copy. Mirrors the
+ * backend `ResourceGuideItemTranslation` schema. `eligibility` is
+ * intentionally absent: the source-of-truth backend schema has no
+ * `eligibility` column today.
+ *
+ * Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-resources-multilingual.md
+ */
+export interface ResourceGuideItemTranslation {
+  title?: string;
+  description?: string;
+}
+
 export interface ResourceGuideItem {
   id: number;
   section_id: number;
@@ -503,6 +515,13 @@ export interface ResourceGuideItem {
   eligibility?: string;
   notes?: string;
   sort_order: number;
+  /** Languages this resource is available in for real-world use. ISO
+   * 639-1 lowercase codes. Surfaced here for the first time as of
+   * 2026-05-25 (latent bug: backend column existed but the TS type
+   * never exposed it). */
+  languages?: string[];
+  /** Library-curated per-language copy. Map keyed by ISO 639-1 code. */
+  translations?: Record<string, ResourceGuideItemTranslation>;
   // Verification trail fields. NOTE: handwritten TS clients drift silently
   // from OpenAPI schema (feedback_l30_openapi_handwritten_drift); when
   // codegen is enabled for this surface, regenerate to refresh these.
@@ -1265,8 +1284,19 @@ export async function listEligibleSafetyBuddies(): Promise<EligibleSafetyBuddy[]
 // Resource Guide API
 // ============================================================================
 
-export async function getResourceGuide(): Promise<ResourceGuideSection[]> {
-  return api.get(`${API_BASE}/parent-onboarding/resource-guide/sections`);
+/** Fetch the resource guide. Pass `lang` (ISO 639-1, lowercase) to have
+ * the backend substitute each item's title/description with the
+ * matching translation when present. Untranslated items still come
+ * back; the source-language copy is preserved so the UI can mark them
+ * with a fallback indicator.
+ *
+ * Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-resources-multilingual.md
+ */
+export async function getResourceGuide(
+  opts: { lang?: string } = {},
+): Promise<ResourceGuideSection[]> {
+  const qs = opts.lang ? `?lang=${encodeURIComponent(opts.lang)}` : '';
+  return api.get(`${API_BASE}/parent-onboarding/resource-guide/sections${qs}`);
 }
 
 export async function getResourceGuideSection(id: number): Promise<ResourceGuideSection> {

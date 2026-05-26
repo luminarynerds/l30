@@ -25,6 +25,10 @@ vi.mock('@/i18n', () => ({
       return `${key} ${tail}`
     },
   }),
+  // Page now calls useLanguage() to power the multilingual-default
+  // effect. Return a stable English UI language so the effect
+  // short-circuits without filtering.
+  useLanguage: () => ({ language: 'en', setLanguage: vi.fn(), isRTL: false }),
 }))
 
 const breadcrumbMock = vi.fn()
