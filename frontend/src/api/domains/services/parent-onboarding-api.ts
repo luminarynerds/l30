@@ -1169,3 +1169,104 @@ export async function getResourceGuideSection(id: number): Promise<ResourceGuide
 export async function getDashboard(): Promise<ParentOnboardingDashboard> {
   return api.get(`${API_BASE}/parent-onboarding/dashboard`);
 }
+
+// ============================================================================
+// Home Visit Day Plan (feature flag: home_visit_day_plan_enabled)
+// ============================================================================
+
+export interface HomeVisitAccessNotes {
+  has_steps: boolean;
+  has_elevator: boolean;
+  multi_floor: boolean;
+  dog_on_premises: boolean;
+  dog_safety_note?: string | null;
+  primary_language?: string | null;
+  needs_interpreter: boolean;
+  buzzer_or_intercom?: string | null;
+  parking_notes?: string | null;
+  other_notes?: string | null;
+  updated_at?: string | null;
+  updated_by_id?: number | null;
+}
+
+export type HomeVisitAccessNotesUpsert = Partial<
+  Omit<HomeVisitAccessNotes, 'updated_at' | 'updated_by_id'>
+>;
+
+export interface DayPlanLeg {
+  drive_minutes: number;
+  walk_minutes: number;
+  distance_km: number;
+  // 'osrm' = real routing; 'haversine' = great-circle fallback when OSRM
+  // is unreachable. The UI surfaces this so staff know whether the ETA
+  // is from a router or a guess.
+  provider: 'osrm' | 'haversine';
+}
+
+export interface DayPlanStop {
+  visit_id: number;
+  sort_index: number;
+  scheduled_time?: string | null;
+  patron_id: number;
+  patron_name?: string | null;
+  address?: string | null;
+  lat?: number | null;
+  lng?: number | null;
+  purpose: HomeVisitPurpose;
+  status: HomeVisitStatus;
+  access_notes?: HomeVisitAccessNotes | null;
+  leg_from_previous?: DayPlanLeg | null;
+  manual_order: boolean;
+}
+
+export interface DayPlanResponse {
+  date: string; // YYYY-MM-DD
+  visitor_id: number;
+  stops: DayPlanStop[];
+  total_drive_minutes: number;
+  total_distance_km: number;
+  // e.g. ['no_geocode_for_visit_42'] -- UI maps these to per-stop badges.
+  warnings: string[];
+}
+
+export async function getHomeVisitDayPlan(date: string): Promise<DayPlanResponse> {
+  return api.get(
+    `${API_BASE}/parent-onboarding/home-visits/day-plan${buildQueryString({ date })}`,
+  );
+}
+
+export async function setHomeVisitDayPlanSort(
+  visitId: number,
+  sortIndex: number | null,
+): Promise<DayPlanResponse> {
+  return api.patch<DayPlanResponse>(
+    `${API_BASE}/parent-onboarding/home-visits/${visitId}/day-plan-sort`,
+    { sort_index: sortIndex },
+  );
+}
+
+export async function geocodeHomeVisit(
+  visitId: number,
+  manual?: { lat: number; lng: number },
+): Promise<ParentHomeVisit> {
+  return api.post<ParentHomeVisit>(
+    `${API_BASE}/parent-onboarding/home-visits/${visitId}/geocode`,
+    manual ?? null,
+  );
+}
+
+export async function getHomeVisitAccessNotes(
+  patronId: number,
+): Promise<HomeVisitAccessNotes> {
+  return api.get(`${API_BASE}/parent-onboarding/home-visit-access-notes/${patronId}`);
+}
+
+export async function setHomeVisitAccessNotes(
+  patronId: number,
+  notes: HomeVisitAccessNotesUpsert,
+): Promise<HomeVisitAccessNotes> {
+  return api.put<HomeVisitAccessNotes>(
+    `${API_BASE}/parent-onboarding/home-visit-access-notes/${patronId}`,
+    notes,
+  );
+}
