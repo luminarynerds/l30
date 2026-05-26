@@ -3,20 +3,21 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 /* eslint-disable react-refresh/only-export-components */
-import { lazy, Suspense } from 'react'
+import { Suspense } from 'react'
 import { Route, useParams } from 'react-router-dom'
 import { withAuth, withFeature } from './routeGuards'
+import { lazyWithRetry } from '../utils/lazyWithRetry'
 
-const GenealogyPage = lazy(() => import('../pages/GenealogyPage'))
-const GenealogyTrainingPage = lazy(() => import('../pages/GenealogyTrainingPage'))
-const GenealogyInquiryPage = lazy(() => import('../pages/GenealogyInquiryPage'))
-const AskGenealogyPage = lazy(() => import('../pages/AskGenealogyPage'))
-const CommunityArchivesPage = lazy(() => import('../pages/CommunityArchivesPage'))
-const ArchiveSubmissionFormPage = lazy(() => import('../pages/ArchiveSubmissionFormPage'))
-const GenealogyResearchPage = lazy(() => import('../pages/GenealogyResearchPage'))
-const FamilyTreePage = lazy(() => import('../pages/FamilyTreePage'))
-const GenealogyDocumentsPage = lazy(() => import('../pages/GenealogyDocumentsPage'))
-const GenealogyDNAPage = lazy(() => import('../pages/GenealogyDNAPage'))
+const GenealogyPage = lazyWithRetry(() => import('../pages/GenealogyPage'), 'genealogy-genealogy-page')
+const GenealogyTrainingPage = lazyWithRetry(() => import('../pages/GenealogyTrainingPage'), 'genealogy-genealogy-training-page')
+const GenealogyInquiryPage = lazyWithRetry(() => import('../pages/GenealogyInquiryPage'), 'genealogy-genealogy-inquiry-page')
+const AskGenealogyPage = lazyWithRetry(() => import('../pages/AskGenealogyPage'), 'genealogy-ask-genealogy-page')
+const CommunityArchivesPage = lazyWithRetry(() => import('../pages/CommunityArchivesPage'), 'genealogy-community-archives-page')
+const ArchiveSubmissionFormPage = lazyWithRetry(() => import('../pages/ArchiveSubmissionFormPage'), 'genealogy-archive-submission-form-page')
+const GenealogyResearchPage = lazyWithRetry(() => import('../pages/GenealogyResearchPage'), 'genealogy-genealogy-research-page')
+const FamilyTreePage = lazyWithRetry(() => import('../pages/FamilyTreePage'), 'genealogy-family-tree-page')
+const GenealogyDocumentsPage = lazyWithRetry(() => import('../pages/GenealogyDocumentsPage'), 'genealogy-genealogy-documents-page')
+const GenealogyDNAPage = lazyWithRetry(() => import('../pages/GenealogyDNAPage'), 'genealogy-genealogy-dna-page')
 
 function InlineRouteFallback(): React.ReactElement {
   return <div className="min-h-[30vh] p-4" role="status" aria-live="polite">Loading...</div>

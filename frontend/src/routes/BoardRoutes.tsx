@@ -2,27 +2,27 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { lazy } from "react"
 import { Routes, Route } from "react-router-dom"
 import RequireAuth from "../components/RequireAuth"
 import RequireFeature from "../components/RequireFeature"
 import BoardLayout from "../components/board/BoardLayout"
+import { lazyWithRetry } from '../utils/lazyWithRetry'
 
-const BoardDashboardPage = lazy(() => import("../pages/board/BoardDashboardPage"))
-const BoardMembersPage = lazy(() => import("../pages/board/BoardMembersPage"))
-const BoardMeetingsPage = lazy(() => import("../pages/board/BoardMeetingsPage"))
-const MeetingDetailPage = lazy(() => import("../pages/board/MeetingDetailPage"))
-const BoardDocumentsPage = lazy(() => import("../pages/board/BoardDocumentsPage"))
-const BoardMinutesPage = lazy(() => import("../pages/board/BoardMinutesPage"))
-const BoardMotionsPage = lazy(() => import("../pages/board/BoardMotionsPage"))
-const BoardMotionDetailPage = lazy(() => import("../pages/board/BoardMotionDetailPage"))
-const BoardCommittees = lazy(() => import("../pages/board/BoardCommittees"))
-const BoardCommitteeDetail = lazy(() => import("../pages/board/BoardCommitteeDetail"))
-const PublicCommentsPage = lazy(() => import("../pages/board/PublicCommentsPage"))
-const MeetingPrepPage = lazy(() => import("../pages/board/MeetingPrepPage"))
-const BoardReportsPage = lazy(() => import("../pages/board/BoardReportsPage"))
-const BoardReportTemplatesPage = lazy(() => import("../pages/board/BoardReportTemplatesPage"))
-const BoardReportSchedulesPage = lazy(() => import("../pages/board/BoardReportSchedulesPage"))
+const BoardDashboardPage = lazyWithRetry(() => import("../pages/board/BoardDashboardPage"), 'board-board-dashboard-page')
+const BoardMembersPage = lazyWithRetry(() => import("../pages/board/BoardMembersPage"), 'board-board-members-page')
+const BoardMeetingsPage = lazyWithRetry(() => import("../pages/board/BoardMeetingsPage"), 'board-board-meetings-page')
+const MeetingDetailPage = lazyWithRetry(() => import("../pages/board/MeetingDetailPage"), 'board-meeting-detail-page')
+const BoardDocumentsPage = lazyWithRetry(() => import("../pages/board/BoardDocumentsPage"), 'board-board-documents-page')
+const BoardMinutesPage = lazyWithRetry(() => import("../pages/board/BoardMinutesPage"), 'board-board-minutes-page')
+const BoardMotionsPage = lazyWithRetry(() => import("../pages/board/BoardMotionsPage"), 'board-board-motions-page')
+const BoardMotionDetailPage = lazyWithRetry(() => import("../pages/board/BoardMotionDetailPage"), 'board-board-motion-detail-page')
+const BoardCommittees = lazyWithRetry(() => import("../pages/board/BoardCommittees"), 'board-board-committees')
+const BoardCommitteeDetail = lazyWithRetry(() => import("../pages/board/BoardCommitteeDetail"), 'board-board-committee-detail')
+const PublicCommentsPage = lazyWithRetry(() => import("../pages/board/PublicCommentsPage"), 'board-public-comments-page')
+const MeetingPrepPage = lazyWithRetry(() => import("../pages/board/MeetingPrepPage"), 'board-meeting-prep-page')
+const BoardReportsPage = lazyWithRetry(() => import("../pages/board/BoardReportsPage"), 'board-board-reports-page')
+const BoardReportTemplatesPage = lazyWithRetry(() => import("../pages/board/BoardReportTemplatesPage"), 'board-board-report-templates-page')
+const BoardReportSchedulesPage = lazyWithRetry(() => import("../pages/board/BoardReportSchedulesPage"), 'board-board-report-schedules-page')
 
 export default function BoardRoutes(): React.ReactElement {
   return (

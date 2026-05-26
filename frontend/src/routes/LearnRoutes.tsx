@@ -2,22 +2,22 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { lazy } from 'react'
 import { Routes, Route } from 'react-router-dom'
 import RequireAuth from '../components/RequireAuth'
+import { lazyWithRetry } from '../utils/lazyWithRetry'
 
-const LearnPage = lazy(() => import('../pages/LearnPage'))
-const LearnCatalogPage = lazy(() => import('../pages/LearnCatalogPage'))
-const CourseDetailPage = lazy(() => import('../pages/CourseDetailPage'))
-const LessonViewerPage = lazy(() => import('../pages/LessonViewerPage'))
-const SurveyPage = lazy(() => import('../pages/SurveyPage'))
-const AchievementsPage = lazy(() => import('../pages/AchievementsPage'))
-const LearningAnalyticsPage = lazy(() => import('../pages/LearningAnalyticsPage'))
-const LabsPage = lazy(() => import('../pages/LabsPage'))
-const AISaidWhatLab = lazy(() => import('../pages/labs/AISaidWhatLab'))
-const WhoWroteThisLab = lazy(() => import('../pages/labs/WhoWroteThisLab'))
-const FixThisPromptLab = lazy(() => import('../pages/labs/FixThisPromptLab'))
-const RealOrFakeLab = lazy(() => import('../pages/labs/RealOrFakeLab'))
+const LearnPage = lazyWithRetry(() => import('../pages/LearnPage'), 'learn-learn-page')
+const LearnCatalogPage = lazyWithRetry(() => import('../pages/LearnCatalogPage'), 'learn-learn-catalog-page')
+const CourseDetailPage = lazyWithRetry(() => import('../pages/CourseDetailPage'), 'learn-course-detail-page')
+const LessonViewerPage = lazyWithRetry(() => import('../pages/LessonViewerPage'), 'learn-lesson-viewer-page')
+const SurveyPage = lazyWithRetry(() => import('../pages/SurveyPage'), 'learn-survey-page')
+const AchievementsPage = lazyWithRetry(() => import('../pages/AchievementsPage'), 'learn-achievements-page')
+const LearningAnalyticsPage = lazyWithRetry(() => import('../pages/LearningAnalyticsPage'), 'learn-learning-analytics-page')
+const LabsPage = lazyWithRetry(() => import('../pages/LabsPage'), 'learn-labs-page')
+const AISaidWhatLab = lazyWithRetry(() => import('../pages/labs/AISaidWhatLab'), 'learn-ai-said-what-lab')
+const WhoWroteThisLab = lazyWithRetry(() => import('../pages/labs/WhoWroteThisLab'), 'learn-who-wrote-this-lab')
+const FixThisPromptLab = lazyWithRetry(() => import('../pages/labs/FixThisPromptLab'), 'learn-fix-this-prompt-lab')
+const RealOrFakeLab = lazyWithRetry(() => import('../pages/labs/RealOrFakeLab'), 'learn-real-or-fake-lab')
 
 export default function LearnRoutes(): React.ReactElement {
   return (
