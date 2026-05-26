@@ -305,7 +305,7 @@ export default function PrivacyPage(): React.ReactElement {
 
         <h4 className="font-serif text-base font-semibold text-lsc-dark dark:text-lsc-cream mt-6 mb-2">Data residency &amp; cross-border transfers</h4>
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-          Primary patron data is stored on infrastructure under our direct operational control. Cloudflare edge nodes terminate TLS globally; no patron-identifying data is cached at edge. US-based sub-processors handle data under the EU-US Data Privacy Framework or Standard Contractual Clauses where applicable.
+          Primary patron data is stored on self-hosted infrastructure. Cloudflare edge nodes terminate TLS globally; no patron-identifying data is cached at edge. US-based sub-processors handle data under the EU-US Data Privacy Framework or Standard Contractual Clauses where applicable.
         </p>
 
         <h4 className="font-serif text-base font-semibold text-lsc-dark dark:text-lsc-cream mt-6 mb-2">Retention</h4>
