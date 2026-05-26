@@ -48,19 +48,20 @@ def upgrade() -> None:
     if bind.dialect.name != "postgresql":
         return
 
-    # If the column is already a generated column with the right expression,
-    # this migration is a no-op. Detected via pg_attribute.attgenerated.
-    already_generated = bind.exec_driver_sql(
-        """
-        SELECT attgenerated
-        FROM pg_attribute
-        WHERE attrelid = 'catalog_items'::regclass
-          AND attname = 'search_tsv'
-          AND NOT attisdropped
-        """
-    ).scalar()
-    if already_generated == "s":
-        return
+    if not op.get_context().as_sql:
+        # If the column is already a generated column with the right expression,
+        # this migration is a no-op. Detected via pg_attribute.attgenerated.
+        already_generated = bind.exec_driver_sql(
+            """
+            SELECT attgenerated
+            FROM pg_attribute
+            WHERE attrelid = 'catalog_items'::regclass
+              AND attname = 'search_tsv'
+              AND NOT attisdropped
+            """
+        ).scalar()
+        if already_generated == "s":
+            return
 
     op.execute("DROP TRIGGER IF EXISTS catalog_items_search_tsv_trigger ON catalog_items")
     op.execute("DROP FUNCTION IF EXISTS catalog_items_search_tsv_update()")

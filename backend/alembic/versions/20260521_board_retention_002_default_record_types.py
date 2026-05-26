@@ -61,13 +61,17 @@ DEFAULTS = [
 
 
 def upgrade() -> None:
-    bind = op.get_bind()
-
-    existing = {
-        row[0] for row in bind.execute(
-            sa.text("SELECT record_type FROM board_record_retention_schedules")
-        )
-    }
+    if op.get_context().as_sql:
+        # Offline mode: emit all default rows; the operator decides how to
+        # reconcile duplicates against any pre-existing record_type values.
+        existing: set[str] = set()
+    else:
+        bind = op.get_bind()
+        existing = {
+            row[0] for row in bind.execute(
+                sa.text("SELECT record_type FROM board_record_retention_schedules")
+            )
+        }
     new_rows = [
         {
             "record_type": rt,
@@ -99,12 +103,8 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    bind = op.get_bind()
-    record_types = [d[0] for d in DEFAULTS]
-    bind.execute(
-        sa.text(
-            "DELETE FROM board_record_retention_schedules "
-            "WHERE record_type = ANY(:types)"
-        ),
-        {"types": record_types},
+    record_types = ", ".join(f"'{d[0]}'" for d in DEFAULTS)
+    op.execute(
+        "DELETE FROM board_record_retention_schedules "
+        f"WHERE record_type IN ({record_types})"
     )

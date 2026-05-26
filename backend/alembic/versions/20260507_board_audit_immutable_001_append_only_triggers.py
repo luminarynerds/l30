@@ -21,15 +21,16 @@ TABLE_NAME = "board_audit_logs"
 
 
 def upgrade() -> None:
-    conn = op.get_bind()
+    if not op.get_context().as_sql:
+        conn = op.get_bind()
 
-    # Idempotency: skip if triggers already exist
-    result = conn.execute(
-        sa.text("SELECT 1 FROM pg_trigger WHERE tgname = :name"),
-        {"name": "trg_board_audit_logs_no_update"},
-    )
-    if result.fetchone():
-        return
+        # Idempotency: skip if triggers already exist
+        result = conn.execute(
+            sa.text("SELECT 1 FROM pg_trigger WHERE tgname = :name"),
+            {"name": "trg_board_audit_logs_no_update"},
+        )
+        if result.fetchone():
+            return
 
     # Create the function that prevents mutation
     op.execute(sa.text("""

@@ -112,6 +112,9 @@ SEED_MODULES = [
 
 
 def upgrade() -> None:
+    if op.get_context().as_sql:
+        # Seed depends on runtime partner lookup; cannot be previewed offline.
+        return
     conn = op.get_bind()
 
     # Dynamic partner lookup. Prefer the school district over a single school
@@ -161,6 +164,8 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
+    if op.get_context().as_sql:
+        return
     conn = op.get_bind()
     titles = [m["title"] for m in SEED_MODULES]
     conn.execute(

@@ -34,24 +34,29 @@ branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
 
+_INSERT_SQL = """
+INSERT INTO course_stage_transitions
+    (course_id, from_stage, to_stage, actor_id, note, created_at)
+SELECT c.id, NULL, 'published', NULL,
+       'imported_from_pre_lifecycle', c.created_at
+FROM courses c
+WHERE c.lifecycle_stage = 'published'
+  AND NOT EXISTS (
+    SELECT 1 FROM course_stage_transitions cst
+    WHERE cst.course_id = c.id
+  )
+"""
+
+
 def upgrade() -> None:
+    if op.get_context().as_sql:
+        # Offline mode: emit the INSERT for the operator to apply. rowcount
+        # reporting is online-only because execute() returns None in --sql mode.
+        op.execute(_INSERT_SQL)
+        return
+
     bind = op.get_bind()
-    result = bind.execute(
-        text(
-            """
-            INSERT INTO course_stage_transitions
-                (course_id, from_stage, to_stage, actor_id, note, created_at)
-            SELECT c.id, NULL, 'published', NULL,
-                   'imported_from_pre_lifecycle', c.created_at
-            FROM courses c
-            WHERE c.lifecycle_stage = 'published'
-              AND NOT EXISTS (
-                SELECT 1 FROM course_stage_transitions cst
-                WHERE cst.course_id = c.id
-              )
-            """
-        )
-    )
+    result = bind.execute(text(_INSERT_SQL))
     print(
         "backfill_course_stage_transitions: inserted "
         f"{result.rowcount} rows"
@@ -59,9 +64,7 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    op.get_bind().execute(
-        text(
-            "DELETE FROM course_stage_transitions "
-            "WHERE note = 'imported_from_pre_lifecycle'"
-        )
+    op.execute(
+        "DELETE FROM course_stage_transitions "
+        "WHERE note = 'imported_from_pre_lifecycle'"
     )

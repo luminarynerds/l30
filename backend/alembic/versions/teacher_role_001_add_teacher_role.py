@@ -72,6 +72,10 @@ def upgrade() -> None:
     # 4) Backfill: any user whose custom_fields JSON has a 'school_id' key was a
     #    pre-real-role "teacher". Promote them to role='teacher' and copy the
     #    integer school_id, then strip the key from custom_fields.
+    if op.get_context().as_sql:
+        # Per-row backfill depends on runtime user data; cannot be previewed offline.
+        return
+
     bind = op.get_bind()
     candidates = bind.execute(
         sa.text(
