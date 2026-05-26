@@ -2,22 +2,22 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { lazy } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import RequireAuth from '../components/RequireAuth'
+import { lazyWithRetry } from '../utils/lazyWithRetry'
 
-const IndieCatalogPage = lazy(() => import('../pages/IndieCatalogPage'))
-const IndieDiscoverPage = lazy(() => import('../pages/IndieDiscoverPage'))
-const IndieBookDetailPage = lazy(() => import('../pages/IndieBookDetailPage'))
-const IndieAuthorProfilePage = lazy(() => import('../pages/IndieAuthorProfilePage'))
-const IndieAuthorBrowsePage = lazy(() => import('../pages/IndieAuthorBrowsePage'))
-const IndieGenrePage = lazy(() => import('../pages/IndieGenrePage'))
-const IndieCollectionPage = lazy(() => import('../pages/IndieCollectionPage'))
-const IndieMyBorrowsPage = lazy(() => import('../pages/IndieMyBorrowsPage'))
-const IndieSavedBooksPage = lazy(() => import('../pages/IndieSavedBooksPage'))
-const IndieReadingListsPage = lazy(() => import('../pages/IndieReadingListsPage'))
-const IndieReadingListDetailPage = lazy(() => import('../pages/IndieReadingListDetailPage'))
-const IndiePublicListPage = lazy(() => import('../pages/IndiePublicListPage'))
+const IndieCatalogPage = lazyWithRetry(() => import('../pages/IndieCatalogPage'), 'indie-indie-catalog-page')
+const IndieDiscoverPage = lazyWithRetry(() => import('../pages/IndieDiscoverPage'), 'indie-indie-discover-page')
+const IndieBookDetailPage = lazyWithRetry(() => import('../pages/IndieBookDetailPage'), 'indie-indie-book-detail-page')
+const IndieAuthorProfilePage = lazyWithRetry(() => import('../pages/IndieAuthorProfilePage'), 'indie-indie-author-profile-page')
+const IndieAuthorBrowsePage = lazyWithRetry(() => import('../pages/IndieAuthorBrowsePage'), 'indie-indie-author-browse-page')
+const IndieGenrePage = lazyWithRetry(() => import('../pages/IndieGenrePage'), 'indie-indie-genre-page')
+const IndieCollectionPage = lazyWithRetry(() => import('../pages/IndieCollectionPage'), 'indie-indie-collection-page')
+const IndieMyBorrowsPage = lazyWithRetry(() => import('../pages/IndieMyBorrowsPage'), 'indie-indie-my-borrows-page')
+const IndieSavedBooksPage = lazyWithRetry(() => import('../pages/IndieSavedBooksPage'), 'indie-indie-saved-books-page')
+const IndieReadingListsPage = lazyWithRetry(() => import('../pages/IndieReadingListsPage'), 'indie-indie-reading-lists-page')
+const IndieReadingListDetailPage = lazyWithRetry(() => import('../pages/IndieReadingListDetailPage'), 'indie-indie-reading-list-detail-page')
+const IndiePublicListPage = lazyWithRetry(() => import('../pages/IndiePublicListPage'), 'indie-indie-public-list-page')
 
 function MetisLibRedirect({ path }: { path: string }) {
   window.location.href = `https://metislib.org${path}`
