@@ -5,6 +5,7 @@
 import { render, screen, waitFor, fireEvent } from '@testing-library/react'
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { MemoryRouter } from 'react-router-dom'
 import type { ReactNode } from 'react'
 
 // L30 vitest setup does not preload i18n; mock useTranslation to echo keys
@@ -54,7 +55,13 @@ function withClient(ui: ReactNode) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })
-  return <QueryClientProvider client={client}>{ui}</QueryClientProvider>
+  // MemoryRouter required since the page now calls useSearchParams to track
+  // ?handout= mode. The original tests run with default location "/".
+  return (
+    <MemoryRouter>
+      <QueryClientProvider client={client}>{ui}</QueryClientProvider>
+    </MemoryRouter>
+  )
 }
 
 const sampleSections = [
