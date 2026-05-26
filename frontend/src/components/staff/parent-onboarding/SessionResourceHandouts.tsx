@@ -85,8 +85,8 @@ interface Props {
  * component owns everything else.
  */
 export function SessionResourceHandouts({ sessionId, patronLanguage }: Props) {
-  if (isNaN(sessionId)) return null
-
+  // All hooks BEFORE any early return so call count is stable across renders
+  // (rule-of-hooks; React #310 -- sibling pattern to AddToListDropdown).
   const { t } = useTranslation()
   const headingId = useId()
   const searchInputId = useId()
@@ -219,6 +219,8 @@ export function SessionResourceHandouts({ sessionId, patronLanguage }: Props) {
       createMutation.mutate({ handoutId: h.id, language: h.language })
     }
   }
+
+  if (isNaN(sessionId)) return null
 
   return (
     <section

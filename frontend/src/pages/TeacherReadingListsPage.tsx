@@ -18,7 +18,7 @@ interface ReadingList {
   readingLevels: string[]
   topic: string
   itemCount: number
-  averageRating: number
+  averageRating?: number
   teacherNotes: string
 }
 
@@ -339,7 +339,7 @@ export default function TeacherReadingListsPage() {
                       <div className="flex items-center gap-2">
                         <span className="text-status-warning-500 dark:text-status-warning-400">★</span>
                         <span className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
-                          {list.averageRating.toFixed(1)} / 5
+                          {(list.averageRating ?? 0).toFixed(1)} / 5
                         </span>
                       </div>
                     </div>
