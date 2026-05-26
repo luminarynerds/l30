@@ -22,15 +22,21 @@ import {
   Baby,
   Copy,
   Check,
+  ClipboardList,
 } from 'lucide-react'
+import { QRCodeSVG } from 'qrcode.react'
 import {
   getResourceGuide,
   type ResourceGuideSection,
   type ResourceGuideItem,
 } from '@/api/parent-onboarding-api'
 import { useTranslation } from '@/i18n'
-import { useState } from 'react'
+import { useState, useMemo, useEffect } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { AdminShell } from '../components/shells/AdminShell'
+import { HandoutToolbar } from './parent-resources/HandoutToolbar'
+import { HandoutCoverSheet } from './parent-resources/HandoutCoverSheet'
+import './parent-resources/print.css'
 
 const SECTION_ICONS: Record<string, React.ReactNode> = {
   health: <Heart className="w-5 h-5 text-status-danger-500" />,
@@ -124,9 +130,39 @@ function AddressRow({
   )
 }
 
+interface HandoutSelection {
+  // For each section id: a Set of selected item ids. A section with an empty
+  // Set is "selected, no items" (rendered as section heading only on print).
+  // A section absent from the map is fully unselected.
+  bySectionId: Map<number, Set<number>>
+}
+
+/**
+ * Default selection state: every section and every item checked.
+ * Spec QO #6 lands on all-on to match current usage (staff print everything
+ * visible today); switching to all-off is a single-line change here if Sam
+ * wants a more deliberate "build from nothing" flow later.
+ */
+function buildDefaultSelection(sections: ResourceGuideSection[]): HandoutSelection {
+  const bySectionId = new Map<number, Set<number>>()
+  for (const section of sections) {
+    bySectionId.set(section.id, new Set(section.items.map((it) => it.id)))
+  }
+  return { bySectionId }
+}
+
 export default function ParentResourcesPage() {
   const { t } = useTranslation()
   const [expandedSections, setExpandedSections] = useState<Set<number>>(new Set())
+  const [searchParams, setSearchParams] = useSearchParams()
+  const handoutMode = searchParams.get('handout') === 'building'
+
+  const [largeType, setLargeType] = useState(false)
+  const [qrCodes, setQrCodes] = useState(false)
+  const [coverSheet, setCoverSheet] = useState(false)
+  const [selection, setSelection] = useState<HandoutSelection>({
+    bySectionId: new Map(),
+  })
 
   const {
     data: sections,
@@ -136,6 +172,23 @@ export default function ParentResourcesPage() {
     queryKey: ['parent-onboarding-resource-guide'],
     queryFn: getResourceGuide,
   })
+
+  // Seed selection when sections load OR when handout mode opens. Reseeding on
+  // mode-open avoids stale selection from a prior builder session leaking
+  // back; spec is explicit that "saved bundles deferred" and cancel clears.
+  //
+  // The set-state-in-effect lint rule wants to push derived state into render
+  // or out into event handlers. Neither applies cleanly here: the selection
+  // shape depends on async-fetched `sections`, and we ALSO need to expand
+  // every section as a side effect on entering builder mode. Coupling these
+  // two state writes in a single mount-time effect is intentional.
+  useEffect(() => {
+    if (handoutMode && sections && selection.bySectionId.size === 0) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- see comment above
+      setSelection(buildDefaultSelection(sections))
+      setExpandedSections(new Set(sections.map((s) => s.id)))
+    }
+  }, [handoutMode, sections, selection.bySectionId.size])
 
   if (error) {
     Sentry.captureException(error)
@@ -159,6 +212,100 @@ export default function ParentResourcesPage() {
     }
   }
 
+  function enterHandoutMode() {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev)
+      next.set('handout', 'building')
+      return next
+    })
+    // Selection seeded by the useEffect above once sections are available.
+  }
+
+  function exitHandoutMode() {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev)
+      next.delete('handout')
+      return next
+    })
+    setSelection({ bySectionId: new Map() })
+    setLargeType(false)
+    setQrCodes(false)
+    setCoverSheet(false)
+  }
+
+  function isSectionFullySelected(section: ResourceGuideSection): boolean {
+    const itemIds = selection.bySectionId.get(section.id)
+    if (!itemIds || section.items.length === 0) return false
+    if (itemIds.size !== section.items.length) return false
+    return section.items.every((it) => itemIds.has(it.id))
+  }
+
+  function isSectionPartiallySelected(section: ResourceGuideSection): boolean {
+    const itemIds = selection.bySectionId.get(section.id)
+    if (!itemIds || itemIds.size === 0) return false
+    return itemIds.size < section.items.length
+  }
+
+  function isItemSelected(sectionId: number, itemId: number): boolean {
+    const itemIds = selection.bySectionId.get(sectionId)
+    return itemIds?.has(itemId) ?? false
+  }
+
+  function toggleSectionSelection(section: ResourceGuideSection) {
+    setSelection((prev) => {
+      const next = new Map(prev.bySectionId)
+      if (isSectionFullySelected(section)) {
+        // Fully selected -> uncheck all items in section.
+        next.set(section.id, new Set())
+      } else {
+        // Partially or fully unselected -> select all items in section.
+        next.set(section.id, new Set(section.items.map((it) => it.id)))
+      }
+      return { bySectionId: next }
+    })
+  }
+
+  function toggleItemSelection(sectionId: number, itemId: number) {
+    setSelection((prev) => {
+      const next = new Map(prev.bySectionId)
+      const existing = new Set(next.get(sectionId) ?? new Set<number>())
+      if (existing.has(itemId)) {
+        existing.delete(itemId)
+      } else {
+        existing.add(itemId)
+      }
+      next.set(sectionId, existing)
+      return { bySectionId: next }
+    })
+  }
+
+  // Sections / items selection counts for the toolbar display.
+  const { sectionsSelected, itemsSelected, itemsTotal } = useMemo(() => {
+    if (!sections) {
+      return { sectionsSelected: 0, itemsSelected: 0, itemsTotal: 0 }
+    }
+    let sectionsSelectedCount = 0
+    let itemsSelectedCount = 0
+    let itemsTotalCount = 0
+    for (const section of sections) {
+      itemsTotalCount += section.items.length
+      const picked = selection.bySectionId.get(section.id)
+      if (picked && picked.size > 0) {
+        sectionsSelectedCount += 1
+        itemsSelectedCount += picked.size
+      }
+    }
+    return {
+      sectionsSelected: sectionsSelectedCount,
+      itemsSelected: itemsSelectedCount,
+      itemsTotal: itemsTotalCount,
+    }
+  }, [sections, selection])
+
+  function handlePreviewPrint() {
+    window.print()
+  }
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
@@ -180,7 +327,14 @@ export default function ParentResourcesPage() {
 
   return (
     <AdminShell title={t('parentOnboarding.resources.pageTitle')}>
-    <div className="max-w-4xl mx-auto p-6 space-y-6">
+    <div
+      className="parent-resources-print-root max-w-4xl mx-auto p-6 space-y-6"
+      data-large-type={largeType ? 'true' : 'false'}
+      data-testid="parent-resources-print-root"
+    >
+      {/* Cover sheet renders before everything in print only; toggled via state. */}
+      {handoutMode && coverSheet && <HandoutCoverSheet />}
+
       {/* Header */}
       <div className="text-center space-y-2 print:mb-8">
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
@@ -189,30 +343,59 @@ export default function ParentResourcesPage() {
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 max-w-2xl mx-auto">
           {t('parentOnboarding.resources.intro')}
         </p>
-        <div className="flex items-center justify-center gap-3 print:hidden">
-          <button
-            onClick={expandAll}
-            className="text-sm text-lsc-rose hover:text-lsc-rose/80 transition-colors"
-          >
-            {t('parentOnboarding.resources.expandAll')}
-          </button>
-          <span className="text-lsc-dark/30 dark:text-lsc-cream/60">|</span>
-          <button
-            onClick={() => setExpandedSections(new Set())}
-            className="text-sm text-lsc-rose hover:text-lsc-rose/80 transition-colors"
-          >
-            {t('parentOnboarding.resources.collapseAll')}
-          </button>
-          <span className="text-lsc-dark/30 dark:text-lsc-cream/60">|</span>
-          <button
-            onClick={() => window.print()}
-            className="flex items-center gap-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors"
-          >
-            <Printer className="w-4 h-4" />
-            {t('parentOnboarding.resources.print')}
-          </button>
-        </div>
+        {!handoutMode && (
+          <div className="flex items-center justify-center gap-3 print:hidden">
+            <button
+              onClick={expandAll}
+              className="text-sm text-lsc-rose hover:text-lsc-rose/80 transition-colors"
+            >
+              {t('parentOnboarding.resources.expandAll')}
+            </button>
+            <span className="text-lsc-dark/30 dark:text-lsc-cream/60">|</span>
+            <button
+              onClick={() => setExpandedSections(new Set())}
+              className="text-sm text-lsc-rose hover:text-lsc-rose/80 transition-colors"
+            >
+              {t('parentOnboarding.resources.collapseAll')}
+            </button>
+            <span className="text-lsc-dark/30 dark:text-lsc-cream/60">|</span>
+            <button
+              onClick={() => window.print()}
+              className="flex items-center gap-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors"
+            >
+              <Printer className="w-4 h-4" />
+              {t('parentOnboarding.resources.print')}
+            </button>
+            <span className="text-lsc-dark/30 dark:text-lsc-cream/60">|</span>
+            <button
+              onClick={enterHandoutMode}
+              className="flex items-center gap-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors"
+              data-testid="enter-handout-mode"
+            >
+              <ClipboardList className="w-4 h-4" />
+              {t('parentResources.handout.button')}
+            </button>
+          </div>
+        )}
       </div>
+
+      {/* Builder toolbar */}
+      {handoutMode && sections && (
+        <HandoutToolbar
+          sectionsSelected={sectionsSelected}
+          sectionsTotal={sections.length}
+          itemsSelected={itemsSelected}
+          itemsTotal={itemsTotal}
+          largeType={largeType}
+          qrCodes={qrCodes}
+          coverSheet={coverSheet}
+          onToggleLargeType={() => setLargeType((v) => !v)}
+          onToggleQrCodes={() => setQrCodes((v) => !v)}
+          onToggleCoverSheet={() => setCoverSheet((v) => !v)}
+          onCancel={exitHandoutMode}
+          onPreviewPrint={handlePreviewPrint}
+        />
+      )}
 
       {/* Sections */}
       {sections.length === 0 ? (
@@ -226,46 +409,78 @@ export default function ParentResourcesPage() {
             const isExpanded = expandedSections.has(section.id)
             const panelId = `section-panel-${section.id}`
             const headingId = `section-heading-${section.id}`
+            const sectionChecked = isSectionFullySelected(section)
+            const sectionIndeterminate = isSectionPartiallySelected(section)
+            // In print, we want only selected sections (with at least one item)
+            // to render. Tailwind has no `print:hidden-if-empty` so we use a
+            // data attribute + a `display: none` rule for unselected sections.
+            const sectionHasAnyPicked =
+              (selection.bySectionId.get(section.id)?.size ?? 0) > 0
+            const hideInPrint = handoutMode && !sectionHasAnyPicked
             return (
               <div
                 key={section.id}
-                className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden print:border-none print:shadow-none"
+                data-handout-section
+                className={`bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden print:border-none print:shadow-none ${hideInPrint ? 'print:hidden' : ''}`}
               >
-                <button
-                  type="button"
-                  onClick={() => toggleSection(section.id)}
-                  aria-expanded={isExpanded}
-                  aria-controls={panelId}
-                  className="w-full flex items-center justify-between p-5 text-left hover:bg-lsc-cream/50 dark:hover:bg-earth-700/30 transition-colors print:hover:bg-transparent"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 bg-lsc-cream dark:bg-earth-700/50 rounded-lg print:bg-transparent">
-                      {renderSectionIcon(section.icon)}
+                <div className="flex items-center gap-2">
+                  {handoutMode && (
+                    <label className="pl-5 flex items-center print:hidden">
+                      <input
+                        type="checkbox"
+                        checked={sectionChecked}
+                        ref={(el) => {
+                          if (el) el.indeterminate = sectionIndeterminate
+                        }}
+                        onChange={() => toggleSectionSelection(section)}
+                        aria-checked={
+                          sectionIndeterminate ? 'mixed' : sectionChecked
+                        }
+                        aria-label={t('parentResources.handout.checkbox.section', {
+                          section: section.title,
+                        })}
+                        className="w-5 h-5 rounded border-lsc-border text-lsc-rose focus:ring-2 focus:ring-lsc-rose focus:ring-offset-1"
+                        data-testid={`handout-section-checkbox-${section.id}`}
+                      />
+                    </label>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => toggleSection(section.id)}
+                    aria-expanded={isExpanded}
+                    aria-controls={panelId}
+                    className="flex-1 flex items-center justify-between p-5 text-left hover:bg-lsc-cream/50 dark:hover:bg-earth-700/30 transition-colors print:hover:bg-transparent"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-lsc-cream dark:bg-earth-700/50 rounded-lg print:bg-transparent">
+                        {renderSectionIcon(section.icon)}
+                      </div>
+                      <div>
+                        <h2
+                          id={headingId}
+                          data-handout-section-heading
+                          className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream"
+                        >
+                          {section.title}
+                        </h2>
+                        {section.description && (
+                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">
+                            {section.description}
+                          </p>
+                        )}
+                      </div>
                     </div>
-                    <div>
-                      <h2
-                        id={headingId}
-                        className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream"
-                      >
-                        {section.title}
-                      </h2>
-                      {section.description && (
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">
-                          {section.description}
-                        </p>
+                    <div className="print:hidden">
+                      {isExpanded ? (
+                        <ChevronUp className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/50" />
+                      ) : (
+                        <ChevronDown className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/50" />
                       )}
                     </div>
-                  </div>
-                  <div className="print:hidden">
-                    {isExpanded ? (
-                      <ChevronUp className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/50" />
-                    ) : (
-                      <ChevronDown className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/50" />
-                    )}
-                  </div>
-                </button>
+                  </button>
+                </div>
 
-                {isExpanded && (
+                {(isExpanded || handoutMode) && (
                   <div
                     id={panelId}
                     role="region"
@@ -278,62 +493,108 @@ export default function ParentResourcesPage() {
                       </p>
                     ) : (
                       <div className="divide-y divide-lsc-border dark:divide-earth-700">
-                        {section.items.map((item: ResourceGuideItem) => (
-                          <div key={item.id} className="p-5">
-                            <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
-                              {item.title}
-                            </h3>
-                            {item.description && (
-                              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
-                                {item.description}
-                              </p>
-                            )}
-                            <div
-                              data-testid={`contact-row-${item.id}`}
-                              className="flex flex-wrap gap-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70"
-                            >
-                              {item.phone && (
-                                <a
-                                  href={`tel:${item.phone}`}
-                                  aria-label={t('parentOnboarding.resources.callPhone', { phone: formatPhone(item.phone) })}
-                                  className="flex items-center gap-1 hover:text-lsc-rose transition-colors"
-                                >
-                                  <Phone className="w-3.5 h-3.5" aria-hidden="true" />
-                                  {formatPhone(item.phone)}
-                                </a>
-                              )}
-                              {item.address && (
-                                <AddressRow
-                                  address={item.address}
-                                  copyLabel={t('parentOnboarding.resources.copyAddress', { address: item.address })}
-                                  copiedLabel={t('parentOnboarding.resources.copiedAddress')}
-                                  openInMapsLabel={t('parentOnboarding.resources.openInMaps', { address: item.address })}
+                        {section.items.map((item: ResourceGuideItem) => {
+                          const itemPicked = isItemSelected(section.id, item.id)
+                          const itemHiddenInPrint =
+                            handoutMode && !itemPicked
+                          return (
+                          <div
+                            key={item.id}
+                            data-handout-item
+                            className={`p-5 flex items-start gap-3 ${itemHiddenInPrint ? 'print:hidden' : ''}`}
+                          >
+                            {handoutMode && (
+                              <label className="flex items-center pt-0.5 print:hidden">
+                                <input
+                                  type="checkbox"
+                                  checked={itemPicked}
+                                  onChange={() =>
+                                    toggleItemSelection(section.id, item.id)
+                                  }
+                                  aria-label={t('parentResources.handout.checkbox.item', {
+                                    item: item.title,
+                                  })}
+                                  className="w-5 h-5 rounded border-lsc-border text-lsc-rose focus:ring-2 focus:ring-lsc-rose focus:ring-offset-1"
+                                  data-testid={`handout-item-checkbox-${item.id}`}
                                 />
+                              </label>
+                            )}
+                            <div className="flex-1">
+                              <h3
+                                data-handout-item-title
+                                className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-1"
+                              >
+                                {item.title}
+                              </h3>
+                              {item.description && (
+                                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
+                                  {item.description}
+                                </p>
                               )}
-                              {item.url && (
-                                <a
-                                  href={item.url}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="flex items-center gap-1 hover:text-lsc-rose transition-colors"
-                                >
-                                  <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                                  {t('parentOnboarding.resources.website')}
-                                </a>
+                              <div
+                                data-testid={`contact-row-${item.id}`}
+                                className="flex flex-wrap gap-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 items-center"
+                              >
+                                {item.phone && (
+                                  <a
+                                    href={`tel:${item.phone}`}
+                                    aria-label={t('parentOnboarding.resources.callPhone', { phone: formatPhone(item.phone) })}
+                                    className="flex items-center gap-1 hover:text-lsc-rose transition-colors"
+                                  >
+                                    <Phone className="w-3.5 h-3.5" aria-hidden="true" />
+                                    {formatPhone(item.phone)}
+                                  </a>
+                                )}
+                                {item.address && (
+                                  <AddressRow
+                                    address={item.address}
+                                    copyLabel={t('parentOnboarding.resources.copyAddress', { address: item.address })}
+                                    copiedLabel={t('parentOnboarding.resources.copiedAddress')}
+                                    openInMapsLabel={t('parentOnboarding.resources.openInMaps', { address: item.address })}
+                                  />
+                                )}
+                                {item.url && (
+                                  <>
+                                    <a
+                                      href={item.url}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="flex items-center gap-1 hover:text-lsc-rose transition-colors"
+                                    >
+                                      <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                                      {t('parentOnboarding.resources.website')}
+                                    </a>
+                                    {handoutMode && qrCodes && (
+                                      <span
+                                        data-handout-qr
+                                        data-testid={`handout-qr-${item.id}`}
+                                        aria-label={t('parentResources.handout.qrAlt', { url: item.url })}
+                                        className="hidden print:inline-block"
+                                      >
+                                        <QRCodeSVG
+                                          value={item.url}
+                                          size={64}
+                                          level="M"
+                                        />
+                                      </span>
+                                    )}
+                                  </>
+                                )}
+                              </div>
+                              {item.eligibility && (
+                                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-2">
+                                  <span className="font-medium">{t('parentOnboarding.resources.eligibility')}:</span> {item.eligibility}
+                                </p>
+                              )}
+                              {item.notes && (
+                                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-1 italic">
+                                  {item.notes}
+                                </p>
                               )}
                             </div>
-                            {item.eligibility && (
-                              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-2">
-                                <span className="font-medium">{t('parentOnboarding.resources.eligibility')}:</span> {item.eligibility}
-                              </p>
-                            )}
-                            {item.notes && (
-                              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-1 italic">
-                                {item.notes}
-                              </p>
-                            )}
                           </div>
-                        ))}
+                          )
+                        })}
                       </div>
                     )}
                   </div>

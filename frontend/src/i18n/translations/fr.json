@@ -9868,6 +9868,40 @@
       "cancel": "Annuler"
     }
   },
+  "parentResources": {
+    "handout": {
+      "button": "Build handout",
+      "toolbar": {
+        "regionLabel": "Build handout controls",
+        "sections": "{{selected}} of {{total}} sections",
+        "items": "{{selected}} of {{total}} items"
+      },
+      "toggle": {
+        "largeType": "Large type (18pt+)",
+        "qrCodes": "Include QR codes",
+        "coverSheet": "Cover sheet",
+        "language": "Language"
+      },
+      "action": {
+        "previewPrint": "Preview & print",
+        "cancel": "Cancel"
+      },
+      "checkbox": {
+        "section": "Include section: {{section}}",
+        "item": "Include item: {{item}}"
+      },
+      "qrAlt": "QR code for {{url}}",
+      "coverSheet": {
+        "title": "Resources for new and expecting parents",
+        "libraryLine": "From {{libraryName}}",
+        "contactPrompt": "If you can't reach a resource in this packet, call us — we'll help you connect.",
+        "phoneLabel": "Phone:",
+        "addressLabel": "Address:",
+        "emailLabel": "Email:",
+        "hoursLabel": "Hours:"
+      }
+    }
+  },
   "adminAISettings": {
     "toast": {
       "configurationSaved": "Configuration enregistrée",
