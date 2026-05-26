@@ -15,6 +15,7 @@ import {
   Loader2,
   RefreshCw,
   AlertTriangle,
+  Check,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import {
@@ -24,8 +25,12 @@ import {
 import { useTranslation } from '@/i18n'
 import { AdminShell } from '../components/shells/AdminShell'
 import { useAuth } from '../contexts/AuthContext'
-import { bucketUpNext } from './upNextRail/bucketUpNext'
+import { bucketUpNext, type RailItem } from './upNextRail/bucketUpNext'
 import UpNextRail from './upNextRail/UpNextRail'
+import {
+  useParentOnboardingDashboardPrefs,
+  type OverdueRiskFilter,
+} from '../hooks/useParentOnboardingDashboardPrefs'
 
 const ADMIN_TITLE = 'Parent Onboarding'
 
@@ -71,9 +76,74 @@ function StatCard({
   )
 }
 
+/**
+ * Segmented filter for the Up Next rail's Overdue bucket.
+ *
+ * Originally a per-panel toggle on a standalone "Overdue Check-ins" panel;
+ * since PR #1218 collapsed the three panels into a single Up Next rail, this
+ * toggle now filters `buckets.overdue` (rail-overdue: assignments whose
+ * `next_check_in_due` is before today). Items the server flagged as
+ * `overdue_assignments` but whose date lands in This Week are NOT filtered
+ * (they appear in the This Week bucket regardless of risk level).
+ *
+ * `aria-pressed` carries the selection state (toggle filters, not a radio
+ * group, per spec). Selected state is signalled by checkmark icon AND visual
+ * weight so the active pill is distinguishable without color (WCAG 1.4.1).
+ */
+function OverdueFilterToggle({
+  value,
+  totalCount,
+  highCount,
+  onChange,
+  t,
+}: {
+  value: OverdueRiskFilter
+  totalCount: number
+  highCount: number
+  onChange: (next: OverdueRiskFilter) => void
+  t: (k: string, paramsOrFallback?: Record<string, unknown> | string) => string
+}) {
+  const baseBtn =
+    'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-1 dark:focus:ring-offset-earth-800'
+  const inactive =
+    'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-700 hover:bg-lsc-cream dark:hover:bg-earth-700/50'
+  const active =
+    'bg-lsc-dark dark:bg-lsc-cream text-lsc-cream dark:text-lsc-dark border-lsc-dark dark:border-lsc-cream shadow-inner'
+
+  const isAll = value === 'all'
+  const isHigh = value === 'high'
+
+  return (
+    <div className="flex items-center gap-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+      <span id="overdue-filter-label">{t('parentOnboarding.dashboard.overdue.filter.label', 'Show')}:</span>
+      <div role="group" aria-labelledby="overdue-filter-label" className="flex items-center gap-1.5">
+        <button
+          type="button"
+          aria-pressed={isAll}
+          onClick={() => onChange('all')}
+          className={`${baseBtn} ${isAll ? active : inactive}`}
+        >
+          {isAll && <Check aria-hidden="true" className="w-3 h-3" />}
+          <span>{t('parentOnboarding.dashboard.overdue.filter.all', 'All')} ({totalCount})</span>
+        </button>
+        <button
+          type="button"
+          aria-pressed={isHigh}
+          onClick={() => onChange('high')}
+          className={`${baseBtn} ${isHigh ? active : inactive}`}
+        >
+          {isHigh && <Check aria-hidden="true" className="w-3 h-3" />}
+          <span>{t('parentOnboarding.dashboard.overdue.filter.highOnly', 'High risk only')} ({highCount})</span>
+        </button>
+      </div>
+    </div>
+  )
+}
+
 export default function ParentOnboardingDashboardPage() {
   const { t } = useTranslation()
   const { user } = useAuth()
+  const { overdueRiskFilter, setOverdueRiskFilter } = useParentOnboardingDashboardPrefs()
 
   const {
     data: dashboard,
@@ -97,6 +167,31 @@ export default function ParentOnboardingDashboardPage() {
     if (!dashboard || !user) return { overdue: [], today: [], thisWeek: [] }
     return bucketUpNext(dashboard, { currentUserId: user.id, now: new Date() })
   }, [dashboard, user])
+
+  // Risk-filter scope: the rail's overdue bucket. After bucketing, only
+  // assignments whose check-in is genuinely past-due land here; items the
+  // server flagged but whose date is future-this-week appear in This Week and
+  // are not filtered. See PR #1219 conflict-resolution notes (PR #1218 collapsed
+  // the standalone Overdue panel into the rail).
+  const overdueAssignments = useMemo<RailItem[]>(
+    () => buckets.overdue.filter((item) => item.entity === 'assignment'),
+    [buckets.overdue],
+  )
+  const overdueHighAssignments = useMemo<RailItem[]>(
+    () => overdueAssignments.filter((item) => item.riskLevel === 'high'),
+    [overdueAssignments],
+  )
+
+  // Build the rail's buckets after risk filter is applied. We only filter the
+  // Overdue bucket; non-assignment rows (sessions, visits) pass through
+  // unfiltered, so the filter never hides a session just because it's overdue.
+  const filteredBuckets = useMemo(() => {
+    if (overdueRiskFilter !== 'high') return buckets
+    const filteredOverdue = buckets.overdue.filter(
+      (item) => item.entity !== 'assignment' || item.riskLevel === 'high',
+    )
+    return { ...buckets, overdue: filteredOverdue }
+  }, [buckets, overdueRiskFilter])
 
   if (isLoading) {
     return (
@@ -148,6 +243,26 @@ export default function ParentOnboardingDashboardPage() {
       toast.error(t('parentOnboarding.dashboard.refreshFailed', 'Failed to refresh dashboard'))
     }
   }
+
+  // Filter-change announcement copy. Phrased against the rail's overdue bucket
+  // (assignments only), which is what the toggle actually controls.
+  const filteredOverdueCount =
+    overdueRiskFilter === 'high'
+      ? overdueHighAssignments.length
+      : overdueAssignments.length
+  const filterLevelLabel =
+    overdueRiskFilter === 'high'
+      ? t('parentOnboarding.dashboard.overdue.filter.highOnly', 'High risk only').toLowerCase()
+      : t('parentOnboarding.dashboard.overdue.filter.all', 'All').toLowerCase()
+  const filterAnnouncement = t(
+    'parentOnboarding.dashboard.overdue.filter.announce',
+    { count: filteredOverdueCount, level: filterLevelLabel },
+  )
+  const showFilterToggle = overdueAssignments.length > 0
+  const showEmptyHighHint =
+    overdueRiskFilter === 'high' &&
+    overdueHighAssignments.length === 0 &&
+    overdueAssignments.length > 0
 
   return (
     <AdminShell title={ADMIN_TITLE}>
@@ -219,10 +334,52 @@ export default function ParentOnboardingDashboardPage() {
           />
         </div>
 
+        {/*
+          Overdue filter toggle. Sits above the Up Next rail because (1) the
+          rail itself is freshly defined by PR #1218 and we don't want to wire
+          a filter slot into it for one consumer, and (2) the toggle visibly
+          affects only the rail's Overdue bucket which is the rail's first
+          bucket below it - they read top-to-bottom.
+
+          The separate aria-live polite region narrates filter activity only,
+          never the unrelated stats refresh.
+        */}
+        {showFilterToggle && (
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 px-5 py-3">
+            <OverdueFilterToggle
+              value={overdueRiskFilter}
+              totalCount={overdueAssignments.length}
+              highCount={overdueHighAssignments.length}
+              onChange={setOverdueRiskFilter}
+              t={t}
+            />
+            {showEmptyHighHint && (
+              <div className="mt-2 flex items-center gap-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                <span>{t('parentOnboarding.dashboard.overdue.filter.emptyHigh', 'No high-risk overdue check-ins.')}</span>
+                <button
+                  type="button"
+                  onClick={() => setOverdueRiskFilter('all')}
+                  className="text-lsc-rose hover:underline focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-1 dark:focus:ring-offset-earth-800 rounded"
+                >
+                  {t('parentOnboarding.dashboard.overdue.filter.showAll', 'Show all overdue')}
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+        <div
+          className="sr-only"
+          role="status"
+          aria-live="polite"
+          data-testid="overdue-filter-announce"
+        >
+          {showFilterToggle ? filterAnnouncement : ''}
+        </div>
+
         {/* Up Next rail: replaces the previous Recent Sessions / Overdue Check-ins /
             Upcoming Home Visits panels. Date-bucketed, coordinator-scoped. See spec
             2026-05-18-l30-parent-onboarding-dashboard-up-next-rail.md. */}
-        <UpNextRail buckets={buckets} t={t} />
+        <UpNextRail buckets={filteredBuckets} t={t} />
       </div>
     </AdminShell>
   )
