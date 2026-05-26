@@ -2251,3 +2251,174 @@ class ReferralService:
     ) -> None:
         await db.delete(referral)
         await db.flush()
+
+
+# ----------------------------------------------------------------------------
+# Component 9: Session resource handouts (catalog + per-session assignments)
+# ----------------------------------------------------------------------------
+# Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-session-catalog-handout.md
+#
+# Two services, kept independent so the catalog one can be reused by other
+# session-style features (home-visits will want the same picker eventually).
+
+from ..models.parent_onboarding import (  # noqa: E402
+    ParentOnboardingSessionHandout, ResourceHandout,
+)
+
+
+class ResourceHandoutService:
+    """Read access to the resource_handouts catalog.
+
+    Admin CRUD (upload, edit metadata) is out of scope for this PR -- see
+    the spec's "Out of Scope" section. Catalog rows are seeded via SQL or a
+    forthcoming admin spec.
+    """
+
+    @staticmethod
+    async def list_catalog(
+        db: AsyncSession,
+        *,
+        language: Optional[str] = None,
+        category: Optional[str] = None,
+        search: Optional[str] = None,
+        is_active: bool = True,
+        limit: int = 25,
+        offset: int = 0,
+    ) -> tuple[list[ResourceHandout], int]:
+        """List active catalog rows, filtered by language/category/search.
+
+        Returns ``(rows, total_count)``. ``total`` is the unpaginated total
+        so the FE can render "All resources (47)" -- the picker's pagination
+        is a "Load more" pattern, not an infinite scroll, and needs the
+        full count.
+        """
+        base = select(ResourceHandout)
+        if is_active:
+            base = base.where(ResourceHandout.is_active.is_(True))
+        if language:
+            base = base.where(ResourceHandout.language == language)
+        if category:
+            base = base.where(ResourceHandout.category == category)
+        if search:
+            # Match title prefix + description fragment + tag membership.
+            # ILIKE is fine here; the catalog is small (<100 rows expected
+            # for v1) and a trigram index is over-engineering.
+            pattern = f"%{search.strip()}%"
+            base = base.where(
+                (ResourceHandout.title.ilike(pattern))
+                | (ResourceHandout.description.ilike(pattern))
+            )
+
+        # Count BEFORE pagination so the FE can render "(47)".
+        count_q = select(func.count()).select_from(base.subquery())
+        total = (await db.execute(count_q)).scalar_one()
+
+        rows_q = (
+            base.order_by(ResourceHandout.title.asc())
+            .limit(limit)
+            .offset(offset)
+        )
+        rows = list((await db.execute(rows_q)).scalars().all())
+        return rows, total
+
+    @staticmethod
+    async def get(
+        db: AsyncSession, handout_id: int,
+    ) -> Optional[ResourceHandout]:
+        result = await db.execute(
+            select(ResourceHandout).where(ResourceHandout.id == handout_id)
+        )
+        return result.scalar_one_or_none()
+
+
+class SessionHandoutService:
+    """CRUD for the parent_onboarding_session_handouts join table."""
+
+    @staticmethod
+    async def list_for_session(
+        db: AsyncSession, session_id: int,
+    ) -> tuple[list[ParentOnboardingSessionHandout], int]:
+        """List assignments for a session, eager-loading the handout +
+        link + given_by user.
+
+        Eager-loading every relationship up front sidesteps the
+        MissingGreenlet landmine (see feedback_l30_async_property_landmine)
+        when the response composer reads ``handout.resource_handout.title``,
+        ``handout.community_resource_link.name``, and
+        ``handout.given_by.first_name``.
+        """
+        query = (
+            select(ParentOnboardingSessionHandout)
+            .where(
+                ParentOnboardingSessionHandout.session_id == session_id,
+            )
+            .options(
+                selectinload(
+                    ParentOnboardingSessionHandout.resource_handout,
+                ),
+                selectinload(
+                    ParentOnboardingSessionHandout.community_resource_link,
+                ),
+                selectinload(
+                    ParentOnboardingSessionHandout.given_by,
+                ),
+            )
+            .order_by(ParentOnboardingSessionHandout.given_at.asc())
+        )
+        rows = list((await db.execute(query)).scalars().all())
+        return rows, len(rows)
+
+    @staticmethod
+    async def get(
+        db: AsyncSession, assignment_id: int,
+    ) -> Optional[ParentOnboardingSessionHandout]:
+        result = await db.execute(
+            select(ParentOnboardingSessionHandout)
+            .where(
+                ParentOnboardingSessionHandout.id == assignment_id,
+            )
+            .options(
+                selectinload(
+                    ParentOnboardingSessionHandout.resource_handout,
+                ),
+                selectinload(
+                    ParentOnboardingSessionHandout.community_resource_link,
+                ),
+                selectinload(
+                    ParentOnboardingSessionHandout.given_by,
+                ),
+            )
+        )
+        return result.scalar_one_or_none()
+
+    @staticmethod
+    async def create(
+        db: AsyncSession,
+        *,
+        session_id: int,
+        data: dict,
+        given_by_id: Optional[int] = None,
+    ) -> ParentOnboardingSessionHandout:
+        # Drop given_at when None so the server_default (now()) applies
+        # rather than landing a NULL.
+        clean = dict(data)
+        if clean.get("given_at") is None:
+            clean.pop("given_at", None)
+
+        assignment = ParentOnboardingSessionHandout(
+            session_id=session_id,
+            given_by_id=given_by_id,
+            **clean,
+        )
+        db.add(assignment)
+        await db.flush()
+        # Re-fetch with relationships loaded so the response composer
+        # never triggers a lazy load.
+        return await SessionHandoutService.get(db, assignment.id) or assignment
+
+    @staticmethod
+    async def delete(
+        db: AsyncSession, assignment: ParentOnboardingSessionHandout,
+    ) -> None:
+        await db.delete(assignment)
+        await db.flush()

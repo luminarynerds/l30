@@ -12153,6 +12153,47 @@
         "deleteError": "Could not delete this referral."
       }
     },
+    "handouts": {
+      "heading": "Resources given to this family",
+      "search": "Search resources",
+      "suggested": "Suggested for this family",
+      "allResources": "All resources ({{count}})",
+      "givenToday": "Given today ({{count}})",
+      "add": "Add",
+      "added": "Added",
+      "remove": "Remove",
+      "loadMore": "Load more",
+      "loading": "Loading resources...",
+      "untitled": "Untitled resource",
+      "language": "Language",
+      "filter": {
+        "allLanguages": "All languages",
+        "en": "English",
+        "es": "Spanish",
+        "clear": "Clear filters"
+      },
+      "printPacket": "Print packet ({{count}} items)",
+      "printAgain": "Print again",
+      "printUnavailable": "Print packet generator is not available yet.",
+      "pageCount": "{{count}} page",
+      "pageCount_other": "{{count}} pages",
+      "deliveryMethod": "Delivery method",
+      "method": {
+        "printed": "Printed",
+        "emailed": "Emailed",
+        "linked": "Linked",
+        "given_orally": "Given orally"
+      },
+      "legacyLabel": "Imported from older record (legacy)",
+      "empty": "No resources given yet. Search or pick from the catalog.",
+      "noMatches": "No resources match these filters.",
+      "toast": {
+        "added": "Handout added.",
+        "addError": "Could not add this handout. Please retry.",
+        "removed": "Handout removed.",
+        "removeError": "Could not remove this handout."
+      }
+    },
     "reminder": {
       "subject": "Follow-up due tomorrow: {{count}} tasks",
       "overdueSubject": "Follow-ups overdue: {{count}} tasks"
