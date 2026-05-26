@@ -101,6 +101,10 @@ async def create_storage_location(
     )
 
     await db.commit()
+    # Refresh to reload server-default columns (e.g. current_item_count) so
+    # response serialization doesn't trigger sync lazy-load outside the async
+    # greenlet (matches PR #1233 pattern in blog.py).
+    await db.refresh(location)
     return StorageLocationResponse.model_validate(location)
 
 
@@ -158,6 +162,10 @@ async def update_storage_location(
         )
 
     await db.commit()
+    # Refresh to reload server-side state before serialization (matches PR
+    # #1233 pattern in blog.py) so we don't trigger sync lazy-load on
+    # expired attrs outside the async greenlet.
+    await db.refresh(location)
     return StorageLocationResponse.model_validate(location)
 
 
@@ -201,6 +209,11 @@ async def log_found_item(
     )
 
     await db.commit()
+    # Re-fetch with relationships eagerly loaded so response serialization
+    # doesn't trigger sync lazy-load outside the async greenlet (matches PR
+    # #1233 pattern in blog.py; service.get_found_item_by_id selectinloads
+    # photos, matches, claim, storage_location).
+    found_item = await service.get_found_item_by_id(found_item.id)
     return FoundItemResponse.model_validate(found_item)
 
 
@@ -252,6 +265,9 @@ async def update_found_item(
         )
 
     await db.commit()
+    # Re-fetch with relationships eagerly loaded so response serialization
+    # doesn't trigger sync lazy-load outside the async greenlet (PR #1233).
+    found_item = await service.get_found_item_by_id(found_item_id)
     return FoundItemResponse.model_validate(found_item)
 
 
@@ -344,6 +360,9 @@ async def move_to_storage(
         )
 
     await db.commit()
+    # Re-fetch with relationships eagerly loaded so response serialization
+    # doesn't trigger sync lazy-load outside the async greenlet (PR #1233).
+    found_item = await service.get_found_item_by_id(found_item_id)
     return FoundItemResponse.model_validate(found_item)
 
 
@@ -700,6 +719,9 @@ async def dispose_found_item(
         )
 
     await db.commit()
+    # Re-fetch with relationships eagerly loaded so response serialization
+    # doesn't trigger sync lazy-load outside the async greenlet (PR #1233).
+    found_item = await service.get_found_item_by_id(found_item_id)
     return FoundItemResponse.model_validate(found_item)
 
 
