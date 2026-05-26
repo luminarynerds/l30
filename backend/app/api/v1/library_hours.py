@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Library hours API — public read, staff write."""
 
+import json
 import logging
 from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
@@ -10,6 +11,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from ...core.cache import get_redis
 from ...core.config import get_settings
 from ...core.database import get_db
 from ...models.homepage_content import LibraryHours, LibraryHoursOverride
@@ -96,15 +98,20 @@ async def get_library_hours(db: AsyncSession = Depends(get_db)):
     )
 
 
-@router.api_route("/is-open", methods=["GET", "HEAD"], response_model=IsOpenResponse)
-async def check_is_open(db: AsyncSession = Depends(get_db)):
-    """Public — is the library open right now?"""
-    # Use library local timezone so open/closed matches wall-clock time
+# Cache for is-open: short TTL is fine; is_open transitions only at
+# open/close boundaries, so up-to-IS_OPEN_TTL_S lag is acceptable for
+# polling consumers (UptimeRobot, header widget). Eliminates per-request
+# DB load on what was a 1200+ events/day endpoint.
+_IS_OPEN_CACHE_KEY = "library-hours:is-open"
+_IS_OPEN_TTL_S = 60
+
+
+async def _compute_is_open(db: AsyncSession) -> IsOpenResponse:
+    """Pure DB-backed computation of current is-open state."""
     now = datetime.now(_get_library_tz())
     today = now.date()
     current_time = now.time()
 
-    # Check override first
     override_result = await db.execute(
         select(LibraryHoursOverride).where(LibraryHoursOverride.date == today)
     )
@@ -125,7 +132,6 @@ async def check_is_open(db: AsyncSession = Depends(get_db)):
                 reason=override.reason,
             )
 
-    # Fall back to weekly schedule
     dow = now.weekday()  # Python: 0=Mon, 6=Sun
     js_dow = (dow + 1) % 7  # Convert to JS: 0=Sun, 1=Mon, ..., 6=Sat
 
@@ -146,6 +152,42 @@ async def check_is_open(db: AsyncSession = Depends(get_db)):
         )
 
     return IsOpenResponse(is_open=False)
+
+
+@router.api_route("/is-open", methods=["GET", "HEAD"], response_model=IsOpenResponse)
+async def check_is_open(db: AsyncSession = Depends(get_db)):
+    """Public — is the library open right now?
+
+    Cached in Redis with a short TTL (~1 minute). is_open changes only at
+    open/close boundaries, so up-to-TTL lag is acceptable. Falls through
+    to DB on any Redis error.
+    """
+    redis = None
+    try:
+        redis = await get_redis()
+        if redis is not None:
+            cached = await redis.get(_IS_OPEN_CACHE_KEY)
+            if cached:
+                try:
+                    return IsOpenResponse(**json.loads(cached))
+                except (ValueError, TypeError):
+                    # Stale schema in cache; treat as miss and refill.
+                    pass
+    except Exception:  # noqa: BLE001 -- never let cache failures break the endpoint
+        logger.debug("is-open cache read failed; falling through to DB", exc_info=True)
+        redis = None
+
+    response = await _compute_is_open(db)
+
+    if redis is not None:
+        try:
+            await redis.setex(
+                _IS_OPEN_CACHE_KEY, _IS_OPEN_TTL_S, response.model_dump_json()
+            )
+        except Exception:  # noqa: BLE001 -- cache write must not break the endpoint
+            logger.debug("is-open cache write failed; ignoring", exc_info=True)
+
+    return response
 
 
 # ============================================================================
