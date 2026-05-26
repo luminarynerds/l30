@@ -729,6 +729,12 @@ from .parent_onboarding import (
     # Session resource handouts (feat/session-catalog-handout):
     ResourceHandout, ParentOnboardingSessionHandout,
     SessionHandoutDeliveryMethod,
+    # Resource guide verification trail
+    # (feat/parent-resources-verification-trail). Registered here so
+    # parent_resource_guide_items.verified_by_id FK target is in metadata
+    # and create_all picks it up in tests (feedback_l30_models_init_fk_target_missing).
+    ParentResourceGuideFlag,
+    ResourceGuideFlagStatus, ResourceGuideFlagReason, ResourceGuideFlagResolution,
 )
 # PR #1215 added PatronCategory + users.patron_category_id FK but didn't
 # register the class with Base.metadata via this __init__. Without that

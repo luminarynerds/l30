@@ -217,6 +217,7 @@ const ParentHomeVisitsTodayPage = lazy(() => import('../pages/ParentHomeVisitsTo
 const ParentConnectionGroupsPage = lazy(() => import('../pages/ParentConnectionGroupsPage'))
 const ConnectionGroupsApprovalsPage = lazy(() => import('../pages/ConnectionGroupsApprovalsPage'))
 const ParentResourcesPage = lazy(() => import('../pages/ParentResourcesPage'))
+const StaffResourceFlagsPage = lazy(() => import('../pages/StaffResourceFlagsPage'))
 const StaffTransitPage = lazy(() => import('../pages/StaffTransitPage'))
 const AdminComputersPage = lazy(() => import('../pages/AdminComputersPage'))
 const AdminSystemDashboardPage = lazy(() => import('../pages/AdminSystemDashboardPage'))
@@ -498,6 +499,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="parent-onboarding/connection-groups" element={<RequireFeature feature="parent_onboarding_enabled"><Auth><ParentConnectionGroupsPage /></Auth></RequireFeature>} />
       <Route path="parent-onboarding/connection-groups/approvals" element={<RequireFeature feature="parent_onboarding_enabled"><Auth><ConnectionGroupsApprovalsPage /></Auth></RequireFeature>} />
       <Route path="parent-onboarding/resources" element={<RequireFeature feature="parent_onboarding_enabled"><Auth><ParentResourcesPage /></Auth></RequireFeature>} />
+      <Route path="parent-onboarding/resource-flags" element={<RequireFeature feature="parent_onboarding_enabled"><Auth><StaffResourceFlagsPage /></Auth></RequireFeature>} />
 
       {/* Catch-all 404 for staff routes */}
       <Route path="*" element={<Suspense fallback={null}><NotFoundPage /></Suspense>} />

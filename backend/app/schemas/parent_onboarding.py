@@ -16,6 +16,8 @@ from ..models.parent_onboarding import (
     ConnectionGroupType, EnrollmentFacilitationStatus,
     GroupMemberStatus, HomeVisitPurpose, HomeVisitStatus,
     MeetingFrequency, ParentOnboardingStatus, RiskLevel,
+    ResourceGuideFlagReason, ResourceGuideFlagResolution,
+    ResourceGuideFlagStatus,
 )
 
 
@@ -213,7 +215,12 @@ class ResourceGuideItemUpdate(StrictInputSchema):
 
 
 class ResourceGuideItemResponse(BaseModel):
-    """Response schema for a guide item."""
+    """Response schema for a guide item.
+
+    Verification trail fields (spec
+    docs/superpowers/specs/2026-05-18-l30-parent-onboarding-resources-verification-trail.md):
+    `stale` and `open_flag_count` are computed at response time, not stored.
+    """
     id: int
     section_id: int
     title: str
@@ -222,6 +229,11 @@ class ResourceGuideItemResponse(BaseModel):
     url: Optional[str] = None
     languages: list[str] = []
     display_order: int
+    last_verified_at: Optional[datetime] = None
+    verified_by_id: Optional[int] = None
+    verified_by_name: Optional[str] = None
+    stale: bool = False
+    open_flag_count: int = 0
 
     class Config:
         from_attributes = True
@@ -237,6 +249,68 @@ class ResourceGuideSectionResponse(BaseModel):
     branch_id: Optional[int] = None
     items: list[ResourceGuideItemResponse] = []
     created_at: datetime | None = None
+    class Config:
+        from_attributes = True
+
+
+# ----------------------------------------------------------------------------
+# Resource guide flags (verification trail)
+# ----------------------------------------------------------------------------
+
+class ResourceGuideFlagCreate(StrictInputSchema):
+    """Body for POST /resource-guide/items/{id}/flags.
+
+    `reason_code` is validated against the ResourceGuideFlagReason enum.
+    422 on any value not in the enum -- L30 enum values are lowercase
+    strings (feedback_l30_enum_case).
+    """
+    reason_code: ResourceGuideFlagReason
+    comment: Optional[str] = Field(None, max_length=500)
+
+
+class ResourceGuideFlagUpdate(StrictInputSchema):
+    """Body for PATCH /resource-guide/flags/{id}.
+
+    Staff triage action; the verb-route /items/{id}/verify is the
+    convenience path. This endpoint exists for the queue UI to triage
+    without forcing a verify-or-edit.
+    """
+    status: ResourceGuideFlagStatus
+    resolution: Optional[ResourceGuideFlagResolution] = None
+    resolution_notes: Optional[str] = Field(None, max_length=2000)
+
+
+class ResourceGuideFlagItemSnapshot(BaseModel):
+    """Subset of item fields embedded in a flag list response so the queue
+    page can show item context without a second round-trip per row."""
+    id: int
+    section_id: int
+    title: str
+    contact_info: Optional[str] = None
+    url: Optional[str] = None
+
+    class Config:
+        from_attributes = True
+
+
+class ResourceGuideFlagResponse(BaseModel):
+    """Response for a single flag row."""
+    id: int
+    item_id: int
+    flagged_by_id: Optional[int] = None
+    flagged_by_name: Optional[str] = None
+    reason_code: str
+    comment: Optional[str] = None
+    status: str
+    resolution: Optional[str] = None
+    resolution_notes: Optional[str] = None
+    resolved_by_id: Optional[int] = None
+    resolved_by_name: Optional[str] = None
+    resolved_at: Optional[datetime] = None
+    created_at: datetime
+    updated_at: datetime
+    item: Optional[ResourceGuideFlagItemSnapshot] = None
+
     class Config:
         from_attributes = True
 
