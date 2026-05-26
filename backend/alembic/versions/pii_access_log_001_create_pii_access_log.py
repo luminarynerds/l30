@@ -22,10 +22,11 @@ depends_on = None
 
 
 def upgrade() -> None:
-    bind = op.get_bind()
-    inspector = sa.inspect(bind)
-    if "pii_access_log" in inspector.get_table_names():
-        return
+    if not op.get_context().as_sql:
+        bind = op.get_bind()
+        inspector = sa.inspect(bind)
+        if "pii_access_log" in inspector.get_table_names():
+            return
 
     op.create_table(
         "pii_access_log",

@@ -41,12 +41,19 @@ def _has_column(bind, table: str, column: str) -> bool:
 
 
 def upgrade() -> None:
-    bind = op.get_bind()
+    offline = op.get_context().as_sql
+    if not offline:
+        bind = op.get_bind()
+        has_family_name = _has_column(bind, TABLE, "family_name")
+        has_student_age = _has_column(bind, TABLE, "student_age")
+    else:
+        has_family_name = False
+        has_student_age = False
 
-    if not _has_column(bind, TABLE, "family_name"):
+    if not has_family_name:
         op.add_column(TABLE, sa.Column("family_name", sa.String(length=200), nullable=True))
 
-    if not _has_column(bind, TABLE, "student_age"):
+    if not has_student_age:
         op.add_column(TABLE, sa.Column("student_age", sa.Integer(), nullable=True))
 
     # Relax user FKs.  ``alter_column`` with nullable=True is a no-op when the
@@ -56,20 +63,31 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    bind = op.get_bind()
+    offline = op.get_context().as_sql
+    if offline:
+        # Offline preview: skip the row-count gate (no live DB to read)
+        # and assume both new columns exist so the drops are emitted.
+        has_family_name = True
+        has_student_age = True
+        retighten = False
+    else:
+        bind = op.get_bind()
+        # Best effort: only re-tighten if no rows would be invalidated.
+        res = bind.execute(
+            sa.text(
+                "SELECT COUNT(*) FROM family_challenge_registrations "
+                "WHERE parent_user_id IS NULL OR child_user_id IS NULL"
+            )
+        ).scalar()
+        retighten = res == 0
+        has_student_age = _has_column(bind, TABLE, "student_age")
+        has_family_name = _has_column(bind, TABLE, "family_name")
 
-    # Best effort: only re-tighten if no rows would be invalidated.
-    res = bind.execute(
-        sa.text(
-            "SELECT COUNT(*) FROM family_challenge_registrations "
-            "WHERE parent_user_id IS NULL OR child_user_id IS NULL"
-        )
-    ).scalar()
-    if res == 0:
+    if retighten:
         op.alter_column(TABLE, "parent_user_id", existing_type=sa.Integer(), nullable=False)
         op.alter_column(TABLE, "child_user_id", existing_type=sa.Integer(), nullable=False)
 
-    if _has_column(bind, TABLE, "student_age"):
+    if has_student_age:
         op.drop_column(TABLE, "student_age")
-    if _has_column(bind, TABLE, "family_name"):
+    if has_family_name:
         op.drop_column(TABLE, "family_name")

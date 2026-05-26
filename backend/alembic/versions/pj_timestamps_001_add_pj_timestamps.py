@@ -43,14 +43,19 @@ def _existing_columns(inspector, table_name: str) -> set:
 
 
 def upgrade() -> None:
-    bind = op.get_bind()
-    inspector = sa.inspect(bind)
-    existing_tables = set(inspector.get_table_names())
+    offline = op.get_context().as_sql
+    if offline:
+        inspector = None
+        existing_tables = set(PJ_TABLES)
+    else:
+        bind = op.get_bind()
+        inspector = sa.inspect(bind)
+        existing_tables = set(inspector.get_table_names())
 
     for table_name in PJ_TABLES:
         if table_name not in existing_tables:
             continue
-        cols = _existing_columns(inspector, table_name)
+        cols = set() if offline else _existing_columns(inspector, table_name)
         if "created_at" not in cols:
             op.add_column(
                 table_name,
@@ -74,14 +79,19 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    bind = op.get_bind()
-    inspector = sa.inspect(bind)
-    existing_tables = set(inspector.get_table_names())
+    offline = op.get_context().as_sql
+    if offline:
+        inspector = None
+        existing_tables = set(PJ_TABLES)
+    else:
+        bind = op.get_bind()
+        inspector = sa.inspect(bind)
+        existing_tables = set(inspector.get_table_names())
 
     for table_name in PJ_TABLES:
         if table_name not in existing_tables:
             continue
-        cols = _existing_columns(inspector, table_name)
+        cols = {"created_at", "updated_at"} if offline else _existing_columns(inspector, table_name)
         if "updated_at" in cols:
             op.drop_column(table_name, "updated_at")
         if "created_at" in cols:

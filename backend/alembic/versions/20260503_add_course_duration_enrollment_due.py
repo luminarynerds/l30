@@ -28,14 +28,17 @@ depends_on: Union[str, Sequence[str], None] = None
 
 def upgrade() -> None:
     # duration_days may already exist if added manually before this migration
-    bind = op.get_bind()
-    result = bind.execute(
-        sa.text(
-            "SELECT 1 FROM information_schema.columns "
-            "WHERE table_name='courses' AND column_name='duration_days'"
+    duration_days_exists = False
+    if not op.get_context().as_sql:
+        bind = op.get_bind()
+        result = bind.execute(
+            sa.text(
+                "SELECT 1 FROM information_schema.columns "
+                "WHERE table_name='courses' AND column_name='duration_days'"
+            )
         )
-    )
-    if not result.fetchone():
+        duration_days_exists = result.fetchone() is not None
+    if not duration_days_exists:
         op.add_column(
             "courses",
             sa.Column("duration_days", sa.Integer(), nullable=True),

@@ -26,16 +26,21 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
-    bind = op.get_bind()
-    inspector = sa.inspect(bind)
-    existing_cols = {c["name"] for c in inspector.get_columns("blog_posts")}
+    if op.get_context().as_sql:
+        existing_cols: set[str] = set()
+        existing_indexes: set[str] = set()
+    else:
+        bind = op.get_bind()
+        inspector = sa.inspect(bind)
+        existing_cols = {c["name"] for c in inspector.get_columns("blog_posts")}
+        existing_indexes = {i["name"] for i in inspector.get_indexes("blog_posts")}
+
     if "deleted_at" not in existing_cols:
         op.add_column(
             "blog_posts",
             sa.Column("deleted_at", sa.DateTime(timezone=True), nullable=True),
         )
 
-    existing_indexes = {i["name"] for i in inspector.get_indexes("blog_posts")}
     if "ix_blog_posts_deleted_at" not in existing_indexes:
         op.create_index(
             "ix_blog_posts_deleted_at",

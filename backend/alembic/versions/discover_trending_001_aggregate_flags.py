@@ -25,10 +25,15 @@ depends_on = None
 
 
 def upgrade() -> None:
-    bind = op.get_bind()
-    inspector = sa.inspect(bind)
+    if op.get_context().as_sql:
+        org_cols: set[str] = set()
+        user_cols: set[str] = set()
+    else:
+        bind = op.get_bind()
+        inspector = sa.inspect(bind)
+        org_cols = {c["name"] for c in inspector.get_columns("organization_features")}
+        user_cols = {c["name"] for c in inspector.get_columns("users")}
 
-    org_cols = {c["name"] for c in inspector.get_columns("organization_features")}
     if "aggregate_trending_enabled" not in org_cols:
         op.add_column(
             "organization_features",
@@ -40,7 +45,6 @@ def upgrade() -> None:
             ),
         )
 
-    user_cols = {c["name"] for c in inspector.get_columns("users")}
     if "aggregate_recommendations_opt_out" not in user_cols:
         op.add_column(
             "users",

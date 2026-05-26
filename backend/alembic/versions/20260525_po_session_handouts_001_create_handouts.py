@@ -123,12 +123,14 @@ def upgrade() -> None:
     # community_resource_link_id) is populated. Probe pg_constraint to
     # stay idempotent across re-runs (alembic stamp + replay during dev
     # cycles).
-    bind = op.get_bind()
-    has_check = bind.execute(sa.text(
-        "SELECT 1 FROM pg_constraint "
-        "WHERE conname = 'ck_session_handouts_target' AND conrelid = "
-        "'parent_onboarding_session_handouts'::regclass"
-    )).first()
+    has_check = False
+    if not op.get_context().as_sql:
+        bind = op.get_bind()
+        has_check = bind.execute(sa.text(
+            "SELECT 1 FROM pg_constraint "
+            "WHERE conname = 'ck_session_handouts_target' AND conrelid = "
+            "'parent_onboarding_session_handouts'::regclass"
+        )).first() is not None
     if not has_check:
         op.execute(
             "ALTER TABLE parent_onboarding_session_handouts "
@@ -146,9 +148,12 @@ def downgrade() -> None:
     Best-effort: we don't expect to roll this forward-and-back in prod, but
     the reverse path keeps the migration replayable on a fresh dev DB.
     """
-    bind = op.get_bind()
-    inspector = sa.inspect(bind)
-    existing = set(inspector.get_table_names())
+    if op.get_context().as_sql:
+        existing = {"parent_onboarding_session_handouts", "resource_handouts"}
+    else:
+        bind = op.get_bind()
+        inspector = sa.inspect(bind)
+        existing = set(inspector.get_table_names())
 
     if "parent_onboarding_session_handouts" in existing:
         op.execute(
