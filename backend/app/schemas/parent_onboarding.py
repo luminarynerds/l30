@@ -725,12 +725,115 @@ class ParentHomeVisitUpdate(StrictInputSchema):
 
 
 class ParentHomeVisitComplete(BaseModel):
-    """Schema for completing a home visit."""
+    """Legacy completion schema kept for the older
+    ``POST /home-visits/{id}/complete`` route. New code should prefer
+    ``HomeVisitCompleteRequest`` which captures outcomes properly.
+    """
     visit_notes: Optional[str] = Field(None, max_length=5000)
     items_brought: list[dict] = []
     services_discussed: list[dict] = []
     follow_up_needed: bool = False
     next_visit_date: Optional[date] = None
+
+
+# ----------------------------------------------------------------------------
+# Status-mutation request bodies (home_visit_mutations_001, 2026-05-25)
+# ----------------------------------------------------------------------------
+
+class HomeVisitConfirmRequest(StrictInputSchema):
+    """One-click confirm. No body fields beyond an optional reason
+    string for the audit history row.
+    """
+    reason: Optional[str] = Field(None, max_length=500)
+
+
+class HomeVisitCompleteRequest(StrictInputSchema):
+    """Mark a visit complete with outcomes captured for the audit trail.
+
+    Resources delivered is a list of free-form strings (matching the
+    frontend checklist plus any "Other" entries). Empty list is fine
+    -- the field is required so analytics callers can rely on a
+    deterministic shape.
+    """
+    outcomes: str = Field(..., min_length=1, max_length=2000)
+    resources_delivered: list[str] = Field(default_factory=list)
+    follow_up_needed: bool = False
+    follow_up_date: Optional[date] = None
+    follow_up_notes: Optional[str] = Field(None, max_length=2000)
+    referrals: list[str] = Field(default_factory=list)
+
+
+class HomeVisitCancelRequest(StrictInputSchema):
+    """Cancel a visit with a required reason (free text or selected from
+    the frontend dropdown). The ``notify_acknowledged`` flag captures
+    that staff has notified or will notify the family; the value is
+    stored in audit history metadata.
+    """
+    cancelled_reason: str = Field(..., min_length=1, max_length=1000)
+    notify_acknowledged: bool = False
+
+
+class HomeVisitRescheduleRequest(StrictInputSchema):
+    """Reschedule a visit: the original is marked rescheduled and a new
+    visit row is created with the given date/time. Reason is required
+    so the audit trail can answer "why was this moved?".
+    """
+    new_scheduled_date: date
+    new_scheduled_time: Optional[str] = Field(
+        None, pattern=r"^\d{2}:\d{2}$"
+    )
+    duration_minutes: Optional[int] = Field(None, ge=5, le=480)
+    reason: str = Field(..., min_length=1, max_length=1000)
+
+
+class HomeVisitConflictItem(BaseModel):
+    """One conflicting visit on the same visitor."""
+    id: int
+    scheduled_date: date
+    scheduled_time: Optional[str] = None
+    patron_id: int
+    patron_name: Optional[str] = None
+    status: HomeVisitStatus
+
+    class Config:
+        from_attributes = True
+
+
+class HomeVisitConflictResponse(BaseModel):
+    """Response for the conflict-check endpoint."""
+    has_conflict: bool
+    conflicting_visits: list[HomeVisitConflictItem] = []
+
+
+class HomeVisitStatusHistoryItem(BaseModel):
+    """One audit-history row in the timeline response."""
+    id: int
+    visit_id: int
+    from_status: Optional[HomeVisitStatus] = None
+    to_status: HomeVisitStatus
+    changed_by_id: Optional[int] = None
+    changed_by_name: Optional[str] = None
+    changed_at: datetime
+    reason: Optional[str] = None
+    metadata_json: Optional[dict] = None
+
+    class Config:
+        from_attributes = True
+
+
+class HomeVisitStatusHistoryResponse(BaseModel):
+    """Paginated history response (50/page is more than enough)."""
+    history: list[HomeVisitStatusHistoryItem]
+    total: int
+
+
+class HomeVisitRescheduleResponse(BaseModel):
+    """Reschedule returns both the original (now ``rescheduled``) and the
+    new replacement visit so the frontend can update its cache without a
+    full refetch.
+    """
+    visit: "ParentHomeVisitResponse"
+    replacement_visit: "ParentHomeVisitResponse"
 
 
 class ParentHomeVisitResponse(BaseModel):
@@ -751,6 +854,12 @@ class ParentHomeVisitResponse(BaseModel):
     services_discussed: list[dict] = []
     follow_up_needed: bool
     next_visit_date: Optional[date] = None
+    # Lifecycle fields backed by home_visit_mutations_001 columns.
+    outcomes: Optional[str] = None
+    resources_delivered: Optional[list[str]] = None
+    follow_up_date: Optional[date] = None
+    cancelled_reason: Optional[str] = None
+    rescheduled_to_id: Optional[int] = None
     safety_checkin_at: Optional[datetime] = None
     safety_checkout_at: Optional[datetime] = None
     safety_checkout_due_at: Optional[datetime] = None
@@ -855,3 +964,8 @@ class ParentOnboardingDashboard(BaseModel):
     recent_sessions: list[ParentOnboardingSessionSummary] = []
     overdue_assignments: list[CareAssignmentSummary] = []
     upcoming_visits: list[ParentHomeVisitSummary] = []
+
+
+# Forward-ref resolution for HomeVisitRescheduleResponse (declared
+# before ParentHomeVisitResponse so its self-references resolve).
+HomeVisitRescheduleResponse.model_rebuild()
