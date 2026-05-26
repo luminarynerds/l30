@@ -11572,7 +11572,22 @@
       "failedToLoadData": "Failed to load dashboard data",
       "refreshFailed": "Failed to refresh dashboard",
       "refreshSuccess": "Dashboard refreshed",
-      "statisticsAriaLabel": "Dashboard statistics"
+      "statisticsAriaLabel": "Dashboard statistics",
+      "upNext": {
+        "heading": "Up Next",
+        "bucketOverdue": "Overdue",
+        "bucketToday": "Today",
+        "bucketThisWeek": "This Week",
+        "bucketCount": "({count})",
+        "emptyOverdue": "Nothing overdue. Nice work.",
+        "emptyToday": "Nothing scheduled today.",
+        "emptyThisWeek": "Nothing scheduled this week.",
+        "entitySession": "Session",
+        "entityAssignment": "Check-in",
+        "entityVisit": "Home visit",
+        "dueLabel": "Due {date}",
+        "atTime": "at {time}"
+      }
     },
     "sessions": {
       "title": "Onboarding Sessions",

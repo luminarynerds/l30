@@ -2,13 +2,12 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Link } from 'react-router-dom'
 import * as Sentry from "@/lib/sentry-lazy"
 import {
   Users,
   Calendar,
-  Heart,
   Baby,
   UsersRound,
   ClipboardList,
@@ -16,20 +15,17 @@ import {
   Loader2,
   RefreshCw,
   AlertTriangle,
-  Clock,
-  ChevronRight,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import {
   getDashboard,
   type ParentOnboardingDashboard,
-  type ParentOnboardingSession,
-  type CareCoordinatorAssignment,
-  type ParentHomeVisit,
 } from '@/api/parent-onboarding-api'
 import { useTranslation } from '@/i18n'
 import { AdminShell } from '../components/shells/AdminShell'
-import { parseDate } from '@/utils/format-utils'
+import { useAuth } from '../contexts/AuthContext'
+import { bucketUpNext } from './upNextRail/bucketUpNext'
+import UpNextRail from './upNextRail/UpNextRail'
 
 const ADMIN_TITLE = 'Parent Onboarding'
 
@@ -75,58 +71,9 @@ function StatCard({
   )
 }
 
-function StatusBadge({ status, t }: { status: string; t: (k: string, fallback?: string) => string }) {
-  const base = 'inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium'
-  const colors: Record<string, string> = {
-    scheduled: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
-    in_progress: 'bg-status-info-100 text-status-info-800 dark:bg-status-info-900/30 dark:text-status-info-400',
-    completed: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-400',
-    cancelled: 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-400',
-    no_show: 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300',
-    confirmed: 'bg-status-info-100 text-status-info-800 dark:bg-status-info-900/30 dark:text-status-info-400',
-    rescheduled: 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-400',
-  }
-  const human = status.replace(/_/g, ' ')
-  return (
-    <span
-      className={`${base} ${colors[status] ?? 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300'}`}
-      aria-label={`${t('common.status', 'Status')}: ${human}`}
-    >
-      {human}
-    </span>
-  )
-}
-
-function RiskPill({ level, t }: { level: string; t: (k: string, fallback?: string) => string }) {
-  // Risk level needs a non-colour signal (icon for high) plus an explicit
-  // accessible name so screen readers announce the urgency, not just "high".
-  const isHigh = level === 'high'
-  const isMedium = level === 'medium'
-  const tone = isHigh
-    ? 'bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300 border border-status-danger-300 dark:border-status-danger-700'
-    : isMedium
-    ? 'bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/30 dark:text-status-warning-300'
-    : 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300'
-  const urgencySuffix = isHigh ? ` - ${t('common.urgent', 'urgent')}` : ''
-  return (
-    <span
-      className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${tone}`}
-      aria-label={`${t('common.riskLevel', 'Risk level')}: ${level}${urgencySuffix}`}
-    >
-      {isHigh && <AlertTriangle aria-hidden="true" className="w-3 h-3" />}
-      {level}
-    </span>
-  )
-}
-
-function formatDate(d: string): string {
-  const parsed = parseDate(d)
-  if (!parsed) return '-'
-  return parsed.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-}
-
 export default function ParentOnboardingDashboardPage() {
   const { t } = useTranslation()
+  const { user } = useAuth()
 
   const {
     data: dashboard,
@@ -141,6 +88,15 @@ export default function ParentOnboardingDashboardPage() {
   if (error) {
     Sentry.captureException(error)
   }
+
+  // Up Next bucketing: memoised on dashboard payload + signed-in coordinator
+  // id so re-renders without new data don't re-sort and steal screen-reader focus.
+  // `now` is captured once per render and passed in; the rail itself does not
+  // tick, so a manual Refresh re-evaluates "today".
+  const buckets = useMemo(() => {
+    if (!dashboard || !user) return { overdue: [], today: [], thisWeek: [] }
+    return bucketUpNext(dashboard, { currentUserId: user.id, now: new Date() })
+  }, [dashboard, user])
 
   if (isLoading) {
     return (
@@ -263,119 +219,10 @@ export default function ParentOnboardingDashboardPage() {
           />
         </div>
 
-        {/* Recent Sessions & Overdue Assignments */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Recent Sessions */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
-                {t('parentOnboarding.dashboard.recentSessions', 'Recent Sessions')}
-              </h2>
-              <Calendar className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/50" aria-hidden="true" />
-            </div>
-            {dashboard.recent_sessions.length === 0 ? (
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 text-center py-6">
-                {t('parentOnboarding.dashboard.noRecentSessions', 'No recent sessions')}
-              </p>
-            ) : (
-              <div className="space-y-3">
-                {dashboard.recent_sessions.map((session: ParentOnboardingSession) => (
-                  <Link
-                    key={session.id}
-                    to={`/staff/parent-onboarding/sessions/${session.id}`}
-                    className="flex items-center justify-between p-3 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700/50 transition-colors group"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate" title={session.patron_name ?? `Patron #${session.patron_id}`}>
-                        {session.patron_name ?? `Patron #${session.patron_id}`}
-                      </p>
-                      <div className="flex items-center gap-2 mt-1">
-                        <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
-                          {formatDate(session.scheduled_date)}
-                        </span>
-                        <StatusBadge status={session.status} t={t} />
-                      </div>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/60 group-hover:text-lsc-rose transition-colors" aria-hidden="true" />
-                  </Link>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Overdue Check-ins */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
-                {t('parentOnboarding.dashboard.overdueCheckIns', 'Overdue Check-ins')}
-              </h2>
-              <Clock className="w-5 h-5 text-status-danger-400" aria-hidden="true" />
-            </div>
-            {dashboard.overdue_assignments.length === 0 ? (
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 text-center py-6">
-                {t('parentOnboarding.dashboard.noOverdueCheckIns', 'No overdue check-ins')}
-              </p>
-            ) : (
-              <div className="space-y-3">
-                {dashboard.overdue_assignments.map((assignment: CareCoordinatorAssignment) => (
-                  <div
-                    key={assignment.id}
-                    className="flex items-center justify-between p-3 rounded-lg bg-status-danger-50 dark:bg-status-danger-900/10 border border-status-danger-100 dark:border-status-danger-900/20"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate" title={assignment.patron_name ?? `Patron #${assignment.patron_id}`}>
-                        {assignment.patron_name ?? `Patron #${assignment.patron_id}`}
-                      </p>
-                      <div className="flex items-center gap-2 mt-1">
-                        <span className="text-xs text-status-danger-600 dark:text-status-danger-400">
-                          {t('common.due', 'Due')}: {assignment.next_check_in_due ? formatDate(assignment.next_check_in_due) : t('common.na', 'N/A')}
-                        </span>
-                        <RiskPill level={assignment.risk_level} t={t} />
-                      </div>
-                    </div>
-                    <Heart className="w-4 h-4 text-status-danger-400" aria-hidden="true" />
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Upcoming Home Visits */}
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
-              {t('parentOnboarding.dashboard.upcomingHomeVisitsSection', 'Upcoming Home Visits')}
-            </h2>
-            <Home className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/50" aria-hidden="true" />
-          </div>
-          {dashboard.upcoming_visits.length === 0 ? (
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 text-center py-6">
-              {t('parentOnboarding.dashboard.noUpcomingHomeVisits', 'No upcoming home visits')}
-            </p>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-              {dashboard.upcoming_visits.map((visit: ParentHomeVisit) => (
-                <div
-                  key={visit.id}
-                  className="p-3 rounded-lg border border-lsc-border dark:border-earth-700 hover:border-lsc-rose/30 transition-colors"
-                >
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
-                      {visit.patron_name ?? `Patron #${visit.patron_id}`}
-                    </span>
-                    <StatusBadge status={visit.status} t={t} />
-                  </div>
-                  <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 space-y-1">
-                    <p>{formatDate(visit.scheduled_date)}{visit.scheduled_time ? ` at ${visit.scheduled_time}` : ''}</p>
-                    <p className="capitalize">{visit.purpose.replace(/_/g, ' ')}</p>
-                    {visit.visitor_name && <p>{t('common.visitor', 'Visitor')}: {visit.visitor_name}</p>}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+        {/* Up Next rail: replaces the previous Recent Sessions / Overdue Check-ins /
+            Upcoming Home Visits panels. Date-bucketed, coordinator-scoped. See spec
+            2026-05-18-l30-parent-onboarding-dashboard-up-next-rail.md. */}
+        <UpNextRail buckets={buckets} t={t} />
       </div>
     </AdminShell>
   )
