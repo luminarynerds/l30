@@ -728,7 +728,18 @@
     "browseEvents": "Browse events",
     "reminderOn": "Reminder email enabled",
     "viewEvent": "View event",
-    "cancelRegistration": "Cancel registration"
+    "cancelRegistration": "Cancel registration",
+    "calendarFeed": {
+      "mintFailed": "Could not generate calendar link",
+      "copied": "Calendar URL copied",
+      "copyFailed": "Copy failed",
+      "title": "Subscribe to your calendar",
+      "getLink": "Get calendar link",
+      "urlLabel": "Calendar subscription URL",
+      "copy": "Copy URL",
+      "addToGoogle": "Add to Google Calendar",
+      "addToApple": "Add to Apple Calendar"
+    }
   },
   "accountSecurity": {
     "checklist": {
@@ -1233,7 +1244,8 @@
       "accessSensory": "Access & Sensory",
       "topic": "Topic",
       "language": "Language",
-      "publicationYear": "Publication Year"
+      "publicationYear": "Publication Year",
+      "publisher": "Publisher"
     },
     "facets": {
       "subjects": "Subjects",
@@ -1241,7 +1253,9 @@
       "selected": "{{label}} {{display}} selected",
       "clearGroup": "Clear {{label}}",
       "clearHistory": "Clear search history",
-      "privacyNote": "Your selections stay on this device only."
+      "privacyNote": "Your selections stay on this device only.",
+      "authors": "Authors",
+      "series": "Series"
     },
     "filterOptions": {
       "allItems": "All items",
@@ -1269,7 +1283,9 @@
       "healthWellness": "Health & Wellness",
       "homeGarden": "Home & Garden",
       "yearFrom": "From",
-      "yearTo": "To"
+      "yearTo": "To",
+      "availableForHold": "Holdable only",
+      "publisherPlaceholder": "e.g. Penguin"
     },
     "advisor": {
       "notSureWhatToRead": "Not sure what to read?",
@@ -1416,7 +1432,9 @@
       "ariaLabelNoShelf": "{{title}} by {{author}}, {{status}}",
       "ariaLabelNoAuthor": "{{title}}, {{status}}, {{shelfLabel}}",
       "ariaLabelMinimal": "{{title}}, {{status}}",
-      "ariaLabelMoodSuffix": ", mood: {{moods}}"
+      "ariaLabelMoodSuffix": ", mood: {{moods}}",
+      "placeHoldFor": "Place hold on this item",
+      "placeHold": "Place hold"
     },
     "filterAnnouncements": {
       "allCleared": "All filters cleared.",
@@ -1472,6 +1490,18 @@
     "pagination": {
       "goToPage": "Go to page {{page}}",
       "label": "Pagination"
+    },
+    "search": {
+      "modalLabel": "Search"
+    },
+    "readingLevel": {
+      "groupLabel": "Reading level presets",
+      "ariaSuffix": "Lexile {{min}} to {{max}}"
+    },
+    "dyslexiaMode": {
+      "toggle": "Dyslexia-friendly text",
+      "announceOn": "Dyslexia-friendly text on",
+      "announceOff": "Dyslexia-friendly text off"
     }
   },
   "catalogItem": {
@@ -2177,7 +2207,13 @@
     "status": {
       "loading": "Loading events..."
     },
-    "thisWeek": "This Week",
+    "thisWeek": {
+      "title": "This week",
+      "countLabel": "{{count}} events",
+      "noEventsBrowse": "No events. Browse all events.",
+      "noEvents": "No events",
+      "moreCount": "+{{overflow}} more"
+    },
     "ticketsRequired": "Tickets Required",
     "title": "Events",
     "dropIn": "Drop-in",
@@ -2438,7 +2474,8 @@
     "imADirector": "I'm a library director",
     "rss": "RSS Feed",
     "viewHours": "View library hours",
-    "carbonBadgeTitle": "This page's estimated carbon footprint. Click to learn more."
+    "carbonBadgeTitle": "This page's estimated carbon footprint. Click to learn more.",
+    "transparency": "Transparency"
   },
   "forms": {
     "changesSaved": "Changes saved successfully",
@@ -6257,7 +6294,8 @@
       "duplicateTitleLengthError": "Title must be 3 to 200 characters.",
       "duplicateTitleExistsError": "A course with that title already exists.",
       "duplicateOpenLink": "Open",
-      "importAction": "Import"
+      "importAction": "Import",
+      "scheduleSession": "Schedule session"
     },
     "adminDashboard": {
       "enableDisableSystemFeatures": "Enable/disable system features",
@@ -6972,7 +7010,8 @@
     "whatWeLearned": "What we learned:",
     "resolved": "Resolved {{date}}",
     "byAuthor": "by {{author}}",
-    "stepNOfTotal": "Step {{step}} of {{total}}"
+    "stepNOfTotal": "Step {{step}} of {{total}}",
+    "pleaseSelectAReason": "Please select a primary reason."
   },
   "betaFeedback": {
     "somethingIsBrokenOrNot": "Something is broken or not working right",
@@ -7195,7 +7234,10 @@
     "min": "min",
     "badgePublic": "Public",
     "badgeStaffOnly": "Staff Only",
-    "badgeAdminOnly": "Admin Only"
+    "badgeAdminOnly": "Admin Only",
+    "zeroCoursesFound": "0 courses found",
+    "showing": "Showing",
+    "of": "of"
   },
   "digitalResources": {
     "staffVettedIndependentWritersFresh": "Staff-vetted independent writers. Fresh voices, authors paid directly.",
@@ -8389,7 +8431,8 @@
     "needHelpVisitTheLibrary": "Need Help? Visit the Library",
     "contactUs": "Contact us",
     "contactUsAria": "Contact the library for help with legal resources",
-    "needHelpNavigatingRemoval": "Need help navigating the legal resource removal process? Contact us and we'll do our best to guide you through it."
+    "needHelpNavigatingRemoval": "Need help navigating the legal resource removal process? Contact us and we'll do our best to guide you through it.",
+    "pageTitle": "Legal Help"
   },
   "lessonViewer": {
     "writeYourCodeHere": "Write your code here...",
@@ -9674,7 +9717,8 @@
     "bookAOneOnOne": "Book a one-on-one session for personalized tech support.",
     "callUsWithYourTech": "Call us with your tech questions.",
     "freeTechnologyHelpClassesAnd": "Free technology help, classes, and resources for all skill levels",
-    "allClassesAreFree": "All classes are free!"
+    "allClassesAreFree": "All classes are free!",
+    "pageTitle": "Tech Help"
   },
   "trainingCohorts": {
     "failedToCreateCohort": "Failed to create cohort",
@@ -11833,7 +11877,8 @@
           "rangeLabel": "Ages {min}-{max} months",
           "rosterLabel": "{registered}/{capacity} registered"
         }
-      }
+      },
+      "ageOutOfRange": "Childcare is available for children up to {max} years old."
     },
     "connectionGroups": {
       "title": "Parent Connection Groups",
@@ -12331,7 +12376,10 @@
       "sectionEmpty": "No items in this section.",
       "copiedAddress": "Copied",
       "website": "Website",
-      "eligibility": "Eligibility"
+      "eligibility": "Eligibility",
+      "callPhone": "Call {{phone}}",
+      "copyAddress": "Copy address {{address}}",
+      "openInMaps": "Open {{address}} in maps"
     }
   },
   "parentResources": {
@@ -15428,5 +15476,42 @@
       "full": "Full",
       "skipped": "No registration needed"
     }
+  },
+  "collection_velocity": {
+    "heading": "Collection velocity",
+    "loading": "Loading collection velocity...",
+    "unknown_author": "Unknown author",
+    "copies": "Copies",
+    "days_since": "Days since",
+    "holds": "Holds",
+    "per_copy": "Per copy",
+    "checkouts_365": "365d ckouts"
+  },
+  "demand_signals": {
+    "loading": "Loading demand signals...",
+    "list_label": "Top demand signals"
+  },
+  "transparency": {
+    "materialCosts": {
+      "title": "Material costs"
+    },
+    "publicRecords": {
+      "title": "Public records requests"
+    },
+    "board": {
+      "title": "Board meetings"
+    },
+    "banTracker": {
+      "title": "Book challenges"
+    },
+    "ai": {
+      "title": "AI at the library"
+    },
+    "stats": {
+      "title": "By the numbers"
+    },
+    "title": "Transparency",
+    "listLabel": "Transparency resources",
+    "openLink": "Open"
   }
 }
