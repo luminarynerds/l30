@@ -872,6 +872,20 @@ def init_scheduler() -> None:
         misfire_grace_time=3600,
     )
 
+    # Promote scheduled blog posts whose time has arrived (every minute).
+    # PR #1169 originally added this to app/core/scheduler.py, which is the
+    # dead module -- this is the live one. Without this registration,
+    # status=scheduled posts stay scheduled forever.
+    from ...tasks.blog_publisher import publish_scheduled_blog_posts
+    scheduler.add_job(
+        publish_scheduled_blog_posts,
+        CronTrigger(minute="*"),
+        id="publish_scheduled_blog_posts",
+        name="Publish Scheduled Blog Posts",
+        replace_existing=True,
+        misfire_grace_time=120,
+    )
+
     scheduler.start()
     logger.info(
         "Background job scheduler started",
