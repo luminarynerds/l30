@@ -31,6 +31,8 @@ import { AdminShell } from '../components/shells/AdminShell'
 import { parseDate } from '@/utils/format-utils'
 import { SessionFollowupsAndReferrals } from '@/components/staff/parent-onboarding/SessionFollowupsAndReferrals'
 import { SessionResourceHandouts } from '@/components/staff/parent-onboarding/SessionResourceHandouts'
+import { FamilySnapshot } from '@/components/staff/parent-onboarding/FamilySnapshot'
+import { usePiiAccessLog } from '@/hooks/usePiiAccessLog'
 
 /**
  * Build a Sentry-safe payload from an API error.
@@ -83,13 +85,12 @@ export function scrubPatronError(err: unknown): {
  * place once the hook lands. The shape matches what we expect the eventual
  * mutation to accept.
  */
-function logPiiAccessStub(_payload: {
-  resource_type: string
-  resource_id: number
-  action: string
-}): void {
-  // intentional no-op; real hook tracked as follow-up
-}
+/**
+ * The previous ``logPiiAccessStub`` placeholder lived here. The real
+ * ``usePiiAccessLog`` hook now exists (see
+ * ``frontend/src/hooks/usePiiAccessLog.ts``) and is wired below; the
+ * stub is gone.
+ */
 
 function formatDate(d: string): string {
   const parsed = parseDate(d)
@@ -131,6 +132,7 @@ export default function ParentOnboardingSessionPage() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const sessionId = Number(id)
+  const logPiiAccess = usePiiAccessLog()
 
   const [isEditing, setIsEditing] = useState(false)
   const [editNotes, setEditNotes] = useState('')
@@ -153,11 +155,13 @@ export default function ParentOnboardingSessionPage() {
     queryKey: ['parent-onboarding-session', sessionId],
     queryFn: async () => {
       const data = await getSession(sessionId)
-      // Audit-log this PII view. Stubbed until the hook ships (see PR body).
-      logPiiAccessStub({
-        resource_type: 'parent_onboarding_session',
-        resource_id: sessionId,
-        action: 'view',
+      // Real granular PII audit log write -- see usePiiAccessLog hook.
+      // Fire-and-forget; errors are absorbed inside the hook.
+      logPiiAccess({
+        patronId: data.patron_id,
+        subjectType: 'parent_onboarding_session',
+        subjectId: sessionId,
+        action: 'read',
       })
       return data
     },
@@ -593,6 +597,9 @@ export default function ParentOnboardingSessionPage() {
               )}
             </div>
           )}
+
+          {/* Family Snapshot pane (PR feat/session-family-snapshot, Phase F). */}
+          <FamilySnapshot sessionId={sessionId} patronId={session.patron_id} />
 
           {/* First-class follow-ups + referrals (PR feat/session-followup-referrals). */}
           <SessionFollowupsAndReferrals sessionId={sessionId} />
