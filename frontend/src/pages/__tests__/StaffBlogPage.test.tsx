@@ -250,3 +250,107 @@ describe('StaffBlogPage — Trash view', () => {
     expect(screen.queryByRole('button', { name: /Delete selected/i })).not.toBeInTheDocument()
   })
 })
+
+describe("StaffBlogPage — single-delete modal", () => {
+  it("row trash-icon button has aria-label \"Move <title> to Trash\"", async () => {
+    mockGetAdminPosts.mockResolvedValue({
+      items: [PUBLISHED_POST],
+      total: 1,
+      page: 1,
+      per_page: 20,
+      draft_count: 0,
+      published_count: 1,
+      scheduled_count: 0,
+    })
+    renderPage()
+    await waitFor(() => expect(mockGetAdminPosts).toHaveBeenCalled())
+
+    expect(
+      screen.getByRole("button", { name: `Move ${PUBLISHED_POST.title} to Trash` })
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole("button", { name: `Delete ${PUBLISHED_POST.title}` })
+    ).not.toBeInTheDocument()
+  })
+
+  it("opens a modal with new copy when the trash-icon button is clicked", async () => {
+    mockGetAdminPosts.mockResolvedValue({
+      items: [PUBLISHED_POST],
+      total: 1,
+      page: 1,
+      per_page: 20,
+      draft_count: 0,
+      published_count: 1,
+      scheduled_count: 0,
+    })
+    renderPage()
+    await waitFor(() => expect(mockGetAdminPosts).toHaveBeenCalled())
+
+    fireEvent.click(
+      screen.getByRole("button", { name: `Move ${PUBLISHED_POST.title} to Trash` })
+    )
+
+    expect(await screen.findByRole("heading", { name: "Move post to Trash?" })).toBeInTheDocument()
+    expect(
+      screen.getByText((content) =>
+        content.includes("moved to Trash") && content.includes("restore")
+      )
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByText(/this cannot be undone/i)
+    ).not.toBeInTheDocument()
+    expect(
+      screen.getByRole("button", { name: "Move to Trash" })
+    ).toBeInTheDocument()
+  })
+
+  it("calls deleteBlogPost when the modal confirm button is clicked", async () => {
+    mockGetAdminPosts.mockResolvedValue({
+      items: [PUBLISHED_POST],
+      total: 1,
+      page: 1,
+      per_page: 20,
+      draft_count: 0,
+      published_count: 1,
+      scheduled_count: 0,
+    })
+    mockDeleteBlogPost.mockResolvedValue(undefined)
+    renderPage()
+    await waitFor(() => expect(mockGetAdminPosts).toHaveBeenCalled())
+
+    fireEvent.click(
+      screen.getByRole("button", { name: `Move ${PUBLISHED_POST.title} to Trash` })
+    )
+    fireEvent.click(await screen.findByRole("button", { name: "Move to Trash" }))
+
+    await waitFor(() => {
+      expect(mockDeleteBlogPost).toHaveBeenCalledWith("test-token", PUBLISHED_POST.id)
+    })
+  })
+
+  it('does not call deleteBlogPost when Cancel is clicked', async () => {
+    mockDeleteBlogPost.mockReset()
+    mockGetAdminPosts.mockResolvedValue({
+      items: [PUBLISHED_POST],
+      total: 1,
+      page: 1,
+      per_page: 20,
+      draft_count: 0,
+      published_count: 1,
+      scheduled_count: 0,
+    })
+    renderPage()
+    await waitFor(() => expect(mockGetAdminPosts).toHaveBeenCalled())
+
+    fireEvent.click(
+      screen.getByRole('button', { name: `Move ${PUBLISHED_POST.title} to Trash` })
+    )
+    await screen.findByRole('heading', { name: 'Move post to Trash?' })
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+
+    expect(mockDeleteBlogPost).not.toHaveBeenCalled()
+    await waitFor(() => {
+      expect(screen.queryByRole('heading', { name: 'Move post to Trash?' })).not.toBeInTheDocument()
+    })
+  })
+})
