@@ -757,7 +757,7 @@ class MeetingDispatchResponse(BaseModel):
     email_partial: bool = False
 
 
-class ConfidentialJoinRequest(BaseModel):
+class ConfidentialJoinRequest(StrictInputSchema):
     """Request body for POST /connection-groups/{id}/request."""
     patron_id: int = Field(..., gt=0)
     request_message: Optional[str] = Field(None, max_length=500)
@@ -807,7 +807,7 @@ class ApprovalQueueResponse(BaseModel):
     approval_decision_log: list[ApprovalDecisionLogEntry]
 
 
-class DecideRequestPayload(BaseModel):
+class DecideRequestPayload(StrictInputSchema):
     """Body for POST .../approval-queue/{member_id}/decide."""
     decision: str = Field(..., description="approve|deny")
     decision_note: Optional[str] = Field(None, max_length=1000)
@@ -860,7 +860,7 @@ class GroupMemberResponse(BaseModel):
         from_attributes = True
 
 
-class StaffEnrollRequest(BaseModel):
+class StaffEnrollRequest(StrictInputSchema):
     """Staff-mediated enrollment request payload."""
     patron_id: int = Field(..., gt=0)
     consent_note: Optional[str] = Field(default=None, max_length=500)
