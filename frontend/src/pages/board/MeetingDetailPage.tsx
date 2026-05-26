@@ -113,51 +113,6 @@ export default function MeetingDetailPage() {
     fetchData();
   }, [meetingId]);
 
-  // Schema.org Event JSON-LD for search-engine discoverability of board meetings.
-  // Injected client-side; Google indexes client-rendered JSON-LD.
-  useEffect(() => {
-    if (!meeting) return;
-
-    const location = meeting.is_virtual
-      ? meeting.virtual_meeting_url
-        ? { "@type": "VirtualLocation", url: meeting.virtual_meeting_url }
-        : undefined
-      : meeting.location
-        ? { "@type": "Place", name: meeting.location, address: meeting.location }
-        : undefined;
-
-    const jsonLd: Record<string, unknown> = {
-      "@context": "https://schema.org",
-      "@type": "Event",
-      name: meeting.title,
-      startDate: meeting.start_time || meeting.scheduled_date,
-      endDate: meeting.end_time || meeting.start_time || meeting.scheduled_date,
-      eventStatus: meeting.is_cancelled
-        ? "https://schema.org/EventCancelled"
-        : "https://schema.org/EventScheduled",
-      eventAttendanceMode: meeting.is_virtual
-        ? "https://schema.org/OnlineEventAttendanceMode"
-        : "https://schema.org/OfflineEventAttendanceMode",
-      organizer: {
-        "@type": "GovernmentOrganization",
-        name: "L/30 Community Library",
-        url: "https://l30.org",
-      },
-    };
-    if (location) jsonLd.location = location;
-    if (meeting.description) jsonLd.description = meeting.description;
-
-    const script = document.createElement("script");
-    script.type = "application/ld+json";
-    script.setAttribute("data-meeting-jsonld", String(meeting.id));
-    script.textContent = JSON.stringify(jsonLd);
-    document.head.appendChild(script);
-
-    return () => {
-      script.remove();
-    };
-  }, [meeting]);
-
   const generateBrief = async () => {
     setGeneratingBrief(true);
     try {
