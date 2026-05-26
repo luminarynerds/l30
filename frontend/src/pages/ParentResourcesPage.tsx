@@ -2,8 +2,9 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import * as Sentry from "@/lib/sentry-lazy"
+import toast from 'react-hot-toast'
 import {
   Loader2,
   BookOpen,
@@ -27,6 +28,7 @@ import {
 import { QRCodeSVG } from 'qrcode.react'
 import {
   getResourceGuide,
+  verifyResourceGuideItem,
   type ResourceGuideSection,
   type ResourceGuideItem,
 } from '@/api/parent-onboarding-api'
@@ -36,7 +38,18 @@ import { useSearchParams } from 'react-router-dom'
 import { AdminShell } from '../components/shells/AdminShell'
 import { HandoutToolbar } from './parent-resources/HandoutToolbar'
 import { HandoutCoverSheet } from './parent-resources/HandoutCoverSheet'
+import {
+  FlagOutOfDateModal,
+  VerifiedBadge,
+  useStaffPredicate,
+} from './parent-resources/Verification'
 import './parent-resources/print.css'
+
+/** Frontend-side fallback for parent_resource_stale_after_months. The
+ * authoritative value lives in backend config and is reflected in the
+ * `item.stale` boolean; this fallback is only used to render the
+ * "(over N months ago)" suffix when item.stale=true. */
+const FALLBACK_STALE_MONTHS = 6
 
 const SECTION_ICONS: Record<string, React.ReactNode> = {
   health: <Heart className="w-5 h-5 text-status-danger-500" />,
@@ -153,6 +166,8 @@ function buildDefaultSelection(sections: ResourceGuideSection[]): HandoutSelecti
 
 export default function ParentResourcesPage() {
   const { t } = useTranslation()
+  const queryClient = useQueryClient()
+  const isStaff = useStaffPredicate()
   const [expandedSections, setExpandedSections] = useState<Set<number>>(new Set())
   const [searchParams, setSearchParams] = useSearchParams()
   const handoutMode = searchParams.get('handout') === 'building'
@@ -164,6 +179,12 @@ export default function ParentResourcesPage() {
     bySectionId: new Map(),
   })
 
+  // Verification-trail state. Held at page scope so the modal can return
+  // focus to the trigger button via DOM-level focus management once the
+  // dialog unmounts.
+  const [flagModalItem, setFlagModalItem] = useState<ResourceGuideItem | null>(null)
+  const [verifyBusyItemId, setVerifyBusyItemId] = useState<number | null>(null)
+
   const {
     data: sections,
     isLoading,
@@ -172,6 +193,34 @@ export default function ParentResourcesPage() {
     queryKey: ['parent-onboarding-resource-guide'],
     queryFn: getResourceGuide,
   })
+
+  async function handleVerify(item: ResourceGuideItem) {
+    if (verifyBusyItemId === item.id) return
+    setVerifyBusyItemId(item.id)
+    try {
+      await verifyResourceGuideItem(item.id)
+      // Refetch the guide -- the backend's response is the freshly-verified
+      // single item, but we depend on the section list query downstream so
+      // an invalidate keeps everything in sync. Optimistic-update micro-opt
+      // skipped because verify happens rarely (~once per item per 6 months).
+      await queryClient.invalidateQueries({
+        queryKey: ['parent-onboarding-resource-guide'],
+      })
+    } catch (err) {
+      Sentry.captureException(err)
+      toast.error(t('parentResources.actions.verifyError'))
+    } finally {
+      setVerifyBusyItemId(null)
+    }
+  }
+
+  function handleFlagSubmitted() {
+    setFlagModalItem(null)
+    toast.success(t('parentResources.flagModal.successToast'))
+    queryClient.invalidateQueries({
+      queryKey: ['parent-onboarding-resource-guide'],
+    })
+  }
 
   // Seed selection when sections load OR when handout mode opens. Reseeding on
   // mode-open avoids stale selection from a prior builder session leaking
@@ -497,11 +546,21 @@ export default function ParentResourcesPage() {
                           const itemPicked = isItemSelected(section.id, item.id)
                           const itemHiddenInPrint =
                             handoutMode && !itemPicked
+                          const isItemStale =
+                            item.stale ?? item.last_verified_at == null
+                          // Stale items get a rose-tinted LEFT border. Color is
+                          // never the only stale cue -- the badge text below
+                          // carries the same meaning for AT (a11y).
+                          const staleBorder =
+                            isItemStale && !handoutMode
+                              ? 'border-l-4 border-l-lsc-rose'
+                              : ''
                           return (
                           <div
                             key={item.id}
                             data-handout-item
-                            className={`p-5 flex items-start gap-3 ${itemHiddenInPrint ? 'print:hidden' : ''}`}
+                            data-stale={isItemStale ? 'true' : 'false'}
+                            className={`p-5 flex items-start gap-3 ${itemHiddenInPrint ? 'print:hidden' : ''} ${staleBorder}`}
                           >
                             {handoutMode && (
                               <label className="flex items-center pt-0.5 print:hidden">
@@ -591,6 +650,18 @@ export default function ParentResourcesPage() {
                                   {item.notes}
                                 </p>
                               )}
+                              {/* Verification trail: hidden in handout/print mode (this
+                                  is a staff-internal trust signal, not for parent take-home). */}
+                              {!handoutMode && (
+                                <VerifiedBadge
+                                  item={item}
+                                  staleAfterMonths={FALLBACK_STALE_MONTHS}
+                                  showVerifyButton={isStaff}
+                                  onVerify={() => handleVerify(item)}
+                                  onFlag={() => setFlagModalItem(item)}
+                                  verifyBusy={verifyBusyItemId === item.id}
+                                />
+                              )}
                             </div>
                           </div>
                           )
@@ -603,6 +674,14 @@ export default function ParentResourcesPage() {
             )
           })}
         </div>
+      )}
+
+      {flagModalItem && (
+        <FlagOutOfDateModal
+          item={flagModalItem}
+          onClose={() => setFlagModalItem(null)}
+          onSubmitted={handleFlagSubmitted}
+        />
       )}
     </div>
     </AdminShell>

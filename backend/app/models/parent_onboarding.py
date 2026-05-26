@@ -299,7 +299,87 @@ class ParentResourceGuideItem(Base, TimestampMixin):
     languages = Column(ARRAY(String), default=list)
     display_order = Column(Integer, default=0, nullable=False)
 
+    # Verification trail -- spec
+    # docs/superpowers/specs/2026-05-18-l30-parent-onboarding-resources-verification-trail.md
+    # NULL on existing rows is intentional: rendered as "Not yet re-verified"
+    # and treated as stale. updated_at (from TimestampMixin) mutates on any
+    # edit, including typo fixes, so it cannot stand in for "verified".
+    last_verified_at = Column(DateTime(timezone=True), nullable=True, index=True)
+    verified_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+
     section = relationship("ParentResourceGuideSection", back_populates="items")
+    verified_by = relationship("User", foreign_keys=[verified_by_id], lazy="joined")
+    flags = relationship(
+        "ParentResourceGuideFlag",
+        back_populates="item",
+        cascade="all, delete-orphan",
+        order_by="ParentResourceGuideFlag.created_at.desc()",
+    )
+
+
+class ResourceGuideFlagStatus(str, Enum):
+    """Lifecycle of a flag filed against a resource item."""
+    open = "open"
+    resolved = "resolved"
+    dismissed = "dismissed"
+
+
+class ResourceGuideFlagReason(str, Enum):
+    """Why the flagger thinks the resource is out of date."""
+    disconnected_phone = "disconnected_phone"
+    wrong_address = "wrong_address"
+    eligibility_changed = "eligibility_changed"
+    closed_permanently = "closed_permanently"
+    other = "other"
+
+
+class ResourceGuideFlagResolution(str, Enum):
+    """How a flag was resolved when status -> resolved/dismissed.
+
+    `verified_current` -- staff re-verified, no edit needed.
+    `retired`          -- item soft-deleted (set is_active=false on the row).
+    `edited`           -- staff updated the item details.
+    `duplicate`        -- this flag duplicates a prior one on the same item.
+    `invalid`          -- flag was wrong (e.g. dialed wrong number).
+    """
+    verified_current = "verified_current"
+    retired = "retired"
+    edited = "edited"
+    duplicate = "duplicate"
+    invalid = "invalid"
+
+
+class ParentResourceGuideFlag(Base, TimestampMixin):
+    """A flag filed by a staff member (or, later, patron) reporting that a
+    resource guide item is out of date. Drives the staff triage queue and a
+    notification to the last verifier / editor.
+    """
+    __tablename__ = "parent_resource_guide_flags"
+
+    id = Column(Integer, primary_key=True, index=True)
+    item_id = Column(
+        Integer,
+        ForeignKey("parent_resource_guide_items.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    flagged_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    reason_code = Column(String(50), nullable=False)  # ResourceGuideFlagReason value
+    comment = Column(Text, nullable=True)
+    status = Column(String(20), nullable=False, default="open")  # ResourceGuideFlagStatus value
+    resolution = Column(String(50), nullable=True)  # ResourceGuideFlagResolution value
+    resolution_notes = Column(Text, nullable=True)
+    resolved_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    resolved_at = Column(DateTime(timezone=True), nullable=True)
+
+    item = relationship("ParentResourceGuideItem", back_populates="flags")
+    flagged_by = relationship("User", foreign_keys=[flagged_by_id], lazy="joined")
+    resolved_by = relationship("User", foreign_keys=[resolved_by_id], lazy="joined")
+
+    __table_args__ = (
+        Index("idx_flags_item", "item_id"),
+        Index("idx_flags_status_created", "status", "created_at"),
+    )
 
 
 # ============================================================================

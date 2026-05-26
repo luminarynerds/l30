@@ -496,6 +496,56 @@ export interface ResourceGuideItem {
   eligibility?: string;
   notes?: string;
   sort_order: number;
+  // Verification trail fields. NOTE: handwritten TS clients drift silently
+  // from OpenAPI schema (feedback_l30_openapi_handwritten_drift); when
+  // codegen is enabled for this surface, regenerate to refresh these.
+  last_verified_at?: string | null;
+  verified_by_id?: number | null;
+  verified_by_name?: string | null;
+  stale?: boolean;
+  open_flag_count?: number;
+}
+
+export type ResourceGuideFlagReason =
+  | 'disconnected_phone'
+  | 'wrong_address'
+  | 'eligibility_changed'
+  | 'closed_permanently'
+  | 'other';
+
+export type ResourceGuideFlagStatus = 'open' | 'resolved' | 'dismissed';
+
+export type ResourceGuideFlagResolution =
+  | 'verified_current'
+  | 'retired'
+  | 'edited'
+  | 'duplicate'
+  | 'invalid';
+
+export interface ResourceGuideFlagItemSnapshot {
+  id: number;
+  section_id: number;
+  title: string;
+  contact_info?: string | null;
+  url?: string | null;
+}
+
+export interface ResourceGuideFlag {
+  id: number;
+  item_id: number;
+  flagged_by_id?: number | null;
+  flagged_by_name?: string | null;
+  reason_code: ResourceGuideFlagReason;
+  comment?: string | null;
+  status: ResourceGuideFlagStatus;
+  resolution?: ResourceGuideFlagResolution | null;
+  resolution_notes?: string | null;
+  resolved_by_id?: number | null;
+  resolved_by_name?: string | null;
+  resolved_at?: string | null;
+  created_at: string;
+  updated_at: string;
+  item?: ResourceGuideFlagItemSnapshot | null;
 }
 
 export interface ResourceGuideSection {
@@ -1186,6 +1236,67 @@ export async function getResourceGuide(): Promise<ResourceGuideSection[]> {
 
 export async function getResourceGuideSection(id: number): Promise<ResourceGuideSection> {
   return api.get(`${API_BASE}/parent-onboarding/resource-guide/${id}`);
+}
+
+/**
+ * Mark a resource guide item as freshly verified (staff-only).
+ *
+ * Sets last_verified_at = now() and verified_by_id = current user, and
+ * auto-resolves any open flags on the item with resolution = verified_current.
+ * Idempotent: re-verifying just advances the timestamp.
+ */
+export async function verifyResourceGuideItem(
+  itemId: number,
+): Promise<ResourceGuideItem> {
+  return api.post(
+    `${API_BASE}/parent-onboarding/resource-guide/items/${itemId}/verify`,
+    {},
+  );
+}
+
+/**
+ * File a flag against a resource guide item ("flag as out of date").
+ *
+ * Any authenticated user may flag. Backend sends a best-effort email to
+ * the last verifier; failures there are not surfaced to the caller.
+ */
+export async function flagResourceGuideItem(
+  itemId: number,
+  payload: { reason_code: ResourceGuideFlagReason; comment?: string },
+): Promise<ResourceGuideFlag> {
+  return api.post(
+    `${API_BASE}/parent-onboarding/resource-guide/items/${itemId}/flags`,
+    payload,
+  );
+}
+
+/**
+ * Staff queue: list resource guide flags ordered oldest first.
+ */
+export async function listResourceGuideFlags(
+  status?: ResourceGuideFlagStatus,
+): Promise<ResourceGuideFlag[]> {
+  const query = status ? `?status=${status}` : '';
+  return api.get(
+    `${API_BASE}/parent-onboarding/resource-guide/flags${query}`,
+  );
+}
+
+/**
+ * Patch a flag's status (resolve / dismiss / reopen). Staff-only.
+ */
+export async function patchResourceGuideFlag(
+  flagId: number,
+  payload: {
+    status: ResourceGuideFlagStatus;
+    resolution?: ResourceGuideFlagResolution;
+    resolution_notes?: string;
+  },
+): Promise<ResourceGuideFlag> {
+  return api.patch(
+    `${API_BASE}/parent-onboarding/resource-guide/flags/${flagId}`,
+    payload,
+  );
 }
 
 // ============================================================================

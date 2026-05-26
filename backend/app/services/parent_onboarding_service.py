@@ -28,8 +28,9 @@ from ..models.parent_onboarding import (
     HomeVisitStatus, HomeVisitStatusHistory, MeetingFrequency,
     ParentConnectionGroup, ParentConnectionGroupMeeting,
     ParentConnectionGroupMember, ParentHomeVisit, ParentOnboardingSession,
-    ParentOnboardingStatus, ParentResourceGuideItem,
-    ParentResourceGuideSection, ServiceEnrollmentFacilitation,
+    ParentOnboardingStatus, ParentResourceGuideFlag, ParentResourceGuideItem,
+    ParentResourceGuideSection, ResourceGuideFlagReason, ResourceGuideFlagResolution,
+    ResourceGuideFlagStatus, ServiceEnrollmentFacilitation,
 )
 from ..models.user import User
 
@@ -1825,9 +1826,20 @@ class ResourceGuideService:
         branch_id: Optional[int] = None,
         active_only: bool = True,
     ) -> list[ParentResourceGuideSection]:
-        """List resource guide sections with items."""
+        """List resource guide sections with items.
+
+        Eagerly loads `items.verified_by` and `items.flags` so the response
+        builder can render the verified-by name and open-flag count without
+        touching the DB during Pydantic serialization (which 500s with
+        MissingGreenlet on async sessions -- feedback_l30_async_property_landmine).
+        """
         query = select(ParentResourceGuideSection).options(
-            selectinload(ParentResourceGuideSection.items)
+            selectinload(ParentResourceGuideSection.items).selectinload(
+                ParentResourceGuideItem.verified_by
+            ),
+            selectinload(ParentResourceGuideSection.items).selectinload(
+                ParentResourceGuideItem.flags
+            ),
         )
 
         if active_only:
@@ -1865,6 +1877,210 @@ class ResourceGuideService:
         await db.flush()
         await db.refresh(item)
         return item
+
+    # ------------------------------------------------------------------
+    # Verification trail
+    # (spec: 2026-05-18-l30-parent-onboarding-resources-verification-trail.md)
+    # ------------------------------------------------------------------
+
+    @staticmethod
+    async def get_item(
+        db: AsyncSession, item_id: int
+    ) -> Optional[ParentResourceGuideItem]:
+        """Fetch a single item with verified_by + flags eager-loaded.
+
+        Used by both the verify and flag endpoints so the freshly-mutated
+        row can be serialized without a second round-trip.
+        """
+        query = (
+            select(ParentResourceGuideItem)
+            .options(
+                selectinload(ParentResourceGuideItem.verified_by),
+                selectinload(ParentResourceGuideItem.flags),
+            )
+            .where(ParentResourceGuideItem.id == item_id)
+        )
+        result = await db.execute(query)
+        return result.scalar_one_or_none()
+
+    @staticmethod
+    async def verify_item(
+        db: AsyncSession,
+        item_id: int,
+        user: User,
+    ) -> Optional[ParentResourceGuideItem]:
+        """Mark item as freshly verified by `user`. Auto-resolves all open
+        flags on the item with resolution=verified_current.
+
+        Idempotent: calling twice in a row simply advances last_verified_at
+        and clears any flags filed in between. No 409 on double-verify.
+        """
+        item = await ResourceGuideService.get_item(db, item_id)
+        if not item:
+            return None
+
+        now = datetime.now(timezone.utc)
+        item.last_verified_at = now
+        item.verified_by_id = user.id
+        # Also set the relationship attribute -- otherwise the cached None
+        # from the original eager-load survives the re-fetch (SQLAlchemy
+        # treats the relationship + the FK column as independent loaded
+        # state). Without this, verified_by_name resolves to None on the
+        # immediate response even though the next request reads it
+        # correctly. Setting both keeps the route response self-consistent.
+        item.verified_by = user
+
+        # Auto-resolve open flags on this item. We could do this in SQL with
+        # a single UPDATE, but the row count of open flags on any one item
+        # is small (typically 0-3) and going through the ORM keeps the
+        # resolved_by audit trail consistent with the patch endpoint.
+        for flag in item.flags:
+            if flag.status == ResourceGuideFlagStatus.open.value:
+                flag.status = ResourceGuideFlagStatus.resolved.value
+                flag.resolution = ResourceGuideFlagResolution.verified_current.value
+                flag.resolved_by_id = user.id
+                flag.resolved_at = now
+
+        await db.flush()
+        # db.refresh() would expire item.flags / item.verified_by and force
+        # a lazy reload at response-build time -- which 500s with
+        # MissingGreenlet on async sessions
+        # (feedback_l30_async_property_landmine). Re-fetch through
+        # get_item() so verified_by + flags are eager-loaded again with
+        # the post-mutation column state.
+        return await ResourceGuideService.get_item(db, item_id)
+
+    @staticmethod
+    async def flag_item(
+        db: AsyncSession,
+        item_id: int,
+        flagged_by: User,
+        reason_code: ResourceGuideFlagReason,
+        comment: Optional[str] = None,
+    ) -> Optional[ParentResourceGuideFlag]:
+        """File a flag against an item. Returns None if the item is missing
+        so the route layer can 404 cleanly."""
+        item_exists = await db.execute(
+            select(ParentResourceGuideItem.id).where(
+                ParentResourceGuideItem.id == item_id
+            )
+        )
+        if item_exists.scalar_one_or_none() is None:
+            return None
+
+        flag = ParentResourceGuideFlag(
+            item_id=item_id,
+            flagged_by_id=flagged_by.id,
+            reason_code=reason_code.value,
+            comment=comment,
+            status=ResourceGuideFlagStatus.open.value,
+        )
+        db.add(flag)
+        await db.flush()
+        await db.refresh(flag)
+        return flag
+
+    @staticmethod
+    async def list_flags(
+        db: AsyncSession,
+        *,
+        status: Optional[ResourceGuideFlagStatus] = None,
+    ) -> list[ParentResourceGuideFlag]:
+        """List flags (defaults to all statuses; filter via `status`).
+
+        Eager-loads item + flagger + resolver so the queue page can render
+        each row without N+1 lookups during serialization. Sort is oldest
+        first (FIFO triage) per spec.
+        """
+        query = (
+            select(ParentResourceGuideFlag)
+            .options(
+                selectinload(ParentResourceGuideFlag.item),
+                selectinload(ParentResourceGuideFlag.flagged_by),
+                selectinload(ParentResourceGuideFlag.resolved_by),
+            )
+            .order_by(ParentResourceGuideFlag.created_at.asc())
+        )
+        if status is not None:
+            query = query.where(ParentResourceGuideFlag.status == status.value)
+        result = await db.execute(query)
+        return list(result.scalars().all())
+
+    @staticmethod
+    async def resolve_flag(
+        db: AsyncSession,
+        flag_id: int,
+        user: User,
+        new_status: ResourceGuideFlagStatus,
+        resolution: Optional[ResourceGuideFlagResolution] = None,
+        resolution_notes: Optional[str] = None,
+    ) -> Optional[ParentResourceGuideFlag]:
+        """Patch a flag's status / resolution. Idempotent: a no-op transition
+        (resolved -> resolved with same resolution) just bumps updated_at.
+        """
+        result = await db.execute(
+            select(ParentResourceGuideFlag)
+            .options(
+                selectinload(ParentResourceGuideFlag.item),
+                selectinload(ParentResourceGuideFlag.flagged_by),
+                selectinload(ParentResourceGuideFlag.resolved_by),
+            )
+            .where(ParentResourceGuideFlag.id == flag_id)
+        )
+        flag = result.scalar_one_or_none()
+        if not flag:
+            return None
+
+        flag.status = new_status.value
+        if new_status in (
+            ResourceGuideFlagStatus.resolved,
+            ResourceGuideFlagStatus.dismissed,
+        ):
+            flag.resolved_by_id = user.id
+            flag.resolved_at = datetime.now(timezone.utc)
+            if resolution is not None:
+                flag.resolution = resolution.value
+            if resolution_notes is not None:
+                flag.resolution_notes = resolution_notes
+        else:
+            # Reopen: clear resolution metadata so the audit reads cleanly.
+            flag.resolved_by_id = None
+            flag.resolved_at = None
+            flag.resolution = None
+
+        await db.flush()
+        await db.refresh(flag)
+        return flag
+
+    @staticmethod
+    def is_item_stale(
+        item: ParentResourceGuideItem, stale_after_months: int
+    ) -> bool:
+        """True when an item should be flagged stale in the UI.
+
+        Treats NULL last_verified_at as stale: those rows have never been
+        re-checked since entry and that should be visible. Uses 30 days
+        per month (good enough for a 6-month default; off by at most a
+        week on the boundary, which doesn't change the UX signal).
+        """
+        if item.last_verified_at is None:
+            return True
+        now = datetime.now(timezone.utc)
+        last = item.last_verified_at
+        if last.tzinfo is None:
+            # Defensive: SQLite stores naive datetimes; assume UTC.
+            last = last.replace(tzinfo=timezone.utc)
+        return (now - last).days > stale_after_months * 30
+
+    @staticmethod
+    def count_open_flags(item: ParentResourceGuideItem) -> int:
+        """Open-flag count over the already-loaded `item.flags` relationship.
+
+        Caller must have eager-loaded `flags` (see list_sections / get_item).
+        """
+        return sum(
+            1 for f in item.flags if f.status == ResourceGuideFlagStatus.open.value
+        )
 
 
 class ParentOnboardingDashboardService:
