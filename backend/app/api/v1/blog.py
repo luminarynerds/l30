@@ -737,7 +737,7 @@ async def get_post(slug: str, request: Request, db: AsyncSession = Depends(get_d
         db.add(BlogPostView(post_id=post.id, viewer_hash=viewer_hash))
         post.view_count = (post.view_count or 0) + 1
         await db.commit()
-        await db.refresh(post, ["tags"])
+        await db.refresh(post, ["updated_at", "tags"])
 
     return _post_to_response(post)
 
@@ -1016,7 +1016,7 @@ async def publish_post(
         post.published_at = datetime.now(timezone.utc)
 
     await db.commit()
-    await db.refresh(post, ["tags"])
+    await db.refresh(post, ["updated_at", "tags"])
 
     return _post_to_response(post)
 
@@ -1036,7 +1036,7 @@ async def unpublish_post(
 
     post.status = BlogPostStatus.draft
     await db.commit()
-    await db.refresh(post, ["tags"])
+    await db.refresh(post, ["updated_at", "tags"])
 
     return _post_to_response(post)
 
@@ -1197,7 +1197,7 @@ async def restore_version(
     post.read_time_minutes = post.calculate_read_time()
 
     await db.commit()
-    await db.refresh(post, ["tags"])
+    await db.refresh(post, ["updated_at", "tags"])
     return _post_to_response(post)
 
 
