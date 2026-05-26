@@ -9900,6 +9900,21 @@
         "emailLabel": "Email:",
         "hoursLabel": "Hours:"
       }
+    },
+    "languageFilter": {
+      "label": "Show resources available in",
+      "allLanguages": "All languages",
+      "status": "Showing {{visible}} of {{total}} items in {{language}}",
+      "statusAll": "Showing all {{total}} items"
+    },
+    "languageChip": {
+      "label": "Available in {{language}}"
+    },
+    "translation": {
+      "fallback": "(in English)"
+    },
+    "section": {
+      "emptyForLanguage": "No resources available in {{language}} in this section"
     }
   },
   "adminAISettings": {

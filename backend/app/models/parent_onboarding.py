@@ -297,6 +297,20 @@ class ParentResourceGuideItem(Base, TimestampMixin):
     contact_info = Column(String(300), nullable=True)
     url = Column(String(500), nullable=True)
     languages = Column(ARRAY(String), default=list)
+    # Multilingual variants -- spec
+    # docs/superpowers/specs/2026-05-18-l30-parent-onboarding-resources-multilingual.md
+    # Per-language overrides of title/description. Shape:
+    #   {"es": {"title": "...", "description": "..."}, "so": {...}}
+    # Empty {} on existing rows is intentional -- API falls back to the
+    # source-language columns when no translation exists for the requested
+    # lang code. `languages` (above) advertises *availability* of the
+    # real-world resource; `translations` carries library-curated copy.
+    translations = Column(
+        JSONB,
+        nullable=False,
+        default=dict,
+        server_default="{}",
+    )
     display_order = Column(Integer, default=0, nullable=False)
 
     # Verification trail -- spec
