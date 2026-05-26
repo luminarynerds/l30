@@ -5,7 +5,7 @@
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from app.schemas._base import StrictInputSchema
 
@@ -127,6 +127,18 @@ class OrganizationFeaturesBase(BaseModel):
 
     # Per-age-group circulation limits
     age_group_limits: Optional[AgeGroupLimits] = None
+
+    @field_validator(
+        "book_club_history_enabled",
+        "book_club_waitlist_enabled",
+        "impact_measurement_enabled",
+        mode="before",
+    )
+    @classmethod
+    def _none_to_false(cls, v):
+        # Legacy rows may carry NULL for bool flags added in later migrations
+        # without a NOT NULL backfill. Coerce to False on read paths.
+        return False if v is None else v
 
 
 class OrganizationFeaturesResponse(OrganizationFeaturesBase):

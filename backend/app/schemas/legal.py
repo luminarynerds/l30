@@ -1318,7 +1318,7 @@ class LegalCollectionBase(BaseModel):
     provider_ids: list[int] = Field(default_factory=list)
     glossary_term_ids: list[int] = Field(default_factory=list)
     estimated_time_minutes: Optional[int] = None
-    complexity_level: Optional[str] = Field(None, pattern=r"^(beginner|intermediate|advanced)$")
+    complexity_level: Optional[str] = Field(None, pattern=r"^(simple|easy|moderate|complex)$")
     success_outcomes: list[str] = Field(default_factory=list)
     reading_level: str = "college"
     step_by_step_summary: list[dict] = Field(default_factory=list)
@@ -1353,7 +1353,7 @@ class LegalCollectionUpdate(StrictInputSchema):
     provider_ids: Optional[list[int]] = None
     glossary_term_ids: Optional[list[int]] = None
     estimated_time_minutes: Optional[int] = None
-    complexity_level: Optional[str] = Field(None, pattern=r"^(beginner|intermediate|advanced)$")
+    complexity_level: Optional[str] = Field(None, pattern=r"^(simple|easy|moderate|complex)$")
     success_outcomes: Optional[list[str]] = None
     reading_level: Optional[str] = None
     step_by_step_summary: Optional[list[dict]] = None
