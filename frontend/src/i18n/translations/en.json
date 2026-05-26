@@ -11587,6 +11587,18 @@
         "entityVisit": "Home visit",
         "dueLabel": "Due {date}",
         "atTime": "at {time}"
+      },
+      "overdue": {
+        "filter": {
+          "label": "Show",
+          "all": "All",
+          "highOnly": "High risk only",
+          "mediumAndHigh": "Medium + High",
+          "tooltip": "High risk means a coordinator flagged this family at last check-in.",
+          "emptyHigh": "No high-risk overdue check-ins.",
+          "showAll": "Show all overdue",
+          "announce": "Showing {count} {level} overdue check-ins."
+        }
       }
     },
     "sessions": {
