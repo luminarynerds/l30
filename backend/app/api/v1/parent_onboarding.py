@@ -28,7 +28,9 @@ from ...models.parent_onboarding import (
     HomeVisitAccessNotes,
     ParentConnectionGroup, ParentConnectionGroupMeeting, ParentConnectionGroupMember,
     ParentHomeVisit, ParentOnboardingSession,
+    ParentResourceGuideFlag,
     ParentResourceGuideItem, ParentResourceGuideSection,
+    ResourceGuideFlagReason, ResourceGuideFlagStatus,
     ServiceEnrollmentFacilitation,
 )
 from ...models.user import User, UserRole
@@ -67,6 +69,8 @@ from ...schemas.parent_onboarding import (
     ParentOnboardingSessionComplete, ParentOnboardingSessionCreate,
     ParentOnboardingSessionListResponse, ParentOnboardingSessionResponse,
     ParentOnboardingSessionUpdate,
+    ResourceGuideFlagCreate, ResourceGuideFlagItemSnapshot,
+    ResourceGuideFlagResponse, ResourceGuideFlagUpdate,
     ResourceGuideItemCreate, ResourceGuideItemResponse, ResourceGuideItemUpdate,
     ResourceGuideSectionCreate, ResourceGuideSectionResponse,
     ResourceGuideSectionUpdate,
@@ -289,14 +293,120 @@ async def list_check_ins(
 # Component 3: Resource Guide
 # ============================================================================
 
+def _build_item_response(
+    item: ParentResourceGuideItem, *, stale_after_months: int
+) -> ResourceGuideItemResponse:
+    """Compose an ItemResponse with the computed verification-trail fields.
+
+    Computes `stale` and `open_flag_count` from already-loaded relationships
+    so the route does NOT trigger lazy loads inside Pydantic serialization
+    (feedback_l30_async_property_landmine). Callers must guarantee
+    `item.verified_by` and `item.flags` are eager-loaded.
+    """
+    verified_by_name: Optional[str] = None
+    if item.verified_by is not None:
+        # Prefer full_name; fall back to email local-part; ultimately the id
+        # so the UI never renders "by None".
+        full = getattr(item.verified_by, "full_name", None)
+        if full and str(full).strip():
+            verified_by_name = str(full)
+        else:
+            email = getattr(item.verified_by, "email", None) or ""
+            verified_by_name = email.split("@", 1)[0] if email else f"#{item.verified_by_id}"
+    return ResourceGuideItemResponse(
+        id=item.id,
+        section_id=item.section_id,
+        title=item.title,
+        description=item.description,
+        contact_info=item.contact_info,
+        url=item.url,
+        languages=list(item.languages or []),
+        display_order=item.display_order,
+        last_verified_at=item.last_verified_at,
+        verified_by_id=item.verified_by_id,
+        verified_by_name=verified_by_name,
+        stale=ResourceGuideService.is_item_stale(item, stale_after_months),
+        open_flag_count=ResourceGuideService.count_open_flags(item),
+    )
+
+
+def _build_section_response(
+    section: ParentResourceGuideSection, *, stale_after_months: int
+) -> ResourceGuideSectionResponse:
+    return ResourceGuideSectionResponse(
+        id=section.id,
+        title_key=section.title_key,
+        icon=section.icon,
+        display_order=section.display_order,
+        is_active=section.is_active,
+        branch_id=section.branch_id,
+        items=[
+            _build_item_response(it, stale_after_months=stale_after_months)
+            for it in section.items
+        ],
+        created_at=getattr(section, "created_at", None),
+    )
+
+
+def _build_flag_response(flag: ParentResourceGuideFlag) -> ResourceGuideFlagResponse:
+    """Compose a flag row for the staff queue. Caller must eager-load
+    `item`, `flagged_by`, `resolved_by` relationships."""
+    flagged_by_name: Optional[str] = None
+    if flag.flagged_by is not None:
+        full = getattr(flag.flagged_by, "full_name", None)
+        flagged_by_name = (
+            str(full)
+            if full and str(full).strip()
+            else (getattr(flag.flagged_by, "email", "") or "").split("@", 1)[0] or None
+        )
+    resolved_by_name: Optional[str] = None
+    if flag.resolved_by is not None:
+        full = getattr(flag.resolved_by, "full_name", None)
+        resolved_by_name = (
+            str(full)
+            if full and str(full).strip()
+            else (getattr(flag.resolved_by, "email", "") or "").split("@", 1)[0] or None
+        )
+    snapshot: Optional[ResourceGuideFlagItemSnapshot] = None
+    if flag.item is not None:
+        snapshot = ResourceGuideFlagItemSnapshot(
+            id=flag.item.id,
+            section_id=flag.item.section_id,
+            title=flag.item.title,
+            contact_info=flag.item.contact_info,
+            url=flag.item.url,
+        )
+    return ResourceGuideFlagResponse(
+        id=flag.id,
+        item_id=flag.item_id,
+        flagged_by_id=flag.flagged_by_id,
+        flagged_by_name=flagged_by_name,
+        reason_code=flag.reason_code,
+        comment=flag.comment,
+        status=flag.status,
+        resolution=flag.resolution,
+        resolution_notes=flag.resolution_notes,
+        resolved_by_id=flag.resolved_by_id,
+        resolved_by_name=resolved_by_name,
+        resolved_at=flag.resolved_at,
+        created_at=flag.created_at,
+        updated_at=flag.updated_at,
+        item=snapshot,
+    )
+
+
 @router.get("/resource-guide/sections", response_model=list[ResourceGuideSectionResponse])
 async def list_resource_guide_sections(
     branch_id: Optional[int] = None,
     db: AsyncSession = Depends(get_db),
 ):
     """List resource guide sections with items (public)."""
+    from ...core.config import get_settings
+    stale_months = get_settings().parent_resource_stale_after_months
     sections = await ResourceGuideService.list_sections(db, branch_id=branch_id)
-    return [ResourceGuideSectionResponse.model_validate(s) for s in sections]
+    return [
+        _build_section_response(s, stale_after_months=stale_months) for s in sections
+    ]
 
 
 @router.post("/resource-guide/sections", response_model=ResourceGuideSectionResponse, status_code=status.HTTP_201_CREATED)
@@ -378,6 +488,142 @@ async def delete_resource_guide_item(
     if not item:
         raise HTTPException(status_code=404, detail="Item not found")
     await db.delete(item)
+
+
+# ----------------------------------------------------------------------------
+# Component 3: Resource Guide -- verification trail
+# Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-resources-verification-trail.md
+# ----------------------------------------------------------------------------
+
+@router.post(
+    "/resource-guide/items/{item_id}/verify",
+    response_model=ResourceGuideItemResponse,
+)
+async def verify_resource_guide_item(
+    item_id: int,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Mark a resource guide item as freshly verified (staff-only).
+
+    Sets `last_verified_at = now()`, `verified_by_id = current_user.id`,
+    auto-resolves any open flags on the item with `verified_current`.
+    Idempotent: re-verifying just advances the timestamp.
+    """
+    item = await ResourceGuideService.verify_item(db, item_id, current_user)
+    if not item:
+        raise HTTPException(status_code=404, detail="Item not found")
+    from ...core.config import get_settings
+    return _build_item_response(
+        item, stale_after_months=get_settings().parent_resource_stale_after_months
+    )
+
+
+@router.post(
+    "/resource-guide/items/{item_id}/flags",
+    response_model=ResourceGuideFlagResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def flag_resource_guide_item(
+    item_id: int,
+    data: ResourceGuideFlagCreate,
+    current_user: User = Depends(require_authenticated),
+    db: AsyncSession = Depends(get_db),
+):
+    """File a flag against a resource guide item.
+
+    Any authenticated user may flag (the staff page is the only entry today,
+    but the endpoint is intentionally open so a future patron-facing
+    resources page can reuse it). The route is fail-secure: an unknown
+    `reason_code` 422s at the schema layer (StrictInputSchema + enum
+    validation). On success the last verifier / editor is notified
+    out-of-band; route returns the new flag immediately.
+    """
+    flag = await ResourceGuideService.flag_item(
+        db,
+        item_id=item_id,
+        flagged_by=current_user,
+        reason_code=data.reason_code,
+        comment=data.comment,
+    )
+    if flag is None:
+        raise HTTPException(status_code=404, detail="Item not found")
+
+    # Fire notification path. Failures here MUST NOT 500 the flag-create
+    # response: the flag is the system of record; the email is best-effort.
+    # Daily cap can silently swallow the email (feedback_l30_email_safeguard_cap_masks_failure)
+    # so we explicitly do not surface email failures to the client.
+    try:
+        from ...services.parent_resource_flag_notify import notify_flag_filed
+        await notify_flag_filed(db, flag, flagged_by=current_user)
+    except Exception:  # pragma: no cover -- notification failures are out-of-band
+        import logging as _logging
+        _logging.getLogger(__name__).exception(
+            "parent_resource_flag notification failed; flag still created",
+            extra={"flag_id": flag.id, "item_id": flag.item_id},
+        )
+
+    # Re-fetch the flag with item snapshot loaded so the response carries
+    # context for the optimistic-UI toast / log entry.
+    flag_full = (
+        await db.execute(
+            select(ParentResourceGuideFlag)
+            .options(
+                selectinload(ParentResourceGuideFlag.item),
+                selectinload(ParentResourceGuideFlag.flagged_by),
+                selectinload(ParentResourceGuideFlag.resolved_by),
+            )
+            .where(ParentResourceGuideFlag.id == flag.id)
+        )
+    ).scalar_one()
+    return _build_flag_response(flag_full)
+
+
+@router.get(
+    "/resource-guide/flags",
+    response_model=list[ResourceGuideFlagResponse],
+)
+async def list_resource_guide_flags(
+    status_filter: Optional[ResourceGuideFlagStatus] = Query(
+        None, alias="status",
+        description="Filter by status; omit to return all statuses.",
+    ),
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Staff queue: list flags ordered oldest first (FIFO triage)."""
+    flags = await ResourceGuideService.list_flags(db, status=status_filter)
+    return [_build_flag_response(f) for f in flags]
+
+
+@router.patch(
+    "/resource-guide/flags/{flag_id}",
+    response_model=ResourceGuideFlagResponse,
+)
+async def patch_resource_guide_flag(
+    flag_id: int,
+    data: ResourceGuideFlagUpdate,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Patch a flag's status / resolution (staff-only).
+
+    The convenience verb is `POST /items/{id}/verify`, which auto-resolves
+    all flags on the item; this endpoint exists for the queue UI to triage
+    a single flag without forcing a verify-or-edit (e.g., dismissing an
+    invalid flag).
+    """
+    flag = await ResourceGuideService.resolve_flag(
+        db,
+        flag_id=flag_id,
+        user=current_user,
+        new_status=data.status,
+        resolution=data.resolution,
+        resolution_notes=data.resolution_notes,
+    )
+    if flag is None:
+        raise HTTPException(status_code=404, detail="Flag not found")
+    return _build_flag_response(flag)
 
 
 # ============================================================================

@@ -12263,6 +12263,64 @@
         "emailLabel": "Email:",
         "hoursLabel": "Hours:"
       }
+    },
+    "verified": {
+      "by": "Verified {{date}} by {{name}}",
+      "byUnknown": "Verified {{date}}",
+      "never": "Not yet re-verified",
+      "added": "added {{date}}",
+      "stale": "(over {{months}} months ago)"
+    },
+    "actions": {
+      "verifyCurrent": "Verify still current",
+      "verifyCurrentAria": "Verify {{title}} is still current",
+      "verifyError": "Could not verify; try again",
+      "flagOutOfDate": "Flag as out of date",
+      "flagOutOfDateAria": "Flag {{title}} as out of date"
+    },
+    "flagModal": {
+      "title": "What’s wrong with {{title}}?",
+      "legend": "What’s wrong with this resource?",
+      "reason": {
+        "disconnected_phone": "Phone number is disconnected",
+        "wrong_address": "Address is wrong or they’ve moved",
+        "eligibility_changed": "Eligibility rules have changed",
+        "closed_permanently": "Office closed permanently",
+        "other": "Something else"
+      },
+      "commentLabel": "Comment (optional)",
+      "submit": "Submit flag",
+      "submitError": "Could not submit flag; try again",
+      "cancel": "Cancel",
+      "successToast": "Thanks. Staff will review and follow up."
+    },
+    "flagged": {
+      "pill": "{{count}} flagged"
+    },
+    "queue": {
+      "title": "Resource Flags Queue",
+      "intro": "Open reports filed against parent resource guide items. Oldest first. Verifying a flag auto-resolves all open flags on that item.",
+      "empty": "No open flags",
+      "loadFailed": "Could not load the queue. Try refreshing the page.",
+      "tableCaption": "Open resource flags ordered oldest first.",
+      "verified": "Verified as current.",
+      "dismissed": "Flag dismissed.",
+      "error": "Could not save change; try again",
+      "unknownUser": "Unknown user",
+      "openInContext": "Open in context",
+      "col": {
+        "filed": "Filed",
+        "item": "Item",
+        "reason": "Reason",
+        "flaggedBy": "Flagged by",
+        "actions": "Actions"
+      },
+      "action": {
+        "verify": "Verify as current",
+        "verifyAria": "Verify {{title}} as still current",
+        "dismiss": "Dismiss",
+        "dismissAria": "Dismiss flag on {{title}}"
+      }
     }
   },
   "adminAISettings": {

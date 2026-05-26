@@ -392,6 +392,15 @@ class Settings(BaseSettings):
     librarian_agent_library_slug: str = Field(default="l30", alias="LIBRARIAN_AGENT_LIBRARY_SLUG")
     librarian_agent_api_key: str = Field(default="", alias="LIBRARIAN_AGENT_API_KEY")
 
+    # Parent resource guide -- verification trail
+    # Threshold above which an item is rendered as "stale" in the UI and
+    # auto-styled with the rose-tinted card border. v1 is a single global
+    # setting; spec Open Question 1 contemplates per-section thresholds
+    # in v2.
+    parent_resource_stale_after_months: int = Field(
+        default=6, alias="PARENT_RESOURCE_STALE_AFTER_MONTHS"
+    )
+
     class Config:
         env_file = (".env", "/secrets/.env.generated")
         extra = "ignore"
