@@ -396,7 +396,7 @@ export default function StaffBlogPage(): React.ReactElement {
             className="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-xl bg-status-danger-500 text-white hover:bg-status-danger-600 transition-colors"
           >
             <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-            Delete selected
+            Move selected to Trash
           </button>
           <button
             onClick={() => setSelectedIds(new Set())}
@@ -644,11 +644,11 @@ export default function StaffBlogPage(): React.ReactElement {
       )}
       {/* Bulk delete confirmation */}
       {bulkDeleteConfirm && (
-        <ModalBackdrop onClose={() => setBulkDeleteConfirm(false)} title="Delete posts?">
+        <ModalBackdrop onClose={() => setBulkDeleteConfirm(false)} title="Move posts to Trash?">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-6 max-w-sm mx-4 space-y-4">
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Delete {selectedIds.size} post(s)?</h2>
+            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Move {selectedIds.size} post(s) to Trash?</h2>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-              This will permanently delete the selected posts. This cannot be undone.
+              The selected posts will be moved to Trash. You can restore them from the Trash view.
             </p>
             <div className="flex justify-end gap-3">
               <button
@@ -661,7 +661,7 @@ export default function StaffBlogPage(): React.ReactElement {
                 onClick={handleBulkDelete}
                 className="px-4 py-2 text-sm rounded-xl bg-status-danger-500 text-white hover:bg-status-danger-600"
               >
-                Delete all
+                Move to Trash
               </button>
             </div>
           </div>
