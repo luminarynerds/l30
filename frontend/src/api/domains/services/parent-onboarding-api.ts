@@ -181,22 +181,25 @@ export interface AuthorizedPickupEntry {
   id_required: boolean;
 }
 
+// Matches backend `ChildcareRegistrationResponse` in
+// app/schemas/parent_onboarding.py. Field names + units must stay in sync
+// with the server contract; the backend uses `extra="forbid"` on input
+// schemas so any drift on the create path is a 422, not a silent drop.
 export interface ChildcareRegistration {
   id: number;
   session_id: number;
   patron_id: number;
   patron_name?: string;
   child_name: string;
-  child_age: number;
+  // Age in MONTHS, 0-60 (capped at 5 years to match the session age band).
+  child_age_months: number;
   status: ChildcareRegistrationStatus;
-  special_needs?: string;
+  special_needs_notes?: string | null;
   emergency_contact_name: string;
   emergency_contact_phone: string;
-  allergies?: string;
-  notes?: string;
-  checked_in_at?: string;
-  checked_out_at?: string;
-  registered_at: string;
+  checked_in_at?: string | null;
+  checked_out_at?: string | null;
+  created_at?: string | null;
   authorized_pickup?: AuthorizedPickupEntry[];
   checked_out_by_name?: string | null;
   checked_out_by_phone?: string | null;
@@ -529,14 +532,17 @@ export async function listChildcareSessions(params?: {
   return api.get(`${API_BASE}/parent-onboarding/childcare/sessions${buildQueryString(params)}`);
 }
 
+// Request payload mirrors backend `ChildcareRegistrationCreate`
+// (StrictInputSchema, extra="forbid"). DO NOT add fields here that the
+// backend schema does not accept -- doing so will 422 every submission.
+// Age is MONTHS (0-60); callers should convert from a years-facing input.
 export async function registerForChildcare(sessionId: number, data: {
   child_name: string;
-  child_age: number;
-  special_needs?: string;
+  child_age_months: number;
+  special_needs_notes?: string;
   emergency_contact_name: string;
   emergency_contact_phone: string;
-  allergies?: string;
-  notes?: string;
+  authorized_pickup?: AuthorizedPickupEntry[];
 }): Promise<ChildcareRegistration> {
   return api.post<ChildcareRegistration>(`${API_BASE}/parent-onboarding/childcare/sessions/${sessionId}/register`, data);
 }

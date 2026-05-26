@@ -116,10 +116,14 @@ function SessionStatusBadge({ status }: { status: ChildcareSessionStatus }) {
 // Fields that can produce inline validation errors in the register-modal.
 type FieldKey =
   | 'childName'
-  | 'childAge'
+  | 'childAgeYears'
   | 'emergencyContactName'
   | 'emergencyContactPhone'
 type FieldErrors = Partial<Record<FieldKey, string>>
+
+// Backend caps `child_age_months` at 60 (5y). Mirror that on the input so
+// validation surfaces inline instead of as a 422 toast.
+const MAX_CHILD_AGE_YEARS = 5
 
 export default function ChildcarePage() {
   const { t } = useTranslation()
@@ -139,7 +143,9 @@ export default function ChildcarePage() {
   const [showRegisterModal, setShowRegisterModal] = useState(false)
   const [selectedSessionId, setSelectedSessionId] = useState<number | null>(null)
   const [childName, setChildName] = useState('')
-  const [childAge, setChildAge] = useState('')
+  // User-facing units: years. Converted to months at POST time to match
+  // backend `child_age_months` (0-60).
+  const [childAgeYears, setChildAgeYears] = useState('')
   const [specialNeeds, setSpecialNeeds] = useState('')
   const [emergencyContactName, setEmergencyContactName] = useState('')
   const [emergencyContactPhone, setEmergencyContactPhone] = useState('')
@@ -152,7 +158,7 @@ export default function ChildcarePage() {
   const formId = useId()
   const ids = {
     childName: `${formId}-child-name`,
-    childAge: `${formId}-child-age`,
+    childAgeYears: `${formId}-child-age-years`,
     emergencyContactName: `${formId}-ec-name`,
     emergencyContactPhone: `${formId}-ec-phone`,
     allergies: `${formId}-allergies`,
@@ -187,7 +193,7 @@ export default function ChildcarePage() {
     setShowRegisterModal(false)
     setSelectedSessionId(null)
     setChildName('')
-    setChildAge('')
+    setChildAgeYears('')
     setSpecialNeeds('')
     setEmergencyContactName('')
     setEmergencyContactPhone('')
@@ -199,10 +205,19 @@ export default function ChildcarePage() {
     const errs: FieldErrors = {}
     const requiredMsg = t('forms.requiredField')
     if (!childName.trim()) errs.childName = requiredMsg
-    if (!childAge.trim()) {
-      errs.childAge = requiredMsg
-    } else if (!/^\d+$/.test(childAge.trim())) {
-      errs.childAge = t('forms.invalidFormat')
+    const ageRaw = childAgeYears.trim()
+    if (!ageRaw) {
+      errs.childAgeYears = requiredMsg
+    } else if (!/^\d+$/.test(ageRaw)) {
+      errs.childAgeYears = t('forms.invalidFormat')
+    } else {
+      const years = Number(ageRaw)
+      if (years > MAX_CHILD_AGE_YEARS) {
+        errs.childAgeYears = t('parentOnboarding.childcare.ageOutOfRange', {
+          defaultValue: 'Childcare is available for children up to {max} years old.',
+          max: MAX_CHILD_AGE_YEARS,
+        })
+      }
     }
     if (!emergencyContactName.trim()) errs.emergencyContactName = requiredMsg
     if (!emergencyContactPhone.trim()) errs.emergencyContactPhone = requiredMsg
@@ -219,15 +234,25 @@ export default function ChildcarePage() {
       toast.error(t('Please fill in all required fields'))
       return
     }
+    // Backend wants `child_age_months` (0-60). UI collects years; convert
+    // at the boundary so the schema stays authoritative.
+    const childAgeMonths = Number(childAgeYears) * 12
+    // `allergies` has no dedicated backend field. Roll it into
+    // `special_needs_notes` so the user-entered text is preserved without
+    // a backend schema change. (See PR audit notes.)
+    const notesParts = [
+      allergies.trim() ? `Allergies: ${allergies.trim()}` : '',
+      specialNeeds.trim(),
+    ].filter(Boolean)
+    const specialNeedsNotes = notesParts.join('\n').trim()
     registerMutation.mutate({
       sessionId: selectedSessionId,
       data: {
         child_name: childName,
-        child_age: Number(childAge),
-        ...(specialNeeds && { special_needs: specialNeeds }),
+        child_age_months: childAgeMonths,
+        ...(specialNeedsNotes && { special_needs_notes: specialNeedsNotes }),
         emergency_contact_name: emergencyContactName,
         emergency_contact_phone: emergencyContactPhone,
-        ...(allergies && { allergies }),
       },
     })
   }
@@ -443,37 +468,37 @@ export default function ChildcarePage() {
                 )}
               </div>
 
-              {/* Child Age */}
+              {/* Child Age (years; converted to months at POST time) */}
               <div>
                 <label
-                  htmlFor={ids.childAge}
+                  htmlFor={ids.childAgeYears}
                   className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1"
                 >
-                  {t('Child Age')}{' '}
+                  {t('Child Age (in years)')}{' '}
                   <span className="text-status-danger-500">
                     <span className="sr-only">{requiredSrLabel}</span>*
                   </span>
                 </label>
                 <input
-                  id={ids.childAge}
+                  id={ids.childAgeYears}
                   type="text"
                   inputMode="numeric"
                   pattern="[0-9]*"
                   required
                   aria-required="true"
-                  aria-invalid={Boolean(fieldErrors.childAge)}
-                  aria-describedby={fieldErrors.childAge ? `${ids.childAge}-err` : undefined}
-                  value={childAge}
-                  onChange={(e) => setChildAge(e.target.value)}
+                  aria-invalid={Boolean(fieldErrors.childAgeYears)}
+                  aria-describedby={fieldErrors.childAgeYears ? `${ids.childAgeYears}-err` : undefined}
+                  value={childAgeYears}
+                  onChange={(e) => setChildAgeYears(e.target.value)}
                   className="w-full text-sm border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 />
-                {fieldErrors.childAge && (
+                {fieldErrors.childAgeYears && (
                   <p
-                    id={`${ids.childAge}-err`}
+                    id={`${ids.childAgeYears}-err`}
                     role="alert"
                     className="text-xs text-status-danger-700 dark:text-status-danger-300 mt-1"
                   >
-                    {fieldErrors.childAge}
+                    {fieldErrors.childAgeYears}
                   </p>
                 )}
               </div>

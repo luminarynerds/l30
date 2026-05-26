@@ -28,11 +28,11 @@ const baseReg: ChildcareRegistration = {
   session_id: 7,
   patron_id: 1,
   child_name: 'Mae',
-  child_age: 4,
+  child_age_months: 48,
   status: 'checked_in',
   emergency_contact_name: 'E',
   emergency_contact_phone: '5550001111',
-  registered_at: '2026-06-01T10:00:00Z',
+  created_at: '2026-06-01T10:00:00Z',
   authorized_pickup: [
     { name: 'Aunt Jo', phone: '5552223333', relationship: 'aunt', id_required: true },
     { name: 'Grandma Lin', phone: '5554445555', relationship: 'grandparent', id_required: false },
