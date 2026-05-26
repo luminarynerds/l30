@@ -148,3 +148,42 @@ def strip_docstrings(tree: cst.Module, file_path: str) -> cst.Module:
     if _is_excluded_path(file_path):
         return tree
     return tree.visit(_Stripper())
+
+
+def _process_file(path: Path, apply: bool) -> int:
+    src = path.read_text()
+    try:
+        tree = cst.parse_module(src)
+    except cst.ParserSyntaxError:
+        return 0
+    new_tree = strip_docstrings(tree, file_path=str(path))
+    new_src = new_tree.code
+    if new_src == src:
+        return 0
+    if apply:
+        path.write_text(new_src)
+    return 1
+
+
+def _walk(root: Path) -> list[Path]:
+    return [p for p in root.rglob("*.py") if not _is_excluded_path(str(p))]
+
+
+def main() -> int:
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("root", type=Path)
+    parser.add_argument("--apply", action="store_true")
+    args = parser.parse_args()
+    changed = 0
+    for p in _walk(args.root):
+        delta = _process_file(p, apply=args.apply)
+        if delta:
+            changed += 1
+            print(("CHANGE" if args.apply else "WOULD CHANGE"), p)
+    print(f"{changed} file(s)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
