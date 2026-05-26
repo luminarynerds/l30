@@ -772,3 +772,163 @@ class HomeVisitStatusHistory(Base):
             "changed_at",
         ),
     )
+
+
+# ============================================================================
+# Component 8: Session follow-ups + referrals (first-class objects)
+# ============================================================================
+#
+# These promote the legacy stringly-typed `referrals_made` / `follow_up_date`
+# fields (which never actually shipped to the prod DB -- spec was based on a
+# stale FE-TS-types snapshot) to real linked records with lifecycle.
+#
+# - ParentOnboardingFollowup: assignee + due + status + completion note
+# - ParentOnboardingReferral: link to partner_agency or freetext name
+# - PartnerAgency: canonical lookup table (WIC, SNAP, shelter, etc.)
+#
+# See docs/superpowers/specs/2026-05-18-l30-parent-onboarding-session-followup-referrals.md
+
+
+class FollowupStatus(str, Enum):
+    """Lifecycle of a session follow-up task."""
+    open = "open"
+    in_progress = "in_progress"
+    completed = "completed"
+    cancelled = "cancelled"
+
+
+class FollowupPriority(str, Enum):
+    """Coordinator's stated importance of a follow-up."""
+    low = "low"
+    normal = "normal"
+    high = "high"
+
+
+class ReferralStatus(str, Enum):
+    """Lifecycle of a partner-agency referral made during a session."""
+    made = "made"
+    scheduled = "scheduled"
+    completed = "completed"
+    declined_by_patron = "declined_by_patron"
+    declined_by_agency = "declined_by_agency"
+
+
+class PartnerAgency(Base, TimestampMixin):
+    """Canonical lookup of partner agencies (WIC, SNAP, shelters, etc.).
+
+    Seeded empty initially; admin UI for managing rows is out of scope for
+    this PR (see spec Out-of-Scope). The free-text fallback on referrals
+    means coordinators can still capture an agency name even when no row
+    exists yet -- and a future admin PR can "promote" common free-text
+    names into real rows.
+    """
+    __tablename__ = "partner_agencies"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(255), nullable=False)
+    slug = Column(String(64), unique=True, nullable=False, index=True)
+    agency_type = Column(String(64), nullable=True)  # "wic", "snap", "shelter", ...
+    contact_phone = Column(String(32), nullable=True)
+    contact_email = Column(String(255), nullable=True)
+    website_url = Column(String(500), nullable=True)
+    service_area = Column(String(255), nullable=True)
+    languages_served = Column(ARRAY(String), default=list)
+    notes = Column(Text, nullable=True)
+    is_active = Column(Boolean, default=True, nullable=False, index=True)
+
+
+class ParentOnboardingFollowup(Base, TimestampMixin):
+    """A first-class follow-up task spawned from a parent-onboarding session.
+
+    Replaces the legacy single `follow_up_date` column with a tracked record
+    that has an assignee, status, due date, and a completion note. A nightly
+    reminder pass emails the assignee about due-tomorrow + overdue items.
+    """
+    __tablename__ = "parent_onboarding_followups"
+
+    id = Column(Integer, primary_key=True, index=True)
+    session_id = Column(
+        Integer,
+        ForeignKey("parent_onboarding_sessions.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    title = Column(String(200), nullable=False)
+    description = Column(Text, nullable=True)
+    assignee_id = Column(
+        Integer,
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    due_date = Column(Date, nullable=False, index=True)
+    status = Column(
+        String(32), default=FollowupStatus.open, nullable=False, index=True,
+    )
+    priority = Column(String(16), default=FollowupPriority.normal, nullable=False)
+    completed_at = Column(DateTime(timezone=True), nullable=True)
+    completed_by_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True,
+    )
+    completion_note = Column(Text, nullable=True)
+    created_by_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True,
+    )
+
+    session = relationship("ParentOnboardingSession", foreign_keys=[session_id])
+    assignee = relationship("User", foreign_keys=[assignee_id])
+    completed_by = relationship("User", foreign_keys=[completed_by_id])
+    created_by = relationship("User", foreign_keys=[created_by_id])
+
+    __table_args__ = (
+        Index(
+            "idx_followup_assignee_status_due",
+            "assignee_id", "status", "due_date",
+        ),
+    )
+
+
+class ParentOnboardingReferral(Base, TimestampMixin):
+    """A referral made during a parent-onboarding session.
+
+    Either `partner_agency_id` points to a canonical partner-agency row, or
+    `agency_name_freetext` carries the agency name when no row exists. The
+    CHECK constraint enforces at least one is populated; the migration adds
+    the constraint at the SQL layer because SQLAlchemy CheckConstraint
+    semantics differ subtly across dialects (postgres + sqlite tests).
+    """
+    __tablename__ = "parent_onboarding_referrals"
+
+    id = Column(Integer, primary_key=True, index=True)
+    session_id = Column(
+        Integer,
+        ForeignKey("parent_onboarding_sessions.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    partner_agency_id = Column(
+        Integer,
+        ForeignKey("partner_agencies.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    agency_name_freetext = Column(String(255), nullable=True)
+    purpose = Column(String(255), nullable=False)
+    status = Column(
+        String(32), default=ReferralStatus.made, nullable=False, index=True,
+    )
+    warm_handoff = Column(Boolean, default=False, nullable=False)
+    patron_consent_to_share = Column(Boolean, default=False, nullable=False)
+    notes = Column(Text, nullable=True)
+    made_at = Column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+    )
+    made_by_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True,
+    )
+
+    session = relationship("ParentOnboardingSession", foreign_keys=[session_id])
+    partner_agency = relationship("PartnerAgency", foreign_keys=[partner_agency_id])
+    made_by = relationship("User", foreign_keys=[made_by_id])
