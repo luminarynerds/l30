@@ -319,10 +319,15 @@ class ChildcareRegistrationUpdate(StrictInputSchema):
     ``authorized_pickup`` is the full replacement list — clients send the
     desired state, not a delta. Parents own their own list (router enforces
     ownership); staff may set it on any registration.
+
+    ``no_show_reason`` is only meaningful when ``status == no_show``; the
+    router stamps the audit triad (flagged_by_staff_id + flagged_at) from
+    ``current_user`` and ``now()`` -- callers cannot forge those values.
     """
     status: Optional[ChildcareRegistrationStatus] = None
     special_needs_notes: Optional[str] = Field(None, max_length=2000)
     authorized_pickup: Optional[list[AuthorizedPickupEntry]] = Field(None, max_length=10)
+    no_show_reason: Optional[str] = Field(None, max_length=500)
 
 
 class ChildcareCheckoutRequest(StrictInputSchema):
@@ -361,6 +366,13 @@ class ChildcareRegistrationResponse(BaseModel):
     checked_out_by_name: Optional[str] = None
     checked_out_by_phone: Optional[str] = None
     pickup_override_reason: Optional[str] = None
+    # Staff-side audit columns. ``checked_out_by_staff_id`` is who operated
+    # the checkout UI, distinct from ``checked_out_by_name`` (the adult).
+    checked_in_by_staff_id: Optional[int] = None
+    checked_out_by_staff_id: Optional[int] = None
+    no_show_flagged_by_staff_id: Optional[int] = None
+    no_show_flagged_at: Optional[datetime] = None
+    no_show_reason: Optional[str] = None
     created_at: datetime | None = None
     class Config:
         from_attributes = True
@@ -371,14 +383,32 @@ class ChildcareRosterEntry(BaseModel):
     registration: ChildcareRegistrationResponse
     parent_name: str
     parent_email: Optional[str] = None
+    # Optional staff-name decoration: when populated lets the UI show
+    # "checked in by Babbage" without a second lookup. None if the FK is
+    # NULL or the User row was deleted.
+    checked_in_by_name: Optional[str] = None
+    checked_out_by_staff_name: Optional[str] = None
+    no_show_flagged_by_name: Optional[str] = None
     class Config:
         from_attributes = True
+
+
+class ChildcareRosterCounts(BaseModel):
+    """Status-count summary attached to a roster response."""
+    registered: int = 0
+    checked_in: int = 0
+    checked_out: int = 0
+    no_show: int = 0
+    cancelled: int = 0
 
 
 class ChildcareRosterResponse(BaseModel):
     """Staff roster for a single childcare session."""
     session_id: int
     entries: list[ChildcareRosterEntry]
+    # ``counts`` is optional in this schema (older clients pre-checkin-roster
+    # don't read it) but the endpoint always populates it.
+    counts: ChildcareRosterCounts = Field(default_factory=ChildcareRosterCounts)
 
 
 # ============================================================================

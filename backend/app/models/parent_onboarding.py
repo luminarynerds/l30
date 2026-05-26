@@ -372,7 +372,30 @@ class ChildcareRegistration(Base, TimestampMixin):
     checked_out_by_phone = Column(String(50), nullable=True)
     pickup_override_reason = Column(Text, nullable=True)
 
+    # Staff-side audit columns for the roster check-in / check-out / no-show
+    # flow (PR follow-up to pickup_auth_001). ``checked_out_by_staff_id`` is
+    # distinct from ``checked_out_by_name`` above: name is the *adult picking
+    # up the child*; staff_id is the staff member who operated the checkout
+    # UI. All FKs use ondelete=SET NULL so a deleted staff account doesn't
+    # cascade-wipe historical childcare audit rows.
+    checked_in_by_staff_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    checked_out_by_staff_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    no_show_flagged_by_staff_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    no_show_flagged_at = Column(DateTime(timezone=True), nullable=True)
+    no_show_reason = Column(Text, nullable=True)
+
     patron = relationship("User", foreign_keys=[patron_id])
+    checked_in_by = relationship("User", foreign_keys=[checked_in_by_staff_id])
+    checked_out_by = relationship("User", foreign_keys=[checked_out_by_staff_id])
+    no_show_flagged_by = relationship(
+        "User", foreign_keys=[no_show_flagged_by_staff_id]
+    )
     session = relationship("ChildcareSession", back_populates="registrations")
 
     __table_args__ = (
