@@ -29,6 +29,7 @@ import {
 import { useTranslation } from '@/i18n'
 import { AdminShell } from '../components/shells/AdminShell'
 import { parseDate } from '@/utils/format-utils'
+import { SessionFollowupsAndReferrals } from '@/components/staff/parent-onboarding/SessionFollowupsAndReferrals'
 
 /**
  * Build a Sentry-safe payload from an API error.
@@ -591,6 +592,9 @@ export default function ParentOnboardingSessionPage() {
               )}
             </div>
           )}
+
+          {/* First-class follow-ups + referrals (PR feat/session-followup-referrals). */}
+          <SessionFollowupsAndReferrals sessionId={sessionId} />
         </div>
       )}
     </AdminShell>
