@@ -9,9 +9,11 @@
  *   - urgent overdue StatCard exposes an "urgent" accessible label
  *   - stats grid is wrapped in aria-live polite for screen-reader updates
  *   - refresh button awaits refetch and surfaces error toast on failure
+ *   - Up Next rail renders three buckets, scoped to signed-in coordinator,
+ *     with accessible row names and stable focus order
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router-dom'
@@ -45,6 +47,28 @@ vi.mock('@/lib/sentry-lazy', () => ({
   captureException: vi.fn(),
 }))
 
+// useAuth provides the signed-in coordinator id; the Up Next rail filters by it.
+const COORDINATOR_ID = 200
+vi.mock('../../contexts/AuthContext', () => ({
+  useAuth: () => ({
+    user: { id: COORDINATOR_ID, email: 'coord@example.com', is_active: true, is_verified: true, full_name: 'Coord' },
+    token: 'test-token',
+    isAuthenticated: true,
+    isLoading: false,
+    sessionExpired: false,
+    sessionStartTime: new Date(),
+    login: vi.fn(),
+    logout: vi.fn(),
+    register: vi.fn(),
+    refreshUser: vi.fn(),
+    updateProfile: vi.fn(),
+    loginWithMagicLink: vi.fn(),
+    completeLogin: vi.fn(),
+    clearSessionExpired: vi.fn(),
+    getSessionDuration: () => null,
+  }),
+}))
+
 // AdminShell pulls in StaffLayout → mock so we don't drag the whole shell graph.
 // Stamp a stable testid so the loading/error assertions can verify the wrapper.
 vi.mock('../../components/shells/AdminShell', () => ({
@@ -67,6 +91,23 @@ function wrap(ui: React.ReactNode) {
   )
 }
 
+// Build fixture dates relative to the wall-clock so tests stay valid regardless
+// of when they run. Browser-local YYYY-MM-DD via en-CA matches what the rail
+// uses internally.
+function localISODate(d: Date): string {
+  return d.toLocaleDateString('en-CA')
+}
+function offsetDays(d: Date, days: number): Date {
+  const out = new Date(d)
+  out.setDate(out.getDate() + days)
+  return out
+}
+const NOW = new Date()
+const TODAY = localISODate(NOW)
+const YESTERDAY_2 = localISODate(offsetDays(NOW, -3)) // overdue
+const TOMORROW = localISODate(offsetDays(NOW, 1)) // this week
+const TOMORROW_2 = localISODate(offsetDays(NOW, 3)) // this week
+
 const dashboardFixture = {
   active_families: 12,
   upcoming_sessions: 4,
@@ -75,34 +116,69 @@ const dashboardFixture = {
   active_connection_groups: 5,
   pending_enrollments: 1,
   upcoming_home_visits: 2,
-  recent_sessions: [],
+  recent_sessions: [
+    {
+      id: 50,
+      patron_id: 500,
+      patron_name: 'Today Patron',
+      coordinator_id: COORDINATOR_ID,
+      status: 'scheduled',
+      session_type: 'intake',
+      scheduled_date: TODAY,
+      scheduled_time: '09:30',
+      created_at: '2026-05-01T00:00:00',
+    },
+    {
+      id: 51,
+      patron_id: 501,
+      patron_name: 'Other Coordinator Patron',
+      coordinator_id: 999, // different coordinator: must NOT appear
+      status: 'scheduled',
+      session_type: 'intake',
+      scheduled_date: TODAY,
+      created_at: '2026-05-01T00:00:00',
+    },
+  ],
   overdue_assignments: [
     {
       id: 1,
       patron_id: 100,
-      patron_name: 'Test Parent',
-      coordinator_id: 200,
+      patron_name: 'High Risk Parent',
+      coordinator_id: COORDINATOR_ID,
       status: 'active',
       risk_level: 'high',
       check_in_frequency: 'weekly',
       assigned_at: '2026-05-01',
-      next_check_in_due: '2026-05-10',
+      next_check_in_due: YESTERDAY_2, // overdue
       total_check_ins: 0,
     },
     {
       id: 2,
       patron_id: 101,
-      patron_name: 'Second Parent',
-      coordinator_id: 200,
+      patron_name: 'Medium Risk Parent',
+      coordinator_id: COORDINATOR_ID,
       status: 'active',
       risk_level: 'medium',
       check_in_frequency: 'monthly',
       assigned_at: '2026-05-01',
-      next_check_in_due: '2026-05-12',
+      next_check_in_due: TOMORROW_2, // this week
       total_check_ins: 1,
     },
   ],
-  upcoming_visits: [],
+  upcoming_visits: [
+    {
+      id: 30,
+      patron_id: 300,
+      patron_name: 'Visit Patron',
+      visitor_id: COORDINATOR_ID,
+      purpose: 'check_in',
+      status: 'scheduled',
+      scheduled_date: TOMORROW, // this week
+      scheduled_time: '14:00',
+      follow_up_needed: false,
+      created_at: '2026-05-01T00:00:00',
+    },
+  ],
 }
 
 beforeEach(() => {
@@ -172,5 +248,75 @@ describe('ParentOnboardingDashboardPage a11y', () => {
     await user.click(screen.getByRole('button', { name: /Refresh/i }))
 
     await waitFor(() => expect(toastMocks.success).toHaveBeenCalledWith('Dashboard refreshed'))
+  })
+})
+
+describe('ParentOnboardingDashboardPage Up Next rail', () => {
+  it('renders the Up Next rail as a labelled landmark with aria-live polite', async () => {
+    wrap(<ParentOnboardingDashboardPage />)
+    const heading = await screen.findByRole('heading', { name: /Up Next/i, level: 2 })
+    const rail = heading.closest('section')
+    expect(rail).not.toBeNull()
+    expect(rail).toHaveAttribute('aria-live', 'polite')
+    expect(rail).toHaveAttribute('aria-labelledby', 'up-next-heading')
+    expect(heading).toHaveAttribute('id', 'up-next-heading')
+  })
+
+  it('renders Overdue, Today, and This Week sub-headings with visible counts', async () => {
+    wrap(<ParentOnboardingDashboardPage />)
+    const overdueHeading = await screen.findByRole('heading', { name: /Overdue/i, level: 3 })
+    const todayHeading = screen.getByRole('heading', { name: /^Today/i, level: 3 })
+    const weekHeading = screen.getByRole('heading', { name: /This Week/i, level: 3 })
+    // Counts are visible text inside the heading, not aria-label only.
+    expect(overdueHeading.textContent).toMatch(/\(1\)/) // 1 overdue assignment
+    expect(todayHeading.textContent).toMatch(/\(1\)/) // 1 session today
+    expect(weekHeading.textContent).toMatch(/\(2\)/) // 1 assignment + 1 visit
+  })
+
+  it('filters rows by coordinator scope so other coordinators do not appear', async () => {
+    wrap(<ParentOnboardingDashboardPage />)
+    await screen.findByRole('heading', { name: /Up Next/i, level: 2 })
+    // The "Other Coordinator Patron" session belongs to coordinator 999 → must NOT be on this rail.
+    expect(screen.queryByText(/Other Coordinator Patron/)).not.toBeInTheDocument()
+  })
+
+  it('each rail row is a focusable link whose accessible name carries entity + patron', async () => {
+    wrap(<ParentOnboardingDashboardPage />)
+    await screen.findByRole('heading', { name: /Up Next/i, level: 2 })
+
+    const overdueLink = screen.getByRole('link', { name: /Check-in - High Risk Parent/i })
+    expect(overdueLink).toHaveAttribute('href', '/staff/parent-onboarding/care-assignments/1')
+
+    const todayLink = screen.getByRole('link', { name: /Session - Today Patron/i })
+    expect(todayLink).toHaveAttribute('href', '/staff/parent-onboarding/sessions/50')
+
+    const visitLink = screen.getByRole('link', { name: /Home visit - Visit Patron/i })
+    expect(visitLink).toHaveAttribute('href', '/staff/parent-onboarding/home-visits/30')
+  })
+
+  it('renders the bucket empty-state text when a bucket has no items', async () => {
+    mocks.getDashboard.mockResolvedValueOnce({
+      ...dashboardFixture,
+      recent_sessions: [],
+      overdue_assignments: [],
+      upcoming_visits: [],
+    })
+    wrap(<ParentOnboardingDashboardPage />)
+    expect(await screen.findByText('Nothing overdue. Nice work.')).toBeInTheDocument()
+    expect(screen.getByText('Nothing scheduled today.')).toBeInTheDocument()
+    expect(screen.getByText('Nothing scheduled this week.')).toBeInTheDocument()
+  })
+
+  it('focus order: Overdue links precede Today links precede This Week links', async () => {
+    wrap(<ParentOnboardingDashboardPage />)
+    const rail = (await screen.findByRole('heading', { name: /Up Next/i, level: 2 })).closest('section')
+    expect(rail).not.toBeNull()
+    const links = within(rail!).getAllByRole('link')
+    const labels = links.map((l) => l.getAttribute('aria-label') ?? '')
+    expect(labels[0]).toMatch(/Check-in - High Risk Parent/i)
+    expect(labels[1]).toMatch(/Session - Today Patron/i)
+    // Last two are This Week items.
+    expect(labels.slice(2).join(' ')).toMatch(/Medium Risk Parent/i)
+    expect(labels.slice(2).join(' ')).toMatch(/Visit Patron/i)
   })
 })
