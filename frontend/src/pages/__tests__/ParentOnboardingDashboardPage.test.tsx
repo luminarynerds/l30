@@ -44,6 +44,7 @@ afterAll(() => {
 
 const mocks = vi.hoisted(() => ({
   getDashboard: vi.fn(),
+  triggerWeeklySummaryDownload: vi.fn(),
 }))
 
 vi.mock('@/api/parent-onboarding-api', () => mocks)
@@ -51,6 +52,7 @@ vi.mock('@/api/parent-onboarding-api', () => mocks)
 const toastMocks = vi.hoisted(() => ({
   success: vi.fn(),
   error: vi.fn(),
+  loading: vi.fn(),
 }))
 
 vi.mock('react-hot-toast', () => ({
@@ -545,5 +547,98 @@ describe('ParentOnboardingDashboardPage overdue risk filter', () => {
     // The stats live region survives the filter flip — it's a separate concern.
     expect(stats).toHaveAttribute('aria-live', 'polite')
     expect(within(stats).getByText('Active Families')).toBeInTheDocument()
+  })
+})
+
+describe('ParentOnboardingDashboardPage weekly export menu', () => {
+  beforeEach(() => {
+    mocks.getDashboard.mockReset()
+    mocks.getDashboard.mockResolvedValue(dashboardFixture)
+    mocks.triggerWeeklySummaryDownload.mockReset()
+    mocks.triggerWeeklySummaryDownload.mockResolvedValue({
+      filename: 'parent-onboarding-weekly-2026-05-25.csv',
+    })
+    toastMocks.success.mockReset()
+    toastMocks.error.mockReset()
+    toastMocks.loading.mockReset()
+  })
+
+  it('renders an Export weekly summary button with aria-haspopup="menu"', async () => {
+    wrap(<ParentOnboardingDashboardPage />)
+    const btn = await screen.findByRole('button', { name: /Export weekly summary/i })
+    expect(btn).toHaveAttribute('aria-haspopup', 'menu')
+    expect(btn).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('opens the menu on click and exposes CSV + PDF + mineOnly toggle', async () => {
+    wrap(<ParentOnboardingDashboardPage />)
+    const btn = await screen.findByRole('button', { name: /Export weekly summary/i })
+    const user = userEvent.setup()
+    await user.click(btn)
+
+    expect(btn).toHaveAttribute('aria-expanded', 'true')
+    const menu = screen.getByRole('menu', { name: /Export weekly summary/i })
+    const items = within(menu).getAllByRole('menuitem')
+    // CSV item is enabled, PDF item is disabled.
+    const csvItem = within(menu).getByRole('menuitem', {
+      name: /Download as CSV \(last 7 days\)/i,
+    })
+    const pdfItem = within(menu).getByRole('menuitem', {
+      name: /Download as PDF \(last 7 days\)/i,
+    })
+    expect(csvItem).toBeEnabled()
+    expect(pdfItem).toBeDisabled()
+    expect(items).toHaveLength(2)
+    // mineOnly toggle is a checkbox, not a menuitem, but it must be in the menu.
+    expect(within(menu).getByRole('checkbox')).not.toBeChecked()
+  })
+
+  it('CSV menuitem triggers downloadWeeklySummary with format=csv and surfaces success toast', async () => {
+    wrap(<ParentOnboardingDashboardPage />)
+    const btn = await screen.findByRole('button', { name: /Export weekly summary/i })
+    const user = userEvent.setup()
+    await user.click(btn)
+    await user.click(
+      screen.getByRole('menuitem', { name: /Download as CSV \(last 7 days\)/i }),
+    )
+    await waitFor(() =>
+      expect(mocks.triggerWeeklySummaryDownload).toHaveBeenCalledWith(
+        expect.objectContaining({ format: 'csv' }),
+      ),
+    )
+    // Loading toast fired first.
+    expect(toastMocks.loading).toHaveBeenCalled()
+    await waitFor(() => expect(toastMocks.success).toHaveBeenCalled())
+  })
+
+  it('mineOnly toggle appends coordinator_id=me to the request', async () => {
+    wrap(<ParentOnboardingDashboardPage />)
+    const btn = await screen.findByRole('button', { name: /Export weekly summary/i })
+    const user = userEvent.setup()
+    await user.click(btn)
+    await user.click(screen.getByRole('checkbox'))
+    await user.click(
+      screen.getByRole('menuitem', { name: /Download as CSV \(last 7 days\)/i }),
+    )
+    await waitFor(() =>
+      expect(mocks.triggerWeeklySummaryDownload).toHaveBeenCalledWith(
+        expect.objectContaining({ format: 'csv', coordinatorId: 'me' }),
+      ),
+    )
+  })
+
+  it('download failure surfaces error toast', async () => {
+    mocks.triggerWeeklySummaryDownload.mockRejectedValueOnce(
+      new Error('boom'),
+    )
+    wrap(<ParentOnboardingDashboardPage />)
+    const btn = await screen.findByRole('button', { name: /Export weekly summary/i })
+    const user = userEvent.setup()
+    await user.click(btn)
+    await user.click(
+      screen.getByRole('menuitem', { name: /Download as CSV \(last 7 days\)/i }),
+    )
+    await waitFor(() => expect(toastMocks.error).toHaveBeenCalled())
+    expect(toastMocks.success).not.toHaveBeenCalled()
   })
 })

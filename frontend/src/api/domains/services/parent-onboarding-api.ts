@@ -1307,6 +1307,98 @@ export async function getDashboard(): Promise<ParentOnboardingDashboard> {
   return api.get(`${API_BASE}/parent-onboarding/dashboard`);
 }
 
+// ----------------------------------------------------------------------------
+// Weekly Summary Export
+// ----------------------------------------------------------------------------
+
+export type WeeklySummaryExportFormat = 'csv' | 'pdf'
+
+export interface WeeklySummaryExportOptions {
+  /** 'csv' is supported today; 'pdf' returns 422 from the backend (deferred). */
+  format: WeeklySummaryExportFormat
+  /** Optional ISO YYYY-MM-DD; defaults to today (library timezone, server-resolved). */
+  endDate?: string
+  /** Pass `"me"` to scope to the requester, an integer id for a specific coordinator, or undefined for whole team. */
+  coordinatorId?: number | 'me'
+}
+
+export interface WeeklySummaryDownload {
+  blob: Blob
+  filename: string
+}
+
+/**
+ * Download the anonymized weekly-summary report.
+ *
+ * The backend returns a streaming CSV with a Content-Disposition header
+ * carrying the filename. This helper resolves to the blob plus that
+ * filename so the caller can decide how to surface the download (typically
+ * a hidden `<a download>` click).
+ *
+ * The fetch is performed with `fetch` directly (not the shared api-client)
+ * because the api-client always parses the response as JSON; the report
+ * body is CSV bytes.
+ */
+export async function downloadWeeklySummary(
+  options: WeeklySummaryExportOptions,
+): Promise<WeeklySummaryDownload> {
+  const params = new URLSearchParams()
+  params.set('format', options.format)
+  if (options.endDate) params.set('end_date', options.endDate)
+  if (options.coordinatorId !== undefined && options.coordinatorId !== null) {
+    params.set('coordinator_id', String(options.coordinatorId))
+  }
+
+  const { getAccessToken } = await import('@/utils/tokenStore')
+  const token = getAccessToken()
+  const response = await fetch(
+    `${API_BASE}/parent-onboarding/reports/weekly-summary?${params.toString()}`,
+    {
+      method: 'GET',
+      headers: {
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+    },
+  )
+  if (!response.ok) {
+    let detail = `Report download failed (${response.status})`
+    try {
+      const body = await response.json()
+      if (body?.detail && typeof body.detail === 'string') detail = body.detail
+    } catch {
+      // Body wasn't JSON; keep the default detail.
+    }
+    throw new Error(detail)
+  }
+
+  const blob = await response.blob()
+  const dispo = response.headers.get('Content-Disposition') || ''
+  // RFC 6266 filename extraction. The backend writes `attachment; filename="..."`.
+  const match = dispo.match(/filename="?([^";]+)"?/i)
+  const filename = (match?.[1] || `parent-onboarding-weekly.${options.format}`).trim()
+
+  return { blob, filename }
+}
+
+/**
+ * Convenience: download + click. Side-effecting; resolves once the
+ * download has been triggered in the browser.
+ */
+export async function triggerWeeklySummaryDownload(
+  options: WeeklySummaryExportOptions,
+): Promise<{ filename: string }> {
+  const { blob, filename } = await downloadWeeklySummary(options)
+  const url = window.URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  document.body.appendChild(a)
+  a.click()
+  window.URL.revokeObjectURL(url)
+  a.remove()
+  return { filename }
+}
+
 // ============================================================================
 // Home Visit Day Plan (feature flag: home_visit_day_plan_enabled)
 // ============================================================================

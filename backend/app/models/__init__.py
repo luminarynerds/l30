@@ -736,6 +736,10 @@ from .parent_onboarding import (
     ParentResourceGuideFlag,
     ResourceGuideFlagStatus, ResourceGuideFlagReason, ResourceGuideFlagResolution,
 )
+# Weekly summary export audit log. Registering with Base.metadata so the
+# table is picked up by test conftest's Base.metadata.create_all and by
+# `alembic check` against this branch's migration.
+from .parent_onboarding_export_log import ParentOnboardingExportLog  # noqa: F401
 # PR #1215 added PatronCategory + users.patron_category_id FK but didn't
 # register the class with Base.metadata via this __init__. Without that
 # registration, `alembic check`, `Base.metadata.create_all`, and the

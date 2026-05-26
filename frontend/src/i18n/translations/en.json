@@ -11573,6 +11573,21 @@
       "refreshFailed": "Failed to refresh dashboard",
       "refreshSuccess": "Dashboard refreshed",
       "statisticsAriaLabel": "Dashboard statistics",
+      "export": {
+        "button": "Export weekly summary",
+        "menu": {
+          "csv": "Download as CSV (last 7 days)",
+          "pdf": "Download as PDF (last 7 days)",
+          "customRange": "Download with custom range...",
+          "mineOnly": "Only my coordinator activity"
+        },
+        "toast": {
+          "generating": "Generating report...",
+          "success": "Report downloaded: {{filename}}",
+          "error": "Could not generate report. Try again."
+        },
+        "pdfDisabledHint": "PDF export coming soon."
+      },
       "upNext": {
         "heading": "Up Next",
         "bucketOverdue": "Overdue",
