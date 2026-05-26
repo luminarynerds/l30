@@ -50,7 +50,11 @@ from ...schemas.parent_onboarding import (
     ParentHomeVisitComplete, ParentHomeVisitCreate,
     ParentHomeVisitListResponse, ParentHomeVisitResponse,
     ParentHomeVisitUpdate,
+    HomeVisitCancelRequest, HomeVisitCompleteRequest, HomeVisitConfirmRequest,
+    HomeVisitConflictItem, HomeVisitConflictResponse,
+    HomeVisitRescheduleRequest, HomeVisitRescheduleResponse,
     HomeVisitSafetyCheckinRequest, HomeVisitSafetyResponse,
+    HomeVisitStatusHistoryItem, HomeVisitStatusHistoryResponse,
     OverdueHomeVisitListResponse, OverdueHomeVisitSummary,
     ParentOnboardingDashboard,
     ParentOnboardingSessionComplete, ParentOnboardingSessionCreate,
@@ -65,7 +69,8 @@ from ...schemas.parent_onboarding import (
 from ...services.organization_features_service import OrganizationFeaturesService
 from ...services.parent_onboarding_service import (
     CareCoordinatorService, ChildcareService, ConnectionGroupService,
-    HomeVisitSafetyService, HomeVisitService, ParentOnboardingDashboardService,
+    HomeVisitSafetyService, HomeVisitService, InvalidHomeVisitTransitionError,
+    ParentOnboardingDashboardService,
     ParentOnboardingSessionService, PickupNotAuthorized,
     ResourceGuideService, ServiceEnrollmentService,
 )
@@ -1470,6 +1475,50 @@ async def home_visit_safety_checkout(
     )
 
 
+# NOTE: /home-visits/conflicts is a literal-suffix sibling of /home-visits/
+# and MUST register before /home-visits/{visit_id}. See the route-shadowing
+# comments at the top of the home-visits block; same trap, different word.
+@router.get(
+    "/home-visits/conflicts",
+    response_model=HomeVisitConflictResponse,
+)
+async def check_home_visit_conflicts(
+    visitor_id: int = Query(..., description="Visitor whose calendar to check"),
+    date_param: date = Query(..., alias="date"),
+    exclude_visit_id: Optional[int] = Query(None),
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Return any same-visitor visits on the given date.
+
+    Frontend uses this from the reschedule modal to warn (not block) staff
+    when a visitor is double-booked. v1 is date-resolution only -- adding
+    time-window arithmetic is a follow-up if libraries actually book
+    multiple visits per visitor per day.
+    """
+    conflicts = await HomeVisitService.check_conflicts(
+        db,
+        visitor_id=visitor_id,
+        scheduled_date=date_param,
+        exclude_visit_id=exclude_visit_id,
+    )
+    items = [
+        HomeVisitConflictItem(
+            id=v.id,
+            scheduled_date=v.scheduled_date,
+            scheduled_time=v.scheduled_time,
+            patron_id=v.patron_id,
+            patron_name=(v.patron.full_name if v.patron else None),
+            status=v.status,
+        )
+        for v in conflicts
+    ]
+    return HomeVisitConflictResponse(
+        has_conflict=bool(items),
+        conflicting_visits=items,
+    )
+
+
 @router.get("/home-visits/{visit_id}", response_model=ParentHomeVisitResponse)
 async def get_home_visit(
     visit_id: int,
@@ -1508,12 +1557,199 @@ async def complete_home_visit(
     current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
-    """Mark a home visit as completed (staff-only)."""
+    """Legacy 'mark complete' route -- kept so the older /complete contract
+    still works. New frontend code should call POST /complete-with-outcomes
+    which captures outcomes properly and writes audit history.
+    """
     visit = await HomeVisitService.get_visit(db, visit_id)
     if not visit:
         raise HTTPException(status_code=404, detail="Home visit not found")
     visit = await HomeVisitService.complete_visit(db, visit, data.model_dump())
     return ParentHomeVisitResponse.model_validate(visit)
+
+
+# ----------------------------------------------------------------------------
+# Status-mutation routes (home_visit_mutations_001, 2026-05-25)
+#
+# These four routes are the inline-actions surface for the staff page.
+# Each delegates to a service method that:
+#   - validates the transition (raises InvalidHomeVisitTransitionError -> 409)
+#   - updates the visit row
+#   - writes a HomeVisitStatusHistory audit row
+#   - writes a pii_access_log row tagged HOME_VISIT_STATUS_CHANGE
+#
+# The router owns the transaction boundary -- a commit happens implicitly
+# via the get_db dependency; an HTTPException unwinds it.
+# ----------------------------------------------------------------------------
+
+
+def _map_transition_error(exc: InvalidHomeVisitTransitionError) -> HTTPException:
+    """Convert the service-layer exception into a 409 with a friendly body."""
+    return HTTPException(
+        status_code=status.HTTP_409_CONFLICT,
+        detail={
+            "code": "invalid_transition",
+            "from_status": str(exc.from_status.value),
+            "to_status": str(exc.to_status.value),
+            "message": (
+                f"Cannot transition home visit from {exc.from_status.value} "
+                f"to {exc.to_status.value}."
+            ),
+        },
+    )
+
+
+@router.post(
+    "/home-visits/{visit_id}/confirm",
+    response_model=ParentHomeVisitResponse,
+)
+async def confirm_home_visit(
+    visit_id: int,
+    payload: HomeVisitConfirmRequest,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Confirm a scheduled visit (one-click)."""
+    visit = await HomeVisitService.get_visit(db, visit_id)
+    if not visit:
+        raise HTTPException(status_code=404, detail="Home visit not found")
+    try:
+        visit = await HomeVisitService.confirm_visit(
+            db,
+            visit,
+            changed_by=current_user,
+            reason=payload.reason,
+        )
+    except InvalidHomeVisitTransitionError as exc:
+        raise _map_transition_error(exc) from exc
+    return ParentHomeVisitResponse.model_validate(visit)
+
+
+@router.post(
+    "/home-visits/{visit_id}/complete-with-outcomes",
+    response_model=ParentHomeVisitResponse,
+)
+async def complete_home_visit_with_outcomes(
+    visit_id: int,
+    payload: HomeVisitCompleteRequest,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Mark a visit complete and capture outcomes + resources + follow-up."""
+    visit = await HomeVisitService.get_visit(db, visit_id)
+    if not visit:
+        raise HTTPException(status_code=404, detail="Home visit not found")
+    try:
+        visit = await HomeVisitService.mark_complete(
+            db,
+            visit,
+            changed_by=current_user,
+            outcomes=payload.outcomes,
+            resources_delivered=payload.resources_delivered,
+            follow_up_needed=payload.follow_up_needed,
+            follow_up_date=payload.follow_up_date,
+            follow_up_notes=payload.follow_up_notes,
+            referrals=payload.referrals,
+        )
+    except InvalidHomeVisitTransitionError as exc:
+        raise _map_transition_error(exc) from exc
+    return ParentHomeVisitResponse.model_validate(visit)
+
+
+@router.post(
+    "/home-visits/{visit_id}/cancel",
+    response_model=ParentHomeVisitResponse,
+)
+async def cancel_home_visit(
+    visit_id: int,
+    payload: HomeVisitCancelRequest,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Cancel a scheduled or confirmed visit with a required reason."""
+    visit = await HomeVisitService.get_visit(db, visit_id)
+    if not visit:
+        raise HTTPException(status_code=404, detail="Home visit not found")
+    try:
+        visit = await HomeVisitService.cancel_visit(
+            db,
+            visit,
+            changed_by=current_user,
+            cancelled_reason=payload.cancelled_reason,
+            notify_acknowledged=payload.notify_acknowledged,
+        )
+    except InvalidHomeVisitTransitionError as exc:
+        raise _map_transition_error(exc) from exc
+    return ParentHomeVisitResponse.model_validate(visit)
+
+
+@router.post(
+    "/home-visits/{visit_id}/reschedule",
+    response_model=HomeVisitRescheduleResponse,
+)
+async def reschedule_home_visit(
+    visit_id: int,
+    payload: HomeVisitRescheduleRequest,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Reschedule a visit.
+
+    Marks the original ``rescheduled`` and creates a new ``scheduled``
+    row at the new date/time. Both visits are returned so the frontend
+    can update its cache without a refetch.
+    """
+    visit = await HomeVisitService.get_visit(db, visit_id)
+    if not visit:
+        raise HTTPException(status_code=404, detail="Home visit not found")
+    try:
+        original, replacement = await HomeVisitService.reschedule_visit(
+            db,
+            visit,
+            changed_by=current_user,
+            new_scheduled_date=payload.new_scheduled_date,
+            new_scheduled_time=payload.new_scheduled_time,
+            duration_minutes=payload.duration_minutes,
+            reason=payload.reason,
+        )
+    except InvalidHomeVisitTransitionError as exc:
+        raise _map_transition_error(exc) from exc
+    return HomeVisitRescheduleResponse(
+        visit=ParentHomeVisitResponse.model_validate(original),
+        replacement_visit=ParentHomeVisitResponse.model_validate(replacement),
+    )
+
+
+@router.get(
+    "/home-visits/{visit_id}/history",
+    response_model=HomeVisitStatusHistoryResponse,
+)
+async def list_home_visit_status_history(
+    visit_id: int,
+    limit: int = Query(50, ge=1, le=200),
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Return the audit-history rows for a visit (staff-only)."""
+    visit = await HomeVisitService.get_visit(db, visit_id)
+    if not visit:
+        raise HTTPException(status_code=404, detail="Home visit not found")
+    rows, total = await HomeVisitService.get_history(db, visit_id, limit=limit)
+    items = [
+        HomeVisitStatusHistoryItem(
+            id=r.id,
+            visit_id=r.visit_id,
+            from_status=r.from_status,
+            to_status=r.to_status,
+            changed_by_id=r.changed_by_id,
+            changed_by_name=(r.changed_by.full_name if r.changed_by else None),
+            changed_at=r.changed_at,
+            reason=r.reason,
+            metadata_json=r.metadata_json,
+        )
+        for r in rows
+    ]
+    return HomeVisitStatusHistoryResponse(history=items, total=total)
 
 
 # ============================================================================

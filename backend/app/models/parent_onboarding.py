@@ -566,6 +566,26 @@ class ParentHomeVisit(Base, TimestampMixin):
     follow_up_needed = Column(Boolean, default=False, nullable=False)
     next_visit_date = Column(Date, nullable=True)
 
+    # Lifecycle columns added by home_visit_mutations_001 (2026-05-25).
+    # ``outcomes`` / ``resources_delivered`` / ``follow_up_date`` are the
+    # canonical names the frontend and API contract use; the legacy
+    # ``visit_notes`` / ``items_brought`` / ``next_visit_date`` columns
+    # remain populated for older rows but new code writes here. Keeping
+    # both prevents the silent-drop bug that was masking these fields
+    # prior to this revision.
+    outcomes = Column(Text, nullable=True)
+    resources_delivered = Column(JSONB, nullable=True, default=list)
+    follow_up_date = Column(Date, nullable=True)
+    cancelled_reason = Column(Text, nullable=True)
+    # When a visit is rescheduled, the original row keeps status=rescheduled
+    # and points at the new visit row via this back-link. The new row has
+    # status=scheduled and ``rescheduled_to_id`` left NULL.
+    rescheduled_to_id = Column(
+        Integer,
+        ForeignKey("parent_home_visits.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+
     # Lone-worker safety check-in (feature flag: home_visit_safety_enabled).
     # checkout_due_at = safety_checkin_at + visit_duration_minutes + grace.
     # overdue_flagged_at is set by the periodic scan when checkout_due_at
@@ -581,8 +601,69 @@ class ParentHomeVisit(Base, TimestampMixin):
     visitor = relationship("User", foreign_keys=[visitor_id])
     safety_buddy = relationship("User", foreign_keys=[safety_buddy_user_id])
     parent_session = relationship("ParentOnboardingSession")
+    # Reschedule back-link, lazy-loaded. Use selectinload when serializing
+    # to avoid the MissingGreenlet trap on response.
+    rescheduled_to = relationship(
+        "ParentHomeVisit",
+        remote_side=[id],
+        foreign_keys=[rescheduled_to_id],
+    )
+    status_history = relationship(
+        "HomeVisitStatusHistory",
+        back_populates="visit",
+        cascade="all, delete-orphan",
+        order_by="HomeVisitStatusHistory.changed_at.desc()",
+    )
 
     __table_args__ = (
         Index("idx_home_visit_patron_status", "patron_id", "status"),
         Index("idx_home_visit_visitor_date", "visitor_id", "scheduled_date"),
+    )
+
+
+class HomeVisitStatusHistory(Base):
+    """Audit trail of status transitions for a ``ParentHomeVisit``.
+
+    One row per transition (scheduled -> confirmed, confirmed -> completed,
+    etc.). Records who changed it, when, why, and any side-data (the
+    outcomes snapshot on completion, the new visit id on reschedule, the
+    cancel reason on cancellation). Patron-facing surfaces never read
+    from this table; it's a staff/audit-only construct.
+    """
+
+    __tablename__ = "home_visit_status_history"
+
+    id = Column(Integer, primary_key=True, index=True)
+    visit_id = Column(
+        Integer,
+        ForeignKey("parent_home_visits.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    # Null for the synthetic "initial state" row written when a visit is
+    # created via the mutation routes. Real transitions always have a from.
+    from_status = Column(String(20), nullable=True)
+    to_status = Column(String(20), nullable=False)
+    changed_by_id = Column(
+        Integer,
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    changed_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
+    reason = Column(Text, nullable=True)
+    metadata_json = Column(JSONB, nullable=True)
+
+    visit = relationship("ParentHomeVisit", back_populates="status_history")
+    changed_by = relationship("User", foreign_keys=[changed_by_id])
+
+    __table_args__ = (
+        Index(
+            "ix_home_visit_status_history_visit_changed",
+            "visit_id",
+            "changed_at",
+        ),
     )

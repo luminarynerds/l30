@@ -20,17 +20,54 @@ from sqlalchemy import and_, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from ..core.pii_audit import log_pii_access
 from ..models.parent_onboarding import (
     CareAssignmentStatus, CareCoordinatorAssignment, CareCoordinatorCheckIn,
     ChildcareRegistration, ChildcareRegistrationStatus, ChildcareSession,
     ChildcareSessionStatus, EnrollmentFacilitationStatus, GroupMemberStatus,
-    HomeVisitStatus, ParentConnectionGroup, ParentConnectionGroupMember,
-    ParentHomeVisit, ParentOnboardingSession, ParentOnboardingStatus,
-    ParentResourceGuideItem, ParentResourceGuideSection,
-    ServiceEnrollmentFacilitation,
+    HomeVisitStatus, HomeVisitStatusHistory, ParentConnectionGroup,
+    ParentConnectionGroupMember, ParentHomeVisit, ParentOnboardingSession,
+    ParentOnboardingStatus, ParentResourceGuideItem,
+    ParentResourceGuideSection, ServiceEnrollmentFacilitation,
 )
+from ..models.user import User
 
 logger = logging.getLogger(__name__)
+
+
+# Valid status transitions; anything not in this map raises HTTP 409.
+# Keep terminal states (completed/cancelled/rescheduled) as no-out edges so
+# accidental re-mutation fails loudly rather than silently rewriting history.
+_HOME_VISIT_TRANSITIONS: dict[HomeVisitStatus, set[HomeVisitStatus]] = {
+    HomeVisitStatus.scheduled: {
+        HomeVisitStatus.confirmed,
+        HomeVisitStatus.completed,
+        HomeVisitStatus.cancelled,
+        HomeVisitStatus.rescheduled,
+    },
+    HomeVisitStatus.confirmed: {
+        HomeVisitStatus.completed,
+        HomeVisitStatus.cancelled,
+        HomeVisitStatus.rescheduled,
+    },
+    HomeVisitStatus.completed: set(),
+    HomeVisitStatus.cancelled: set(),
+    HomeVisitStatus.rescheduled: set(),
+}
+
+
+class InvalidHomeVisitTransitionError(Exception):
+    """Raised when a caller attempts an unsupported status transition.
+
+    The router maps this to HTTP 409; callers should not catch it directly.
+    """
+
+    def __init__(self, from_status: HomeVisitStatus, to_status: HomeVisitStatus) -> None:
+        self.from_status = from_status
+        self.to_status = to_status
+        super().__init__(
+            f"Invalid home visit transition: {from_status} -> {to_status}"
+        )
 
 
 class ParentOnboardingSessionService:
@@ -996,7 +1033,12 @@ class HomeVisitService:
     async def complete_visit(
         db: AsyncSession, visit: ParentHomeVisit, data: dict
     ) -> ParentHomeVisit:
-        """Mark a home visit as completed."""
+        """Mark a home visit as completed.
+
+        Legacy method retained for the older ``POST /home-visits/{id}/complete``
+        route. New code should call :meth:`mark_complete` which captures
+        outcomes properly and writes a history row.
+        """
         visit.status = HomeVisitStatus.completed
         visit.actual_end = datetime.now(timezone.utc)
         for key, value in data.items():
@@ -1006,6 +1048,325 @@ class HomeVisitService:
         await db.refresh(visit)
         logger.info("Completed home visit %s", visit.id)
         return visit
+
+    # ------------------------------------------------------------------
+    # Status-mutation methods (home_visit_mutations_001)
+    #
+    # All four methods share the same shape:
+    #   1. enforce a valid transition (raise InvalidHomeVisitTransitionError)
+    #   2. update the visit row in place
+    #   3. write a HomeVisitStatusHistory row
+    #   4. write a pii_access_log row tagged HOME_VISIT_STATUS_CHANGE
+    #
+    # The caller's session is flushed but NOT committed -- the router owns
+    # the transaction boundary so that any failure rolls back the entire
+    # mutation (visit + history + audit).
+    # ------------------------------------------------------------------
+
+    @staticmethod
+    async def _record_transition(
+        db: AsyncSession,
+        *,
+        visit: ParentHomeVisit,
+        from_status: HomeVisitStatus,
+        to_status: HomeVisitStatus,
+        changed_by: User,
+        reason: Optional[str] = None,
+        metadata: Optional[dict] = None,
+    ) -> HomeVisitStatusHistory:
+        """Write a history row + PII audit log entry. Internal helper."""
+        history = HomeVisitStatusHistory(
+            visit_id=visit.id,
+            from_status=from_status.value if isinstance(from_status, HomeVisitStatus) else from_status,
+            to_status=to_status.value if isinstance(to_status, HomeVisitStatus) else to_status,
+            changed_by_id=changed_by.id,
+            reason=reason,
+            metadata_json=metadata,
+        )
+        db.add(history)
+        await db.flush()
+
+        # Audit log -- home visits touch addresses + family composition, so
+        # every status change against a patron's visit is a PII surface
+        # event even when the staff didn't open the address pane.
+        try:
+            await log_pii_access(
+                db=db,
+                user_id=changed_by.id,
+                user_role=changed_by.role,
+                endpoint="HOME_VISIT_STATUS_CHANGE",
+                fields_accessed=["status"],
+                fields_redacted=[],
+                patron_ids_accessed=[visit.patron_id],
+                additional_context={
+                    "visit_id": visit.id,
+                    "from_status": history.from_status,
+                    "to_status": history.to_status,
+                    "history_id": history.id,
+                },
+            )
+        except Exception as exc:  # noqa: BLE001
+            # PII audit failure should not block the mutation -- the
+            # business action is more important than the audit row.
+            # Sentry will pick this up via the logger handler.
+            logger.warning(
+                "pii_access_log write failed during home_visit status change: %s",
+                exc,
+            )
+
+        return history
+
+    @staticmethod
+    async def confirm_visit(
+        db: AsyncSession,
+        visit: ParentHomeVisit,
+        *,
+        changed_by: User,
+        reason: Optional[str] = None,
+    ) -> ParentHomeVisit:
+        """scheduled -> confirmed. Idempotent on confirmed -> 409 elsewhere."""
+        current = HomeVisitStatus(visit.status)
+        target = HomeVisitStatus.confirmed
+        if target not in _HOME_VISIT_TRANSITIONS.get(current, set()):
+            raise InvalidHomeVisitTransitionError(current, target)
+        visit.status = target.value
+        await db.flush()
+
+        await HomeVisitService._record_transition(
+            db,
+            visit=visit,
+            from_status=current,
+            to_status=target,
+            changed_by=changed_by,
+            reason=reason,
+        )
+        logger.info("Confirmed home visit %s by user %s", visit.id, changed_by.id)
+        return visit
+
+    @staticmethod
+    async def mark_complete(
+        db: AsyncSession,
+        visit: ParentHomeVisit,
+        *,
+        changed_by: User,
+        outcomes: str,
+        resources_delivered: list[str],
+        follow_up_needed: bool = False,
+        follow_up_date: Optional[date] = None,
+        follow_up_notes: Optional[str] = None,
+        referrals: Optional[list[str]] = None,
+    ) -> ParentHomeVisit:
+        """Mark a visit complete and capture all outcomes on the row.
+
+        Writes to the *new* lifecycle columns (``outcomes`` etc.) added by
+        ``home_visit_mutations_001`` -- not the legacy ``visit_notes`` /
+        ``items_brought`` columns. Frontend payloads route here.
+        """
+        current = HomeVisitStatus(visit.status)
+        target = HomeVisitStatus.completed
+        if target not in _HOME_VISIT_TRANSITIONS.get(current, set()):
+            raise InvalidHomeVisitTransitionError(current, target)
+
+        visit.status = target.value
+        visit.actual_end = datetime.now(timezone.utc)
+        visit.outcomes = outcomes
+        visit.resources_delivered = list(resources_delivered or [])
+        visit.follow_up_needed = bool(follow_up_needed)
+        if follow_up_needed:
+            visit.follow_up_date = follow_up_date
+        else:
+            visit.follow_up_date = None
+        # Follow-up notes + referrals don't have dedicated columns yet; they
+        # live in history metadata so audit can still reconstruct them.
+        await db.flush()
+
+        await HomeVisitService._record_transition(
+            db,
+            visit=visit,
+            from_status=current,
+            to_status=target,
+            changed_by=changed_by,
+            metadata={
+                "outcomes": outcomes,
+                "resources_delivered": list(resources_delivered or []),
+                "follow_up_needed": bool(follow_up_needed),
+                "follow_up_date": follow_up_date.isoformat() if follow_up_date else None,
+                "follow_up_notes": follow_up_notes,
+                "referrals": list(referrals or []),
+            },
+        )
+        logger.info("Completed home visit %s by user %s", visit.id, changed_by.id)
+        return visit
+
+    @staticmethod
+    async def cancel_visit(
+        db: AsyncSession,
+        visit: ParentHomeVisit,
+        *,
+        changed_by: User,
+        cancelled_reason: str,
+        notify_acknowledged: bool = False,
+    ) -> ParentHomeVisit:
+        """scheduled|confirmed -> cancelled. Reason is mandatory."""
+        current = HomeVisitStatus(visit.status)
+        target = HomeVisitStatus.cancelled
+        if target not in _HOME_VISIT_TRANSITIONS.get(current, set()):
+            raise InvalidHomeVisitTransitionError(current, target)
+        visit.status = target.value
+        visit.cancelled_reason = cancelled_reason
+        await db.flush()
+
+        await HomeVisitService._record_transition(
+            db,
+            visit=visit,
+            from_status=current,
+            to_status=target,
+            changed_by=changed_by,
+            reason=cancelled_reason,
+            metadata={"notify_acknowledged": bool(notify_acknowledged)},
+        )
+        logger.info("Cancelled home visit %s by user %s", visit.id, changed_by.id)
+        return visit
+
+    @staticmethod
+    async def reschedule_visit(
+        db: AsyncSession,
+        visit: ParentHomeVisit,
+        *,
+        changed_by: User,
+        new_scheduled_date: date,
+        new_scheduled_time: Optional[str] = None,
+        duration_minutes: Optional[int] = None,
+        reason: str,
+    ) -> tuple[ParentHomeVisit, ParentHomeVisit]:
+        """Reschedule a visit.
+
+        Marks the original ``rescheduled`` and creates a new ``scheduled``
+        row at the new date/time. The original row's ``rescheduled_to_id``
+        back-links to the new row's id; ``duration_minutes`` is not yet a
+        column on ``parent_home_visits`` so the value is preserved in the
+        history metadata for later restoration if a column is added.
+        """
+        current = HomeVisitStatus(visit.status)
+        target = HomeVisitStatus.rescheduled
+        if target not in _HOME_VISIT_TRANSITIONS.get(current, set()):
+            raise InvalidHomeVisitTransitionError(current, target)
+
+        # Create the replacement visit row first so we have its id for the
+        # back-link before we flush the original's status change.
+        replacement = ParentHomeVisit(
+            patron_id=visit.patron_id,
+            visitor_id=visit.visitor_id,
+            parent_session_id=visit.parent_session_id,
+            purpose=visit.purpose,
+            status=HomeVisitStatus.scheduled.value,
+            scheduled_date=new_scheduled_date,
+            scheduled_time=new_scheduled_time,
+            address=visit.address,
+        )
+        db.add(replacement)
+        await db.flush()
+
+        # Original now points at the replacement.
+        visit.status = target.value
+        visit.rescheduled_to_id = replacement.id
+        await db.flush()
+
+        await HomeVisitService._record_transition(
+            db,
+            visit=visit,
+            from_status=current,
+            to_status=target,
+            changed_by=changed_by,
+            reason=reason,
+            metadata={
+                "replacement_visit_id": replacement.id,
+                "new_scheduled_date": new_scheduled_date.isoformat(),
+                "new_scheduled_time": new_scheduled_time,
+                "duration_minutes": duration_minutes,
+            },
+        )
+        # Initial-state row for the replacement so the new visit's history
+        # is non-empty from the start; from_status=None means "created".
+        await HomeVisitService._record_transition(
+            db,
+            visit=replacement,
+            from_status=None,
+            to_status=HomeVisitStatus.scheduled,
+            changed_by=changed_by,
+            reason=f"Rescheduled from visit {visit.id}",
+            metadata={"source_visit_id": visit.id},
+        )
+        logger.info(
+            "Rescheduled home visit %s -> new visit %s by user %s",
+            visit.id,
+            replacement.id,
+            changed_by.id,
+        )
+        return visit, replacement
+
+    @staticmethod
+    async def get_history(
+        db: AsyncSession,
+        visit_id: int,
+        *,
+        limit: int = 50,
+    ) -> tuple[list[HomeVisitStatusHistory], int]:
+        """Return the status-history rows for a visit, newest first."""
+        # selectinload the changed_by user so the response serializer
+        # doesn't hit the MissingGreenlet trap when computing a display
+        # name (memory: feedback_l30_async_property_landmine).
+        query = (
+            select(HomeVisitStatusHistory)
+            .options(selectinload(HomeVisitStatusHistory.changed_by))
+            .where(HomeVisitStatusHistory.visit_id == visit_id)
+            .order_by(HomeVisitStatusHistory.changed_at.desc())
+            .limit(limit)
+        )
+        result = await db.execute(query)
+        rows = list(result.scalars().all())
+
+        count_query = (
+            select(func.count(HomeVisitStatusHistory.id))
+            .where(HomeVisitStatusHistory.visit_id == visit_id)
+        )
+        total = (await db.execute(count_query)).scalar() or 0
+        return rows, total
+
+    @staticmethod
+    async def check_conflicts(
+        db: AsyncSession,
+        *,
+        visitor_id: int,
+        scheduled_date: date,
+        exclude_visit_id: Optional[int] = None,
+    ) -> list[ParentHomeVisit]:
+        """Return same-visitor visits on the same date.
+
+        v1 is date-resolution only (no time/duration arithmetic); time-of-day
+        overlap can land in a follow-up PR once libraries actually book
+        more than one visit per visitor per day. Excludes cancelled and
+        rescheduled visits so the warning isn't noisy.
+        """
+        query = (
+            select(ParentHomeVisit)
+            .options(selectinload(ParentHomeVisit.patron))
+            .where(
+                ParentHomeVisit.visitor_id == visitor_id,
+                ParentHomeVisit.scheduled_date == scheduled_date,
+                ParentHomeVisit.status.notin_(
+                    [
+                        HomeVisitStatus.cancelled.value,
+                        HomeVisitStatus.rescheduled.value,
+                    ]
+                ),
+            )
+            .order_by(ParentHomeVisit.scheduled_time.asc().nullsfirst())
+        )
+        if exclude_visit_id is not None:
+            query = query.where(ParentHomeVisit.id != exclude_visit_id)
+        result = await db.execute(query)
+        return list(result.scalars().all())
 
 
 # Module-level constants for the lone-worker safety mechanic. Kept local
