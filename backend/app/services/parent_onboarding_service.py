@@ -25,7 +25,8 @@ from ..models.parent_onboarding import (
     CareAssignmentStatus, CareCoordinatorAssignment, CareCoordinatorCheckIn,
     ChildcareRegistration, ChildcareRegistrationStatus, ChildcareSession,
     ChildcareSessionStatus, EnrollmentFacilitationStatus, GroupMemberStatus,
-    HomeVisitStatus, HomeVisitStatusHistory, ParentConnectionGroup,
+    HomeVisitStatus, HomeVisitStatusHistory, MeetingFrequency,
+    ParentConnectionGroup, ParentConnectionGroupMeeting,
     ParentConnectionGroupMember, ParentHomeVisit, ParentOnboardingSession,
     ParentOnboardingStatus, ParentResourceGuideItem,
     ParentResourceGuideSection, ServiceEnrollmentFacilitation,
@@ -930,6 +931,318 @@ class ConnectionGroupService:
             "decided_by_id": member.decided_by_id,
             "already_decided": False,
         }
+
+    # ------------------------------------------------------------------
+    # Lifecycle: archive / unarchive / meeting instances (cg_lifecycle_001).
+    # ------------------------------------------------------------------
+    #
+    # Why these live on the same service: the methods below all reach
+    # through the same group_id and share the same admin-role contract.
+    # Splitting them into a separate "ConnectionGroupLifecycleService"
+    # would duplicate the get_group + active-membership lookups.
+
+    @staticmethod
+    async def count_active_members(db: AsyncSession, group_id: int) -> int:
+        """Count of members in the active state. Used by the PATCH guard."""
+        q = select(func.count(ParentConnectionGroupMember.id)).where(
+            ParentConnectionGroupMember.group_id == group_id,
+            ParentConnectionGroupMember.status == GroupMemberStatus.active,
+        )
+        return int((await db.execute(q)).scalar() or 0)
+
+    @staticmethod
+    async def active_member_ids(db: AsyncSession, group_id: int) -> list[int]:
+        """Active member ids — surfaced in the 422 body when capacity shrinks
+        below the current active count so the admin knows whom to remove."""
+        q = select(ParentConnectionGroupMember.id).where(
+            ParentConnectionGroupMember.group_id == group_id,
+            ParentConnectionGroupMember.status == GroupMemberStatus.active,
+        )
+        result = await db.execute(q)
+        return [int(r) for r in result.scalars().all()]
+
+    @staticmethod
+    async def archive_group(
+        db: AsyncSession,
+        *,
+        group: ParentConnectionGroup,
+        archived_by_id: int,
+        archive_reason: str,
+        archive_notes: Optional[str] = None,
+    ) -> ParentConnectionGroup:
+        """Archive a group: flip is_active=False, write audit columns.
+
+        Idempotent at the data layer — calling on an already-archived group
+        overwrites archived_at to "now" and updates reason/notes. Routes
+        SHOULD 404 to avoid the surprise, but the service stays harmless.
+        Members are intentionally NOT removed; historical attendance counts
+        and roster need to stay readable.
+        """
+        group.is_active = False
+        group.archived_at = datetime.now(timezone.utc)
+        group.archived_by_id = archived_by_id
+        group.archive_reason = archive_reason
+        group.archive_notes = archive_notes
+        await db.flush()
+        await db.refresh(group)
+        logger.info(
+            "Admin %s archived connection group %s (reason=%s)",
+            archived_by_id, group.id, archive_reason,
+        )
+        return group
+
+    @staticmethod
+    async def unarchive_group(
+        db: AsyncSession,
+        *,
+        group: ParentConnectionGroup,
+    ) -> ParentConnectionGroup:
+        """Reverse an archive. Clears archived_at/by/reason/notes."""
+        group.is_active = True
+        group.archived_at = None
+        group.archived_by_id = None
+        group.archive_reason = None
+        group.archive_notes = None
+        await db.flush()
+        await db.refresh(group)
+        logger.info("Connection group %s unarchived", group.id)
+        return group
+
+    # ------- Meeting instances -------
+
+    # Day-of-week → Python weekday() index. Matches the lowercase strings the
+    # group model uses. ISO weekday would 1-index Monday; Python's
+    # datetime.date.weekday() 0-indexes Monday, which matches our usage below.
+    _DAY_OF_WEEK_MAP = {
+        "monday": 0, "tuesday": 1, "wednesday": 2, "thursday": 3,
+        "friday": 4, "saturday": 5, "sunday": 6,
+    }
+
+    @classmethod
+    def _frequency_step_days(cls, frequency: Optional[str]) -> int:
+        """Days between meetings. Monthly is approximated as 28 days for
+        instance generation — admins reschedule individual months as needed
+        per spec Open Q3."""
+        if frequency == MeetingFrequency.biweekly:
+            return 14
+        if frequency == MeetingFrequency.monthly:
+            return 28
+        return 7  # weekly default
+
+    @classmethod
+    def _next_meeting_dates(
+        cls,
+        *,
+        from_date: date,
+        day_of_week: Optional[str],
+        frequency: Optional[str],
+        count: int,
+    ) -> list[date]:
+        """Generate the next ``count`` meeting dates starting on/after
+        ``from_date``. Anchors on the requested day_of_week (or from_date
+        itself if day_of_week is missing / unrecognized) and steps by
+        frequency.
+
+        Defensive defaults: if day_of_week is unrecognized we anchor on
+        from_date.weekday() so the lazy materialization never raises and
+        admins can correct the schedule via PATCH afterwards.
+        """
+        anchor_day = cls._DAY_OF_WEEK_MAP.get(
+            (day_of_week or "").strip().lower(),
+            from_date.weekday(),
+        )
+        # Walk forward to the first qualifying weekday.
+        offset = (anchor_day - from_date.weekday()) % 7
+        first = from_date.fromordinal(from_date.toordinal() + offset)
+
+        step = cls._frequency_step_days(frequency)
+        return [
+            first.fromordinal(first.toordinal() + step * i)
+            for i in range(count)
+        ]
+
+    @staticmethod
+    async def list_meetings(
+        db: AsyncSession,
+        *,
+        group: ParentConnectionGroup,
+        materialize_count: int = 8,
+        from_date: Optional[date] = None,
+    ) -> list[ParentConnectionGroupMeeting]:
+        """List meeting instances for a group, lazily generating up to
+        ``materialize_count`` upcoming dates if missing.
+
+        Already-materialized rows are NEVER regenerated — if an admin
+        rescheduled or cancelled one, the next read must surface the
+        edited row, not overwrite it. New dates are only added when the
+        group's projected upcoming dates exceed what's persisted.
+        """
+        from_date = from_date or date.today()
+
+        # Read existing.
+        q = (
+            select(ParentConnectionGroupMeeting)
+            .where(ParentConnectionGroupMeeting.group_id == group.id)
+            .order_by(ParentConnectionGroupMeeting.meeting_date)
+        )
+        existing = list((await db.execute(q)).scalars().all())
+        existing_dates = {m.meeting_date for m in existing}
+
+        # How many UPCOMING scheduled rows exist?
+        upcoming_scheduled = [
+            m for m in existing
+            if m.meeting_date >= from_date and m.status == "scheduled"
+        ]
+        needed = max(0, materialize_count - len(upcoming_scheduled))
+        if needed > 0:
+            # Anchor generation on whichever is later: today or the last
+            # persisted upcoming meeting. Avoids materializing dates that
+            # are already in the past or that conflict with persisted rows.
+            anchor = from_date
+            if upcoming_scheduled:
+                last_date = max(m.meeting_date for m in upcoming_scheduled)
+                # Step ONE frequency past the last persisted upcoming.
+                step = ConnectionGroupService._frequency_step_days(group.meeting_frequency)
+                anchor = last_date.fromordinal(last_date.toordinal() + step)
+
+            candidates = ConnectionGroupService._next_meeting_dates(
+                from_date=anchor,
+                day_of_week=group.meeting_day_of_week,
+                frequency=group.meeting_frequency,
+                # Generate a few extras in case some collide with already-
+                # materialized historical rows (e.g. rescheduled).
+                count=needed + len(existing_dates),
+            )
+            fresh = []
+            for d in candidates:
+                if len(fresh) >= needed:
+                    break
+                if d in existing_dates:
+                    continue
+                fresh.append(d)
+                existing_dates.add(d)
+
+            for d in fresh:
+                m = ParentConnectionGroupMeeting(
+                    group_id=group.id,
+                    meeting_date=d,
+                    scheduled_time=group.meeting_time,
+                    location=group.location,
+                    status="scheduled",
+                )
+                db.add(m)
+            if fresh:
+                await db.flush()
+
+            # Re-read so caller gets the canonical ordering + ids.
+            existing = list((await db.execute(q)).scalars().all())
+
+        return existing
+
+    @staticmethod
+    async def cancel_meeting(
+        db: AsyncSession,
+        *,
+        meeting: ParentConnectionGroupMeeting,
+        cancelled_by_id: int,
+        reason: str,
+        staff_notes: Optional[str] = None,
+        patron_message: Optional[str] = None,
+    ) -> ParentConnectionGroupMeeting:
+        """Flip a meeting to cancelled and record audit columns.
+
+        Caller is responsible for validating that the meeting is not already
+        cancelled / in the past (those raise 422 on the route, not here, so
+        the validation message stays close to the HTTP boundary).
+        """
+        meeting.status = "cancelled"
+        meeting.cancelled_at = datetime.now(timezone.utc)
+        meeting.cancelled_by_id = cancelled_by_id
+        meeting.cancelled_reason = reason
+        if staff_notes is not None:
+            meeting.staff_notes = staff_notes
+        if patron_message is not None:
+            meeting.patron_message = patron_message
+        await db.flush()
+        await db.refresh(meeting)
+        logger.info(
+            "Admin %s cancelled meeting %s (group=%s, reason=%s)",
+            cancelled_by_id, meeting.id, meeting.group_id, reason,
+        )
+        return meeting
+
+    @staticmethod
+    async def reschedule_meeting(
+        db: AsyncSession,
+        *,
+        group: ParentConnectionGroup,
+        meeting: ParentConnectionGroupMeeting,
+        rescheduled_by_id: int,
+        new_date: date,
+        new_time: Optional[str] = None,
+        new_location: Optional[str] = None,
+        staff_notes: Optional[str] = None,
+        patron_message: Optional[str] = None,
+    ) -> tuple[ParentConnectionGroupMeeting, ParentConnectionGroupMeeting]:
+        """Reschedule: marks the original row as 'rescheduled' and creates
+        a new 'scheduled' row on the new date. Returns (old, new).
+
+        The new row carries the admin-supplied time + location (or falls
+        back to the original's), so admins can move a single date without
+        retyping fields that don't change.
+        """
+        new_meeting = ParentConnectionGroupMeeting(
+            group_id=group.id,
+            meeting_date=new_date,
+            scheduled_time=new_time if new_time is not None else meeting.scheduled_time,
+            location=new_location if new_location is not None else meeting.location,
+            status="scheduled",
+            patron_message=patron_message,
+            staff_notes=staff_notes,
+        )
+        db.add(new_meeting)
+        await db.flush()
+        await db.refresh(new_meeting)
+
+        meeting.status = "rescheduled"
+        meeting.rescheduled_to_meeting_id = new_meeting.id
+        # Carry the patron-facing message on the *new* row but the staff
+        # notes on the *old* row (admins read history; patrons read the
+        # current schedule).
+        if staff_notes is not None:
+            meeting.staff_notes = staff_notes
+        meeting.cancelled_by_id = rescheduled_by_id  # acted-by audit
+        meeting.cancelled_at = datetime.now(timezone.utc)
+        await db.flush()
+        await db.refresh(meeting)
+
+        logger.info(
+            "Admin %s rescheduled meeting %s (group=%s) to %s as meeting %s",
+            rescheduled_by_id, meeting.id, group.id, new_date, new_meeting.id,
+        )
+        return meeting, new_meeting
+
+    @staticmethod
+    async def active_member_emails(
+        db: AsyncSession, group_id: int
+    ) -> list[tuple[int, str, str]]:
+        """Return (patron_id, email, first_name) tuples for active members.
+
+        Excludes waitlisted + pending_approval + inactive — cancellation
+        and reschedule emails go only to members who'd actually show up.
+        """
+        from ..models.user import User as _User
+        q = (
+            select(ParentConnectionGroupMember.patron_id, _User.email, _User.first_name)
+            .join(_User, _User.id == ParentConnectionGroupMember.patron_id)
+            .where(
+                ParentConnectionGroupMember.group_id == group_id,
+                ParentConnectionGroupMember.status == GroupMemberStatus.active,
+                _User.is_active.is_(True),
+            )
+        )
+        rows = (await db.execute(q)).all()
+        return [(int(pid), email or "", first or "") for (pid, email, first) in rows if email]
 
 
 class ServiceEnrollmentService:

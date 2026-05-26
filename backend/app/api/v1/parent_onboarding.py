@@ -25,13 +25,15 @@ from ...core.database import get_db
 from ...models.parent_onboarding import (
     CareCoordinatorAssignment, CareCoordinatorCheckIn,
     ChildcareRegistration, ChildcareRegistrationStatus, ChildcareSession,
-    ParentConnectionGroup, ParentConnectionGroupMember,
+    ParentConnectionGroup, ParentConnectionGroupMeeting, ParentConnectionGroupMember,
     ParentHomeVisit, ParentOnboardingSession,
     ParentResourceGuideItem, ParentResourceGuideSection,
     ServiceEnrollmentFacilitation,
 )
 from ...models.user import User, UserRole
 from ...schemas.parent_onboarding import (
+    ArchiveGroupRequest, ArchiveGroupResponse,
+    CancelMeetingRequest, CapacityConflictDetail,
     CareCheckInCreate, CareCheckInListResponse, CareCheckInResponse,
     CareCoordinatorAssignmentCreate, CareCoordinatorAssignmentListResponse,
     CareCoordinatorAssignmentResponse, CareCoordinatorAssignmentUpdate,
@@ -42,7 +44,8 @@ from ...schemas.parent_onboarding import (
     ChildcareSessionCreate, ChildcareSessionListResponse,
     ChildcareSessionResponse, ChildcareSessionUpdate,
     EnrollMemberResponse, GroupMemberDetailResponse,
-    GroupMembersListResponse, StaffEnrollRequest,
+    GroupMembersListResponse, GroupMeetingResponse, GroupMeetingsListResponse,
+    MeetingDispatchResponse, RescheduleMeetingRequest, StaffEnrollRequest,
     ParentConnectionGroupCreate, ParentConnectionGroupListResponse,
     ParentConnectionGroupResponse, ParentConnectionGroupUpdate,
     ConfidentialJoinRequest, ConfidentialJoinRequestResponse,
@@ -76,7 +79,7 @@ from ...services.parent_onboarding_service import (
 )
 from ...services.organization_features_service import OrganizationFeaturesService
 from .auth import get_current_user
-from .dependencies import require_authenticated, require_staff
+from .dependencies import require_authenticated, require_library_admin, require_staff
 
 router = APIRouter(prefix="/parent-onboarding", tags=["parent-onboarding"])
 
@@ -703,13 +706,14 @@ async def _caller_can_approve(
 @router.post("/connection-groups", response_model=ParentConnectionGroupResponse, status_code=status.HTTP_201_CREATED)
 async def create_connection_group(
     data: ParentConnectionGroupCreate,
-    current_user: User = Depends(require_staff),
+    current_user: User = Depends(require_library_admin),
     db: AsyncSession = Depends(get_db),
 ):
-    """Create a connection group (staff-only)."""
+    """Create a connection group (library_admin only — was staff; tightened
+    in cg_lifecycle_001 so lifecycle CRUD lives behind the same admin gate)."""
     group = await ConnectionGroupService.create_group(db, data.model_dump())
     return ParentConnectionGroupResponse(
-        **{k: v for k, v in group.__dict__.items() if not k.startswith("_") and k != "members"},
+        **{k: v for k, v in group.__dict__.items() if not k.startswith("_") and k not in ("members", "meetings")},
         member_count=0,
     )
 
@@ -765,19 +769,43 @@ async def get_connection_group(
 async def update_connection_group(
     group_id: int,
     data: ParentConnectionGroupUpdate,
-    current_user: User = Depends(require_staff),
+    current_user: User = Depends(require_library_admin),
     db: AsyncSession = Depends(get_db),
 ):
-    """Update a connection group (staff-only)."""
+    """Update a connection group (library_admin only — tightened in
+    cg_lifecycle_001).
+
+    Capacity guard: if ``max_members`` is being lowered to below the current
+    active member count, return 422 with the list of affected member ids so
+    the admin can remove members first. We intentionally do NOT auto-bump
+    excess members to waitlisted — that's a side-effect the admin wouldn't
+    see in their request (see spec Open Q2 + the staff-enroll spec's remove
+    endpoint for the explicit removal flow).
+    """
     group = await ConnectionGroupService.get_group(db, group_id)
     if not group:
         raise HTTPException(status_code=404, detail="Group not found")
-    for key, value in data.model_dump(exclude_unset=True).items():
+
+    patch = data.model_dump(exclude_unset=True)
+    if "max_members" in patch and patch["max_members"] is not None:
+        requested = int(patch["max_members"])
+        current_active = await ConnectionGroupService.count_active_members(db, group_id)
+        if requested < current_active:
+            affected = await ConnectionGroupService.active_member_ids(db, group_id)
+            detail = CapacityConflictDetail(
+                requested_max_members=requested,
+                current_active_count=current_active,
+                excess=current_active - requested,
+                affected_member_ids=affected,
+            )
+            raise HTTPException(status_code=422, detail=detail.model_dump())
+
+    for key, value in patch.items():
         setattr(group, key, value)
     await db.flush()
     await db.refresh(group)
     return ParentConnectionGroupResponse(
-        **{k: v for k, v in group.__dict__.items() if not k.startswith("_") and k != "members"},
+        **{k: v for k, v in group.__dict__.items() if not k.startswith("_") and k not in ("members", "meetings")},
         member_count=len([m for m in (group.members or []) if m.status == "active"]),
     )
 
@@ -1159,6 +1187,401 @@ async def remove_connection_group_member(
         )
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
+
+
+# ============================================================================
+# Component 5c: Lifecycle (cg_lifecycle_001) — archive/unarchive + meeting CRUD
+# ============================================================================
+#
+# All routes here are library_admin-gated. They share three helpers:
+#   * _get_group_or_404: read + 404 short-circuit
+#   * _get_meeting_or_404: scoped to group_id so we never leak meetings
+#     across groups when an admin types the wrong id
+#   * _dispatch_meeting_emails: per-member send loop that records the
+#     dispatch count back onto the meeting row and surfaces email_partial
+#     when the daily-cap safeguard truncates a batch.
+
+
+async def _get_group_or_404(
+    db: AsyncSession, group_id: int
+) -> ParentConnectionGroup:
+    group = await ConnectionGroupService.get_group(db, group_id)
+    if not group:
+        raise HTTPException(status_code=404, detail="Connection group not found")
+    return group
+
+
+async def _get_meeting_or_404(
+    db: AsyncSession, group_id: int, meeting_id: int
+) -> ParentConnectionGroupMeeting:
+    q = select(ParentConnectionGroupMeeting).where(
+        ParentConnectionGroupMeeting.id == meeting_id,
+        ParentConnectionGroupMeeting.group_id == group_id,
+    )
+    result = await db.execute(q)
+    meeting = result.scalar_one_or_none()
+    if not meeting:
+        raise HTTPException(status_code=404, detail="Meeting not found")
+    return meeting
+
+
+async def _dispatch_meeting_emails(
+    db: AsyncSession,
+    *,
+    group: ParentConnectionGroup,
+    meeting: ParentConnectionGroupMeeting,
+    kind: str,
+    new_meeting: Optional[ParentConnectionGroupMeeting] = None,
+    patron_message: Optional[str] = None,
+) -> tuple[int, bool, bool]:
+    """Send the appropriate notification email to every active member.
+
+    Returns (dispatched_count, email_dispatched, email_partial).
+
+    Behavior:
+      * Always logs "EMAIL_SEND <tag> user=X group=Y meeting=Z" BEFORE
+        invoking the safeguard-aware send (per
+        feedback_l30_email_safeguard_cap_masks_failure — the daily cap can
+        drop sends and still return truthy elsewhere; logging beforehand
+        is the only reliable post-hoc audit).
+      * Catches per-recipient exceptions so one bad email address doesn't
+        500 the route. The Sentry breadcrumb is the daily-debug surface.
+      * Persists dispatched_count + email_dispatched_at on the meeting row
+        so a later admin read shows what actually shipped.
+    """
+    # Local import keeps the import graph clean — email.py imports config
+    # which imports settings, and we don't want that on module load for a
+    # rarely-hit code path.
+    from ...core.email import (
+        send_connection_group_meeting_cancelled_email,
+        send_connection_group_meeting_rescheduled_email,
+    )
+
+    rows = await ConnectionGroupService.active_member_emails(db, group.id)
+    dispatched = 0
+    partial = False
+    for patron_id, email, first_name in rows:
+        try:
+            user_like = type("U", (), {
+                "email": email, "first_name": first_name, "id": patron_id,
+            })()
+            if kind == "cancelled":
+                logger.info(
+                    "EMAIL_SEND connection_group_meeting_cancelled user=%s group=%s meeting=%s",
+                    patron_id, group.id, meeting.id,
+                )
+                ok = await send_connection_group_meeting_cancelled_email(
+                    user_like, group, meeting, patron_message=patron_message,
+                )
+            elif kind == "rescheduled":
+                logger.info(
+                    "EMAIL_SEND connection_group_meeting_rescheduled user=%s group=%s meeting=%s -> %s",
+                    patron_id, group.id, meeting.id,
+                    getattr(new_meeting, "id", None),
+                )
+                ok = await send_connection_group_meeting_rescheduled_email(
+                    user_like, group, meeting, new_meeting,
+                    patron_message=patron_message,
+                )
+            else:
+                ok = False
+            if ok:
+                dispatched += 1
+            else:
+                partial = True
+        except Exception:
+            logger.exception(
+                "connection_group meeting notification failed",
+                extra={
+                    "patron_id": patron_id,
+                    "group_id": group.id,
+                    "meeting_id": meeting.id,
+                    "kind": kind,
+                },
+            )
+            partial = True
+
+    # Audit columns on the historical (cancelled / rescheduled) row.
+    meeting.email_dispatched_at = datetime.now(timezone.utc)
+    meeting.email_dispatched_count = dispatched
+    await db.flush()
+    return dispatched, dispatched > 0, partial
+
+
+@router.post(
+    "/connection-groups/{group_id}/archive",
+    response_model=ArchiveGroupResponse,
+)
+async def archive_connection_group(
+    group_id: int,
+    data: ArchiveGroupRequest,
+    current_user: User = Depends(require_library_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    """Archive a connection group (library_admin only).
+
+    Spec UX: archiving is the "this cohort is done" flow. Members are NOT
+    removed (historical roster + attendance counts stay readable).
+    Optionally emails members with a wrap-up note when ``notify_members``
+    is True — that path uses the ``connection_group_archived`` Resend tag
+    (distinct from cancel/reschedule).
+    """
+    group = await _get_group_or_404(db, group_id)
+    if not group.is_active:
+        # Idempotency: 404 on already-archived to keep the UI simple.
+        raise HTTPException(status_code=404, detail="Group is already archived")
+
+    await ConnectionGroupService.archive_group(
+        db,
+        group=group,
+        archived_by_id=current_user.id,
+        archive_reason=data.archive_reason,
+        archive_notes=data.archive_notes,
+    )
+
+    notified = 0
+    email_dispatched = False
+    email_partial = False
+    if data.notify_members:
+        from ...core.email import send_connection_group_archived_email
+        # Archive notice goes to active + waitlisted (spec); call list_members
+        # to scoop both, then send unique-by-email.
+        member_rows = await ConnectionGroupService.list_members(db, group_id)
+        seen_emails: set[str] = set()
+        for row in member_rows:
+            # Need to look up the user — list_members returns patron_name not
+            # email. Cheap single-row lookup per recipient is fine at L30 scale.
+            patron_q = await db.execute(
+                select(User).where(User.id == row["patron_id"])
+            )
+            patron = patron_q.scalar_one_or_none()
+            if not patron or not patron.email or patron.email in seen_emails:
+                continue
+            seen_emails.add(patron.email)
+            try:
+                logger.info(
+                    "EMAIL_SEND connection_group_archived user=%s group=%s",
+                    patron.id, group.id,
+                )
+                ok = await send_connection_group_archived_email(
+                    patron, group, patron_message=data.patron_message,
+                )
+                if ok:
+                    notified += 1
+                    email_dispatched = True
+                else:
+                    email_partial = True
+            except Exception:
+                logger.exception(
+                    "connection_group archive notification failed",
+                    extra={"patron_id": patron.id, "group_id": group.id},
+                )
+                email_partial = True
+
+    return ArchiveGroupResponse(
+        id=group.id,
+        is_active=group.is_active,
+        archived_at=group.archived_at,
+        archived_by_id=group.archived_by_id,
+        archive_reason=group.archive_reason,
+        archive_notes=group.archive_notes,
+        notified_member_count=notified,
+        email_dispatched=email_dispatched,
+        email_partial=email_partial,
+    )
+
+
+@router.post(
+    "/connection-groups/{group_id}/unarchive",
+    response_model=ArchiveGroupResponse,
+)
+async def unarchive_connection_group(
+    group_id: int,
+    current_user: User = Depends(require_library_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    """Reverse an archive. Restores is_active=True and clears the audit
+    columns. Sends no patron emails (unarchive is rare + low-signal)."""
+    group = await _get_group_or_404(db, group_id)
+    if group.is_active:
+        raise HTTPException(status_code=404, detail="Group is not archived")
+    await ConnectionGroupService.unarchive_group(db, group=group)
+    return ArchiveGroupResponse(
+        id=group.id,
+        is_active=group.is_active,
+        archived_at=group.archived_at,
+        archived_by_id=group.archived_by_id,
+        archive_reason=group.archive_reason,
+        archive_notes=group.archive_notes,
+    )
+
+
+@router.get(
+    "/connection-groups/{group_id}/meetings",
+    response_model=GroupMeetingsListResponse,
+)
+async def list_connection_group_meetings(
+    group_id: int,
+    current_user: User = Depends(require_library_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    """List meeting instances for a connection group.
+
+    Lazy materialization: the first call on a group materializes the next
+    8 upcoming meeting dates from the recurring schedule. Subsequent calls
+    only add more if fewer than 8 upcoming-scheduled rows exist (e.g.
+    after some get cancelled). Existing rows are never regenerated, so
+    individual reschedules + cancellations survive across reads.
+    """
+    group = await _get_group_or_404(db, group_id)
+    meetings = await ConnectionGroupService.list_meetings(db, group=group)
+    return GroupMeetingsListResponse(
+        meetings=[GroupMeetingResponse.model_validate(m) for m in meetings],
+        total=len(meetings),
+    )
+
+
+@router.post(
+    "/connection-groups/{group_id}/meetings/{meeting_id}/cancel",
+    response_model=MeetingDispatchResponse,
+)
+async def cancel_connection_group_meeting(
+    group_id: int,
+    meeting_id: int,
+    data: CancelMeetingRequest,
+    current_user: User = Depends(require_library_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    """Cancel a single meeting instance and email active members.
+
+    Errors:
+      * 404 — group or meeting not found, or group is archived.
+      * 422 — meeting is already in the past, or already cancelled.
+
+    Email send failures do NOT 500 the route. The response carries
+    ``email_partial=True`` when at least one send dropped (Resend error,
+    daily-cap hit, or per-row exception). See
+    feedback_l30_email_safeguard_cap_masks_failure for the why.
+    """
+    group = await _get_group_or_404(db, group_id)
+    if not group.is_active:
+        raise HTTPException(status_code=404, detail="Group is archived")
+    meeting = await _get_meeting_or_404(db, group_id, meeting_id)
+
+    if meeting.status == "cancelled":
+        raise HTTPException(status_code=422, detail="Meeting is already cancelled")
+    if meeting.meeting_date < date.today():
+        raise HTTPException(status_code=422, detail="Meeting is in the past")
+
+    await ConnectionGroupService.cancel_meeting(
+        db,
+        meeting=meeting,
+        cancelled_by_id=current_user.id,
+        reason=data.reason,
+        staff_notes=data.notes,
+        patron_message=data.patron_message,
+    )
+
+    dispatched, email_dispatched, email_partial = await _dispatch_meeting_emails(
+        db,
+        group=group,
+        meeting=meeting,
+        kind="cancelled",
+        patron_message=data.patron_message,
+    )
+    # Refresh the meeting so the response carries the persisted
+    # email_dispatched_at + email_dispatched_count audit columns.
+    await db.refresh(meeting)
+
+    return MeetingDispatchResponse(
+        meeting=GroupMeetingResponse.model_validate(meeting),
+        notified_member_count=dispatched,
+        email_dispatched=email_dispatched,
+        email_partial=email_partial,
+    )
+
+
+@router.post(
+    "/connection-groups/{group_id}/meetings/{meeting_id}/reschedule",
+    response_model=MeetingDispatchResponse,
+)
+async def reschedule_connection_group_meeting(
+    group_id: int,
+    meeting_id: int,
+    data: RescheduleMeetingRequest,
+    current_user: User = Depends(require_library_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    """Reschedule a single meeting instance and email active members.
+
+    Implementation: marks the original row as ``rescheduled`` and creates
+    a fresh row on the new date. Per spec, no cascade to future meetings —
+    if the admin needs to move the entire series, they reschedule per-date.
+
+    Errors:
+      * 404 — group or meeting not found, group archived.
+      * 422 — original meeting is already past or already cancelled/rescheduled.
+      * 422 — new_date conflicts with an existing scheduled row in this group.
+    """
+    group = await _get_group_or_404(db, group_id)
+    if not group.is_active:
+        raise HTTPException(status_code=404, detail="Group is archived")
+    meeting = await _get_meeting_or_404(db, group_id, meeting_id)
+
+    if meeting.status != "scheduled":
+        raise HTTPException(
+            status_code=422,
+            detail=f"Cannot reschedule a meeting in status '{meeting.status}'",
+        )
+    if meeting.meeting_date < date.today():
+        raise HTTPException(status_code=422, detail="Meeting is in the past")
+
+    # Pre-flight: reject if new_date collides with another scheduled row.
+    # The unique index would catch this on flush, but a clean 422 is
+    # friendlier than letting the integrity error bubble.
+    collision_q = await db.execute(
+        select(ParentConnectionGroupMeeting).where(
+            ParentConnectionGroupMeeting.group_id == group_id,
+            ParentConnectionGroupMeeting.meeting_date == data.new_date,
+            ParentConnectionGroupMeeting.status == "scheduled",
+        )
+    )
+    if collision_q.scalar_one_or_none() is not None:
+        raise HTTPException(
+            status_code=422,
+            detail="A scheduled meeting already exists on that date",
+        )
+
+    old, new = await ConnectionGroupService.reschedule_meeting(
+        db,
+        group=group,
+        meeting=meeting,
+        rescheduled_by_id=current_user.id,
+        new_date=data.new_date,
+        new_time=data.new_time,
+        new_location=data.new_location,
+        staff_notes=data.notes,
+        patron_message=data.patron_message,
+    )
+
+    dispatched, email_dispatched, email_partial = await _dispatch_meeting_emails(
+        db,
+        group=group,
+        meeting=old,
+        new_meeting=new,
+        kind="rescheduled",
+        patron_message=data.patron_message,
+    )
+    await db.refresh(old)
+    await db.refresh(new)
+
+    return MeetingDispatchResponse(
+        meeting=GroupMeetingResponse.model_validate(old),
+        new_meeting=GroupMeetingResponse.model_validate(new),
+        notified_member_count=dispatched,
+        email_dispatched=email_dispatched,
+        email_partial=email_partial,
+    )
 
 
 # ============================================================================

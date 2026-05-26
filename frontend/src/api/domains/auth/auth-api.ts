@@ -19,7 +19,7 @@ export interface User {
   first_name: string
   last_name: string
   full_name?: string
-  role: 'super_admin' | 'admin' | 'director' | 'legal' | 'staff' | 'teacher' | 'patron' | 'child' | 'bookmobile' | 'homebond'
+  role: 'super_admin' | 'admin' | 'director' | 'legal' | 'library_admin' | 'staff' | 'teacher' | 'patron' | 'child' | 'bookmobile' | 'homebond'
   is_active: boolean
   library_card: string | null
   phone: string | null
