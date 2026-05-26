@@ -1041,18 +1041,18 @@ async def unpublish_post(
     return _post_to_response(post)
 
 
-class _SchedulePayload(BaseModel):
-    scheduled_at: datetime
-
-
 @router.put("/posts/{post_id}/schedule", response_model=BlogPostResponse)
 async def schedule_post(
     post_id: int,
-    payload: _SchedulePayload,
+    scheduled_at: datetime = Query(..., description="ISO 8601 timestamp"),
     db: AsyncSession = Depends(get_db),
     current_user=Depends(require_staff),
 ):
-    """Schedule a draft post for future publication (staff only)."""
+    """Schedule a draft post for future publication (staff only).
+
+    The frontend sends scheduled_at as a query param
+    (PUT /posts/{id}/schedule?scheduled_at=...), so accept it that way.
+    """
     query = (
         select(BlogPost)
         .options(selectinload(BlogPost.tags))
@@ -1069,7 +1069,6 @@ async def schedule_post(
             detail="Only draft posts can be scheduled",
         )
 
-    scheduled_at = payload.scheduled_at
     if scheduled_at.tzinfo is None:
         # Treat naive datetimes as UTC rather than rejecting; clients sending
         # ISO strings without tz are common. Future-dated check below still
