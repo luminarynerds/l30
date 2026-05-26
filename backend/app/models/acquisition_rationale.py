@@ -64,7 +64,12 @@ class AcquisitionRationale(TimestampMixin, Base):
     )
 
     signal_type = Column(
-        SQLEnum(SignalType, name='signaltype', create_type=False),
+        SQLEnum(
+            SignalType,
+            name='signaltype',
+            create_type=False,
+            values_callable=lambda x: [e.value for e in x],
+        ),
         nullable=False,
     )
     signal_ref_table = Column(String(50), nullable=True)
@@ -81,7 +86,12 @@ class AcquisitionRationale(TimestampMixin, Base):
     secondary_use_case_slugs = Column(ARRAY(String(64)), nullable=False, default=list)
 
     weeding_condition = Column(
-        SQLEnum(WeedingCondition, name='weedingcondition', create_type=False),
+        SQLEnum(
+            WeedingCondition,
+            name='weedingcondition',
+            create_type=False,
+            values_callable=lambda x: [e.value for e in x],
+        ),
         nullable=False, default=WeedingCondition.CURRENT_5YR,
     )
     weeding_signal_note = Column(Text, nullable=True)
