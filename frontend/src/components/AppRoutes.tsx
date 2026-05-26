@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { lazy, Suspense } from 'react'
+import { Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import { useTranslation} from '../i18n/I18nContext'
@@ -21,25 +21,27 @@ import { NudgeProvider } from '@/contexts/NudgeContext'
 // tree (NudgeToast/NudgePanel/NudgeModalLite) doesn't need to ship in the
 // entry chunk. Suspense fallback is null -- same reasoning as the eager
 // case rendering nothing on idle.
-const NudgeRenderer = lazy(() =>
-  import('@/components/nudges/NudgeRenderer').then((m) => ({
-    default: m.NudgeRenderer,
-  })),
+const NudgeRenderer = lazyWithRetry(
+  () =>
+    import('@/components/nudges/NudgeRenderer').then((m) => ({
+      default: m.NudgeRenderer,
+    })),
+  'nudge-renderer',
 )
 
-const StaffRoutes = lazy(() => import('../routes/StaffRoutes'))
-const BoardRoutes = lazy(() => import('../routes/BoardRoutes'))
-const IndieRoutes = lazy(() => import('../routes/IndieRoutes'))
-const LearnRoutes = lazy(() => import('../routes/LearnRoutes'))
-const SetupWizardPage = lazy(() => import("../pages/SetupWizardPage"))
-const BlogListPage = lazy(() => import("../pages/BlogListPage"))
-const PicksPage = lazy(() => import("../pages/PicksPage"))
-const BlogDetailPage = lazy(() => import("../pages/BlogDetailPage"))
-const BlogFormPage = lazy(() => import("../pages/BlogFormPage"))
-const StaffBlogPage = lazy(() => import("../pages/StaffBlogPage"))
-const FirstBootLanding = lazy(() => import("../pages/FirstBootLanding"))
-const InstallPage = lazy(() => import("../pages/InstallPage"))
-const SurveyResponsePage = lazy(() => import("../pages/SurveyResponsePage"))
+const StaffRoutes = lazyWithRetry(() => import('../routes/StaffRoutes'), 'staff-routes')
+const BoardRoutes = lazyWithRetry(() => import('../routes/BoardRoutes'), 'board-routes')
+const IndieRoutes = lazyWithRetry(() => import('../routes/IndieRoutes'), 'indie-routes')
+const LearnRoutes = lazyWithRetry(() => import('../routes/LearnRoutes'), 'learn-routes')
+const SetupWizardPage = lazyWithRetry(() => import("../pages/SetupWizardPage"), 'setup-wizard-page')
+const BlogListPage = lazyWithRetry(() => import("../pages/BlogListPage"), 'blog-list-page')
+const PicksPage = lazyWithRetry(() => import("../pages/PicksPage"), 'picks-page')
+const BlogDetailPage = lazyWithRetry(() => import("../pages/BlogDetailPage"), 'blog-detail-page')
+const BlogFormPage = lazyWithRetry(() => import("../pages/BlogFormPage"), 'blog-form-page')
+const StaffBlogPage = lazyWithRetry(() => import("../pages/StaffBlogPage"), 'staff-blog-page')
+const FirstBootLanding = lazyWithRetry(() => import("../pages/FirstBootLanding"), 'first-boot-landing')
+const InstallPage = lazyWithRetry(() => import("../pages/InstallPage"), 'install-page')
+const SurveyResponsePage = lazyWithRetry(() => import("../pages/SurveyResponsePage"), 'survey-response-page')
 
 function AdminRedirect() {
   const location = useLocation()
