@@ -171,6 +171,11 @@ def _ical_fold(line: str) -> str:
         # Walk back if we've split a multibyte char.
         while chunk and (chunk[-1] & 0xC0) == 0x80:
             chunk = chunk[:-1]
+        # The walk above strips trailing continuation bytes but leaves a
+        # lone lead byte intact, which still breaks UTF-8 across the
+        # \r\n  fold (L30-BACKEND-5). Walk past the lead too.
+        if chunk and (chunk[-1] & 0xC0) == 0xC0:
+            chunk = chunk[:-1]
         if not chunk:
             # Defensive: take a single byte to make progress (shouldn't happen for valid UTF-8).
             chunk = remaining[:1]
