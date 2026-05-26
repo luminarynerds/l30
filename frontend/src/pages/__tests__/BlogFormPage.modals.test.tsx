@@ -196,3 +196,63 @@ describe("BlogFormPage version restore modal", () => {
     expect(mockRestorePostVersion).not.toHaveBeenCalled()
   })
 })
+
+
+describe("BlogFormPage — link URL modal", () => {
+  it("opens an inline modal (not window.prompt) when the Link toolbar button is clicked", async () => {
+    if (typeof window.prompt !== "function") {
+      Object.defineProperty(window, "prompt", { writable: true, value: vi.fn() })
+    }
+    const promptSpy = vi.spyOn(window, "prompt").mockReturnValue(null)
+    renderPage()
+    await waitFor(() => expect(mockGetAdminPost).toHaveBeenCalled())
+
+    fireEvent.click(screen.getByRole("button", { name: /^Link$|Insert link|Add link/i }))
+
+    expect(await screen.findByLabelText(/^URL$/i)).toBeInTheDocument()
+    expect(promptSpy).not.toHaveBeenCalled()
+    promptSpy.mockRestore()
+  })
+
+  it("calls editor.chain().focus().setLink({ href }).run() when Insert is clicked with a non-empty URL", async () => {
+    renderPage()
+    await waitFor(() => expect(mockGetAdminPost).toHaveBeenCalled())
+
+    fireEvent.click(screen.getByRole("button", { name: /^Link$|Insert link|Add link/i }))
+    const input = await screen.findByLabelText(/^URL$/i)
+    fireEvent.change(input, { target: { value: "https://example.com" } })
+    fireEvent.click(screen.getByRole("button", { name: /^Insert$/i }))
+
+    await waitFor(() => {
+      expect(chainMock.setLink).toHaveBeenCalledWith({ href: "https://example.com" })
+      expect(chainMock.run).toHaveBeenCalled()
+    })
+  })
+
+  it("does not call setLink when the modal is cancelled", async () => {
+    chainMock.setLink.mockClear()
+    chainMock.run.mockClear()
+    renderPage()
+    await waitFor(() => expect(mockGetAdminPost).toHaveBeenCalled())
+
+    fireEvent.click(screen.getByRole("button", { name: /^Link$|Insert link|Add link/i }))
+    await screen.findByLabelText(/^URL$/i)
+    fireEvent.click(screen.getByRole("button", { name: /^Cancel$/i }))
+
+    expect(chainMock.setLink).not.toHaveBeenCalled()
+  })
+
+  it("does not call setLink when the URL is empty/whitespace", async () => {
+    chainMock.setLink.mockClear()
+    chainMock.run.mockClear()
+    renderPage()
+    await waitFor(() => expect(mockGetAdminPost).toHaveBeenCalled())
+
+    fireEvent.click(screen.getByRole("button", { name: /^Link$|Insert link|Add link/i }))
+    const input = await screen.findByLabelText(/^URL$/i)
+    fireEvent.change(input, { target: { value: "   " } })
+    fireEvent.click(screen.getByRole("button", { name: /^Insert$/i }))
+
+    expect(chainMock.setLink).not.toHaveBeenCalled()
+  })
+})
