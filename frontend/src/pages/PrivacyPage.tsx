@@ -17,7 +17,7 @@ export default function PrivacyPage(): React.ReactElement {
           </div>
           <div>
             <h1 className="text-3xl font-serif font-bold">Privacy Policy</h1>
-            <p className="text-lsc-border">Last updated May 10, 2026</p>
+            <p className="text-lsc-border">Last updated May 26, 2026</p>
           </div>
         </div>
         <p className="text-lg text-sage-100 max-w-3xl">
@@ -191,21 +191,130 @@ export default function PrivacyPage(): React.ReactElement {
         </ul>
       </section>
 
-      {/* Third-Party Services */}
+      {/* FERPA — for K-12 and higher-ed deployments */}
+      <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
+            <UserCheck aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
+          </div>
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            FERPA (School &amp; Education Records)
+          </h3>
+        </div>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
+          When Librar is deployed at a K-12 school, district, or higher-education institution, patron records may be considered &quot;education records&quot; under the Family Educational Rights and Privacy Act (FERPA, 20 U.S.C. &sect; 1232g). In that context:
+        </p>
+        <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
+          <li className="flex items-start gap-2">
+            <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">&bull;</span>
+            We act as a <strong>school official with a legitimate educational interest</strong> when processing student records on behalf of the operating institution.
+          </li>
+          <li className="flex items-start gap-2">
+            <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">&bull;</span>
+            Student records are released only to the institution, to the student or parent exercising FERPA rights, or under valid legal process (subpoena, court order, judicial warrant).
+          </li>
+          <li className="flex items-start gap-2">
+            <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">&bull;</span>
+            We do not use student data for advertising, marketing to students, or any purpose other than delivering library services.
+          </li>
+          <li className="flex items-start gap-2">
+            <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">&bull;</span>
+            Borrowing history, reading recommendations, and search queries are <strong>not used to train AI models</strong> &mdash; neither ours nor any third party&apos;s.
+          </li>
+          <li className="flex items-start gap-2">
+            <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">&bull;</span>
+            A FERPA-compliant Data Sharing Agreement is available for K-12 and higher-ed customers on request &mdash; email <a href="mailto:privacy@l30.org" className="underline">privacy@l30.org</a>.
+          </li>
+        </ul>
+      </section>
+
+      {/* Sub-Processors */}
       <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
         <div className="flex items-center gap-3 mb-4">
           <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
             <Eye aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
           </div>
           <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
-            Third-Party Services
+            Sub-Processors
           </h3>
         </div>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
-          Some of our digital resources are provided by third-party vendors. When you use these services, their privacy policies may also apply. We carefully vet our vendors to ensure they meet our privacy standards.
+          To deliver Librar&apos;s services, we use a small set of trusted sub-processors. Each is listed below with its purpose, the data in scope, and where it operates. A Data Processing Addendum (DPA) is available on request &mdash; email <a href="mailto:privacy@l30.org" className="underline">privacy@l30.org</a>.
         </p>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
-          Our website may contain links to external sites. We are not responsible for the privacy practices of these sites and encourage you to review their policies.
+
+        <div className="overflow-x-auto">
+          <table className="min-w-full text-sm">
+            <thead>
+              <tr className="border-b border-lsc-cream dark:border-lsc-brown text-left">
+                <th className="py-2 pr-4 font-semibold text-lsc-dark dark:text-lsc-cream">Processor</th>
+                <th className="py-2 pr-4 font-semibold text-lsc-dark dark:text-lsc-cream">Purpose</th>
+                <th className="py-2 pr-4 font-semibold text-lsc-dark dark:text-lsc-cream">Data in scope</th>
+                <th className="py-2 font-semibold text-lsc-dark dark:text-lsc-cream">Jurisdiction</th>
+              </tr>
+            </thead>
+            <tbody className="text-lsc-dark/80 dark:text-lsc-cream/80">
+              <tr className="border-b border-lsc-cream/50 dark:border-lsc-brown/50">
+                <td className="py-3 pr-4 font-semibold align-top">Cloudflare</td>
+                <td className="py-3 pr-4 align-top">DNS, CDN, WAF, bot verification (Turnstile)</td>
+                <td className="py-3 pr-4 align-top">IP addresses, HTTP request headers, TLS termination</td>
+                <td className="py-3 align-top">US / global edge</td>
+              </tr>
+              <tr className="border-b border-lsc-cream/50 dark:border-lsc-brown/50">
+                <td className="py-3 pr-4 font-semibold align-top">Resend</td>
+                <td className="py-3 pr-4 align-top">Transactional email delivery (holds, due-date notices, account notifications)</td>
+                <td className="py-3 pr-4 align-top">Recipient email address, notification message body</td>
+                <td className="py-3 align-top">US (San Francisco)</td>
+              </tr>
+              <tr className="border-b border-lsc-cream/50 dark:border-lsc-brown/50">
+                <td className="py-3 pr-4 font-semibold align-top">PrivateEmail (Namecheap)</td>
+                <td className="py-3 pr-4 align-top">Staff inbox hosting (info@, security@, privacy@, accessibility@)</td>
+                <td className="py-3 pr-4 align-top">Contents of staff email correspondence</td>
+                <td className="py-3 align-top">US (Phoenix, AZ)</td>
+              </tr>
+              <tr className="border-b border-lsc-cream/50 dark:border-lsc-brown/50">
+                <td className="py-3 pr-4 font-semibold align-top">Sentry <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">(conditional)</span></td>
+                <td className="py-3 pr-4 align-top">Error monitoring (frontend + backend)</td>
+                <td className="py-3 pr-4 align-top">Stack traces, request paths; no patron PII in scrubbed payload</td>
+                <td className="py-3 align-top">US (San Francisco)</td>
+              </tr>
+              <tr className="border-b border-lsc-cream/50 dark:border-lsc-brown/50">
+                <td className="py-3 pr-4 font-semibold align-top">OpenAI <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">(conditional)</span></td>
+                <td className="py-3 pr-4 align-top">Embeddings API for catalog semantic search &mdash; catalog text only, never patron data</td>
+                <td className="py-3 pr-4 align-top">Catalog item titles, descriptions, subject headings</td>
+                <td className="py-3 align-top">US</td>
+              </tr>
+              <tr className="border-b border-lsc-cream/50 dark:border-lsc-brown/50">
+                <td className="py-3 pr-4 font-semibold align-top">Stripe <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">(conditional)</span></td>
+                <td className="py-3 pr-4 align-top">Payment processing &mdash; card data handled by Stripe via PCI-compliant iframe; L30 never sees card numbers</td>
+                <td className="py-3 pr-4 align-top">Email, transaction metadata</td>
+                <td className="py-3 align-top">US (San Francisco)</td>
+              </tr>
+              <tr>
+                <td className="py-3 pr-4 font-semibold align-top">GitHub Container Registry</td>
+                <td className="py-3 pr-4 align-top">Build-time container image storage (no patron data ever)</td>
+                <td className="py-3 pr-4 align-top">None (container images only)</td>
+                <td className="py-3 align-top">US</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-4">
+          <strong>(conditional)</strong> means the sub-processor is used only when the corresponding feature is enabled in your deployment. Self-hosted customers control which are active.
+        </p>
+
+        <h4 className="font-serif text-base font-semibold text-lsc-dark dark:text-lsc-cream mt-6 mb-2">Data residency &amp; cross-border transfers</h4>
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+          Primary patron data is stored on infrastructure under our direct operational control. Cloudflare edge nodes terminate TLS globally; no patron-identifying data is cached at edge. US-based sub-processors handle data under the EU-US Data Privacy Framework or Standard Contractual Clauses where applicable.
+        </p>
+
+        <h4 className="font-serif text-base font-semibold text-lsc-dark dark:text-lsc-cream mt-6 mb-2">Retention</h4>
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+          Borrowing history retention is patron-controlled (opt-in). Request/IP metadata is retained for 30 days for security investigation, then purged. Backup snapshots roll off within 90 days. On account deletion, personally-identifying records are removed from the primary database within 7 days; remaining backup snapshots roll off within the standard backup window.
+        </p>
+
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-4">
+          Changes to this sub-processor list are communicated at least 30 days in advance to operating institutions via email and a dated changelog at this URL.
         </p>
       </section>
 
