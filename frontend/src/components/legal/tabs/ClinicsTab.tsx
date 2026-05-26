@@ -2,13 +2,14 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { lazy, Suspense, useState } from 'react'
+import { Suspense, useState } from 'react'
 import { Calendar, Clock, List, Loader2, Map as MapIcon, MapPin, Phone } from 'lucide-react'
 import type { LegalClinicSummary } from '@/api/legal-api'
 import { useTranslation } from '@/i18n'
 import EligibilityChecker from '../EligibilityChecker'
+import { lazyWithRetry } from '../../../utils/lazyWithRetry'
 
-const ClinicMapView = lazy(() => import('../ClinicMapView'))
+const ClinicMapView = lazyWithRetry(() => import('../ClinicMapView'), 'legal-clinics-clinic-map-view')
 
 interface ClinicsTabProps {
   clinics: LegalClinicSummary[]

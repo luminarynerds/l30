@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useState, useEffect, lazy, Suspense, useCallback } from 'react'
+import { useState, useEffect, Suspense, useCallback } from 'react'
 import { BookOpen } from 'lucide-react'
 import { ToneProvider } from '@/contexts/ToneContext'
 import { useDashboardProfile } from '@/hooks/useDashboardProfile'
@@ -13,15 +13,17 @@ import DashboardSettings from './DashboardSettings'
 import StaffMessages from './panels/StaffMessages'
 import MyCourses from './panels/MyCourses'
 import TodayCard from './panels/TodayCard'
+import { lazyWithRetry } from '../../../utils/lazyWithRetry'
 
-const FrontDeskDashboard = lazy(() => import('./dashboards/FrontDeskDashboard'))
-const BoardOpsDashboard = lazy(() => import('./dashboards/BoardOpsDashboard'))
-const BoardPresidentDashboard = lazy(() => import('./dashboards/BoardPresidentDashboard'))
-const ShelverDashboard = lazy(() => import('./dashboards/ShelverDashboard'))
-const MarketingDashboard = lazy(() => import('./dashboards/MarketingDashboard'))
-const KidsDashboard = lazy(() => import('./dashboards/KidsDashboard'))
+const FrontDeskDashboard = lazyWithRetry(() => import('./dashboards/FrontDeskDashboard'), 'staff-dashboard-front-desk-dashboard')
+const BoardOpsDashboard = lazyWithRetry(() => import('./dashboards/BoardOpsDashboard'), 'staff-dashboard-board-ops-dashboard')
+const BoardPresidentDashboard = lazyWithRetry(() => import('./dashboards/BoardPresidentDashboard'), 'staff-dashboard-board-president-dashboard')
+const ShelverDashboard = lazyWithRetry(() => import('./dashboards/ShelverDashboard'), 'staff-dashboard-shelver-dashboard')
+const MarketingDashboard = lazyWithRetry(() => import('./dashboards/MarketingDashboard'), 'staff-dashboard-marketing-dashboard')
+const KidsDashboard = lazyWithRetry(() => import('./dashboards/KidsDashboard'), 'staff-dashboard-kids-dashboard')
 
-const DASHBOARD_COMPONENTS: Record<DashboardFunction, React.LazyExoticComponent<() => React.JSX.Element | null>> = {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const DASHBOARD_COMPONENTS: Record<DashboardFunction, React.LazyExoticComponent<React.ComponentType<any>>> = {
   front_desk: FrontDeskDashboard,
   board_ops: BoardOpsDashboard,
   board_president: BoardPresidentDashboard,

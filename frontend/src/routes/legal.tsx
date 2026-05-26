@@ -2,18 +2,17 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { lazy } from 'react'
 import { Route } from 'react-router-dom'
 import { withAuth, withFeature } from './routeGuards'
 import { lazyWithRetry } from '../utils/lazyWithRetry'
 
-const LegalResourcesPage = lazy(() => import('../pages/LegalResourcesPage'))
-const LegalCalculatorsPage = lazy(() => import('../pages/LegalCalculatorsPage'))
-const LegalDocumentWizardPage = lazy(() => import('../pages/LegalDocumentWizardPage'))
+const LegalResourcesPage = lazyWithRetry(() => import('../pages/LegalResourcesPage'), 'legal-legal-resources-page')
+const LegalCalculatorsPage = lazyWithRetry(() => import('../pages/LegalCalculatorsPage'), 'legal-legal-calculators-page')
+const LegalDocumentWizardPage = lazyWithRetry(() => import('../pages/LegalDocumentWizardPage'), 'legal-legal-document-wizard-page')
 const BannedBooksPage = lazyWithRetry(() => import('../pages/BannedBooksPage'), 'banned-books-page')
 const PublicBanTrackerPage = lazyWithRetry(() => import('../pages/PublicBanTrackerPage'), 'public-ban-tracker-page')
 const AdvocacyPage = lazyWithRetry(() => import('../pages/AdvocacyPage'), 'advocacy-page')
-const BankruptcyFilingsPage = lazy(() => import('../pages/BankruptcyFilingsPage'))
+const BankruptcyFilingsPage = lazyWithRetry(() => import('../pages/BankruptcyFilingsPage'), 'legal-bankruptcy-filings-page')
 
 export const legalRoutes: React.ReactElement = (
   <>
