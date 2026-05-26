@@ -208,9 +208,9 @@ export function HomeVisitSafetyPanel({
         )}
         {checkedIn && (
           <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-            {t('Arrived')}: {new Date(visit.safety_checkin_at as string).toLocaleTimeString()}
+            {t('parentOnboarding.homeVisits.arrived')}: {new Date(visit.safety_checkin_at as string).toLocaleTimeString()}
             {checkedOut && (
-              <> · {t('Departed')}: {new Date(visit.safety_checkout_at as string).toLocaleTimeString()}</>
+              <> · {t('parentOnboarding.homeVisits.departed')}: {new Date(visit.safety_checkout_at as string).toLocaleTimeString()}</>
             )}
           </span>
         )}
