@@ -46,6 +46,6 @@ class ReviewNotificationService(BaseNotificationService):
                 context_data={"responder_name": responder.full_name},
                 db=db,
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # notification dispatch boundary - failure must not break response handler
             logger.error(f"Failed to create notification for event response {response.id}: {str(e)}")
             return None

@@ -47,7 +47,7 @@ class EmergencyNotificationService(BaseNotificationService):
             logger.warning(f"911 dispatch notified for alert {panic_alert.alert_number}")
             return notification
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # emergency dispatch boundary - record failure, other channels must still fire
             logger.error(f"Failed to notify 911: {str(e)}")
             return None
 
@@ -84,7 +84,7 @@ class EmergencyNotificationService(BaseNotificationService):
             logger.info(f"Security company {company_name} notified for alert {panic_alert.alert_number}")
             return notification
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # emergency dispatch boundary - record failure, other channels must still fire
             logger.error(f"Failed to notify security company: {str(e)}")
             return None
 
@@ -133,7 +133,7 @@ class EmergencyNotificationService(BaseNotificationService):
             logger.info(f"Notified {len(notifications)} staff members for alert {panic_alert.alert_number}")
             return notifications
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # emergency dispatch boundary - record failure, other channels must still fire
             logger.error(f"Failed to notify building staff: {str(e)}")
             return notifications
 

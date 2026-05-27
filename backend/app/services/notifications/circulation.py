@@ -89,6 +89,6 @@ class CirculationNotificationService(BaseNotificationService):
                 db=db,
             )
             return True
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # SMS dispatch boundary - failure must not break hold-ready flow
             logger.warning(f"Failed to queue hold ready SMS: {e}")
             return False
