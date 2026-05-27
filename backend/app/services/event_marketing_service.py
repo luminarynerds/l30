@@ -222,7 +222,7 @@ class EventMarketingService:
                 )
                 distribution.status = DistributionStatus.POSTED.value
                 distribution.posted_at = datetime.now(timezone.utc)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 -- channel failure must not block other channels and must be recorded for retry
                 distribution.status = DistributionStatus.FAILED.value
                 distribution.failed_at = datetime.now(timezone.utc)
                 distribution.failure_reason = str(e)

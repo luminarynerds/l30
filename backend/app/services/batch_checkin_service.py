@@ -119,7 +119,7 @@ class BatchCheckInService:
                     result.exceptions_count += 1
                     result.items_with_exceptions.append(checkin_result)
 
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 -- per-iteration boundary: one item failure must not crash batch checkin
                 # Savepoint is automatically rolled back on exception,
                 # so only this item's changes are reverted.
                 logger.error(f"Error processing item {item.barcode}: {e}")
@@ -129,7 +129,7 @@ class BatchCheckInService:
                 if redis_client is not None and lock_token is not None:
                     try:
                         await _release_lock(redis_client, lock_key, lock_token)
-                    except Exception:
+                    except Exception:  # noqa: BLE001 -- lock release best-effort: TTL expiry recovers
                         logger.warning("Failed to release checkin lock for barcode=%s", item.barcode)
 
         # Commit all successful items

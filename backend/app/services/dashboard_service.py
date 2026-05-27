@@ -581,7 +581,7 @@ class DashboardMetricsService:
                     message="Unknown action type",
                 )
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 -- HTTP route boundary: dispatch error must return user-safe response not crash route
             logger.error(f"Quick action failed: {e}")
             return QuickActionResponse(
                 success=False,

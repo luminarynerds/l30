@@ -6,6 +6,7 @@ import logging
 from datetime import datetime, timezone
 
 from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.config import get_settings
@@ -50,7 +51,7 @@ async def enqueue_for_oclc(db: AsyncSession, ebook_id: int, marc_binary: bytes) 
         )
         logger.info("Queued ebook %d for OCLC submission", ebook_id)
         return True
-    except Exception as e:
+    except SQLAlchemyError as e:
         logger.error("Failed to queue ebook %d for OCLC: %s", ebook_id, e)
         return False
 

@@ -260,7 +260,7 @@ Respond ONLY with valid JSON, no other text."""
             brief.generated_at = datetime.now(timezone.utc)
             brief.ai_model_used = ollama_result.get("model", "unknown") if ollama_result else "unknown"
             brief.updated_at = datetime.now(timezone.utc)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 -- LLM generation boundary: any failure marks brief as failed for retry, never crash route
             logger.error(f"Unexpected error generating brief for meeting {meeting_id}: {e}")
             brief.status = "failed"
             brief.error_message = f"Unexpected error: {str(e)}"

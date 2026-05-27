@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+import asyncio
 import json
 import logging
 import re
@@ -135,7 +136,7 @@ class AnonymizationService:
                     cleaned = ner_cleaned
                     detected_types.update(ner_types)
                     ollama_used = True
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 -- fail-open: Ollama optional, fall back to regex-only on any failure
             logger.warning("Ollama NER unavailable, using regex-only: %s", e)
 
         return AnonymizationResult(
@@ -172,7 +173,7 @@ class AnonymizationService:
                 )
                 resp.raise_for_status()
                 data = resp.json()
-        except Exception as e:
+        except (httpx.HTTPError, asyncio.TimeoutError) as e:
             logger.warning("Ollama NER generate failed: %s", e)
             return text, set()
 

@@ -609,7 +609,7 @@ class ClaimsReturnedService:
                     staff_id=resolved_by.id,
                 )
                 await self.db.commit()
-            except Exception as esc_err:
+            except Exception as esc_err:  # noqa: BLE001 -- escalation check is non-critical: dispute resolution proceeds regardless
                 logger.debug(f"Claims escalation check failed (non-critical): {esc_err}")
 
         return ClaimResolutionResult(

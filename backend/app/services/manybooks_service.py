@@ -279,7 +279,7 @@ class ManyBooksService:
                 ingested = await ingestion._ingest_manybooks()
                 await self.db.commit()
                 logger.info(f"Auto-ingested {ingested} ManyBooks into catalog")
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 -- auto-ingestion non-fatal: sync success not blocked by catalog ingest failure
                 logger.warning(f"Auto-ingestion failed (non-fatal): {e}")
 
             return {"success": True, "books_synced": synced_count, "catalog_ingested": ingested}

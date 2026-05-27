@@ -343,7 +343,7 @@ class InterlibraryLoanService:
                 "Federated search for ILL: title=%s found=%d results from %d sources",
                 title, fed_response.total_results, fed_response.sources_succeeded,
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 -- federated search optional: fall back to local partners on any failure
             logger.warning("Federated search unavailable for ILL, using fallback: %s", e)
 
         # Build partner results — enrich with federated search data if available

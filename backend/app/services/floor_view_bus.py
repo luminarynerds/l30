@@ -114,10 +114,10 @@ async def stop_subscriber() -> None:
         _state.subscriber_task.cancel()
         try:
             await _state.subscriber_task
-        except (asyncio.CancelledError, Exception):
+        except (asyncio.CancelledError, Exception):  # noqa: BLE001 -- shutdown cleanup: subscriber task ending is the goal, swallow exceptions
             pass
     if _state.redis_client is not None:
         try:
             await _state.redis_client.close()
-        except Exception:
+        except Exception:  # noqa: BLE001 -- shutdown cleanup: Redis client close best-effort during teardown
             pass

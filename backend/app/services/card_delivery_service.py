@@ -130,7 +130,7 @@ async def process_card_delivery(
                     "Your card number is available in your account."
                 )
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 -- channel dispatch boundary: email/SMS failures must return user-safe error not crash route
         logger.error(f"Card delivery failed: {e}")
         result["success"] = False
         result["message"] = "Card delivery failed. Please try again or visit the library."

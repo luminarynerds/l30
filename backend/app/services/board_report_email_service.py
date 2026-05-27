@@ -124,7 +124,7 @@ class BoardReportEmailService:
                         attachment_filename=attachment_filename,
                     )
                     logger.info(f"Board report {report.id} sent to {email}")
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001 -- per-recipient boundary: one send failure must not block other recipients
                     logger.error(f"Failed to send board report to {email}: {e}")
                     failed_recipients.append(email)
 

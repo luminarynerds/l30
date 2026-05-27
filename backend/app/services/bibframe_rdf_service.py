@@ -33,7 +33,7 @@ def _track_bibframe_parse_error() -> None:
     try:
         from ..core.metrics import increment
         increment("data_parse_error_total", {"service": "bibframe", "field": "json_field"})
-    except Exception:
+    except Exception:  # noqa: BLE001 -- metrics emission must not break parse-error logging
         _bibframe_logger.debug("Failed to emit BIBFRAME parse error metric")
     _bibframe_logger.warning("BIBFRAME JSON field parse error during RDF serialization")
 

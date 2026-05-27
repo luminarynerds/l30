@@ -52,7 +52,7 @@ class DownloadTrackingService:
         # Check anomalies (non-blocking)
         try:
             await self._check_anomalies(user_id, ebook_id, ip_address, db)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 -- non-blocking anomaly check: download succeeds even if detection fails
             logger.warning("Anomaly check failed: %s", e)
 
         return event
