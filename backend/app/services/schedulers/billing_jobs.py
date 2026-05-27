@@ -201,7 +201,7 @@ async def send_consortium_payment_reminders() -> None:
                     f"Found {len(invoices)} consortium invoices due within 7 days",
                     extra={"invoice_count": len(invoices), "period_end": due_soon_date},
                 )
-                # Email notifications would be sent here using SendGrid
+                # Email notifications would be sent here
                 # Example: await send_reminder_emails(invoices)
             else:
                 logger.debug("No consortium invoices due within 7 days")

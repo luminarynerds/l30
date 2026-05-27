@@ -268,10 +268,10 @@ async def send_email(
             )
             sent_ok = response.status_code in (200, 201, 202)
 
-            # 2xx with an error body is a silent failure mode -- SendGrid
-            # returns {"errors": [...]} and some Resend variants embed
-            # a statusCode field. Without this check, callers think
-            # transactional email was delivered when it was not.
+            # 2xx with an error body is a silent failure mode -- some
+            # Resend variants embed a statusCode field in the response body.
+            # Without this check, callers think transactional email was
+            # delivered when it was not.
             if sent_ok:
                 try:
                     body = response.json()
@@ -1198,41 +1198,6 @@ async def send_interest_confirmation_email(
         unsubscribe_url=unsubscribe_url,
         categories=["newsletter", "preferences-updated"],
     )
-
-
-# =============================================================================
-# SendGrid Event Webhook Handlers (delivery confirmation / bounce detection)
-# =============================================================================
-
-
-async def handle_sendgrid_event(events: list[dict]) -> dict:
-    summary: dict[str, int] = {}
-    for event in events:
-        event_type = event.get("event", "unknown")
-        email = event.get("email", "")
-        summary[event_type] = summary.get(event_type, 0) + 1
-
-        if event_type in ("bounce", "dropped", "spamreport"):
-            logger.warning(
-                "SendGrid delivery failure",
-                extra={
-                    "event_type": event_type,
-                    "email": email,
-                    "reason": event.get("reason", ""),
-                    "sg_message_id": event.get("sg_message_id", ""),
-                },
-            )
-            await _track_email(
-                "sendgrid_event", email, success=False,
-                error=f"SendGrid {event_type}: {event.get('reason', '')}",
-                error_type=event_type,
-            )
-        elif event_type == "delivered":
-            logger.debug(
-                "SendGrid delivery confirmed",
-                extra={"email": email, "sg_message_id": event.get("sg_message_id", "")},
-            )
-    return summary
 
 
 async def verify_delivery(message_id: str) -> bool | None:

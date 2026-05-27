@@ -4,7 +4,7 @@
 Comprehensive unit tests for email service functions.
 
 Tests cover:
-- Email sending with SendGrid API
+- Email sending with Resend API
 - CAN-SPAM compliance
 - Email content generation
 - Error handling (timeouts, network failures)
@@ -91,8 +91,8 @@ class TestSendEmail:
     """Test the generic send_email function."""
 
     @pytest.mark.asyncio
-    async def test_send_email_without_sendgrid_configured(self):
-        """Test that send_email returns True when SendGrid not configured."""
+    async def test_send_email_without_api_key_configured(self):
+        """Test that send_email returns True when no API key is configured."""
         with patch("app.core.email.settings") as mock_settings:
             mock_settings.sendgrid_api_key = None
             result = await send_email(
@@ -129,7 +129,7 @@ class TestSendEmail:
 
     @pytest.mark.asyncio
     async def test_send_email_includes_authorization_header(self):
-        """Test that SendGrid API key is included in Authorization header."""
+        """Test that API key is included in Authorization header."""
         with patch("app.core.email.settings") as mock_settings, \
              patch("httpx.AsyncClient.post", new_callable=AsyncMock) as mock_post:
             mock_settings.sendgrid_api_key = "test-key-123"
@@ -241,7 +241,7 @@ class TestSendEmail:
 
     @pytest.mark.asyncio
     async def test_send_email_with_categories(self):
-        """Test that SendGrid categories are included for analytics."""
+        """Test that categories are included for analytics."""
         with patch("app.core.email.settings") as mock_settings, \
              patch("httpx.AsyncClient.post", new_callable=AsyncMock) as mock_post:
             mock_settings.sendgrid_api_key = "test-key"
@@ -622,15 +622,14 @@ class TestEmailSecurityAndCompliance:
 class TestSendEmailBodyInspection:
     """Test that 2xx responses with error bodies are detected as failures.
 
-    Both SendGrid and Resend can return a 2xx status code with a JSON body
-    that signals failure (SendGrid: ``{"errors": [...]}``, Resend: rarer but
-    possible). A status-only check therefore silently swallows real send
-    failures. Send-side callers retry on False; without this detection,
+    Resend can return a 2xx status code with a JSON body that signals
+    failure (rarer but possible). A status-only check therefore silently
+    swallows real send failures. Send-side callers retry on False; without this detection,
     transactional email can fail without any visible signal.
     """
 
     @pytest.mark.asyncio
-    async def test_returns_false_on_sendgrid_200_with_errors_array(self):
+    async def test_returns_false_on_200_with_errors_array(self):
         with patch("app.core.email.settings") as mock_settings, \
              patch("httpx.AsyncClient.post", new_callable=AsyncMock) as mock_post:
             mock_settings.resend_api_key = None
@@ -708,7 +707,7 @@ class TestSendEmailBodyInspection:
             assert result is True
 
     @pytest.mark.asyncio
-    async def test_returns_true_on_sendgrid_202_with_empty_body(self):
+    async def test_returns_true_on_202_with_empty_body(self):
         with patch("app.core.email.settings") as mock_settings, \
              patch("httpx.AsyncClient.post", new_callable=AsyncMock) as mock_post:
             mock_settings.resend_api_key = None

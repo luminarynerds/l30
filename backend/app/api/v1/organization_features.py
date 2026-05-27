@@ -127,10 +127,13 @@ async def update_organization_features(
     try:
         update_data = payload.dict(exclude_unset=True)
 
-        # Reject attempts to set the marketing SendGrid key in the DB when the
-        # server already has one from env -- env is the source of truth and we
-        # don't want admins thinking they're rotating a key that actually
-        # comes from elsewhere.
+        # Reject attempts to set the marketing email-provider key in the
+        # DB when the server already has one from env -- env is the source of
+        # truth and we don't want admins thinking they're rotating a key that
+        # actually comes from elsewhere.
+        # NOTE: the DB field name is "sendgrid_api_key" for historical
+        # reasons (Resend replaced SendGrid); renaming requires a coordinated
+        # frontend + DB migration.
         config_update = update_data.get("configuration")
         if isinstance(config_update, dict):
             email_marketing = config_update.get("email_marketing")
@@ -143,8 +146,8 @@ async def update_organization_features(
                         raise HTTPException(
                             status_code=status.HTTP_400_BAD_REQUEST,
                             detail=(
-                                "SendGrid is already configured via an environment "
-                                "variable. Contact your system administrator to change it."
+                                "Email provider is already configured via an "
+                                "environment variable. Contact your system administrator to change it."
                             ),
                         )
 
