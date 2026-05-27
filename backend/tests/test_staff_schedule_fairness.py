@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 from app.models.staff_schedule_fairness import (
     StaffShift, ShiftPreference, FairnessPolicy, PolicyException,
     ShiftConstraintViolation, ScheduleBalanceMetrics,
-    ShiftType, ShiftStatus, PreferenceType, FairnessPolicyType, ViolationType
+    FairnessShiftType, ShiftStatus, PreferenceType, FairnessPolicyType, ViolationType
 )
 from app.models.user import User, UserRole
 from app.models.multi_branch import Branch, LibrarySystem
@@ -186,7 +186,7 @@ class TestWeekendRotation:
                 branch_id=branch.id,
                 staff_id=staff.id,
                 shift_date=test_date + timedelta(weeks=i),
-                shift_type=ShiftType.MIDDAY,
+                shift_type=FairnessShiftType.MIDDAY,
                 status=ShiftStatus.ASSIGNED,
                 scheduled_start=time(10, 0),
                 scheduled_end=time(18, 0),
@@ -216,7 +216,7 @@ class TestWeekendRotation:
                 branch_id=branch.id,
                 staff_id=staff_list[0].id,  # First staff gets all
                 shift_date=date(2024, 2, 3) + timedelta(weeks=i),
-                shift_type=ShiftType.MIDDAY,
+                shift_type=FairnessShiftType.MIDDAY,
                 status=ShiftStatus.ASSIGNED,
                 scheduled_start=time(10, 0),
                 scheduled_end=time(18, 0),
@@ -250,7 +250,7 @@ class TestClopeningPrevention:
             branch_id=branch.id,
             staff_id=staff.id,
             shift_date=date(2024, 2, 15),
-            shift_type=ShiftType.CLOSING,
+            shift_type=FairnessShiftType.CLOSING,
             status=ShiftStatus.ASSIGNED,
             scheduled_start=time(14, 0),
             scheduled_end=time(22, 0),
@@ -263,7 +263,7 @@ class TestClopeningPrevention:
             branch_id=branch.id,
             staff_id=staff.id,
             shift_date=date(2024, 2, 16),  # Next day
-            shift_type=ShiftType.OPENING,
+            shift_type=FairnessShiftType.OPENING,
             status=ShiftStatus.ASSIGNED,
             scheduled_start=time(6, 0),
             scheduled_end=time(14, 0),
@@ -292,7 +292,7 @@ class TestClopeningPrevention:
             branch_id=branch.id,
             staff_id=staff.id,
             shift_date=date(2024, 2, 15),
-            shift_type=ShiftType.CLOSING,
+            shift_type=FairnessShiftType.CLOSING,
             status=ShiftStatus.ASSIGNED,
             scheduled_start=time(14, 0),
             scheduled_end=time(22, 0),
@@ -305,7 +305,7 @@ class TestClopeningPrevention:
             branch_id=branch.id,
             staff_id=staff.id,
             shift_date=date(2024, 2, 17),  # 2 days later
-            shift_type=ShiftType.OPENING,
+            shift_type=FairnessShiftType.OPENING,
             status=ShiftStatus.ASSIGNED,
             scheduled_start=time(6, 0),
             scheduled_end=time(14, 0),
@@ -338,7 +338,7 @@ class TestMaxHoursPerWeek:
                 branch_id=branch.id,
                 staff_id=staff.id,
                 shift_date=date(2024, 2, 5) + timedelta(days=day),  # Mon-Sun
-                shift_type=ShiftType.MIDDAY,
+                shift_type=FairnessShiftType.MIDDAY,
                 status=ShiftStatus.ASSIGNED,
                 scheduled_start=time(9, 0),
                 scheduled_end=time(18, 0),
@@ -370,7 +370,7 @@ class TestMaxHoursPerWeek:
                     branch_id=branch.id,
                     staff_id=staff.id,
                     shift_date=date(2024, 2, 5) + timedelta(days=day),
-                    shift_type=ShiftType.MIDDAY,
+                    shift_type=FairnessShiftType.MIDDAY,
                     status=ShiftStatus.ASSIGNED,
                     scheduled_start=time(9, 0),
                     scheduled_end=time(17, 0),
@@ -402,7 +402,7 @@ class TestMinHoursGuaranteed:
             branch_id=branch.id,
             staff_id=staff.id,
             shift_date=date(2024, 2, 5),
-            shift_type=ShiftType.MIDDAY,
+            shift_type=FairnessShiftType.MIDDAY,
             status=ShiftStatus.ASSIGNED,
             scheduled_start=time(10, 0),
             scheduled_end=time(15, 0),
@@ -414,7 +414,7 @@ class TestMinHoursGuaranteed:
             branch_id=branch.id,
             staff_id=staff.id,
             shift_date=date(2024, 2, 6),
-            shift_type=ShiftType.MIDDAY,
+            shift_type=FairnessShiftType.MIDDAY,
             status=ShiftStatus.ASSIGNED,
             scheduled_start=time(10, 0),
             scheduled_end=time(15, 0),
@@ -444,7 +444,7 @@ class TestMinHoursGuaranteed:
                 branch_id=branch.id,
                 staff_id=staff.id,
                 shift_date=date(2024, 2, 5) + timedelta(days=day),
-                shift_type=ShiftType.MIDDAY,
+                shift_type=FairnessShiftType.MIDDAY,
                 status=ShiftStatus.ASSIGNED,
                 scheduled_start=time(9, 0),
                 scheduled_end=time(14, 0),
@@ -473,13 +473,13 @@ class TestScheduleMetricsCalculation:
 
         # Create diverse shifts
         shifts_data = [
-            (date(2024, 2, 5), ShiftType.OPENING, 8.0, False),   # Mon, opening
-            (date(2024, 2, 6), ShiftType.MIDDAY, 8.0, False),    # Tue
-            (date(2024, 2, 7), ShiftType.CLOSING, 8.0, False),   # Wed, closing
-            (date(2024, 2, 8), ShiftType.MIDDAY, 8.0, False),    # Thu
-            (date(2024, 2, 9), ShiftType.MIDDAY, 8.0, False),    # Fri
-            (date(2024, 2, 10), ShiftType.OPENING, 8.0, True),   # Sat, weekend
-            (date(2024, 2, 11), ShiftType.MIDDAY, 8.0, True),    # Sun, weekend
+            (date(2024, 2, 5), FairnessShiftType.OPENING, 8.0, False),   # Mon, opening
+            (date(2024, 2, 6), FairnessShiftType.MIDDAY, 8.0, False),    # Tue
+            (date(2024, 2, 7), FairnessShiftType.CLOSING, 8.0, False),   # Wed, closing
+            (date(2024, 2, 8), FairnessShiftType.MIDDAY, 8.0, False),    # Thu
+            (date(2024, 2, 9), FairnessShiftType.MIDDAY, 8.0, False),    # Fri
+            (date(2024, 2, 10), FairnessShiftType.OPENING, 8.0, True),   # Sat, weekend
+            (date(2024, 2, 11), FairnessShiftType.MIDDAY, 8.0, True),    # Sun, weekend
         ]
 
         for shift_date, shift_type, hours, is_weekend in shifts_data:
@@ -528,7 +528,7 @@ class TestPolicyExceptions:
             branch_id=branch.id,
             staff_id=staff.id,
             shift_date=date(2024, 2, 15),
-            shift_type=ShiftType.CLOSING,
+            shift_type=FairnessShiftType.CLOSING,
             status=ShiftStatus.ASSIGNED,
             scheduled_start=time(14, 0),
             scheduled_end=time(22, 0),
@@ -540,7 +540,7 @@ class TestPolicyExceptions:
             branch_id=branch.id,
             staff_id=staff.id,
             shift_date=date(2024, 2, 16),
-            shift_type=ShiftType.OPENING,
+            shift_type=FairnessShiftType.OPENING,
             status=ShiftStatus.ASSIGNED,
             scheduled_start=time(6, 0),
             scheduled_end=time(14, 0),

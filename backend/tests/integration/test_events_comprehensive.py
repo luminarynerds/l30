@@ -19,7 +19,7 @@ from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.event import Event
-from app.models.event_registration import EventRegistration, RegistrationStatus
+from app.models.event_registration import EventRegistration, EventRegistrationStatus
 from app.models.event_review import EventReview, ReviewModerationStatus
 from app.models.user import User, UserRole
 from app.schemas.event import EventCreate, EventUpdate
@@ -286,7 +286,7 @@ class TestRegistrationCapacity:
             event_id=event.id,
             patron_name="Alice",
             patron_email="alice@example.com",
-            status=RegistrationStatus.CONFIRMED.value,
+            status=EventRegistrationStatus.CONFIRMED.value,
         )
         test_db.add(reg1)
         await test_db.commit()
@@ -296,7 +296,7 @@ class TestRegistrationCapacity:
             event_id=event.id,
             patron_name="Bob",
             patron_email="bob@example.com",
-            status=RegistrationStatus.CONFIRMED.value,
+            status=EventRegistrationStatus.CONFIRMED.value,
         )
         test_db.add(reg2)
         await test_db.commit()
@@ -305,7 +305,7 @@ class TestRegistrationCapacity:
         result = await test_db.execute(
             select(func.count(EventRegistration.id))
             .where(EventRegistration.event_id == event.id)
-            .where(EventRegistration.status == RegistrationStatus.CONFIRMED.value)
+            .where(EventRegistration.status == EventRegistrationStatus.CONFIRMED.value)
         )
         confirmed_count = result.scalar() or 0
         assert confirmed_count == 2
@@ -328,7 +328,7 @@ class TestRegistrationCapacity:
             event_id=event.id,
             patron_name="Alice",
             patron_email="alice@example.com",
-            status=RegistrationStatus.CONFIRMED.value,
+            status=EventRegistrationStatus.CONFIRMED.value,
         )
         test_db.add(reg1)
         await test_db.commit()
@@ -338,13 +338,13 @@ class TestRegistrationCapacity:
             event_id=event.id,
             patron_name="Bob",
             patron_email="bob@example.com",
-            status=RegistrationStatus.WAITLISTED.value,
+            status=EventRegistrationStatus.WAITLISTED.value,
         )
         test_db.add(reg2)
         await test_db.commit()
         await test_db.refresh(reg2)
 
-        assert reg2.status == RegistrationStatus.WAITLISTED.value
+        assert reg2.status == EventRegistrationStatus.WAITLISTED.value
 
     @pytest.mark.asyncio
     async def test_waitlist_promotion_on_cancellation(self, test_db: AsyncSession):
@@ -364,7 +364,7 @@ class TestRegistrationCapacity:
             event_id=event.id,
             patron_name="Alice",
             patron_email="alice@example.com",
-            status=RegistrationStatus.CONFIRMED.value,
+            status=EventRegistrationStatus.CONFIRMED.value,
         )
         test_db.add(reg1)
         await test_db.commit()
@@ -375,19 +375,19 @@ class TestRegistrationCapacity:
             event_id=event.id,
             patron_name="Bob",
             patron_email="bob@example.com",
-            status=RegistrationStatus.WAITLISTED.value,
+            status=EventRegistrationStatus.WAITLISTED.value,
         )
         test_db.add(reg2)
         await test_db.commit()
         await test_db.refresh(reg2)
 
         # Cancel first registration
-        reg1.status = RegistrationStatus.CANCELLED.value
-        reg2.status = RegistrationStatus.CONFIRMED.value  # Simulate promotion
+        reg1.status = EventRegistrationStatus.CANCELLED.value
+        reg2.status = EventRegistrationStatus.CONFIRMED.value  # Simulate promotion
         await test_db.commit()
 
         await test_db.refresh(reg2)
-        assert reg2.status == RegistrationStatus.CONFIRMED.value
+        assert reg2.status == EventRegistrationStatus.CONFIRMED.value
 
     @pytest.mark.asyncio
     async def test_duplicate_registration_prevented(self, test_db: AsyncSession):
@@ -406,7 +406,7 @@ class TestRegistrationCapacity:
             event_id=event.id,
             patron_name="Alice",
             patron_email="alice@example.com",
-            status=RegistrationStatus.CONFIRMED.value,
+            status=EventRegistrationStatus.CONFIRMED.value,
         )
         test_db.add(reg1)
         await test_db.commit()
@@ -418,8 +418,8 @@ class TestRegistrationCapacity:
             .where(func.lower(EventRegistration.patron_email) == "alice@example.com")
             .where(
                 EventRegistration.status.in_([
-                    RegistrationStatus.CONFIRMED.value,
-                    RegistrationStatus.WAITLISTED.value,
+                    EventRegistrationStatus.CONFIRMED.value,
+                    EventRegistrationStatus.WAITLISTED.value,
                 ])
             )
         )
@@ -448,7 +448,7 @@ class TestEventReviews:
             event_id=event.id,
             patron_name="Alice",
             patron_email="alice@example.com",
-            status=RegistrationStatus.CONFIRMED.value,
+            status=EventRegistrationStatus.CONFIRMED.value,
         )
         test_db.add(reg)
         await test_db.commit()

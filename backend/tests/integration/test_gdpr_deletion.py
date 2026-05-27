@@ -23,7 +23,7 @@ from app.models.user import User, UserRole, DeletedEmail
 from app.models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from app.models.fine import Fine, FineType, FineStatus
 from app.models.audit_log import AuditLog, AuditAction
-from app.api.v1.privacy import hash_email_for_block, check_email_blocked
+from app.api.v1.privacy.helpers import hash_email_for_block, check_email_blocked
 
 
 class TestDeletionEligibility:

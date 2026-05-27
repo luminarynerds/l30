@@ -20,7 +20,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.makerspace import (
     MakerspaceResource, MakerspaceReservation, MakerspaceCertification,
     MakerspaceCertificationType, SafetyIncident,
-    ResourceType, ResourceStatus, ReservationStatus, CertificationStatus,
+    ResourceType, ResourceStatus, MakerspaceReservationStatus, CertificationStatus,
     IncidentSeverity,
 )
 from app.models.lost_damaged import (
@@ -131,7 +131,7 @@ def sample_reservation(sample_user, sample_resource):
     reservation.id = 1
     reservation.user_id = sample_user.id
     reservation.resource_id = sample_resource.id
-    reservation.status = ReservationStatus.pending
+    reservation.status = MakerspaceReservationStatus.pending
     reservation.start_time = datetime.now(timezone.utc) + timedelta(days=1)
     reservation.end_time = datetime.now(timezone.utc) + timedelta(days=1, hours=2)
     reservation.project_name = "Test Project"
@@ -290,13 +290,13 @@ class TestReservationApprovalWorkflow:
 
     def test_reservation_status_enum_values(self):
         """Verify reservation status enum has all required values."""
-        assert ReservationStatus.pending is not None
-        assert ReservationStatus.confirmed is not None
-        assert ReservationStatus.checked_in is not None
-        assert ReservationStatus.completed is not None
-        assert ReservationStatus.cancelled is not None
-        assert ReservationStatus.no_show is not None
-        assert ReservationStatus.expired is not None
+        assert MakerspaceReservationStatus.pending is not None
+        assert MakerspaceReservationStatus.confirmed is not None
+        assert MakerspaceReservationStatus.checked_in is not None
+        assert MakerspaceReservationStatus.completed is not None
+        assert MakerspaceReservationStatus.cancelled is not None
+        assert MakerspaceReservationStatus.no_show is not None
+        assert MakerspaceReservationStatus.expired is not None
 
     def test_reservation_model_attributes(self, sample_reservation):
         """Verify reservation has required attributes."""
@@ -308,66 +308,66 @@ class TestReservationApprovalWorkflow:
 
     def test_reservation_starts_in_pending_status(self, sample_reservation):
         """Verify new reservations start in pending status."""
-        sample_reservation.status = ReservationStatus.pending
-        assert sample_reservation.status == ReservationStatus.pending
+        sample_reservation.status = MakerspaceReservationStatus.pending
+        assert sample_reservation.status == MakerspaceReservationStatus.pending
 
     def test_reservation_approval_workflow(self, sample_reservation, staff_user):
         """Verify reservation approval workflow."""
         # Start pending
-        sample_reservation.status = ReservationStatus.pending
+        sample_reservation.status = MakerspaceReservationStatus.pending
 
         # Staff approves
-        sample_reservation.status = ReservationStatus.confirmed
+        sample_reservation.status = MakerspaceReservationStatus.confirmed
         sample_reservation.approved_by_id = staff_user.id
         sample_reservation.approved_at = datetime.now(timezone.utc)
 
-        assert sample_reservation.status == ReservationStatus.confirmed
+        assert sample_reservation.status == MakerspaceReservationStatus.confirmed
         assert sample_reservation.approved_by_id == staff_user.id
 
     def test_reservation_check_in_workflow(self, sample_reservation):
         """Verify reservation check-in workflow."""
-        sample_reservation.status = ReservationStatus.confirmed
+        sample_reservation.status = MakerspaceReservationStatus.confirmed
 
         # Check in
-        sample_reservation.status = ReservationStatus.checked_in
+        sample_reservation.status = MakerspaceReservationStatus.checked_in
         sample_reservation.checked_in_at = datetime.now(timezone.utc)
 
-        assert sample_reservation.status == ReservationStatus.checked_in
+        assert sample_reservation.status == MakerspaceReservationStatus.checked_in
         assert sample_reservation.checked_in_at is not None
 
     def test_reservation_check_out_workflow(self, sample_reservation):
         """Verify reservation check-out workflow."""
-        sample_reservation.status = ReservationStatus.checked_in
+        sample_reservation.status = MakerspaceReservationStatus.checked_in
         sample_reservation.checked_in_at = datetime.now(timezone.utc) - timedelta(hours=2)
 
         # Check out
-        sample_reservation.status = ReservationStatus.completed
+        sample_reservation.status = MakerspaceReservationStatus.completed
         sample_reservation.checked_out_at = datetime.now(timezone.utc)
 
-        assert sample_reservation.status == ReservationStatus.completed
+        assert sample_reservation.status == MakerspaceReservationStatus.completed
         assert sample_reservation.checked_out_at is not None
 
     def test_reservation_cancellation_workflow(self, sample_reservation, sample_user):
         """Verify reservation cancellation workflow."""
-        sample_reservation.status = ReservationStatus.pending
+        sample_reservation.status = MakerspaceReservationStatus.pending
 
         # Cancel
-        sample_reservation.status = ReservationStatus.cancelled
+        sample_reservation.status = MakerspaceReservationStatus.cancelled
         sample_reservation.cancelled_at = datetime.now(timezone.utc)
         sample_reservation.cancelled_by_id = sample_user.id
         sample_reservation.cancellation_reason = "Schedule conflict"
 
-        assert sample_reservation.status == ReservationStatus.cancelled
+        assert sample_reservation.status == MakerspaceReservationStatus.cancelled
         assert sample_reservation.cancellation_reason is not None
 
     def test_reservation_no_show_workflow(self, sample_reservation, staff_user):
         """Verify reservation no-show workflow."""
-        sample_reservation.status = ReservationStatus.confirmed
+        sample_reservation.status = MakerspaceReservationStatus.confirmed
 
         # Mark as no-show
-        sample_reservation.status = ReservationStatus.no_show
+        sample_reservation.status = MakerspaceReservationStatus.no_show
 
-        assert sample_reservation.status == ReservationStatus.no_show
+        assert sample_reservation.status == MakerspaceReservationStatus.no_show
 
     def test_reservation_requires_certification(self, sample_resource, sample_user):
         """Verify reservation requires certification when resource requires it."""
@@ -603,21 +603,21 @@ class TestEndToEndWorkflows:
         reservation = MagicMock(spec=MakerspaceReservation)
         reservation.user_id = sample_user.id
         reservation.resource_id = sample_resource.id
-        reservation.status = ReservationStatus.pending
+        reservation.status = MakerspaceReservationStatus.pending
 
         # 3. Approve reservation
-        reservation.status = ReservationStatus.confirmed
+        reservation.status = MakerspaceReservationStatus.confirmed
         reservation.approved_by_id = staff_user.id
 
         # 4. Check in
-        reservation.status = ReservationStatus.checked_in
+        reservation.status = MakerspaceReservationStatus.checked_in
         reservation.checked_in_at = datetime.now(timezone.utc)
 
         # 5. Check out and complete
-        reservation.status = ReservationStatus.completed
+        reservation.status = MakerspaceReservationStatus.completed
         reservation.checked_out_at = datetime.now(timezone.utc)
 
-        assert reservation.status == ReservationStatus.completed
+        assert reservation.status == MakerspaceReservationStatus.completed
 
     def test_certification_to_reservation_workflow(
         self, sample_user, sample_resource, sample_certification_type
@@ -641,7 +641,7 @@ class TestEndToEndWorkflows:
         reservation = MagicMock(spec=MakerspaceReservation)
         reservation.user_id = sample_user.id
         reservation.resource_id = sample_resource.id
-        reservation.status = ReservationStatus.pending
+        reservation.status = MakerspaceReservationStatus.pending
 
         assert cert.status == CertificationStatus.active
         assert reservation.user_id == cert.user_id

@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 from sqlalchemy import select
 
-from app.models.computer import Computer, ComputerReservation, ComputerSession, ComputerType, ReservationStatus
+from app.models.computer import Computer, ComputerReservation, ComputerSession, ComputerType, ComputerReservationStatus
 from app.models.notification import Notification
 from app.models.user import User, UserRole
 from app.services.computer_jobs import send_session_warnings
@@ -39,7 +39,7 @@ async def test_send_session_warnings_creates_patron_notification(test_db):
         patron_id=patron.id,
         reserved_start_time=now - timedelta(minutes=55),
         reserved_end_time=now + timedelta(minutes=5),
-        status=ReservationStatus.in_session,
+        status=ComputerReservationStatus.in_session,
         session_duration_minutes=60,
     )
     test_db.add(reservation)
