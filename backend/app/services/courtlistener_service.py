@@ -1,12 +1,14 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+import asyncio
 import json
 import logging
 from datetime import datetime, timedelta
 from typing import Optional
 
 import httpx
+from redis.exceptions import RedisError
 from pydantic import BaseModel
 
 from ..core.cache import get_redis
@@ -60,7 +62,7 @@ class CourtListenerService:
                 if cached:
                     data = json.loads(cached)
                     return [BankruptcyCourt(**c) for c in data]
-        except Exception:
+        except (RedisError, json.JSONDecodeError, ValueError):
             pass
 
         try:
@@ -85,11 +87,11 @@ class CourtListenerService:
             try:
                 if redis and courts:
                     await redis.setex(cache_key, int(COURTS_CACHE_TTL), json.dumps([c.model_dump() for c in courts]))
-            except Exception:
+            except RedisError:
                 pass
 
             return courts
-        except Exception as e:
+        except (httpx.HTTPError, asyncio.TimeoutError, ValueError) as e:
             logger.error(f"Failed to fetch bankruptcy courts: {e}")
             return []
 
@@ -108,7 +110,7 @@ class CourtListenerService:
                 if cached:
                     data = json.loads(cached)
                     return [BankruptcyFiling(**f) for f in data]
-        except Exception:
+        except (RedisError, json.JSONDecodeError, ValueError):
             pass
 
         try:
@@ -137,11 +139,11 @@ class CourtListenerService:
             try:
                 if redis and filings:
                     await redis.setex(cache_key, int(CACHE_TTL), json.dumps([f.model_dump() for f in filings]))
-            except Exception:
+            except RedisError:
                 pass
 
             return filings
-        except Exception as e:
+        except (httpx.HTTPError, asyncio.TimeoutError, ValueError) as e:
             logger.error(f"Failed to fetch bankruptcy filings: {e}")
             return []
 
@@ -160,7 +162,7 @@ class CourtListenerService:
                 if cached:
                     data = json.loads(cached)
                     return [BankruptcyFiling(**f) for f in data]
-        except Exception:
+        except (RedisError, json.JSONDecodeError, ValueError):
             pass
 
         try:
@@ -187,11 +189,11 @@ class CourtListenerService:
             try:
                 if redis and filings:
                     await redis.setex(cache_key, int(SEARCH_CACHE_TTL), json.dumps([f.model_dump() for f in filings]))
-            except Exception:
+            except RedisError:
                 pass
 
             return filings
-        except Exception as e:
+        except (httpx.HTTPError, asyncio.TimeoutError, ValueError) as e:
             logger.error(f"Failed to search bankruptcy filings: {e}")
             return []
 
