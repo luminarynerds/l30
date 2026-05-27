@@ -838,7 +838,6 @@ class SemanticSearchService:
                         authors_str = ", ".join(a.get("name", "") for a in authors_list)
                     except (json.JSONDecodeError, TypeError) as e:
                         logger.warning("Failed to parse Gutenberg authors JSON in semantic search: %s", e)
-                        pass
                 items.append({
                     "id": book.id,
                     "title": book.title,

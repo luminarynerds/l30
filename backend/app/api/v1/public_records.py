@@ -996,7 +996,6 @@ async def _enforce_public_submit_rate_limit(client_ip: str) -> None:
     # RATE_LIMIT_ENABLED=true. This function is a no-op when rate limiting
     # is disabled (test environment). The @limiter.limit decorator on the
     # endpoint handles enforcement in production.
-    pass
 
 
 async def _send_requester_confirmation_email(prr: "PublicRecordsRequest") -> None:

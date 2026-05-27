@@ -1548,7 +1548,6 @@ async def enroll_certification(
                     )
         except (json.JSONDecodeError, ValueError) as e:
             logger.warning("Failed to parse certification prerequisites for type %s: %s", type_id, e)
-            pass
 
     # Create certification record
     certification = MakerspaceCertification(

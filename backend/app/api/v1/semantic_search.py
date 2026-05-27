@@ -577,7 +577,6 @@ async def embedding_health(db: AsyncSession = Depends(get_db)):
         table_exists = True
     except Exception as e:
         logger.warning("Failed to query embedding count for semantic search status: %s", e)
-        pass
 
     ready = table_exists and embedding_count > 100
 

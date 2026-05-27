@@ -300,7 +300,6 @@ class EDIParser:
                         current_item.line_number = int(elements[1])
                     except ValueError:
                         logger.warning("Failed to parse EDI line number: %s", elements[1])
-                        pass
 
                 if len(elements) >= 4:
                     components = self._split_components(elements[3])
@@ -338,7 +337,6 @@ class EDIParser:
                                 current_item.quantity_backordered = qty
                         except ValueError:
                             logger.warning("Failed to parse EDI quantity value: %s", components[1])
-                            pass
 
             elif segment_id == "FTX" and current_item:
                 # Free text - response description
@@ -425,7 +423,6 @@ class EDIParser:
                         result.package_count = int(elements[1])
                     except ValueError:
                         logger.warning("Failed to parse EDI package count: %s", elements[1])
-                        pass
 
             elif segment_id == "MEA":
                 # Measurements (weight). EDIFACT D96A composite C174:
@@ -450,7 +447,6 @@ class EDIParser:
                         current_item.line_number = int(elements[1])
                     except ValueError:
                         logger.warning("Failed to parse EDI shipping line number: %s", elements[1])
-                        pass
 
                 if len(elements) >= 4:
                     components = self._split_components(elements[3])
@@ -480,7 +476,6 @@ class EDIParser:
                                 current_item.quantity_shipped = qty
                         except ValueError:
                             logger.warning("Failed to parse EDI shipped quantity: %s", components[1])
-                            pass
 
         if current_item:
             result.line_items.append(current_item)
@@ -562,7 +557,6 @@ class EDIParser:
                         current_item.line_number = int(elements[1])
                     except ValueError:
                         logger.warning("Failed to parse EDI invoice line number: %s", elements[1])
-                        pass
 
                 if len(elements) >= 4:
                     components = self._split_components(elements[3])
@@ -592,7 +586,6 @@ class EDIParser:
                                 current_item.quantity = qty
                         except ValueError:
                             logger.warning("Failed to parse EDI invoice quantity: %s", components[1])
-                            pass
 
             elif segment_id == "MOA":
                 if len(elements) >= 2:

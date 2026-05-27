@@ -78,7 +78,6 @@ class BoardReportScheduler:
                 self.scheduler.remove_job(job_id)
             except Exception as e:
                 logger.debug("Could not remove existing scheduler job %s: %s", job_id, e)
-                pass
 
             # Build cron trigger based on frequency
             if schedule.frequency == "monthly":
