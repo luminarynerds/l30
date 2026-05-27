@@ -23,11 +23,6 @@ logger = logging.getLogger(__name__)
 async def publish_scheduled_blog_posts(
     db: AsyncSession | None = None,
 ) -> dict:
-    """Promote any scheduled posts whose time has arrived.
-
-    Returns a small counters dict for logging. `db` is optional for tests; the
-    scheduler-wired wrapper opens its own session.
-    """
     if db is not None:
         return await _run(db)
 

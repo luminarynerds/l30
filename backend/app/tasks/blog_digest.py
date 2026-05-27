@@ -100,12 +100,6 @@ async def _gather_new_posts(
 async def _process_one(
     db: AsyncSession, sub: BlogEmailSubscription, now: datetime
 ) -> str:
-    """Process a single subscription. Returns one of: 'sent', 'skipped_window',
-    'skipped_no_posts'.
-
-    Caller is responsible for catching exceptions; we let them bubble so the
-    outer loop can record the failure and continue with the next row.
-    """
     window = _window_for(sub.frequency)
     since = sub.last_sent_at or (now - window)
 
@@ -144,11 +138,6 @@ async def _process_one(
 
 
 async def send_blog_digests(db: AsyncSession) -> dict:
-    """Send pending blog digests. Returns a small counters dict for logging.
-
-    Each subscription is processed independently; a failure on one row is
-    logged but does not block subsequent rows.
-    """
     now = datetime.now(timezone.utc)
 
     result = await db.execute(
@@ -196,6 +185,5 @@ async def send_blog_digests(db: AsyncSession) -> dict:
 
 
 async def send_blog_digests_job() -> None:
-    """Scheduler-callable wrapper that owns its own DB session."""
     async with AsyncSessionLocal() as db:
         await send_blog_digests(db)

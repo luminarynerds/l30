@@ -23,7 +23,6 @@ logger = logging.getLogger(__name__)
 
 
 async def sweep_empty_lessons_job() -> None:
-    """Scheduler-callable wrapper that owns its own DB session."""
     async with AsyncSessionLocal() as db:
         result = await perform_sweep(db)
         logger.info(
@@ -34,7 +33,6 @@ async def sweep_empty_lessons_job() -> None:
 
 
 def run() -> None:
-    """Synchronous entry for ``python -m app.tasks.lesson_sweep``."""
     asyncio.run(sweep_empty_lessons_job())
 
 
