@@ -69,3 +69,36 @@ def test_strip_keeps_router_docstring():
     stripped = strip_docstrings(tree, file_path="app/api/v1/items.py")
     code = stripped.code
     assert "List all items." in code
+
+
+from scripts.destyle.strip_module_headers import strip_module_header
+
+MODULE_WITH_HEADER = '''"""Handles patron registration.
+
+Used by the FastAPI router to validate sign-up.
+"""
+from pydantic import BaseModel
+
+
+class Patron(BaseModel):
+    name: str
+'''
+
+
+def test_strip_module_header_removes_top_docstring():
+    tree = cst.parse_module(MODULE_WITH_HEADER)
+    stripped = strip_module_header(tree, file_path="backend/app/patrons/models.py")
+    assert "Handles patron registration." not in stripped.code
+    assert "class Patron" in stripped.code
+
+
+def test_strip_module_header_keeps_api_docs():
+    tree = cst.parse_module(MODULE_WITH_HEADER)
+    stripped = strip_module_header(tree, file_path="backend/app/api/v1/patrons.py")
+    assert "Handles patron registration." in stripped.code
+
+
+def test_strip_module_header_keeps_init():
+    tree = cst.parse_module(MODULE_WITH_HEADER)
+    stripped = strip_module_header(tree, file_path="backend/app/patrons/__init__.py")
+    assert "Handles patron registration." in stripped.code
