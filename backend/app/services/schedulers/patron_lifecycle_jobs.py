@@ -320,7 +320,7 @@ async def process_child_to_adult_transitions() -> None:
                             )
                             if notification_sent:
                                 notifications_sent += 1
-                        except Exception as e:
+                        except Exception as e:  # noqa: BLE001  # per-user iteration - must continue with remaining users
                             logger.warning(
                                 f"Failed to send transition notification to user {user.id}: {e}"
                             )
@@ -337,7 +337,7 @@ async def process_child_to_adult_transitions() -> None:
                             )
                             if parent_notification_sent:
                                 parent_notifications_sent += 1
-                        except Exception as e:
+                        except Exception as e:  # noqa: BLE001  # per-user iteration - must continue with remaining users
                             logger.warning(
                                 f"Failed to send parent notification for user {user.id}: {e}"
                             )
@@ -593,7 +593,7 @@ async def process_expired_institutional_cards_job() -> None:
                             )
                             if notification_sent:
                                 notifications_sent += 1
-                        except Exception as e:
+                        except Exception as e:  # noqa: BLE001  # per-card iteration - must continue with remaining cards
                             logger.warning(
                                 f"Failed to send expiration notification for card {card.id}: {e}"
                             )
