@@ -17,7 +17,7 @@ sys.modules.setdefault("httpx", httpx_stub)
 config_stub = types.ModuleType("app.core.config")
 
 class SettingsStub:
-    sendgrid_api_key = ""
+    resend_api_key = ""
     from_email = "noreply@example.com"
     app_name = "Test Library"
     frontend_url = "https://example.com"

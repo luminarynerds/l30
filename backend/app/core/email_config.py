@@ -17,6 +17,10 @@ def resolve_marketing_email_key(
 
     db_key = ""
     if db_email_marketing_config:
+        # NOTE: "sendgrid_api_key" is a legacy DB field name retained for
+        # backward compatibility with existing org configurations. The value
+        # it holds is the Resend API key; renaming the field requires a
+        # data migration to rewrite stored configs.
         raw = db_email_marketing_config.get("sendgrid_api_key") or ""
         if isinstance(raw, str):
             db_key = raw.strip()

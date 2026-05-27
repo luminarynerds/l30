@@ -45,7 +45,7 @@ class AuthorNotificationService(BaseNotificationService):
                 )
             else:
                 logger.error(
-                    f"Failed to send payout notification to {author_email}: SendGrid returned False"
+                    f"Failed to send payout notification to {author_email}: email provider returned False"
                 )
 
             return success
@@ -85,7 +85,7 @@ class AuthorNotificationService(BaseNotificationService):
                 )
             else:
                 logger.error(
-                    f"Failed to send earnings summary to {author_email}: SendGrid returned False"
+                    f"Failed to send earnings summary to {author_email}: email provider returned False"
                 )
 
             return success
@@ -122,7 +122,7 @@ class AuthorNotificationService(BaseNotificationService):
                 )
             else:
                 logger.error(
-                    f"Failed to send payout failure notification to {author_email}: SendGrid returned False"
+                    f"Failed to send payout failure notification to {author_email}: email provider returned False"
                 )
 
             return success
