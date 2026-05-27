@@ -55,7 +55,8 @@ from ...services.onboarding_service import (
     ProbationService
 )
 from .auth import get_current_user
-from .dependencies import require_authenticated, require_staff, require_role
+from .dependencies import require_authenticated, require_staff
+from app.core.authorization import require_role
 from app.core.datetime_utils import utc_now
 
 router = APIRouter(prefix="/onboarding", tags=["onboarding"])
