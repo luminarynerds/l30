@@ -24,12 +24,6 @@ logger = get_logger(__name__)
 
 
 async def send_parent_onboarding_followup_due_tomorrow_reminders() -> None:
-    """Daily 08:00 UTC pass for follow-ups due tomorrow.
-
-    The underlying reminder task is feature-flag-free; it short-circuits
-    cleanly on an empty result set. Failures are caught + logged inside
-    the task to keep the scheduler resilient.
-    """
     logger.info("Starting parent-onboarding follow-up due-tomorrow reminder pass")
     try:
         async with AsyncSessionLocal() as db:
@@ -45,7 +39,6 @@ async def send_parent_onboarding_followup_due_tomorrow_reminders() -> None:
 
 
 async def send_parent_onboarding_followup_overdue_reminders() -> None:
-    """Daily 09:00 UTC pass for follow-ups whose due_date is today."""
     logger.info("Starting parent-onboarding follow-up overdue reminder pass")
     try:
         async with AsyncSessionLocal() as db:

@@ -35,11 +35,6 @@ logger = logging.getLogger(__name__)
 
 
 class FinancialReportsCache:
-    """In-memory cache for financial reports data with stampede protection.
-
-    Uses asyncio.Lock per key to prevent multiple concurrent requests from
-    regenerating the same cached data simultaneously (thundering herd problem).
-    """
 
     def __init__(self, ttl_seconds: int = 300):
         self._cache: "OrderedDict[str, Tuple[Any, datetime]]" = OrderedDict()
@@ -49,7 +44,6 @@ class FinancialReportsCache:
         self._locks_lock = asyncio.Lock()  # Lock for managing the locks dict
 
     def get(self, key: str) -> Optional[Any]:
-        """Get cached value if not expired."""
         if key in self._cache:
             value, timestamp = self._cache[key]
             if (datetime.now(timezone.utc) - timestamp).total_seconds() < self._ttl:
@@ -60,21 +54,14 @@ class FinancialReportsCache:
         return None
 
     def set(self, key: str, value: Any) -> None:
-        """Cache a value with current timestamp."""
         self._cache[key] = (value, datetime.now(timezone.utc))
         self._cache.move_to_end(key)
         self._prune()
 
     def clear(self) -> None:
-        """Clear all cached values."""
         self._cache.clear()
 
     def _prune(self) -> None:
-        """Remove expired entries and enforce max size.
-
-        Also cleans up locks for entries that are no longer in cache
-        to prevent unbounded _locks dictionary growth.
-        """
         now = datetime.now(timezone.utc)
         expired_keys = [
             key
@@ -95,7 +82,6 @@ class FinancialReportsCache:
             del self._locks[key]
 
     async def _get_lock(self, key: str) -> asyncio.Lock:
-        """Get or create a lock for the given key."""
         async with self._locks_lock:
             if key not in self._locks:
                 self._locks[key] = asyncio.Lock()
@@ -107,16 +93,6 @@ class FinancialReportsCache:
         compute_func: Any,
         use_cache: bool = True
     ) -> Any:
-        """Get value from cache or compute it with stampede protection.
-
-        Args:
-            key: Cache key
-            compute_func: Async function to compute the value on cache miss
-            use_cache: Whether to use cache (default True)
-
-        Returns:
-            Cached or freshly computed value
-        """
         if use_cache:
             cached = self.get(key)
             if cached is not None:
@@ -146,7 +122,6 @@ _financial_cache = FinancialReportsCache(ttl_seconds=300)
 
 
 class FinancialReportsService:
-    """Service for generating comprehensive financial reports."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -157,26 +132,6 @@ class FinancialReportsService:
         end_date: Optional[datetime] = None,
         use_cache: bool = True,
     ) -> Dict[str, Any]:
-        """
-        Get comprehensive revenue summary breakdown.
-
-        Uses stampede protection to prevent multiple concurrent requests from
-        regenerating the same report simultaneously.
-
-        Revenue includes:
-        - Fine revenue (paid fines)
-        - Lost item fees
-        - Damaged item fees
-        - Membership/registration fees
-
-        Args:
-            start_date: Start date for report (default: 90 days ago)
-            end_date: End date for report (default: today)
-            use_cache: Use cached results if available
-
-        Returns:
-            Dictionary with revenue breakdown by category
-        """
         if start_date is None:
             start_date = datetime.now(timezone.utc) - timedelta(days=90)
         if end_date is None:
@@ -254,24 +209,6 @@ class FinancialReportsService:
         days: int = 90,
         use_cache: bool = True,
     ) -> Dict[str, Any]:
-        """
-        Get fine collection trends over specified period.
-
-        Uses stampede protection to prevent multiple concurrent requests from
-        regenerating the same report simultaneously.
-
-        Tracks:
-        - Daily fine collection
-        - Outstanding balance trends
-        - Aging of unpaid fines
-
-        Args:
-            days: Number of days to analyze
-            use_cache: Use cached results if available
-
-        Returns:
-            Dictionary with trend data and analysis
-        """
         cache_key = f"fine_trends_{days}"
 
         async def compute_trends() -> Dict[str, Any]:
@@ -366,20 +303,6 @@ class FinancialReportsService:
         end_date: Optional[datetime] = None,
         use_cache: bool = True,
     ) -> Dict[str, Any]:
-        """
-        Analyze payment method usage for fine payments.
-
-        Uses stampede protection to prevent multiple concurrent requests from
-        regenerating the same report simultaneously.
-
-        Args:
-            start_date: Start date for report
-            end_date: End date for report
-            use_cache: Use cached results if available
-
-        Returns:
-            Dictionary with payment method breakdown
-        """
         if start_date is None:
             start_date = datetime.now(timezone.utc) - timedelta(days=90)
         if end_date is None:
@@ -439,19 +362,6 @@ class FinancialReportsService:
         offset: int = 0,
         use_cache: bool = True,
     ) -> Dict[str, Any]:
-        """
-        Get waived/adjusted fines with tracking details.
-
-        Args:
-            start_date: Start date for report
-            end_date: End date for report
-            limit: Maximum number of records
-            offset: Pagination offset
-            use_cache: Use cached results if available
-
-        Returns:
-            Dictionary with waived fine details
-        """
         if start_date is None:
             start_date = datetime.now(timezone.utc) - timedelta(days=90)
         if end_date is None:
@@ -529,23 +439,6 @@ class FinancialReportsService:
         limit: int = 100,
         offset: int = 0,
     ) -> Dict[str, Any]:
-        """
-        Get aging report for outstanding fine balances.
-
-        Categorizes by days outstanding:
-        - Current (0-30 days)
-        - 31-60 days
-        - 61-90 days
-        - 90+ days
-
-        Args:
-            minimum_balance: Only show fines with balance >= this amount
-            limit: Maximum number of records
-            offset: Pagination offset
-
-        Returns:
-            Dictionary with outstanding balances by age
-        """
         now = datetime.now(timezone.utc)
 
         # Get total outstanding balance
@@ -614,22 +507,6 @@ class FinancialReportsService:
         year: int = None,
         use_cache: bool = True,
     ) -> Dict[str, Any]:
-        """
-        Get budget vs actual analysis.
-
-        Uses stampede protection to prevent multiple concurrent requests from
-        regenerating the same report simultaneously.
-
-        Currently returns actual fine revenue data.
-        Budget data would need to be added to the database schema.
-
-        Args:
-            year: Year to analyze (default: current year)
-            use_cache: Use cached results if available
-
-        Returns:
-            Dictionary with budget vs actual comparison
-        """
         if year is None:
             year = datetime.now(timezone.utc).year
 
@@ -677,17 +554,6 @@ class FinancialReportsService:
         start_date: Optional[datetime] = None,
         end_date: Optional[datetime] = None,
     ) -> str:
-        """
-        Export financial report to CSV format.
-
-        Args:
-            report_type: Type of report (revenue_summary, fine_trends, etc.)
-            start_date: Start date for report
-            end_date: End date for report
-
-        Returns:
-            CSV-formatted string
-        """
         output = io.StringIO()
         writer = csv.writer(output)
 
@@ -738,15 +604,6 @@ class FinancialReportsService:
         return output.getvalue()
 
     async def get_fund_overview(self) -> Dict[str, Any]:
-        """Get board fund balances and allocations.
-
-        Returns overview of all library funds including:
-        - Fund name and descriptions
-        - Current balance
-        - Total allocated
-        - Spending to date
-        - Remaining balance
-        """
         from ..models.acquisition import Fund, FundStatus
 
         try:
@@ -826,14 +683,6 @@ class FinancialReportsService:
             raise
 
     async def get_acquisition_spending(self, year: Optional[int] = None) -> Dict[str, Any]:
-        """Get acquisition spending analysis by category and vendor.
-
-        Returns:
-        - Spending by material category
-        - Top vendors by spending
-        - Monthly trends
-        - Budget utilization
-        """
         from ..models.acquisition import (
             Fund, PurchaseOrder, PurchaseOrderItem, Vendor, PurchaseOrderStatus
         )
@@ -965,15 +814,6 @@ class FinancialReportsService:
             raise
 
     async def get_financial_health_metrics(self) -> Dict[str, Any]:
-        """Get overall financial health metrics and indicators.
-
-        Returns key performance indicators including:
-        - Cash flow status
-        - Collection effectiveness
-        - Days sales outstanding
-        - Liquidity ratios
-        - Fund utilization rates
-        """
         try:
             # Get current financial data
             await self.get_revenue_summary(None, None, use_cache=True)
@@ -1048,10 +888,6 @@ class FinancialReportsService:
             }
 
     async def generate_monthly_report(self, year: int, month: int) -> str:
-        """Generate a comprehensive monthly financial report.
-
-        Returns report ID that can be used to download/retrieve the report.
-        """
         try:
             # Create a unique report ID based on year-month
             report_id = f"{year}-{month:02d}-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
@@ -1083,11 +919,6 @@ class FinancialReportsService:
     async def list_monthly_reports(
         self, year: Optional[int] = None, limit: int = 12, offset: int = 0
     ) -> List[Dict[str, Any]]:
-        """List available monthly reports.
-
-        Returns list of previously generated reports with metadata.
-        Checks both the in-memory cache and the BoardReport database table.
-        """
         reports = []
 
         # Gather reports from in-memory cache (generated via generate_monthly_report)
@@ -1142,10 +973,6 @@ class FinancialReportsService:
         return reports[offset:offset + limit]
 
     async def get_monthly_report(self, report_id: str, format: str = "pdf") -> Any:
-        """Get a monthly report in specified format.
-
-        Returns the report content in PDF, CSV, or JSON format.
-        """
         try:
             # Retrieve report from cache/database
             report_data = _financial_cache.get(f"report_{report_id}")
@@ -1247,7 +1074,6 @@ class FinancialReportsService:
         }
 
     def _generate_monthly_report_pdf(self, report_data: Dict[str, Any]) -> bytes:
-        """Generate PDF version of monthly report using ReportLab."""
         from reportlab.lib.pagesizes import letter
         from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
         from reportlab.lib.units import inch
@@ -1415,7 +1241,6 @@ class FinancialReportsService:
         return buffer.getvalue()
 
     def _generate_monthly_report_csv(self, report_data: Dict[str, Any]) -> str:
-        """Generate CSV version of monthly report."""
         output = io.StringIO()
         writer = csv.writer(output)
 
@@ -1482,5 +1307,4 @@ class FinancialReportsService:
         return output.getvalue()
 
     async def clear_cache(self) -> None:
-        """Clear the cache."""
         _financial_cache.clear()

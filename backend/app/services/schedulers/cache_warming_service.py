@@ -32,12 +32,6 @@ class CacheRefreshStatus:
 
 
 async def refresh_caches() -> CacheRefreshStatus:
-    """Refresh critical caches.
-
-    Currently a no-op stub. Wire in actual cache warming logic here
-    (e.g. pre-warming Redis with popular catalog items, system settings, etc.)
-    when the cache warming layer is built.
-    """
     start = datetime.now(timezone.utc)
     logger.debug("Cache refresh: no caches configured, skipping")
     elapsed = (datetime.now(timezone.utc) - start).total_seconds() * 1000

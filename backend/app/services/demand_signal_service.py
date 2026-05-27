@@ -33,7 +33,6 @@ logger = logging.getLogger(__name__)
 
 
 def _normalize_isbn(raw: Optional[str]) -> Optional[str]:
-    """Strip non-digit characters; keep trailing X for ISBN-10."""
     if not raw:
         return None
     cleaned = "".join(ch for ch in raw if ch.isdigit() or ch.upper() == "X")
@@ -57,11 +56,6 @@ async def record_signal(
     patron_id: Optional[int] = None,
     metadata: Optional[dict[str, Any]] = None,
 ) -> None:
-    """Insert one demand-signal row.
-
-    Swallows all exceptions -- this is fire-and-forget observability
-    and must never break the caller (e.g. the search endpoint).
-    """
     try:
         row = CatalogDemandSignal(
             signal_type=signal_type,
@@ -92,13 +86,6 @@ async def record_signal_detached(
     patron_id: Optional[int] = None,
     metadata: Optional[dict[str, Any]] = None,
 ) -> None:
-    """Same as ``record_signal`` but opens its own session.
-
-    Use this from ``asyncio.create_task(...)`` since the request-scoped
-    ``AsyncSession`` injected via ``Depends(get_db)`` is closed the
-    moment FastAPI returns the response -- the task fires after that
-    and would receive a closed session.
-    """
     try:
         async with AsyncSessionLocal() as session:
             await record_signal(
@@ -122,24 +109,6 @@ async def get_top_demand(
     limit: int = 50,
     signal_type: Optional[str] = None,
 ) -> list[dict[str, Any]]:
-    """Aggregate recent demand signals.
-
-    Groups by ``coalesce(normalized_isbn, normalized_title)`` so an
-    ISBN-tagged signal is deduplicated against a title-only sibling
-    only when they share the same ISBN. Recency weighting: a signal
-    from the last 7 days counts double.
-
-    Returns a list of dicts ordered by weighted count desc:
-        {
-            "key": <isbn or title>,
-            "normalized_isbn": <str | None>,
-            "normalized_title": <str | None>,
-            "signal_type": <str>,
-            "count": <int>,
-            "weighted_count": <float>,
-            "most_recent": <iso8601 str>,
-        }
-    """
     days = max(1, min(days, 365))
     limit = max(1, min(limit, 200))
 

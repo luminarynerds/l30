@@ -43,14 +43,6 @@ CRITICAL_JOB_SCHEDULES: dict[str, timedelta] = {
 
 
 async def check_job_heartbeats() -> None:
-    """
-    Check all critical jobs and alert on any that are overdue.
-
-    This function itself is registered as a scheduler job that runs
-    every 15 minutes. If the scheduler dies, this job also stops --
-    but that's caught by the Prometheus "PanicAlertServiceDown" rule
-    which monitors the health endpoint externally.
-    """
     now = datetime.now(timezone.utc)
     missing_jobs = []
     healthy_jobs = []

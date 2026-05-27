@@ -18,7 +18,6 @@ logger = logging.getLogger(__name__)
 
 
 class CardDeliveryMethod(str, Enum):
-    """Library card delivery methods"""
     PRINT = "print"  # Print physical card at checkout
     TEXT = "text"    # Send digital card via SMS
 
@@ -29,19 +28,6 @@ async def generate_library_card_pdf(
     last_name: str,
     email: str,
 ) -> bytes:
-    """Generate a printable library card as PDF.
-
-    Creates a high-quality PDF card suitable for printing on cardstock.
-
-    Args:
-        library_card_number: The library card number (e.g., LSC123456)
-        first_name: Patron's first name
-        last_name: Patron's last name
-        email: Patron's email address
-
-    Returns:
-        PDF file as bytes
-    """
     buffer = BytesIO()
 
     # Create PDF (business card size: 3.5" x 2")
@@ -87,18 +73,6 @@ async def send_card_via_sms(
     library_card_number: str,
     patron_name: str,
 ) -> bool:
-    """Send library card number via SMS.
-
-    Sends a text message with the library card number and instructions.
-
-    Args:
-        phone_number: Patron's phone number
-        library_card_number: The library card number
-        patron_name: Patron's full name for personalization
-
-    Returns:
-        True if SMS was sent successfully, False otherwise
-    """
     if not phone_number:
         logger.warning("No phone number provided for SMS delivery")
         return False
@@ -120,19 +94,6 @@ async def process_card_delivery(
     email: str,
     phone_number: Optional[str] = None,
 ) -> dict:
-    """Process library card delivery based on patron preference.
-
-    Args:
-        delivery_method: How to deliver the card (print or text)
-        library_card_number: The library card number
-        first_name: Patron's first name
-        last_name: Patron's last name
-        email: Patron's email
-        phone_number: Patron's phone (required for SMS)
-
-    Returns:
-        Dictionary with delivery status
-    """
     result = {
         "success": False,
         "method": delivery_method.value,

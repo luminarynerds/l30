@@ -26,17 +26,6 @@ _DELIMITER = re.compile(r"[,;]")
 
 
 def parse_subjects_field(raw: str | None) -> list[str]:
-    """Return a list of clean subject strings parsed from ``raw``.
-
-    Handles three production shapes:
-
-    1. Python array literal ``"['Fiction', 'Memoir']"`` -- parsed via
-       ``ast.literal_eval``.
-    2. Comma- or semicolon-delimited text -- split on ``[,;]``.
-
-    Each parsed value is stripped of whitespace; empty values are dropped.
-    Returns ``[]`` for ``None`` or empty input.
-    """
     if not raw:
         return []
     text = raw.strip()

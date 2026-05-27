@@ -38,7 +38,6 @@ from app.models.inventory import ItemCopy
 
 
 class TransitService:
-    """Service for managing item transit between branches."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -59,7 +58,6 @@ class TransitService:
         notes: str | None = None,
         auto_approve: bool = True
     ) -> TransitRequest:
-        """Create a transit request for an item."""
         # Calculate expected arrival based on system settings
         expected_days = 2  # Default, should come from system settings
         expected_arrival = date.today() + timedelta(days=expected_days)
@@ -90,7 +88,6 @@ class TransitService:
         return request
 
     async def get_transit_request(self, request_id: int) -> TransitRequest | None:
-        """Get a transit request by ID."""
         result = await self.db.execute(
             select(TransitRequest)
             .options(
@@ -106,7 +103,6 @@ class TransitService:
         item_copy_id: int,
         active_only: bool = True
     ) -> TransitRequest | None:
-        """Get the active transit request for an item."""
         query = select(TransitRequest).where(
             TransitRequest.item_copy_id == item_copy_id
         )
@@ -136,7 +132,6 @@ class TransitService:
         limit: int = 100,
         offset: int = 0
     ) -> list[TransitRequest]:
-        """List transit requests with filters."""
         query = (
             select(TransitRequest)
             .options(
@@ -172,7 +167,6 @@ class TransitService:
         request_id: int,
         approved_by_id: int
     ) -> TransitRequest | None:
-        """Approve a transit request."""
         request = await self.get_transit_request(request_id)
         if not request:
             return None
@@ -194,7 +188,6 @@ class TransitService:
         cancelled_by_id: int,
         reason: str | None = None
     ) -> TransitRequest | None:
-        """Cancel a transit request."""
         request = await self.get_transit_request(request_id)
         if not request:
             return None
@@ -216,7 +209,6 @@ class TransitService:
         request_id: int,
         picked_up_by_id: int
     ) -> TransitRequest | None:
-        """Mark an item as picked up from the source branch."""
         request = await self.get_transit_request(request_id)
         if not request:
             return None
@@ -236,7 +228,6 @@ class TransitService:
         self,
         request_id: int
     ) -> TransitRequest | None:
-        """Mark an item as in transit."""
         request = await self.get_transit_request(request_id)
         if not request:
             return None
@@ -256,7 +247,6 @@ class TransitService:
         request_id: int,
         received_by_id: int
     ) -> TransitRequest | None:
-        """Mark an item as received at the destination branch."""
         request = await self.get_transit_request(request_id)
         if not request:
             return None
@@ -287,7 +277,6 @@ class TransitService:
         request_id: int,
         notes: str | None = None
     ) -> TransitRequest | None:
-        """Mark an item as lost in transit."""
         request = await self.get_transit_request(request_id)
         if not request:
             return None
@@ -308,7 +297,6 @@ class TransitService:
         item_copy_id: int,
         branch_id: int
     ) -> None:
-        """Update the item's current location."""
         result = await self.db.execute(
             select(BranchItemCopy).where(BranchItemCopy.item_copy_id == item_copy_id)
         )
@@ -328,7 +316,6 @@ class TransitService:
             self.db.add(assignment)
 
     async def _update_hold_ready(self, hold_id: int) -> None:
-        """Mark a hold as ready for pickup."""
         result = await self.db.execute(
             select(Hold).where(Hold.id == hold_id)
         )
@@ -351,7 +338,6 @@ class TransitService:
         tracking_number: str | None = None,
         notes: str | None = None
     ) -> TransitShipment:
-        """Create a new shipment between branches."""
         # Generate shipment number
         shipment_number = f"SHP-{uuid.uuid4().hex[:8].upper()}"
 
@@ -372,7 +358,6 @@ class TransitService:
         return shipment
 
     async def get_shipment(self, shipment_id: int) -> TransitShipment | None:
-        """Get a shipment by ID."""
         result = await self.db.execute(
             select(TransitShipment)
             .options(
@@ -398,7 +383,6 @@ class TransitService:
         return shipment
 
     async def get_shipment_by_number(self, shipment_number: str) -> TransitShipment | None:
-        """Get a shipment by its number."""
         result = await self.db.execute(
             select(TransitShipment)
             .options(
@@ -434,7 +418,6 @@ class TransitService:
         limit: int = 100,
         offset: int = 0
     ) -> list[TransitShipment]:
-        """List shipments with filters."""
         query = select(TransitShipment)
 
         if from_branch_id:
@@ -467,7 +450,6 @@ class TransitService:
         transit_request_id: int,
         scanned_by_id: int
     ) -> TransitShipmentItem:
-        """Add an item to a shipment."""
         # Update the transit request status
         request = await self.get_transit_request(transit_request_id)
         if not request:
@@ -508,7 +490,6 @@ class TransitService:
         shipped_by_id: int,
         tracking_number: str | None = None
     ) -> TransitShipment | None:
-        """Mark a shipment as shipped."""
         shipment = await self.get_shipment(shipment_id)
         if not shipment:
             return None
@@ -536,7 +517,6 @@ class TransitService:
         shipment_id: int,
         received_by_id: int
     ) -> TransitShipment | None:
-        """Mark a shipment as received."""
         shipment = await self.get_shipment(shipment_id)
         if not shipment:
             return None
@@ -572,7 +552,6 @@ class TransitService:
         received_by_id: int,
         notes: str | None = None
     ) -> TransitShipmentItem | None:
-        """Receive an individual item from a shipment."""
         result = await self.db.execute(
             select(TransitShipmentItem)
             .options(joinedload(TransitShipmentItem.transit_request))
@@ -605,11 +584,6 @@ class TransitService:
         item_copy_id: int,
         return_branch_id: int
     ) -> int:
-        """
-        Determine where an item should go after return.
-        For floating items, stays at return branch.
-        For non-floating, returns to home branch.
-        """
         result = await self.db.execute(
             select(BranchItemCopy).where(BranchItemCopy.item_copy_id == item_copy_id)
         )
@@ -641,7 +615,6 @@ class TransitService:
         target_branch_id: int,
         float_scope: FloatingCollectionType
     ) -> bool:
-        """Check if a branch is within the floating scope of another."""
         if not home_branch_id:
             return True
 
@@ -679,10 +652,6 @@ class TransitService:
         return_branch_id: int,
         returned_by_id: int
     ) -> TransitRequest | None:
-        """
-        Create a transit request if an item needs to go back to its home branch.
-        Returns None if item can stay at the return branch.
-        """
         destination = await self.determine_return_destination(item_copy_id, return_branch_id)
 
         if destination == return_branch_id:
@@ -713,7 +682,6 @@ class TransitService:
         to_branch_id: int,
         requested_by_id: int
     ) -> TransitRequest:
-        """Create a transit request to fulfill a hold."""
         return await self.create_transit_request(
             item_copy_id=item_copy_id,
             from_branch_id=from_branch_id,
@@ -729,7 +697,6 @@ class TransitService:
         self,
         branch_id: int
     ) -> list[TransitRequest]:
-        """Get pending hold fulfillment transits destined for a branch."""
         return await self.list_transit_requests(
             to_branch_id=branch_id,
             status=TransitStatus.IN_TRANSIT,
@@ -748,7 +715,6 @@ class TransitService:
         requested_by_id: int,
         notes: str | None = None
     ) -> TransitRequest:
-        """Create a transit request for collection rebalancing."""
         return await self.create_transit_request(
             item_copy_id=item_copy_id,
             from_branch_id=from_branch_id,
@@ -771,7 +737,6 @@ class TransitService:
         from_date: date | None = None,
         to_date: date | None = None
     ) -> dict[str, Any]:
-        """Get transit statistics for reporting."""
         # Base query
         base_conditions = []
         if from_date:
@@ -839,7 +804,6 @@ class TransitService:
         self,
         branch_id: int
     ) -> list[TransitRequest]:
-        """Get all items currently in transit to a branch."""
         return await self.list_transit_requests(
             to_branch_id=branch_id,
             status=TransitStatus.IN_TRANSIT,
@@ -849,7 +813,6 @@ class TransitService:
         self,
         branch_id: int
     ) -> list[TransitRequest]:
-        """Get items at a branch waiting to be shipped out."""
         return await self.list_transit_requests(
             from_branch_id=branch_id,
             status=TransitStatus.APPROVED,

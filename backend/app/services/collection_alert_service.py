@@ -39,7 +39,6 @@ async def get_item_metrics(
     catalog_item_id: int,
     location: Optional[str] = None,
 ) -> ItemMetrics:
-    """Fetch all item metrics in a single combined query."""
     available_filter = ItemCopy.condition.notin_([ItemCondition.WITHDRAWN, ItemCondition.DAMAGED])
 
     location_case = (
@@ -103,7 +102,6 @@ async def get_existing_alert_types(
     db: AsyncSession,
     catalog_item_id: int,
 ) -> Dict[tuple, CollectionAlert]:
-    """Load all active alerts for an item in one query, keyed by (alert_type, location)."""
     result = await db.execute(
         select(CollectionAlert).where(
             CollectionAlert.catalog_item_id == catalog_item_id,
@@ -124,7 +122,6 @@ async def get_available_copy_count(
     catalog_item_id: int,
     location: Optional[str] = None
 ) -> int:
-    """Get count of available copies for an item, optionally filtered by location"""
     query = select(func.count(ItemCopy.id)).where(
         ItemCopy.catalog_item_id == catalog_item_id,
         ItemCopy.condition.notin_([ItemCondition.WITHDRAWN, ItemCondition.DAMAGED])
@@ -141,7 +138,6 @@ async def get_total_copy_count(
     db: AsyncSession,
     catalog_item_id: int
 ) -> int:
-    """Get total copy count for an item"""
     result = await db.execute(
         select(func.count(ItemCopy.id)).where(
             ItemCopy.catalog_item_id == catalog_item_id
@@ -154,7 +150,6 @@ async def get_pending_hold_count(
     db: AsyncSession,
     catalog_item_id: int
 ) -> int:
-    """Get count of pending holds waiting for an item"""
     result = await db.execute(
         select(func.count(Hold.id)).where(
             Hold.item_id == catalog_item_id,
@@ -168,7 +163,6 @@ async def get_last_checkout_date(
     db: AsyncSession,
     catalog_item_id: int
 ) -> Optional[datetime]:
-    """Get the most recent checkout date for an item"""
     result = await db.execute(
         select(func.max(Checkout.checked_out_at)).where(
             Checkout.item_id == catalog_item_id,
@@ -193,10 +187,6 @@ async def check_last_copy_alert(
     metrics: Optional[ItemMetrics] = None,
     existing_alerts: Optional[Dict[tuple, CollectionAlert]] = None,
 ) -> Optional[CollectionAlert]:
-    """
-    Check if this is the last available copy being checked out.
-    Creates alert if only 1 copy remains available.
-    """
     if metrics is None:
         available = await get_available_copy_count(db, catalog_item_id)
         total = await get_total_copy_count(db, catalog_item_id)
@@ -242,10 +232,6 @@ async def check_high_demand_hold_alert(
     metrics: Optional[ItemMetrics] = None,
     existing_alerts: Optional[Dict[tuple, CollectionAlert]] = None,
 ) -> Optional[CollectionAlert]:
-    """
-    Check if placing a hold on a high-demand item.
-    Creates alert if item already has 3+ pending holds.
-    """
     if metrics is None:
         hold_count = await get_pending_hold_count(db, catalog_item_id)
         available = await get_available_copy_count(db, catalog_item_id)
@@ -291,10 +277,6 @@ async def check_long_hold_queue_alert(
     metrics: Optional[ItemMetrics] = None,
     existing_alerts: Optional[Dict[tuple, CollectionAlert]] = None,
 ) -> Optional[CollectionAlert]:
-    """
-    Check if item has a long hold queue (5+ pending holds).
-    Alert staff so they can consider adding more copies.
-    """
     if metrics is None:
         hold_count = await get_pending_hold_count(db, catalog_item_id)
         available = await get_available_copy_count(db, catalog_item_id)
@@ -344,12 +326,6 @@ async def check_low_inventory_alerts(
     metrics: Optional[ItemMetrics] = None,
     existing_alerts: Optional[Dict[tuple, CollectionAlert]] = None,
 ) -> List[CollectionAlert]:
-    """
-    Check for low inventory conditions.
-    Creates alerts for:
-    - Less than 3 total copies in system
-    - No available copies in a specific branch
-    """
     alerts = []
 
     if metrics is None:
@@ -433,10 +409,6 @@ async def check_non_circulating_alert(
     metrics: Optional[ItemMetrics] = None,
     existing_alerts: Optional[Dict[tuple, CollectionAlert]] = None,
 ) -> Optional[CollectionAlert]:
-    """
-    Check if item hasn't been checked out in 12+ months.
-    Helps identify items for weeding or promotion.
-    """
     if metrics is None:
         last_checkout = await get_last_checkout_date(db, catalog_item_id)
     else:
@@ -492,7 +464,6 @@ async def check_checkout_alerts(
     catalog_item_id: int,
     location: Optional[str] = None,
 ) -> List[CollectionAlert]:
-    """Run all checkout-related alert checks with batched queries (1 metrics + 1 existing-alerts)."""
     metrics = await get_item_metrics(db, catalog_item_id, location)
     existing = await get_existing_alert_types(db, catalog_item_id)
     results: List[CollectionAlert] = []
@@ -511,7 +482,6 @@ async def check_hold_alerts(
     db: AsyncSession,
     catalog_item_id: int,
 ) -> List[CollectionAlert]:
-    """Run all hold-related alert checks with batched queries."""
     metrics = await get_item_metrics(db, catalog_item_id)
     existing = await get_existing_alert_types(db, catalog_item_id)
     results: List[CollectionAlert] = []
@@ -537,7 +507,6 @@ async def dismiss_alert(
     alert_id: int,
     user_id: int
 ) -> Optional[CollectionAlert]:
-    """Mark an alert as dismissed by a staff member"""
     result = await db.execute(
         select(CollectionAlert).where(CollectionAlert.id == alert_id)
     )
@@ -556,7 +525,6 @@ async def resolve_alert(
     db: AsyncSession,
     alert_id: int
 ) -> Optional[CollectionAlert]:
-    """Mark an alert as resolved (condition no longer exists)"""
     result = await db.execute(
         select(CollectionAlert).where(CollectionAlert.id == alert_id)
     )
@@ -574,7 +542,6 @@ async def get_active_alerts_for_item(
     db: AsyncSession,
     catalog_item_id: int
 ) -> List[CollectionAlert]:
-    """Get all active alerts for a specific catalog item"""
     result = await db.execute(
         select(CollectionAlert).where(
             CollectionAlert.catalog_item_id == catalog_item_id,
@@ -591,7 +558,6 @@ async def get_all_active_alerts(
     limit: int = 100,
     offset: int = 0
 ) -> List[CollectionAlert]:
-    """Get paginated list of all active alerts, optionally filtered"""
     query = select(CollectionAlert).where(
         CollectionAlert.status == CollectionAlertStatus.ACTIVE
     )
@@ -614,7 +580,6 @@ async def get_all_active_alerts(
 async def get_alert_count_by_type(
     db: AsyncSession
 ) -> dict:
-    """Get count of active alerts grouped by type"""
     result = await db.execute(
         select(
             CollectionAlert.alert_type,

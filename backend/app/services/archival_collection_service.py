@@ -30,7 +30,6 @@ EAD3_NS = "http://ead3.archivists.org/schema/"
 
 
 class ArchivalCollectionError(APIError):
-    """Domain error for archival collection operations."""
 
     def __init__(self, message: str, code: ErrorCode = ErrorCode.VALIDATION_FAILED, status_code: int = 400):
         super().__init__(code=code, message=message, status_code=status_code)
@@ -57,7 +56,6 @@ async def _validate_parent(
 async def _is_descendant_of(
     db: AsyncSession, candidate_id: int, ancestor_id: int
 ) -> bool:
-    """Return True iff ``candidate_id`` is anywhere below ``ancestor_id``."""
     current = await db.get(Collection, candidate_id)
     while current is not None and current.parent_id is not None:
         if current.parent_id == ancestor_id:
@@ -174,7 +172,6 @@ async def list_root_collections(db: AsyncSession) -> list[Collection]:
 
 
 async def get_subtree(db: AsyncSession, root_id: int) -> CollectionTreeNode:
-    """Return a node + all descendants as a tree, with item counts."""
     root = await db.get(Collection, root_id)
     if root is None:
         raise ArchivalCollectionError(
@@ -203,7 +200,6 @@ async def get_subtree(db: AsyncSession, root_id: int) -> CollectionTreeNode:
 async def _fetch_descendants(
     db: AsyncSession, root_id: int
 ) -> list[Collection]:
-    """Iterative BFS — no recursive CTE required."""
     queue = [root_id]
     descendants: list[Collection] = []
     seen = {root_id}
@@ -309,11 +305,6 @@ async def list_items(
 
 
 def _ead_level(level: Optional[ArchivalLevel]) -> str:
-    """Map our ArchivalLevel to EAD3 ``level`` attribute values.
-
-    EAD3 accepts: collection, fonds, recordgrp, subgrp, series, subseries,
-    file, item, class, otherlevel.
-    """
     if level is None:
         return "otherlevel"
     return {
@@ -337,7 +328,6 @@ def _add_text(parent: ET.Element, tag: str, text: Optional[str]) -> Optional[ET.
 
 
 def _add_paragraph_block(parent: ET.Element, tag: str, text: Optional[str]) -> None:
-    """Wrap free-text in a <p> child as EAD requires for narrative elements."""
     if text is None or text == "":
         return
     block = ET.SubElement(parent, tag)
@@ -348,7 +338,6 @@ def _add_paragraph_block(parent: ET.Element, tag: str, text: Optional[str]) -> N
 async def render_ead3(
     db: AsyncSession, collection_id: int
 ) -> str:
-    """Serialize a collection (with descendants and items) to EAD3 XML."""
     collection = await db.get(Collection, collection_id)
     if collection is None:
         raise ArchivalCollectionError(

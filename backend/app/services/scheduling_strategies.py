@@ -34,16 +34,11 @@ settings = get_settings()
 
 
 class StrategyBase(ScheduledJob, ABC):
-    """Base class for all scheduling strategy implementations.
-
-    Provides common functionality for domain-specific scheduling logic.
-    """
 
     category: str = "base"
 
     @property
     def description(self) -> str:
-        """Get a human-readable description of what this strategy does."""
         return self.__doc__ or "No description available"
 
 
@@ -53,20 +48,10 @@ class StrategyBase(ScheduledJob, ABC):
 
 
 class FineCalculationStrategy(StrategyBase):
-    """
-    Calculate daily overdue fines for overdue checkouts.
-
-    Runs daily and:
-    1. Identifies all overdue checkouts past grace period
-    2. Calculates daily fine amounts
-    3. Creates or updates fine records
-    4. Logs results for auditing
-    """
 
     category = "circulation"
 
     async def execute(self, db: AsyncSession) -> tuple[bool, Optional[str]]:
-        """Execute fine calculation."""
         try:
             from .schedulers import calculate_daily_overdue_fines
 
@@ -84,20 +69,10 @@ class FineCalculationStrategy(StrategyBase):
 
 
 class HoldExpirationStrategy(StrategyBase):
-    """
-    Expire holds that have been unclaimed past their expiration time.
-
-    Runs hourly and:
-    1. Checks all active holds for expiration
-    2. Marks expired holds as cancelled
-    3. Sends notifications to patrons
-    4. Logs expiration details
-    """
 
     category = "circulation"
 
     async def execute(self, db: AsyncSession) -> tuple[bool, Optional[str]]:
-        """Execute hold expiration check."""
         try:
             from .schedulers import expire_old_holds
 
@@ -115,20 +90,10 @@ class HoldExpirationStrategy(StrategyBase):
 
 
 class TechBookingStrategy(StrategyBase):
-    """
-    Manage technology assistance booking lifecycle.
-
-    Handles:
-    - Appointment reminders (24 hours before)
-    - No-show detection and marking
-    - Automatic follow-up suggestions
-    - Resource handout distribution
-    """
 
     category = "tech_booking"
 
     async def execute(self, db: AsyncSession) -> tuple[bool, Optional[str]]:
-        """Execute tech booking management job."""
         try:
             from .tech_booking_scheduler import (
                 send_tech_booking_reminders,
@@ -151,12 +116,10 @@ class TechBookingStrategy(StrategyBase):
 
 
 class TechBookingRemindersStrategy(StrategyBase):
-    """Send appointment reminders for tech bookings 24 hours before start."""
 
     category = "tech_booking"
 
     async def execute(self, db: AsyncSession) -> tuple[bool, Optional[str]]:
-        """Execute tech booking reminders."""
         try:
             from .tech_booking_scheduler import send_tech_booking_reminders
 
@@ -169,12 +132,10 @@ class TechBookingRemindersStrategy(StrategyBase):
 
 
 class TechBookingNoShowsStrategy(StrategyBase):
-    """Check for no-shows and mark them after grace period."""
 
     category = "tech_booking"
 
     async def execute(self, db: AsyncSession) -> tuple[bool, Optional[str]]:
-        """Execute no-show detection."""
         try:
             from .tech_booking_scheduler import check_tech_booking_no_shows
 
@@ -192,22 +153,10 @@ class TechBookingNoShowsStrategy(StrategyBase):
 
 
 class StaffSchedulingStrategy(StrategyBase):
-    """
-    Enforce fair staff scheduling rules.
-
-    Validates:
-    - Equal weekend rotation
-    - Holiday shift distribution
-    - Shift preference respect
-    - Overtime equity
-    - Consecutive days off requirements
-    - Clopening prevention
-    """
 
     category = "staff_scheduling"
 
     async def execute(self, db: AsyncSession) -> tuple[bool, Optional[str]]:
-        """Execute staff scheduling fairness check."""
         try:
             # Staff fairness validation would be called here
             # For now, delegate to existing service
@@ -225,20 +174,10 @@ class StaffSchedulingStrategy(StrategyBase):
 
 
 class ComplianceDeadlineStrategy(StrategyBase):
-    """
-    Track compliance deadlines and escalate critical items.
-
-    Runs daily and:
-    1. Checks all compliance items for upcoming deadlines
-    2. Creates deadline alerts for items within 90 days
-    3. Escalates critical items (overdue or due within 7 days)
-    4. Sends notifications to relevant staff
-    """
 
     category = "compliance"
 
     async def execute(self, db: AsyncSession) -> tuple[bool, Optional[str]]:
-        """Execute compliance deadline checking."""
         try:
             from .compliance_deadline_scheduler import check_compliance_deadlines
 
@@ -251,12 +190,10 @@ class ComplianceDeadlineStrategy(StrategyBase):
 
 
 class ComplianceEscalationStrategy(StrategyBase):
-    """Escalate overdue compliance items to management."""
 
     category = "compliance"
 
     async def execute(self, db: AsyncSession) -> tuple[bool, Optional[str]]:
-        """Execute compliance escalation."""
         try:
             from .compliance_deadline_scheduler import escalate_overdue_compliance_items
 
@@ -274,20 +211,10 @@ class ComplianceEscalationStrategy(StrategyBase):
 
 
 class BoardReportingStrategy(StrategyBase):
-    """
-    Generate and distribute board reports on schedule.
-
-    Handles:
-    - Report generation (monthly, quarterly, annually)
-    - Format export (PDF, PowerPoint)
-    - Email distribution to recipients
-    - Schedule management
-    """
 
     category = "board_reporting"
 
     async def execute(self, db: AsyncSession) -> tuple[bool, Optional[str]]:
-        """Execute board report generation."""
         try:
             # Board report generation would be orchestrated here
             logger.info("Board report generation executed")
@@ -304,20 +231,10 @@ class BoardReportingStrategy(StrategyBase):
 
 
 class ConsortiumBillingStrategy(StrategyBase):
-    """
-    Generate billing records and invoices for consortiums.
-
-    Runs on billing cycles (monthly, quarterly) and:
-    1. Identifies consortiums with billing due
-    2. Generates billing records for period
-    3. Creates invoices
-    4. Logs results for auditing
-    """
 
     category = "consortium_billing"
 
     async def execute(self, db: AsyncSession) -> tuple[bool, Optional[str]]:
-        """Execute consortium billing generation."""
         try:
             from .schedulers import (
                 generate_monthly_consortium_billing,
@@ -362,12 +279,4 @@ SCHEDULING_STRATEGIES = {
 
 
 def get_strategy(strategy_name: str) -> Optional[StrategyBase]:
-    """Get a scheduling strategy by name.
-
-    Args:
-        strategy_name: Name of the strategy
-
-    Returns:
-        StrategyBase instance or None if not found
-    """
     return SCHEDULING_STRATEGIES.get(strategy_name)

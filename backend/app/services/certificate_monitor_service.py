@@ -34,7 +34,6 @@ EXPIRY_CRITICAL_DAYS = 7
 
 
 class CertificateInfo:
-    """Information about a certificate's validity."""
 
     def __init__(
         self,
@@ -52,35 +51,24 @@ class CertificateInfo:
 
     @property
     def is_expiring_soon(self) -> bool:
-        """Check if certificate expires within warning threshold."""
         if self.days_until_expiry is None:
             return False
         return self.days_until_expiry <= EXPIRY_WARNING_DAYS
 
     @property
     def is_critical(self) -> bool:
-        """Check if certificate expires within critical threshold."""
         if self.days_until_expiry is None:
             return False
         return self.days_until_expiry <= EXPIRY_CRITICAL_DAYS
 
     @property
     def is_expired(self) -> bool:
-        """Check if certificate has already expired."""
         if self.days_until_expiry is None:
             return False
         return self.days_until_expiry <= 0
 
 
 def check_file_certificate(cert_path: str) -> CertificateInfo:
-    """Check expiration of a certificate file.
-
-    Args:
-        cert_path: Path to the certificate file (PEM format)
-
-    Returns:
-        CertificateInfo with certificate details
-    """
     domain = Path(cert_path).parent.name
 
     try:
@@ -116,15 +104,6 @@ def check_file_certificate(cert_path: str) -> CertificateInfo:
 
 
 def check_remote_certificate(hostname: str, port: int = 443) -> CertificateInfo:
-    """Check expiration of a remote SSL certificate.
-
-    Args:
-        hostname: Hostname to check
-        port: Port number (default: 443)
-
-    Returns:
-        CertificateInfo with certificate details
-    """
     try:
         context = ssl.create_default_context()
         with socket.create_connection((hostname, port), timeout=10) as sock:
@@ -174,11 +153,6 @@ def check_remote_certificate(hostname: str, port: int = 443) -> CertificateInfo:
 
 
 async def check_all_certificates() -> list[CertificateInfo]:
-    """Check all monitored certificates.
-
-    Returns:
-        List of CertificateInfo for all checked certificates
-    """
     results = []
 
     # Check Let's Encrypt certificate
@@ -230,13 +204,6 @@ async def check_all_certificates() -> list[CertificateInfo]:
 
 
 async def run_certificate_check() -> dict:
-    """Run certificate check and return summary.
-
-    This is the main entry point called by the scheduler.
-
-    Returns:
-        dict with summary of certificate check results
-    """
     logger.info("Starting scheduled certificate expiration check")
 
     results = await check_all_certificates()

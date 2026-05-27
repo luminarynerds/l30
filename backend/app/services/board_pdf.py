@@ -62,7 +62,6 @@ LIBRARY_CONFIG = {
 
 
 def get_board_styles() -> dict:
-    """Get paragraph styles for board documents"""
     styles = getSampleStyleSheet()
 
     return {
@@ -176,7 +175,6 @@ def get_board_styles() -> dict:
 
 
 def build_library_header(elements: list, styles: dict, document_type: str):
-    """Add library header with document type"""
     # Library name
     elements.append(Paragraph(LIBRARY_CONFIG["name"], styles["title"]))
     elements.append(Paragraph("Board of Trustees", styles["subtitle"]))
@@ -200,7 +198,6 @@ def build_library_header(elements: list, styles: dict, document_type: str):
 
 
 def build_meeting_info_box(elements: list, meeting: BoardMeeting, styles: dict):
-    """Add meeting information box"""
     meeting_date = meeting.scheduled_date.strftime("%A, %B %d, %Y") if meeting.scheduled_date else "TBD"
     start_time = meeting.start_time.strftime("%I:%M %p") if meeting.start_time else "TBD"
     end_time = meeting.end_time.strftime("%I:%M %p") if meeting.end_time else ""
@@ -240,7 +237,6 @@ def build_meeting_info_box(elements: list, meeting: BoardMeeting, styles: dict):
 
 
 def build_footer(elements: list, styles: dict, page_label: str = ""):
-    """Add document footer"""
     elements.append(Spacer(1, 0.3 * inch))
 
     # Separator
@@ -270,14 +266,6 @@ def generate_meeting_agenda_pdf(
     agenda_items: list[AgendaItem],
     board_members: list[dict] | None = None,
 ) -> bytes:
-    """
-    Generate PDF for meeting agenda
-
-    Args:
-        meeting: BoardMeeting object
-        agenda_items: List of AgendaItem objects sorted by sort_order
-        board_members: Optional list of board member dicts with name, position
-    """
     buffer = BytesIO()
     doc = AccessibleDocTemplate(
         buffer,
@@ -438,14 +426,6 @@ def generate_meeting_minutes_pdf(
     minutes: BoardMinutes,
     agenda_items: list[AgendaItem] | None = None,
 ) -> bytes:
-    """
-    Generate PDF for meeting minutes
-
-    Args:
-        meeting: BoardMeeting object
-        minutes: BoardMinutes object
-        agenda_items: Optional list of agenda items with actions taken
-    """
     buffer = BytesIO()
     doc = AccessibleDocTemplate(
         buffer,
@@ -601,14 +581,6 @@ def generate_public_notice_pdf(
     agenda_items: list[AgendaItem] | None = None,
     posting_date: datetime | None = None,
 ) -> bytes:
-    """
-    Generate PDF for public meeting notice (for posting)
-
-    Args:
-        meeting: BoardMeeting object
-        agenda_items: Optional list of agenda items
-        posting_date: Date the notice is being posted
-    """
     buffer = BytesIO()
     doc = AccessibleDocTemplate(
         buffer,
@@ -766,13 +738,6 @@ def generate_vote_record_pdf(
     vote: BoardVote,
     votes_cast: list[BoardVoteCast],
 ) -> bytes:
-    """
-    Generate PDF for vote record
-
-    Args:
-        vote: BoardVote object
-        votes_cast: List of BoardVoteCast objects
-    """
     buffer = BytesIO()
     doc = AccessibleDocTemplate(
         buffer,
@@ -922,18 +887,6 @@ def generate_board_packet_pdf(
     action_items: list[dict] | None = None,
     brief_content: str | None = None,
 ) -> bytes:
-    """
-    Generate comprehensive board packet PDF
-
-    Args:
-        meeting: BoardMeeting object
-        agenda_items: List of agenda items
-        board_members: List of board member dicts
-        previous_minutes: Minutes from previous meeting (if needing approval)
-        pending_votes: List of votes scheduled for this meeting
-        action_items: List of outstanding action items
-        brief_content: AI-generated meeting brief content
-    """
     buffer = BytesIO()
     doc = AccessibleDocTemplate(
         buffer,

@@ -23,7 +23,6 @@ from .board_audit_service import BoardAuditService
 
 
 class BoardPublicCommentsService:
-    """Service for public-comment moderation, reading-in, and speaker timing."""
 
     @staticmethod
     async def submit_comment(
@@ -32,7 +31,6 @@ class BoardPublicCommentsService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> PublicComment:
-        """Persist a newly submitted public comment and log it."""
         db.add(comment)
         await db.flush()
         await BoardAuditService.log_action(
@@ -62,7 +60,6 @@ class BoardPublicCommentsService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> PublicComment:
-        """Approve or reject a pending comment."""
         now = datetime.now(timezone.utc)
         comment.status = status_value
         comment.moderated_by_id = moderator_id
@@ -105,7 +102,6 @@ class BoardPublicCommentsService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> PublicComment:
-        """Mark a comment as read into the meeting record."""
         now = datetime.now(timezone.utc)
         comment.status = CommentStatus.READ_INTO_RECORD.value
         comment.read_by_id = reader_id
@@ -138,7 +134,6 @@ class BoardPublicCommentsService:
         db: AsyncSession,
         comment: PublicComment,
     ) -> datetime:
-        """Record the actual start time for a speaker."""
         now = datetime.now(timezone.utc)
         comment.actual_start_time = now
         comment.updated_at = now
@@ -150,7 +145,6 @@ class BoardPublicCommentsService:
         db: AsyncSession,
         comment: PublicComment,
     ) -> tuple[datetime, int]:
-        """Record the actual end time and return (end_time, duration_seconds)."""
         now = datetime.now(timezone.utc)
         comment.actual_end_time = now
         comment.updated_at = now
@@ -165,7 +159,6 @@ class BoardPublicCommentsService:
         db: AsyncSession,
         period: PublicCommentPeriod,
     ) -> datetime:
-        """Mark a comment period's actual start time."""
         now = datetime.now(timezone.utc)
         period.actual_start_time = now
         period.updated_at = now
@@ -177,7 +170,6 @@ class BoardPublicCommentsService:
         db: AsyncSession,
         period: PublicCommentPeriod,
     ) -> datetime:
-        """Mark a comment period's actual end time."""
         now = datetime.now(timezone.utc)
         period.actual_end_time = now
         period.is_active = False

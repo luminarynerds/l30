@@ -30,17 +30,6 @@ scheduler: Optional[AsyncIOScheduler] = None
 
 
 async def send_tech_booking_reminders() -> None:
-    """
-    Send appointment reminders for tech bookings 24 hours before start.
-
-    This job runs every hour and:
-    1. Finds bookings that need reminders (within 24 hour window)
-    2. Sends email reminders to patrons
-    3. Updates reminder_sent_at timestamp
-    4. Logs results for monitoring
-
-    Failures are logged but don't prevent the scheduler from continuing.
-    """
     logger.info("Starting tech booking reminders job")
 
     try:
@@ -72,19 +61,6 @@ async def send_tech_booking_reminders() -> None:
 
 
 async def check_tech_booking_no_shows() -> None:
-    """
-    Check for no-shows and update their status.
-
-    This job runs every 30 minutes and:
-    1. Finds confirmed bookings that have passed their start time + grace period
-    2. Marks them as no-show
-    3. Logs for analytics and follow-up
-
-    A booking is marked no-show if:
-    - Status is confirmed
-    - Current time > start_time + grace period (15 minutes)
-    - Patron never checked in
-    """
     logger.info("Starting tech booking no-show check")
 
     try:
@@ -101,20 +77,6 @@ async def check_tech_booking_no_shows() -> None:
 
 
 async def suggest_follow_ups() -> None:
-    """
-    Suggest and schedule follow-up sessions for completed bookings.
-
-    This job runs daily and:
-    1. Finds recently completed bookings
-    2. Reviews session notes for follow-up recommendations
-    3. Creates follow-up scheduling records
-    4. Notifies patrons of suggestions
-
-    Follow-ups are suggested when:
-    - Session was completed
-    - Staff noted comprehension level < 4 (moderate understanding)
-    - No existing follow-up scheduled
-    """
     logger.info("Starting tech booking follow-up suggestion job")
 
     try:
@@ -187,20 +149,6 @@ async def suggest_follow_ups() -> None:
 
 
 async def send_auto_handouts() -> None:
-    """
-    Automatically send resource handouts to patrons after session.
-
-    This job runs every 2 hours and:
-    1. Finds completed sessions with unsent resources
-    2. Sends resource handout emails
-    3. Updates sent_to_patron status
-    4. Tracks delivery
-
-    Resources are sent automatically if:
-    - Session is completed
-    - Resources are assigned to the booking
-    - Resources haven't been sent yet
-    """
     logger.info("Starting tech booking auto-handout job")
 
     try:
@@ -255,17 +203,11 @@ async def send_auto_handouts() -> None:
 
 
 def initialize_tech_booking_jobs(scheduler_instance: AsyncIOScheduler) -> None:
-    """Initialize all tech booking scheduled jobs.
-
-    Registers jobs with both the native AsyncIOScheduler and the unified
-    scheduling service for consistent job management and metrics.
-    """
     global scheduler
     scheduler = scheduler_instance
     unified_scheduler = get_scheduling_service()
 
     def _add_job(func, trigger, job_id, job_type, name, max_instances=1):
-        """Add job to both native and unified schedulers."""
         scheduler.add_job(
             func,
             trigger,

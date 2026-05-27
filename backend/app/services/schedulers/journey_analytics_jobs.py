@@ -50,7 +50,6 @@ JOURNEY_STAGES = {
 
 
 async def detect_journey_dropoffs():
-    """Scan for sessions that started but never completed within the timeout window."""
     async with get_async_session() as db:
         cutoff = datetime.now(timezone.utc) - timedelta(minutes=DROPOFF_TIMEOUT_MINUTES)
 
@@ -129,7 +128,6 @@ async def detect_journey_dropoffs():
 
 
 async def aggregate_journey_metrics():
-    """Roll up raw journey events into hourly aggregated metrics."""
     async with get_async_session() as db:
         now = datetime.now(timezone.utc)
         # Aggregate the previous hour

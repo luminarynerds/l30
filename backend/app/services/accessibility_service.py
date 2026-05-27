@@ -22,10 +22,8 @@ SEVERITY_DEDUCTIONS = {
 
 
 class AccessibilityService:
-    """Runs Ace by DAISY for EPUB and lightweight checks for PDF."""
 
     async def check_epub(self, file_path: str) -> dict:
-        """Run Ace by DAISY on an EPUB file and return structured report."""
         settings = get_settings()
         ace_cmd = settings.ace_binary_path or "npx"
         ace_timeout = settings.ace_timeout_seconds or 120
@@ -66,7 +64,6 @@ class AccessibilityService:
                 return {"score": None, "error": str(e), "violations": []}
 
     def _parse_ace_report(self, report: dict) -> dict:
-        """Parse Ace JSON report into structured result with score."""
         violations = []
         score = 100.0
 
@@ -108,7 +105,6 @@ class AccessibilityService:
         }
 
     async def check_pdf(self, file_path: str) -> dict:
-        """Lightweight PDF accessibility check."""
         try:
             import pikepdf
 

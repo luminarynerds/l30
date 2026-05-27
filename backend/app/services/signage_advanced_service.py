@@ -24,7 +24,6 @@ from ..models import SignageAnalytics
 
 
 class WeatherIntegrationService:
-    """Handle weather-based content triggering."""
 
     def __init__(self, db: AsyncSession, openweather_api_key: Optional[str] = None):
         self.db = db
@@ -33,11 +32,6 @@ class WeatherIntegrationService:
         self.weather_cache_ttl = CacheTTL.STANDARD  # 10 minutes
 
     async def get_weather(self, latitude: float, longitude: float) -> Dict[str, Any]:
-        """
-        Fetch current weather data.
-
-        Uses OpenWeather API with fallback to cached data.
-        """
         if not self.openweather_api_key:
             return await self._get_cached_weather(latitude, longitude)
 
@@ -77,7 +71,6 @@ class WeatherIntegrationService:
     async def _cache_weather(
         self, latitude: float, longitude: float, data: Dict[str, Any]
     ) -> None:
-        """Cache weather data in database."""
         try:
             location = f"{latitude},{longitude}"
             stmt = select(SignageWeatherData).where(
@@ -113,7 +106,6 @@ class WeatherIntegrationService:
     async def _get_cached_weather(
         self, latitude: float, longitude: float
     ) -> Dict[str, Any]:
-        """Get most recent cached weather data."""
         location = f"{latitude},{longitude}"
         stmt = (
             select(SignageWeatherData)
@@ -145,11 +137,6 @@ class WeatherIntegrationService:
     async def check_weather_triggers(
         self, latitude: float, longitude: float
     ) -> List[int]:
-        """
-        Check which weather triggers should be active.
-
-        Returns list of content IDs that should be displayed.
-        """
         weather = await self.get_weather(latitude, longitude)
 
         if "error" in weather:
@@ -173,7 +160,6 @@ class WeatherIntegrationService:
     def _matches_trigger(
         self, trigger: SignageWeatherTrigger, weather: Dict[str, Any]
     ) -> bool:
-        """Check if weather matches trigger conditions."""
         conditions = trigger.trigger_conditions.split(",")
 
         # Check condition
@@ -207,7 +193,6 @@ class WeatherIntegrationService:
 
 
 class OccupancyDetectionService:
-    """Handle occupancy-based content triggering."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -215,7 +200,6 @@ class OccupancyDetectionService:
     async def get_current_occupancy(
         self, sensor_id: int
     ) -> Optional[Dict[str, Any]]:
-        """Get current occupancy from sensor."""
         sensor = await self.db.get(SignageOccupancySensor, sensor_id)
         if not sensor:
             return None
@@ -261,11 +245,6 @@ class OccupancyDetectionService:
         }
 
     async def check_occupancy_triggers(self, sensor_id: int) -> List[int]:
-        """
-        Check which occupancy triggers should be active.
-
-        Returns list of content IDs that should be displayed.
-        """
         occupancy = await self.get_current_occupancy(sensor_id)
         if not occupancy or not occupancy.get("occupancy_level"):
             return []
@@ -306,7 +285,6 @@ class OccupancyDetectionService:
     def _calculate_occupancy_level(
         percent: Optional[int], low_threshold: int, high_threshold: int
     ) -> Optional[str]:
-        """Calculate occupancy level from percentage."""
         if percent is None:
             return None
         if percent < 10:
@@ -322,17 +300,11 @@ class OccupancyDetectionService:
 
 
 class ContentOptimizationService:
-    """AI-driven content optimization recommendations."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
 
     async def analyze_content_performance(self, content_id: int) -> Dict[str, Any]:
-        """
-        Analyze content performance and provide recommendations.
-
-        Returns optimization insights and suggestions.
-        """
         # Get optimization record or create new
         stmt = select(SignageContentOptimization).where(
             SignageContentOptimization.content_id == content_id
@@ -389,7 +361,6 @@ class ContentOptimizationService:
     async def _generate_recommendations(
         self, content_id: int, engagement_score: float
     ) -> Dict[str, Any]:
-        """Generate AI recommendations for content optimization."""
         recommendations = {}
 
         if engagement_score < 50:
@@ -406,7 +377,6 @@ class ContentOptimizationService:
 
     @staticmethod
     def _suggest_display_times(engagement: float) -> str:
-        """Suggest optimal display times."""
         if engagement > 80:
             return "9-12, 14-17"  # Peak hours
         else:
@@ -414,7 +384,6 @@ class ContentOptimizationService:
 
     @staticmethod
     def _suggest_duration(engagement: float) -> int:
-        """Suggest optimal display duration in seconds."""
         if engagement > 80:
             return 60  # Show longer for high engagement
         elif engagement > 60:

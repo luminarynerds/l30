@@ -28,12 +28,6 @@ logger = logging.getLogger(__name__)
 
 
 class DeliveryNotificationService(BaseNotificationService):
-    """
-    Service for home delivery notifications.
-
-    Handles delivery reminders, scheduling updates, completion notices,
-    feedback requests, and enrollment notifications.
-    """
 
     async def send_delivery_notification_to_recipient(
         self,
@@ -42,7 +36,6 @@ class DeliveryNotificationService(BaseNotificationService):
         context: dict,
         channels: Optional[List[NotificationChannel]] = None,
     ) -> List[NotificationResult]:
-        """Send a delivery notification through unified service."""
         if channels is None:
             channels = [recipient.preferred_channel]
 
@@ -77,7 +70,6 @@ class DeliveryNotificationService(BaseNotificationService):
         return results
 
     async def send_delivery_reminders(self, db: AsyncSession) -> List[NotificationResult]:
-        """Send reminders for deliveries scheduled for tomorrow."""
         from ...models.home_delivery import (
             Delivery, DeliveryStatus, HomeDeliveryEnrollment
         )
@@ -140,7 +132,6 @@ class DeliveryNotificationService(BaseNotificationService):
         return results
 
     async def send_feedback_requests(self, db: AsyncSession, feedback_delay_hours: int = 24) -> List[NotificationResult]:
-        """Send feedback requests for completed deliveries."""
         from ...models.home_delivery import (
             Delivery, DeliveryStatus, HomeDeliveryEnrollment
         )

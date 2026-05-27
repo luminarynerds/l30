@@ -43,12 +43,6 @@ logger = logging.getLogger(__name__)
 
 @lru_cache(maxsize=1)
 def _model() -> Any:
-    """Lazy-load the cross-encoder model.
-
-    Import is local so the FastAPI process can boot without dragging in
-    PyTorch on workers that never rerank. ``CrossEncoder`` cold-load on
-    CPU is ~3-5s.
-    """
     from sentence_transformers import CrossEncoder
 
     return CrossEncoder(
@@ -60,14 +54,6 @@ def _model() -> Any:
 
 
 def _build_passage(item: Any) -> str:
-    """Compose the document side of the (query, passage) pair.
-
-    Order matters: title first, author second, subjects third, description
-    last. The cross-encoder has a 512-token window and we'd rather truncate
-    description than lose author -- a relevance signal that often
-    determines the tie between "the book the patron meant" and a similarly
-    titled distractor.
-    """
     parts: list[str] = []
     if getattr(item, "title", None):
         parts.append(str(item.title))
@@ -99,14 +85,6 @@ def _build_passage(item: Any) -> str:
 
 
 def _rerank_sync(query: str, items: Sequence[Any]) -> list[tuple[int, float]]:
-    """Run the cross-encoder on (query, passage) pairs.
-
-    Returns ``[(item_id, score), ...]`` sorted by score descending. Scores
-    are 0-1 sigmoid values (see module docstring).
-
-    Empty input is handled explicitly because ``CrossEncoder.predict([])``
-    would otherwise raise on some sentence-transformers versions.
-    """
     if not items:
         return []
     pairs = [(query, _build_passage(it)) for it in items]
@@ -123,12 +101,6 @@ def _rerank_sync(query: str, items: Sequence[Any]) -> list[tuple[int, float]]:
 
 
 async def rerank(query: str, items: Sequence[Any]) -> list[tuple[int, float]]:
-    """Rerank ``items`` against ``query`` using the cross-encoder.
-
-    Wraps the sync model call in ``asyncio.to_thread`` so the event loop
-    keeps serving other requests while the cross-encoder runs. Emits a
-    structured latency log so we can detect drift past the budget.
-    """
     t0 = time.perf_counter()
     result = await asyncio.to_thread(_rerank_sync, query, list(items))
     ms = (time.perf_counter() - t0) * 1000.0
@@ -145,5 +117,4 @@ async def rerank(query: str, items: Sequence[Any]) -> list[tuple[int, float]]:
 
 
 def reset_model_cache() -> None:
-    """Drop the cached model. Test helper -- not for production code paths."""
     _model.cache_clear()

@@ -27,7 +27,6 @@ logger = logging.getLogger(__name__)
 
 
 class WorkRelationshipService:
-    """Service for managing work relationships and cross-format discovery."""
 
     @staticmethod
     async def create_relationship(
@@ -43,7 +42,6 @@ class WorkRelationshipService:
         created_by_id: Optional[int] = None,
         **kwargs
     ) -> WorkRelationship:
-        """Create a new work relationship."""
         relationship = WorkRelationship(
             source_work_id=source_work_id,
             target_work_id=target_work_id,
@@ -67,15 +65,6 @@ class WorkRelationshipService:
         relationship_types: Optional[List[RelationshipType]] = None,
         show_discoverable_only: bool = True
     ) -> List[dict]:
-        """
-        Find all works related to a given work.
-
-        Returns list of dicts with:
-        - target_work_id
-        - target_work (BibframeWork object)
-        - relationship_type
-        - relationship (full WorkRelationship object)
-        """
         query = select(WorkRelationship).where(
             WorkRelationship.source_work_id == work_id
         )
@@ -112,13 +101,6 @@ class WorkRelationshipService:
         relationship_types: Optional[List[RelationshipType]] = None,
         show_discoverable_only: bool = True
     ) -> dict:
-        """
-        Find all works related to a given work in both directions.
-
-        Returns dict with:
-        - as_source: Works where this work is the source
-        - as_target: Works where this work is the target
-        """
         # Forward relationships (this work -> other works)
         forward_query = select(WorkRelationship).where(
             WorkRelationship.source_work_id == work_id
@@ -185,7 +167,6 @@ class WorkRelationshipService:
         work_id: int,
         relationship_type: RelationshipType
     ) -> List[BibframeWork]:
-        """Find all works related to a given work by a specific relationship type."""
         result = await WorkRelationshipService.find_related_works_bidirectional(
             session, work_id, [relationship_type]
         )
@@ -200,11 +181,6 @@ class WorkRelationshipService:
         session: AsyncSession,
         work_id: int
     ) -> dict:
-        """
-        Get all available formats of a work (anime, manga, light novel, etc.).
-
-        Returns dict grouped by format type.
-        """
         related = await WorkRelationshipService.find_related_works_bidirectional(
             session, work_id
         )
@@ -238,7 +214,6 @@ class WorkRelationshipService:
         created_by_id: Optional[int] = None,
         **kwargs
     ) -> FormatSuggestion:
-        """Create a format suggestion."""
         suggestion = FormatSuggestion(
             source_work_id=source_work_id,
             target_work_id=target_work_id,
@@ -259,7 +234,6 @@ class WorkRelationshipService:
         is_global: bool = True,
         active_only: bool = True
     ) -> List[FormatSuggestion]:
-        """Get format suggestions for a work."""
         query = select(FormatSuggestion).where(
             FormatSuggestion.source_work_id == work_id
         )
@@ -282,11 +256,6 @@ class WorkRelationshipService:
         session: AsyncSession,
         primary_work_id: int
     ) -> CrossFormatDiscovery:
-        """
-        Update the cross-format discovery cache for a work.
-
-        This pre-computes all available formats for fast discovery queries.
-        """
         from sqlalchemy import func as sqlalchemy_func
 
         # Get the primary work
@@ -367,7 +336,6 @@ class WorkRelationshipService:
         session: AsyncSession,
         series_name: str
     ) -> Optional[CrossFormatDiscovery]:
-        """Search for cross-format discovery by series name."""
         safe_name = series_name.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         result = await session.execute(
             select(CrossFormatDiscovery).where(
@@ -381,7 +349,6 @@ class WorkRelationshipService:
         session: AsyncSession,
         relationship_id: int
     ) -> bool:
-        """Delete a work relationship."""
         result = await session.execute(
             select(WorkRelationship).where(WorkRelationship.id == relationship_id)
         )

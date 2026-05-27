@@ -38,18 +38,11 @@ DEFAULT_THRESHOLDS = {
 
 
 class PrivacyMonitoringService:
-    """Monitor privacy-related changes and detect anomalies."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
 
     async def check_privacy_alerts(self) -> List[PrivacyAlert]:
-        """
-        Check for privacy anomalies and create alerts if thresholds exceeded.
-
-        Returns:
-            List of created alerts
-        """
         alerts = []
 
         # Check for rapid privacy changes
@@ -67,7 +60,6 @@ class PrivacyMonitoringService:
         return alerts
 
     async def _detect_rapid_changes(self) -> List[PrivacyAlert]:
-        """Detect users making many privacy changes in short time window."""
         alerts = []
 
         # Get threshold
@@ -117,7 +109,6 @@ class PrivacyMonitoringService:
         return alerts
 
     async def _detect_bulk_public_changes(self) -> List[PrivacyAlert]:
-        """Detect users making large numbers of items public at once."""
         alerts = []
 
         threshold = await self._get_threshold("bulk_public_changes")
@@ -167,7 +158,6 @@ class PrivacyMonitoringService:
         return alerts
 
     async def _detect_all_public_changes(self) -> List[PrivacyAlert]:
-        """Detect when user makes all/most content public suddenly."""
         alerts = []
 
         # Get users who recently made many lists public
@@ -207,7 +197,6 @@ class PrivacyMonitoringService:
         return alerts
 
     async def _get_threshold(self, threshold_name: str) -> Optional[AlertThreshold]:
-        """Get alert threshold from database or use default."""
         result = await self.db.execute(
             select(AlertThreshold).where(
                 and_(
@@ -220,18 +209,11 @@ class PrivacyMonitoringService:
 
 
 class ModerationMonitoringService:
-    """Monitor moderation queue and detect bottlenecks."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
 
     async def check_moderation_alerts(self) -> List[ModerationAlert]:
-        """
-        Check moderation queue status and create alerts if needed.
-
-        Returns:
-            List of created alerts
-        """
         alerts = []
 
         # Check queue size
@@ -245,7 +227,6 @@ class ModerationMonitoringService:
         return alerts
 
     async def _check_queue_size(self) -> List[ModerationAlert]:
-        """Check if moderation queue exceeds thresholds."""
         alerts = []
 
         # Count pending reviews
@@ -297,7 +278,6 @@ class ModerationMonitoringService:
         return alerts
 
     async def _check_overdue_items(self) -> List[ModerationAlert]:
-        """Check for moderation items older than 24 hours."""
         alerts = []
 
         # Find reviews older than 24 hours
@@ -332,7 +312,6 @@ class ModerationMonitoringService:
         return alerts
 
     async def get_moderation_queue_status(self) -> Dict:
-        """Get comprehensive moderation queue status."""
         pending_result = await self.db.execute(
             select(func.count(EventReview.id)).where(
                 EventReview.moderation_status == ReviewModerationStatus.PENDING
@@ -392,7 +371,6 @@ class ModerationMonitoringService:
         }
 
     async def _get_threshold(self, threshold_name: str) -> Optional[AlertThreshold]:
-        """Get alert threshold from database or use default."""
         result = await self.db.execute(
             select(AlertThreshold).where(
                 and_(
@@ -405,13 +383,11 @@ class ModerationMonitoringService:
 
 
 class SystemHealthService:
-    """Monitor system health and collect metrics."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
 
     async def get_system_health(self) -> SystemHealth:
-        """Get current system health snapshot."""
         # Count share events in last hour
         one_hour_ago = datetime.now(timezone.utc) - timedelta(hours=1)
         share_hour_result = await self.db.execute(
@@ -456,7 +432,6 @@ class SystemHealthService:
         return health
 
     async def get_recent_health_history(self, hours: int = 24) -> List[SystemHealth]:
-        """Get system health history for the last N hours."""
         cutoff_time = datetime.now(timezone.utc) - timedelta(hours=hours)
 
         result = await self.db.execute(

@@ -44,17 +44,8 @@ HIGH_DISK_THRESHOLD = 90.0
 
 
 class SystemStatusService:
-    """
-    Service for monitoring system health and managing transparent status reporting.
-    """
 
     async def collect_health_metrics(self, db: AsyncSession) -> SystemHealthMetrics:
-        """
-        Collect current health metrics from all subsystems.
-
-        Measures database latency, cache health, and system resources.
-        Automatically flags slow or degraded states.
-        """
         metrics = SystemHealthMetrics(
             organization_id=1,
             recorded_at=utc_now(),
@@ -127,11 +118,6 @@ class SystemStatusService:
         return metrics
 
     async def check_and_auto_report(self, db: AsyncSession) -> Optional[SystemStatusLog]:
-        """
-        Check current health and automatically create a status report if issues detected.
-
-        This ensures staff are always aware of problems before patrons notice.
-        """
         metrics = await self.collect_health_metrics(db)
 
         if not metrics.is_slow and not metrics.is_degraded:
@@ -208,10 +194,6 @@ class SystemStatusService:
         return issue
 
     async def auto_resolve_if_healthy(self, db: AsyncSession) -> bool:
-        """
-        If system is healthy again, auto-resolve the auto-detected issue
-        and send a 'we're back' notification.
-        """
         metrics = await self.collect_health_metrics(db)
 
         if metrics.is_slow or metrics.is_degraded:
@@ -260,11 +242,6 @@ class SystemStatusService:
         return True
 
     async def get_component_status(self, db: AsyncSession) -> dict:
-        """
-        Get the status of each system component.
-
-        Returns a clear, honest assessment of what's working and what's not.
-        """
         components = {}
 
         # Check database

@@ -44,7 +44,6 @@ async def _was_recently_notified(
     notification_type: NotificationType,
     hours: int = 24,
 ) -> bool:
-    """Check if a notification of this type was already sent to this user recently."""
     cutoff = datetime.now(timezone.utc) - timedelta(hours=hours)
     stmt = select(NotificationHistory.id).where(
         and_(
@@ -66,7 +65,6 @@ async def _record_notification(
     subject: str,
     success: bool,
 ) -> None:
-    """Record a sent notification in history for deduplication."""
     record = NotificationHistory(
         user_id=user_id,
         notification_type=notification_type,
@@ -84,7 +82,6 @@ async def _record_notification(
 # ---------------------------------------------------------------------------
 
 async def _sweep_hold_available(db: AsyncSession) -> int:
-    """Find ready holds with no notification sent and email the patron."""
     stmt = (
         select(Hold)
         .options(
@@ -188,11 +185,6 @@ def _build_hold_ready_email(
 # ---------------------------------------------------------------------------
 
 async def _sweep_courtesy_reminders(db: AsyncSession) -> int:
-    """Send courtesy reminders for items due in 3 days.
-
-    Deduplicates via NotificationHistory so patrons don't get duplicate
-    reminders from both this sweep and send_smart_automated_communications.
-    """
     now = datetime.now(timezone.utc)
     target_date = now + timedelta(days=3)
     day_start = target_date.replace(hour=0, minute=0, second=0, microsecond=0)
@@ -284,13 +276,6 @@ async def _sweep_courtesy_reminders(db: AsyncSession) -> int:
 async def _record_due_date_reminder_in_app(
     db: AsyncSession, user_id: int, checkouts: list[Checkout]
 ) -> None:
-    """Stage one in-app DUE_DATE_REMINDER row for a patron's due-soon items.
-
-    Idempotent on ``due_date_reminder:{user_id}:{date}`` where date is the
-    earliest due date in the batch -- one row per patron per reminder window,
-    even if the sweep runs more than once. Failures are logged and swallowed
-    so an in-app feed row never blocks the email sweep.
-    """
     try:
         from ..models.notification import PatronNotificationCategory
         from .patron_notification_service import record_in_app_notification
@@ -356,11 +341,6 @@ def _build_courtesy_email(user: User, checkouts: list[Checkout]) -> str:
 # ---------------------------------------------------------------------------
 
 async def _sweep_overdue_notices(db: AsyncSession) -> int:
-    """Send overdue notices for items past due date with fine info.
-
-    Deduplicates via NotificationHistory. Only sends one consolidated
-    email per patron per day regardless of how many items are overdue.
-    """
     now = datetime.now(timezone.utc)
     fine_per_day = _get_overdue_fine_per_day()
 
@@ -438,13 +418,6 @@ async def _record_overdue_notice_in_app(
     fine_per_day: Decimal,
     now: datetime,
 ) -> None:
-    """Stage one in-app OVERDUE_NOTICE row for a patron's overdue items.
-
-    Idempotent on ``overdue_notice:{user_id}:{date}`` where date is today --
-    one row per patron per day, matching the 20-hour email dedup window, even
-    if the sweep runs more than once. Failures are logged and swallowed so an
-    in-app feed row never blocks the email sweep.
-    """
     try:
         from ..models.notification import PatronNotificationCategory
         from .patron_notification_service import record_in_app_notification
@@ -564,11 +537,6 @@ def _build_overdue_email(
 # ---------------------------------------------------------------------------
 
 async def send_patron_notifications() -> None:
-    """Nightly patron notification sweep.
-
-    Runs all three notification types in a single DB session.
-    Safe to run multiple times (idempotent via NotificationHistory dedup).
-    """
     logger.info("Starting patron notification sweep")
 
     async with AsyncSessionLocal() as db:

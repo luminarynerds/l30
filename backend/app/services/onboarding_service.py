@@ -32,7 +32,6 @@ from ..models.user import User
 
 
 class OrientationScheduleService:
-    """Service for managing orientation schedules."""
 
     @staticmethod
     async def create_item(
@@ -45,7 +44,6 @@ class OrientationScheduleService:
         location: Optional[str] = None,
         facilitator_id: Optional[int] = None,
     ) -> OrientationSchedule:
-        """Create an orientation schedule item."""
         schedule = OrientationSchedule(
             onboarding_id=onboarding_id,
             activity_title=activity_title,
@@ -68,7 +66,6 @@ class OrientationScheduleService:
         status: Optional[OnboardingChecklistItemStatus] = None,
         notes: Optional[str] = None,
     ) -> OrientationSchedule:
-        """Update an orientation schedule item."""
         result = await db.execute(
             select(OrientationSchedule).where(OrientationSchedule.id == item_id)
         )
@@ -90,7 +87,6 @@ class OrientationScheduleService:
 
 
 class StaffOnboardingService:
-    """Service for managing staff onboarding profiles."""
 
     @staticmethod
     async def create_onboarding(
@@ -104,7 +100,6 @@ class StaffOnboardingService:
         buddy_mentor_id: Optional[int] = None,
         probation_end_date: Optional[date] = None,
     ) -> StaffOnboarding:
-        """Create a new staff onboarding record."""
         # Check if onboarding already exists
         existing = await db.execute(
             select(StaffOnboarding).where(StaffOnboarding.user_id == user_id)
@@ -138,7 +133,6 @@ class StaffOnboardingService:
         db: AsyncSession,
         onboarding: StaffOnboarding,
     ) -> None:
-        """Schedule standard check-in meetings (first day, 1 week, 30/60/90 days)."""
         checkin_schedule = [
             (CheckInPeriod.first_day, 0),
             (CheckInPeriod.one_week, 7),
@@ -171,7 +165,6 @@ class StaffOnboardingService:
         onboarding_id: int,
         include_details: bool = False
     ) -> Optional[StaffOnboarding]:
-        """Get onboarding record by ID."""
         query = select(StaffOnboarding).where(StaffOnboarding.id == onboarding_id)
 
         if include_details:
@@ -194,7 +187,6 @@ class StaffOnboardingService:
         db: AsyncSession,
         user_id: int
     ) -> Optional[StaffOnboarding]:
-        """Get onboarding record by user ID."""
         result = await db.execute(
             select(StaffOnboarding).where(StaffOnboarding.user_id == user_id)
         )
@@ -206,7 +198,6 @@ class StaffOnboardingService:
         onboarding_id: int,
         status: OnboardingStatus
     ) -> StaffOnboarding:
-        """Update onboarding status."""
         result = await db.execute(
             select(StaffOnboarding).where(StaffOnboarding.id == onboarding_id)
         )
@@ -228,7 +219,6 @@ class StaffOnboardingService:
         db: AsyncSession,
         onboarding_id: int
     ) -> int:
-        """Calculate and update onboarding progress percentage."""
         onboarding = await StaffOnboardingService.get_onboarding(db, onboarding_id, include_details=True)
         if not onboarding:
             raise ValueError("Onboarding not found")
@@ -283,7 +273,6 @@ class StaffOnboardingService:
 
 
 class PreArrivalChecklistService:
-    """Service for managing pre-arrival checklist items."""
 
     @staticmethod
     async def create_item(
@@ -294,7 +283,6 @@ class PreArrivalChecklistService:
         description: Optional[str] = None,
         assigned_to_id: Optional[int] = None,
     ) -> PreArrivalChecklistItem:
-        """Create a pre-arrival checklist item."""
         item = PreArrivalChecklistItem(
             onboarding_id=onboarding_id,
             title=title,
@@ -316,7 +304,6 @@ class PreArrivalChecklistService:
         notes: Optional[str] = None,
         evidence_url: Optional[str] = None,
     ) -> PreArrivalChecklistItem:
-        """Update a pre-arrival checklist item."""
         result = await db.execute(
             select(PreArrivalChecklistItem).where(PreArrivalChecklistItem.id == item_id)
         )
@@ -340,7 +327,6 @@ class PreArrivalChecklistService:
 
 
 class TrainingModuleService:
-    """Service for managing training modules."""
 
     @staticmethod
     async def create_module(
@@ -355,7 +341,6 @@ class TrainingModuleService:
         passing_score: int = 80,
         order: Optional[int] = None,
     ) -> TrainingModule:
-        """Create a training module."""
         module = TrainingModule(
             title=title,
             category=category,
@@ -379,7 +364,6 @@ class TrainingModuleService:
         training_module_id: int,
         due_date: date,
     ) -> TrainingModuleAssignment:
-        """Assign a training module to a staff member."""
         # Check if already assigned
         existing = await db.execute(
             select(TrainingModuleAssignment).where(
@@ -411,7 +395,6 @@ class TrainingModuleService:
         score: Optional[int] = None,
         verified_by_id: Optional[int] = None,
     ) -> TrainingModuleAssignment:
-        """Update a training module assignment."""
         result = await db.execute(
             select(TrainingModuleAssignment).where(TrainingModuleAssignment.id == assignment_id)
         )
@@ -448,7 +431,6 @@ class TrainingModuleService:
 
 
 class PolicyService:
-    """Service for managing policies."""
 
     @staticmethod
     async def create_policy(
@@ -461,7 +443,6 @@ class PolicyService:
         description: Optional[str] = None,
         is_mandatory: bool = True,
     ) -> Policy:
-        """Create a new policy."""
         policy = Policy(
             title=title,
             content=content,
@@ -484,7 +465,6 @@ class PolicyService:
         acknowledged_by_id: int,
         ip_address: Optional[str] = None,
     ) -> PolicyAcknowledgment:
-        """Record policy acknowledgment."""
         # Check if already acknowledged
         existing = await db.execute(
             select(PolicyAcknowledgment).where(
@@ -518,7 +498,6 @@ class PolicyService:
         db: AsyncSession,
         onboarding_id: int
     ) -> None:
-        """Update onboarding status based on policy acknowledgments."""
         # Get all mandatory policies
         result = await db.execute(
             select(Policy).where(Policy.is_mandatory == True)
@@ -549,7 +528,6 @@ class PolicyService:
 
 
 class SystemAccessService:
-    """Service for managing system access provisioning."""
 
     @staticmethod
     async def create_system(
@@ -560,7 +538,6 @@ class SystemAccessService:
         provisioning_instructions: Optional[str] = None,
         deprovisioning_instructions: Optional[str] = None,
     ) -> SystemAccess:
-        """Create a system access record."""
         system = SystemAccess(
             system_name=system_name,
             access_type=access_type,
@@ -580,7 +557,6 @@ class SystemAccessService:
         system_access_id: int,
         requested_by_id: Optional[int] = None,
     ) -> SystemAccessProvisioning:
-        """Request system access provisioning."""
         # Check if already requested
         existing = await db.execute(
             select(SystemAccessProvisioning).where(
@@ -610,7 +586,6 @@ class SystemAccessService:
         provisioning_id: int,
         provisioned_by_id: int,
     ) -> SystemAccessProvisioning:
-        """Mark system access as provisioned."""
         result = await db.execute(
             select(SystemAccessProvisioning).where(SystemAccessProvisioning.id == provisioning_id)
         )
@@ -634,7 +609,6 @@ class SystemAccessService:
         db: AsyncSession,
         onboarding_id: int
     ) -> None:
-        """Update onboarding status based on system access provisioning."""
         result = await db.execute(
             select(SystemAccessProvisioning).where(
                 SystemAccessProvisioning.onboarding_id == onboarding_id
@@ -656,7 +630,6 @@ class SystemAccessService:
 
 
 class CheckInMeetingService:
-    """Service for managing check-in meetings."""
 
     @staticmethod
     async def schedule_meeting(
@@ -667,7 +640,6 @@ class CheckInMeetingService:
         scheduled_with_id: Optional[int] = None,
         topics: Optional[List[str]] = None,
     ) -> CheckInMeeting:
-        """Schedule a check-in meeting."""
         meeting = CheckInMeeting(
             onboarding_id=onboarding_id,
             period=period,
@@ -690,7 +662,6 @@ class CheckInMeetingService:
         feedback_from_manager: Optional[str] = None,
         action_items: Optional[List[str]] = None,
     ) -> CheckInMeeting:
-        """Mark a meeting as completed."""
         result = await db.execute(
             select(CheckInMeeting).where(CheckInMeeting.id == meeting_id)
         )
@@ -710,7 +681,6 @@ class CheckInMeetingService:
 
 
 class OnboardingFeedbackService:
-    """Service for collecting onboarding feedback."""
 
     @staticmethod
     async def create_feedback(
@@ -722,7 +692,6 @@ class OnboardingFeedbackService:
         comments: Optional[str] = None,
         is_anonymous: bool = False,
     ) -> OnboardingFeedback:
-        """Record onboarding feedback."""
         feedback = OnboardingFeedback(
             onboarding_id=onboarding_id,
             feedback_type=feedback_type,
@@ -738,13 +707,11 @@ class OnboardingFeedbackService:
 
 
 class ProbationService:
-    """Service for managing probation periods."""
 
     @staticmethod
     async def get_overdue_probations(
         db: AsyncSession,
     ) -> List[StaffOnboarding]:
-        """Get onboardings with overdue probation periods."""
         today = date.today()
         result = await db.execute(
             select(StaffOnboarding).where(
@@ -761,7 +728,6 @@ class ProbationService:
         db: AsyncSession,
         onboarding_id: int,
     ) -> StaffOnboarding:
-        """Mark probation as passed."""
         result = await db.execute(
             select(StaffOnboarding).where(StaffOnboarding.id == onboarding_id)
         )
@@ -780,7 +746,6 @@ class ProbationService:
         onboarding_id: int,
         notes: Optional[str] = None,
     ) -> StaffOnboarding:
-        """Mark probation as failed."""
         result = await db.execute(
             select(StaffOnboarding).where(StaffOnboarding.id == onboarding_id)
         )

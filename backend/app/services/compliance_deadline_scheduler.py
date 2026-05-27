@@ -25,17 +25,6 @@ logger = get_logger(__name__)
 
 
 async def check_compliance_deadlines() -> None:
-    """
-    Daily compliance deadline checker.
-
-    This job runs daily and:
-    1. Checks all compliance items for upcoming deadlines
-    2. Creates deadline alerts for items within 90 days
-    3. Escalates critical items (overdue or due within 7 days)
-    4. Sends notifications to relevant staff members
-
-    Runs daily at 8 AM, after operational alerts.
-    """
     logger.info("Starting compliance deadline check")
 
     try:
@@ -90,7 +79,6 @@ async def _send_alert_notifications(
     staff: list,
     organization_id: int
 ) -> None:
-    """Send email notifications for compliance deadline alerts."""
     try:
         for alert in alerts:
             days_until = (alert.deadline_date - date.today()).days
@@ -137,15 +125,6 @@ This is an automated compliance deadline notification. Please take action to ens
 
 
 async def escalate_overdue_compliance_items() -> None:
-    """
-    Check for overdue compliance items and escalate to management.
-
-    This job runs weekly (every Monday at 9 AM) and:
-    1. Identifies all overdue compliance deadlines
-    2. Escalates to organization leadership
-    3. Creates priority alerts in admin dashboard
-    4. Logs escalations for audit trail
-    """
     logger.info("Starting overdue compliance escalation check")
 
     try:
@@ -233,17 +212,11 @@ Please review and address these items immediately to maintain compliance.
 
 
 def initialize_compliance_deadline_jobs(scheduler_instance) -> None:
-    """Initialize compliance deadline scheduled jobs with the unified scheduler.
-
-    Args:
-        scheduler_instance: APScheduler AsyncIOScheduler instance
-    """
     from apscheduler.triggers.cron import CronTrigger
 
     unified_scheduler = get_scheduling_service()
 
     def _add_job(func, trigger, job_id, job_type, name):
-        """Add job to both native and unified schedulers."""
         scheduler_instance.add_job(
             func,
             trigger,

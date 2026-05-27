@@ -11,7 +11,6 @@ logger = get_logger(__name__)
 
 
 async def poll_edi_inbound_messages() -> None:
-    """Poll all enabled vendor SFTP/FTP endpoints for inbound EDI messages."""
     async with JobExecutionContext(
         job_id="edi_inbound_polling",
         job_name="EDI Inbound Message Polling",
@@ -48,7 +47,6 @@ async def poll_edi_inbound_messages() -> None:
 
 
 async def process_edi_retries() -> None:
-    """Retry failed EDI transactions that are due for retry."""
     async with JobExecutionContext(
         job_id="edi_retry_processing",
         job_name="EDI Retry Processing",

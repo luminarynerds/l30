@@ -17,12 +17,10 @@ DEFAULT_RETENTION_MONTHS = 12
 
 
 class KnowledgeRetentionService:
-    """Handles data retention policies and bulk purge for the knowledge pipeline."""
 
     async def purge_expired_conversations(
         self, db: AsyncSession, max_age_months: int = DEFAULT_RETENTION_MONTHS
     ) -> int:
-        """Delete patron_interaction entries older than retention period."""
         cutoff = datetime.now(timezone.utc) - timedelta(days=max_age_months * 30)
         result = await db.execute(
             delete(KnowledgeEntry).where(
@@ -39,7 +37,6 @@ class KnowledgeRetentionService:
         return count
 
     async def purge_by_patron(self, db: AsyncSession, patron_id: int) -> int:
-        """Remove all knowledge entries linked to a patron."""
         result = await db.execute(
             delete(KnowledgeEntry).where(
                 and_(
@@ -55,7 +52,6 @@ class KnowledgeRetentionService:
         return count
 
     async def purge_by_date_range(self, db: AsyncSession, start: datetime, end: datetime) -> int:
-        """Remove entries within a date range."""
         result = await db.execute(
             delete(KnowledgeEntry).where(
                 and_(
@@ -67,7 +63,6 @@ class KnowledgeRetentionService:
         return len(result.scalars().all())
 
     async def purge_by_source_type(self, db: AsyncSession, source_type: str) -> int:
-        """Remove all entries of a given source type."""
         result = await db.execute(
             delete(KnowledgeEntry).where(
                 KnowledgeEntry.source_type == source_type
@@ -76,7 +71,6 @@ class KnowledgeRetentionService:
         return len(result.scalars().all())
 
     async def get_retention_stats(self, db: AsyncSession) -> dict:
-        """Return retention statistics for the admin dashboard."""
         total = await db.scalar(select(func.count(KnowledgeEntry.id))) or 0
         patron_entries = await db.scalar(
             select(func.count(KnowledgeEntry.id)).where(

@@ -44,7 +44,6 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class ClaimsReturnedResult:
-    """Result of a claims returned workflow operation."""
     success: bool
     dispute: Optional[ClaimsReturnedDispute]
     message: str
@@ -53,7 +52,6 @@ class ClaimsReturnedResult:
 
 @dataclass
 class ClaimResolutionResult:
-    """Result of resolving a claims returned dispute."""
     success: bool
     dispute: Optional[ClaimsReturnedDispute]
     credit_amount: Decimal
@@ -65,7 +63,6 @@ class ClaimResolutionResult:
 
 @dataclass
 class PatronClaimsHistory:
-    """Summary of a patron's claims history."""
     patron_id: int
     total_claims: int
     claims_this_year: int
@@ -78,7 +75,6 @@ class PatronClaimsHistory:
 
 
 class ClaimsReturnedService:
-    """Service for managing claims returned disputes."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -88,7 +84,6 @@ class ClaimsReturnedService:
         branch_id: Optional[int] = None,
         branch_location: Optional[str] = None,
     ) -> LostDamagedSettings:
-        """Get lost/damaged settings."""
         from ..core.branch_resolver import label_to_branch_id
         if branch_id is None:
             branch_id = label_to_branch_id(branch_location)
@@ -121,7 +116,6 @@ class ClaimsReturnedService:
         )
 
     async def get_patron_claims_history(self, patron_id: int) -> PatronClaimsHistory:
-        """Get a patron's claims history for context."""
         current_year = datetime.now(timezone.utc).year
 
         # Get all claims for this patron
@@ -172,12 +166,6 @@ class ClaimsReturnedService:
         filed_by: Optional[User] = None,
         send_notification: bool = True,
     ) -> ClaimsReturnedResult:
-        """
-        File a claims returned dispute.
-
-        Creates both a LostItemRecord (with claims_returned type) and a
-        ClaimsReturnedDispute for tracking the investigation.
-        """
         # Get checkout with related data
         result = await self.db.execute(
             select(Checkout)
@@ -416,7 +404,6 @@ class ClaimsReturnedService:
         reviewed_by: User,
         initial_notes: Optional[str] = None,
     ) -> ClaimsReturnedResult:
-        """Start reviewing a claims returned dispute."""
         result = await self.db.execute(
             select(ClaimsReturnedDispute)
             .options(selectinload(ClaimsReturnedDispute.patron))
@@ -463,7 +450,6 @@ class ClaimsReturnedService:
         search_locations: List[str],
         search_notes: Optional[str] = None,
     ) -> ClaimsReturnedResult:
-        """Start searching for the claimed returned item."""
         result = await self.db.execute(
             select(ClaimsReturnedDispute)
             .options(selectinload(ClaimsReturnedDispute.lost_item_record))
@@ -509,18 +495,6 @@ class ClaimsReturnedService:
         credit_amount: Optional[Decimal] = None,
         send_notification: bool = True,
     ) -> ClaimResolutionResult:
-        """
-        Resolve a claims returned dispute.
-
-        If approved or item found:
-        - Waive or credit any existing charges
-        - Update item/checkout status appropriately
-        - Notify patron
-
-        If denied:
-        - Confirm charges stand
-        - Notify patron
-        """
         result = await self.db.execute(
             select(ClaimsReturnedDispute)
             .options(
@@ -668,7 +642,6 @@ class ClaimsReturnedService:
         limit: int = 50,
         offset: int = 0,
     ) -> Tuple[List[ClaimsReturnedDispute], int]:
-        """Get claims returned disputes with filtering."""
         query = select(ClaimsReturnedDispute).options(
             selectinload(ClaimsReturnedDispute.patron),
             selectinload(ClaimsReturnedDispute.item_copy).selectinload(ItemCopy.catalog_item),
@@ -709,7 +682,6 @@ class ClaimsReturnedService:
         return list(disputes), total
 
     async def get_overdue_disputes(self) -> List[ClaimsReturnedDispute]:
-        """Get disputes that have exceeded the review period."""
         workflow_settings = await self.get_settings()
         review_days = workflow_settings.claims_returned_review_days
         cutoff = datetime.now(timezone.utc) - timedelta(days=review_days)
@@ -739,7 +711,6 @@ class ClaimsReturnedService:
         item_found: bool,
         credit_amount: Decimal,
     ) -> bool:
-        """Send notification to patron about dispute resolution."""
         account_url = routes.url(settings.frontend_url, routes.account_fines)
         patron = dispute.patron
         item_title = "Unknown item"

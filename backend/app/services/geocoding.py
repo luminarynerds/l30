@@ -18,10 +18,6 @@ _lock = asyncio.Lock()
 
 
 async def geocode_address(address: str) -> Optional[tuple[float, float]]:
-    """
-    Geocode an address string to (latitude, longitude) via Nominatim.
-    Returns None if geocoding fails. Rate-limited to 1 req/sec.
-    """
     global _last_request_time
 
     async with _lock:

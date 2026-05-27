@@ -41,12 +41,6 @@ async def _award_badge(
     response: SurveyResponse,
     badge_slug: str,
 ) -> SurveyOutcome:
-    """Award a badge by ``Badge.name`` (used as a stable slug).
-
-    Idempotent per (user, badge): UserBadge has a uq on (user_id, badge_id,
-    earned_at), but we further skip if the user already has *any* row for
-    this badge to keep the dopamine loop singular.
-    """
     if response.user_id is None:
         return _outcome(response, OUTCOME_BADGE_AWARDED, target=badge_slug,
                         status="failed", error="anonymous response")
@@ -85,11 +79,6 @@ async def _send_civic_notification(
     response: SurveyResponse,
     target_url: str,
 ) -> SurveyOutcome:
-    """Queue a notification linking the patron to a civic resource.
-
-    Uses the existing notification system; no direct email send here.
-    Notification jobs pick up pending rows.
-    """
     if response.user_id is None:
         return _outcome(response, OUTCOME_CIVIC_EMAIL, target=target_url,
                         status="failed", error="anonymous response")
@@ -141,22 +130,6 @@ async def apply_actions(
     response: SurveyResponse,
     actions: List[Action],
 ) -> List[SurveyOutcome]:
-    """Apply each Action and return the SurveyOutcome rows it produced.
-
-    Side effects:
-      - set_track:               sets response.derived_track in-place;
-                                 emits a track_assigned outcome row.
-      - award_badge:             writes UserBadge to learning_user_badges.
-      - trigger_outcome:         writes an outcome row of the requested type.
-                                 If outcome_type=civic_email_sent, also
-                                 queues a Notification.
-      - serve_remedial_lesson:   writes a remedial_lesson_queued outcome
-                                 with target=lesson_id (frontend reads it).
-      - jump_to_question:        no DB effect (pure UI); we still record an
-                                 outcome row for auditability.
-
-    Caller is responsible for ``db.flush()`` after this returns.
-    """
     outcomes: List[SurveyOutcome] = []
 
     for action in actions:

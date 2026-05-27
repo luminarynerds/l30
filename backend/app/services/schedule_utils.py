@@ -9,5 +9,4 @@ settings = get_settings()
 
 
 def get_overdue_fine_per_day() -> Decimal:
-    """Get the overdue fine amount per day from settings."""
     return Decimal(settings.overdue_fine_per_day)

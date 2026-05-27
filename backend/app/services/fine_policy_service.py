@@ -27,7 +27,6 @@ logger = logging.getLogger(__name__)
 
 
 class TieredRate:
-    """Represents a single tier in a tiered fine policy."""
 
     def __init__(self, min_days: int, max_days: int, rate: Decimal):
         self.min_days = min_days
@@ -35,12 +34,10 @@ class TieredRate:
         self.rate = Decimal(str(rate))
 
     def applies_to_days(self, days: int) -> bool:
-        """Check if this tier applies to the given number of days."""
         return self.min_days <= days <= self.max_days
 
 
 def ensure_utc(dt: datetime) -> datetime:
-    """Ensure datetime is UTC-aware. Assumes naive datetimes are UTC."""
     if dt.tzinfo is None:
         return dt.replace(tzinfo=timezone.utc)
     return dt.astimezone(timezone.utc)
@@ -51,16 +48,6 @@ async def get_active_fine_policies(
     item_type: Optional[str] = None,
     user_role: Optional[UserRole] = None,
 ) -> List[FinePolicy]:
-    """Get all active fine policies, optionally filtered by item type or user role.
-
-    Args:
-        db: Database session
-        item_type: Optional item type to filter by (e.g., 'book', 'dvd')
-        user_role: Optional user role to filter by (e.g., UserRole.PATRON)
-
-    Returns:
-        List of matching FinePolicy objects
-    """
     stmt = select(FinePolicy).where(FinePolicy.is_active == True)
 
     if item_type:
@@ -103,24 +90,6 @@ async def find_applicable_policy(
     *,
     cached_policies: list | None = None,
 ) -> Optional[FinePolicy]:
-    """Find the best matching fine policy for a specific checkout.
-
-    Selection priority:
-    1. Policies matching both item type AND user role
-    2. Policies matching item type only
-    3. Policies matching user role only
-    4. Default 'all' policy
-
-    Args:
-        db: Database session
-        checkout: The checkout to find a policy for
-        user: The user who checked out the item
-        item: The item that was checked out
-        cached_policies: Pre-fetched policies to avoid repeated DB queries in batch loops
-
-    Returns:
-        The best matching FinePolicy, or None if no policies exist
-    """
     item_type = item.item_type.value if hasattr(item.item_type, 'value') else str(item.item_type)
 
     # Use cached policies if provided (batch optimization), otherwise fetch from DB
@@ -182,20 +151,6 @@ async def find_applicable_policy(
 
 
 def parse_tiered_configuration(config_json: str) -> List[TieredRate]:
-    """Parse tiered configuration JSON into TieredRate objects.
-
-    Expected format:
-    '[{"min_days": 0, "max_days": 7, "rate": 0.25}, {"min_days": 8, "max_days": 14, "rate": 0.50}]'
-
-    Args:
-        config_json: JSON string with tiered rate configuration
-
-    Returns:
-        List of TieredRate objects
-
-    Raises:
-        ValueError: If JSON is invalid or malformed
-    """
     try:
         config = json.loads(config_json)
         if not isinstance(config, list):
@@ -224,17 +179,6 @@ def calculate_fine_amount(
     policy: FinePolicy,
     days_overdue: int,
 ) -> Decimal:
-    """Calculate fine amount based on policy and days overdue.
-
-    Handles all policy types and applies boundaries (min/max amounts).
-
-    Args:
-        policy: The FinePolicy to calculate with
-        days_overdue: Number of days the item is overdue
-
-    Returns:
-        The calculated fine amount (Decimal)
-    """
     if days_overdue <= 0:
         return Decimal("0.00")
 
@@ -305,18 +249,6 @@ async def calculate_overdue_days(
     policy: Optional[FinePolicy] = None,
     now: Optional[datetime] = None,
 ) -> int:
-    """Calculate number of days overdue for a checkout.
-
-    Handles grace periods and partial day rounding (rounds up).
-
-    Args:
-        checkout: The checkout to calculate for
-        policy: Optional policy with grace period settings
-        now: Optional current time (defaults to now)
-
-    Returns:
-        Number of days overdue (0 if not overdue)
-    """
     if now is None:
         now = datetime.now(timezone.utc)
 
@@ -355,24 +287,6 @@ async def apply_fine_policy(
     db: AsyncSession,
     force_update: bool = False,
 ) -> tuple[Optional[Fine], bool]:
-    """Apply fine policy to a checkout and create/update fine if needed.
-
-    This is the main entry point for fine creation. It:
-    1. Finds the applicable policy
-    2. Calculates days overdue
-    3. Determines if a fine should be created
-    4. Creates or updates fine record
-
-    Args:
-        checkout: The checkout to process
-        user: The user (for role-based policy selection)
-        item: The item (for item-type-based policy selection)
-        db: Database session
-        force_update: If True, update fine even if not overdue
-
-    Returns:
-        Tuple of (Fine object or None, bool indicating if fine was created/updated)
-    """
     from ..models.circulation import CheckoutStatus
     from ..models.permission import RoleSettings
 
@@ -505,28 +419,6 @@ async def create_or_update_fine_policy(
     description: Optional[str] = None,
     created_by_id: Optional[int] = None,
 ) -> FinePolicy:
-    """Create a new fine policy or update an existing one.
-
-    Args:
-        db: Database session
-        name: Unique name for the policy
-        policy_type: Type of policy (daily_rate, progressive, tiered, maximum_cap)
-        fine_per_day: Base fine amount per day
-        applies_to_item_types: Comma-separated item types or 'all'
-        applies_to_user_roles: Comma-separated user roles or 'all'
-        maximum_cap: Maximum total fine cap
-        grace_period_hours: Grace period before fines start
-        minimum_fine_amount: Minimum fine to charge
-        maximum_daily_fine: Maximum per-day fine
-        progressive_increase_percent: For progressive policy type
-        tiered_configuration: For tiered policy type
-        is_active: Whether the policy is active
-        description: Human-readable description
-        created_by_id: User ID of the policy creator
-
-    Returns:
-        The created or updated FinePolicy
-    """
     # Check if policy already exists
     stmt = select(FinePolicy).where(FinePolicy.name == name)
     result = await db.execute(stmt)
@@ -580,16 +472,6 @@ async def get_user_overdue_checkouts(
     user_id: int,
     policy: Optional[FinePolicy] = None,
 ) -> List[tuple[Checkout, int]]:
-    """Get all overdue checkouts for a user with days overdue.
-
-    Args:
-        db: Database session
-        user_id: User ID to get overdue checkouts for
-        policy: Optional policy for grace period calculation
-
-    Returns:
-        List of tuples (Checkout, days_overdue)
-    """
     from ..models.circulation import CheckoutStatus
 
     stmt = (

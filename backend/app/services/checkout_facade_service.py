@@ -47,18 +47,11 @@ HOLD_EXPIRY_DAYS = 7
 
 
 async def get_user_hold_expiry(user: User, db: AsyncSession) -> int:
-    """Get hold expiry in days based on user role settings."""
     settings = await get_user_role_settings(user, db)
     return settings.hold_duration_days if settings else HOLD_EXPIRY_DAYS
 
 
 class CheckoutFacadeService:
-    """
-    Business logic facade for staff circulation operations.
-
-    Provides thin wrapper around unified_circulation_service with additional
-    staff-specific operations like checkin-by-barcode and listing.
-    """
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -73,21 +66,6 @@ class CheckoutFacadeService:
         barcode: str,
         staff_user: User,
     ) -> dict:
-        """
-        Staff checkout an item FOR a patron.
-
-        Args:
-            patron_id: Patron ID
-            barcode: Item barcode
-            staff_user: Staff user performing checkout
-
-        Returns:
-            Dictionary with checkout response and optional warnings
-
-        Raises:
-            ResourceNotFoundError: If patron or item not found
-            ForbiddenError: If patron account is blocked
-        """
         with tracer.start_as_current_span("checkout.staff_checkout"):
             add_span_attributes(
                 **{"checkout.patron_id": patron_id, "checkout.barcode": barcode,
@@ -158,20 +136,6 @@ class CheckoutFacadeService:
         checkout_id: int,
         staff_user: User,
     ) -> dict:
-        """
-        Staff check-in any item by checkout ID.
-
-        Args:
-            checkout_id: Checkout ID
-            staff_user: Staff user performing checkin
-
-        Returns:
-            Dictionary with message and checkout response
-
-        Raises:
-            ResourceNotFoundError: If checkout not found
-            BusinessLogicError: If checkout is not active
-        """
         with tracer.start_as_current_span("checkout.staff_checkin"):
             add_span_attributes(
                 **{"checkin.checkout_id": checkout_id, "checkin.staff_id": staff_user.id}
@@ -260,19 +224,6 @@ class CheckoutFacadeService:
         barcode: str,
         staff_user: User,
     ) -> dict:
-        """
-        Staff check-in item by barcode.
-
-        Args:
-            barcode: Item barcode
-            staff_user: Staff user performing checkin
-
-        Returns:
-            Dictionary with message and checkout response
-
-        Raises:
-            ResourceNotFoundError: If item or active checkout not found
-        """
         item_result = await self.db.execute(
             select(CatalogItem).where(CatalogItem.barcode == barcode)
         )
@@ -368,20 +319,6 @@ class CheckoutFacadeService:
         offset: int = 0,
         staff_user: Optional[User] = None,
     ) -> dict:
-        """
-        List all active checkouts with filters.
-
-        Args:
-            patron_id: Filter by patron ID
-            status: Filter by status
-            overdue_only: Only show overdue checkouts
-            limit: Items per page
-            offset: Pagination offset
-            staff_user: Staff user (for authorization)
-
-        Returns:
-            Dictionary with checkouts and total_count
-        """
         query = (
             select(Checkout, CatalogItem, User)
             .join(CatalogItem, Checkout.item_id == CatalogItem.id)
@@ -444,20 +381,6 @@ class CheckoutFacadeService:
         checkout_id: int,
         staff_user: User,
     ) -> CheckoutResponse:
-        """
-        Staff can renew a checkout even if there are holds on the item.
-
-        Args:
-            checkout_id: Checkout ID
-            staff_user: Staff user performing renewal
-
-        Returns:
-            Updated CheckoutResponse
-
-        Raises:
-            ResourceNotFoundError: If checkout not found
-            BusinessLogicError: If checkout is not active
-        """
         result = await self.db.execute(select(Checkout).where(Checkout.id == checkout_id))
         checkout = result.scalar_one_or_none()
 
@@ -509,16 +432,6 @@ class CheckoutFacadeService:
         hold: Hold,
         item: CatalogItem,
     ) -> bool:
-        """
-        Send notification to patron when their hold becomes ready.
-
-        Args:
-            hold: The Hold that is now ready
-            item: The CatalogItem being held
-
-        Returns:
-            True if notification was sent successfully
-        """
         from ..core.email import send_hold_ready_notification
 
         patron_result = await self.db.execute(select(User).where(User.id == hold.user_id))

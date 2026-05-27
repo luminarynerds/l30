@@ -38,19 +38,6 @@ async def compute_digest_for_subscription(
     db: AsyncSession,
     subscription: BanTrackerSubscription,
 ) -> list[BanReport]:
-    """Return the new ``BanReport`` rows for this subscription.
-
-    Filter rules:
-      * scope='any'      -> every report
-      * scope='state'    -> reports whose ``state`` matches ``state_filter``
-      * scope='catalog'  -> reports with a non-null ``catalog_match_id``
-      * ``ban_type_filter`` narrows within any scope when set
-      * always: ``created_at`` is strictly after the cursor (last_sent_at
-        if present, else subscription.created_at)
-
-    Returns up to DIGEST_REPORT_CAP rows, oldest first. Callers detect
-    "more available" by checking ``len(rows) == DIGEST_REPORT_CAP``.
-    """
     # created_at, not date_reported -- date_reported is nullable + Date
     # not DateTime, so it's unreliable as a cursor; created_at is the
     # row's insertion-time and what we actually want for "what's new
@@ -84,18 +71,6 @@ async def send_digest(
     subscription: BanTrackerSubscription,
     dry_run: bool = False,
 ) -> bool:
-    """Compute the digest for one subscription and send it via Resend.
-
-    Returns True if a digest was actually sent (or would have been on
-    dry_run). Returns False if nothing was new or if the email pipeline
-    refused the send (e.g. daily cap). ``last_sent_at`` is only updated
-    on a real (non-dry_run) successful send -- that way a cap-blocked
-    digest will retry on the next cron tick instead of silently losing
-    its window.
-
-    Each Resend ``tag`` must be unique within a single email, so we pass
-    a generic 'ban_tracker_digest' tag plus a per-subscription tag.
-    """
     settings = get_settings()
 
     # Eager-load the user relationship -- accessing subscription.user
@@ -170,12 +145,6 @@ async def send_digest(
 async def run_subscription_digest_job(
     db: AsyncSession, frequency: str
 ) -> dict[str, int]:
-    """Iterate all active subs of the given frequency and dispatch digests.
-
-    Returns a counters dict for observability. Errors on individual
-    rows are logged + counted but never abort the batch -- one bad
-    subscription must not silence the rest.
-    """
     if frequency not in ("daily", "weekly"):
         raise ValueError(f"invalid frequency: {frequency!r}")
 

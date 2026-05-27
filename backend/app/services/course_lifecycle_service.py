@@ -65,33 +65,20 @@ REVIEW_CADENCE = timedelta(days=365)
 
 
 class EmptyCourseError(ValueError):
-    """Raised when a publish transition is attempted on a course with no
-    lessons. Matches the precondition currently enforced inline in the
-    publish-toggle endpoint (PR-C2 will switch that endpoint to use this
-    service)."""
+    pass
 
 
 def is_transition_allowed(
     current: CourseLifecycleStage, target: CourseLifecycleStage
 ) -> bool:
-    """Pure lookup, no DB. Useful for FE-mirroring tests and gating UI."""
     return target in ALLOWED_TRANSITIONS.get(current, set())
 
 
 def compute_review_due(now: datetime) -> datetime:
-    """``now + REVIEW_CADENCE``. Helper so callers don't need to import the
-    timedelta constant."""
     return now + REVIEW_CADENCE
 
 
 async def _course_has_lessons(db: AsyncSession, course_id: int) -> bool:
-    """Empty-course precondition for transitions TO ``published``.
-
-    Mirrors the lesson-count check in
-    ``learning.toggle_course_publish`` so PR-C2 can replace the inline
-    check with a call here without changing behavior. Any lesson row in
-    any module of the course counts as content.
-    """
     result = await db.execute(
         select(func.count(Lesson.id))
         .join(Module, Module.id == Lesson.module_id)
@@ -107,27 +94,6 @@ async def transition_course_stage(
     actor: User,
     note: Optional[str] = None,
 ) -> Course:
-    """Transition ``course`` to ``to_stage``, writing an audit row.
-
-    Side effects on transition TO ``published``:
-      - ``last_reviewed_at`` = now (UTC, tz-aware)
-      - ``last_reviewed_by_id`` = actor.id
-      - ``review_due_at`` = now + ``REVIEW_CADENCE``
-
-    ``lifecycle_stage`` is the single source of truth (PR-C4 dropped
-    the legacy ``is_published`` column and the compat shim that mirrored
-    it). Patron-facing reads filter on ``lifecycle_stage == 'published'``.
-
-    Raises:
-      ValueError: if the transition is not in ALLOWED_TRANSITIONS for the
-        course's current stage.
-      EmptyCourseError: if ``to_stage`` is ``published`` and the course has
-        no lessons (matches the existing publish-toggle endpoint gate).
-
-    The function does NOT commit — callers control the transaction
-    boundary so the audit row and the course mutation land atomically
-    with whatever else the caller is doing.
-    """
     # SQLite returns the enum column as a raw ``str`` even when declared
     # ``native_enum=False``; PostgreSQL adapts cleanly. Coerce defensively
     # so the lookup table + the audit-row write both see the enum.

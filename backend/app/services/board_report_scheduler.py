@@ -27,13 +27,11 @@ settings = get_settings()
 
 
 class BoardReportScheduler:
-    """Manages automated board report generation schedules."""
 
     def __init__(self):
         self.scheduler: Optional[AsyncIOScheduler] = None
 
     async def init(self):
-        """Initialize scheduler and database connection."""
         try:
             # Create scheduler
             self.scheduler = AsyncIOScheduler()
@@ -52,7 +50,6 @@ class BoardReportScheduler:
             raise
 
     async def shutdown(self):
-        """Shutdown scheduler and database connection."""
         try:
             if self.scheduler and self.scheduler.running:
                 self.scheduler.shutdown(wait=False)
@@ -62,7 +59,6 @@ class BoardReportScheduler:
             logger.error(f"Error during scheduler shutdown: {e}", exc_info=True)
 
     async def _load_schedules(self):
-        """Load active schedules from database and register with scheduler."""
         try:
             async with AsyncSessionLocal() as db:
                 query = select(BoardReportSchedule).where(BoardReportSchedule.is_active == True)
@@ -78,7 +74,6 @@ class BoardReportScheduler:
             logger.error(f"Failed to load schedules: {e}", exc_info=True)
 
     async def _register_schedule(self, db: AsyncSession, schedule: BoardReportSchedule):
-        """Register a schedule with the scheduler."""
         try:
             job_id = f"board_report_{schedule.id}"
 
@@ -130,7 +125,6 @@ class BoardReportScheduler:
             logger.error(f"Failed to register schedule {schedule.id}: {e}", exc_info=True)
 
     async def _execute_report_generation(self, schedule_id: int):
-        """Execute board report generation for a schedule."""
         try:
             async with AsyncSessionLocal() as db:
                 # Fetch schedule
@@ -242,7 +236,6 @@ class BoardReportScheduler:
 
     @staticmethod
     def _parse_time(time_str: Optional[str]) -> tuple[int, int]:
-        """Parse time string HH:MM to hours and minutes."""
         if not time_str:
             return 9, 0  # Default to 9:00 AM
         try:
@@ -253,15 +246,12 @@ class BoardReportScheduler:
             return 9, 0
 
     async def add_schedule(self, db: AsyncSession, schedule: BoardReportSchedule):
-        """Add a new schedule to the scheduler."""
         await self._register_schedule(db, schedule)
 
     async def update_schedule(self, db: AsyncSession, schedule: BoardReportSchedule):
-        """Update an existing schedule."""
         await self._register_schedule(db, schedule)
 
     async def remove_schedule(self, schedule_id: int):
-        """Remove a schedule from the scheduler."""
         try:
             job_id = f"board_report_{schedule_id}"
             self.scheduler.remove_job(job_id)
@@ -270,11 +260,6 @@ class BoardReportScheduler:
             logger.warning(f"Schedule {schedule_id} not found in scheduler: {e}")
 
     def register_with_unified_scheduler(self) -> None:
-        """Register board report scheduler instance with unified scheduler.
-
-        This allows the unified scheduler to manage and monitor board report
-        generation jobs alongside other scheduled jobs in the system.
-        """
         unified_scheduler = get_scheduling_service()
         if unified_scheduler and self.scheduler:
             try:
@@ -289,7 +274,6 @@ _board_report_scheduler: Optional[BoardReportScheduler] = None
 
 
 def get_board_report_scheduler() -> BoardReportScheduler:
-    """Get the global board report scheduler instance."""
     global _board_report_scheduler
     if _board_report_scheduler is None:
         _board_report_scheduler = BoardReportScheduler()

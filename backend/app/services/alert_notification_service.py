@@ -13,10 +13,6 @@ from .notifications import notification_service as _unified
 
 
 class AlertNotificationService:
-    """Send notifications for alerts (privacy, moderation, etc).
-
-    Thin wrapper over UnifiedNotificationService for backward compatibility.
-    """
 
     def __init__(self, db: AsyncSession):
         self.db = db

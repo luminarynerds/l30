@@ -28,18 +28,8 @@ logger = logging.getLogger(__name__)
 
 
 class CatalogSearchService:
-    """Service for advanced catalog search operations."""
 
     def _escape_like_value(self, value: str) -> str:
-        """
-        Escape SQL ILIKE special characters to prevent injection.
-
-        Args:
-            value: The raw search value
-
-        Returns:
-            Escaped value safe for ILIKE queries
-        """
         if not value:
             return value
         # Escape backslashes first, then wildcards
@@ -65,29 +55,6 @@ class CatalogSearchService:
         page: int = 1,
         per_page: int = 20,
     ) -> list[CatalogItem]:
-        """
-        Perform an advanced search on the catalog with multiple criteria.
-
-        Args:
-            db: Database session
-            title: Search term for title field
-            author: Search term for author field
-            subject: Search term for subjects field
-            isbn: Search term for ISBN field
-            publisher: Search term for publisher field
-            operator: Boolean operator for combining search fields ("AND" or "OR")
-            exclude_subject: Subject term to exclude from results
-            item_type: Filter by item type
-            status: Filter by availability status
-            year_min: Minimum publication year
-            year_max: Maximum publication year
-            location: Filter by location
-            page: Page number for pagination
-            per_page: Number of results per page
-
-        Returns:
-            List of matching CatalogItem objects
-        """
         # Eager load relationships to prevent N+1 queries when callers
         # access checkouts/holds on the returned items.
         # NOTE: checkouts and holds tables don't exist in current schema
@@ -210,12 +177,6 @@ class CatalogSearchService:
         page: int = 1,
         per_page: int = 20,
     ) -> tuple[list[CatalogItem], int]:
-        """
-        Perform an advanced search with total count for pagination.
-
-        Returns:
-            Tuple of (list of items, total count)
-        """
         # Build base query conditions
         conditions = []
 
@@ -331,38 +292,6 @@ class CatalogSearchService:
         author_base_query=None,
         series_base_query=None,
     ) -> SearchFacets:
-        """
-        Compute facet counts for the given base query.
-
-        Uses a single UNION ALL query to compute all facet dimensions
-        (item_type, status, publication_year, location, subject, language)
-        in one DB roundtrip.
-
-        Subject counts are computed via the catalog_item_subjects join
-        table (PR for migration subjects_join_001) so values are exact
-        labels rather than substrings of the legacy denormalized column.
-
-        Language counts are computed via the bibframe_works join. Items
-        with no BIBFRAME work (or NULL language on the work) are omitted
-        from the language facet so we never surface a misleading bucket
-        as if it were a language.
-
-        ``language_base_query`` is the same shape as ``base_query`` but
-        with the language predicate removed. Pass it when the caller has
-        applied a language filter so the language facet still shows the
-        other languages a patron could pick instead. If omitted (or equal
-        to base_query) the language facet reflects the fully-narrowed
-        result set.
-
-        Args:
-            db: Database session
-            base_query: The base query with all filters applied (before pagination)
-            language_base_query: Optional language-free base query used for
-                the language facet only.
-
-        Returns:
-            SearchFacets with counts for each dimension
-        """
         base_subquery = base_query.with_only_columns(CatalogItem.id).subquery()
         in_clause = CatalogItem.id.in_(select(base_subquery.c.id))
 
@@ -534,20 +463,6 @@ class CatalogSearchService:
         query: str,
         limit: int = 10,
     ) -> list:
-        """
-        Get autocomplete suggestions for titles and authors.
-
-        Queries cataloged items for titles and distinct authors matching
-        the given prefix. Returns titles first, then authors, capped at limit.
-
-        Args:
-            db: Database session
-            query: The search prefix to match against
-            limit: Maximum number of suggestions to return
-
-        Returns:
-            List of dicts with keys: text, type, item_id
-        """
         escaped_query = self._escape_like_value(query)
         pattern = f"{escaped_query}%"
 

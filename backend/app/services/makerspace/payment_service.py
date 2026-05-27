@@ -24,13 +24,11 @@ logger = logging.getLogger(__name__)
 
 
 class MakerspacePaymentService(BaseMakerspaceService[MakerspacePayment]):
-    """Service for managing makerspace payments."""
 
     model = MakerspacePayment
 
     @staticmethod
     def _generate_receipt_number() -> str:
-        """Generate a unique receipt number."""
         return f"MS-{datetime.now().strftime('%Y%m%d%H%M%S')}-{secrets.token_hex(2).upper()}"
 
     @staticmethod
@@ -48,7 +46,6 @@ class MakerspacePaymentService(BaseMakerspaceService[MakerspacePayment]):
         payment_reference: str | None = None,
         notes: str | None = None
     ) -> MakerspacePayment:
-        """Create a payment record."""
         payment = MakerspacePayment(
             user_id=user_id,
             amount=amount,
@@ -97,7 +94,6 @@ class MakerspacePaymentService(BaseMakerspaceService[MakerspacePayment]):
         reason: str,
         processed_by_id: int | None = None
     ) -> MakerspacePayment:
-        """Process a refund."""
         if amount > payment.amount - payment.refund_amount:
             raise ValueError("Refund amount exceeds available balance")
 
@@ -119,7 +115,6 @@ class MakerspacePaymentService(BaseMakerspaceService[MakerspacePayment]):
         duration_hours: Decimal,
         consumables: list[dict] | None = None
     ) -> dict:
-        """Calculate the cost for using a resource."""
         # Import here to avoid circular imports
         from .resource_service import MakerspaceResourceService
         from .consumable_service import ConsumableService

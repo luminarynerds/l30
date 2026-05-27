@@ -28,7 +28,6 @@ settings = get_settings()
 
 
 class OfflineModeService:
-    """Service for managing offline mode operations"""
 
     @staticmethod
     async def activate_offline_mode(
@@ -40,7 +39,6 @@ class OfflineModeService:
         recovery_priority: str = "normal",
         estimated_restoration: Optional[datetime] = None
     ) -> OfflineMode:
-        """Activate offline mode for library operations"""
         offline_mode = OfflineMode(
             status=OfflineModeStatus.OFFLINE,
             activated_at=utc_now(),
@@ -62,7 +60,6 @@ class OfflineModeService:
         offline_mode_id: int,
         deactivated_by_id: int
     ) -> OfflineMode:
-        """Deactivate offline mode and prepare for sync"""
         result = await db.execute(
             select(OfflineMode).where(OfflineMode.id == offline_mode_id)
         )
@@ -81,7 +78,6 @@ class OfflineModeService:
 
     @staticmethod
     async def get_current_offline_mode(db: AsyncSession) -> Optional[OfflineMode]:
-        """Get currently active offline mode"""
         result = await db.execute(
             select(OfflineMode)
             .where(OfflineMode.status.in_([OfflineModeStatus.OFFLINE, OfflineModeStatus.DEGRADED]))
@@ -91,7 +87,6 @@ class OfflineModeService:
 
     @staticmethod
     async def get_offline_mode_status(db: AsyncSession) -> Dict[str, Any]:
-        """Get detailed offline mode status"""
         current_mode = await OfflineModeService.get_current_offline_mode(db)
 
         if not current_mode:
@@ -133,7 +128,6 @@ class OfflineModeService:
 
 
 class PaperBackupService:
-    """Service for managing paper backup forms and submissions"""
 
     @staticmethod
     async def create_paper_form_template(
@@ -145,7 +139,6 @@ class PaperBackupService:
         barcode_required: bool = True,
         signature_required: bool = True
     ) -> PaperBackupForm:
-        """Create a paper backup form template"""
         form = PaperBackupForm(
             form_type=form_type,
             form_name=form_name,
@@ -172,7 +165,6 @@ class PaperBackupService:
         notes: Optional[str] = None,
         created_by_id: Optional[int] = None
     ) -> PaperBackupSubmission:
-        """Submit a completed paper form"""
         result = await db.execute(
             select(PaperBackupForm).where(PaperBackupForm.id == form_id)
         )
@@ -204,7 +196,6 @@ class PaperBackupService:
         form_type: Optional[str] = None,
         limit: int = 50
     ) -> List[PaperBackupSubmission]:
-        """Get paper submissions waiting for sync"""
         stmt = select(PaperBackupSubmission).where(
             PaperBackupSubmission.synced == False
         )
@@ -225,7 +216,6 @@ class PaperBackupService:
         submission_id: int,
         sync_resolution: str = "auto_accepted"
     ) -> PaperBackupSubmission:
-        """Mark paper submission as synced"""
         result = await db.execute(
             select(PaperBackupSubmission).where(
                 PaperBackupSubmission.id == submission_id
@@ -246,7 +236,6 @@ class PaperBackupService:
 
 
 class DataSyncService:
-    """Service for managing data synchronization"""
 
     @staticmethod
     async def queue_sync_item(
@@ -258,7 +247,6 @@ class DataSyncService:
         entity_id: Optional[str] = None,
         created_by_id: Optional[int] = None
     ) -> DataSyncQueue:
-        """Queue an item for synchronization"""
         sync_item = DataSyncQueue(
             sync_source=sync_source,
             entity_type=entity_type,
@@ -278,7 +266,6 @@ class DataSyncService:
         entity_type: Optional[str] = None,
         limit: int = 100
     ) -> List[DataSyncQueue]:
-        """Get pending items for sync, ordered by priority"""
         stmt = select(DataSyncQueue).where(
             DataSyncQueue.status == "pending"
         )
@@ -300,7 +287,6 @@ class DataSyncService:
         sync_item_id: int,
         processed_by_id: Optional[int] = None
     ) -> DataSyncQueue:
-        """Mark sync item as complete"""
         result = await db.execute(
             select(DataSyncQueue).where(DataSyncQueue.id == sync_item_id)
         )
@@ -323,7 +309,6 @@ class DataSyncService:
         sync_item_id: int,
         error_message: str
     ) -> DataSyncQueue:
-        """Mark sync item as failed with retry logic"""
         result = await db.execute(
             select(DataSyncQueue).where(DataSyncQueue.id == sync_item_id)
         )
@@ -345,7 +330,6 @@ class DataSyncService:
 
     @staticmethod
     async def get_sync_statistics(db: AsyncSession) -> Dict[str, Any]:
-        """Get synchronization statistics"""
         total = (await db.execute(
             select(func.count(DataSyncQueue.id))
         )).scalar()
@@ -378,7 +362,6 @@ class DataSyncService:
 
 
 class EmergencyContactService:
-    """Service for managing emergency contact cascades"""
 
     @staticmethod
     async def create_cascade(
@@ -389,7 +372,6 @@ class EmergencyContactService:
         manual_approval_required: bool = True,
         max_contact_levels: int = 5
     ) -> EmergencyContactCascade:
-        """Create an emergency contact cascade"""
         cascade = EmergencyContactCascade(
             cascade_name=cascade_name,
             auto_trigger_events=auto_trigger_events,
@@ -415,7 +397,6 @@ class EmergencyContactService:
         wait_time_seconds: int = 0,
         retry_attempts: int = 2
     ) -> OperationContactCascade:
-        """Add a contact to cascade"""
         result = await db.execute(
             select(EmergencyContactCascade).where(
                 EmergencyContactCascade.id == cascade_id
@@ -450,7 +431,6 @@ class EmergencyContactService:
         trigger_reason: str,
         initiated_by_id: int
     ) -> CascadeExecutionLog:
-        """Execute emergency contact cascade"""
         result = await db.execute(
             select(EmergencyContactCascade)
             .options(selectinload(EmergencyContactCascade.contacts))
@@ -485,7 +465,6 @@ class EmergencyContactService:
 
     @staticmethod
     async def get_active_cascades(db: AsyncSession) -> List[EmergencyContactCascade]:
-        """Get active cascades"""
         result = await db.execute(
             select(EmergencyContactCascade)
             .where(EmergencyContactCascade.is_active == True)
@@ -495,7 +474,6 @@ class EmergencyContactService:
 
 
 class BuildingClosureService:
-    """Service for managing building closures"""
 
     @staticmethod
     async def create_closure(
@@ -509,7 +487,6 @@ class BuildingClosureService:
         severity_level: str = "moderate",
         created_by_id: Optional[int] = None
     ) -> BuildingClosure:
-        """Create a building closure record"""
         closure = BuildingClosure(
             closure_reason=closure_reason,
             reason_details=reason_details,
@@ -531,7 +508,6 @@ class BuildingClosureService:
         closure_id: int,
         message: str
     ) -> BuildingClosure:
-        """Send patron notification about closure"""
         result = await db.execute(
             select(BuildingClosure).where(BuildingClosure.id == closure_id)
         )
@@ -556,7 +532,6 @@ class BuildingClosureService:
         closure_id: int,
         updated_by_id: int
     ) -> BuildingClosure:
-        """Mark building as closed"""
         result = await db.execute(
             select(BuildingClosure).where(BuildingClosure.id == closure_id)
         )
@@ -578,7 +553,6 @@ class BuildingClosureService:
         closure_id: int,
         updated_by_id: int
     ) -> BuildingClosure:
-        """Mark building as reopened"""
         result = await db.execute(
             select(BuildingClosure).where(BuildingClosure.id == closure_id)
         )
@@ -597,7 +571,6 @@ class BuildingClosureService:
 
     @staticmethod
     async def get_active_closures(db: AsyncSession) -> List[BuildingClosure]:
-        """Get active building closures"""
         result = await db.execute(
             select(BuildingClosure)
             .where(BuildingClosure.is_active == True)
@@ -607,7 +580,6 @@ class BuildingClosureService:
 
 
 class ServiceContinuityService:
-    """Service for managing service continuity priorities"""
 
     @staticmethod
     async def create_service_priority(
@@ -622,7 +594,6 @@ class ServiceContinuityService:
         required_staff_roles: Optional[List[str]] = None,
         critical_forms: Optional[List[str]] = None
     ) -> ServiceContinuityPriority:
-        """Create service continuity priority"""
         service = ServiceContinuityPriority(
             service_name=service_name,
             service_category=service_category,
@@ -641,7 +612,6 @@ class ServiceContinuityService:
 
     @staticmethod
     async def get_priority_by_severity(db: AsyncSession, priority: str) -> List[ServiceContinuityPriority]:
-        """Get services by priority level"""
         result = await db.execute(
             select(ServiceContinuityPriority)
             .where(ServiceContinuityPriority.priority == priority)
@@ -654,7 +624,6 @@ class ServiceContinuityService:
         db: AsyncSession,
         max_downtime_minutes: int
     ) -> List[ServiceContinuityPriority]:
-        """Get services that should be recovered based on RTO"""
         result = await db.execute(
             select(ServiceContinuityPriority)
             .where(ServiceContinuityPriority.rto_minutes <= max_downtime_minutes)
@@ -664,7 +633,6 @@ class ServiceContinuityService:
 
 
 class CollectionRecoveryService:
-    """Service for managing collection recovery"""
 
     @staticmethod
     async def create_recovery_project(
@@ -676,7 +644,6 @@ class CollectionRecoveryService:
         estimated_items_affected: Optional[int] = None,
         lead_staff_id: Optional[int] = None
     ) -> CollectionRecoveryProject:
-        """Create a collection recovery project"""
         project = CollectionRecoveryProject(
             project_name=project_name,
             disaster_type=disaster_type,
@@ -701,7 +668,6 @@ class CollectionRecoveryService:
         title: Optional[str] = None,
         author: Optional[str] = None
     ) -> DamagedItem:
-        """Add a damaged item to recovery project"""
         result = await db.execute(
             select(CollectionRecoveryProject).where(
                 CollectionRecoveryProject.id == project_id
@@ -737,7 +703,6 @@ class CollectionRecoveryService:
         replacement_cost: Optional[float] = None,
         assessed_by_id: Optional[int] = None
     ) -> DamagedItem:
-        """Assess a damaged item"""
         result = await db.execute(
             select(DamagedItem).where(DamagedItem.id == item_id)
         )
@@ -769,7 +734,6 @@ class CollectionRecoveryService:
         db: AsyncSession,
         project_id: int
     ) -> Dict[str, Any]:
-        """Get recovery statistics for a project"""
         result = await db.execute(
             select(CollectionRecoveryProject).where(
                 CollectionRecoveryProject.id == project_id
@@ -833,7 +797,6 @@ class CollectionRecoveryService:
 
 
 class CommunityResourceHubService:
-    """Service for managing community resource hubs"""
 
     @staticmethod
     async def create_hub(
@@ -846,7 +809,6 @@ class CommunityResourceHubService:
         max_capacity: int,
         volunteer_coordinator_id: Optional[int] = None
     ) -> CommunityResourceHub:
-        """Create a community resource hub"""
         hub = CommunityResourceHub(
             hub_name=hub_name,
             branch_id=branch_id,
@@ -869,7 +831,6 @@ class CommunityResourceHubService:
         activation_message: str,
         activated_by_id: int
     ) -> CommunityResourceHub:
-        """Activate a community resource hub"""
         result = await db.execute(
             select(CommunityResourceHub).where(CommunityResourceHub.id == hub_id)
         )
@@ -890,7 +851,6 @@ class CommunityResourceHubService:
 
     @staticmethod
     async def deactivate_hub(db: AsyncSession, hub_id: int) -> CommunityResourceHub:
-        """Deactivate a community resource hub"""
         result = await db.execute(
             select(CommunityResourceHub).where(CommunityResourceHub.id == hub_id)
         )
@@ -908,7 +868,6 @@ class CommunityResourceHubService:
 
     @staticmethod
     async def get_active_hubs(db: AsyncSession) -> List[CommunityResourceHub]:
-        """Get active community resource hubs"""
         result = await db.execute(
             select(CommunityResourceHub).where(
                 CommunityResourceHub.is_active == True
@@ -922,7 +881,6 @@ class CommunityResourceHubService:
         hub_id: int,
         count_increment: int
     ) -> CommunityResourceHub:
-        """Update visitor count for a hub"""
         result = await db.execute(
             select(CommunityResourceHub).where(CommunityResourceHub.id == hub_id)
         )

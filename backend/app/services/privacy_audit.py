@@ -19,7 +19,6 @@ logger = logging.getLogger(__name__)
 
 
 class PrivacyAuditLogger:
-    """Utility class for logging privacy setting changes."""
 
     @staticmethod
     async def log_privacy_change(
@@ -33,23 +32,6 @@ class PrivacyAuditLogger:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> AuditLog:
-        """
-        Log a privacy setting change.
-
-        Args:
-            db: Database session
-            user_id: ID of user making the change
-            action: AuditAction enum for the type of privacy change
-            resource_type: Type of resource (e.g., "reading_list", "strain_list", "favorites")
-            resource_id: ID of the resource being changed
-            old_value: Previous privacy setting (True=public, False=private)
-            new_value: New privacy setting (True=public, False=private)
-            ip_address: IP address of the request (if available)
-            user_agent: User agent string (if available)
-
-        Returns:
-            Created AuditLog entry
-        """
         # Build description
         old_privacy = "public" if old_value else "private"
         new_privacy = "public" if new_value else "private"
@@ -92,7 +74,6 @@ class PrivacyAuditLogger:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> AuditLog:
-        """Log a reading list privacy setting change."""
         return await PrivacyAuditLogger.log_privacy_change(
             db=db,
             user_id=user_id,
@@ -114,7 +95,6 @@ class PrivacyAuditLogger:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> AuditLog:
-        """Log a favorites list privacy setting change."""
         # Use user_id as the resource_id since favorites belong to a single user
         return await PrivacyAuditLogger.log_privacy_change(
             db=db,
@@ -139,7 +119,6 @@ class PrivacyAuditLogger:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> AuditLog:
-        """Log a generic privacy setting change for other resources."""
         return await PrivacyAuditLogger.log_privacy_change(
             db=db,
             user_id=user_id,

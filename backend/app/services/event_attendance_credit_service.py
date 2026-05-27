@@ -22,21 +22,6 @@ logger = logging.getLogger(__name__)
 async def grant_event_attendance_credits(
     db: AsyncSession, check_in: AttendanceCheckIn
 ) -> List[ReadingLogEntry]:
-    """Grant reading-program credit for an attendance check-in.
-
-    Walks the ``event_reading_program_credits`` mapping table for the event
-    this check-in belongs to. For every linked program the patron has an
-    active registration in, inserts a ``ReadingLogEntry`` with the configured
-    minutes/books/pages credit, tagged ``source='event_attendance'`` and
-    ``source_event_id=<event id>``. The
-    ``uq_reading_log_entry_registration_source_event`` unique constraint makes
-    re-check-ins idempotent: a second call for the same registration + event
-    raises ``IntegrityError`` which we swallow.
-
-    Returns the list of newly created log entries (empty list is a normal
-    outcome: anonymous walk-in, program-linked session, no matching credit
-    rows, or patron not registered in the relevant program).
-    """
     # No patron means anonymous walk-in -- nothing to credit.
     if check_in.patron_id is None:
         return []
@@ -109,7 +94,6 @@ async def _grant_credits(
 async def _find_registration(
     db: AsyncSession, patron_id: int, program_id: int
 ) -> ReadingRegistration | None:
-    """Return the patron's most recent registration in this program, if any."""
     result = await db.execute(
         select(ReadingRegistration)
         .where(

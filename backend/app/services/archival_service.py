@@ -34,7 +34,6 @@ def _ead_tag(name: str) -> str:
 
 
 class ArchivalCollectionService:
-    """CRUD + tree + EAD3 + MARC crosswalk for archival collections."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -197,23 +196,12 @@ class ArchivalCollectionService:
     # -- Tree construction --------------------------------------------------
 
     async def get_tree(self, collection_id: int) -> list[dict]:
-        """Return the full component tree for a collection as nested dicts.
-
-        Roots are components with parent_id=NULL; children are nested under
-        ``children`` and ordered by ``sort_order``.
-        """
         flat = await self.list_components(collection_id)
         return _build_tree(flat)
 
     # -- EAD3 export --------------------------------------------------------
 
     async def export_ead3(self, collection_id: int) -> str:
-        """Render an EAD3 XML finding aid for the collection.
-
-        Returns the serialized XML with namespace declaration. Component
-        hierarchy is emitted as nested <c> elements with @level mirroring
-        the ArchivalLevel enum.
-        """
         coll = await self.get_collection(collection_id)
         if coll is None:
             raise ValueError(f"Archival collection {collection_id} not found")
@@ -226,12 +214,6 @@ class ArchivalCollectionService:
         self, ead_xml: str, *, overwrite_identifier: str | None = None,
         created_by_id: int | None = None,
     ) -> ArchivalCollection:
-        """Parse an EAD3 document and create an ArchivalCollection + components.
-
-        Raises ValueError on malformed XML or missing required elements.
-        Existing collections with the same identifier are rejected; rename
-        the import via ``overwrite_identifier`` to load alongside.
-        """
         try:
             root = ET.fromstring(ead_xml)
         except ET.ParseError as exc:
@@ -337,9 +319,6 @@ class ArchivalCollectionService:
 # -- Tree helpers -----------------------------------------------------------
 
 def _build_tree(flat: list[ArchivalComponent]) -> list[dict]:
-    """Convert a flat list of components into nested dict trees rooted on
-    components with parent_id=NULL.
-    """
     by_id: dict[int, dict] = {}
     for comp in flat:
         by_id[comp.id] = {
@@ -513,11 +492,6 @@ def _first_p(elem: ET.Element | None) -> str | None:
 # -- MARC crosswalks --------------------------------------------------------
 
 def collection_marc_856_subfields(coll: ArchivalCollection) -> list[tuple[str, str]] | None:
-    """Build subfield (code, value) pairs for a MARC 856 'finding aid' link.
-
-    Indicators are conventionally ('4', '2') for HTTP / related resource.
-    Returns None when there is no published finding-aid URL to link to.
-    """
     if not coll.finding_aid_url:
         return None
     subs: list[tuple[str, str]] = [("u", coll.finding_aid_url)]
@@ -530,15 +504,6 @@ def collection_marc_856_subfields(coll: ArchivalCollection) -> list[tuple[str, s
 def component_marc_773_subfields(
     component: ArchivalComponent, collection: ArchivalCollection,
 ) -> list[tuple[str, str]]:
-    """Build subfield (code, value) pairs for a MARC 773 host-item entry.
-
-    773 links a component (analytic) record back to the parent archival
-    collection. Indicators are conventionally ('0', ' ').
-      $t  - title of host
-      $w  - record control number / collection identifier
-      $g  - related parts (component identifier or container summary)
-      $7  - control subfield (component type code)
-    """
     subs: list[tuple[str, str]] = [("t", collection.title)]
     if collection.identifier:
         subs.append(("w", collection.identifier))
@@ -550,13 +515,6 @@ def component_marc_773_subfields(
 
 
 def render_collection_marcxml(coll: ArchivalCollection) -> str:
-    """Render a minimal single-record MARCXML for an archival collection.
-
-    This is a thin crosswalk: 245 (title), 100 (creator), 351 (organization
-    and arrangement), 506 (access restrictions), 520 (scope and content),
-    540 (use restrictions), 545 (biographical/historical), 561 (custodial
-    history), 852 (location), 856 (finding-aid URL).
-    """
     from io import BytesIO
     from pymarc import Field, Record, Subfield, XMLWriter
 

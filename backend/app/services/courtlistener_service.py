@@ -31,7 +31,6 @@ COURTS_CACHE_TTL = CacheTTL.DAILY  # 24 hours
 
 
 class BankruptcyFiling(BaseModel):
-    """A bankruptcy filing from CourtListener."""
     docket_id: int
     case_name: str
     docket_number: str
@@ -44,7 +43,6 @@ class BankruptcyFiling(BaseModel):
 
 
 class BankruptcyCourt(BaseModel):
-    """A bankruptcy court."""
     id: str
     short_name: str
     full_name: str
@@ -52,7 +50,6 @@ class BankruptcyCourt(BaseModel):
 
 
 class CourtListenerService:
-    """Fetches bankruptcy data from CourtListener API."""
 
     def __init__(self):
         settings = get_settings()
@@ -62,7 +59,6 @@ class CourtListenerService:
             self.headers["Authorization"] = f"Token {self.api_token}"
 
     async def get_bankruptcy_courts(self) -> list[BankruptcyCourt]:
-        """Fetch list of bankruptcy courts."""
         cache_key = "cl:bankruptcy:courts"
 
         try:
@@ -111,7 +107,6 @@ class CourtListenerService:
         days: int = 7,
         page_size: int = 20,
     ) -> list[BankruptcyFiling]:
-        """Fetch recent bankruptcy filings via RECAP search."""
         cache_key = f"cl:bankruptcy:recent:{court_id or 'all'}:{days}"
 
         try:
@@ -164,7 +159,6 @@ class CourtListenerService:
         court_id: Optional[str] = None,
         page_size: int = 20,
     ) -> list[BankruptcyFiling]:
-        """Search bankruptcy filings by party/case name via RECAP search."""
         cache_key = f"cl:bankruptcy:search:{query}:{court_id or 'all'}"
 
         try:
@@ -210,7 +204,6 @@ class CourtListenerService:
             return []
 
     def _parse_search_results(self, data: dict) -> list[BankruptcyFiling]:
-        """Parse CourtListener search API results into BankruptcyFiling objects."""
         filings = []
         for result in data.get("results", []):
             docket_id = result.get("docket_id", 0)

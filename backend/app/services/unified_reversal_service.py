@@ -57,20 +57,6 @@ logger = logging.getLogger(__name__)
 
 
 class UnifiedReversalService:
-    """
-    Unified reversal service using strategy pattern.
-
-    Provides a single interface for all reversal/recovery operations
-    across all domains. Each operation creates audit trail entries
-    and enforces time-window constraints where applicable.
-
-    Delegates to domain-specific strategy classes:
-    - AuditReversalStrategy: audit trail reversals
-    - CirculationReversalStrategy: checkout/return/item status reversals
-    - EnhancedReversalStrategy: hold/renewal/fine payment/suspension reversals
-    - FineReversalStrategy: fine waiver/payment reversals
-    - PatronRecoveryStrategy: patron restore/unblock/unsuspend
-    """
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -86,11 +72,9 @@ class UnifiedReversalService:
     # =========================================================================
 
     async def _get_user(self, user_id: int) -> Optional[User]:
-        """Fetch a user by ID."""
         return await _get_user_helper(self.db, user_id)
 
     async def _get_audit_log(self, audit_log_id: int) -> Optional[AuditLog]:
-        """Fetch an audit log entry by ID."""
         return await _get_audit_log_helper(self.db, audit_log_id)
 
     # =========================================================================
@@ -103,15 +87,6 @@ class UnifiedReversalService:
         performer: User,
         reason: str = "User error - accidental checkout",
     ) -> ReversalResult:
-        """
-        Undo an accidental checkout within 5 minutes.
-
-        Requirements:
-        - Checkout must have occurred within 5 minutes
-        - Item must still be in checked_out status
-        - No return can have been processed yet
-        - Creates audit trail entry
-        """
         return await self._circulation.undo_checkout(checkout_id, performer, reason)
 
     async def reverse_return(
@@ -120,15 +95,6 @@ class UnifiedReversalService:
         performer: User,
         reason: str = "User error - mistaken return",
     ) -> ReversalResult:
-        """
-        Reverse a mistaken return, restoring checkout to active status.
-
-        Requirements:
-        - Checkout must be in returned status
-        - Item must be available or on hold
-        - No other checkout can exist for this item
-        - Creates audit trail entry
-        """
         return await self._circulation.reverse_return(checkout_id, performer, reason)
 
     async def revert_item_status_change(
@@ -138,12 +104,6 @@ class UnifiedReversalService:
         performer: User,
         reason: str = "Staff correction",
     ) -> ReversalResult:
-        """
-        Revert an item status change to its previous state.
-
-        Useful for correcting mistakes like incorrectly marking an item as
-        lost, damaged, or withdrawn.
-        """
         return await self._circulation.revert_item_status_change(
             item_id, previous_status, performer, reason
         )
@@ -158,7 +118,6 @@ class UnifiedReversalService:
         performer: User,
         reason: str = "User requested cancellation",
     ) -> ReversalResult:
-        """Undo a hold placement within 30 minutes."""
         return await self._enhanced.undo_hold_placement(hold_id, performer, reason)
 
     async def undo_renewal(
@@ -167,7 +126,6 @@ class UnifiedReversalService:
         performer: User,
         reason: str = "Patron requested undo",
     ) -> ReversalResult:
-        """Undo a renewal, reducing renewal count and extending due date."""
         return await self._enhanced.undo_renewal(checkout_id, performer, reason)
 
     async def undo_fine_payment(
@@ -176,7 +134,6 @@ class UnifiedReversalService:
         performer: User,
         reason: str = "Payment reversal requested",
     ) -> ReversalResult:
-        """Reverse a fine payment within 7 days."""
         return await self._enhanced.undo_fine_payment(fine_id, performer, reason)
 
     async def undo_patron_suspension(
@@ -185,7 +142,6 @@ class UnifiedReversalService:
         performer: User,
         reason: str = "Suspension reversed",
     ) -> ReversalResult:
-        """Reverse a patron suspension/block."""
         return await self._enhanced.undo_patron_suspension(user_id, performer, reason)
 
     async def soft_delete_recovery(
@@ -195,7 +151,6 @@ class UnifiedReversalService:
         performer: User,
         reason: str = "Recovery requested",
     ) -> ReversalResult:
-        """Recover a soft-deleted entity."""
         return await self._enhanced.soft_delete_recovery(
             entity_type, entity_id, performer, reason
         )
@@ -210,14 +165,6 @@ class UnifiedReversalService:
         performer: User,
         reason: str = "Staff correction - waiver undone",
     ) -> ReversalResult:
-        """
-        Undo a fine waiver, restoring the fine to unpaid status.
-
-        Requirements:
-        - Fine must be in waived status
-        - Fine must not have been partially paid
-        - Creates audit trail entry
-        """
         return await self._fine.undo_fine_waiver(fine_id, performer, reason)
 
     async def reverse_fine_payment(
@@ -227,11 +174,6 @@ class UnifiedReversalService:
         performer: User,
         reason: str = "Payment error",
     ) -> ReversalResult:
-        """
-        Reverse (refund) a fine payment, reducing amount_paid.
-
-        Useful for correcting duplicate payments or incorrect payment amounts.
-        """
         return await self._fine.reverse_fine_payment(
             fine_id, amount_to_refund, performer, reason
         )
@@ -246,7 +188,6 @@ class UnifiedReversalService:
         performer: User,
         reason: str = "Account restoration - error recovery",
     ) -> ReversalResult:
-        """Restore a deactivated patron account."""
         return await self._patron.restore_deactivated_patron(patron_id, performer, reason)
 
     async def unblock_patron(
@@ -255,7 +196,6 @@ class UnifiedReversalService:
         performer: User,
         reason: str = "Block removal - error recovery",
     ) -> ReversalResult:
-        """Unblock an administratively blocked patron."""
         return await self._patron.unblock_patron(patron_id, performer, reason)
 
     async def unsuspend_patron(
@@ -264,7 +204,6 @@ class UnifiedReversalService:
         performer: User,
         reason: str = "Suspension removal - error recovery",
     ) -> ReversalResult:
-        """Unsuspend a temporarily suspended patron."""
         return await self._patron.unsuspend_patron(patron_id, performer, reason)
 
     async def list_recoverable_patrons(
@@ -272,7 +211,6 @@ class UnifiedReversalService:
         limit: int = 50,
         offset: int = 0,
     ) -> List[Dict[str, Any]]:
-        """List patrons that can be recovered (deactivated, suspended, blocked, or merged)."""
         return await self._patron.list_recoverable_patrons(limit, offset)
 
     # =========================================================================
@@ -280,11 +218,9 @@ class UnifiedReversalService:
     # =========================================================================
 
     async def get_audit_log(self, audit_log_id: int) -> Optional[AuditLog]:
-        """Fetch an audit log entry by ID."""
         return await self._get_audit_log(audit_log_id)
 
     async def check_can_revert(self, audit_log_id: int) -> CanRevertResult:
-        """Check if a specific audit log entry can be reverted."""
         return await self._audit.check_can_revert(audit_log_id)
 
     async def revert(
@@ -294,7 +230,6 @@ class UnifiedReversalService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> ReversalResult:
-        """Perform the reversal of an audit log entry."""
         return await self._audit.revert(
             audit_log_id, admin_id, ip_address, user_agent
         )

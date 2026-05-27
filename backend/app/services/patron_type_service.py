@@ -19,7 +19,6 @@ class PatronType(str, Enum):
 
 
 async def _get_org_features(db: AsyncSession):
-    """Fetch the singleton OrganizationFeatures row."""
     from ..models.organization_features import OrganizationFeatures
     result = await db.execute(select(OrganizationFeatures).limit(1))
     return result.scalar_one_or_none()
@@ -30,10 +29,6 @@ async def detect_residency(
     zip_code: Optional[str] = None,
     state: Optional[str] = None,
 ) -> Optional[bool]:
-    """
-    Check if a zip code + state falls within the library's service area.
-    Returns True (resident), False (non-resident), or None (can't determine).
-    """
     features = await _get_org_features(db)
     if not features or not features.configuration:
         return None
@@ -62,9 +57,6 @@ async def get_patron_type(
     user=None,
     has_ebook_access_card: bool = False,
 ) -> PatronType:
-    """
-    Determine the patron type for CTA rendering logic.
-    """
     if user is None:
         return PatronType.ANONYMOUS
 

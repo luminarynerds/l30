@@ -23,7 +23,6 @@ async def release_job(
     patron_id: int,
     payment_method: Optional[str] = "account_balance",
 ) -> PrintJob:
-    """Release a held print job to the printer after payment."""
     result = await db.execute(
         select(PrintJob).where(PrintJob.id == job_id, PrintJob.user_id == patron_id)
     )

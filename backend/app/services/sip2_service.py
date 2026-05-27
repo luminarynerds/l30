@@ -32,7 +32,6 @@ logger = logging.getLogger(__name__)
 
 
 class SIP2MessageType(str, Enum):
-    """SIP2 message types (2-digit codes)"""
     # Patron status
     PATRON_STATUS_REQUEST = "23"
     PATRON_STATUS_RESPONSE = "24"
@@ -80,7 +79,6 @@ class SIP2MessageType(str, Enum):
 
 @dataclass
 class SIP2CheckinRequest:
-    """SIP2 Check-in request message"""
     item_barcode: str
     institution_id: str
     terminal_password: Optional[str] = None
@@ -89,7 +87,6 @@ class SIP2CheckinRequest:
     no_block: bool = False
 
     def to_message(self) -> str:
-        """Format as SIP2 message"""
         # Message type 09 = Checkin
         msg = "09"
 
@@ -125,7 +122,6 @@ class SIP2CheckinRequest:
 
 @dataclass
 class SIP2CheckinResponse:
-    """SIP2 Check-in response message"""
     ok: bool
     resensitize: bool
     magnetic_media: Optional[bool]
@@ -143,7 +139,6 @@ class SIP2CheckinResponse:
 
     @classmethod
     def from_message(cls, msg: str) -> "SIP2CheckinResponse":
-        """Parse SIP2 response message"""
         # Message type 10 = Checkin Response
         if not msg.startswith("10"):
             raise ValueError(f"Invalid checkin response: {msg[:2]}")
@@ -188,7 +183,6 @@ class SIP2CheckinResponse:
 
 @dataclass
 class SIP2SortInstruction:
-    """Sorting instruction for AMH systems"""
     item_barcode: str
     destination: SortDestination
     bin_id: str
@@ -196,34 +190,24 @@ class SIP2SortInstruction:
 
 
 class SIP2Service:
-    """
-    Service for SIP2 protocol communication with materials handling systems.
-    """
 
     def __init__(self, db: AsyncSession):
         self.db = db
         self._connections: dict[int, tuple] = {}  # device_id -> (reader, writer)
 
     async def get_device(self, device_id: int) -> Optional[SIP2Device]:
-        """Get SIP2 device by ID"""
         result = await self.db.execute(
             select(SIP2Device).where(SIP2Device.id == device_id)
         )
         return result.scalar_one_or_none()
 
     async def get_device_by_code(self, device_code: str) -> Optional[SIP2Device]:
-        """Get SIP2 device by device code"""
         result = await self.db.execute(
             select(SIP2Device).where(SIP2Device.device_id == device_code)
         )
         return result.scalar_one_or_none()
 
     async def connect(self, device: SIP2Device) -> bool:
-        """
-        Establish connection to SIP2 device.
-
-        Returns True if connection successful.
-        """
         try:
             reader, writer = await asyncio.wait_for(
                 asyncio.open_connection(device.host, device.port),
@@ -256,7 +240,6 @@ class SIP2Service:
             return False
 
     async def disconnect(self, device: SIP2Device) -> None:
-        """Close connection to SIP2 device"""
         if device.id in self._connections:
             reader, writer = self._connections[device.id]
             writer.close()
@@ -265,7 +248,6 @@ class SIP2Service:
             logger.info(f"Disconnected from SIP2 device {device.device_id}")
 
     async def _handle_connection_error(self, device: SIP2Device, error: str) -> None:
-        """Handle connection errors"""
         await self.db.execute(
             update(SIP2Device)
             .where(SIP2Device.id == device.id)
@@ -281,11 +263,6 @@ class SIP2Service:
         device: SIP2Device,
         message: str
     ) -> Optional[str]:
-        """
-        Send SIP2 message and receive response.
-
-        Returns response message or None on error.
-        """
         if device.id not in self._connections:
             if not await self.connect(device):
                 return None
@@ -327,18 +304,6 @@ class SIP2Service:
         current_location: Optional[str] = None,
         return_date: Optional[datetime] = None
     ) -> Optional[SIP2CheckinResponse]:
-        """
-        Send check-in request to SIP2 device.
-
-        Args:
-            device: SIP2 device to communicate with
-            barcode: Item barcode
-            current_location: Current location code (for book drops)
-            return_date: Backdated return date (optional)
-
-        Returns:
-            SIP2CheckinResponse or None on error
-        """
         request = SIP2CheckinRequest(
             item_barcode=barcode,
             institution_id=device.institution_id,
@@ -366,23 +331,6 @@ class SIP2Service:
         has_exception: bool = False,
         needs_condition_check: bool = False
     ) -> SIP2SortInstruction:
-        """
-        Determine sorting destination based on check-in result.
-
-        Uses device's sort_bin_mapping configuration to determine
-        the physical bin for sorting.
-
-        Args:
-            device: SIP2 device with sort configuration
-            checkin_status: Result of check-in
-            has_hold: Item has a waiting hold
-            needs_transit: Item belongs to another branch
-            has_exception: Check-in has exceptions
-            needs_condition_check: Item needs condition review
-
-        Returns:
-            SIP2SortInstruction with destination and bin ID
-        """
         mapping = device.sort_bin_mapping or {}
 
         # Priority order: exception > hold > transit > condition check > reshelve
@@ -420,19 +368,6 @@ class SIP2Service:
         barcode: str,
         sort_bin: str
     ) -> bool:
-        """
-        Send sorting instruction to AMH system.
-
-        Uses SIP2 Item Status Update (19) message with sort bin.
-
-        Args:
-            device: SIP2 device
-            barcode: Item barcode
-            sort_bin: Target sort bin identifier
-
-        Returns:
-            True if instruction sent successfully
-        """
         if not device.supports_sorting:
             logger.warning(f"Device {device.device_id} does not support sorting")
             return False
@@ -457,14 +392,6 @@ class SIP2Service:
         return False
 
     async def check_device_status(self, device: SIP2Device) -> bool:
-        """
-        Check if SIP2 device is online and responding.
-
-        Sends SC Status (99) message and expects ACS Status (98) response.
-
-        Returns:
-            True if device is online and responding
-        """
         # SC Status message
         msg = "9900CNUnknown|CO|"
 
@@ -485,12 +412,10 @@ class SIP2Service:
         return False
 
     async def get_all_devices(self) -> list[SIP2Device]:
-        """Get all SIP2 devices"""
         result = await self.db.execute(select(SIP2Device))
         return list(result.scalars().all())
 
     async def get_online_devices(self) -> list[SIP2Device]:
-        """Get all online SIP2 devices"""
         result = await self.db.execute(
             select(SIP2Device).where(SIP2Device.status == SIP2DeviceStatus.ONLINE)
         )

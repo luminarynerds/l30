@@ -35,7 +35,6 @@ from app.core.datetime_utils import utc_now
 
 
 async def get_equipment_summary(db: AsyncSession) -> dict:
-    """Get overall equipment summary statistics."""
     # Total equipment counts by status
     status_counts = await db.execute(
         select(
@@ -124,7 +123,6 @@ async def get_utilization_report(
     end_date: Optional[date] = None,
     equipment_type: Optional[EquipmentType] = None,
 ) -> list[dict]:
-    """Get equipment utilization statistics."""
     if not start_date:
         start_date = date.today() - timedelta(days=90)
     if not end_date:
@@ -201,7 +199,6 @@ async def get_condition_trends(
     months: int = 6,
     equipment_id: Optional[int] = None,
 ) -> list[dict]:
-    """Get equipment condition trends over time."""
     start_date = date.today() - timedelta(days=months * 30)
     start_dt = datetime.combine(start_date, datetime.min.time()).replace(tzinfo=timezone.utc)
 
@@ -278,7 +275,6 @@ async def get_popular_equipment(
     start_date: Optional[date] = None,
     end_date: Optional[date] = None,
 ) -> list[dict]:
-    """Get most popular equipment by checkout count."""
     if not start_date:
         start_date = date.today() - timedelta(days=90)
     if not end_date:
@@ -342,7 +338,6 @@ async def get_popular_equipment(
 
 
 async def get_equipment_by_type(db: AsyncSession) -> list[dict]:
-    """Get equipment statistics grouped by type."""
     result = await db.execute(
         select(
             Equipment.equipment_type,
@@ -380,7 +375,6 @@ async def get_equipment_by_type(db: AsyncSession) -> list[dict]:
 
 
 async def get_overdue_equipment_report(db: AsyncSession) -> list[dict]:
-    """Get detailed report of overdue equipment."""
     now = utc_now()
 
     result = await db.execute(
@@ -432,7 +426,6 @@ async def get_maintenance_report(
     start_date: Optional[date] = None,
     end_date: Optional[date] = None,
 ) -> dict:
-    """Get maintenance statistics and costs."""
     if not start_date:
         start_date = date.today() - timedelta(days=365)
     if not end_date:
@@ -521,7 +514,6 @@ async def get_patron_equipment_history(
     db: AsyncSession,
     patron_id: int,
 ) -> dict:
-    """Get patron's equipment borrowing history and agreement status."""
     patron = await db.get(User, patron_id)
     if not patron:
         return None
@@ -581,7 +573,6 @@ async def get_patron_equipment_history(
 
 
 async def get_dashboard_metrics(db: AsyncSession) -> dict:
-    """Get quick dashboard metrics for equipment lending."""
     today = date.today()
     week_ago = today - timedelta(days=7)
     week_ago_dt = datetime.combine(week_ago, datetime.min.time()).replace(tzinfo=timezone.utc)
@@ -634,7 +625,6 @@ async def get_demand_analytics(
     db: AsyncSession,
     lookback_days: int = 90,
 ) -> list[dict]:
-    """Estimate lending demand by device type and suggest expansion targets."""
     if lookback_days < 7:
         lookback_days = 7
 

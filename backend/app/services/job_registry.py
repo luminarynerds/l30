@@ -26,22 +26,8 @@ logger = get_logger(__name__)
 
 
 class ScheduledJob(ABC):
-    """
-    Base class for all scheduled job implementations.
-
-    Provides a consistent interface for domain-specific job logic with:
-    - Consistent error handling and logging
-    - Context awareness (DB session, user info, etc.)
-    - Retry and failure tracking
-    """
 
     def __init__(self, job_id: str, job_name: str):
-        """Initialize the scheduled job.
-
-        Args:
-            job_id: Unique identifier for this job
-            job_name: Human-readable name
-        """
         self.job_id = job_id
         self.job_name = job_name
         self.last_run: Optional[datetime] = None
@@ -50,25 +36,9 @@ class ScheduledJob(ABC):
 
     @abstractmethod
     async def execute(self, db: AsyncSession) -> tuple[bool, Optional[str]]:
-        """Execute the job logic.
-
-        Args:
-            db: AsyncSession for database access
-
-        Returns:
-            Tuple of (success: bool, error_message: Optional[str])
-        """
         pass
 
     async def pre_execute(self, db: AsyncSession) -> bool:
-        """Hook called before job execution. Override if needed.
-
-        Args:
-            db: AsyncSession for database access
-
-        Returns:
-            True to proceed with execution, False to skip
-        """
         return True
 
     async def post_execute(
@@ -77,13 +47,6 @@ class ScheduledJob(ABC):
         success: bool,
         error: Optional[str] = None,
     ) -> None:
-        """Hook called after job execution. Override if needed.
-
-        Args:
-            db: AsyncSession for database access
-            success: Whether execution was successful
-            error: Error message if execution failed
-        """
         pass
 
     def __repr__(self) -> str:
@@ -91,33 +54,11 @@ class ScheduledJob(ABC):
 
 
 class JobExecutor:
-    """
-    Executes scheduled jobs with consistent error handling and logging.
-
-    Features:
-    - Automatic error handling and logging
-    - Execution timing and metrics
-    - Failure tracking for monitoring
-    - Database session management
-    """
 
     def __init__(self, db_session_factory):
-        """Initialize the executor.
-
-        Args:
-            db_session_factory: Callable that creates AsyncSession instances
-        """
         self.db_session_factory = db_session_factory
 
     async def execute(self, job: ScheduledJob) -> tuple[bool, Optional[str]]:
-        """Execute a scheduled job with error handling.
-
-        Args:
-            job: ScheduledJob instance to execute
-
-        Returns:
-            Tuple of (success: bool, error_message: Optional[str])
-        """
         start_time = datetime.now(timezone.utc)
 
         try:
@@ -181,7 +122,6 @@ class JobExecutor:
 
 @dataclass
 class JobMetadata:
-    """Metadata about a registered job."""
 
     job_id: str
     job_class: type[ScheduledJob]
@@ -194,75 +134,30 @@ class JobMetadata:
 
 
 class JobRegistry:
-    """
-    Central registry for all scheduled jobs in the system.
-
-    Provides:
-    - Job discovery and introspection
-    - Metadata management
-    - Job factory patterns
-    """
 
     def __init__(self):
-        """Initialize the job registry."""
         self.jobs: dict[str, JobMetadata] = {}
         self.instances: dict[str, ScheduledJob] = {}
 
     def register(self, metadata: JobMetadata, job_instance: Optional[ScheduledJob] = None) -> None:
-        """Register a job in the registry.
-
-        Args:
-            metadata: JobMetadata with job information
-            job_instance: Optional pre-instantiated job
-        """
         self.jobs[metadata.job_id] = metadata
         if job_instance:
             self.instances[metadata.job_id] = job_instance
         logger.debug(f"Registered job: {metadata.job_id}")
 
     def get(self, job_id: str) -> Optional[JobMetadata]:
-        """Get metadata for a job.
-
-        Args:
-            job_id: ID of job to retrieve
-
-        Returns:
-            JobMetadata or None if not found
-        """
         return self.jobs.get(job_id)
 
     def get_instance(self, job_id: str) -> Optional[ScheduledJob]:
-        """Get a registered job instance.
-
-        Args:
-            job_id: ID of job to retrieve
-
-        Returns:
-            ScheduledJob instance or None if not found
-        """
         return self.instances.get(job_id)
 
     def list_by_category(self, category: str) -> list[JobMetadata]:
-        """List all jobs in a category.
-
-        Args:
-            category: Job category to filter by
-
-        Returns:
-            List of JobMetadata for jobs in this category
-        """
         return [m for m in self.jobs.values() if m.category == category]
 
     def list_enabled(self) -> list[JobMetadata]:
-        """List all enabled jobs.
-
-        Returns:
-            List of enabled JobMetadata
-        """
         return [m for m in self.jobs.values() if m.enabled]
 
     def __len__(self) -> int:
-        """Return number of registered jobs."""
         return len(self.jobs)
 
     def __repr__(self) -> str:
@@ -274,11 +169,6 @@ _job_registry: Optional[JobRegistry] = None
 
 
 def get_job_registry() -> JobRegistry:
-    """Get the global job registry instance.
-
-    Returns:
-        JobRegistry instance
-    """
     global _job_registry
     if _job_registry is None:
         _job_registry = JobRegistry()

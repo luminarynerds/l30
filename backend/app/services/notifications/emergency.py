@@ -23,12 +23,6 @@ logger = logging.getLogger(__name__)
 
 
 class EmergencyNotificationService(BaseNotificationService):
-    """
-    Service for emergency and panic alert notifications.
-
-    Handles 911 dispatch, security company, building staff,
-    and other emergency notifications.
-    """
 
     async def notify_police_911(
         self,
@@ -37,7 +31,6 @@ class EmergencyNotificationService(BaseNotificationService):
         emergency_type: str = "security_emergency",
         location_details: Optional[str] = None,
     ):
-        """Notify police/911 dispatch of emergency."""
         from ...models.panic_alert import (
             EmergencyNotification, EmergencyNotificationType,
             EmergencyNotificationStatus
@@ -72,7 +65,6 @@ class EmergencyNotificationService(BaseNotificationService):
         company_name: str = "Building Security Company",
         phone: Optional[str] = None,
     ):
-        """Notify security company of emergency."""
         from ...models.panic_alert import (
             EmergencyNotification, EmergencyNotificationType,
             EmergencyNotificationStatus
@@ -104,7 +96,6 @@ class EmergencyNotificationService(BaseNotificationService):
             return None
 
     async def notify_building_staff(self, panic_alert, db: AsyncSession) -> List:
-        """Notify building staff members of emergency."""
         from ...models.panic_alert import (
             EmergencyNotification, EmergencyNotificationType,
             EmergencyNotificationStatus

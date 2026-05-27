@@ -21,7 +21,6 @@ async def join_waitlist(
     computer_id: int,
     desired_duration_minutes: int = 60,
 ) -> ComputerWaitlist:
-    """Add patron to computer waitlist."""
     # Check not already on waitlist
     existing = await db.execute(
         select(ComputerWaitlist).where(
@@ -73,7 +72,6 @@ async def get_position(
     patron_id: int,
     computer_id: Optional[int] = None,
 ) -> Optional[ComputerWaitlist]:
-    """Get patron's waitlist position."""
     query = select(ComputerWaitlist).where(
         and_(
             ComputerWaitlist.patron_id == patron_id,
@@ -88,7 +86,6 @@ async def get_position(
 
 
 async def advance_waitlist(db: AsyncSession, computer_id: int) -> Optional[ComputerWaitlist]:
-    """Advance waitlist when a computer becomes available."""
     result = await db.execute(
         select(ComputerWaitlist).where(
             and_(

@@ -30,10 +30,6 @@ def generate_marca(
     goodreads_url: str | None = None,
     amazon_author_url: str | None = None,
 ) -> dict:
-    """
-    Generate a new MARCA record for an approved indie author.
-    Returns a dict of MARC authority fields ready for JSON storage.
-    """
     marca: dict = {
         "100": {"a": pen_name},
         "024": {"a": oaid},
@@ -57,10 +53,6 @@ def generate_marca(
 
 
 def update_marca_name(marca: dict, old_name: str, new_name: str) -> dict:
-    """
-    Update MARCA for a pen name change.
-    Spec Section 2.3: old name → 400 cross-reference, new name → 100.
-    """
     updated = dict(marca)
 
     existing_400 = updated.get("400", [])

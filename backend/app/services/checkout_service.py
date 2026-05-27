@@ -43,7 +43,6 @@ _CHECKOUT_LOCK_TIMEOUT = 10
 
 @dataclass
 class PendingHoldNotification:
-    """Hold-ready notification deferred until after commit."""
 
     to_email: str
     first_name: str
@@ -55,7 +54,6 @@ class PendingHoldNotification:
 
 @dataclass
 class ReturnResult:
-    """Result of a return_checkout call."""
 
     item: Optional[CatalogItem]
     pending_notification: Optional[PendingHoldNotification] = None
@@ -63,7 +61,6 @@ class ReturnResult:
 
 @dataclass
 class CheckoutResult:
-    """Result of a create_checkout call, with deferred cleanup."""
 
     checkout: "Checkout"
     _redis_client: Optional[object] = None
@@ -71,7 +68,6 @@ class CheckoutResult:
     _lock_token: Optional[str] = None
 
     async def release_lock(self) -> None:
-        """Release the distributed checkout lock. Call after commit."""
         if self._redis_client and self._lock_key and self._lock_token:
             try:
                 await _release_lock(self._redis_client, self._lock_key, self._lock_token)
@@ -84,7 +80,6 @@ class CheckoutResult:
 async def send_pending_hold_notification(
     notification: Optional[PendingHoldNotification],
 ) -> None:
-    """Send a deferred hold-ready notification. Safe to call with None."""
     if notification is None:
         return
     try:
@@ -106,32 +101,11 @@ async def send_pending_hold_notification(
 
 
 async def get_user_loan_period(user: User, db: AsyncSession) -> int:
-    """Get loan period in days for a user based on their role.
-
-    Args:
-        user: User object
-        db: Database session
-
-    Returns:
-        Number of days for loan period
-    """
     settings = await get_user_role_settings(user, db)
     return settings.checkout_duration_days if settings else LOAN_PERIOD_DAYS
 
 
 async def check_checkout_limit(user: User, db: AsyncSession) -> None:
-    """Raise exception if user has reached checkout limit.
-
-    Uses SELECT FOR UPDATE on user's active checkouts to prevent TOCTOU race
-    where concurrent checkouts could exceed the limit.
-
-    Args:
-        user: User to check
-        db: Database session
-
-    Raises:
-        BusinessLogicError: If user has reached checkout limit
-    """
     max_checkouts = await get_checkout_limit(user, db)
 
     # Lock the user's active checkouts to prevent race condition
@@ -166,30 +140,6 @@ async def create_checkout(
     db: AsyncSession,
     item_copy_id: Optional[int] = None,
 ) -> CheckoutResult:
-    """Create a new checkout for a user.
-
-    Validates checkout eligibility, locks item, and creates checkout record.
-    When item_copy_id is provided, a Redis distributed lock is acquired on the
-    item copy to prevent concurrent checkouts of the same physical copy.
-
-    The caller MUST call ``result.release_lock()`` after committing the
-    transaction so the lock is held until the data is durable.
-
-    Args:
-        user: User checking out the item
-        item_id: ID of item to check out
-        db: Database session
-        item_copy_id: Optional ID of the specific item copy being checked out
-
-    Returns:
-        CheckoutResult with the new Checkout and deferred lock release
-
-    Raises:
-        ResourceNotFoundError: If item is not found
-        ConflictError: If item is not available, already checked out, or
-            the item copy lock cannot be acquired
-        BusinessLogicError: If user has reached checkout limit
-    """
     # Acquire distributed lock on item copy to prevent concurrent checkouts
     redis_client = None
     lock_key = None
@@ -374,27 +324,6 @@ async def return_checkout(
     *,
     staff: Optional[User] = None,
 ) -> ReturnResult:
-    """Process return of a checked out item.
-
-    Handles fine creation, hold promotion, and item status updates.
-    Does NOT send notifications — returns a ReturnResult with any pending
-    notification so the caller can send it after commit.
-
-    Args:
-        checkout: Checkout to return
-        db: Database session
-        user: The patron the loan belongs to (used for audit and
-            patron-scoped follow-ups like reading-shelf logging and
-            suspension lift). For patron self-return, this equals
-            current_user; for staff-driven checkin, callers must pass
-            the loan owner and supply `staff=` separately.
-        staff: Optional staff member who performed the action. Recorded
-            as the audit `staff_id`. None for patron self-return paths.
-        create_lifecycle_event_func: Optional function to create lifecycle events
-
-    Returns:
-        ReturnResult with item and optional pending notification
-    """
     # Lock the item to prevent concurrent status changes
     item_result = await db.execute(
         select(CatalogItem)
@@ -522,20 +451,6 @@ async def renew_checkout(
     db: AsyncSession,
     create_lifecycle_event_func=None,
 ) -> None:
-    """Renew a checkout, extending the due date.
-
-    Validates renewal eligibility and updates due date.
-
-    Args:
-        checkout: Checkout to renew
-        user: User renewing the checkout
-        db: Database session
-        create_lifecycle_event_func: Optional function to create lifecycle events
-
-    Raises:
-        BusinessLogicError: If checkout is not active or renewal limit exceeded
-        ConflictError: If item has pending holds
-    """
     if checkout.status not in [CheckoutStatus.active, CheckoutStatus.overdue]:
         raise APIError(
             status_code=400,

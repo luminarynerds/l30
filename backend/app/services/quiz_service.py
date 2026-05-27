@@ -24,14 +24,12 @@ from app.schemas.learning import (
 
 
 class QuizService:
-    """Service for managing quiz operations and grading."""
 
     @staticmethod
     async def get_lesson_quiz_questions(
         db: AsyncSession,
         lesson_id: int
     ) -> List[QuizQuestion]:
-        """Get all quiz questions for a lesson."""
         result = await db.execute(
             select(QuizQuestion)
             .where(QuizQuestion.lesson_id == lesson_id)
@@ -45,22 +43,6 @@ class QuizService:
         questions: List[QuizQuestion],
         passing_threshold: int = 70
     ) -> Tuple[int, int, float, bool, List[Dict[str, Any]]]:
-        """
-        Grade quiz answers and return score data.
-
-        Args:
-            answers: List of user answers (question_id, selected_option_index)
-            questions: List of QuizQuestion objects
-            passing_threshold: Minimum percentage to pass (default 70%)
-
-        Returns:
-            Tuple of (score, total_questions, percentage, passed, feedback)
-            - score: Number of correct answers
-            - total_questions: Total number of questions
-            - percentage: Score percentage (0-100)
-            - passed: Boolean whether user passed
-            - feedback: List of dicts with question feedback
-        """
         if not questions:
             return 0, 0, 0.0, False, []
 
@@ -123,7 +105,6 @@ class QuizService:
         score: int,
         passed: bool
     ) -> QuizAttempt:
-        """Create a new quiz attempt record."""
         # Format answers with correctness (needs to be filled by grading)
         formatted_answers = [
             {
@@ -152,7 +133,6 @@ class QuizService:
         user_id: int,
         lesson_id: int
     ) -> Optional[LessonProgress]:
-        """Get lesson progress record for a user."""
         result = await db.execute(
             select(LessonProgress)
             .where(
@@ -172,7 +152,6 @@ class QuizService:
         quiz_score: Optional[int] = None,
         passed: bool = False
     ) -> LessonProgress:
-        """Update or create lesson progress record."""
         progress = await QuizService.get_lesson_progress(db, user_id, lesson_id)
 
         if progress:
@@ -200,7 +179,6 @@ class QuizService:
         user_id: int,
         lesson_id: int
     ) -> List[QuizAttempt]:
-        """Get all quiz attempts for a user on a lesson."""
         result = await db.execute(
             select(QuizAttempt)
             .where(
@@ -219,7 +197,6 @@ class QuizService:
         user_id: int,
         lesson_id: int
     ) -> Optional[QuizAttempt]:
-        """Get the best quiz attempt (highest score) for a user on a lesson."""
         result = await db.execute(
             select(QuizAttempt)
             .where(
@@ -238,7 +215,6 @@ class QuizService:
         db: AsyncSession,
         lesson_id: int
     ) -> Optional[Lesson]:
-        """Get lesson with all quiz questions loaded."""
         result = await db.execute(
             select(Lesson)
             .options(
@@ -253,7 +229,6 @@ class QuizService:
         db: AsyncSession,
         lesson_id: int
     ) -> int:
-        """Get the passing score threshold for a lesson's course."""
         result = await db.execute(
             select(Course.quiz_passing_threshold)
             .join(Lesson.module)
@@ -270,7 +245,6 @@ class QuizService:
         lesson_id: int,
         limit: int = 10
     ) -> List[Dict[str, Any]]:
-        """Get attempt history for a lesson."""
         attempts = await QuizService.get_quiz_attempts_for_lesson(db, user_id, lesson_id)
 
         history = []

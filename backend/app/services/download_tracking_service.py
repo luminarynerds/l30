@@ -23,7 +23,6 @@ EXCESSIVE_VOLUME_THRESHOLD = 50
 
 
 class DownloadTrackingService:
-    """Logs download events and detects anomalous patterns."""
 
     def _hash_ip(self, ip: str) -> str:
         settings = get_settings()
@@ -37,7 +36,6 @@ class DownloadTrackingService:
         watermark_id: str | None, is_range: bool,
         db: AsyncSession,
     ) -> DownloadEvent:
-        """Log a download event and check for anomalies."""
         event = DownloadEvent(
             borrow_id=borrow_id,
             user_id=user_id,
@@ -123,7 +121,6 @@ class DownloadTrackingService:
         logger.warning("Download anomaly flagged: user=%d type=%s", user_id, anomaly_type.value)
 
     async def purge_old_events(self, db: AsyncSession) -> int:
-        """Purge download events older than retention period."""
         settings = get_settings()
         cutoff = datetime.now(timezone.utc) - timedelta(days=settings.download_retention_days)
         result = await db.execute(

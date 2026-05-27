@@ -42,12 +42,6 @@ async def retrieve(
     doc_types: list[str] | None = None,
     top_k: int = 8,
 ) -> list[RetrievedChunk]:
-    """
-    Retrieve top_k chunks relevant to the query.
-
-    library_version: filter to chunks compatible with this version (recommended).
-    doc_types: if set, only return chunks of these types.
-    """
     if not query or not query.strip():
         return []
 
@@ -97,14 +91,12 @@ async def retrieve(
 
 
 def is_low_confidence(chunks: list[RetrievedChunk]) -> bool:
-    """Signal to the agent that retrieval was weak. The agent should escalate."""
     if not chunks:
         return True
     return chunks[0].score < LOW_CONFIDENCE_THRESHOLD
 
 
 def format_for_prompt(chunks: list[RetrievedChunk]) -> str:
-    """Format retrieved chunks for inclusion in the agent's prompt."""
     if not chunks:
         return "No relevant documentation was retrieved for this question."
 

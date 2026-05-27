@@ -11,7 +11,6 @@ from ..models.board.retention import BoardLegalHold
 async def is_under_legal_hold(
     entity_type: str, entity_id: int, db: AsyncSession
 ) -> bool:
-    """Check if a board record is under any active legal hold."""
     query = select(BoardLegalHold).where(
         and_(
             BoardLegalHold.is_active == True,

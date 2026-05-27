@@ -126,7 +126,6 @@ async def record_nudge_event(
 
 
 def _evaluate_conditions(conditions: list[dict], page_context: str) -> bool:
-    """Evaluate trigger conditions. For v1, only page_context is evaluated at read time."""
     for condition in conditions:
         ctype = condition.get("type")
         if ctype == "page_context":

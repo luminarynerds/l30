@@ -32,7 +32,6 @@ NCIP_NS_PREFIX = "{" + NCIP_NS + "}"
 
 
 class NCIPMessageType(str, Enum):
-    """NCIP message types for ILL operations."""
 
     # Lookup Services
     LOOKUP_ITEM = "LookupItem"
@@ -66,7 +65,6 @@ class NCIPMessageType(str, Enum):
 
 
 class NCIPRequestType(str, Enum):
-    """Types of ILL requests."""
 
     LOAN = "Loan"
     COPY = "Copy"
@@ -74,7 +72,6 @@ class NCIPRequestType(str, Enum):
 
 
 class NCIPProblemType(str, Enum):
-    """NCIP standard problem types."""
 
     UNKNOWN_ITEM = "Unknown Item"
     UNKNOWN_USER = "Unknown User"
@@ -90,13 +87,11 @@ class NCIPProblemType(str, Enum):
 
 @dataclass
 class NCIPAgencyId:
-    """Identifies a library/agency in NCIP messages."""
 
     agency_id: str
     agency_id_type: str = "ISIL"  # ISO 15511 Library Identifier
 
     def to_xml(self, parent: ET.Element) -> ET.Element:
-        """Convert to XML element."""
         agency = ET.SubElement(parent, f"{NCIP_NS_PREFIX}AgencyId")
         id_type = ET.SubElement(agency, f"{NCIP_NS_PREFIX}AgencyIdType")
         id_type.text = self.agency_id_type
@@ -106,7 +101,6 @@ class NCIPAgencyId:
 
     @classmethod
     def from_xml(cls, element: ET.Element) -> "NCIPAgencyId":
-        """Parse from XML element."""
         id_type_elem = element.find(f"{NCIP_NS_PREFIX}AgencyIdType")
         id_value_elem = element.find(f"{NCIP_NS_PREFIX}AgencyIdValue")
         return cls(
@@ -117,14 +111,12 @@ class NCIPAgencyId:
 
 @dataclass
 class NCIPItemId:
-    """Identifies an item in NCIP messages."""
 
     item_identifier: str
     agency_id: Optional[NCIPAgencyId] = None
     item_identifier_type: str = "Barcode"
 
     def to_xml(self, parent: ET.Element) -> ET.Element:
-        """Convert to XML element."""
         item_id = ET.SubElement(parent, f"{NCIP_NS_PREFIX}ItemId")
         if self.agency_id:
             self.agency_id.to_xml(item_id)
@@ -136,7 +128,6 @@ class NCIPItemId:
 
     @classmethod
     def from_xml(cls, element: ET.Element) -> "NCIPItemId":
-        """Parse from XML element."""
         agency_elem = element.find(f"{NCIP_NS_PREFIX}AgencyId")
         id_type_elem = element.find(f"{NCIP_NS_PREFIX}ItemIdentifierType")
         id_value_elem = element.find(f"{NCIP_NS_PREFIX}ItemIdentifierValue")
@@ -149,14 +140,12 @@ class NCIPItemId:
 
 @dataclass
 class NCIPUserId:
-    """Identifies a user/patron in NCIP messages."""
 
     user_identifier: str
     agency_id: Optional[NCIPAgencyId] = None
     user_identifier_type: str = "Barcode"
 
     def to_xml(self, parent: ET.Element) -> ET.Element:
-        """Convert to XML element."""
         user_id = ET.SubElement(parent, f"{NCIP_NS_PREFIX}UserId")
         if self.agency_id:
             self.agency_id.to_xml(user_id)
@@ -168,7 +157,6 @@ class NCIPUserId:
 
     @classmethod
     def from_xml(cls, element: ET.Element) -> "NCIPUserId":
-        """Parse from XML element."""
         agency_elem = element.find(f"{NCIP_NS_PREFIX}AgencyId")
         id_type_elem = element.find(f"{NCIP_NS_PREFIX}UserIdentifierType")
         id_value_elem = element.find(f"{NCIP_NS_PREFIX}UserIdentifierValue")
@@ -181,7 +169,6 @@ class NCIPUserId:
 
 @dataclass
 class NCIPProblem:
-    """NCIP problem/error element."""
 
     problem_type: NCIPProblemType
     problem_detail: Optional[str] = None
@@ -189,7 +176,6 @@ class NCIPProblem:
     problem_value: Optional[str] = None
 
     def to_xml(self, parent: ET.Element) -> ET.Element:
-        """Convert to XML element."""
         problem = ET.SubElement(parent, f"{NCIP_NS_PREFIX}Problem")
         ptype = ET.SubElement(problem, f"{NCIP_NS_PREFIX}ProblemType")
         ptype.text = str(self.problem_type)
@@ -206,7 +192,6 @@ class NCIPProblem:
 
     @classmethod
     def from_xml(cls, element: ET.Element) -> "NCIPProblem":
-        """Parse from XML element."""
         ptype_elem = element.find(f"{NCIP_NS_PREFIX}ProblemType")
         detail_elem = element.find(f"{NCIP_NS_PREFIX}ProblemDetail")
         pelem_elem = element.find(f"{NCIP_NS_PREFIX}ProblemElement")
@@ -230,7 +215,6 @@ class NCIPProblem:
 
 @dataclass
 class BibliographicDescription:
-    """Bibliographic information about an item."""
 
     title: Optional[str] = None
     author: Optional[str] = None
@@ -243,7 +227,6 @@ class BibliographicDescription:
     medium_type: Optional[str] = None
 
     def to_xml(self, parent: ET.Element) -> ET.Element:
-        """Convert to XML element."""
         bib = ET.SubElement(parent, f"{NCIP_NS_PREFIX}BibliographicDescription")
         if self.title:
             title = ET.SubElement(bib, f"{NCIP_NS_PREFIX}Title")
@@ -282,7 +265,6 @@ class BibliographicDescription:
 
     @classmethod
     def from_xml(cls, element: ET.Element) -> "BibliographicDescription":
-        """Parse from XML element."""
         title_elem = element.find(f"{NCIP_NS_PREFIX}Title")
         author_elem = element.find(f"{NCIP_NS_PREFIX}Author")
         publisher_elem = element.find(f"{NCIP_NS_PREFIX}Publisher")
@@ -318,14 +300,12 @@ class BibliographicDescription:
 
 @dataclass
 class NCIPMessage:
-    """Base class for NCIP messages."""
 
     message_type: NCIPMessageType
     from_agency: Optional[NCIPAgencyId] = None
     to_agency: Optional[NCIPAgencyId] = None
 
     def to_xml(self) -> str:
-        """Convert message to XML string."""
         root = ET.Element(
             f"{NCIP_NS_PREFIX}NCIPMessage",
             attrib={
@@ -337,12 +317,10 @@ class NCIPMessage:
         return ET.tostring(root, encoding="unicode", xml_declaration=True)
 
     def _build_xml(self, root: ET.Element) -> None:
-        """Build the XML structure. Override in subclasses."""
         pass
 
     @classmethod
     def from_xml(cls, xml_string: str) -> "NCIPMessage":
-        """Parse XML string into appropriate message type."""
         root = ET.fromstring(xml_string)
         # Remove namespace prefix for easier parsing
         for elem in root.iter():
@@ -360,7 +338,6 @@ class NCIPMessage:
 
     @classmethod
     def _parse_message(cls, msg_type: NCIPMessageType, element: ET.Element) -> "NCIPMessage":
-        """Parse specific message type."""
         parsers = {
             NCIPMessageType.LOOKUP_ITEM: LookupItemRequest.parse,
             NCIPMessageType.LOOKUP_ITEM_RESPONSE: LookupItemResponse.parse,
@@ -385,7 +362,6 @@ class NCIPMessage:
 
 @dataclass
 class LookupItemRequest(NCIPMessage):
-    """Request to look up item information."""
 
     item_id: NCIPItemId = field(default_factory=lambda: NCIPItemId(""))
     item_element_types: list[str] = field(default_factory=list)
@@ -417,7 +393,6 @@ class LookupItemRequest(NCIPMessage):
 
 @dataclass
 class LookupItemResponse(NCIPMessage):
-    """Response to item lookup request."""
 
     item_id: Optional[NCIPItemId] = None
     bibliographic_description: Optional[BibliographicDescription] = None
@@ -471,7 +446,6 @@ class LookupItemResponse(NCIPMessage):
 
 @dataclass
 class LookupUserRequest(NCIPMessage):
-    """Request to look up user/patron information."""
 
     user_id: NCIPUserId = field(default_factory=lambda: NCIPUserId(""))
     user_element_types: list[str] = field(default_factory=list)
@@ -503,7 +477,6 @@ class LookupUserRequest(NCIPMessage):
 
 @dataclass
 class LookupUserResponse(NCIPMessage):
-    """Response to user lookup request."""
 
     user_id: Optional[NCIPUserId] = None
     user_name: Optional[str] = None
@@ -562,7 +535,6 @@ class LookupUserResponse(NCIPMessage):
 
 @dataclass
 class RequestItemRequest(NCIPMessage):
-    """Request to place an ILL request for an item."""
 
     user_id: NCIPUserId = field(default_factory=lambda: NCIPUserId(""))
     item_id: Optional[NCIPItemId] = None
@@ -644,7 +616,6 @@ class RequestItemRequest(NCIPMessage):
 
 @dataclass
 class RequestItemResponse(NCIPMessage):
-    """Response to ILL request."""
 
     request_id: Optional[str] = None
     item_id: Optional[NCIPItemId] = None
@@ -708,7 +679,6 @@ class RequestItemResponse(NCIPMessage):
 
 @dataclass
 class CheckOutItemRequest(NCIPMessage):
-    """Request to check out an ILL item."""
 
     user_id: NCIPUserId = field(default_factory=lambda: NCIPUserId(""))
     item_id: NCIPItemId = field(default_factory=lambda: NCIPItemId(""))
@@ -762,7 +732,6 @@ class CheckOutItemRequest(NCIPMessage):
 
 @dataclass
 class CheckOutItemResponse(NCIPMessage):
-    """Response to checkout request."""
 
     item_id: Optional[NCIPItemId] = None
     user_id: Optional[NCIPUserId] = None
@@ -818,7 +787,6 @@ class CheckOutItemResponse(NCIPMessage):
 
 @dataclass
 class CheckInItemRequest(NCIPMessage):
-    """Request to check in an ILL item."""
 
     item_id: NCIPItemId = field(default_factory=lambda: NCIPItemId(""))
     request_id: Optional[str] = None
@@ -855,7 +823,6 @@ class CheckInItemRequest(NCIPMessage):
 
 @dataclass
 class CheckInItemResponse(NCIPMessage):
-    """Response to checkin request."""
 
     item_id: Optional[NCIPItemId] = None
     routing_information: Optional[str] = None
@@ -893,7 +860,6 @@ class CheckInItemResponse(NCIPMessage):
 
 @dataclass
 class AcceptItemRequest(NCIPMessage):
-    """Request to accept an incoming ILL item from another library."""
 
     item_id: NCIPItemId = field(default_factory=lambda: NCIPItemId(""))
     request_id: Optional[str] = None
@@ -960,7 +926,6 @@ class AcceptItemRequest(NCIPMessage):
 
 @dataclass
 class AcceptItemResponse(NCIPMessage):
-    """Response to accept item request."""
 
     item_id: Optional[NCIPItemId] = None
     request_id: Optional[str] = None
@@ -998,7 +963,6 @@ class AcceptItemResponse(NCIPMessage):
 
 @dataclass
 class CancelRequestItemRequest(NCIPMessage):
-    """Request to cancel an ILL request."""
 
     user_id: Optional[NCIPUserId] = None
     item_id: Optional[NCIPItemId] = None
@@ -1054,7 +1018,6 @@ class CancelRequestItemRequest(NCIPMessage):
 
 @dataclass
 class CancelRequestItemResponse(NCIPMessage):
-    """Response to cancel request."""
 
     user_id: Optional[NCIPUserId] = None
     item_id: Optional[NCIPItemId] = None

@@ -20,7 +20,6 @@ logger = logging.getLogger(__name__)
 
 
 class HTTP405MonitoringService:
-    """Service for analyzing and reporting HTTP 405 errors."""
 
     # Alert severity thresholds
     CRITICAL_THRESHOLD = 100  # 100+ errors in 1 hour = critical
@@ -29,7 +28,6 @@ class HTTP405MonitoringService:
 
     @staticmethod
     def get_errors_summary() -> Dict:
-        """Get comprehensive summary of 405 errors."""
         tracker = get_405_tracker()
 
         errors_24h = tracker.get_errors_last_24h()
@@ -46,7 +44,6 @@ class HTTP405MonitoringService:
 
     @staticmethod
     def get_top_endpoints(limit: int = 10) -> List[Dict]:
-        """Get top 10 endpoints returning 405 errors."""
         tracker = get_405_tracker()
         endpoints = tracker.get_top_endpoints(limit=limit)
 
@@ -84,7 +81,6 @@ class HTTP405MonitoringService:
 
     @staticmethod
     def get_problematic_clients(limit: int = 10) -> List[Dict]:
-        """Identify clients making most 405 requests."""
         tracker = get_405_tracker()
         clients = tracker.get_top_clients(limit=limit)
 
@@ -125,13 +121,11 @@ class HTTP405MonitoringService:
 
     @staticmethod
     def get_error_trend(hours: int = 24, bucket_minutes: int = 60) -> Dict:
-        """Get 405 error trend over time."""
         tracker = get_405_tracker()
         return tracker.get_error_trend(hours=hours, bucket_minutes=bucket_minutes)
 
     @staticmethod
     def get_alert_status() -> Dict:
-        """Get current alert status based on thresholds."""
         tracker = get_405_tracker()
         errors_1h = len(tracker.get_errors_last_hour())
 
@@ -165,7 +159,6 @@ class HTTP405MonitoringService:
 
     @staticmethod
     def get_debugging_context(method: str, path: str) -> Dict:
-        """Get detailed debugging context for a specific endpoint."""
         tracker = get_405_tracker()
         errors_24h = tracker.get_errors_last_24h()
 
@@ -212,7 +205,6 @@ class HTTP405MonitoringService:
 
     @staticmethod
     def get_health_check() -> Dict:
-        """Get health status of 405 monitoring system."""
         tracker = get_405_tracker()
         errors_24h = tracker.get_errors_last_24h()
 
@@ -231,7 +223,6 @@ class HTTP405MonitoringService:
 
 
 def _calculate_peak_hour(errors: List[Dict]) -> Optional[str]:
-    """Find the hour with the most 405 errors."""
     if not errors:
         return None
 
@@ -248,7 +239,6 @@ def _calculate_peak_hour(errors: List[Dict]) -> Optional[str]:
 
 
 def _detect_client_pattern(errors: List[Dict]) -> str:
-    """Detect patterns in client behavior."""
     if not errors:
         return "unknown"
 
@@ -274,7 +264,6 @@ def _detect_client_pattern(errors: List[Dict]) -> str:
 
 
 def _generate_remediation_suggestions(method: str, path: str) -> List[str]:
-    """Generate suggestions for fixing 405 errors."""
     suggestions = []
 
     if method == "GET":

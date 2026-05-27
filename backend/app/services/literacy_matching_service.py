@@ -26,7 +26,6 @@ from app.models.literacy_tutor import TutorProfile, LiteracyTutorAvailability
 
 
 class TutorMatchingService:
-    """Implements tutor matching algorithm and availability checking."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -36,16 +35,6 @@ class TutorMatchingService:
         learner_id: int,
         criteria: Dict
     ) -> List[Tuple[TutorProfile, float]]:
-        """
-        Find compatible tutors for a learner with compatibility scores.
-
-        Args:
-            learner_id: ID of learner needing a tutor
-            criteria: Matching criteria (language, location, specialization, etc.)
-
-        Returns:
-            List of (TutorProfile, compatibility_score) tuples sorted by score
-        """
         learner = await self.db.get(
             LiteracyLearner,
             learner_id,
@@ -77,16 +66,6 @@ class TutorMatchingService:
         tutor_id: int,
         criteria: Optional[Dict] = None
     ) -> float:
-        """
-        Calculate compatibility score between learner and tutor (0-1 scale).
-
-        Factors considered:
-        - Language match
-        - Specialization alignment
-        - Schedule compatibility
-        - Learner preference
-        - Geographic proximity
-        """
         if criteria is None:
             criteria = {}
 
@@ -153,7 +132,6 @@ class TutorMatchingService:
         compatibility_score: float,
         score_breakdown: Optional[Dict] = None
     ) -> LiteracyTutorMatch:
-        """Create a new tutor-learner match."""
         match = LiteracyTutorMatch(
             learner_id=learner_id,
             tutor_id=tutor_id,
@@ -168,7 +146,6 @@ class TutorMatchingService:
         return match
 
     async def activate_match(self, match_id: int) -> LiteracyTutorMatch:
-        """Activate a proposed match."""
         match = await self.db.get(LiteracyTutorMatch, match_id)
         if match:
             match.status = MatchStatus.ACTIVE
@@ -177,7 +154,6 @@ class TutorMatchingService:
         return match
 
     async def end_match(self, match_id: int, reason: str) -> LiteracyTutorMatch:
-        """End an active match."""
         match = await self.db.get(LiteracyTutorMatch, match_id)
         if match:
             match.status = MatchStatus.ENDED
@@ -193,7 +169,6 @@ class TutorMatchingService:
         requested_time: time,
         duration_minutes: int = 60
     ) -> bool:
-        """Check if tutor is available for requested time slot."""
         day_of_week = requested_date.weekday()
 
         # Get tutor's availability for this day
@@ -233,7 +208,6 @@ class TutorMatchingService:
         is_remote: bool = False,
         meeting_url: Optional[str] = None
     ) -> LiteracySessionSchedule:
-        """Schedule a new tutoring session."""
         session = LiteracySessionSchedule(
             match_id=match_id,
             scheduled_date=scheduled_date,
@@ -258,7 +232,6 @@ class TutorMatchingService:
         actual_duration_minutes: Optional[int] = None,
         engagement_notes: Optional[Dict] = None
     ) -> LiteracySessionLog:
-        """Log a completed tutoring session."""
         session_log = LiteracySessionLog(
             match_id=match_id,
             learner_id=learner_id,
@@ -287,7 +260,6 @@ class TutorMatchingService:
         learner_languages: Optional[str],
         tutor_languages: Optional[str]
     ) -> float:
-        """Calculate language compatibility score."""
         if not learner_languages or not tutor_languages:
             return 0.5  # Neutral if unknown
 
@@ -309,7 +281,6 @@ class TutorMatchingService:
         can_teach_ged: bool,
         can_teach_esol: bool
     ) -> float:
-        """Calculate specialization alignment score."""
         if not learner_goal:
             return 0.5
 
@@ -331,7 +302,6 @@ class TutorMatchingService:
         return min(1.0, score)
 
     async def _calculate_availability_match(self, tutor_id: int) -> float:
-        """Calculate availability score based on number of available slots."""
         availability_count = await self.db.scalar(
             select(len(select(LiteracyTutorAvailability).where(
                 and_(
@@ -350,7 +320,6 @@ class TutorMatchingService:
         years_experience: Optional[int],
         learners_taught: int
     ) -> float:
-        """Calculate experience level score."""
         if years_experience is None:
             return 0.5
 
@@ -362,7 +331,6 @@ class TutorMatchingService:
 
     @staticmethod
     def _add_minutes_to_time(t: time, minutes: int) -> time:
-        """Add minutes to a time object."""
         from datetime import datetime, timedelta
         temp = datetime.combine(date.today(), t)
         temp += timedelta(minutes=minutes)

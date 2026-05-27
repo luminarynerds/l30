@@ -39,7 +39,6 @@ FLOOR_EVENT_CHANNEL = "l30:floor:events"
 
 @dataclass
 class _BusState:
-    """Per-process registry of locally-connected staff WebSockets."""
     sockets: set[WebSocket] = field(default_factory=set)
     lock: asyncio.Lock = field(default_factory=asyncio.Lock)
     subscriber_task: Optional[asyncio.Task] = None
@@ -59,26 +58,18 @@ async def _get_redis() -> aioredis.Redis:
 
 
 async def connect(websocket: WebSocket) -> None:
-    """Register a freshly-accepted WebSocket as a floor-view subscriber."""
     async with _state.lock:
         _state.sockets.add(websocket)
     logger.info("floor_bus connect total=%d", len(_state.sockets))
 
 
 async def disconnect(websocket: WebSocket) -> None:
-    """Drop a WebSocket from the local registry."""
     async with _state.lock:
         _state.sockets.discard(websocket)
     logger.info("floor_bus disconnect total=%d", len(_state.sockets))
 
 
 async def publish(event_type: str, **payload: Any) -> None:
-    """Publish an event to every worker (including this one).
-
-    Safe to call from any request handler. Errors are swallowed (and
-    logged) so that primary request flow is never blocked by pub/sub
-    issues.
-    """
     try:
         message = json.dumps({"type": event_type, **payload})
         redis_client = await _get_redis()
@@ -88,10 +79,6 @@ async def publish(event_type: str, **payload: Any) -> None:
 
 
 async def _broadcast_local(message: str) -> None:
-    """Send a serialized message to every locally-connected socket.
-
-    Sockets that fail to receive (closed, broken pipe) are pruned.
-    """
     async with _state.lock:
         targets = list(_state.sockets)
     if not targets:
@@ -109,11 +96,6 @@ async def _broadcast_local(message: str) -> None:
 
 
 async def _subscriber_loop() -> None:
-    """Long-running task: read events from Redis and fan out locally.
-
-    Reconnects with backoff on Redis failures so a transient outage
-    doesn't permanently kill the live updates.
-    """
     backoff = 1.0
     while True:
         try:
@@ -139,10 +121,6 @@ async def _subscriber_loop() -> None:
 
 
 def start_subscriber() -> None:
-    """Idempotently start the per-worker Redis subscriber task.
-
-    Called from the FastAPI lifespan/startup hook.
-    """
     if _state.subscriber_task is None or _state.subscriber_task.done():
         loop = asyncio.get_event_loop()
         _state.subscriber_task = loop.create_task(_subscriber_loop())
@@ -150,7 +128,6 @@ def start_subscriber() -> None:
 
 
 async def stop_subscriber() -> None:
-    """Cancel the subscriber task (called on shutdown)."""
     if _state.subscriber_task and not _state.subscriber_task.done():
         _state.subscriber_task.cancel()
         try:

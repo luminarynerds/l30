@@ -37,19 +37,16 @@ CLEANUP_INTERVAL_SECONDS = 60  # Run cleanup every minute
 
 @dataclass
 class QueuedMessage:
-    """A message queued for later delivery."""
     message: dict
     timestamp: float
     channels: list[str]
 
     def is_expired(self, ttl_seconds: float = MESSAGE_TTL_SECONDS) -> bool:
-        """Check if this message has exceeded its TTL."""
         return (time.time() - self.timestamp) > ttl_seconds
 
 
 @dataclass
 class ClientSession:
-    """Tracks a client session for reconnection support."""
     session_id: str
     subscriptions: set[str] = field(default_factory=set)
     message_queue: deque = field(default_factory=lambda: deque(maxlen=MAX_QUEUE_SIZE_PER_CLIENT))
@@ -60,11 +57,6 @@ class ClientSession:
     websocket: Optional[WebSocket] = None
 
     def queue_message(self, message: dict, channels: list[str]) -> bool:
-        """
-        Queue a message for later delivery.
-
-        Returns True if message was queued, False if queue is full and message was dropped.
-        """
         # Check if this message is relevant to this session's subscriptions
         relevant_channels = set(channels) & self.subscriptions
         if not relevant_channels and "all" not in self.subscriptions:
@@ -90,11 +82,6 @@ class ClientSession:
         return True
 
     def get_pending_messages(self) -> list[dict]:
-        """
-        Get all non-expired pending messages and clear the queue.
-
-        Returns messages in chronological order.
-        """
         messages = []
         expired_count = 0
 
@@ -113,7 +100,6 @@ class ClientSession:
         return messages
 
     def is_stale(self, stale_seconds: float = SESSION_TTL_SECONDS) -> bool:
-        """Check if this session should be cleaned up."""
         if self.is_connected:
             return False
 
@@ -124,7 +110,6 @@ class ClientSession:
 
 
 class RFIDScanEvent(BaseModel):
-    """Event sent when a tag is scanned."""
     event_type: str = "scan"
     session_id: int
     tag_id: str
@@ -139,7 +124,6 @@ class RFIDScanEvent(BaseModel):
 
 
 class SecurityAlertEvent(BaseModel):
-    """Event sent when a security alert is triggered."""
     event_type: str = "security_alert"
     alert_id: int
     reader_id: int
@@ -153,7 +137,6 @@ class SecurityAlertEvent(BaseModel):
 
 
 class SessionStatusEvent(BaseModel):
-    """Event sent when session status changes."""
     event_type: str = "session_status"
     session_id: int
     status: str  # started, ended, updated
@@ -164,7 +147,6 @@ class SessionStatusEvent(BaseModel):
 
 
 class ReaderStatusEvent(BaseModel):
-    """Event sent when reader status changes."""
     event_type: str = "reader_status"
     reader_id: int
     reader_name: str
@@ -174,7 +156,6 @@ class ReaderStatusEvent(BaseModel):
 
 
 class BatchProgressEvent(BaseModel):
-    """Event sent during batch operations to show progress."""
     event_type: str = "batch_progress"
     session_id: int
     operation: str  # checkout, checkin
@@ -187,21 +168,6 @@ class BatchProgressEvent(BaseModel):
 
 
 class RFIDWebSocketManager:
-    """
-    Manages WebSocket connections for real-time RFID updates.
-
-    Supports multiple subscription types:
-    - session:{session_id} - Updates for a specific session
-    - reader:{reader_id} - Updates from a specific reader
-    - security - All security alerts
-    - all - All events (for monitoring dashboards)
-
-    Features:
-    - Session-based reconnection support with unique session IDs
-    - Message queuing for disconnected clients (max 100 messages, 5 min TTL)
-    - Automatic cleanup of stale sessions
-    - Graceful degradation when queue limits are reached
-    """
 
     def __init__(self):
         # Map of subscription_key -> set of websockets
@@ -220,18 +186,15 @@ class RFIDWebSocketManager:
         self._running = False
 
     def generate_session_id(self) -> str:
-        """Generate a unique session ID for a new client."""
         return secrets.token_urlsafe(32)
 
     async def start_cleanup_task(self):
-        """Start the periodic cleanup task for stale sessions."""
         if self._cleanup_task is None or self._cleanup_task.done():
             self._running = True
             self._cleanup_task = asyncio.create_task(self._cleanup_loop())
             logger.info("Started WebSocket session cleanup task")
 
     async def stop_cleanup_task(self):
-        """Stop the periodic cleanup task."""
         self._running = False
         if self._cleanup_task and not self._cleanup_task.done():
             self._cleanup_task.cancel()
@@ -242,7 +205,6 @@ class RFIDWebSocketManager:
             logger.info("Stopped WebSocket session cleanup task")
 
     async def _cleanup_loop(self):
-        """Periodically clean up stale sessions and expired messages."""
         while self._running:
             try:
                 await asyncio.sleep(CLEANUP_INTERVAL_SECONDS)
@@ -253,7 +215,6 @@ class RFIDWebSocketManager:
                 logger.error(f"Error in cleanup loop: {e}")
 
     async def _cleanup_stale_sessions(self):
-        """Remove sessions that have been disconnected for too long."""
         async with self._lock:
             stale_sessions = [
                 session_id
@@ -295,18 +256,6 @@ class RFIDWebSocketManager:
         subscriptions: list[str] | None = None,
         session_id: str | None = None
     ) -> str:
-        """
-        Accept a WebSocket connection and subscribe to channels.
-
-        Args:
-            websocket: The WebSocket connection
-            subscriptions: List of channels to subscribe to (e.g., ["session:1", "security"])
-            session_id: Optional session ID for reconnection. If provided and valid,
-                       queued messages will be delivered.
-
-        Returns:
-            The session ID (new or existing) for the connection.
-        """
         await websocket.accept()
 
         async with self._lock:
@@ -386,12 +335,6 @@ class RFIDWebSocketManager:
         return session_id
 
     async def disconnect(self, websocket: WebSocket):
-        """
-        Handle WebSocket disconnection.
-
-        The session is preserved for potential reconnection. Messages will be
-        queued for the session until it either reconnects or becomes stale.
-        """
         async with self._lock:
             session_id = self._websocket_sessions.get(websocket)
 
@@ -422,11 +365,6 @@ class RFIDWebSocketManager:
                 del self._websocket_sessions[websocket]
 
     async def terminate_session(self, session_id: str):
-        """
-        Permanently terminate a session, removing it from reconnection tracking.
-
-        Use this when a client explicitly logs out or session should not be preserved.
-        """
         async with self._lock:
             if session_id in self._sessions:
                 session = self._sessions.pop(session_id)
@@ -439,7 +377,6 @@ class RFIDWebSocketManager:
                 logger.info(f"Session {session_id[:16]}... terminated")
 
     async def subscribe(self, websocket: WebSocket, channel: str):
-        """Subscribe a connection to a channel."""
         async with self._lock:
             self._subscriptions[channel].add(websocket)
             self._websocket_subscriptions[websocket].add(channel)
@@ -452,7 +389,6 @@ class RFIDWebSocketManager:
         logger.debug(f"WebSocket subscribed to: {channel}")
 
     async def unsubscribe(self, websocket: WebSocket, channel: str):
-        """Unsubscribe a connection from a channel."""
         async with self._lock:
             self._subscriptions[channel].discard(websocket)
             self._websocket_subscriptions[websocket].discard(channel)
@@ -467,12 +403,6 @@ class RFIDWebSocketManager:
         logger.debug(f"WebSocket unsubscribed from: {channel}")
 
     async def _broadcast_to_channels(self, channels: list[str], message: dict):
-        """
-        Broadcast a message to multiple channels.
-
-        Connected clients receive the message immediately.
-        Disconnected clients with active sessions have the message queued.
-        """
         websockets_to_notify = set()
         sessions_to_queue: list[ClientSession] = []
 
@@ -514,7 +444,6 @@ class RFIDWebSocketManager:
                 )
 
     async def broadcast_scan(self, event: RFIDScanEvent):
-        """Broadcast a scan event to relevant subscribers."""
         channels = [
             f"session:{event.session_id}",
             "all",
@@ -522,7 +451,6 @@ class RFIDWebSocketManager:
         await self._broadcast_to_channels(channels, event.model_dump())
 
     async def broadcast_security_alert(self, event: SecurityAlertEvent):
-        """Broadcast a security alert to relevant subscribers."""
         channels = [
             f"reader:{event.reader_id}",
             "security",
@@ -531,7 +459,6 @@ class RFIDWebSocketManager:
         await self._broadcast_to_channels(channels, event.model_dump())
 
     async def broadcast_session_status(self, event: SessionStatusEvent):
-        """Broadcast session status change to relevant subscribers."""
         channels = [
             f"session:{event.session_id}",
             "all",
@@ -539,7 +466,6 @@ class RFIDWebSocketManager:
         await self._broadcast_to_channels(channels, event.model_dump())
 
     async def broadcast_reader_status(self, event: ReaderStatusEvent):
-        """Broadcast reader status change to relevant subscribers."""
         channels = [
             f"reader:{event.reader_id}",
             "all",
@@ -547,7 +473,6 @@ class RFIDWebSocketManager:
         await self._broadcast_to_channels(channels, event.model_dump())
 
     async def broadcast_batch_progress(self, event: BatchProgressEvent):
-        """Broadcast batch operation progress to relevant subscribers."""
         channels = [
             f"session:{event.session_id}",
             "all",
@@ -556,26 +481,21 @@ class RFIDWebSocketManager:
 
     @property
     def active_connections(self) -> int:
-        """Return the number of active WebSocket connections."""
         return len(self._websocket_subscriptions)
 
     @property
     def total_sessions(self) -> int:
-        """Return the total number of tracked sessions (connected and disconnected)."""
         return len(self._sessions)
 
     @property
     def disconnected_sessions(self) -> int:
-        """Return the number of disconnected sessions awaiting reconnection."""
         return sum(1 for s in self._sessions.values() if not s.is_connected)
 
     @property
     def total_queued_messages(self) -> int:
-        """Return the total number of queued messages across all sessions."""
         return sum(len(s.message_queue) for s in self._sessions.values())
 
     def get_subscription_stats(self) -> dict:
-        """Get statistics about current subscriptions and sessions."""
         session_stats = []
         for session_id, session in self._sessions.items():
             session_stats.append({
@@ -607,7 +527,6 @@ class RFIDWebSocketManager:
         }
 
     def get_session_info(self, session_id: str) -> dict | None:
-        """Get detailed information about a specific session."""
         session = self._sessions.get(session_id)
         if not session:
             return None
@@ -629,7 +548,6 @@ rfid_ws_manager = RFIDWebSocketManager()
 
 
 def utc_now_iso() -> str:
-    """Get current UTC time as ISO string."""
     return utc_now().isoformat()
 
 
@@ -646,7 +564,6 @@ def create_scan_event(
     found_at_location: str | None = None,
     signal_strength: float | None = None,
 ) -> RFIDScanEvent:
-    """Create a scan event for broadcasting."""
     return RFIDScanEvent(
         session_id=session_id,
         tag_id=tag_id,
@@ -671,7 +588,6 @@ def create_security_alert_event(
     item_barcode: str | None = None,
     item_title: str | None = None,
 ) -> SecurityAlertEvent:
-    """Create a security alert event for broadcasting."""
     return SecurityAlertEvent(
         alert_id=alert_id,
         reader_id=reader_id,
@@ -692,7 +608,6 @@ def create_session_status_event(
     tags_processed: int = 0,
     tags_failed: int = 0,
 ) -> SessionStatusEvent:
-    """Create a session status event for broadcasting."""
     return SessionStatusEvent(
         session_id=session_id,
         status=status,
@@ -709,7 +624,6 @@ def create_reader_status_event(
     status: str,
     last_error: str | None = None,
 ) -> ReaderStatusEvent:
-    """Create a reader status event for broadcasting."""
     return ReaderStatusEvent(
         reader_id=reader_id,
         reader_name=reader_name,
@@ -728,7 +642,6 @@ def create_batch_progress_event(
     failed: int,
     current_item: dict | None = None,
 ) -> BatchProgressEvent:
-    """Create a batch progress event for broadcasting."""
     return BatchProgressEvent(
         session_id=session_id,
         operation=operation,

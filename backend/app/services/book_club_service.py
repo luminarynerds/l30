@@ -49,20 +49,6 @@ async def create_book_club(
     meeting_frequency: Optional[str] = None,
     db: Optional[AsyncSession] = None,
 ) -> BookClub:
-    """Create a new book club.
-
-    Args:
-        name: Club name
-        description: Club description
-        created_by: User creating the club
-        max_members: Maximum members (None = unlimited)
-        is_public: Whether club is public
-        meeting_frequency: Frequency of meetings (e.g., "monthly")
-        db: Database session
-
-    Returns:
-        Created BookClub instance
-    """
     club = BookClub(
         name=name,
         description=description,
@@ -94,20 +80,6 @@ async def add_book_club_member(
     role: BookClubRole = BookClubRole.member,
     db: Optional[AsyncSession] = None,
 ) -> BookClubMember:
-    """Add a member to a book club.
-
-    Args:
-        club: BookClub instance
-        user: User to add
-        role: Member role
-        db: Database session
-
-    Returns:
-        Created BookClubMember instance
-
-    Raises:
-        BusinessLogicError: If member limit reached or user already a member
-    """
     # Check if already a member
     if any(m.user_id == user.id for m in club.members):
         raise BusinessLogicError(
@@ -140,16 +112,6 @@ async def remove_book_club_member(
     user_id: int,
     db: AsyncSession,
 ) -> bool:
-    """Remove a member from a book club.
-
-    Args:
-        club_id: BookClub ID
-        user_id: User ID
-        db: Database session
-
-    Returns:
-        True if removed, False if not found
-    """
     result = await db.execute(
         select(BookClubMember).where(
             BookClubMember.book_club_id == club_id,
@@ -175,18 +137,6 @@ async def create_book_club_kit(
     total_copies: int = 10,
     db: Optional[AsyncSession] = None,
 ) -> BookClubKit:
-    """Create a new book club kit.
-
-    Args:
-        club_id: BookClub ID
-        name: Kit name
-        description: Kit description
-        total_copies: Number of copies in kit (default 10)
-        db: Database session
-
-    Returns:
-        Created BookClubKit instance
-    """
     kit = BookClubKit(
         book_club_id=club_id,
         name=name,
@@ -209,18 +159,6 @@ async def add_item_to_kit(
     sort_order: int = 0,
     db: Optional[AsyncSession] = None,
 ) -> KitContents:
-    """Add an item to a book club kit.
-
-    Args:
-        kit: BookClubKit instance
-        catalog_item_id: CatalogItem ID
-        quantity: Quantity of this item
-        sort_order: Display order
-        db: Database session
-
-    Returns:
-        Created KitContents instance
-    """
     contents = KitContents(
         kit_id=kit.id,
         catalog_item_id=catalog_item_id,
@@ -242,21 +180,6 @@ async def checkout_book_club_kit(
     loan_period_days: int = LOAN_PERIOD_DAYS,
     db: Optional[AsyncSession] = None,
 ) -> KitCheckout:
-    """Checkout a book club kit for a group.
-
-    Args:
-        kit_id: BookClubKit ID
-        club_id: BookClub ID
-        user_id: User checking out (primary contact)
-        loan_period_days: Loan period in days
-        db: Database session
-
-    Returns:
-        Created KitCheckout instance
-
-    Raises:
-        BusinessLogicError: If kit already checked out
-    """
     # Check if kit is already checked out
     result = await db.execute(
         select(KitCheckout).where(
@@ -295,18 +218,6 @@ async def return_book_club_kit(
     checkout_id: int,
     db: AsyncSession,
 ) -> KitCheckout:
-    """Return a book club kit.
-
-    Args:
-        checkout_id: KitCheckout ID
-        db: Database session
-
-    Returns:
-        Updated KitCheckout instance
-
-    Raises:
-        ResourceNotFoundError: If checkout not found
-    """
     result = await db.execute(
         select(KitCheckout).where(KitCheckout.id == checkout_id)
     )
@@ -327,15 +238,6 @@ async def calculate_kit_availability(
     kit_id: int,
     db: AsyncSession,
 ) -> dict:
-    """Calculate availability of a book club kit.
-
-    Args:
-        kit_id: BookClubKit ID
-        db: Database session
-
-    Returns:
-        Dictionary with availability info
-    """
     # Get kit
     result = await db.execute(
         select(BookClubKit).where(BookClubKit.id == kit_id)
@@ -382,20 +284,6 @@ async def place_group_hold(
     requested_by_id: int,
     db: AsyncSession,
 ) -> GroupHold:
-    """Place a group hold for a book club kit.
-
-    Args:
-        kit_id: BookClubKit ID
-        club_id: BookClub ID
-        requested_by_id: User requesting hold
-        db: Database session
-
-    Returns:
-        Created GroupHold instance
-
-    Raises:
-        ResourceNotFoundError: If kit or club not found
-    """
     # Get current queue position
     position_result = await db.execute(
         select(func.max(GroupHold.position_in_queue)).where(
@@ -428,15 +316,6 @@ async def get_group_hold_queue(
     kit_id: int,
     db: AsyncSession,
 ) -> List[GroupHold]:
-    """Get queue of holds for a kit.
-
-    Args:
-        kit_id: BookClubKit ID
-        db: Database session
-
-    Returns:
-        List of GroupHold instances ordered by position
-    """
     result = await db.execute(
         select(GroupHold)
         .where(
@@ -452,15 +331,6 @@ async def cancel_group_hold(
     hold_id: int,
     db: AsyncSession,
 ) -> bool:
-    """Cancel a group hold.
-
-    Args:
-        hold_id: GroupHold ID
-        db: Database session
-
-    Returns:
-        True if cancelled, False if not found
-    """
     result = await db.execute(
         select(GroupHold).where(GroupHold.id == hold_id)
     )
@@ -487,21 +357,6 @@ async def create_discussion_guide(
     meeting_id: Optional[int] = None,
     db: Optional[AsyncSession] = None,
 ) -> DiscussionGuide:
-    """Create a discussion guide for a book.
-
-    Args:
-        catalog_item_id: CatalogItem ID
-        title: Guide title
-        file_url: URL to PDF file
-        author: Guide author
-        file_size_bytes: File size in bytes
-        is_official: Whether from official publisher
-        meeting_id: BookClubMeeting ID (optional)
-        db: Database session
-
-    Returns:
-        Created DiscussionGuide instance
-    """
     guide = DiscussionGuide(
         catalog_item_id=catalog_item_id,
         title=title,
@@ -527,18 +382,6 @@ async def add_auto_generated_question(
     sort_order: int = 0,
     db: Optional[AsyncSession] = None,
 ) -> AutoGeneratedQuestion:
-    """Add an auto-generated discussion question.
-
-    Args:
-        guide_id: DiscussionGuide ID
-        question: Question text
-        question_type: Type of question (comprehension, analysis, reflection, etc.)
-        sort_order: Display order
-        db: Database session
-
-    Returns:
-        Created AutoGeneratedQuestion instance
-    """
     auto_q = AutoGeneratedQuestion(
         discussion_guide_id=guide_id,
         question=question,
@@ -559,20 +402,6 @@ async def generate_discussion_questions(
     guide_id: int,
     db: Optional[AsyncSession] = None,
 ) -> List[AutoGeneratedQuestion]:
-    """Generate discussion questions for a book.
-
-    This is a simplified implementation. In production, you might integrate
-    with an LLM service (like Ollama used elsewhere in L30).
-
-    Args:
-        title: Book title
-        author: Book author
-        guide_id: DiscussionGuide ID
-        db: Database session
-
-    Returns:
-        List of generated questions
-    """
     # Default discussion question templates
     questions = [
         {
@@ -641,16 +470,6 @@ async def track_book_club_pick(
     discussion_count: int = 1,
     db: Optional[AsyncSession] = None,
 ) -> PopularBookClubPick:
-    """Track or update a popular book club pick.
-
-    Args:
-        catalog_item_id: CatalogItem ID
-        discussion_count: Increment discussion count
-        db: Database session
-
-    Returns:
-        PopularBookClubPick instance
-    """
     result = await db.execute(
         select(PopularBookClubPick).where(
             PopularBookClubPick.catalog_item_id == catalog_item_id
@@ -681,15 +500,6 @@ async def get_popular_book_club_picks(
     limit: int = 10,
     db: Optional[AsyncSession] = None,
 ) -> List[PopularBookClubPick]:
-    """Get most popular book club picks.
-
-    Args:
-        limit: Number of picks to return
-        db: Database session
-
-    Returns:
-        List of PopularBookClubPick instances
-    """
     result = await db.execute(
         select(PopularBookClubPick)
         .order_by(PopularBookClubPick.total_discussions.desc())
@@ -701,14 +511,6 @@ async def get_popular_book_club_picks(
 async def get_featured_book_club_picks(
     db: Optional[AsyncSession] = None,
 ) -> List[PopularBookClubPick]:
-    """Get featured book club picks.
-
-    Args:
-        db: Database session
-
-    Returns:
-        List of featured PopularBookClubPick instances
-    """
     result = await db.execute(
         select(PopularBookClubPick)
         .where(PopularBookClubPick.is_featured == True)
@@ -725,16 +527,6 @@ async def get_kit_availability_calendar(
     days_ahead: int = 90,
     db: Optional[AsyncSession] = None,
 ) -> dict:
-    """Get availability calendar for a kit.
-
-    Args:
-        kit_id: BookClubKit ID
-        days_ahead: Number of days to look ahead
-        db: Database session
-
-    Returns:
-        Dictionary with calendar data
-    """
     now = utc_now()
     future_date = now + timedelta(days=days_ahead)
 
@@ -781,13 +573,6 @@ async def archive_meeting(
     meeting_id: int,
     db: AsyncSession,
 ) -> BookClubMeeting:
-    """Soft-archive a book club meeting.
-
-    Hides the meeting + its discussions from default patron views while
-    preserving all rows. Gated by the ``book_club_history_enabled``
-    feature flag at the API layer (not here, so the service stays
-    flag-free for test ergonomics).
-    """
     result = await db.execute(
         select(BookClubMeeting).where(BookClubMeeting.id == meeting_id)
     )
@@ -808,7 +593,6 @@ async def unarchive_meeting(
     meeting_id: int,
     db: AsyncSession,
 ) -> BookClubMeeting:
-    """Restore a previously archived meeting to active visibility."""
     result = await db.execute(
         select(BookClubMeeting).where(BookClubMeeting.id == meeting_id)
     )
@@ -835,16 +619,6 @@ async def search_discussions(
     date_to: Optional[datetime] = None,
     limit: int = 50,
 ) -> List[dict]:
-    """Postgres full-text search across a club's discussions.
-
-    Uses ``search_vector @@ plainto_tsquery('english', :q)`` plus
-    ``ts_headline`` for the snippet, matching the catalog FTS pattern in
-    ``app/seeds/seed_search_indexes.py``. Results ordered by
-    ``ts_rank(search_vector, query)`` descending, capped at ``limit``.
-
-    Returns a list of plain dicts (not Pydantic objects) so the API
-    layer can map them onto its own response_model without re-querying.
-    """
     from sqlalchemy import text
 
     if not q or not q.strip():
@@ -920,15 +694,6 @@ async def list_meetings_for_club(
     *,
     archived: str = "false",
 ) -> List[BookClubMeeting]:
-    """List meetings for a club with archive filtering.
-
-    Args:
-        club_id: BookClub ID.
-        db: Async DB session.
-        archived: ``"false"`` (default, active only), ``"true"`` (archived
-            only), or ``"all"``. Service is permissive; the API layer
-            restricts the patron caller to ``"false"``.
-    """
     query = select(BookClubMeeting).where(BookClubMeeting.book_club_id == club_id)
     if archived == "true":
         query = query.where(BookClubMeeting.is_archived.is_(True))
@@ -953,7 +718,7 @@ MAX_IMPORT_ROWS = 500
 
 
 class ImportRowCapExceeded(Exception):
-    """Raised by import_members when the input exceeds MAX_IMPORT_ROWS rows."""
+    pass
 
 
 async def import_members(
@@ -965,27 +730,6 @@ async def import_members(
     imported_by_id: Optional[int],
     db: AsyncSession,
 ) -> dict:
-    """Bulk-import book club members from already-parsed CSV rows.
-
-    Args:
-        club_id: Target book club id (assumed to exist; endpoint pre-validates).
-        rows: List of dicts with possible keys ``email``, ``patron_id``, ``role``.
-            Row index in returned ``rows`` is 1-based (header excluded).
-        default_role: Fallback role when row has no role.
-        dry_run: If True, no DB writes, ``import_id`` is None.
-        imported_by_id: Staff user id (for audit row).
-        db: Async session.
-
-    Returns:
-        Plain dict matching ``MemberImportResponse`` shape. Caller wraps in
-        the Pydantic model. We return a dict (not the Pydantic object) so
-        the same payload is what we persist in ``raw_outcome``.
-
-    Raises:
-        ImportRowCapExceeded: if len(rows) > MAX_IMPORT_ROWS. Endpoint maps
-            to HTTP 422 BEFORE this function is called, but we re-assert here
-            as a defence-in-depth check.
-    """
     if len(rows) > MAX_IMPORT_ROWS:
         raise ImportRowCapExceeded(
             f"CSV exceeds {MAX_IMPORT_ROWS} row limit (got {len(rows)})"
@@ -1206,7 +950,6 @@ async def import_members(
 
 
 async def get_member_count(club_id: int, db: AsyncSession) -> int:
-    """Current confirmed-member count for a club (scalar COUNT)."""
     return (
         await db.scalar(
             select(func.count())
@@ -1217,7 +960,6 @@ async def get_member_count(club_id: int, db: AsyncSession) -> int:
 
 
 async def get_waitlist_count(club_id: int, db: AsyncSession) -> int:
-    """Number of patrons currently on a club's waitlist."""
     return (
         await db.scalar(
             select(func.count())
@@ -1230,12 +972,6 @@ async def get_waitlist_count(club_id: int, db: AsyncSession) -> int:
 async def get_patron_waitlist_position(
     club_id: int, user_id: int, db: AsyncSession
 ) -> Optional[int]:
-    """1-based FIFO position of ``user_id`` on the club waitlist.
-
-    Returns ``None`` if the patron is not waitlisted. Computed as
-    "how many entries created at-or-before mine" so it stays correct
-    without a stored position column.
-    """
     mine = await db.scalar(
         select(BookClubWaitlistEntry.created_at).where(
             BookClubWaitlistEntry.book_club_id == club_id,
@@ -1258,11 +994,6 @@ async def get_patron_waitlist_position(
 
 
 async def is_club_full(club: BookClub, db: AsyncSession) -> bool:
-    """True iff the club is capped AND at/over capacity.
-
-    ``max_members IS NULL`` means uncapped — the waitlist never
-    activates for such clubs.
-    """
     if club.max_members is None:
         return False
     count = await get_member_count(club.id, db)
@@ -1272,10 +1003,6 @@ async def is_club_full(club: BookClub, db: AsyncSession) -> bool:
 async def _send_waitlist_promotion_notification(
     user_id: int, club: BookClub, db: AsyncSession
 ) -> None:
-    """Email a just-promoted patron. Best-effort: a send failure must
-    not roll back the membership promotion (the patron IS a member;
-    the email is a courtesy).
-    """
     user = await db.scalar(select(User).where(User.id == user_id))
     if user is None or not user.email:
         return
@@ -1302,13 +1029,6 @@ async def _send_waitlist_promotion_notification(
 async def promote_next_from_waitlist(
     club_id: int, db: AsyncSession
 ) -> Optional[int]:
-    """Promote the oldest waitlist entry into membership, if there is
-    room. Returns the promoted ``user_id`` or ``None``.
-
-    Atomic: the candidate row is locked with ``FOR UPDATE SKIP LOCKED``
-    so two concurrent leave/promote transactions can't promote the same
-    patron. Caller owns the surrounding transaction (commit/rollback).
-    """
     club = await db.get(BookClub, club_id)
     if club is None:
         return None
@@ -1359,13 +1079,6 @@ async def promote_next_from_waitlist(
 async def auto_promote_on_capacity_increase(
     club_id: int, old_max: Optional[int], new_max: Optional[int], db: AsyncSession
 ) -> int:
-    """Promote waitlisted patrons after a capacity increase.
-
-    Triggered from update_book_club() when max_members rises (or goes
-    NULL = uncapped). Promotes up to the number of freed seats, one
-    flush per promotion so a single failure doesn't abort the rest.
-    Returns the number actually promoted.
-    """
     # No change, or capacity decreased: nothing to do.
     if new_max is not None and old_max is not None and new_max <= old_max:
         return 0
@@ -1389,16 +1102,6 @@ async def auto_promote_on_capacity_increase(
 async def archive_book_club_with_waitlist(
     club_id: int, db: AsyncSession
 ) -> int:
-    """Archive a club, notifying + clearing any waitlisted patrons.
-
-    Emails each waitlisted patron (one send per patron — Resend rejects
-    duplicate tag names within a batch), deletes their entries, then
-    sets the club status to archived. Returns the count notified.
-
-    NOTE: no endpoint currently transitions a club to archived
-    (update_book_club doesn't touch status), so this is a ready
-    service-layer helper; wiring a trigger surface is a follow-up.
-    """
     club = await db.get(BookClub, club_id)
     if club is None:
         raise ResourceNotFoundError("Book club not found")

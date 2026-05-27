@@ -16,13 +16,6 @@ from app.schemas.acquisition_rationale import (
 
 
 class RationaleService:
-    """CRUD operations for AcquisitionRationale records.
-
-    Uses flush + refresh rather than commit so callers control transaction
-    boundaries. Returns ORM objects without touching relationships; callers
-    that need related fields during serialization must eager-load via
-    selectinload to avoid the async-greenlet trap.
-    """
 
     def __init__(self, session: AsyncSession):
         self.session = session
@@ -68,7 +61,6 @@ class RationaleService:
         return rat
 
     async def list_missing_rationale_items(self, limit: int = 50) -> list[int]:
-        """Catalog item IDs that have no acquisition_rationale (for backfill UI)."""
         result = await self.session.execute(
             select(CatalogItem.id)
             .outerjoin(

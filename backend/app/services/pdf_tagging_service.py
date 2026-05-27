@@ -9,11 +9,6 @@ logger = logging.getLogger(__name__)
 
 
 def tag_pdf(pdf_bytes: bytes, title: str, lang: str = "en") -> bytes:
-    """Add accessibility tags to a PDF.
-
-    Injects /MarkInfo, /Lang, /Title, and a basic /StructTreeRoot.
-    Returns tagged PDF bytes, or original bytes on failure.
-    """
     try:
         import pikepdf
 

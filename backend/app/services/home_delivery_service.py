@@ -34,7 +34,6 @@ from .geocoding_service import GeocodingService
 
 
 class HomeDeliveryApplicationService:
-    """Service for managing home delivery applications."""
 
     @staticmethod
     async def create_application(
@@ -42,7 +41,6 @@ class HomeDeliveryApplicationService:
         patron_id: int,
         data: dict
     ) -> HomeDeliveryApplication:
-        """Create a new home delivery service application."""
         # Check if patron already has a pending/approved application
         existing = await db.execute(
             select(HomeDeliveryApplication)
@@ -90,7 +88,6 @@ class HomeDeliveryApplicationService:
         review_notes: Optional[str] = None,
         denial_reason: Optional[str] = None
     ) -> HomeDeliveryApplication:
-        """Review and update application status."""
         result = await db.execute(
             select(HomeDeliveryApplication)
             .where(HomeDeliveryApplication.id == application_id)
@@ -118,7 +115,6 @@ class HomeDeliveryApplicationService:
 
 
 class HomeDeliveryEnrollmentService:
-    """Service for managing home delivery enrollments."""
 
     @staticmethod
     async def create_enrollment(
@@ -127,7 +123,6 @@ class HomeDeliveryEnrollmentService:
         enrolled_by_id: int,
         overrides: Optional[dict] = None
     ) -> HomeDeliveryEnrollment:
-        """Create enrollment from approved application."""
         result = await db.execute(
             select(HomeDeliveryApplication)
             .where(HomeDeliveryApplication.id == application_id)
@@ -195,7 +190,6 @@ class HomeDeliveryEnrollmentService:
         preferred_day: Optional[str] = None,
         from_date: Optional[date] = None
     ) -> date:
-        """Calculate the next delivery date based on frequency and preferences."""
         base = from_date or date.today()
 
         if frequency == DeliveryFrequency.weekly:
@@ -233,7 +227,6 @@ class HomeDeliveryEnrollmentService:
         pause_until: Optional[date] = None,
         termination_reason: Optional[str] = None
     ) -> HomeDeliveryEnrollment:
-        """Update enrollment status."""
         result = await db.execute(
             select(HomeDeliveryEnrollment)
             .where(HomeDeliveryEnrollment.id == enrollment_id)
@@ -262,7 +255,6 @@ class HomeDeliveryEnrollmentService:
 
 
 class DeliveryVolunteerService:
-    """Service for managing delivery volunteers."""
 
     @staticmethod
     async def create_volunteer(
@@ -270,7 +262,6 @@ class DeliveryVolunteerService:
         user_id: int,
         data: dict
     ) -> DeliveryVolunteer:
-        """Create a new delivery volunteer profile."""
         # Check if volunteer profile already exists
         existing = await db.execute(
             select(DeliveryVolunteer)
@@ -295,7 +286,6 @@ class DeliveryVolunteerService:
         volunteer_id: int,
         approved_by_id: int
     ) -> DeliveryVolunteer:
-        """Approve a volunteer."""
         result = await db.execute(
             select(DeliveryVolunteer)
             .where(DeliveryVolunteer.id == volunteer_id)
@@ -331,7 +321,6 @@ class DeliveryVolunteerService:
         delivery_route_id: Optional[int] = None,
         notes: Optional[str] = None
     ) -> VolunteerHourLog:
-        """Log volunteer hours."""
         hour_log = VolunteerHourLog(
             volunteer_id=volunteer_id,
             date=date,
@@ -361,7 +350,6 @@ class DeliveryVolunteerService:
 
     @staticmethod
     async def _update_recognition_level(volunteer: DeliveryVolunteer) -> None:
-        """Update volunteer recognition level based on hours."""
         total_hours = volunteer.total_volunteer_hours
         if total_hours >= 500:
             volunteer.recognition_level = "platinum"
@@ -378,7 +366,6 @@ class DeliveryVolunteerService:
         date: date,
         area: Optional[str] = None
     ) -> list[DeliveryVolunteer]:
-        """Get volunteers available on a specific date."""
         day_name = date.strftime("%A")
 
         # Get active volunteers
@@ -419,7 +406,6 @@ class DeliveryVolunteerService:
 
 
 class DeliveryService:
-    """Service for managing deliveries."""
 
     @staticmethod
     async def create_delivery(
@@ -431,7 +417,6 @@ class DeliveryService:
         route_id: Optional[int] = None,
         staff_notes: Optional[str] = None
     ) -> Delivery:
-        """Create a new delivery."""
         # Get enrollment
         result = await db.execute(
             select(HomeDeliveryEnrollment)
@@ -469,7 +454,6 @@ class DeliveryService:
         selection_reason: Optional[str] = None,
         patron_requested: bool = False
     ) -> DeliveryItem:
-        """Add an item to a delivery."""
         # Get delivery
         result = await db.execute(
             select(Delivery).where(Delivery.id == delivery_id)
@@ -534,7 +518,6 @@ class DeliveryService:
         failure_reason: Optional[str] = None,
         reschedule_date: Optional[date] = None
     ) -> Delivery:
-        """Update delivery status with appropriate timestamps."""
         result = await db.execute(
             select(Delivery)
             .options(selectinload(Delivery.items), selectinload(Delivery.enrollment))
@@ -603,7 +586,6 @@ class DeliveryService:
         delivery_id: int,
         checkout_days: int = 28
     ) -> list[Checkout]:
-        """Create checkouts for all items in a delivery (circulation integration)."""
         result = await db.execute(
             select(Delivery)
             .options(
@@ -656,7 +638,6 @@ class DeliveryService:
 
 
 class DeliveryRouteService:
-    """Service for managing delivery routes."""
 
     @staticmethod
     async def create_route(
@@ -669,7 +650,6 @@ class DeliveryRouteService:
         planned_end_time: Optional[str] = None,
         notes: Optional[str] = None
     ) -> DeliveryRoute:
-        """Create a new delivery route."""
         route = DeliveryRoute(
             name=name,
             date=date,
@@ -690,7 +670,6 @@ class DeliveryRouteService:
         route_id: int,
         delivery_ids: list[int]
     ) -> DeliveryRoute:
-        """Assign deliveries to a route."""
         result = await db.execute(
             select(DeliveryRoute)
             .options(selectinload(DeliveryRoute.deliveries))
@@ -727,7 +706,6 @@ class DeliveryRouteService:
         route_id: int,
         start_location: Optional[str] = None
     ) -> DeliveryRoute:
-        """Optimize delivery order for a route using nearest-neighbor algorithm with real distances."""
         result = await db.execute(
             select(DeliveryRoute)
             .options(selectinload(DeliveryRoute.deliveries))
@@ -799,7 +777,6 @@ class DeliveryRouteService:
         db: AsyncSession,
         route_id: int
     ) -> DeliveryRoute:
-        """Mark route as in progress."""
         result = await db.execute(
             select(DeliveryRoute).where(DeliveryRoute.id == route_id)
         )
@@ -820,7 +797,6 @@ class DeliveryRouteService:
         route_id: int,
         volunteer_id: int
     ) -> DeliveryRoute:
-        """Complete a route and log volunteer hours."""
         result = await db.execute(
             select(DeliveryRoute)
             .options(selectinload(DeliveryRoute.deliveries))
@@ -860,7 +836,6 @@ class DeliveryRouteService:
 
 
 class HomeDeliveryFeedbackService:
-    """Service for managing delivery feedback."""
 
     @staticmethod
     async def submit_feedback(
@@ -868,7 +843,6 @@ class HomeDeliveryFeedbackService:
         delivery_id: int,
         data: dict
     ) -> DeliveryFeedback:
-        """Submit feedback for a delivery."""
         # Check if feedback already exists
         existing = await db.execute(
             select(DeliveryFeedback)
@@ -908,7 +882,6 @@ class HomeDeliveryFeedbackService:
         staff_id: int,
         notes: str
     ) -> DeliveryFeedback:
-        """Mark feedback follow-up as complete."""
         result = await db.execute(
             select(DeliveryFeedback)
             .where(DeliveryFeedback.id == feedback_id)
@@ -928,11 +901,9 @@ class HomeDeliveryFeedbackService:
 
 
 class HomeDeliveryReportService:
-    """Service for generating home delivery service reports."""
 
     @staticmethod
     async def get_summary_stats(db: AsyncSession) -> dict:
-        """Get summary statistics for the home delivery service."""
         now = datetime.now(timezone.utc)
         month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
 
@@ -1009,7 +980,6 @@ class HomeDeliveryReportService:
         limit: int = 50,
         offset: int = 0
     ) -> list[dict]:
-        """Get reports on patrons served."""
         result = await db.execute(
             select(HomeDeliveryEnrollment)
             .options(
@@ -1066,7 +1036,6 @@ class HomeDeliveryReportService:
         limit: int = 50,
         offset: int = 0
     ) -> list[dict]:
-        """Get reports on volunteer contributions."""
         result = await db.execute(
             select(DeliveryVolunteer)
             .options(joinedload(DeliveryVolunteer.user))

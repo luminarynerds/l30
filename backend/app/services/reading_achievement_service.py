@@ -139,7 +139,6 @@ BADGE_DEFINITIONS: Dict[str, Dict] = {
 
 
 class ReadingAchievementService:
-    """Service for managing and awarding reading achievements."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -147,10 +146,6 @@ class ReadingAchievementService:
     async def check_and_award_achievements(
         self, user_id: int, program_id: int, registration_id: int
     ) -> List[ReadingAchievement]:
-        """
-        Check user's progress and award any newly earned achievements.
-        Returns list of newly awarded achievements.
-        """
         # Get current stats
         stats = await self._get_user_stats(registration_id)
 
@@ -201,7 +196,6 @@ class ReadingAchievementService:
         return new_achievements
 
     async def _get_user_stats(self, registration_id: int) -> Dict:
-        """Get user's current reading stats for a registration."""
         # Get log entries
         entries_result = await self.db.execute(
             select(ReadingLogEntry).where(
@@ -229,7 +223,6 @@ class ReadingAchievementService:
         }
 
     def _calculate_streak(self, entries: List[ReadingLogEntry]) -> int:
-        """Calculate current consecutive day streak from log entries."""
         if not entries:
             return 0
 
@@ -261,7 +254,6 @@ class ReadingAchievementService:
     async def _get_existing_achievements(
         self, user_id: int, program_id: int
     ) -> List[ReadingAchievement]:
-        """Get user's existing achievements for a program."""
         result = await self.db.execute(
             select(ReadingAchievement).where(
                 and_(
@@ -279,7 +271,6 @@ class ReadingAchievementService:
         registration: Optional[ReadingRegistration],
         program: Optional[ReadingProgram],
     ) -> bool:
-        """Check if badge requirements are met."""
         badge_type = badge_def["type"]
         threshold = badge_def["threshold"]
 
@@ -315,7 +306,6 @@ class ReadingAchievementService:
         return False
 
     async def get_available_badges(self, program_id: int) -> List[Dict]:
-        """Get all available badges for a program with definitions."""
         return [
             {
                 "badge_id": badge_id,
@@ -330,7 +320,6 @@ class ReadingAchievementService:
     async def get_user_achievement_progress(
         self, user_id: int, program_id: int, registration_id: int
     ) -> List[Dict]:
-        """Get user's progress towards all badges."""
         stats = await self._get_user_stats(registration_id)
         existing = await self._get_existing_achievements(user_id, program_id)
         existing_ids = {a.badge_id for a in existing}

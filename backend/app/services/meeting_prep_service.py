@@ -27,7 +27,6 @@ logger = logging.getLogger(__name__)
 
 
 class MeetingPrepService:
-    """Service for compiling board meeting prep packets."""
 
     def __init__(self, db: AsyncSession = None):
         self.db = db
@@ -36,7 +35,6 @@ class MeetingPrepService:
     async def compile_prep_packet(
         meeting_id: int, db: AsyncSession = None
     ) -> Optional[MeetingPrepPacket]:
-        """Compile a complete prep packet for the given meeting."""
         if db is None:
             return None
 
@@ -147,7 +145,6 @@ class MeetingPrepService:
         )
 
     async def generate_brief(self, meeting_id: int, user_id: int) -> BoardMeetingBrief:
-        """Generate an AI brief for a meeting using Ollama."""
         db = self.db
 
         # Fetch meeting with agenda items
@@ -283,7 +280,6 @@ Respond ONLY with valid JSON, no other text."""
         return brief
 
     async def get_brief(self, meeting_id: int) -> Optional[BoardMeetingBrief]:
-        """Get existing brief for a meeting."""
         result = await self.db.execute(
             select(BoardMeetingBrief).where(
                 BoardMeetingBrief.meeting_id == meeting_id
@@ -292,10 +288,8 @@ Respond ONLY with valid JSON, no other text."""
         return result.scalar_one_or_none()
 
     async def get_meeting_checklist(self, meeting_id: int):
-        """Get pre-meeting checklist."""
         return {"meeting_id": meeting_id, "items": []}
 
 
 def get_meeting_prep_service(db=None) -> MeetingPrepService:
-    """Factory function for MeetingPrepService."""
     return MeetingPrepService(db=db)

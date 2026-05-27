@@ -25,7 +25,6 @@ logger = logging.getLogger(__name__)
 
 
 class SMSSenderService:
-    """Handles SMS notification delivery."""
 
     async def send_hold_ready_sms(
         self,
@@ -34,7 +33,6 @@ class SMSSenderService:
         expires_date: str,
         db: AsyncSession,
     ) -> bool:
-        """Send SMS notification when a hold is ready for pickup."""
         if not settings.sms_enabled:
             logger.debug("SMS notifications are not enabled")
             return False

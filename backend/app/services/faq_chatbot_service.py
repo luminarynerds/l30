@@ -24,9 +24,6 @@ logger = logging.getLogger(__name__)
 
 
 class FAQChatbotService:
-    """
-    Service for intelligent FAQ handling with pattern matching and semantic search.
-    """
 
     # Common question patterns mapped to FAQ categories
     QUESTION_PATTERNS = {
@@ -58,7 +55,6 @@ class FAQChatbotService:
 
     @staticmethod
     def normalize_question(question: str) -> str:
-        """Normalize a question for matching."""
         # Convert to lowercase, remove extra whitespace, remove punctuation
         normalized = question.lower().strip()
         normalized = re.sub(r'[?!.,;:]', '', normalized)
@@ -68,7 +64,6 @@ class FAQChatbotService:
 
     @staticmethod
     def extract_keywords(question: str) -> List[str]:
-        """Extract keywords from a question."""
         normalized = FAQChatbotService.normalize_question(question)
         # Remove common stopwords
         stopwords = {
@@ -84,7 +79,6 @@ class FAQChatbotService:
 
     @staticmethod
     def calculate_similarity(text1: str, text2: str) -> float:
-        """Calculate similarity between two texts (0-1)."""
         matcher = SequenceMatcher(None, text1.lower(), text2.lower())
         return matcher.ratio()
 
@@ -95,13 +89,6 @@ class FAQChatbotService:
         location_id: Optional[int] = None,
         limit: int = 3,
     ) -> Dict[str, Any]:
-        """
-        Search for matching FAQs using pgvector cosine similarity.
-
-        Returns a dict with 'results' key containing a list of matches,
-        each with text_content, similarity (0-1), entity_id, location_id, title.
-        Returns empty results on any error.
-        """
         try:
             from ..services.semantic_search_service import SemanticSearchService
             from ..models.embeddings import TextEmbedding
@@ -171,10 +158,6 @@ class FAQChatbotService:
         question: str,
         threshold: float = 0.6,
     ) -> Optional[Tuple[KnowledgeEntry, FAQPattern, int]]:
-        """
-        Find matching FAQ via pattern matching (exact, keyword, and string similarity).
-        Extracted from the original find_matching_faq logic.
-        """
         normalized_question = self.normalize_question(question)
 
         # Try exact pattern matches first
@@ -277,12 +260,6 @@ class FAQChatbotService:
         question: str,
         threshold: float = 0.6
     ) -> Optional[Tuple[KnowledgeEntry, FAQPattern, int]]:
-        """
-        Find matching FAQ for a patron's question.
-
-        Tries semantic search first (if available); falls back to pattern matching.
-        Returns: (knowledge_entry, faq_pattern, confidence_score) or None
-        """
         # Attempt semantic search
         semantic_result = await self._semantic_search(db, question)
         results = semantic_result.get("results", [])
@@ -303,16 +280,6 @@ class FAQChatbotService:
         question: str,
         location_id: Optional[int] = None,
     ) -> Dict[str, Any]:
-        """
-        Richer FAQ match result for new callers.
-
-        Returns a dict with:
-          - match_type: 'semantic' | 'pattern' | 'none'
-          - confidence: int 0-100
-          - kb_entry: KnowledgeEntry or None
-          - faq_pattern: FAQPattern or None
-          - semantic_results: list of raw semantic results (may be empty)
-        """
         semantic_result = await self._semantic_search(db, question, location_id=location_id)
         results = semantic_result.get("results", [])
 
@@ -351,7 +318,6 @@ class FAQChatbotService:
         db: AsyncSession,
         current_date: Optional[datetime] = None
     ) -> List[KnowledgeEntry]:
-        """Get FAQs that are active for the current season."""
         if current_date is None:
             current_date = datetime.now()
 
@@ -393,7 +359,6 @@ class FAQChatbotService:
         device_type: str = "web",
         location: str = "homepage"
     ) -> FAQChatbotConversation:
-        """Record a chatbot conversation."""
         conversation = FAQChatbotConversation(
             user_id=user_id,
             session_id=session_id,
@@ -438,7 +403,6 @@ class FAQChatbotService:
         was_helpful: bool,
         escalated: bool = False
     ) -> None:
-        """Record patron feedback on chatbot response."""
         stmt = select(FAQChatbotConversation).where(
             FAQChatbotConversation.id == conversation_id
         )
@@ -502,7 +466,6 @@ class FAQChatbotService:
         days: int = 7,
         limit: int = 10
     ) -> List[Tuple[str, int]]:
-        """Get trending questions from the last N days."""
         from datetime import timedelta
 
         cutoff_date = datetime.now() - timedelta(days=days)
@@ -524,7 +487,6 @@ class FAQChatbotService:
         db: AsyncSession,
         limit: int = 5
     ) -> List[FAQAnalytics]:
-        """Get top questions suitable for signage."""
         stmt = select(FAQAnalytics).where(
             FAQAnalytics.ask_count > 10
         ).order_by(
@@ -539,7 +501,6 @@ class FAQChatbotService:
         db: AsyncSession,
         user_id: int
     ) -> Optional[PatronChatbotContext]:
-        """Get chatbot context for a patron (staff view)."""
         stmt = select(PatronChatbotContext).where(
             PatronChatbotContext.user_id == user_id
         )
@@ -547,7 +508,6 @@ class FAQChatbotService:
         return result.scalar_one_or_none()
 
     async def suggest_signage_updates(self, db: AsyncSession) -> List[FAQAnalytics]:
-        """Identify questions that should be on library signage."""
         # Questions asked frequently but have low satisfaction rate
         stmt = select(FAQAnalytics).where(
             and_(

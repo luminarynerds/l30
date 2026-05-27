@@ -51,7 +51,6 @@ logger = logging.getLogger(__name__)
 
 
 class StateComplianceService:
-    """Service for managing state-specific compliance requirements."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -63,15 +62,6 @@ class StateComplianceService:
     # =========================================================================
 
     async def get_state_config(self, state_code: str) -> Optional[StateComplianceConfig]:
-        """
-        Get compliance configuration for a state.
-
-        Args:
-            state_code: Two-letter state code (e.g., "CA", "NY")
-
-        Returns:
-            StateComplianceConfig or None if not found
-        """
         state_code = state_code.upper()
 
         # Check cache
@@ -97,7 +87,6 @@ class StateComplianceService:
         return config
 
     async def get_all_state_configs(self) -> list[StateComplianceConfig]:
-        """Get all active state compliance configurations."""
         result = await self.db.execute(
             select(StateComplianceConfig)
             .where(StateComplianceConfig.is_active == True)
@@ -106,14 +95,6 @@ class StateComplianceService:
         return list(result.scalars().all())
 
     async def initialize_default_configs(self) -> int:
-        """
-        Initialize default state configurations.
-
-        Call this during database setup to populate base configurations.
-
-        Returns:
-            Number of configurations created
-        """
         created = 0
 
         for config_data in DEFAULT_STATE_CONFIGS:
@@ -146,21 +127,6 @@ class StateComplianceService:
         has_warrant: bool = False,
         is_grand_jury: bool = False,
     ) -> dict[str, Any]:
-        """
-        Validate whether a disclosure request meets state requirements.
-
-        Args:
-            state_code: Two-letter state code
-            request_type: Type of request (subpoena, warrant, court_order, informal)
-            record_type: Type of record requested (circulation, registration, internet)
-            has_court_order: Whether a court order is present
-            has_subpoena: Whether a subpoena is present
-            has_warrant: Whether a warrant is present
-            is_grand_jury: Whether this is a grand jury subpoena
-
-        Returns:
-            Dictionary with validation result and requirements
-        """
         config = await self.get_state_config(state_code)
 
         if not config:
@@ -242,7 +208,6 @@ class StateComplianceService:
     async def _get_applicable_exceptions(
         self, state_code: str, record_type: str
     ) -> list[dict]:
-        """Get confidentiality exceptions applicable to a record type."""
         result = await self.db.execute(
             select(StateConfidentialityException).where(
                 and_(
@@ -272,12 +237,6 @@ class StateComplianceService:
     async def get_patron_notification_requirements(
         self, state_code: str
     ) -> dict[str, Any]:
-        """
-        Get patron notification requirements for a state.
-
-        Returns:
-            Dictionary with notification requirements
-        """
         config = await self.get_state_config(state_code)
 
         if not config:
@@ -300,17 +259,6 @@ class StateComplianceService:
     # =========================================================================
 
     async def get_retention_periods(self, state_code: str) -> dict[str, int]:
-        """
-        Get data retention periods for a state.
-
-        Returns state-specific overrides or system defaults.
-
-        Args:
-            state_code: Two-letter state code
-
-        Returns:
-            Dictionary of retention periods in days/years
-        """
         # System defaults
         defaults = {
             "checkout_record_retention_years": 7,
@@ -345,17 +293,6 @@ class StateComplianceService:
         record_type: str,
         record_created_at: datetime,
     ) -> datetime:
-        """
-        Calculate when a record should be deleted based on state requirements.
-
-        Args:
-            state_code: Two-letter state code
-            record_type: Type of record (checkout, financial, patron)
-            record_created_at: When the record was created
-
-        Returns:
-            Datetime when the record should be deleted/anonymized
-        """
         periods = await self.get_retention_periods(state_code)
 
         if record_type == "checkout":
@@ -378,12 +315,6 @@ class StateComplianceService:
     # =========================================================================
 
     async def get_le_response_requirements(self, state_code: str) -> dict[str, Any]:
-        """
-        Get law enforcement response requirements for a state.
-
-        Returns:
-            Dictionary with response requirements
-        """
         config = await self.get_state_config(state_code)
 
         if not config:
@@ -415,17 +346,6 @@ class StateComplianceService:
         received_date: datetime,
         extension_requested: bool = False,
     ) -> datetime:
-        """
-        Calculate the deadline for responding to a law enforcement request.
-
-        Args:
-            state_code: Two-letter state code
-            received_date: When the request was received
-            extension_requested: Whether an extension has been requested
-
-        Returns:
-            Deadline datetime
-        """
         config = await self.get_state_config(state_code)
 
         base_days = config.le_response_deadline_days if config else 30
@@ -441,12 +361,6 @@ class StateComplianceService:
     # =========================================================================
 
     async def get_reporting_requirements(self, state_code: str) -> dict[str, Any]:
-        """
-        Get state library reporting requirements.
-
-        Returns:
-            Dictionary with reporting requirements and deadlines
-        """
         config = await self.get_state_config(state_code)
 
         if not config:
@@ -476,7 +390,6 @@ class StateComplianceService:
         }
 
     async def get_report_template(self, template_name: str) -> Optional[StateReportTemplate]:
-        """Get a state report template by name."""
         result = await self.db.execute(
             select(StateReportTemplate).where(
                 and_(
@@ -488,15 +401,6 @@ class StateComplianceService:
         return result.scalar_one_or_none()
 
     async def get_upcoming_report_deadlines(self, days_ahead: int = 90) -> list[dict]:
-        """
-        Get upcoming state report deadlines.
-
-        Args:
-            days_ahead: Number of days to look ahead
-
-        Returns:
-            List of upcoming deadlines
-        """
         today = date.today()
         cutoff = today + timedelta(days=days_ahead)
 
@@ -528,12 +432,6 @@ class StateComplianceService:
     # =========================================================================
 
     async def get_id_verification_requirements(self, state_code: str) -> dict[str, Any]:
-        """
-        Get ID verification requirements for library card registration.
-
-        Returns:
-            Dictionary with ID verification requirements
-        """
         config = await self.get_state_config(state_code)
 
         if not config:
@@ -569,12 +467,6 @@ class StateComplianceService:
         has_residency_proof: bool = False,
         residency_proof_type: Optional[str] = None,
     ) -> dict[str, Any]:
-        """
-        Validate registration documents against state requirements.
-
-        Returns:
-            Dictionary with validation result and any missing requirements
-        """
         requirements = await self.get_id_verification_requirements(state_code)
         missing = []
         valid = True
@@ -618,12 +510,6 @@ class StateComplianceService:
     # =========================================================================
 
     async def get_accessibility_requirements(self, state_code: str) -> dict[str, Any]:
-        """
-        Get state-specific accessibility requirements beyond federal ADA.
-
-        Returns:
-            Dictionary with accessibility requirements
-        """
         config = await self.get_state_config(state_code)
 
         result = {
@@ -644,11 +530,6 @@ class StateComplianceService:
     # =========================================================================
 
     async def get_full_compliance_summary(self, state_code: str) -> dict[str, Any]:
-        """
-        Get a complete compliance summary for a state.
-
-        Returns all compliance requirements in one call.
-        """
         config = await self.get_state_config(state_code)
 
         if not config:
@@ -683,16 +564,6 @@ class StateComplianceService:
     async def get_local_config(
         self, state_code: str, jurisdiction_name: str
     ) -> Optional[LocalComplianceConfig]:
-        """
-        Get local compliance configuration for a specific jurisdiction.
-
-        Args:
-            state_code: Two-letter state code
-            jurisdiction_name: Name of the local jurisdiction
-
-        Returns:
-            LocalComplianceConfig or None
-        """
         result = await self.db.execute(
             select(LocalComplianceConfig).where(
                 and_(
@@ -707,7 +578,6 @@ class StateComplianceService:
     async def get_local_configs_for_state(
         self, state_code: str
     ) -> list[LocalComplianceConfig]:
-        """Get all local compliance configs for a state."""
         result = await self.db.execute(
             select(LocalComplianceConfig)
             .where(
@@ -727,7 +597,6 @@ class StateComplianceService:
         jurisdiction_name: str,
         **kwargs,
     ) -> LocalComplianceConfig:
-        """Create a new local compliance configuration."""
         config = LocalComplianceConfig(
             state_code=state_code.upper(),
             jurisdiction_type=jurisdiction_type,
@@ -742,12 +611,6 @@ class StateComplianceService:
     async def get_effective_compliance(
         self, state_code: str, jurisdiction_name: Optional[str] = None
     ) -> dict[str, Any]:
-        """
-        Get the effective compliance requirements combining state and local.
-
-        Local requirements override state requirements where applicable.
-        The stricter requirement always takes precedence.
-        """
         await self.get_state_config(state_code)
         local_config = None
 
@@ -819,7 +682,6 @@ class StateComplianceService:
         source: RegulationMonitoringSource,
         **kwargs,
     ) -> RegulationMonitor:
-        """Create a new regulation monitoring entry."""
         monitor = RegulationMonitor(
             regulation_name=regulation_name,
             jurisdiction_type=jurisdiction_type,
@@ -837,7 +699,6 @@ class StateComplianceService:
         jurisdiction_code: Optional[str] = None,
         status: Optional[RegulationChangeStatus] = None,
     ) -> list[RegulationMonitor]:
-        """Get active regulation monitors with optional filters."""
         conditions = [RegulationMonitor.is_active == True]
 
         if jurisdiction_type:
@@ -855,7 +716,6 @@ class StateComplianceService:
         return list(result.scalars().all())
 
     async def get_regulations_requiring_action(self) -> list[RegulationMonitor]:
-        """Get regulations that require action."""
         result = await self.db.execute(
             select(RegulationMonitor).where(
                 and_(
@@ -875,7 +735,6 @@ class StateComplianceService:
         description: Optional[str] = None,
         priority: str = "medium",
     ) -> RegulationAlert:
-        """Create an alert for a regulation change."""
         alert = RegulationAlert(
             regulation_monitor_id=regulation_monitor_id,
             alert_type=alert_type,
@@ -891,7 +750,6 @@ class StateComplianceService:
     async def get_unresolved_alerts(
         self, priority: Optional[str] = None, assigned_to_id: Optional[int] = None
     ) -> list[RegulationAlert]:
-        """Get unresolved regulation alerts."""
         conditions = [RegulationAlert.is_resolved == False]
 
         if priority:
@@ -915,7 +773,6 @@ class StateComplianceService:
         resolved_by_id: int,
         resolution_notes: Optional[str] = None,
     ) -> RegulationAlert:
-        """Mark an alert as resolved."""
         result = await self.db.execute(
             select(RegulationAlert).where(RegulationAlert.id == alert_id)
         )
@@ -934,7 +791,6 @@ class StateComplianceService:
         return alert
 
     async def check_regulation_deadlines(self, days_ahead: int = 30) -> list[dict]:
-        """Check for upcoming regulation action deadlines."""
         today = date.today()
         cutoff = today + timedelta(days=days_ahead)
 
@@ -973,7 +829,6 @@ class StateComplianceService:
     # =========================================================================
 
     async def get_dashboard_config(self, user_id: int) -> Optional[ComplianceDashboardConfig]:
-        """Get dashboard configuration for a user."""
         result = await self.db.execute(
             select(ComplianceDashboardConfig).where(
                 ComplianceDashboardConfig.user_id == user_id
@@ -984,7 +839,6 @@ class StateComplianceService:
     async def create_or_update_dashboard_config(
         self, user_id: int, **kwargs
     ) -> ComplianceDashboardConfig:
-        """Create or update dashboard configuration for a user."""
         config = await self.get_dashboard_config(user_id)
 
         if config:
@@ -1012,11 +866,6 @@ class StateComplianceService:
         user_id: int,
         state_code: Optional[str] = None,
     ) -> dict[str, Any]:
-        """
-        Get all data needed for the compliance dashboard.
-
-        This is the main method for populating the compliance dashboard UI.
-        """
         config = await self.get_dashboard_config(user_id)
         enabled_widgets = config.enabled_widgets if config else [
             "upcoming_deadlines",
@@ -1098,7 +947,6 @@ class StateComplianceService:
     async def _calculate_compliance_score(
         self, state_code: Optional[str] = None
     ) -> dict[str, Any]:
-        """Calculate an overall compliance score."""
         scores = {
             "overall": 0,
             "categories": {},
@@ -1189,7 +1037,6 @@ class StateComplianceService:
     # =========================================================================
 
     async def get_current_vpat(self) -> Optional[VPATReport]:
-        """Get the current (most recent) VPAT report."""
         result = await self.db.execute(
             select(VPATReport)
             .where(VPATReport.is_current == True)
@@ -1198,7 +1045,6 @@ class StateComplianceService:
         return result.scalar_one_or_none()
 
     async def get_vpat_by_id(self, vpat_id: int) -> Optional[VPATReport]:
-        """Get a specific VPAT report by ID."""
         result = await self.db.execute(
             select(VPATReport).where(VPATReport.id == vpat_id)
         )
@@ -1212,11 +1058,6 @@ class StateComplianceService:
         created_by_id: int,
         **kwargs,
     ) -> VPATReport:
-        """
-        Create a new VPAT report.
-
-        This also marks any previous current VPAT as superseded.
-        """
         # Mark previous VPAT as not current
         current_vpat = await self.get_current_vpat()
         if current_vpat:
@@ -1257,7 +1098,6 @@ class StateComplianceService:
         remarks: Optional[str] = None,
         test_results: Optional[dict] = None,
     ) -> VPATCriterion:
-        """Add a criterion evaluation to a VPAT report."""
         criterion = VPATCriterion(
             vpat_report_id=vpat_report_id,
             standard=standard,
@@ -1274,7 +1114,6 @@ class StateComplianceService:
         return criterion
 
     async def get_vpat_criteria(self, vpat_report_id: int) -> list[VPATCriterion]:
-        """Get all criteria for a VPAT report."""
         result = await self.db.execute(
             select(VPATCriterion)
             .where(VPATCriterion.vpat_report_id == vpat_report_id)
@@ -1287,11 +1126,6 @@ class StateComplianceService:
         vpat_report_id: int,
         default_conformance: VPATConformanceLevel = VPATConformanceLevel.NOT_EVALUATED,
     ) -> int:
-        """
-        Initialize a VPAT report with all WCAG 2.1 AA criteria.
-
-        Returns the number of criteria added.
-        """
         count = 0
         for criterion_data in DEFAULT_WCAG_21_AA_CRITERIA:
             await self.add_vpat_criterion(
@@ -1307,11 +1141,6 @@ class StateComplianceService:
         return count
 
     async def generate_vpat_document(self, vpat_report_id: int) -> dict[str, Any]:
-        """
-        Generate a complete VPAT document structure.
-
-        This returns a dictionary that can be rendered to HTML, PDF, or other formats.
-        """
         vpat = await self.get_vpat_by_id(vpat_report_id)
         if not vpat:
             raise ValueError(f"VPAT report {vpat_report_id} not found")

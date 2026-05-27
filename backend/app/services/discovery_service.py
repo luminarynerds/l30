@@ -38,9 +38,6 @@ logger = logging.getLogger(__name__)
 
 
 class DiscoveryService:
-    """
-    Discovery service for hidden gem recommendations and author similarity.
-    """
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -58,14 +55,6 @@ class DiscoveryService:
         offset: int = 0,
         min_gem_score: float = 0.3,
     ) -> dict[str, Any]:
-        """
-        Get hidden gem recommendations.
-
-        Hidden gems = books with high subject similarity to popular books
-        but low circulation. gem_score = avg_similarity / (1 + log(circulation + 1))
-
-        Optionally filter by subject or source collection.
-        """
         start_time = time.time()
 
         stmt = (
@@ -114,17 +103,6 @@ class DiscoveryService:
         source_collection: Optional[str] = None,
         batch_size: int = 500,
     ) -> dict[str, Any]:
-        """
-        Recalculate hidden gem scores for all items with embeddings.
-
-        Algorithm:
-        1. Find "popular" items (top 10% by circulation/downloads)
-        2. For each item, compute average cosine similarity to popular items
-        3. gem_score = avg_similarity_to_popular / (1 + log(circulation + 1))
-
-        Items that are semantically close to popular ones but rarely checked
-        out get high gem scores.
-        """
         start_time = time.time()
         processed = 0
         errors = 0
@@ -271,12 +249,6 @@ class DiscoveryService:
         author_name: str,
         limit: int = 10,
     ) -> dict[str, Any]:
-        """
-        Find authors similar to a given author using aggregated embeddings.
-
-        Each author's embedding is the centroid of all their book embeddings,
-        enabling thematic similarity comparison.
-        """
         start_time = time.time()
         normalized = author_name.strip().lower()
 
@@ -343,14 +315,6 @@ class DiscoveryService:
     async def rebuild_author_embeddings(
         self, batch_size: int = 100
     ) -> dict[str, Any]:
-        """
-        Build/rebuild author embeddings as centroids of their book embeddings.
-
-        For each unique author:
-        1. Collect all their book embeddings across all collections
-        2. Compute the centroid (mean vector)
-        3. Store in author_embeddings with metadata
-        """
         start_time = time.time()
         processed = 0
         errors = 0
@@ -414,7 +378,6 @@ class DiscoveryService:
     async def _get_popular_embeddings(
         self, source_collection: Optional[str], top_n: int = 50
     ) -> list[TextEmbedding]:
-        """Get embeddings for the most popular items."""
         # For now, get random sample of items with embeddings
         # In production, this would join with checkout/download counts
         stmt = (
@@ -438,7 +401,6 @@ class DiscoveryService:
     async def _get_circulation_count(
         self, entity_type: str, entity_id: int, source_collection: str
     ) -> int:
-        """Get circulation/download count for an item."""
         if source_collection == "gutenberg" or "gutenberg" in entity_type:
             stmt = select(GutenbergBook.download_count).where(
                 GutenbergBook.id == entity_id
@@ -456,7 +418,6 @@ class DiscoveryService:
     async def _get_item_metadata(
         self, entity_type: str, entity_id: int, source_collection: str
     ) -> tuple[str, Optional[str], Optional[list]]:
-        """Get item metadata (title, author, subjects)."""
         if source_collection == "gutenberg" or "gutenberg" in entity_type:
             stmt = select(GutenbergBook).where(GutenbergBook.id == entity_id)
             result = await self.db.execute(stmt)
@@ -496,7 +457,6 @@ class DiscoveryService:
     async def _get_or_build_author_embedding(
         self, normalized: str, display_name: str
     ) -> Optional[AuthorEmbedding]:
-        """Get existing or build new author embedding."""
         stmt = select(AuthorEmbedding).where(
             AuthorEmbedding.author_name_normalized == normalized
         )
@@ -511,7 +471,6 @@ class DiscoveryService:
     async def _build_single_author_embedding(
         self, normalized: str, display_name: str
     ) -> Optional[AuthorEmbedding]:
-        """Build author embedding as centroid of their book embeddings."""
         # Find all books for this author (IDs + subjects in one query)
         books_stmt = (
             select(CatalogItem.id, CatalogItem.subjects)
@@ -589,7 +548,6 @@ class DiscoveryService:
     def _find_shared_subjects(
         self, subjects_a: list, subjects_b: list
     ) -> list[str]:
-        """Find shared subjects between two authors."""
         if not subjects_a or not subjects_b:
             return []
         set_a = {s.lower().strip() for s in subjects_a if isinstance(s, str)}
@@ -598,5 +556,4 @@ class DiscoveryService:
 
 
 def get_discovery_service(db: AsyncSession) -> DiscoveryService:
-    """Get discovery service instance."""
     return DiscoveryService(db)

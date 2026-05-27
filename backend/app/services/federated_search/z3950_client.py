@@ -26,7 +26,6 @@ logger = logging.getLogger(__name__)
 
 
 class Z3950Client(BaseSearchClient):
-    """Z39.50 protocol client wrapping the existing z3950_service."""
 
     def __init__(self, config: ServerConfig):
         super().__init__(config)
@@ -34,7 +33,6 @@ class Z3950Client(BaseSearchClient):
         self._source = self._resolve_source()
 
     def _resolve_source(self) -> str:
-        """Map server config to z3950_service source identifier."""
         host = self.config.host.lower()
         if "loc.gov" in host:
             return "loc"
@@ -86,7 +84,6 @@ class Z3950Client(BaseSearchClient):
         author: Optional[str] = None,
         max_results: int = 10,
     ) -> List[NormalizedSearchResult]:
-        """Search by structured fields (convenience method)."""
         await self.ensure_connected()
 
         try:
@@ -109,7 +106,6 @@ class Z3950Client(BaseSearchClient):
         return [self._to_normalized(r) for r in response]
 
     def _to_normalized(self, record: dict) -> NormalizedSearchResult:
-        """Convert z3950_service record dict to NormalizedSearchResult."""
         return NormalizedSearchResult(
             source_id=self.config.id,
             source_name=self.config.name,
@@ -130,7 +126,6 @@ class Z3950Client(BaseSearchClient):
 
     @staticmethod
     def _parse_query(query: str) -> tuple:
-        """Parse a free-text query into isbn/title/author components."""
         isbn = title = author = None
 
         # Check for field:value syntax

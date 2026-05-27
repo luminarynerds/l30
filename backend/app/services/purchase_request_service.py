@@ -33,10 +33,6 @@ async def check_duplicate(
     author: str | None = None,
     isbn: str | None = None,
 ) -> DuplicateCheckResult:
-    """Check if the catalog already contains a matching item.
-
-    Priority: ISBN match > title+author match.
-    """
     # 1) ISBN match
     if isbn:
         result = await db.execute(
@@ -81,7 +77,6 @@ async def check_existing_pending_request(
     title: str,
     author: str | None = None,
 ) -> Optional[PatronPurchaseRequest]:
-    """Check if this patron already has a pending/under_review request for the same title."""
     title_lower = title.strip().lower()
     query = select(PatronPurchaseRequest).where(
         and_(
@@ -105,12 +100,6 @@ async def check_existing_pending_request(
 async def auto_check_review_sources(
     request: PatronPurchaseRequest,
 ) -> None:
-    """Auto-check popular review sources for the requested title.
-
-    This populates review_source_rating and review_source_data on the request.
-    In production this would call external APIs (Goodreads, LibraryThing, etc.).
-    For now we provide a stub that marks the check as done.
-    """
     # Stub implementation - in production, integrate with:
     # - Open Library API (ratings, editions)
     # - Google Books API (ratings, reviews)
@@ -132,7 +121,6 @@ async def auto_check_review_sources(
 
 
 async def get_fulfillment_stats(db: AsyncSession) -> FulfillmentStatsResponse:
-    """Calculate purchase request fulfillment statistics."""
     # Status counts
     counts_result = await db.execute(
         select(
@@ -197,10 +185,6 @@ async def send_request_notification(
     request: PatronPurchaseRequest,
     notification_type: str,
 ) -> None:
-    """Send a notification to the patron about their purchase request status.
-
-    notification_type: one of "submitted", "ordered", "received", "declined"
-    """
     if not request.patron:
         return
 

@@ -38,7 +38,6 @@ logger = get_logger(__name__)
 
 
 def _digest_due_now(pref: UserNotificationPreference, now: datetime) -> bool:
-    """Return True if this patron's digest should be sent in the current hour."""
     if not pref.digest_enabled:
         return False
 
@@ -59,7 +58,6 @@ def _digest_due_now(pref: UserNotificationPreference, now: datetime) -> bool:
 
 
 def _render_digest_email(user: User, items: list[NotificationDigestQueue]) -> str:
-    """Render the batched digest summary email body."""
     rows = "".join(
         f'<li style="margin: 8px 0; color: {COLORS["body"]};">{item.summary}</li>'
         for item in items
@@ -83,13 +81,6 @@ def _render_digest_email(user: User, items: list[NotificationDigestQueue]) -> st
 
 
 async def send_notification_digests() -> None:
-    """Hourly: batch and send Digest Mode summary emails.
-
-    For each digest-mode patron whose configured time falls in the current
-    hour, aggregate their ``notification_digest_queue`` rows into one email,
-    send it, and delete the rows on success. A send failure leaves the rows in
-    place so the next hourly run retries.
-    """
     async with JobExecutionContext(
         "notification_digests",
         "Notification Digest Batching",

@@ -30,7 +30,6 @@ from typing import Any, Dict, List, Optional
 
 @dataclass
 class Action:
-    """A single side-effect requested by a branching rule."""
     action_type: str
     payload: Dict[str, Any] = field(default_factory=dict)
 
@@ -86,11 +85,6 @@ def _evaluate_condition(answer: Any, condition: Dict[str, Any]) -> bool:
 
 
 def evaluate_question(answer: Any, rules: Optional[List[Dict[str, Any]]]) -> List[Action]:
-    """Apply branching rules for a single question's answer.
-
-    Returns the list of actions whose ``if`` clause matched. Empty list when
-    rules is None/empty or no clause matched.
-    """
     if not rules:
         return []
     out: List[Action] = []
@@ -111,11 +105,6 @@ def evaluate_response(
     answers_by_qid: Dict[int, Any],
     rules_by_qid: Dict[int, Optional[List[Dict[str, Any]]]],
 ) -> List[Action]:
-    """Apply branching rules across every answered question.
-
-    Order of returned actions follows the question_id order in
-    ``rules_by_qid`` to keep behavior deterministic for tests.
-    """
     out: List[Action] = []
     for qid, rules in rules_by_qid.items():
         out.extend(evaluate_question(answers_by_qid.get(qid), rules))
@@ -123,11 +112,6 @@ def evaluate_response(
 
 
 def score_scenario_answer(answer: Any, expected_flags: List[str]) -> int:
-    """Count how many expected flags the user identified in a SCENARIO question.
-
-    Used by the Bias Challenge to set ``SurveyResponse.score``. Answer is
-    expected to be a list of strings; non-list answers score 0.
-    """
     if not isinstance(answer, list):
         return 0
     chosen = {str(x) for x in answer}

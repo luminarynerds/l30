@@ -30,7 +30,6 @@ from app.core.datetime_utils import utc_now
 
 
 class SeriesManagementService:
-    """Main service for all series management operations."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -40,7 +39,6 @@ class SeriesManagementService:
     async def get_series_reading_order(
         self, series_title: str, limit: Optional[int] = None
     ) -> List[SeriesReadingOrder]:
-        """Get complete reading order for a series."""
         stmt = select(SeriesReadingOrder).where(
             SeriesReadingOrder.series_title == series_title
         ).order_by(SeriesReadingOrder.sequence_number)
@@ -54,7 +52,6 @@ class SeriesManagementService:
     async def get_next_book_in_series(
         self, series_title: str, current_sequence: float
     ) -> Optional[SeriesReadingOrder]:
-        """Get the next book in a series after current_sequence."""
         result = await self.db.execute(
             select(SeriesReadingOrder).where(
                 SeriesReadingOrder.series_title == series_title,
@@ -66,7 +63,6 @@ class SeriesManagementService:
         return result.scalars().first()
 
     async def get_series_starting_points(self, series_title: str) -> List[SeriesReadingOrder]:
-        """Get recommended starting points for a series."""
         result = await self.db.execute(
             select(SeriesReadingOrder).where(
                 SeriesReadingOrder.series_title == series_title,
@@ -85,7 +81,6 @@ class SeriesManagementService:
         created_by_id: Optional[int] = None,
         is_recommended_start: bool = False
     ) -> SeriesReadingOrder:
-        """Add a new book to series reading order."""
         entry = SeriesReadingOrder(
             series_title=series_title,
             bibframe_work_id=bibframe_work_id,
@@ -110,7 +105,6 @@ class SeriesManagementService:
         review: Optional[str] = None,
         format_read: Optional[str] = None
     ) -> PatronReadingHistory:
-        """Log that a patron has read a book."""
         result = await self.db.execute(
             select(PatronReadingHistory).where(
                 PatronReadingHistory.user_id == user_id,
@@ -140,7 +134,6 @@ class SeriesManagementService:
         return history
 
     async def get_patron_reading_history(self, user_id: int) -> List[PatronReadingHistory]:
-        """Get patron's complete reading history."""
         result = await self.db.execute(
             select(PatronReadingHistory).where(
                 PatronReadingHistory.user_id == user_id
@@ -151,11 +144,6 @@ class SeriesManagementService:
     async def get_patron_books_in_series(
         self, user_id: int, series_title: str
     ) -> List[PatronReadingHistory]:
-        """Get all books patron has read in a specific series.
-
-        Uses a single JOIN query instead of two sequential queries
-        to eliminate the extra round-trip.
-        """
         result = await self.db.execute(
             select(PatronReadingHistory).join(
                 SeriesReadingOrder,
@@ -170,7 +158,6 @@ class SeriesManagementService:
         return result.scalars().all()
 
     async def mark_book_as_favorite(self, user_id: int, bibframe_work_id: int) -> PatronReadingHistory:
-        """Mark a book as favorite in patron's reading history."""
         history = await self.log_book_read(user_id, bibframe_work_id)
         history.favorite = True
         await self.db.flush()
@@ -181,7 +168,6 @@ class SeriesManagementService:
     async def track_series_progress(
         self, user_id: int, series_title: str
     ) -> SeriesCompletion:
-        """Calculate and update patron's progress through a series."""
         result = await self.db.execute(
             select(SeriesCompletion).where(
                 SeriesCompletion.user_id == user_id,
@@ -237,7 +223,6 @@ class SeriesManagementService:
         return completion
 
     async def get_patron_series_progress(self, user_id: int) -> List[SeriesCompletion]:
-        """Get patron's progress on all series they're tracking."""
         result = await self.db.execute(
             select(SeriesCompletion).where(
                 SeriesCompletion.user_id == user_id,
@@ -249,7 +234,6 @@ class SeriesManagementService:
     async def get_series_completion_percentage(
         self, user_id: int, series_title: str
     ) -> float:
-        """Calculate percentage of series read."""
         completion = await self.track_series_progress(user_id, series_title)
         if not completion.total_books_in_series or completion.total_books_in_series == 0:
             return 0.0
@@ -265,7 +249,6 @@ class SeriesManagementService:
         next_book_title: Optional[str] = None,
         notification_method: str = "email"
     ) -> SeriesWaitlist:
-        """Add patron to waitlist for upcoming series release."""
         # Check if already on waitlist
         result = await self.db.execute(
             select(SeriesWaitlist).where(
@@ -292,7 +275,6 @@ class SeriesManagementService:
         return waitlist_entry
 
     async def get_active_waitlist_entries(self, user_id: int) -> List[SeriesWaitlist]:
-        """Get patron's active waitlist entries."""
         result = await self.db.execute(
             select(SeriesWaitlist).where(
                 SeriesWaitlist.user_id == user_id,
@@ -306,7 +288,6 @@ class SeriesManagementService:
         waitlist_id: int,
         bibframe_work_id: int
     ) -> SeriesWaitlist:
-        """Mark waitlist entry as fulfilled."""
         entry = await self.db.get(SeriesWaitlist, waitlist_id)
         if entry:
             entry.status = WaitlistStatus.fulfilled
@@ -317,7 +298,6 @@ class SeriesManagementService:
         return entry
 
     async def get_series_waitlist_patrons(self, series_title: str) -> List[SeriesWaitlist]:
-        """Get all patrons waiting for a series."""
         result = await self.db.execute(
             select(SeriesWaitlist).where(
                 SeriesWaitlist.series_title == series_title,
@@ -336,7 +316,6 @@ class SeriesManagementService:
         confidence_score: float = 0.5,
         first_book_work_id: Optional[int] = None
     ) -> SeriesRecommendation:
-        """Create a series recommendation for patron."""
         rec = SeriesRecommendation(
             user_id=user_id,
             series_title=series_title,
@@ -349,7 +328,6 @@ class SeriesManagementService:
         return rec
 
     async def get_patron_recommendations(self, user_id: int, limit: int = 10) -> List[SeriesRecommendation]:
-        """Get recommendations for a patron."""
         result = await self.db.execute(
             select(SeriesRecommendation).where(
                 SeriesRecommendation.user_id == user_id
@@ -360,7 +338,6 @@ class SeriesManagementService:
         return result.scalars().all()
 
     async def generate_recommendations_for_patron(self, user_id: int) -> List[SeriesRecommendation]:
-        """Generate recommendations based on reading history and preferences."""
         recommendations = []
 
         # Get patron's reading history
@@ -421,7 +398,6 @@ class SeriesManagementService:
         added_to_wishlist: bool = False,
         started_series: bool = False
     ) -> SeriesRecommendation:
-        """Track patron engagement with recommendation."""
         rec = await self.db.get(SeriesRecommendation, recommendation_id)
         if rec:
             if viewed:
@@ -447,7 +423,6 @@ class SeriesManagementService:
         notification_method: str = "email",
         frequency: str = "immediate"
     ) -> SeriesNotificationRule:
-        """Create a notification rule for series updates."""
         # Check if rule already exists
         result = await self.db.execute(
             select(SeriesNotificationRule).where(
@@ -476,7 +451,6 @@ class SeriesManagementService:
         return rule
 
     async def get_active_notification_rules(self, user_id: int) -> List[SeriesNotificationRule]:
-        """Get patron's active notification rules."""
         result = await self.db.execute(
             select(SeriesNotificationRule).where(
                 SeriesNotificationRule.user_id == user_id,
@@ -488,7 +462,6 @@ class SeriesManagementService:
     async def get_notification_rules_for_trigger(
         self, trigger_type: NotificationTrigger
     ) -> List[SeriesNotificationRule]:
-        """Get all rules for a specific trigger type."""
         result = await self.db.execute(
             select(SeriesNotificationRule).where(
                 SeriesNotificationRule.trigger_type == trigger_type,
@@ -498,7 +471,6 @@ class SeriesManagementService:
         return result.scalars().all()
 
     async def disable_notification_rule(self, rule_id: int) -> SeriesNotificationRule:
-        """Disable a notification rule."""
         rule = await self.db.get(SeriesNotificationRule, rule_id)
         if rule:
             rule.is_active = False
@@ -508,7 +480,6 @@ class SeriesManagementService:
     # ==================== Series Popularity ====================
 
     async def update_series_popularity(self, series_title: str) -> SeriesPopularity:
-        """Update popularity metrics for a series."""
         result = await self.db.execute(
             select(SeriesPopularity).where(
                 SeriesPopularity.series_title == series_title
@@ -591,7 +562,6 @@ class SeriesManagementService:
         return popularity
 
     async def get_trending_series(self, limit: int = 10) -> List[SeriesPopularity]:
-        """Get trending series."""
         result = await self.db.execute(
             select(SeriesPopularity).where(
                 SeriesPopularity.is_trending == True
@@ -600,7 +570,6 @@ class SeriesManagementService:
         return result.scalars().all()
 
     async def get_popular_series(self, limit: int = 10) -> List[SeriesPopularity]:
-        """Get most popular series by followers."""
         result = await self.db.execute(
             select(SeriesPopularity).order_by(
                 desc(SeriesPopularity.patron_followers)
@@ -613,7 +582,6 @@ class SeriesManagementService:
     async def get_series_suggestions(
         self, user_id: int, limit: int = 5
     ) -> List[Dict]:
-        """Get series suggestions for "You've read X, here's book Y" notifications."""
         suggestions = []
 
         # Get patron's series completion progress
@@ -639,7 +607,6 @@ class SeriesManagementService:
         return suggestions[:limit]
 
     async def get_available_next_books(self, user_id: int) -> List[Dict]:
-        """Get next books available for patron in series they're reading."""
         available = []
 
         result = await self.db.execute(

@@ -29,7 +29,6 @@ class FeedbooksServiceError(Exception):
 
 
 class FeedbooksService:
-    """Service for managing Feedbooks integration."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -46,7 +45,6 @@ class FeedbooksService:
             self._client = None
 
     async def search_api(self, query: str, page: int = 1) -> FeedbooksSearchResponse:
-        """Search Feedbooks catalog."""
         client = await self._get_client()
         try:
             result = await client.search(query, page=page)

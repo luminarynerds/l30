@@ -36,7 +36,6 @@ DAY_NAMES = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday",
 
 
 class PreferenceLearningService:
-    """Learns and updates staff preferences from historical scheduling data."""
 
     def __init__(self, db: Session):
         self.db = db
@@ -46,11 +45,6 @@ class PreferenceLearningService:
         staff_id: int,
         lookback_days: int = 180,
     ) -> List[LearnedPreference]:
-        """
-        Analyze historical data and generate/update learned preferences.
-
-        Returns updated preference records.
-        """
         end_date = date.today()
         start_date = end_date - timedelta(days=lookback_days)
 
@@ -105,7 +99,6 @@ class PreferenceLearningService:
         return results
 
     async def get_staff_preferences(self, staff_id: int) -> List[LearnedPreference]:
-        """Get all learned preferences for a staff member."""
         return self.db.query(LearnedPreference).filter(
             LearnedPreference.staff_id == staff_id,
         ).order_by(
@@ -115,7 +108,6 @@ class PreferenceLearningService:
     async def confirm_preference(
         self, staff_id: int, preference_id: int, confirmed: bool
     ) -> Optional[LearnedPreference]:
-        """Staff confirms or rejects a learned preference."""
         pref = self.db.query(LearnedPreference).filter(
             and_(
                 LearnedPreference.id == preference_id,
@@ -137,7 +129,6 @@ class PreferenceLearningService:
     def _analyze_shift_patterns(
         self, staff_id: int, start_date: date, end_date: date
     ) -> Dict:
-        """Analyze which shifts staff actually worked and patterns."""
         shifts = self.db.query(StaffShift).filter(
             and_(
                 StaffShift.staff_id == staff_id,
@@ -164,7 +155,6 @@ class PreferenceLearningService:
     def _analyze_swap_patterns(
         self, staff_id: int, start_date: date, end_date: date
     ) -> Dict:
-        """Analyze shift swap behavior to infer preferences."""
         # Shifts given away
         given_away = self.db.query(ShiftSwapListing).filter(
             and_(
@@ -222,7 +212,6 @@ class PreferenceLearningService:
     def _analyze_callout_patterns(
         self, staff_id: int, start_date: date, end_date: date
     ) -> Dict:
-        """Analyze call-out patterns to infer avoided shifts."""
         callouts = self.db.query(StaffShift).filter(
             and_(
                 StaffShift.staff_id == staff_id,
@@ -247,7 +236,6 @@ class PreferenceLearningService:
         return patterns
 
     def _load_explicit_preferences(self, staff_id: int) -> List[Dict]:
-        """Load explicitly stated preferences."""
         prefs = self.db.query(ShiftPreference).filter(
             and_(
                 ShiftPreference.staff_id == staff_id,
@@ -269,7 +257,6 @@ class PreferenceLearningService:
         callout_patterns: Dict, explicit_prefs: List[Dict],
         start_date: date, end_date: date
     ) -> List[Dict]:
-        """Merge all evidence sources into learned preference records."""
         learned = []
         shift_patterns.get("total_shifts", 0)
 

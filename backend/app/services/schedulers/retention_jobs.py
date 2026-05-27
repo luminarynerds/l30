@@ -42,21 +42,11 @@ logger = get_logger(__name__)
 
 
 def get_overdue_fine_per_day() -> Decimal:
-    """Get the overdue fine amount per day from settings."""
     return Decimal(settings.overdue_fine_per_day)
 
 
 
 async def run_data_retention_jobs() -> None:
-    """Run all data retention cleanup jobs.
-
-    This job runs daily at 3 AM and:
-    1. Purges expired refresh tokens
-    2. Cleans up excess password history
-    3. Clears expired parental consent tokens
-    4. Processes scheduled account deletions
-    5. Anonymizes old checkout records
-    """
     async with JobExecutionContext(
         job_id="daily_data_retention",
         job_name="Daily Data Retention Cleanup",
@@ -84,7 +74,6 @@ async def run_data_retention_jobs() -> None:
 async def _send_overdue_notification_email(
     user: User, checkouts: list[Checkout]
 ) -> bool:
-    """Send consolidated overdue notification email."""
     item_count = len(checkouts)
     subject = (
         f"Overdue Notice: {item_count} item{'s' if item_count > 1 else ''} overdue"

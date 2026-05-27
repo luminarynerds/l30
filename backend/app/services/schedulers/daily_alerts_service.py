@@ -34,7 +34,6 @@ logger = get_logger(__name__)
 
 @dataclass
 class AlertItem:
-    """Single alert entry in the dashboard."""
     category: str
     severity: str  # "critical", "warning", "info"
     description: str
@@ -44,7 +43,6 @@ class AlertItem:
 
 @dataclass
 class MorningDashboard:
-    """Aggregated morning dashboard for staff daily alerts."""
     generated_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
     alerts: List[AlertItem] = field(default_factory=list)
     items_due_today: int = 0
@@ -86,11 +84,9 @@ class MorningDashboard:
 # ---------------------------------------------------------------------------
 
 class DailyAlertsService:
-    """Generates the staff morning operational dashboard."""
 
     @staticmethod
     async def generate_morning_dashboard(db: AsyncSession) -> MorningDashboard:
-        """Query all operational data and build the morning dashboard."""
         dashboard = MorningDashboard()
         today = date.today()
         now = datetime.now(timezone.utc)
@@ -135,7 +131,6 @@ class DailyAlertsService:
         day_start: datetime,
         day_end: datetime,
     ) -> None:
-        """Items with due date = today (for patron reminder calls)."""
         result = await db.execute(
             select(func.count(Checkout.id)).where(
                 and_(
@@ -163,7 +158,6 @@ class DailyAlertsService:
         dashboard: MorningDashboard,
         now: datetime,
     ) -> None:
-        """Holds in 'ready' status expiring within the next 48 hours."""
         expiry_window = now + timedelta(hours=48)
         result = await db.execute(
             select(func.count(Hold.id)).where(
@@ -194,7 +188,6 @@ class DailyAlertsService:
         day_start: datetime,
         day_end: datetime,
     ) -> None:
-        """Patrons registered today."""
         result = await db.execute(
             select(func.count(User.id)).where(
                 and_(
@@ -223,7 +216,6 @@ class DailyAlertsService:
         day_start: datetime,
         day_end: datetime,
     ) -> None:
-        """Published events starting today."""
         result = await db.execute(
             select(func.count(Event.id)).where(
                 and_(
@@ -251,7 +243,6 @@ class DailyAlertsService:
         dashboard: MorningDashboard,
         today: date,
     ) -> None:
-        """Staff birthdays and work anniversaries (based on created_at)."""
         staff_result = await db.execute(
             select(User).where(
                 and_(
@@ -321,7 +312,6 @@ class DailyAlertsService:
         dashboard: MorningDashboard,
         now: datetime,
     ) -> None:
-        """Items that have been in transit for 7+ days."""
         cutoff = now - timedelta(days=7)
         result = await db.execute(
             select(func.count(TransitRequest.id)).where(
@@ -350,7 +340,6 @@ class DailyAlertsService:
         dashboard: MorningDashboard,
         now: datetime,
     ) -> None:
-        """Overdue items grouped by days overdue: 1, 7, 14, 30+."""
         buckets = {
             "1_day": (timedelta(days=0), timedelta(days=1)),
             "7_days": (timedelta(days=1), timedelta(days=7)),
@@ -428,13 +417,6 @@ class DailyAlertsService:
     async def compile_alerts_summary(
         dashboard: MorningDashboard,
     ) -> Dict[str, Any]:
-        """Compile a flat summary dict from the dashboard.
-
-        Returns a dict with:
-            - alert_count: total number of individual alerts
-            - critical / warning / info counts
-            - top-level metric keys for quick access
-        """
         by_severity: Dict[str, int] = {"critical": 0, "warning": 0, "info": 0}
         for alert in dashboard.alerts:
             by_severity[alert.severity] = (

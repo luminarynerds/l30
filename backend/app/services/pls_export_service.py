@@ -76,7 +76,6 @@ class PLSExportService:
     async def generate_preview(
         self, fiscal_year: int, overrides: dict | None = None,
     ) -> dict:
-        """Generate PLS preview with auto-calculated and overridable values."""
         fy_start = date(fiscal_year - 1, 7, 1)
         fy_end = date(fiscal_year, 6, 30)
         overrides = overrides or {}
@@ -122,7 +121,6 @@ class PLSExportService:
         }
 
     async def generate_csv(self, fiscal_year: int, overrides: dict | None = None) -> str:
-        """Generate PLS CSV export."""
         preview = await self.generate_preview(fiscal_year, overrides)
         output = io.StringIO()
         writer = csv.writer(output)
@@ -136,7 +134,6 @@ class PLSExportService:
         return output.getvalue()
 
     async def _calculate_field(self, code: str, fy_start: date, fy_end: date):
-        """Auto-calculate a PLS field from existing data."""
         fy_filter = and_(
             Checkout.checked_out_at >= fy_start,
             Checkout.checked_out_at <= fy_end,

@@ -19,7 +19,6 @@ from ..models.user import User
 
 
 class PrinterManagementService:
-    """Service for managing printers and equipment"""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -38,7 +37,6 @@ class PrinterManagementService:
         supports_double_sided: bool = True,
         notes: Optional[str] = None,
     ) -> Printer:
-        """Register a new printer"""
 
         printer = Printer(
             name=name,
@@ -61,12 +59,10 @@ class PrinterManagementService:
         return printer
 
     async def get_printer(self, printer_id: int) -> Optional[Printer]:
-        """Get printer by ID"""
         result = await self.db.execute(select(Printer).filter(Printer.id == printer_id))
         return result.scalar_one_or_none()
 
     async def get_all_printers(self, only_enabled: bool = True) -> List[Printer]:
-        """Get all printers"""
         query = select(Printer)
 
         if only_enabled:
@@ -77,7 +73,6 @@ class PrinterManagementService:
         return result.scalars().all()
 
     async def get_printers_by_location(self, location: str) -> List[Printer]:
-        """Get printers at a specific location"""
         safe_location = location.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         result = await self.db.execute(
             select(Printer).filter(
@@ -94,7 +89,6 @@ class PrinterManagementService:
         printer_id: int,
         status: PrinterStatus,
     ) -> Printer:
-        """Update printer status"""
         printer = await self.get_printer(printer_id)
         if not printer:
             raise ValueError(f"Printer {printer_id} not found")
@@ -112,7 +106,6 @@ class PrinterManagementService:
         color_toner_level: Optional[float] = None,
         paper_level: Optional[float] = None,
     ) -> Printer:
-        """Update toner and paper levels for a printer"""
         printer = await self.get_printer(printer_id)
         if not printer:
             raise ValueError(f"Printer {printer_id} not found")
@@ -134,7 +127,6 @@ class PrinterManagementService:
         return printer
 
     async def disable_printer(self, printer_id: int) -> Printer:
-        """Disable a printer"""
         printer = await self.get_printer(printer_id)
         if not printer:
             raise ValueError(f"Printer {printer_id} not found")
@@ -146,7 +138,6 @@ class PrinterManagementService:
         return printer
 
     async def enable_printer(self, printer_id: int) -> Printer:
-        """Enable a printer"""
         printer = await self.get_printer(printer_id)
         if not printer:
             raise ValueError(f"Printer {printer_id} not found")
@@ -173,7 +164,6 @@ class PrinterManagementService:
         use_pin_code: bool = True,
         notes: Optional[str] = None,
     ) -> PrintReleaseStation:
-        """Register a new print release station"""
 
         station = PrintReleaseStation(
             name=name,
@@ -193,14 +183,12 @@ class PrinterManagementService:
         return station
 
     async def get_release_station(self, station_id: int) -> Optional[PrintReleaseStation]:
-        """Get release station by ID"""
         result = await self.db.execute(
             select(PrintReleaseStation).filter(PrintReleaseStation.id == station_id)
         )
         return result.scalar_one_or_none()
 
     async def get_all_release_stations(self) -> List[PrintReleaseStation]:
-        """Get all active release stations"""
         result = await self.db.execute(
             select(PrintReleaseStation)
             .filter(PrintReleaseStation.is_active == True)
@@ -209,7 +197,6 @@ class PrinterManagementService:
         return result.scalars().all()
 
     async def heartbeat_release_station(self, station_id: int) -> PrintReleaseStation:
-        """Record a heartbeat from a release station (status check)"""
         station = await self.get_release_station(station_id)
         if not station:
             raise ValueError(f"Release station {station_id} not found")
@@ -231,7 +218,6 @@ class PrinterManagementService:
         severity: str,
         message: str,
     ) -> PrinterAlert:
-        """Create an alert for a printer"""
 
         # Check if unresolved alert already exists
         result = await self.db.execute(
@@ -271,7 +257,6 @@ class PrinterManagementService:
         return alert
 
     async def get_unresolved_alerts(self, printer_id: Optional[int] = None) -> List[PrinterAlert]:
-        """Get unresolved alerts"""
         query = select(PrinterAlert).filter(PrinterAlert.resolved == False)
 
         if printer_id:
@@ -286,7 +271,6 @@ class PrinterManagementService:
         alert_id: int,
         resolved_by_id: Optional[int] = None,
     ) -> PrinterAlert:
-        """Mark an alert as resolved"""
 
         result = await self.db.execute(
             select(PrinterAlert).filter(PrinterAlert.id == alert_id)
@@ -325,7 +309,6 @@ class PrinterManagementService:
         return alert
 
     async def get_alerts_for_staff(self) -> List[dict]:
-        """Get all active alerts formatted for staff dashboard"""
         alerts = await self.get_unresolved_alerts()
 
         formatted_alerts = []
@@ -353,7 +336,6 @@ class PrinterManagementService:
         printer_id: int,
         next_due_date: datetime,
     ) -> Printer:
-        """Schedule maintenance for a printer"""
         printer = await self.get_printer(printer_id)
         if not printer:
             raise ValueError(f"Printer {printer_id} not found")
@@ -368,7 +350,6 @@ class PrinterManagementService:
         printer_id: int,
         next_due_days: int = 90,
     ) -> Printer:
-        """Record that maintenance was performed"""
         printer = await self.get_printer(printer_id)
         if not printer:
             raise ValueError(f"Printer {printer_id} not found")
@@ -380,7 +361,6 @@ class PrinterManagementService:
         return printer
 
     async def get_maintenance_due_printers(self) -> List[Printer]:
-        """Get printers that are due for maintenance"""
         now = datetime.now(datetime.timezone.utc)
         result = await self.db.execute(
             select(Printer).filter(
@@ -401,7 +381,6 @@ class PrinterManagementService:
         printer_id: int,
         printer: Printer,
     ) -> None:
-        """Check supply levels and create alerts if needed"""
 
         if printer.black_toner_level is not None:
             if printer.black_toner_level <= printer.low_toner_threshold:
@@ -431,7 +410,6 @@ class PrinterManagementService:
                 )
 
     async def get_printer_statistics(self, printer_id: int) -> dict:
-        """Get usage statistics for a printer"""
         printer = await self.get_printer(printer_id)
         if not printer:
             raise ValueError(f"Printer {printer_id} not found")

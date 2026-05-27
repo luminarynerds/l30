@@ -25,11 +25,6 @@ logger = logging.getLogger(__name__)
 
 
 class CirculationReportBuilder(ReportBuilder):
-    """Generates circulation statistics reports.
-
-    Covers daily checkout/return counts, overdue tracking, hold metrics,
-    popular items, and trend comparisons.
-    """
 
     report_name = "circulation"
 

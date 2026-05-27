@@ -43,12 +43,6 @@ logger = logging.getLogger(__name__)
 
 
 class AuditReversalStrategy:
-    """
-    Strategy for audit trail reversal operations.
-
-    Handles checking if audit log entries can be reverted and performing
-    the actual reversals across all supported audit action types.
-    """
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -58,7 +52,6 @@ class AuditReversalStrategy:
     # =========================================================================
 
     async def check_can_revert(self, audit_log_id: int) -> CanRevertResult:
-        """Check if a specific audit log entry can be reverted."""
         audit_log = await get_audit_log(self.db, audit_log_id)
 
         if not audit_log:
@@ -131,7 +124,6 @@ class AuditReversalStrategy:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> ReversalResult:
-        """Perform the reversal of an audit log entry."""
         can_revert_result = await self.check_can_revert(audit_log_id)
         if not can_revert_result.can_revert:
             return ReversalResult(
@@ -194,7 +186,6 @@ class AuditReversalStrategy:
     # =========================================================================
 
     async def _check_can_revert_user_update(self, audit_log: AuditLog) -> CanRevertResult:
-        """Check if a user update can be reverted."""
         warnings = []
 
         if audit_log.target_user_id:
@@ -245,7 +236,6 @@ class AuditReversalStrategy:
         )
 
     async def _check_can_revert_lock_user(self, audit_log: AuditLog) -> CanRevertResult:
-        """Check if a lock user action can be reverted."""
         if not audit_log.target_user_id:
             return CanRevertResult(
                 can_revert=False,
@@ -276,7 +266,6 @@ class AuditReversalStrategy:
         )
 
     async def _check_can_revert_unlock_user(self, audit_log: AuditLog) -> CanRevertResult:
-        """Check if an unlock user action can be reverted."""
         warnings = []
 
         if not audit_log.target_user_id:
@@ -312,7 +301,6 @@ class AuditReversalStrategy:
         )
 
     async def _check_can_revert_privacy_change(self, audit_log: AuditLog) -> CanRevertResult:
-        """Check if a privacy change can be reverted."""
         details = audit_log.details or {}
 
         if "old_privacy" not in details:
@@ -345,7 +333,6 @@ class AuditReversalStrategy:
         )
 
     async def _check_can_revert_patron_merge(self, audit_log: AuditLog) -> CanRevertResult:
-        """Check if a patron merge can be reverted."""
         details = audit_log.details or {}
         warnings = [
             "Patron merge reversal is a complex operation",
@@ -380,7 +367,6 @@ class AuditReversalStrategy:
         )
 
     async def _check_can_revert_fine_action(self, audit_log: AuditLog) -> CanRevertResult:
-        """Check if a fine waiver or payment action can be reverted."""
         details = audit_log.details or {}
         fine_id = details.get("fine_id")
 
@@ -423,7 +409,6 @@ class AuditReversalStrategy:
         )
 
     async def _check_can_revert_extension_granted(self, audit_log: AuditLog) -> CanRevertResult:
-        """Check if a loan extension can be reverted."""
         details = audit_log.details or {}
         checkout_id = details.get("checkout_id")
         old_due_date = details.get("old_due_date") or details.get("previous_due_date")
@@ -473,7 +458,6 @@ class AuditReversalStrategy:
         )
 
     async def _check_can_revert_privacy_setting_changed(self, audit_log: AuditLog) -> CanRevertResult:
-        """Check if a generic privacy setting change can be reverted."""
         details = audit_log.details or {}
 
         old_value = details.get("old_value") or details.get("old_privacy")
@@ -498,7 +482,6 @@ class AuditReversalStrategy:
         )
 
     async def _check_can_revert_content_action(self, audit_log: AuditLog) -> CanRevertResult:
-        """Check if a content moderation action can be reverted."""
         details = audit_log.details or {}
         content_id = details.get("content_id") or details.get("resource_id")
         content_type = details.get("content_type") or details.get("resource_type", "content")
@@ -528,7 +511,6 @@ class AuditReversalStrategy:
         )
 
     async def _check_can_revert_meeting_action(self, audit_log: AuditLog) -> CanRevertResult:
-        """Check if a meeting update or cancellation can be reverted."""
         details = audit_log.details or {}
         meeting_id = details.get("meeting_id") or details.get("resource_id")
 
@@ -558,7 +540,6 @@ class AuditReversalStrategy:
         )
 
     async def _check_can_revert_action_item_status_changed(self, audit_log: AuditLog) -> CanRevertResult:
-        """Check if an action item status change can be reverted."""
         details = audit_log.details or {}
         item_id = details.get("action_item_id") or details.get("item_id") or details.get("resource_id")
         previous_status = details.get("previous_status") or details.get("old_status")
@@ -589,7 +570,6 @@ class AuditReversalStrategy:
         )
 
     async def _check_can_revert_note_added(self, audit_log: AuditLog) -> CanRevertResult:
-        """Check if a note addition can be reverted."""
         details = audit_log.details or {}
         note_id = details.get("note_id") or details.get("resource_id")
         note_content = details.get("note") or details.get("content") or details.get("note_content")
@@ -613,7 +593,6 @@ class AuditReversalStrategy:
         )
 
     async def _check_can_revert_status_changed(self, audit_log: AuditLog) -> CanRevertResult:
-        """Check if a generic status change can be reverted."""
         details = audit_log.details or {}
         resource_id = details.get("resource_id") or details.get("entity_id")
         resource_type = details.get("resource_type") or details.get("entity_type", "record")
@@ -656,7 +635,6 @@ class AuditReversalStrategy:
         ip_address: Optional[str],
         user_agent: Optional[str],
     ) -> ReversalResult:
-        """Revert a user update by restoring old field values."""
         user = await get_user(self.db, audit_log.target_user_id)
         if not user:
             return ReversalResult(
@@ -741,7 +719,6 @@ class AuditReversalStrategy:
         ip_address: Optional[str],
         user_agent: Optional[str],
     ) -> ReversalResult:
-        """Revert a lock user action by unlocking the user."""
         user = await get_user(self.db, audit_log.target_user_id)
         if not user:
             return ReversalResult(
@@ -800,7 +777,6 @@ class AuditReversalStrategy:
         ip_address: Optional[str],
         user_agent: Optional[str],
     ) -> ReversalResult:
-        """Revert an unlock user action by re-locking the user."""
         user = await get_user(self.db, audit_log.target_user_id)
         if not user:
             return ReversalResult(
@@ -858,7 +834,6 @@ class AuditReversalStrategy:
         ip_address: Optional[str],
         user_agent: Optional[str],
     ) -> ReversalResult:
-        """Revert a privacy setting change."""
         details = audit_log.details or {}
 
         resource_type = details.get("resource_type")
@@ -937,7 +912,6 @@ class AuditReversalStrategy:
         )
 
     async def _revert_reading_list_privacy(self, list_id: int, is_public: bool) -> bool:
-        """Revert reading list privacy setting."""
         from ...models.reading_list import ReadingList
 
         result = await self.db.execute(
@@ -952,7 +926,6 @@ class AuditReversalStrategy:
         return True
 
     async def _revert_strain_list_privacy(self, list_id: int, is_public: bool) -> bool:
-        """Revert strain list privacy setting. Cannabis module removed."""
         return False
 
     async def _revert_patron_merge(
@@ -962,7 +935,6 @@ class AuditReversalStrategy:
         ip_address: Optional[str],
         user_agent: Optional[str],
     ) -> ReversalResult:
-        """Revert a patron merge - best-effort operation."""
         details = audit_log.details or {}
         warnings = [
             "Patron merge reversal is a best-effort operation",
@@ -1050,7 +1022,6 @@ class AuditReversalStrategy:
         ip_address: Optional[str],
         user_agent: Optional[str],
     ) -> ReversalResult:
-        """Revert a fine waiver or payment by restoring the previous fine status."""
         details = audit_log.details or {}
         fine_id = details.get("fine_id")
         previous_status = details.get("previous_status")
@@ -1142,7 +1113,6 @@ class AuditReversalStrategy:
         ip_address: Optional[str],
         user_agent: Optional[str],
     ) -> ReversalResult:
-        """Revert a loan extension by restoring the previous due date."""
         details = audit_log.details or {}
         checkout_id = details.get("checkout_id")
         old_due_date = details.get("old_due_date") or details.get("previous_due_date")
@@ -1224,7 +1194,6 @@ class AuditReversalStrategy:
         ip_address: Optional[str],
         user_agent: Optional[str],
     ) -> ReversalResult:
-        """Revert a generic privacy setting change by restoring the old value."""
         details = audit_log.details or {}
 
         old_value = details.get("old_value") or details.get("old_privacy")
@@ -1286,7 +1255,6 @@ class AuditReversalStrategy:
         ip_address: Optional[str],
         user_agent: Optional[str],
     ) -> ReversalResult:
-        """Revert a content moderation action by restoring the previous content state."""
         details = audit_log.details or {}
         content_id = details.get("content_id") or details.get("resource_id")
         content_type = details.get("content_type") or details.get("resource_type", "content")
@@ -1354,7 +1322,6 @@ class AuditReversalStrategy:
         ip_address: Optional[str],
         user_agent: Optional[str],
     ) -> ReversalResult:
-        """Revert a meeting update or cancellation by restoring previous state."""
         details = audit_log.details or {}
         meeting_id = details.get("meeting_id") or details.get("resource_id")
         old_state = details.get("old_state") or details.get("previous_state") or details.get("changes", {})
@@ -1409,7 +1376,6 @@ class AuditReversalStrategy:
         ip_address: Optional[str],
         user_agent: Optional[str],
     ) -> ReversalResult:
-        """Revert an action item status change by restoring the previous status."""
         details = audit_log.details or {}
         item_id = details.get("action_item_id") or details.get("item_id") or details.get("resource_id")
         previous_status = details.get("previous_status") or details.get("old_status")
@@ -1465,7 +1431,6 @@ class AuditReversalStrategy:
         ip_address: Optional[str],
         user_agent: Optional[str],
     ) -> ReversalResult:
-        """Revert a note addition by marking it as retracted."""
         details = audit_log.details or {}
         note_id = details.get("note_id") or details.get("resource_id")
         note_content = details.get("note") or details.get("content") or details.get("note_content")
@@ -1515,7 +1480,6 @@ class AuditReversalStrategy:
         ip_address: Optional[str],
         user_agent: Optional[str],
     ) -> ReversalResult:
-        """Revert a generic status change by recording the revert in the audit trail."""
         details = audit_log.details or {}
         resource_id = details.get("resource_id") or details.get("entity_id")
         resource_type = details.get("resource_type") or details.get("entity_type", "record")

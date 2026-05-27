@@ -16,7 +16,6 @@ from ..models.board_audit_log import BoardAuditLog, BoardAuditAction
 
 
 class BoardAuditService:
-    """Service for managing board governance audit logs."""
 
     @staticmethod
     async def log_action(
@@ -31,24 +30,6 @@ class BoardAuditService:
         user_agent: Optional[str] = None,
         notes: Optional[str] = None,
     ) -> BoardAuditLog:
-        """
-        Log a board governance action to the audit trail.
-
-        Args:
-            db: Database session
-            action: Type of action being logged (from BoardAuditAction enum)
-            entity_type: Type of entity affected (e.g., "Meeting", "Motion", "Vote")
-            entity_id: ID of the affected entity
-            user_id: ID of user who performed the action
-            meeting_id: ID of related meeting (if applicable)
-            details: Dictionary with additional details (old/new values, reason, etc.)
-            ip_address: IP address of the request
-            user_agent: User agent string from request
-            notes: Additional notes about the action
-
-        Returns:
-            The created BoardAuditLog instance
-        """
         audit_log = BoardAuditLog(
             user_id=user_id,
             action=action,
@@ -74,7 +55,6 @@ class BoardAuditService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> BoardAuditLog:
-        """Log meeting creation."""
         return await BoardAuditService.log_action(
             db=db,
             action=BoardAuditAction.MEETING_CREATED,
@@ -97,7 +77,6 @@ class BoardAuditService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> BoardAuditLog:
-        """Log meeting update."""
         details = {
             "old_values": old_values or {},
             "new_values": new_values or {},
@@ -123,7 +102,6 @@ class BoardAuditService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> BoardAuditLog:
-        """Log meeting cancellation."""
         return await BoardAuditService.log_action(
             db=db,
             action=BoardAuditAction.MEETING_CANCELLED,
@@ -146,7 +124,6 @@ class BoardAuditService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> BoardAuditLog:
-        """Log minutes approval."""
         return await BoardAuditService.log_action(
             db=db,
             action=BoardAuditAction.MINUTES_APPROVED,
@@ -169,7 +146,6 @@ class BoardAuditService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> BoardAuditLog:
-        """Log vote creation."""
         return await BoardAuditService.log_action(
             db=db,
             action=BoardAuditAction.VOTE_CREATED,
@@ -191,7 +167,6 @@ class BoardAuditService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> BoardAuditLog:
-        """Log vote opening."""
         return await BoardAuditService.log_action(
             db=db,
             action=BoardAuditAction.VOTE_OPENED,
@@ -217,7 +192,6 @@ class BoardAuditService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> BoardAuditLog:
-        """Log vote closing."""
         return await BoardAuditService.log_action(
             db=db,
             action=BoardAuditAction.VOTE_CLOSED,
@@ -246,7 +220,6 @@ class BoardAuditService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> BoardAuditLog:
-        """Log vote casting by a board member."""
         return await BoardAuditService.log_action(
             db=db,
             action=BoardAuditAction.VOTE_CAST,
@@ -270,7 +243,6 @@ class BoardAuditService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> BoardAuditLog:
-        """Log motion creation."""
         return await BoardAuditService.log_action(
             db=db,
             action=BoardAuditAction.MOTION_CREATED,
@@ -293,7 +265,6 @@ class BoardAuditService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> BoardAuditLog:
-        """Log motion seconding."""
         return await BoardAuditService.log_action(
             db=db,
             action=BoardAuditAction.MOTION_SECONDED,
@@ -316,7 +287,6 @@ class BoardAuditService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> BoardAuditLog:
-        """Log document publication."""
         return await BoardAuditService.log_action(
             db=db,
             action=BoardAuditAction.DOCUMENT_PUBLISHED,
@@ -340,7 +310,6 @@ class BoardAuditService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> BoardAuditLog:
-        """Log action item creation."""
         return await BoardAuditService.log_action(
             db=db,
             action=BoardAuditAction.ACTION_ITEM_CREATED,
@@ -364,7 +333,6 @@ class BoardAuditService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> BoardAuditLog:
-        """Log action item status change."""
         return await BoardAuditService.log_action(
             db=db,
             action=BoardAuditAction.ACTION_ITEM_STATUS_CHANGED,
@@ -387,7 +355,6 @@ class BoardAuditService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> BoardAuditLog:
-        """Log board member creation."""
         return await BoardAuditService.log_action(
             db=db,
             action=BoardAuditAction.BOARD_MEMBER_CREATED,
@@ -409,7 +376,6 @@ class BoardAuditService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> BoardAuditLog:
-        """Log committee creation."""
         return await BoardAuditService.log_action(
             db=db,
             action=BoardAuditAction.COMMITTEE_CREATED,
@@ -431,7 +397,6 @@ class BoardAuditService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> BoardAuditLog:
-        """Log strategic goal creation."""
         return await BoardAuditService.log_action(
             db=db,
             action=BoardAuditAction.STRATEGIC_GOAL_CREATED,

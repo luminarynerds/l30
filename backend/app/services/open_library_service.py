@@ -42,7 +42,6 @@ class OpenLibraryServiceError(Exception):
 
 
 class OpenLibraryService:
-    """Service for managing Open Library integration."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -69,7 +68,6 @@ class OpenLibraryService:
         page: int = 1,
         page_size: int = 20,
     ) -> OpenLibrarySearchResponse:
-        """Search Open Library API directly."""
         client = await self._get_client()
         offset = (page - 1) * page_size
 
@@ -123,7 +121,6 @@ class OpenLibraryService:
         page: int = 1,
         page_size: int = 20,
     ) -> OpenLibrarySearchResponse:
-        """Search local cached books."""
         stmt = select(OpenLibraryBook)
 
         if query:

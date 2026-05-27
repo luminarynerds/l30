@@ -58,16 +58,9 @@ _FIPS_TO_STATE: dict[str, str] = {
 
 
 class CivicApiService:
-    """Look up elected representatives by street address."""
 
     @staticmethod
     async def lookup_reps(address: str) -> tuple[list[dict], bool]:
-        """
-        Look up elected representatives for the given address.
-
-        Returns (results, not_configured).  not_configured is always False
-        since this implementation requires no API keys.
-        """
         cache_key = address.strip().lower()
         cached = _address_cache.get(cache_key)
         if cached is not None:
@@ -157,13 +150,6 @@ class CivicApiService:
 
     @staticmethod
     async def _census_geocode(address: str) -> dict | None:
-        """
-        Geocode an address to state + congressional district.
-
-        Tries the Census Bureau address geocoder first.  If that returns no
-        matches (e.g. zip-only input), falls back to Nominatim (OpenStreetMap)
-        to get coordinates, then uses the Census coordinate geocoder.
-        """
         # Try address geocoder first
         geos = await CivicApiService._census_address_geocode(address)
 
@@ -179,7 +165,6 @@ class CivicApiService:
 
     @staticmethod
     async def _census_address_geocode(address: str) -> dict | None:
-        """Try Census Bureau address geocoder. Returns geographies dict or None."""
         params = {
             "address": address,
             "benchmark": "Public_AR_Current",
@@ -203,11 +188,6 @@ class CivicApiService:
 
     @staticmethod
     async def _nominatim_fallback(address: str) -> dict | None:
-        """
-        Use Nominatim to geocode, then Census coordinate geocoder for districts.
-
-        Handles zip codes, city+state, and other partial addresses.
-        """
         # Determine if input looks like a zip code
         stripped = address.strip()
         is_zip = bool(re.match(r"^\d{5}(-\d{4})?$", stripped))
@@ -265,7 +245,6 @@ class CivicApiService:
 
     @staticmethod
     def _parse_geographies(geos: dict) -> dict | None:
-        """Extract state, district, and legislative info from Census geographies."""
         # Extract state FIPS
         state_fips = None
         for geo_values in geos.values():
@@ -326,7 +305,6 @@ class CivicApiService:
 
     @staticmethod
     async def _get_legislators() -> list[dict]:
-        """Fetch and cache the current congress-legislators dataset."""
         cached = _legislators_cache.get("all")
         if cached is not None:
             data, cached_at = cached
@@ -351,7 +329,6 @@ class CivicApiService:
 
     @staticmethod
     def _legislator_to_rep(leg: dict, level: str) -> dict:
-        """Convert a congress-legislators entry to our rep dict format."""
         name_info = leg.get("name", {})
         term = leg["terms"][-1]
         bio = leg.get("bio", {})

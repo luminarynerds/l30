@@ -34,7 +34,6 @@ async def start_wizard_session(
     db: AsyncSession,
     patron_id: Optional[int] = None
 ) -> FormFinderWizardSession:
-    """Start a new form finder wizard session."""
     session_token = secrets.token_urlsafe(32)
 
     session = FormFinderWizardSession(
@@ -53,7 +52,6 @@ async def get_wizard_session(
     db: AsyncSession,
     session_token: str
 ) -> Optional[FormFinderWizardSession]:
-    """Get a wizard session by token."""
     result = await db.execute(
         select(FormFinderWizardSession)
         .where(FormFinderWizardSession.session_token == session_token)
@@ -65,7 +63,6 @@ async def get_wizard_question(
     db: AsyncSession,
     slug: str
 ) -> Optional[FormFinderQuestion]:
-    """Get a wizard question by slug."""
     result = await db.execute(
         select(FormFinderQuestion)
         .where(
@@ -79,7 +76,6 @@ async def get_wizard_question(
 async def get_first_wizard_question(
     db: AsyncSession
 ) -> Optional[FormFinderQuestion]:
-    """Get the first wizard question."""
     result = await db.execute(
         select(FormFinderQuestion)
         .where(FormFinderQuestion.is_active == True)
@@ -95,7 +91,6 @@ async def submit_wizard_answer(
     question_slug: str,
     answer: str | list[str]
 ) -> FormFinderWizardSession:
-    """Submit an answer to a wizard question."""
     session = await get_wizard_session(db, session_token)
     if not session:
         raise ResourceNotFoundError(
@@ -125,7 +120,6 @@ async def complete_wizard(
     db: AsyncSession,
     session_token: str
 ) -> FormFinderWizardSession:
-    """Complete the wizard and generate recommendations."""
     session = await get_wizard_session(db, session_token)
     if not session:
         raise ResourceNotFoundError(
@@ -154,7 +148,6 @@ async def _apply_wizard_rules(
     db: AsyncSession,
     answers: dict
 ) -> dict:
-    """Apply wizard rules to determine recommendations."""
     result = await db.execute(
         select(FormFinderRule)
         .where(FormFinderRule.is_active == True)
@@ -194,7 +187,6 @@ async def _apply_wizard_rules(
 
 
 def _rule_matches(conditions: list[dict], answers: dict) -> bool:
-    """Check if all rule conditions match the answers."""
     for condition in conditions:
         question_slug = condition.get("question_slug")
         operator = condition.get("operator", "equals")
@@ -225,7 +217,6 @@ async def refer_to_help(
     session_token: str,
     reason: str
 ) -> FormFinderWizardSession:
-    """Mark session as referred to human help."""
     session = await get_wizard_session(db, session_token)
     if not session:
         raise ResourceNotFoundError(
@@ -251,7 +242,6 @@ async def get_know_your_rights_guide(
     db: AsyncSession,
     slug: str
 ) -> Optional[KnowYourRightsGuide]:
-    """Get a Know Your Rights guide by slug."""
     result = await db.execute(
         select(KnowYourRightsGuide)
         .where(
@@ -270,7 +260,6 @@ async def list_know_your_rights_guides(
     skip: int = 0,
     limit: int = 100
 ) -> tuple[list[KnowYourRightsGuide], int]:
-    """List Know Your Rights guides."""
     base_query = select(KnowYourRightsGuide)
     count_query = select(func.count(KnowYourRightsGuide.id))
 
@@ -306,7 +295,6 @@ async def list_emergency_resources(
     resource_type: Optional[str] = None,
     is_featured: Optional[bool] = None
 ) -> list[EmergencyResource]:
-    """List emergency resources."""
     query = select(EmergencyResource).where(EmergencyResource.is_active == True)
 
     if situation:
@@ -330,7 +318,6 @@ async def submit_feedback(
     feedback_data: dict,
     session_token: Optional[str] = None
 ) -> LegalContentFeedback:
-    """Submit content feedback."""
     feedback = LegalContentFeedback(
         **feedback_data,
         session_token=session_token
@@ -350,7 +337,6 @@ async def list_feedback(
     skip: int = 0,
     limit: int = 100
 ) -> tuple[list[LegalContentFeedback], int]:
-    """List content feedback for staff review."""
     base_query = select(LegalContentFeedback)
     count_query = select(func.count(LegalContentFeedback.id))
 
@@ -399,7 +385,6 @@ async def list_collections(
     limit: int = 100,
     sort_by: str = "featured",
 ) -> tuple[list[LegalCollection], int]:
-    """List legal collections with optional filtering."""
     query = select(LegalCollection)
     count_query = select(func.count(LegalCollection.id))
 
@@ -453,7 +438,6 @@ async def get_collection_by_id(
     db: AsyncSession,
     collection_id: int
 ) -> Optional[LegalCollection]:
-    """Get a legal collection by ID."""
     result = await db.execute(
         select(LegalCollection).where(LegalCollection.id == collection_id)
     )
@@ -464,7 +448,6 @@ async def get_collection_by_slug(
     db: AsyncSession,
     slug: str
 ) -> Optional[LegalCollection]:
-    """Get a legal collection by slug."""
     result = await db.execute(
         select(LegalCollection).where(LegalCollection.slug == slug)
     )
@@ -476,7 +459,6 @@ async def create_collection(
     collection_data: dict,
     created_by_id: Optional[int] = None
 ) -> LegalCollection:
-    """Create a new legal collection."""
     collection = LegalCollection(
         **collection_data,
         created_by_id=created_by_id
@@ -491,7 +473,6 @@ async def update_collection(
     collection_id: int,
     update_data: dict
 ) -> Optional[LegalCollection]:
-    """Update a legal collection."""
     collection = await get_collection_by_id(db, collection_id)
     if not collection:
         return None
@@ -509,7 +490,6 @@ async def increment_collection_views(
     db: AsyncSession,
     collection_id: int
 ) -> None:
-    """Increment view count for a collection."""
     collection = await get_collection_by_id(db, collection_id)
     if collection:
         collection.view_count = (collection.view_count or 0) + 1
@@ -521,7 +501,6 @@ async def record_collection_click(
     db: AsyncSession,
     collection_id: int
 ) -> None:
-    """Record a click-through for a collection."""
     collection = await get_collection_by_id(db, collection_id)
     if collection:
         collection.click_through_count = (collection.click_through_count or 0) + 1
@@ -534,7 +513,6 @@ async def record_collection_helpful(
     collection_id: int,
     was_helpful: bool
 ) -> None:
-    """Record helpful/not helpful feedback for a collection."""
     collection = await get_collection_by_id(db, collection_id)
     if collection:
         if was_helpful:

@@ -31,7 +31,6 @@ logger = logging.getLogger(__name__)
 
 
 class LibrarianAgentClient:
-    """HTTP client for librarian-agent KB. Best-effort; never raises."""
 
     def __init__(self, settings: Settings):
         self.base_url = (settings.librarian_agent_base_url or "").rstrip("/")
@@ -51,13 +50,6 @@ class LibrarianAgentClient:
 
     @staticmethod
     def _compose_body(rationale: AcquisitionRationale) -> str:
-        """Build narrative body for the AKU.
-
-        Preference order:
-          1. ``public_summary`` (staff-written, patron-visible prose)
-          2. Composed fallback from primary_use_case_slug + signal_type +
-             signal_note + policy_clause.
-        """
         summary = (rationale.public_summary or "").strip()
         if summary:
             return summary
@@ -84,7 +76,6 @@ class LibrarianAgentClient:
 
     @staticmethod
     def _tags(rationale: AcquisitionRationale) -> list[str]:
-        """Build tag list for the AKU. Lowercases + drops blanks."""
         raw = ["rationale", rationale.primary_use_case_slug]
         return [t.lower() for t in raw if isinstance(t, str) and t.strip()]
 
@@ -124,11 +115,6 @@ class LibrarianAgentClient:
         catalog_item: CatalogItem,
         rationale: AcquisitionRationale,
     ) -> Optional[str]:
-        """Best-effort push of a rationale to librarian-kb as an AKU.
-
-        Returns the AKU id on success, ``None`` on any failure
-        (misconfig, network error, non-2xx response, bad payload).
-        """
         if not self.base_url:
             return None  # not configured — silent skip
 
@@ -182,10 +168,6 @@ class LibrarianAgentClient:
         query: str,
         limit: int = 5,
     ) -> list[dict]:
-        """Best-effort semantic search across emitted rationale AKUs.
-
-        Returns the ``hits`` list from the server, or ``[]`` on any failure.
-        """
         if not self.base_url:
             return []
 

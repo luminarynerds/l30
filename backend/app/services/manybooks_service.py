@@ -29,7 +29,6 @@ class ManyBooksServiceError(Exception):
 
 
 class ManyBooksService:
-    """Service for managing ManyBooks integration."""
 
     def __init__(self, db: AsyncSession):
         self.db = db

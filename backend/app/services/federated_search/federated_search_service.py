@@ -33,7 +33,6 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class SourceStatus:
-    """Status of a single source query."""
     source_id: str
     source_name: str
     status: str = "pending"  # pending | searching | completed | error | timeout
@@ -44,7 +43,6 @@ class SourceStatus:
 
 @dataclass
 class FederatedSearchResponse:
-    """Complete federated search response."""
     results: List[Dict[str, Any]] = field(default_factory=list)
     total_results: int = 0
     sources_queried: int = 0
@@ -67,7 +65,6 @@ class FederatedSearchResponse:
 
 
 def _create_client(config: ServerConfig, db: Optional[AsyncSession] = None) -> Optional[BaseSearchClient]:
-    """Create a search client for a given server config."""
     try:
         if config.protocol == ProtocolType.Z3950:
             return Z3950Client(config)
@@ -82,7 +79,6 @@ def _create_client(config: ServerConfig, db: Optional[AsyncSession] = None) -> O
 
 
 class FederatedSearchService:
-    """Orchestrates parallel searches across multiple library sources."""
 
     def __init__(
         self,
@@ -107,12 +103,6 @@ class FederatedSearchService:
         author: Optional[str] = None,
         max_results_per_source: int = 10,
     ) -> FederatedSearchResponse:
-        """
-        Execute federated search across all configured sources.
-
-        Returns results from local catalog first, then external sources,
-        with deduplication applied across all results.
-        """
         start = time.monotonic()
         all_results: List[NormalizedSearchResult] = []
         statuses: List[SourceStatus] = []
@@ -204,7 +194,6 @@ class FederatedSearchService:
         )
 
     async def _build_clients(self) -> List[Dict[str, Any]]:
-        """Build list of search clients based on configuration."""
         clients = []
 
         # Always include local catalog first
@@ -242,7 +231,6 @@ class FederatedSearchService:
         author: Optional[str] = None,
         max_results: int = 10,
     ) -> List[NormalizedSearchResult]:
-        """Search a single source with timeout."""
         try:
             await client.connect()
 
@@ -277,7 +265,6 @@ class FederatedSearchService:
             raise ClientError(f"Search failed: {e}") from e
 
     async def get_source_health(self) -> List[Dict[str, Any]]:
-        """Check health/connectivity of all configured sources."""
         clients = await self._build_clients()
         health = []
 

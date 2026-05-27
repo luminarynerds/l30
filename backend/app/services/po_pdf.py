@@ -22,12 +22,10 @@ _LIBRARY_NAME = os.environ.get("LIBRARY_NAME", "My Library")
 
 
 def generate_barcode() -> str:
-    """Generate a unique barcode for a library item copy."""
     return f"L30-{uuid.uuid4().hex[:12].upper()}"
 
 
 def generate_po_pdf(po: PurchaseOrder) -> bytes:
-    """Generate PDF for purchase order"""
     buffer = BytesIO()
     doc = SimpleDocTemplate(
         buffer,

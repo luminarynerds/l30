@@ -26,7 +26,6 @@ logger = get_logger(__name__)
 
 
 class PanicAlertEscalationService:
-    """Service for handling panic alert escalation"""
 
     # Escalation levels
     LEVEL_0_INITIAL = 0  # Initial alert
@@ -43,13 +42,6 @@ class PanicAlertEscalationService:
 
     @staticmethod
     async def check_and_escalate_alerts(session: AsyncSession) -> int:
-        """
-        Check all active alerts and escalate if necessary.
-        This should be called periodically (e.g., every minute) by a background job.
-
-        Returns:
-            Number of alerts escalated
-        """
         escalated_count = 0
 
         # Get all active alerts
@@ -68,15 +60,6 @@ class PanicAlertEscalationService:
 
     @staticmethod
     async def _should_escalate(alert: PanicAlert) -> bool:
-        """
-        Determine if an alert should be escalated.
-
-        Args:
-            alert: The panic alert to check
-
-        Returns:
-            True if the alert should be escalated
-        """
         # Don't escalate if already at max level
         if alert.escalation_level >= PanicAlertEscalationService.LEVEL_3_EMERGENCY:
             return False
@@ -96,13 +79,6 @@ class PanicAlertEscalationService:
 
     @staticmethod
     async def _escalate_alert(session: AsyncSession, alert: PanicAlert) -> None:
-        """
-        Escalate an alert to the next level.
-
-        Args:
-            session: Database session
-            alert: The panic alert to escalate
-        """
         old_level = alert.escalation_level
         alert.escalation_level += 1
         alert.escalated_at = utc_now()
@@ -137,13 +113,6 @@ class PanicAlertEscalationService:
 
     @staticmethod
     async def _send_escalation_notifications(session: AsyncSession, alert: PanicAlert) -> None:
-        """
-        Send notifications to appropriate recipients based on escalation level.
-
-        Args:
-            session: Database session
-            alert: The escalated panic alert
-        """
         # Get alert triggerer info
         triggerer_result = await session.execute(
             select(User).where(User.id == alert.triggered_by_user_id)
@@ -222,17 +191,6 @@ class PanicAlertEscalationService:
         escalation_level: int,
         branch_id: Optional[int] = None
     ) -> list[User]:
-        """
-        Get the appropriate recipients for a given escalation level.
-
-        Args:
-            session: Database session
-            escalation_level: Current escalation level
-            branch_id: Optional branch ID to filter by
-
-        Returns:
-            List of users to notify
-        """
         recipients = []
 
         # Get users with panic alert preferences
@@ -266,7 +224,6 @@ class PanicAlertEscalationService:
 
     @staticmethod
     def _get_escalation_level_text(level: int) -> str:
-        """Get human-readable text for escalation level"""
         level_texts = {
             0: "Initial Alert",
             1: "Manager Escalation",
@@ -286,22 +243,6 @@ async def add_history_entry(
     notes: Optional[str] = None,
     metadata: Optional[dict] = None,
 ) -> PanicAlertHistory:
-    """
-    Helper function to add a history entry for a panic alert.
-
-    Args:
-        session: Database session
-        alert_id: ID of the panic alert
-        action: Action performed (e.g., "triggered", "acknowledged", "resolved")
-        performed_by_user_id: ID of user who performed the action (None for system actions)
-        old_status: Previous status
-        new_status: New status
-        notes: Additional notes
-        metadata: Additional metadata
-
-    Returns:
-        Created history entry
-    """
     history_entry = PanicAlertHistory(
         panic_alert_id=alert_id,
         action=action,

@@ -13,12 +13,6 @@ logger = get_logger(__name__)
 
 
 async def backfill_catalog_embeddings() -> None:
-    """Generate embeddings for catalog items that don't have them yet.
-
-    Runs every 6 hours and calls generate_embeddings_batch with
-    skip_existing=True, so it only processes new items. This is
-    idempotent and lightweight when all items are already embedded.
-    """
     logger.info("Starting catalog embedding backfill job")
     try:
         async with AsyncSessionLocal() as db:

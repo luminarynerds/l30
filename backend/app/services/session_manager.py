@@ -25,7 +25,6 @@ async def start_session(
     computer_id: int,
     duration_minutes: int = 60,
 ) -> ComputerReservation:
-    """Start a walk-in computer session."""
     # Check computer is available
     computer = await db.get(Computer, computer_id)
     if not computer:
@@ -65,7 +64,6 @@ async def get_current_session(
     db: AsyncSession,
     patron_id: int,
 ) -> Optional[ComputerReservation]:
-    """Get patron's active computer session."""
     result = await db.execute(
         select(ComputerReservation).where(
             and_(
@@ -82,7 +80,6 @@ async def extend_session(
     patron_id: int,
     extra_minutes: int = 30,
 ) -> ComputerReservation:
-    """Extend current computer session."""
     # Lock the reservation row to prevent concurrent extension limit bypass
     result = await db.execute(
         select(ComputerReservation).where(
@@ -129,7 +126,6 @@ async def end_session(
     db: AsyncSession,
     patron_id: int,
 ) -> ComputerReservation:
-    """End current computer session."""
     # Lock the reservation to prevent concurrent end_session calls
     result = await db.execute(
         select(ComputerReservation).where(
@@ -163,7 +159,6 @@ async def end_session(
 
 
 async def expire_sessions(db: AsyncSession) -> int:
-    """Background task: auto-end expired sessions."""
     now = datetime.now(timezone.utc)
     result = await db.execute(
         select(ComputerReservation).where(
@@ -195,7 +190,6 @@ async def expire_sessions(db: AsyncSession) -> int:
 
 
 async def process_no_shows(db: AsyncSession, grace_minutes: int = 15) -> int:
-    """Background task: mark no-shows after grace period."""
     cutoff = datetime.now(timezone.utc) - timedelta(minutes=grace_minutes)
     result = await db.execute(
         select(ComputerReservation).where(

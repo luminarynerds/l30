@@ -39,7 +39,6 @@ async def check_computer_availability(
     duration_minutes: int,
     exclude_reservation_id: Optional[int] = None,
 ) -> bool:
-    """Check if a computer is available for the specified time range."""
     end_time = start_time + timedelta(minutes=duration_minutes)
 
     query = (
@@ -75,7 +74,6 @@ async def get_available_computers(
     computer_type: Optional[ComputerType] = None,
     branch_id: Optional[int] = None,
 ) -> List[Computer]:
-    """Get list of available computers for a given time slot."""
     query = (
         select(Computer)
         .where(Computer.is_active == True)
@@ -109,13 +107,6 @@ async def create_reservation(
     guest_email: Optional[str] = None,
     guest_phone: Optional[str] = None,
 ) -> Optional[ComputerReservation]:
-    """Create a new computer reservation.
-
-    Acquires SELECT FOR UPDATE on the Computer row so concurrent booking
-    attempts for the same computer serialize. The availability check runs
-    after the lock, so a competing transaction that inserted an overlapping
-    reservation while we were waiting is visible when we re-check.
-    """
     # Lock the computer row first. Concurrent create_reservation calls for
     # the same computer block here and re-evaluate availability serially,
     # closing the SELECT-then-INSERT TOCTOU window.
@@ -176,7 +167,6 @@ async def check_in_reservation(
     reservation_id: int,
     guest_pass_code: Optional[str] = None,
 ) -> Optional[ComputerSession]:
-    """Check in a patron for their reservation and create a session."""
     reservation = await db.get(ComputerReservation, reservation_id)
     if not reservation:
         return None
@@ -234,19 +224,6 @@ async def _emit_session_reset_signal(
     patron_id: Optional[int],
     logoff_reason: str,
 ) -> bool:
-    """Placeholder hook for downstream workstation deprovisioning.
-
-    Returns whether a real reset trigger was emitted. Today this is always
-    ``False`` — no wipe system is integrated. Callers MUST treat the return
-    value as authoritative when recording audit metadata so the trail does
-    not falsely claim a reset occurred.
-
-    # TODO: integrate workstation deprovisioning (Deep Freeze / SmartShield /
-    # userprofile reset). Real wipe must be wired before claiming
-    # privacy-at-session-end. The LAPTOP_LENDING_AGREEMENT
-    # (equipment.py:738-742) currently promises a system reset that this
-    # codepath does NOT perform.
-    """
     # Intentionally a no-op. Do not await any real deprovisioning work here
     # until a wipe backend has been chosen, configured, and security-reviewed.
     logger.debug(
@@ -267,11 +244,6 @@ async def end_session(
     terminated_by_id: Optional[int] = None,
     termination_reason: Optional[str] = None,
 ) -> Optional[ComputerSession]:
-    """End an active computer session.
-
-    When `terminated_by_id` is set (staff-initiated end), the audit fields
-    on ComputerSession are populated for the CIPA-compliance trail.
-    """
     session = await db.get(ComputerSession, session_id)
     if not session or not session.is_active:
         return None
@@ -359,7 +331,6 @@ async def request_session_extension(
     session_id: int,
     extension_minutes: int,
 ) -> Optional[SessionExtensionRequest]:
-    """Request to extend a computer session."""
     session = await db.get(ComputerSession, session_id)
     if not session or not session.is_active:
         return None
@@ -408,7 +379,6 @@ async def approve_extension(
     extension_request_id: int,
     approved_by_staff_id: Optional[int] = None,
 ) -> Optional[SessionExtensionRequest]:
-    """Approve a session extension request."""
     extension_request = await db.get(SessionExtensionRequest, extension_request_id)
     if not extension_request:
         return None
@@ -454,7 +424,6 @@ async def create_guest_pass(
     issued_by_staff_id: Optional[int] = None,
     allowed_computer_types: Optional[List[str]] = None,
 ) -> GuestPass:
-    """Create a guest pass for non-cardholders."""
     pass_code = f"GP-{uuid4().hex[:10].upper()}"
 
     guest_pass = GuestPass(
@@ -485,7 +454,6 @@ async def create_guest_pass(
 
 
 async def validate_guest_pass(db: AsyncSession, pass_code: str) -> Optional[GuestPass]:
-    """Validate a guest pass for use."""
     query = select(GuestPass).where(GuestPass.pass_code == pass_code)
     result = await db.execute(query)
     guest_pass = result.scalar_one_or_none()
@@ -515,7 +483,6 @@ async def add_to_waitlist(
     is_guest: bool = False,
     guest_phone: Optional[str] = None,
 ) -> Optional[ComputerWaitlist]:
-    """Add a patron to the computer waitlist."""
     computer = await db.get(Computer, computer_id)
     if not computer:
         return None
@@ -560,7 +527,6 @@ async def get_waitlist_queue(
     db: AsyncSession,
     computer_id: int,
 ) -> List[ComputerWaitlist]:
-    """Get active waitlist entries for a computer."""
     query = (
         select(ComputerWaitlist)
         .where(ComputerWaitlist.computer_id == computer_id)
@@ -575,7 +541,6 @@ async def notify_next_in_waitlist(
     db: AsyncSession,
     computer_id: int,
 ) -> Optional[ComputerWaitlist]:
-    """Notify the next person in line from the waitlist."""
     queue = await get_waitlist_queue(db, computer_id)
     if not queue:
         return None
@@ -611,7 +576,6 @@ async def record_usage_stats(
     computer_id: int,
     date: datetime,
 ) -> ComputerUsageStats:
-    """Record or update daily usage statistics for a computer."""
     # Get existing stats for the day
     query = (
         select(ComputerUsageStats)
@@ -663,7 +627,6 @@ async def log_system_event(
     metadata: Optional[dict] = None,
     severity: str = "info",
 ) -> ComputerSystemLog:
-    """Log a system event for auditing and monitoring."""
     log_entry = ComputerSystemLog(
         event_type=event_type,
         description=description,
@@ -687,17 +650,6 @@ async def log_system_event(
 
 
 async def process_computer_no_shows(db: AsyncSession) -> int:
-    """Mark confirmed reservations as no_show after the grace window.
-
-    A reservation is a no-show when:
-      * status == confirmed
-      * reserved_start_time is more than `grace_minutes` ago
-      * checked_in_at is NULL
-
-    Returns the number of reservations processed. Idempotent: re-running
-    on the same window is a no-op because rows transition out of the
-    `confirmed` status.
-    """
     if not settings.computers_auto_no_show_enabled:
         return 0
 
@@ -767,17 +719,6 @@ async def process_computer_no_shows(db: AsyncSession) -> int:
 
 
 async def process_computer_auto_logouts(db: AsyncSession) -> int:
-    """End active sessions that have passed their auto_logout deadline.
-
-    A session is auto-logged-out when:
-      * is_active is True
-      * auto_logout_executed is False
-      * (auto_logout_at OR scheduled_end) is before now
-
-    Reuses `end_session()` for the state transition so audit logging and
-    workstation reset hooks fire consistently. Returns the number of
-    sessions ended.
-    """
     if not settings.computers_auto_logout_enabled:
         return 0
 

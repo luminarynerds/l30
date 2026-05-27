@@ -28,7 +28,6 @@ logger = logging.getLogger(__name__)
 
 
 class EmailSenderService:
-    """Handles email notification delivery."""
 
     def __init__(self):
         self.templates = DomainTemplateProvider.get_templates()
@@ -44,7 +43,6 @@ class EmailSenderService:
         scheduled_for: Optional[datetime] = None,
         db: Optional[AsyncSession] = None,
     ):
-        """Send a notification through email."""
         if not recipient_email:
             logger.warning(f"No recipient email for {notification_type}")
             return None
@@ -92,7 +90,6 @@ class EmailSenderService:
         user_id: Optional[int] = None,
         categories: Optional[List[str]] = None,
     ) -> bool:
-        """Send a notification using its registered template."""
         template = self.templates.get(notification_type)
         if not template:
             logger.warning(f"No template for {notification_type}")
@@ -130,7 +127,6 @@ class EmailSenderService:
 
     @staticmethod
     def render_checkout_receipt_email(user, item, checkout) -> tuple:
-        """Render checkout receipt email."""
         subject = f"Checkout Receipt: {item.title}"
         due_date_str = checkout.due_date.strftime("%B %d, %Y")
         author_line = (
@@ -186,7 +182,6 @@ class EmailSenderService:
 
     @staticmethod
     def render_due_date_reminder_email(user, item, checkout, days_until_due: int) -> tuple:
-        """Render due date reminder email."""
         subject = f"Due Date Reminder: {item.title}"
         due_date_str = checkout.due_date.strftime("%B %d, %Y")
         author_line = (
@@ -240,7 +235,6 @@ class EmailSenderService:
     def render_overdue_notice_email(
         user, item, checkout, days_overdue: int, fine_amount: Optional[float] = None
     ) -> tuple:
-        """Render overdue notice email."""
         subject = f"Overdue Notice: {item.title}"
         due_date_str = checkout.due_date.strftime("%B %d, %Y")
         author_line = (
@@ -298,7 +292,6 @@ class EmailSenderService:
 
     @staticmethod
     def render_hold_ready_email(user, item, hold) -> tuple:
-        """Render hold ready email."""
         subject = f"Your Hold is Ready: {item.title}"
         expires_at_str = hold.expires_at.strftime("%B %d, %Y") if hold.expires_at else "Soon"
         author_line = (
@@ -360,7 +353,6 @@ class EmailSenderService:
 
     @staticmethod
     def render_hold_expiring_email(user, item, hold, days_until_expiry: int) -> tuple:
-        """Render hold expiring warning email."""
         subject = f"Hold Expiring Soon: {item.title}"
         expires_at_str = hold.expires_at.strftime("%B %d, %Y") if hold.expires_at else "Soon"
         author_line = (
@@ -411,7 +403,6 @@ class EmailSenderService:
 
     @staticmethod
     def _map_to_db_type(notification_type: NotificationType):
-        """Map UnifiedNotificationType to database NotificationType."""
         from ...models.notification import NotificationType as DBNotificationType
 
         mapping = {

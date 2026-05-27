@@ -23,7 +23,6 @@ logger = logging.getLogger(__name__)
 
 
 class PushSenderService:
-    """Handles push notification delivery."""
 
     async def send_push_notification(
         self,
@@ -33,7 +32,6 @@ class PushSenderService:
         data: Optional[dict] = None,
         db: Optional[AsyncSession] = None,
     ) -> bool:
-        """Send a push notification to a user."""
         if not settings.push_enabled:
             logger.warning("Push notifications are not enabled")
             return False

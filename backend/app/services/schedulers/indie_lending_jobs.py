@@ -29,10 +29,6 @@ DUE_SOON_DAYS = 3
 
 
 async def expire_overdue_indie_borrows() -> None:
-    """Mark overdue indie ebook borrows as expired.
-
-    Runs daily. Finds active borrows past due_at and flips status to expired.
-    """
     async with JobExecutionContext(
         job_id="indie_borrow_expiry",
         job_name="Indie Ebook Borrow Expiry",
@@ -76,10 +72,6 @@ async def expire_overdue_indie_borrows() -> None:
 
 
 async def send_indie_due_soon_notifications() -> None:
-    """Send email notifications for indie ebook borrows due within 3 days.
-
-    Runs daily. Only notifies once per borrow (tracks via due_soon_notified_at).
-    """
     async with JobExecutionContext(
         job_id="indie_due_soon_notifications",
         job_name="Indie Ebook Due Soon Notifications",
@@ -152,7 +144,6 @@ async def _send_due_soon_email(
     days_left: int,
     day_word: str,
 ) -> bool:
-    """Send a due-soon reminder email for an indie ebook borrow."""
     due_date = borrow.due_at.strftime("%B %d, %Y")
     subject = f"Your indie ebook borrow is due in {days_left} {day_word}"
 
@@ -200,10 +191,6 @@ DIGEST_NOTIFICATION_TYPE = "indie_author_release_digest"
 
 
 async def _digest_email_enabled(db, user_id: int) -> bool:
-    """Return True if the user has email enabled for the indie release digest.
-
-    Defaults to True when the user has no preferences row yet (opt-in by default).
-    """
     pref_row = await db.execute(
         select(UserNotificationPreference).where(
             UserNotificationPreference.user_id == user_id
@@ -219,13 +206,6 @@ async def _digest_email_enabled(db, user_id: int) -> bool:
 
 
 async def send_indie_author_release_digests() -> None:
-    """Weekly digest: notify followers about new books by indie authors they follow.
-
-    For each user with at least one indie author follow, finds indie ebooks by those
-    authors that the user has not yet been notified about, then sends a single
-    digest email per user. Tracks per-(user, ebook) dedupe so the same release is
-    never digested twice.
-    """
     async with JobExecutionContext(
         job_id="indie_author_release_digest",
         job_name="Indie Author Release Digest",
@@ -424,7 +404,6 @@ async def _send_indie_release_digest_email(
     user: User,
     new_books: list[tuple[IndieAuthor, dict]],
 ) -> bool:
-    """Send a single digest email with new books from followed authors."""
     count = len(new_books)
     word = "book" if count == 1 else "books"
     subject = f"{count} new {word} from authors you follow"

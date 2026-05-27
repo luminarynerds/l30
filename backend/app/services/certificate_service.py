@@ -42,11 +42,9 @@ except ImportError:
 
 
 class CertificateService:
-    """Service for managing certificates and PDF generation."""
 
     @staticmethod
     def generate_certificate_number() -> str:
-        """Generate a unique certificate number."""
         return f"CERT-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
 
     @staticmethod
@@ -55,12 +53,6 @@ class CertificateService:
         user_id: int,
         course_id: int
     ) -> Tuple[Certificate, bool]:
-        """
-        Get existing certificate or create a new one.
-
-        Returns:
-            Tuple of (certificate, created) where created is True if new certificate was created
-        """
         # Check if certificate already exists
         result = await db.execute(
             select(Certificate)
@@ -94,7 +86,6 @@ class CertificateService:
         db: AsyncSession,
         certificate_id: int
     ) -> Optional[Certificate]:
-        """Get certificate with user and course details."""
         result = await db.execute(
             select(Certificate)
             .options(
@@ -109,7 +100,6 @@ class CertificateService:
         db: AsyncSession,
         user_id: int
     ) -> list:
-        """Get all certificates for a user."""
         result = await db.execute(
             select(Certificate)
             .options(
@@ -125,7 +115,6 @@ class CertificateService:
         db: AsyncSession,
         certificate_number: str
     ) -> Optional[dict]:
-        """Verify a certificate by number."""
         result = await db.execute(
             select(Certificate)
             .options(
@@ -153,19 +142,6 @@ class CertificateService:
         issued_date: datetime,
         instructor_name: str = "Learning Center"
     ) -> BytesIO:
-        """
-        Generate a PDF certificate.
-
-        Args:
-            user_name: Name of the user earning certificate
-            course_title: Title of the completed course
-            certificate_number: Unique certificate number
-            issued_date: Date certificate was issued
-            instructor_name: Name of instructor/organization
-
-        Returns:
-            BytesIO object containing PDF data
-        """
         if not REPORTLAB_AVAILABLE:
             return CertificateService._generate_simple_pdf(
                 user_name, course_title, certificate_number, issued_date, instructor_name
@@ -183,7 +159,6 @@ class CertificateService:
         issued_date: datetime,
         instructor_name: str
     ) -> BytesIO:
-        """Generate a simple PDF certificate without reportlab dependencies."""
         output = BytesIO()
 
         # Create canvas directly (reportlab should be available for basic functionality)
@@ -243,7 +218,6 @@ class CertificateService:
         issued_date: datetime,
         instructor_name: str
     ) -> BytesIO:
-        """Generate PDF certificate using reportlab."""
         output = BytesIO()
 
         try:
@@ -338,7 +312,6 @@ class CertificateService:
         db: AsyncSession,
         certificate_id: int
     ) -> bool:
-        """Delete a certificate."""
         result = await db.execute(
             select(Certificate).where(Certificate.id == certificate_id)
         )
@@ -357,10 +330,8 @@ class CertificateService:
 
 
 class ReadingCertificateService:
-    """Service for managing reading program completion certificates."""
 
     def __init__(self, db: AsyncSession):
-        """Initialize certificate service with database session."""
         self.db = db
 
     async def generate_certificate(
@@ -374,25 +345,6 @@ class ReadingCertificateService:
         template_id: Optional[int] = None,
         notes: Optional[str] = None,
     ) -> CompletionCertificate:
-        """
-        Generate a new completion certificate for a user.
-
-        Args:
-            user_id: ID of the user earning the certificate
-            program_id: ID of the reading program
-            registration_id: Optional ID of the reading registration
-            completion_date: Date of completion (defaults to today)
-            reading_goal_achieved: Total books/minutes achieved
-            reading_goal_target: Program target value
-            template_id: Optional ID of certificate template to use
-            notes: Optional notes about the certificate
-
-        Returns:
-            The newly created CompletionCertificate instance
-
-        Raises:
-            ValueError: If user or program doesn't exist
-        """
         # Verify user exists
         user = await self.db.get(User, user_id)
         if not user:
@@ -434,15 +386,6 @@ class ReadingCertificateService:
         return certificate
 
     async def get_certificate(self, certificate_code: str) -> Optional[CompletionCertificate]:
-        """
-        Retrieve a certificate by its unique code.
-
-        Args:
-            certificate_code: The certificate code (e.g., "CERT-2024-ABC123")
-
-        Returns:
-            The CompletionCertificate instance or None if not found
-        """
         stmt = select(CompletionCertificate).where(
             CompletionCertificate.certificate_code == certificate_code
         )
@@ -450,15 +393,6 @@ class ReadingCertificateService:
         return result.scalar_one_or_none()
 
     async def get_certificate_by_id(self, certificate_id: int) -> Optional[CompletionCertificate]:
-        """
-        Retrieve a certificate by its database ID.
-
-        Args:
-            certificate_id: The database ID of the certificate
-
-        Returns:
-            The CompletionCertificate instance or None if not found
-        """
         return await self.db.get(CompletionCertificate, certificate_id)
 
     async def verify_certificate(
@@ -467,20 +401,6 @@ class ReadingCertificateService:
         verified_by_user_id: int,
         notes: Optional[str] = None,
     ) -> Optional[CompletionCertificate]:
-        """
-        Mark a certificate as verified.
-
-        Args:
-            certificate_code: The certificate code to verify
-            verified_by_user_id: ID of the user verifying the certificate
-            notes: Optional verification notes
-
-        Returns:
-            The updated CompletionCertificate or None if not found
-
-        Raises:
-            ValueError: If the verifying user doesn't exist
-        """
         # Verify the verifying user exists
         verifier = await self.db.get(User, verified_by_user_id)
         if not verifier:
@@ -506,16 +426,6 @@ class ReadingCertificateService:
         certificate_id: int,
         email_address: str,
     ) -> Optional[CompletionCertificate]:
-        """
-        Send/record certificate email delivery.
-
-        Args:
-            certificate_id: ID of the certificate to email
-            email_address: Email address to send to
-
-        Returns:
-            The updated CompletionCertificate or None if not found
-        """
         certificate = await self.get_certificate_by_id(certificate_id)
         if not certificate:
             return None
@@ -532,17 +442,6 @@ class ReadingCertificateService:
         program_id: Optional[int] = None,
         verified_only: bool = False,
     ) -> list:
-        """
-        Get all certificates for a user.
-
-        Args:
-            user_id: ID of the user
-            program_id: Optional filter by program ID
-            verified_only: If True, only return verified certificates
-
-        Returns:
-            List of CompletionCertificate instances
-        """
         stmt = select(CompletionCertificate).where(
             CompletionCertificate.user_id == user_id
         )
@@ -563,16 +462,6 @@ class ReadingCertificateService:
         program_id: int,
         verified_only: bool = False,
     ) -> list:
-        """
-        Get all certificates for a program.
-
-        Args:
-            program_id: ID of the reading program
-            verified_only: If True, only return verified certificates
-
-        Returns:
-            List of CompletionCertificate instances
-        """
         stmt = select(CompletionCertificate).where(
             CompletionCertificate.program_id == program_id
         )
@@ -590,21 +479,6 @@ class ReadingCertificateService:
         program_id: Optional[int] = None,
         template_id: Optional[int] = None,
     ) -> Optional[CertificateTemplate]:
-        """
-        Get a certificate template.
-
-        Can retrieve by:
-        - Specific template ID
-        - Program ID (gets the program-specific template or org default)
-        - Just organization default (if both are None)
-
-        Args:
-            program_id: Optional program ID to get template for
-            template_id: Optional specific template ID
-
-        Returns:
-            The CertificateTemplate or None if not found
-        """
         if template_id is not None:
             return await self.db.get(CertificateTemplate, template_id)
 
@@ -634,16 +508,6 @@ class ReadingCertificateService:
         program_id: int,
         include_inactive: bool = False,
     ) -> list:
-        """
-        Get all templates for a program.
-
-        Args:
-            program_id: ID of the reading program
-            include_inactive: If True, include inactive templates
-
-        Returns:
-            List of CertificateTemplate instances
-        """
         stmt = select(CertificateTemplate).where(
             CertificateTemplate.program_id == program_id
         )
@@ -673,28 +537,6 @@ class ReadingCertificateService:
         created_by_id: Optional[int] = None,
         description: Optional[str] = None,
     ) -> CertificateTemplate:
-        """
-        Create a new certificate template.
-
-        Args:
-            name: Template name
-            title_text: Title text for certificate
-            congratulations_text: Congratulations message
-            recognition_text: Recognition message
-            program_id: Optional program to associate with
-            background_color: Hex color code (default: white)
-            accent_color: Hex color code (default: blue)
-            border_style: Visual border style
-            include_logo: Whether to include organization logo
-            include_seal: Whether to include seal
-            template_file_url: Path to template file
-            is_default: Whether this is the default template
-            created_by_id: ID of user creating template
-            description: Optional template description
-
-        Returns:
-            The newly created CertificateTemplate
-        """
         template = CertificateTemplate(
             name=name,
             description=description,
@@ -723,16 +565,6 @@ class ReadingCertificateService:
         certificate_id: int,
         pdf_url: str,
     ) -> Optional[CompletionCertificate]:
-        """
-        Update the PDF URL for a generated certificate.
-
-        Args:
-            certificate_id: ID of the certificate
-            pdf_url: URL/path to the generated PDF
-
-        Returns:
-            The updated CompletionCertificate or None if not found
-        """
         certificate = await self.get_certificate_by_id(certificate_id)
         if not certificate:
             return None
@@ -746,16 +578,6 @@ class ReadingCertificateService:
         certificate_id: int,
         badge_url: str,
     ) -> Optional[CompletionCertificate]:
-        """
-        Update the digital badge URL for a certificate.
-
-        Args:
-            certificate_id: ID of the certificate
-            badge_url: URL/path to the digital badge image
-
-        Returns:
-            The updated CompletionCertificate or None if not found
-        """
         certificate = await self.get_certificate_by_id(certificate_id)
         if not certificate:
             return None
@@ -769,29 +591,10 @@ class ReadingCertificateService:
     # ========================================================================
 
     def _generate_certificate_code(self) -> str:
-        """
-        Generate a unique certificate code.
-
-        Format: CERT-YYYY-XXXXXX (6 alphanumeric random characters)
-
-        Returns:
-            A unique certificate code string
-        """
         year = datetime.now().year
         random_suffix = uuid.uuid4().hex[:6].upper()
         return f"CERT-{year}-{random_suffix}"
 
     async def _get_default_template_id(self, program_id: int) -> Optional[int]:
-        """
-        Get the default template ID for a program.
-
-        Falls back to organization-wide default if no program template exists.
-
-        Args:
-            program_id: ID of the reading program
-
-        Returns:
-            Template ID or None if no default exists
-        """
         template = await self.get_template(program_id=program_id)
         return template.id if template else None

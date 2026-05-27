@@ -43,7 +43,6 @@ AI_FAILURE_MIN_ATTEMPTS = 5
 
 
 class VettingPipeline:
-    """Orchestrate the full automated review pipeline."""
 
     def __init__(self):
         self.plagiarism_service = PlagiarismService()
@@ -228,7 +227,6 @@ class VettingPipeline:
         description: str,
         author_name: str,
     ) -> TrackResult:
-        """Run content review with Ollama retry logic (spec 4.5)."""
         last_error = None
         for attempt in range(OLLAMA_MAX_RETRIES + 1):
             try:

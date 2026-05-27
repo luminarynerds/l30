@@ -24,7 +24,6 @@ from .notifications import (
 
 
 class DeliveryNotificationService(UnifiedNotificationService):
-    """Backward-compatible wrapper that accepts an optional config argument."""
 
     def __init__(self, config: Optional[NotificationConfig] = None):
         super().__init__()
@@ -32,10 +31,6 @@ class DeliveryNotificationService(UnifiedNotificationService):
 
 
 class DeliveryNotificationScheduler:
-    """Scheduler for automated delivery notifications.
-
-    Thin wrapper over UnifiedNotificationService for backward compatibility.
-    """
 
     def __init__(self, notification_service_instance, db):
         self._unified = notification_service_instance

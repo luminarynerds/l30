@@ -44,7 +44,6 @@ settings = get_settings()
 
 @dataclass
 class DamageAssessmentResult:
-    """Result of a damage assessment."""
     is_repairable: bool
     severity: DamageSeverity
     estimated_repair_cost: Decimal
@@ -55,7 +54,6 @@ class DamageAssessmentResult:
 
 @dataclass
 class DamagedItemWorkflowResult:
-    """Result of a damaged item workflow operation."""
     success: bool
     damaged_item_record: Optional[DamagedItemRecord]
     fine: Optional[Fine]
@@ -67,7 +65,6 @@ class DamagedItemWorkflowResult:
 
 @dataclass
 class RepairResult:
-    """Result of completing a repair."""
     success: bool
     damaged_item_record: Optional[DamagedItemRecord]
     item_restored: bool
@@ -76,7 +73,6 @@ class RepairResult:
 
 
 class DamagedItemWorkflowService:
-    """Service for managing damaged item workflows."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -86,7 +82,6 @@ class DamagedItemWorkflowService:
         branch_id: Optional[int] = None,
         branch_location: Optional[str] = None,
     ) -> LostDamagedSettings:
-        """Get lost/damaged settings, falling back to system defaults."""
         from ..core.branch_resolver import label_to_branch_id
         if branch_id is None:
             branch_id = label_to_branch_id(branch_location)
@@ -128,12 +123,6 @@ class DamagedItemWorkflowService:
         replacement_cost: Decimal,
         workflow_settings: LostDamagedSettings,
     ) -> Tuple[Decimal, Decimal]:
-        """
-        Calculate damage charge based on severity and settings.
-
-        Returns:
-            Tuple of (charge_amount, charge_percentage)
-        """
         percentage_map = {
             DamageSeverity.MINOR: workflow_settings.minor_damage_charge_percentage,
             DamageSeverity.MODERATE: workflow_settings.moderate_damage_charge_percentage,
@@ -153,12 +142,6 @@ class DamagedItemWorkflowService:
         replacement_cost: Decimal,
         workflow_settings: LostDamagedSettings,
     ) -> DamageAssessmentResult:
-        """
-        Assess damage and provide recommendation.
-
-        Based on severity and damage types, determines if item is repairable
-        and calculates appropriate charges.
-        """
         # Determine if repairable based on severity and damage types
         is_repairable = True
         recommended_action = "repair"
@@ -220,15 +203,6 @@ class DamagedItemWorkflowService:
         photo_urls: Optional[List[str]] = None,
         send_notification: bool = True,
     ) -> DamagedItemWorkflowResult:
-        """
-        Report damage to an item.
-
-        Steps:
-        1. Create damage record
-        2. Assess damage severity
-        3. Calculate potential charge
-        4. Update item status
-        """
         # Get item copy with related data
         result = await self.db.execute(
             select(ItemCopy)
@@ -360,11 +334,6 @@ class DamagedItemWorkflowService:
         patron_responsibility_reason: Optional[str] = None,
         send_notification: bool = True,
     ) -> DamagedItemWorkflowResult:
-        """
-        Complete the assessment of a damaged item.
-
-        Determines next steps: send to mending, withdraw, or close.
-        """
         result = await self.db.execute(
             select(DamagedItemRecord)
             .options(
@@ -479,7 +448,6 @@ class DamagedItemWorkflowService:
         estimated_cost: Optional[Decimal] = None,
         assigned_to_id: Optional[int] = None,
     ) -> DamagedItemWorkflowResult:
-        """Add a damaged item to the mending queue."""
         result = await self.db.execute(
             select(DamagedItemRecord)
             .options(
@@ -572,7 +540,6 @@ class DamagedItemWorkflowService:
         completion_notes: Optional[str] = None,
         new_condition: ItemCondition = ItemCondition.GOOD,
     ) -> RepairResult:
-        """Complete a repair and return item to circulation."""
         result = await self.db.execute(
             select(MendingQueue)
             .options(
@@ -653,7 +620,6 @@ class DamagedItemWorkflowService:
         charge_amount: Optional[Decimal] = None,
         send_notification: bool = True,
     ) -> DamagedItemWorkflowResult:
-        """Withdraw a damaged item that cannot be repaired."""
         result = await self.db.execute(
             select(DamagedItemRecord)
             .options(
@@ -754,7 +720,6 @@ class DamagedItemWorkflowService:
         limit: int = 50,
         offset: int = 0,
     ) -> Tuple[List[MendingQueue], int]:
-        """Get items in the mending queue."""
         query = select(MendingQueue).options(
             selectinload(MendingQueue.damaged_item_record).selectinload(DamagedItemRecord.catalog_item),
             selectinload(MendingQueue.item_copy),
@@ -797,7 +762,6 @@ class DamagedItemWorkflowService:
         limit: int = 50,
         offset: int = 0,
     ) -> Tuple[List[DamagedItemRecord], int]:
-        """Get damaged item records with filtering."""
         query = select(DamagedItemRecord).options(
             selectinload(DamagedItemRecord.patron),
             selectinload(DamagedItemRecord.catalog_item),
@@ -842,7 +806,6 @@ class DamagedItemWorkflowService:
         charge_amount: Decimal,
         damage_description: str,
     ) -> bool:
-        """Send notification to patron about damage charge."""
         account_url = routes.url(settings.frontend_url, routes.account_fines)
         item_title = item.title if item else "Unknown item"
 

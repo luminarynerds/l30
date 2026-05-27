@@ -85,7 +85,6 @@ async def _cache_set(payload: HomePageRead) -> None:
 
 
 async def bust_home_page_cache() -> None:
-    """Delete the cached page payload. Call after every admin write."""
     try:
         redis = await get_redis()
     except Exception:  # pragma: no cover
@@ -104,15 +103,6 @@ async def bust_home_page_cache() -> None:
 
 
 def _is_public_item(item: CatalogItem) -> bool:
-    """Whether a catalog item is safe to surface on the anon-visible home page.
-
-    Mirrors the visibility rules enforced by the public catalog detail endpoint
-    and the cover proxy (``api/v1/catalog/covers.py``): only ``cataloged``
-    items with ``public`` sensitivity. Uncataloged and in_progress records,
-    and anything more sensitive than ``public``, are staff-only and must not
-    appear on the home page (otherwise the cover proxy returns 404 for anon
-    visitors while the title still renders -- broken jacket covers).
-    """
     return (
         item.cataloging_status == CatalogingStatus.CATALOGED
         and item.sensitivity_level == SensitivityLevel.PUBLIC
@@ -120,7 +110,6 @@ def _is_public_item(item: CatalogItem) -> bool:
 
 
 def _apply_public_filter(stmt):
-    """Add the anon-visibility WHERE clauses to a CatalogItem select."""
     return stmt.where(
         CatalogItem.cataloging_status == CatalogingStatus.CATALOGED,
         CatalogItem.sensitivity_level == SensitivityLevel.PUBLIC,
@@ -170,11 +159,6 @@ async def _resolve_hero(db: AsyncSession) -> Optional[HeroPickRead]:
 async def _resolve_shelf_items(
     db: AsyncSession, shelf: HomeShelf
 ) -> List[CatalogItem]:
-    """Dispatch to the right query for `shelf.query_kind`.
-
-    Returns a list of CatalogItem rows. Empty result means the shelf will be
-    dropped from the page payload upstream.
-    """
     params = shelf.query_params or {}
     limit = max(1, min(shelf.max_items or 6, 24))
     # Restrict every shelf to anon-visible items (cataloged + public).
@@ -248,7 +232,6 @@ async def _resolve_config(db: AsyncSession) -> Optional[HomePageConfigRead]:
 async def resolve_home_page(
     db: AsyncSession, *, use_cache: bool = True
 ) -> HomePageRead:
-    """Build the home page payload from DB rows (with optional Redis cache)."""
 
     if use_cache:
         cached = await _cache_get()

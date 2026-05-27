@@ -38,20 +38,6 @@ AUTOCOMPLETE_CACHE_PREFIX = "autocomplete"
 
 
 class CachedAutocompleteService:
-    """
-    Autocomplete service with Redis caching layer.
-
-    Implements:
-    - Cache-aside pattern (check cache, fetch on miss)
-    - Distributed locking (prevents thundering herd)
-    - Stale-while-revalidate (serves stale data during refresh)
-    - Early refresh (proactively updates cache before expiration)
-
-    Expected performance:
-    - Cached hit: 2-5ms
-    - Cache miss: 15-25ms
-    - Combined (60% hit rate): ~10-12ms
-    """
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -66,20 +52,6 @@ class CachedAutocompleteService:
         min_similarity: float = 0.2,
         use_cache: bool = True,
     ) -> dict[str, Any]:
-        """
-        Get autocomplete suggestions with optional caching.
-
-        Args:
-            query: Search query (min 2 chars)
-            limit: Maximum suggestions (default 10)
-            include_authors: Include author suggestions (default True)
-            include_gutenberg: Include Gutenberg results (default True)
-            min_similarity: Minimum trigram similarity (default 0.2)
-            use_cache: Enable caching (default True)
-
-        Returns:
-            Dict with suggestions, timing, and metadata
-        """
         if not use_cache:
             return await self.inner_service.autocomplete(
                 query=query,
@@ -140,17 +112,6 @@ class CachedAutocompleteService:
         limit: int = 10,
         use_cache: bool = True,
     ) -> list[dict[str, Any]]:
-        """
-        Get cached title suggestions only.
-
-        Args:
-            query: Search query
-            limit: Maximum results
-            use_cache: Enable caching
-
-        Returns:
-            List of title suggestions
-        """
         result = await self.autocomplete(
             query=query,
             limit=limit,
@@ -167,17 +128,6 @@ class CachedAutocompleteService:
         limit: int = 10,
         use_cache: bool = True,
     ) -> list[dict[str, Any]]:
-        """
-        Get cached suggestions including authors.
-
-        Args:
-            query: Search query
-            limit: Maximum results
-            use_cache: Enable caching
-
-        Returns:
-            List of suggestions with author matches
-        """
         result = await self.autocomplete(
             query=query,
             limit=limit,
@@ -189,15 +139,6 @@ class CachedAutocompleteService:
         return result.get("suggestions", [])
 
     async def invalidate_cache(self, query: Optional[str] = None) -> int:
-        """
-        Invalidate autocomplete cache entries.
-
-        Args:
-            query: Specific query to invalidate, or None to invalidate all
-
-        Returns:
-            Number of cache entries invalidated
-        """
         if query:
             # Invalidate specific query
             cache_key = make_cache_key(
@@ -213,5 +154,4 @@ class CachedAutocompleteService:
 def get_cached_autocomplete_service(
     db: AsyncSession,
 ) -> CachedAutocompleteService:
-    """Get cached autocomplete service instance."""
     return CachedAutocompleteService(db)

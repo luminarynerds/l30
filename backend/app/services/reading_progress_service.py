@@ -12,7 +12,6 @@ from ..models.reading_progress import ReadingProgress
 
 
 class ReadingProgressService:
-    """Business logic for reading progress tracking."""
 
     @staticmethod
     async def log_progress(
@@ -24,10 +23,6 @@ class ReadingProgressService:
         percent: int,
         note: Optional[str] = None,
     ) -> tuple[ReadingProgress, Optional[dict]]:
-        """Log progress and trigger activity + milestone checks.
-
-        Returns (progress_entry, milestone_earned_dict_or_none).
-        """
         entry = ReadingProgress(
             user_id=user_id,
             catalog_item_id=catalog_item_id,
@@ -112,7 +107,6 @@ class ReadingProgressService:
         db: AsyncSession,
         user_id: int,
     ) -> list[ReadingProgress]:
-        """Get latest progress entry for each book with progress."""
         subq = (
             select(
                 ReadingProgress.catalog_item_id,
@@ -138,7 +132,6 @@ class ReadingProgressService:
         user_id: int,
         catalog_item_id: int,
     ) -> Optional[dict]:
-        """Compute reading pace. Returns None if < 3 entries."""
         entries = await ReadingProgressService.get_history(
             db, user_id, catalog_item_id, limit=100
         )

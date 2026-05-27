@@ -9,11 +9,6 @@ logger = get_logger(__name__)
 
 
 async def pen_america_sync_job() -> None:
-    """Sync the latest PEN America book ban data nightly at 3 AM UTC.
-
-    Creates its own database session, calls PenAmericaSyncService.sync(),
-    logs the results, and handles any errors gracefully.
-    """
     logger.info("Starting PEN America data sync job")
     try:
         async with AsyncSessionLocal() as db:
@@ -33,11 +28,6 @@ async def pen_america_sync_job() -> None:
 
 
 async def ban_tracker_digest_job() -> None:
-    """Send the weekly Book Ban Tracker digest email to staff on Monday at 8 AM UTC.
-
-    Creates its own database session, calls BanTrackerDigestService.send_weekly_digest(),
-    logs the results, and handles any errors gracefully.
-    """
     logger.info("Starting ban tracker weekly digest job")
     try:
         async with AsyncSessionLocal() as db:

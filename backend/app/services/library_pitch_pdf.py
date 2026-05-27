@@ -25,12 +25,6 @@ TABLE_HEADER_BG = "#F5F5F5"
 
 
 async def generate_library_pitch_pdf() -> bytes:
-    """
-    Generate a library pitch PDF for indie vault subscription.
-
-    Returns:
-        bytes: PDF content
-    """
     pdf_buffer = io.BytesIO()
 
     # US Letter: 8.5" x 11"

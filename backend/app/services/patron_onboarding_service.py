@@ -14,14 +14,6 @@ logger = logging.getLogger(__name__)
 
 
 async def check_summer_reading_active(db=None) -> bool:
-    """Check if summer reading program is currently active.
-
-    This is a placeholder for checking system settings or program calendar.
-    In production, this would query the system settings or program database.
-
-    Returns:
-        True if summer reading is active, False otherwise
-    """
     if db is not None:
         today = datetime.now(timezone.utc).date()
         result = await db.execute(
@@ -47,16 +39,6 @@ async def check_summer_reading_active(db=None) -> bool:
 
 
 async def auto_enroll_summer_reading(user_id: int, db) -> bool:
-    """Automatically enroll patron in summer reading program if active.
-
-    Args:
-        user_id: The user/patron ID
-        db: Database session
-
-    Returns:
-        True if enrollment was successful or not applicable, False if
-        enrollment could not be completed.
-    """
     # Check if summer reading is active
     is_active = await check_summer_reading_active(db)
     if not is_active:
@@ -79,23 +61,6 @@ async def validate_and_normalize_address(
     state: Optional[str] = None,
     zip_code: Optional[str] = None,
 ) -> dict:
-    """Validate and normalize patron address using local format checks.
-
-    Performs basic local validation (field presence, length, character checks)
-    and normalization (title-case, uppercase state codes). Does NOT call any
-    external service such as USPS CASS or a geocoding API.
-
-    Args:
-        address_line1: Street address
-        address_line2: Apt, Suite, Unit, etc.
-        city: City name
-        state: State code (2-letter abbreviation)
-        zip_code: ZIP or ZIP+4 code
-
-    Returns:
-        Dictionary with normalized address components and a list of
-        validation warnings, or error info if validation fails.
-    """
     result = {
         "valid": True,
         "normalized": False,
@@ -147,19 +112,6 @@ async def validate_and_normalize_address(
 
 
 async def get_address_suggestions(partial_address: str) -> list[dict]:
-    """Get address suggestions based on partial input.
-
-    Returns hardcoded placeholder suggestions for demonstration purposes.
-    A production implementation would integrate with an address autocomplete
-    API (e.g., SmartyStreets, Google Places, or USPS Web Tools) to provide
-    real suggestions.
-
-    Args:
-        partial_address: Partial address string from user input (min 3 chars)
-
-    Returns:
-        List of matching address suggestion dictionaries (max 5).
-    """
     if not partial_address or len(partial_address.strip()) < 3:
         return []
 
@@ -202,15 +154,6 @@ async def calculate_patron_type(
     age: Optional[int] = None,
     date_of_birth: Optional[str] = None,
 ) -> str:
-    """Determine patron type based on age.
-
-    Args:
-        age: Age of patron
-        date_of_birth: ISO format date of birth
-
-    Returns:
-        Patron type: 'child', 'teen', or 'adult'
-    """
     # Default to adult if no age info
     if age is None and date_of_birth is None:
         return "adult"

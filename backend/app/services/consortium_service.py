@@ -39,7 +39,6 @@ from app.models.user import User
 
 
 class ConsortiumService:
-    """Service for managing consortiums and their members."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -54,7 +53,6 @@ class ConsortiumService:
         name: str,
         **kwargs
     ) -> Consortium:
-        """Create a new consortium."""
         consortium = Consortium(
             code=code.upper(),
             name=name,
@@ -72,7 +70,6 @@ class ConsortiumService:
         return consortium
 
     async def get_consortium(self, consortium_id: int) -> Consortium | None:
-        """Get a consortium by ID with related data."""
         result = await self.db.execute(
             select(Consortium)
             .options(
@@ -84,7 +81,6 @@ class ConsortiumService:
         return result.unique().scalar_one_or_none()
 
     async def get_consortium_by_code(self, code: str) -> Consortium | None:
-        """Get a consortium by its code."""
         result = await self.db.execute(
             select(Consortium).where(Consortium.code == code.upper())
         )
@@ -94,7 +90,6 @@ class ConsortiumService:
         self,
         active_only: bool = True
     ) -> list[Consortium]:
-        """List all consortiums."""
         query = select(Consortium)
         if active_only:
             query = query.where(Consortium.is_active == True)
@@ -108,7 +103,6 @@ class ConsortiumService:
         consortium_id: int,
         **kwargs
     ) -> Consortium | None:
-        """Update a consortium."""
         consortium = await self.get_consortium(consortium_id)
         if not consortium:
             return None
@@ -126,7 +120,6 @@ class ConsortiumService:
         consortium_id: int,
         **kwargs
     ) -> ConsortiumSettings | None:
-        """Update consortium settings."""
         result = await self.db.execute(
             select(ConsortiumSettings).where(
                 ConsortiumSettings.consortium_id == consortium_id
@@ -158,7 +151,6 @@ class ConsortiumService:
         liaison_user_id: int | None = None,
         **kwargs
     ) -> ConsortiumMember:
-        """Add a library system as a consortium member."""
         if joined_date is None:
             joined_date = date.today()
 
@@ -182,7 +174,6 @@ class ConsortiumService:
         return member
 
     async def get_member(self, member_id: int) -> ConsortiumMember | None:
-        """Get a consortium member by ID."""
         result = await self.db.execute(
             select(ConsortiumMember)
             .options(
@@ -200,7 +191,6 @@ class ConsortiumService:
         consortium_id: int,
         library_system_id: int
     ) -> ConsortiumMember | None:
-        """Get a consortium member by library system."""
         result = await self.db.execute(
             select(ConsortiumMember).where(
                 and_(
@@ -217,7 +207,6 @@ class ConsortiumService:
         status: ConsortiumMemberStatus | None = None,
         active_only: bool = True
     ) -> list[ConsortiumMember]:
-        """List consortium members."""
         query = (
             select(ConsortiumMember)
             .options(joinedload(ConsortiumMember.library_system))
@@ -237,7 +226,6 @@ class ConsortiumService:
         member_id: int,
         **kwargs
     ) -> ConsortiumMember | None:
-        """Update a consortium member."""
         member = await self.get_member(member_id)
         if not member:
             return None
@@ -255,7 +243,6 @@ class ConsortiumService:
         member_id: int,
         status: ConsortiumMemberStatus
     ) -> ConsortiumMember | None:
-        """Update a member's status."""
         return await self.update_member(member_id, status=status)
 
     # =========================================================================
@@ -267,7 +254,6 @@ class ConsortiumService:
         member_id: int,
         **kwargs
     ) -> ReciprocalBorrowingSettings | None:
-        """Update reciprocal borrowing settings for a member."""
         result = await self.db.execute(
             select(ReciprocalBorrowingSettings).where(
                 ReciprocalBorrowingSettings.member_id == member_id
@@ -291,10 +277,6 @@ class ConsortiumService:
         patron_user_id: int,
         target_member_id: int
     ) -> tuple[bool, str | None]:
-        """
-        Check if a patron can borrow at a consortium member.
-        Returns (can_borrow, reason_if_not).
-        """
         # Get the patron
         result = await self.db.execute(
             select(User).where(User.id == patron_user_id)
@@ -359,7 +341,6 @@ class ConsortiumService:
         patron_user_id: int,
         target_member_id: int
     ) -> dict[str, int]:
-        """Get the checkout and hold limits for a patron at a consortium member."""
         target_member = await self.get_member(target_member_id)
         if not target_member or not target_member.reciprocal_settings:
             return {"checkout_limit": 0, "hold_limit": 0}
@@ -381,7 +362,6 @@ class ConsortiumService:
         linked_card_number: str | None = None,
         expires_at: datetime | None = None
     ) -> ConsortiumPatronLink:
-        """Create a link between a patron and another consortium member."""
         # If no expiry set, use the registration validity from settings
         if expires_at is None:
             linked_member = await self.get_member(linked_member_id)
@@ -406,7 +386,6 @@ class ConsortiumService:
         user_id: int,
         linked_member_id: int
     ) -> ConsortiumPatronLink | None:
-        """Get a patron's link to a consortium member."""
         result = await self.db.execute(
             select(ConsortiumPatronLink).where(
                 and_(
@@ -422,7 +401,6 @@ class ConsortiumService:
         user_id: int,
         active_only: bool = True
     ) -> list[ConsortiumPatronLink]:
-        """Get all consortium links for a patron."""
         query = select(ConsortiumPatronLink).where(
             ConsortiumPatronLink.home_user_id == user_id
         )
@@ -447,7 +425,6 @@ class ConsortiumService:
         self,
         link_id: int,
     ) -> ConsortiumPatronLink | None:
-        """Get a patron link by its ID."""
         result = await self.db.execute(
             select(ConsortiumPatronLink).where(ConsortiumPatronLink.id == link_id)
         )
@@ -458,7 +435,6 @@ class ConsortiumService:
         link_id: int,
         **kwargs
     ) -> ConsortiumPatronLink | None:
-        """Update a patron link."""
         result = await self.db.execute(
             select(ConsortiumPatronLink).where(ConsortiumPatronLink.id == link_id)
         )
@@ -481,7 +457,6 @@ class ConsortiumService:
         linked_member_id: int,
         reason: str
     ) -> ConsortiumPatronLink | None:
-        """Block a patron from borrowing at a consortium member."""
         link = await self.get_patron_link(user_id, linked_member_id)
         if link:
             link.blocked = True
@@ -495,7 +470,6 @@ class ConsortiumService:
         user_id: int,
         linked_member_id: int
     ) -> ConsortiumPatronLink | None:
-        """Record activity for a patron at a linked member."""
         link = await self.get_patron_link(user_id, linked_member_id)
         if link:
             link.last_used_at = datetime.now(timezone.utc)
@@ -513,9 +487,6 @@ class ConsortiumService:
         consortium_id: int,
         requesting_system_id: int | None = None
     ) -> list[int]:
-        """
-        Get the library system IDs that should be included in a catalog search.
-        """
         consortium = await self.get_consortium(consortium_id)
         if not consortium or not consortium.settings:
             return []
@@ -540,7 +511,6 @@ class ConsortiumService:
         self,
         member_id: int
     ) -> ConsortiumWhiteLabel | None:
-        """Get white label configuration for a member."""
         result = await self.db.execute(
             select(ConsortiumWhiteLabel).where(
                 ConsortiumWhiteLabel.member_id == member_id
@@ -553,7 +523,6 @@ class ConsortiumService:
         member_id: int,
         **kwargs
     ) -> ConsortiumWhiteLabel:
-        """Update or create white label configuration."""
         result = await self.db.execute(
             select(ConsortiumWhiteLabel).where(
                 ConsortiumWhiteLabel.member_id == member_id
@@ -577,7 +546,6 @@ class ConsortiumService:
         self,
         domain: str
     ) -> ConsortiumWhiteLabel | None:
-        """Get white label config by custom domain."""
         result = await self.db.execute(
             select(ConsortiumWhiteLabel).where(
                 or_(
@@ -605,7 +573,6 @@ class ConsortiumService:
         reference_id: int | None = None,
         notes: str | None = None
     ) -> ConsortiumTransaction:
-        """Record a consortium transaction for billing purposes."""
         transaction = ConsortiumTransaction(
             consortium_id=consortium_id,
             transaction_type=transaction_type,
@@ -630,7 +597,6 @@ class ConsortiumService:
         from_date: date | None = None,
         to_date: date | None = None
     ) -> list[ConsortiumTransaction]:
-        """Get unbilled transactions for billing generation."""
         query = select(ConsortiumTransaction).where(
             and_(
                 ConsortiumTransaction.consortium_id == consortium_id,
@@ -665,10 +631,6 @@ class ConsortiumService:
         token: str,
         provider: str
     ) -> dict[str, Any] | None:
-        """
-        Validate an SSO token for consortium authentication.
-        This is a placeholder - actual implementation depends on SSO provider.
-        """
         consortium = await self.get_consortium(consortium_id)
         if not consortium or not consortium.settings:
             return None
@@ -689,7 +651,6 @@ class ConsortiumService:
         self,
         user_id: int
     ) -> ConsortiumMember | None:
-        """Get the consortium member for a patron's home system."""
         result = await self.db.execute(
             select(User).where(User.id == user_id)
         )

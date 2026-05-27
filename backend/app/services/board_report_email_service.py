@@ -21,7 +21,6 @@ settings = get_settings()
 
 
 class BoardReportEmailService:
-    """Service for distributing board reports via email."""
 
     @staticmethod
     async def send_report_to_recipients(
@@ -30,18 +29,6 @@ class BoardReportEmailService:
         recipient_emails: List[str],
         include_attachments: bool = True,
     ) -> tuple[bool, Optional[str]]:
-        """
-        Send board report to specified recipients.
-
-        Args:
-            db: Database session
-            report: BoardReport instance
-            recipient_emails: List of email addresses to send to
-            include_attachments: Whether to include PowerPoint/PDF files
-
-        Returns:
-            Tuple of (success: bool, error_message: Optional[str])
-        """
         if not recipient_emails:
             return False, "No recipient emails provided"
 
@@ -173,17 +160,6 @@ class BoardReportEmailService:
         report_id: int,
         recipient_emails: List[str],
     ) -> tuple[bool, Optional[str]]:
-        """
-        Send a generated report as part of scheduled distribution.
-
-        Args:
-            db: Database session
-            report_id: ID of report to send
-            recipient_emails: List of recipient emails
-
-        Returns:
-            Tuple of (success: bool, error_message: Optional[str])
-        """
         from sqlalchemy import select
 
         query = select(BoardReport).where(BoardReport.id == report_id)

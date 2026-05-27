@@ -43,7 +43,6 @@ settings = get_settings()
 
 @dataclass
 class ReplacementCostBreakdown:
-    """Breakdown of replacement cost calculation."""
     item_price: Decimal
     processing_fee: Decimal
     total: Decimal
@@ -52,7 +51,6 @@ class ReplacementCostBreakdown:
 
 @dataclass
 class LostItemWorkflowResult:
-    """Result of a lost item workflow operation."""
     success: bool
     lost_item_record: Optional[LostItemRecord]
     fine: Optional[Fine]
@@ -63,7 +61,6 @@ class LostItemWorkflowResult:
 
 @dataclass
 class FoundItemResult:
-    """Result of processing a found item."""
     success: bool
     lost_item_record: Optional[LostItemRecord]
     credit_amount: Decimal
@@ -74,7 +71,6 @@ class FoundItemResult:
 
 
 class LostItemWorkflowService:
-    """Service for managing lost item workflows."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -85,11 +81,6 @@ class LostItemWorkflowService:
         branch_id: Optional[int] = None,
         branch_location: Optional[str] = None,
     ) -> LostDamagedSettings:
-        """Get lost/damaged settings, falling back to system defaults.
-
-        Prefers branch_id. branch_location is accepted for back-compat
-        and resolved via the canonical-label map.
-        """
         from ..core.branch_resolver import label_to_branch_id
         if branch_id is None:
             branch_id = label_to_branch_id(branch_location)
@@ -137,14 +128,6 @@ class LostItemWorkflowService:
         processing_fee: Decimal,
         default_cost: Decimal,
     ) -> ReplacementCostBreakdown:
-        """
-        Calculate replacement cost using cascading price sources.
-
-        Priority:
-        1. ItemCopy.replacement_cost
-        2. CatalogItem's price (if stored)
-        3. Default replacement cost from settings
-        """
         item_price = Decimal("0.00")
         source = "default"
 
@@ -180,17 +163,6 @@ class LostItemWorkflowService:
         send_notification: bool = True,
         commit: bool = True,
     ) -> LostItemWorkflowResult:
-        """
-        Mark an item as lost with full workflow processing.
-
-        Steps:
-        1. Validate checkout exists and is eligible
-        2. Create LostItemRecord
-        3. Calculate replacement cost
-        4. Create fine for patron
-        5. Update checkout and item statuses
-        6. Send notification to patron
-        """
         # Get checkout with related data
         result = await self.db.execute(
             select(Checkout)
@@ -389,17 +361,6 @@ class LostItemWorkflowService:
         resolution_notes: Optional[str] = None,
         send_notification: bool = True,
     ) -> FoundItemResult:
-        """
-        Process a found item that was previously marked lost.
-
-        Steps:
-        1. Validate lost item record
-        2. Calculate credit amount based on settings
-        3. Create credit (negative fine or waive existing)
-        4. Restore item to circulation
-        5. Update all statuses
-        6. Send notification to patron
-        """
         # Get lost item record with related data
         result = await self.db.execute(
             select(LostItemRecord)
@@ -541,7 +502,6 @@ class LostItemWorkflowService:
         written_off_by: User,
         notes: Optional[str] = None,
     ) -> LostItemWorkflowResult:
-        """Write off a lost item that will not be recovered."""
         result = await self.db.execute(
             select(LostItemRecord)
             .options(selectinload(LostItemRecord.item_copy))
@@ -595,7 +555,6 @@ class LostItemWorkflowService:
         limit: int = 50,
         offset: int = 0,
     ) -> Tuple[List[LostItemRecord], int]:
-        """Get lost items with filtering."""
         query = select(LostItemRecord).options(
             selectinload(LostItemRecord.patron),
             selectinload(LostItemRecord.catalog_item),
@@ -637,11 +596,6 @@ class LostItemWorkflowService:
         threshold_days: Optional[int] = None,
         dry_run: bool = False,
     ) -> List[LostItemWorkflowResult]:
-        """
-        Automatically convert overdue items to lost.
-
-        This is the enhanced version that creates proper LostItemRecords.
-        """
         workflow_settings = await self.get_settings()
 
         if threshold_days is None:
@@ -740,7 +694,6 @@ class LostItemWorkflowService:
         days_overdue: int,
         lost_type: LostItemType,
     ) -> bool:
-        """Send notification to patron about lost item."""
         account_url = routes.url(settings.frontend_url, routes.account_fines)
         item_title = item.title if item else "Unknown item"
         item_author = item.author if item else None
@@ -811,7 +764,6 @@ class LostItemWorkflowService:
         item: Optional[CatalogItem],
         credit_amount: Decimal,
     ) -> bool:
-        """Send notification to patron that their lost item was found."""
         account_url = routes.url(settings.frontend_url, routes.account_fines)
         item_title = item.title if item else "Unknown item"
 

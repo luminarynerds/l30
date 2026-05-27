@@ -30,7 +30,6 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 
 class OutputFormat(str, Enum):
-    """Supported report output formats."""
     PDF = "pdf"
     CSV = "csv"
     EXCEL = "excel"
@@ -43,7 +42,6 @@ class OutputFormat(str, Enum):
 
 @dataclass
 class ReportFilters:
-    """Common filter parameters accepted by all report builders."""
     start_date: Optional[datetime] = None
     end_date: Optional[datetime] = None
     branch_id: Optional[int] = None
@@ -61,7 +59,6 @@ class ReportFilters:
 
     @property
     def cache_key_fragment(self) -> str:
-        """Deterministic string for cache key derivation."""
         parts = []
         if self.start_date:
             parts.append(f"s={self.start_date.date()}")
@@ -80,7 +77,6 @@ class ReportFilters:
 
 @dataclass
 class ReportResult:
-    """Structured output of report aggregation."""
     title: str
     generated_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
     period_start: Optional[datetime] = None
@@ -91,7 +87,6 @@ class ReportResult:
     metadata: Dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> Dict[str, Any]:
-        """Serialize to a JSON-safe dictionary."""
         def _serialize(obj):
             if isinstance(obj, datetime):
                 return obj.isoformat()
@@ -128,7 +123,6 @@ class ReportResult:
 
 @dataclass
 class ReportProgress:
-    """Tracks progress of async report generation."""
     report_id: str
     total_steps: int = 0
     completed_steps: int = 0
@@ -163,16 +157,6 @@ class ReportProgress:
 # ---------------------------------------------------------------------------
 
 class ReportBuilder(ABC):
-    """Abstract base class for all report generators.
-
-    Subclasses implement the three-phase pipeline:
-      1. query_data  - fetch from DB
-      2. aggregate   - compute summaries, comparisons, trends
-      3. format      - serialize into the requested output format
-
-    The public ``generate`` method orchestrates this pipeline with optional
-    progress tracking.
-    """
 
     report_name: str = "report"
 
@@ -183,19 +167,15 @@ class ReportBuilder(ABC):
 
     @abstractmethod
     async def query_data(self, filters: ReportFilters) -> Dict[str, Any]:
-        """Fetch raw data from the database.
-
-        Returns a dict of named data frames / collections.
-        """
+        pass
 
     @abstractmethod
     async def aggregate(self, data: Dict[str, Any], filters: ReportFilters) -> ReportResult:
-        """Transform raw data into a structured ReportResult."""
+        pass
 
     # -- formatting (shared implementation) --------------------------------
 
     def format(self, result: ReportResult, output: OutputFormat) -> bytes:
-        """Serialize a ReportResult into the requested binary format."""
         if output == OutputFormat.JSON:
             return self._format_json(result)
         if output == OutputFormat.CSV:
@@ -214,7 +194,6 @@ class ReportBuilder(ABC):
         output: OutputFormat = OutputFormat.JSON,
         progress: Optional[ReportProgress] = None,
     ) -> bytes:
-        """Run the full query -> aggregate -> format pipeline."""
         if progress:
             progress.status = "running"
             progress.total_steps = 3
@@ -461,7 +440,6 @@ class ReportBuilder(ABC):
 # ---------------------------------------------------------------------------
 
 def _fmt(value: Any) -> Any:
-    """Format a value for display in CSV/Excel/PDF cells."""
     if isinstance(value, Decimal):
         return float(value)
     if isinstance(value, datetime):

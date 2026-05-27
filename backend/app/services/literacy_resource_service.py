@@ -25,7 +25,6 @@ from app.models.literacy_learner import LiteracyLearner
 
 
 class ResourceRecommendationService:
-    """Intelligent resource matching based on learner level and goals."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -35,15 +34,6 @@ class ResourceRecommendationService:
         learner_id: int,
         limit: int = 10
     ) -> List[Dict]:
-        """
-        Generate personalized resource recommendations for a learner.
-
-        Considers:
-        - Current proficiency level
-        - Learning goals
-        - Previous resource interactions
-        - Engagement patterns
-        """
         learner = await self.db.get(LiteracyLearner, learner_id)
         if not learner:
             return []
@@ -94,7 +84,6 @@ class ResourceRecommendationService:
         level: AssessmentLevel,
         limit: int = 20
     ) -> List[Dict]:
-        """Get all resources available for a specific level."""
         resources = await self._get_resources_by_level(level)
 
         return [
@@ -123,7 +112,6 @@ class ResourceRecommendationService:
         theme: Optional[str] = None,
         resource_ids: Optional[List[int]] = None
     ) -> Dict:
-        """Create a new curated reading collection."""
         collection = LiteracyCollection(
             curator_id=curator_id,
             name=name,
@@ -159,7 +147,6 @@ class ResourceRecommendationService:
         }
 
     async def get_collection(self, collection_id: int) -> Optional[Dict]:
-        """Get collection details with resources."""
         collection = await self.db.get(
             LiteracyCollection,
             collection_id,
@@ -201,7 +188,6 @@ class ResourceRecommendationService:
         learner_id: int,
         resource_ids: List[int]
     ) -> List[Dict]:
-        """Rank a list of resources for a specific learner."""
         learner = await self.db.get(LiteracyLearner, learner_id)
         if not learner:
             return []
@@ -229,7 +215,6 @@ class ResourceRecommendationService:
         self,
         level: Optional[AssessmentLevel]
     ) -> List[LiteracyResource]:
-        """Get resources matching a proficiency level."""
         if not level:
             return []
 
@@ -251,15 +236,6 @@ class ResourceRecommendationService:
         learner_id: int,
         resource: LiteracyResource
     ) -> float:
-        """
-        Calculate recommendation score for a resource (0-1 scale).
-
-        Factors:
-        - Level alignment (40%)
-        - Theme match with goals (30%)
-        - Resource quality/rating (20%)
-        - Format accessibility (10%)
-        """
         learner = await self.db.get(LiteracyLearner, learner_id)
         if not learner:
             return 0.0
@@ -308,7 +284,6 @@ class ResourceRecommendationService:
         resource: LiteracyResource,
         learner: LiteracyLearner
     ) -> str:
-        """Generate a human-readable reason for the recommendation."""
         if resource.is_featured:
             return "Featured resource for your level"
 

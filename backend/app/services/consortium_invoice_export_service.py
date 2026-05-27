@@ -28,7 +28,6 @@ from app.schemas.multi_branch import ConsortiumBillingResponse
 
 
 class ConsortiumInvoiceExportService:
-    """Service for generating invoice exports in various formats."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -38,16 +37,6 @@ class ConsortiumInvoiceExportService:
         billing_record: ConsortiumBilling,
         output_stream: BinaryIO | None = None,
     ) -> bytes:
-        """
-        Generate a PDF invoice for a billing record.
-
-        Args:
-            billing_record: The billing record to export
-            output_stream: Optional stream to write PDF to
-
-        Returns:
-            PDF bytes
-        """
         # Create PDF in memory
         if output_stream is None:
             output_stream = io.BytesIO()
@@ -217,16 +206,6 @@ class ConsortiumInvoiceExportService:
         billing_records: list[ConsortiumBilling],
         output_stream: io.StringIO | None = None,
     ) -> str:
-        """
-        Generate a CSV export for multiple billing records.
-
-        Args:
-            billing_records: List of billing records to export
-            output_stream: Optional stream to write CSV to
-
-        Returns:
-            CSV string
-        """
         if output_stream is None:
             output_stream = io.StringIO()
 
@@ -283,20 +262,6 @@ class ConsortiumInvoiceExportService:
         invoice_number: str | None = None,
         output_stream: io.StringIO | None = None,
     ) -> str:
-        """
-        Generate a summary CSV for a member's invoices.
-
-        Useful for accounting software integration (QuickBooks, etc).
-
-        Args:
-            consortium_id: Consortium ID
-            member_id: Member ID to generate summary for
-            invoice_number: Optional specific invoice to export
-            output_stream: Optional stream to write to
-
-        Returns:
-            CSV string
-        """
         if output_stream is None:
             output_stream = io.StringIO()
 

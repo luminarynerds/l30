@@ -95,7 +95,6 @@ CONDITION_SCORES: dict[str, float] = {
 
 
 def _classify_crew_category(item: CatalogItem) -> CREWCategory | None:
-    """Classify an item into a CREW category based on Dewey/subject."""
     subjects = (item.subjects or "").lower()
     title = (item.title or "").lower()
 
@@ -133,7 +132,6 @@ def _classify_crew_category(item: CatalogItem) -> CREWCategory | None:
 
 
 def _detect_outdated_flags(item: CatalogItem) -> list[str]:
-    """Detect which outdated content flags apply to an item."""
     flags = []
     subjects = (item.subjects or "").lower()
     title = (item.title or "").lower()
@@ -155,7 +153,6 @@ def _detect_outdated_flags(item: CatalogItem) -> list[str]:
 
 
 def _compute_condition_score(condition: ItemCondition | str) -> float:
-    """Convert condition enum to a 0-1 score."""
     cond_str = condition.value if hasattr(condition, "value") else str(condition)
     return CONDITION_SCORES.get(cond_str.lower(), 0.5)
 
@@ -172,10 +169,6 @@ def _compute_crew_score(
     section_fill_rate: float | None,
     crew_category: CREWCategory | None,
 ) -> float:
-    """
-    Compute composite CREW weeding score from 0 to 100.
-    Higher = stronger candidate for weeding.
-    """
     score = 0.0
 
     # Age factor (up to 25 points)
@@ -231,7 +224,6 @@ def _recommend_disposition(
     total_checkouts: int,
     is_duplicate: bool,
 ) -> tuple[DispositionRecommendation, str]:
-    """Recommend the best disposition method for a weeded item."""
     if condition_score >= 0.5:
         if total_checkouts > 5:
             return (
@@ -268,12 +260,6 @@ async def run_weeding_analysis(
     include_reasons: list[WeedingReason] | None = None,
     max_results: int = 100,
 ) -> list[WeedingCandidate]:
-    """
-    Run the smart weeding analysis engine.
-
-    Scans the collection and generates WeedingCandidate records for items
-    that meet CREW method thresholds. Returns newly created candidates.
-    """
     current_date = date.today()
     current_year = current_date.year
     candidates_created = []
@@ -561,7 +547,6 @@ def _determine_primary_reason(
     days_since_circ: int | None,
     section_fill_rate: float | None,
 ) -> WeedingReason:
-    """Determine the primary weeding reason based on analysis."""
     if condition_score <= 0.1:
         return WeedingReason.DAMAGED_BEYOND_REPAIR
     if condition_score <= 0.25:
@@ -593,7 +578,6 @@ def _build_reason_notes(
     is_superseded: bool,
     never_circulated: bool,
 ) -> str:
-    """Build a human-readable explanation of the weeding recommendation."""
     parts = [f"CREW Score: {crew_score:.0f}/100"]
     if crew_cat:
         parts.append(f"Category: {crew_cat.value}")
@@ -616,7 +600,6 @@ async def get_section_pressure(
     db: AsyncSession,
     location_filter: str | None = None,
 ) -> list[dict]:
-    """Analyze space pressure by section/location."""
     SECTION_CAPACITY = 150
 
     query = (
@@ -706,7 +689,6 @@ async def get_section_pressure(
 
 
 async def detect_duplicates(db: AsyncSession) -> list[dict]:
-    """Detect items with excessive duplicate copies."""
     query = (
         select(
             CatalogItem.id,
@@ -771,7 +753,6 @@ async def detect_duplicates(db: AsyncSession) -> list[dict]:
 
 
 async def detect_superseded_editions(db: AsyncSession) -> list[dict]:
-    """Find items where a newer edition exists in the collection."""
     # Get all items with edition or publication year info
     query = (
         select(CatalogItem)
@@ -817,7 +798,6 @@ async def detect_superseded_editions(db: AsyncSession) -> list[dict]:
 
 
 async def get_weeding_summary(db: AsyncSession) -> dict:
-    """Get a dashboard summary of current weeding state."""
     # Total candidates by status
     status_q = (
         select(

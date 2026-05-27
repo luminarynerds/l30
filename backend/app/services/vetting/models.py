@@ -8,7 +8,6 @@ from enum import Enum
 
 
 class TrackStatus(str, Enum):
-    """Status of a single review track."""
     PASS = "pass"
     FLAG = "flag"
     FAIL = "fail"
@@ -18,7 +17,6 @@ class TrackStatus(str, Enum):
 
 @dataclass
 class TrackResult:
-    """Result from a single automated review track."""
     track: str
     status: TrackStatus
     score: float | None = None
@@ -28,7 +26,6 @@ class TrackResult:
 
 @dataclass
 class PipelineResult:
-    """Aggregated result from the full vetting pipeline."""
     traffic_light: str  # "green", "yellow", "red"
     tracks: list[TrackResult] = field(default_factory=list)
     dedup_flagged: bool = False
@@ -37,7 +34,6 @@ class PipelineResult:
 
     @property
     def ai_unavailable(self) -> bool:
-        """True if any Ollama-dependent track failed with ERROR status."""
         ollama_tracks = {"content", "cover_art"}
         return any(
             t.track in ollama_tracks and t.status == TrackStatus.ERROR
@@ -45,7 +41,6 @@ class PipelineResult:
         )
 
     def to_storage_dict(self) -> dict:
-        """Convert to JSON-serializable dict for automated_review_results column."""
         result = {"traffic_light": self.traffic_light}
         if self.ai_unavailable:
             result["ai_unavailable"] = True

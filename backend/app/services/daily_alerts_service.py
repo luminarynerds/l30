@@ -27,7 +27,6 @@ settings = get_settings()
 
 
 class DailyAlertItem:
-    """Represents a single alert item with count and details"""
 
     def __init__(
         self,
@@ -46,18 +45,15 @@ class DailyAlertItem:
 
 
 class StaffMorningDashboard:
-    """Aggregated morning dashboard for staff"""
 
     def __init__(self):
         self.alerts: List[DailyAlertItem] = []
         self.generated_at = datetime.now(timezone.utc)
 
     def add_alert(self, alert: DailyAlertItem):
-        """Add an alert to the dashboard"""
         self.alerts.append(alert)
 
     def to_dict(self):
-        """Convert dashboard to dictionary for API response"""
         return {
             "generated_at": self.generated_at.isoformat(),
             "total_alerts": len(self.alerts),
@@ -77,7 +73,6 @@ class StaffMorningDashboard:
         }
 
     def _count_by_severity(self):
-        """Count alerts by severity"""
         severity_counts = {"info": 0, "warning": 0, "critical": 0}
         for alert in self.alerts:
             severity_counts[alert.severity] += 1
@@ -85,11 +80,9 @@ class StaffMorningDashboard:
 
 
 class DailyAlertsService:
-    """Service for compiling daily operational alerts for staff morning dashboard"""
 
     @staticmethod
     async def generate_morning_dashboard(db: AsyncSession) -> StaffMorningDashboard:
-        """Generate complete morning dashboard with all operational alerts"""
         dashboard = StaffMorningDashboard()
         today = date.today()
 
@@ -106,7 +99,6 @@ class DailyAlertsService:
     async def _add_items_due_today(
         dashboard: StaffMorningDashboard, db: AsyncSession, today: date
     ) -> None:
-        """Add items due today"""
         today_end = datetime.combine(today, datetime.max.time()).replace(tzinfo=timezone.utc)
         today_start = datetime.combine(today, datetime.min.time()).replace(tzinfo=timezone.utc)
 
@@ -147,7 +139,6 @@ class DailyAlertsService:
     async def _add_holds_ready_expiring_soon(
         dashboard: StaffMorningDashboard, db: AsyncSession, today: date
     ) -> None:
-        """Add holds ready for pickup that are expiring soon"""
         expiry_date = today + timedelta(days=7)
 
         result = await db.execute(
@@ -187,7 +178,6 @@ class DailyAlertsService:
     async def _add_new_patron_registrations(
         dashboard: StaffMorningDashboard, db: AsyncSession, today: date
     ) -> None:
-        """Add new patron registrations from today"""
         today_start = datetime.combine(today, datetime.min.time()).replace(tzinfo=timezone.utc)
         today_end = datetime.combine(today, datetime.max.time()).replace(tzinfo=timezone.utc)
 
@@ -223,7 +213,6 @@ class DailyAlertsService:
     async def _add_events_today(
         dashboard: StaffMorningDashboard, db: AsyncSession, today: date
     ) -> None:
-        """Add events happening today"""
         today_start = datetime.combine(today, datetime.min.time()).replace(tzinfo=timezone.utc)
         today_end = datetime.combine(today, datetime.max.time()).replace(tzinfo=timezone.utc)
 
@@ -259,7 +248,6 @@ class DailyAlertsService:
     async def _add_items_in_transit(
         dashboard: StaffMorningDashboard, db: AsyncSession
     ) -> None:
-        """Add items in transit for 7+ days"""
         cutoff_date = datetime.now(timezone.utc) - timedelta(days=7)
 
         result = await db.execute(
@@ -298,7 +286,6 @@ class DailyAlertsService:
     async def _add_overdue_items_by_category(
         dashboard: StaffMorningDashboard, db: AsyncSession, today: date
     ) -> None:
-        """Add overdue items by category"""
         now = datetime.now(timezone.utc)
         categories = [
             {"days": 1, "label": "1 day overdue"},

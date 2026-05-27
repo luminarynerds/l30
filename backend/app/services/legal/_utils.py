@@ -25,7 +25,6 @@ async def log_content_change(
     changes: Optional[dict],
     user_id: Optional[int]
 ) -> None:
-    """Log a content change for audit purposes."""
     log = LegalContentAuditLog(
         content_type=content_type,
         content_id=content_id,
@@ -43,7 +42,6 @@ async def log_search(
     search_type: str,
     filters: dict
 ) -> None:
-    """Log a search for analytics."""
     log = LegalSearchLog(
         query=query,
         query_normalized=query.lower().strip(),
@@ -60,7 +58,6 @@ async def get_resource_statistics(
     period_end,
     resource_type: Optional[str] = None
 ) -> list[LegalResourceStatistics]:
-    """Get resource usage statistics."""
     from sqlalchemy import select
 
     query = select(LegalResourceStatistics).where(
@@ -81,7 +78,6 @@ async def get_top_searches(
     days: int = 30,
     limit: int = 20
 ) -> list[dict]:
-    """Get top search queries."""
     from datetime import timedelta
     from sqlalchemy import func, select
 
@@ -106,7 +102,6 @@ async def get_zero_result_searches(
     days: int = 30,
     limit: int = 20
 ) -> list[dict]:
-    """Get searches that returned no results (content gap analysis)."""
     from datetime import timedelta
     from sqlalchemy import func, select
 

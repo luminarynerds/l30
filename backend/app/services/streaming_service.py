@@ -50,29 +50,24 @@ logger = logging.getLogger(__name__)
 
 
 class StreamingServiceError(Exception):
-    """Base exception for streaming service errors."""
     pass
 
 
 class BudgetExceededError(StreamingServiceError):
-    """Raised when checkout would exceed budget."""
     pass
 
 
 class CheckoutLimitExceededError(StreamingServiceError):
-    """Raised when patron has reached checkout limit."""
     pass
 
 
 class StreamingServiceManager:
-    """Manager for streaming service operations."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
         self._clients: dict[StreamingService, BaseStreamingClient] = {}
 
     async def _get_client(self, service: StreamingService) -> BaseStreamingClient:
-        """Get or create a streaming client for the service."""
         if service in self._clients:
             return self._clients[service]
 
@@ -98,14 +93,12 @@ class StreamingServiceManager:
         return client
 
     async def _get_all_active_configs(self) -> list[StreamingServiceConfig]:
-        """Get all active streaming service configurations."""
         result = await self.db.execute(
             select(StreamingServiceConfig).where(StreamingServiceConfig.is_active == True)
         )
         return list(result.scalars().all())
 
     async def close_clients(self) -> None:
-        """Close all streaming clients."""
         for client in self._clients.values():
             await client.close()
         self._clients.clear()
@@ -115,7 +108,6 @@ class StreamingServiceManager:
     # =========================================================================
 
     async def get_service_configs(self) -> list[StreamingServiceConfig]:
-        """Get all streaming service configurations."""
         result = await self.db.execute(select(StreamingServiceConfig))
         return list(result.scalars().all())
 
@@ -130,7 +122,6 @@ class StreamingServiceManager:
         app_deep_link_template: str | None = None,
         web_deep_link_template: str | None = None,
     ) -> StreamingServiceConfig:
-        """Create a new streaming service configuration."""
         config = StreamingServiceConfig(
             service=service,
             is_active=True,
@@ -151,7 +142,6 @@ class StreamingServiceManager:
         config_id: int,
         **kwargs,
     ) -> StreamingServiceConfig | None:
-        """Update a streaming service configuration."""
         result = await self.db.execute(
             select(StreamingServiceConfig).where(StreamingServiceConfig.id == config_id)
         )
@@ -179,7 +169,6 @@ class StreamingServiceManager:
         fiscal_month: int | None = None,
         max_checkouts: int | None = None,
     ) -> StreamingBudget:
-        """Create a new streaming budget."""
         budget = StreamingBudget(
             service_config_id=service_config_id,
             fiscal_year=fiscal_year,
@@ -195,7 +184,6 @@ class StreamingServiceManager:
         self,
         service_config_id: int,
     ) -> StreamingBudget | None:
-        """Get the current active budget for a service."""
         now = utc_now()
         current_year = now.year
         current_month = now.month
@@ -232,7 +220,6 @@ class StreamingServiceManager:
         service_config_id: int | None = None,
         fiscal_year: int | None = None,
     ) -> list[StreamingBudgetResponse]:
-        """Get streaming budgets with filtering."""
         query = select(StreamingBudget).options(
             selectinload(StreamingBudget.service_config)
         )
@@ -275,7 +262,6 @@ class StreamingServiceManager:
         service_config_id: int,
         cost: Decimal,
     ) -> bool:
-        """Check if budget is available for a checkout."""
         budget = await self.get_current_budget(service_config_id)
         if not budget:
             return True  # No budget means no restrictions
@@ -296,7 +282,6 @@ class StreamingServiceManager:
         service_config_id: int,
         cost: Decimal,
     ) -> None:
-        """Record budget usage for a checkout."""
         budget = await self.get_current_budget(service_config_id)
         if budget:
             budget.spent_amount += cost
@@ -312,7 +297,6 @@ class StreamingServiceManager:
         user_id: int,
         service_config_id: int,
     ) -> PatronStreamingLimit | None:
-        """Get patron's streaming limit for a service."""
         result = await self.db.execute(
             select(PatronStreamingLimit).where(
                 and_(
@@ -328,7 +312,6 @@ class StreamingServiceManager:
         user: User,
         service_config_id: int,
     ) -> PatronStreamingLimit:
-        """Get or create patron's streaming limit."""
         limit = await self.get_patron_limit(user.id, service_config_id)
 
         if limit:
@@ -358,7 +341,6 @@ class StreamingServiceManager:
         service_config_id: int,
         user_role: str,
     ) -> int:
-        """Get default monthly limit for a user role."""
         result = await self.db.execute(
             select(DefaultPatronStreamingLimit).where(
                 and_(
@@ -371,7 +353,6 @@ class StreamingServiceManager:
         return default.monthly_limit if default else 5  # Default to 5 if not configured
 
     def _get_next_reset_date(self) -> datetime:
-        """Calculate the next monthly reset date."""
         now = utc_now()
         # Reset on the 1st of next month
         if now.month == 12:
@@ -383,11 +364,6 @@ class StreamingServiceManager:
         user: User,
         service_config_id: int,
     ) -> tuple[bool, int]:
-        """Check if patron has remaining checkouts.
-
-        Returns:
-            Tuple of (can_checkout, remaining_checkouts)
-        """
         limit = await self.get_or_create_patron_limit(user, service_config_id)
         remaining = limit.remaining_checkouts
         return remaining > 0, remaining
@@ -397,7 +373,6 @@ class StreamingServiceManager:
         user_id: int,
         service_config_id: int,
     ) -> None:
-        """Record a checkout against patron's limit."""
         limit = await self.get_patron_limit(user_id, service_config_id)
         if limit:
             limit.current_month_checkouts += 1
@@ -409,7 +384,6 @@ class StreamingServiceManager:
         user_role: str,
         monthly_limit: int,
     ) -> DefaultPatronStreamingLimit:
-        """Set or update default limit for a user role."""
         result = await self.db.execute(
             select(DefaultPatronStreamingLimit).where(
                 and_(
@@ -447,7 +421,6 @@ class StreamingServiceManager:
         page: int = 1,
         page_size: int = 20,
     ) -> UnifiedSearchResponse:
-        """Search across all configured streaming services."""
         configs = await self._get_all_active_configs()
 
         if services:
@@ -504,7 +477,6 @@ class StreamingServiceManager:
         config: StreamingServiceConfig,
         content: StreamingContent,
     ) -> StreamingCatalogItem:
-        """Cache a streaming catalog item in the database."""
         result = await self.db.execute(
             select(StreamingCatalogItem).where(
                 and_(
@@ -559,7 +531,6 @@ class StreamingServiceManager:
         item: StreamingCatalogItem,
         config: StreamingServiceConfig,
     ) -> StreamingCatalogItemResponse:
-        """Convert database item to response schema."""
         # Generate deep links
         app_link = None
         web_link = None
@@ -602,7 +573,6 @@ class StreamingServiceManager:
         user: User,
         streaming_item_id: int,
     ) -> StreamingCheckoutResponse:
-        """Check out streaming content for a patron."""
         # Get the streaming item
         result = await self.db.execute(
             select(StreamingCatalogItem)
@@ -690,7 +660,6 @@ class StreamingServiceManager:
         user: User,
         checkout_id: int,
     ) -> bool:
-        """Return streaming content early."""
         result = await self.db.execute(
             select(StreamingCheckout)
             .options(selectinload(StreamingCheckout.service_config))
@@ -729,7 +698,6 @@ class StreamingServiceManager:
         user_id: int,
         status: StreamingCheckoutStatus | None = None,
     ) -> list[StreamingCheckoutResponse]:
-        """Get patron's streaming checkouts."""
         query = (
             select(StreamingCheckout)
             .options(
@@ -791,7 +759,6 @@ class StreamingServiceManager:
         self,
         user: User,
     ) -> PatronStreamingDashboard:
-        """Get patron's complete streaming dashboard."""
         configs = await self._get_all_active_configs()
 
         services = []
@@ -889,7 +856,6 @@ class StreamingServiceManager:
         self,
         catalog_item_id: int,
     ) -> CatalogStreamingAvailability:
-        """Get streaming availability for a catalog item."""
         from ..models.catalog import CatalogItem
 
         # Get catalog item
@@ -925,7 +891,6 @@ class StreamingServiceManager:
         self,
         catalog_item_ids: list[int],
     ) -> BulkStreamingAvailability:
-        """Get streaming availability for multiple catalog items."""
         items = []
         for item_id in catalog_item_ids:
             try:
@@ -942,7 +907,6 @@ class StreamingServiceManager:
         streaming_item_id: int,
         catalog_item_id: int,
     ) -> StreamingCatalogItem:
-        """Link a streaming item to a catalog item."""
         result = await self.db.execute(
             select(StreamingCatalogItem).where(StreamingCatalogItem.id == streaming_item_id)
         )
@@ -965,7 +929,6 @@ class StreamingServiceManager:
         streaming_item_id: int,
         user: User | None = None,
     ) -> DeepLinkResponse:
-        """Get deep links for streaming content."""
         result = await self.db.execute(
             select(StreamingCatalogItem)
             .options(selectinload(StreamingCatalogItem.service_config))
@@ -1020,7 +983,6 @@ class StreamingServiceManager:
         start_date: datetime | None = None,
         end_date: datetime | None = None,
     ) -> StreamingDashboardStats:
-        """Get dashboard statistics for staff."""
         if not start_date:
             start_date = utc_now().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
         if not end_date:
@@ -1123,7 +1085,6 @@ class StreamingServiceManager:
         start_date: datetime,
         end_date: datetime,
     ) -> CollectionDevelopmentReport:
-        """Generate collection development report."""
         # Get all checkouts in period
         result = await self.db.execute(
             select(StreamingCheckout)
@@ -1246,7 +1207,6 @@ class StreamingServiceManager:
         )
 
     async def aggregate_daily_stats(self, stat_date: datetime) -> None:
-        """Aggregate daily usage statistics."""
         start = stat_date.replace(hour=0, minute=0, second=0, microsecond=0)
         end = start + timedelta(days=1)
 
@@ -1325,7 +1285,6 @@ class StreamingServiceManager:
         await self.db.flush()
 
     async def expire_checkouts(self) -> int:
-        """Mark expired checkouts as expired. Returns count of expired checkouts."""
         now = utc_now()
 
         result = await self.db.execute(

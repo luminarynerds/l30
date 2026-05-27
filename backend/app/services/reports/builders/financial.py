@@ -31,11 +31,6 @@ logger = logging.getLogger(__name__)
 
 
 class FinancialReportBuilder(ReportBuilder):
-    """Generates comprehensive financial reports.
-
-    Preserves 100% of the analytics from the original FinancialReportsService
-    while adding PDF/Excel export.
-    """
 
     report_name = "financial"
 

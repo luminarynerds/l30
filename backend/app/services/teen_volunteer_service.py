@@ -35,7 +35,6 @@ from ..models.user import User
 
 
 class TeenVolunteerService:
-    """Service for managing teen volunteer registrations and profiles."""
 
     @staticmethod
     async def create_teen_volunteer(
@@ -43,7 +42,6 @@ class TeenVolunteerService:
         user_id: int,
         data: dict
     ) -> TeenVolunteer:
-        """Create a new teen volunteer profile."""
         # Check if volunteer already exists for this user
         existing = await db.execute(
             select(TeenVolunteer).where(TeenVolunteer.user_id == user_id)
@@ -71,7 +69,6 @@ class TeenVolunteerService:
         db: AsyncSession,
         volunteer_id: int
     ) -> Optional[TeenVolunteer]:
-        """Get teen volunteer by ID with relationships."""
         result = await db.execute(
             select(TeenVolunteer)
             .where(TeenVolunteer.id == volunteer_id)
@@ -90,7 +87,6 @@ class TeenVolunteerService:
         limit: int = 50,
         offset: int = 0
     ) -> tuple[List[TeenVolunteer], int]:
-        """List teen volunteers with pagination."""
         query = select(TeenVolunteer)
         if status:
             query = query.where(TeenVolunteer.status == status)
@@ -111,7 +107,6 @@ class TeenVolunteerService:
         volunteer_id: int,
         data: dict
     ) -> TeenVolunteer:
-        """Update teen volunteer profile."""
         result = await db.execute(
             select(TeenVolunteer).where(TeenVolunteer.id == volunteer_id)
         )
@@ -135,7 +130,6 @@ class TeenVolunteerService:
         approver_id: int,
         approval_notes: Optional[str] = None
     ) -> TeenVolunteer:
-        """Approve a teen volunteer application."""
         result = await db.execute(
             select(TeenVolunteer).where(TeenVolunteer.id == volunteer_id)
         )
@@ -155,7 +149,6 @@ class TeenVolunteerService:
 
 
 class ParentGuardianConsentService:
-    """Service for managing parent/guardian consent."""
 
     @staticmethod
     async def create_or_update_consent(
@@ -163,7 +156,6 @@ class ParentGuardianConsentService:
         volunteer_id: int,
         data: dict
     ) -> ParentGuardianConsent:
-        """Create or update parent guardian consent."""
         result = await db.execute(
             select(ParentGuardianConsent)
             .where(ParentGuardianConsent.volunteer_id == volunteer_id)
@@ -188,7 +180,6 @@ class ParentGuardianConsentService:
         db: AsyncSession,
         volunteer_id: int
     ) -> Optional[ParentGuardianConsent]:
-        """Get parent/guardian consent for a volunteer."""
         result = await db.execute(
             select(ParentGuardianConsent)
             .where(ParentGuardianConsent.volunteer_id == volunteer_id)
@@ -202,7 +193,6 @@ class ParentGuardianConsentService:
         guardian_name: str,
         guardian_email: str
     ) -> ParentGuardianConsent:
-        """Approve parent/guardian consent."""
         result = await db.execute(
             select(ParentGuardianConsent)
             .where(ParentGuardianConsent.volunteer_id == volunteer_id)
@@ -223,7 +213,6 @@ class ParentGuardianConsentService:
 
 
 class TeenVolunteerHourService:
-    """Service for managing service hours."""
 
     @staticmethod
     async def log_service_hours(
@@ -231,7 +220,6 @@ class TeenVolunteerHourService:
         volunteer_id: int,
         data: dict
     ) -> TeenVolunteerHourLog:
-        """Log service hours for a volunteer."""
         # Verify volunteer exists
         result = await db.execute(
             select(TeenVolunteer).where(TeenVolunteer.id == volunteer_id)
@@ -256,7 +244,6 @@ class TeenVolunteerHourService:
         verifier_id: int,
         verification_notes: Optional[str] = None
     ) -> TeenVolunteerHourLog:
-        """Verify service hours."""
         result = await db.execute(
             select(TeenVolunteerHourLog).where(TeenVolunteerHourLog.id == hour_log_id)
         )
@@ -286,7 +273,6 @@ class TeenVolunteerHourService:
         start_date: Optional[date] = None,
         end_date: Optional[date] = None
     ) -> List[TeenVolunteerHourLog]:
-        """Get service hours for a volunteer in a date range."""
         query = select(TeenVolunteerHourLog).where(
             TeenVolunteerHourLog.volunteer_id == volunteer_id
         )
@@ -304,7 +290,6 @@ class TeenVolunteerHourService:
         db: AsyncSession,
         volunteer_id: int
     ) -> None:
-        """Update volunteer's total service hours."""
         result = await db.execute(
             select(func.sum(TeenVolunteerHourLog.hours))
             .where(TeenVolunteerHourLog.volunteer_id == volunteer_id)
@@ -324,7 +309,6 @@ class TeenVolunteerHourService:
         db: AsyncSession,
         volunteer_id: int
     ) -> None:
-        """Update volunteer's verified service hours."""
         result = await db.execute(
             select(func.sum(TeenVolunteerHourLog.hours))
             .where(
@@ -344,7 +328,6 @@ class TeenVolunteerHourService:
 
 
 class TeenVolunteerTaskService:
-    """Service for managing volunteer tasks."""
 
     @staticmethod
     async def create_task(
@@ -352,7 +335,6 @@ class TeenVolunteerTaskService:
         volunteer_id: int,
         data: dict
     ) -> TeenVolunteerTask:
-        """Assign a task to a volunteer."""
         # Verify volunteer exists
         result = await db.execute(
             select(TeenVolunteer).where(TeenVolunteer.id == volunteer_id)
@@ -372,7 +354,6 @@ class TeenVolunteerTaskService:
         task_id: int,
         completion_data: dict
     ) -> TeenVolunteerTask:
-        """Mark a task as completed."""
         result = await db.execute(
             select(TeenVolunteerTask).where(TeenVolunteerTask.id == task_id)
         )
@@ -415,7 +396,6 @@ class TeenVolunteerTaskService:
         volunteer_id: int,
         status: Optional[str] = None
     ) -> List[TeenVolunteerTask]:
-        """Get tasks for a volunteer."""
         query = select(TeenVolunteerTask).where(
             TeenVolunteerTask.volunteer_id == volunteer_id
         )
@@ -428,7 +408,6 @@ class TeenVolunteerTaskService:
 
 
 class SchoolVerificationLetterService:
-    """Service for school verification letters."""
 
     @staticmethod
     async def request_letter(
@@ -436,7 +415,6 @@ class SchoolVerificationLetterService:
         volunteer_id: int,
         data: dict
     ) -> SchoolVerificationLetter:
-        """Request a school verification letter."""
         # Verify volunteer exists
         result = await db.execute(
             select(TeenVolunteer).where(TeenVolunteer.id == volunteer_id)
@@ -474,7 +452,6 @@ class SchoolVerificationLetterService:
         letter_id: int,
         letter_text: str
     ) -> SchoolVerificationLetter:
-        """Generate and store letter text."""
         result = await db.execute(
             select(SchoolVerificationLetter).where(SchoolVerificationLetter.id == letter_id)
         )
@@ -495,7 +472,6 @@ class SchoolVerificationLetterService:
         db: AsyncSession,
         volunteer_id: int
     ) -> List[SchoolVerificationLetter]:
-        """Get all verification letters for a volunteer."""
         result = await db.execute(
             select(SchoolVerificationLetter)
             .where(SchoolVerificationLetter.volunteer_id == volunteer_id)
@@ -505,14 +481,12 @@ class SchoolVerificationLetterService:
 
 
 class MentorshipService:
-    """Service for managing mentorship pairings."""
 
     @staticmethod
     async def create_pairing(
         db: AsyncSession,
         data: dict
     ) -> MentorshipPairing:
-        """Create a mentorship pairing."""
         mentor_id = data['mentor_id']
         mentee_id = data['mentee_id']
 
@@ -548,7 +522,6 @@ class MentorshipService:
         mentor_feedback: Optional[str] = None,
         mentee_feedback: Optional[str] = None
     ) -> MentorshipPairing:
-        """Complete a mentorship pairing."""
         result = await db.execute(
             select(MentorshipPairing).where(MentorshipPairing.id == pairing_id)
         )
@@ -571,7 +544,6 @@ class MentorshipService:
         db: AsyncSession,
         volunteer_id: int
     ) -> List[MentorshipPairing]:
-        """Get all mentorship pairings for a volunteer (as mentor or mentee)."""
         result = await db.execute(
             select(MentorshipPairing).where(
                 or_(
@@ -588,7 +560,6 @@ class MentorshipService:
         pairing_id: int,
         data: dict
     ) -> MentorshipPairing:
-        """Update a mentorship pairing."""
         result = await db.execute(
             select(MentorshipPairing).where(MentorshipPairing.id == pairing_id)
         )
@@ -607,7 +578,6 @@ class MentorshipService:
 
 
 class TeenAchievementService:
-    """Service for managing achievements and recognition."""
 
     @staticmethod
     async def award_achievement(
@@ -616,7 +586,6 @@ class TeenAchievementService:
         achievement_type: str,
         data: dict
     ) -> TeenAchievement:
-        """Award an achievement to a volunteer."""
         # Verify volunteer exists
         result = await db.execute(
             select(TeenVolunteer).where(TeenVolunteer.id == volunteer_id)
@@ -652,7 +621,6 @@ class TeenAchievementService:
         db: AsyncSession,
         volunteer_id: int
     ) -> List[TeenAchievement]:
-        """Check and award hour-based milestones."""
         awarded = []
 
         # Get current hours
@@ -697,7 +665,6 @@ class TeenAchievementService:
         db: AsyncSession,
         volunteer_id: int
     ) -> List[TeenAchievement]:
-        """Get all achievements for a volunteer."""
         result = await db.execute(
             select(TeenAchievement)
             .where(TeenAchievement.volunteer_id == volunteer_id)
@@ -707,13 +674,11 @@ class TeenAchievementService:
 
 
 class TeenAdvisoryBoardService:
-    """Service for teen advisory board."""
 
     @staticmethod
     async def list_board_members(
         db: AsyncSession
     ) -> List[TeenAdvisoryBoardMember]:
-        """List all active teen advisory board members."""
         result = await db.execute(
             select(TeenAdvisoryBoardMember)
             .where(TeenAdvisoryBoardMember.is_active == True)
@@ -727,7 +692,6 @@ class TeenAdvisoryBoardService:
         volunteer_id: int,
         data: dict
     ) -> TeenAdvisoryBoardMember:
-        """Add a volunteer to the teen advisory board."""
         # Check volunteer not already a member
         existing = await db.execute(
             select(TeenAdvisoryBoardMember).where(
@@ -755,7 +719,6 @@ class TeenAdvisoryBoardService:
 
 
 class SummerReadingHelperService:
-    """Service for summer reading helper program."""
 
     @staticmethod
     async def create_assignment(
@@ -763,7 +726,6 @@ class SummerReadingHelperService:
         volunteer_id: int,
         data: dict
     ) -> SummerReadingHelperAssignment:
-        """Create a summer reading helper assignment."""
         # Verify volunteer exists
         result = await db.execute(
             select(TeenVolunteer).where(TeenVolunteer.id == volunteer_id)
@@ -795,7 +757,6 @@ class SummerReadingHelperService:
         db: AsyncSession,
         volunteer_id: int
     ) -> List[SummerReadingHelperAssignment]:
-        """Get all summer reading assignments for a volunteer."""
         result = await db.execute(
             select(SummerReadingHelperAssignment)
             .where(SummerReadingHelperAssignment.volunteer_id == volunteer_id)

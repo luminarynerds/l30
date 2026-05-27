@@ -50,12 +50,6 @@ from ..utils.identifier_normalizer import IdentifierNormalizer
 
 
 class MarcToBibframeService:
-    """
-    Service for converting MARC21 records to BIBFRAME entities.
-
-    Implements LOC MARC-to-BIBFRAME conversion specifications with
-    support for authority linking and relationship preservation.
-    """
 
     # MARC Leader position 06 to Work type mapping
     LEADER_06_TO_WORK_TYPE = {
@@ -175,7 +169,6 @@ class MarcToBibframeService:
     }
 
     def __init__(self):
-        """Initialize the MARC to BIBFRAME converter."""
         self.warnings: list[str] = []
 
     def convert_marc_record(
@@ -183,22 +176,6 @@ class MarcToBibframeService:
         record: Record,
         catalog_item: Optional[CatalogItem] = None,
     ) -> dict[str, Any]:
-        """
-        Convert a MARC record to BIBFRAME entities.
-
-        Args:
-            record: pymarc.Record object to convert
-            catalog_item: Optional existing CatalogItem to link
-
-        Returns:
-            Dictionary containing:
-            - work: BibframeWork entity (unsaved)
-            - instance: BibframeInstance entity (unsaved)
-            - contributors: List of BibframeContributor entities (unsaved)
-            - subjects: List of BibframeSubject entities (unsaved)
-            - authority_links: List of AuthorityLink entities (unsaved)
-            - warnings: List of conversion warnings
-        """
         self.warnings = []
 
         # Extract work-level data
@@ -233,16 +210,6 @@ class MarcToBibframeService:
         marc_xml: str,
         catalog_item: Optional[CatalogItem] = None,
     ) -> dict[str, Any]:
-        """
-        Convert MARC XML to BIBFRAME entities.
-
-        Args:
-            marc_xml: MARC record in XML format
-            catalog_item: Optional existing CatalogItem to link
-
-        Returns:
-            Conversion result dictionary
-        """
         from pymarc import parse_xml_to_array
         from io import StringIO
 
@@ -265,16 +232,6 @@ class MarcToBibframeService:
         marc_data: bytes,
         catalog_item: Optional[CatalogItem] = None,
     ) -> dict[str, Any]:
-        """
-        Convert MARC21 binary data to BIBFRAME entities.
-
-        Args:
-            marc_data: MARC record in binary format
-            catalog_item: Optional existing CatalogItem to link
-
-        Returns:
-            Conversion result dictionary
-        """
         reader = MARCReader(BytesIO(marc_data))
         record = next(reader, None)
         if not record:
@@ -291,18 +248,6 @@ class MarcToBibframeService:
         return self.convert_marc_record(record, catalog_item)
 
     def convert_catalog_item(self, catalog_item: CatalogItem) -> dict[str, Any]:
-        """
-        Convert an existing CatalogItem to BIBFRAME entities.
-
-        This creates BIBFRAME Work, Instance, and Item from the
-        simplified CatalogItem model for migration purposes.
-
-        Args:
-            catalog_item: Existing CatalogItem to convert
-
-        Returns:
-            Conversion result dictionary
-        """
         self.warnings = []
 
         # Create Work from catalog item
@@ -382,18 +327,6 @@ class MarcToBibframeService:
         }
 
     def convert_catalog_item_from_dict(self, record_dict: dict[str, Any]) -> dict[str, Any]:
-        """
-        Convert a Z39.50 search result dict to BIBFRAME entities.
-
-        Used when importing from external sources where we have parsed MARC
-        fields in dictionary form rather than a pymarc Record object.
-
-        Args:
-            record_dict: Dictionary with keys like title, author, isbn, etc.
-
-        Returns:
-            Conversion result dictionary with work, instance, contributors, etc.
-        """
         self.warnings = []
 
         title = record_dict.get("title", "Unknown Title")
@@ -476,7 +409,6 @@ class MarcToBibframeService:
         record: Record,
         catalog_item: Optional[CatalogItem] = None,
     ) -> BibframeWork:
-        """Create a BibframeWork from a MARC record."""
         # Extract work type from Leader
         work_type = self._get_work_type(record)
 
@@ -540,7 +472,6 @@ class MarcToBibframeService:
         work: BibframeWork,
         catalog_item: Optional[CatalogItem] = None,
     ) -> BibframeInstance:
-        """Create a BibframeInstance from a MARC record."""
         # Instance type from 007 or leader
         instance_type = self._get_instance_type(record)
 
@@ -606,7 +537,6 @@ class MarcToBibframeService:
     # =========================================================================
 
     def _get_work_type(self, record: Record) -> WorkType:
-        """Determine Work type from MARC Leader position 06."""
         leader = record.leader
         if leader and len(leader) > 6:
             type_code = leader[6]
@@ -614,7 +544,6 @@ class MarcToBibframeService:
         return WorkType.text
 
     def _get_instance_type(self, record: Record) -> InstanceType:
-        """Determine Instance type from MARC 007 or Leader."""
         field_007 = record.get("007")
         if field_007 and hasattr(field_007, "data") and len(field_007.data) > 0:
             cat_code = field_007.data[0]
@@ -634,7 +563,6 @@ class MarcToBibframeService:
         return InstanceType.print
 
     def _get_carrier_media_types(self, record: Record) -> tuple[CarrierType, MediaType]:
-        """Extract carrier and media types from 337/338 or derive from 007."""
         carrier_type = CarrierType.volume
         media_type = MediaType.unmediated
 
@@ -673,7 +601,6 @@ class MarcToBibframeService:
         return carrier_type, media_type
 
     def _extract_title(self, record: Record) -> tuple[str, Optional[str], list[str]]:
-        """Extract title information from MARC 245."""
         title = ""
         subtitle = None
         variants = []
@@ -698,7 +625,6 @@ class MarcToBibframeService:
         return title, subtitle if subtitle else None, variants
 
     def _extract_title_statement(self, record: Record) -> Optional[str]:
-        """Extract full title statement from 245 $a $b $c."""
         field_245 = record.get("245")
         if field_245:
             parts = []
@@ -711,7 +637,6 @@ class MarcToBibframeService:
         return None
 
     def _extract_language(self, record: Record) -> str:
-        """Extract language code from 008 or 041."""
         # Try 008 positions 35-37
         field_008 = record.get("008")
         if field_008 and hasattr(field_008, "data") and len(field_008.data) >= 38:
@@ -731,14 +656,12 @@ class MarcToBibframeService:
         return "und"  # Undetermined
 
     def _extract_dewey(self, record: Record) -> Optional[str]:
-        """Extract Dewey classification from 082."""
         field_082 = record.get("082")
         if field_082:
             return field_082.get("a", "").strip()
         return None
 
     def _extract_lc_classification(self, record: Record) -> Optional[str]:
-        """Extract LC classification from 050 or 090."""
         for tag in ["050", "090"]:
             field = record.get(tag)
             if field:
@@ -749,21 +672,18 @@ class MarcToBibframeService:
         return None
 
     def _extract_summary(self, record: Record) -> Optional[str]:
-        """Extract summary/abstract from 520."""
         field_520 = record.get("520")
         if field_520:
             return field_520.get("a", "").strip()
         return None
 
     def _extract_toc(self, record: Record) -> Optional[str]:
-        """Extract table of contents from 505."""
         field_505 = record.get("505")
         if field_505:
             return field_505.get("a", "").strip()
         return None
 
     def _extract_genre_form(self, record: Record) -> list[str]:
-        """Extract genre/form terms from 655."""
         genres = []
         for field_655 in record.get_fields("655"):
             term = field_655.get("a", "").rstrip(".")
@@ -772,7 +692,6 @@ class MarcToBibframeService:
         return genres
 
     def _extract_series(self, record: Record) -> tuple[Optional[str], Optional[str]]:
-        """Extract series information from 490, 800, 810, 830."""
         series_title = None
         series_number = None
 
@@ -794,14 +713,12 @@ class MarcToBibframeService:
         return series_title if series_title else None, series_number if series_number else None
 
     def _extract_audience(self, record: Record) -> Optional[str]:
-        """Extract intended audience from 521."""
         field_521 = record.get("521")
         if field_521:
             return field_521.get("a", "").strip()
         return None
 
     def _extract_work_notes(self, record: Record) -> list[str]:
-        """Extract work-level notes from 5XX fields."""
         notes = []
         # General note (500), bibliography (504), contents (505 already extracted)
         for tag in ["500", "504"]:
@@ -812,7 +729,6 @@ class MarcToBibframeService:
         return notes
 
     def _extract_instance_notes(self, record: Record) -> list[str]:
-        """Extract instance-level notes from 5XX fields."""
         notes = []
         # Numbering (515), type of file (516), system details (538)
         for tag in ["515", "516", "538"]:
@@ -823,19 +739,12 @@ class MarcToBibframeService:
         return notes
 
     def _extract_control_number(self, record: Record) -> Optional[str]:
-        """Extract control number from 001."""
         field_001 = record.get("001")
         if field_001 and hasattr(field_001, "data"):
             return field_001.data.strip()
         return None
 
     def _extract_isbns(self, record: Record) -> tuple[Optional[str], Optional[str]]:
-        """
-        Extract ISBN-10 and ISBN-13 from 020.
-
-        Uses centralized identifier normalization for consistent ISBN handling
-        and checksum validation across services.
-        """
         isbn_10 = None
         isbn_13 = None
 
@@ -852,12 +761,6 @@ class MarcToBibframeService:
         return isbn_10, isbn_13
 
     def _extract_lccn(self, record: Record) -> Optional[str]:
-        """
-        Extract LCCN from 010.
-
-        Uses centralized identifier normalization for consistent whitespace
-        handling across services.
-        """
         field_010 = record.get("010")
         if field_010:
             lccn = field_010.get("a", "").strip()
@@ -866,7 +769,6 @@ class MarcToBibframeService:
         return None
 
     def _extract_oclc(self, record: Record) -> Optional[str]:
-        """Extract OCLC number from 001 or 035."""
         # Check 035 for OCoLC prefix
         for field_035 in record.get_fields("035"):
             system_num = field_035.get("a", "")
@@ -883,12 +785,6 @@ class MarcToBibframeService:
         return None
 
     def _extract_issn(self, record: Record) -> Optional[str]:
-        """
-        Extract ISSN from 022.
-
-        Uses centralized identifier normalization for consistent ISSN formatting
-        across services.
-        """
         field_022 = record.get("022")
         if field_022:
             issn = field_022.get("a", "")
@@ -900,7 +796,6 @@ class MarcToBibframeService:
     def _extract_publication_info(
         self, record: Record
     ) -> tuple[Optional[str], Optional[str], Optional[str], Optional[int], Optional[str]]:
-        """Extract publication information from 260 or 264."""
         publisher = None
         place = None
         pub_date = None
@@ -937,7 +832,6 @@ class MarcToBibframeService:
         return publisher, place, pub_date, pub_year, copyright_date
 
     def _extract_edition(self, record: Record) -> Optional[str]:
-        """Extract edition statement from 250."""
         field_250 = record.get("250")
         if field_250:
             return field_250.get("a", "").strip()
@@ -946,7 +840,6 @@ class MarcToBibframeService:
     def _extract_physical_description(
         self, record: Record
     ) -> tuple[Optional[str], Optional[str], Optional[int]]:
-        """Extract physical description from 300."""
         extent = None
         dimensions = None
         page_count = None
@@ -971,7 +864,6 @@ class MarcToBibframeService:
     def _extract_contributors(
         self, record: Record
     ) -> tuple[list[BibframeContributor], list[AuthorityLink]]:
-        """Extract contributors from 1XX and 7XX fields."""
         contributors = []
         authority_links = []
 
@@ -997,7 +889,6 @@ class MarcToBibframeService:
     def _parse_contributor_field(
         self, field: Field, is_primary: bool = False
     ) -> tuple[Optional[BibframeContributor], list[AuthorityLink]]:
-        """Parse a MARC contributor field (1XX/7XX)."""
         authority_links = []
 
         # Determine contributor type from tag
@@ -1072,7 +963,6 @@ class MarcToBibframeService:
     def _extract_subjects(
         self, record: Record
     ) -> tuple[list[BibframeSubject], list[AuthorityLink]]:
-        """Extract subjects from 6XX fields."""
         subjects = []
         authority_links = []
 
@@ -1101,7 +991,6 @@ class MarcToBibframeService:
     def _parse_subject_field(
         self, field: Field, subject_type: str
     ) -> tuple[Optional[BibframeSubject], list[AuthorityLink]]:
-        """Parse a MARC subject field (6XX)."""
         authority_links = []
 
         # Build subject heading from subfields
@@ -1163,7 +1052,6 @@ class MarcToBibframeService:
     def _extract_identifier_links(
         self, record: Record, instance: BibframeInstance
     ) -> list[AuthorityLink]:
-        """Create authority links for standard identifiers."""
         links = []
 
         # ISBN
@@ -1196,7 +1084,6 @@ class MarcToBibframeService:
         return links
 
     def _parse_authority_number(self, authority_num: str) -> Optional[AuthorityLink]:
-        """Parse a MARC authority control number ($0) into an AuthorityLink."""
         # Common patterns:
         # (DLC)n12345678 - LC authority
         # http://id.loc.gov/authorities/names/n12345678
@@ -1237,15 +1124,9 @@ class MarcToBibframeService:
     # =========================================================================
 
     def _generate_sort_title(self, title: str) -> str:
-        """
-        Generate a sortable title by removing leading articles.
-
-        Uses centralized title normalization utility.
-        """
         return normalize_title_for_sorting(title)
 
     def _generate_sort_name(self, name: str) -> str:
-        """Generate a sortable name."""
         # If already inverted, just return lowercase
         if "," in name:
             return name.lower()
@@ -1253,7 +1134,6 @@ class MarcToBibframeService:
         return self._invert_name(name).lower()
 
     def _invert_name(self, name: str) -> str:
-        """Invert a name from "First Last" to "Last, First"."""
         if "," in name:
             return name  # Already inverted
         parts = name.rsplit(" ", 1)
@@ -1262,29 +1142,16 @@ class MarcToBibframeService:
         return name
 
     def _isbn10_to_isbn13(self, isbn10: str) -> str:
-        """
-        Convert ISBN-10 to ISBN-13.
-
-        Uses centralized identifier normalization for consistent conversion
-        and checksum calculation across services.
-        """
         _, isbn_13 = IdentifierNormalizer.normalize_isbn(isbn10)
         return isbn_13 if isbn_13 else isbn10
 
     def _normalize_isbn(self, isbn: str) -> Optional[str]:
-        """
-        Normalize ISBN to ISBN-13 format.
-
-        Uses centralized identifier normalization for consistent handling
-        and validation across services.
-        """
         if not isbn:
             return None
         _, isbn_13 = IdentifierNormalizer.normalize_isbn(isbn)
         return isbn_13
 
     def _catalog_item_type_to_work_type(self, item_type) -> WorkType:
-        """Map CatalogItem.item_type to BIBFRAME WorkType."""
         from ..models.catalog import ItemType as CatalogItemType
         mapping = {
             CatalogItemType.book: WorkType.text,
@@ -1299,7 +1166,6 @@ class MarcToBibframeService:
         return mapping.get(item_type, WorkType.other)
 
     def _catalog_item_type_to_instance_type(self, item_type) -> InstanceType:
-        """Map CatalogItem.item_type to BIBFRAME InstanceType."""
         from ..models.catalog import ItemType as CatalogItemType
         mapping = {
             CatalogItemType.book: InstanceType.print,
@@ -1314,7 +1180,6 @@ class MarcToBibframeService:
         return mapping.get(item_type, InstanceType.print)
 
     def _catalog_item_type_to_carrier(self, item_type) -> CarrierType:
-        """Map CatalogItem.item_type to BIBFRAME CarrierType."""
         from ..models.catalog import ItemType as CatalogItemType
         mapping = {
             CatalogItemType.book: CarrierType.volume,
@@ -1329,7 +1194,6 @@ class MarcToBibframeService:
         return mapping.get(item_type, CarrierType.other)
 
     def _catalog_item_type_to_media(self, item_type) -> MediaType:
-        """Map CatalogItem.item_type to BIBFRAME MediaType."""
         from ..models.catalog import ItemType as CatalogItemType
         mapping = {
             CatalogItemType.book: MediaType.unmediated,

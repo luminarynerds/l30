@@ -10,10 +10,6 @@ from ..models.room import Room, RoomEquipment, RoomType
 
 
 async def seed_rooms(db: AsyncSession) -> list[Room]:
-    """Create sample rooms for testing and development.
-
-    Returns list of created rooms.
-    """
     rooms_data = [
         # Study Rooms (auto-approve)
         {
@@ -243,10 +239,6 @@ async def seed_rooms(db: AsyncSession) -> list[Room]:
 
 
 async def seed_equipment(db: AsyncSession) -> list[RoomEquipment]:
-    """Create equipment items if they don't already exist.
-
-    Note: The migration already seeds basic equipment, this adds more.
-    """
     from sqlalchemy import select
 
     # Check existing equipment

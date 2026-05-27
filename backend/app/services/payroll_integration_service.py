@@ -36,7 +36,6 @@ logger = logging.getLogger(__name__)
 
 
 class PayrollIntegrationService:
-    """Manages payroll data generation and export."""
 
     def __init__(self, db: Session):
         self.db = db
@@ -47,11 +46,6 @@ class PayrollIntegrationService:
         pay_period_start: date,
         pay_period_end: date,
     ) -> List[PayrollRecord]:
-        """
-        Generate payroll records for all completed shifts in a pay period.
-
-        Calculates hours breakdowns with differential rates.
-        """
         query = self.db.query(StaffShift).filter(
             and_(
                 StaffShift.shift_date >= pay_period_start,
@@ -180,11 +174,6 @@ class PayrollIntegrationService:
         export_format: str = "csv",
         exported_by_id: Optional[int] = None,
     ) -> Tuple[PayrollExportBatch, str]:
-        """
-        Export payroll data in the specified format.
-
-        Returns (batch record, export data string).
-        """
         # Generate records if not already done
         records = await self.generate_payroll_records(branch_id, pay_period_start, pay_period_end)
 
@@ -235,7 +224,6 @@ class PayrollIntegrationService:
         pay_period_start: date,
         pay_period_end: date,
     ) -> Dict:
-        """Get payroll summary for a pay period."""
         query = self.db.query(PayrollRecord).filter(
             and_(
                 PayrollRecord.pay_period_start == pay_period_start,
@@ -294,7 +282,6 @@ class PayrollIntegrationService:
         approved_by_id: int,
         staff_id: Optional[int] = None,
     ) -> int:
-        """Approve payroll records. Returns count of approved records."""
         query = self.db.query(PayrollRecord).filter(
             and_(
                 PayrollRecord.pay_period_start == pay_period_start,
@@ -315,7 +302,6 @@ class PayrollIntegrationService:
         return len(records)
 
     def _export_csv(self, records: List[PayrollRecord]) -> str:
-        """Export payroll records as CSV."""
         output = io.StringIO()
         writer = csv.writer(output)
         writer.writerow([
@@ -340,7 +326,6 @@ class PayrollIntegrationService:
         return output.getvalue()
 
     def _export_json(self, records: List[PayrollRecord], batch: PayrollExportBatch) -> str:
-        """Export payroll records as JSON."""
         data = {
             "batch_id": batch.batch_id,
             "pay_period_start": str(batch.pay_period_start),

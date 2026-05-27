@@ -25,7 +25,6 @@ logger = logging.getLogger(__name__)
 
 
 class CollectionReportBuilder(ReportBuilder):
-    """Generates collection and inventory health reports."""
 
     report_name = "collection"
 

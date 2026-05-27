@@ -28,11 +28,10 @@ _token_cache: dict = {"token": None, "expires": 0}
 
 
 class UmamiUnavailable(Exception):
-    """Raised when Umami is not configured or is unreachable."""
+    pass
 
 
 async def get_umami_token() -> str:
-    """Return a cached Umami auth token, fetching a new one if expired."""
     settings = get_settings()
     now = datetime.now(timezone.utc).timestamp()
     if _token_cache["token"] and _token_cache["expires"] > now:
@@ -63,7 +62,6 @@ async def get_umami_token() -> str:
 
 
 async def umami_get(path: str, params: Optional[dict] = None) -> dict:
-    """GET a path under {umami_url}/api/, returning the JSON body."""
     settings = get_settings()
     token = await get_umami_token()
     try:

@@ -63,13 +63,11 @@ from ..models.bibframe import (
 
 
 class SparqlError(Exception):
-    """Exception raised for SPARQL parsing or execution errors."""
     pass
 
 
 @dataclass
 class TriplePattern:
-    """Represents a SPARQL triple pattern."""
     subject: str
     predicate: str
     object: str
@@ -78,14 +76,12 @@ class TriplePattern:
 
 @dataclass
 class Filter:
-    """Represents a SPARQL FILTER expression."""
     expression: str
     variables: list[str] = field(default_factory=list)
 
 
 @dataclass
 class ParsedQuery:
-    """Parsed SPARQL query structure."""
     query_type: str  # SELECT, CONSTRUCT, ASK, DESCRIBE
     variables: list[str]
     distinct: bool = False
@@ -97,12 +93,6 @@ class ParsedQuery:
 
 
 class SparqlService:
-    """
-    Service for executing SPARQL queries against BIBFRAME data.
-
-    This is a simplified SPARQL implementation that translates
-    basic SPARQL patterns to SQL queries.
-    """
 
     # Namespace prefixes
     PREFIXES = {
@@ -173,22 +163,9 @@ class SparqlService:
     BASE_URI = settings.bibframe_base_uri
 
     def __init__(self):
-        """Initialize the SPARQL service."""
         pass
 
     def parse_query(self, sparql: str) -> ParsedQuery:
-        """
-        Parse a SPARQL query string into a structured format.
-
-        Args:
-            sparql: SPARQL query string
-
-        Returns:
-            ParsedQuery object
-
-        Raises:
-            SparqlError: If the query cannot be parsed
-        """
         # Normalize whitespace
         sparql = " ".join(sparql.split())
 
@@ -275,7 +252,6 @@ class SparqlService:
         )
 
     def _parse_patterns(self, where_clause: str) -> list[TriplePattern]:
-        """Parse triple patterns from WHERE clause."""
         patterns = []
 
         # Handle OPTIONAL blocks
@@ -297,7 +273,6 @@ class SparqlService:
         return patterns
 
     def _extract_triples(self, clause: str) -> list[TriplePattern]:
-        """Extract triple patterns from a clause."""
         patterns = []
 
         # Pattern for triples: subject predicate object .
@@ -327,7 +302,6 @@ class SparqlService:
         return patterns
 
     def _parse_filters(self, where_clause: str) -> list[Filter]:
-        """Parse FILTER expressions from WHERE clause."""
         filters = []
 
         filter_pattern = r"FILTER\s*\(([^)]+)\)"
@@ -339,20 +313,6 @@ class SparqlService:
         return filters
 
     async def execute(self, sparql: str, db: AsyncSession) -> dict[str, Any]:
-        """
-        Execute a SPARQL query and return results.
-
-        Args:
-            sparql: SPARQL query string
-            db: Database session
-
-        Returns:
-            SPARQL results in JSON format:
-            {
-                "head": {"vars": ["var1", "var2"]},
-                "results": {"bindings": [...]}
-            }
-        """
         try:
             parsed = self.parse_query(sparql)
         except SparqlError as e:
@@ -382,7 +342,6 @@ class SparqlService:
         parsed: ParsedQuery,
         db: AsyncSession,
     ) -> list[dict[str, Any]]:
-        """Execute a parsed SELECT query."""
         results = []
 
         # Determine the primary model from type patterns
@@ -439,7 +398,6 @@ class SparqlService:
         return results
 
     def _translate_filter(self, filter_expr: Filter, model) -> Any:
-        """Translate a SPARQL FILTER to SQLAlchemy condition."""
         expr = filter_expr.expression
 
         # Handle CONTAINS(?var, "value")
@@ -482,7 +440,6 @@ class SparqlService:
         return None
 
     def _get_model_field(self, model, var_name: str):
-        """Get a model field by variable name."""
         # Common variable name to field mappings
         var_to_field = {
             "title": "title",
@@ -504,7 +461,6 @@ class SparqlService:
         return None
 
     def _extract_value(self, entity, var: str, patterns: list[TriplePattern]) -> Any:
-        """Extract a value from an entity based on variable patterns."""
         # Find the pattern that binds this variable
         for pattern in patterns:
             if pattern.object == f"?{var}":
@@ -541,7 +497,6 @@ class SparqlService:
         return None
 
     def _format_value(self, value: Any, entity: Any = None) -> dict[str, Any]:
-        """Format a value as a SPARQL result binding."""
         if value is None:
             return {"type": "literal", "value": ""}
 
@@ -583,11 +538,6 @@ class SparqlService:
         return {"type": "literal", "value": str(value)}
 
     def get_service_description(self) -> str:
-        """
-        Return a SPARQL Service Description document.
-
-        This describes the capabilities of this SPARQL endpoint.
-        """
         return f"""@prefix sd: <http://www.w3.org/ns/sparql-service-description#> .
 @prefix bf: <http://id.loc.gov/ontologies/bibframe/> .
 @prefix void: <http://rdfs.org/ns/void#> .

@@ -37,12 +37,6 @@ def _generate_code() -> str:
 async def generate_or_get_code(
     db: AsyncSession, registration: ReadingRegistration
 ) -> str:
-    """Return the existing un-redeemed code, or mint a new one.
-
-    Idempotent: a second call with no redemption in between returns the same
-    code. Once redeemed, the next call mints a fresh code (so a patron can
-    print a new sheet for the second half of the program).
-    """
     if (
         registration.paper_log_code
         and registration.paper_log_code_redeemed_at is None
@@ -70,7 +64,6 @@ async def generate_or_get_code(
 async def force_regenerate_code(
     db: AsyncSession, registration: ReadingRegistration
 ) -> str:
-    """Staff override: clear any existing code/redemption state and mint a new one."""
     registration.paper_log_code = None
     registration.paper_log_code_generated_at = None
     registration.paper_log_code_redeemed_at = None
@@ -84,15 +77,6 @@ async def redeem_code(
     code: str,
     entries: List[dict],
 ) -> Tuple[ReadingRegistration, ReadingProgram, List[ReadingLogEntry]]:
-    """Redeem a code and bulk-insert log entries.
-
-    Raises ``ValueError`` with a token (``"not_found"``, ``"already_redeemed"``,
-    ``"expired"``, ``"invalid_entry"``) for the route layer to map to HTTP.
-
-    The caller is responsible for validating per-entry constraints not enforced
-    by the schema (date inside program window). Entries are passed as dicts of
-    ``PaperLogRedeemEntry.model_dump()``.
-    """
     code_norm = (code or "").strip().upper()
     if len(code_norm) != CODE_LEN:
         raise ValueError("not_found")

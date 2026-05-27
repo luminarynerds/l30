@@ -39,15 +39,6 @@ _REPORT_TYPE_PREFIXES = {
 
 
 async def invalidate_report_cache(report_type: Optional[str] = None) -> int:
-    """Delete cached report keys from Redis.
-
-    Args:
-        report_type: One of the report type strings (e.g. "circulation",
-            "financial").  If None, invalidates ALL report caches.
-
-    Returns:
-        Number of keys deleted.  Returns 0 if Redis is unavailable.
-    """
     try:
         redis = await get_redis()
     except Exception:

@@ -15,7 +15,6 @@ logger = logging.getLogger(__name__)
 
 
 class ReadingActivityService:
-    """Business logic for reading activity feed."""
 
     @staticmethod
     async def log_activity(
@@ -68,11 +67,6 @@ class ReadingActivityService:
         catalog_item_id: int,
         title: str,
     ) -> None:
-        """Log a 'book returned' activity entry for the patron's activity feed.
-
-        Only logs if the patron has the item on their currently_reading shelf.
-        Wrapped in try/except so failures never break the circulation flow.
-        """
         try:
             from .organization_features_service import OrganizationFeaturesService
             if not await OrganizationFeaturesService.is_feature_enabled(db, "reading_shelf_enabled"):
@@ -111,10 +105,6 @@ class ReadingActivityService:
         title: str,
         catalog_item_id: Optional[int] = None,
     ) -> None:
-        """Log an 'ebook loan expired' activity entry for the patron's feed.
-
-        Wrapped in try/except so failures never break the expiry flow.
-        """
         try:
             from .organization_features_service import OrganizationFeaturesService
             if not await OrganizationFeaturesService.is_feature_enabled(db, "reading_shelf_enabled"):

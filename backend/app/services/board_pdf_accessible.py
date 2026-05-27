@@ -41,7 +41,6 @@ _STYLE_TAG_MAP = {
 
 
 class AccessibleDocTemplate(SimpleDocTemplate):
-    """SimpleDocTemplate subclass that tracks flowable structure for tagging."""
 
     def __init__(self, *args, title="", author="", subject="", **kwargs):
         super().__init__(*args, **kwargs)
@@ -52,7 +51,6 @@ class AccessibleDocTemplate(SimpleDocTemplate):
         self._current_page = 0
 
     def afterFlowable(self, flowable):
-        """Record structure info after each flowable is drawn."""
         tag = "/P"
         if isinstance(flowable, Paragraph):
             style_name = getattr(flowable.style, "name", "")
@@ -68,15 +66,6 @@ class AccessibleDocTemplate(SimpleDocTemplate):
 
 def apply_pdf_ua_metadata(pdf_bytes: bytes, title: str = "", author: str = "",
                            subject: str = "", lang: str = "en-US") -> bytes:
-    """Post-process PDF bytes to add PDF/UA accessibility metadata.
-
-    Adds:
-    - /MarkInfo << /Marked true >>
-    - /Lang on catalog
-    - /ViewerPreferences << /DisplayDocTitle true >>
-    - Document metadata (title, author, subject)
-    - /StructTreeRoot with Document element
-    """
     reader = PdfReader(BytesIO(pdf_bytes))
     writer = PdfWriter()
 

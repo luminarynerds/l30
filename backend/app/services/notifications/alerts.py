@@ -20,14 +20,8 @@ logger = logging.getLogger(__name__)
 
 
 class AlertNotificationService(BaseNotificationService):
-    """
-    Service for privacy and moderation alert notifications.
-
-    Handles privacy alerts, moderation alerts, and daily digest emails.
-    """
 
     async def notify_privacy_alert(self, alert, db: AsyncSession) -> bool:
-        """Send notification for a privacy alert."""
         from ...models.monitoring import MonitoringAlertSeverity
 
         try:
@@ -71,7 +65,6 @@ class AlertNotificationService(BaseNotificationService):
             return False
 
     async def notify_moderation_alert(self, alert, db: AsyncSession) -> bool:
-        """Send notification for a moderation alert."""
         from ...models.monitoring import MonitoringAlertSeverity
 
         try:
@@ -114,7 +107,6 @@ class AlertNotificationService(BaseNotificationService):
             return False
 
     async def send_daily_digest(self, db: AsyncSession) -> bool:
-        """Send daily digest of all alerts to admins."""
         from ...models.monitoring import MonitoringAlertSeverity, ModerationAlert, PrivacyAlert
 
         try:

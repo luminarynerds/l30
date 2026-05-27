@@ -33,7 +33,6 @@ logger = logging.getLogger(__name__)
 
 
 class ResolutionActionHandler:
-    """Executes problem resolution actions."""
 
     def __init__(self, session: AsyncSession):
         self.session = session
@@ -46,19 +45,6 @@ class ResolutionActionHandler:
         item: Optional[CatalogItem] = None,
         input_data: Optional[Dict[str, Any]] = None,
     ) -> Tuple[bool, str, Optional[Dict[str, Any]]]:
-        """
-        Execute a resolution action.
-
-        Args:
-            problem_type: The problem being resolved
-            action_type: Type of action (override, waive, pay, etc.)
-            patron: Patron involved
-            item: Item involved (if applicable)
-            input_data: User-provided input (payment amount, override reason, etc.)
-
-        Returns:
-            Tuple of (success, message, additional_data)
-        """
         input_data = input_data or {}
 
         if action_type == "override":
@@ -89,7 +75,6 @@ class ResolutionActionHandler:
         item: Optional[CatalogItem],
         input_data: Dict[str, Any],
     ) -> Tuple[bool, str, Optional[Dict[str, Any]]]:
-        """Override a checkout restriction."""
         reason = input_data.get("override_reason", "Staff override")
 
         # Log the override for audit trail
@@ -103,7 +88,6 @@ class ResolutionActionHandler:
     async def _handle_waive(
         self, problem_type: str, patron: User, input_data: Dict[str, Any]
     ) -> Tuple[bool, str, Optional[Dict[str, Any]]]:
-        """Waive outstanding fines."""
         if problem_type not in ["fine_balance", "overdue_items"]:
             return False, "Waive action not applicable to this problem", None
 
@@ -142,7 +126,6 @@ class ResolutionActionHandler:
     async def _handle_pay(
         self, problem_type: str, patron: User, input_data: Dict[str, Any]
     ) -> Tuple[bool, str, Optional[Dict[str, Any]]]:
-        """Record fine payment."""
         if problem_type not in ["fine_balance", "overdue_items"]:
             return False, "Payment action not applicable to this problem", None
 
@@ -192,7 +175,6 @@ class ResolutionActionHandler:
     async def _handle_swap_item(
         self, patron: User, input_data: Dict[str, Any]
     ) -> Tuple[bool, str, Optional[Dict[str, Any]]]:
-        """Return one item and checkout new one (one transaction)."""
         checkout_id_to_return = input_data.get("item_to_return_id")
 
         if not checkout_id_to_return:
@@ -226,7 +208,6 @@ class ResolutionActionHandler:
         )
 
     async def _handle_renew_card(self, patron: User) -> Tuple[bool, str, Optional[Dict[str, Any]]]:
-        """Renew patron's library card."""
         # Set expiration to 1 year from now
         new_expiration = utc_now() + timedelta(days=365)
         patron.card_expires_at = new_expiration
@@ -244,7 +225,6 @@ class ResolutionActionHandler:
     async def _handle_update_status(
         self, item: Optional[CatalogItem], input_data: Dict[str, Any]
     ) -> Tuple[bool, str, Optional[Dict[str, Any]]]:
-        """Update item status (e.g., from lost to available)."""
         if not item:
             return False, "Item not found", None
 
@@ -265,7 +245,6 @@ class ResolutionActionHandler:
     async def _handle_place_hold(
         self, patron: User, item: Optional[CatalogItem]
     ) -> Tuple[bool, str, Optional[Dict[str, Any]]]:
-        """Place hold on an item for patron."""
         if not item:
             return False, "Item not found", None
 
@@ -292,7 +271,6 @@ class ResolutionActionHandler:
         )
 
     async def _handle_renew_items(self, patron: User) -> Tuple[bool, str, Optional[Dict[str, Any]]]:
-        """Renew all overdue items for patron."""
         # Get overdue checkouts
         stmt = select(Checkout).where(
             (Checkout.user_id == patron.id)
@@ -326,7 +304,6 @@ class ResolutionActionHandler:
         )
 
     async def _handle_unsuspend(self, patron: User) -> Tuple[bool, str, Optional[Dict[str, Any]]]:
-        """Clear patron suspension."""
         patron.is_suspended = False
         patron.suspended_until = None
         patron.suspension_reason = None

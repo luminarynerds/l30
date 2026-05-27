@@ -14,12 +14,6 @@ logger = get_logger(__name__)
 
 
 async def process_notification_queue() -> None:
-    """Process pending notifications in the queue.
-
-    Runs every 2 minutes. Picks up to 50 PENDING notifications whose
-    scheduled_for time has passed, sends them via email, and updates
-    their status.
-    """
     async with AsyncSessionLocal() as db:
         try:
             result = await BatchNotificationService.send_queued_notifications(

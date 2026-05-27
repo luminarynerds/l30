@@ -55,7 +55,6 @@ SWEEP_TTL_HOURS = 24
 
 @dataclass
 class SweepResult:
-    """Outcome of a single sweep run, for logging + tests."""
 
     status: str  # "ok" | "deferred_email_cap" | "noop"
     deleted_count: int
@@ -63,14 +62,6 @@ class SweepResult:
 
 
 def _looks_empty(lesson: Lesson) -> bool:
-    """Return True iff this lesson is a still-empty stub.
-
-    Done in Python (not SQL) because JSONB/JSON ``content == {"body": ""}``
-    equality is whitespace/key-order/dialect sensitive (see Postgres JSONB
-    canonicalization vs SQLite JSON text). The candidate set is already
-    narrowed by ``title == ''`` in SQL, so this filter runs over a tiny
-    list.
-    """
     title = (lesson.title or "").strip()
     if title:
         return False
@@ -86,14 +77,6 @@ def _looks_empty(lesson: Lesson) -> bool:
 
 
 async def find_sweep_candidates(db: AsyncSession) -> List[Lesson]:
-    """Return lessons that are >SWEEP_TTL_HOURS old AND look empty.
-
-    Two-stage filter:
-      1. SQL narrows by ``title == ''`` AND ``created_at < cutoff``
-         (cheap, indexed-ish, drops 99%+ of rows).
-      2. Python applies :func:`_looks_empty` for the dialect-portable
-         body-emptiness check.
-    """
     cutoff = datetime.now(timezone.utc) - timedelta(hours=SWEEP_TTL_HOURS)
     stmt = select(Lesson).where(
         Lesson.title == "",
@@ -107,16 +90,6 @@ async def find_sweep_candidates(db: AsyncSession) -> List[Lesson]:
 async def _build_recipients(
     db: AsyncSession, lessons: List[Lesson]
 ) -> list[dict]:
-    """Group lessons by ``course.created_by_id``; skip orphans.
-
-    Returns one entry per distinct creator admin:
-        {"user_id": int, "email": str, "lessons": [Lesson, ...]}
-
-    Lessons whose owning course has ``created_by_id IS NULL`` (historical
-    rows) are intentionally excluded -- there is nobody to notify -- but
-    the caller can still delete them. Lessons whose creator user has
-    since been removed (FK SET NULL fired) are also excluded.
-    """
     by_creator: dict[int, list[Lesson]] = {}
     for lesson in lessons:
         module = await db.get(Module, lesson.module_id)
@@ -140,9 +113,6 @@ async def _build_recipients(
 
 
 def _render_digest_html(recipient: dict) -> str:
-    """Render a minimal sweep-digest HTML body. No template engine on
-    purpose -- this stays in the service file so the email format moves
-    with the sweep policy."""
     lesson_lines = "".join(
         f"<li>Module #{lesson.module_id} -- lesson #{lesson.id}"
         f" (created {lesson.created_at.strftime('%Y-%m-%d %H:%M UTC')})</li>"
@@ -164,16 +134,6 @@ def _render_digest_html(recipient: dict) -> str:
 
 
 async def send_pre_sweep_emails(recipients: list[dict]) -> None:
-    """Send one digest email per recipient.
-
-    Failures on individual sends are logged but do not abort the sweep;
-    the cap-remaining check already happened upstream so cap-related
-    drops shouldn't surface here. Real cap-edge races (a different job
-    burns the remaining budget between the cap check and our sends) are
-    still possible -- those leave a row deleted with no email, which is
-    rare enough to accept (and would still show up in the daily
-    ``EMAIL DAILY CAP REACHED`` critical log if it happens).
-    """
     for recipient in recipients:
         try:
             await send_email(
@@ -192,22 +152,6 @@ async def send_pre_sweep_emails(recipients: list[dict]) -> None:
 
 
 async def perform_sweep(db: AsyncSession) -> SweepResult:
-    """Run one sweep pass.
-
-    Order of operations:
-      1. Find candidates (>24h old, empty title + body).
-      2. Group by creator -> recipient list.
-      3. Check ``email_cap_remaining()``; if < ``len(recipients)``, defer
-         the entire sweep and emit the
-         ``stub_sweep_deferred_email_cap`` Sentry breadcrumb.
-      4. Send digest emails.
-      5. Delete all candidates and commit.
-
-    The cap check is *count-based*, not best-effort: we will not delete
-    *any* candidates unless we know the cap can cover the notifications
-    we want to send. This is the
-    ``feedback_l30_email_safeguard_cap_masks_failure`` discipline.
-    """
     candidates = await find_sweep_candidates(db)
     if not candidates:
         return SweepResult(status="noop", deleted_count=0)

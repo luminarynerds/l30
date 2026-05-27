@@ -9,7 +9,6 @@ from urllib.parse import urlparse
 
 @dataclass
 class ParsedStanza:
-    """A parsed EZproxy stanza ready for review."""
     title: str
     url: str
     hosts: list[str] = field(default_factory=list)
@@ -20,7 +19,6 @@ class ParsedStanza:
 
 @dataclass
 class ParseWarning:
-    """Warning about an unparsed or problematic line."""
     line_number: int
     directive: str
     content: str
@@ -29,7 +27,6 @@ class ParseWarning:
 
 @dataclass
 class ParseResult:
-    """Complete result of parsing a stanza file."""
     stanzas: list[ParsedStanza] = field(default_factory=list)
     warnings: list[ParseWarning] = field(default_factory=list)
     total_lines: int = 0
@@ -51,14 +48,6 @@ _DOMAIN_RE = re.compile(r"^(?:Domain|DJ|D)\s+(\S+)$", re.IGNORECASE)
 
 
 def parse_stanza_file(content: str) -> ParseResult:
-    """Parse an EZproxy config file into stanzas.
-
-    Args:
-        content: Raw text content of the config file
-
-    Returns:
-        ParseResult with parsed stanzas and warnings
-    """
     result = ParseResult()
     lines = content.splitlines()
     result.total_lines = len(lines)
@@ -140,7 +129,6 @@ def parse_stanza_file(content: str) -> ParseResult:
 
 
 def _finish_stanza(stanza: Optional[ParsedStanza], result: ParseResult) -> None:
-    """Validate and append a finished stanza to results."""
     if stanza is None:
         return
     if stanza.url:
@@ -155,7 +143,6 @@ def _finish_stanza(stanza: Optional[ParsedStanza], result: ParseResult) -> None:
 
 
 def _extract_domain_name(url: str) -> str:
-    """Extract a readable name from a URL for stanzas without Title."""
     try:
         parsed = urlparse(url)
         domain = parsed.hostname or url

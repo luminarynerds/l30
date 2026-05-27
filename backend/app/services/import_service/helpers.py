@@ -9,7 +9,6 @@ from typing import Optional
 from app.models.import_job import ImportFileFormat
 
 def _detect_file_format(filename: str) -> ImportFileFormat:
-    """Detect the file format from the filename extension."""
     lower = filename.lower()
     if lower.endswith(".csv"):
         return ImportFileFormat.CSV
@@ -23,12 +22,10 @@ def _detect_file_format(filename: str) -> ImportFileFormat:
 
 
 def _similarity(a: str, b: str) -> float:
-    """Return a 0-1 similarity score between two strings."""
     return SequenceMatcher(None, a.lower().strip(), b.lower().strip()).ratio()
 
 
 def _parse_date(value: str) -> Optional[datetime]:
-    """Try common date formats."""
     for fmt in ("%Y-%m-%d", "%m/%d/%Y", "%d/%m/%Y", "%Y-%m-%dT%H:%M:%S"):
         try:
             return datetime.strptime(value.strip(), fmt)

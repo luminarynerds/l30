@@ -45,32 +45,21 @@ logger = logging.getLogger(__name__)
 
 
 class GutenbergServiceError(Exception):
-    """Base exception for Gutenberg service errors."""
     pass
 
 
 class GutenbergService:
-    """Service for managing Project Gutenberg integration.
-
-    Provides methods for:
-    - Searching books (from API or local cache)
-    - Syncing catalog to local database
-    - Tracking downloads and favorites
-    - Analytics and reporting
-    """
 
     def __init__(self, db: AsyncSession):
         self.db = db
         self._client: GutenbergClient | None = None
 
     async def _get_client(self) -> GutenbergClient:
-        """Get or create the Gutenberg API client."""
         if self._client is None:
             self._client = GutenbergClient()
         return self._client
 
     async def close(self) -> None:
-        """Close the API client."""
         if self._client:
             await self._client.close()
             self._client = None
@@ -88,10 +77,6 @@ class GutenbergService:
         languages: list[str] | None = None,
         page: int = 1,
     ) -> GutenbergSearchResponse:
-        """Search Gutenberg API directly (live results).
-
-        Use this for real-time search when local cache may not be complete.
-        """
         client = await self._get_client()
 
         try:
@@ -144,10 +129,6 @@ class GutenbergService:
         page: int = 1,
         page_size: int = 32,
     ) -> GutenbergSearchResponse:
-        """Search local cached books.
-
-        Use this for faster searches when catalog has been synced.
-        """
         stmt = select(GutenbergBook)
 
         if query:
@@ -213,7 +194,6 @@ class GutenbergService:
         )
 
     async def _get_local_book_by_gutenberg_id(self, gutenberg_id: int) -> GutenbergBook | None:
-        """Get a cached book by its Gutenberg ID."""
         result = await self.db.execute(
             select(GutenbergBook).where(GutenbergBook.gutenberg_id == gutenberg_id)
         )
@@ -224,7 +204,6 @@ class GutenbergService:
     # =========================================================================
 
     async def get_book(self, book_id: int, user: User | None = None) -> GutenbergBookDetail | None:
-        """Get a book by local database ID with full details."""
         result = await self.db.execute(
             select(GutenbergBook).where(GutenbergBook.id == book_id)
         )
@@ -241,7 +220,6 @@ class GutenbergService:
         user: User | None = None,
         fetch_if_missing: bool = True,
     ) -> GutenbergBookDetail | None:
-        """Get a book by Gutenberg ID, optionally fetching from API if not cached."""
         book = await self._get_local_book_by_gutenberg_id(gutenberg_id)
 
         if not book and fetch_if_missing:
@@ -262,7 +240,6 @@ class GutenbergService:
 
     @staticmethod
     def _safe_json_loads(value):
-        """Safely parse a JSON string, returning None on failure."""
         if not value:
             return None
         try:
@@ -271,7 +248,6 @@ class GutenbergService:
             return None
 
     async def _book_to_detail(self, book: GutenbergBook, user: User | None = None) -> GutenbergBookDetail:
-        """Convert database book to detail response."""
         # Parse authors
         authors = None
         if book.authors:
@@ -364,7 +340,6 @@ class GutenbergService:
         languages: list[str] | None = None,
         limit: int = 20,
     ) -> list[GutenbergBookSummary]:
-        """Get popular books from local cache."""
         stmt = select(GutenbergBook).order_by(GutenbergBook.download_count.desc())
 
         if languages:
@@ -410,7 +385,6 @@ class GutenbergService:
         book_id: int,
         format: GutenbergFormat,
     ) -> GutenbergDownloadResponse:
-        """Record a download by a patron."""
         # Verify book exists
         result = await self.db.execute(
             select(GutenbergBook).where(GutenbergBook.id == book_id)
@@ -443,7 +417,6 @@ class GutenbergService:
         user_id: int,
         limit: int = 50,
     ) -> list[GutenbergDownloadResponse]:
-        """Get a user's download history."""
         result = await self.db.execute(
             select(GutenbergDownload)
             .options(selectinload(GutenbergDownload.book))
@@ -475,7 +448,6 @@ class GutenbergService:
         book_id: int,
         notes: str | None = None,
     ) -> GutenbergFavoriteResponse:
-        """Add a book to user's favorites."""
         # Check if already favorited
         result = await self.db.execute(
             select(GutenbergFavorite).where(
@@ -527,7 +499,6 @@ class GutenbergService:
         )
 
     async def remove_favorite(self, user: User, book_id: int) -> bool:
-        """Remove a book from user's favorites."""
         result = await self.db.execute(
             delete(GutenbergFavorite).where(
                 GutenbergFavorite.user_id == user.id,
@@ -541,7 +512,6 @@ class GutenbergService:
         user_id: int,
         limit: int = 50,
     ) -> list[GutenbergFavoriteResponse]:
-        """Get a user's favorite books."""
         result = await self.db.execute(
             select(GutenbergFavorite)
             .options(selectinload(GutenbergFavorite.book))
@@ -584,7 +554,6 @@ class GutenbergService:
     # =========================================================================
 
     async def get_patron_dashboard(self, user: User) -> GutenbergPatronDashboard:
-        """Get patron's Gutenberg dashboard."""
         # Get recent downloads
         recent_downloads = await self.get_user_downloads(user.id, limit=10)
 
@@ -649,7 +618,6 @@ class GutenbergService:
     # =========================================================================
 
     async def _upsert_book(self, book_data: GutenbergBookData) -> GutenbergBook:
-        """Insert or update a book in the local cache."""
         existing = await self._get_local_book_by_gutenberg_id(book_data.id)
 
         authors_json = json.dumps([
@@ -692,7 +660,6 @@ class GutenbergService:
             return new_book
 
     async def get_sync_status(self) -> GutenbergSyncStatusResponse | None:
-        """Get the current sync status."""
         result = await self.db.execute(select(GutenbergSyncStatus).limit(1))
         status = result.scalar_one_or_none()
 
@@ -718,16 +685,6 @@ class GutenbergService:
         max_pages: int | None = None,
         languages: list[str] | None = None,
     ) -> dict[str, Any]:
-        """Sync catalog from Gutenberg API.
-
-        Args:
-            full_sync: If True, sync entire catalog. If False, only sync popular books.
-            max_pages: Maximum pages to sync (for testing/incremental)
-            languages: Filter by languages (default: English only)
-
-        Returns:
-            Sync result summary
-        """
         # Get or create sync status
         result = await self.db.execute(select(GutenbergSyncStatus).limit(1))
         status = result.scalar_one_or_none()
@@ -820,7 +777,6 @@ class GutenbergService:
     # =========================================================================
 
     async def get_statistics(self) -> GutenbergStatsResponse:
-        """Get Gutenberg usage statistics."""
         # Total books
         book_count_result = await self.db.execute(select(func.count(GutenbergBook.id)))
         total_books = book_count_result.scalar() or 0

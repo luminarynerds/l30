@@ -12,8 +12,6 @@ from io import BytesIO
 
 
 class _UnclosableBytesIO(BytesIO):
-    """BytesIO that ignores close(), so pymarc writers cant nuke our buffer
-    before we read it."""
 
     def close(self) -> None:  # type: ignore[override]
         return None
@@ -31,11 +29,6 @@ from ..models.catalog import CatalogItem, ItemType, ContentRating
 
 
 def _relationship_is_loaded(obj, attr_name: str) -> bool:
-    """True when a SQLAlchemy relationship attribute has already been loaded.
-
-    Touching an unloaded relationship in a sync function raises MissingGreenlet
-    under async sessions; callers that need set-level MARC fields must eager-load.
-    """
     return attr_name not in sa_inspect(obj).unloaded
 
 _LIBRARY_CODE = os.environ.get("LIBRARY_CODE", "L30")
@@ -108,7 +101,6 @@ LANGUAGE_CODES = {
 
 
 class CatalogMARCService:
-    """Service for generating and exporting MARC records for catalog items."""
 
     # Library identifiers (customize for your library)
     LIBRARY_CODE = _LIBRARY_CODE
@@ -116,43 +108,11 @@ class CatalogMARCService:
     CATALOGING_SOURCE = f"{_LIBRARY_CODE}cat"  # Cataloging source code
 
     def generate_leader(self, item: CatalogItem) -> str:
-        """
-        Generate MARC leader (positions 00-23).
-
-        Format: 00000nam a2200000 a 4500
-        - 00-04: Record length (calculated later)
-        - 05: Record status (n = new)
-        - 06: Type of record (a/i/g/etc based on item type)
-        - 07: Bibliographic level (m = monograph, s = serial)
-        - 08: Type of control (blank)
-        - 09: Character coding scheme (a = UCS/Unicode)
-        - 10: Indicator count (2)
-        - 11: Subfield code count (2)
-        - 12-16: Base address of data
-        - 17: Encoding level (blank = full)
-        - 18: Descriptive cataloging form (a = AACR2)
-        - 19: Multipart resource record level (blank)
-        - 20-23: Entry map (4500)
-        """
         material_type = ITEM_TYPE_TO_MATERIAL_TYPE.get(item.item_type, "a")
         bib_level = ITEM_TYPE_TO_BIB_LEVEL.get(item.item_type, "m")
         return f"00000n{material_type}{bib_level} a2200000 a 4500"
 
     def generate_008(self, item: CatalogItem) -> str:
-        """
-        Generate MARC 008 field (40 characters of fixed-length data).
-
-        Positions:
-        - 00-05: Date entered on file (YYMMDD)
-        - 06: Type of date (s = single date)
-        - 07-10: Date 1 (publication year)
-        - 11-14: Date 2 (blank for single date)
-        - 15-17: Place of publication (xxu = United States)
-        - 18-34: Material-specific data
-        - 35-37: Language
-        - 38: Modified record (blank)
-        - 39: Cataloging source (d = other)
-        """
         now = datetime.now(timezone.utc)
         date_entered = now.strftime("%y%m%d")
 
@@ -188,26 +148,6 @@ class CatalogMARCService:
         return field_008[:40].ljust(40)
 
     def create_marc_record(self, item: CatalogItem) -> Record:
-        """
-        Create a full MARC21 record for a catalog item.
-
-        Fields included:
-        - LDR: Leader
-        - 001: Control number
-        - 005: Date/time of last transaction
-        - 008: Fixed-length data elements
-        - 020: ISBN
-        - 040: Cataloging source
-        - 050: LC call number
-        - 082: Dewey decimal
-        - 100: Main entry - Personal name (author)
-        - 245: Title statement
-        - 260/264: Publication information
-        - 300: Physical description
-        - 500: General notes
-        - 650: Subject headings
-        - 856: Electronic location (for ebooks)
-        """
         record = Record()
 
         # Set leader
@@ -632,7 +572,6 @@ class CatalogMARCService:
         return record
 
     def export_marc21(self, record: Record) -> bytes:
-        """Export a single MARC record to MARC21 binary format."""
         output = _UnclosableBytesIO()
         writer = MARCWriter(output)
         writer.write(record)
@@ -640,7 +579,6 @@ class CatalogMARCService:
         return output.getvalue()
 
     def export_marc21_batch(self, records: list[Record]) -> bytes:
-        """Export multiple MARC records to a single MARC21 binary file."""
         output = _UnclosableBytesIO()
         writer = MARCWriter(output)
         for record in records:
@@ -649,7 +587,6 @@ class CatalogMARCService:
         return output.getvalue()
 
     def export_marcxml(self, record: Record) -> str:
-        """Export a single MARC record to MARCXML format."""
         output = _UnclosableBytesIO()
         writer = XMLWriter(output)
         writer.write(record)
@@ -657,7 +594,6 @@ class CatalogMARCService:
         return output.getvalue().decode("utf-8")
 
     def export_marcxml_batch(self, records: list[Record]) -> str:
-        """Export multiple MARC records to MARCXML format."""
         output = _UnclosableBytesIO()
         writer = XMLWriter(output)
         for record in records:
@@ -666,11 +602,6 @@ class CatalogMARCService:
         return output.getvalue().decode("utf-8")
 
     def export_dublin_core(self, item: CatalogItem) -> str:
-        """
-        Export catalog item metadata as Dublin Core XML (simpler format).
-
-        Useful for systems that don't support full MARC.
-        """
         dc = ET.Element("oai_dc:dc")
         dc.set("xmlns:oai_dc", "http://www.openarchives.org/OAI/2.0/oai_dc/")
         dc.set("xmlns:dc", "http://purl.org/dc/elements/1.1/")

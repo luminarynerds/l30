@@ -36,7 +36,6 @@ from app.models.user import User, UserRole
 
 
 class BranchReportingService:
-    """Service for generating branch and system level reports."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -51,7 +50,6 @@ class BranchReportingService:
         period_start: date,
         period_end: date,
     ) -> BranchStatistics:
-        """Generate and store statistics for a branch for a given period."""
         # Check if stats already exist
         result = await self.db.execute(
             select(BranchStatistics).where(
@@ -142,7 +140,6 @@ class BranchReportingService:
         period_start: date,
         period_end: date,
     ) -> dict[str, int]:
-        """Calculate circulation statistics for a branch."""
         start_dt = datetime.combine(period_start, datetime.min.time())
         end_dt = datetime.combine(period_end, datetime.max.time())
 
@@ -235,7 +232,6 @@ class BranchReportingService:
         period_start: date,
         period_end: date,
     ) -> dict[str, int]:
-        """Calculate collection statistics for a branch."""
         start_dt = datetime.combine(period_start, datetime.min.time())
         end_dt = datetime.combine(period_end, datetime.max.time())
 
@@ -289,7 +285,6 @@ class BranchReportingService:
         period_start: date,
         period_end: date,
     ) -> dict[str, int]:
-        """Calculate transit statistics for a branch."""
         start_dt = datetime.combine(period_start, datetime.min.time())
         end_dt = datetime.combine(period_end, datetime.max.time())
 
@@ -334,7 +329,6 @@ class BranchReportingService:
         period_start: date,
         period_end: date,
     ) -> dict[str, int]:
-        """Calculate patron statistics for a branch."""
         start_dt = datetime.combine(period_start, datetime.min.time())
         end_dt = datetime.combine(period_end, datetime.max.time())
 
@@ -379,7 +373,6 @@ class BranchReportingService:
         period_start: date,
         period_end: date,
     ) -> dict[str, Decimal]:
-        """Calculate financial statistics for a branch."""
         start_dt = datetime.combine(period_start, datetime.min.time())
         end_dt = datetime.combine(period_end, datetime.max.time())
 
@@ -446,7 +439,6 @@ class BranchReportingService:
         period_start: date,
         period_end: date,
     ) -> dict[str, Any]:
-        """Get aggregated statistics for an entire library system."""
         # Get all branches in the system
         result = await self.db.execute(
             select(Branch).where(Branch.library_system_id == library_system_id)
@@ -528,7 +520,6 @@ class BranchReportingService:
         period_start: date,
         period_end: date,
     ) -> list[dict[str, Any]]:
-        """Get comparative statistics across all branches in a system."""
         # Get all branches with their stats
         result = await self.db.execute(
             select(Branch, BranchStatistics)
@@ -570,7 +561,6 @@ class BranchReportingService:
         period_start: date,
         period_end: date,
     ) -> dict[str, Any]:
-        """Get aggregated statistics for a region."""
         # Get all branches in the region
         result = await self.db.execute(
             select(Branch).where(Branch.region_id == region_id)
@@ -637,7 +627,6 @@ class BranchReportingService:
         library_system_id: int | None = None,
         months: int = 12,
     ) -> list[dict[str, Any]]:
-        """Get monthly circulation trends."""
         end_date = date.today().replace(day=1) - timedelta(days=1)  # End of last month
         start_date = (end_date - timedelta(days=30 * months)).replace(day=1)
 
@@ -691,7 +680,6 @@ class BranchReportingService:
         catalog_item_id: int,
         library_system_id: int | None = None,
     ) -> list[dict[str, Any]]:
-        """Get item availability across branches."""
         query = (
             select(
                 Branch.id,
@@ -739,7 +727,6 @@ class BranchReportingService:
         period_start: date,
         period_end: date,
     ) -> BranchStatistics | None:
-        """Get stored statistics for a branch."""
         result = await self.db.execute(
             select(BranchStatistics).where(
                 and_(
@@ -759,7 +746,6 @@ class BranchReportingService:
         to_date: date | None = None,
         limit: int = 100,
     ) -> list[BranchStatistics]:
-        """List stored branch statistics."""
         query = select(BranchStatistics)
 
         if branch_id:

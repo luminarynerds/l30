@@ -43,12 +43,10 @@ _COLUMN_ALIASES = {
 
 
 def _normalize_header(header: str) -> str:
-    """Lowercase and strip a CSV header for matching."""
     return header.strip().lower().replace("\ufeff", "")
 
 
 def _map_columns(headers: list[str]) -> dict[str, int]:
-    """Map normalized field names to column indices using alias lookup."""
     mapping: dict[str, int] = {}
     normalized = [_normalize_header(h) for h in headers]
 
@@ -62,7 +60,6 @@ def _map_columns(headers: list[str]) -> dict[str, int]:
 
 
 def _parse_ban_type(raw: str) -> BanType:
-    """Parse a ban type string into the BanType enum."""
     raw_upper = raw.strip().upper()
     if "BAN" in raw_upper and "CHALLENGE" not in raw_upper:
         return BanType.BANNED
@@ -74,7 +71,6 @@ def _parse_ban_type(raw: str) -> BanType:
 
 
 def _parse_date(raw: str) -> Optional[date]:
-    """Try common date formats and return a date or None."""
     raw = raw.strip()
     if not raw:
         return None
@@ -87,7 +83,6 @@ def _parse_date(raw: str) -> Optional[date]:
 
 
 def _categorize_reason(raw: str) -> str:
-    """Map free-text reasons into standard categories."""
     raw_lower = raw.lower()
     if any(kw in raw_lower for kw in ("sexual", "sex", "explicit", "pornograph")):
         return "sexual_content"
@@ -124,7 +119,6 @@ _VALID_STATE_CODES = set(_STATE_NAME_TO_CODE.values())
 
 
 def _normalize_state(raw: str) -> Optional[str]:
-    """Convert a state name or code to a 2-letter code."""
     raw = raw.strip()
     if not raw:
         return None
@@ -136,7 +130,6 @@ def _normalize_state(raw: str) -> Optional[str]:
 
 
 def parse_csv_records(csv_text: str) -> list[dict]:
-    """Parse CSV text into a list of record dicts suitable for BanReport creation."""
     reader = csv.reader(io.StringIO(csv_text))
 
     try:
@@ -210,18 +203,9 @@ def parse_csv_records(csv_text: str) -> list[dict]:
 
 
 class PenAmericaSyncService:
-    """Syncs ban data from PEN America's public dataset into BanReport records."""
 
     @staticmethod
     async def sync(db: AsyncSession) -> dict:
-        """
-        Main entry point for a full PEN America sync run.
-
-        Fetches the remote dataset, deduplicates against existing records,
-        inserts new BanReports, and runs catalog matching on each insertion.
-
-        Returns a stats dict: {new_reports, duplicates_skipped, matches_found, errors}.
-        """
         stats = {
             "new_reports": 0,
             "duplicates_skipped": 0,
@@ -262,11 +246,6 @@ class PenAmericaSyncService:
 
     @staticmethod
     async def sync_from_csv(db: AsyncSession, csv_text: str) -> dict:
-        """
-        Import ban reports from a CSV string (admin upload).
-
-        Parses the CSV, deduplicates, and inserts new records.
-        """
         stats = {
             "new_reports": 0,
             "duplicates_skipped": 0,
@@ -310,11 +289,6 @@ class PenAmericaSyncService:
 
     @staticmethod
     async def _fetch_data() -> list[dict]:
-        """
-        Retrieve the raw dataset from PEN America's public Google Sheets export.
-
-        Falls back to an empty list if the sheet is unavailable or has moved.
-        """
         try:
             async with httpx.AsyncClient(timeout=30.0, follow_redirects=True) as client:
                 response = await client.get(_PEN_AMERICA_SHEET_CSV)
@@ -337,14 +311,6 @@ class PenAmericaSyncService:
 
     @staticmethod
     async def _deduplicate(db: AsyncSession, records: list[dict]) -> list[dict]:
-        """
-        Filter out records that already exist in the database.
-
-        Deduplication key: (isbn + state + district) when isbn is present,
-        otherwise (title + author + state + district).
-
-        Returns only the records that are not yet persisted.
-        """
         new_records: list[dict] = []
 
         for record in records:
@@ -379,12 +345,6 @@ class PenAmericaSyncService:
 
     @staticmethod
     async def _process_record(db: AsyncSession, record_dict: dict) -> BanReport:
-        """
-        Persist a single record as a BanReport and run catalog matching.
-
-        The source field is always set to PEN_AMERICA regardless of what the
-        caller supplies, to ensure provenance is correctly tracked.
-        """
         record_dict = dict(record_dict)
         record_dict["source"] = BanSource.PEN_AMERICA
 
@@ -393,12 +353,6 @@ class PenAmericaSyncService:
 
     @staticmethod
     async def get_sync_status(db: AsyncSession) -> dict:
-        """
-        Return the last sync time and a summary count for PEN America records.
-
-        Last sync time is approximated from the most recently created
-        PEN_AMERICA-sourced BanReport.
-        """
         result = await db.execute(
             select(BanReport.created_at)
             .where(BanReport.source == BanSource.PEN_AMERICA)

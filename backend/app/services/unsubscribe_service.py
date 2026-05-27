@@ -33,7 +33,6 @@ logger = get_logger(__name__)
 
 
 class UnsubscribeService:
-    """Service for managing email unsubscribe functionality."""
 
     # Mapping of notification types to preference fields
     NOTIFICATION_PREFERENCE_MAP = {
@@ -62,19 +61,6 @@ class UnsubscribeService:
         user_id: Optional[int] = None,
         email_category: Optional[str] = None,
     ) -> str:
-        """
-        Generate a unique unsubscribe token for an email.
-
-        Args:
-            db: Database session
-            email: Recipient email address
-            email_type: Type of email (newsletter, alert, notification)
-            user_id: Optional user ID if authenticated
-            email_category: Optional specific category (e.g., notification type)
-
-        Returns:
-            The generated token string
-        """
         token = secrets.token_urlsafe(32)
 
         unsubscribe_token = EmailUnsubscribeToken(
@@ -91,21 +77,12 @@ class UnsubscribeService:
         return token
 
     def generate_unsubscribe_url(self, token: str) -> str:
-        """Generate the full unsubscribe URL for a token."""
         return f"{routes.url(settings.frontend_url, routes.unsubscribe)}?token={token}"
 
     def generate_preferences_url(self, token: str) -> str:
-        """Generate URL to manage all email preferences."""
         return f"{routes.url(settings.frontend_url, routes.email_preferences)}?token={token}"
 
     def generate_list_unsubscribe_header(self, token: str) -> dict:
-        """
-        Generate List-Unsubscribe headers for CAN-SPAM compliance.
-
-        Returns a dict with:
-        - List-Unsubscribe: URL and mailto for one-click unsubscribe
-        - List-Unsubscribe-Post: For RFC 8058 one-click support
-        """
         unsubscribe_url = self.generate_unsubscribe_url(token)
 
         return {
@@ -120,18 +97,6 @@ class UnsubscribeService:
         reason: Optional[UnsubscribeReason] = None,
         feedback: Optional[str] = None,
     ) -> dict:
-        """
-        Process an unsubscribe request using a token.
-
-        Args:
-            db: Database session
-            token: The unsubscribe token
-            reason: Optional reason for unsubscribing
-            feedback: Optional user feedback
-
-        Returns:
-            Dict with success status and details
-        """
         # Find the token
         result = await db.execute(
             select(EmailUnsubscribeToken).where(
@@ -199,7 +164,6 @@ class UnsubscribeService:
         reason: Optional[UnsubscribeReason],
         feedback: Optional[str],
     ) -> None:
-        """Unsubscribe from newsletter."""
         result = await db.execute(
             select(NewsletterSubscription).where(
                 NewsletterSubscription.email == email.lower()
@@ -220,7 +184,6 @@ class UnsubscribeService:
         alert_type: Optional[str],
         user_id: Optional[int],
     ) -> None:
-        """Unsubscribe from a specific alert."""
         if user_id:
             # Deactivate matching alerts
             result = await db.execute(
@@ -239,7 +202,6 @@ class UnsubscribeService:
         user_id: Optional[int],
         notification_type: str,
     ) -> None:
-        """Unsubscribe from a specific notification type."""
         if not user_id:
             return
 
@@ -268,7 +230,6 @@ class UnsubscribeService:
         reason: Optional[UnsubscribeReason],
         feedback: Optional[str],
     ) -> None:
-        """Unsubscribe from all marketing emails."""
         # Unsubscribe newsletter
         await self._unsubscribe_newsletter(db, email, reason, feedback)
 
@@ -289,11 +250,6 @@ class UnsubscribeService:
         db: AsyncSession,
         token: str,
     ) -> Optional[dict]:
-        """
-        Get subscription status and preferences for a token.
-
-        Used for preference management pages.
-        """
         result = await db.execute(
             select(EmailUnsubscribeToken).where(
                 EmailUnsubscribeToken.token == token

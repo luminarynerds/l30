@@ -13,7 +13,6 @@ logger = logging.getLogger(__name__)
 
 
 class DownloadAnalyticsService:
-    """Aggregation queries for download stats."""
 
     async def get_system_stats(self, db: AsyncSession, days: int = 30) -> dict:
         cutoff = datetime.now(timezone.utc) - timedelta(days=days)

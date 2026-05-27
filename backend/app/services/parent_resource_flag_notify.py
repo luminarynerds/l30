@@ -69,18 +69,6 @@ async def _resolve_recipient(
     item: ParentResourceGuideItem,
     flagged_by_id: Optional[int],
 ) -> Optional[User]:
-    """Pick the user to notify.
-
-    Preference order (per spec):
-      1. The most recent verifier (`item.verified_by_id`).
-      2. Otherwise, no email -- the item has never been re-verified so
-         there is no "owner" yet. (Spec says fall back to last editor
-         via updated_at; we don't track an explicit last_edited_by on
-         the items table, and using author-from-git-history is brittle.
-         v2 could add a last_edited_by_id column.)
-
-    Skips when the recipient is the same user as the flagger (self-flag).
-    """
     if item.verified_by_id is None:
         return None
     if flagged_by_id is not None and item.verified_by_id == flagged_by_id:
@@ -116,11 +104,6 @@ async def notify_flag_filed(
     flag: ParentResourceGuideFlag,
     flagged_by: User,
 ) -> bool:
-    """Dispatch the "your resource was flagged" email.
-
-    Returns True on successful send, False if skipped or failed. Never
-    raises -- caller treats notification as best-effort.
-    """
     item = flag.item
     if item is None:
         # Defensive: relationship should have been loaded by the route

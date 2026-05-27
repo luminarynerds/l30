@@ -27,12 +27,6 @@ logger = logging.getLogger(__name__)
 
 
 class OptimizedAutocompleteService:
-    """
-    Intelligent autocomplete with typo tolerance using consolidated queries.
-
-    Key optimization: Use UNION to combine multiple search strategies in a
-    single database query, eliminating redundant round trips.
-    """
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -45,16 +39,6 @@ class OptimizedAutocompleteService:
         include_gutenberg: bool = True,
         min_similarity: float = 0.2,
     ) -> dict[str, Any]:
-        """
-        Get autocomplete suggestions with typo tolerance using consolidated queries.
-
-        Strategy:
-        1. Use UNION to combine: exact prefix + trigram similarity in one query
-        2. Single result deduplication pass
-        3. Unified sorting and limit
-
-        This reduces database round trips and improves query planner optimization.
-        """
         start_time = time.time()
         query = query.strip()
 
@@ -89,11 +73,6 @@ class OptimizedAutocompleteService:
         include_gutenberg: bool,
         min_similarity: float,
     ) -> list[dict[str, Any]]:
-        """
-        Consolidated autocomplete using UNION for prefix + trigram queries.
-
-        Combines all catalog queries into a single execution with scoring.
-        """
         suggestions = []
         prefix_pattern = f"{query}%"
 
@@ -252,5 +231,4 @@ class OptimizedAutocompleteService:
 
 
 def get_optimized_autocomplete_service(db: AsyncSession) -> OptimizedAutocompleteService:
-    """Get optimized autocomplete service instance."""
     return OptimizedAutocompleteService(db)

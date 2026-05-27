@@ -59,7 +59,6 @@ _CONDITION_RE = re.compile(
 
 
 def _coerce_value(raw: str) -> Any:
-    """Convert a string token into a typed Python value."""
     # Strip surrounding quotes
     if (raw.startswith('"') and raw.endswith('"')) or (
         raw.startswith("'") and raw.endswith("'")
@@ -80,16 +79,6 @@ def _coerce_value(raw: str) -> Any:
 
 
 def evaluate_condition(expression: str, context: Dict[str, Any]) -> bool:
-    """
-    Evaluate a simple condition expression against a context dict.
-
-    Supported forms:
-        patron_type == "adult"
-        days_overdue > 14
-        fine_amount > 10.00
-
-    Returns True if condition is met, False otherwise.
-    """
     match = _CONDITION_RE.match(expression)
     if not match:
         logger.warning("Unparseable condition expression: %s", expression)
@@ -127,13 +116,6 @@ async def execute_action(
     context: Dict[str, Any],
     db: AsyncSession,
 ) -> Dict[str, Any]:
-    """
-    Execute a concrete action step.
-
-    Returns a result dict with at least {"success": bool, "message": str}.
-    Real integrations (email, SMS, transit) are stubbed here; production
-    would delegate to the corresponding service modules.
-    """
     action = step.action_type
     config = step.config or {}
     result: Dict[str, Any] = {"action": action, "config": config}
@@ -274,7 +256,6 @@ async def execute_action(
 # ---------------------------------------------------------------------------
 
 class WorkflowEngine:
-    """Executes workflows step by step with progress tracking."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -285,17 +266,6 @@ class WorkflowEngine:
         context: Optional[Dict[str, Any]] = None,
         triggered_by_id: Optional[int] = None,
     ) -> WorkflowExecution:
-        """
-        Run a workflow from start to finish.
-
-        Args:
-            workflow: The Workflow instance (with steps eagerly loaded).
-            context: Runtime data available to conditions and actions.
-            triggered_by_id: ID of the staff member who triggered execution.
-
-        Returns:
-            The completed WorkflowExecution record.
-        """
         context = dict(context or {})
         execution = WorkflowExecution(
             workflow_id=workflow.id,
@@ -384,7 +354,6 @@ class WorkflowEngine:
         step: WorkflowStep,
         context: Dict[str, Any],
     ) -> Dict[str, Any]:
-        """Execute a single step and return a result dict."""
         result: Dict[str, Any] = {
             "step_id": step.id,
             "step_name": step.name,
@@ -442,7 +411,6 @@ class WorkflowEngine:
         step: WorkflowStep,
         context: Dict[str, Any],
     ) -> Dict[str, Any]:
-        """Execute an action step with retry on failure."""
         last_result: Dict[str, Any] = {}
         for attempt in range(MAX_STEP_RETRIES + 1):  # 0 = initial attempt, 1..N = retries
             last_result = await execute_action(step, context, self.db)
@@ -457,7 +425,6 @@ class WorkflowEngine:
 
     @staticmethod
     def _resolve_delay(step: WorkflowStep) -> int:
-        """Return the delay duration in minutes."""
         duration = step.delay_duration or 0
         unit = (step.delay_unit or "minutes").lower()
         if unit == "hours":
@@ -468,7 +435,6 @@ class WorkflowEngine:
 
     @staticmethod
     def _find_step_index(steps: List[WorkflowStep], target: str) -> Optional[int]:
-        """Find the index of a step by its order number (as string)."""
         try:
             target_id = int(target)
         except (ValueError, TypeError):
@@ -488,7 +454,6 @@ async def get_workflows(
     active_only: bool = False,
     include_templates: bool = False,
 ) -> List[Workflow]:
-    """List workflows, optionally filtering by active/template status."""
     query = select(Workflow).options(selectinload(Workflow.steps))
     if active_only:
         query = query.where(Workflow.active == True)
@@ -500,7 +465,6 @@ async def get_workflows(
 
 
 async def get_workflow(db: AsyncSession, workflow_id: int) -> Optional[Workflow]:
-    """Fetch a single workflow with its steps."""
     result = await db.execute(
         select(Workflow)
         .options(selectinload(Workflow.steps))
@@ -519,7 +483,6 @@ async def create_workflow(
     steps_data: Optional[List[Dict]] = None,
     active: bool = True,
 ) -> Workflow:
-    """Create a new workflow with optional steps."""
     workflow = Workflow(
         name=name,
         description=description,
@@ -557,7 +520,6 @@ async def update_workflow(
     workflow_id: int,
     updates: Dict[str, Any],
 ) -> Optional[Workflow]:
-    """Update a workflow's fields."""
     workflow = await get_workflow(db, workflow_id)
     if not workflow:
         return None
@@ -569,7 +531,6 @@ async def update_workflow(
 
 
 async def delete_workflow(db: AsyncSession, workflow_id: int) -> bool:
-    """Delete a workflow and its steps/executions."""
     workflow = await get_workflow(db, workflow_id)
     if not workflow:
         return False
@@ -579,7 +540,6 @@ async def delete_workflow(db: AsyncSession, workflow_id: int) -> bool:
 
 
 async def toggle_workflow(db: AsyncSession, workflow_id: int) -> Optional[Workflow]:
-    """Toggle a workflow's active state."""
     workflow = await get_workflow(db, workflow_id)
     if not workflow:
         return None
@@ -594,7 +554,6 @@ async def run_workflow(
     context: Optional[Dict[str, Any]] = None,
     triggered_by_id: Optional[int] = None,
 ) -> WorkflowExecution:
-    """Load a workflow and execute it."""
     workflow = await get_workflow(db, workflow_id)
     if not workflow:
         raise ValueError(f"Workflow {workflow_id} not found")
@@ -610,7 +569,6 @@ async def get_executions(
     workflow_id: Optional[int] = None,
     limit: int = 50,
 ) -> List[WorkflowExecution]:
-    """List workflow executions, optionally filtered to a single workflow."""
     query = select(WorkflowExecution)
     if workflow_id:
         query = query.where(WorkflowExecution.workflow_id == workflow_id)
@@ -623,7 +581,6 @@ async def get_execution(
     db: AsyncSession,
     execution_id: int,
 ) -> Optional[WorkflowExecution]:
-    """Fetch a single execution."""
     result = await db.execute(
         select(WorkflowExecution).where(WorkflowExecution.id == execution_id)
     )
@@ -634,7 +591,6 @@ async def cancel_execution(
     db: AsyncSession,
     execution_id: int,
 ) -> Optional[WorkflowExecution]:
-    """Cancel a running execution."""
     execution = await get_execution(db, execution_id)
     if not execution:
         return None
@@ -649,11 +605,6 @@ async def get_workflow_preview(
     db: AsyncSession,
     workflow_id: int,
 ) -> Dict[str, Any]:
-    """
-    Generate a 'live preview' of what this workflow would affect today.
-
-    Returns estimated affected items count and a description.
-    """
     workflow = await get_workflow(db, workflow_id)
     if not workflow:
         return {"error": "Workflow not found"}

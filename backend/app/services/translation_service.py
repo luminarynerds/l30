@@ -79,7 +79,6 @@ async def translate_batch(
     target_lang: str,
     ollama: Optional[OllamaService] = None,
 ) -> list[str]:
-    """Translate multiple texts in a single LLM call."""
     if not texts or target_lang not in SUPPORTED_LANGUAGES:
         return texts
 

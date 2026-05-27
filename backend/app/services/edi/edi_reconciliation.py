@@ -25,7 +25,6 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class LineItemMatch:
-    """Result of matching an invoice line item to a PO item"""
     invoice_line_number: int
     po_item_id: int | None = None
     isbn: str | None = None
@@ -43,7 +42,6 @@ class LineItemMatch:
 
 @dataclass
 class ReconciliationResult:
-    """Result of reconciling an invoice against a purchase order"""
     invoice_id: int
     purchase_order_id: int | None = None
     po_number: str | None = None
@@ -60,39 +58,14 @@ class ReconciliationResult:
 
 
 class EDIReconciliation:
-    """
-    Handles invoice reconciliation against purchase orders.
-
-    Features:
-    - Automatic matching by ISBN/product ID
-    - Price variance detection
-    - Quantity variance detection
-    - Auto-approval within tolerance
-    - Dispute flagging
-    """
 
     def __init__(self, db: AsyncSession):
-        """
-        Initialize reconciliation service.
-
-        Args:
-            db: AsyncSession for database operations
-        """
         self.db = db
 
     async def reconcile_invoice(
         self,
         invoice_id: int
     ) -> ReconciliationResult:
-        """
-        Reconcile a single invoice against its purchase order.
-
-        Args:
-            invoice_id: ID of the invoice to reconcile
-
-        Returns:
-            ReconciliationResult with match details
-        """
         # Get invoice with line items
         result = await self.db.execute(
             select(EDIInvoice)
@@ -219,7 +192,6 @@ class EDIReconciliation:
         return rec_result
 
     async def _find_matching_po(self, invoice: EDIInvoice) -> PurchaseOrder | None:
-        """Try to find a matching PO for an invoice."""
         if not invoice.vendor_id:
             return None
 
@@ -251,7 +223,6 @@ class EDIReconciliation:
         invoice_items: list[dict],
         po_items: list[PurchaseOrderItem]
     ) -> list[LineItemMatch]:
-        """Match invoice line items to PO items."""
         matches = []
 
         # Build ISBN lookup for PO items
@@ -329,7 +300,6 @@ class EDIReconciliation:
         return matches
 
     def _to_decimal(self, value: Any) -> Decimal | None:
-        """Convert value to Decimal."""
         if value is None:
             return None
         try:
@@ -338,7 +308,6 @@ class EDIReconciliation:
             return None
 
     def _generate_recommendations(self, result: ReconciliationResult) -> list[str]:
-        """Generate recommendations based on reconciliation result."""
         recommendations = []
 
         if result.status == "matched":
@@ -376,7 +345,6 @@ class EDIReconciliation:
         return recommendations
 
     def _summarize_discrepancies(self, discrepancies: list[dict]) -> str | None:
-        """Summarize discrepancies for storage."""
         if not discrepancies:
             return None
 
@@ -395,15 +363,6 @@ class EDIReconciliation:
         self,
         invoice_ids: list[int] | None = None
     ) -> dict[str, Any]:
-        """
-        Reconcile multiple invoices.
-
-        Args:
-            invoice_ids: List of invoice IDs (None = all pending)
-
-        Returns:
-            Summary of reconciliation results
-        """
         results = {
             "total_processed": 0,
             "matched": 0,
@@ -456,15 +415,6 @@ class EDIReconciliation:
         self,
         vendor_id: int | None = None
     ) -> dict[str, Any]:
-        """
-        Auto-approve invoices within tolerance.
-
-        Args:
-            vendor_id: Optional vendor ID to filter by
-
-        Returns:
-            Summary of auto-approval results
-        """
         results = {
             "processed": 0,
             "approved": 0,
@@ -539,17 +489,6 @@ class EDIReconciliation:
         user: User,
         notes: str | None = None
     ) -> tuple[bool, str]:
-        """
-        Manually approve an invoice.
-
-        Args:
-            invoice_id: Invoice to approve
-            user: User approving the invoice
-            notes: Optional notes
-
-        Returns:
-            Tuple of (success, message)
-        """
         result = await self.db.execute(
             select(EDIInvoice).where(EDIInvoice.id == invoice_id)
         )
@@ -578,16 +517,6 @@ class EDIReconciliation:
         invoice_id: int,
         reason: str
     ) -> tuple[bool, str]:
-        """
-        Mark an invoice as disputed.
-
-        Args:
-            invoice_id: Invoice to dispute
-            reason: Reason for dispute
-
-        Returns:
-            Tuple of (success, message)
-        """
         result = await self.db.execute(
             select(EDIInvoice).where(EDIInvoice.id == invoice_id)
         )

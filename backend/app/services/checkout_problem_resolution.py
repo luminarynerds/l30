@@ -31,7 +31,6 @@ from app.core.datetime_utils import utc_now
 
 @dataclass
 class ResolutionAction:
-    """Action staff can take to resolve a checkout problem"""
     action_type: str  # override, waive, pay, swap_item, renew_card, update_status
     label: str  # Display text for button
     description: str  # What this action will do
@@ -41,7 +40,6 @@ class ResolutionAction:
 
 @dataclass
 class ProblemDetails:
-    """Detailed information about a checkout problem"""
     problem_type: str  # on_hold, fine_block, card_expired, checkout_limit, item_missing, etc.
     title: str  # Brief problem description
     description: str  # Detailed explanation with context
@@ -52,7 +50,6 @@ class ProblemDetails:
 
 
 class CheckoutProblemResolver:
-    """Analyzes checkout validation errors and provides intelligent problem resolution"""
 
     def __init__(self, session: AsyncSession):
         self.session = session
@@ -64,18 +61,6 @@ class CheckoutProblemResolver:
         item: Optional[CatalogItem] = None,
         context: Optional[Dict[str, Any]] = None,
     ) -> Optional[ProblemDetails]:
-        """
-        Analyze a checkout error and return detailed problem information with solutions.
-
-        Args:
-            error_code: The error that prevented checkout
-            patron: The patron attempting checkout
-            item: The item being checked out (if relevant)
-            context: Additional context from validation (days_expired, fine_amount, etc.)
-
-        Returns:
-            ProblemDetails with problem description and solutions, or None if not resolvable
-        """
         if error_code == ErrorCode.ITEM_ON_HOLD:
             return await self._resolve_item_on_hold(item)
 
@@ -106,7 +91,6 @@ class CheckoutProblemResolver:
         return None
 
     async def _resolve_item_on_hold(self, item: Optional[CatalogItem]) -> ProblemDetails:
-        """Item is on hold for another patron"""
         if not item:
             return ProblemDetails(
                 problem_type="on_hold",
@@ -161,7 +145,6 @@ class CheckoutProblemResolver:
     async def _resolve_patron_has_outstanding_fine(
         self, patron: User, context: Dict[str, Any]
     ) -> ProblemDetails:
-        """Patron has outstanding fines or overdue items"""
         # Get fine details
         stmt = select(Fine).where(
             (Fine.user_id == patron.id) & (Fine.status == FineStatus.UNPAID)
@@ -265,7 +248,6 @@ class CheckoutProblemResolver:
     async def _resolve_card_expired(
         self, patron: User, context: Dict[str, Any]
     ) -> ProblemDetails:
-        """Patron's library card has expired"""
         days_expired = context.get("days_expired", 0)
         expires_at = patron.card_expires_at
 
@@ -308,7 +290,6 @@ class CheckoutProblemResolver:
     async def _resolve_checkout_limit(
         self, patron: User, context: Dict[str, Any]
     ) -> ProblemDetails:
-        """Patron has reached checkout limit"""
         current_count = context.get("current_count", 0)
         max_checkouts = context.get("max_checkouts", 10)
 
@@ -369,7 +350,6 @@ class CheckoutProblemResolver:
     async def _resolve_item_not_available(
         self, item: Optional[CatalogItem], context: Dict[str, Any]
     ) -> ProblemDetails:
-        """Item is not available (lost, damaged, etc.)"""
         if not item:
             return ProblemDetails(
                 problem_type="item_not_available",
@@ -415,7 +395,6 @@ class CheckoutProblemResolver:
         )
 
     async def _resolve_item_checked_out(self, item: Optional[CatalogItem]) -> ProblemDetails:
-        """Item is already checked out to someone"""
         if not item:
             return ProblemDetails(
                 problem_type="item_checked_out",
@@ -476,7 +455,6 @@ class CheckoutProblemResolver:
         )
 
     async def _resolve_patron_blocked(self, patron: User) -> ProblemDetails:
-        """Patron account is blocked"""
         block_reason = patron.block_reason or "No reason recorded"
         blocked_date = patron.blocked_at
 
@@ -505,7 +483,6 @@ class CheckoutProblemResolver:
         )
 
     async def _resolve_patron_deceased(self) -> ProblemDetails:
-        """Patron is marked as deceased"""
         return ProblemDetails(
             problem_type="patron_deceased",
             title="Patron account is DECEASED",
@@ -527,7 +504,6 @@ class CheckoutProblemResolver:
         )
 
     async def _resolve_patron_suspended(self, patron: User) -> ProblemDetails:
-        """Patron account is suspended (usually for overdue items)"""
         suspension_reason = patron.suspension_reason or "Overdue items"
         suspended_until = patron.suspended_until
 
@@ -569,7 +545,6 @@ class CheckoutProblemResolver:
 
 
 def problem_details_to_dict(problem: ProblemDetails) -> Dict[str, Any]:
-    """Convert ProblemDetails to dictionary for JSON response"""
     return {
         "problem_type": problem.problem_type,
         "title": problem.title,

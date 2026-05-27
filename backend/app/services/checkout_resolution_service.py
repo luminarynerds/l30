@@ -36,7 +36,6 @@ logger = logging.getLogger(__name__)
 
 
 class CheckoutResolutionService:
-    """Handles one-click resolution actions for checkout problems"""
 
     def __init__(self, session: AsyncSession):
         self.session = session
@@ -46,10 +45,6 @@ class CheckoutResolutionService:
         patron_id: int,
         override_reason: str = None,
     ) -> dict:
-        """
-        Allow checkout despite outstanding fines.
-        Staff override with optional reason tracking.
-        """
         # Get patron
         stmt = select(User).where(User.id == patron_id)
         patron = (await self.session.execute(stmt)).scalar_one_or_none()
@@ -73,9 +68,6 @@ class CheckoutResolutionService:
         patron_id: int,
         verification_notes: str = None,
     ) -> dict:
-        """
-        Allow checkout with expired card after staff verification.
-        """
         stmt = select(User).where(User.id == patron_id)
         patron = (await self.session.execute(stmt)).scalar_one_or_none()
 
@@ -98,9 +90,6 @@ class CheckoutResolutionService:
         patron_id: int,
         override_reason: str = None,
     ) -> dict:
-        """
-        Allow patron to exceed checkout limit.
-        """
         stmt = select(User).where(User.id == patron_id)
         patron = (await self.session.execute(stmt)).scalar_one_or_none()
 
@@ -123,9 +112,6 @@ class CheckoutResolutionService:
         item_id: int,
         override_reason: str = None,
     ) -> dict:
-        """
-        Check out item despite hold by canceling the hold.
-        """
         # Get item
         stmt = select(CatalogItem).where(CatalogItem.id == item_id)
         item = (await self.session.execute(stmt)).scalar_one_or_none()
@@ -149,9 +135,6 @@ class CheckoutResolutionService:
         self,
         item_id: int,
     ) -> dict:
-        """
-        Change item from lost/damaged/etc to available for checkout.
-        """
         # Get and lock item
         stmt = select(CatalogItem).where(CatalogItem.id == item_id).with_for_update()
         item = (await self.session.execute(stmt)).scalar_one_or_none()
@@ -184,9 +167,6 @@ class CheckoutResolutionService:
         waive_reason: str = None,
         staff_member_id: int = None,
     ) -> dict:
-        """
-        Waive all unpaid fines for a patron.
-        """
         # Get patron
         stmt = select(User).where(User.id == patron_id)
         patron = (await self.session.execute(stmt)).scalar_one_or_none()
@@ -231,9 +211,6 @@ class CheckoutResolutionService:
         amount_paid: Decimal,
         payment_method: str = "cash",
     ) -> dict:
-        """
-        Record fine payment from staff checkout desk.
-        """
         # Get patron
         stmt = select(User).where(User.id == patron_id)
         patron = (await self.session.execute(stmt)).scalar_one_or_none()
@@ -296,13 +273,6 @@ class CheckoutResolutionService:
         item_to_return_id: int,
         item_to_checkout_id: int,
     ) -> Tuple[dict, CheckoutResponse, CheckoutResponse]:
-        """
-        Return one item and check out another in a single transaction.
-        Bypasses checkout limit check.
-
-        Returns:
-            Tuple of (action_result, return_response, checkout_response)
-        """
         # Get patron
         stmt = select(User).where(User.id == patron_id)
         patron = (await self.session.execute(stmt)).scalar_one_or_none()
@@ -400,9 +370,6 @@ class CheckoutResolutionService:
         self,
         patron_id: int,
     ) -> dict:
-        """
-        Clear suspension (usually for overdue items).
-        """
         stmt = select(User).where(User.id == patron_id)
         patron = (await self.session.execute(stmt)).scalar_one_or_none()
 
@@ -429,9 +396,6 @@ class CheckoutResolutionService:
         patron_id: int,
         new_expiry_days: int = 365,
     ) -> dict:
-        """
-        Extend patron's library card expiration date.
-        """
         from datetime import timedelta
 
         stmt = select(User).where(User.id == patron_id)

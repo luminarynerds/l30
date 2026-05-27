@@ -33,15 +33,6 @@ async def send_staff_reply_notification(
     db: AsyncSession,
     staff_reply: AgentConversation,
 ) -> None:
-    """Notify a patron of a staff reply via in-app + email channels.
-
-    `staff_reply` MUST be the AgentConversation row representing the staff
-    reply (its ``conversation_context["staff_reply"]`` is truthy). The
-    caller is responsible for inserting/committing the row before invoking.
-
-    The function is idempotent on ``source_event_id = "staff_reply:<conv_id>"``
-    so a retry after a transient email failure will not double-notify.
-    """
     context = staff_reply.conversation_context or {}
     if not context.get("staff_reply"):
         logger.warning(

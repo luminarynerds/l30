@@ -34,7 +34,6 @@ logger = logging.getLogger(__name__)
 
 
 class NotificationQueueService:
-    """Service for managing patron in-app live notifications."""
 
     async def create_notification_from_event(
         self,
@@ -50,12 +49,6 @@ class NotificationQueueService:
         action_url: str | None = None,
         action_label: str | None = None,
     ) -> PatronNotification | None:
-        """
-        Create a patron notification from a domain event.
-
-        Idempotent: if a notification with the same source_event_id already
-        exists, it is skipped (no duplicate notifications from replayed events).
-        """
         from app.core.database import get_async_session
 
         try:
@@ -115,11 +108,6 @@ class NotificationQueueService:
         limit: int = 50,
         offset: int = 0,
     ) -> tuple[list[PatronNotification], int]:
-        """
-        Get notifications for a patron with optional filters.
-
-        Returns (notifications, total_count) for pagination.
-        """
         conditions = [
             PatronNotification.patron_id == patron_id,
             PatronNotification.is_dismissed == False,  # noqa: E712
@@ -155,7 +143,6 @@ class NotificationQueueService:
 
     @staticmethod
     async def get_unread_count(patron_id: int, db: AsyncSession) -> int:
-        """Get the count of unread notifications for a patron."""
         result = await db.execute(
             select(func.count(PatronNotification.id)).where(
                 and_(
@@ -173,7 +160,6 @@ class NotificationQueueService:
         patron_id: int,
         db: AsyncSession,
     ) -> PatronNotification | None:
-        """Mark a single notification as read."""
         result = await db.execute(
             select(PatronNotification).where(
                 and_(
@@ -194,7 +180,6 @@ class NotificationQueueService:
 
     @staticmethod
     async def mark_all_as_read(patron_id: int, db: AsyncSession) -> int:
-        """Mark all unread notifications as read for a patron. Returns count updated."""
         now = datetime.now(timezone.utc)
         result = await db.execute(
             update(PatronNotification)
@@ -215,7 +200,6 @@ class NotificationQueueService:
         patron_id: int,
         db: AsyncSession,
     ) -> PatronNotification | None:
-        """Dismiss a notification (soft delete from the patron's feed)."""
         result = await db.execute(
             select(PatronNotification).where(
                 and_(
@@ -258,16 +242,6 @@ async def record_in_app_notification(
     action_url: str | None = None,
     action_label: str | None = None,
 ) -> bool:
-    """Add a PatronNotification row to an existing session, transactionally.
-
-    Idempotent on ``source_event_id``: if a row with that id already exists,
-    nothing is added. Unlike ``create_notification_from_event``, this does NOT
-    open its own session or commit -- the caller owns the transaction, so the
-    in-app row commits atomically with the circulation state change that
-    triggered it. The caller is responsible for ``db.commit()``.
-
-    Returns True if a new row was staged, False if it was skipped as a dup.
-    """
     existing = await db.execute(
         select(PatronNotification.id).where(
             PatronNotification.source_event_id == source_event_id

@@ -97,13 +97,11 @@ DEFAULT_TEMPLATES = {
 
 
 class SMSService:
-    """Service for managing SMS notifications"""
 
     @staticmethod
     async def get_sms_preferences(
         user_id: int, db: AsyncSession
     ) -> Optional[NotificationPreferences]:
-        """Get user's SMS notification preferences"""
         result = await db.execute(
             select(NotificationPreferences).where(
                 NotificationPreferences.user_id == user_id
@@ -115,7 +113,6 @@ class SMSService:
     async def is_phone_opted_out(
         phone_number: str, db: AsyncSession
     ) -> bool:
-        """Check if a phone number has opted out of SMS"""
         try:
             normalized = normalize_phone_number(phone_number)
         except SMSValidationError:
@@ -135,16 +132,6 @@ class SMSService:
     async def get_dnd_config(
         user_id: Optional[int], db: AsyncSession
     ) -> Optional[DoNotDisturbHours]:
-        """
-        Get DND configuration for a user, falling back to global default.
-
-        Args:
-            user_id: User ID (or None for global config)
-            db: Database session
-
-        Returns:
-            DND configuration or None if not configured
-        """
         if user_id:
             # Try user-specific config first
             result = await db.execute(
@@ -170,7 +157,6 @@ class SMSService:
     async def get_or_create_template(
         notification_type: SMSNotificationType, db: AsyncSession
     ) -> SMSTemplate:
-        """Get or create an SMS template for a notification type"""
         result = await db.execute(
             select(SMSTemplate).where(
                 SMSTemplate.notification_type == notification_type
@@ -196,16 +182,6 @@ class SMSService:
 
     @staticmethod
     def render_template(template_body: str, context: dict) -> str:
-        """
-        Render an SMS template with context values.
-
-        Args:
-            template_body: Template string with {placeholders}
-            context: Dict of values to substitute
-
-        Returns:
-            Rendered message string
-        """
         # Add default library name if not in context
         if "library_name" not in context:
             context["library_name"] = settings.app_name
@@ -232,29 +208,6 @@ class SMSService:
         check_opt_out: bool = True,
         check_dnd: bool = True,
     ) -> SMSQueue:
-        """
-        Queue an SMS for sending.
-
-        Args:
-            user_id: Recipient user ID
-            phone_number: Recipient phone number
-            notification_type: Type of notification
-            message: Message content
-            context_data: Optional context for logging
-            scheduled_for: When to send (defaults to now)
-            initiated_by_user_id: Staff user who initiated (for ad-hoc)
-            db: Database session
-            check_opt_out: Whether to check opt-out status
-            check_dnd: Whether to check DND hours
-
-        Returns:
-            Created SMSQueue record
-
-        Raises:
-            SMSOptedOutError: If phone is opted out
-            SMSDNDError: If within DND hours and check_dnd is True
-            SMSValidationError: If phone number is invalid
-        """
         # Normalize phone number
         normalized_phone = normalize_phone_number(phone_number)
 
@@ -336,16 +289,6 @@ class SMSService:
     async def send_queued_sms(
         sms_queue_id: int, db: AsyncSession
     ) -> tuple[bool, Optional[str]]:
-        """
-        Send a queued SMS message.
-
-        Args:
-            sms_queue_id: ID of the SMSQueue record
-            db: Database session
-
-        Returns:
-            Tuple of (success, error_message)
-        """
         result = await db.execute(
             select(SMSQueue).where(SMSQueue.id == sms_queue_id)
         )
@@ -470,20 +413,6 @@ class SMSService:
         raw_data: Optional[dict] = None,
         db: AsyncSession = None,
     ) -> bool:
-        """
-        Process a Twilio status callback.
-
-        Args:
-            twilio_sid: Twilio message SID
-            status: New status from Twilio
-            error_code: Twilio error code (if failed)
-            error_message: Twilio error message (if failed)
-            raw_data: Raw callback payload
-            db: Database session
-
-        Returns:
-            True if processed successfully
-        """
         result = await db.execute(
             select(SMSQueue).where(SMSQueue.twilio_sid == twilio_sid)
         )
@@ -552,18 +481,6 @@ class SMSService:
         twilio_sid: Optional[str] = None,
         db: AsyncSession = None,
     ) -> SMSOptOut:
-        """
-        Process an opt-out (STOP) message.
-
-        Args:
-            phone_number: Phone number that sent STOP
-            message: The STOP message
-            twilio_sid: Twilio message SID
-            db: Database session
-
-        Returns:
-            Created or updated SMSOptOut record
-        """
         normalized_phone = normalize_phone_number(phone_number)
 
         # Check for existing opt-out
@@ -623,17 +540,6 @@ class SMSService:
         message: str,
         db: AsyncSession = None,
     ) -> Optional[SMSOptOut]:
-        """
-        Process an opt-in (START) message.
-
-        Args:
-            phone_number: Phone number that sent START
-            message: The START message
-            db: Database session
-
-        Returns:
-            Updated SMSOptOut record or None
-        """
         normalized_phone = normalize_phone_number(phone_number)
 
         result = await db.execute(
@@ -667,17 +573,6 @@ class SMSService:
         phone_number: str,
         db: AsyncSession,
     ) -> PhoneVerification:
-        """
-        Initiate phone verification by sending a code.
-
-        Args:
-            user_id: User ID
-            phone_number: Phone to verify
-            db: Database session
-
-        Returns:
-            PhoneVerification record
-        """
         normalized_phone = normalize_phone_number(phone_number)
 
         # Generate verification code
@@ -738,18 +633,6 @@ class SMSService:
         code: str,
         db: AsyncSession,
     ) -> bool:
-        """
-        Verify a phone number with the provided code.
-
-        Args:
-            user_id: User ID
-            phone_number: Phone being verified
-            code: Verification code
-            db: Database session
-
-        Returns:
-            True if verified successfully
-        """
         normalized_phone = normalize_phone_number(phone_number)
 
         # Find latest verification for this user/phone
@@ -838,9 +721,6 @@ class SMSService:
         success: bool,
         db: AsyncSession,
     ) -> SMSCostRecord:
-        """
-        Update or create a cost tracking record for the current month.
-        """
         now = datetime.now(timezone.utc)
         year = now.year
         month = now.month
@@ -880,16 +760,6 @@ class SMSService:
 
     @staticmethod
     async def send_pending_sms(db: AsyncSession, batch_size: int = 50) -> dict:
-        """
-        Process and send pending SMS messages.
-
-        Args:
-            db: Database session
-            batch_size: Max messages to process
-
-        Returns:
-            Dict with processing statistics
-        """
         now = datetime.now(timezone.utc)
 
         # Get pending messages that are due
@@ -967,18 +837,6 @@ class SMSService:
         year: Optional[int] = None,
         month: Optional[int] = None,
     ) -> dict:
-        """
-        Get SMS statistics for a user.
-
-        Args:
-            user_id: User ID
-            db: Database session
-            year: Filter by year (optional)
-            month: Filter by month (optional)
-
-        Returns:
-            Dict with statistics
-        """
         query = select(SMSCostRecord).where(SMSCostRecord.user_id == user_id)
 
         if year:

@@ -34,7 +34,6 @@ logger = logging.getLogger(__name__)
 
 
 class EmergencyRoutingService:
-    """Service for managing after-hours emergency routing."""
 
     # ========================================================================
     # Building Status Management
@@ -42,7 +41,6 @@ class EmergencyRoutingService:
 
     @staticmethod
     async def get_building_status(session: AsyncSession) -> Optional[BuildingStatusLog]:
-        """Get current building status."""
         query = select(BuildingStatusLog).order_by(
             desc(BuildingStatusLog.created_at)
         ).limit(1)
@@ -56,7 +54,6 @@ class EmergencyRoutingService:
         changed_by_id: Optional[int] = None,
         reason: Optional[str] = None
     ) -> BuildingStatusLog:
-        """Update building status."""
         status_log = BuildingStatusLog(
             status=new_status,
             changed_by_id=changed_by_id,
@@ -75,7 +72,6 @@ class EmergencyRoutingService:
         session: AsyncSession,
         limit: int = 10
     ) -> List[BuildingStatusLog]:
-        """Get recent building status changes."""
         query = select(BuildingStatusLog).order_by(
             desc(BuildingStatusLog.created_at)
         ).limit(limit)
@@ -84,7 +80,6 @@ class EmergencyRoutingService:
 
     @staticmethod
     async def is_building_closed(session: AsyncSession) -> bool:
-        """Check if building is currently closed."""
         status = await EmergencyRoutingService.get_building_status(session)
         return status and status.status in [
             BuildingStatus.CLOSED,
@@ -101,15 +96,6 @@ class EmergencyRoutingService:
         severity: IncidentSeverity,
         is_building_closed: bool
     ) -> ResponseType:
-        """
-        Determine appropriate response type based on incident classification.
-
-        Rules:
-        - CRITICAL: Always 911 (police_emergency)
-        - HIGH: Police non-emergency, notify security if closed
-        - MEDIUM: Security company only (if closed), notify on-call manager
-        - LOW: Internal notification only
-        """
         if severity == IncidentSeverity.CRITICAL:
             return ResponseType.POLICE_EMERGENCY
 
@@ -131,7 +117,6 @@ class EmergencyRoutingService:
         incident_create: EmergencyIncidentCreate,
         reported_by_id: Optional[int] = None
     ) -> EmergencyIncident:
-        """Create new emergency incident and determine response."""
         # Determine if building is closed
         is_closed = await EmergencyRoutingService.is_building_closed(session)
 
@@ -183,7 +168,6 @@ class EmergencyRoutingService:
         session: AsyncSession,
         incident_id: int
     ) -> Optional[EmergencyIncident]:
-        """Get incident by ID with all related data."""
         query = select(EmergencyIncident).where(
             EmergencyIncident.id == incident_id
         )
@@ -195,7 +179,6 @@ class EmergencyRoutingService:
         session: AsyncSession,
         limit: int = 50
     ) -> List[EmergencyIncident]:
-        """Get list of unresolved incidents."""
         query = select(EmergencyIncident).where(
             EmergencyIncident.resolved == False
         ).order_by(
@@ -210,7 +193,6 @@ class EmergencyRoutingService:
         incident_id: int,
         update_data: EmergencyIncidentUpdate
     ) -> Optional[EmergencyIncident]:
-        """Update incident information."""
         incident = await EmergencyRoutingService.get_incident(session, incident_id)
         if not incident:
             return None
@@ -233,7 +215,6 @@ class EmergencyRoutingService:
         resolution_notes: str,
         resolved_by_id: Optional[int] = None
     ) -> Optional[EmergencyIncident]:
-        """Mark incident as resolved."""
         incident = await EmergencyRoutingService.get_incident(session, incident_id)
         if not incident:
             return None
@@ -257,7 +238,6 @@ class EmergencyRoutingService:
         session: AsyncSession,
         contact_type: ContactType
     ) -> List[EmergencyContact]:
-        """Get active emergency contacts by type."""
         query = select(EmergencyContact).where(
             and_(
                 EmergencyContact.contact_type == contact_type,
@@ -272,7 +252,6 @@ class EmergencyRoutingService:
         session: AsyncSession,
         response_type: ResponseType
     ) -> List[EmergencyContact]:
-        """Get all contacts needed for a specific response type."""
         contacts = []
 
         contact_type_map = {
@@ -302,7 +281,6 @@ class EmergencyRoutingService:
     async def get_current_oncall_manager(
         session: AsyncSession
     ) -> Optional[Tuple[OnCallSchedule, EmergencyContact, User]]:
-        """Get currently on-call manager."""
         now = datetime.now(timezone.utc)
         query = select(OnCallSchedule).where(
             and_(
@@ -334,7 +312,6 @@ class EmergencyRoutingService:
         email_override: Optional[str] = None,
         notes: Optional[str] = None
     ) -> OnCallSchedule:
-        """Create new on-call schedule."""
         schedule = OnCallSchedule(
             manager_id=manager_id,
             start_date=start_date,
@@ -361,7 +338,6 @@ class EmergencyRoutingService:
         contact: EmergencyContact,
         notification_type: str = "sms"
     ) -> EmergencyNotification:
-        """Create emergency notification for contact."""
         notification = EmergencyNotification(
             incident_id=incident_id,
             contact_id=contact.id,
@@ -385,7 +361,6 @@ class EmergencyRoutingService:
         incident_id: int,
         contacts: List[EmergencyContact]
     ) -> List[EmergencyNotification]:
-        """Send notifications to emergency contacts."""
         notifications = []
         incident = await EmergencyRoutingService.get_incident(session, incident_id)
 
@@ -423,7 +398,6 @@ class EmergencyRoutingService:
         session: AsyncSession,
         followup_create: IncidentFollowUpCreate
     ) -> IncidentFollowUp:
-        """Create follow-up task for incident."""
         # Default due date is next business day if not specified
         due_date = followup_create.due_date or (
             datetime.now(timezone.utc) + timedelta(days=1)
@@ -453,7 +427,6 @@ class EmergencyRoutingService:
         session: AsyncSession,
         assigned_to_id: Optional[int] = None
     ) -> List[IncidentFollowUp]:
-        """Get pending follow-up tasks."""
         query = select(IncidentFollowUp).where(
             IncidentFollowUp.status == FollowUpStatus.PENDING
         )
@@ -473,7 +446,6 @@ class EmergencyRoutingService:
         completion_notes: Optional[str] = None,
         actual_hours: Optional[float] = None
     ) -> Optional[IncidentFollowUp]:
-        """Update follow-up task status."""
         query = select(IncidentFollowUp).where(IncidentFollowUp.id == followup_id)
         result = await session.execute(query)
         followup = result.scalars().first()
@@ -506,7 +478,6 @@ class EmergencyRoutingService:
         check_create: SystemSecurityCheckCreate,
         verified_by_id: Optional[int] = None
     ) -> SystemSecurityCheck:
-        """Create system security status check."""
         check = SystemSecurityCheck(
             incident_id=check_create.incident_id,
             all_doors_locked=check_create.all_doors_locked,
@@ -533,7 +504,6 @@ class EmergencyRoutingService:
         session: AsyncSession,
         incident_id: Optional[int] = None
     ) -> Optional[SystemSecurityCheck]:
-        """Get latest system security check."""
         query = select(SystemSecurityCheck).order_by(
             desc(SystemSecurityCheck.created_at)
         )
@@ -551,7 +521,6 @@ class EmergencyRoutingService:
 
     @staticmethod
     async def get_active_incidents_count(session: AsyncSession) -> int:
-        """Get count of unresolved incidents."""
         query = select(EmergencyIncident).where(
             EmergencyIncident.resolved == False
         )
@@ -561,7 +530,6 @@ class EmergencyRoutingService:
 
     @staticmethod
     async def get_pending_followups_count(session: AsyncSession) -> int:
-        """Get count of pending follow-up tasks."""
         query = select(IncidentFollowUp).where(
             IncidentFollowUp.status == FollowUpStatus.PENDING
         )
@@ -574,7 +542,6 @@ class EmergencyRoutingService:
         session: AsyncSession,
         limit: int = 5
     ) -> List[EmergencyIncident]:
-        """Get recent emergency incidents."""
         query = select(EmergencyIncident).order_by(
             desc(EmergencyIncident.created_at)
         ).limit(limit)

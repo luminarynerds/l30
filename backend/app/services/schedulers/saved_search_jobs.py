@@ -16,12 +16,6 @@ logger = get_logger(__name__)
 
 
 async def run_saved_search_notifier() -> None:
-    """Open a session, run the notifier, log the aggregate result.
-
-    All per-row failures are already captured in the NotifyResult and
-    logged inside the notifier; this wrapper exists so the scheduler's
-    misfire / failure tracking sees one job, not one-per-saved-search.
-    """
     async with AsyncSessionLocal() as session:
         try:
             result = await notify_saved_searches(session)

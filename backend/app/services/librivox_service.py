@@ -29,7 +29,6 @@ class LibriVoxServiceError(Exception):
 
 
 class LibriVoxService:
-    """Service for managing LibriVox audiobook integration."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -54,7 +53,6 @@ class LibriVoxService:
         page: int = 1,
         page_size: int = 50,
     ) -> LibriVoxSearchResponse:
-        """Search LibriVox API directly."""
         client = await self._get_client()
         offset = (page - 1) * page_size
 
@@ -94,7 +92,6 @@ class LibriVoxService:
         page: int = 1,
         page_size: int = 50,
     ) -> LibriVoxSearchResponse:
-        """Search local cached audiobooks."""
         stmt = select(LibriVoxAudiobook)
         if query:
             safe_q = query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")

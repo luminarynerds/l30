@@ -40,12 +40,6 @@ logger = logging.getLogger(__name__)
 
 
 class BaseNotificationService:
-    """
-    Base class for all domain-specific notification services.
-
-    Provides shared functionality for sending emails, queuing notifications,
-    managing preferences, and processing batched notifications.
-    """
 
     def __init__(self):
         self.templates = DomainTemplateProvider.get_templates()
@@ -65,7 +59,6 @@ class BaseNotificationService:
         scheduled_for: Optional[datetime] = None,
         db: Optional[AsyncSession] = None,
     ) -> Optional[NotificationQueue]:
-        """Send a notification through the appropriate channels."""
         if not recipient_email:
             logger.warning(f"No recipient email for {notification_type}")
             return None
@@ -103,7 +96,6 @@ class BaseNotificationService:
         user_id: Optional[int] = None,
         categories: Optional[List[str]] = None,
     ) -> bool:
-        """Send a notification using its registered template."""
         template = self.templates.get(notification_type)
         if not template:
             logger.warning(f"No template for {notification_type}")
@@ -146,7 +138,6 @@ class BaseNotificationService:
         scheduled_for: Optional[datetime] = None,
         db: Optional[AsyncSession] = None,
     ) -> Optional[NotificationQueue]:
-        """Queue a notification for batch sending."""
         if not db:
             return None
 
@@ -170,7 +161,6 @@ class BaseNotificationService:
     async def send_queued_notifications(
         self, db: AsyncSession, batch_size: int = 50
     ) -> Dict[str, int]:
-        """Process and send queued notifications."""
         now = datetime.now(timezone.utc)
 
         result = await db.execute(
@@ -252,7 +242,6 @@ class BaseNotificationService:
     async def get_or_create_preferences(
         user_id: int, db: AsyncSession
     ) -> NotificationPreferences:
-        """Get or create notification preferences for a user."""
         result = await db.execute(
             select(NotificationPreferences).where(
                 NotificationPreferences.user_id == user_id
@@ -271,7 +260,6 @@ class BaseNotificationService:
     async def update_preferences(
         user_id: int, preferences_data: dict, db: AsyncSession
     ) -> NotificationPreferences:
-        """Update notification preferences for a user."""
         prefs = await BaseNotificationService.get_or_create_preferences(user_id, db)
 
         for key, value in preferences_data.items():
@@ -288,7 +276,6 @@ class BaseNotificationService:
 
     @staticmethod
     async def _get_admin_users(db: AsyncSession) -> List[User]:
-        """Get all admin/super-admin users."""
         result = await db.execute(
             select(User).where(
                 User.role.in_([UserRole.ADMIN, UserRole.SUPER_ADMIN])
@@ -301,7 +288,6 @@ class BaseNotificationService:
 
     @staticmethod
     def _map_to_db_type(notification_type: NotificationType) -> DBNotificationType:
-        """Map UnifiedNotificationType to database NotificationType."""
         mapping = {
             NotificationType.CHECKOUT_RECEIPT: DBNotificationType.CHECKOUT_RECEIPT,
             NotificationType.DUE_DATE_REMINDER: DBNotificationType.DUE_DATE_REMINDER,

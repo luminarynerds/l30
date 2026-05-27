@@ -12,11 +12,9 @@ from ..models.reading_status import ReadingStatus, ShelfStatus
 
 
 class ReadingGoalService:
-    """Business logic for reading goals."""
 
     @staticmethod
     async def get_goals(db: AsyncSession, user_id: int) -> list[ReadingGoal]:
-        """Get all goals for a user, ordered by year descending."""
         result = await db.execute(
             select(ReadingGoal)
             .where(ReadingGoal.user_id == user_id)
@@ -28,7 +26,6 @@ class ReadingGoalService:
     async def set_goal(
         db: AsyncSession, user_id: int, year: int, target_books: int
     ) -> ReadingGoal:
-        """Create or update a reading goal for a given year."""
         result = await db.execute(
             select(ReadingGoal).where(
                 ReadingGoal.user_id == user_id,
@@ -53,7 +50,6 @@ class ReadingGoalService:
 
     @staticmethod
     async def remove_goal(db: AsyncSession, user_id: int, year: int) -> bool:
-        """Remove a reading goal."""
         result = await db.execute(
             select(ReadingGoal).where(
                 ReadingGoal.user_id == user_id,
@@ -71,7 +67,6 @@ class ReadingGoalService:
     async def get_progress(
         db: AsyncSession, user_id: int, year: int
     ) -> dict | None:
-        """Get goal progress — target vs finished count for a year."""
         # Get the goal
         result = await db.execute(
             select(ReadingGoal).where(

@@ -26,32 +26,11 @@ from app.models import (
 
 
 class PrizeService:
-    """Service for managing reading program prizes and redemptions."""
 
     def __init__(self, db: AsyncSession):
-        """Initialize the prize service with a database session.
-
-        Args:
-            db: AsyncSession for database operations
-        """
         self.db = db
 
     async def get_available_prizes(self, program_id: int) -> List[ReadingPrize]:
-        """
-        Get list of prizes currently available for a reading program.
-
-        Filters by:
-        - Program ID
-        - Is active
-        - Within available date range
-        - Remaining quantity > 0 (if quantity limited)
-
-        Args:
-            program_id: Reading program ID
-
-        Returns:
-            List of available ReadingPrize objects
-        """
         today = datetime.now(timezone.utc).date()
 
         query = select(ReadingPrize).where(
@@ -80,26 +59,6 @@ class PrizeService:
         prize_id: int,
         registration_id: Optional[int] = None
     ) -> Dict[str, Any]:
-        """
-        Check if a user qualifies for a prize based on reading achievement.
-
-        Evaluates:
-        - Prize threshold type (books, minutes, pages, streak)
-        - User's reading progress
-        - Previously redeemed prizes
-
-        Args:
-            user_id: User ID
-            prize_id: Reading prize ID
-            registration_id: Optional reading registration ID
-
-        Returns:
-            Dict with eligibility status and details:
-                - eligible: bool
-                - reason: str (explanation if not eligible)
-                - user_progress: dict (current reading stats)
-                - threshold_required: int
-        """
         # Get prize details
         prize_query = select(ReadingPrize).where(ReadingPrize.id == prize_id)
         prize_result = await self.db.execute(prize_query)
@@ -155,25 +114,6 @@ class PrizeService:
         delivery_method: Optional[str] = None,
         delivery_address: Optional[str] = None,
     ) -> PrizeRedemption:
-        """
-        Create a prize redemption claim for a user.
-
-        Validates eligibility and creates redemption record.
-
-        Args:
-            user_id: User claiming the prize
-            prize_id: Prize being redeemed
-            registration_id: Optional reading registration
-            delivery_method: Method of delivery (in_person, email, mail, code)
-            delivery_address: Address for physical delivery if applicable
-
-        Returns:
-            Created PrizeRedemption object
-
-        Raises:
-            ValueError: If user doesn't meet eligibility criteria
-            RuntimeError: If prize has no remaining quantity
-        """
         # Verify eligibility
         eligibility = await self.get_user_eligibility(user_id, prize_id, registration_id)
         if not eligibility.get("eligible"):
@@ -213,22 +153,6 @@ class PrizeService:
         approved_by_id: int,
         approval_notes: Optional[str] = None
     ) -> PrizeRedemption:
-        """
-        Approve a pending prize redemption.
-
-        Staff/admin action to verify and approve a redemption claim.
-
-        Args:
-            redemption_id: Redemption record ID
-            approved_by_id: User ID of approver
-            approval_notes: Optional notes on approval
-
-        Returns:
-            Updated PrizeRedemption object
-
-        Raises:
-            ValueError: If redemption not in PENDING status
-        """
         query = select(PrizeRedemption).where(
             PrizeRedemption.id == redemption_id
         ).options(selectinload(PrizeRedemption.prize))
@@ -259,24 +183,6 @@ class PrizeService:
         redemption_id: int,
         delivery_info: Dict[str, Any]
     ) -> PrizeRedemption:
-        """
-        Mark a redemption as delivered.
-
-        Updates delivery tracking information and marks prize as delivered.
-
-        Args:
-            redemption_id: Redemption record ID
-            delivery_info: Dict with delivery details:
-                - delivery_method: str (in_person, email, mail, code)
-                - delivery_address: str (optional)
-                - tracking_info: str (optional, for shipment tracking)
-
-        Returns:
-            Updated PrizeRedemption object
-
-        Raises:
-            ValueError: If redemption not in APPROVED status
-        """
         query = select(PrizeRedemption).where(
             PrizeRedemption.id == redemption_id
         ).options(selectinload(PrizeRedemption.prize))
@@ -313,20 +219,6 @@ class PrizeService:
         cancelled_by_id: int,
         cancellation_reason: str
     ) -> PrizeRedemption:
-        """
-        Cancel a prize redemption.
-
-        Can be called at any point to cancel a redemption (e.g., due to fraud,
-        user request, or prize no longer available).
-
-        Args:
-            redemption_id: Redemption record ID
-            cancelled_by_id: User ID of person cancelling
-            cancellation_reason: Reason for cancellation
-
-        Returns:
-            Updated PrizeRedemption object
-        """
         query = select(PrizeRedemption).where(
             PrizeRedemption.id == redemption_id
         ).options(selectinload(PrizeRedemption.prize))
@@ -358,20 +250,6 @@ class PrizeService:
         limit: int = 100,
         offset: int = 0,
     ) -> tuple[List[PrizeRedemption], int]:
-        """
-        Get all prize redemptions for a user.
-
-        Optionally filter by status and support pagination.
-
-        Args:
-            user_id: User ID
-            status: Optional filter by RedemptionStatus
-            limit: Number of results to return
-            offset: Number of results to skip
-
-        Returns:
-            Tuple of (redemptions list, total count)
-        """
         query = select(PrizeRedemption).where(
             PrizeRedemption.user_id == user_id
         ).options(
@@ -405,23 +283,6 @@ class PrizeService:
         program_id: int,
         registration_id: Optional[int] = None
     ) -> Dict[str, int]:
-        """
-        Get user's reading progress for a program.
-
-        Calculates books read, minutes read, pages read, and current streak.
-
-        Args:
-            user_id: User ID
-            program_id: Reading program ID
-            registration_id: Optional reading registration ID
-
-        Returns:
-            Dict with progress metrics:
-                - books: number of unique books
-                - minutes: total reading minutes
-                - pages: estimated pages (books * 300)
-                - streak: current reading streak
-        """
         # Get reading logs for this program
         query = select(ReadingLogEntry).where(
             and_(
@@ -451,18 +312,6 @@ class PrizeService:
         }
 
     async def _calculate_reading_streak(self, user_id: int, program_id: int) -> int:
-        """
-        Calculate the current reading streak for a user in a program.
-
-        A streak is consecutive days with at least one reading log.
-
-        Args:
-            user_id: User ID
-            program_id: Reading program ID
-
-        Returns:
-            Current streak count (in days)
-        """
         # Get recent reading logs ordered by date
         query = select(ReadingLogEntry.reading_date).where(
             and_(
@@ -498,17 +347,6 @@ class PrizeService:
         self,
         days_old: int = 30
     ) -> int:
-        """
-        Mark old pending/approved redemptions as expired.
-
-        Useful for cleanup of unredeemed prizes that have passed their expiration.
-
-        Args:
-            days_old: Mark redemptions older than this many days as expired
-
-        Returns:
-            Number of redemptions expired
-        """
         cutoff_date = datetime.now(timezone.utc) - timedelta(days=days_old)
 
         query = select(PrizeRedemption).where(

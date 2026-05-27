@@ -29,11 +29,6 @@ logger = logging.getLogger(__name__)
 
 
 class ComplianceReportBuilder(ReportBuilder):
-    """Generates state-required annual compliance reports.
-
-    Aggregates data across all library modules for IMLS/PLA annual
-    reporting with validation against state-specific rules.
-    """
 
     report_name = "compliance"
 

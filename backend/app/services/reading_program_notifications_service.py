@@ -58,13 +58,6 @@ PROGRESS_THRESHOLDS = (80, 50)
 async def maybe_send_progress_nudge(
     db: AsyncSession, registration_id: int
 ) -> Optional[Notification]:
-    """Fire a progress nudge if the registration just crossed a threshold.
-
-    Idempotent: if a Notification of the same type already exists for the
-    same registration + threshold, this is a no-op and returns ``None``.
-
-    Returns the created Notification on a fire, ``None`` otherwise.
-    """
     registration = await db.get(ReadingRegistration, registration_id)
     if registration is None:
         return None
@@ -96,7 +89,6 @@ async def _compute_completion_pct(
     registration: ReadingRegistration,
     program: ReadingProgram,
 ) -> float:
-    """Per-registration completion percentage for the program's goal metric."""
     from sqlalchemy import func
 
     metric_col = {
@@ -141,14 +133,6 @@ async def _user_opted_in(db: AsyncSession, user_id: int) -> bool:
 async def _already_sent(
     db: AsyncSession, registration: ReadingRegistration, threshold: int
 ) -> bool:
-    """True if this exact nudge (registration + threshold) was already created.
-
-    We narrow by ``user_id`` + ``notification_type`` in SQL, then check the
-    ``context_data`` JSON in Python rather than querying through it. The
-    column is plain ``JSON`` (not ``JSONB``) so server-side filtering through
-    it is finicky across versions; the per-user notification volume is
-    small enough that an in-process scan is fine here.
-    """
     rows = (
         (
             await db.execute(
@@ -175,11 +159,6 @@ async def _already_sent(
 async def try_send_progress_nudge_safe(
     db: AsyncSession, registration_id: int
 ) -> Optional[Notification]:
-    """Wrapper that callers in the API layer use.
-
-    Commits the new Notification row on success. Swallows every exception so
-    a failure here can never bubble up and 500 the log-entry create call.
-    """
     try:
         notification = await maybe_send_progress_nudge(db, registration_id)
         if notification is not None:

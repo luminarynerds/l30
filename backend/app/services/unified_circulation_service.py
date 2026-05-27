@@ -56,7 +56,6 @@ _CHECKOUT_LOCK_TIMEOUT = 10
 
 @dataclass
 class BumpedHoldNotification:
-    """A bumped-patron email deferred until after the caller commits."""
     to_email: str
     first_name: str
     book_title: str
@@ -65,7 +64,6 @@ class BumpedHoldNotification:
 
 
 async def send_bumped_hold_notification(notification: BumpedHoldNotification) -> None:
-    """Send a deferred bumped-hold email. Safe to call after commit; never raises."""
     from ..core.email import (
         send_hold_bumped_to_front_notification,
         send_hold_released_notification,
@@ -91,13 +89,11 @@ async def send_bumped_hold_notification(notification: BumpedHoldNotification) ->
 
 
 async def get_user_hold_expiry(user: User, db: AsyncSession) -> int:
-    """Get hold expiry in days based on user role settings."""
     settings = await get_user_role_settings(user, db)
     return settings.hold_duration_days if settings else HOLD_EXPIRY_DAYS
 
 
 def build_checkout_response(checkout: Checkout, item: CatalogItem) -> CheckoutResponse:
-    """Consolidate response building (eliminates ~50 lines of duplication)."""
     return CheckoutResponse(
         id=checkout.id,
         user_id=checkout.user_id,
@@ -128,22 +124,6 @@ async def checkout_item(
     staff_user: Optional[User] = None,
     deferred_notifications: Optional[list] = None,
 ) -> Tuple[CheckoutResponse, CatalogItem]:
-    """
-    Universal checkout handler (RBAC variant).
-
-    Args:
-        patron: Patron being checked out for
-        item_id: Item to checkout
-        db: Database session
-        is_staff_operation: If True, skip fine checks (staff override)
-        item_copy_id: Optional ID of the specific item copy being checked out
-
-    Returns:
-        (CheckoutResponse, Item) tuple
-
-    Raises:
-        Domain exceptions on validation failures
-    """
 
     # Acquire distributed lock on item copy to prevent concurrent checkouts
     redis_client = None
@@ -537,18 +517,6 @@ async def checkin_item(
     db: AsyncSession,
     send_notifications: bool = False,
 ) -> Tuple[CheckoutResponse, CatalogItem]:
-    """
-    Unified checkin handler (patron and staff use same logic).
-
-    Args:
-        checkout_id: Checkout to return
-        patron_id: Patron ID (enforced for patrons)
-        db: Database session
-        send_notifications: Send hold ready emails (staff only)
-
-    Returns:
-        (CheckoutResponse, Item) tuple
-    """
     from ..services.fine_service import check_and_create_overdue_fine
 
     # Lock checkout (patron can only checkin their own)
@@ -607,19 +575,6 @@ async def checkin_by_barcode(
     db: AsyncSession,
     send_notifications: bool = True,
 ) -> Tuple[CheckoutResponse, CatalogItem, Optional[NextHoldInfo]]:
-    """
-    Checkin by barcode (staff only, no patron context).
-
-    Args:
-        barcode: Item barcode
-        db: Database session
-        send_notifications: Send notifications to patrons
-
-    Returns:
-        (CheckoutResponse, Item, NextHoldInfo|None) — third element populated
-        when the just-returned item promoted a pending hold to ready, so the
-        staff desk can trap it for the hold shelf at the moment of check-in.
-    """
     from ..services.fine_service import check_and_create_overdue_fine
 
     normalized = barcode.replace("-", "")
@@ -720,18 +675,6 @@ async def renew_checkout(
     db: AsyncSession,
     allow_override: bool = False,
 ) -> Tuple[CheckoutResponse, CatalogItem]:
-    """
-    Unified renewal handler (RBAC variant).
-
-    Args:
-        checkout_id: Checkout to renew
-        patron_id: Patron ID
-        db: Database session
-        allow_override: Skip fine check (staff only)
-
-    Returns:
-        (CheckoutResponse, Item) tuple
-    """
 
     # Lock checkout
     result = await db.execute(
@@ -838,10 +781,6 @@ async def renew_checkout(
 async def _process_hold_queue(
     item: CatalogItem, db: AsyncSession
 ) -> Optional[Hold]:
-    """
-    Process expired holds and promote next pending hold (CONSOLIDATED LOGIC).
-    This replaced the duplicated logic that appeared in 4 different endpoints.
-    """
     from ..services.hold_service import process_expired_holds
 
     # Process expired holds
@@ -873,7 +812,6 @@ async def _process_hold_queue(
 async def _send_hold_notification(
     hold: Hold, item: CatalogItem, db: AsyncSession
 ) -> bool:
-    """Send hold ready notification to patron."""
     from ..core.email import send_hold_ready_notification
 
     user = await db.get(User, hold.user_id)
@@ -910,17 +848,6 @@ async def place_hold(
     item_id: int,
     db: AsyncSession,
 ) -> Tuple[Optional["HoldResponse"], CatalogItem]:
-    """
-    Place a hold on an item for a patron.
-
-    Args:
-        patron: Patron placing the hold
-        item_id: Item to place hold on
-        db: Database session
-
-    Returns:
-        (HoldResponse, Item) tuple
-    """
     from ..schemas.circulation import HoldResponse
 
     # CRITICAL: Check patron status (deceased, blocked, suspended)
@@ -1085,18 +1012,6 @@ async def get_checkout_history(
     limit: int = 50,
     offset: int = 0,
 ) -> Tuple[list, int]:
-    """
-    Get checkout history for a patron.
-
-    Args:
-        patron_id: Patron ID
-        db: Database session
-        limit: Result limit
-        offset: Result offset
-
-    Returns:
-        (List[CheckoutResponse], total_count) tuple
-    """
     from ..models.catalog import CatalogItem
 
     # Get patron to check history tracking
@@ -1137,7 +1052,6 @@ async def get_renewal_limit_for_user(
     patron: User,
     db: AsyncSession,
 ) -> int:
-    """Get maximum renewal count allowed for a patron based on role."""
     from ..core.authorization import get_max_renewals
 
     return await get_max_renewals(patron, db)
@@ -1148,12 +1062,6 @@ async def check_renewal_limit(
     patron: User,
     db: AsyncSession,
 ) -> bool:
-    """
-    Check if checkout can be renewed (not exceeded renewal limit).
-
-    Returns:
-        True if renewal is allowed, False otherwise
-    """
     max_renewals = await get_renewal_limit_for_user(patron, db)
 
     if checkout.renewal_count >= max_renewals:

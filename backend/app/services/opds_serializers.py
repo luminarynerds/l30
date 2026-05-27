@@ -46,18 +46,10 @@ OPENSEARCH_DESC_TYPE = "application/opensearchdescription+xml"
 
 
 def _iso(dt: datetime | None) -> str:
-    """ISO-8601 timestamp with UTC fallback. OPDS requires Atom ``updated``."""
     return (dt or datetime.now(timezone.utc)).isoformat()
 
 
 def _cover_links_for_item(item, base_url: str) -> list[tuple[str, str, str]]:
-    """Return [(rel, href, mime)] tuples for the cover proxy.
-
-    Uses ``/api/v1/catalog/covers/{id}`` (cover proxy lives there, PR #606).
-    Falls back to nothing when the item has neither a cover_url nor an
-    image -- advertising a link for an item with no cover would cause
-    reader 404s.
-    """
     has_cover = bool(
         getattr(item, "cover_url", None) or getattr(item, "images", None)
     )
@@ -71,14 +63,6 @@ def _cover_links_for_item(item, base_url: str) -> list[tuple[str, str, str]]:
 
 
 def _acq_links_for_item(item, base_url: str) -> list[tuple[str, str, str]]:
-    """Acquisition (borrow) links per OPDS spec.
-
-    The OPDS borrow rel points at the endpoint a client POSTs to in order
-    to initiate a checkout. We surface ``/api/v1/circulation/checkout`` --
-    the canonical L30 checkout endpoint -- as the borrow target. Real
-    readers discover the checkout flow from the standard rel, not from
-    the URL shape, so the URL just needs to be stable + dereferenceable.
-    """
     borrow_href = f"{base_url}/api/v1/circulation/checkout?item_id={item.id}"
     return [
         (
@@ -90,14 +74,12 @@ def _acq_links_for_item(item, base_url: str) -> list[tuple[str, str, str]]:
 
 
 def _add_link(parent, rel: str, href: str, mime: str, **extra: str) -> None:
-    """Append an Atom <link rel=... href=... type=...> element."""
     attrs = {"rel": rel, "href": href, "type": mime}
     attrs.update({k: v for k, v in extra.items() if v is not None})
     etree.SubElement(parent, f"{{{ATOM_NS}}}link", **attrs)
 
 
 def _add_entry_for_item(parent, item, base_url: str) -> None:
-    """Render one acquisition <entry> for a CatalogItem."""
     entry = etree.SubElement(parent, f"{{{ATOM_NS}}}entry")
     etree.SubElement(entry, f"{{{ATOM_NS}}}id").text = f"urn:l30:item:{item.id}"
     etree.SubElement(entry, f"{{{ATOM_NS}}}title").text = item.title or ""
@@ -151,12 +133,6 @@ def to_opds1_acq(
     per_page: int | None = None,
     updated: datetime | None = None,
 ) -> bytes:
-    """Acquisition feed -- a list of catalog items.
-
-    ``links`` may include pagination + start/up links. ``total`` / ``page`` /
-    ``per_page`` are surfaced as ``opensearch:`` elements so OPDS-aware
-    clients (Thorium, KOReader) can show "N of M" affordances.
-    """
     feed = etree.Element(f"{{{ATOM_NS}}}feed", nsmap=NS_MAP)
     etree.SubElement(feed, f"{{{ATOM_NS}}}id").text = feed_id
     etree.SubElement(feed, f"{{{ATOM_NS}}}title").text = title
@@ -201,18 +177,6 @@ def to_opds1_nav(
     links: Sequence[dict] | None = None,
     updated: datetime | None = None,
 ) -> bytes:
-    """Navigation feed -- entries link to sub-feeds, not to acquisitions.
-
-    ``entries`` shape::
-
-        {
-            "id": "urn:l30:opds:new",
-            "title": "New additions",
-            "href": "/api/v1/catalog/opds/new",
-            "type": OPDS_ACQ_TYPE,  # or OPDS_NAV_TYPE for further nav
-            "summary": "...",        # optional
-        }
-    """
     feed = etree.Element(f"{{{ATOM_NS}}}feed", nsmap=NS_MAP)
     etree.SubElement(feed, f"{{{ATOM_NS}}}id").text = feed_id
     etree.SubElement(feed, f"{{{ATOM_NS}}}title").text = title
@@ -272,7 +236,6 @@ def to_opds2_acq(
     page: int | None = None,
     per_page: int | None = None,
 ) -> dict:
-    """OPDS 2.0 acquisition feed (JSON)."""
     pubs = []
     for item in items:
         images = [
@@ -332,7 +295,6 @@ def to_opds2_nav(
     base_url: str,
     links: Sequence[dict] | None = None,
 ) -> dict:
-    """OPDS 2.0 navigation feed (JSON)."""
     return {
         "metadata": {"title": title, "identifier": feed_id},
         "links": [{"rel": "self", "href": self_url, "type": OPDS_JSON_TYPE}]
@@ -368,13 +330,6 @@ def to_opds2_nav(
 def opensearch_description(
     *, base_url: str, search_url_template: str
 ) -> bytes:
-    """OpenSearch 1.1 description doc for OPDS 1.2 ``rel=search``.
-
-    OPDS readers discover full-text search by fetching the description
-    document at the feed's ``rel=search`` link, parsing the ``Url``
-    element, and substituting ``{searchTerms}``. ``search_url_template``
-    must include the literal ``{searchTerms}`` placeholder.
-    """
     OS = OPENSEARCH_NS
     desc = etree.Element(
         f"{{{OS}}}OpenSearchDescription", nsmap={None: OS}

@@ -51,12 +51,6 @@ from ..models.catalog import CatalogItem, ItemType
 
 
 class SchemaOrgService:
-    """
-    Service for generating Schema.org markup for catalog records.
-
-    Generates JSON-LD structured data that can be embedded in HTML pages
-    for SEO benefits including rich search results, knowledge panels, etc.
-    """
 
     # Base URL for the library
     BASE_URL = settings.schema_org_base_url
@@ -113,7 +107,6 @@ class SchemaOrgService:
     }
 
     def __init__(self, base_url: Optional[str] = None):
-        """Initialize the Schema.org service with optional custom base URL."""
         if base_url:
             self.BASE_URL = base_url
             self.LIBRARY_INFO["@id"] = f"{base_url}/#library"
@@ -131,19 +124,6 @@ class SchemaOrgService:
         subjects: Optional[list[BibframeSubject]] = None,
         include_library: bool = True,
     ) -> dict[str, Any]:
-        """
-        Generate Schema.org JSON-LD for a BIBFRAME Work.
-
-        Args:
-            work: The BibframeWork to convert
-            instances: Optional list of related Instances
-            contributors: Optional list of contributors
-            subjects: Optional list of subjects
-            include_library: Include library organization info
-
-        Returns:
-            Schema.org JSON-LD dictionary
-        """
         # Determine Schema.org type
         schema_type = self.WORK_TYPE_TO_SCHEMA.get(work.work_type, "Book")
 
@@ -267,20 +247,6 @@ class SchemaOrgService:
         items: Optional[list[BibframeItem]] = None,
         include_library: bool = True,
     ) -> dict[str, Any]:
-        """
-        Generate Schema.org JSON-LD for a BIBFRAME Instance.
-
-        This represents a specific edition/format of a work.
-
-        Args:
-            instance: The BibframeInstance to convert
-            work: Optional parent Work for context
-            items: Optional list of physical items
-            include_library: Include library organization info
-
-        Returns:
-            Schema.org JSON-LD dictionary
-        """
         # Determine type based on instance type
         schema_type = "Book"  # Default
         if work:
@@ -387,19 +353,6 @@ class SchemaOrgService:
         instance: Optional[BibframeInstance] = None,
         include_library: bool = True,
     ) -> dict[str, Any]:
-        """
-        Generate Schema.org JSON-LD for a BIBFRAME Item.
-
-        This represents a specific copy that can be borrowed.
-
-        Args:
-            item: The BibframeItem to convert
-            instance: Optional parent Instance
-            include_library: Include library organization info
-
-        Returns:
-            Schema.org JSON-LD dictionary
-        """
         schema = {
             "@context": "https://schema.org",
             "@type": "IndividualProduct",  # Specific copy of a product
@@ -450,7 +403,6 @@ class SchemaOrgService:
         return schema
 
     def _item_to_offer(self, item: BibframeItem) -> dict[str, Any]:
-        """Convert a BIBFRAME Item to a Schema.org Offer."""
         # Map circulation status to availability
         availability_map = {
             "available": "InStock",
@@ -489,7 +441,6 @@ class SchemaOrgService:
         return offer
 
     def _instance_to_work_example(self, instance: BibframeInstance) -> dict[str, Any]:
-        """Convert Instance to a Schema.org workExample reference."""
         example = {
             "@type": "Book",
             "@id": f"{self.BASE_URL}/instances/{instance.id}",
@@ -518,18 +469,6 @@ class SchemaOrgService:
         item: CatalogItem,
         include_library: bool = True,
     ) -> dict[str, Any]:
-        """
-        Generate Schema.org JSON-LD for an existing CatalogItem.
-
-        This provides backward compatibility for the existing catalog system.
-
-        Args:
-            item: The CatalogItem to convert
-            include_library: Include library organization info
-
-        Returns:
-            Schema.org JSON-LD dictionary
-        """
         # Determine Schema.org type
         schema_type = self.ITEM_TYPE_TO_SCHEMA.get(item.item_type, "Book")
 
@@ -631,7 +570,6 @@ class SchemaOrgService:
     # =========================================================================
 
     def _contributor_to_schema_org(self, contributor: BibframeContributor) -> dict[str, Any]:
-        """Convert a BIBFRAME Contributor to Schema.org Person/Organization."""
         if contributor.contributor_type == "organization":
             schema = {
                 "@type": "Organization",
@@ -675,7 +613,6 @@ class SchemaOrgService:
         return schema
 
     def _language_code_to_schema(self, lang_code: str) -> str:
-        """Convert ISO 639-2/B language code to Schema.org-compatible format."""
         # Schema.org accepts ISO 639-1 codes preferentially
         iso_639_2_to_1 = {
             "eng": "en",
@@ -705,15 +642,6 @@ class SchemaOrgService:
     # =========================================================================
 
     def to_html_script_tag(self, schema: dict[str, Any]) -> str:
-        """
-        Generate an HTML script tag containing Schema.org JSON-LD.
-
-        Args:
-            schema: Schema.org dictionary
-
-        Returns:
-            HTML script tag string ready for embedding
-        """
         json_str = json.dumps(schema, indent=2, ensure_ascii=False)
         return f'<script type="application/ld+json">\n{json_str}\n</script>'
 
@@ -721,15 +649,6 @@ class SchemaOrgService:
         self,
         path: list[tuple[str, str]],
     ) -> dict[str, Any]:
-        """
-        Generate Schema.org BreadcrumbList for navigation.
-
-        Args:
-            path: List of (name, url) tuples
-
-        Returns:
-            Schema.org BreadcrumbList
-        """
         items = []
         for i, (name, url) in enumerate(path, 1):
             items.append({
@@ -746,12 +665,6 @@ class SchemaOrgService:
         }
 
     def generate_search_action_schema(self) -> dict[str, Any]:
-        """
-        Generate Schema.org SearchAction for sitelinks search box.
-
-        Returns:
-            Schema.org WebSite with SearchAction
-        """
         return {
             "@context": "https://schema.org",
             "@type": "WebSite",
@@ -768,12 +681,6 @@ class SchemaOrgService:
         }
 
     def generate_library_organization_schema(self) -> dict[str, Any]:
-        """
-        Generate detailed Schema.org LocalBusiness/Library schema.
-
-        Returns:
-            Full library organization schema
-        """
         same_as = []
         if settings.facebook_handle:
             same_as.append(f"https://www.facebook.com/{settings.facebook_handle}")

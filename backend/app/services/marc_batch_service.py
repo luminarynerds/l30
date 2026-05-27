@@ -24,7 +24,6 @@ class MarcBatchService:
     async def parse_upload(
         self, file_content: bytes, file_name: str, file_format: str, user_id: int,
     ) -> tuple[MarcBatchJob, list[dict]]:
-        """Parse an uploaded MARC file and return preview records."""
         job = MarcBatchJob(
             job_type=MarcBatchJobType.import_job,
             status=MarcBatchJobStatus.pending,
@@ -93,7 +92,6 @@ class MarcBatchService:
     async def execute_import(
         self, job_id: int, decisions: list[dict],
     ) -> MarcBatchJob:
-        """Execute import with staff decisions per record."""
         result = await self.db.execute(
             select(MarcBatchJob).where(MarcBatchJob.id == job_id)
         )
@@ -159,7 +157,6 @@ class MarcBatchService:
         catalog_item_id: int | None = None,
         catalog_item_ids: list[int] | None = None,
     ) -> tuple[MarcBatchJob, bytes]:
-        """Generate MARC export file using the rich CatalogMARCService writer."""
         job = MarcBatchJob(
             job_type=MarcBatchJobType.export_job,
             status=MarcBatchJobStatus.processing,

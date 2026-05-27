@@ -28,14 +28,9 @@ logger = logging.getLogger(__name__)
 
 
 class ShiftSwapJobs:
-    """Background jobs for shift swap system"""
 
     @staticmethod
     async def find_and_notify_matches():
-        """
-        Find compatible shifts and notify users
-        Runs every hour
-        """
         async with async_session_factory() as session:
             try:
                 service = ShiftSwapService(session)
@@ -58,10 +53,6 @@ class ShiftSwapJobs:
 
     @staticmethod
     async def expire_old_listings():
-        """
-        Expire listings that are past their expiration date
-        Runs every 6 hours
-        """
         async with async_session_factory() as session:
             try:
                 logger.info("Cleaning up expired listings...")
@@ -90,10 +81,6 @@ class ShiftSwapJobs:
 
     @staticmethod
     async def expire_soon_notifications():
-        """
-        Send notifications to users whose listings expire in 24 hours
-        Runs every 6 hours
-        """
         async with async_session_factory() as session:
             try:
                 logger.info("Checking for listings expiring soon...")
@@ -136,10 +123,6 @@ class ShiftSwapJobs:
 
     @staticmethod
     async def clean_old_notifications():
-        """
-        Delete old notifications (older than 30 days)
-        Runs daily
-        """
         async with async_session_factory() as session:
             try:
                 logger.info("Cleaning up old notifications...")
@@ -163,10 +146,6 @@ class ShiftSwapJobs:
 
     @staticmethod
     async def calculate_reliability_scores():
-        """
-        Recalculate reliability scores for all users
-        Runs daily (off-peak, e.g., 2 AM)
-        """
         async with async_session_factory() as session:
             try:
                 logger.info("Recalculating reliability scores...")
@@ -193,11 +172,6 @@ class ShiftSwapJobs:
 
     @staticmethod
     async def process_pending_matches():
-        """
-        Process matches that are pending notification
-        Ensure all pending matches get notified
-        Runs every 30 minutes
-        """
         async with async_session_factory() as session:
             try:
                 logger.info("Processing pending matches...")
@@ -280,13 +254,6 @@ SHIFT_SWAP_JOBS = [
 
 
 def register_shift_swap_jobs(scheduler):
-    """
-    Register all shift swap jobs with the scheduler
-
-    Usage in main.py:
-        from app.services.shift_swap_jobs import register_shift_swap_jobs
-        register_shift_swap_jobs(scheduler)
-    """
     for job_config in SHIFT_SWAP_JOBS:
         try:
             scheduler.add_job(**job_config)

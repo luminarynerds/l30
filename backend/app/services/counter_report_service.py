@@ -65,18 +65,11 @@ _AGGREGATED_METRICS = (
 
 
 class CounterReportService:
-    """Generate COUNTER R5 reports from DatabaseUsageStats rows."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
 
     async def generate_dr_d1(self, year: int) -> str:
-        """
-        Generate a DR_D1 report as a TSV string for the given calendar year.
-
-        Aggregates monthly DatabaseUsageStats rows into per-database totals.
-        Subscriptions with no stats in the period are omitted.
-        """
         subs = await self._load_subscriptions_with_stats(year)
         header = self._build_report_header(REPORT_NAME_DR_D1, REPORT_ID_DR_D1, year)
 
@@ -91,7 +84,6 @@ class CounterReportService:
     async def _load_subscriptions_with_stats(
         self, year: int
     ) -> list[DatabaseSubscription]:
-        """Eager-load subscriptions with vendors and usage stats for the year."""
         result = await self.db.execute(
             select(DatabaseSubscription)
             .options(
@@ -110,7 +102,6 @@ class CounterReportService:
     def _build_dr_d1_rows(
         self, subs: Iterable[DatabaseSubscription], year: int
     ) -> list[list]:
-        """Aggregate monthly stats into one row per database for the given year."""
         rows: list[list] = []
         for sub in subs:
             vendor: DatabaseVendor | None = sub.vendor
@@ -146,7 +137,6 @@ class CounterReportService:
     def _build_report_header(
         self, report_name: str, report_id: str, year: int
     ) -> str:
-        """Build the COUNTER R5 Report_Header block as TSV lines."""
         institution = branding.library_name
         created = datetime.now(timezone.utc).date().isoformat()
         begin = date(year, 1, 1).isoformat()
@@ -175,7 +165,6 @@ class CounterReportService:
 def estimate_cost_per_use(
     annual_cost: Decimal | None, total_item_requests: int | None
 ) -> Decimal | None:
-    """Pure helper: annual_cost / total_item_requests, with edge cases."""
     if not annual_cost or not total_item_requests or total_item_requests <= 0:
         return None
     return (annual_cost / Decimal(total_item_requests)).quantize(Decimal("0.0001"))

@@ -42,11 +42,6 @@ _BARE_FIELD_RE = re.compile(r'(\w+):(\S+)')
 
 @dataclass
 class ParsedQuery:
-    """Structured form of a patron's catalog search query.
-
-    ``is_empty`` is True when the parser found no usable signal in the
-    input -- caller should treat that as the browse path.
-    """
 
     residue: str = ""
     scoped: dict[str, list[str]] = field(default_factory=dict)
@@ -58,11 +53,6 @@ class ParsedQuery:
 
 
 def _looks_like_isbn(token: str) -> bool:
-    """Return True if ``token`` is a bare ISBN-10 or ISBN-13.
-
-    Accepts hyphens and ASCII spaces between digit groups; tolerates an
-    'X' check digit on ISBN-10s.
-    """
     digits = re.sub(r"[- ]", "", token)
     if len(digits) == 10 and re.fullmatch(r"\d{9}[\dX]", digits, re.IGNORECASE):
         return True
@@ -72,10 +62,6 @@ def _looks_like_isbn(token: str) -> bool:
 
 
 def parse(q: str | None) -> ParsedQuery:
-    """Parse a patron search query into ``ParsedQuery``.
-
-    Empty / whitespace-only / ``None`` returns an empty ParsedQuery.
-    """
     if not q:
         return ParsedQuery()
     q = q.strip()

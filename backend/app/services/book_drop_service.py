@@ -45,9 +45,6 @@ logger = logging.getLogger(__name__)
 
 
 class BookDropService:
-    """
-    Service for managing book drops and processing check-ins.
-    """
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -65,12 +62,6 @@ class BookDropService:
         branch_id: Optional[int] = None,
         **kwargs
     ) -> BookDrop:
-        """Create a new book drop location.
-
-        Phase 3 tranche 10: branch_id is preferred. When only
-        branch_location is given, it'''s resolved via the canonical
-        branch_resolver so the row carries both columns.
-        """
         if branch_id is None and branch_location:
             branch_id = label_to_branch_id(branch_location)
         # Check for duplicate code
@@ -98,14 +89,12 @@ class BookDropService:
         return book_drop
 
     async def get_book_drop(self, book_drop_id: int) -> Optional[BookDrop]:
-        """Get book drop by ID"""
         result = await self.db.execute(
             select(BookDrop).where(BookDrop.id == book_drop_id)
         )
         return result.scalar_one_or_none()
 
     async def get_book_drop_by_code(self, code: str) -> Optional[BookDrop]:
-        """Get book drop by code"""
         result = await self.db.execute(
             select(BookDrop).where(BookDrop.code == code)
         )
@@ -119,13 +108,6 @@ class BookDropService:
         offset: int = 0,
         branch_id: Optional[int] = None,
     ) -> tuple[list[BookDrop], int]:
-        """List book drops with optional filters.
-
-        Phase 3 tranche 10: branch_id wins when given. When only the
-        legacy branch_location string is supplied, it'''s resolved via
-        the canonical branch_resolver. Falls back to no branch filter
-        if neither argument is given.
-        """
         if branch_id is None and branch_location:
             branch_id = label_to_branch_id(branch_location)
         query = select(BookDrop)
@@ -157,7 +139,6 @@ class BookDropService:
         book_drop_id: int,
         **updates
     ) -> BookDrop:
-        """Update book drop configuration"""
         book_drop = await self.get_book_drop(book_drop_id)
         if not book_drop:
             raise ResourceNotFoundError(
@@ -181,23 +162,6 @@ class BookDropService:
         book_drop: BookDrop,
         current_time: Optional[datetime] = None
     ) -> Optional[datetime]:
-        """
-        Calculate the backdated return time based on book drop configuration.
-
-        Rules:
-        - NONE: No backdating, return current time
-        - FIXED_TIME: Backdate to previous day's closing time if current time
-                      is before processing start
-        - PROCESSING_SCHEDULE: Backdate to end of last processing window
-        - CUSTOM_HOURS: Backdate by specified number of hours
-
-        Args:
-            book_drop: Book drop configuration
-            current_time: Time to calculate from (default: now)
-
-        Returns:
-            Backdated datetime or None if no backdating applies
-        """
         if current_time is None:
             current_time = utc_now()
 
@@ -229,15 +193,6 @@ class BookDropService:
         book_drop: BookDrop,
         current_time: datetime
     ) -> Optional[datetime]:
-        """
-        Calculate backdate for FIXED_TIME mode.
-
-        If current time is before processing start, backdate to previous
-        day's fixed time (typically closing time).
-
-        Example: Item returned at 2am, processing at 9am, closing at 9pm
-        -> Backdated to previous day 9pm (no overnight fine)
-        """
         if not book_drop.backdate_fixed_time:
             return None
 
@@ -265,11 +220,6 @@ class BookDropService:
         book_drop: BookDrop,
         current_time: datetime
     ) -> Optional[datetime]:
-        """
-        Calculate backdate for PROCESSING_SCHEDULE mode.
-
-        Backdate to the end of the last processing window.
-        """
         if not book_drop.processing_end_time:
             return None
 
@@ -313,30 +263,6 @@ class BookDropService:
         condition_notes: Optional[str] = None,
         override_backdate: Optional[datetime] = None
     ) -> CheckInResult:
-        """
-        Process a single check-in within a session.
-
-        This is the core check-in logic that handles:
-        1. Item lookup by barcode
-        2. Checkout retrieval
-        3. Backdating calculation
-        4. Fine calculation (with backdate adjustment)
-        5. Hold detection and trapping
-        6. Transit detection
-        7. Condition checking
-        8. Exception handling
-
-        Args:
-            session: Active check-in session
-            barcode: Item barcode
-            staff: Staff user performing check-in
-            condition_status: Optional condition assessment
-            condition_notes: Optional condition notes
-            override_backdate: Manual backdate override
-
-        Returns:
-            CheckInResult with full details
-        """
         result = CheckInResult(
             session_id=session.id,
             barcode=barcode,
@@ -447,7 +373,6 @@ class BookDropService:
             return result
 
     async def _find_item_by_barcode(self, barcode: str) -> Optional[ItemCopy]:
-        """Find item copy by barcode"""
         result = await self.db.execute(
             select(ItemCopy)
             .options(selectinload(ItemCopy.catalog_item))
@@ -456,7 +381,6 @@ class BookDropService:
         return result.scalar_one_or_none()
 
     async def _find_active_checkout(self, item_copy_id: int) -> Optional[Checkout]:
-        """Find active checkout for item copy"""
         result = await self.db.execute(
             select(Checkout)
             .options(selectinload(Checkout.user))
@@ -473,7 +397,6 @@ class BookDropService:
         result: CheckInResult,
         item_copy: ItemCopy
     ) -> None:
-        """Handle check-in of item that wasn't checked out"""
         # Still determine sort destination based on holds/location
         hold = await self._check_and_trap_hold(result, item_copy)
         if hold:
@@ -486,11 +409,6 @@ class BookDropService:
         checkout: Checkout,
         item_copy: ItemCopy
     ) -> list[dict]:
-        """
-        Check for conditions that require exception handling.
-
-        Returns list of exception dictionaries with type, message, data.
-        """
         exceptions = []
 
         # Check patron status
@@ -557,7 +475,6 @@ class BookDropService:
         item_copy: ItemCopy,
         exempt_overnight_fines: bool
     ) -> None:
-        """Calculate overdue status and create fines if needed"""
         effective_time = result.effective_checkin_time or result.checked_in_at
 
         # Check if overdue based on effective check-in time
@@ -608,7 +525,6 @@ class BookDropService:
         amount: Decimal,
         description: str
     ) -> Fine:
-        """Create a fine record"""
         fine = Fine(
             user_id=checkout.user_id,
             checkout_id=checkout.id,
@@ -626,11 +542,6 @@ class BookDropService:
         result: CheckInResult,
         item_copy: ItemCopy
     ) -> Optional[Hold]:
-        """
-        Check for waiting holds and trap the item.
-
-        Returns the hold if one was trapped.
-        """
         # Get the catalog item ID
         if not item_copy.catalog_item_id:
             return None
@@ -678,11 +589,6 @@ class BookDropService:
         item_copy: ItemCopy,
         current_branch: str
     ) -> bool:
-        """
-        Check if item needs to transit to another branch.
-
-        Returns True if transit is needed.
-        """
         # Compare item's home location with current branch
         home_location = item_copy.location or ""
 
@@ -701,13 +607,6 @@ class BookDropService:
         return False
 
     def should_prompt_damage_check(self, result: CheckInResult, exceptions: list[dict]) -> bool:
-        """
-        Determine if damage check should be prompted for this item.
-
-        Only prompt for damage check if:
-        - Item was previously flagged as damaged, OR
-        - There are exceptions requiring inspection
-        """
         # If item already marked as damaged in exceptions
         damage_exceptions = [e for e in exceptions if e.get("type") == ExceptionType.DAMAGED_ITEM]
         if damage_exceptions:
@@ -720,11 +619,6 @@ class BookDropService:
         return False
 
     async def get_destination_summary(self, session_id: int) -> dict:
-        """
-        Get running count by destination for a check-in session.
-
-        Returns counts for: shelve, holds, transit, exceptions
-        """
         results = await self.get_session_results(session_id, limit=10000)
 
         summary = {
@@ -753,11 +647,6 @@ class BookDropService:
         resolution_notes: str,
         resolved_by: User
     ) -> CheckInResult:
-        """
-        Handle inline resolution of claims returned exception.
-
-        Mark the exception as resolved and update the result.
-        """
         result.exception_resolved = True
         result.resolved_by_id = resolved_by.id
         result.resolved_at = utc_now()
@@ -789,7 +678,6 @@ class BookDropService:
         needs_transit: bool,
         exceptions: list[dict]
     ) -> None:
-        """Determine final check-in status and sort destination"""
         if exceptions:
             # Has exceptions - prioritize based on severity
             high_severity = [e for e in exceptions if e.get("severity") == "high"]
@@ -836,7 +724,6 @@ class BookDropService:
         condition_notes: Optional[str],
         staff: User
     ) -> None:
-        """Record condition check during check-in"""
         result.condition_checked = True
         result.condition_status = condition_status
         result.condition_notes = condition_notes
@@ -869,7 +756,6 @@ class BookDropService:
         result: CheckInResult,
         exception_data: dict
     ) -> CheckInException:
-        """Create detailed exception record"""
         exception = CheckInException(
             check_in_result_id=result.id,
             exception_type=exception_data["type"],
@@ -891,7 +777,6 @@ class BookDropService:
         result: CheckInResult,
         session: CheckInSession
     ) -> None:
-        """Create lifecycle event for the check-in"""
         event = ItemLifecycleEvent(
             item_copy_id=item_copy.id,
             event_type=LifecycleEventType.RETURNED,
@@ -916,7 +801,6 @@ class BookDropService:
         session: CheckInSession,
         result: CheckInResult
     ) -> None:
-        """Update session statistics"""
         session.total_items += 1
 
         if result.status == CheckInResultStatus.SUCCESS:
@@ -944,12 +828,6 @@ class BookDropService:
         book_drop_id: Optional[int] = None,
         workstation_id: Optional[str] = None
     ) -> CheckInSession:
-        """
-        Start a new batch check-in session.
-
-        If book_drop_id is provided, backdating will be calculated
-        based on the book drop's configuration.
-        """
         session_code = f"CKI-{uuid.uuid4().hex[:8].upper()}"
 
         session = CheckInSession(
@@ -981,7 +859,6 @@ class BookDropService:
         return session
 
     async def end_session(self, session_id: int) -> CheckInSession:
-        """End a check-in session"""
         result = await self.db.execute(
             select(CheckInSession)
             .where(CheckInSession.id == session_id)
@@ -1009,7 +886,6 @@ class BookDropService:
         return session
 
     async def get_session(self, session_id: int) -> Optional[CheckInSession]:
-        """Get check-in session by ID"""
         result = await self.db.execute(
             select(CheckInSession)
             .options(selectinload(CheckInSession.book_drop))
@@ -1024,7 +900,6 @@ class BookDropService:
         limit: int = 100,
         offset: int = 0
     ) -> list[CheckInResult]:
-        """Get check-in results for a session"""
         query = (
             select(CheckInResult)
             .where(CheckInResult.session_id == session_id)
@@ -1044,7 +919,6 @@ class BookDropService:
     # =========================================================================
 
     async def _update_hourly_statistics(self, session: CheckInSession) -> None:
-        """Update hourly statistics from completed session"""
         # Get results grouped by hour
         results = await self.get_session_results(session.id, limit=10000)
 
@@ -1112,7 +986,6 @@ class BookDropService:
         book_drop_id: Optional[int] = None,
         branch_id: Optional[int] = None,
     ) -> list[CheckInStatistic]:
-        """Get check-in statistics for a date range"""
         if branch_id is None and branch_location:
             from ..core.branch_resolver import label_to_branch_id
             branch_id = label_to_branch_id(branch_location)
@@ -1140,7 +1013,6 @@ class BookDropService:
         end_date: date,
         branch_location: Optional[str] = None
     ) -> dict:
-        """Get summary statistics for a date range"""
         stats = await self.get_statistics(start_date, end_date, branch_location)
 
         if not stats:

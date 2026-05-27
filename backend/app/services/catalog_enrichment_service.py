@@ -39,7 +39,6 @@ SYSTEM_PROMPTS = {
 
 
 async def _get_item_context(db: AsyncSession, item_id: int) -> Optional[dict]:
-    """Fetch catalog item fields needed for prompt context."""
     try:
         from ..models.catalog import CatalogItem
 
@@ -66,7 +65,6 @@ async def _get_item_context(db: AsyncSession, item_id: int) -> Optional[dict]:
 
 
 def _build_enrichment_prompt(item_context: dict, enrichment_type: str) -> str:
-    """Assemble the user prompt from item metadata."""
     parts = [f"Title: {item_context.get('title', 'Unknown')}"]
 
     if item_context.get("author"):
@@ -94,11 +92,6 @@ def _build_enrichment_prompt(item_context: dict, enrichment_type: str) -> str:
 
 
 async def generate_catalog_description(db: AsyncSession, item_id: int) -> dict:
-    """
-    Generate an AI catalog description for a catalog item.
-
-    Returns dict with generated_text, model, generation_time_ms.
-    """
     ollama = get_ollama_service()
 
     available = await ollama.is_available()
@@ -129,11 +122,6 @@ async def generate_catalog_description(db: AsyncSession, item_id: int) -> dict:
 
 
 async def generate_catalog_subjects(db: AsyncSession, item_id: int) -> dict:
-    """
-    Generate AI-suggested subject headings for a catalog item.
-
-    Returns dict with generated_subjects (list), model, generation_time_ms.
-    """
     ollama = get_ollama_service()
 
     available = await ollama.is_available()

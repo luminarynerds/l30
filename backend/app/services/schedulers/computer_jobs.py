@@ -16,10 +16,6 @@ logger = get_logger(__name__)
 
 
 async def process_computer_no_shows() -> None:
-    """Mark expired pending reservations as no_show.
-
-    See computer_service.process_computer_no_shows for the SQL contract.
-    """
     async with JobExecutionContext(
         job_id="computer_no_show_processing",
         job_name="Computer No-Show Processing",
@@ -41,10 +37,6 @@ async def process_computer_no_shows() -> None:
 
 
 async def process_computer_auto_logouts() -> None:
-    """End sessions that passed their auto-logout deadline.
-
-    See computer_service.process_computer_auto_logouts for the SQL contract.
-    """
     async with JobExecutionContext(
         job_id="computer_auto_logout_processing",
         job_name="Computer Auto-Logout Processing",

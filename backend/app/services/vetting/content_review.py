@@ -48,7 +48,6 @@ should be recognized. Look for originality, coherent narrative, and authentic vo
 
 
 class ContentReviewService:
-    """Hardened content analysis via Ollama with sanitized inputs."""
 
     async def review(
         self,

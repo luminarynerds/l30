@@ -22,10 +22,6 @@ logger = logging.getLogger(__name__)
 
 
 async def reset_monthly_borrows(db: AsyncSession) -> dict:
-    """
-    Reset borrows_this_month counters to 0 on the 1st of each month.
-    Called by scheduler at 00:00 UTC on the 1st.
-    """
     try:
         # Get all active cards
         query = select(EbookAccessCard).where(
@@ -59,11 +55,6 @@ async def reset_monthly_borrows(db: AsyncSession) -> dict:
 
 
 async def expire_and_notify_cards(db: AsyncSession) -> dict:
-    """
-    Check for expired cards and send renewal reminders to users.
-    Also send notifications to users with cards expiring in the next 7 days.
-    Called by scheduler daily.
-    """
     try:
         now = datetime.now(timezone.utc)
         expired_count = 0
@@ -148,10 +139,6 @@ async def expire_and_notify_cards(db: AsyncSession) -> dict:
 
 
 async def send_monthly_digest(db: AsyncSession) -> dict:
-    """
-    Send monthly reading digest to Standard and Unlimited tier subscribers.
-    Called on the 1st of each month.
-    """
     try:
         # Get all active Standard and Unlimited cards
         query = select(EbookAccessCard).where(

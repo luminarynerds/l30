@@ -28,13 +28,6 @@ from ..schemas.learning import TeamMemberProgress
 async def is_report_of(
     db: AsyncSession, *, manager_id: int, target_user_id: int
 ) -> bool:
-    """Return True iff `target_user_id` is a direct report of `manager_id`.
-
-    "Direct report" reuses the same StaffOnboarding.manager_id link as
-    `get_team_progress` — this is the canonical authorization check for any
-    manager-acts-on-report endpoint (e.g. POST /learning/enrollments/assign).
-    Read-only; safe to call mid-transaction without flush/commit concerns.
-    """
     if manager_id == target_user_id:
         # A manager cannot self-assign via the manager workflow — they have
         # the regular self-enroll route for that.
@@ -53,22 +46,6 @@ async def is_report_of(
 async def get_team_progress(
     db: AsyncSession, manager_id: int
 ) -> List[TeamMemberProgress]:
-    """
-    Return aggregated training progress for every direct report of `manager_id`.
-
-    A direct report is a user whose `StaffOnboarding.manager_id == manager_id`.
-    Returns an empty list if the caller has no reports.
-
-    Aggregations per report:
-      - courses_total:     count of enrollments
-      - courses_completed: count of enrollments where completed_at IS NOT NULL
-      - overdue_count:     enrollments where due_at < now AND completed_at IS NULL
-      - due_soon_count:    enrollments where due_at is within the next 7 days
-                           AND completed_at IS NULL
-      - completion_rate:   percentage 0–100 (0 when courses_total == 0)
-
-    The query uses a single aggregating SELECT — no N+1.
-    """
     now = datetime.now(timezone.utc)
     soon = now + timedelta(days=7)
 

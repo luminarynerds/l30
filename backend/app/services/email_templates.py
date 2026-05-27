@@ -15,7 +15,6 @@ settings = get_settings()
 
 
 def render_po_submitted_email(po: PurchaseOrder) -> str:
-    """Render submission email for directors"""
     template_path = Path(__file__).parent.parent / "templates/email/po_submitted.html"
     with open(template_path) as f:
         template = Template(f.read())
@@ -34,7 +33,6 @@ def render_po_submitted_email(po: PurchaseOrder) -> str:
 
 
 def render_po_approved_email(po: PurchaseOrder, approved_by_name: str) -> str:
-    """Render approval email for staff creator"""
     template_path = Path(__file__).parent.parent / "templates/email/po_approved.html"
     with open(template_path) as f:
         template = Template(f.read())
@@ -51,7 +49,6 @@ def render_po_approved_email(po: PurchaseOrder, approved_by_name: str) -> str:
 
 
 def render_po_rejected_email(po: PurchaseOrder, rejected_by_name: str) -> str:
-    """Render rejection email for staff creator"""
     template_path = Path(__file__).parent.parent / "templates/email/po_rejected.html"
     with open(template_path) as f:
         template = Template(f.read())
@@ -69,7 +66,6 @@ def render_po_rejected_email(po: PurchaseOrder, rejected_by_name: str) -> str:
 
 
 def render_vendor_email(po: PurchaseOrder) -> str:
-    """Render email body for sending PO to vendor"""
     return f"""
 <html>
 <body style="font-family: Arial, sans-serif; color: #2C1810;">

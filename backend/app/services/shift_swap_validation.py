@@ -17,40 +17,25 @@ from app.models import ShiftSwapListingType, ShiftType
 
 
 class ShiftSwapValidationError(Exception):
-    """Base exception for shift swap validation errors"""
     pass
 
 
 class TimeValidationError(ShiftSwapValidationError):
-    """Raised when time validation fails"""
     pass
 
 
 class DateValidationError(ShiftSwapValidationError):
-    """Raised when date validation fails"""
     pass
 
 
 class ShiftValidationError(ShiftSwapValidationError):
-    """Raised when shift validation fails"""
     pass
 
 
 class ShiftSwapValidator:
-    """Validator for shift swap operations"""
 
     @staticmethod
     def validate_time_range(start_time: time, end_time: time) -> None:
-        """
-        Validate that start time is before end time
-
-        Args:
-            start_time: Shift start time
-            end_time: Shift end time
-
-        Raises:
-            TimeValidationError: If validation fails
-        """
         if start_time >= end_time:
             raise TimeValidationError(
                 f"Start time ({start_time}) must be before end time ({end_time})"
@@ -68,15 +53,6 @@ class ShiftSwapValidator:
 
     @staticmethod
     def validate_shift_date(shift_date: date) -> None:
-        """
-        Validate that shift date is in the future
-
-        Args:
-            shift_date: Date of the shift
-
-        Raises:
-            DateValidationError: If validation fails
-        """
         today = date.today()
 
         if shift_date < today:
@@ -93,16 +69,6 @@ class ShiftSwapValidator:
 
     @staticmethod
     def validate_expiration(expires_at: datetime, shift_date: date) -> None:
-        """
-        Validate that expiration is before shift date
-
-        Args:
-            expires_at: When the listing expires
-            shift_date: Date of the shift
-
-        Raises:
-            DateValidationError: If validation fails
-        """
         if expires_at.date() >= shift_date:
             raise DateValidationError(
                 "Listing must expire before the shift date"
@@ -114,17 +80,6 @@ class ShiftSwapValidator:
         partial_description: Optional[str],
         shift_type: str
     ) -> None:
-        """
-        Validate partial shift configuration
-
-        Args:
-            is_partial: Whether this is a partial shift
-            partial_description: Description of partial coverage
-            shift_type: Type of shift
-
-        Raises:
-            ShiftValidationError: If validation fails
-        """
         if is_partial:
             if not partial_description or len(partial_description.strip()) == 0:
                 raise ShiftValidationError(
@@ -154,18 +109,6 @@ class ShiftSwapValidator:
         swap_shift_end_time: Optional[str],
         listing_type: str
     ) -> None:
-        """
-        Validate swap shift details when claiming
-
-        Args:
-            swap_shift_date: Date of the swap shift
-            swap_shift_start_time: Start time of swap
-            swap_shift_end_time: End time of swap
-            listing_type: Type of listing being claimed
-
-        Raises:
-            ShiftValidationError: If validation fails
-        """
         # For "giving away" listings, a swap offer is optional
         # For "looking for" listings, a swap offer doesn't make sense
         if listing_type == "looking_for" and swap_shift_date:
@@ -194,15 +137,6 @@ class ShiftSwapValidator:
 
     @staticmethod
     def validate_message(message: Optional[str]) -> None:
-        """
-        Validate claim message
-
-        Args:
-            message: Message text
-
-        Raises:
-            ShiftValidationError: If validation fails
-        """
         if message:
             if len(message) > 1000:
                 raise ShiftValidationError(
@@ -211,15 +145,6 @@ class ShiftSwapValidator:
 
     @staticmethod
     def validate_branch_id(branch_id: int) -> None:
-        """
-        Validate branch ID
-
-        Args:
-            branch_id: Branch ID to validate
-
-        Raises:
-            ShiftValidationError: If validation fails
-        """
         if branch_id < 1:
             raise ShiftValidationError(
                 "Branch ID must be a positive integer"
@@ -227,15 +152,6 @@ class ShiftSwapValidator:
 
     @staticmethod
     def validate_user_id(user_id: int) -> None:
-        """
-        Validate user ID
-
-        Args:
-            user_id: User ID to validate
-
-        Raises:
-            ShiftValidationError: If validation fails
-        """
         if user_id < 1:
             raise ShiftValidationError(
                 "User ID must be a positive integer"
@@ -243,15 +159,6 @@ class ShiftSwapValidator:
 
     @staticmethod
     def validate_shift_type(shift_type: str) -> None:
-        """
-        Validate shift type
-
-        Args:
-            shift_type: Type of shift
-
-        Raises:
-            ShiftValidationError: If validation fails
-        """
         valid_types = ["opening", "closing", "mid_day", "full_day", "partial"]
         if shift_type not in valid_types:
             raise ShiftValidationError(
@@ -260,15 +167,6 @@ class ShiftSwapValidator:
 
     @staticmethod
     def validate_listing_type(listing_type: str) -> None:
-        """
-        Validate listing type
-
-        Args:
-            listing_type: Type of listing
-
-        Raises:
-            ShiftValidationError: If validation fails
-        """
         valid_types = ["giving_away", "looking_for"]
         if listing_type not in valid_types:
             raise ShiftValidationError(
@@ -287,15 +185,6 @@ class ShiftSwapValidator:
         partial_description: Optional[str] = None,
         expires_at: Optional[datetime] = None
     ) -> None:
-        """
-        Comprehensive validation for listing creation
-
-        Args:
-            All listing creation parameters
-
-        Raises:
-            ShiftSwapValidationError: If any validation fails
-        """
         ShiftSwapValidator.validate_branch_id(branch_id)
         ShiftSwapValidator.validate_listing_type(listing_type)
         ShiftSwapValidator.validate_shift_date(shift_date)
@@ -314,15 +203,6 @@ class ShiftSwapValidator:
         swap_shift_end_time: Optional[str] = None,
         message: Optional[str] = None
     ) -> None:
-        """
-        Comprehensive validation for claim creation
-
-        Args:
-            All claim parameters
-
-        Raises:
-            ShiftSwapValidationError: If any validation fails
-        """
         ShiftSwapValidator.validate_listing_type(listing_type)
         ShiftSwapValidator.validate_swap_shift(
             swap_shift_date,

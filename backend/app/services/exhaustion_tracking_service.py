@@ -43,7 +43,6 @@ logger = logging.getLogger(__name__)
 
 
 class ExhaustionTrackingService:
-    """Tracks and alerts on staff fatigue patterns."""
 
     def __init__(self, db: Session):
         self.db = db
@@ -51,11 +50,6 @@ class ExhaustionTrackingService:
     async def calculate_fatigue(
         self, staff_id: int, as_of_date: Optional[date] = None
     ) -> StaffFatigueRecord:
-        """
-        Calculate current fatigue level for a staff member.
-
-        Returns the fatigue record (created or updated).
-        """
         check_date = as_of_date or date.today()
 
         # Load recent shifts
@@ -181,7 +175,6 @@ class ExhaustionTrackingService:
     async def get_team_fatigue(
         self, branch_id: int, as_of_date: Optional[date] = None
     ) -> List[Dict]:
-        """Get fatigue summary for all staff at a branch."""
         check_date = as_of_date or date.today()
 
         profiles = self.db.query(StaffSchedulingProfile).filter(
@@ -211,7 +204,6 @@ class ExhaustionTrackingService:
     async def get_fatigue_history(
         self, staff_id: int, days: int = 30
     ) -> List[StaffFatigueRecord]:
-        """Get fatigue history for trend analysis."""
         since = date.today() - timedelta(days=days)
         return self.db.query(StaffFatigueRecord).filter(
             and_(
@@ -231,11 +223,6 @@ class ExhaustionTrackingService:
         max_hours: float,
         max_consec: int,
     ) -> float:
-        """
-        Compute composite fatigue score (0-100).
-
-        Each factor is normalized to 0-100, then weighted.
-        """
         # Consecutive days factor (0-100)
         consec_factor = min(100, (consecutive_days / max(max_consec, 1)) * 100)
 
@@ -269,7 +256,6 @@ class ExhaustionTrackingService:
         return min(100, max(0, score))
 
     def _score_to_level(self, score: float) -> FatigueLevel:
-        """Convert fatigue score to level."""
         if score <= 30:
             return FatigueLevel.LOW
         elif score <= 55:
@@ -279,7 +265,6 @@ class ExhaustionTrackingService:
         return FatigueLevel.CRITICAL
 
     def _count_consecutive_days(self, shifts: List[StaffShift], as_of: date) -> int:
-        """Count consecutive work days ending at as_of."""
         work_dates = {s.shift_date for s in shifts}
         count = 0
         check = as_of
@@ -289,7 +274,6 @@ class ExhaustionTrackingService:
         return count
 
     def _sum_hours(self, shifts: List[StaffShift], start: date, end: date) -> float:
-        """Sum scheduled hours in a date range."""
         return sum(
             s.scheduled_hours for s in shifts
             if start <= s.shift_date <= end
@@ -299,14 +283,12 @@ class ExhaustionTrackingService:
         self, shifts: List[StaffShift], shift_type: FairnessShiftType,
         start: date, end: date
     ) -> int:
-        """Count shifts of a given type in range."""
         return sum(
             1 for s in shifts
             if s.shift_type == shift_type and start <= s.shift_date <= end
         )
 
     def _count_short_turnarounds(self, shifts: List[StaffShift]) -> int:
-        """Count shifts with <10 hour gap from previous shift."""
         sorted_shifts = sorted(shifts, key=lambda s: (s.shift_date, s.scheduled_start))
         count = 0
         for i in range(1, len(sorted_shifts)):
@@ -321,11 +303,9 @@ class ExhaustionTrackingService:
         return count
 
     def _calculate_overtime(self, shifts: List[StaffShift], staff_id: int) -> float:
-        """Calculate overtime hours in the shift set."""
         return sum(s.scheduled_hours for s in shifts if s.is_overtime)
 
     def _days_since_last_off(self, shifts: List[StaffShift], as_of: date) -> int:
-        """Count days since last day off."""
         work_dates = {s.shift_date for s in shifts}
         count = 0
         check = as_of

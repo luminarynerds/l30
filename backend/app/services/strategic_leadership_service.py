@@ -35,7 +35,6 @@ async def create_initiative(
     data: Dict[str, Any],
     user_id: int
 ) -> StrategicInitiative:
-    """Create a new strategic initiative."""
     initiative = StrategicInitiative(
         plan_id=plan_id,
         **data
@@ -51,7 +50,6 @@ async def get_initiatives_for_plan(
     plan_id: int,
     status: Optional[str] = None
 ) -> List[StrategicInitiative]:
-    """Get all initiatives for a plan, optionally filtered by status."""
     query = select(StrategicInitiative).where(StrategicInitiative.plan_id == plan_id)
 
     if status:
@@ -72,7 +70,6 @@ async def link_board_decision(
     initiative_id: int,
     decision_data: Dict[str, Any]
 ) -> BoardDecisionLink:
-    """Link a board decision to an initiative."""
     link = BoardDecisionLink(
         initiative_id=initiative_id,
         **decision_data
@@ -104,7 +101,6 @@ async def create_kpi(
     kpi_data: Dict[str, Any],
     user_id: int
 ) -> StrategicKPI:
-    """Create a new KPI."""
     kpi = StrategicKPI(
         plan_id=plan_id,
         responsible_person_id=user_id,
@@ -124,7 +120,6 @@ async def record_kpi_value(
     notes: Optional[str] = None,
     is_estimated: bool = False
 ) -> KPIValue:
-    """Record a new value for a KPI."""
     kpi_value = KPIValue(
         kpi_id=kpi_id,
         value=value,
@@ -166,7 +161,6 @@ async def _check_kpi_thresholds(
     kpi: StrategicKPI,
     value: Decimal
 ):
-    """Check if KPI value violates thresholds and create alerts."""
     severity = None
     threshold_violated = None
     expected_value = kpi.target_value
@@ -200,7 +194,6 @@ async def get_kpi_dashboard_data(
     db: AsyncSession,
     dashboard_id: int
 ) -> Dict[str, Any]:
-    """Get formatted data for a KPI dashboard."""
     # Get dashboard configuration
     result = await db.execute(
         select(KPIDashboard).where(KPIDashboard.id == dashboard_id)
@@ -261,7 +254,6 @@ async def create_budget(
     budget_data: Dict[str, Any],
     user_id: int
 ) -> StrategicBudget:
-    """Create a new strategic budget."""
     budget = StrategicBudget(
         plan_id=plan_id,
         budget_owner_id=user_id,
@@ -280,7 +272,6 @@ async def record_budget_transaction(
     transaction_data: Dict[str, Any],
     user_id: int
 ) -> BudgetTransaction:
-    """Record a budget transaction and update budget totals."""
     transaction = BudgetTransaction(
         budget_id=budget_id,
         approved_by_id=user_id,
@@ -317,7 +308,6 @@ async def get_budget_summary(
     db: AsyncSession,
     budget_id: int
 ) -> Dict[str, Any]:
-    """Get comprehensive budget summary with analytics."""
     result = await db.execute(
         select(StrategicBudget)
         .where(StrategicBudget.id == budget_id)
@@ -386,7 +376,6 @@ async def create_risk(
     risk_data: Dict[str, Any],
     user_id: int
 ) -> StrategicRisk:
-    """Create a new strategic risk."""
     # Calculate risk score
     likelihood_scores = {"low": 1, "medium": 3, "high": 5}
     impact_scores = {"low": 1, "medium": 3, "high": 5}
@@ -425,7 +414,6 @@ async def create_mitigation_strategy(
     risk_id: int,
     strategy_data: Dict[str, Any]
 ) -> RiskMitigationStrategy:
-    """Create a mitigation strategy for a risk."""
     strategy = RiskMitigationStrategy(
         risk_id=risk_id,
         **strategy_data
@@ -448,7 +436,6 @@ async def conduct_risk_assessment(
     assessment_data: Dict[str, Any],
     user_id: int
 ) -> RiskAssessment:
-    """Conduct a periodic risk assessment."""
     # Calculate new risk score
     likelihood_scores = {"low": 1, "medium": 3, "high": 5}
     impact_scores = {"low": 1, "medium": 3, "high": 5}
@@ -483,7 +470,6 @@ async def get_risk_register(
     db: AsyncSession,
     plan_id: int
 ) -> Dict[str, Any]:
-    """Get comprehensive risk register for a plan."""
     result = await db.execute(
         select(StrategicRisk)
         .where(StrategicRisk.plan_id == plan_id)
@@ -547,7 +533,6 @@ async def create_executive_dashboard(
     dashboard_data: Dict[str, Any],
     user_id: int
 ) -> ExecutiveDashboard:
-    """Create an executive dashboard."""
     dashboard = ExecutiveDashboard(
         plan_id=plan_id,
         created_by_id=user_id,
@@ -564,7 +549,6 @@ async def add_dashboard_widget(
     dashboard_id: int,
     widget_data: Dict[str, Any]
 ) -> DashboardWidget:
-    """Add a widget to an executive dashboard."""
     widget = DashboardWidget(
         dashboard_id=dashboard_id,
         **widget_data
@@ -583,7 +567,6 @@ async def generate_executive_report(
     user_id: int,
     report_type: str = "monthly"
 ) -> ExecutiveReport:
-    """Generate a comprehensive executive report."""
     # Get plan
     result = await db.execute(
         select(StrategicPlan)
@@ -674,7 +657,6 @@ async def get_executive_summary(
     db: AsyncSession,
     plan_id: int
 ) -> Dict[str, Any]:
-    """Get a real-time executive summary of strategic plan health."""
     result = await db.execute(
         select(StrategicPlan)
         .where(StrategicPlan.id == plan_id)

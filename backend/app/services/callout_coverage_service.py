@@ -34,7 +34,6 @@ logger = logging.getLogger(__name__)
 
 
 class CalloutCoverageService:
-    """Manages rapid coverage finding when staff call out."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -47,11 +46,6 @@ class CalloutCoverageService:
         callout_reason: Optional[str] = None,
         handled_by_id: Optional[int] = None,
     ) -> CalloutCoverageRequest:
-        """
-        Record a call-out and begin the coverage search.
-
-        Returns the coverage request with initial candidate ranking.
-        """
         # Get the original shift
         result = await self.db.execute(
             select(StaffShift).where(StaffShift.id == shift_id)
@@ -97,7 +91,6 @@ class CalloutCoverageService:
     async def get_coverage_candidates(
         self, request_id: int
     ) -> List[Dict]:
-        """Get ranked candidates for a coverage request."""
         result = await self.db.execute(
             select(CalloutCoverageRequest).where(CalloutCoverageRequest.id == request_id)
         )
@@ -111,7 +104,6 @@ class CalloutCoverageService:
     async def assign_coverage(
         self, request_id: int, covering_staff_id: int, notes: Optional[str] = None
     ) -> CalloutCoverageRequest:
-        """Assign a staff member to cover a call-out."""
         result = await self.db.execute(
             select(CalloutCoverageRequest).where(CalloutCoverageRequest.id == request_id)
         )
@@ -161,7 +153,6 @@ class CalloutCoverageService:
     async def get_open_requests(
         self, branch_id: Optional[int] = None
     ) -> List[CalloutCoverageRequest]:
-        """Get all open/searching coverage requests."""
         stmt = select(CalloutCoverageRequest).where(
             CalloutCoverageRequest.status.in_([CalloutStatus.OPEN, CalloutStatus.SEARCHING])
         )
@@ -174,7 +165,6 @@ class CalloutCoverageService:
     async def record_staff_response(
         self, request_id: int, staff_id: int, response: str, reason: Optional[str] = None
     ) -> CalloutCoverageRequest:
-        """Record a staff member's response to a coverage request."""
         result = await self.db.execute(
             select(CalloutCoverageRequest).where(CalloutCoverageRequest.id == request_id)
         )
@@ -200,7 +190,6 @@ class CalloutCoverageService:
         return request
 
     async def _find_candidates(self, request: CalloutCoverageRequest) -> List[Dict]:
-        """Find and rank coverage candidates."""
         candidates = []
 
         # Get all active staff at this branch (excluding the caller-out)
@@ -334,7 +323,6 @@ class CalloutCoverageService:
         return candidates
 
     def _determine_urgency(self, hours_until_shift: float) -> CalloutUrgency:
-        """Determine urgency based on time until shift."""
         if hours_until_shift < 4:
             return CalloutUrgency.EMERGENCY
         elif hours_until_shift < 24:
@@ -344,7 +332,6 @@ class CalloutCoverageService:
         return CalloutUrgency.LOW
 
     def _calculate_hours(self, start: time, end: time) -> float:
-        """Calculate hours between two times."""
         start_min = start.hour * 60 + start.minute
         end_min = end.hour * 60 + end.minute
         if end_min <= start_min:

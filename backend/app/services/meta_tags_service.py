@@ -25,7 +25,6 @@ _settings = get_settings()
 
 
 class MetaTagsService:
-    """Service for generating dynamic meta tags for social sharing."""
 
     DEFAULT_SITE_NAME = os.environ.get("LIBRARY_NAME", "My Library")
     DEFAULT_TWITTER_SITE = _settings.twitter_handle or None
@@ -39,18 +38,6 @@ class MetaTagsService:
         db: AsyncSession,
         base_url: str = "https://library.example.com",
     ) -> MetaTagsResponse | MetaTagsNotFoundResponse:
-        """
-        Generate dynamic meta tags for a specific resource.
-
-        Args:
-            resource_type: Type of resource ('book', 'event', 'author', 'reading-list')
-            resource_id: ID of the resource
-            db: Database session
-            base_url: Base URL for constructing full URLs
-
-        Returns:
-            MetaTagsResponse with complete meta tags or MetaTagsNotFoundResponse with defaults
-        """
         try:
             if resource_type == "book":
                 return await MetaTagsService._generate_book_meta_tags(
@@ -86,7 +73,6 @@ class MetaTagsService:
     async def _generate_book_meta_tags(
         book_id: int, db: AsyncSession, base_url: str
     ) -> MetaTagsResponse | MetaTagsNotFoundResponse:
-        """Generate meta tags for a book."""
         result = await db.execute(
             select(CatalogItem).where(CatalogItem.id == book_id)
         )
@@ -133,7 +119,6 @@ class MetaTagsService:
     async def _generate_event_meta_tags(
         event_id: int, db: AsyncSession, base_url: str
     ) -> MetaTagsResponse | MetaTagsNotFoundResponse:
-        """Generate meta tags for an event."""
         result = await db.execute(select(Event).where(Event.id == event_id))
         event = result.scalar_one_or_none()
 
@@ -186,7 +171,6 @@ class MetaTagsService:
     async def _generate_author_meta_tags(
         author_id: int, db: AsyncSession, base_url: str
     ) -> MetaTagsResponse | MetaTagsNotFoundResponse:
-        """Generate meta tags for an author/user profile."""
         result = await db.execute(select(User).where(User.id == author_id))
         author = result.scalar_one_or_none()
 
@@ -232,7 +216,6 @@ class MetaTagsService:
     async def _generate_reading_list_meta_tags(
         list_id: int, db: AsyncSession, base_url: str
     ) -> MetaTagsResponse | MetaTagsNotFoundResponse:
-        """Generate meta tags for a public reading list."""
         result = await db.execute(
             select(ReadingList).where(ReadingList.id == list_id)
         )
@@ -286,7 +269,6 @@ class MetaTagsService:
     def _get_default_meta_tags(
         resource_type: str, resource_id: int, base_url: str
     ) -> MetaTagsNotFoundResponse:
-        """Return default meta tags when resource is not found."""
         resource_url = f"{base_url}/{resource_type}/{resource_id}"
 
         return MetaTagsNotFoundResponse(

@@ -26,7 +26,6 @@ from ..models.gutenberg import GutenbergBook
 
 
 def _track_parse_error(service: str, field: str, record_id: Any = None) -> None:
-    """Track JSON parse errors for monitoring (#9)."""
     try:
         from ..core.metrics import increment
         increment("data_parse_error_total", {"service": service, "field": field})
@@ -43,9 +42,6 @@ logger = logging.getLogger(__name__)
 
 
 class AutocompleteService:
-    """
-    Intelligent autocomplete with typo tolerance using pg_trgm + semantic search.
-    """
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -58,18 +54,6 @@ class AutocompleteService:
         include_gutenberg: bool = True,
         min_similarity: float = 0.2,
     ) -> dict[str, Any]:
-        """
-        Get autocomplete suggestions with typo tolerance.
-
-        Strategy:
-        1. Exact prefix match (fastest, no tolerance)
-        2. Trigram similarity match (handles typos)
-        3. Semantic suggestions for conceptual matches (optional, slower)
-
-        The trigram approach uses pg_trgm's similarity() function which
-        computes overlap of character n-grams, handling transpositions,
-        insertions, and deletions naturally.
-        """
         start_time = time.time()
         query = query.strip()
 
@@ -104,12 +88,6 @@ class AutocompleteService:
         include_gutenberg: bool,
         min_similarity: float,
     ) -> list[dict[str, Any]]:
-        """
-        Combined autocomplete using prefix match + trigram similarity.
-
-        Uses pg_trgm's similarity() and word_similarity() for typo tolerance.
-        Results are scored: prefix > trigram title > trigram author.
-        """
         suggestions = []
 
         # 1. Prefix matches on local catalog (exact match, fast)
@@ -288,5 +266,4 @@ class AutocompleteService:
 
 
 def get_autocomplete_service(db: AsyncSession) -> AutocompleteService:
-    """Get autocomplete service instance."""
     return AutocompleteService(db)

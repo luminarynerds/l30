@@ -114,7 +114,6 @@ def compute_accessibility_score(issues: list[dict]) -> int:
 
 
 class AccessibilityService:
-    """Check EPUB structural accessibility."""
 
     async def check(self, file_path: str | None, file_format: str | None) -> TrackResult:
         if not file_path:

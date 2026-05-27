@@ -31,7 +31,6 @@ from app.models.multi_branch import Branch
 
 
 class FairnessRuleViolation:
-    """Represents a single fairness rule violation"""
 
     def __init__(
         self,
@@ -55,7 +54,6 @@ class FairnessRuleViolation:
 
 
 class StaffScheduleFairnessService:
-    """Main service for schedule fairness validation and enforcement"""
 
     def __init__(self, db: Session):
         self.db = db
@@ -67,11 +65,6 @@ class StaffScheduleFairnessService:
     def check_equal_weekend_rotation(
         self, staff_id: int, branch_id: int, period_start: date, period_end: date
     ) -> List[FairnessRuleViolation]:
-        """
-        Ensure equal weekend rotation: staff should have comparable weekend shifts.
-
-        Tracks weekend shift distribution and flags when distribution is inequitable.
-        """
         violations = []
 
         # Get all staff at this branch
@@ -131,11 +124,6 @@ class StaffScheduleFairnessService:
     def check_holiday_rotation(
         self, staff_id: int, branch_id: int, period_start: date, period_end: date
     ) -> List[FairnessRuleViolation]:
-        """
-        Ensure fair holiday shift distribution: track which staff work holidays.
-
-        Holiday shifts are desirable/undesirable and should be rotated fairly.
-        """
         violations = []
 
         # Get all staff
@@ -195,11 +183,6 @@ class StaffScheduleFairnessService:
     def check_preferred_shift_distribution(
         self, staff_id: int, branch_id: int, period_start: date, period_end: date
     ) -> List[FairnessRuleViolation]:
-        """
-        Respect staff preferences in shift distribution.
-
-        Check if staff get reasonable distribution of preferred vs unavailable shifts.
-        """
         violations = []
 
         # Get staff preferences
@@ -269,11 +252,6 @@ class StaffScheduleFairnessService:
     def check_overtime_equity(
         self, staff_id: int, branch_id: int, period_start: date, period_end: date
     ) -> List[FairnessRuleViolation]:
-        """
-        Ensure fair overtime distribution: no staff member overloaded with overtime.
-
-        Calculates overtime and flags when distribution is inequitable.
-        """
         violations = []
 
         # Get all staff
@@ -330,11 +308,6 @@ class StaffScheduleFairnessService:
     def check_consecutive_days_off(
         self, staff_id: int, branch_id: int, period_start: date, period_end: date
     ) -> List[FairnessRuleViolation]:
-        """
-        Ensure staff get minimum consecutive days off (no burnout).
-
-        Checks for at least 2 consecutive days off per week.
-        """
         violations = []
 
         policy = self.db.query(FairnessPolicy).filter(
@@ -395,11 +368,6 @@ class StaffScheduleFairnessService:
     def check_clopening_prevention(
         self, staff_id: int, branch_id: int, period_start: date, period_end: date
     ) -> List[FairnessRuleViolation]:
-        """
-        Prevent clopening (closing then opening next day): major fatigue issue.
-
-        Hard constraint: should never happen.
-        """
         violations = []
 
         policy = self.db.query(FairnessPolicy).filter(
@@ -455,11 +423,6 @@ class StaffScheduleFairnessService:
     def check_max_hours_per_week(
         self, staff_id: int, branch_id: int, period_start: date, period_end: date
     ) -> List[FairnessRuleViolation]:
-        """
-        Enforce maximum hours per week: prevent overwork and ensure rest.
-
-        Typical limit: 40 hours/week for full-time, 25 for part-time.
-        """
         violations = []
 
         policy = self.db.query(FairnessPolicy).filter(
@@ -510,11 +473,6 @@ class StaffScheduleFairnessService:
     def check_min_hours_guaranteed(
         self, staff_id: int, branch_id: int, period_start: date, period_end: date
     ) -> List[FairnessRuleViolation]:
-        """
-        Ensure minimum guaranteed hours: staff deserve predictable income.
-
-        Typical minimum: 15 hours/week for part-time, 35 for full-time.
-        """
         violations = []
 
         policy = self.db.query(FairnessPolicy).filter(
@@ -565,11 +523,6 @@ class StaffScheduleFairnessService:
     def check_seniority_consideration(
         self, staff_id: int, branch_id: int, period_start: date, period_end: date
     ) -> List[FairnessRuleViolation]:
-        """
-        Respect seniority in shift allocation: senior staff get preference.
-
-        Senior staff should get first choice of desirable shifts.
-        """
         violations = []
 
         policy = self.db.query(FairnessPolicy).filter(
@@ -593,7 +546,6 @@ class StaffScheduleFairnessService:
     def _shift_matches_preference(
         self, shift: StaffShift, pref: ShiftPreference
     ) -> bool:
-        """Check if a shift matches a preference"""
         # Check shift type
         if pref.shift_type and shift.shift_type != pref.shift_type:
             return False
@@ -611,11 +563,6 @@ class StaffScheduleFairnessService:
     def validate_schedule(
         self, staff_id: int, branch_id: int, period_start: date, period_end: date
     ) -> List[FairnessRuleViolation]:
-        """
-        Run all fairness checks on a schedule.
-
-        Returns list of violations found.
-        """
         all_violations = []
 
         # Run all fairness checks
@@ -652,11 +599,6 @@ class StaffScheduleFairnessService:
     async def log_violations(
         self, branch_id: int, violations: List[FairnessRuleViolation]
     ) -> List[ShiftConstraintViolation]:
-        """
-        Log fairness violations to database for tracking and audit.
-
-        Returns the created violation records.
-        """
         created = []
 
         for violation in violations:
@@ -696,11 +638,6 @@ class StaffScheduleFairnessService:
     async def calculate_schedule_metrics(
         self, staff_id: int, branch_id: Optional[int], period_start: date, period_end: date
     ) -> ScheduleBalanceMetrics:
-        """
-        Calculate fairness metrics for a staff member in a period.
-
-        Updates ScheduleBalanceMetrics with current balance data.
-        """
         # Query all shifts in period
         query = StaffShift.__table__.select().where(
             and_(

@@ -26,14 +26,10 @@ _low_balance_callbacks: List[Callable] = []
 
 
 def register_low_balance_callback(callback: Callable) -> None:
-    """Register a callback for low balance notifications.
-    Callbacks receive (patron_id: int, balance: Decimal, threshold: Decimal).
-    """
     _low_balance_callbacks.append(callback)
 
 
 async def _check_low_balance(account: PatronAccount) -> None:
-    """Emit low balance notifications if balance falls at or below threshold."""
     if account.balance <= account.low_balance_threshold:
         logger.warning(
             "Low balance alert: patron %d balance $%s (threshold $%s)",

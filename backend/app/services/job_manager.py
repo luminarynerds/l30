@@ -56,14 +56,6 @@ scheduler: Optional[AsyncIOScheduler] = None
 
 
 def init_scheduler() -> None:
-    """Initialize and start the background job scheduler.
-
-    Supports two job store modes:
-    - memory: Default, jobs lost on restart (suitable for development)
-    - sqlalchemy: Persistent storage, survives restarts (recommended for production)
-
-    Configure via SCHEDULER_JOB_STORE environment variable.
-    """
     global scheduler
 
     if not settings.scheduler_enabled:
@@ -380,7 +372,6 @@ def init_scheduler() -> None:
 
 
 def shutdown_scheduler() -> None:
-    """Gracefully shutdown the background job scheduler."""
     global scheduler
 
     if scheduler and scheduler.running:
@@ -390,25 +381,10 @@ def shutdown_scheduler() -> None:
 
 
 def get_scheduler() -> Optional[AsyncIOScheduler]:
-    """Get the current scheduler instance (for testing/monitoring)."""
     return scheduler
 
 
 async def send_database_renewal_notifications() -> None:
-    """Send renewal reminder notifications for expiring database subscriptions.
-
-    This job runs daily at 8 AM and:
-    1. Finds subscriptions expiring within their renewal_reminder_days window
-    2. Checks if a reminder was already sent recently
-    3. Sends reminder email to renewal contact or vendor contact
-    4. Records the notification for audit purposes
-
-    Reminder schedule:
-    - 60 days before expiration (or custom renewal_reminder_days)
-    - 30 days before expiration
-    - 7 days before expiration
-    - On expiration day
-    """
     logger.info("Starting database subscription renewal notification job")
     notifications_sent = 0
     subscriptions_checked = 0
@@ -542,17 +518,6 @@ async def _send_database_renewal_email(
     notification_type: str,
     days_until_expiry: int,
 ) -> bool:
-    """Send database subscription renewal reminder email.
-
-    Args:
-        subscription: DatabaseSubscription instance
-        recipient_email: Email address to send to
-        notification_type: Type of notification (60_day, 30_day, 7_day, expired)
-        days_until_expiry: Days until subscription expires
-
-    Returns:
-        True if email was sent successfully, False otherwise
-    """
     if notification_type == "expired":
         subject = f"[ACTION REQUIRED] Database Subscription Expired: {subscription.name}"
         urgency_color = "#D32F2F"  # Red
@@ -660,18 +625,6 @@ async def _send_database_renewal_email(
 
 
 async def check_certificate_expiration() -> None:
-    """Check SSL/TLS certificate expiration and log warnings.
-
-    This job runs daily at 6 AM and:
-    1. Checks Let's Encrypt certificate expiration
-    2. Checks SIP2 TLS certificate if configured
-    3. Validates external domain certificate
-    4. Logs warnings for certificates expiring within 14 days
-    5. Logs critical alerts for certificates expiring within 7 days
-
-    Certificate monitoring helps prevent outages due to expired certificates.
-    Alerts are logged and can be picked up by Prometheus via log metrics.
-    """
     logger.info("Starting certificate expiration check")
 
     try:
@@ -696,13 +649,6 @@ async def check_certificate_expiration() -> None:
 
 
 async def update_database_subscription_statuses() -> None:
-    """Update status of all database subscriptions based on dates.
-
-    This job runs daily at 1 AM and:
-    1. Marks expired subscriptions as EXPIRED
-    2. Marks soon-to-expire subscriptions as EXPIRING_SOON
-    3. Marks trial subscriptions appropriately
-    """
     logger.info("Starting database subscription status update job")
     updated = 0
 

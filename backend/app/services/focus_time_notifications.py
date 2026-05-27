@@ -27,7 +27,6 @@ from ..core.datetime_utils import utc_now
 
 
 class FocusTimeNotificationService:
-    """Service for managing focus time notifications"""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -38,14 +37,6 @@ class FocusTimeNotificationService:
         manager: User,
         decision_comment: Optional[str] = None,
     ) -> None:
-        """
-        Notify staff when their focus time is approved
-
-        Args:
-            focus_block: The approved focus time block
-            manager: The manager who approved it
-            decision_comment: Optional feedback from manager
-        """
         staff_member = await self.db.get(User, focus_block.user_id)
         if not staff_member:
             return
@@ -82,14 +73,6 @@ In case of emergency, your backup contact will be reached first.
         manager: User,
         decision_comment: str,
     ) -> None:
-        """
-        Notify staff when their focus time is rejected
-
-        Args:
-            focus_block: The rejected focus time block
-            manager: The manager who rejected it
-            decision_comment: Feedback explaining rejection
-        """
         staff_member = await self.db.get(User, focus_block.user_id)
         if not staff_member:
             return
@@ -119,13 +102,6 @@ Feel free to schedule a different time or reach out to discuss.
         focus_block: FocusTimeBlock,
         manager: User,
     ) -> None:
-        """
-        Notify manager of pending focus time approval
-
-        Args:
-            focus_block: The focus time block awaiting approval
-            manager: The manager who should approve it
-        """
         staff_member = await self.db.get(User, focus_block.user_id)
         if not staff_member:
             return
@@ -155,13 +131,6 @@ Please review and approve or reject this request to help your team protect their
         focus_block: FocusTimeBlock,
         minutes_before: int = 15,
     ) -> None:
-        """
-        Send reminder before focus time starts
-
-        Args:
-            focus_block: The upcoming focus time block
-            minutes_before: How many minutes before to send reminder
-        """
         staff_member = await self.db.get(User, focus_block.user_id)
         if not staff_member:
             return
@@ -190,13 +159,6 @@ Get ready to focus! Your status will be marked as unavailable. Non-urgent reques
         focus_block: FocusTimeBlock,
         override: FocusTimeOverride,
     ) -> None:
-        """
-        Notify staff when their focus time is interrupted by emergency
-
-        Args:
-            focus_block: The interrupted focus time block
-            override: The emergency override record
-        """
         staff_member = await self.db.get(User, focus_block.user_id)
         if not staff_member:
             return
@@ -232,14 +194,6 @@ Thank you for your understanding during this emergency.
         override: FocusTimeOverride,
         manager: User,
     ) -> None:
-        """
-        Notify manager when focus time is overridden
-
-        Args:
-            focus_block: The interrupted focus time block
-            override: The emergency override record
-            manager: The manager to notify
-        """
         staff_member = await self.db.get(User, focus_block.user_id)
         override_person = await self.db.get(User, override.overridden_by_id)
 
@@ -277,13 +231,6 @@ This interruption has been logged for workload and focus time analysis.
         focus_block: FocusTimeBlock,
         original_recipient: User,
     ) -> None:
-        """
-        Notify backup contact that query was routed to them
-
-        Args:
-            focus_block: The active focus time block
-            original_recipient: The staff member in focus time
-        """
         if not focus_block.backup_contact_id:
             return
 
@@ -315,13 +262,6 @@ Please handle this request or note that you can follow up after their focus time
         user_id: int,
         period_minutes: int = 60,
     ) -> None:
-        """
-        Send batched notification summary during focus time
-
-        Args:
-            user_id: User to notify
-            period_minutes: How many minutes of notifications to batch
-        """
         staff_member = await self.db.get(User, user_id)
         if not staff_member:
             return
@@ -356,16 +296,6 @@ You can now catch up on non-urgent messages at your convenience.
         notification_type: str,
         category: str,
     ) -> None:
-        """
-        Internal method to send notification via the notification system
-
-        Args:
-            user_id: User to notify
-            subject: Email subject
-            body: Email body
-            notification_type: Type of notification
-            category: Notification category
-        """
         notification_map = {
             "focus_time_approved": NotificationType.EVENT_UPDATED,
             "focus_time_rejected": NotificationType.EVENT_CANCELLED,

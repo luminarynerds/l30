@@ -30,16 +30,11 @@ logger = logging.getLogger(__name__)
 
 
 class PatronEngagementService:
-    """Service for patron celebration and engagement notifications"""
 
     def __init__(self, db: AsyncSession):
         self.db = db
 
     async def check_and_celebrate_100th_checkout(self, user_id: int) -> Optional[NotificationQueue]:
-        """
-        Check if patron just hit their 100th checkout and send celebration notification.
-        Returns the notification record if sent, None otherwise.
-        """
         # Count completed checkouts for this user
         count_result = await self.db.execute(
             select(func.count(Checkout.id)).where(
@@ -94,10 +89,6 @@ class PatronEngagementService:
         return notification
 
     async def check_and_celebrate_card_anniversary(self, user_id: int) -> Optional[NotificationQueue]:
-        """
-        Check if today is patron's library card anniversary and send recognition.
-        Returns the notification record if sent, None otherwise.
-        """
         user_result = await self.db.execute(
             select(User).where(User.id == user_id)
         )
@@ -146,10 +137,6 @@ class PatronEngagementService:
         attendee_name: Optional[str] = None,
         attendee_email: Optional[str] = None,
     ) -> Optional[NotificationQueue]:
-        """
-        Send thank you message after event attendance.
-        Can be called after checking in or marking event attendance.
-        """
         # Get user if not provided
         if not attendee_email:
             user_result = await self.db.execute(
@@ -190,7 +177,6 @@ class PatronEngagementService:
 
     @staticmethod
     def _render_100th_checkout_email(user: User) -> tuple[str, str]:
-        """Render 100th checkout celebration email"""
         subject = "🎉 Congratulations! You've Reached 100 Checkouts!"
 
         html = f"""
@@ -238,7 +224,6 @@ class PatronEngagementService:
 
     @staticmethod
     def _render_anniversary_email(user: User, years_member: int) -> tuple[str, str]:
-        """Render library card anniversary recognition email"""
         subject = f"Happy {years_member}-Year Library Anniversary, {user.first_name}!"
 
         anniversary_emoji = ["🎂", "🎉", "⭐", "💫"][min(years_member - 1, 3)]
@@ -288,7 +273,6 @@ class PatronEngagementService:
 
     @staticmethod
     def _render_event_thank_you_email(attendee_name: str, event_title: str) -> tuple[str, str]:
-        """Render event thank you email"""
         subject = f"Thank You for Attending: {event_title}"
 
         html = f"""

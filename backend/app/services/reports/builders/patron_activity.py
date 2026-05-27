@@ -24,7 +24,6 @@ logger = logging.getLogger(__name__)
 
 
 class PatronActivityReportBuilder(ReportBuilder):
-    """Generates patron engagement and activity reports."""
 
     report_name = "patron_activity"
 

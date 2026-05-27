@@ -37,22 +37,15 @@ __all__ = [
 
 
 class AuditReversalService:
-    """
-    Facade for audit trail reversal operations.
-
-    Delegates to UnifiedReversalService while maintaining the original API.
-    """
 
     def __init__(self, db: AsyncSession):
         self._service = UnifiedReversalService(db)
         self.db = db
 
     async def get_audit_log(self, audit_log_id: int):
-        """Fetch an audit log entry by ID."""
         return await self._service.get_audit_log(audit_log_id)
 
     async def check_can_revert(self, audit_log_id: int) -> CanRevertResult:
-        """Check if a specific audit log entry can be reverted."""
         return await self._service.check_can_revert(audit_log_id)
 
     async def revert(
@@ -62,7 +55,6 @@ class AuditReversalService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> ReversalResult:
-        """Perform the reversal of an audit log entry."""
         return await self._service.revert(
             audit_log_id=audit_log_id,
             admin_id=admin_id,

@@ -63,7 +63,6 @@ MAX_PREVIEW_ITEMS = 10
 
 @dataclass
 class NotifyResult:
-    """Aggregate outcome of one notifier run."""
 
     rows_processed: int = 0
     rows_notified: int = 0
@@ -98,14 +97,6 @@ async def _new_matches_for_search(
     db: AsyncSession,
     saved: SavedSearch,
 ) -> List[CatalogItem]:
-    """Run the saved search restricted to items added since the high-water mark.
-
-    Reuses :meth:`CatalogSearchService.advanced_search` so the notifier
-    sees exactly the same set the patron sees from the ``/run`` endpoint.
-    The id-based ``min_item_id`` filter is applied post-query: the
-    nightly batch is small and adding a parameter to the public search
-    API would balloon this PR's surface area.
-    """
     filters = saved.filters_json or {}
 
     items = await catalog_search_service.advanced_search(
@@ -141,10 +132,6 @@ async def _record_in_app(
     patron: User,
     matches: List[CatalogItem],
 ) -> bool:
-    """Create the in-app PatronNotification row. Idempotent on source_event_id.
-
-    Returns True if a new row was actually inserted.
-    """
     source_event_id = f"saved_search:{saved.id}:{matches[0].id}"
     existing = await db.execute(
         select(PatronNotification.id).where(
@@ -189,11 +176,6 @@ async def _deliver_email(
     patron: User,
     matches: List[CatalogItem],
 ) -> bool:
-    """Send the new-arrivals email. Returns True on success.
-
-    The shared :func:`send_email` helper returns False on transport
-    failure; we log and swallow so the notifier keeps going.
-    """
     if not (patron.email and patron.email.strip()):
         return False
 
@@ -229,12 +211,6 @@ async def _deliver_email(
 
 
 async def notify_saved_searches(db: AsyncSession) -> NotifyResult:
-    """Walk every opted-in saved search and deliver alerts for new matches.
-
-    Idempotent and self-healing: re-running the job within the same day
-    delivers nothing extra (24h throttle + id high-water mark + unique
-    constraint on the in-app notification source_event_id).
-    """
     result = NotifyResult()
 
     enabled = await OrganizationFeaturesService.is_feature_enabled(

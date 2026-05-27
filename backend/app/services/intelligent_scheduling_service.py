@@ -52,7 +52,6 @@ def _to_utc(value: datetime) -> datetime:
 
 
 class IntelligentSchedulingService:
-    """Service methods used by intelligent scheduling endpoints."""
 
     @staticmethod
     async def room_conflicts(

@@ -35,7 +35,6 @@ from ..models.user import User
 
 
 class VolunteerProfileService:
-    """Service for managing volunteer profiles."""
 
     @staticmethod
     async def create_volunteer_profile(
@@ -45,7 +44,6 @@ class VolunteerProfileService:
         phone: str,
         **kwargs
     ) -> Volunteer:
-        """Create a new volunteer profile."""
         # Check if volunteer profile already exists
         existing = await db.execute(
             select(Volunteer).where(Volunteer.user_id == user_id)
@@ -69,7 +67,6 @@ class VolunteerProfileService:
         db: AsyncSession,
         volunteer_id: int
     ) -> Optional[Volunteer]:
-        """Get volunteer profile with relationships."""
         result = await db.execute(
             select(Volunteer)
             .where(Volunteer.id == volunteer_id)
@@ -88,7 +85,6 @@ class VolunteerProfileService:
         volunteer_id: int,
         status: VolunteerStatus
     ) -> Volunteer:
-        """Update volunteer status."""
         result = await db.execute(
             select(Volunteer).where(Volunteer.id == volunteer_id)
         )
@@ -107,7 +103,6 @@ class VolunteerProfileService:
         db: AsyncSession,
         user_id: int
     ) -> Optional[Volunteer]:
-        """Get volunteer profile by user ID."""
         result = await db.execute(
             select(Volunteer).where(Volunteer.user_id == user_id)
         )
@@ -115,7 +110,6 @@ class VolunteerProfileService:
 
 
 class VolunteerApplicationService:
-    """Service for managing volunteer applications."""
 
     @staticmethod
     async def submit_application(
@@ -123,7 +117,6 @@ class VolunteerApplicationService:
         user_id: int,
         application_data: dict
     ) -> VolunteerApplication:
-        """Submit a volunteer application."""
         # Check if user already has an active application
         existing = await db.execute(
             select(VolunteerApplication)
@@ -154,7 +147,6 @@ class VolunteerApplicationService:
         db: AsyncSession,
         application_id: int
     ) -> VolunteerApplication:
-        """Submit application for review."""
         result = await db.execute(
             select(VolunteerApplication)
             .where(VolunteerApplication.id == application_id)
@@ -181,7 +173,6 @@ class VolunteerApplicationService:
         review_notes: Optional[str] = None,
         denial_reason: Optional[str] = None
     ) -> VolunteerApplication:
-        """Review and update application status."""
         result = await db.execute(
             select(VolunteerApplication)
             .where(VolunteerApplication.id == application_id)
@@ -207,7 +198,6 @@ class VolunteerApplicationService:
         application_id: int,
         approver_id: int
     ) -> Tuple[VolunteerApplication, Volunteer]:
-        """Approve application and create volunteer profile."""
         result = await db.execute(
             select(VolunteerApplication)
             .where(VolunteerApplication.id == application_id)
@@ -237,7 +227,6 @@ class VolunteerApplicationService:
 
 
 class BackgroundCheckService:
-    """Service for managing background checks."""
 
     @staticmethod
     async def create_background_check(
@@ -245,7 +234,6 @@ class BackgroundCheckService:
         volunteer_id: int,
         check_type: str
     ) -> BackgroundCheck:
-        """Create a new background check."""
         # Check if already exists
         existing = await db.execute(
             select(BackgroundCheck)
@@ -271,7 +259,6 @@ class BackgroundCheckService:
         provider_name: str,
         provider_reference_id: str
     ) -> BackgroundCheck:
-        """Mark background check as in progress."""
         result = await db.execute(
             select(BackgroundCheck).where(BackgroundCheck.id == check_id)
         )
@@ -295,7 +282,6 @@ class BackgroundCheckService:
         issues_found: List[str] = None,
         issues_description: Optional[str] = None
     ) -> BackgroundCheck:
-        """Complete background check with results."""
         result = await db.execute(
             select(BackgroundCheck).where(BackgroundCheck.id == check_id)
         )
@@ -321,7 +307,6 @@ class BackgroundCheckService:
         approver_id: int,
         approval_notes: Optional[str] = None
     ) -> BackgroundCheck:
-        """Approve background check and update volunteer status."""
         result = await db.execute(
             select(BackgroundCheck).where(BackgroundCheck.id == check_id)
         )
@@ -347,7 +332,6 @@ class BackgroundCheckService:
 
 
 class TrainingService:
-    """Service for managing volunteer training."""
 
     @staticmethod
     async def assign_training(
@@ -356,7 +340,6 @@ class TrainingService:
         training_type_id: int,
         due_at: Optional[datetime] = None
     ) -> TrainingRecord:
-        """Assign training to volunteer."""
         # Check if already assigned
         existing = await db.execute(
             select(TrainingRecord)
@@ -387,7 +370,6 @@ class TrainingService:
         completion_notes: Optional[str] = None,
         score: Optional[float] = None
     ) -> TrainingRecord:
-        """Mark training as completed."""
         result = await db.execute(
             select(TrainingRecord).where(TrainingRecord.id == training_id)
         )
@@ -417,7 +399,6 @@ class TrainingService:
 
 
 class AvailabilityService:
-    """Service for managing volunteer availability."""
 
     @staticmethod
     async def set_availability(
@@ -425,7 +406,6 @@ class AvailabilityService:
         volunteer_id: int,
         availability_data: dict
     ) -> AvailabilityPreference:
-        """Set or update volunteer availability preferences."""
         result = await db.execute(
             select(AvailabilityPreference)
             .where(AvailabilityPreference.volunteer_id == volunteer_id)
@@ -451,7 +431,6 @@ class AvailabilityService:
 
 
 class ShiftService:
-    """Service for managing volunteer shifts."""
 
     @staticmethod
     async def create_shift(
@@ -459,7 +438,6 @@ class ShiftService:
         shift_data: dict,
         created_by_id: int
     ) -> VolunteerShift:
-        """Create a new volunteer shift."""
         shift = VolunteerShift(
             created_by_id=created_by_id,
             **shift_data
@@ -475,7 +453,6 @@ class ShiftService:
         shift_id: int,
         volunteer_id: int
     ) -> ShiftSignup:
-        """Sign up volunteer for a shift."""
         # Check if already signed up
         existing = await db.execute(
             select(ShiftSignup)
@@ -517,7 +494,6 @@ class ShiftService:
         db: AsyncSession,
         signup_id: int
     ) -> ShiftSignup:
-        """Confirm a shift signup."""
         result = await db.execute(
             select(ShiftSignup).where(ShiftSignup.id == signup_id)
         )
@@ -537,7 +513,6 @@ class ShiftService:
         signup_id: int,
         actual_hours: Optional[float] = None
     ) -> ShiftSignup:
-        """Mark shift signup as completed."""
         result = await db.execute(
             select(ShiftSignup).where(ShiftSignup.id == signup_id)
         )
@@ -566,7 +541,6 @@ class ShiftService:
 
 
 class HourLogService:
-    """Service for logging and verifying volunteer hours."""
 
     @staticmethod
     async def log_hours(
@@ -578,7 +552,6 @@ class HourLogService:
         description: Optional[str] = None,
         shift_signup_id: Optional[int] = None
     ) -> GeneralVolunteerHourLog:
-        """Log volunteer hours."""
         hour_log = GeneralVolunteerHourLog(
             volunteer_id=volunteer_id,
             log_date=log_date,
@@ -598,7 +571,6 @@ class HourLogService:
         db: AsyncSession,
         log_id: int
     ) -> GeneralVolunteerHourLog:
-        """Submit hour log for verification."""
         result = await db.execute(
             select(GeneralVolunteerHourLog).where(GeneralVolunteerHourLog.id == log_id)
         )
@@ -619,7 +591,6 @@ class HourLogService:
         verifier_id: int,
         verification_notes: Optional[str] = None
     ) -> GeneralVolunteerHourLog:
-        """Verify submitted hours."""
         result = await db.execute(
             select(GeneralVolunteerHourLog).where(GeneralVolunteerHourLog.id == log_id)
         )
@@ -647,7 +618,6 @@ class HourLogService:
 
 
 class SkillMatchingService:
-    """Service for skill-based opportunity matching."""
 
     @staticmethod
     async def add_volunteer_skill(
@@ -658,7 +628,6 @@ class SkillMatchingService:
         years_of_experience: Optional[float] = None,
         description: Optional[str] = None
     ) -> VolunteerSkill:
-        """Add a skill to volunteer profile."""
         skill = VolunteerSkill(
             volunteer_id=volunteer_id,
             skill_name=skill_name,
@@ -678,7 +647,6 @@ class SkillMatchingService:
         required_skills: List[str],
         preferred_skills: List[str]
     ) -> Tuple[float, List[str], List[str]]:
-        """Calculate match score between volunteer skills and opportunity requirements."""
         volunteer_skill_names = {s.skill_name.lower() for s in volunteer_skills}
 
         matched = []
@@ -711,7 +679,6 @@ class SkillMatchingService:
         db: AsyncSession,
         volunteer_id: int
     ) -> List[SkillMatch]:
-        """Match volunteer to suitable opportunities."""
         # Get volunteer skills
         skills_result = await db.execute(
             select(VolunteerSkill)
@@ -765,14 +732,12 @@ class SkillMatchingService:
 
 
 class MilestoneService:
-    """Service for volunteer milestones and recognition."""
 
     @staticmethod
     async def check_and_award_milestones(
         db: AsyncSession,
         volunteer_id: int
     ) -> List[VolunteerMilestone]:
-        """Check if volunteer has achieved any milestones."""
         result = await db.execute(
             select(Volunteer).where(Volunteer.id == volunteer_id)
         )
@@ -822,7 +787,6 @@ class MilestoneService:
 
 
 class CommunicationService:
-    """Service for volunteer communications."""
 
     @staticmethod
     async def send_communication(
@@ -835,7 +799,6 @@ class CommunicationService:
         category: Optional[str] = None,
         response_required: bool = False
     ) -> VolunteerCommunication:
-        """Send communication to volunteer."""
         comm = VolunteerCommunication(
             volunteer_id=volunteer_id,
             subject=subject,
@@ -853,7 +816,6 @@ class CommunicationService:
 
 
 class ReferenceLetterService:
-    """Service for generating reference letters."""
 
     @staticmethod
     async def generate_reference_letter(
@@ -864,7 +826,6 @@ class ReferenceLetterService:
         recipient_name: Optional[str] = None,
         recipient_organization: Optional[str] = None
     ) -> ReferenceLetter:
-        """Generate a reference letter for volunteer."""
         # Get volunteer with stats
         result = await db.execute(
             select(Volunteer)
@@ -920,7 +881,6 @@ L30 Library Management
 
 
 class AppreciationService:
-    """Service for tracking volunteer appreciation."""
 
     @staticmethod
     async def record_appreciation(
@@ -933,7 +893,6 @@ class AppreciationService:
         occasion: Optional[str] = None,
         made_public: bool = False
     ) -> AppreciationRecord:
-        """Record an appreciation/recognition for volunteer."""
         record = AppreciationRecord(
             volunteer_id=volunteer_id,
             appreciation_type=appreciation_type,

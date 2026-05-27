@@ -46,7 +46,6 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class ShiftSlot:
-    """A shift that needs to be filled."""
     slot_id: int
     branch_id: int
     shift_date: date
@@ -63,7 +62,6 @@ class ShiftSlot:
 
 @dataclass
 class StaffMember:
-    """A staff member available for scheduling."""
     staff_id: int
     name: str
     employment_type: EmploymentType
@@ -81,7 +79,6 @@ class StaffMember:
 
 @dataclass
 class StaffAvailability:
-    """When a staff member is available."""
     staff_id: int
     day_of_week: Optional[str]  # None = all days
     shift_type: Optional[FairnessShiftType]
@@ -92,7 +89,6 @@ class StaffAvailability:
 
 @dataclass
 class Assignment:
-    """A shift assignment in the solution."""
     slot: ShiftSlot
     staff: StaffMember
     score: float
@@ -103,7 +99,6 @@ class Assignment:
 
 @dataclass
 class SolverResult:
-    """Result of the constraint solver run."""
     status: ScheduleGenerationStatus
     assignments: List[Assignment]
     objective_value: float
@@ -114,16 +109,6 @@ class SolverResult:
 
 
 class ConstraintScheduleSolver:
-    """
-    Fair schedule generator using constraint programming principles.
-
-    Implements a greedy-with-backtracking approach inspired by CP-SAT:
-    1. Generate all shift slots that need filling
-    2. For each slot, score all eligible staff
-    3. Assign staff to maximize overall objective (coverage + fairness + preferences)
-    4. Check hard constraints after each assignment
-    5. Backtrack if infeasible
-    """
 
     def __init__(self, db: Session):
         self.db = db
@@ -136,11 +121,6 @@ class ConstraintScheduleSolver:
         generated_by_id: int,
         config: Optional[Dict] = None,
     ) -> Tuple[ScheduleGeneration, SolverResult]:
-        """
-        Generate an optimal fair schedule for the given period.
-
-        Returns a ScheduleGeneration record and the solver result.
-        """
         start_time = datetime.now()
         config = config or self._default_config()
 
@@ -205,7 +185,6 @@ class ConstraintScheduleSolver:
             raise
 
     def _default_config(self) -> Dict:
-        """Default solver configuration."""
         return {
             "max_solve_time_seconds": 120,
             "preference_weight": 0.25,
@@ -230,7 +209,6 @@ class ConstraintScheduleSolver:
     def _generate_shift_slots(
         self, branch_id: int, period_start: date, period_end: date, config: Dict
     ) -> List[ShiftSlot]:
-        """Generate all shift slots that need to be filled."""
         slots = []
         slot_id = 0
         current = period_start
@@ -274,7 +252,6 @@ class ConstraintScheduleSolver:
         return slots
 
     def _load_staff(self, branch_id: int) -> List[StaffMember]:
-        """Load all active staff with their scheduling profiles."""
         profiles = self.db.query(StaffSchedulingProfile).filter(
             and_(
                 StaffSchedulingProfile.is_active == True,
@@ -311,7 +288,6 @@ class ConstraintScheduleSolver:
     def _load_availability(
         self, staff_ids: List[int], period_start: date, period_end: date
     ) -> Dict[int, List[StaffAvailability]]:
-        """Load staff preferences/availability."""
         availability_map: Dict[int, List[StaffAvailability]] = {sid: [] for sid in staff_ids}
 
         prefs = self.db.query(ShiftPreference).filter(
@@ -338,7 +314,6 @@ class ConstraintScheduleSolver:
     def _load_historical_fairness(
         self, staff_ids: List[int], branch_id: int
     ) -> Dict[int, Dict]:
-        """Load recent fairness metrics for balancing."""
         from app.models.staff_schedule_fairness import ScheduleBalanceMetrics
 
         fairness = {}
@@ -379,15 +354,6 @@ class ConstraintScheduleSolver:
         historical_fairness: Dict[int, Dict],
         config: Dict,
     ) -> SolverResult:
-        """
-        Core solver: assign staff to slots optimizing the objective function.
-
-        Uses a weighted scoring approach with constraint checking:
-        1. For each slot, compute eligibility and score for each staff
-        2. Assign greedily, prioritizing hard-to-fill slots first
-        3. Track running totals for constraint enforcement
-        4. Produce explanations for every assignment
-        """
         assignments: List[Assignment] = []
         violations: List[Dict] = []
         staff_hours: Dict[int, float] = {s.staff_id: 0.0 for s in staff}
@@ -586,7 +552,6 @@ class ConstraintScheduleSolver:
         assignments: List[Assignment],
         availability: Dict[int, List[StaffAvailability]],
     ) -> bool:
-        """Check if assigning this staff to this slot violates any hard constraints."""
         sid = staff.staff_id
 
         # 1. Max hours check
@@ -644,7 +609,6 @@ class ConstraintScheduleSolver:
         self, staff: StaffMember, slot: ShiftSlot,
         avail_list: List[StaffAvailability]
     ) -> float:
-        """Score 0-1 based on how well this slot matches preferences."""
         if not avail_list:
             return 0.5  # No preference = neutral
 
@@ -665,7 +629,6 @@ class ConstraintScheduleSolver:
         staff_desirable_count: Dict[int, int],
         historical: Dict[int, Dict],
     ) -> float:
-        """Score 0-1: higher for staff who've been under-scheduled or gotten fewer desirable shifts."""
         sid = staff.staff_id
         hist = historical.get(sid, {})
 
@@ -693,7 +656,6 @@ class ConstraintScheduleSolver:
                 desirable_score * 0.25 + hist_score * 0.15)
 
     def _compute_coverage_score(self, staff: StaffMember, slot: ShiftSlot) -> float:
-        """Score 0-1 based on skill match quality."""
         if not slot.required_skills:
             return 0.7  # No skills required = decent match
 
@@ -707,7 +669,6 @@ class ConstraintScheduleSolver:
         staff_days: Dict[int, Set[date]],
         staff_last_shift: Dict[int, Optional[Tuple[date, time]]],
     ) -> float:
-        """Score 0-1: higher means less fatigued. Prevents burnout."""
         sid = staff.staff_id
 
         # Consecutive days penalty
@@ -736,7 +697,6 @@ class ConstraintScheduleSolver:
     # =========================================================================
 
     def _determine_explanation_type(self, factors: List[Dict]) -> ScheduleExplanationType:
-        """Determine the primary reason for an assignment."""
         if not factors:
             return ScheduleExplanationType.COVERAGE_REQUIRED
 
@@ -753,7 +713,6 @@ class ConstraintScheduleSolver:
         self, staff: StaffMember, slot: ShiftSlot,
         factors: List[Dict], total_score: float
     ) -> str:
-        """Build a human-readable explanation for an assignment."""
         parts = []
         sorted_factors = sorted(factors, key=lambda f: f["score"] * f["weight"], reverse=True)
 
@@ -771,7 +730,6 @@ class ConstraintScheduleSolver:
     def _preference_detail(
         self, staff: StaffMember, slot: ShiftSlot, avail: List[StaffAvailability]
     ) -> str:
-        """Detail string for preference scoring."""
         for a in avail:
             if self._availability_matches_slot(a, slot):
                 if a.preference == PreferenceType.PREFERRED:
@@ -783,7 +741,6 @@ class ConstraintScheduleSolver:
     def _fairness_detail(
         self, staff: StaffMember, staff_hours: Dict, historical: Dict
     ) -> str:
-        """Detail string for fairness scoring."""
         hours = staff_hours.get(staff.staff_id, 0)
         hist = historical.get(staff.staff_id, {})
         hist_score = hist.get("overall_score", 50)
@@ -792,7 +749,6 @@ class ConstraintScheduleSolver:
     def _fatigue_detail(
         self, staff: StaffMember, staff_hours: Dict, staff_days: Dict
     ) -> str:
-        """Detail string for fatigue scoring."""
         hours = staff_hours.get(staff.staff_id, 0)
         days = len(staff_days.get(staff.staff_id, set()))
         return f"{days} days scheduled, {hours:.1f} hours accumulated"
@@ -802,11 +758,9 @@ class ConstraintScheduleSolver:
     # =========================================================================
 
     def _times_overlap(self, start1: time, end1: time, start2: time, end2: time) -> bool:
-        """Check if two time ranges overlap."""
         return start1 < end2 and start2 < end1
 
     def _count_consecutive_days(self, days: Set[date], new_date: date) -> int:
-        """Count consecutive days ending at new_date."""
         count = 0
         check = new_date - timedelta(days=1)
         while check in days:
@@ -815,7 +769,6 @@ class ConstraintScheduleSolver:
         return count
 
     def _availability_matches_slot(self, avail: StaffAvailability, slot: ShiftSlot) -> bool:
-        """Check if an availability record matches a shift slot."""
         # Day of week check
         if avail.day_of_week:
             day_name = slot.shift_date.strftime("%A").lower()
@@ -841,7 +794,6 @@ class ConstraintScheduleSolver:
         staff_weekend_count: Dict[int, int],
         staff_desirable_count: Dict[int, int],
     ) -> float:
-        """Calculate overall fairness score (0-100)."""
         if not staff:
             return 100.0
 
@@ -869,7 +821,6 @@ class ConstraintScheduleSolver:
         self, assignments: List[Assignment],
         availability: Dict[int, List[StaffAvailability]]
     ) -> float:
-        """What fraction of assignments match staff preferences."""
         if not assignments:
             return 1.0
 
@@ -887,7 +838,6 @@ class ConstraintScheduleSolver:
     async def _create_shift_records(
         self, generation: ScheduleGeneration, result: SolverResult
     ) -> None:
-        """Create StaffShift and ScheduleExplanation records from solver result."""
         for assignment in result.assignments:
             slot = assignment.slot
             staff = assignment.staff

@@ -44,7 +44,6 @@ _TYPE_META = {ntype: (label, desc) for ntype, label, desc in DEFAULT_NOTIFICATIO
 
 
 def _build_default_pref(ntype: str, label: str, desc: str) -> NotificationChannelPreference:
-    """Build a default NotificationChannelPreference for a given type."""
     return NotificationChannelPreference(
         notification_type=ntype,
         label=label,
@@ -57,11 +56,6 @@ def _build_default_pref(ntype: str, label: str, desc: str) -> NotificationChanne
 
 
 def _merge_preferences(saved: dict) -> List[NotificationChannelPreference]:
-    """Merge saved channel_preferences JSON with defaults for all known types.
-
-    saved is a dict like {"checkout_receipt": {"email": true, "in_app": true, "sms": false, "is_digest": false}, ...}
-    Any type not present in saved gets full defaults.
-    """
     result = []
     for ntype, label, desc in DEFAULT_NOTIFICATION_TYPES:
         if ntype in saved:
@@ -81,7 +75,6 @@ def _merge_preferences(saved: dict) -> List[NotificationChannelPreference]:
 
 
 async def _get_or_none(db: AsyncSession, user_id: int) -> UserNotificationPreference | None:
-    """Fetch the preference row for a user, or None."""
     stmt = select(UserNotificationPreference).where(
         UserNotificationPreference.user_id == user_id
     )
@@ -90,11 +83,9 @@ async def _get_or_none(db: AsyncSession, user_id: int) -> UserNotificationPrefer
 
 
 class NotificationPreferencesService:
-    """Service for managing notification preferences."""
 
     @staticmethod
     async def get_preferences(user_id: int, db: AsyncSession) -> NotificationPreferencesResponse:
-        """Get all notification preferences, filling in defaults for unconfigured types."""
         row = await _get_or_none(db, user_id)
         saved = row.channel_preferences if row else {}
         prefs = _merge_preferences(saved or {})
@@ -106,7 +97,6 @@ class NotificationPreferencesService:
         preferences: List[NotificationChannelPreference],
         db: AsyncSession,
     ) -> NotificationPreferencesResponse:
-        """Bulk update notification channel preferences."""
         row = await _get_or_none(db, user_id)
 
         # Build the JSON blob from the incoming preferences list
@@ -136,7 +126,6 @@ class NotificationPreferencesService:
 
     @staticmethod
     async def get_digest_config(user_id: int, db: AsyncSession) -> DigestConfig:
-        """Get digest configuration."""
         row = await _get_or_none(db, user_id)
         if row is None:
             return DigestConfig()
@@ -151,7 +140,6 @@ class NotificationPreferencesService:
     async def update_digest_config(
         user_id: int, config: DigestConfig, db: AsyncSession
     ) -> DigestConfig:
-        """Update digest configuration."""
         row = await _get_or_none(db, user_id)
         if row is None:
             row = UserNotificationPreference(
@@ -170,7 +158,6 @@ class NotificationPreferencesService:
 
     @staticmethod
     async def get_quiet_hours(user_id: int, db: AsyncSession) -> QuietHoursConfig:
-        """Get quiet hours configuration."""
         row = await _get_or_none(db, user_id)
         if row is None:
             return QuietHoursConfig()
@@ -185,7 +172,6 @@ class NotificationPreferencesService:
     async def update_quiet_hours(
         user_id: int, config: QuietHoursConfig, db: AsyncSession
     ) -> QuietHoursConfig:
-        """Update quiet hours configuration."""
         row = await _get_or_none(db, user_id)
         if row is None:
             row = UserNotificationPreference(
@@ -204,7 +190,6 @@ class NotificationPreferencesService:
 
     @staticmethod
     async def get_full_settings(user_id: int, db: AsyncSession) -> FullNotificationSettings:
-        """Get complete notification settings."""
         prefs = await NotificationPreferencesService.get_preferences(user_id, db)
         digest = await NotificationPreferencesService.get_digest_config(user_id, db)
         quiet = await NotificationPreferencesService.get_quiet_hours(user_id, db)

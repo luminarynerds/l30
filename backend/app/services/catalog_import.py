@@ -136,12 +136,6 @@ def _find_upload_file(upload_id: str) -> Path | None:
 
 
 async def _attach_subjects(db, item, subjects_raw: str | None) -> None:
-    """Upsert Subject rows for each parsed subject and link them to item.
-
-    Idempotent: existing Subject rows are reused (matched on label); existing
-    CatalogItemSubject links are skipped. ``position`` preserves the source
-    order from the delimiter-split (matters for MARC 6XX-derived data).
-    """
     labels = parse_subjects_field(subjects_raw)
     if not labels:
         return

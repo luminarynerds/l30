@@ -46,7 +46,6 @@ DEFAULT_REVIEW_FEE_PER_HOUR = Decimal("35.00")
 
 
 class PublicRecordsService:
-    """Service for managing public records requests."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -78,7 +77,6 @@ class PublicRecordsService:
         committee_id: Optional[int] = None,
         submitted_via: Optional[str] = None,
     ) -> PublicRecordsRequest:
-        """Create a new public records request."""
         # Generate tracking number
         tracking_number = await self._generate_tracking_number()
 
@@ -150,7 +148,6 @@ class PublicRecordsService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> Optional[PublicRecordsRequest]:
-        """Get a request by ID."""
         result = await self.db.execute(
             select(PublicRecordsRequest)
             .options(
@@ -176,7 +173,6 @@ class PublicRecordsService:
     async def get_request_by_tracking(
         self, tracking_number: str
     ) -> Optional[PublicRecordsRequest]:
-        """Get a request by tracking number."""
         result = await self.db.execute(
             select(PublicRecordsRequest)
             .options(
@@ -198,7 +194,6 @@ class PublicRecordsService:
         is_overdue: Optional[bool] = None,
         year: Optional[int] = None,
     ) -> tuple[list[PublicRecordsRequest], int]:
-        """List public records requests with filters."""
         query = select(PublicRecordsRequest)
         count_query = select(func.count(PublicRecordsRequest.id))
 
@@ -288,7 +283,6 @@ class PublicRecordsService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> Optional[PublicRecordsRequest]:
-        """Acknowledge receipt of a request."""
         request = await self._get_request_for_update(request_id)
         if not request:
             return None
@@ -320,7 +314,6 @@ class PublicRecordsService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> Optional[PublicRecordsRequest]:
-        """Update the status of a request."""
         request = await self._get_request_for_update(request_id)
         if not request:
             return None
@@ -354,7 +347,6 @@ class PublicRecordsService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> Optional[PublicRecordsRequest]:
-        """Assign a request to a staff member."""
         request = await self._get_request_for_update(request_id)
         if not request:
             return None
@@ -395,7 +387,6 @@ class PublicRecordsService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> Optional[PublicRecordsRequest]:
-        """Grant a deadline extension for a request."""
         request = await self._get_request_for_update(request_id)
         if not request:
             return None
@@ -445,7 +436,6 @@ class PublicRecordsService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> Optional[PublicRecordsRequest]:
-        """Estimate fees for a request."""
         request = await self._get_request_for_update(request_id)
         if not request:
             return None
@@ -494,7 +484,6 @@ class PublicRecordsService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> Optional[PublicRecordsRequest]:
-        """Waive fees for a request (e.g., public interest, media)."""
         request = await self._get_request_for_update(request_id)
         if not request:
             return None
@@ -530,7 +519,6 @@ class PublicRecordsService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> Optional[PublicRecordsRequest]:
-        """Record fee payment received."""
         request = await self._get_request_for_update(request_id)
         if not request:
             return None
@@ -575,7 +563,6 @@ class PublicRecordsService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> PublicRecordsRedaction:
-        """Add a redaction to a request."""
         redaction = PublicRecordsRedaction(
             request_id=request_id,
             document_name=document_name,
@@ -616,7 +603,6 @@ class PublicRecordsService:
         return redaction
 
     async def get_redactions(self, request_id: int) -> list[PublicRecordsRedaction]:
-        """Get all redactions for a request."""
         result = await self.db.execute(
             select(PublicRecordsRedaction)
             .options(
@@ -645,7 +631,6 @@ class PublicRecordsService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> Optional[PublicRecordsRequest]:
-        """Record the response sent for a request."""
         request = await self._get_request_for_update(request_id)
         if not request:
             return None
@@ -698,7 +683,6 @@ class PublicRecordsService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> Optional[PublicRecordsRequest]:
-        """Deny a request in its entirety."""
         request = await self._get_request_for_update(request_id)
         if not request:
             return None
@@ -742,7 +726,6 @@ class PublicRecordsService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> Optional[PublicRecordsRequest]:
-        """Record that an appeal has been filed."""
         request = await self._get_request_for_update(request_id)
         if not request:
             return None
@@ -774,7 +757,6 @@ class PublicRecordsService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> Optional[PublicRecordsRequest]:
-        """Record the decision on an appeal."""
         request = await self._get_request_for_update(request_id)
         if not request:
             return None
@@ -815,12 +797,6 @@ class PublicRecordsService:
         year: int,
         include_pending: bool = False,
     ) -> list[dict]:
-        """
-        Generate a public disclosure log for transparency.
-
-        Returns a summary of all requests processed in a given year,
-        suitable for public posting.
-        """
         conditions = [
             extract("year", PublicRecordsRequest.date_received) == year,
         ]
@@ -862,7 +838,6 @@ class PublicRecordsService:
         return disclosure_log
 
     async def get_statistics(self, year: int) -> dict:
-        """Get annual statistics for public records requests."""
         result = await self.db.execute(
             select(PublicRecordsRequest).where(
                 extract("year", PublicRecordsRequest.date_received) == year
@@ -913,7 +888,6 @@ class PublicRecordsService:
         }
 
     async def get_overdue_requests(self) -> list[PublicRecordsRequest]:
-        """Get all overdue requests that need attention."""
         today = date.today()
         active_statuses = [
             PublicRecordsRequestStatus.RECEIVED,
@@ -955,7 +929,6 @@ class PublicRecordsService:
     async def get_audit_log(
         self, request_id: int, skip: int = 0, limit: int = 100
     ) -> list[PublicRecordsAuditLog]:
-        """Get audit log for a request."""
         result = await self.db.execute(
             select(PublicRecordsAuditLog)
             .options(selectinload(PublicRecordsAuditLog.performed_by))
@@ -974,7 +947,6 @@ class PublicRecordsService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> PublicRecordsAuditLog:
-        """Add a note to a request's audit log."""
         audit_log = await self._create_audit_log(
             request_id=request_id,
             action=PublicRecordsAuditAction.NOTE_ADDED,
@@ -1003,7 +975,6 @@ class PublicRecordsService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> PublicRecordsRequest:
-        """Create a request from the anonymous-with-email patron form."""
         return await self.create_request(
             request_type=PublicRecordsRequestType.STATE_OPEN_RECORDS,
             jurisdiction=jurisdiction,
@@ -1030,11 +1001,6 @@ class PublicRecordsService:
     async def get_disclosure_log_public(
         self, year: int
     ) -> list[PublicRecordsRequest]:
-        """Return COMPLETED / DENIED / PARTIALLY_DENIED requests for the year.
-
-        Excludes pending requests. Redaction is the endpoint responsibility
-        via the public Pydantic schema.
-        """
         stmt = (
             select(PublicRecordsRequest)
             .where(
@@ -1060,7 +1026,6 @@ class PublicRecordsService:
 
 
     async def _generate_tracking_number(self) -> str:
-        """Generate a unique tracking number."""
         year = datetime.now().year
         while True:
             random_part = secrets.token_hex(3).upper()
@@ -1077,7 +1042,6 @@ class PublicRecordsService:
     async def _get_request_for_update(
         self, request_id: int
     ) -> Optional[PublicRecordsRequest]:
-        """Get a request by ID for updating."""
         result = await self.db.execute(
             select(PublicRecordsRequest).where(
                 PublicRecordsRequest.id == request_id
@@ -1094,7 +1058,6 @@ class PublicRecordsService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> PublicRecordsAuditLog:
-        """Create an audit log entry."""
         audit_log = PublicRecordsAuditLog(
             request_id=request_id,
             action=action,

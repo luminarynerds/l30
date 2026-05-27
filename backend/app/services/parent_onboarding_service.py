@@ -59,10 +59,6 @@ _HOME_VISIT_TRANSITIONS: dict[HomeVisitStatus, set[HomeVisitStatus]] = {
 
 
 class InvalidHomeVisitTransitionError(Exception):
-    """Raised when a caller attempts an unsupported status transition.
-
-    The router maps this to HTTP 409; callers should not catch it directly.
-    """
 
     def __init__(self, from_status: HomeVisitStatus, to_status: HomeVisitStatus) -> None:
         self.from_status = from_status
@@ -73,13 +69,11 @@ class InvalidHomeVisitTransitionError(Exception):
 
 
 class ParentOnboardingSessionService:
-    """Service for managing parent onboarding sessions."""
 
     @staticmethod
     async def create_session(
         db: AsyncSession, data: dict
     ) -> ParentOnboardingSession:
-        """Create a new onboarding session."""
         session = ParentOnboardingSession(**data)
         db.add(session)
         await db.flush()
@@ -89,7 +83,6 @@ class ParentOnboardingSessionService:
 
     @staticmethod
     async def get_session(db: AsyncSession, session_id: int) -> Optional[ParentOnboardingSession]:
-        """Get a session by ID."""
         result = await db.execute(
             select(ParentOnboardingSession)
             .where(ParentOnboardingSession.id == session_id)
@@ -107,7 +100,6 @@ class ParentOnboardingSessionService:
         limit: int = 50,
         offset: int = 0,
     ) -> tuple[list[ParentOnboardingSession], int]:
-        """List sessions with filters."""
         query = select(ParentOnboardingSession)
         count_query = select(func.count(ParentOnboardingSession.id))
 
@@ -133,7 +125,6 @@ class ParentOnboardingSessionService:
     async def complete_session(
         db: AsyncSession, session: ParentOnboardingSession, data: dict
     ) -> ParentOnboardingSession:
-        """Mark a session as completed with outcomes."""
         session.status = ParentOnboardingStatus.completed
         session.completed_at = datetime.now(timezone.utc)
         for key, value in data.items():
@@ -146,13 +137,11 @@ class ParentOnboardingSessionService:
 
 
 class CareCoordinatorService:
-    """Service for care coordinator assignments and check-ins."""
 
     @staticmethod
     async def create_assignment(
         db: AsyncSession, data: dict
     ) -> CareCoordinatorAssignment:
-        """Create a new care coordinator assignment."""
         assignment = CareCoordinatorAssignment(**data)
         db.add(assignment)
         await db.flush()
@@ -162,7 +151,6 @@ class CareCoordinatorService:
 
     @staticmethod
     async def get_assignment(db: AsyncSession, assignment_id: int) -> Optional[CareCoordinatorAssignment]:
-        """Get an assignment by ID."""
         result = await db.execute(
             select(CareCoordinatorAssignment)
             .options(selectinload(CareCoordinatorAssignment.check_ins))
@@ -180,7 +168,6 @@ class CareCoordinatorService:
         limit: int = 50,
         offset: int = 0,
     ) -> tuple[list[CareCoordinatorAssignment], int]:
-        """List assignments with filters."""
         query = select(CareCoordinatorAssignment)
         count_query = select(func.count(CareCoordinatorAssignment.id))
 
@@ -203,7 +190,6 @@ class CareCoordinatorService:
     async def create_check_in(
         db: AsyncSession, assignment_id: int, data: dict
     ) -> CareCoordinatorCheckIn:
-        """Log a check-in for an assignment."""
         check_in = CareCoordinatorCheckIn(assignment_id=assignment_id, **data)
         db.add(check_in)
         await db.flush()
@@ -215,7 +201,6 @@ class CareCoordinatorService:
     async def get_overdue_check_ins(
         db: AsyncSession,
     ) -> list[CareCoordinatorAssignment]:
-        """Get assignments with overdue check-ins."""
         today = date.today()
         result = await db.execute(
             select(CareCoordinatorAssignment)
@@ -239,13 +224,11 @@ class CareCoordinatorService:
 
 
 class ChildcareService:
-    """Service for emergency childcare management."""
 
     @staticmethod
     async def create_session(
         db: AsyncSession, data: dict
     ) -> ChildcareSession:
-        """Create a new childcare session."""
         session = ChildcareSession(**data)
         db.add(session)
         await db.flush()
@@ -254,7 +237,6 @@ class ChildcareService:
 
     @staticmethod
     async def get_session(db: AsyncSession, session_id: int) -> Optional[ChildcareSession]:
-        """Get a childcare session by ID."""
         result = await db.execute(
             select(ChildcareSession)
             .options(selectinload(ChildcareSession.registrations))
@@ -273,11 +255,6 @@ class ChildcareService:
         limit: int = 50,
         offset: int = 0,
     ) -> tuple[list[ChildcareSession], int]:
-        """List childcare sessions.
-
-        Date filters are inclusive on both ends: ``from_date <= session.date
-        <= to_date``. Pass either, both, or neither.
-        """
         query = select(ChildcareSession).options(selectinload(ChildcareSession.registrations))
         count_query = select(func.count(ChildcareSession.id))
 
@@ -303,19 +280,6 @@ class ChildcareService:
     async def update_session(
         db: AsyncSession, session_id: int, updates: dict
     ) -> ChildcareSession:
-        """Update an existing childcare session.
-
-        Reads the session with its ``registrations`` collection eagerly
-        loaded (needed both for the ``max_children`` validation below and so
-        the caller can compute ``registered_count`` without a second
-        round-trip / a ``MissingGreenlet`` (memory:
-        ``feedback_l30_async_property_landmine``)).
-
-        Raises ``ValueError`` for:
-          * missing session ("not found" -> 404 at router layer)
-          * ``max_children`` set below current active registration count
-            ("max_children below active count" -> 422)
-        """
         session = await ChildcareService.get_session(db, session_id)
         if not session:
             raise ValueError("Childcare session not found")
@@ -348,7 +312,6 @@ class ChildcareService:
     async def register_child(
         db: AsyncSession, session_id: int, patron_id: int, data: dict
     ) -> ChildcareRegistration:
-        """Register a child for a childcare session."""
         # Check capacity
         session = await ChildcareService.get_session(db, session_id)
         if not session:
@@ -380,19 +343,6 @@ class ChildcareService:
         picked_up_by_phone: str,
         staff_override_reason: Optional[str],
     ) -> Optional[dict]:
-        """Decide whether this checkout is allowed.
-
-        Returns:
-          * matched entry dict -- pickup name+phone matched an authorized
-            entry; router should populate audit columns from this entry.
-          * ``None`` -- a staff override is being used (either legacy
-            registration with no list, or matched-nothing-but-reason-given);
-            router should populate audit columns from request body and
-            persist ``pickup_override_reason``.
-
-        Raises ``PickupNotAuthorized`` (translated to 422 by the router)
-        when no match exists and no override reason was provided.
-        """
         authorized = list(registration.authorized_pickup or [])
         has_list = len(authorized) > 0
 
@@ -435,12 +385,6 @@ class ChildcareService:
 
 
 class PickupNotAuthorized(Exception):
-    """Raised by ChildcareService.validate_pickup_authorization on rejection.
-
-    Carries a human-readable ``detail`` (for the 422 body) and a
-    ``has_authorized_list`` flag so the frontend can distinguish "no list
-    on file, ask for override" from "list exists, this name isn't on it".
-    """
 
     def __init__(self, detail: str, *, has_authorized_list: bool) -> None:
         super().__init__(detail)
@@ -449,13 +393,11 @@ class PickupNotAuthorized(Exception):
 
 
 class ConnectionGroupService:
-    """Service for parent connection groups."""
 
     @staticmethod
     async def create_group(
         db: AsyncSession, data: dict
     ) -> ParentConnectionGroup:
-        """Create a new connection group."""
         group = ParentConnectionGroup(**data)
         db.add(group)
         await db.flush()
@@ -464,7 +406,6 @@ class ConnectionGroupService:
 
     @staticmethod
     async def get_group(db: AsyncSession, group_id: int) -> Optional[ParentConnectionGroup]:
-        """Get a connection group by ID."""
         result = await db.execute(
             select(ParentConnectionGroup)
             .options(selectinload(ParentConnectionGroup.members))
@@ -482,7 +423,6 @@ class ConnectionGroupService:
         limit: int = 50,
         offset: int = 0,
     ) -> tuple[list[ParentConnectionGroup], int]:
-        """List connection groups."""
         query = select(ParentConnectionGroup).options(selectinload(ParentConnectionGroup.members))
         count_query = select(func.count(ParentConnectionGroup.id))
 
@@ -513,21 +453,6 @@ class ConnectionGroupService:
         override_justification: Optional[str] = None,
         caller_is_facilitator_or_admin: bool = False,
     ) -> dict:
-        """Staff-mediated enrollment of a patron into a connection group.
-
-        For confidential groups: if the caller is facilitator-of-this-group OR
-        an admin/director/super_admin, the request is auto-decided (status=
-        active, decided_by_id=caller, decided_at=now). Otherwise the row is
-        created with status=pending_approval and returned to the caller, which
-        surfaces the 202 contract to the route. The route inspects the returned
-        `status` to decide the HTTP status code.
-
-        Capacity overrides are not allowed on confidential groups (privacy +
-        consent are independent of capacity). Caller is responsible for the
-        admin role check when capacity_override=True on non-confidential
-        groups; this method trusts the flag and writes the audit columns
-        accordingly.
-        """
         from ..models.user import User as _User  # local import; user model
 
         group = await ConnectionGroupService.get_group(db, group_id)
@@ -647,7 +572,6 @@ class ConnectionGroupService:
         removed_by_id: int,
         reason: str,
     ) -> ParentConnectionGroupMember:
-        """Staff-mediated removal: marks inactive + writes audit columns."""
         result = await db.execute(
             select(ParentConnectionGroupMember).where(
                 ParentConnectionGroupMember.group_id == group_id,
@@ -673,11 +597,6 @@ class ConnectionGroupService:
     async def list_members(
         db: AsyncSession, group_id: int
     ) -> list[dict]:
-        """List active + waitlisted members for the drawer.
-
-        Returns plain dicts (with computed patron_name / enrolled_by_name)
-        so Pydantic serialization never reaches a lazy relationship.
-        """
         from ..models.user import User as _User
         q = (
             select(ParentConnectionGroupMember)
@@ -735,12 +654,6 @@ class ConnectionGroupService:
         request_message: Optional[str] = None,
         consent_to_share_contact: bool = False,
     ) -> dict:
-        """Create a pending_approval row on a confidential group.
-
-        Idempotency: if a pending_approval row already exists for this
-        (group, patron), return it. Re-requesting after a denial creates a
-        new pending row (denials are not permanent bans).
-        """
         from ..models.user import User as _User
 
         group = await ConnectionGroupService.get_group(db, group_id)
@@ -814,12 +727,6 @@ class ConnectionGroupService:
     async def list_approval_queue(
         db: AsyncSession, group_id: int
     ) -> dict:
-        """Return pending + decision-log entries for the approval queue.
-
-        Contact fields are gated by consent_to_share_contact; if False, both
-        patron_email and patron_phone are None and patron_contact_visible
-        is False.
-        """
         from ..models.user import User as _User
         from datetime import datetime as _dt, timezone as _tz
 
@@ -915,13 +822,6 @@ class ConnectionGroupService:
         decision_note: Optional[str] = None,
         patron_message: Optional[str] = None,
     ) -> dict:
-        """Approve or deny a pending request.
-
-        Approve: promotes to active if under capacity, else waitlisted.
-        Deny: status=denied. Both stamp decision audit columns.
-        Already-decided rows return their existing state with HTTP 409 (the
-        route detects this via the ``already_decided`` flag in the return).
-        """
         group = await ConnectionGroupService.get_group(db, group_id)
         if group is None:
             raise ValueError("Connection group not found")
@@ -997,7 +897,6 @@ class ConnectionGroupService:
 
     @staticmethod
     async def count_active_members(db: AsyncSession, group_id: int) -> int:
-        """Count of members in the active state. Used by the PATCH guard."""
         q = select(func.count(ParentConnectionGroupMember.id)).where(
             ParentConnectionGroupMember.group_id == group_id,
             ParentConnectionGroupMember.status == GroupMemberStatus.active,
@@ -1006,8 +905,6 @@ class ConnectionGroupService:
 
     @staticmethod
     async def active_member_ids(db: AsyncSession, group_id: int) -> list[int]:
-        """Active member ids — surfaced in the 422 body when capacity shrinks
-        below the current active count so the admin knows whom to remove."""
         q = select(ParentConnectionGroupMember.id).where(
             ParentConnectionGroupMember.group_id == group_id,
             ParentConnectionGroupMember.status == GroupMemberStatus.active,
@@ -1024,14 +921,6 @@ class ConnectionGroupService:
         archive_reason: str,
         archive_notes: Optional[str] = None,
     ) -> ParentConnectionGroup:
-        """Archive a group: flip is_active=False, write audit columns.
-
-        Idempotent at the data layer — calling on an already-archived group
-        overwrites archived_at to "now" and updates reason/notes. Routes
-        SHOULD 404 to avoid the surprise, but the service stays harmless.
-        Members are intentionally NOT removed; historical attendance counts
-        and roster need to stay readable.
-        """
         group.is_active = False
         group.archived_at = datetime.now(timezone.utc)
         group.archived_by_id = archived_by_id
@@ -1051,7 +940,6 @@ class ConnectionGroupService:
         *,
         group: ParentConnectionGroup,
     ) -> ParentConnectionGroup:
-        """Reverse an archive. Clears archived_at/by/reason/notes."""
         group.is_active = True
         group.archived_at = None
         group.archived_by_id = None
@@ -1074,9 +962,6 @@ class ConnectionGroupService:
 
     @classmethod
     def _frequency_step_days(cls, frequency: Optional[str]) -> int:
-        """Days between meetings. Monthly is approximated as 28 days for
-        instance generation — admins reschedule individual months as needed
-        per spec Open Q3."""
         if frequency == MeetingFrequency.biweekly:
             return 14
         if frequency == MeetingFrequency.monthly:
@@ -1092,15 +977,6 @@ class ConnectionGroupService:
         frequency: Optional[str],
         count: int,
     ) -> list[date]:
-        """Generate the next ``count`` meeting dates starting on/after
-        ``from_date``. Anchors on the requested day_of_week (or from_date
-        itself if day_of_week is missing / unrecognized) and steps by
-        frequency.
-
-        Defensive defaults: if day_of_week is unrecognized we anchor on
-        from_date.weekday() so the lazy materialization never raises and
-        admins can correct the schedule via PATCH afterwards.
-        """
         anchor_day = cls._DAY_OF_WEEK_MAP.get(
             (day_of_week or "").strip().lower(),
             from_date.weekday(),
@@ -1123,14 +999,6 @@ class ConnectionGroupService:
         materialize_count: int = 8,
         from_date: Optional[date] = None,
     ) -> list[ParentConnectionGroupMeeting]:
-        """List meeting instances for a group, lazily generating up to
-        ``materialize_count`` upcoming dates if missing.
-
-        Already-materialized rows are NEVER regenerated — if an admin
-        rescheduled or cancelled one, the next read must surface the
-        edited row, not overwrite it. New dates are only added when the
-        group's projected upcoming dates exceed what's persisted.
-        """
         from_date = from_date or date.today()
 
         # Read existing.
@@ -1203,12 +1071,6 @@ class ConnectionGroupService:
         staff_notes: Optional[str] = None,
         patron_message: Optional[str] = None,
     ) -> ParentConnectionGroupMeeting:
-        """Flip a meeting to cancelled and record audit columns.
-
-        Caller is responsible for validating that the meeting is not already
-        cancelled / in the past (those raise 422 on the route, not here, so
-        the validation message stays close to the HTTP boundary).
-        """
         meeting.status = "cancelled"
         meeting.cancelled_at = datetime.now(timezone.utc)
         meeting.cancelled_by_id = cancelled_by_id
@@ -1238,13 +1100,6 @@ class ConnectionGroupService:
         staff_notes: Optional[str] = None,
         patron_message: Optional[str] = None,
     ) -> tuple[ParentConnectionGroupMeeting, ParentConnectionGroupMeeting]:
-        """Reschedule: marks the original row as 'rescheduled' and creates
-        a new 'scheduled' row on the new date. Returns (old, new).
-
-        The new row carries the admin-supplied time + location (or falls
-        back to the original's), so admins can move a single date without
-        retyping fields that don't change.
-        """
         new_meeting = ParentConnectionGroupMeeting(
             group_id=group.id,
             meeting_date=new_date,
@@ -1280,11 +1135,6 @@ class ConnectionGroupService:
     async def active_member_emails(
         db: AsyncSession, group_id: int
     ) -> list[tuple[int, str, str]]:
-        """Return (patron_id, email, first_name) tuples for active members.
-
-        Excludes waitlisted + pending_approval + inactive — cancellation
-        and reschedule emails go only to members who'd actually show up.
-        """
         from ..models.user import User as _User
         q = (
             select(ParentConnectionGroupMember.patron_id, _User.email, _User.first_name)
@@ -1300,13 +1150,11 @@ class ConnectionGroupService:
 
 
 class ServiceEnrollmentService:
-    """Service for social service enrollment facilitation."""
 
     @staticmethod
     async def create_enrollment(
         db: AsyncSession, data: dict
     ) -> ServiceEnrollmentFacilitation:
-        """Start a new service enrollment facilitation."""
         enrollment = ServiceEnrollmentFacilitation(**data)
         db.add(enrollment)
         await db.flush()
@@ -1323,7 +1171,6 @@ class ServiceEnrollmentService:
         limit: int = 50,
         offset: int = 0,
     ) -> tuple[list[ServiceEnrollmentFacilitation], int]:
-        """List enrollments."""
         query = select(ServiceEnrollmentFacilitation)
         count_query = select(func.count(ServiceEnrollmentFacilitation.id))
 
@@ -1341,13 +1188,11 @@ class ServiceEnrollmentService:
 
 
 class HomeVisitService:
-    """Service for parent home visits."""
 
     @staticmethod
     async def create_visit(
         db: AsyncSession, data: dict
     ) -> ParentHomeVisit:
-        """Schedule a new home visit."""
         visit = ParentHomeVisit(**data)
         db.add(visit)
         await db.flush()
@@ -1357,7 +1202,6 @@ class HomeVisitService:
 
     @staticmethod
     async def get_visit(db: AsyncSession, visit_id: int) -> Optional[ParentHomeVisit]:
-        """Get a home visit by ID."""
         result = await db.execute(
             select(ParentHomeVisit).where(ParentHomeVisit.id == visit_id)
         )
@@ -1374,7 +1218,6 @@ class HomeVisitService:
         limit: int = 50,
         offset: int = 0,
     ) -> tuple[list[ParentHomeVisit], int]:
-        """List home visits."""
         query = select(ParentHomeVisit)
         count_query = select(func.count(ParentHomeVisit.id))
 
@@ -1400,12 +1243,6 @@ class HomeVisitService:
     async def complete_visit(
         db: AsyncSession, visit: ParentHomeVisit, data: dict
     ) -> ParentHomeVisit:
-        """Mark a home visit as completed.
-
-        Legacy method retained for the older ``POST /home-visits/{id}/complete``
-        route. New code should call :meth:`mark_complete` which captures
-        outcomes properly and writes a history row.
-        """
         visit.status = HomeVisitStatus.completed
         visit.actual_end = datetime.now(timezone.utc)
         for key, value in data.items():
@@ -1441,7 +1278,6 @@ class HomeVisitService:
         reason: Optional[str] = None,
         metadata: Optional[dict] = None,
     ) -> HomeVisitStatusHistory:
-        """Write a history row + PII audit log entry. Internal helper."""
         history = HomeVisitStatusHistory(
             visit_id=visit.id,
             from_status=from_status.value if isinstance(from_status, HomeVisitStatus) else from_status,
@@ -1491,7 +1327,6 @@ class HomeVisitService:
         changed_by: User,
         reason: Optional[str] = None,
     ) -> ParentHomeVisit:
-        """scheduled -> confirmed. Idempotent on confirmed -> 409 elsewhere."""
         current = HomeVisitStatus(visit.status)
         target = HomeVisitStatus.confirmed
         if target not in _HOME_VISIT_TRANSITIONS.get(current, set()):
@@ -1523,12 +1358,6 @@ class HomeVisitService:
         follow_up_notes: Optional[str] = None,
         referrals: Optional[list[str]] = None,
     ) -> ParentHomeVisit:
-        """Mark a visit complete and capture all outcomes on the row.
-
-        Writes to the *new* lifecycle columns (``outcomes`` etc.) added by
-        ``home_visit_mutations_001`` -- not the legacy ``visit_notes`` /
-        ``items_brought`` columns. Frontend payloads route here.
-        """
         current = HomeVisitStatus(visit.status)
         target = HomeVisitStatus.completed
         if target not in _HOME_VISIT_TRANSITIONS.get(current, set()):
@@ -1574,7 +1403,6 @@ class HomeVisitService:
         cancelled_reason: str,
         notify_acknowledged: bool = False,
     ) -> ParentHomeVisit:
-        """scheduled|confirmed -> cancelled. Reason is mandatory."""
         current = HomeVisitStatus(visit.status)
         target = HomeVisitStatus.cancelled
         if target not in _HOME_VISIT_TRANSITIONS.get(current, set()):
@@ -1606,14 +1434,6 @@ class HomeVisitService:
         duration_minutes: Optional[int] = None,
         reason: str,
     ) -> tuple[ParentHomeVisit, ParentHomeVisit]:
-        """Reschedule a visit.
-
-        Marks the original ``rescheduled`` and creates a new ``scheduled``
-        row at the new date/time. The original row's ``rescheduled_to_id``
-        back-links to the new row's id; ``duration_minutes`` is not yet a
-        column on ``parent_home_visits`` so the value is preserved in the
-        history metadata for later restoration if a column is added.
-        """
         current = HomeVisitStatus(visit.status)
         target = HomeVisitStatus.rescheduled
         if target not in _HOME_VISIT_TRANSITIONS.get(current, set()):
@@ -1679,7 +1499,6 @@ class HomeVisitService:
         *,
         limit: int = 50,
     ) -> tuple[list[HomeVisitStatusHistory], int]:
-        """Return the status-history rows for a visit, newest first."""
         # selectinload the changed_by user so the response serializer
         # doesn't hit the MissingGreenlet trap when computing a display
         # name (memory: feedback_l30_async_property_landmine).
@@ -1708,13 +1527,6 @@ class HomeVisitService:
         scheduled_date: date,
         exclude_visit_id: Optional[int] = None,
     ) -> list[ParentHomeVisit]:
-        """Return same-visitor visits on the same date.
-
-        v1 is date-resolution only (no time/duration arithmetic); time-of-day
-        overlap can land in a follow-up PR once libraries actually book
-        more than one visit per visitor per day. Excludes cancelled and
-        rescheduled visits so the warning isn't noisy.
-        """
         query = (
             select(ParentHomeVisit)
             .options(selectinload(ParentHomeVisit.patron))
@@ -1744,26 +1556,6 @@ SAFETY_DEFAULT_DURATION_MINUTES = 60
 
 
 class HomeVisitSafetyService:
-    """Lone-worker safety check-in mechanic for home visits.
-
-    Three actions:
-    - mark_safe_arrival: staff confirms they reached the address safely.
-      Sets `safety_checkin_at` (now) + `safety_checkout_due_at`
-      (now + duration + grace).
-    - mark_safe_departure: staff confirms they left safely. Sets
-      `safety_checkout_at`. Clears any overdue flag *only if* the visit
-      had been flagged but is now resolved (kept for audit trail).
-    - scan_overdue: periodic job that finds visits where checkin happened,
-      checkout has not, the due time has passed, and no flag exists yet.
-      Sets `safety_overdue_flagged_at` and returns the list for the
-      caller to dispatch notifications.
-
-    A missing `safety_buddy_user_id` does NOT block checkin -- the route
-    surfaces a warning so the staff member can fall back to a supervisor
-    alert + manual escalation. The scan still runs and still notifies
-    supervisors even if no buddy was assigned (single point-of-failure
-    prevention).
-    """
 
     @staticmethod
     async def mark_safe_arrival(
@@ -1773,7 +1565,6 @@ class HomeVisitSafetyService:
         visit_duration_minutes: int,
         now: Optional[datetime] = None,
     ) -> ParentHomeVisit:
-        """Record a safe-arrival check-in and compute the due-at deadline."""
         from datetime import timedelta
         if now is None:
             now = datetime.now(timezone.utc)
@@ -1805,7 +1596,6 @@ class HomeVisitSafetyService:
         *,
         now: Optional[datetime] = None,
     ) -> ParentHomeVisit:
-        """Record a safe-departure check-out."""
         if now is None:
             now = datetime.now(timezone.utc)
         visit.safety_checkout_at = now
@@ -1823,13 +1613,6 @@ class HomeVisitSafetyService:
         include_flagged: bool = True,
         now: Optional[datetime] = None,
     ) -> list[ParentHomeVisit]:
-        """List visits whose safety checkout is past due.
-
-        `include_flagged=True` returns BOTH already-flagged and
-        not-yet-flagged overdue visits -- this is the staff-facing
-        report. The scan loop passes `include_flagged=False` to find
-        ones still needing notification.
-        """
         if now is None:
             now = datetime.now(timezone.utc)
         query = (
@@ -1860,7 +1643,6 @@ class HomeVisitSafetyService:
         *,
         now: Optional[datetime] = None,
     ) -> ParentHomeVisit:
-        """Stamp `safety_overdue_flagged_at` so subsequent scans skip this visit."""
         if now is None:
             now = datetime.now(timezone.utc)
         visit.safety_overdue_flagged_at = now
@@ -1870,7 +1652,6 @@ class HomeVisitSafetyService:
 
 
 class ResourceGuideService:
-    """Service for parent resource guide content management."""
 
     @staticmethod
     async def list_sections(
@@ -1879,13 +1660,6 @@ class ResourceGuideService:
         branch_id: Optional[int] = None,
         active_only: bool = True,
     ) -> list[ParentResourceGuideSection]:
-        """List resource guide sections with items.
-
-        Eagerly loads `items.verified_by` and `items.flags` so the response
-        builder can render the verified-by name and open-flag count without
-        touching the DB during Pydantic serialization (which 500s with
-        MissingGreenlet on async sessions -- feedback_l30_async_property_landmine).
-        """
         query = select(ParentResourceGuideSection).options(
             selectinload(ParentResourceGuideSection.items).selectinload(
                 ParentResourceGuideItem.verified_by
@@ -1913,7 +1687,6 @@ class ResourceGuideService:
     async def create_section(
         db: AsyncSession, data: dict
     ) -> ParentResourceGuideSection:
-        """Create a new guide section."""
         section = ParentResourceGuideSection(**data)
         db.add(section)
         await db.flush()
@@ -1924,7 +1697,6 @@ class ResourceGuideService:
     async def create_item(
         db: AsyncSession, section_id: int, data: dict
     ) -> ParentResourceGuideItem:
-        """Add an item to a guide section."""
         item = ParentResourceGuideItem(section_id=section_id, **data)
         db.add(item)
         await db.flush()
@@ -1940,11 +1712,6 @@ class ResourceGuideService:
     async def get_item(
         db: AsyncSession, item_id: int
     ) -> Optional[ParentResourceGuideItem]:
-        """Fetch a single item with verified_by + flags eager-loaded.
-
-        Used by both the verify and flag endpoints so the freshly-mutated
-        row can be serialized without a second round-trip.
-        """
         query = (
             select(ParentResourceGuideItem)
             .options(
@@ -1962,12 +1729,6 @@ class ResourceGuideService:
         item_id: int,
         user: User,
     ) -> Optional[ParentResourceGuideItem]:
-        """Mark item as freshly verified by `user`. Auto-resolves all open
-        flags on the item with resolution=verified_current.
-
-        Idempotent: calling twice in a row simply advances last_verified_at
-        and clears any flags filed in between. No 409 on double-verify.
-        """
         item = await ResourceGuideService.get_item(db, item_id)
         if not item:
             return None
@@ -2011,8 +1772,6 @@ class ResourceGuideService:
         reason_code: ResourceGuideFlagReason,
         comment: Optional[str] = None,
     ) -> Optional[ParentResourceGuideFlag]:
-        """File a flag against an item. Returns None if the item is missing
-        so the route layer can 404 cleanly."""
         item_exists = await db.execute(
             select(ParentResourceGuideItem.id).where(
                 ParentResourceGuideItem.id == item_id
@@ -2039,12 +1798,6 @@ class ResourceGuideService:
         *,
         status: Optional[ResourceGuideFlagStatus] = None,
     ) -> list[ParentResourceGuideFlag]:
-        """List flags (defaults to all statuses; filter via `status`).
-
-        Eager-loads item + flagger + resolver so the queue page can render
-        each row without N+1 lookups during serialization. Sort is oldest
-        first (FIFO triage) per spec.
-        """
         query = (
             select(ParentResourceGuideFlag)
             .options(
@@ -2068,9 +1821,6 @@ class ResourceGuideService:
         resolution: Optional[ResourceGuideFlagResolution] = None,
         resolution_notes: Optional[str] = None,
     ) -> Optional[ParentResourceGuideFlag]:
-        """Patch a flag's status / resolution. Idempotent: a no-op transition
-        (resolved -> resolved with same resolution) just bumps updated_at.
-        """
         result = await db.execute(
             select(ParentResourceGuideFlag)
             .options(
@@ -2109,13 +1859,6 @@ class ResourceGuideService:
     def is_item_stale(
         item: ParentResourceGuideItem, stale_after_months: int
     ) -> bool:
-        """True when an item should be flagged stale in the UI.
-
-        Treats NULL last_verified_at as stale: those rows have never been
-        re-checked since entry and that should be visible. Uses 30 days
-        per month (good enough for a 6-month default; off by at most a
-        week on the boundary, which doesn't change the UX signal).
-        """
         if item.last_verified_at is None:
             return True
         now = datetime.now(timezone.utc)
@@ -2127,21 +1870,15 @@ class ResourceGuideService:
 
     @staticmethod
     def count_open_flags(item: ParentResourceGuideItem) -> int:
-        """Open-flag count over the already-loaded `item.flags` relationship.
-
-        Caller must have eager-loaded `flags` (see list_sections / get_item).
-        """
         return sum(
             1 for f in item.flags if f.status == ResourceGuideFlagStatus.open.value
         )
 
 
 class ParentOnboardingDashboardService:
-    """Service for dashboard metrics."""
 
     @staticmethod
     async def get_dashboard(db: AsyncSession) -> dict:
-        """Get dashboard metrics."""
         today = date.today()
 
         active_families = (await db.execute(
@@ -2302,12 +2039,6 @@ from ..models.user import User  # noqa: E402
 
 
 class PartnerAgencyService:
-    """Lookup + simple writes for canonical partner-agency rows.
-
-    The admin UI for managing this table is out of scope here -- see the spec.
-    Only the autocomplete/search and a thin create-from-promotion path are
-    used by this PR; the rest is wired for an upcoming admin spec.
-    """
 
     @staticmethod
     async def search(
@@ -2339,7 +2070,6 @@ class PartnerAgencyService:
 
 
 class FollowupService:
-    """CRUD + lifecycle helpers for session follow-ups."""
 
     @staticmethod
     async def list_for_session(
@@ -2431,12 +2161,6 @@ class FollowupService:
     async def list_due_on(
         db: AsyncSession, target_date: date,
     ) -> list[ParentOnboardingFollowup]:
-        """Open follow-ups with `due_date == target_date`, grouped by assignee.
-
-        The reminder task uses this for both due-tomorrow and overdue passes.
-        `in_progress` rows are included so a stalled item doesn't fall off
-        the radar; `completed` and `cancelled` rows are excluded.
-        """
         query = (
             select(ParentOnboardingFollowup)
             .where(
@@ -2456,7 +2180,6 @@ class FollowupService:
 
 
 class ReferralService:
-    """CRUD helpers for session referrals."""
 
     @staticmethod
     async def list_for_session(
@@ -2536,12 +2259,6 @@ from ..models.parent_onboarding import (  # noqa: E402
 
 
 class ResourceHandoutService:
-    """Read access to the resource_handouts catalog.
-
-    Admin CRUD (upload, edit metadata) is out of scope for this PR -- see
-    the spec's "Out of Scope" section. Catalog rows are seeded via SQL or a
-    forthcoming admin spec.
-    """
 
     @staticmethod
     async def list_catalog(
@@ -2554,13 +2271,6 @@ class ResourceHandoutService:
         limit: int = 25,
         offset: int = 0,
     ) -> tuple[list[ResourceHandout], int]:
-        """List active catalog rows, filtered by language/category/search.
-
-        Returns ``(rows, total_count)``. ``total`` is the unpaginated total
-        so the FE can render "All resources (47)" -- the picker's pagination
-        is a "Load more" pattern, not an infinite scroll, and needs the
-        full count.
-        """
         base = select(ResourceHandout)
         if is_active:
             base = base.where(ResourceHandout.is_active.is_(True))
@@ -2601,21 +2311,11 @@ class ResourceHandoutService:
 
 
 class SessionHandoutService:
-    """CRUD for the parent_onboarding_session_handouts join table."""
 
     @staticmethod
     async def list_for_session(
         db: AsyncSession, session_id: int,
     ) -> tuple[list[ParentOnboardingSessionHandout], int]:
-        """List assignments for a session, eager-loading the handout +
-        link + given_by user.
-
-        Eager-loading every relationship up front sidesteps the
-        MissingGreenlet landmine (see feedback_l30_async_property_landmine)
-        when the response composer reads ``handout.resource_handout.title``,
-        ``handout.community_resource_link.name``, and
-        ``handout.given_by.first_name``.
-        """
         query = (
             select(ParentOnboardingSessionHandout)
             .where(

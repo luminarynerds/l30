@@ -27,10 +27,8 @@ from ..models.user import User
 
 
 class LeaderboardService:
-    """Service for managing reading leaderboards and rankings."""
 
     def __init__(self, session: AsyncSession):
-        """Initialize the leaderboard service with a database session."""
         self.session = session
 
     async def create_leaderboard(
@@ -51,29 +49,6 @@ class LeaderboardService:
         show_top_n: int = 100,
         created_by_id: Optional[int] = None,
     ) -> Leaderboard:
-        """
-        Create a new leaderboard.
-
-        Args:
-            name: Leaderboard display name
-            leaderboard_type: Type of leaderboard (program, regional, age_group, global, school)
-            period: Competition period (weekly, monthly, quarterly, yearly, all_time)
-            metric: Scoring metric (books, minutes, points, pages)
-            program_id: Program ID (for program-specific leaderboards)
-            region_id: Region ID (for regional leaderboards)
-            branch_id: Branch ID (for branch-specific leaderboards)
-            age_group: Age group identifier (for age-based leaderboards)
-            school_partner_id: School partner ID (for school leaderboards)
-            description: Optional leaderboard description
-            is_active: Whether leaderboard is active
-            is_public: Whether leaderboard is publicly visible
-            min_entries_to_rank: Minimum log entries required to appear
-            show_top_n: Maximum number of top entries to display
-            created_by_id: User ID of leaderboard creator
-
-        Returns:
-            Created Leaderboard instance
-        """
         # Calculate period dates
         period_start, period_end = self._calculate_period_dates(period)
 
@@ -102,7 +77,6 @@ class LeaderboardService:
         return leaderboard
 
     async def get_leaderboard(self, leaderboard_id: int) -> Optional[Leaderboard]:
-        """Get a leaderboard by ID."""
         query = select(Leaderboard).where(Leaderboard.id == leaderboard_id)
         result = await self.session.execute(query)
         return result.scalars().first()
@@ -113,17 +87,6 @@ class LeaderboardService:
         limit: int = 100,
         offset: int = 0,
     ) -> List[LeaderboardEntry]:
-        """
-        Get ranked entries for a leaderboard.
-
-        Args:
-            leaderboard_id: Leaderboard ID
-            limit: Maximum entries to return
-            offset: Offset for pagination
-
-        Returns:
-            List of LeaderboardEntry objects sorted by rank
-        """
         query = (
             select(LeaderboardEntry)
             .where(LeaderboardEntry.leaderboard_id == leaderboard_id)
@@ -139,16 +102,6 @@ class LeaderboardService:
         leaderboard_id: int,
         user_id: int,
     ) -> Optional[LeaderboardEntry]:
-        """
-        Get a specific user's rank on a leaderboard.
-
-        Args:
-            leaderboard_id: Leaderboard ID
-            user_id: User ID
-
-        Returns:
-            LeaderboardEntry if user is ranked, None otherwise
-        """
         query = select(LeaderboardEntry).where(
             and_(
                 LeaderboardEntry.leaderboard_id == leaderboard_id,
@@ -159,19 +112,6 @@ class LeaderboardService:
         return result.scalars().first()
 
     async def calculate_rankings(self, leaderboard_id: int) -> int:
-        """
-        Recalculate all rankings for a leaderboard.
-
-        Uses in-place updates instead of delete-and-rewrite to avoid a window
-        where the leaderboard appears empty to concurrent readers. Tracks
-        previous ranks so users can see rank movement.
-
-        Args:
-            leaderboard_id: Leaderboard ID
-
-        Returns:
-            Number of entries updated
-        """
         # Get the leaderboard
         leaderboard = await self.get_leaderboard(leaderboard_id)
         if not leaderboard:
@@ -298,19 +238,6 @@ class LeaderboardService:
         leaderboard_id: int,
         score: int,
     ) -> Optional[LeaderboardEntry]:
-        """
-        Update a user's score on a leaderboard entry.
-
-        Usually called after a new reading log is added.
-
-        Args:
-            user_id: User ID
-            leaderboard_id: Leaderboard ID
-            score: Updated score value
-
-        Returns:
-            Updated LeaderboardEntry
-        """
         entry = await self.get_user_rank(leaderboard_id, user_id)
 
         if entry:
@@ -334,15 +261,6 @@ class LeaderboardService:
         self,
         program_id: int,
     ) -> List[Leaderboard]:
-        """
-        Get all leaderboards for a specific program.
-
-        Args:
-            program_id: Program ID
-
-        Returns:
-            List of Leaderboard objects for the program
-        """
         query = (
             select(Leaderboard)
             .where(Leaderboard.program_id == program_id)
@@ -352,18 +270,6 @@ class LeaderboardService:
         return result.scalars().all()
 
     async def archive_history(self, leaderboard_id: int) -> int:
-        """
-        Save a historical snapshot of current leaderboard rankings.
-
-        Should be called at period end to preserve ranking history.
-        Uses batched fetching to avoid loading unbounded result sets.
-
-        Args:
-            leaderboard_id: Leaderboard ID
-
-        Returns:
-            Number of history records created
-        """
         history_count = 0
         batch_size = 200
         offset = 0
@@ -398,17 +304,6 @@ class LeaderboardService:
         user_id: int,
         days: int = 30,
     ) -> List[LeaderboardHistory]:
-        """
-        Get ranking history for a user over a time period.
-
-        Args:
-            leaderboard_id: Leaderboard ID
-            user_id: User ID
-            days: Number of days to look back
-
-        Returns:
-            List of LeaderboardHistory records
-        """
         start_date = date.today() - timedelta(days=days)
 
         query = (
@@ -431,15 +326,6 @@ class LeaderboardService:
         self,
         period: LeaderboardPeriod,
     ) -> Tuple[date, date]:
-        """
-        Calculate start and end dates for a leaderboard period.
-
-        Args:
-            period: LeaderboardPeriod enum value
-
-        Returns:
-            Tuple of (period_start, period_end) dates
-        """
         today = date.today()
 
         if period == LeaderboardPeriod.WEEKLY:
@@ -480,15 +366,6 @@ class LeaderboardService:
         self,
         leaderboard: Leaderboard,
     ) -> Dict[int, Dict]:
-        """
-        Get aggregated scores for all users in a leaderboard period.
-
-        Args:
-            leaderboard: Leaderboard instance
-
-        Returns:
-            Dictionary with user_id as key and score data as value
-        """
         metric = leaderboard.metric.lower()
 
         # Build the base query joining through ReadingRegistration to get user_id

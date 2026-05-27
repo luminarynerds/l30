@@ -52,7 +52,6 @@ GRAPHIC_DIMENSIONS = {
 
 
 class EventMarketingService:
-    """Service for managing event marketing campaigns."""
 
     # =========================================================================
     # Campaign CRUD
@@ -67,7 +66,6 @@ class EventMarketingService:
         created_by_id: int | None = None,
         **kwargs,
     ) -> EventMarketingCampaign:
-        """Create a marketing campaign for an event."""
         # Verify event exists
         result = await db.execute(select(Event).where(Event.id == event_id))
         event = result.scalar_one_or_none()
@@ -116,7 +114,6 @@ class EventMarketingService:
     async def get_campaign(
         db: AsyncSession, campaign_id: int
     ) -> EventMarketingCampaign | None:
-        """Get a campaign by ID."""
         result = await db.execute(
             select(EventMarketingCampaign).where(
                 EventMarketingCampaign.id == campaign_id
@@ -128,7 +125,6 @@ class EventMarketingService:
     async def get_campaign_by_event(
         db: AsyncSession, event_id: int
     ) -> EventMarketingCampaign | None:
-        """Get a campaign by event ID."""
         result = await db.execute(
             select(EventMarketingCampaign).where(
                 EventMarketingCampaign.event_id == event_id
@@ -142,7 +138,6 @@ class EventMarketingService:
         campaign_id: int,
         **kwargs,
     ) -> EventMarketingCampaign:
-        """Update a campaign."""
         result = await db.execute(
             select(EventMarketingCampaign).where(
                 EventMarketingCampaign.id == campaign_id
@@ -169,7 +164,6 @@ class EventMarketingService:
         page: int = 1,
         per_page: int = 20,
     ) -> tuple[list[EventMarketingCampaign], int]:
-        """List campaigns with optional filtering."""
         query = select(EventMarketingCampaign)
         count_query = select(func.count(EventMarketingCampaign.id))
 
@@ -204,7 +198,6 @@ class EventMarketingService:
         channel: str,
         schedule_at: datetime | None = None,
     ) -> EventDistribution:
-        """Post or schedule an event to a specific channel."""
         # Get the campaign with event
         result = await db.execute(
             select(EventMarketingCampaign).where(
@@ -261,7 +254,6 @@ class EventMarketingService:
         campaign_id: int,
         schedule_at: datetime | None = None,
     ) -> list[EventDistribution]:
-        """Distribute to all configured channels."""
         result = await db.execute(
             select(EventMarketingCampaign).where(
                 EventMarketingCampaign.id == campaign_id
@@ -287,17 +279,6 @@ class EventMarketingService:
         distribution: EventDistribution,
         channel: str,
     ) -> None:
-        """
-        Post content to a specific platform.
-
-        In production, this integrates with platform APIs:
-        - Facebook Graph API
-        - Instagram Graph API
-        - Nextdoor Agency API
-
-        For now, this creates the distribution record and marks it ready
-        for external posting via webhook or manual confirmation.
-        """
         # Get event details
         event_result = await db.execute(
             select(Event).where(Event.id == campaign.event_id)
@@ -356,7 +337,6 @@ class EventMarketingService:
         campaign: EventMarketingCampaign,
         config: SocialMediaConfig | None = None,
     ) -> dict:
-        """Generate social media post content from event data."""
         # Build post text
         title = event.title
         description = campaign.short_description or event.description or ""
@@ -398,7 +378,6 @@ class EventMarketingService:
     async def get_distributions(
         db: AsyncSession, campaign_id: int
     ) -> list[EventDistribution]:
-        """Get all distributions for a campaign."""
         result = await db.execute(
             select(EventDistribution)
             .where(EventDistribution.campaign_id == campaign_id)
@@ -417,7 +396,6 @@ class EventMarketingService:
         provider: str,
         additional_details: str | None = None,
     ) -> EventDistribution:
-        """Submit an event to a community calendar."""
         result = await db.execute(
             select(EventMarketingCampaign).where(
                 EventMarketingCampaign.id == campaign_id
@@ -473,7 +451,6 @@ class EventMarketingService:
         include_logo: bool = True,
         include_map: bool = False,
     ) -> EventFlyer:
-        """Generate a print flyer with QR code for an event."""
         result = await db.execute(
             select(EventMarketingCampaign).where(
                 EventMarketingCampaign.id == campaign_id
@@ -532,12 +509,6 @@ class EventMarketingService:
 
     @staticmethod
     def _generate_qr_code_data(url: str) -> str:
-        """
-        Generate QR code as SVG data.
-
-        Uses a simple SVG-based QR representation.
-        In production, use qrcode library for actual QR generation.
-        """
         try:
             import qrcode
             import qrcode.image.svg
@@ -565,7 +536,6 @@ class EventMarketingService:
     async def get_flyers(
         db: AsyncSession, campaign_id: int
     ) -> list[EventFlyer]:
-        """Get all flyers for a campaign."""
         result = await db.execute(
             select(EventFlyer)
             .where(EventFlyer.campaign_id == campaign_id)
@@ -587,7 +557,6 @@ class EventMarketingService:
         color_scheme: dict | None = None,
         background_image_url: str | None = None,
     ) -> EventGraphic:
-        """Generate a shareable graphic for a specific platform."""
         result = await db.execute(
             select(EventMarketingCampaign).where(
                 EventMarketingCampaign.id == campaign_id
@@ -636,7 +605,6 @@ class EventMarketingService:
         db: AsyncSession,
         campaign_id: int,
     ) -> list[EventGraphic]:
-        """Generate graphics for all standard formats."""
         formats = [
             GraphicFormat.FACEBOOK_POST.value,
             GraphicFormat.INSTAGRAM_SQUARE.value,
@@ -657,7 +625,6 @@ class EventMarketingService:
     async def get_graphics(
         db: AsyncSession, campaign_id: int
     ) -> list[EventGraphic]:
-        """Get all graphics for a campaign."""
         result = await db.execute(
             select(EventGraphic)
             .where(EventGraphic.campaign_id == campaign_id)
@@ -678,12 +645,6 @@ class EventMarketingService:
         target_interest_ids: list[int] | None = None,
         target_all: bool = False,
     ) -> dict:
-        """
-        Send event notification emails to interested patrons.
-
-        Uses the existing marketing/newsletter infrastructure to reach
-        patrons who have opted into relevant interest categories.
-        """
         result = await db.execute(
             select(EventMarketingCampaign).where(
                 EventMarketingCampaign.id == campaign_id
@@ -770,7 +731,6 @@ class EventMarketingService:
         campaign_tag: str | None = None,
         content: str | None = None,
     ) -> EventRegistrationSource:
-        """Create a tracking link for a marketing channel."""
         result = await db.execute(
             select(EventMarketingCampaign).where(
                 EventMarketingCampaign.id == campaign_id
@@ -796,7 +756,6 @@ class EventMarketingService:
     async def record_click(
         db: AsyncSession, tracking_token: str, referrer_url: str | None = None
     ) -> EventRegistrationSource | None:
-        """Record a click on a tracking link."""
         result = await db.execute(
             select(EventRegistrationSource).where(
                 EventRegistrationSource.tracking_token == tracking_token
@@ -821,7 +780,6 @@ class EventMarketingService:
         tracking_token: str,
         registration_id: int,
     ) -> EventRegistrationSource | None:
-        """Record a conversion (registration) from a tracking link."""
         result = await db.execute(
             select(EventRegistrationSource).where(
                 EventRegistrationSource.tracking_token == tracking_token
@@ -840,7 +798,6 @@ class EventMarketingService:
     async def get_source_analytics(
         db: AsyncSession, campaign_id: int
     ) -> list[dict]:
-        """Get registration source analytics for a campaign."""
         result = await db.execute(
             select(
                 EventRegistrationSource.source,
@@ -880,7 +837,6 @@ class EventMarketingService:
     async def get_campaign_analytics(
         db: AsyncSession, campaign_id: int
     ) -> dict:
-        """Get comprehensive analytics for a campaign."""
         result = await db.execute(
             select(EventMarketingCampaign).where(
                 EventMarketingCampaign.id == campaign_id
@@ -946,7 +902,6 @@ class EventMarketingService:
         request_feedback: bool = True,
         feedback_deadline_days: int = 14,
     ) -> EventMarketingCampaign:
-        """Archive an event and optionally request feedback."""
         result = await db.execute(
             select(EventMarketingCampaign).where(
                 EventMarketingCampaign.id == campaign_id
@@ -979,11 +934,6 @@ class EventMarketingService:
 
     @staticmethod
     async def auto_archive_past_events(db: AsyncSession) -> list[int]:
-        """
-        Automatically archive campaigns for events that have ended.
-
-        Called by scheduler to process past events that haven't been archived.
-        """
         now = datetime.now(timezone.utc)
         result = await db.execute(
             select(EventMarketingCampaign)
@@ -1017,7 +967,6 @@ class EventMarketingService:
         is_anonymous: bool = False,
         **kwargs,
     ) -> EventFeedback:
-        """Submit post-event feedback."""
         result = await db.execute(
             select(EventMarketingCampaign).where(
                 EventMarketingCampaign.id == campaign_id
@@ -1050,7 +999,6 @@ class EventMarketingService:
     async def get_feedback_summary(
         db: AsyncSession, campaign_id: int
     ) -> dict:
-        """Get aggregated feedback summary for a campaign."""
         result = await db.execute(
             select(EventMarketingCampaign).where(
                 EventMarketingCampaign.id == campaign_id

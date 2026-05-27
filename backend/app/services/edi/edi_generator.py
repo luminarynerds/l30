@@ -18,27 +18,6 @@ logger = logging.getLogger(__name__)
 
 
 class EDIGenerator:
-    """
-    Generates EDIFACT messages for library acquisitions.
-
-    Supports:
-    - ORDERS: Purchase order message
-
-    EDIFACT message structure:
-    - UNA: Service string advice (defines delimiters)
-    - UNB: Interchange header
-    - UNH: Message header
-    - BGM: Beginning of message
-    - DTM: Date/time
-    - NAD: Name and address (buyer, supplier)
-    - LIN: Line item
-    - QTY: Quantity
-    - PRI: Price
-    - UNS: Section control
-    - CNT: Control total
-    - UNT: Message trailer
-    - UNZ: Interchange trailer
-    """
 
     # EDIFACT delimiters (default UNA segment)
     COMPONENT_SEPARATOR = ":"
@@ -48,12 +27,6 @@ class EDIGenerator:
     SEGMENT_TERMINATOR = "'"
 
     def __init__(self, profile: VendorEDIProfile):
-        """
-        Initialize generator with vendor profile.
-
-        Args:
-            profile: Vendor EDI profile with configuration
-        """
         self.profile = profile
         self.vendor_settings = self._parse_vendor_settings()
 
@@ -62,7 +35,6 @@ class EDIGenerator:
             self.DECIMAL_NOTATION = self.vendor_settings["decimal_notation"]
 
     def _parse_vendor_settings(self) -> dict:
-        """Parse vendor settings from JSON."""
         if self.profile.vendor_settings:
             try:
                 return json.loads(self.profile.vendor_settings)
@@ -71,15 +43,6 @@ class EDIGenerator:
         return {}
 
     def _escape_value(self, value: str | None) -> str:
-        """
-        Escape special characters in EDIFACT data.
-
-        Args:
-            value: String value to escape
-
-        Returns:
-            Escaped string safe for EDIFACT
-        """
         if value is None:
             return ""
 
@@ -91,20 +54,12 @@ class EDIGenerator:
         return value
 
     def _format_decimal(self, value: Decimal | float | None) -> str:
-        """Format decimal value for EDIFACT."""
         if value is None:
             return "0"
         # EDIFACT uses the decimal notation from UNA
         return str(value).replace(".", self.DECIMAL_NOTATION)
 
     def _format_date(self, dt: datetime | None, format_code: str = "102") -> str:
-        """
-        Format date for EDIFACT DTM segment.
-
-        Format codes:
-        - 102: CCYYMMDD
-        - 203: CCYYMMDDHHMM
-        """
         if dt is None:
             dt = datetime.now()
 
@@ -115,7 +70,6 @@ class EDIGenerator:
         return dt.strftime("%Y%m%d")
 
     def _generate_control_number(self) -> str:
-        """Generate unique interchange control number."""
         # Use timestamp-based control number
         return datetime.now().strftime("%Y%m%d%H%M%S")
 
@@ -124,16 +78,6 @@ class EDIGenerator:
         purchase_order: PurchaseOrder,
         interchange_control_number: str | None = None
     ) -> tuple[str, str]:
-        """
-        Generate EDIFACT ORDERS message for a purchase order.
-
-        Args:
-            purchase_order: The purchase order to convert to EDI
-            interchange_control_number: Optional control number (generated if not provided)
-
-        Returns:
-            Tuple of (EDI message string, interchange control number)
-        """
         if interchange_control_number is None:
             interchange_control_number = self._generate_control_number()
 
@@ -190,15 +134,9 @@ class EDIGenerator:
         return message, interchange_control_number
 
     def _build_una_segment(self) -> str:
-        """Build UNA (Service String Advice) segment."""
         return f"UNA{self.COMPONENT_SEPARATOR}{self.DATA_SEPARATOR}{self.DECIMAL_NOTATION}{self.ESCAPE_CHARACTER} {self.SEGMENT_TERMINATOR}"
 
     def _build_unb_segment(self, control_number: str) -> str:
-        """
-        Build UNB (Interchange Header) segment.
-
-        Format: UNB+UNOC:3+sender_id:qualifier+receiver_id:qualifier+date:time+control_number'
-        """
         syntax_id = "UNOC"  # Character set
         syntax_version = "3"
 
@@ -226,11 +164,6 @@ class EDIGenerator:
         return self.DATA_SEPARATOR.join(parts) + self.SEGMENT_TERMINATOR
 
     def _build_unh_segment(self, message_reference: str) -> str:
-        """
-        Build UNH (Message Header) segment.
-
-        Format: UNH+reference+ORDERS:D:96A:UN'
-        """
         message_type = "ORDERS"
         version = "D"
         release = "96A"
@@ -239,13 +172,6 @@ class EDIGenerator:
         return f"UNH+{message_reference}+{message_type}{self.COMPONENT_SEPARATOR}{version}{self.COMPONENT_SEPARATOR}{release}{self.COMPONENT_SEPARATOR}{controlling_agency}{self.SEGMENT_TERMINATOR}"
 
     def _build_bgm_segment(self, po: PurchaseOrder) -> str:
-        """
-        Build BGM (Beginning of Message) segment.
-
-        Format: BGM+document_type+document_number+message_function'
-        Document types: 220 = Order, 221 = Blanket order
-        Message functions: 9 = Original, 5 = Replace, 1 = Cancellation
-        """
         document_type = "220"  # Order
         document_number = self._escape_value(po.po_number)
         message_function = "9"  # Original
@@ -253,14 +179,6 @@ class EDIGenerator:
         return f"BGM+{document_type}+{document_number}+{message_function}{self.SEGMENT_TERMINATOR}"
 
     def _build_dtm_segment(self, date_value: Any, qualifier: str) -> str:
-        """
-        Build DTM (Date/Time/Period) segment.
-
-        Qualifiers:
-        - 2: Delivery date requested
-        - 137: Document/message date
-        - 171: Reference date
-        """
         if date_value:
             if hasattr(date_value, 'strftime'):
                 date_str = date_value.strftime("%Y%m%d")
@@ -272,39 +190,19 @@ class EDIGenerator:
         return f"DTM+{qualifier}{self.COMPONENT_SEPARATOR}{date_str}{self.COMPONENT_SEPARATOR}102{self.SEGMENT_TERMINATOR}"
 
     def _build_nad_buyer_segment(self) -> str:
-        """
-        Build NAD (Name and Address) segment for buyer.
-
-        Format: NAD+BY+buyer_id::scheme'
-        """
         buyer_id = self.profile.sender_id or "LIBRARY"
         return f"NAD+BY+{buyer_id}{self.COMPONENT_SEPARATOR}{self.COMPONENT_SEPARATOR}91{self.SEGMENT_TERMINATOR}"
 
     def _build_nad_supplier_segment(self, po: PurchaseOrder) -> str:
-        """
-        Build NAD (Name and Address) segment for supplier.
-
-        Format: NAD+SU+supplier_id::scheme+name'
-        """
         supplier_id = self.profile.receiver_id or ""
         vendor_name = self._escape_value(po.vendor.name if po.vendor else "")
 
         return f"NAD+SU+{supplier_id}{self.COMPONENT_SEPARATOR}{self.COMPONENT_SEPARATOR}91++{vendor_name}{self.SEGMENT_TERMINATOR}"
 
     def _build_cux_segment(self, currency: str) -> str:
-        """
-        Build CUX (Currency) segment.
-
-        Format: CUX+2:currency:4'
-        """
         return f"CUX+2{self.COMPONENT_SEPARATOR}{currency}{self.COMPONENT_SEPARATOR}4{self.SEGMENT_TERMINATOR}"
 
     def _build_line_item_segments(self, item: PurchaseOrderItem, line_number: int) -> list[str]:
-        """
-        Build segments for a line item.
-
-        Includes: LIN, PIA, IMD, QTY, PRI
-        """
         segments = []
 
         # LIN - Line Item
@@ -340,11 +238,6 @@ class EDIGenerator:
         return segments
 
     def generate_filename(self, po: PurchaseOrder, message_type: str = "ORDERS") -> str:
-        """
-        Generate filename for EDI message file.
-
-        Format: TYPE_PONUMBER_TIMESTAMP.edi
-        """
         timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
         po_number = po.po_number.replace("/", "-").replace(" ", "_")
         return f"{message_type}_{po_number}_{timestamp}.edi"

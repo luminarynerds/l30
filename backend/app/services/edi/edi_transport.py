@@ -26,7 +26,6 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class TransportResult:
-    """Result of a transport operation"""
     success: bool
     message: str
     filename: str | None = None
@@ -39,7 +38,6 @@ class TransportResult:
 
 @dataclass
 class FileInfo:
-    """Information about a remote file"""
     filename: str
     size: int
     modified_time: datetime | None = None
@@ -47,22 +45,8 @@ class FileInfo:
 
 
 class EDITransport:
-    """
-    Handles FTP/SFTP transport for EDI file exchange.
-
-    Supports:
-    - FTP (unencrypted - not recommended)
-    - FTPS (FTP with TLS)
-    - SFTP (SSH File Transfer Protocol)
-    """
 
     def __init__(self, profile: VendorEDIProfile):
-        """
-        Initialize transport with vendor profile.
-
-        Args:
-            profile: Vendor EDI profile with transport configuration
-        """
         self.profile = profile
         self.protocol = profile.transport_protocol
         self.host = profile.transport_host
@@ -83,12 +67,6 @@ class EDITransport:
                 self.port = 21
 
     async def test_connection(self) -> TransportResult:
-        """
-        Test connection to the remote server.
-
-        Returns:
-            TransportResult indicating success or failure
-        """
         try:
             if self.protocol == TransportProtocol.SFTP:
                 return await self._test_sftp_connection()
@@ -109,7 +87,6 @@ class EDITransport:
             )
 
     async def _test_sftp_connection(self) -> TransportResult:
-        """Test SFTP connection."""
         import time
 
         def _connect():
@@ -165,7 +142,6 @@ class EDITransport:
         )
 
     async def _test_ftp_connection(self) -> TransportResult:
-        """Test FTP/FTPS connection."""
         import time
 
         def _connect():
@@ -217,17 +193,6 @@ class EDITransport:
         filename: str,
         directory: str | None = None
     ) -> TransportResult:
-        """
-        Upload EDI file to remote server.
-
-        Args:
-            content: File content (EDI message)
-            filename: Name for the file
-            directory: Remote directory (defaults to outbound_dir)
-
-        Returns:
-            TransportResult with upload status
-        """
         if directory is None:
             directory = self.outbound_dir
 
@@ -257,7 +222,6 @@ class EDITransport:
         filename: str,
         directory: str
     ) -> TransportResult:
-        """Upload file via SFTP."""
         def _upload():
             transport = paramiko.Transport((self.host, self.port))
             try:
@@ -301,7 +265,6 @@ class EDITransport:
         return await asyncio.get_event_loop().run_in_executor(None, _upload)
 
     def _ensure_remote_dir_sftp(self, sftp: paramiko.SFTPClient, directory: str) -> None:
-        """Ensure remote directory exists, creating if necessary."""
         parts = directory.strip("/").split("/")
         current = ""
         for part in parts:
@@ -320,7 +283,6 @@ class EDITransport:
         filename: str,
         directory: str
     ) -> TransportResult:
-        """Upload file via FTP/FTPS."""
         def _upload():
             if self.protocol == TransportProtocol.FTPS:
                 context = ssl.create_default_context()
@@ -355,7 +317,6 @@ class EDITransport:
         return await asyncio.get_event_loop().run_in_executor(None, _upload)
 
     def _ensure_remote_dir_ftp(self, ftp: ftplib.FTP, directory: str) -> None:
-        """Ensure remote directory exists for FTP."""
         parts = directory.strip("/").split("/")
         for part in parts:
             try:
@@ -373,16 +334,6 @@ class EDITransport:
         filename: str,
         directory: str | None = None
     ) -> tuple[str | None, TransportResult]:
-        """
-        Download EDI file from remote server.
-
-        Args:
-            filename: Name of file to download
-            directory: Remote directory (defaults to inbound_dir)
-
-        Returns:
-            Tuple of (file content, TransportResult)
-        """
         if directory is None:
             directory = self.inbound_dir
 
@@ -411,7 +362,6 @@ class EDITransport:
         filename: str,
         directory: str
     ) -> tuple[str | None, TransportResult]:
-        """Download file via SFTP."""
         def _download():
             transport = paramiko.Transport((self.host, self.port))
             try:
@@ -456,7 +406,6 @@ class EDITransport:
         filename: str,
         directory: str
     ) -> tuple[str | None, TransportResult]:
-        """Download file via FTP/FTPS."""
         def _download():
             if self.protocol == TransportProtocol.FTPS:
                 context = ssl.create_default_context()
@@ -495,16 +444,6 @@ class EDITransport:
         directory: str | None = None,
         pattern: str | None = None
     ) -> tuple[list[FileInfo], TransportResult]:
-        """
-        List files in remote directory.
-
-        Args:
-            directory: Remote directory (defaults to inbound_dir)
-            pattern: Optional filename pattern to filter (e.g., "*.edi")
-
-        Returns:
-            Tuple of (list of FileInfo, TransportResult)
-        """
         if directory is None:
             directory = self.inbound_dir
 
@@ -532,7 +471,6 @@ class EDITransport:
         directory: str,
         pattern: str | None
     ) -> tuple[list[FileInfo], TransportResult]:
-        """List files via SFTP."""
         def _list():
             transport = paramiko.Transport((self.host, self.port))
             try:
@@ -586,7 +524,6 @@ class EDITransport:
         directory: str,
         pattern: str | None
     ) -> tuple[list[FileInfo], TransportResult]:
-        """List files via FTP/FTPS."""
         def _list():
             if self.protocol == TransportProtocol.FTPS:
                 context = ssl.create_default_context()
@@ -646,16 +583,6 @@ class EDITransport:
         filename: str,
         directory: str | None = None
     ) -> TransportResult:
-        """
-        Delete file from remote server.
-
-        Args:
-            filename: Name of file to delete
-            directory: Remote directory (defaults to inbound_dir)
-
-        Returns:
-            TransportResult with deletion status
-        """
         if directory is None:
             directory = self.inbound_dir
 
@@ -680,7 +607,6 @@ class EDITransport:
             )
 
     async def _delete_sftp(self, filename: str, directory: str) -> TransportResult:
-        """Delete file via SFTP."""
         def _delete():
             transport = paramiko.Transport((self.host, self.port))
             try:
@@ -716,7 +642,6 @@ class EDITransport:
         return await asyncio.get_event_loop().run_in_executor(None, _delete)
 
     async def _delete_ftp(self, filename: str, directory: str) -> TransportResult:
-        """Delete file via FTP/FTPS."""
         def _delete():
             if self.protocol == TransportProtocol.FTPS:
                 context = ssl.create_default_context()
@@ -749,17 +674,6 @@ class EDITransport:
         source_dir: str,
         dest_dir: str
     ) -> TransportResult:
-        """
-        Move/rename file on remote server.
-
-        Args:
-            filename: Name of file to move
-            source_dir: Source directory
-            dest_dir: Destination directory
-
-        Returns:
-            TransportResult with move status
-        """
         try:
             if self.protocol == TransportProtocol.SFTP:
                 return await self._move_sftp(filename, source_dir, dest_dir)
@@ -786,7 +700,6 @@ class EDITransport:
         source_dir: str,
         dest_dir: str
     ) -> TransportResult:
-        """Move file via SFTP."""
         def _move():
             transport = paramiko.Transport((self.host, self.port))
             try:
@@ -832,7 +745,6 @@ class EDITransport:
         source_dir: str,
         dest_dir: str
     ) -> TransportResult:
-        """Move file via FTP/FTPS."""
         def _move():
             if self.protocol == TransportProtocol.FTPS:
                 context = ssl.create_default_context()

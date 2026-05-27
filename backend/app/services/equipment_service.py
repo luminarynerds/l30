@@ -53,7 +53,6 @@ async def create_equipment(
     data: dict,
     created_by_id: int,
 ) -> Equipment:
-    """Create new equipment item."""
     equipment = Equipment(
         **data,
         created_by_id=created_by_id,
@@ -77,7 +76,6 @@ async def get_equipment(
     db: AsyncSession,
     equipment_id: int,
 ) -> Optional[Equipment]:
-    """Get equipment by ID."""
     result = await db.execute(
         select(Equipment).where(Equipment.id == equipment_id)
     )
@@ -88,7 +86,6 @@ async def get_equipment_by_barcode(
     db: AsyncSession,
     barcode: str,
 ) -> Optional[Equipment]:
-    """Get equipment by barcode."""
     result = await db.execute(
         select(Equipment).where(Equipment.barcode == barcode)
     )
@@ -106,7 +103,6 @@ async def list_equipment(
     search: Optional[str] = None,
     available_only: bool = False,
 ) -> Tuple[list[Equipment], int]:
-    """List equipment with filtering and pagination."""
     query = select(Equipment).where(Equipment.status != EquipmentStatus.RETIRED)
 
     if equipment_type:
@@ -151,7 +147,6 @@ async def update_equipment(
     equipment_id: int,
     data: dict,
 ) -> Optional[Equipment]:
-    """Update equipment item."""
     equipment = await get_equipment(db, equipment_id)
     if not equipment:
         return None
@@ -170,7 +165,6 @@ async def retire_equipment(
     equipment_id: int,
     notes: Optional[str] = None,
 ) -> Optional[Equipment]:
-    """Retire equipment from circulation."""
     equipment = await get_equipment(db, equipment_id)
     if not equipment:
         return None
@@ -201,7 +195,6 @@ async def get_or_create_agreement(
     user_id: int,
     equipment_types: Optional[list[EquipmentType]] = None,
 ) -> EquipmentAgreement:
-    """Get existing pending/signed agreement or create new one."""
     # Check for existing valid agreement
     result = await db.execute(
         select(EquipmentAgreement).where(
@@ -250,7 +243,6 @@ async def sign_agreement(
     signature: str,
     ip_address: Optional[str] = None,
 ) -> EquipmentAgreement:
-    """Sign an equipment agreement."""
     result = await db.execute(
         select(EquipmentAgreement).where(
             EquipmentAgreement.id == agreement_id,
@@ -294,7 +286,6 @@ async def check_patron_agreement(
     user_id: int,
     equipment_type: Optional[EquipmentType] = None,
 ) -> Tuple[bool, Optional[EquipmentAgreement]]:
-    """Check if patron has a valid signed agreement."""
     query = select(EquipmentAgreement).where(
         EquipmentAgreement.user_id == user_id,
         EquipmentAgreement.status == AgreementStatus.SIGNED,
@@ -327,7 +318,6 @@ async def revoke_agreement(
     revoked_by_id: int,
     reason: str,
 ) -> EquipmentAgreement:
-    """Revoke an equipment agreement."""
     result = await db.execute(
         select(EquipmentAgreement).where(EquipmentAgreement.id == agreement_id)
     )
@@ -362,7 +352,6 @@ async def checkout_equipment(
     notes: Optional[str] = None,
     deposit_collected: bool = False,
 ) -> EquipmentCheckout:
-    """Check out equipment to a patron."""
     # Lock equipment
     result = await db.execute(
         select(Equipment).where(Equipment.id == equipment_id).with_for_update()
@@ -492,7 +481,6 @@ async def return_equipment(
     deposit_deduction_amount: Optional[Decimal] = None,
     deposit_deduction_reason: Optional[str] = None,
 ) -> EquipmentCheckout:
-    """Return checked out equipment."""
     # Lock checkout
     result = await db.execute(
         select(EquipmentCheckout)
@@ -687,7 +675,6 @@ async def return_equipment_by_barcode(
     deposit_deduction_amount: Optional[Decimal] = None,
     deposit_deduction_reason: Optional[str] = None,
 ) -> EquipmentCheckout:
-    """Return equipment by scanning barcode."""
     equipment = await get_equipment_by_barcode(db, barcode)
     if not equipment:
         raise HTTPException(
@@ -724,16 +711,6 @@ async def report_equipment_lost(
     assess_replacement_fee: bool = True,
     notes: Optional[str] = None,
 ) -> EquipmentCheckout:
-    """Declare an active equipment checkout as lost.
-
-    Sets checkout.status = "lost" and equipment.status = LOST. If the
-    equipment has a replacement_cost and assess_replacement_fee is True,
-    creates a Fine of type FineType.lost_item against the patron.
-
-    Writes to BOTH audit systems (financial event):
-      * ops_audit.log_equipment_reported_lost
-      * audit_log_event("EQUIPMENT_REPORTED_LOST", ...)
-    """
     # Lock checkout
     result = await db.execute(
         select(EquipmentCheckout)
@@ -849,14 +826,6 @@ async def report_equipment_damaged(
     fee_amount: Optional[Decimal] = None,
     notes: Optional[str] = None,
 ) -> EquipmentCheckout:
-    """Declare an active equipment checkout as damaged.
-
-    Adds an EquipmentConditionLog entry, sets equipment.status = DAMAGED,
-    and (if fee_amount is provided) creates a Fine of type
-    FineType.damaged_item on the patron.
-
-    Writes to BOTH audit systems (financial event when fee assessed).
-    """
     # Lock checkout
     result = await db.execute(
         select(EquipmentCheckout)
@@ -971,7 +940,6 @@ async def renew_equipment_checkout(
     patron_id: int,
     notes: Optional[str] = None,
 ) -> EquipmentCheckout:
-    """Renew an equipment checkout."""
     result = await db.execute(
         select(EquipmentCheckout).where(
             EquipmentCheckout.id == checkout_id,
@@ -1041,7 +1009,6 @@ async def get_patron_equipment_checkouts(
     page: int = 1,
     per_page: int = 20,
 ) -> Tuple[list[EquipmentCheckout], int]:
-    """Get patron's equipment checkouts."""
     query = select(EquipmentCheckout).where(EquipmentCheckout.user_id == patron_id)
 
     if not include_history:
@@ -1075,7 +1042,6 @@ async def create_reservation(
     purpose: Optional[str] = None,
     notes: Optional[str] = None,
 ) -> EquipmentReservation:
-    """Create equipment reservation."""
     # Validate equipment exists
     equipment = await get_equipment(db, equipment_id)
     if not equipment:
@@ -1177,7 +1143,6 @@ async def cancel_reservation(
     is_staff: bool = False,
     reason: Optional[str] = None,
 ) -> EquipmentReservation:
-    """Cancel an equipment reservation."""
     result = await db.execute(
         select(EquipmentReservation).where(
             EquipmentReservation.id == reservation_id
@@ -1222,7 +1187,6 @@ async def get_equipment_reservations(
     equipment_id: int,
     include_past: bool = False,
 ) -> list[EquipmentReservation]:
-    """Get reservations for equipment."""
     query = select(EquipmentReservation).where(
         EquipmentReservation.equipment_id == equipment_id
     )
@@ -1247,7 +1211,6 @@ async def get_patron_reservations(
     page: int = 1,
     per_page: int = 20,
 ) -> Tuple[list[EquipmentReservation], int]:
-    """Get patron's equipment reservations."""
     query = select(EquipmentReservation).where(
         EquipmentReservation.user_id == patron_id,
         EquipmentReservation.status.in_([
@@ -1284,7 +1247,6 @@ async def schedule_maintenance(
     description: Optional[str] = None,
     staff_id: Optional[int] = None,
 ) -> EquipmentMaintenance:
-    """Schedule maintenance for equipment."""
     equipment = await get_equipment(db, equipment_id)
     if not equipment:
         raise HTTPException(
@@ -1313,7 +1275,6 @@ async def start_maintenance(
     maintenance_id: int,
     staff_id: int,
 ) -> EquipmentMaintenance:
-    """Start a scheduled maintenance."""
     result = await db.execute(
         select(EquipmentMaintenance).where(
             EquipmentMaintenance.id == maintenance_id
@@ -1362,7 +1323,6 @@ async def complete_maintenance(
     followup_notes: Optional[str] = None,
     followup_date: Optional[date] = None,
 ) -> EquipmentMaintenance:
-    """Complete a maintenance task."""
     result = await db.execute(
         select(EquipmentMaintenance).where(
             EquipmentMaintenance.id == maintenance_id
@@ -1441,7 +1401,6 @@ async def get_maintenance_history(
     page: int = 1,
     per_page: int = 20,
 ) -> Tuple[list[EquipmentMaintenance], int]:
-    """Get maintenance history for equipment."""
     query = select(EquipmentMaintenance).where(
         EquipmentMaintenance.equipment_id == equipment_id
     )
@@ -1463,7 +1422,6 @@ async def get_maintenance_history(
 async def get_due_maintenance(
     db: AsyncSession,
 ) -> list[Equipment]:
-    """Get equipment that needs maintenance."""
     today = date.today()
     result = await db.execute(
         select(Equipment).where(
@@ -1486,7 +1444,6 @@ async def get_active_alerts(
     priority: Optional[str] = None,
     alert_type: Optional[str] = None,
 ) -> Tuple[list[EquipmentAlert], int]:
-    """Get active equipment alerts."""
     query = select(EquipmentAlert).where(
         EquipmentAlert.status.in_(["active", "acknowledged"])
     )
@@ -1520,7 +1477,6 @@ async def acknowledge_alert(
     staff_id: int,
     notes: Optional[str] = None,
 ) -> EquipmentAlert:
-    """Acknowledge an alert."""
     result = await db.execute(
         select(EquipmentAlert).where(EquipmentAlert.id == alert_id)
     )
@@ -1549,7 +1505,6 @@ async def resolve_alert(
     staff_id: int,
     resolution_notes: str,
 ) -> EquipmentAlert:
-    """Resolve an alert."""
     result = await db.execute(
         select(EquipmentAlert).where(EquipmentAlert.id == alert_id)
     )
@@ -1574,7 +1529,6 @@ async def resolve_alert(
 async def create_overdue_alerts(
     db: AsyncSession,
 ) -> int:
-    """Create alerts for overdue equipment (called by scheduled job)."""
     now = utc_now()
     alerts_created = 0
 
@@ -1658,7 +1612,6 @@ async def _get_active_reservation(
     equipment_id: int,
     patron_id: int,
 ) -> Optional[EquipmentReservation]:
-    """Get active reservation for patron and equipment."""
     result = await db.execute(
         select(EquipmentReservation).where(
             EquipmentReservation.equipment_id == equipment_id,
@@ -1676,7 +1629,6 @@ async def _get_next_reservation(
     db: AsyncSession,
     equipment_id: int,
 ) -> Optional[EquipmentReservation]:
-    """Get next pending/confirmed reservation for equipment."""
     result = await db.execute(
         select(EquipmentReservation).where(
             EquipmentReservation.equipment_id == equipment_id,
@@ -1693,7 +1645,6 @@ async def _has_pending_reservations(
     db: AsyncSession,
     equipment_id: int,
 ) -> bool:
-    """Check if equipment has pending reservations."""
     result = await db.execute(
         select(func.count()).select_from(EquipmentReservation).where(
             EquipmentReservation.equipment_id == equipment_id,
@@ -1712,7 +1663,6 @@ async def _promote_reservations(
     db: AsyncSession,
     equipment_id: int,
 ) -> None:
-    """Promote reservation positions after cancellation."""
     result = await db.execute(
         select(EquipmentReservation).where(
             EquipmentReservation.equipment_id == equipment_id,
@@ -1732,7 +1682,6 @@ async def _resolve_overdue_alerts(
     db: AsyncSession,
     checkout_id: int,
 ) -> None:
-    """Resolve overdue alerts for a returned checkout."""
     result = await db.execute(
         select(EquipmentAlert).where(
             EquipmentAlert.checkout_id == checkout_id,

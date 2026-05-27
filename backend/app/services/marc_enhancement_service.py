@@ -13,12 +13,10 @@ GOOGLE_BOOKS_API = "https://www.googleapis.com/books/v1/volumes"
 
 
 class MarcEnhancementService:
-    """Fetches and applies enhanced metadata from Google Books API."""
 
     async def _search_google_books(
         self, isbn: Optional[str] = None, search_query: Optional[str] = None
     ) -> Optional[dict]:
-        """Search Google Books API and return the best matching volume info."""
         if not isbn and not search_query:
             return None
 
@@ -38,7 +36,6 @@ class MarcEnhancementService:
     async def enhance_from_google_books(
         self, item, search_query: Optional[str] = None
     ) -> dict:
-        """Fetch enhanced metadata without modifying the item. Returns a dict of fields."""
         vol = await self._search_google_books(
             isbn=getattr(item, "isbn", None),
             search_query=search_query or getattr(item, "title", None),
@@ -59,7 +56,6 @@ class MarcEnhancementService:
     async def update_catalog_item_from_google_books(
         self, item, search_query: Optional[str] = None, overwrite_existing: bool = False
     ):
-        """Fetch metadata from Google Books and apply it to the catalog item."""
         enhanced = await self.enhance_from_google_books(item, search_query)
 
         for field, value in enhanced.items():

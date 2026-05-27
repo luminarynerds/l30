@@ -24,7 +24,6 @@ from app.models.literacy_learner import (
 
 
 class ProgressTrackingService:
-    """Calculates and tracks learner progress."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -35,7 +34,6 @@ class ProgressTrackingService:
         session_date: date,
         learner_id: int
     ) -> None:
-        """Record a completed session for progress tracking."""
         # Update learner's session counts
         learner = await self.db.get(LiteracyLearner, learner_id)
         if learner:
@@ -51,15 +49,6 @@ class ProgressTrackingService:
             await self._update_monthly_progress(learner_id, session_date)
 
     async def calculate_progress(self, learner_id: int) -> Dict:
-        """
-        Calculate comprehensive progress summary for a learner.
-
-        Returns dictionary with:
-        - Session metrics
-        - Level progression
-        - Goal completion
-        - Engagement stats
-        """
         learner = await self.db.get(LiteracyLearner, learner_id)
         if not learner:
             return {}
@@ -126,11 +115,6 @@ class ProgressTrackingService:
         }
 
     async def get_level_readiness(self, learner_id: int) -> Dict:
-        """
-        Assess readiness to advance to next level.
-
-        Returns prediction of next level and confidence percentage.
-        """
         progress = await self.calculate_progress(learner_id)
         learner = await self.db.get(LiteracyLearner, learner_id)
 
@@ -181,11 +165,6 @@ class ProgressTrackingService:
         }
 
     async def identify_improvement_areas(self, learner_id: int) -> List[Dict]:
-        """
-        Identify areas where learner needs improvement based on assessments.
-
-        Returns list of areas with recommendations.
-        """
         assessments = await self.db.scalars(
             select(LiteracyAssessmentRecord)
             .where(LiteracyAssessmentRecord.learner_id == learner_id)
@@ -223,11 +202,6 @@ class ProgressTrackingService:
         return improvement_areas[:5]  # Return top 5 areas
 
     async def generate_recommendations(self, learner_id: int) -> List[Dict]:
-        """
-        Generate personalized learning recommendations based on learner profile.
-
-        Returns list of recommended resources or strategies.
-        """
         learner = await self.db.get(LiteracyLearner, learner_id)
         if not learner:
             return []
@@ -280,7 +254,6 @@ class ProgressTrackingService:
         learner_id: int,
         session_date: date
     ) -> LiteracyProgress:
-        """Update or create monthly progress record."""
         # Find or create progress record for this month
         period_start = date(session_date.year, session_date.month, 1)
         # Calculate last day of month
@@ -342,7 +315,6 @@ class ProgressTrackingService:
 
     @staticmethod
     def _get_next_level(current_level: LearnerAssessmentLevel) -> Optional[LearnerAssessmentLevel]:
-        """Get the next proficiency level."""
         level_progression = [
             LearnerAssessmentLevel.PRE_LITERACY,
             LearnerAssessmentLevel.EMERGENT,

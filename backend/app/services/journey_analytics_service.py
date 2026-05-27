@@ -76,7 +76,6 @@ JOURNEY_STAGES = {
 
 
 class JourneyAnalyticsService:
-    """Service for journey analytics aggregation and metrics."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -93,7 +92,6 @@ class JourneyAnalyticsService:
         user_type: Optional[str] = None,
         accessibility_mode: Optional[bool] = None,
     ) -> JourneyFunnelResponse:
-        """Get funnel metrics for a journey with optional segmentation."""
 
         since = datetime.now(timezone.utc) - timedelta(hours=hours)
         stages = JOURNEY_STAGES.get(journey_type, [])
@@ -178,7 +176,6 @@ class JourneyAnalyticsService:
         user_type: Optional[str] = None,
         accessibility_mode: Optional[bool] = None,
     ) -> FunnelStage:
-        """Get metrics for a single funnel stage."""
 
         # Count events at this stage
         event_count_query = select(func.count(JourneyEvent.id)).where(
@@ -278,7 +275,6 @@ class JourneyAnalyticsService:
         journey_type: str,
         hours: int = 24,
     ) -> JourneyDropOffResponse:
-        """Get drop-off analysis for a journey."""
 
         since = datetime.now(timezone.utc) - timedelta(hours=hours)
         stages = JOURNEY_STAGES.get(journey_type, [])
@@ -385,7 +381,6 @@ class JourneyAnalyticsService:
         journey_type: str,
         hours: int = 24,
     ) -> List[SegmentMetrics]:
-        """Get metrics broken down by device, user type, and accessibility."""
 
         since = datetime.now(timezone.utc) - timedelta(hours=hours)
         segments = []
@@ -454,7 +449,6 @@ class JourneyAnalyticsService:
         user_type: Optional[str] = None,
         accessibility_mode: Optional[bool] = None,
     ) -> SegmentMetrics:
-        """Compute metrics for a specific segment."""
 
         stages = JOURNEY_STAGES.get(journey_type, [])
         final_stage = stages[-1] if stages else None
@@ -554,7 +548,6 @@ class JourneyAnalyticsService:
         self,
         journey_type: Optional[str] = None,
     ) -> List[RegressionAlert]:
-        """Get active regression alerts."""
 
         query = select(JourneyAlert).where(
             and_(
@@ -599,7 +592,6 @@ class JourneyAnalyticsService:
         user_type: Optional[str] = None,
         accessibility_mode: Optional[bool] = None,
     ) -> Optional[float]:
-        """Get average time from journey start to completion."""
 
         stages = JOURNEY_STAGES.get(journey_type, [])
         final_stage = stages[-1] if stages else None
@@ -627,7 +619,6 @@ class JourneyAnalyticsService:
         user_type: Optional[str],
         accessibility_mode: Optional[bool],
     ) -> str:
-        """Build composite segment key."""
         parts = []
         if device_type:
             parts.append(f"device_{device_type}")
@@ -643,7 +634,6 @@ class JourneyAnalyticsService:
         user_type: Optional[str],
         accessibility_mode: Optional[bool],
     ) -> str:
-        """Build human-readable segment name."""
         parts = []
         if device_type:
             parts.append(f"{device_type.capitalize()} Users")
@@ -657,7 +647,6 @@ class JourneyAnalyticsService:
         return " ".join(parts)
 
     def _build_alert_description(self, alert: JourneyAlert) -> str:
-        """Build human-readable alert description."""
         journey_name = JOURNEY_TYPES.get(alert.journey_type, alert.journey_type)
 
         if alert.alert_type == "completion_rate_drop":

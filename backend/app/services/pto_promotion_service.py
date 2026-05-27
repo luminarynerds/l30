@@ -29,7 +29,6 @@ from app.core.datetime_utils import utc_now
 
 
 class PTOPromotionService:
-    """Service for PTO promotion messaging and encouragement"""
 
     # Positive messaging templates
     PROMOTION_MESSAGES = {
@@ -49,10 +48,6 @@ class PTOPromotionService:
         user_id: int,
         pto_type: PTOType = PTOType.VACATION,
     ) -> Optional[PTOReminder]:
-        """
-        Send a reminder about available PTO days.
-        Message: "You have X days to use"
-        """
         from app.services.pto_service import PTOService
 
         available_days = await PTOService.get_available_days(db, user_id, pto_type)
@@ -84,10 +79,6 @@ class PTOPromotionService:
         user_id: int,
         pto_type: PTOType = PTOType.VACATION,
     ) -> Optional[PTOReminder]:
-        """
-        Send encouragement to plan time off in advance.
-        Message: "Plan ahead! Taking time off ensures smooth coverage..."
-        """
         from app.services.pto_service import PTOService
 
         available_days = await PTOService.get_available_days(db, user_id, pto_type)
@@ -115,10 +106,6 @@ class PTOPromotionService:
         user_id: int,
         pto_type: PTOType = PTOType.VACATION,
     ) -> Optional[PTOReminder]:
-        """
-        Send message that coverage is manageable.
-        Helps reduce guilt about taking time off.
-        """
         from app.services.pto_service import PTOService
 
         available_days = await PTOService.get_available_days(db, user_id, pto_type)
@@ -146,10 +133,6 @@ class PTOPromotionService:
         user_id: int,
         pto_type: PTOType = PTOType.VACATION,
     ) -> Optional[PTOReminder]:
-        """
-        Send message affirming that time off is not guilt-worthy.
-        Message: "Taking time off is essential, not a luxury"
-        """
         from app.services.pto_service import PTOService
 
         available_days = await PTOService.get_available_days(db, user_id, pto_type)
@@ -177,10 +160,6 @@ class PTOPromotionService:
         user_id: int,
         pto_type: PTOType = PTOType.VACATION,
     ) -> Optional[PTOReminder]:
-        """
-        Send message that time off is a sign of strength.
-        Message: "Time off isn't weakness"
-        """
         from app.services.pto_service import PTOService
 
         available_days = await PTOService.get_available_days(db, user_id, pto_type)
@@ -207,10 +186,6 @@ class PTOPromotionService:
         db: AsyncSession,
         request_id: int,
     ) -> Dict:
-        """
-        Prepare pre-vacation task triage.
-        Helps user organize work before taking time off.
-        """
         request = (await db.execute(
             select(PTORequest).where(PTORequest.id == request_id)
         )).scalars().first()
@@ -263,10 +238,6 @@ class PTOPromotionService:
         request_id: int,
         delegation_notes: Optional[str] = None,
     ) -> PTORequest:
-        """
-        Enable auto-delegation while away.
-        Automatically delegates work items to coverage manager.
-        """
         request = (await db.execute(
             select(PTORequest).where(PTORequest.id == request_id)
         )).scalars().first()
@@ -288,10 +259,6 @@ class PTOPromotionService:
         db: AsyncSession,
         request_id: int,
     ) -> Dict:
-        """
-        Get gradual inbox return plan.
-        Prevents staff from being buried upon return.
-        """
         request = (await db.execute(
             select(PTORequest).where(PTORequest.id == request_id)
         )).scalars().first()
@@ -340,10 +307,6 @@ class PTOPromotionService:
         db: AsyncSession,
         request_id: int,
     ) -> Dict:
-        """
-        Create celebration notification for approved vacation.
-        Message: "Celebrate vacations"
-        """
         request = (await db.execute(
             select(PTORequest).where(PTORequest.id == request_id)
         )).scalars().first()
@@ -380,10 +343,6 @@ class PTOPromotionService:
         db: AsyncSession,
         request_id: int,
     ) -> Optional[PTOReminder]:
-        """
-        Send welcome back message after vacation.
-        Message: "Welcome back, take it at your own pace"
-        """
         request = (await db.execute(
             select(PTORequest).where(PTORequest.id == request_id)
         )).scalars().first()
@@ -417,10 +376,6 @@ class PTOPromotionService:
         db: AsyncSession,
         days_threshold: int = 10,
     ) -> List[PTOReminder]:
-        """
-        Send batch reminders to users with expiring PTO.
-        Encourages using time off before year-end.
-        """
         from app.services.pto_service import PTOService
 
         current_year = date.today().year
@@ -452,10 +407,6 @@ class PTOPromotionService:
         db: AsyncSession,
         user_id: int,
     ) -> Dict:
-        """
-        Get PTO promotion dashboard for user.
-        Shows all promotion-related information and encouragement.
-        """
         from app.services.pto_service import PTOService
 
         stmt = select(PTOBalance).where(PTOBalance.user_id == user_id)

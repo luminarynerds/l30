@@ -37,23 +37,6 @@ async def trigger_medical_emergency_alert(
     medical_context: Optional[Dict[str, Any]] = None,
     created_by_id: Optional[int] = None,
 ) -> MedicalEmergencyAlert:
-    """
-    Create a new medical emergency alert.
-
-    Args:
-        db: Database session
-        emergency_type: Type of medical emergency
-        location: Physical location of emergency (e.g., "Main Branch - Reading Room 3A")
-        branch_id: Branch where emergency occurred
-        patron_id: ID of affected patron (if known)
-        caller_id: ID of staff member who reported
-        caller_description: Witness description of situation
-        medical_context: Additional medical context (symptoms, consciousness level, etc.)
-        created_by_id: ID of user creating the alert
-
-    Returns:
-        Created MedicalEmergencyAlert
-    """
     # Determine severity based on emergency type
     severity = _determine_emergency_severity(emergency_type)
 
@@ -76,7 +59,6 @@ async def trigger_medical_emergency_alert(
 
 
 def _determine_emergency_severity(emergency_type: EmergencyAlertType) -> EmergencyAlertSeverity:
-    """Determine severity based on emergency type"""
     life_threatening_types = {
         EmergencyAlertType.CARDIAC_EVENT,
         EmergencyAlertType.UNCONSCIOUS_UNRESPONSIVE,
@@ -99,17 +81,6 @@ async def call_emergency_services(
     alert_id: int,
     eta_minutes: Optional[int] = None,
 ) -> MedicalEmergencyAlert:
-    """
-    Mark that 911 has been called for this emergency.
-
-    Args:
-        db: Database session
-        alert_id: ID of the emergency alert
-        eta_minutes: ETA provided by 911 dispatch (in minutes)
-
-    Returns:
-        Updated MedicalEmergencyAlert
-    """
     result = await db.execute(
         select(MedicalEmergencyAlert).where(MedicalEmergencyAlert.id == alert_id)
     )
@@ -130,17 +101,6 @@ async def get_staff_with_medical_training(
     branch_id: Optional[int] = None,
     training_type: Optional[str] = None,
 ) -> List[Dict[str, Any]]:
-    """
-    Get list of staff members with medical training/certifications.
-
-    Args:
-        db: Database session
-        branch_id: Filter by branch (get staff working at this branch)
-        training_type: Filter by training type ('cpr', 'first_aid', 'aed')
-
-    Returns:
-        List of staff members with medical training info
-    """
     query = select(User, StaffMedicalTraining).join(
         StaffMedicalTraining,
         StaffMedicalTraining.staff_id == User.id
@@ -196,17 +156,6 @@ async def get_patron_medical_info(
     db: AsyncSession,
     patron_id: int,
 ) -> Optional[Dict[str, Any]]:
-    """
-    Retrieve patron's medical information for emergency response.
-    Only returns info if patron has opted to share with staff.
-
-    Args:
-        db: Database session
-        patron_id: ID of patron
-
-    Returns:
-        Dictionary with medical information or None
-    """
     result = await db.execute(
         select(PatronMedicalInfo).where(
             PatronMedicalInfo.patron_id == patron_id,
@@ -250,17 +199,6 @@ async def get_aed_locations(
     branch_id: Optional[int] = None,
     in_service_only: bool = True,
 ) -> List[Dict[str, Any]]:
-    """
-    Get AED locations for emergency response.
-
-    Args:
-        db: Database session
-        branch_id: Filter by branch
-        in_service_only: Only return AEDs currently in service
-
-    Returns:
-        List of AED location info
-    """
     query = select(AEDLocation)
 
     if branch_id:
@@ -294,17 +232,6 @@ async def get_first_aid_kit_locations(
     branch_id: Optional[int] = None,
     in_service_only: bool = True,
 ) -> List[Dict[str, Any]]:
-    """
-    Get first aid kit locations for emergency response.
-
-    Args:
-        db: Database session
-        branch_id: Filter by branch
-        in_service_only: Only return kits currently in service
-
-    Returns:
-        List of first aid kit location info
-    """
     query = select(FirstAidKitLocation)
 
     if branch_id:
@@ -338,18 +265,6 @@ async def resolve_emergency_alert(
     status: EmergencyAlertStatus,
     resolved_by_id: Optional[int] = None,
 ) -> MedicalEmergencyAlert:
-    """
-    Update emergency alert status (resolved, transferred, etc).
-
-    Args:
-        db: Database session
-        alert_id: ID of the emergency alert
-        status: New status for the alert
-        resolved_by_id: ID of user resolving the alert
-
-    Returns:
-        Updated MedicalEmergencyAlert
-    """
     result = await db.execute(
         select(MedicalEmergencyAlert).where(MedicalEmergencyAlert.id == alert_id)
     )
@@ -369,16 +284,6 @@ async def get_active_emergencies(
     db: AsyncSession,
     branch_id: Optional[int] = None,
 ) -> List[MedicalEmergencyAlert]:
-    """
-    Get all active medical emergencies.
-
-    Args:
-        db: Database session
-        branch_id: Filter by branch (optional)
-
-    Returns:
-        List of active emergency alerts
-    """
     query = select(MedicalEmergencyAlert).where(
         MedicalEmergencyAlert.status == EmergencyAlertStatus.ACTIVE
     ).order_by(MedicalEmergencyAlert.created_at.desc())
@@ -395,17 +300,6 @@ async def record_aed_usage(
     alert_id: int,
     aed_location_id: int,
 ) -> MedicalEmergencyAlert:
-    """
-    Record that AED was used/deployed for this emergency.
-
-    Args:
-        db: Database session
-        alert_id: ID of the emergency alert
-        aed_location_id: ID of the AED location used
-
-    Returns:
-        Updated MedicalEmergencyAlert
-    """
     result = await db.execute(
         select(MedicalEmergencyAlert).where(MedicalEmergencyAlert.id == alert_id)
     )

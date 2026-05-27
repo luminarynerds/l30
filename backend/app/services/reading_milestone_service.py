@@ -21,7 +21,6 @@ GOAL_THRESHOLDS = [25, 50, 75, 100]
 
 
 class ReadingMilestoneService:
-    """Business logic for reading milestones."""
 
     @staticmethod
     async def check_and_award(
@@ -29,11 +28,6 @@ class ReadingMilestoneService:
         user_id: int,
         trigger: str = "general",
     ) -> Optional[ReadingMilestone]:
-        """Check all milestone conditions and award every applicable one.
-
-        Returns the first newly earned milestone for display, or None.
-        All qualifying milestones are persisted regardless of return value.
-        """
         first_awarded: Optional[ReadingMilestone] = None
 
         # Check books finished milestones
@@ -100,11 +94,6 @@ class ReadingMilestoneService:
         db: AsyncSession,
         user_id: int,
     ) -> Optional[ReadingMilestone]:
-        """Award genre_explored milestone for each new genre a patron finishes a book in.
-
-        Uses the catalog item's ``subjects`` field as the genre source.
-        Returns the first newly awarded genre milestone, or None.
-        """
         from ..models.catalog import CatalogItem
 
         result = await db.execute(
@@ -154,7 +143,6 @@ class ReadingMilestoneService:
         user_id: int,
         finished_count: int,
     ) -> Optional[ReadingMilestone]:
-        """Award goal percentage milestones when patron hits 25/50/75/100 pct of reading goal."""
         from datetime import datetime, timezone
 
         from ..models.reading_goal import ReadingGoal
@@ -214,7 +202,6 @@ class ReadingMilestoneService:
         title: str,
         description: str,
     ) -> Optional[ReadingMilestone]:
-        """Award a milestone if not already earned. Returns milestone or None."""
         existing = await db.execute(
             select(ReadingMilestone).where(
                 ReadingMilestone.user_id == user_id,

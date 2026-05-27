@@ -18,7 +18,6 @@ class PayRateService:
         self.db = db
 
     async def get_rate_for_date(self, staff_id: int, target_date: date) -> Optional[Decimal]:
-        """Return the hourly_rate in effect on target_date, or None."""
         result = await self.db.execute(
             select(StaffPayRate.hourly_rate)
             .where(and_(
@@ -36,8 +35,6 @@ class PayRateService:
         self, staff_id: int, hourly_rate: Decimal, effective_from: date,
         notes: Optional[str], set_by_id: int,
     ) -> StaffPayRate:
-        """Close any currently-open rate (effective_to is NULL) by setting its
-        effective_to to (effective_from - 1 day), then insert the new row."""
         if hourly_rate <= 0:
             raise ValueError("hourly_rate must be > 0")
 
@@ -71,7 +68,6 @@ class PayRateService:
         return list(result.scalars().all())
 
     async def list_current(self) -> list[tuple[User, Optional[StaffPayRate]]]:
-        """Every active staff user + their current rate (None if no row)."""
         users_q = await self.db.execute(
             select(User).where(User.is_active.is_(True)).order_by(User.first_name)
         )

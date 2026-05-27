@@ -23,7 +23,6 @@ from ...models.inventory import AcquisitionSource, ItemCondition, ItemCopy
 
 
 class PORepository:
-    """Repository for Purchase Order data access operations."""
 
     @staticmethod
     async def get_purchase_order_by_id(
@@ -32,18 +31,6 @@ class PORepository:
         with_items: bool = False,
         with_relationships: bool = False,
     ) -> Optional[PurchaseOrder]:
-        """
-        Get a purchase order by ID.
-
-        Args:
-            db: Database session
-            po_id: Purchase order ID
-            with_items: If True, load items relationship
-            with_relationships: If True, load vendor, fund, created_by, approved_by
-
-        Returns:
-            PurchaseOrder or None
-        """
         options = []
         if with_items:
             options.append(selectinload(PurchaseOrder.items))
@@ -71,20 +58,6 @@ class PORepository:
         page: int = 1,
         per_page: int = 20,
     ) -> Tuple[List[PurchaseOrder], int]:
-        """
-        List purchase orders with filters and pagination.
-
-        Args:
-            db: Database session
-            status: Filter by PO status
-            vendor_id: Filter by vendor ID
-            fund_id: Filter by fund ID
-            page: Page number (1-indexed)
-            per_page: Items per page
-
-        Returns:
-            Tuple of (purchase_orders, total_count)
-        """
         query = select(PurchaseOrder).options(
             selectinload(PurchaseOrder.vendor),
             selectinload(PurchaseOrder.fund),
@@ -119,13 +92,11 @@ class PORepository:
 
     @staticmethod
     async def get_fund_by_id(db: AsyncSession, fund_id: int) -> Optional[Fund]:
-        """Get fund by ID."""
         result = await db.execute(select(Fund).where(Fund.id == fund_id))
         return result.scalar_one_or_none()
 
     @staticmethod
     async def get_po_count(db: AsyncSession) -> int:
-        """Get total count of purchase orders."""
         result = await db.execute(select(func.count(PurchaseOrder.id)))
         return result.scalar() or 0
 
@@ -135,7 +106,6 @@ class PORepository:
         item_id: int,
         po_id: int,
     ) -> Optional[PurchaseOrderItem]:
-        """Get a specific PO item."""
         result = await db.execute(
             select(PurchaseOrderItem).where(
                 PurchaseOrderItem.id == item_id,
@@ -149,7 +119,6 @@ class PORepository:
         db: AsyncSession,
         po_id: int,
     ) -> List[PurchaseOrderItem]:
-        """Get all items for a purchase order."""
         result = await db.execute(
             select(PurchaseOrderItem).where(PurchaseOrderItem.purchase_order_id == po_id)
         )
@@ -157,7 +126,6 @@ class PORepository:
 
     @staticmethod
     async def get_catalog_item_by_id(db: AsyncSession, item_id: int) -> Optional[CatalogItem]:
-        """Get catalog item by ID."""
         result = await db.execute(select(CatalogItem).where(CatalogItem.id == item_id))
         return result.scalar_one_or_none()
 
@@ -166,7 +134,6 @@ class PORepository:
         db: AsyncSession,
         catalog_item_id: int,
     ) -> int:
-        """Get count of item copies for a catalog item."""
         result = await db.execute(
             select(func.count(ItemCopy.id)).where(ItemCopy.catalog_item_id == catalog_item_id)
         )
@@ -179,18 +146,6 @@ class PORepository:
         author: Optional[str] = None,
         isbn: Optional[str] = None,
     ) -> CatalogItem:
-        """
-        Create a new catalog item.
-
-        Args:
-            db: Database session
-            title: Book title
-            author: Book author
-            isbn: ISBN
-
-        Returns:
-            Created CatalogItem
-        """
         item = CatalogItem(
             title=title,
             author=author,
@@ -211,22 +166,6 @@ class PORepository:
         purchase_order_item_id: Optional[int] = None,
         replacement_cost: Optional[Decimal] = None,
     ) -> ItemCopy:
-        """
-        Create a new item copy.
-
-        Args:
-            db: Database session
-            catalog_item_id: Parent catalog item ID
-            barcode: Unique barcode
-            copy_number: Copy number
-            condition: Item condition
-            acquisition_source: Source of acquisition
-            purchase_order_item_id: Related PO item ID
-            replacement_cost: Replacement cost
-
-        Returns:
-            Created ItemCopy
-        """
         item_copy = ItemCopy(
             catalog_item_id=catalog_item_id,
             barcode=barcode,

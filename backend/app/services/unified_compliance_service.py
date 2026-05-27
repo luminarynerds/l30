@@ -48,7 +48,6 @@ GENESIS_HASH = "0" * 64
 
 
 class UnifiedComplianceService:
-    """Central service for all compliance audit operations."""
 
     # ========================================================================
     # Immutable Audit Trail
@@ -77,7 +76,6 @@ class UnifiedComplianceService:
         involves_minor: bool = False,
         involves_pii: bool = False,
     ) -> ImmutableAuditEntry:
-        """Create a new tamper-evident audit entry with hash chaining."""
         # Get the previous entry's hash for chaining
         prev_result = await db.execute(
             select(ImmutableAuditEntry.entry_hash, ImmutableAuditEntry.sequence_number)
@@ -135,11 +133,6 @@ class UnifiedComplianceService:
         start_sequence: int = 1,
         end_sequence: Optional[int] = None,
     ) -> Dict[str, Any]:
-        """
-        Verify the integrity of the audit hash chain.
-
-        Returns a report of any tampered entries.
-        """
         query = (
             select(ImmutableAuditEntry)
             .where(ImmutableAuditEntry.organization_id == organization_id)
@@ -232,7 +225,6 @@ class UnifiedComplianceService:
         user_agent: Optional[str] = None,
         session_id: Optional[str] = None,
     ) -> StaffAccessLog:
-        """Log a staff data access event with anomaly detection."""
         now = datetime.now(timezone.utc)
         hour = now.hour
         is_after_hours = hour < 6 or hour > 22
@@ -277,7 +269,6 @@ class UnifiedComplianceService:
         start_date: Optional[date] = None,
         end_date: Optional[date] = None,
     ) -> Dict[str, Any]:
-        """Get aggregated staff access summary for review."""
         if not start_date:
             start_date = date.today() - timedelta(days=30)
         if not end_date:
@@ -381,18 +372,6 @@ class UnifiedComplianceService:
         db: AsyncSession,
         organization_id: int,
     ) -> Dict[str, Any]:
-        """
-        Run automated compliance checks across all requirements.
-
-        Scans for:
-        - Overdue verifications
-        - Expired certifications
-        - Missing policy acceptances for minors (CIPA)
-        - Unencrypted minor data (COPPA)
-        - Overdue retention policies
-        - Expired insurance
-        - Overdue inspections
-        """
         scan_id = f"scan-{uuid.uuid4().hex[:12]}"
         violations_found = []
         now = datetime.now(timezone.utc)
@@ -582,13 +561,6 @@ class UnifiedComplianceService:
         db: AsyncSession,
         organization_id: int,
     ) -> Dict[str, Any]:
-        """
-        Execute all active retention policies that are due.
-
-        Note: Actual data deletion/anonymization is handled by
-        DataRetentionService. This method tracks policy execution
-        and creates audit entries.
-        """
         now = datetime.now(timezone.utc)
         results = {"rules_executed": 0, "actions": []}
 
@@ -646,7 +618,6 @@ class UnifiedComplianceService:
         discovery_date: Optional[datetime] = None,
         **kwargs,
     ) -> ComplianceIncident:
-        """Create a new compliance incident with auto-generated tracking number."""
         now = datetime.now(timezone.utc)
         incident_number = f"INC-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}"
 
@@ -680,7 +651,6 @@ class UnifiedComplianceService:
         updated_by_id: int,
         notes: Optional[str] = None,
     ) -> ComplianceIncident:
-        """Update incident status with timestamp tracking."""
         result = await db.execute(
             select(ComplianceIncident).where(ComplianceIncident.id == incident_id)
         )
@@ -722,7 +692,6 @@ class UnifiedComplianceService:
         period_end: date,
         generated_by_id: int,
     ) -> ComplianceReport:
-        """Generate a compliance report for the specified period."""
         report_data = {}
         title = ""
 
@@ -862,11 +831,6 @@ class UnifiedComplianceService:
         db: AsyncSession,
         organization_id: int,
     ) -> Dict[str, Any]:
-        """
-        Get unified compliance officer dashboard data.
-
-        Aggregates data from all compliance subsystems into a single view.
-        """
         today = date.today()
         now = datetime.now(timezone.utc)
         thirty_days_ago = now - timedelta(days=30)
@@ -1068,7 +1032,6 @@ class UnifiedComplianceService:
 async def _build_board_executive_report(
     db: AsyncSession, org_id: int, start: datetime, end: datetime
 ) -> Dict[str, Any]:
-    """Build board executive compliance summary."""
     # Requirement status snapshot
     req_result = await db.execute(
         select(
@@ -1140,7 +1103,6 @@ async def _build_board_executive_report(
 async def _build_cipa_report(
     db: AsyncSession, org_id: int, start: datetime, end: datetime
 ) -> Dict[str, Any]:
-    """Build CIPA E-Rate compliance report data."""
     # Session statistics
     session_result = await db.execute(
         select(
@@ -1220,7 +1182,6 @@ async def _build_cipa_report(
 async def _build_law_enforcement_report(
     db: AsyncSession, org_id: int, start: datetime, end: datetime
 ) -> Dict[str, Any]:
-    """Build law enforcement transparency report."""
     le_result = await db.execute(
         select(
             LawEnforcementRequest.request_type,
@@ -1266,7 +1227,6 @@ async def _build_law_enforcement_report(
 async def _build_staff_access_report(
     db: AsyncSession, org_id: int, start: datetime, end: datetime
 ) -> Dict[str, Any]:
-    """Build staff data access review report."""
     # Access by staff member
     staff_result = await db.execute(
         select(
@@ -1323,7 +1283,6 @@ async def _build_staff_access_report(
 async def _build_incident_report(
     db: AsyncSession, org_id: int, start: datetime, end: datetime
 ) -> Dict[str, Any]:
-    """Build compliance incident summary report."""
     result = await db.execute(
         select(
             ComplianceIncident.category,
@@ -1360,7 +1319,6 @@ async def _build_incident_report(
 async def _build_violation_report(
     db: AsyncSession, org_id: int, start: datetime, end: datetime
 ) -> Dict[str, Any]:
-    """Build compliance violation summary report."""
     result = await db.execute(
         select(
             ComplianceViolation.severity,
@@ -1391,7 +1349,6 @@ async def _build_violation_report(
 async def _build_retention_report(
     db: AsyncSession, org_id: int, start: datetime, end: datetime
 ) -> Dict[str, Any]:
-    """Build data retention compliance report."""
     rules_result = await db.execute(
         select(RetentionPolicyRule).where(
             RetentionPolicyRule.organization_id == org_id

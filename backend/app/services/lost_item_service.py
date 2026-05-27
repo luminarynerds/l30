@@ -33,7 +33,6 @@ settings = get_settings()
 
 @dataclass
 class LostItemResult:
-    """Result of processing a single lost item."""
     checkout_id: int
     item_id: int
     item_title: str
@@ -48,7 +47,6 @@ class LostItemResult:
 
 @dataclass
 class LostItemProcessingReport:
-    """Summary report of lost item processing."""
     processed_count: int
     total_fines_amount: Decimal
     notifications_sent: int
@@ -62,19 +60,6 @@ async def get_overdue_items_for_lost_processing(
     threshold_days: Optional[int] = None,
     lock_records: bool = False,
 ) -> List[tuple]:
-    """
-    Get all checkouts that are overdue beyond the threshold days.
-
-    Args:
-        db: Database session
-        threshold_days: Number of days overdue before marking as lost.
-                       If not provided, uses the configured default (30 days).
-        lock_records: If True, use SELECT FOR UPDATE with skip_locked to prevent
-                     concurrent processing of the same checkouts.
-
-    Returns:
-        List of tuples containing (Checkout, CatalogItem, User)
-    """
     if threshold_days is None:
         threshold_days = settings.lost_item_threshold_days
 
@@ -109,20 +94,6 @@ async def send_lost_item_notification(
     fine_amount: Decimal,
     days_overdue: int,
 ) -> bool:
-    """
-    Send notification to patron that their item has been marked as lost.
-
-    Args:
-        to_email: Patron's email address
-        first_name: Patron's first name
-        item_title: Title of the lost item
-        item_author: Author of the item (optional)
-        fine_amount: Replacement cost charged
-        days_overdue: Number of days the item was overdue
-
-    Returns:
-        True if email was sent successfully, False otherwise
-    """
     account_url = routes.url(settings.frontend_url, routes.account_fines)
     author_line = f"<p style=\"color: {COLORS['text_light']}; margin: 5px 0;\">by {item_author}</p>" if item_author else ""
 
@@ -181,21 +152,6 @@ async def process_single_lost_item(
     replacement_cost: Optional[Decimal] = None,
     send_notification: bool = True,
 ) -> LostItemResult:
-    """
-    Process a single overdue checkout as lost.
-
-    Args:
-        checkout: The overdue checkout
-        item: The catalog item
-        patron: The patron who has the item
-        db: Database session
-        replacement_cost: Override for the replacement cost. If not provided,
-                         uses the configured default.
-        send_notification: Whether to send email notification to patron
-
-    Returns:
-        LostItemResult with details of the processed item
-    """
     if replacement_cost is None:
         replacement_cost = Decimal(str(settings.lost_item_default_replacement_cost))
 
@@ -273,24 +229,6 @@ async def process_lost_items(
     send_notifications: bool = True,
     dry_run: bool = False,
 ) -> LostItemProcessingReport:
-    """
-    Process all items that should be marked as lost.
-
-    This function identifies all checkouts that are overdue beyond the threshold
-    and processes them as lost items.
-
-    Args:
-        db: Database session
-        threshold_days: Number of days overdue before marking as lost.
-                       If not provided, uses the configured default (30 days).
-        replacement_cost: Override for the replacement cost. If not provided,
-                         uses the configured default.
-        send_notifications: Whether to send email notifications to patrons
-        dry_run: If True, don't actually make changes, just report what would happen
-
-    Returns:
-        LostItemProcessingReport with summary of all processed items
-    """
     # Use locking when actually processing to prevent duplicate processing
     # by concurrent workers. Don't lock for dry_run (just previewing).
     overdue_items = await get_overdue_items_for_lost_processing(
@@ -363,17 +301,5 @@ async def get_lost_item_candidates_count(
     db: AsyncSession,
     threshold_days: Optional[int] = None,
 ) -> int:
-    """
-    Get the count of items that would be marked as lost.
-
-    Useful for previewing before running the actual process.
-
-    Args:
-        db: Database session
-        threshold_days: Number of days overdue before marking as lost.
-
-    Returns:
-        Number of items that would be marked as lost
-    """
     items = await get_overdue_items_for_lost_processing(db, threshold_days)
     return len(items)

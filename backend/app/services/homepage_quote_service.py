@@ -11,7 +11,6 @@ from ..models.homepage_quote import HomepageQuote
 
 
 async def list_active_for_locale(db: AsyncSession, locale: str) -> List[HomepageQuote]:
-    """Return active quotes for a locale, ordered by display_order then id."""
     result = await db.execute(
         select(HomepageQuote)
         .where(HomepageQuote.locale == locale)
@@ -24,7 +23,6 @@ async def list_active_for_locale(db: AsyncSession, locale: str) -> List[Homepage
 async def list_all(
     db: AsyncSession, locale: Optional[str] = None
 ) -> List[HomepageQuote]:
-    """Admin view: every quote, optionally filtered by locale."""
     query = select(HomepageQuote).order_by(
         HomepageQuote.locale, HomepageQuote.display_order, HomepageQuote.id
     )

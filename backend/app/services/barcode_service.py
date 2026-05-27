@@ -19,7 +19,6 @@ from typing import Optional, Tuple
 
 
 class BarcodeFormat(str, Enum):
-    """Supported barcode formats."""
 
     CODABAR = "codabar"
     CODE_39 = "code_39"
@@ -32,7 +31,6 @@ class BarcodeFormat(str, Enum):
 
 @dataclass
 class BarcodeValidationResult:
-    """Result of barcode validation."""
 
     is_valid: bool
     format: BarcodeFormat
@@ -42,14 +40,6 @@ class BarcodeValidationResult:
 
 
 class BarcodeService:
-    """
-    Service for validating and normalizing library barcodes.
-
-    Common library barcode formats:
-    - Codabar: Start/stop characters A-D, digits 0-9, and -$:/.+
-    - Code 39: Alphanumeric with special characters
-    - Code 128: Full ASCII support
-    """
 
     # Codabar valid characters (excluding start/stop)
     CODABAR_CHARSET = set("0123456789-$:/.+")
@@ -71,22 +61,6 @@ class BarcodeService:
 
     @classmethod
     def validate_codabar(cls, barcode: str) -> BarcodeValidationResult:
-        """
-        Validate a Codabar barcode.
-
-        Codabar format:
-        - Start character: A, B, C, D (or lowercase, T, N, *, E)
-        - Data: digits 0-9 and -$:/.+
-        - Stop character: A, B, C, D (or lowercase, T, N, *, E)
-
-        Check digit (Mod 16) is optional but verified if present.
-
-        Args:
-            barcode: Barcode string to validate
-
-        Returns:
-            BarcodeValidationResult with validation details
-        """
         if not barcode or len(barcode) < 3:
             return BarcodeValidationResult(
                 is_valid=False,
@@ -155,14 +129,6 @@ class BarcodeService:
 
     @classmethod
     def _verify_codabar_check_digit(cls, data: str) -> bool:
-        """
-        Verify Codabar Mod 16 check digit.
-
-        The check digit is calculated by:
-        1. Sum all numeric values
-        2. Calculate mod 16
-        3. Subtract from 16 to get check digit
-        """
         if not data or len(data) < 2:
             return True  # No check digit to verify
 
@@ -191,20 +157,6 @@ class BarcodeService:
 
     @classmethod
     def validate_code_39(cls, barcode: str) -> BarcodeValidationResult:
-        """
-        Validate a Code 39 barcode.
-
-        Code 39 format:
-        - Start/stop character: * (asterisk)
-        - Data: A-Z, 0-9, and -. $/+%
-        - Optional Mod 43 check digit
-
-        Args:
-            barcode: Barcode string to validate
-
-        Returns:
-            BarcodeValidationResult with validation details
-        """
         if not barcode:
             return BarcodeValidationResult(
                 is_valid=False,
@@ -264,12 +216,6 @@ class BarcodeService:
 
     @classmethod
     def _verify_code_39_check_digit(cls, data: str) -> bool:
-        """
-        Verify Code 39 Mod 43 check digit.
-
-        Check digit is calculated by summing character values
-        and taking mod 43.
-        """
         if not data or len(data) < 2:
             return True
 
@@ -290,23 +236,6 @@ class BarcodeService:
 
     @classmethod
     def validate_code_128(cls, barcode: str) -> BarcodeValidationResult:
-        """
-        Validate a Code 128 barcode data string.
-
-        Code 128 supports full ASCII (0-127), but we validate the
-        data portion only (not the actual barcode encoding).
-
-        Code 128 subsets:
-        - Code 128A: Upper case + control characters
-        - Code 128B: Upper + lower case (most common)
-        - Code 128C: Numeric pairs only (high density)
-
-        Args:
-            barcode: Barcode data string to validate
-
-        Returns:
-            BarcodeValidationResult with validation details
-        """
         if not barcode:
             return BarcodeValidationResult(
                 is_valid=False,
@@ -340,20 +269,6 @@ class BarcodeService:
 
     @classmethod
     def validate_interleaved_2_of_5(cls, barcode: str) -> BarcodeValidationResult:
-        """
-        Validate an Interleaved 2 of 5 barcode.
-
-        I2of5 format:
-        - Numeric only (0-9)
-        - Must have even number of digits
-        - Optional Mod 10 check digit
-
-        Args:
-            barcode: Barcode string to validate
-
-        Returns:
-            BarcodeValidationResult with validation details
-        """
         if not barcode:
             return BarcodeValidationResult(
                 is_valid=False,
@@ -395,15 +310,6 @@ class BarcodeService:
 
     @classmethod
     def _verify_mod_10_check_digit(cls, barcode: str) -> bool:
-        """
-        Verify Mod 10 (Luhn) check digit.
-
-        Algorithm:
-        1. From right, double every second digit
-        2. If doubling results in > 9, subtract 9
-        3. Sum all digits
-        4. Valid if sum mod 10 == 0
-        """
         if not barcode or len(barcode) < 2:
             return True
 
@@ -420,15 +326,6 @@ class BarcodeService:
 
     @classmethod
     def detect_format(cls, barcode: str) -> BarcodeFormat:
-        """
-        Auto-detect the barcode format.
-
-        Args:
-            barcode: Barcode string to analyze
-
-        Returns:
-            Detected BarcodeFormat
-        """
         if not barcode:
             return BarcodeFormat.UNKNOWN
 
@@ -476,16 +373,6 @@ class BarcodeService:
         barcode: str,
         expected_format: Optional[BarcodeFormat] = None,
     ) -> BarcodeValidationResult:
-        """
-        Validate a barcode, auto-detecting format if not specified.
-
-        Args:
-            barcode: Barcode string to validate
-            expected_format: Expected format (optional, auto-detected if None)
-
-        Returns:
-            BarcodeValidationResult with validation details
-        """
         if expected_format is None:
             expected_format = cls.detect_format(barcode)
 
@@ -519,15 +406,6 @@ class BarcodeService:
 
     @classmethod
     def generate_check_digit_codabar(cls, data: str) -> str:
-        """
-        Generate Codabar Mod 16 check digit.
-
-        Args:
-            data: Barcode data (without start/stop characters)
-
-        Returns:
-            Check digit character
-        """
         char_values = {
             "0": 0, "1": 1, "2": 2, "3": 3, "4": 4,
             "5": 5, "6": 6, "7": 7, "8": 8, "9": 9,
@@ -542,15 +420,6 @@ class BarcodeService:
 
     @classmethod
     def generate_check_digit_code_39(cls, data: str) -> str:
-        """
-        Generate Code 39 Mod 43 check digit.
-
-        Args:
-            data: Barcode data (without start/stop asterisks)
-
-        Returns:
-            Check digit character
-        """
         reverse_values = {v: k for k, v in cls.CODE_39_VALUES.items()}
 
         total = sum(cls.CODE_39_VALUES.get(c.upper(), 0) for c in data)
@@ -560,15 +429,6 @@ class BarcodeService:
 
     @classmethod
     def generate_check_digit_mod_10(cls, data: str) -> str:
-        """
-        Generate Mod 10 (Luhn) check digit.
-
-        Args:
-            data: Numeric barcode data
-
-        Returns:
-            Check digit character (0-9)
-        """
         total = 0
         for i, char in enumerate(reversed(data)):
             digit = int(char)
@@ -586,14 +446,4 @@ def validate_barcode(
     barcode: str,
     format: Optional[BarcodeFormat] = None,
 ) -> BarcodeValidationResult:
-    """
-    Convenience function to validate a barcode.
-
-    Args:
-        barcode: Barcode string to validate
-        format: Expected format (auto-detected if None)
-
-    Returns:
-        BarcodeValidationResult
-    """
     return BarcodeService.validate(barcode, format)
