@@ -1113,9 +1113,7 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
 
     # Financial
     material_cost = _lazy_import('app.api.v1.material_cost')
-    admin_material_costs = _lazy_import('app.api.v1.admin_material_costs')
     app.include_router(material_cost.router, prefix="/api/v1", dependencies=_fin_deps)
-    app.include_router(admin_material_costs.router, prefix="/api/v1", dependencies=_fin_deps)
 
     # Compliance
     law_enforcement = _lazy_import('app.api.v1.law_enforcement')
