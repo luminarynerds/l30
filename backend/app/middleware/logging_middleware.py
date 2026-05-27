@@ -421,7 +421,6 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
                 increment("http_oversized_response_total", {"path": path[:100]})
         except Exception:
             logger.debug("Failed to emit HTTP metrics for %s", path)
-            pass
 
         # Log response
         logger.info(

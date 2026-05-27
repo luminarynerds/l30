@@ -407,7 +407,6 @@ class SIP2Service:
                 fee_amount = f"{balance:.2f}"
         except Exception as e:
             logger.warning("Failed to retrieve patron fines summary for SIP2 response: %s", e)
-            pass
 
         patron_name = self.field_mapping.PATRON_NAME_FORMAT.format(
             first_name=patron.first_name,

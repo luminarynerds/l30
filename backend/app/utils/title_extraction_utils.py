@@ -65,7 +65,6 @@ def extract_title_variants(data: Any) -> List[str]:
                                 _extract_recursive(v)
                 except (json.JSONDecodeError, TypeError) as e:
                     logger.warning("Failed to parse title_variant JSON: %s", e)
-                    pass
 
             return
 

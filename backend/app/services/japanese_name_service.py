@@ -218,7 +218,6 @@ class JapaneseNameService:
                             variations.append(alt_name.get("name", ""))
                 except (json.JSONDecodeError, TypeError) as e:
                     logger.warning("Failed to parse alternate_names JSON: %s", e)
-                    pass
 
             # Calculate relevance score
             max_score = 0.0
@@ -319,7 +318,6 @@ class JapaneseNameService:
                         variations.append(alt_name.get("name", ""))
             except (json.JSONDecodeError, TypeError) as e:
                 logger.warning("Failed to parse alternate_names JSON: %s", e)
-                pass
 
         return list(set(variations))  # Remove duplicates
 

@@ -627,14 +627,12 @@ class PostgresSearchService:
                 filters.append(CatalogItem.item_type == ItemType(item_type))
             except ValueError:
                 logger.warning("Invalid item_type filter value: %s", item_type)
-                pass
 
         if status:
             try:
                 filters.append(CatalogItem.status == ItemStatus(status))
             except ValueError:
                 logger.warning("Invalid status filter value: %s", status)
-                pass
 
         if available_only:
             filters.append(CatalogItem.status == ItemStatus.available)

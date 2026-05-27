@@ -340,7 +340,6 @@ def _track_cache_fallback(reason: str) -> None:
         increment("cache_fallback_total", {"reason": reason})
     except Exception:
         logger.debug("Failed to track cache fallback metric for reason %s", reason)
-        pass
 
 
 async def invalidate_cache(pattern: str, _retries: int = 2) -> int:
@@ -629,7 +628,6 @@ async def _background_refresh(
             await _release_lock(client, lock_key, token)
         except (redis.exceptions.RedisError, OSError) as e:
             logger.debug("Failed to release Redis lock %s: %s", lock_key, e)
-            pass
 
 
 # =============================================================================

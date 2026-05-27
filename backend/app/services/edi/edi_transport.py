@@ -323,7 +323,6 @@ class EDITransport:
                     ftp.cwd(part)
                 except ftplib.error_perm as e:
                     logger.warning("Failed to create FTP directory %s: %s", part, e)
-                    pass
 
     async def download_file(
         self,

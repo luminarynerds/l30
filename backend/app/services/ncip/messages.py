@@ -188,7 +188,6 @@ class NCIPProblem:
                 problem_type = NCIPProblemType(ptype_elem.text)
             except ValueError:
                 logger.warning("Unknown NCIP problem type: %s", ptype_elem.text)
-                pass
 
         return cls(
             problem_type=problem_type,
@@ -576,7 +575,6 @@ class RequestItemRequest(NCIPMessage):
                 req_type = NCIPRequestType(req_type_elem.text)
             except ValueError:
                 logger.warning("Unknown NCIP request type: %s", req_type_elem.text)
-                pass
 
         need_elem = element.find("NeedBeforeDate")
         need_date = None
@@ -585,7 +583,6 @@ class RequestItemRequest(NCIPMessage):
                 need_date = datetime.fromisoformat(need_elem.text)
             except ValueError:
                 logger.warning("Failed to parse NCIP NeedBeforeDate: %s", need_elem.text)
-                pass
 
         pickup_elem = element.find("PickupLocation")
 
@@ -651,7 +648,6 @@ class RequestItemResponse(NCIPMessage):
                 req_type = NCIPRequestType(req_type_elem.text)
             except ValueError:
                 logger.warning("Unknown NCIP request type in RequestItemResponse: %s", req_type_elem.text)
-                pass
 
         return cls(
             request_id=req_id_elem.text if req_id_elem is not None else None,
@@ -705,7 +701,6 @@ class CheckOutItemRequest(NCIPMessage):
                 due_date = datetime.fromisoformat(due_elem.text)
             except ValueError:
                 logger.warning("Failed to parse NCIP DesiredDateDue: %s", due_elem.text)
-                pass
 
         return cls(
             user_id=NCIPUserId.from_xml(user_id_elem) if user_id_elem is not None else NCIPUserId(""),
@@ -760,7 +755,6 @@ class CheckOutItemResponse(NCIPMessage):
                 due_date = datetime.fromisoformat(due_elem.text)
             except ValueError:
                 logger.warning("Failed to parse NCIP DateDue: %s", due_elem.text)
-                pass
 
         return cls(
             item_id=NCIPItemId.from_xml(item_id_elem) if item_id_elem is not None else None,
@@ -897,7 +891,6 @@ class AcceptItemRequest(NCIPMessage):
                 return_date = datetime.fromisoformat(return_elem.text)
             except ValueError:
                 logger.warning("Failed to parse NCIP DateForReturn: %s", return_elem.text)
-                pass
 
         return cls(
             item_id=NCIPItemId.from_xml(item_id_elem) if item_id_elem is not None else NCIPItemId(""),
@@ -991,7 +984,6 @@ class CancelRequestItemRequest(NCIPMessage):
                 req_type = NCIPRequestType(req_type_elem.text)
             except ValueError:
                 logger.warning("Unknown NCIP request type in CancelRequestItem: %s", req_type_elem.text)
-                pass
 
         return cls(
             user_id=NCIPUserId.from_xml(user_id_elem) if user_id_elem is not None else None,
