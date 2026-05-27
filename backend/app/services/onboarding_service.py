@@ -666,30 +666,27 @@ class CheckInMeetingService:
         return meeting
 
 
-class OnboardingFeedbackService:
-
-    @staticmethod
-    async def create_feedback(
-        db: AsyncSession,
-        onboarding_id: int,
-        feedback_type: str,
-        provided_by_id: int,
-        rating: Optional[int] = None,
-        comments: Optional[str] = None,
-        is_anonymous: bool = False,
-    ) -> OnboardingFeedback:
-        feedback = OnboardingFeedback(
-            onboarding_id=onboarding_id,
-            feedback_type=feedback_type,
-            provided_by_id=provided_by_id,
-            rating=rating,
-            comments=comments,
-            is_anonymous=is_anonymous,
-        )
-        db.add(feedback)
-        await db.commit()
-        await db.refresh(feedback)
-        return feedback
+async def create_feedback(
+    db: AsyncSession,
+    onboarding_id: int,
+    feedback_type: str,
+    provided_by_id: int,
+    rating: Optional[int] = None,
+    comments: Optional[str] = None,
+    is_anonymous: bool = False,
+) -> OnboardingFeedback:
+    feedback = OnboardingFeedback(
+        onboarding_id=onboarding_id,
+        feedback_type=feedback_type,
+        provided_by_id=provided_by_id,
+        rating=rating,
+        comments=comments,
+        is_anonymous=is_anonymous,
+    )
+    db.add(feedback)
+    await db.commit()
+    await db.refresh(feedback)
+    return feedback
 
 
 class ProbationService:

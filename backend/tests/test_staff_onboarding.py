@@ -47,8 +47,8 @@ from app.services.onboarding_service import (
     PolicyService,
     SystemAccessService,
     CheckInMeetingService,
-    OnboardingFeedbackService,
     ProbationService,
+    create_feedback as create_onboarding_feedback,
 )
 
 
@@ -552,7 +552,7 @@ class TestFeedback:
             expected_completion_date=date.today() + timedelta(days=30),
         )
 
-        feedback = await OnboardingFeedbackService.create_feedback(
+        feedback = await create_onboarding_feedback(
             db=db_session,
             onboarding_id=onboarding.id,
             feedback_type=FeedbackType.training,
