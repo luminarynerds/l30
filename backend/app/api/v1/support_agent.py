@@ -123,7 +123,7 @@ async def confirm_ticket(
         await db.commit()
     except Exception as e:
         logger.error("Ticket submission failed: %s", e, exc_info=True)
-        raise HTTPException(status_code=500, detail="Failed to submit ticket")
+        raise HTTPException(status_code=500, detail="Failed to submit ticket") from e
 
     return TicketResponse(
         public_id=public_id,
@@ -252,7 +252,7 @@ async def trigger_ingestion(
         await db.commit()
         return {"status": "complete", **stats}
     except FileNotFoundError as e:
-        raise HTTPException(status_code=404, detail=str(e))
+        raise HTTPException(status_code=404, detail=str(e)) from e
     except Exception as e:
         logger.error("Ingestion failed: %s", e, exc_info=True)
-        raise HTTPException(status_code=500, detail="Ingestion failed")
+        raise HTTPException(status_code=500, detail="Ingestion failed") from e

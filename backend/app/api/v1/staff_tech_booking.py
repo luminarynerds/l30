@@ -282,7 +282,7 @@ async def assign_staff_to_booking(
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=f"Invalid status: {new_status}",
-            )
+            ) from None
 
     await db.commit()
     await db.refresh(booking)

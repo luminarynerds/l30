@@ -224,7 +224,7 @@ class SIP2Parser:
         try:
             command = SIP2Command(command_code)
         except ValueError:
-            raise ValueError(f"Unknown SIP2 command: {command_code}")
+            raise ValueError(f"Unknown SIP2 command: {command_code}") from None
 
         # Parse based on command type
         parser_method = getattr(

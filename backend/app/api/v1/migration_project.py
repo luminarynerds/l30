@@ -204,7 +204,7 @@ async def upload_phase_file(
         await db.commit()
         return result
     except ValueError as e:
-        raise HTTPException(400, str(e))
+        raise HTTPException(400, str(e)) from e
 
 
 @router.post("/{project_id}/phases/{phase}/dry-run")
@@ -220,7 +220,7 @@ async def dry_run_phase(
         await db.commit()
         return result
     except ValueError as e:
-        raise HTTPException(400, str(e))
+        raise HTTPException(400, str(e)) from e
 
 
 @router.post("/{project_id}/phases/{phase}/execute")
@@ -239,7 +239,7 @@ async def execute_phase(
         await db.commit()
         return result
     except ValueError as e:
-        raise HTTPException(400, str(e))
+        raise HTTPException(400, str(e)) from e
 
 
 @router.post("/{project_id}/phases/{phase}/rollback")
@@ -257,7 +257,7 @@ async def rollback_phase(
         await db.commit()
         return result
     except ValueError as e:
-        raise HTTPException(400, str(e))
+        raise HTTPException(400, str(e)) from e
 
 
 @router.get("/{project_id}/report")
@@ -270,4 +270,4 @@ async def get_migration_report(
     try:
         return await MigrationProjectService.get_report(db, project_id)
     except ValueError as e:
-        raise HTTPException(404, str(e))
+        raise HTTPException(404, str(e)) from e

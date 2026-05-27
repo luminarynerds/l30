@@ -38,7 +38,7 @@ def handle_service_errors(
                         status_code=e.status_code,
                         detail=e.message,
                         headers=e.headers,
-                    )
+                    ) from e
                 except Exception as e:
                     # Catch generic exceptions
                     _log_generic_error(func.__name__, e, log_level)
@@ -47,7 +47,7 @@ def handle_service_errors(
                     raise HTTPException(
                         status_code=http_status,
                         detail=error_message,
-                    )
+                    ) from e
 
             return async_wrapper  # type: ignore
 
@@ -67,7 +67,7 @@ def handle_service_errors(
                         status_code=e.status_code,
                         detail=e.message,
                         headers=e.headers,
-                    )
+                    ) from e
                 except Exception as e:
                     # Catch generic exceptions
                     _log_generic_error(func.__name__, e, log_level)
@@ -76,7 +76,7 @@ def handle_service_errors(
                     raise HTTPException(
                         status_code=http_status,
                         detail=error_message,
-                    )
+                    ) from e
 
             return sync_wrapper  # type: ignore
 

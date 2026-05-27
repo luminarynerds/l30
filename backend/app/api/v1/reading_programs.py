@@ -2293,21 +2293,21 @@ async def redeem_paper_log(
         if token == "not_found":
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND, detail="Code not found"
-            )
+            ) from err
         if token == "already_redeemed":
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
                 detail="Code already redeemed",
-            )
+            ) from err
         if token == "expired":
             raise HTTPException(
                 status_code=status.HTTP_410_GONE, detail="Code expired"
-            )
+            ) from err
         if token == "invalid_entry":
             raise HTTPException(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                 detail="Entry validation failed",
-            )
+            ) from err
         raise
 
     if not is_staff and registration.user_id != current_user.id:

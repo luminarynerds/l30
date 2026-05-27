@@ -64,7 +64,7 @@ class LibrarySystemBase(BaseModel):
         try:
             ZoneInfo(v)
         except (KeyError, Exception):
-            raise ValueError(f"Invalid IANA timezone: '{v}'. Use a valid timezone like 'America/New_York' or 'Europe/London'.")
+            raise ValueError(f"Invalid IANA timezone: '{v}'. Use a valid timezone like 'America/New_York' or 'Europe/London'.") from None
         return v
 
 
@@ -100,7 +100,7 @@ class LibrarySystemUpdate(StrictInputSchema):
         try:
             ZoneInfo(v)
         except (KeyError, Exception):
-            raise ValueError(f"Invalid IANA timezone: '{v}'. Use a valid timezone like 'America/New_York' or 'Europe/London'.")
+            raise ValueError(f"Invalid IANA timezone: '{v}'. Use a valid timezone like 'America/New_York' or 'Europe/London'.") from None
         return v
 
 

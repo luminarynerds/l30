@@ -90,4 +90,4 @@ async def request_help(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to send help request.",
-        )
+        ) from None

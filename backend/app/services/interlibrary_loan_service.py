@@ -87,7 +87,7 @@ class InterlibraryLoanService:
             await self.db.refresh(partner)
         except IntegrityError:
             await self.db.rollback()
-            raise HTTPException(status_code=409, detail="Partner library with this code already exists")
+            raise HTTPException(status_code=409, detail="Partner library with this code already exists") from None
         return partner
 
     async def update_partner_library(

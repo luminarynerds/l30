@@ -307,7 +307,7 @@ async def list_materials(
             raise HTTPException(
                 status_code=400,
                 detail=f"Invalid material type: {type}. Use one of: {', '.join([t.value for t in material_types])}"
-            )
+            ) from None
 
     # Build cache key
     cache_key = make_cache_key(

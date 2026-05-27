@@ -179,7 +179,7 @@ async def get_broken_links(
         try:
             source_enum = LinkSource(source)
         except ValueError:
-            raise HTTPException(status_code=400, detail=f"Invalid source: {source}")
+            raise HTTPException(status_code=400, detail=f"Invalid source: {source}") from None
 
     links = await service.get_broken_links(
         source=source_enum, limit=limit, offset=offset

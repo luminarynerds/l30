@@ -180,7 +180,7 @@ async def get_current_user(
         log_security_event(
             "TOKEN_VERIFICATION_FAILED", severity="WARNING", details={"error": str(e)}
         )
-        raise credentials_exception
+        raise credentials_exception from e
 
     result = await db.execute(select(User).where(User.id == int(user_id)))
     user = result.scalar_one_or_none()

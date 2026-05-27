@@ -176,15 +176,15 @@ class GutenbergClient:
 
         except json.JSONDecodeError as e:
             logger.error(f"Invalid JSON from Gutenberg API: {e}")
-            raise GutenbergClientError(f"Invalid response from Gutenberg API: {e}")
+            raise GutenbergClientError(f"Invalid response from Gutenberg API: {e}") from e
 
         except httpx.TimeoutException as e:
             logger.error(f"Timeout calling Gutenberg API: {e}")
-            raise GutenbergClientError(f"Request timeout: {e}")
+            raise GutenbergClientError(f"Request timeout: {e}") from e
 
         except httpx.RequestError as e:
             logger.error(f"Error calling Gutenberg API: {e}")
-            raise GutenbergClientError(f"Request failed: {e}")
+            raise GutenbergClientError(f"Request failed: {e}") from e
 
     def _parse_book(self, data: dict) -> GutenbergBookData:
         authors = []

@@ -141,7 +141,7 @@ async def purchase_ebook_card(
         raise HTTPException(
             status_code=400,
             detail=f"Invalid tier. Choose from: {', '.join(t.value for t in EbookCardTier)}",
-        )
+        ) from None
 
     # Check for existing active card
     existing = await db.execute(
@@ -417,12 +417,12 @@ async def list_all_cards(
         try:
             query = query.where(EbookAccessCard.status == EbookCardStatus(status_filter))
         except ValueError:
-            raise HTTPException(status_code=400, detail="Invalid status filter.")
+            raise HTTPException(status_code=400, detail="Invalid status filter.") from None
     if tier_filter:
         try:
             query = query.where(EbookAccessCard.tier == EbookCardTier(tier_filter))
         except ValueError:
-            raise HTTPException(status_code=400, detail="Invalid tier filter.")
+            raise HTTPException(status_code=400, detail="Invalid tier filter.") from None
 
     query = query.offset(offset).limit(limit)
     result = await db.execute(query)

@@ -212,4 +212,4 @@ async def record_program_walkin(
     except SQLAlchemyError:
         await db.rollback()
         logger.exception("Failed to record walk-in for program %s", program_id)
-        raise HTTPException(status_code=500, detail="Failed to record walk-in")
+        raise HTTPException(status_code=500, detail="Failed to record walk-in") from None

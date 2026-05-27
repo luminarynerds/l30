@@ -107,7 +107,7 @@ async def create_book_drop(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to create book drop"
-        )
+        ) from e
 
 
 @router.get("/locations", response_model=list[BookDropResponse])
@@ -185,7 +185,7 @@ async def update_book_drop(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to update book drop"
-        )
+        ) from e
 
 
 @router.delete("/locations/{book_drop_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -272,7 +272,7 @@ async def start_checkin_session(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to start check-in session"
-        )
+        ) from e
 
 
 @router.get("/sessions", response_model=list[CheckInSessionSummary])
@@ -398,7 +398,7 @@ async def get_session_summary(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=str(e)
-        )
+        ) from e
 
 
 @router.post("/sessions/{session_id}/end", response_model=CheckInSessionResponse)
@@ -424,7 +424,7 @@ async def end_session(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to end session"
-        )
+        ) from e
 
 
 # =============================================================================
@@ -525,7 +525,7 @@ async def checkin_single_item(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Check-in failed"
-        )
+        ) from e
 
 
 @router.post("/sessions/{session_id}/batch", response_model=BatchCheckInResponse)
@@ -616,7 +616,7 @@ async def checkin_batch(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Batch check-in failed"
-        )
+        ) from e
 
 
 @router.post("/process-book-drop", response_model=BookDropCheckInResponse)
@@ -707,7 +707,7 @@ async def process_book_drop(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Book drop processing failed"
-        )
+        ) from e
 
 
 # =============================================================================
@@ -808,13 +808,13 @@ async def resolve_exception(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=str(e)
-        )
+        ) from e
     except Exception as e:
         logger.error(f"Failed to resolve exception: {e}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to resolve exception"
-        )
+        ) from e
 
 
 # =============================================================================
@@ -1135,7 +1135,7 @@ async def fast_processing_scan(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Fast scan processing failed"
-        )
+        ) from e
 
 
 @router.get("/sessions/{session_id}/destination-summary", response_model=DestinationSummary)
@@ -1167,7 +1167,7 @@ async def get_destination_summary(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to get destination summary"
-        )
+        ) from e
 
 
 @router.post("/check-in-results/{result_id}/resolve-claims-returned")
@@ -1205,7 +1205,7 @@ async def resolve_claims_returned(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to resolve claims returned"
-        )
+        ) from e
 
 
 @router.get("/check-in-results/{result_id}/damage-check-required", response_model=DamageCheckRequirement)
@@ -1262,7 +1262,7 @@ async def get_damage_check_requirement(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to check damage requirement"
-        )
+        ) from e
 
 
 

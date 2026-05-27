@@ -798,7 +798,7 @@ async def get_availability_slots(
     try:
         target_date = date_cls.fromisoformat(date)
     except ValueError:
-        raise HTTPException(status_code=400, detail="Invalid date format, use YYYY-MM-DD")
+        raise HTTPException(status_code=400, detail="Invalid date format, use YYYY-MM-DD") from None
 
     tz = ZoneInfo(get_settings().library_timezone)
 
@@ -1455,7 +1455,7 @@ async def staff_list_reservations(
                 ComputerReservation.reserved_start_time < day_end,
             )
         except ValueError:
-            raise HTTPException(status_code=400, detail="Invalid date format, use YYYY-MM-DD")
+            raise HTTPException(status_code=400, detail="Invalid date format, use YYYY-MM-DD") from None
     else:
         # Default to today
         today = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)

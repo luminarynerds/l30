@@ -93,7 +93,7 @@ async def list_or_generate_meta_tags(
             )
             return meta_tags.model_dump()
         except ValueError as e:
-            raise HTTPException(status_code=422, detail=str(e))
+            raise HTTPException(status_code=422, detail=str(e)) from e
         except Exception:
             logger.error(f"Error generating meta tags for {resource_type}:{resource_id}", exc_info=True)
             return MetaTagsService._get_default_meta_tags(
@@ -258,4 +258,4 @@ async def get_meta_tags_preview(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to generate meta tags preview",
-        )
+        ) from None

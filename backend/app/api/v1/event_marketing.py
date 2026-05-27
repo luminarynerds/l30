@@ -73,7 +73,7 @@ async def create_campaign(
         await db.commit()
         return EventMarketingCampaignResponse.model_validate(result)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.get("/campaigns", response_model=dict)
@@ -140,7 +140,7 @@ async def update_campaign(
         await db.commit()
         return EventMarketingCampaignResponse.model_validate(result)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 # =============================================================================
@@ -183,7 +183,7 @@ async def distribute_campaign(
             "status": "success",
         }
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.get("/campaigns/{campaign_id}/distributions", response_model=dict)
@@ -235,7 +235,7 @@ async def submit_to_calendar(
             "status": "success",
         }
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 # =============================================================================
@@ -263,7 +263,7 @@ async def generate_flyer(
         await db.commit()
         return FlyerResponse.model_validate(result)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.get("/campaigns/{campaign_id}/flyers", response_model=dict)
@@ -305,7 +305,7 @@ async def generate_graphic(
         await db.commit()
         return GraphicResponse.model_validate(result)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.post("/campaigns/{campaign_id}/graphics/generate-all", response_model=dict)
@@ -329,7 +329,7 @@ async def generate_all_graphics(
             "graphics": [GraphicResponse.model_validate(g) for g in graphics],
         }
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.get("/campaigns/{campaign_id}/graphics", response_model=dict)
@@ -379,7 +379,7 @@ async def send_event_email(
             status=result["status"],
         )
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 # =============================================================================
@@ -412,7 +412,7 @@ async def create_tracking_link(
         response.registration_url = registration_url
         return response
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.get("/campaigns/{campaign_id}/analytics", response_model=CampaignAnalytics)
@@ -431,7 +431,7 @@ async def get_campaign_analytics(
         )
         return CampaignAnalytics(**analytics)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 # =============================================================================
@@ -459,7 +459,7 @@ async def archive_campaign(
         await db.commit()
         return EventMarketingCampaignResponse.model_validate(result)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.post("/campaigns/{campaign_id}/feedback", response_model=FeedbackResponse, status_code=status.HTTP_201_CREATED)
@@ -489,7 +489,7 @@ async def submit_feedback(  # noqa: role-check -- public post-event feedback, ra
         await db.commit()
         return FeedbackResponse.model_validate(result)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.get("/campaigns/{campaign_id}/feedback/summary", response_model=FeedbackSummary)
@@ -508,7 +508,7 @@ async def get_feedback_summary(
         )
         return FeedbackSummary(**summary)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 # =============================================================================

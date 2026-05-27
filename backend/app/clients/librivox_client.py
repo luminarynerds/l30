@@ -140,10 +140,10 @@ class LibriVoxClient:
             return response.json()
         except httpx.TimeoutException as e:
             logger.error(f"Timeout calling LibriVox API: {e}")
-            raise LibriVoxClientError(f"Request timeout: {e}")
+            raise LibriVoxClientError(f"Request timeout: {e}") from e
         except httpx.RequestError as e:
             logger.error(f"Error calling LibriVox API: {e}")
-            raise LibriVoxClientError(f"Request failed: {e}")
+            raise LibriVoxClientError(f"Request failed: {e}") from e
 
     def _parse_audiobook(self, data: dict) -> LibriVoxAudiobookData:
         authors = []

@@ -164,7 +164,7 @@ def parse_tiered_configuration(config_json: str) -> List[TieredRate]:
 
         return sorted(tiers, key=lambda t: t.min_days)
     except json.JSONDecodeError as e:
-        raise ValueError(f"Invalid JSON in tiered configuration: {e}")
+        raise ValueError(f"Invalid JSON in tiered configuration: {e}") from e
 
 
 def calculate_fine_amount(

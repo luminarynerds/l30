@@ -163,7 +163,7 @@ async def update_resource_request(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Resource request {request_id} not found"
-        )
+        ) from None
 
 
 @router.post("/resource-requests/{request_id}/approve", response_model=ResourceSharingRequestResponse)

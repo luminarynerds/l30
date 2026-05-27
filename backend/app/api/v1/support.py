@@ -405,7 +405,7 @@ async def create_support_ticket(  # noqa: role-check -- public contact-page tick
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Invalid contact method. Must be one of: email, phone, visit, none",
-            )
+            ) from None
 
     # Resolve the patron camelCase or canonical snake_case category to a
     # single canonical value. Unknown values 400 rather than silently
@@ -580,7 +580,7 @@ async def list_support_tickets(
                 raise HTTPException(
                     status_code=status.HTTP_400_BAD_REQUEST,
                     detail="Invalid status filter.",
-                )
+                ) from None
             conditions.append(SupportTicket.status == SupportTicketStatus(status_filter))
 
     if category:

@@ -70,7 +70,7 @@ async def celebrate_100th_checkout(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to process celebration",
-        )
+        ) from e
 
 
 @router.post(
@@ -113,7 +113,7 @@ async def celebrate_card_anniversary(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to process celebration",
-        )
+        ) from e
 
 
 @router.post(
@@ -168,4 +168,4 @@ async def send_event_thank_you(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to send thank you message",
-        )
+        ) from e

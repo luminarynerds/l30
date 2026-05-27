@@ -124,14 +124,14 @@ def _build_filter_query(fltr: BatchUpdateFilter):
         try:
             item_type_enum = ItemType(fltr.item_type)
         except ValueError:
-            raise HTTPException(status_code=400, detail=f"Invalid item_type: {fltr.item_type}")
+            raise HTTPException(status_code=400, detail=f"Invalid item_type: {fltr.item_type}") from None
         query = query.where(CatalogItem.item_type == item_type_enum)
 
     if fltr.status:
         try:
             status_enum = ItemStatus(fltr.status)
         except ValueError:
-            raise HTTPException(status_code=400, detail=f"Invalid status: {fltr.status}")
+            raise HTTPException(status_code=400, detail=f"Invalid status: {fltr.status}") from None
         query = query.where(CatalogItem.status == status_enum)
 
     if fltr.location:
@@ -175,7 +175,7 @@ def _validate_updates(updates: dict[str, str]) -> None:
                     status_code=400,
                     detail=f"Invalid value for {field_name}: '{updates[field_name]}'. "
                     f"Valid values: {', '.join(valid)}",
-                )
+                ) from None
 
 
 def _item_to_sample(item: CatalogItem) -> BatchUpdateSampleItem:

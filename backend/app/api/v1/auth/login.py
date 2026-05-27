@@ -98,7 +98,7 @@ async def login(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Please enter your email address or library card number to sign in.",
-        )
+        ) from None
 
     # Query user by email (treating username as email for backwards compatibility)
     result = await db.execute(select(User).where(User.email == login_identifier))

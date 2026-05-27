@@ -26,7 +26,7 @@ def extract_text_from_pdf(file_bytes: bytes) -> dict:
         raise ImportError(
             "PyMuPDF (pymupdf) is required for PDF text extraction. "
             "Install it with: pip install pymupdf"
-        )
+        ) from None
 
     doc = fitz.open(stream=file_bytes, filetype="pdf")
     pages = []

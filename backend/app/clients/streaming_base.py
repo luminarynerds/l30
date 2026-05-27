@@ -172,11 +172,11 @@ class BaseStreamingClient(ABC):
 
         except httpx.TimeoutException as e:
             logger.error(f"Timeout calling {self.service_name} API: {e}")
-            raise StreamingClientError(f"Request timeout: {e}")
+            raise StreamingClientError(f"Request timeout: {e}") from e
 
         except httpx.RequestError as e:
             logger.error(f"Error calling {self.service_name} API: {e}")
-            raise StreamingClientError(f"Request failed: {e}")
+            raise StreamingClientError(f"Request failed: {e}") from e
 
     @abstractmethod
     async def search(

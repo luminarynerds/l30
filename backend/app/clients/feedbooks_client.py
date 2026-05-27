@@ -108,9 +108,9 @@ class FeedbooksClient:
                 )
             return response.text
         except httpx.TimeoutException as e:
-            raise FeedbooksClientError(f"Request timeout: {e}")
+            raise FeedbooksClientError(f"Request timeout: {e}") from e
         except httpx.RequestError as e:
-            raise FeedbooksClientError(f"Request failed: {e}")
+            raise FeedbooksClientError(f"Request failed: {e}") from e
 
     def _parse_entry(self, entry: ET.Element) -> FeedbooksBookData:
         # ID

@@ -94,7 +94,7 @@ class PalaceClient(BaseStreamingClient):
             raise
         except Exception as e:
             logger.error(f"Error searching Palace Project: {e}")
-            raise StreamingClientError(f"Search failed: {e}")
+            raise StreamingClientError(f"Search failed: {e}") from e
 
     async def get_content(self, external_id: str) -> StreamingContent | None:
         try:

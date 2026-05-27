@@ -172,7 +172,7 @@ class ValidationService:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=f"{field_name} must be one of: {', '.join(valid_values)}",
-            )
+            ) from None
 
     async def check_user_exists(
         self,

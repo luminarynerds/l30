@@ -278,4 +278,4 @@ async def generate_renewal_po(
             "message": f"Draft PO {po.po_number} created for renewal",
         }
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e

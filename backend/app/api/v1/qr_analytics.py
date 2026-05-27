@@ -53,8 +53,8 @@ async def _umami_get(path: str, params: Optional[dict] = None) -> list:
     except UmamiUnavailable as exc:
         msg = str(exc)
         if "not configured" in msg:
-            raise HTTPException(status_code=503, detail=msg)
-        raise HTTPException(status_code=502, detail=msg)
+            raise HTTPException(status_code=503, detail=msg) from exc
+        raise HTTPException(status_code=502, detail=msg) from exc
     if not isinstance(result, list):
         # Defensive: Umami's metrics endpoint should always return a list.
         logger.warning("Umami metrics returned non-list: %r", type(result))

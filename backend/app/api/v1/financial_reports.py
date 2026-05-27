@@ -95,13 +95,13 @@ async def get_revenue_summary(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Invalid date format. Use ISO format (YYYY-MM-DD).",
-        )
+        ) from e
     except Exception as e:
         logger.error(f"Error getting revenue summary: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to generate revenue summary",
-        )
+        ) from e
 
 
 @router.get("/reports/fine-trends", response_model=FineTrendsResponse)
@@ -131,7 +131,7 @@ async def get_fine_trends(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to generate fine trends",
-        )
+        ) from e
 
 
 @router.get("/reports/payment-methods", response_model=PaymentMethodsResponse)
@@ -170,13 +170,13 @@ async def get_payment_methods(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Invalid date format. Use ISO format (YYYY-MM-DD).",
-        )
+        ) from e
     except Exception as e:
         logger.error(f"Error getting payment methods: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to generate payment methods report",
-        )
+        ) from e
 
 
 @router.get("/reports/waived-fines", response_model=WaivedFinesResponse)
@@ -232,13 +232,13 @@ async def get_waived_fines(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Invalid date format. Use ISO format (YYYY-MM-DD).",
-        )
+        ) from e
     except Exception as e:
         logger.error(f"Error getting waived fines: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to generate waived fines report",
-        )
+        ) from e
 
 
 @router.get("/reports/outstanding-balances", response_model=OutstandingBalancesResponse)
@@ -279,7 +279,7 @@ async def get_outstanding_balances(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to generate outstanding balances report",
-        )
+        ) from e
 
 
 @router.get("/reports/budget-vs-actual", response_model=BudgetVsActualResponse)
@@ -310,7 +310,7 @@ async def get_budget_vs_actual(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to generate budget vs actual report",
-        )
+        ) from e
 
 
 @router.get("/reports/export/{report_type}")
@@ -431,13 +431,13 @@ async def export_report(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Invalid date format. Use ISO format (YYYY-MM-DD).",
-        )
+        ) from e
     except Exception as e:
         logger.error(f"Error exporting report: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to export report",
-        )
+        ) from e
 
 
 @router.post("/cache/clear")
@@ -465,7 +465,7 @@ async def clear_cache(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to clear cache",
-        )
+        ) from e
 
 
 @router.get("/board/dashboard-summary")
@@ -515,7 +515,7 @@ async def get_board_dashboard_summary(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to generate dashboard summary",
-        )
+        ) from e
 
 
 @router.get("/board/funds")
@@ -546,13 +546,13 @@ async def get_board_funds(
         raise HTTPException(
             status_code=status.HTTP_501_NOT_IMPLEMENTED,
             detail=str(e),
-        )
+        ) from e
     except Exception as e:
         logger.error(f"Error getting board funds: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to get fund information",
-        )
+        ) from e
 
 
 @router.get("/board/acquisition-spending")
@@ -584,13 +584,13 @@ async def get_acquisition_spending(
         raise HTTPException(
             status_code=status.HTTP_501_NOT_IMPLEMENTED,
             detail=str(e),
-        )
+        ) from e
     except Exception as e:
         logger.error(f"Error getting acquisition spending: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to get acquisition spending data",
-        )
+        ) from e
 
 
 @router.get("/board/financial-health")
@@ -648,7 +648,7 @@ async def get_financial_health(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to get financial health metrics",
-        )
+        ) from e
 
 
 @router.post("/board/reports/monthly/generate")
@@ -697,7 +697,7 @@ async def generate_monthly_report(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to generate monthly report",
-        )
+        ) from e
 
 
 @router.get("/board/reports/monthly")
@@ -736,13 +736,13 @@ async def list_monthly_reports(
         raise HTTPException(
             status_code=status.HTTP_501_NOT_IMPLEMENTED,
             detail=str(e),
-        )
+        ) from e
     except Exception as e:
         logger.error(f"Error listing monthly reports: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to list monthly reports",
-        )
+        ) from e
 
 
 @router.get("/board/reports/monthly/{report_id}/download")
@@ -786,10 +786,10 @@ async def download_monthly_report(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Invalid report format",
-        )
+        ) from e
     except Exception as e:
         logger.error(f"Error downloading monthly report: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to download monthly report",
-        )
+        ) from e

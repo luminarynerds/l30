@@ -72,7 +72,7 @@ class StandardEbooksService:
                 ))
             return StandardEbookSearchResponse(count=len(books), books=books)
         except StandardEbooksClientError as e:
-            raise StandardEbooksServiceError(f"Search failed: {e.message}")
+            raise StandardEbooksServiceError(f"Search failed: {e.message}") from e
 
     async def search_local(self, query: str | None = None, page: int = 1, page_size: int = 20) -> StandardEbookSearchResponse:
         stmt = select(StandardEbook)
@@ -308,7 +308,7 @@ class StandardEbooksService:
             status.is_syncing = False
             status.sync_error = str(e)
             await self.db.commit()
-            raise StandardEbooksServiceError(f"Sync failed: {e}")
+            raise StandardEbooksServiceError(f"Sync failed: {e}") from e
 
     async def get_statistics(self) -> StandardEbookStatsResponse:
         book_count = (await self.db.execute(select(func.count(StandardEbook.id)))).scalar() or 0

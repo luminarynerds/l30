@@ -62,7 +62,7 @@ def decrypt_totp_secret(encrypted: str) -> str:
             )
             return decrypted.decode()
         except Exception:
-            raise ValueError("Failed to decrypt TOTP secret")
+            raise ValueError("Failed to decrypt TOTP secret") from None
 
 
 def get_totp_uri(secret: str, email: str) -> str:

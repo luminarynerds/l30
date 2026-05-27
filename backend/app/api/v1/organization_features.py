@@ -164,7 +164,7 @@ async def update_organization_features(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                 detail="Organization features table not initialized. "
                 "Please run database migrations before attempting updates.",
-            )
+            ) from e
         else:
             raise
 

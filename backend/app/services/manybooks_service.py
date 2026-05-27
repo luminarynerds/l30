@@ -65,7 +65,7 @@ class ManyBooksService:
                 books=books, has_next=result.next_url is not None, has_previous=page > 1,
             )
         except ManyBooksClientError as e:
-            raise ManyBooksServiceError(f"Search failed: {e.message}")
+            raise ManyBooksServiceError(f"Search failed: {e.message}") from e
 
     async def search_local(self, query: str | None = None, page: int = 1, page_size: int = 20) -> ManyBooksSearchResponse:
         stmt = select(ManyBooksBook)
@@ -289,7 +289,7 @@ class ManyBooksService:
             status.is_syncing = False
             status.sync_error = str(e)
             await self.db.commit()
-            raise ManyBooksServiceError(f"Sync failed: {e}")
+            raise ManyBooksServiceError(f"Sync failed: {e}") from e
 
     async def get_statistics(self) -> ManyBooksStatsResponse:
         book_count = (await self.db.execute(select(func.count(ManyBooksBook.id)))).scalar() or 0

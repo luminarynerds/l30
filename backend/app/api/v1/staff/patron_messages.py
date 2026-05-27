@@ -372,7 +372,7 @@ async def bulk_send_patron_message(
     except Exception:
         await db.rollback()
         logger.exception("Bulk message persistence failed", extra={"batch_id": batch_id})
-        raise HTTPException(status_code=500, detail="Failed to persist message history")
+        raise HTTPException(status_code=500, detail="Failed to persist message history") from None
 
     # One audit log per request with the full recipient list. Reading patron
     # email/phone/name for personalization counts as PII access.

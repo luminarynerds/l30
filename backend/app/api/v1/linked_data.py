@@ -1439,7 +1439,7 @@ async def lookup_authority(
     try:
         authority_source = AuthoritySource(source.lower())
     except ValueError:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Unknown authority source: {source}")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Unknown authority source: {source}") from None
 
     result = await db.execute(
         select(AuthorityLink)

@@ -868,7 +868,7 @@ async def vendor_comparison(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="vendor_ids must be a comma-separated list of integers",
-        )
+        ) from None
 
     if not id_list:
         raise HTTPException(

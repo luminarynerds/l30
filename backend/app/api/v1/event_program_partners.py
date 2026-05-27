@@ -115,7 +115,7 @@ async def create_program_partner(
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Program partner with that name already exists.",
-        )
+        ) from None
     await db.refresh(partner)
     return EventProgramPartnerResponse.model_validate(partner)
 
@@ -167,7 +167,7 @@ async def update_program_partner(
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Program partner with that name already exists.",
-        )
+        ) from None
     await db.refresh(partner)
     return EventProgramPartnerResponse.model_validate(partner)
 

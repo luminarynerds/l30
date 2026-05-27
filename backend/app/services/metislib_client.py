@@ -125,18 +125,18 @@ class MetisLibClient:
                 if attempt < MAX_RETRIES:
                     await asyncio.sleep(RETRY_DELAY)
                     continue
-                raise MetisLibUnavailable("MetisLib is unreachable")
+                raise MetisLibUnavailable("MetisLib is unreachable") from None
             except (httpx.RemoteProtocolError, httpx.ReadError, httpx.WriteError):
                 self._http_client = None
                 if attempt < MAX_RETRIES:
                     await asyncio.sleep(RETRY_DELAY)
                     continue
-                raise MetisLibUnavailable("Connection lost to MetisLib")
+                raise MetisLibUnavailable("Connection lost to MetisLib") from None
             except httpx.TimeoutException:
                 if attempt < MAX_RETRIES:
                     await asyncio.sleep(RETRY_DELAY)
                     continue
-                raise MetisLibTimeout("Request timed out")
+                raise MetisLibTimeout("Request timed out") from None
 
     async def _request(
         self,
@@ -167,7 +167,7 @@ class MetisLibClient:
         except CircuitBreakerException:
             raise MetisLibUnavailable(
                 "metislib circuit breaker open — upstream marked unavailable"
-            )
+            ) from None
 
         # 4xx translation happens outside the breaker
         if response.status_code in (401, 403):
@@ -184,7 +184,7 @@ class MetisLibClient:
         try:
             return response.json()
         except Exception as e:
-            raise MetisLibError(f"Invalid JSON response: {e}")
+            raise MetisLibError(f"Invalid JSON response: {e}") from e
 
     async def _cached_get(
         self, cache_key: str, path: str, *, params: dict | None = None, ttl: int = CACHE_TTL_SHORT
