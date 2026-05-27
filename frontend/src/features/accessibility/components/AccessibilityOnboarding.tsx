@@ -514,9 +514,6 @@ export function AccessibilityOnboarding({
   return content;
 }
 
-/**
- * Hook to check if onboarding should be shown
- */
 export function useAccessibilityOnboarding() {
   const [shouldShow, setShouldShow] = useState(false);
 

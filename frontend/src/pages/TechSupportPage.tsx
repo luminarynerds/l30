@@ -75,19 +75,6 @@ const categories = [
   { id: 'apps', label: 'Productivity Apps', icon: <Laptop aria-hidden="true" className="w-4 h-4" /> },
 ]
 
-/**
- * /tech — Tech Help triage launchpad.
- *
- * Structure (top-down):
- *   1. Page header (StandardPageLayout)
- *   2. Triage tiles (E1) — 4 large tap targets into /guides/*
- *   3. Talk-to-a-person block (I2) — always visible
- *   4. Resources section (search + categories + cards)
- *   5. Facilities (I6) — from /tech-support/facilities API
- *   6. Classes (I5) — demoted teaser linking to /events
- *   7. Outside resources (I5) — quieter external links grid
- *   8. Related Services
- */
 export default function TechSupportPage(): React.ReactElement {
   const { t } = useTranslation()
   const [searchParams] = useSearchParams()

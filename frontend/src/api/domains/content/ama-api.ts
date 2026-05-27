@@ -11,7 +11,6 @@
 import { fetchApi, type RequestOptions } from '@/lib/api-client'
 import { getAccessToken } from '../../../utils/tokenStore'
 
-/** Build auth options only when token exists */
 function authOpts(extra?: Partial<RequestOptions>): RequestOptions {
   const token = getAccessToken()
   return { ...(token ? { token } : {}), ...extra } as RequestOptions

@@ -324,9 +324,6 @@ export interface CreateUsageStatsRequest {
 
 // ============ PUBLIC FUNCTIONS ============
 
-/**
- * Get the public A-Z database list.
- */
 export async function getPublicDatabaseList(params?: {
   category?: string
   search?: string
@@ -343,16 +340,10 @@ export async function getPublicDatabaseList(params?: {
   )
 }
 
-/**
- * Get a single public database by ID.
- */
 export async function getPublicDatabase(id: number): Promise<PublicDatabase> {
   return fetchApi<PublicDatabase>(`/databases/public/${id}`)
 }
 
-/**
- * Log database access and get proxy URL.
- */
 export async function logDatabaseAccess(
   id: number
 ): Promise<{ url: string; proxied: boolean }> {
@@ -546,11 +537,6 @@ export async function getUsageReportPreview(year: number): Promise<UsageReportPr
   return fetchApi<UsageReportPreview>(`/databases/reports/usage?year=${year}`)
 }
 
-/**
- * Download the COUNTER R5 DR_D1 report for a given year. Uses fetch + Bearer
- * token + blob save, following the MARC export pattern, because the backend
- * requires the Authorization header (a plain anchor tag can't attach it).
- */
 export async function downloadUsageReport(year: number, format: 'csv' | 'tsv' = 'tsv'): Promise<void> {
   const token = getAccessToken()
   const res = await fetch(`${API_BASE}/databases/reports/usage?year=${year}&format=${format}`, {
@@ -576,9 +562,6 @@ export async function getDashboard(): Promise<SubscriptionDashboard> {
 
 // ============ UTILITY FUNCTIONS ============
 
-/**
- * Get human-readable category name.
- */
 export function getCategoryDisplayName(category: DatabaseCategory): string {
   const names: Record<DatabaseCategory, string> = {
     general_reference: 'General Reference',
@@ -604,9 +587,6 @@ export function getCategoryDisplayName(category: DatabaseCategory): string {
   return names[category] || category
 }
 
-/**
- * Get status badge color class.
- */
 export function getStatusColor(status: SubscriptionStatus): string {
   const colors: Record<SubscriptionStatus, string> = {
     active: 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900 dark:text-status-success-200',

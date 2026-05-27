@@ -28,9 +28,6 @@ interface LinkedDataViewerProps {
 
 type Format = 'jsonld' | 'turtle'
 
-/**
- * Viewer for displaying Linked Data in JSON-LD or Turtle format
- */
 export default function LinkedDataViewer({
   fetchJsonLd,
   fetchTurtle,

@@ -11,10 +11,6 @@ interface Params {
   totalResults: number | undefined
 }
 
-/**
- * Manages search autocomplete suggestions, "did you mean" recovery, and the
- * click-outside dismiss behavior for the suggestions popover.
- */
 export function useCatalogSuggestions({ searchQuery, activeQuery, totalResults }: Params) {
   const [suggestions, setSuggestions] = useState<SearchSuggestion[]>([])
   const [showSuggestions, setShowSuggestions] = useState(false)

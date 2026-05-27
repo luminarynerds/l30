@@ -65,14 +65,6 @@ function getOutcomeColor(outcome: ChallengeOutcome): string {
   }
 }
 
-/**
- * Transparency Log: paginated, filterable list of challenged materials
- * with what was challenged, outcome, reasoning, and dates.
- *
- * Anonymity policy is enforced server-side: rows with ``public_title`` set
- * have ``author`` already suppressed in the API response. We do not
- * re-derive that locally; trust the server's sanitised payload.
- */
 export default function TransparencyLog() {
   const [filters, setFilters] = useState<FilterState>(INITIAL_FILTERS)
 

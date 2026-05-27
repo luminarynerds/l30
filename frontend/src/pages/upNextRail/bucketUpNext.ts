@@ -65,29 +65,16 @@ export interface UpNextBuckets {
 
 const COMPLETED_STATUSES = new Set(['completed', 'cancelled', 'no_show'])
 
-/**
- * Browser-local YYYY-MM-DD for a Date. en-CA returns ISO date format and is
- * locale-independent for sorting/comparison.
- */
 function localISODate(d: Date): string {
   return d.toLocaleDateString('en-CA') // "2026-05-25"
 }
 
-/**
- * Days from `today` to `target`. Negative = overdue, 0 = today, positive = future.
- * Uses browser-local calendar days, not UTC.
- */
 function daysDiff(target: string, today: string): number {
   const t = new Date(`${target}T00:00:00`).getTime()
   const n = new Date(`${today}T00:00:00`).getTime()
   return Math.round((t - n) / (1000 * 60 * 60 * 24))
 }
 
-/**
- * Convert "HH:MM" or "HH:MM:SS" to a minute count. Returns Number.MAX_SAFE_INTEGER
- * for untimed items so they sort last within a bucket. Same return for invalid
- * strings (defensive against bad backend data).
- */
 function timeToMinutes(time: string | undefined): number {
   if (!time) return Number.MAX_SAFE_INTEGER
   const match = /^(\d{1,2}):(\d{2})/.exec(time)
@@ -148,10 +135,6 @@ function visitToItem(v: ParentHomeVisit): RailItem | null {
   }
 }
 
-/**
- * Stable sort: ascending by `sortKey` (time-of-day), tiebreak by `key` so the
- * order is deterministic across re-renders even when two items share a slot.
- */
 function compareItems(a: RailItem, b: RailItem): number {
   if (a.sortKey !== b.sortKey) return a.sortKey - b.sortKey
   return a.key.localeCompare(b.key)

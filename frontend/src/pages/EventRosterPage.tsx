@@ -65,11 +65,6 @@ function statusBadgeClass(status: string): string {
   }
 }
 
-/**
- * Find an existing AttendanceSession for the event, or create one.
- * AttendanceSession is the backend's canonical day-of attendance container;
- * "mark attended" rolls up into its total_checked_in.
- */
 async function ensureAttendanceSession(event: EventModel): Promise<AttendanceSession> {
   const existing = await listAttendanceSessions({ per_page: 50 })
   const match = existing.data.find((s) => s.event_id === event.id)
@@ -619,10 +614,6 @@ export default function EventRosterPage(): React.ReactElement {
   )
 }
 
-/**
- * Print-only stylesheet. Hides nav/chrome and bulk actions, shows the empty
- * signature column. Scoped via .print-area / .no-print / .print-only classes.
- */
 function PrintStyles(): React.ReactElement {
   return (
     <style>{`

@@ -627,9 +627,6 @@ export default function BulkOperationsPanel<T = unknown>({
 
 // ==================== Utility Hook ====================
 
-/**
- * Hook for managing bulk selection state
- */
 export function useBulkSelection(initialIds: number[] = []) {
   const [selectedIds, setSelectedIds] = useState<number[]>(initialIds)
   const [lastSelectedIndex, setLastSelectedIndex] = useState<number | null>(null)

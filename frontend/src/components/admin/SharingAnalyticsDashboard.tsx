@@ -657,9 +657,6 @@ const SharingAnalyticsDashboard: React.FC = () => {
   );
 };
 
-/**
- * Metric Card Component
- */
 interface MetricCardProps {
   title: string;
   value: string | number;

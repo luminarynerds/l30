@@ -42,9 +42,6 @@ export interface AccessibleChartWrapperProps {
   className?: string
 }
 
-/**
- * Formats a value for display in the accessible table
- */
 function formatValue(value: unknown, format?: (v: unknown) => string): string {
   if (format) {
     return format(value)
@@ -58,9 +55,6 @@ function formatValue(value: unknown, format?: (v: unknown) => string): string {
   return String(value)
 }
 
-/**
- * Screen reader only data table component
- */
 function AccessibleDataTable({
   title,
   data,
@@ -97,15 +91,6 @@ function AccessibleDataTable({
   )
 }
 
-/**
- * Accessible Chart Wrapper
- *
- * Wraps visual charts with accessibility features including:
- * - Figure with proper ARIA attributes
- * - Hidden data table for screen readers
- * - Summary description
- * - Empty state handling
- */
 export function AccessibleChartWrapper({
   title,
   description,
@@ -165,9 +150,6 @@ export function AccessibleChartWrapper({
   )
 }
 
-/**
- * Helper function to generate chart summary statistics
- */
 export function generateChartSummary({
   title,
   dataLength,
@@ -189,9 +171,6 @@ export function generateChartSummary({
   return summary
 }
 
-/**
- * Currency formatter for accessible tables
- */
 export function formatCurrency(value: unknown): string {
   if (typeof value !== "number") return "N/A"
   return new Intl.NumberFormat("en-US", {
@@ -200,17 +179,11 @@ export function formatCurrency(value: unknown): string {
   }).format(value)
 }
 
-/**
- * Percentage formatter for accessible tables
- */
 export function formatPercent(value: unknown): string {
   if (typeof value !== "number") return "N/A"
   return `${value.toFixed(1)}%`
 }
 
-/**
- * Date formatter for accessible tables
- */
 export function formatDateValue(value: unknown): string {
   if (!value) return "N/A"
   const date = new Date(String(value))

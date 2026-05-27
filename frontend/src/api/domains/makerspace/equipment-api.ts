@@ -435,9 +435,6 @@ export interface ReservationCreate {
 
 // ==================== Equipment CRUD Functions ====================
 
-/**
- * List equipment with filters
- */
 export async function listEquipment(
   token: string,
   params?: {
@@ -468,9 +465,6 @@ export async function listEquipment(
   )
 }
 
-/**
- * List available equipment
- */
 export async function listAvailableEquipment(
   token: string,
   equipmentType?: EquipmentType
@@ -479,23 +473,14 @@ export async function listAvailableEquipment(
   return fetchApi<EquipmentBrief[]>(`/equipment/available${queryString}`, { token })
 }
 
-/**
- * Get equipment by ID
- */
 export async function getEquipment(token: string, equipmentId: number): Promise<Equipment> {
   return fetchApi<Equipment>(`/equipment/${equipmentId}`, { token })
 }
 
-/**
- * Get equipment by barcode
- */
 export async function getEquipmentByBarcode(token: string, barcode: string): Promise<Equipment> {
   return fetchApi<Equipment>(`/equipment/barcode/${encodeURIComponent(barcode)}`, { token })
 }
 
-/**
- * Create new equipment (Staff only)
- */
 export async function createEquipment(token: string, data: EquipmentCreate): Promise<Equipment> {
   return fetchApi<Equipment>('/equipment', {
     method: 'POST',
@@ -504,9 +489,6 @@ export async function createEquipment(token: string, data: EquipmentCreate): Pro
   })
 }
 
-/**
- * Update equipment (Staff only)
- */
 export async function updateEquipment(
   token: string,
   equipmentId: number,
@@ -519,9 +501,6 @@ export async function updateEquipment(
   })
 }
 
-/**
- * Retire equipment (Staff only)
- */
 export async function retireEquipment(
   token: string,
   equipmentId: number,
@@ -534,9 +513,6 @@ export async function retireEquipment(
   })
 }
 
-/**
- * Check equipment availability
- */
 export async function checkEquipmentAvailability(
   token: string,
   equipmentId: number
@@ -546,9 +522,6 @@ export async function checkEquipmentAvailability(
 
 // ==================== Checkout Functions ====================
 
-/**
- * Checkout equipment
- */
 export async function checkoutEquipment(
   token: string,
   data: CheckoutCreate
@@ -560,9 +533,6 @@ export async function checkoutEquipment(
   })
 }
 
-/**
- * Return equipment by checkout ID (Staff only)
- */
 export async function returnEquipment(
   token: string,
   checkoutId: number,
@@ -575,9 +545,6 @@ export async function returnEquipment(
   })
 }
 
-/**
- * Return equipment by barcode (Staff only)
- */
 export async function returnEquipmentByBarcode(
   token: string,
   barcode: string,
@@ -590,9 +557,6 @@ export async function returnEquipmentByBarcode(
   })
 }
 
-/**
- * Renew equipment checkout
- */
 export async function renewEquipmentCheckout(
   token: string,
   checkoutId: number,
@@ -605,9 +569,6 @@ export async function renewEquipmentCheckout(
   })
 }
 
-/**
- * Get current user's equipment checkouts
- */
 export async function getMyEquipmentCheckouts(
   token: string,
   includeHistory: boolean = false,
@@ -620,9 +581,6 @@ export async function getMyEquipmentCheckouts(
   )
 }
 
-/**
- * Get patron's equipment checkouts (Staff only)
- */
 export async function getPatronEquipmentCheckouts(
   token: string,
   patronId: number,
@@ -638,9 +596,6 @@ export async function getPatronEquipmentCheckouts(
 
 // ==================== Agreement Functions ====================
 
-/**
- * Get current user's agreement status
- */
 export async function getMyAgreementStatus(
   token: string,
   equipmentType?: EquipmentType
@@ -649,9 +604,6 @@ export async function getMyAgreementStatus(
   return fetchApi<AgreementStatusResponse>(`/equipment/agreements/my${queryParams}`, { token })
 }
 
-/**
- * Create or get pending agreement
- */
 export async function createAgreement(
   token: string,
   data: { patron_id?: number; equipment_types_covered?: EquipmentType[] }
@@ -663,9 +615,6 @@ export async function createAgreement(
   })
 }
 
-/**
- * Sign agreement
- */
 export async function signAgreement(
   token: string,
   agreementId: number,
@@ -678,9 +627,6 @@ export async function signAgreement(
   })
 }
 
-/**
- * Revoke agreement (Staff only)
- */
 export async function revokeAgreement(
   token: string,
   agreementId: number,
@@ -695,9 +641,6 @@ export async function revokeAgreement(
   )
 }
 
-/**
- * Get patron's agreement status (Staff only)
- */
 export async function getPatronAgreementStatus(
   token: string,
   patronId: number,
@@ -712,9 +655,6 @@ export async function getPatronAgreementStatus(
 
 // ==================== Reservation Functions ====================
 
-/**
- * Create equipment reservation
- */
 export async function createReservation(
   token: string,
   data: ReservationCreate
@@ -726,9 +666,6 @@ export async function createReservation(
   })
 }
 
-/**
- * Cancel reservation
- */
 export async function cancelReservation(
   token: string,
   reservationId: number,
@@ -742,9 +679,6 @@ export async function cancelReservation(
   })
 }
 
-/**
- * Get current user's reservations
- */
 export async function getMyReservations(
   token: string,
   page: number = 1,
@@ -756,9 +690,6 @@ export async function getMyReservations(
   )
 }
 
-/**
- * Get equipment reservations (Staff only)
- */
 export async function getEquipmentReservations(
   token: string,
   equipmentId: number,
@@ -772,9 +703,6 @@ export async function getEquipmentReservations(
 
 // ==================== Maintenance Functions ====================
 
-/**
- * Schedule maintenance (Staff only)
- */
 export async function scheduleMaintenance(
   token: string,
   data: MaintenanceCreate
@@ -786,9 +714,6 @@ export async function scheduleMaintenance(
   })
 }
 
-/**
- * Start maintenance (Staff only)
- */
 export async function startMaintenance(
   token: string,
   maintenanceId: number
@@ -799,9 +724,6 @@ export async function startMaintenance(
   })
 }
 
-/**
- * Complete maintenance (Staff only)
- */
 export async function completeMaintenance(
   token: string,
   maintenanceId: number,
@@ -814,9 +736,6 @@ export async function completeMaintenance(
   })
 }
 
-/**
- * Get equipment maintenance history (Staff only)
- */
 export async function getMaintenanceHistory(
   token: string,
   equipmentId: number,
@@ -829,18 +748,12 @@ export async function getMaintenanceHistory(
   )
 }
 
-/**
- * Get equipment due for maintenance (Staff only)
- */
 export async function getEquipmentDueForMaintenance(token: string): Promise<EquipmentBrief[]> {
   return fetchApi<EquipmentBrief[]>('/equipment/maintenance/due', { token })
 }
 
 // ==================== Alert Functions ====================
 
-/**
- * Get active alerts (Staff only)
- */
 export async function getActiveAlerts(
   token: string,
   params?: {
@@ -863,9 +776,6 @@ export async function getActiveAlerts(
   )
 }
 
-/**
- * Acknowledge alert (Staff only)
- */
 export async function acknowledgeAlert(
   token: string,
   alertId: number,
@@ -878,9 +788,6 @@ export async function acknowledgeAlert(
   })
 }
 
-/**
- * Resolve alert (Staff only)
- */
 export async function resolveAlert(
   token: string,
   alertId: number,
@@ -893,9 +800,6 @@ export async function resolveAlert(
   })
 }
 
-/**
- * Process overdue alerts (Staff only)
- */
 export async function processOverdueAlerts(token: string): Promise<{ alerts_created: number }> {
   return fetchApi<{ alerts_created: number }>('/equipment/alerts/process-overdue', {
     method: 'POST',
@@ -905,16 +809,10 @@ export async function processOverdueAlerts(token: string): Promise<{ alerts_crea
 
 // ==================== Report Functions ====================
 
-/**
- * Get equipment summary report (Staff only)
- */
 export async function getEquipmentSummary(token: string): Promise<EquipmentReportSummary> {
   return fetchApi<EquipmentReportSummary>('/equipment/reports/summary', { token })
 }
 
-/**
- * Get utilization report (Staff only)
- */
 export async function getUtilizationReport(
   token: string,
   params?: {
@@ -935,9 +833,6 @@ export async function getUtilizationReport(
   )
 }
 
-/**
- * Get popular equipment report (Staff only)
- */
 export async function getPopularEquipmentReport(
   token: string,
   params?: {
@@ -958,9 +853,6 @@ export async function getPopularEquipmentReport(
   )
 }
 
-/**
- * Get condition trends report (Staff only)
- */
 export async function getConditionTrendsReport(
   token: string,
   months: number = 6,
@@ -973,23 +865,14 @@ export async function getConditionTrendsReport(
   return fetchApi(`/equipment/reports/condition-trends?${searchParams.toString()}`, { token })
 }
 
-/**
- * Get equipment by type report (Staff only)
- */
 export async function getEquipmentByTypeReport(token: string): Promise<unknown> {
   return fetchApi('/equipment/reports/by-type', { token })
 }
 
-/**
- * Get overdue equipment report (Staff only)
- */
 export async function getOverdueEquipmentReport(token: string): Promise<unknown> {
   return fetchApi('/equipment/reports/overdue', { token })
 }
 
-/**
- * Get maintenance report (Staff only)
- */
 export async function getMaintenanceReport(
   token: string,
   params?: {
@@ -1007,9 +890,6 @@ export async function getMaintenanceReport(
   })
 }
 
-/**
- * Get patron equipment history (Staff only)
- */
 export async function getPatronEquipmentHistory(
   token: string,
   patronId: number
@@ -1017,18 +897,12 @@ export async function getPatronEquipmentHistory(
   return fetchApi<PatronEquipmentHistory>(`/equipment/reports/patron/${patronId}`, { token })
 }
 
-/**
- * Get equipment dashboard metrics (Staff only)
- */
 export async function getEquipmentDashboard(token: string): Promise<unknown> {
   return fetchApi('/equipment/reports/dashboard', { token })
 }
 
 // ==================== Helper Functions ====================
 
-/**
- * Format equipment type for display
- */
 export function formatEquipmentType(type: EquipmentType | null): string {
   if (!type) return 'Unknown'
 
@@ -1060,9 +934,6 @@ export function formatEquipmentType(type: EquipmentType | null): string {
   return typeLabels[type] || type
 }
 
-/**
- * Format equipment condition for display
- */
 export function formatCondition(condition: EquipmentCondition | null): string {
   if (!condition) return 'Unknown'
 
@@ -1078,9 +949,6 @@ export function formatCondition(condition: EquipmentCondition | null): string {
   return conditionLabels[condition] || condition
 }
 
-/**
- * Format equipment status for display
- */
 export function formatStatus(status: EquipmentStatus | null): string {
   if (!status) return 'Unknown'
 
@@ -1097,9 +965,6 @@ export function formatStatus(status: EquipmentStatus | null): string {
   return statusLabels[status] || status
 }
 
-/**
- * Get status color class
- */
 export function getStatusColor(status: EquipmentStatus | CheckoutStatus | null): string {
   if (!status) return 'bg-earth-100 text-earth-700 dark:text-earth-200'
 
@@ -1119,9 +984,6 @@ export function getStatusColor(status: EquipmentStatus | CheckoutStatus | null):
   return colors[status] || 'bg-earth-100 text-earth-700 dark:text-earth-200'
 }
 
-/**
- * Get condition color class
- */
 export function getConditionColor(condition: EquipmentCondition | null): string {
   if (!condition) return 'bg-earth-100 text-earth-700 dark:text-earth-200'
 
@@ -1137,17 +999,11 @@ export function getConditionColor(condition: EquipmentCondition | null): string 
   return colors[condition] || 'bg-earth-100 text-earth-700 dark:text-earth-200'
 }
 
-/**
- * Check if a checkout is overdue
- */
 export function isCheckoutOverdue(checkout: EquipmentCheckout): boolean {
   if (checkout.status === 'returned') return false
   return new Date(checkout.due_date) < new Date()
 }
 
-/**
- * Parse included accessories JSON string
- */
 export function parseAccessories(accessoriesJson: string | null): string[] {
   if (!accessoriesJson) return []
   try {

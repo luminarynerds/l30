@@ -16,9 +16,6 @@
 import React from 'react'
 import { t } from '@/i18n'
 
-/**
- * Skeleton for staff stats cards (used in dashboards)
- */
 export function StaffStatsCardsSkeleton({ count = 4 }: { count?: number }): React.ReactElement {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -41,9 +38,6 @@ export function StaffStatsCardsSkeleton({ count = 4 }: { count?: number }): Reac
   )
 }
 
-/**
- * Skeleton for staff list items (patrons, items, etc.)
- */
 export function StaffListItemSkeleton(): React.ReactElement {
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
@@ -70,9 +64,6 @@ export function StaffListItemSkeleton(): React.ReactElement {
   )
 }
 
-/**
- * Skeleton for a staff list (multiple items)
- */
 export function StaffListSkeleton({ count = 5 }: { count?: number }): React.ReactElement {
   return (
     <div className="space-y-3" role="status" aria-label={t('aria.account.loadingItems')}>
@@ -84,9 +75,6 @@ export function StaffListSkeleton({ count = 5 }: { count?: number }): React.Reac
   )
 }
 
-/**
- * Skeleton for staff page with tabs
- */
 export function StaffPageWithTabsSkeleton(): React.ReactElement {
   return (
     <div className="space-y-6" role="status" aria-label={t('aria.appRoutes.loadingPage')}>
@@ -128,9 +116,6 @@ export function StaffPageWithTabsSkeleton(): React.ReactElement {
   )
 }
 
-/**
- * Skeleton for staff dashboard panels
- */
 export function StaffDashboardPanelSkeleton(): React.ReactElement {
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">

@@ -135,33 +135,21 @@ export const agentEmojiIcons: Record<string, LucideIcon> = {
   '📋': Clipboard,   // Thel - Circulation Manager
 }
 
-/**
- * Get a lifecycle event icon component
- */
 export function getLifecycleIcon(eventType: string, className?: string): React.ReactNode {
   const IconComponent = lifecycleEventIcons[eventType] || FileQuestion
   return createElement(IconComponent, { className: className || 'w-4 h-4', 'aria-hidden': true })
 }
 
-/**
- * Get a theme icon component
- */
 export function getThemeIcon(theme: 'light' | 'dark' | 'high-contrast', className?: string): React.ReactNode {
   const IconComponent = themeIcons[theme]
   return createElement(IconComponent, { className: className || 'w-4 h-4', 'aria-hidden': true })
 }
 
-/**
- * Get a program type icon component
- */
 export function getProgramTypeIcon(programType: string, className?: string): React.ReactNode {
   const IconComponent = programTypeIcons[programType as keyof typeof programTypeIcons] || BookOpen
   return createElement(IconComponent, { className: className || 'w-4 h-4', 'aria-hidden': true })
 }
 
-/**
- * Render stars as icon array
- */
 export function renderStars(count: number, className?: string): React.ReactNode {
   return Array.from({ length: count }, (_, i) =>
     createElement(Star, {
@@ -186,12 +174,6 @@ export const agentEmojiLabels: Record<string, string> = {
   '\u{1F4CB}': 'Circulation',      // Thel - Circulation Manager
 }
 
-/**
- * Get an agent icon component based on their emoji
- * @param emoji - The agent's emoji identifier
- * @param className - Optional CSS class for sizing
- * @param accessible - If true, adds title and removes aria-hidden for accessibility
- */
 export function getAgentIcon(emoji: string, className?: string, accessible?: boolean): React.ReactNode {
   const IconComponent = agentEmojiIcons[emoji] || HelpCircle
   const label = agentEmojiLabels[emoji] || 'Specialty'

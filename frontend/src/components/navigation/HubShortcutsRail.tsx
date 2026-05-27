@@ -33,15 +33,6 @@ const STAFF_ROLES = new Set([
   "legal",
 ]);
 
-/**
- * "Your shortcuts" rail above a NavigationHub grid -- the 3-5 items the
- * current user has visited most in the last 14 days for this hub.
- *
- * Silent on: loading, patron role, empty results, network error.
- * Item labels are looked up in the cross-hub registry (PR #774); items
- * not in the registry (e.g. paths from older logs whose label has since
- * changed) are skipped rather than rendered as raw paths.
- */
 export default function HubShortcutsRail({ hubSlug, className }: HubShortcutsRailProps) {
   const { user } = useAuth();
   const [shortcuts, setShortcuts] = useState<ShortcutEntry[] | null>(null);

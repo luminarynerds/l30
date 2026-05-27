@@ -206,7 +206,6 @@ export const MOOD_TAGS: Record<number, string[]> = {
   25: ['Calm', 'Gentle'],
 }
 
-/** Get mood tags for a catalog item, using hardcoded map or deriving from subjects. */
 export function getMoodTags(itemId: number, subjects: string | null): string[] {
   const hardcoded = MOOD_TAGS[itemId]
   if (hardcoded) return hardcoded
@@ -228,7 +227,6 @@ export function getMoodTags(itemId: number, subjects: string | null): string[] {
   return moods
 }
 
-/** Derive content tone/mood from subjects string. */
 export function getContentTones(subjects: string | null): { label: string; emoji: string }[] {
   if (!subjects) return []
   const s = subjects.toLowerCase()
@@ -261,7 +259,6 @@ export const MOOD_TO_PATRON_LABEL: Record<string, { label: string; slug: string 
   Personal: { label: 'I want to feel understood', slug: 'understood' },
 }
 
-/** Get deduplicated patron-facing mood labels for an item. */
 export function getPatronMoodLabels(
   itemId: number,
   subjects: string | null

@@ -29,14 +29,6 @@ const columnClasses = {
   5: 'grid-cols-5',
 } as const;
 
-/**
- * Reusable button group component for mutually exclusive options
- * Used for font size, line spacing, theme selection, etc.
- * Implements WCAG 2.2 radio group pattern with:
- * - Arrow key navigation (Left/Right for horizontal, Up/Down for vertical)
- * - Home/End to jump to first/last option
- * - Roving tabindex for proper focus management
- */
 export default function ButtonGroup<T extends string>({
   options,
   selected,

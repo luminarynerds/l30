@@ -5,12 +5,6 @@
 import { useEffect } from 'react'
 import { useBranding } from '@/contexts/BrandingContext'
 
-/**
- * Sets document.title for the current page and restores the default on unmount.
- * Optionally sets <meta name="description"> and restores the previous value on unmount.
- * @param title - Page-specific title (e.g. "Browse the Catalog"). Pass empty string for homepage default.
- * @param description - Optional meta description for the page.
- */
 export function usePageTitle(title: string, description?: string): void {
   const branding = useBranding()
   const siteName = branding.library_name || 'Library'

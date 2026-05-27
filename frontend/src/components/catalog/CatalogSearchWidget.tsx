@@ -97,9 +97,6 @@ const CATEGORY_COLORS: Record<string, string> = {
 
 // ==================== Hooks ====================
 
-/**
- * Custom hook for debounced search
- */
 function useDebounce<T>(value: T, delayMs: number) {
   const [debouncedValue, setDebouncedValue] = useState<T>(value)
   const timeoutRef = useRef<NodeJS.Timeout>()
@@ -119,9 +116,6 @@ function useDebounce<T>(value: T, delayMs: number) {
 
 // ==================== Helpers ====================
 
-/**
- * Map PgSearchResponse to the SearchResponse format the widget expects.
- */
 function mapPgSearchResponse(pgRes: PgSearchResponse, perPage: number): SearchResponse {
   return {
     items: pgRes.results.map((r) => ({

@@ -118,13 +118,6 @@ export interface GetShareHistoryParams {
 
 // ==================== API Functions ====================
 
-/**
- * Track a share event for analytics.
- * Records when a user shares a resource on a specific platform.
- *
- * @param params - The share tracking parameters
- * @returns Promise with the tracking confirmation
- */
 export async function trackShareEvent(params: TrackShareParams): Promise<TrackShareResponse> {
   const token = getAccessToken()
   const searchParams = new URLSearchParams({
@@ -149,14 +142,6 @@ export async function trackShareEvent(params: TrackShareParams): Promise<TrackSh
   }
 }
 
-/**
- * Get share statistics for a specific resource.
- * Returns breakdown of shares by platform and total counts.
- *
- * @param resourceType - Type of resource (book, event, reading_list, etc.)
- * @param resourceId - ID of the resource
- * @returns Promise with share statistics
- */
 export async function getShareStatistics(
   resourceType: ShareableResourceType,
   resourceId: number
@@ -176,13 +161,6 @@ export async function getShareStatistics(
   }
 }
 
-/**
- * Get the most shared resources.
- * Can be filtered by resource type and limited in count.
- *
- * @param params - Optional filtering parameters
- * @returns Promise with list of top shared resources
- */
 export async function getTopSharedResources(
   params?: GetTopSharedParams
 ): Promise<TopSharedResponse> {
@@ -211,13 +189,6 @@ export async function getTopSharedResources(
   }
 }
 
-/**
- * Get breakdown of shares by platform.
- * Shows total shares and percentages for each social platform.
- *
- * @param params - Optional filtering parameters
- * @returns Promise with platform breakdown data
- */
 export async function getPlatformBreakdown(
   params?: GetPlatformBreakdownParams
 ): Promise<PlatformBreakdownResponse> {
@@ -243,13 +214,6 @@ export async function getPlatformBreakdown(
   }
 }
 
-/**
- * Get the current user's share history.
- * Returns a paginated list of all shares made by the authenticated user.
- *
- * @param params - Optional pagination parameters
- * @returns Promise with paginated share history
- */
 export async function getUserShareHistory(
   params?: GetShareHistoryParams
 ): Promise<ShareHistoryResponse> {

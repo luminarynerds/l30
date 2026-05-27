@@ -28,30 +28,6 @@ interface DeduplicationIndicatorProps {
 
 // ==================== Component ====================
 
-/**
- * DeduplicationIndicator Component
- *
- * Displays badge or indicator showing result was merged from multiple sources.
- * Shows confidence score and source list on hover/focus.
- *
- * Accessibility:
- * - Descriptive ARIA labels
- * - Keyboard accessible details toggle
- * - Color + icon for status indication
- * - Semantic HTML
- *
- * @example
- * <DeduplicationIndicator
- *   dedup={{
- *     fingerprint: 'abc123',
- *     merged: true,
- *     matchCount: 3,
- *     matchedSources: ['local-catalog', 'open-library', 'google-books'],
- *     confidence: 92
- *   }}
- *   showDetails={true}
- * />
- */
 export function DeduplicationIndicator({
   dedup,
   showDetails = true,
@@ -173,22 +149,12 @@ export function DeduplicationIndicator({
 
 // ==================== Utility Functions ====================
 
-/**
- * Determine confidence level category
- *
- * @internal
- */
 function getConfidenceLevel(confidence: number): 'high' | 'medium' | 'low' {
   if (confidence >= 80) return 'high'
   if (confidence >= 60) return 'medium'
   return 'low'
 }
 
-/**
- * Get color scheme for confidence level
- *
- * @internal
- */
 function getConfidenceColor(level: 'high' | 'medium' | 'low'): {
   bg: string
   text: string
@@ -210,11 +176,6 @@ function getConfidenceColor(level: 'high' | 'medium' | 'low'): {
   return colors[level]
 }
 
-/**
- * Get human-readable confidence message
- *
- * @internal
- */
 function getConfidenceMessage(confidence: number): string {
   if (confidence >= 90) return 'Highly confident this is the same resource'
   if (confidence >= 80) return 'Confident this is the same resource'
@@ -223,11 +184,6 @@ function getConfidenceMessage(confidence: number): string {
   return 'Low confidence - may be different resources'
 }
 
-/**
- * Format source name for display
- *
- * @internal
- */
 function formatSourceName(source: string): string {
   const names: Record<string, string> = {
     'local-catalog': 'Local Catalog',

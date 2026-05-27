@@ -20,10 +20,6 @@ function setMetaTag(selector: string, content: string): void {
   if (el) el.setAttribute('content', content)
 }
 
-/**
- * Sets page title, meta description, canonical URL, and OG tags.
- * Restores defaults on unmount.
- */
 export function usePageMeta(meta: PageMeta): void {
   const branding = useBranding()
   const siteName = branding.library_name || 'Library'

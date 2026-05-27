@@ -70,13 +70,6 @@ interface UseBanTrackerSubscriptionsResult {
   refetch: () => Promise<void>
 }
 
-/**
- * Fetches the current patron's ban-tracker subscriptions.
- *
- * Only fires when the user is authenticated; unauthenticated callers get
- * `loading=false`, `subscriptions=[]` and never trigger a 401-then-refresh
- * cycle (the CTA renders a sign-in pointer instead).
- */
 export function useBanTrackerSubscriptions(): UseBanTrackerSubscriptionsResult {
   const { isAuthenticated } = useAuth()
   const [subscriptions, setSubscriptions] = useState<BanTrackerSubscription[]>([])

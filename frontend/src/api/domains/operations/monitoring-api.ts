@@ -18,9 +18,7 @@ import { fetchApi, isApiError } from '@/lib/api-client'
 
 // ==================== Types ====================
 
-/** Alert severity levels */
 export type AlertSeverity = 'low' | 'medium' | 'high' | 'critical';
-/** Base alert response */
 export interface AlertResponse {
   id: number
   severity: string
@@ -29,7 +27,6 @@ export interface AlertResponse {
   is_acknowledged: boolean
 }
 
-/** Privacy alert details */
 export interface PrivacyAlertResponse extends AlertResponse {
   user_id: number
   alert_type: string
@@ -38,7 +35,6 @@ export interface PrivacyAlertResponse extends AlertResponse {
   resource_type?: string | null
 }
 
-/** Privacy alerts response with counts */
 export interface PrivacyAlertsResponse {
   total_alerts: number
   critical_alerts: number
@@ -48,7 +44,6 @@ export interface PrivacyAlertsResponse {
   alerts: PrivacyAlertResponse[]
 }
 
-/** Moderation alert details */
 export interface ModerationAlertResponse extends AlertResponse {
   alert_type: string
   pending_count: number
@@ -57,14 +52,12 @@ export interface ModerationAlertResponse extends AlertResponse {
   average_turnaround_hours: number
 }
 
-/** Item in moderation queue */
 export interface ModerationQueueItem {
   type: string
   count: number
   oldest_age_hours: number
 }
 
-/** Moderation queue status */
 export interface ModerationQueueStatus {
   pending: number
   approved: number
@@ -75,7 +68,6 @@ export interface ModerationQueueStatus {
   alerts: ModerationAlertResponse[]
 }
 
-/** System health metric */
 export interface SystemHealthMetric {
   name: string
   value: number
@@ -84,7 +76,6 @@ export interface SystemHealthMetric {
   threshold?: number | null
 }
 
-/** System health snapshot */
 export interface SystemHealthSnapshot {
   status: 'healthy' | 'degraded' | 'unhealthy'
   status_reason: string
@@ -104,25 +95,21 @@ export interface SystemHealthSnapshot {
   created_at: string
 }
 
-/** System health response with current and trend */
 export interface SystemHealthResponse {
   current?: SystemHealthSnapshot | null
   trend_24h: SystemHealthSnapshot[]
 }
 
-/** Alert acknowledgment request */
 export interface AlertAcknowledgmentRequest {
   notes?: string | null
 }
 
-/** Alert threshold update request */
 export interface AlertThresholdUpdate {
   warning_level: number
   critical_level: number
   enabled: boolean
 }
 
-/** Alert threshold configuration */
 export interface AlertThreshold {
   id: number
   name: string
@@ -134,30 +121,25 @@ export interface AlertThreshold {
   enabled: boolean
 }
 
-/** Thresholds response */
 export interface AlertThresholdsResponse {
   thresholds: AlertThreshold[]
 }
 
-/** Generic message response */
 export interface MessageResponse {
   message: string
 }
 
-/** Alert acknowledgment response */
 export interface AlertAcknowledgmentResponse {
   message: string
   alert_id: number
 }
 
-/** Alert check result */
 export interface AlertCheckResult {
   message: string
   alerts_detected: number
   high_severity: number
 }
 
-/** Privacy alerts query parameters */
 export interface PrivacyAlertsParams {
   unacknowledged_only?: boolean
   hours?: number
@@ -167,14 +149,6 @@ export interface PrivacyAlertsParams {
 
 // ==================== API Functions ====================
 
-/**
- * Get privacy change alerts.
- * Returns alerts for suspicious privacy change patterns including:
- * - Bulk privacy changes (5+ changes in 1 hour)
- * - Rapid toggle patterns
- * - Large-scale public content changes (50+ items)
- * - Suspicious visibility changes
- */
 export async function getPrivacyAlerts(
   token: string,
   params?: PrivacyAlertsParams
@@ -207,9 +181,6 @@ export async function getPrivacyAlerts(
   }
 }
 
-/**
- * Acknowledge and mark a privacy alert as reviewed.
- */
 export async function acknowledgePrivacyAlert(
   token: string,
   alertId: number,
@@ -232,9 +203,6 @@ export async function acknowledgePrivacyAlert(
   }
 }
 
-/**
- * Get comprehensive moderation queue status.
- */
 export async function getModerationQueueStatus(
   token: string
 ): Promise<ModerationQueueStatus> {
@@ -251,9 +219,6 @@ export async function getModerationQueueStatus(
   }
 }
 
-/**
- * Mark a moderation alert as resolved.
- */
 export async function resolveModerationAlert(
   token: string,
   alertId: number
@@ -274,11 +239,6 @@ export async function resolveModerationAlert(
   }
 }
 
-/**
- * Get system health metrics.
- * Includes database connection pool status, share event tracking,
- * error rates, and API performance percentiles.
- */
 export async function getSystemHealth(
   token: string
 ): Promise<SystemHealthResponse> {
@@ -295,9 +255,6 @@ export async function getSystemHealth(
   }
 }
 
-/**
- * Manually trigger privacy alert detection.
- */
 export async function checkPrivacyAlerts(
   token: string
 ): Promise<AlertCheckResult> {
@@ -317,9 +274,6 @@ export async function checkPrivacyAlerts(
   }
 }
 
-/**
- * Manually trigger moderation alert detection.
- */
 export async function checkModerationAlerts(
   token: string
 ): Promise<AlertCheckResult> {
@@ -339,9 +293,6 @@ export async function checkModerationAlerts(
   }
 }
 
-/**
- * Send daily digest of alerts to admin staff.
- */
 export async function sendDailyDigest(
   token: string
 ): Promise<MessageResponse> {
@@ -361,10 +312,6 @@ export async function sendDailyDigest(
   }
 }
 
-/**
- * Get configured alert thresholds.
- * @param category Optional category to filter thresholds
- */
 export async function getAlertThresholds(
   token: string,
   category?: string
@@ -383,9 +330,6 @@ export async function getAlertThresholds(
   }
 }
 
-/**
- * Update alert threshold configuration.
- */
 export async function updateAlertThreshold(
   token: string,
   thresholdId: number,
@@ -410,9 +354,6 @@ export async function updateAlertThreshold(
 
 // ==================== Utility Functions ====================
 
-/**
- * Get severity badge color class for display
- */
 export function getSeverityColor(severity: string): string {
   const colors: Record<string, string> = {
     critical: 'bg-status-danger-100 text-status-danger-800 border-status-danger-200',
@@ -423,9 +364,6 @@ export function getSeverityColor(severity: string): string {
   return colors[severity.toLowerCase()] || 'bg-earth-100 text-earth-800 dark:text-earth-100 border-earth-200'
 }
 
-/**
- * Get system health status color class
- */
 export function getHealthStatusColor(status: string): string {
   const colors: Record<string, string> = {
     healthy: 'bg-status-success-100 text-status-success-800 border-status-success-200',
@@ -435,18 +373,12 @@ export function getHealthStatusColor(status: string): string {
   return colors[status.toLowerCase()] || 'bg-earth-100 text-earth-800 dark:text-earth-100 border-earth-200'
 }
 
-/**
- * Format alert type for display
- */
 export function formatAlertType(alertType: string): string {
   return alertType
     .replace(/_/g, ' ')
     .replace(/\b\w/g, (l) => l.toUpperCase())
 }
 
-/**
- * Get human-readable time window
- */
 export function formatTimeWindow(minutes: number): string {
   if (minutes < 60) {
     return `${minutes} minute${minutes !== 1 ? 's' : ''}`

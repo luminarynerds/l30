@@ -27,31 +27,6 @@ interface SourceAttributionProps {
 
 // ==================== Component ====================
 
-/**
- * SourceAttribution Component
- *
- * Shows which sources provided a result and with what confidence.
- * Provides links to view the result in original source.
- *
- * Accessibility:
- * - Semantic HTML with proper heading hierarchy
- * - ARIA labels for status indicators
- * - Keyboard navigable links
- * - Color not as sole differentiator
- *
- * @example
- * <SourceAttribution
- *   attributions={[
- *     {
- *       source: 'local-catalog',
- *       score: 95,
- *       isPrimary: true,
- *       fetchedAt: '2024-01-29T10:00:00Z'
- *     }
- *   ]}
- *   showMetadata={true}
- * />
- */
 export function SourceAttribution({
   attributions,
   showMetadata = false,
@@ -144,11 +119,6 @@ export function SourceAttribution({
 
 // ==================== Utility Functions ====================
 
-/**
- * Format source name for display
- *
- * @internal
- */
 function formatSourceName(source: string): string {
   const names: Record<string, string> = {
     'local-catalog': 'Local Catalog',
@@ -160,11 +130,6 @@ function formatSourceName(source: string): string {
   return names[source] || source
 }
 
-/**
- * Format timestamp as relative time
- *
- * @internal
- */
 function formatRelativeTime(isoString: string): string {
   const date = new Date(isoString)
   const now = new Date()

@@ -23,10 +23,6 @@ interface ShelfToastOptions {
   onChange: (newStatus: ShelfStatus) => void
 }
 
-/**
- * Show a shelf toast with Change / Undo actions.
- * Usage: showShelfToast({ status: 'want_to_read', onUndo: ..., onChange: ... })
- */
 export function showShelfToast({ status, onUndo, onChange }: ShelfToastOptions) {
   toast.custom(
     (t) => (

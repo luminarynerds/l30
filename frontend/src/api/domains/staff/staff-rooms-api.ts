@@ -686,11 +686,6 @@ export async function getNoShowReport(
 
 // ==================== Patron Reservation Functions ====================
 
-/**
- * Create a new room reservation (patron endpoint).
- * Study rooms and computer labs are auto-approved.
- * Meeting rooms and event spaces require staff approval.
- */
 export async function createPatronReservation(
   token: string,
   roomId: number,
@@ -710,11 +705,6 @@ export async function createPatronReservation(
   }
 }
 
-/**
- * Update a reservation owned by the current user.
- * Only pending or confirmed reservations can be modified.
- * Modifying a confirmed meeting room reservation will set it back to pending.
- */
 export async function updatePatronReservation(
   token: string,
   reservationId: number,
@@ -737,10 +727,6 @@ export async function updatePatronReservation(
   }
 }
 
-/**
- * Cancel a reservation owned by the current user.
- * For recurring reservations, optionally cancel all future occurrences.
- */
 export async function cancelPatronReservation(
   token: string,
   reservationId: number,
@@ -770,11 +756,6 @@ export async function cancelPatronReservation(
   }
 }
 
-/**
- * Check in to a confirmed reservation.
- * Check-in is available starting 15 minutes before the reservation start time.
- * Reservations not checked in within 15 minutes of start time will be marked as no-show.
- */
 export async function checkInPatronReservation(
   token: string,
   reservationId: number

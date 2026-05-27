@@ -83,18 +83,6 @@ const NavLink = memo(function NavLink({
   )
 })
 
-/**
- * Staff keyboard-shortcut help dialog. Extracted into its own component so
- * `useFocusTrap` can mount/unmount with the dialog and `previousActiveElement`
- * captures the trigger before the ref attaches.
- *
- * Accessibility contract:
- *  - role="dialog" + aria-modal="true"
- *  - aria-labelledby points at the <h2> (no aria-label collision)
- *  - Focus trapped within panel via useFocusTrap (Tab/Shift-Tab wrap)
- *  - Escape closes (handled by useFocusTrap.onEscape)
- *  - On unmount, focus restores to the element that opened the dialog
- */
 export function ShortcutHelpDialog({ onClose }: { onClose: () => void }): React.ReactElement {
   const headingId = useId()
   const focusTrapRef = useFocusTrap<HTMLDivElement>({

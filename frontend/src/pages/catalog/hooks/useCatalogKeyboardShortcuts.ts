@@ -18,11 +18,6 @@ interface Params {
   announceToScreenReader: (message: string) => void
 }
 
-/**
- * Wires global keyboard shortcuts for catalog search:
- *   `/` focus search, `f` toggle filters, `q` toggle quiet mode,
- *   `s` toggle simplified view, `Esc` close drawer / stop speech, `?` open help.
- */
 export function useCatalogKeyboardShortcuts({
   searchInputRef,
   isDrawerOpen,

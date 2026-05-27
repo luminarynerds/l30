@@ -2,23 +2,10 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/**
- * Federated Search Types
- *
- * Comprehensive TypeScript interfaces for federated search functionality
- * including result types, source definitions, and deduplication metadata
- */
-
 // ==================== Source Definitions ====================
 
-/**
- * Available search sources that can be queried
- */
 export type SearchSource = 'local-catalog' | 'open-library' | 'google-books' | 'worldcat' | 'isbn-search'
 
-/**
- * Configuration for a search source
- */
 export interface SearchSourceConfig {
   /** Unique identifier for the source */
   id: SearchSource
@@ -40,9 +27,6 @@ export interface SearchSourceConfig {
 
 // ==================== Search Query & Filters ====================
 
-/**
- * Advanced filtering options for federated search
- */
 export interface SearchFilters {
   /** Filter by publication year range */
   yearFrom?: number
@@ -61,9 +45,6 @@ export interface SearchFilters {
   authors?: string[]
 }
 
-/**
- * Federated search query parameters
- */
 export interface FederatedSearchQuery {
   /** Search query string */
   q: string
@@ -84,10 +65,6 @@ export interface FederatedSearchQuery {
 
 // ==================== Search Results ====================
 
-/**
- * Attribution information for a search result
- * Shows which sources provided this result
- */
 export interface ResultAttribution {
   /** Source ID that provided this result */
   source: SearchSource
@@ -103,9 +80,6 @@ export interface ResultAttribution {
   sourceMetadata?: Record<string, unknown>
 }
 
-/**
- * Deduplication metadata for merged results
- */
 export interface DeduplicationInfo {
   /** Unique fingerprint identifying this resource */
   fingerprint: string
@@ -121,9 +95,6 @@ export interface DeduplicationInfo {
   mergeReason?: string
 }
 
-/**
- * Individual search result from federated search
- */
 export interface FederatedSearchResult {
   /** Unique result identifier (combination of fingerprint and primary source) */
   id: string
@@ -167,9 +138,6 @@ export interface FederatedSearchResult {
   createdAt: string
 }
 
-/**
- * Paginated federated search results
- */
 export interface FederatedSearchResponse {
   /** Array of search results */
   results: FederatedSearchResult[]
@@ -195,9 +163,6 @@ export interface FederatedSearchResponse {
 
 // ==================== Search State & UI ====================
 
-/**
- * Status of a single source search
- */
 export interface SourceSearchStatus {
   /** Source identifier */
   source: SearchSource
@@ -211,9 +176,6 @@ export interface SourceSearchStatus {
   timeMs?: number
 }
 
-/**
- * Overall federated search operation state
- */
 export interface FederatedSearchState {
   /** Current search query */
   query: string
@@ -237,9 +199,6 @@ export interface FederatedSearchState {
   searchedAt?: string
 }
 
-/**
- * Search history entry
- */
 export interface SearchHistoryEntry {
   /** Query string */
   query: string
@@ -255,9 +214,6 @@ export interface SearchHistoryEntry {
   searchId: string
 }
 
-/**
- * Cached search result
- */
 export interface CachedSearchResult {
   /** Cache key (hash of query + filters + sources) */
   cacheKey: string
@@ -275,9 +231,6 @@ export interface CachedSearchResult {
 
 // ==================== Source Selection & Preferences ====================
 
-/**
- * User's preferences for federated search
- */
 export interface FederatedSearchPreferences {
   /** Enabled sources for this user */
   enabledSources: SearchSource[]
@@ -299,9 +252,6 @@ export interface FederatedSearchPreferences {
 
 // ==================== Error Types ====================
 
-/**
- * Error that occurred during federated search
- */
 export interface FederatedSearchError {
   /** Error code */
   code: 'timeout' | 'network' | 'invalid-query' | 'permission-denied' | 'unknown'
@@ -315,16 +265,10 @@ export interface FederatedSearchError {
 
 // ==================== Type Guards ====================
 
-/**
- * Check if a value is a valid SearchSource
- */
 export function isSearchSource(value: unknown): value is SearchSource {
   return typeof value === 'string' && ['local-catalog', 'open-library', 'google-books', 'worldcat', 'isbn-search'].includes(value)
 }
 
-/**
- * Check if a value is a FederatedSearchResult
- */
 export function isFederatedSearchResult(value: unknown): value is FederatedSearchResult {
   return (
     typeof value === 'object' &&
@@ -339,9 +283,6 @@ export function isFederatedSearchResult(value: unknown): value is FederatedSearc
   )
 }
 
-/**
- * Check if a value is a FederatedSearchResponse
- */
 export function isFederatedSearchResponse(value: unknown): value is FederatedSearchResponse {
   return (
     typeof value === 'object' &&

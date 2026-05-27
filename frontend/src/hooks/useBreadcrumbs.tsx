@@ -11,11 +11,6 @@ export interface Breadcrumb {
   isCurrentPage?: boolean
 }
 
-/**
- * Hook to generate breadcrumbs based on the current route
- * Follows WCAG 2.4.8 Location (AAA) - helps users understand their location
- * within the site structure
- */
 export function useBreadcrumbs(): Breadcrumb[] {
   const location = useLocation()
   const params = useParams()

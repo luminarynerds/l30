@@ -178,13 +178,6 @@ export const CLASS_GROUPS = {
   theme: ['dark', 'high-contrast'],
 } as const;
 
-/**
- * Helper function to get CSS class for a setting value
- *
- * @param settingKey - The setting key (e.g., 'fontSize')
- * @param value - The setting value (e.g., 'large')
- * @returns CSS class name or empty string
- */
 export function getThemeClass(
   settingKey: keyof typeof THEME_CLASSES,
   value: string | number | boolean
@@ -204,13 +197,6 @@ export function getThemeClass(
   return '';
 }
 
-/**
- * Helper function to get CSS variable value for a setting
- *
- * @param settingKey - The setting key (e.g., 'fontSize')
- * @param value - The setting value (e.g., 'large')
- * @returns CSS variable value or empty string
- */
 export function getCSSVariableValue(
   settingKey: keyof typeof CSS_VARIABLES,
   value: string | number
@@ -224,12 +210,6 @@ export function getCSSVariableValue(
   return '';
 }
 
-/**
- * Helper function to get all classes to remove for a setting group
- *
- * @param settingKey - The setting key (e.g., 'fontSize')
- * @returns Array of class names to remove
- */
 export function getClassGroup(settingKey: keyof typeof CLASS_GROUPS): readonly string[] {
   return CLASS_GROUPS[settingKey] || [];
 }

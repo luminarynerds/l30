@@ -128,7 +128,6 @@ const STATIC_COMMANDS: StaticCommand[] = [
   { id: 'nav-admin-dashboard', label: 'Admin — Dashboard', description: 'Admin overview dashboard', url: '/staff/admin/dashboard', keywords: ['admin', 'dashboard', 'overview'] },
 ]
 
-/** Unified search row. Hub-derived entries get a hubLabel for the small muted line. */
 interface PaletteRow {
   id: string
   label: string

@@ -52,18 +52,10 @@ export interface CostComparisonSummary {
   cost_per_simultaneous_user: string
 }
 
-/**
- * Fetch comprehensive material cost comparison data
- * Public endpoint - no authentication required
- */
 export async function getMaterialCosts(): Promise<MaterialCostComparisonResponse> {
   return fetchApi<MaterialCostComparisonResponse>('/material-costs')
 }
 
-/**
- * Fetch simplified cost summary for quick comparison
- * Public endpoint - no authentication required
- */
 export async function getCostSummary(): Promise<CostComparisonSummary[]> {
   return fetchApi<CostComparisonSummary[]>('/material-costs/summary')
 }

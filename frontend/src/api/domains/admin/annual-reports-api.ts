@@ -121,13 +121,6 @@ export interface YoYComparison {
 
 // ==================== API Functions ====================
 
-/**
- * Generate a new annual report
- *
- * @param token - Authentication token
- * @param data - Report generation request data
- * @returns Generated report data
- */
 export async function generateAnnualReport(
   token: string,
   data: GenerateReportRequest
@@ -146,14 +139,6 @@ export async function generateAnnualReport(
   })
 }
 
-/**
- * List all annual reports
- *
- * @param token - Authentication token
- * @param fiscalYear - Optional: filter by fiscal year
- * @param stateCode - Optional: filter by state code
- * @returns List of annual reports
- */
 export async function listAnnualReports(
   token: string,
   fiscalYear?: number,
@@ -169,13 +154,6 @@ export async function listAnnualReports(
   })
 }
 
-/**
- * Get a specific annual report
- *
- * @param token - Authentication token
- * @param reportId - Report ID
- * @returns Full report data with all metrics
- */
 export async function getAnnualReport(token: string, reportId: number): Promise<AnnualReport> {
   return fetchApi(`/annual-reports/${reportId}`, {
     method: 'GET',
@@ -183,14 +161,6 @@ export async function getAnnualReport(token: string, reportId: number): Promise<
   })
 }
 
-/**
- * Validate an annual report
- *
- * @param token - Authentication token
- * @param reportId - Report ID
- * @param stateCode - Optional: override state code for validation
- * @returns Validation results
- */
 export async function validateAnnualReport(
   token: string,
   reportId: number,
@@ -204,13 +174,6 @@ export async function validateAnnualReport(
   })
 }
 
-/**
- * Get year-over-year comparison for a report
- *
- * @param token - Authentication token
- * @param reportId - Report ID
- * @returns YoY comparison data
- */
 export async function getYoYComparison(token: string, reportId: number): Promise<YoYComparison> {
   return fetchApi(`/annual-reports/${reportId}/comparison`, {
     method: 'GET',
@@ -218,13 +181,6 @@ export async function getYoYComparison(token: string, reportId: number): Promise
   })
 }
 
-/**
- * Export annual report as Excel
- *
- * @param token - Authentication token
- * @param reportId - Report ID
- * @returns Download blob for Excel file
- */
 export async function exportAsExcel(token: string, reportId: number): Promise<Blob> {
   const response = await fetch(`${API_BASE}/annual-reports/${reportId}/export/excel`, {
     method: 'GET',
@@ -238,13 +194,6 @@ export async function exportAsExcel(token: string, reportId: number): Promise<Bl
   return response.blob()
 }
 
-/**
- * Export annual report as PDF
- *
- * @param token - Authentication token
- * @param reportId - Report ID
- * @returns Download blob for PDF file
- */
 export async function exportAsPdf(token: string, reportId: number): Promise<Blob> {
   const response = await fetch(`${API_BASE}/annual-reports/${reportId}/export/pdf`, {
     method: 'GET',
@@ -258,13 +207,6 @@ export async function exportAsPdf(token: string, reportId: number): Promise<Blob
   return response.blob()
 }
 
-/**
- * Export annual report as XML
- *
- * @param token - Authentication token
- * @param reportId - Report ID
- * @returns Download blob for XML file
- */
 export async function exportAsXml(token: string, reportId: number): Promise<Blob> {
   const response = await fetch(`${API_BASE}/annual-reports/${reportId}/export/xml`, {
     method: 'GET',
@@ -280,9 +222,6 @@ export async function exportAsXml(token: string, reportId: number): Promise<Blob
 
 // ==================== Utility Functions ====================
 
-/**
- * Trigger a file download
- */
 export function downloadFile(blob: Blob, filename: string): void {
   const url = window.URL.createObjectURL(blob)
   const link = document.createElement('a')
@@ -292,9 +231,6 @@ export function downloadFile(blob: Blob, filename: string): void {
   window.URL.revokeObjectURL(url)
 }
 
-/**
- * Format a number as currency
- */
 export function formatCurrency(value: number | undefined): string {
   if (value === undefined || value === null) return 'N/A'
   return new Intl.NumberFormat('en-US', {
@@ -304,17 +240,11 @@ export function formatCurrency(value: number | undefined): string {
   }).format(value)
 }
 
-/**
- * Format a number with commas
- */
 export function formatNumber(value: number | undefined): string {
   if (value === undefined || value === null) return 'N/A'
   return new Intl.NumberFormat('en-US').format(value)
 }
 
-/**
- * Format a percentage
- */
 export function formatPercent(value: number | undefined): string {
   if (value === undefined || value === null) return 'N/A'
   return `${value.toFixed(1)}%`

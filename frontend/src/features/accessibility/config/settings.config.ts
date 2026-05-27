@@ -27,9 +27,6 @@ import type {
   LetterSpacing,
 } from '../types/accessibility.types';
 
-/**
- * Setting option metadata for rendering UI controls
- */
 export interface SettingOption<T> {
   value: T;
   label: string;
@@ -37,9 +34,6 @@ export interface SettingOption<T> {
   icon?: string;
 }
 
-/**
- * Complete setting metadata including all options
- */
 export interface SettingMetadata<T> {
   key: string;
   label: string;

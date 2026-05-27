@@ -81,11 +81,6 @@ export interface SharingDashboardParams {
   resourceTypes?: ResourceType[];
 }
 
-/**
- * Fetch sharing analytics dashboard data
- * @param params - Dashboard query parameters
- * @returns Promise with sharing dashboard data
- */
 export async function getSharingDashboard(
   params: SharingDashboardParams | number = 30
 ): Promise<SharingDashboardResponse> {
@@ -133,9 +128,6 @@ export async function getSharingDashboard(
   return response.json();
 }
 
-/**
- * Format date string from YYYY-MM-DD to readable format
- */
 export function formatDate(dateStr: string): string {
   try {
     const date = new Date(dateStr);
@@ -148,9 +140,6 @@ export function formatDate(dateStr: string): string {
   }
 }
 
-/**
- * Get color for a platform
- */
 export function getPlatformColor(platform: string): string {
   const colors: Record<string, string> = {
     bluesky: '#0085FF',
@@ -164,9 +153,6 @@ export function getPlatformColor(platform: string): string {
   return colors[platform] || '#6B7280';
 }
 
-/**
- * Get platform display name
- */
 export function getPlatformDisplayName(platform: string): string {
   const names: Record<string, string> = {
     bluesky: 'Bluesky',

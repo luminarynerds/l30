@@ -27,14 +27,6 @@ interface SaveThisSearchButtonProps {
   hasActiveContext: boolean
 }
 
-/**
- * "Save this search" button + modal dialog.
- *
- * Only renders when the patron has something to save (query or any filter is
- * active) AND they are authenticated. The OrganizationFeatures gate is
- * applied by the parent — we don't re-check here to keep this component
- * focused on the save flow itself.
- */
 export default function SaveThisSearchButton({
   snapshot,
   hasActiveContext,

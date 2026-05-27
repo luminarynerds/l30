@@ -36,11 +36,6 @@ const FILTER_STORAGE_READERS: Partial<Record<string, FilterStorageReader>> = {
   },
 }
 
-/**
- * Read a `filters` payload out of a parsed localStorage prefs object.
- * Returns a fully-populated `CatalogFilters` (with `EMPTY_FILTERS` defaults
- * for any missing/invalid fields) so callers don't need to spread.
- */
 export function readFiltersFromStorage(rawFilters: unknown): CatalogFilters {
   if (typeof rawFilters !== 'object' || rawFilters === null) {
     return { ...EMPTY_FILTERS }
@@ -86,10 +81,6 @@ export function readFiltersFromStorage(rawFilters: unknown): CatalogFilters {
   return result as CatalogFilters
 }
 
-/**
- * Read sibling boolean state out of a parsed prefs object. Defaults to
- * `false` for both.
- */
 export function readSiblingBoolsFromStorage(rawPrefs: unknown): CatalogSiblingBools {
   if (typeof rawPrefs !== 'object' || rawPrefs === null) {
     return { ...EMPTY_SIBLING_BOOLS }
@@ -103,12 +94,6 @@ export function readSiblingBoolsFromStorage(rawPrefs: unknown): CatalogSiblingBo
   return result as CatalogSiblingBools
 }
 
-/**
- * Serialize filters back to the JSON-shaped payload for `JSON.stringify`.
- * Identity transform today (filters are already JSON-safe primitives), but
- * routed through the schema so future per-field write-time normalizations
- * (e.g., trimming, lower-casing) land here.
- */
 export function writeFiltersToStorage(filters: CatalogFilters): Record<string, unknown> {
   const out: Record<string, unknown> = {}
   for (const def of filterSchema) {
@@ -117,10 +102,6 @@ export function writeFiltersToStorage(filters: CatalogFilters): Record<string, u
   return out
 }
 
-/**
- * Serialize sibling booleans back to the prefs payload. Returns the two flat
- * fields the prefs blob has carried since launch.
- */
 export function writeSiblingBoolsToStorage(bools: CatalogSiblingBools): Record<string, boolean> {
   const out: Record<string, boolean> = {}
   for (const def of siblingBoolSchema) {

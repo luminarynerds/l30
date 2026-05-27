@@ -64,30 +64,6 @@ interface UseFederatedSearchResult {
 
 // ==================== Hook Implementation ====================
 
-/**
- * Custom hook for federated search functionality
- *
- * Features:
- * - Executes searches across multiple sources
- * - Tracks per-source search status
- * - Integrates with React Query for caching
- * - Supports request cancellation
- * - Provides comprehensive state management
- *
- * @param options - Hook configuration
- * @returns Search interface and state
- *
- * @example
- * const { state, search, isLoading } = useFederatedSearch()
- *
- * const handleSearch = async () => {
- *   await search({
- *     q: 'JavaScript programming',
- *     sources: ['local-catalog', 'open-library'],
- *     perPage: 20
- *   })
- * }
- */
 export function useFederatedSearch(options: UseFederatedSearchOptions = {}): UseFederatedSearchResult {
   const {
     enabled = true,

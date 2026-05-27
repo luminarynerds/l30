@@ -3,11 +3,6 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { API_BASE as API_ROOT } from '@/api/types'
-/**
- * Public Positivity Submission API Client
- * Allows patrons to submit positive experiences without authentication
- */
-
 export interface PatronSubmission {
   entry_type: string
   text: string
@@ -22,9 +17,6 @@ export interface PatronSubmissionResponse {
 
 const API_BASE = `${API_ROOT}/public/positivity`
 
-/**
- * Submit a patron positivity entry (no auth required)
- */
 export async function submitPatronPositivity(
   submission: PatronSubmission
 ): Promise<PatronSubmissionResponse> {

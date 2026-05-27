@@ -7,10 +7,6 @@ export interface StreamingFeatureCarrier {
   configuration?: Record<string, unknown> | null
 }
 
-/**
- * Check whether streaming is enabled. Checks the top-level boolean field first,
- * then falls back to configuration.streaming_enabled or configuration.streaming.enabled.
- */
 export function isStreamingEnabled(features: StreamingFeatureCarrier | null): boolean {
   if (!features) return true
 

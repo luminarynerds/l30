@@ -52,7 +52,6 @@ const CONTENT_RATING_LABELS: Record<ContentRating, { label: string; description:
   not_rated: { label: 'Not Rated', description: 'Content rating: Not Rated', color: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300' },
 }
 
-/** Convert slug-style genre names to display-friendly format (e.g. "literary_fiction" → "Literary Fiction") */
 function formatGenreName(name: string): string {
   return name
     .replace(/_/g, ' ')

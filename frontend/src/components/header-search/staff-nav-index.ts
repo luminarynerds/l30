@@ -2,14 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/**
- * Staff Navigation Search Index
- *
- * Static index of staff pages, tools, and features that can be searched
- * alongside data results in the header search. Each entry has keywords
- * that map to a route.
- */
-
 export interface StaffNavEntry {
   title: string
   description: string
@@ -374,10 +366,6 @@ export const staffNavIndex: StaffNavEntry[] = [
   },
 ]
 
-/**
- * Search the navigation index. Returns entries whose title, description,
- * or keywords match the query.
- */
 export function searchStaffNav(query: string): StaffNavEntry[] {
   const q = query.toLowerCase().trim()
   if (q.length < 2) return []

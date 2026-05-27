@@ -32,21 +32,6 @@ let searchAbortController: AbortController | null = null
 
 // ==================== API Methods ====================
 
-/**
- * Execute a federated search query
- *
- * @param query - The search query parameters
- * @param token - Optional authentication token
- * @returns Promise resolving to search results
- * @throws FederatedSearchError on failure
- *
- * @example
- * const results = await executeFederatedSearch({
- *   q: 'JavaScript programming',
- *   sources: ['local-catalog', 'open-library'],
- *   perPage: 20
- * })
- */
 export async function executeFederatedSearch(
   query: FederatedSearchQuery,
   token?: string
@@ -116,16 +101,6 @@ export async function executeFederatedSearch(
   }
 }
 
-/**
- * Get available search sources
- *
- * @param token - Optional authentication token
- * @returns Promise resolving to array of source configurations
- *
- * @example
- * const sources = await getAvailableSources()
- * console.log(sources.map(s => s.name))
- */
 export async function getAvailableSources(token?: string): Promise<SearchSourceConfig[]> {
   try {
     return await fetchApi<SearchSourceConfig[]>(`${API_BASE_PATH}/sources`, token ? { token } : {})
@@ -137,16 +112,6 @@ export async function getAvailableSources(token?: string): Promise<SearchSourceC
   }
 }
 
-/**
- * Get configuration for a specific source
- *
- * @param source - Source ID
- * @param token - Optional authentication token
- * @returns Promise resolving to source configuration
- *
- * @example
- * const config = await getSourceConfig('open-library')
- */
 export async function getSourceConfig(source: SearchSource, token?: string): Promise<SearchSourceConfig> {
   try {
     return await fetchApi<SearchSourceConfig>(`${API_BASE_PATH}/sources/${source}`, token ? { token } : {})
@@ -155,17 +120,6 @@ export async function getSourceConfig(source: SearchSource, token?: string): Pro
   }
 }
 
-/**
- * Test connectivity and health of a search source
- *
- * @param source - Source ID to test
- * @param token - Optional authentication token
- * @returns Promise resolving to health status
- *
- * @example
- * const health = await testSourceHealth('open-library')
- * console.log(health.status) // 'healthy', 'degraded', or 'unhealthy'
- */
 export async function testSourceHealth(
   source: SearchSource,
   token?: string
@@ -181,16 +135,6 @@ export async function testSourceHealth(
   }
 }
 
-/**
- * Get popular searches (trending queries)
- *
- * @param limit - Maximum number of results
- * @param token - Optional authentication token
- * @returns Promise resolving to array of trending queries
- *
- * @example
- * const trending = await getPopularSearches(10)
- */
 export async function getPopularSearches(limit = 10, token?: string): Promise<string[]> {
   try {
     const result = await fetchApi<{ searches: string[] }>(
@@ -201,17 +145,6 @@ export async function getPopularSearches(limit = 10, token?: string): Promise<st
   }
 }
 
-/**
- * Get search suggestions based on partial query
- *
- * @param partial - Partial search query
- * @param sources - Sources to get suggestions from (optional)
- * @param token - Optional authentication token
- * @returns Promise resolving to array of suggestions
- *
- * @example
- * const suggestions = await getSearchSuggestions('java')
- */
 export async function getSearchSuggestions(
   partial: string,
   sources?: SearchSource[],
@@ -232,16 +165,6 @@ export async function getSearchSuggestions(
   }
 }
 
-/**
- * Get advanced search filters/facets
- *
- * @param sources - Sources to get filters from
- * @param token - Optional authentication token
- * @returns Promise resolving to available filters
- *
- * @example
- * const filters = await getSearchFilters(['local-catalog', 'open-library'])
- */
 export async function getSearchFilters(
   sources: SearchSource[],
   token?: string
@@ -267,16 +190,6 @@ export async function getSearchFilters(
   }
 }
 
-/**
- * Cancel the current search operation
- *
- * @example
- * // Start a search
- * const searchPromise = executeFederatedSearch({ q: 'test' })
- *
- * // Cancel it after 2 seconds
- * setTimeout(() => cancelCurrentSearch(), 2000)
- */
 export function cancelCurrentSearch(): void {
   if (searchAbortController) {
     searchAbortController.abort()
@@ -286,11 +199,6 @@ export function cancelCurrentSearch(): void {
 
 // ==================== Utility Functions ====================
 
-/**
- * Create a FederatedSearchError
- *
- * @internal
- */
 function createFederatedSearchError(
   code: FederatedSearchError['code'],
   message: string,
@@ -299,11 +207,6 @@ function createFederatedSearchError(
   return { code, message, ...(details !== undefined ? { details } : {}) }
 }
 
-/**
- * Get default search sources when API is unavailable
- *
- * @internal
- */
 function getDefaultSources(): SearchSourceConfig[] {
   return [
     {

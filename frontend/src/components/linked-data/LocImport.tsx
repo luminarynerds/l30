@@ -55,9 +55,6 @@ const SEARCH_TYPES: { value: SearchType; label: string; icon: React.ElementType 
   { value: 'lccn', label: 'LCCN', icon: FileText },
 ]
 
-/**
- * Library of Congress BIBFRAME import component
- */
 export default function LocImport({
   token,
   onImportSuccess,

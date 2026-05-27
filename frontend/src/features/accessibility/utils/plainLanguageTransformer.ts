@@ -169,13 +169,6 @@ const ACRONYM_EXPANSIONS: Record<string, string> = {
   'HTML': 'web page code',
 };
 
-/**
- * Transform text to plain language
- *
- * @param text - The text to transform
- * @param options - Transformation options
- * @returns Transformed plain language text
- */
 export function transformToPlainLanguage(
   text: string,
   options: {
@@ -237,9 +230,6 @@ export function transformToPlainLanguage(
   return transformed;
 }
 
-/**
- * Shorten overly long sentences
- */
 function shortenLongSentences(text: string): string {
   // Split text into sentences
   const sentences = text.split(/([.!?]+\s+)/);
@@ -274,12 +264,6 @@ function shortenLongSentences(text: string): string {
   return shortened.join('');
 }
 
-/**
- * Get reading level estimate (Flesch-Kincaid grade level approximation)
- *
- * @param text - Text to analyze
- * @returns Approximate grade level
- */
 export function estimateReadingLevel(text: string): number {
   // Count sentences
   const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 0).length;
@@ -298,9 +282,6 @@ export function estimateReadingLevel(text: string): number {
   return Math.max(0, Math.round(gradeLevel * 10) / 10);
 }
 
-/**
- * Count syllables in text (approximation)
- */
 function countSyllables(text: string): number {
   const words = text.toLowerCase().split(/\s+/);
   let syllableCount = 0;
@@ -326,25 +307,11 @@ function countSyllables(text: string): number {
   return syllableCount;
 }
 
-/**
- * Check if text needs simplification
- *
- * @param text - Text to check
- * @param targetGradeLevel - Target reading level (default: 6)
- * @returns Whether text should be simplified
- */
 export function needsSimplification(text: string, targetGradeLevel = 6): boolean {
   const currentLevel = estimateReadingLevel(text);
   return currentLevel > targetGradeLevel;
 }
 
-/**
- * Add plain language explanation to complex term
- *
- * @param term - Complex term
- * @param context - Surrounding context (optional)
- * @returns Plain language explanation or original term if not found
- */
 export function getPlainLanguageExplanation(term: string, _context?: string): string {
   const lowerTerm = term.toLowerCase();
 

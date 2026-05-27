@@ -24,9 +24,6 @@ interface AccessibilityOverlayProps {
   disabled?: boolean;
 }
 
-/**
- * Renders all accessibility overlay components based on user settings
- */
 export function AccessibilityOverlay({ disabled = false }: AccessibilityOverlayProps) {
   const { settings } = useUnifiedAccessibility();
 

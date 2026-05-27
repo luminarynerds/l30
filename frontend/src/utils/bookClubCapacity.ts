@@ -21,13 +21,6 @@ export interface CapacityInput {
   isFull: boolean
 }
 
-/**
- * Patron-facing capacity badge text.
- * - `null` when the club is uncapped (`max_members == null`) — caller hides the badge.
- * - "Full · N waiting" when full AND the waitlist flag is on AND N > 0.
- * - "Full" when full but the waitlist flag is off (or 0 waiting).
- * - "X/Y members" otherwise.
- */
 export function patronCapacityBadge(
   input: CapacityInput,
   waitlistFlagEnabled: boolean,
@@ -48,10 +41,6 @@ export function patronCapacityBadge(
 
 export type CapacityTone = 'none' | 'normal' | 'warn' | 'full'
 
-/**
- * Staff row capacity tone. Amber at >= 80% of capacity, red at/over
- * capacity, hidden when uncapped.
- */
 export function staffCapacityTone(
   currentMemberCount: number,
   maxMembers: number | null | undefined,

@@ -209,19 +209,8 @@ export interface EventReviewEditRequest {
   reason?: string
 }
 
-/**
- * Semantic time-window for the events quick filters. Kept semantic on the
- * client so the quick chips have an honest `aria-pressed` state and the
- * window survives a deep link; `getEvents` expands it into concrete instants.
- */
 export type EventWhenWindow = 'today' | 'weekend' | 'week'
 
-/**
- * Expand a semantic time-window into concrete UTC instants for the backend
- * `starts_after` / `starts_before` params. Computed against the caller's
- * LOCAL clock so "today" / "this weekend" mean the patron's calendar days,
- * not UTC days. `now` is injectable for tests.
- */
 export function whenToRange(
   when: EventWhenWindow,
   now: Date = new Date(),
@@ -458,7 +447,6 @@ export async function registerForEvent(eventId: number, data: RegistrationCreate
 
 // ==================== Series registration (events review enhancement #3) ====================
 
-/** Per-occurrence outcome inside a bulk series registration. */
 export interface SeriesRegistrationOutcome {
   event_id: number
   start_time: string
@@ -468,7 +456,6 @@ export interface SeriesRegistrationOutcome {
   error: string | null
 }
 
-/** Response from POST /events/series/{series_id}/register. */
 export interface SeriesRegistrationResult {
   series_id: string
   series_name: string
@@ -480,12 +467,6 @@ export interface SeriesRegistrationResult {
   outcomes: SeriesRegistrationOutcome[]
 }
 
-/**
- * Register a patron for every upcoming occurrence in a series in one request.
- * The send shape matches single-event registration (RegistrationCreate). The
- * backend is idempotent — re-running reports each occurrence as
- * already_registered rather than erroring.
- */
 export async function registerForSeries(
   seriesId: string,
   data: RegistrationCreate,
@@ -601,16 +582,6 @@ export async function createEvent(token: string, data: EventCreate): Promise<Eve
   }
 }
 
-/**
- * Bulk-create a recurring series. The backend creates one parent event
- * carrying the RRULE plus N child events (one per expanded occurrence)
- * linked via parent_event_id. Each child gets its own roster / capacity /
- * accommodations.
- *
- * Pass dry_run=true to preview the expansion (count + dates) without
- * persisting. The backend caps creates at 52 children and at a +366d
- * horizon; over either, it returns 422 with an explanatory detail.
- */
 export async function bulkCreateRecurringEvents(
   token: string,
   data: EventBulkCreateRequest,
@@ -761,16 +732,6 @@ export async function markRegistrationNoShow(
   }
 }
 
-/**
- * Mark a pre-registered patron as attended.
- *
- * Hits POST /events/{eventId}/registrations/{registrationId}/check-in,
- * which creates an AttendanceCheckIn with check_in_method='pre_registered'
- * and registration_id pointing at the registration. The backend lazily
- * ensures an AttendanceSession exists for the event, so callers don't have
- * to thread session_id through. Idempotent — re-calling for the same
- * registration returns the existing check-in row.
- */
 export async function markRegistrationAttended(
   token: string,
   eventId: number,

@@ -12,9 +12,6 @@
 
 import type { AccessibilitySettings } from '../types/accessibility.types';
 
-/**
- * Preset profile definition
- */
 export interface AccessibilityPreset {
   /** Unique identifier */
   id: string;
@@ -279,16 +276,10 @@ export const ACCESSIBILITY_PRESETS: AccessibilityPreset[] = [
   MIGRAINE_PRESET,
 ];
 
-/**
- * Get a preset by ID
- */
 export function getPresetById(id: string): AccessibilityPreset | undefined {
   return ACCESSIBILITY_PRESETS.find((preset) => preset.id === id);
 }
 
-/**
- * Search presets by tag or name
- */
 export function searchPresets(query: string): AccessibilityPreset[] {
   const normalizedQuery = query.toLowerCase().trim();
   if (!normalizedQuery) return ACCESSIBILITY_PRESETS;

@@ -53,25 +53,6 @@ interface FederatedSearchBoxProps {
 
 // ==================== Component ====================
 
-/**
- * FederatedSearchBox Component
- *
- * Main search input with real-time suggestions, source selection,
- * and search history integration.
- *
- * Accessibility:
- * - Proper search form semantics
- * - ARIA labels and descriptions
- * - Keyboard navigation for suggestions
- * - Clear button with accessible label
- * - Live region for suggestions
- *
- * @example
- * <FederatedSearchBox
- *   selectedSources={['local-catalog', 'open-library']}
- *   onSearch={(query, sources) => executeSearch(query, sources)}
- * />
- */
 export function FederatedSearchBox({
   initialQuery = '',
   selectedSources,

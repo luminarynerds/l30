@@ -477,7 +477,6 @@ export interface PaperLogRedeemResponse {
   goal_percent: number
 }
 
-/** Trigger a paper-log PDF download (auth-bearing fetch + blob anchor click). */
 export async function downloadPaperLogPdf(
   token: string,
   programId: number,

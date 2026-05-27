@@ -2,17 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/**
- * Canonical guide registry.
- *
- * Used by:
- *   - GuidesIndexPage (renders cards, search, category groups, JSON-LD ItemList)
- *   - GuidedWalkthrough (looks up category + tags for HowTo JSON-LD)
- *   - RelatedGuides (suggests other guides in the same category)
- *
- * Keep this file flat and serializable — no React imports, no JSX.
- */
-
 export type GuideCategoryId = 'account' | 'printing' | 'email' | 'connectivity' | 'safety'
 
 export interface GuideCategoryMeta {

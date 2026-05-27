@@ -16,11 +16,6 @@ import { useTranslation} from '@/i18n'
 import { AdminShell } from '../components/shells/AdminShell'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
-/**
- * Copies the structured sensory descriptors (events review enhancement #2)
- * from the form state onto the API payload. Extracted so the per-field
- * guards live outside the page component's complexity budget.
- */
 function applySensoryFields(eventData: EventCreate, formData: EventFormData): void {
   if (formData.lighting) eventData.lighting = formData.lighting
   if (formData.noise_level) eventData.noise_level = formData.noise_level
@@ -28,7 +23,6 @@ function applySensoryFields(eventData: EventCreate, formData: EventFormData): vo
   if (formData.quiet_space_available) eventData.quiet_space_available = true
 }
 
-/** Maps an event's persisted sensory fields back into edit-form defaults. */
 function sensoryInitialData(
   event: Event,
 ): Pick<EventFormData, 'lighting' | 'noise_level' | 'crowd_size' | 'quiet_space_available'> {

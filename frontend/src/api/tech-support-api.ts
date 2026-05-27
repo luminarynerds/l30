@@ -61,11 +61,6 @@ export interface TechFacilitySection {
   facilities: TechFacility[]
 }
 
-/**
- * Report a failed tech-support fetch to Sentry, then rethrow so the
- * caller's error state can surface an outage instead of rendering
- * cheerful empty content.
- */
 function reportAndRethrow(error: unknown): never {
   if (isApiError(error)) {
     Sentry.captureException(new Error(error.detail))

@@ -3,17 +3,6 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-/**
- * Shared active-route matching for navigation surfaces.
- *
- * Default behavior is longest-prefix matching: a link with `to="/staff"` is
- * only considered active when no more-specific known path (e.g. `/staff/circulation`)
- * also matches the current location. Pass `knownPaths` from the same nav
- * surface so prefix collisions get resolved correctly.
- *
- * Pass `{ exact: true }` for routes that should only match on equality
- * (e.g. dashboard landing pages).
- */
 export interface IsActiveOptions {
   exact?: boolean
   /** Other paths in the same nav surface — used for longest-prefix tie-breaking. */

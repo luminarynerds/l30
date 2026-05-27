@@ -27,11 +27,6 @@ export type ViewMode = 'list' | 'focus'
  */
 export const NOTIFICATIONS_CHANGED_EVENT = 'l30:notifications:changed'
 
-/**
- * Live patron notification categories. Mirrors the backend
- * `PatronNotificationCategory` enum plus the `panic_alert` pseudo-category
- * surfaced by the merged `/notifications/live` feed.
- */
 export type TypeFilter =
   | 'all'
   | 'hold_available'

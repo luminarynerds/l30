@@ -840,13 +840,6 @@ interface Props {
   sessionId: number
 }
 
-/**
- * Combined section: Follow-ups + Referrals.
- *
- * Mounted on ParentOnboardingSessionPage below the existing session detail
- * card. The page passes only the numeric session id; this component owns
- * everything else (queries, mutations, forms, a11y).
- */
 export function SessionFollowupsAndReferrals({ sessionId }: Props) {
   if (isNaN(sessionId)) return null
   return (

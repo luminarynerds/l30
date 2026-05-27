@@ -47,9 +47,6 @@ interface BibframeWorkDetailProps {
   onInstanceClick?: (instance: BibframeInstance) => void
 }
 
-/**
- * Detailed view of a BIBFRAME Work with its relationships
- */
 export default function BibframeWorkDetail({
   workId,
   token,

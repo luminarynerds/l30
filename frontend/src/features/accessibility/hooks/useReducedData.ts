@@ -14,14 +14,8 @@
 import { usePersistedState } from '@/hooks/usePersistedState'
 import { useState, useEffect, useCallback, useMemo } from 'react';
 
-/**
- * Connection quality levels
- */
 export type ConnectionQuality = 'fast' | 'moderate' | 'slow' | 'offline';
 
-/**
- * Network information from Navigator API
- */
 interface NetworkInformation {
   effectiveType: '4g' | '3g' | '2g' | 'slow-2g';
   downlink: number;
@@ -30,9 +24,6 @@ interface NetworkInformation {
   type?: string;
 }
 
-/**
- * Reduced data mode state
- */
 export interface ReducedDataState {
   /** Whether reduced data mode is active */
   isReducedData: boolean;
@@ -78,9 +69,6 @@ type ResourceType =
   | 'prefetch'
   | 'analytics';
 
-/**
- * Get network information from browser
- */
 function getNetworkInfo(): NetworkInformation | null {
   if (typeof navigator === 'undefined') return null;
 
@@ -102,9 +90,6 @@ function getNetworkInfo(): NetworkInformation | null {
   };
 }
 
-/**
- * Determine connection quality from network info
- */
 function getConnectionQuality(info: NetworkInformation | null, isOffline: boolean): ConnectionQuality {
   if (isOffline) return 'offline';
   if (!info) return 'fast';
@@ -134,18 +119,6 @@ function getConnectionQuality(info: NetworkInformation | null, isOffline: boolea
  */
 const STORAGE_KEY = 'a11y-reduced-data-mode';
 
-/**
- * Hook for reduced data mode
- *
- * @example
- * const { isReducedData, getOptimizedImageUrl, shouldLoadResource } = useReducedData();
- *
- * // Optimize images
- * <img src={getOptimizedImageUrl(originalUrl)} />
- *
- * // Conditionally load resources
- * {shouldLoadResource('video') && <video src={videoUrl} />}
- */
 export function useReducedData(): ReducedDataState {
   const [manualOverrideStr, setManualOverrideStr] = usePersistedState<string | null>(STORAGE_KEY, null)
   const manualOverride = manualOverrideStr === null ? null : manualOverrideStr === 'true'
@@ -348,9 +321,6 @@ export function useReducedData(): ReducedDataState {
   };
 }
 
-/**
- * Image component props for reduced data mode
- */
 export interface ReducedDataImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   /** High-quality source */
   src: string;

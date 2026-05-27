@@ -23,10 +23,6 @@ interface BookClubHistoryPanelProps {
 
 const DEBOUNCE_MS = 300
 
-/**
- * Returns the input value after ``delay`` ms of stillness. Used to
- * avoid hammering the FTS endpoint on every keystroke.
- */
 function useDebouncedValue<T>(value: T, delay: number): T {
   const [debounced, setDebounced] = useState(value)
   useEffect(() => {

@@ -31,9 +31,6 @@ interface StepByStepGuideProps {
   hideCompletion?: boolean
 }
 
-/**
- * Individual step component with proper semantic markup
- */
 function StepItem({
   step,
   stepNumber,
@@ -143,10 +140,6 @@ function StepItem({
   )
 }
 
-/**
- * StepByStepGuide - Main component for displaying step sequences
- * Features numbered steps with connectors, completion tracking, and accessibility
- */
 export function StepByStepGuide({
   steps,
   currentStep = 0,

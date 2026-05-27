@@ -42,10 +42,6 @@ function formatRange(day: DayHours): string | null {
   return `${formatTime(day.open_time)}-${formatTime(day.close_time)}`
 }
 
-/**
- * Collapse a weekly schedule into a compact summary like
- * "Mon-Thu 9am-9pm, Fri-Sat 9am-6pm, Sun 12pm-5pm".
- */
 function summarizeWeek(weekly: DayHours[]): string | null {
   // Order Mon..Sun for display
   const order = [1, 2, 3, 4, 5, 6, 0]

@@ -2,21 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/**
- * Image Optimization Utilities
- *
- * Provides utilities for:
- * - WebP format detection and fallback
- * - Responsive image sizing
- * - Lazy loading images
- * - Image compression recommendations
- */
-
-/**
- * Ensure an image URL uses HTTPS to prevent mixed content warnings.
- * Upgrades http:// to https:// for external URLs. Leaves relative paths,
- * data URIs, and already-HTTPS URLs unchanged.
- */
 export function ensureHttps(url: string | null | undefined): string | null | undefined {
   if (!url) return url
   if (url.startsWith('http://')) {
@@ -25,9 +10,6 @@ export function ensureHttps(url: string | null | undefined): string | null | und
   return url
 }
 
-/**
- * Check if browser supports WebP format
- */
 export function supportsWebP(): Promise<boolean> {
   return new Promise((resolve) => {
     const canvas = document.createElement('canvas')
@@ -39,12 +21,6 @@ export function supportsWebP(): Promise<boolean> {
   })
 }
 
-/**
- * Get optimized image URL with format selection and sizing
- * @param imagePath - Original image path
- * @param width - Desired image width
- * @param useWebP - Force WebP format if browser supports it
- */
 export function getOptimizedImageUrl(
   imagePath: string,
   width?: number,
@@ -80,11 +56,6 @@ export const RESPONSIVE_IMAGE_SIZES = {
   xlarge: 2048,
 }
 
-/**
- * Generate srcset string for responsive images
- * @param basePath - Base image path
- * @param sizes - Array of sizes to generate srcset for
- */
 export function generateSrcSet(
   basePath: string,
   sizes: number[] = [256, 512, 1024]
@@ -97,9 +68,6 @@ export function generateSrcSet(
     .join(', ')
 }
 
-/**
- * Get image size hints for responsive loading
- */
 export function getImageSizeHints(containerWidth: number): string {
   // Common breakpoints
   if (containerWidth <= 320) return '100vw'
@@ -117,9 +85,6 @@ export const LAZY_LOAD_CONFIG = {
   threshold: 0,
 }
 
-/**
- * Get picture source elements for WebP fallback
- */
 export function generatePictureSources(
   imagePath: string,
   maxWidth?: number
@@ -133,16 +98,10 @@ export function generatePictureSources(
   `.trim()
 }
 
-/**
- * Image loading strategy recommendations based on viewport
- */
 export function getImageLoadingStrategy(isAboveTheFold: boolean): 'eager' | 'lazy' {
   return isAboveTheFold ? 'eager' : 'lazy'
 }
 
-/**
- * Preload images for faster loading
- */
 export function preloadImage(imagePath: string): void {
   if (typeof document === 'undefined') return
 
@@ -153,9 +112,6 @@ export function preloadImage(imagePath: string): void {
   document.head.appendChild(link)
 }
 
-/**
- * Prefetch images that user is likely to visit next
- */
 export function prefetchImages(imagePaths: string[]): void {
   if (typeof document === 'undefined') return
 
@@ -167,10 +123,6 @@ export function prefetchImages(imagePaths: string[]): void {
   })
 }
 
-/**
- * Cache-busting helper for images
- * Useful for updating images without clearing full cache
- */
 export function addCacheBuster(imagePath: string, version?: string): string {
   const timestamp = version || new Date().getTime().toString()
   const separator = imagePath.includes('?') ? '&' : '?'

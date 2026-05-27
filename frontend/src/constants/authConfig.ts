@@ -44,11 +44,6 @@ export const COMMON_PASSWORDS: Set<string> = new Set([
 ])
 
 
-/**
- * Build card-specific config from a card prefix.
- * React components should call this with branding.card_prefix;
- * non-React code can use the static AUTH_CONFIG default.
- */
 export function getCardConfig(cardPrefix: string) {
   const numDigits = 6
   return {

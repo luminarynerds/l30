@@ -222,9 +222,6 @@ export function KeyboardShortcutsOverlay({
   );
 }
 
-/**
- * Hook to register additional keyboard shortcuts
- */
 export function useKeyboardShortcut(
   keys: string[],
   callback: () => void,

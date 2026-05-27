@@ -4,14 +4,6 @@
  */
 import { useTranslation } from '@/i18n'
 
-/**
- * Grade-6 readability plain-language summary, ARIA-labeled so screen
- * readers and ND patrons can land on it as a stable orientation
- * block before scanning the rest of the page.
- *
- * Answers, in plain text: what these tools are, who they are for,
- * what data leaves the building, and how to opt out.
- */
 export default function PlainLanguageSummary(): React.ReactElement {
   const { t } = useTranslation()
   return (

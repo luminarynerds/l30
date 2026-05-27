@@ -338,10 +338,6 @@ export function getButtonLoadingTextKey(
   return BUTTON_LOADING_MESSAGE_KEYS[action] || BUTTON_LOADING_MESSAGE_KEYS.default
 }
 
-/**
- * Get the appropriate result message key and params based on count.
- * Consumer should call: t(key, params)
- */
 export function getResultsMessageKey(
   total: number,
   hasFilters: boolean = false,

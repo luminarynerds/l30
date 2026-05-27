@@ -76,12 +76,6 @@ export const skillsApi = {
 
 // Learning Course API Types
 
-/**
- * Wave 5: tiny skill payload embedded inside course responses for chip
- * rendering. Mirrors `backend/app/schemas/learning.py::SkillBrief`. Kept
- * intentionally small — only what the trainings-table chip strip and the
- * SkillsList disclosure list need.
- */
 export interface SkillBrief {
   id: number;
   name: string;
@@ -89,11 +83,6 @@ export interface SkillBrief {
   level_taught: number;
 }
 
-/**
- * Wave 5: tiny course payload returned by GET /skills/{id}/courses for the
- * "Show N courses that build this skill" disclosure on the Skills tab.
- * Mirrors `backend/app/schemas/learning.py::CourseBrief`.
- */
 export interface CourseBrief {
   id: number;
   title: string;
@@ -162,7 +151,6 @@ export interface CourseProgress {
   enrollment: Enrollment;
 }
 
-/** POST /api/v1/learning/enrollments/assign request body. */
 export interface AssignCourseRequest {
   user_id: number;
   course_id: number;
@@ -171,7 +159,6 @@ export interface AssignCourseRequest {
   is_required?: boolean;
 }
 
-/** POST /api/v1/learning/enrollments/assign response body. */
 export interface EnrollmentResponse {
   id: number;
   user_id: number;
@@ -227,10 +214,6 @@ export interface CourseListItem {
   skills: SkillBrief[];
 }
 
-/**
- * Aggregated training progress for one of the caller's direct reports.
- * Mirrors the backend `TeamMemberProgress` Pydantic model.
- */
 export interface TeamMemberProgress {
   user_id: number;
   /** Display name; full name if set, email fallback. */
@@ -294,22 +277,6 @@ export const learningApi = {
     return fetchApi(`${TRAINING_PREFIX}/skills/me/summary`);
   },
 
-  /**
-   * Wave 2: aggregated training progress for the caller's direct reports.
-   *
-   * The endpoint returns 403 for patrons. We swallow that here and return [] so
-   * the caller can decide "is this user a manager?" with a single check
-   * (`array.length > 0`). All other errors propagate.
-   */
-  /**
-   * Wave 4: manager assigns a course to a direct report.
-   *
-   * Backend authorizes via `learning_team_service.is_report_of` — calling
-   * with a non-report user_id returns 403, which we surface as the standard
-   * Error from `fetchLearningApi`. The endpoint is idempotent: re-assigning
-   * the same (user_id, course_id) updates `is_required`/`due_at` rather
-   * than creating a duplicate row.
-   */
   async assignCourse(payload: AssignCourseRequest): Promise<EnrollmentResponse> {
     return fetchApi(`${LEARNING_PREFIX}/enrollments/assign`, {
       method: 'POST',
@@ -317,13 +284,6 @@ export const learningApi = {
     });
   },
 
-  /**
-   * Wave 5: courses that build a given skill — drives the
-   * "Show N courses that build this skill" disclosure on the Skills tab.
-   * Staff-only on the backend (`require_staff` → 403 for patrons); we let
-   * that 403 propagate so callers can render an explicit error rather than
-   * silently showing an empty list.
-   */
   async getCoursesForSkill(skillId: number): Promise<CourseBrief[]> {
     return fetchApi(`${LEARNING_PREFIX}/skills/${skillId}/courses`);
   },

@@ -31,9 +31,6 @@ interface SettingsExportImportProps {
   className?: string;
 }
 
-/**
- * Validate imported settings against schema
- */
 function validateSettings(data: unknown): { valid: boolean; errors: string[] } {
   const errors: string[] = [];
 
@@ -83,9 +80,6 @@ function validateSettings(data: unknown): { valid: boolean; errors: string[] } {
   return { valid: errors.length === 0, errors };
 }
 
-/**
- * Generate a shareable URL with settings encoded
- */
 function generateShareableUrl(settings: Partial<AccessibilitySettings>): string {
   const encoded = btoa(JSON.stringify(settings));
   const url = new URL(window.location.href);
@@ -93,9 +87,6 @@ function generateShareableUrl(settings: Partial<AccessibilitySettings>): string 
   return url.toString();
 }
 
-/**
- * Parse settings from URL parameter
- */
 function parseSettingsFromUrl(): Partial<AccessibilitySettings> | null {
   try {
     const url = new URL(window.location.href);
@@ -374,9 +365,6 @@ export function SettingsExportImport({
   );
 }
 
-/**
- * QR code modal overlay
- */
 function QrModal({ url, onClose }: { url: string; onClose: () => void }) {
   return (
     <div
@@ -413,11 +401,6 @@ function QrModal({ url, onClose }: { url: string; onClose: () => void }) {
   );
 }
 
-/**
- * Hook to auto-import accessibility settings from URL on page load.
- * Parses the ?a11y= parameter, applies settings, shows feedback,
- * and cleans up the URL.
- */
 export function useUrlSettingsImport() {
   const { updateSetting } = useUnifiedAccessibility();
   const [banner, setBanner] = useState<string | null>(null);

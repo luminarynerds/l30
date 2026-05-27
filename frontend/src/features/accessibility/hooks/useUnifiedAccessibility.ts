@@ -38,10 +38,6 @@ import type {
 import type { UnifiedAccessibilityContextType } from '../context/UnifiedAccessibilityContext';
 import { logger } from '../../../utils/logger';
 
-/**
- * Enhanced return type that includes all context methods and settings
- * as flat properties for convenience
- */
 export interface UseUnifiedAccessibilityReturn
   extends UnifiedAccessibilityContextType,
   AccessibilitySettings {
@@ -51,30 +47,6 @@ export interface UseUnifiedAccessibilityReturn
   announceToScreenReader: (message: string) => void;
 }
 
-/**
- * Hook to access unified accessibility settings and controls
- *
- * This is the primary hook for all components needing accessibility settings.
- * It provides type-safe access to both modern and legacy settings in a unified way.
- *
- * @throws Error if used outside of UnifiedAccessibilityProvider
- *
- * @example
- * ```tsx
- * function AccessibilityButton() {
- *   const { settings, updateSetting, applyAccessibilityPreset } = useUnifiedAccessibility();
- *
- *   return (
- *     <button
- *       onClick={() => applyAccessibilityPreset('adhd-focus')}
- *       aria-label={`Apply ADHD Focus preset. Currently ${settings.focusMode ? 'enabled' : 'disabled'}`}
- *     >
- *       Apply Focus
- *     </button>
- *   );
- * }
- * ```
- */
 export function useUnifiedAccessibility(): UseUnifiedAccessibilityReturn {
   const context = useContext(UnifiedAccessibilityContext);
 
@@ -126,12 +98,6 @@ export function useUnifiedAccessibility(): UseUnifiedAccessibilityReturn {
   };
 }
 
-/**
- * Hook for backward compatibility with old useAccessibility hook
- * Use useUnifiedAccessibility() in new code
- *
- * @deprecated Use useUnifiedAccessibility() instead
- */
 export function useAccessibility(): UseUnifiedAccessibilityReturn {
   logger.warn(
     'useAccessibility is deprecated. Use useUnifiedAccessibility() instead. ' +
@@ -140,14 +106,6 @@ export function useAccessibility(): UseUnifiedAccessibilityReturn {
   return useUnifiedAccessibility();
 }
 
-/**
- * Hook for backward compatibility with old useNeurodivergentSettings hook
- * Use useUnifiedAccessibility() in new code
- *
- * Maps to UnifiedAccessibilityContextType for compatibility
- *
- * @deprecated Use useUnifiedAccessibility() instead
- */
 export function useNeurodivergentSettings() {
   logger.warn(
     'useNeurodivergentSettings is deprecated. Use useUnifiedAccessibility() instead. ' +

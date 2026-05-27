@@ -19,25 +19,6 @@ interface ToolRow {
   optOut: string
 }
 
-/**
- * Per-tool data-flow matrix. Source-of-truth rows are verified against:
- * - backend/app/api/v1/ai_tools.py (patron chat tools -> Ollama)
- * - backend/app/services/translation_service.py (Ollama)
- * - backend/app/services/catalog_enrichment_service.py (Ollama)
- * - backend/app/services/marketing_content_service.py (Ollama)
- * - backend/app/services/book_club_service.py (Ollama)
- * - backend/app/services/semantic_search_service.py (OpenAI-compatible API; in prod
- *   the endpoint is the local Ollama server -- protocol shape only)
- * - backend/app/services/support_agent/chat.py + ticket_generator.py (Anthropic;
- *   gated to staff/admin/super_admin in app/api/v1/support_agent.py)
- * - backend/app/services/policy_extraction.py (OpenAI if key set, else Ollama;
- *   admin-only setup-wizard use)
- *
- * Whisper transcription is referenced elsewhere on the page but has no backend
- * implementation as of this writing -- it appears below as "Planned, not yet built"
- * so the matrix doesn't promise something the code can't deliver.
- */
-
 function PillNo({ label }: { label: string }) {
   return (
     <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium bg-status-success-100 text-status-success-800 dark:bg-status-success-900/40 dark:text-status-success-300">

@@ -11,11 +11,6 @@ import {
 } from '@/api/domains/engagement'
 import { SurveyRenderer } from '@/components/engagement/SurveyRenderer'
 
-/**
- * Magic-link survey response page. No auth required — this is the
- * landing for longitudinal email links. The token is bound server-side
- * to a single SurveyResponse row.
- */
 export default function SurveyResponsePage() {
   const { token = '' } = useParams<{ token: string }>()
   const [survey, setSurvey] = useState<Survey | null>(null)

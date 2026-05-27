@@ -24,14 +24,12 @@ const CARD_WIDTH = 200
 const GAP = 16
 const SCROLL_AMOUNT = (CARD_WIDTH + GAP) * 2
 
-/** Convert snake_case genre to Title Case: "literary_fiction" -> "Literary Fiction" */
 function formatGenre(genre: string): string {
   return genre
     .replace(/_/g, ' ')
     .replace(/\b\w/g, (c) => c.toUpperCase())
 }
 
-/** Render filled/empty stars for a rating */
 function StarRating({ rating }: { rating: number }): React.ReactElement {
   const rounded = Math.round(rating * 2) / 2
   return (
