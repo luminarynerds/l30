@@ -29,7 +29,6 @@ scheduler: AsyncIOScheduler = None
 
 
 async def _run_with_db(func):
-    """Wrap a task function so it gets its own DB session."""
     async with AsyncSessionLocal() as db:
         await func(db)
 
@@ -57,21 +56,11 @@ async def _send_ban_tracker_weekly_digest():
 
 
 async def _scan_overdue_home_visits():
-    """Periodic scan: flag overdue safety check-outs and notify buddy + supervisors.
-
-    Skips work entirely when the feature flag is off (cheap early-return
-    inside the task body, so the job stays registered but is a near-noop).
-    """
     async with AsyncSessionLocal() as db:
         await scan_and_notify_overdue_visits(db)
 
 
 async def _cleanup_rate_limiter_memory():
-    """Clean up stale entries from in-memory rate limiter.
-
-    Runs every 5 minutes to evict entries not accessed recently,
-    preventing unbounded memory growth during Redis outages.
-    """
     try:
         evicted = _in_memory_fallback.cleanup_stale(WINDOW_SECONDS)
         stats = _in_memory_fallback.get_stats()
@@ -89,7 +78,6 @@ async def _cleanup_rate_limiter_memory():
 
 
 def init_scheduler() -> AsyncIOScheduler:
-    """Initialize the APScheduler scheduler."""
     global scheduler
 
     scheduler = AsyncIOScheduler()
@@ -191,7 +179,6 @@ def init_scheduler() -> AsyncIOScheduler:
 
 
 def get_scheduler() -> AsyncIOScheduler:
-    """Get the global scheduler instance."""
     global scheduler
     if scheduler is None:
         scheduler = init_scheduler()
@@ -200,7 +187,6 @@ def get_scheduler() -> AsyncIOScheduler:
 
 @asynccontextmanager
 async def scheduler_context():
-    """Context manager for scheduler lifecycle."""
     global scheduler
 
     try:
@@ -218,12 +204,10 @@ async def scheduler_context():
 
 
 async def get_job(job_id: str) -> Job | None:
-    """Get a scheduled job by ID."""
     scheduler = get_scheduler()
     return scheduler.get_job(job_id)
 
 
 async def list_jobs() -> list[Job]:
-    """List all scheduled jobs."""
     scheduler = get_scheduler()
     return scheduler.get_jobs()

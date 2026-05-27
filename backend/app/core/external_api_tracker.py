@@ -29,13 +29,6 @@ logger = get_logger(__name__)
 
 @asynccontextmanager
 async def track_external_call(service: str, endpoint: str = ""):
-    """
-    Context manager that tracks an external API call.
-
-    Emits metrics:
-    - external_api_call_total{service, status}  (counter)
-    - external_api_latency_seconds{service}      (set as gauge for latest)
-    """
     start = time.monotonic()
     status = "success"
     try:

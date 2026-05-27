@@ -26,7 +26,6 @@ from .financial_config import FinancialConfig
 
 
 class FineCalculationMethod(str, Enum):
-    """Method for calculating fines."""
     flat_daily = "flat_daily"  # Fixed amount per day
     tiered = "tiered"  # Different rates after N days
     weekly = "weekly"  # Fixed amount per week
@@ -34,7 +33,6 @@ class FineCalculationMethod(str, Enum):
 
 
 class ItemCategory(str, Enum):
-    """Item categories with optional fine multipliers."""
     regular = "regular"  # Standard books, media (1.0x)
     reference = "reference"  # Reference materials (2.0x)
     equipment = "equipment"  # Equipment, tech (3.0x)
@@ -44,7 +42,6 @@ class ItemCategory(str, Enum):
 
 @dataclass
 class FineTierConfig:
-    """Configuration for a fine tier (used in tiered calculation method)."""
     days_threshold: int  # Fine applies starting at this day
     daily_rate: Decimal  # Rate per day in this tier
     description: str  # Human-readable description
@@ -52,11 +49,6 @@ class FineTierConfig:
 
 @dataclass
 class FinePolicy:
-    """Comprehensive fine policy configuration.
-
-    This dataclass encapsulates all fine policy settings for the library.
-    It can be created from database configuration or used as defaults.
-    """
 
     # Basic configuration
     calculation_method: FineCalculationMethod = FineCalculationMethod.flat_daily
@@ -102,7 +94,6 @@ class FinePolicy:
     waive_first_offense: bool = False  # First overdue waived per user
 
     def __post_init__(self):
-        """Initialize default values for mutable fields."""
         if self.tiers is None:
             self.tiers = []
         if self.item_category_multipliers is None:
@@ -117,21 +108,14 @@ class FinePolicy:
             self.fine_exempt_roles = []
 
     def get_grace_period_timedelta(self) -> timedelta:
-        """Get grace period as timedelta."""
         if self.grace_days > 0:
             return timedelta(days=self.grace_days)
         return timedelta(hours=self.grace_hours)
 
     def get_item_multiplier(self, category: ItemCategory) -> Decimal:
-        """Get fine multiplier for an item category."""
         return self.item_category_multipliers.get(category, Decimal("1.0"))
 
     def validate(self) -> list[str]:
-        """Validate policy configuration.
-
-        Returns:
-            List of validation errors (empty if valid)
-        """
         errors = []
 
         if self.base_daily_rate < Decimal("0"):
@@ -204,11 +188,6 @@ TIERED_FINE_POLICY = FinePolicy(
 
 
 def get_default_fine_policy() -> FinePolicy:
-    """Get the default fine policy for the library.
-
-    Returns:
-        FinePolicy instance with default settings
-    """
     return DEFAULT_FINE_POLICY
 
 
@@ -216,15 +195,6 @@ def create_tiered_fine_policy(
     tier_configs: list[tuple[int, Decimal]],
     max_fine_per_item: Optional[Decimal] = None
 ) -> FinePolicy:
-    """Create a tiered fine policy from configuration.
-
-    Args:
-        tier_configs: List of (days_threshold, daily_rate) tuples
-        max_fine_per_item: Optional cap on per-item fines
-
-    Returns:
-        FinePolicy with tiered calculation method
-    """
     tiers = [
         FineTierConfig(
             days_threshold=days,

@@ -25,7 +25,6 @@ from typing import Dict
 
 
 class ErrorCode(str, Enum):
-    """All standardized error codes used in the API."""
 
     # =========================================================================
     # AUTHENTICATION (40x - Client responsibility)
@@ -230,16 +229,6 @@ ERROR_MESSAGES: Dict[ErrorCode, str] = {
 
 
 def get_error_message(code: ErrorCode, default: str = None) -> str:
-    """
-    Get the error message for a given error code.
-
-    Args:
-        code: The error code
-        default: Default message if code not found
-
-    Returns:
-        The error message template
-    """
     return ERROR_MESSAGES.get(code, default or code.value)
 
 
@@ -338,14 +327,4 @@ ERROR_CODE_TO_STATUS: Dict[ErrorCode, int] = {
 
 
 def get_status_code(code: ErrorCode, default: int = 500) -> int:
-    """
-    Get the HTTP status code for a given error code.
-
-    Args:
-        code: The error code
-        default: Default status code if code not found (default: 500)
-
-    Returns:
-        The HTTP status code
-    """
     return ERROR_CODE_TO_STATUS.get(code, default)

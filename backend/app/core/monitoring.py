@@ -12,7 +12,6 @@ from .config import get_settings
 
 
 def setup_sentry() -> None:
-    """Initialize Sentry error tracking and monitoring."""
     settings = get_settings()
 
     if not settings.sentry_dsn:
@@ -49,13 +48,6 @@ def setup_sentry() -> None:
 
 
 def _before_send_sentry(event, hint):
-    """Process Sentry events before sending.
-
-    This hook allows us to:
-    - Enhance events with custom context
-    - Filter certain events
-    - Add alert routing information
-    """
     # Check if this is a 405 event
     if event.get("tags", {}).get("http_status") == "405":
         # Add custom fingerprint for 405 grouping by endpoint

@@ -29,23 +29,19 @@ _counters: dict[str, int] = {}
 
 
 def _increment(metric: str, labels: dict[str, str], count: int = 1) -> None:
-    """Increment an in-memory counter with labels."""
     key = f"{metric}|" + "|".join(f"{k}={v}" for k, v in sorted(labels.items()))
     _counters[key] = _counters.get(key, 0) + count
 
 
 def get_metrics_snapshot() -> dict[str, int]:
-    """Return a copy of all counters (for the /metrics endpoint)."""
     return dict(_counters)
 
 
 def _hash_recipient(recipient: str) -> str:
-    """SHA-256 hash of recipient for privacy-safe storage."""
     return hashlib.sha256(recipient.lower().strip().encode()).hexdigest()
 
 
 def _hint_recipient(recipient: str, channel: str) -> str:
-    """Create a redacted hint: ***@domain.com or ***1234."""
     if channel == "email" and "@" in recipient:
         _, domain = recipient.rsplit("@", 1)
         return f"***@{domain}"
@@ -65,15 +61,6 @@ async def track_notification(
     http_status_code: Optional[int] = None,
     subject: Optional[str] = None,
 ) -> None:
-    """
-    Record the outcome of a notification send attempt.
-
-    On success: increments the success counter.
-    On failure: increments the failure counter AND inserts a row into the
-    failed_notification_records table for automatic retry.
-
-    This function never raises -- delivery tracking must not break the caller.
-    """
     status_label = "success" if success else "failure"
     _increment("notification_send_total", {"channel": channel, "template": template_name, "status": status_label})
 

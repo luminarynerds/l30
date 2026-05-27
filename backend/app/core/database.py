@@ -99,17 +99,6 @@ from contextlib import asynccontextmanager
 
 @asynccontextmanager
 async def get_async_session() -> AsyncSession:
-    """
-    Async context manager for obtaining a database session outside of
-    FastAPI request context (e.g., in event handlers, background tasks).
-
-    Auto-commits on clean exit (matching get_db behavior). Rolls back on error.
-
-    Usage:
-        async with get_async_session() as session:
-            result = await session.execute(...)
-            # No need to call session.commit() — happens automatically
-    """
     session = AsyncSessionLocal()
     try:
         yield session
@@ -129,5 +118,4 @@ async def get_async_session() -> AsyncSession:
 
 
 async def dispose_engine():
-    """Dispose of all connection pool connections. Call on application shutdown."""
     await engine.dispose()

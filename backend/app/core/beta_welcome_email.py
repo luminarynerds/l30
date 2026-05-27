@@ -9,7 +9,6 @@ settings = get_settings()
 
 
 async def send_beta_welcome_email(to_email: str, invite_code: str, user_name: str = "there") -> bool:
-    """Send welcome email to a new beta tester."""
 
     base_url = settings.frontend_url if hasattr(settings, 'frontend_url') else "https://l30.org"
 

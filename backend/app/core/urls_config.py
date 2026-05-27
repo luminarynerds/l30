@@ -27,7 +27,6 @@ logger = logging.getLogger(__name__)
 
 
 class URLCategory(str, Enum):
-    """Enumeration of URL categories."""
     INTERNAL = "internal"
     EXTERNAL_LIBRARIES = "external_libraries"
     BOOK_MEDIA_SERVICES = "book_media_services"
@@ -38,7 +37,6 @@ class URLCategory(str, Enum):
 
 @dataclass
 class InternalURLs:
-    """Internal service URLs for this application."""
 
     # Frontend service
     frontend_url: str = field(
@@ -79,7 +77,6 @@ class InternalURLs:
 
 @dataclass
 class ExternalLibraryURLs:
-    """External authority control and reference service URLs."""
 
     # Virtual International Authority File
     viaf_base: str = field(
@@ -156,7 +153,6 @@ class ExternalLibraryURLs:
 
 @dataclass
 class BookMediaServiceURLs:
-    """URLs for book and media metadata services."""
 
     # Open Library API and covers
     openlibrary_base: str = field(
@@ -232,7 +228,6 @@ class BookMediaServiceURLs:
 
 @dataclass
 class LibraryOfCongressURLs:
-    """Library of Congress specific service URLs."""
 
     # LC Base URL
     lc_base: str = field(
@@ -273,7 +268,6 @@ class LibraryOfCongressURLs:
 
 @dataclass
 class CourtPortalURLs:
-    """State and county court portal URLs."""
 
     # California courts
     alameda_court: str = field(
@@ -354,7 +348,6 @@ class CourtPortalURLs:
 
 @dataclass
 class DefaultURLs:
-    """Placeholder and default URLs."""
 
     # Default Open Graph image for social media sharing
     default_og_image: str = field(
@@ -376,17 +369,8 @@ class DefaultURLs:
 
 
 class URLConfig:
-    """
-    Centralized URL configuration management.
-
-    This class aggregates all URL categories and provides methods for accessing,
-    validating, and managing URLs throughout the application.
-
-    All URLs are loaded from environment variables with sensible defaults.
-    """
 
     def __init__(self):
-        """Initialize all URL categories."""
         self.internal = InternalURLs()
         self.external_libraries = ExternalLibraryURLs()
         self.book_media_services = BookMediaServiceURLs()
@@ -395,15 +379,6 @@ class URLConfig:
         self.defaults = DefaultURLs()
 
     def get_category(self, category: URLCategory) -> object:
-        """
-        Get all URLs in a specific category.
-
-        Args:
-            category: The URLCategory to retrieve
-
-        Returns:
-            The dataclass instance for the requested category
-        """
         category_map = {
             URLCategory.INTERNAL: self.internal,
             URLCategory.EXTERNAL_LIBRARIES: self.external_libraries,
@@ -415,12 +390,6 @@ class URLConfig:
         return category_map.get(category)
 
     def get_all_urls(self) -> Dict[str, Dict[str, str]]:
-        """
-        Get all URLs organized by category.
-
-        Returns:
-            Dictionary mapping category names to dictionaries of URLs
-        """
         all_urls = {}
         for category in URLCategory:
             category_obj = self.get_category(category)
@@ -432,15 +401,6 @@ class URLConfig:
 
     @staticmethod
     def _validate_url(url: str) -> bool:
-        """
-        Validate a URL format.
-
-        Args:
-            url: The URL to validate
-
-        Returns:
-            True if the URL is valid, False otherwise
-        """
         try:
             result = urlparse(url)
             # Check that we have at least a scheme and netloc
@@ -450,15 +410,6 @@ class URLConfig:
             return False
 
     def validate_all_urls(self) -> tuple[bool, List[str]]:
-        """
-        Validate all configured URLs.
-
-        This method checks all URLs in all categories to ensure they are
-        properly formatted. This should be called at application startup.
-
-        Returns:
-            Tuple of (is_valid, list_of_invalid_urls)
-        """
         invalid_urls = []
         all_urls = self.get_all_urls()
 
@@ -479,16 +430,6 @@ class URLConfig:
         return is_valid, invalid_urls
 
     def get_url(self, category: str, url_name: str) -> Optional[str]:
-        """
-        Get a specific URL by category and name.
-
-        Args:
-            category: The category name (matches URLCategory values)
-            url_name: The specific URL name within the category
-
-        Returns:
-            The URL string, or None if not found
-        """
         try:
             category_enum = URLCategory(category)
             category_obj = self.get_category(category_enum)
@@ -498,15 +439,6 @@ class URLConfig:
             return None
 
     def get_urls_by_pattern(self, pattern: str) -> Dict[str, str]:
-        """
-        Get all URLs matching a pattern (case-insensitive substring match).
-
-        Args:
-            pattern: Substring to match in URL names
-
-        Returns:
-            Dictionary of matching URL names and values
-        """
         matching_urls = {}
         pattern_lower = pattern.lower()
         all_urls = self.get_all_urls()
@@ -519,16 +451,6 @@ class URLConfig:
         return matching_urls
 
     def build_url(self, base_url: str, *path_parts) -> str:
-        """
-        Build a complete URL from a base URL and path parts.
-
-        Args:
-            base_url: The base URL to start with
-            *path_parts: URL path segments to append
-
-        Returns:
-            The complete URL
-        """
         result = base_url
         for part in path_parts:
             if part:
@@ -536,15 +458,6 @@ class URLConfig:
         return result
 
     def print_config(self, mask_sensitive: bool = False) -> str:
-        """
-        Print all configured URLs in a readable format.
-
-        Args:
-            mask_sensitive: If True, masks sensitive URLs for logging
-
-        Returns:
-            Formatted string of all URLs
-        """
         output = ["=" * 80]
         output.append("URL Configuration Report")
         output.append("=" * 80)
@@ -572,12 +485,6 @@ _config_instance = None
 
 
 def get_url_config() -> URLConfig:
-    """
-    Get the global URLConfig instance (singleton pattern).
-
-    Returns:
-        The URLConfig instance
-    """
     global _config_instance
     if _config_instance is None:
         _config_instance = URLConfig()
@@ -585,14 +492,6 @@ def get_url_config() -> URLConfig:
 
 
 def init_url_config() -> tuple[bool, List[str]]:
-    """
-    Initialize URL configuration and validate all URLs.
-
-    This should be called at application startup.
-
-    Returns:
-        Tuple of (is_valid, list_of_invalid_urls)
-    """
     config = get_url_config()
     is_valid, invalid_urls = config.validate_all_urls()
 

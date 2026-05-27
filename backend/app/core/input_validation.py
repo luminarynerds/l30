@@ -18,7 +18,6 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class ValidationResult:
-    """Result of input validation"""
 
     is_valid: bool
     sanitized_input: str | None = None
@@ -27,7 +26,6 @@ class ValidationResult:
 
 
 class InputValidator:
-    """Secure input validation for AI services"""
 
     # Maximum lengths for different input types
     MAX_LENGTHS = {
@@ -98,26 +96,6 @@ class InputValidator:
         ]
 
     def _is_path_traversal(self, value: str) -> bool:
-        """
-        Detect path traversal attacks (CWE-22) with comprehensive protection.
-
-        This function detects both Unix and Windows path traversal attempts:
-        - Unix-style: ../, /, absolute paths
-        - Windows-style: ..\\, C:\\, drive letters
-        - Mixed slashes: ..\\..\\../, etc.
-
-        Security Notes:
-        - Normalizes paths to catch obfuscated attempts
-        - Checks for ".." in normalized path
-        - Detects absolute paths (/ or Windows drive letters)
-        - Prevents directory traversal in any form
-
-        Args:
-            value: Input string to validate
-
-        Returns:
-            True if path traversal is detected, False otherwise
-        """
         # Normalize path: converts all backslashes to forward slashes
         # and resolves . and .. patterns
         normalized = os.path.normpath(value).replace("\\", "/")
@@ -156,7 +134,6 @@ class InputValidator:
     def validate_challenge_input(
         self, challenge_data: dict[str, Any]
     ) -> ValidationResult:
-        """Validate and sanitize challenge input data"""
         errors = []
         warnings = []
         sanitized_data = {}
@@ -191,7 +168,6 @@ class InputValidator:
         )
 
     def _validate_string_field(self, field_name: str, value: str) -> ValidationResult:
-        """Validate and sanitize a string field"""
         errors = []
         warnings = []
 
@@ -249,7 +225,6 @@ class InputValidator:
         )
 
     def _sanitize_string(self, value: str) -> str:
-        """Sanitize string input"""
         # HTML escape
         sanitized = html.escape(value, quote=True)
 
@@ -265,7 +240,6 @@ class InputValidator:
         return sanitized
 
     def validate_ai_response(self, response: dict[str, Any]) -> ValidationResult:
-        """Validate AI service responses before storing"""
         errors = []
         warnings = []
         sanitized_response = {}

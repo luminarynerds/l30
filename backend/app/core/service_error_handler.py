@@ -45,36 +45,8 @@ def handle_service_errors(
     status_code: Optional[int] = None,
     log_level: str = "error",
 ) -> Callable[[F], F]:
-    """
-    Decorator to handle service exceptions in API endpoints.
-
-    Captures and converts exceptions to appropriate HTTP responses:
-    - HTTPException: Re-raised as-is (don't swallow)
-    - APIError: Converted to HTTPException with mapped status codes
-    - Generic Exception: Logged and converted to HTTPException(500)
-
-    Args:
-        message: Custom error message for generic exceptions (overrides default)
-        status_code: Override HTTP status code for generic exceptions (default: 500)
-        log_level: Logging level for errors (default: "error", options: "debug", "warning")
-
-    Returns:
-        Decorated function that handles exceptions transparently
-
-    Example:
-        @router.get("/items/{item_id}")
-        @handle_service_errors()
-        async def get_item(item_id: int):
-            return await service.get_item(item_id)
-
-        @router.post("/items")
-        @handle_service_errors("Item creation failed")
-        async def create_item(data: ItemCreate):
-            return await service.create_item(data)
-    """
 
     def decorator(func: F) -> F:
-        """Wraps async and sync functions transparently."""
 
         # Check if function is async
         if asyncio_iscoroutinefunction(func):
@@ -143,14 +115,6 @@ def _log_api_error(
     error: APIError,
     log_level: str = "error",
 ) -> None:
-    """
-    Log API error with context.
-
-    Args:
-        func_name: Name of the function raising the error
-        error: The APIError instance
-        log_level: Logging level to use
-    """
     log_func = getattr(logger, log_level, logger.error)
     log_func(
         f"API error in {func_name}",
@@ -168,14 +132,6 @@ def _log_generic_error(
     error: Exception,
     log_level: str = "error",
 ) -> None:
-    """
-    Log generic exception with context.
-
-    Args:
-        func_name: Name of the function raising the error
-        error: The exception instance
-        log_level: Logging level to use
-    """
     log_func = getattr(logger, log_level, logger.error)
     log_func(
         f"Unhandled exception in {func_name}",
@@ -192,9 +148,4 @@ import asyncio
 
 
 def asyncio_iscoroutinefunction(func: Any) -> bool:
-    """
-    Check if a function is async.
-
-    Uses asyncio.iscoroutinefunction but also handles edge cases.
-    """
     return asyncio.iscoroutinefunction(func)

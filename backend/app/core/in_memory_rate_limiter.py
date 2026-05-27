@@ -19,21 +19,8 @@ logger = logging.getLogger(__name__)
 
 
 class InMemoryRateLimiter:
-    """Token bucket rate limiter stored in process memory.
-
-    Attributes:
-        max_entries: Maximum number of tracked IPs before LRU eviction
-        fallback_multiplier: Multiply configured limits by this factor
-            (e.g., 0.5 = allow 50% of normal limits)
-    """
 
     def __init__(self, max_entries: int = 10_000, fallback_multiplier: float = 0.5):
-        """Initialize the in-memory rate limiter.
-
-        Args:
-            max_entries: Max concurrent IP entries before LRU eviction
-            fallback_multiplier: Fraction of normal limits to apply
-        """
         self.max_entries = max_entries
         self.fallback_multiplier = fallback_multiplier
         self._buckets: OrderedDict[str, dict] = OrderedDict()
@@ -41,18 +28,6 @@ class InMemoryRateLimiter:
         self._lock_warned_until = 0.0  # Suppress repeated warnings
 
     def is_allowed(self, key: str, limit: int, window_seconds: int) -> tuple[bool, int]:
-        """Check if a request is allowed under the token bucket.
-
-        Args:
-            key: Client identifier (IP address)
-            limit: Per-minute limit from config
-            window_seconds: Time window in seconds (typically 60)
-
-        Returns:
-            (allowed: bool, remaining: int)
-                - allowed: True if request is within limit
-                - remaining: Tokens remaining after this request (0 if denied)
-        """
         # Apply fallback multiplier to make limits stricter in memory mode
         adjusted_limit = max(1, int(limit * self.fallback_multiplier))
         now = time.monotonic()
@@ -93,17 +68,6 @@ class InMemoryRateLimiter:
                 return False, 0
 
     def cleanup_stale(self, window_seconds: int, buffer_seconds: int = 300) -> int:
-        """Remove stale entries not accessed in over window + buffer.
-
-        Called periodically to prevent unbounded memory growth.
-
-        Args:
-            window_seconds: Rate limit window (typically 60)
-            buffer_seconds: Additional grace period before eviction (default 5 min)
-
-        Returns:
-            Number of entries evicted
-        """
         now = time.monotonic()
         cutoff = now - (window_seconds + buffer_seconds)
 
@@ -124,16 +88,6 @@ class InMemoryRateLimiter:
         return len(stale_keys)
 
     def get_stats(self) -> dict:
-        """Return statistics about current state.
-
-        Used for monitoring and debugging.
-
-        Returns:
-            Dictionary with keys:
-                - tracked_ips: Number of currently tracked IPs
-                - max_entries: Configured max entries
-                - occupancy_percent: Percentage of capacity used
-        """
         return {
             "tracked_ips": len(self._buckets),
             "max_entries": self.max_entries,
@@ -141,17 +95,6 @@ class InMemoryRateLimiter:
         }
 
     def warn_once(self, now: float, interval_seconds: float = 60.0) -> bool:
-        """Check if we should log a warning (rate-limited).
-
-        Prevents spam of "Redis unavailable" messages in logs.
-
-        Args:
-            now: Current time (time.time())
-            interval_seconds: Minimum time between warnings
-
-        Returns:
-            True if enough time has passed to log a warning
-        """
         if now >= self._lock_warned_until:
             self._lock_warned_until = now + interval_seconds
             return True

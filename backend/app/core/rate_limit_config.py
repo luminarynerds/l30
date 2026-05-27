@@ -17,7 +17,6 @@ from typing import Dict, List, Tuple
 
 
 class EndpointCategory(str, Enum):
-    """Endpoint categories matching the domain groups in the router registry."""
 
     AUTH = "auth"
     CATALOG = "catalog"
@@ -44,14 +43,6 @@ class EndpointCategory(str, Enum):
 
 @dataclass(frozen=True)
 class CategoryRateLimit:
-    """Rate limit definition for an endpoint category.
-
-    Attributes:
-        read_per_minute: Max read requests (GET/HEAD/OPTIONS) per minute per IP.
-        write_per_minute: Max write requests (POST/PUT/PATCH/DELETE) per minute per IP.
-        burst_multiplier: Allows short bursts up to limit * multiplier within a
-            10-second sub-window. Set to 1.0 to disable bursting.
-    """
 
     read_per_minute: int
     write_per_minute: int
@@ -325,18 +316,6 @@ READ_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
 
 
 def classify_route(path: str) -> EndpointCategory:
-    """Determine the rate-limit category for a request path.
-
-    Strips the ``/api/v1`` prefix (if present) and performs longest-prefix
-    matching against :data:`ROUTE_CATEGORY_MAP`.
-
-    Args:
-        path: The full request URL path (e.g. ``/api/v1/catalog/search``).
-
-    Returns:
-        The matching :class:`EndpointCategory`, defaulting to
-        :attr:`EndpointCategory.CONTENT` for unmatched routes.
-    """
     # Normalise: strip the /api/v1 or /api prefix for matching
     normalized = path
     if normalized.startswith("/api/v1"):
@@ -356,15 +335,6 @@ def classify_route(path: str) -> EndpointCategory:
 
 
 def get_rate_limit(category: EndpointCategory, method: str) -> int:
-    """Return the per-minute rate limit for a category and HTTP method.
-
-    Args:
-        category: The endpoint category.
-        method: The HTTP method (e.g. ``"GET"``).
-
-    Returns:
-        Maximum requests per minute for this category/method combination.
-    """
     limits = CATEGORY_LIMITS[category]
     if method.upper() in READ_METHODS:
         return limits.read_per_minute

@@ -35,11 +35,6 @@ DEFAULTS = {
 
 
 async def _get_db_value(field: str) -> Optional[int]:
-    """Read ``field`` from ``organization_features.configuration.email_marketing``.
-
-    Returns ``None`` if no row exists, the sub-object is missing, or the
-    field is null / zero / non-coercible. Callers fall back to env.
-    """
     async with get_async_session() as db:
         result = await db.execute(select(OrganizationFeatures).limit(1))
         row = result.scalar_one_or_none()
@@ -58,7 +53,6 @@ async def _get_db_value(field: str) -> Optional[int]:
 
 
 async def _resolve(field: str, env_value: int) -> int:
-    """Apply env-wins-if-non-default, else DB, else env-default."""
     if env_value and env_value != DEFAULTS[field]:
         return env_value
     db_val = await _get_db_value(field)

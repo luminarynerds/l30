@@ -40,7 +40,6 @@ from decimal import Decimal
 
 
 class DamageLevel(str, Enum):
-    """Enumeration of item damage levels and their corresponding charge percentages."""
     NONE = "none"           # 0% charge
     MINOR = "minor"         # 25% charge
     MODERATE = "moderate"   # 50% charge
@@ -50,15 +49,6 @@ class DamageLevel(str, Enum):
 
 @dataclass
 class FineTier:
-    """
-    Represents a tier in the fine structure.
-
-    Attributes:
-        tier_number: The tier level (1, 2, or 3)
-        daily_rate: The daily fine rate for this tier (in dollars)
-        min_days: The minimum number of days to enter this tier (inclusive)
-        max_days: The maximum number of days this tier applies to (inclusive)
-    """
     tier_number: int
     daily_rate: float
     min_days: int
@@ -70,37 +60,18 @@ class FineTier:
 
 @dataclass
 class SMSConfiguration:
-    """
-    Configuration for SMS/notification costs.
-
-    Attributes:
-        cost_per_segment_cents: Cost per SMS segment in cents
-        max_segments_per_message: Maximum number of SMS segments allowed per message
-    """
     cost_per_segment_cents: int
     max_segments_per_message: int
 
     def get_max_message_cost_cents(self) -> int:
-        """Calculate the maximum cost for a single SMS message in cents."""
         return self.cost_per_segment_cents * self.max_segments_per_message
 
     def get_max_message_cost_dollars(self) -> float:
-        """Calculate the maximum cost for a single SMS message in dollars."""
         return self.get_max_message_cost_cents() / 100.0
 
 
 @dataclass
 class DamageCharges:
-    """
-    Configuration for item damage charges as percentages of replacement cost.
-
-    Attributes:
-        none_damage: Charge percentage for items with no damage (0.0 = 0%)
-        minor_damage: Charge percentage for minor damage (0.25 = 25%)
-        moderate_damage: Charge percentage for moderate damage (0.50 = 50%)
-        major_damage: Charge percentage for major damage (0.50 = 50%)
-        destroyed: Charge percentage for destroyed items (1.0 = 100%)
-    """
     none_damage: float
     minor_damage: float
     moderate_damage: float
@@ -108,15 +79,6 @@ class DamageCharges:
     destroyed: float
 
     def get_charge_percentage(self, damage_level: DamageLevel) -> float:
-        """
-        Get the charge percentage for a specific damage level.
-
-        Args:
-            damage_level: The DamageLevel enum value
-
-        Returns:
-            The charge percentage as a decimal (0.0 to 1.0)
-        """
         charge_map = {
             DamageLevel.NONE: self.none_damage,
             DamageLevel.MINOR: self.minor_damage,
@@ -127,33 +89,11 @@ class DamageCharges:
         return charge_map.get(damage_level, 0.0)
 
     def get_charge_amount(self, damage_level: DamageLevel, replacement_cost: float) -> float:
-        """
-        Calculate the charge amount for a damaged item.
-
-        Args:
-            damage_level: The DamageLevel enum value
-            replacement_cost: The cost to replace the item
-
-        Returns:
-            The charge amount in dollars
-        """
         percentage = self.get_charge_percentage(damage_level)
         return replacement_cost * percentage
 
 
 class FinancialConfig:
-    """
-    Centralized configuration for all financial settings in the library system.
-
-    This class provides:
-    - Fine tier structure and calculations
-    - Replacement and damage charge amounts
-    - Processing fees
-    - Claim limits
-    - SMS costs
-
-    All values are initialized from environment variables with sensible defaults.
-    """
 
     # Fine Configuration
     FINE_BASE_DAILY_RATE = float(os.getenv("FINE_BASE_DAILY_RATE", "0.25"))
@@ -195,17 +135,6 @@ class FinancialConfig:
 
     @classmethod
     def get_fine_tiers(cls) -> list[FineTier]:
-        """
-        Get the complete fine tier structure.
-
-        Returns a list of FineTier objects representing the progressive fine structure:
-        - Tier 1: Days 1-7 at the Tier 1 rate
-        - Tier 2: Days 8-max(Tier 2) at the Tier 2 rate
-        - Tier 3: Days max(Tier 2)+1+ at the Tier 3 rate
-
-        Returns:
-            List of FineTier objects in order
-        """
         return [
             FineTier(
                 tier_number=1,
@@ -229,18 +158,6 @@ class FinancialConfig:
 
     @classmethod
     def get_fine_tier_for_days_overdue(cls, days_overdue: int) -> FineTier:
-        """
-        Get the appropriate fine tier for a given number of days overdue.
-
-        Args:
-            days_overdue: Number of days an item is overdue
-
-        Returns:
-            The FineTier object that applies to this duration
-
-        Raises:
-            ValueError: If days_overdue is not positive
-        """
         if days_overdue < 1:
             raise ValueError("Days overdue must be at least 1")
 
@@ -254,27 +171,6 @@ class FinancialConfig:
 
     @classmethod
     def calculate_fine_for_days(cls, days_overdue: int) -> float:
-        """
-        Calculate the total fine for a given number of days overdue.
-
-        This uses the tiered fine structure:
-        - Days 1-7: $0.25/day
-        - Days 8-14: $0.50/day
-        - Days 15+: $1.00/day
-
-        The fine is capped at FINE_MAX_PER_USER.
-
-        Args:
-            days_overdue: Number of days an item is overdue
-
-        Returns:
-            The calculated fine amount in dollars, capped at the maximum
-
-        Example:
-            - 5 days overdue = 5 * $0.25 = $1.25
-            - 10 days overdue = 7 * $0.25 + 3 * $0.50 = $1.75 + $1.50 = $3.25
-            - 20 days overdue = 7 * $0.25 + 7 * $0.50 + 6 * $1.00 = $1.75 + $3.50 + $6.00 = $11.25
-        """
         if days_overdue < 1:
             return 0.0
 
@@ -301,12 +197,6 @@ class FinancialConfig:
 
     @classmethod
     def get_damage_charges(cls) -> DamageCharges:
-        """
-        Get the damage charge configuration.
-
-        Returns:
-            DamageCharges object containing all damage charge percentages
-        """
         return DamageCharges(
             none_damage=cls.DAMAGE_CHARGE_NONE,
             minor_damage=cls.DAMAGE_CHARGE_MINOR,
@@ -319,20 +209,6 @@ class FinancialConfig:
     def get_damage_charge_amount(
         cls, damage_level: DamageLevel, replacement_cost: Optional[float] = None
     ) -> float:
-        """
-        Calculate the charge amount for a damaged item.
-
-        Args:
-            damage_level: The DamageLevel enum value
-            replacement_cost: The cost to replace the item. If None, uses ITEM_REPLACEMENT_COST
-
-        Returns:
-            The charge amount in dollars
-
-        Example:
-            - Minor damage on $25 item = $25 * 0.25 = $6.25
-            - Destroyed item = $25 * 1.00 = $25.00
-        """
         if replacement_cost is None:
             replacement_cost = cls.ITEM_REPLACEMENT_COST
 
@@ -341,12 +217,6 @@ class FinancialConfig:
 
     @classmethod
     def get_sms_config(cls) -> SMSConfiguration:
-        """
-        Get the SMS configuration.
-
-        Returns:
-            SMSConfiguration object containing SMS cost settings
-        """
         return SMSConfiguration(
             cost_per_segment_cents=cls.SMS_COST_PER_SEGMENT_CENTS,
             max_segments_per_message=cls.SMS_MAX_SEGMENTS_PER_MESSAGE,
@@ -354,12 +224,6 @@ class FinancialConfig:
 
     @classmethod
     def get_config_summary(cls) -> dict:
-        """
-        Get a summary of all financial configuration values.
-
-        Returns:
-            Dictionary containing all current configuration settings
-        """
         sms_config = cls.get_sms_config()
         damage_charges = cls.get_damage_charges()
         fine_tiers = cls.get_fine_tiers()

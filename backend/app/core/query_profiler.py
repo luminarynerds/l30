@@ -23,33 +23,17 @@ logger = logging.getLogger("app")
 
 
 class QueryProfiler:
-    """Profiles database queries and integrates with performance monitoring."""
 
     def __init__(
         self,
         slow_query_threshold_ms: float = 500,
         enable_statement_logging: bool = False,
     ):
-        """
-        Initialize query profiler.
-
-        Args:
-            slow_query_threshold_ms: Threshold for slow query detection
-            enable_statement_logging: Log all SQL statements (verbose)
-        """
         self.slow_query_threshold_ms = slow_query_threshold_ms
         self.enable_statement_logging = enable_statement_logging
         self._query_start_time: Optional[float] = None
 
     def setup_engine_profiling(self, engine: Engine) -> None:
-        """
-        Setup query profiling on a SQLAlchemy engine.
-
-        This should be called once when the engine is created.
-
-        Args:
-            engine: SQLAlchemy async engine instance
-        """
         # Profile before cursor execute
         event.listen(engine, "before_cursor_execute", self._before_cursor_execute)
 
@@ -78,7 +62,6 @@ class QueryProfiler:
         context: Any,
         executemany: bool,
     ) -> None:
-        """Callback before query execution."""
         self._query_start_time = time.perf_counter()
 
         if self.enable_statement_logging:
@@ -99,7 +82,6 @@ class QueryProfiler:
         context: Any,
         executemany: bool,
     ) -> None:
-        """Callback after query execution."""
         if self._query_start_time is None:
             return
 
@@ -122,31 +104,16 @@ class QueryProfiler:
         self._query_start_time = None
 
     def _on_connect(self, dbapi_conn: Any, connection_record: Any) -> None:
-        """Handle new database connection."""
         logger.debug("Database connection established")
 
     def _on_checkout(self, dbapi_conn: Any, connection_record: Any, connection_proxy: Any) -> None:
-        """Handle connection checkout from pool."""
         pass  # Could add connection-level timing here
 
     def _on_checkin(self, dbapi_conn: Any, connection_record: Any) -> None:
-        """Handle connection return to pool."""
         pass
 
     @staticmethod
     def _extract_table_names(statement: str) -> list[str]:
-        """
-        Extract table names from SQL statement.
-
-        This is a simple regex-based approach. For production,
-        consider using sqlparse for more robust parsing.
-
-        Args:
-            statement: SQL statement string
-
-        Returns:
-            List of table names found in the statement
-        """
         tables = []
 
         # Pattern for common SQL statements
@@ -168,17 +135,6 @@ class QueryProfiler:
         self,
         query_name: str,
     ) -> Generator[None, None, None]:
-        """
-        Context manager to profile a custom query/operation.
-
-        Usage:
-            with profiler.profile_query("custom_operation"):
-                # Your code here
-                pass
-
-        Args:
-            query_name: Name of the query/operation being profiled
-        """
         start_time = time.perf_counter()
 
         try:
@@ -199,7 +155,6 @@ _profiler: Optional[QueryProfiler] = None
 
 
 def get_profiler() -> QueryProfiler:
-    """Get or create the global query profiler instance."""
     global _profiler
 
     if _profiler is None:
@@ -213,19 +168,6 @@ def setup_query_profiling(
     slow_query_threshold_ms: float = 500,
     enable_statement_logging: bool = False,
 ) -> QueryProfiler:
-    """
-    Setup query profiling on a SQLAlchemy engine.
-
-    Call this during application initialization.
-
-    Args:
-        engine: SQLAlchemy engine instance
-        slow_query_threshold_ms: Threshold for slow query detection
-        enable_statement_logging: Log all SQL statements
-
-    Returns:
-        QueryProfiler instance
-    """
     global _profiler
 
     _profiler = QueryProfiler(

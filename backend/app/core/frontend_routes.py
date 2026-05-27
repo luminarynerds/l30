@@ -19,13 +19,6 @@ from pydantic_settings import BaseSettings
 
 
 class FrontendRoutes(BaseSettings):
-    """
-    Frontend route patterns used by backend services to build links.
-
-    Override any route via the corresponding environment variable.
-    All paths are relative — they get joined with settings.frontend_url at
-    the call site.
-    """
 
     # --- Patron account ---
     account: str = Field(default="/account", alias="ROUTE_ACCOUNT")
@@ -129,24 +122,12 @@ class FrontendRoutes(BaseSettings):
         case_sensitive = False
 
     def url(self, base_url: str, route: str, **kwargs) -> str:
-        """
-        Build a full URL from the frontend base URL and a route pattern.
-
-        Args:
-            base_url: The frontend base URL (e.g. settings.frontend_url)
-            route: The route pattern (e.g. self.catalog_item)
-            **kwargs: Values for any {placeholder} segments in the route
-
-        Returns:
-            Full URL string, e.g. "https://example.com/catalog/42"
-        """
         path = route.format(**kwargs) if kwargs else route
         return f"{base_url.rstrip('/')}{path}"
 
 
 @lru_cache
 def get_frontend_routes() -> FrontendRoutes:
-    """Get cached frontend routes configuration."""
     return FrontendRoutes()
 
 

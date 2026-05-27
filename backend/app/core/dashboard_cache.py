@@ -17,7 +17,6 @@ async def get_cached_or_compute(
     ttl: int,
     compute_fn: Callable[[], Any],
 ) -> Any:
-    """Return cached value for *key*, or call *compute_fn* to generate and cache it."""
     cached = await get_cached(key)
     if cached is not None:
         return cached
@@ -31,7 +30,6 @@ async def get_cached_or_compute(
 
 
 async def invalidate_dashboard_cache(patterns: List[str]) -> int:
-    """Invalidate dashboard cache keys matching the given glob patterns."""
     total = 0
     for pattern in patterns:
         full_pattern = f"{DASHBOARD_PREFIX}:{pattern}" if not pattern.startswith(DASHBOARD_PREFIX) else pattern
@@ -40,7 +38,6 @@ async def invalidate_dashboard_cache(patterns: List[str]) -> int:
 
 
 def _to_serializable(obj: Any) -> Any:
-    """Convert Pydantic models (and lists/dicts of them) into plain dicts."""
     if hasattr(obj, "model_dump"):
         return obj.model_dump(mode="json")
     if hasattr(obj, "dict"):  # Pydantic v1 fallback

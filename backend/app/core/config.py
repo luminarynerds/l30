@@ -407,15 +407,6 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def validate_pii_encryption_config(self) -> "Settings":
-        """
-        Validate that PII encryption is properly configured.
-
-        If PII_ENCRYPTION_ENABLED is True but PII_ENCRYPTION_KEY is not set,
-        raise an error to prevent silent data loss or misconfiguration.
-
-        This allows graceful degradation for development environments while
-        enforcing security in production.
-        """
         if self.pii_encryption_enabled and not self.pii_encryption_key:
             raise ValueError(
                 "PII_ENCRYPTION_KEY must be set when PII_ENCRYPTION_ENABLED=true. "
@@ -465,7 +456,6 @@ class Settings(BaseSettings):
 
     @property
     def cors_origins_list(self) -> list[str]:
-        """Parse comma-separated CORS origins into a list"""
         return [origin.strip() for origin in self.cors_origins.split(",")]
 
 

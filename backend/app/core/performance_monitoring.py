@@ -23,7 +23,6 @@ logger = logging.getLogger("app")
 
 
 def _bytes_to_mb(value: Optional[float]) -> Optional[float]:
-    """Convert bytes to megabytes with rounding."""
     if value is None:
         return None
     return round(value / (1024 * 1024), 3)
@@ -31,7 +30,6 @@ def _bytes_to_mb(value: Optional[float]) -> Optional[float]:
 
 @dataclass
 class QueryMetrics:
-    """Metrics for a single database query."""
 
     query: str
     duration_ms: float
@@ -42,7 +40,6 @@ class QueryMetrics:
     table_names: List[str] = field(default_factory=list)
 
     def to_dict(self) -> Dict[str, Any]:
-        """Convert to dictionary for JSON serialization."""
         data = asdict(self)
         data['timestamp'] = self.timestamp.isoformat()
         return data
@@ -50,7 +47,6 @@ class QueryMetrics:
 
 @dataclass
 class EndpointMetrics:
-    """Metrics aggregated for an API endpoint."""
 
     endpoint: str
     method: str
@@ -63,12 +59,10 @@ class EndpointMetrics:
 
     @property
     def avg_duration_ms(self) -> float:
-        """Calculate average request duration."""
         return self.total_duration_ms / self.count if self.count > 0 else 0.0
 
     @property
     def p95_duration_ms(self) -> Optional[float]:
-        """P95 latency (approximate, based on samples)."""
         if not hasattr(self, '_durations'):
             return None
         if len(self._durations) < 2:
@@ -79,7 +73,6 @@ class EndpointMetrics:
 
     @property
     def p99_duration_ms(self) -> Optional[float]:
-        """P99 latency (approximate, based on samples)."""
         if not hasattr(self, '_durations'):
             return None
         if len(self._durations) < 2:
@@ -90,11 +83,9 @@ class EndpointMetrics:
 
     @property
     def error_rate(self) -> float:
-        """Calculate error rate as percentage."""
         return (self.error_count / self.count * 100) if self.count > 0 else 0.0
 
     def to_dict(self) -> Dict[str, Any]:
-        """Convert to dictionary for JSON serialization."""
         return {
             'endpoint': self.endpoint,
             'method': self.method,
@@ -112,7 +103,6 @@ class EndpointMetrics:
 
 @dataclass
 class EndpointMemoryMetrics:
-    """Memory allocation metrics aggregated for an API endpoint."""
 
     endpoint: str
     method: str
@@ -125,12 +115,10 @@ class EndpointMemoryMetrics:
 
     @property
     def avg_delta_bytes(self) -> float:
-        """Calculate average memory delta."""
         return self.total_delta_bytes / self.count if self.count > 0 else 0.0
 
     @property
     def p95_delta_bytes(self) -> Optional[float]:
-        """P95 memory delta (approximate, based on samples)."""
         if not hasattr(self, '_deltas'):
             return None
         if len(self._deltas) < 2:
@@ -141,7 +129,6 @@ class EndpointMemoryMetrics:
 
     @property
     def p99_delta_bytes(self) -> Optional[float]:
-        """P99 memory delta (approximate, based on samples)."""
         if not hasattr(self, '_deltas'):
             return None
         if len(self._deltas) < 2:
@@ -151,7 +138,6 @@ class EndpointMemoryMetrics:
         return sorted_deltas[idx]
 
     def to_dict(self) -> Dict[str, Any]:
-        """Convert to dictionary for JSON serialization."""
         return {
             'endpoint': self.endpoint,
             'method': self.method,
@@ -173,11 +159,6 @@ class EndpointMemoryMetrics:
 
 
 class PerformanceMonitor:
-    """Thread-safe performance monitoring system.
-
-    Features memory-bounded query storage with aggressive cleanup to prevent
-    unbounded list growth from the _queries and _slow_queries lists.
-    """
 
     MAX_QUERY_HISTORY = 5000  # Aggressive cap - was waiting for 10K
     CLEANUP_RETENTION_PERCENTAGE = 0.6  # Keep only 60% when cleanup triggers
@@ -188,14 +169,6 @@ class PerformanceMonitor:
         history_retention_hours: int = 24,
         max_samples_per_endpoint: int = 1000,
     ):
-        """
-        Initialize performance monitor.
-
-        Args:
-            slow_query_threshold_ms: Threshold for marking queries as slow
-            history_retention_hours: How long to keep historical metrics
-            max_samples_per_endpoint: Max duration samples to keep per endpoint
-        """
         self.slow_query_threshold_ms = slow_query_threshold_ms
         self.history_retention_hours = history_retention_hours
         self.max_samples_per_endpoint = max_samples_per_endpoint
@@ -227,16 +200,6 @@ class PerformanceMonitor:
         indices_used: Optional[List[str]] = None,
         table_names: Optional[List[str]] = None,
     ) -> None:
-        """
-        Record a database query execution.
-
-        Args:
-            query: The SQL query string
-            duration_ms: Execution time in milliseconds
-            rows_affected: Number of rows affected/returned
-            indices_used: List of indices used in query execution
-            table_names: List of table names involved
-        """
         is_slow = duration_ms > self.slow_query_threshold_ms
 
         metrics = QueryMetrics(
@@ -281,16 +244,6 @@ class PerformanceMonitor:
         status_code: int,
         error: bool = False,
     ) -> None:
-        """
-        Record an API endpoint call.
-
-        Args:
-            endpoint: The endpoint path (e.g., '/api/v1/users')
-            method: HTTP method (GET, POST, etc.)
-            duration_ms: Request duration in milliseconds
-            status_code: HTTP status code of response
-            error: Whether the request resulted in an error
-        """
         key = f"{method} {endpoint}"
 
         with self._lock:
@@ -329,16 +282,6 @@ class PerformanceMonitor:
         peak_bytes: int,
         error: bool = False,
     ) -> None:
-        """
-        Record memory allocations for an API endpoint.
-
-        Args:
-            endpoint: The endpoint path
-            method: HTTP method
-            delta_bytes: Change in traced memory during request
-            peak_bytes: Increase in peak traced memory during request
-            error: Whether the request resulted in an error
-        """
         key = f"{method} {endpoint}"
 
         with self._lock:
@@ -371,15 +314,6 @@ class PerformanceMonitor:
         path_prefixes: Optional[List[str]] = None,
         sort_by: str = "avg_delta_bytes",
     ) -> List[Dict[str, Any]]:
-        """
-        Get endpoints sorted by memory allocation.
-
-        Args:
-            limit: Maximum number of endpoints to return
-            min_samples: Minimum number of samples required
-            path_prefixes: Optional list of path prefixes to filter by
-            sort_by: Metric to sort by (avg_delta_bytes, max_delta_bytes, max_peak_bytes)
-        """
         with self._lock:
             metrics_list = list(self._endpoint_memory_metrics.values())
 
@@ -402,7 +336,6 @@ class PerformanceMonitor:
         return [metric.to_dict() for metric in sorted_metrics[:limit]]
 
     def get_memory_endpoint_count(self, path_prefixes: Optional[List[str]] = None) -> int:
-        """Return count of tracked endpoints with memory metrics."""
         with self._lock:
             metrics_list = list(self._endpoint_memory_metrics.values())
 
@@ -418,16 +351,6 @@ class PerformanceMonitor:
         limit: Optional[int] = None,
         hours: Optional[int] = None,
     ) -> List[Dict[str, Any]]:
-        """
-        Get list of slow queries.
-
-        Args:
-            limit: Maximum number of queries to return
-            hours: Only include queries from the last N hours
-
-        Returns:
-            List of slow query metrics
-        """
         with self._lock:
             queries = self._slow_queries.copy()
 
@@ -444,15 +367,6 @@ class PerformanceMonitor:
         return [q.to_dict() for q in queries]
 
     def get_query_frequency(self, top_n: int = 10) -> Dict[str, int]:
-        """
-        Get most frequently executed queries.
-
-        Args:
-            top_n: Return top N queries
-
-        Returns:
-            Dictionary of query patterns and execution counts
-        """
         with self._lock:
             frequency = self._query_frequency.copy()
 
@@ -461,12 +375,6 @@ class PerformanceMonitor:
         return dict(sorted_freq[:top_n])
 
     def get_endpoint_metrics(self) -> Dict[str, Dict[str, Any]]:
-        """
-        Get metrics for all endpoints.
-
-        Returns:
-            Dictionary of endpoint metrics
-        """
         with self._lock:
             metrics = {}
             for key, endpoint_metrics in self._endpoint_metrics.items():
@@ -477,15 +385,6 @@ class PerformanceMonitor:
         return metrics
 
     def get_endpoint_summary(self, threshold_error_rate: float = 5.0) -> Dict[str, Any]:
-        """
-        Get summary of endpoint performance with alerts for degradation.
-
-        Args:
-            threshold_error_rate: Alert if error rate exceeds this percentage
-
-        Returns:
-            Summary including problematic endpoints
-        """
         endpoints = self.get_endpoint_metrics()
 
         problematic = []
@@ -508,12 +407,6 @@ class PerformanceMonitor:
         }
 
     def get_performance_report(self) -> Dict[str, Any]:
-        """
-        Get comprehensive performance report.
-
-        Returns:
-            Complete performance metrics report
-        """
         with self._lock:
             slow_query_count = len(self._slow_queries)
             total_query_count = len(self._queries)
@@ -551,12 +444,6 @@ class PerformanceMonitor:
         }
 
     def export_prometheus_metrics(self) -> str:
-        """
-        Export metrics in Prometheus text format.
-
-        Returns:
-            Prometheus format metrics string
-        """
         lines = []
 
         with self._lock:
@@ -582,7 +469,6 @@ class PerformanceMonitor:
         return "\n".join(lines)
 
     def clear_metrics(self) -> None:
-        """Clear all collected metrics (useful for testing)."""
         with self._lock:
             self._queries.clear()
             self._slow_queries.clear()
@@ -591,11 +477,6 @@ class PerformanceMonitor:
             self._endpoint_durations.clear()
 
     def _normalize_query(self, query: str) -> str:
-        """
-        Normalize query for frequency tracking.
-
-        Removes parameters and normalizes whitespace to group similar queries.
-        """
         # Remove newlines and extra whitespace
         normalized = " ".join(query.split())
 
@@ -604,12 +485,6 @@ class PerformanceMonitor:
         return normalized[:200]  # Keep first 200 chars
 
     def _cleanup_old_queries(self) -> None:
-        """Remove old queries to prevent unbounded list growth.
-
-        Implements aggressive cleanup with two-tier approach:
-        1. Remove queries older than retention period
-        2. If still over MAX_QUERY_HISTORY, keep only most recent 60%
-        """
         if len(self._queries) < self.MAX_QUERY_HISTORY:
             return
 
@@ -634,7 +509,6 @@ _monitor_lock = Lock()
 
 
 def get_monitor() -> PerformanceMonitor:
-    """Get or create the global performance monitor instance."""
     global _monitor
 
     if _monitor is None:
@@ -649,7 +523,6 @@ def reset_monitor(
     slow_query_threshold_ms: float = 500,
     history_retention_hours: int = 24,
 ) -> PerformanceMonitor:
-    """Create a new monitor instance (useful for testing)."""
     global _monitor
 
     with _monitor_lock:

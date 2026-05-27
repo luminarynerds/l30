@@ -30,13 +30,6 @@ settings = get_settings()
 # =============================================================================
 
 class CacheMetrics:
-    """Thread-safe cache metrics collector.
-
-    Tracks hit/miss/error counts per cache key prefix and average latency
-    for get and set operations.  All counters use a threading lock for
-    atomicity — this is cheap because the critical section is tiny
-    (integer increment).
-    """
 
     def __init__(self) -> None:
         self._lock = threading.Lock()
@@ -59,13 +52,6 @@ class CacheMetrics:
 
     @staticmethod
     def _extract_prefix(key: str) -> str:
-        """Return the first colon-delimited segment of *key* as the prefix.
-
-        Examples:
-            ``catalog:search:abc123`` -> ``catalog:``
-            ``patron:abc``            -> ``patron:``
-            ``nocolon``               -> ``other:``
-        """
         idx = key.find(":")
         if idx == -1:
             return "other:"
@@ -114,7 +100,6 @@ class CacheMetrics:
     # -- query methods ------------------------------------------------------
 
     def snapshot(self) -> Dict[str, Any]:
-        """Return a point-in-time copy of all metrics."""
         with self._lock:
             all_prefixes = sorted(
                 set(self._hits.keys())
@@ -159,7 +144,6 @@ class CacheMetrics:
             }
 
     def reset(self) -> None:
-        """Reset all counters — useful for testing."""
         with self._lock:
             self._hits.clear()
             self._misses.clear()
@@ -176,12 +160,10 @@ _cache_metrics = CacheMetrics()
 
 
 def get_cache_metrics() -> Dict[str, Any]:
-    """Return structured cache metrics data (thread-safe snapshot)."""
     return _cache_metrics.snapshot()
 
 
 def get_cache_metrics_collector() -> CacheMetrics:
-    """Return the singleton CacheMetrics collector instance."""
     return _cache_metrics
 
 redis_client: Optional[aioredis.Redis] = None
@@ -202,7 +184,6 @@ MEMORY_CRITICAL_THRESHOLD = 0.95  # 95% - triggers critical alert
 
 @dataclass
 class RedisMemoryStatus:
-    """Redis memory status information."""
 
     used_memory: int
     max_memory: int
@@ -213,39 +194,30 @@ class RedisMemoryStatus:
 
     @property
     def usage_percent(self) -> float:
-        """Calculate memory usage percentage."""
         if self.max_memory == 0:
             return 0.0
         return (self.used_memory / self.max_memory) * 100
 
     @property
     def is_warning(self) -> bool:
-        """Check if memory usage is at warning level."""
         if self.max_memory == 0:
             return False
         return (self.used_memory / self.max_memory) >= MEMORY_WARNING_THRESHOLD
 
     @property
     def is_critical(self) -> bool:
-        """Check if memory usage is at critical level."""
         if self.max_memory == 0:
             return False
         return (self.used_memory / self.max_memory) >= MEMORY_CRITICAL_THRESHOLD
 
     @property
     def available_memory(self) -> int:
-        """Calculate available memory in bytes."""
         if self.max_memory == 0:
             return -1  # Unlimited
         return max(0, self.max_memory - self.used_memory)
 
 
 def _get_redis_ssl_context() -> Optional[ssl.SSLContext]:
-    """Create SSL context for Redis connection if SSL is enabled.
-
-    Returns:
-        ssl.SSLContext if SSL is enabled, None otherwise
-    """
     if not settings.redis_ssl:
         return None
 
@@ -270,16 +242,6 @@ def _get_redis_ssl_context() -> Optional[ssl.SSLContext]:
 
 
 async def get_redis() -> Optional[aioredis.Redis]:
-    """Get or create async Redis connection.
-
-    Returns:
-        aioredis.Redis: Async Redis client instance, or None if connection fails
-
-    Note:
-        When REDIS_SSL=true, connections are encrypted using TLS.
-        Configure REDIS_SSL_CERT_REQS and REDIS_SSL_CA_CERTS for
-        certificate verification settings.
-    """
     global redis_client
     if redis_client is None:
         try:
@@ -307,15 +269,6 @@ async def get_redis() -> Optional[aioredis.Redis]:
 
 
 def make_cache_key(prefix: str, **kwargs) -> str:
-    """Generate a cache key from prefix and parameters.
-
-    Args:
-        prefix: Cache key prefix (e.g., "catalog:search")
-        **kwargs: Parameters to include in the key hash
-
-    Returns:
-        str: Cache key in format "prefix:hash"
-    """
     # Filter out None values to ensure consistent keys
     filtered_kwargs = {k: v for k, v in kwargs.items() if v is not None}
     param_str = json.dumps(filtered_kwargs, sort_keys=True)
@@ -324,21 +277,12 @@ def make_cache_key(prefix: str, **kwargs) -> str:
 
 
 def _json_serializer(obj: Any) -> Any:
-    """Custom JSON serializer for objects not serializable by default json code."""
     if isinstance(obj, datetime):
         return obj.isoformat()
     raise TypeError(f"Object of type {type(obj).__name__} is not JSON serializable")
 
 
 async def get_cached(key: str) -> Optional[Any]:
-    """Get value from cache.
-
-    Args:
-        key: Cache key to retrieve
-
-    Returns:
-        Cached value if found, None otherwise
-    """
     t0 = time.monotonic()
     try:
         client = await get_redis()
@@ -368,13 +312,6 @@ async def get_cached(key: str) -> Optional[Any]:
 
 
 async def set_cached(key: str, value: Any, ttl_seconds: int = 300) -> None:
-    """Set value in cache with TTL.
-
-    Args:
-        key: Cache key
-        value: Value to cache (must be JSON serializable)
-        ttl_seconds: Time-to-live in seconds (default: 300 = 5 minutes)
-    """
     t0 = time.monotonic()
     try:
         client = await get_redis()
@@ -399,7 +336,6 @@ async def set_cached(key: str, value: Any, ttl_seconds: int = 300) -> None:
 
 
 def _track_cache_fallback(reason: str) -> None:
-    """Track cache fallback events for monitoring (#5)."""
     try:
         from .metrics import increment
         increment("cache_fallback_total", {"reason": reason})
@@ -409,17 +345,6 @@ def _track_cache_fallback(reason: str) -> None:
 
 
 async def invalidate_cache(pattern: str, _retries: int = 2) -> int:
-    """Invalidate cache keys matching pattern.
-
-    Retries on transient Redis errors with exponential back-off so a
-    momentary connection blip doesn't leave stale data in the cache.
-
-    Args:
-        pattern: Redis key pattern (e.g., "catalog:search:*")
-
-    Returns:
-        Number of keys deleted
-    """
     import asyncio
 
     last_error: Exception | None = None
@@ -453,13 +378,6 @@ async def invalidate_cache(pattern: str, _retries: int = 2) -> int:
 
 
 async def invalidate_catalog_cache() -> int:
-    """Invalidate all catalog-related cache entries.
-
-    This should be called when catalog items are created, updated, or deleted.
-
-    Returns:
-        Number of keys deleted
-    """
     return await invalidate_cache("catalog:*")
 
 
@@ -481,7 +399,6 @@ _STALE_SUFFIX = ":stale"
 
 @dataclass
 class LockMetrics:
-    """Tracks distributed lock performance metrics."""
     locks_acquired: int = 0
     locks_waited: int = 0
     locks_timed_out: int = 0
@@ -505,7 +422,6 @@ _lock_metrics = LockMetrics()
 
 
 def get_lock_metrics() -> LockMetrics:
-    """Return the global lock metrics instance."""
     return _lock_metrics
 
 
@@ -514,18 +430,6 @@ async def _acquire_lock(
     lock_key: str,
     lock_timeout: int,
 ) -> Optional[str]:
-    """Acquire a distributed lock with a unique owner token.
-
-    Uses SET NX EX with a unique value so only the owner can release it.
-
-    Args:
-        client: Redis client
-        lock_key: Key to use for the lock
-        lock_timeout: Lock auto-expiration in seconds
-
-    Returns:
-        Lock token (str) if acquired, None if not
-    """
     token = str(uuid.uuid4())
     acquired = await client.set(lock_key, token, nx=True, ex=lock_timeout)
     return token if acquired else None
@@ -536,32 +440,11 @@ async def _release_lock(
     lock_key: str,
     token: str,
 ) -> bool:
-    """Release a distributed lock only if we own it.
-
-    Uses a Lua script to atomically check-and-delete to prevent releasing
-    a lock that was acquired by another process after ours expired.
-
-    Args:
-        client: Redis client
-        lock_key: Key of the lock
-        token: The token returned by _acquire_lock
-
-    Returns:
-        True if the lock was released, False if it was already gone/owned by another
-    """
     result = await client.eval(_RELEASE_LOCK_SCRIPT, 1, lock_key, token)
     return result == 1
 
 
 async def _get_with_ttl(key: str) -> tuple[Optional[Any], Optional[int]]:
-    """Get value and remaining TTL from cache.
-
-    Args:
-        key: Cache key
-
-    Returns:
-        Tuple of (value_or_None, ttl_seconds_or_None)
-    """
     try:
         client = await get_redis()
         pipe = client.pipeline(transaction=False)
@@ -582,13 +465,6 @@ async def _get_with_ttl(key: str) -> tuple[Optional[Any], Optional[int]]:
 
 
 async def _set_stale(key: str, value: Any, stale_ttl: int) -> None:
-    """Store a stale copy of data to serve while rebuilding.
-
-    Args:
-        key: Original cache key (stale suffix is added automatically)
-        value: Data to store as stale fallback
-        stale_ttl: How long the stale copy should live (usually 2x normal TTL)
-    """
     try:
         client = await get_redis()
         stale_key = f"{key}{_STALE_SUFFIX}"
@@ -602,14 +478,6 @@ async def _set_stale(key: str, value: Any, stale_ttl: int) -> None:
 
 
 async def _get_stale(key: str) -> Optional[Any]:
-    """Retrieve stale cached data for serving while rebuilding.
-
-    Args:
-        key: Original cache key (stale suffix is added automatically)
-
-    Returns:
-        Stale cached data if available, None otherwise
-    """
     try:
         client = await get_redis()
         stale_key = f"{key}{_STALE_SUFFIX}"
@@ -635,34 +503,6 @@ async def get_cached_with_lock(
     stale_while_revalidate: bool = True,
     early_refresh_fraction: float = DEFAULT_EARLY_REFRESH_FRACTION,
 ) -> Optional[Any]:
-    """Get value from cache with stampede protection.
-
-    Uses a distributed lock to prevent multiple concurrent requests from
-    regenerating the same cached data simultaneously (thundering herd problem).
-
-    Features:
-        - **Owned locks**: Each lock has a unique token so only the holder can
-          release it (prevents accidental release after timeout).
-        - **Stale-while-revalidate**: When a cache miss occurs, serves the
-          previous stale value to waiters while exactly one request rebuilds.
-        - **Early refresh**: Proactively triggers a background rebuild when
-          remaining TTL drops below a threshold, so the cache never fully
-          expires under load.
-
-    Args:
-        key: Cache key to retrieve/store
-        fetch_func: Async function to call to generate data on cache miss
-        ttl_seconds: Time-to-live in seconds (default: 300 = 5 minutes)
-        lock_timeout: Lock expiration in seconds (default: 30)
-        lock_retry_delay: Delay between retries in seconds (default: 0.1)
-        lock_max_retries: Maximum number of retries while waiting (default: 50)
-        stale_while_revalidate: Serve stale data while rebuilding (default: True)
-        early_refresh_fraction: Trigger refresh when this fraction of TTL remains
-            (default: 0.2 = refresh at 20% remaining TTL)
-
-    Returns:
-        Cached or freshly generated value, or None on error
-    """
 
     # --- Check cache (with early refresh detection) ---
     cached_value, remaining_ttl = await _get_with_ttl(key)
@@ -766,11 +606,6 @@ async def _background_refresh(
     lock_timeout: int,
     stale_while_revalidate: bool,
 ) -> None:
-    """Background task that refreshes a cache entry before it expires.
-
-    Only one process will perform the refresh thanks to locking. Others
-    that see the low TTL will skip the refresh if the lock is already held.
-    """
     client = await get_redis()
     lock_key = f"{key}:lock"
 
@@ -803,11 +638,6 @@ async def _background_refresh(
 # =============================================================================
 
 async def get_memory_status() -> Optional[RedisMemoryStatus]:
-    """Get Redis memory status information.
-
-    Returns:
-        RedisMemoryStatus object with memory metrics, or None if unavailable
-    """
     try:
         client = await get_redis()
         info = await client.info("memory")
@@ -830,15 +660,6 @@ async def get_memory_status() -> Optional[RedisMemoryStatus]:
 
 
 async def check_memory_pressure() -> Dict[str, Any]:
-    """Check Redis memory pressure and return status.
-
-    Returns:
-        Dict with memory pressure information:
-        - status: "ok", "warning", or "critical"
-        - usage_percent: memory usage percentage
-        - evicted_keys: number of evicted keys
-        - message: human-readable status message
-    """
     status = await get_memory_status()
 
     if status is None:
@@ -882,15 +703,6 @@ async def check_memory_pressure() -> Dict[str, Any]:
 
 
 async def verify_eviction_policy() -> Dict[str, Any]:
-    """Verify Redis eviction policy is configured correctly.
-
-    Returns:
-        Dict with policy verification results:
-        - configured: True if policy is set correctly
-        - policy: current maxmemory-policy value
-        - expected: expected policy (allkeys-lru)
-        - message: human-readable status message
-    """
     expected_policy = "allkeys-lru"
 
     try:
@@ -925,11 +737,6 @@ async def verify_eviction_policy() -> Dict[str, Any]:
 
 
 async def get_cache_stats() -> Dict[str, Any]:
-    """Get comprehensive cache statistics.
-
-    Returns:
-        Dict with cache statistics including hit rate, memory usage, and eviction info
-    """
     try:
         client = await get_redis()
         info = await client.info()

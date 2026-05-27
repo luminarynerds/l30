@@ -39,7 +39,6 @@ logger = logging.getLogger("app.cache_strategies")
 # ---------------------------------------------------------------------------
 
 class CacheTTL(int, Enum):
-    """Cache TTL tiers aligned with data volatility."""
 
     # Highly volatile - active circulation state
     REALTIME = 15          # 15 seconds: hold positions, availability counts
@@ -61,7 +60,6 @@ class CacheTTL(int, Enum):
 # ---------------------------------------------------------------------------
 
 class CacheKeyBuilder:
-    """Generates consistent, hierarchical cache keys for the L30 system."""
 
     PREFIX = branding.CACHE_NAMESPACE
 
@@ -183,51 +181,34 @@ class CacheKeyBuilder:
 # ---------------------------------------------------------------------------
 
 class CacheStrategy:
-    """
-    High-level caching operations with domain-aware TTLs and invalidation.
-
-    Usage:
-        strategy = CacheStrategy()
-
-        # Read-through: fetch from cache, fallback to DB
-        patron = await strategy.get_patron_profile(patron_id, fetch_func)
-
-        # Write-through: invalidate on mutation
-        await strategy.invalidate_patron(patron_id)
-    """
 
     # --- Patron Operations ---
 
     async def get_patron_profile(
         self, patron_id: int, fetch_func: Callable
     ) -> Optional[Any]:
-        """Cache patron profile with medium TTL."""
         key = CacheKeyBuilder.patron(patron_id)
         return await get_cached_with_lock(key, fetch_func, ttl_seconds=CacheTTL.STANDARD)
 
     async def get_patron_fines(
         self, patron_id: int, fetch_func: Callable
     ) -> Optional[Any]:
-        """Cache patron fine balance with volatile TTL (changes on payment)."""
         key = CacheKeyBuilder.patron_fines(patron_id)
         return await get_cached_with_lock(key, fetch_func, ttl_seconds=CacheTTL.VOLATILE)
 
     async def get_patron_checkouts(
         self, patron_id: int, status: Optional[str], fetch_func: Callable
     ) -> Optional[Any]:
-        """Cache patron checkouts with volatile TTL."""
         key = CacheKeyBuilder.patron_checkouts(patron_id, status)
         return await get_cached_with_lock(key, fetch_func, ttl_seconds=CacheTTL.VOLATILE)
 
     async def get_patron_holds(
         self, patron_id: int, fetch_func: Callable
     ) -> Optional[Any]:
-        """Cache patron holds with realtime TTL (hold queue changes frequently)."""
         key = CacheKeyBuilder.patron_holds(patron_id)
         return await get_cached_with_lock(key, fetch_func, ttl_seconds=CacheTTL.REALTIME)
 
     async def invalidate_patron(self, patron_id: int) -> int:
-        """Invalidate all cached data for a patron."""
         prefix = CacheKeyBuilder.PREFIX
         count = await invalidate_cache(f"{prefix}:patron:profile:{patron_id}")
         count += await invalidate_cache(f"{prefix}:patron:fines:{patron_id}")
@@ -242,26 +223,22 @@ class CacheStrategy:
     async def get_catalog_item(
         self, item_id: int, fetch_func: Callable
     ) -> Optional[Any]:
-        """Cache catalog item with standard TTL."""
         key = CacheKeyBuilder.catalog_item(item_id)
         return await get_cached_with_lock(key, fetch_func, ttl_seconds=CacheTTL.STANDARD)
 
     async def get_catalog_search(
         self, params: Dict[str, Any], fetch_func: Callable
     ) -> Optional[Any]:
-        """Cache catalog search results with medium TTL."""
         key = CacheKeyBuilder.catalog_search(**params)
         return await get_cached_with_lock(key, fetch_func, ttl_seconds=CacheTTL.MEDIUM)
 
     async def get_catalog_availability(
         self, item_id: int, fetch_func: Callable
     ) -> Optional[Any]:
-        """Cache item availability with realtime TTL."""
         key = CacheKeyBuilder.catalog_availability(item_id)
         return await get_cached_with_lock(key, fetch_func, ttl_seconds=CacheTTL.REALTIME)
 
     async def invalidate_catalog_item(self, item_id: int) -> int:
-        """Invalidate a specific catalog item and related caches."""
         count = await invalidate_cache(f"{CacheKeyBuilder.PREFIX}:catalog:item:{item_id}")
         count += await invalidate_cache(f"{CacheKeyBuilder.PREFIX}:catalog:avail:{item_id}")
         count += await invalidate_cache(f"{CacheKeyBuilder.PREFIX}:circ:holdqueue:{item_id}")
@@ -271,7 +248,6 @@ class CacheStrategy:
         return count
 
     async def invalidate_all_catalog(self) -> int:
-        """Invalidate all catalog caches (after bulk operations)."""
         return await invalidate_cache(f"{CacheKeyBuilder.PREFIX}:catalog:*")
 
     # --- Circulation Operations ---
@@ -279,7 +255,6 @@ class CacheStrategy:
     async def get_hold_queue(
         self, item_id: int, fetch_func: Callable
     ) -> Optional[Any]:
-        """Cache hold queue with realtime TTL."""
         key = CacheKeyBuilder.hold_queue(item_id)
         return await get_cached_with_lock(key, fetch_func, ttl_seconds=CacheTTL.REALTIME)
 
@@ -288,7 +263,6 @@ class CacheStrategy:
         patron_id: Optional[int] = None,
         item_id: Optional[int] = None,
     ) -> int:
-        """Invalidate circulation caches after checkout/return/hold operations."""
         count = 0
         if patron_id:
             count += await invalidate_cache(f"{CacheKeyBuilder.PREFIX}:patron:checkouts:{patron_id}*")
@@ -306,22 +280,18 @@ class CacheStrategy:
     async def get_branch_info(
         self, branch_id: int, fetch_func: Callable
     ) -> Optional[Any]:
-        """Cache branch info with long TTL (rarely changes)."""
         key = CacheKeyBuilder.branch(branch_id)
         return await get_cached_with_lock(key, fetch_func, ttl_seconds=CacheTTL.LONG)
 
     async def get_branch_list(self, fetch_func: Callable) -> Optional[Any]:
-        """Cache branch list with long TTL."""
         key = CacheKeyBuilder.branch_list()
         return await get_cached_with_lock(key, fetch_func, ttl_seconds=CacheTTL.LONG)
 
     async def get_fine_policies(self, fetch_func: Callable) -> Optional[Any]:
-        """Cache fine policies with daily TTL."""
         key = CacheKeyBuilder.fine_policies()
         return await get_cached_with_lock(key, fetch_func, ttl_seconds=CacheTTL.DAILY)
 
     async def invalidate_branch(self, branch_id: Optional[int] = None) -> int:
-        """Invalidate branch caches."""
         if branch_id:
             count = await invalidate_cache(f"{CacheKeyBuilder.PREFIX}:branch:*:{branch_id}")
         else:
@@ -333,19 +303,16 @@ class CacheStrategy:
     async def get_report(
         self, report_type: str, params: Dict[str, Any], fetch_func: Callable
     ) -> Optional[Any]:
-        """Cache report results with extended TTL."""
         key = CacheKeyBuilder.report(report_type, **params)
         return await get_cached_with_lock(key, fetch_func, ttl_seconds=CacheTTL.EXTENDED)
 
     async def get_daily_stats(
         self, date_str: str, branch_id: Optional[int], fetch_func: Callable
     ) -> Optional[Any]:
-        """Cache daily stats with extended TTL (historical data is immutable)."""
         key = CacheKeyBuilder.daily_stats(date_str, branch_id)
         return await get_cached_with_lock(key, fetch_func, ttl_seconds=CacheTTL.EXTENDED)
 
     async def invalidate_reports(self) -> int:
-        """Invalidate all report caches."""
         return await invalidate_cache(f"{CacheKeyBuilder.PREFIX}:report:*")
 
     # --- Indie Ebook Operations ---
@@ -353,19 +320,16 @@ class CacheStrategy:
     async def get_indie_discovery(
         self, feed_type: str, params: Dict[str, Any], fetch_func: Callable
     ) -> Optional[Any]:
-        """Cache indie discovery feed with warm TTL."""
         key = CacheKeyBuilder.indie_discovery(feed_type, **params)
         return await get_cached_with_lock(key, fetch_func, ttl_seconds=CacheTTL.WARM)
 
     async def get_indie_recommendations(
         self, ebook_id: int, fetch_func: Callable
     ) -> Optional[Any]:
-        """Cache ebook recommendations with warm TTL."""
         key = CacheKeyBuilder.indie_recommendations(ebook_id)
         return await get_cached_with_lock(key, fetch_func, ttl_seconds=CacheTTL.WARM)
 
     async def invalidate_indie(self, ebook_id: Optional[int] = None) -> int:
-        """Invalidate indie ebook caches."""
         if ebook_id:
             count = await invalidate_cache(f"{CacheKeyBuilder.PREFIX}:indie:ebook:{ebook_id}")
             count += await invalidate_cache(f"{CacheKeyBuilder.PREFIX}:indie:recs:{ebook_id}")
@@ -378,12 +342,10 @@ class CacheStrategy:
     async def get_reading_leaderboard(
         self, program_id: int, fetch_func: Callable
     ) -> Optional[Any]:
-        """Cache reading leaderboard with short TTL."""
         key = CacheKeyBuilder.reading_leaderboard(program_id)
         return await get_cached_with_lock(key, fetch_func, ttl_seconds=CacheTTL.SHORT)
 
     async def invalidate_reading_program(self, program_id: int) -> int:
-        """Invalidate reading program caches."""
         count = await invalidate_cache(f"{CacheKeyBuilder.PREFIX}:reading:program:{program_id}")
         count += await invalidate_cache(f"{CacheKeyBuilder.PREFIX}:reading:leaderboard:{program_id}")
         return count
@@ -447,24 +409,6 @@ INVALIDATION_MAP: Dict[str, Dict[str, List[str]]] = {
 async def handle_mutation_invalidation(
     table: str, operation: str, row_data: Dict[str, Any]
 ) -> int:
-    """
-    Invalidate caches based on a database mutation.
-
-    Call this after INSERT/UPDATE/DELETE operations on tracked tables.
-    Automatically triggers cascade invalidation for dependent cache domains.
-
-    Args:
-        table: Table name (e.g., "checkouts")
-        operation: SQL operation ("INSERT", "UPDATE", "DELETE")
-        row_data: Dictionary with column values (at minimum: id, user_id, item_id)
-
-    Returns:
-        Number of cache keys invalidated (including cascaded)
-
-    Side effects:
-        Executes Redis key invalidations for direct table mappings and cascade
-        dependencies, which may evict broad wildcard key ranges.
-    """
     table_rules = INVALIDATION_MAP.get(table, {})
     patterns = table_rules.get(operation, [])
 
@@ -581,19 +525,6 @@ async def cascade_invalidate(
     _visited: Optional[Set[str]] = None,
     _depth: int = 0,
 ) -> int:
-    """Invalidate a cache domain and all its dependents recursively.
-
-    Walks the CASCADE_DEPENDENCIES graph to find all downstream domains
-    that depend on the invalidated domain and clears them too.
-
-    Args:
-        domain_prefix: Cache domain prefix (e.g., f"{CacheKeyBuilder.PREFIX}:catalog:item")
-        _visited: Internal set to track already-invalidated domains (cycle prevention)
-        _depth: Internal depth counter (prevents runaway cascades)
-
-    Returns:
-        Number of cache keys invalidated across all cascaded domains
-    """
     if _visited is None:
         _visited = set()
 
@@ -636,16 +567,6 @@ async def cascade_invalidate_for_table(
     table: str,
     row_data: Dict[str, Any],
 ) -> int:
-    """Trigger cascade invalidation for all cache domains affected by a table mutation.
-
-    Args:
-        table: Database table name
-        row_data: Row data from the mutation (reserved for future context-aware
-            cascades; currently unused)
-
-    Returns:
-        Number of cascaded cache keys invalidated
-    """
     domains = TABLE_TO_CACHE_DOMAINS.get(table, [])
     if not domains:
         return 0
@@ -659,7 +580,6 @@ async def cascade_invalidate_for_table(
 
 
 def get_cascade_dependencies() -> Dict[str, List[str]]:
-    """Return the cascade dependency graph (useful for debugging/monitoring)."""
     return dict(CASCADE_DEPENDENCIES)
 
 
@@ -668,7 +588,6 @@ _strategy: Optional[CacheStrategy] = None
 
 
 def get_cache_strategy() -> CacheStrategy:
-    """Get or create the global cache strategy instance."""
     global _strategy
     if _strategy is None:
         _strategy = CacheStrategy()

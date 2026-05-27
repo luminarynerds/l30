@@ -18,16 +18,6 @@ TURNSTILE_VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverif
 
 
 async def verify_turnstile(token: str | None, remote_ip: str | None) -> bool:
-    """Verify a Turnstile token against Cloudflare's siteverify endpoint.
-
-    Args:
-        token: The cf-turnstile-response token from the client widget.
-        remote_ip: Optional client IP for additional verification context.
-
-    Returns:
-        True if the token is valid (or verification is disabled in dev).
-        False if the token is invalid, missing, or verification fails.
-    """
     settings = get_settings()
     secret = settings.turnstile_secret_key
 

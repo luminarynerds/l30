@@ -21,17 +21,6 @@ logger = get_logger(__name__)
 def resolve_marketing_email_key(
     db_email_marketing_config: Optional[dict],
 ) -> Tuple[Optional[str], str]:
-    """Return (key, source) for marketing email sends.
-
-    Source is one of:
-        - 'env': key came from RESEND_API_KEY / SENDGRID_API_KEY env var
-        - 'db':  key came from organization_features.configuration.email_marketing
-        - 'none': no key is configured anywhere
-
-    Env always wins. If both env and DB hold non-empty values and they differ,
-    a warning is logged (lengths only, never the keys themselves) and env is
-    used for the actual send.
-    """
     settings = get_settings()
     env_key = (settings.resend_api_key or "").strip()
 

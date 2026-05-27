@@ -22,7 +22,6 @@ except PermissionError:
 
 
 def setup_logging() -> None:
-    """Configure structured logging with JSON formatter and audit logging."""
     settings = get_settings()
 
     # Base logging config
@@ -114,5 +113,4 @@ def setup_logging() -> None:
 
 
 def get_logger(name: str) -> logging.Logger:
-    """Get a logger instance with the given name."""
     return logging.getLogger(name)

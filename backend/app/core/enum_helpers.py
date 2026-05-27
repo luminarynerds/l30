@@ -19,24 +19,10 @@ from sqlalchemy import Enum as SQLEnum
 
 
 def enum_values(enum_cls: Type[Enum]) -> list[str]:
-    """Return .value for each enum member. Use as values_callable.
-
-    Usage:
-        Column(SQLEnum(MyStatus, values_callable=enum_values, ...))
-    """
     return [m.value for m in enum_cls]
 
 
 def EnumColumn(enum_cls: Type[Enum], **kwargs) -> Column:
-    """Shorthand for Column(SQLEnum(...)) with correct values_callable.
-
-    Usage:
-        status = EnumColumn(MyStatus, nullable=False, index=True)
-
-    Equivalent to:
-        Column(SQLEnum(MyStatus, name="mystatus", create_type=False,
-               values_callable=enum_values), nullable=False, index=True)
-    """
     pg_type_name = kwargs.pop("pg_type_name", enum_cls.__name__.lower())
     create_type = kwargs.pop("create_type", False)
     return Column(

@@ -45,7 +45,6 @@ _decryption_failure_count = 0
 
 
 def _get_fernet():
-    """Get Fernet instance (lazy initialization)."""
     global _fernet
     if _fernet is None:
         from .config import get_settings
@@ -72,10 +71,6 @@ def _get_fernet():
 
 
 def _get_fernet_previous():
-    """Get Fernet instance for the previous encryption key (lazy initialization).
-
-    Used during key rotation to decrypt data that was encrypted with the old key.
-    """
     global _fernet_previous
     if _fernet_previous is None:
         from .config import get_settings
@@ -95,7 +90,6 @@ def _get_fernet_previous():
 
 
 def _track_decryption_fallback():
-    """Track when decryption falls back to the previous key."""
     global _decryption_fallback_count
     _decryption_fallback_count += 1
     try:
@@ -106,7 +100,6 @@ def _track_decryption_fallback():
 
 
 def _track_decryption_failure():
-    """Track when decryption fails with all available keys."""
     global _decryption_failure_count
     _decryption_failure_count += 1
     try:
@@ -117,7 +110,6 @@ def _track_decryption_failure():
 
 
 def get_decryption_health() -> dict:
-    """Return decryption health metrics for monitoring."""
     return {
         "encryption_enabled": is_encryption_enabled(),
         "previous_key_configured": _get_fernet_previous() is not None,
@@ -127,15 +119,6 @@ def get_decryption_health() -> dict:
 
 
 def encrypt_pii(plaintext: Optional[str]) -> Optional[str]:
-    """
-    Encrypt a PII field value for storage.
-
-    Args:
-        plaintext: The plain text value to encrypt
-
-    Returns:
-        Encrypted value as base64 string, or original value if encryption disabled
-    """
     if plaintext is None:
         return None
 
@@ -152,19 +135,6 @@ def encrypt_pii(plaintext: Optional[str]) -> Optional[str]:
 
 
 def decrypt_pii(ciphertext: Optional[str]) -> Optional[str]:
-    """
-    Decrypt a PII field value from storage.
-
-    Supports key rotation: tries the current key first, then falls back to
-    the previous key if configured. If neither key works, returns the value
-    as-is (likely unencrypted legacy data).
-
-    Args:
-        ciphertext: The encrypted value
-
-    Returns:
-        Decrypted plain text, or original value if decryption fails
-    """
     if ciphertext is None:
         return None
 
@@ -200,36 +170,15 @@ def decrypt_pii(ciphertext: Optional[str]) -> Optional[str]:
 
 
 def is_encryption_enabled() -> bool:
-    """Check if PII encryption is enabled and properly configured."""
     return _get_fernet() is not None
 
 
 def generate_encryption_key() -> str:
-    """
-    Generate a new Fernet encryption key.
-
-    Use this to generate a key for PII_ENCRYPTION_KEY environment variable.
-
-    Returns:
-        Base64-encoded Fernet key
-    """
     from cryptography.fernet import Fernet
     return Fernet.generate_key().decode()
 
 
 class EncryptedPIIField:
-    """
-    Descriptor for encrypting/decrypting PII fields transparently.
-
-    Usage in models:
-        class User(Base):
-            _phone = Column('phone', String(500))  # Encrypted storage
-            phone = EncryptedPIIField('_phone')    # Transparent access
-
-    This allows transparent encryption/decryption:
-        user.phone = "555-1234"      # Encrypts and stores
-        print(user.phone)            # Decrypts and returns "555-1234"
-    """
 
     def __init__(self, storage_attr: str):
         self.storage_attr = storage_attr
@@ -247,11 +196,6 @@ class EncryptedPIIField:
 
 
 def hash_pii(value: str, *, field: str = "") -> str:
-    """Deterministic keyed hash for blind index lookups.
-
-    Uses HMAC-SHA256 with the app secret so hashes are consistent
-    across requests but not reversible without the key.
-    """
     from .config import get_settings
     settings = get_settings()
     key = f"{settings.secret_key}:pii:{field}".encode()
@@ -259,7 +203,6 @@ def hash_pii(value: str, *, field: str = "") -> str:
 
 
 def _get_token_fernet():
-    """Derive a Fernet key from SECRET_KEY for token encryption."""
     from cryptography.fernet import Fernet
     from .config import get_settings
     settings = get_settings()
@@ -269,13 +212,11 @@ def _get_token_fernet():
 
 
 def encrypt_token(plaintext: str) -> str:
-    """Encrypt a token string for at-rest storage."""
     f = _get_token_fernet()
     return f.encrypt(plaintext.encode()).decode()
 
 
 def decrypt_token(ciphertext: str) -> str:
-    """Decrypt a token string. Falls back to returning as-is for unencrypted legacy data."""
     try:
         f = _get_token_fernet()
         return f.decrypt(ciphertext.encode()).decode()

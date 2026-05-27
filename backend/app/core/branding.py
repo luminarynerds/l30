@@ -24,7 +24,6 @@ from pydantic_settings import BaseSettings
 
 
 def _find_branding_json() -> dict:
-    """Load branding.json overrides if the file exists."""
     candidates = [
         Path("/opt/l30/branding.json"),
         Path("/app/branding.json"),
@@ -39,13 +38,6 @@ def _find_branding_json() -> dict:
 
 
 class BrandingSettings(BaseSettings):
-    """
-    Library branding and identity configuration.
-
-    Fork? Copy branding.json.example to branding.json in the project root
-    and edit to match your library. All fields are optional -- defaults
-    match L30.
-    """
 
     # --- Public-facing identity ---
     library_name: str = "l/30 Community Library"
@@ -122,7 +114,6 @@ class BrandingSettings(BaseSettings):
     @model_validator(mode="before")
     @classmethod
     def apply_json_overrides(cls, values):
-        """Merge branding.json values under env vars (env wins)."""
         json_data = _find_branding_json()
         if json_data:
             for key, val in json_data.items():
@@ -137,7 +128,6 @@ class BrandingSettings(BaseSettings):
 
 @lru_cache
 def get_branding() -> BrandingSettings:
-    """Get cached branding settings."""
     return BrandingSettings()
 
 

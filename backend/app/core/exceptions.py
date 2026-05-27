@@ -37,19 +37,6 @@ from .error_codes import ErrorCode, get_error_message, get_status_code
 
 
 class APIError(Exception):
-    """
-    Base exception class for all API errors.
-
-    All custom exception classes inherit from this base to provide consistent
-    error handling across the application.
-
-    Attributes:
-        code: Machine-readable error code
-        message: Human-readable error message
-        status_code: HTTP status code for the response
-        details: Additional error context (field errors, nested details)
-        headers: Additional HTTP headers to include in response
-    """
 
     def __init__(
         self,
@@ -59,16 +46,6 @@ class APIError(Exception):
         details: Optional[List[Dict[str, Any]]] = None,
         headers: Optional[Dict[str, str]] = None,
     ):
-        """
-        Initialize API error.
-
-        Args:
-            code: ErrorCode enum value
-            message: Override the default message for this code
-            status_code: Override the default HTTP status code
-            details: List of error detail dicts (for validation errors)
-            headers: Additional HTTP headers for the response
-        """
         self.code = code
         self.message = message or get_error_message(code)
         self.status_code = status_code or get_status_code(code)
@@ -78,7 +55,6 @@ class APIError(Exception):
         super().__init__(self.message)
 
     def to_dict(self) -> Dict[str, Any]:
-        """Convert exception to dictionary for error response."""
         error_dict: Dict[str, Any] = {
             "code": self.code.value,
             "message": self.message,
@@ -92,17 +68,6 @@ class APIError(Exception):
 
 
 class ValidationError(APIError):
-    """
-    Raised when request validation fails.
-
-    Used for invalid input parameters, missing required fields, or format errors.
-
-    Example:
-        raise ValidationError(
-            code=ErrorCode.INVALID_EMAIL,
-            details=[{"field": "email", "message": "Invalid format"}]
-        )
-    """
 
     def __init__(
         self,
@@ -121,14 +86,6 @@ class ValidationError(APIError):
 
 
 class ResourceNotFoundError(APIError):
-    """
-    Raised when a requested resource is not found.
-
-    Used for 404 responses when querying users, items, records, etc.
-
-    Example:
-        raise ResourceNotFoundError(code=ErrorCode.USER_NOT_FOUND)
-    """
 
     def __init__(
         self,
@@ -145,14 +102,6 @@ class ResourceNotFoundError(APIError):
 
 
 class UnauthorizedError(APIError):
-    """
-    Raised when authentication is required but not provided or invalid.
-
-    Used for 401 responses (invalid credentials, expired tokens, etc).
-
-    Example:
-        raise UnauthorizedError(code=ErrorCode.TOKEN_EXPIRED)
-    """
 
     def __init__(
         self,
@@ -169,14 +118,6 @@ class UnauthorizedError(APIError):
 
 
 class ForbiddenError(APIError):
-    """
-    Raised when the user lacks permissions for an operation.
-
-    Used for 403 responses (insufficient role, blocked patron, etc).
-
-    Example:
-        raise ForbiddenError(code=ErrorCode.INSUFFICIENT_PERMISSIONS)
-    """
 
     def __init__(
         self,
@@ -193,17 +134,6 @@ class ForbiddenError(APIError):
 
 
 class ConflictError(APIError):
-    """
-    Raised when there's a state conflict or duplicate resource.
-
-    Used for 409 responses (duplicate email, item already checked out, etc).
-
-    Example:
-        raise ConflictError(
-            code=ErrorCode.DUPLICATE_EMAIL,
-            message="This email is already registered"
-        )
-    """
 
     def __init__(
         self,
@@ -222,17 +152,6 @@ class ConflictError(APIError):
 
 
 class BusinessLogicError(APIError):
-    """
-    Raised when business logic constraints are violated.
-
-    Used for 422 responses (invalid state transitions, insufficient inventory, etc).
-
-    Example:
-        raise BusinessLogicError(
-            code=ErrorCode.CANNOT_CHECKOUT,
-            message="Item is not available for checkout"
-        )
-    """
 
     def __init__(
         self,
@@ -251,16 +170,6 @@ class BusinessLogicError(APIError):
 
 
 class InternalServerError(APIError):
-    """
-    Raised for unexpected internal errors.
-
-    Used for 500 responses (database errors, service failures, etc).
-
-    Note: Internal error details should NOT be exposed to clients.
-
-    Example:
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
-    """
 
     def __init__(
         self,
@@ -277,14 +186,6 @@ class InternalServerError(APIError):
 
 
 class ServiceUnavailableError(APIError):
-    """
-    Raised when a service or dependency is temporarily unavailable.
-
-    Used for 503 responses (database down, external service unavailable, etc).
-
-    Example:
-        raise ServiceUnavailableError(code=ErrorCode.SERVICE_UNAVAILABLE)
-    """
 
     def __init__(
         self,
@@ -301,14 +202,6 @@ class ServiceUnavailableError(APIError):
 
 
 class RateLimitError(APIError):
-    """
-    Raised when request rate limit is exceeded.
-
-    Used for 429 responses (too many requests).
-
-    Example:
-        raise RateLimitError(message="Rate limit exceeded, try again in 60 seconds")
-    """
 
     def __init__(
         self,

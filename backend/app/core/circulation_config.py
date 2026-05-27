@@ -35,14 +35,6 @@ OVERDUE_GRACE_HOURS = _time_config.circulation.overdue_grace_hours
 
 
 def ensure_utc(dt: datetime) -> datetime:
-    """Ensure datetime is UTC-aware. Assumes naive datetimes are UTC.
-
-    Args:
-        dt: Datetime object to convert
-
-    Returns:
-        UTC-aware datetime object
-    """
     if dt.tzinfo is None:
         return dt.replace(tzinfo=timezone.utc)
     return dt.astimezone(timezone.utc)

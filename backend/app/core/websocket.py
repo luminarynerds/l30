@@ -44,7 +44,6 @@ VALID_CHANNELS = {"holds", "checkouts", "fines", "programs", "catalog", "all"}
 
 @dataclass
 class PatronConnection:
-    """Tracks a single authenticated patron WebSocket session."""
 
     user_id: int
     websocket: Optional[WebSocket] = None
@@ -58,7 +57,6 @@ class PatronConnection:
     is_connected: bool = False
 
     def queue_message(self, message: dict, channel: str) -> bool:
-        """Queue a message for delivery when reconnected."""
         if channel not in self.channels and "all" not in self.channels:
             return False
         entry = {"message": message, "queued_at": time.time(), "channel": channel}
@@ -71,7 +69,6 @@ class PatronConnection:
         return True
 
     def drain_queue(self) -> list[dict]:
-        """Return non-expired queued messages and clear the queue."""
         now = time.time()
         messages = []
         while self.message_queue:
@@ -89,12 +86,6 @@ class PatronConnection:
 
 
 class PatronWebSocketManager:
-    """
-    Manages authenticated WebSocket connections for patron notifications.
-
-    Provides per-user connection tracking, channel-based message routing,
-    and message queuing for brief disconnections.
-    """
 
     def __init__(self) -> None:
         # user_id → list of PatronConnection (one user can have multiple tabs)
@@ -111,14 +102,12 @@ class PatronWebSocketManager:
     # --- Lifecycle ---
 
     async def start(self) -> None:
-        """Start the background cleanup loop."""
         if self._cleanup_task is None or self._cleanup_task.done():
             self._running = True
             self._cleanup_task = asyncio.create_task(self._cleanup_loop())
             logger.info("PatronWebSocketManager cleanup task started")
 
     async def stop(self) -> None:
-        """Stop the background cleanup loop."""
         self._running = False
         if self._cleanup_task and not self._cleanup_task.done():
             self._cleanup_task.cancel()
@@ -161,7 +150,6 @@ class PatronWebSocketManager:
         user_id: int,
         channels: set[str] | None = None,
     ) -> PatronConnection:
-        """Accept and register an authenticated WebSocket connection."""
         await websocket.accept()
 
         effective_channels = (channels or {"all"}) & VALID_CHANNELS
@@ -205,7 +193,6 @@ class PatronWebSocketManager:
         return conn
 
     async def disconnect(self, websocket: WebSocket) -> None:
-        """Handle a WebSocket disconnection, preserving session for reconnect."""
         async with self._lock:
             conn = self._ws_map.pop(websocket, None)
             if conn:
@@ -217,7 +204,6 @@ class PatronWebSocketManager:
                 )
 
     async def subscribe(self, websocket: WebSocket, channel: str) -> bool:
-        """Add a channel subscription to an existing connection."""
         if channel not in VALID_CHANNELS:
             return False
         async with self._lock:
@@ -228,7 +214,6 @@ class PatronWebSocketManager:
         return False
 
     async def unsubscribe(self, websocket: WebSocket, channel: str) -> bool:
-        """Remove a channel subscription from an existing connection."""
         async with self._lock:
             conn = self._ws_map.get(websocket)
             if conn:
@@ -245,11 +230,6 @@ class PatronWebSocketManager:
         event_type: str,
         data: dict[str, Any],
     ) -> int:
-        """
-        Send a notification to all connections for a specific user.
-
-        Returns the number of connections that received or queued the message.
-        """
         message = {
             "channel": channel,
             "event_type": event_type,
@@ -289,15 +269,6 @@ class PatronWebSocketManager:
         event_type: str,
         data: dict[str, Any],
     ) -> int:
-        """
-        Broadcast a message to ALL connected users subscribed to a channel.
-
-        Used for system-wide notifications (e.g., new book added to catalog).
-        Sends to all connected clients concurrently so one slow client doesn't
-        block delivery to others.
-
-        Returns total connections that received or queued the message.
-        """
         message = {
             "channel": channel,
             "event_type": event_type,
@@ -358,7 +329,6 @@ class PatronWebSocketManager:
         return len(self._connections)
 
     def get_stats(self) -> dict[str, Any]:
-        """Return health/status information for the staff dashboard."""
         per_channel: dict[str, int] = defaultdict(int)
         disconnected_count = 0
         total_queued = 0
@@ -391,7 +361,6 @@ def _utc_now_iso() -> str:
 
 
 def redact_websocket_url(url: str) -> str:
-    """Redact sensitive auth query params from a WebSocket URL for safe logging."""
     try:
         parsed = urlsplit(url)
         if not parsed.query:

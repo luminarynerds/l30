@@ -9,7 +9,6 @@ Import these constants instead of hardcoding page sizes.
 
 
 class PaginationDefaults:
-    """Default pagination values for API endpoints."""
 
     # Standard page size for most list endpoints (20 items)
     DEFAULT_PAGE_SIZE = 20

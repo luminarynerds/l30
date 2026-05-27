@@ -20,8 +20,6 @@ logger = logging.getLogger(__name__)
 
 
 class AsyncLazyLoadInResponseError(RuntimeError):
-    """Implicit lazy-load on an async ORM object (likely during Pydantic
-    response_model serialization)."""
 
     def __init__(self, parent_cls: str, relationship: str):
         self.parent_cls = parent_cls
@@ -35,10 +33,6 @@ class AsyncLazyLoadInResponseError(RuntimeError):
 
 
 def install_lazy_load_guard() -> bool:
-    """Install the guard if settings.environment is development or test.
-
-    Returns True if installed, False otherwise. Idempotent.
-    """
     from .config import get_settings
 
     settings = get_settings()

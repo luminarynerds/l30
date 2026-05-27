@@ -17,7 +17,6 @@ from typing import Any
 
 @dataclass(frozen=True)
 class EventMetadata:
-    """Metadata attached to every domain event for tracing and auditing."""
 
     event_id: str = field(default_factory=lambda: str(uuid.uuid4()))
     timestamp: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
@@ -29,14 +28,6 @@ class EventMetadata:
 
 @dataclass(frozen=True)
 class DomainEvent:
-    """
-    Base class for all domain events.
-
-    Domain events are immutable records of something that happened in the domain.
-    They carry all data needed to reconstruct the state change.
-
-    Naming convention: past tense verb + noun (e.g., ItemCheckedOut, FineAssessed)
-    """
 
     metadata: EventMetadata = field(default_factory=EventMetadata)
 
@@ -54,16 +45,13 @@ class DomainEvent:
 
     @property
     def aggregate_type(self) -> str:
-        """Override in subclasses to identify the aggregate this event belongs to."""
         return "Unknown"
 
     @property
     def aggregate_id(self) -> str:
-        """Override in subclasses to identify the specific aggregate instance."""
         return ""
 
     def to_dict(self) -> dict[str, Any]:
-        """Serialize event to dictionary for storage and transport."""
         result: dict[str, Any] = {"event_type": self.event_type}
         for k, v in self.__dict__.items():
             if k == "metadata":

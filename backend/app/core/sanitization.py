@@ -48,12 +48,6 @@ _ALLOWED_URL_SCHEMES: frozenset[str] = frozenset({"http", "https", "mailto"})
 
 
 def _sanitize_html(value: str | None) -> str | None:
-    """Strip non-allowlisted HTML from a rich-text field.
-
-    Returns ``None`` for ``None`` input and the empty string for empty
-    input so the Pydantic validator can be used in ``mode="before"``
-    without changing the field's nullability semantics.
-    """
     if value is None:
         return None
     if not isinstance(value, str):

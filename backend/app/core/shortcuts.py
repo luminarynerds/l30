@@ -17,20 +17,6 @@ async def get_or_404(
     id: object,
     error_msg: str = "Resource not found",
 ) -> T:
-    """Fetch a model instance by primary key or raise HTTP 404.
-
-    Args:
-        db: The async database session.
-        model: The SQLAlchemy model class to query.
-        id: The primary key value.
-        error_msg: The detail message for the 404 response.
-
-    Returns:
-        The model instance.
-
-    Raises:
-        HTTPException: 404 if the object is not found.
-    """
     obj = await db.get(model, id)
     if not obj:
         raise HTTPException(
@@ -46,20 +32,6 @@ def get_or_404_sync(
     id: object,
     error_msg: str = "Resource not found",
 ) -> T:
-    """Fetch a model instance by primary key or raise HTTP 404 (synchronous).
-
-    Args:
-        db: The synchronous database session.
-        model: The SQLAlchemy model class to query.
-        id: The primary key value.
-        error_msg: The detail message for the 404 response.
-
-    Returns:
-        The model instance.
-
-    Raises:
-        HTTPException: 404 if the object is not found.
-    """
     obj = db.get(model, id)
     if not obj:
         raise HTTPException(
