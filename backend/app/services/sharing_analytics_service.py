@@ -135,7 +135,7 @@ class SharingAnalytics:
                 )
 
             return resources
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — analytics — must not block primary flow
             logger.warning(f"Failed to get top shared resources: {e}")
             return []
 
@@ -156,7 +156,7 @@ class SharingAnalytics:
                     select(ReadingList.name).where(ReadingList.id == resource_id)
                 )
                 return result.scalar()
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — analytics — must not block primary flow
             logger.warning(f"Failed to get resource title: {e}")
         return None
 
@@ -169,7 +169,7 @@ class SharingAnalytics:
                     select(CatalogItem.author).where(CatalogItem.id == resource_id)
                 )
                 return result.scalar()
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — analytics — must not block primary flow
             logger.warning(f"Failed to get resource author: {e}")
         return None
 
@@ -210,7 +210,7 @@ class SharingAnalytics:
                 )
 
             return platforms
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — analytics — must not block primary flow
             logger.warning(f"Failed to get platform breakdown: {e}")
             return []
 
@@ -242,7 +242,7 @@ class SharingAnalytics:
                 "unique_sharers": unique_sharers,
                 "avg_shares_per_user": round(avg_shares, 2),
             }
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — analytics — must not block primary flow
             logger.warning(f"Failed to get share metrics: {e}")
             return {
                 "total_shares": 0,
@@ -294,7 +294,7 @@ class SharingAnalytics:
                     )
 
             return top_sharers
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — analytics — must not block primary flow
             logger.warning(f"Failed to get top sharers: {e}")
             return []
 
@@ -321,7 +321,7 @@ class SharingAnalytics:
             result = await self.db.execute(query)
             row = result.first()
             return row[0] if row else None
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — analytics — must not block primary flow
             logger.warning(f"Failed to get user favorite platform: {e}")
             return None
 
@@ -379,7 +379,7 @@ class SharingAnalytics:
                     current += timedelta(days=1)
 
             return trends
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — analytics — must not block primary flow
             logger.warning(f"Failed to get share trends: {e}")
             return []
 
@@ -399,6 +399,6 @@ class SharingAnalytics:
             query = _apply_resource_type_filter(query, resource_types)
             result = await self.db.execute(query)
             return result.scalar() or 0
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — analytics — must not block primary flow
             logger.warning(f"Failed to get previous share count: {e}")
             return 0

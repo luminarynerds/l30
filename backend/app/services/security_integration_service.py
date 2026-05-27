@@ -93,7 +93,7 @@ class SecurityIntegrationService:
             logger.info(f"Camera {camera.camera_id} recording activated for alert {panic_alert.alert_number}")
             return log
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — device-integration boundary — one device failure must not abort unified panic response; failure logged to SecurityIntegrationLog
             logger.error(f"Failed to activate camera {camera.camera_id}: {str(e)}")
             log = SecurityIntegrationLog(
                 panic_alert_id=panic_alert.id,
@@ -202,7 +202,7 @@ class SecurityIntegrationService:
             logger.info(f"Door {door.lock_id} {action}ed for alert {panic_alert.alert_number}")
             return log
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — device-integration boundary — one device failure must not abort unified panic response; failure logged to SecurityIntegrationLog
             logger.error(f"Failed to {action} door {door.lock_id}: {str(e)}")
             log = SecurityIntegrationLog(
                 panic_alert_id=panic_alert.id,
@@ -251,7 +251,7 @@ class SecurityIntegrationService:
             logger.info(f"Alarm system armed for alert {panic_alert.alert_number}")
             return log
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — device-integration boundary — one device failure must not abort unified panic response; failure logged to SecurityIntegrationLog
             logger.error(f"Failed to activate alarm system: {str(e)}")
             log = SecurityIntegrationLog(
                 panic_alert_id=panic_alert.id,
@@ -308,7 +308,7 @@ class SecurityIntegrationService:
             logger.info(f"Emergency light {light.light_id} activated")
             return log
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — device-integration boundary — one device failure must not abort unified panic response; failure logged to SecurityIntegrationLog
             logger.error(f"Failed to activate light {light.light_id}: {str(e)}")
             log = SecurityIntegrationLog(
                 panic_alert_id=panic_alert.id,
@@ -354,7 +354,7 @@ class SecurityIntegrationService:
             logger.info(f"Emergency announcement broadcast for alert {panic_alert.alert_number}")
             return log
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — device-integration boundary — one device failure must not abort unified panic response; failure logged to SecurityIntegrationLog
             logger.error(f"Failed to broadcast announcement: {str(e)}")
             log = SecurityIntegrationLog(
                 panic_alert_id=panic_alert.id,
@@ -414,7 +414,7 @@ class SecurityIntegrationService:
             logger.info(f"HVAC emergency controls activated: {actions}")
             return log
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — device-integration boundary — one device failure must not abort unified panic response; failure logged to SecurityIntegrationLog
             logger.error(f"Failed to activate HVAC controls: {str(e)}")
             log = SecurityIntegrationLog(
                 panic_alert_id=panic_alert.id,
@@ -458,7 +458,7 @@ class SecurityIntegrationService:
             logger.info(f"Visitor management locked out for {visitor_mgmt.lockout_duration_minutes} minutes")
             return log
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — device-integration boundary — one device failure must not abort unified panic response; failure logged to SecurityIntegrationLog
             logger.error(f"Failed to lockout visitor management: {str(e)}")
             log = SecurityIntegrationLog(
                 panic_alert_id=panic_alert.id,
