@@ -17,6 +17,7 @@ from ...core.database import get_db
 from ...models.user import User
 from ...models.indie_ebook_borrow import IndieEbook, IndieEbookBorrow, BorrowStatus
 from ...services.indie_lending_service import get_lending_service
+from ...services.metislib_errors import MetisLibError
 from ..v1.auth import get_current_user
 
 logger = logging.getLogger(__name__)
@@ -108,7 +109,7 @@ async def borrow_ebook(
             client = get_metislib_client()
             meta = await client.get_ebook(ebook.metislib_ebook_id)
             title = meta.get("title", title)
-        except Exception:
+        except MetisLibError:
             pass
 
     return BorrowResponse(
@@ -156,7 +157,7 @@ async def return_ebook(
             from ...services.metislib_client import get_metislib_client
             client = get_metislib_client()
             meta = await client.get_ebook(borrow.ebook.metislib_ebook_id)
-        except Exception:
+        except MetisLibError:
             pass
 
     return ActiveBorrowResponse(
@@ -196,7 +197,7 @@ async def join_waitlist(
             client = get_metislib_client()
             meta = await client.get_ebook(ebook.metislib_ebook_id)
             title = meta.get("title", title)
-        except Exception:
+        except MetisLibError:
             pass
 
     return WaitlistResponse(
@@ -403,7 +404,7 @@ async def renew_borrow(
             from ...services.metislib_client import get_metislib_client
             client = get_metislib_client()
             meta = await client.get_ebook(borrow.ebook.metislib_ebook_id)
-        except Exception:
+        except MetisLibError:
             pass
 
     return ActiveBorrowResponse(
@@ -487,14 +488,14 @@ async def get_borrow_history(
             async def _fetch(mid: int) -> tuple[int, dict | None]:
                 try:
                     return mid, await client.get_ebook(mid)
-                except Exception:
+                except MetisLibError:
                     return mid, None
 
             results = await asyncio.gather(*[_fetch(mid) for mid in metislib_ids])
             for mid, meta in results:
                 if meta:
                     metadata_map[mid] = meta
-        except Exception:
+        except MetisLibError:
             pass
 
     items = []
@@ -573,7 +574,7 @@ async def get_for_you_feed(
                 for b in (popular.get("items") or [])[:per_page]
             ]
             return ForYouFeedResponse(items=items, total=len(items), page=1)
-        except Exception as e:
+        except MetisLibError as e:
             logger.warning("For-you fallback to popular failed: %s", e)
             return ForYouFeedResponse(items=[], total=0, page=1)
 
@@ -581,7 +582,7 @@ async def get_for_you_feed(
     async def _fetch_meta(mid: int) -> dict | None:
         try:
             return await client.get_ebook(mid)
-        except Exception:
+        except MetisLibError:
             return None
 
     metas = await asyncio.gather(*[_fetch_meta(mid) for mid in borrowed_metislib_ids])
@@ -620,7 +621,7 @@ async def get_for_you_feed(
                 if b.get("id") not in borrowed_metislib_ids
             ]
             return ForYouFeedResponse(items=items, total=len(items), page=1)
-        except Exception:
+        except MetisLibError:
             return ForYouFeedResponse(items=[], total=0, page=1)
 
     # 5. Search for books in the user's top genres (up to 3)
@@ -649,7 +650,7 @@ async def get_for_you_feed(
                         feed_reason_detail=reason_detail,
                     )
                 )
-        except Exception as e:
+        except MetisLibError as e:
             logger.warning("For-you genre search failed for %s: %s", genre, e)
 
     # 6. Paginate
@@ -710,7 +711,7 @@ async def get_book_preview(
             meta = await client.get_ebook(ebook.metislib_ebook_id)
             title = meta.get("title", title)
             author_name = meta.get("author_name", author_name)
-        except Exception:
+        except MetisLibError:
             pass
 
         try:
@@ -719,7 +720,7 @@ async def get_book_preview(
             preview_data = await client.get_preview(ebook.metislib_ebook_id)
             if isinstance(preview_data, dict):
                 preview_html = preview_data.get("preview_html") or preview_data.get("content")
-        except Exception:
+        except MetisLibError:
             pass
 
     # Fall back to local sample_text
@@ -794,7 +795,7 @@ async def get_just_available_ebooks(
     try:
         from ...services.metislib_client import get_metislib_client
         client = get_metislib_client()
-    except Exception:
+    except Exception:  # noqa: BLE001  # MetisLib client init may fail for various reasons
         logger.warning("MetisLib client unavailable for just-available rail")
         return []
 
@@ -804,7 +805,7 @@ async def get_just_available_ebooks(
             return None
         try:
             meta = await client.get_ebook(ebook.metislib_ebook_id)
-        except Exception as e:
+        except MetisLibError as e:
             logger.warning(f"Skipping just-available ebook {ebook.metislib_ebook_id}: {e}")
             return None
         available_copies = int(meta.get("available_copies") or 0)
