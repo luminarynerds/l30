@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Site-wide search service - aggregates results across multiple catalogs.
-
-Adds (May 2026):
-  * PostgreSQL FTS with English stemming + popularity-weighted catalog ranking
-  * Facet counts by entity_type
-  * Optional cursor-based pagination (alongside legacy page-based)
-  * CTR-boosted scoring from historical click logs
-  * Did-you-mean suggestion for low-result queries
-  * Per-query logging into search_query_log
-
-All new behavior is gracefully degraded on SQLite / when pg_trgm or FTS index
-isn't available.
-"""
 
 import base64
 import binascii
@@ -84,7 +71,6 @@ _POPULARITY_CAP = 0.4
 
 @dataclass
 class SiteSearchResult:
-    """Normalized result item for site search."""
 
     id: str
     entity_type: str
@@ -108,7 +94,6 @@ class SiteSearchResult:
 
 @dataclass
 class SiteSearchResponse:
-    """Response payload for site search."""
 
     query: str
     total_results: int
@@ -154,7 +139,6 @@ def _decode_cursor(cursor: str | None) -> tuple[float, str] | None:
 
 
 class SiteSearchService:
-    """Aggregate search across L30 catalog, MetisLib ebooks, events, and announcements."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -297,7 +281,6 @@ class SiteSearchService:
         )
 
     async def _search_pages(self, query: str) -> list[SiteSearchResult]:
-        """Search the static page index for navigation results, respecting feature flags."""
         q = query.lower()
         results = []
         for title, url, description, keywords, feature_flag in _STATIC_PAGES:
@@ -334,7 +317,6 @@ class SiteSearchService:
         return await self._search_catalog_ilike(search_term, query, limit=limit)
 
     async def _search_catalog_fts(self, query: str, *, limit: int) -> list[SiteSearchResult]:
-        """FTS using the pre-built search_tsv column with prefix matching."""
         tsquery = _build_tsquery(query)
         stmt = text(
             """
@@ -560,7 +542,6 @@ def _truncate(value: Optional[str], max_len: int = 180) -> str | None:
 
 
 def get_site_search_service(db: AsyncSession) -> SiteSearchService:
-    """Factory for site search service."""
     return SiteSearchService(db)
 
 
@@ -601,7 +582,6 @@ def _score_body_match(body_lower: str) -> float:
 
 
 def _build_tsquery(query: str) -> str:
-    """Build a tsquery string with prefix matching on the last word."""
     cleaned = re.sub(r"[!&|():*<>\\\'\"]", " ", query)
     words = cleaned.split()
     if not words:

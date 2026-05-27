@@ -7,19 +7,6 @@ import { Link } from 'react-router-dom'
 import { KeyRound, CreditCard, Printer, Wifi } from 'lucide-react'
 import { findGuide } from '@/pages/guides/_data'
 
-/**
- * Triage tiles — the first thing a patron sees on /tech.
- *
- * Four big tap targets, each linking straight into a step-by-step
- * `/guides/*` walkthrough. Tiles are keyed on stable guide ids
- * (not display strings) so renames in the guides registry don't
- * silently break routing.
- *
- * When `highlightGuideId` is set (from `/tech?p=` QR deep-link),
- * the matching tile is scrolled into view and given keyboard focus
- * on mount. The page owns the param validation; this component
- * just consumes a resolved guide id.
- */
 interface TriageTileMeta {
   guideId: string
   label: string

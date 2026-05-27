@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Immutable Audit Log
-
-Provides a tamper-evident audit trail for security-critical events.
-Uses multiple layers of protection:
-1. Separate log file with append-only semantics
-2. HMAC-signed log entries to detect tampering
-3. Chained hashes (each entry includes hash of previous entry)
-
-This implementation is designed to prevent cover-up attacks after system compromise.
-Even if an attacker gains filesystem access, they cannot modify past audit entries
-without invalidating the chain.
-"""
 
 import hashlib
 import hmac
@@ -28,16 +15,6 @@ logger = logging.getLogger(__name__)
 
 
 class AuditLogger:
-    """
-    Tamper-evident audit logger with HMAC signing and hash chain verification.
-
-    Features:
-    - HMAC-signed entries prevent undetected modification
-    - Chained hashes (each entry includes hash of previous entry) detect tampering
-    - Thread-safe writes with atomic file operations
-    - Graceful handling of missing/new log files
-    - In-memory hash chain tracking for current session
-    """
 
     # Magic string for the genesis (first) entry
     GENESIS_HASH = "GENESIS"
@@ -47,13 +24,6 @@ class AuditLogger:
         signing_key: str,
         log_path: str = "/var/log/l30/audit.log",
     ):
-        """
-        Initialize the audit logger.
-
-        Args:
-            signing_key: HMAC signing key (should be derived from app secret)
-            log_path: Path to the audit log file
-        """
         self.signing_key = signing_key.encode() if isinstance(signing_key, str) else signing_key
         self.log_path = log_path
         self._lock = threading.Lock()  # Thread-safe writes
@@ -71,7 +41,6 @@ class AuditLogger:
         self._load_existing_chain()
 
     def _load_existing_chain(self) -> None:
-        """Load the last entry hash from existing audit log to maintain chain continuity."""
         if not os.path.exists(self.log_path):
             self._previous_hash = self.GENESIS_HASH
             return
@@ -108,20 +77,6 @@ class AuditLogger:
         severity: str = "INFO",
         details: Optional[dict] = None,
     ) -> bool:
-        """
-        Log a security audit event with HMAC signature and hash chain.
-
-        Args:
-            event_type: Type of security event (LOGIN_SUCCESS, PAYMENT_PROCESSED, etc.)
-            user_id: User ID associated with the event
-            email: User email associated with the event
-            ip_address: IP address of the request
-            severity: Severity level (INFO, WARNING, ERROR, CRITICAL)
-            details: Additional event details
-
-        Returns:
-            True if logging succeeded, False otherwise
-        """
         with self._lock:
             try:
                 # Build entry without signature first
@@ -175,26 +130,10 @@ class AuditLogger:
                 return False
 
     def get_current_chain_hash(self) -> str:
-        """Get the current chain hash (for testing/verification)."""
         return self._previous_hash
 
 
 def verify_audit_log(signing_key: str, log_path: str) -> tuple[bool, list[str]]:
-    """
-    Verify the integrity of an audit log file.
-
-    Checks:
-    1. Each entry has a valid HMAC signature
-    2. The hash chain is intact (each entry references the hash of the previous one)
-    3. Log file is valid JSON-lines format
-
-    Args:
-        signing_key: HMAC signing key (must match the one used to generate the log)
-        log_path: Path to the audit log file
-
-    Returns:
-        (is_valid, errors) - Tuple of boolean validity and list of error messages
-    """
     signing_key_bytes = signing_key.encode() if isinstance(signing_key, str) else signing_key
     errors = []
     previous_hash = AuditLogger.GENESIS_HASH
@@ -269,14 +208,12 @@ _audit_lock = threading.Lock()
 
 
 def init_audit_logger(signing_key: str, log_path: str = "/var/log/l30/audit.log") -> None:
-    """Initialize the global audit logger instance."""
     global _audit_logger
     with _audit_lock:
         _audit_logger = AuditLogger(signing_key, log_path)
 
 
 def get_audit_logger() -> Optional[AuditLogger]:
-    """Get the global audit logger instance."""
     return _audit_logger
 
 
@@ -288,11 +225,6 @@ def audit_log_event(
     severity: str = "INFO",
     details: Optional[dict] = None,
 ) -> bool:
-    """
-    Log a security audit event using the global audit logger.
-
-    This is a convenience function that wraps the global audit logger.
-    """
     audit_logger = get_audit_logger()
     if not audit_logger:
         logger.warning("Audit logger not initialized")

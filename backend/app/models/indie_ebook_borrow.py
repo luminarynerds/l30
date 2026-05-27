@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Indie ebook lending models -- borrow tracking and waitlist."""
 import enum
 
 from sqlalchemy import (
@@ -19,7 +18,6 @@ class BorrowStatus(str, enum.Enum):
 
 
 class IndieEbook(Base):
-    """Thin reference table mapping local IDs to MetisLib ebook IDs."""
     __tablename__ = "indie_ebooks"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -28,7 +26,6 @@ class IndieEbook(Base):
 
 
 class IndieEbookBorrow(Base):
-    """Track individual borrows of indie ebooks."""
     __tablename__ = "indie_ebook_borrows"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -73,7 +70,6 @@ class IndieEbookBorrow(Base):
 
 
 class IndieEbookWaitlist(Base):
-    """Waitlist for indie ebooks when all copies are out."""
     __tablename__ = "indie_ebook_waitlist"
 
     id = Column(Integer, primary_key=True, index=True)

@@ -160,9 +160,6 @@ export type ExportFormat = "csv" | "xlsx" | "pdf"
 
 // API Functions
 
-/**
- * Get comprehensive usage statistics dashboard
- */
 export async function fetchDashboard(
   periodStart: string,
   periodEnd: string,
@@ -179,9 +176,6 @@ export async function fetchDashboard(
   return fetchApi<UsageStatisticsDashboard>(`/usage-statistics/dashboard?${params}`)
 }
 
-/**
- * Get circulation statistics summary
- */
 export async function fetchCirculationSummary(
   periodStart: string,
   periodEnd: string,
@@ -198,9 +192,6 @@ export async function fetchCirculationSummary(
   return fetchApi<CirculationStatisticsSummary>(`/usage-statistics/circulation/summary?${params}`)
 }
 
-/**
- * Get collection statistics summary
- */
 export async function fetchCollectionSummary(
   snapshotDate?: string,
   branchLocation?: string
@@ -212,9 +203,6 @@ export async function fetchCollectionSummary(
   return fetchApi<CollectionStatisticsSummary>(`/usage-statistics/collection/summary?${params}`)
 }
 
-/**
- * Get patron statistics summary
- */
 export async function fetchPatronSummary(
   periodStart: string,
   periodEnd: string,
@@ -231,9 +219,6 @@ export async function fetchPatronSummary(
   return fetchApi<PatronStatisticsSummary>(`/usage-statistics/patron/summary?${params}`)
 }
 
-/**
- * Get program statistics summary
- */
 export async function fetchProgramSummary(
   periodStart: string,
   periodEnd: string,
@@ -250,9 +235,6 @@ export async function fetchProgramSummary(
   return fetchApi<ProgramStatisticsSummary>(`/usage-statistics/program/summary?${params}`)
 }
 
-/**
- * Get month-over-month trends
- */
 export async function fetchMonthOverMonthTrends(
   metric: string,
   months: number = 12,
@@ -267,9 +249,6 @@ export async function fetchMonthOverMonthTrends(
   return fetchApi<MonthOverMonthTrend[]>(`/usage-statistics/trends/month-over-month?${params}`)
 }
 
-/**
- * Get year-over-year trends
- */
 export async function fetchYearOverYearTrends(
   metric: string,
   years: number = 3,
@@ -284,9 +263,6 @@ export async function fetchYearOverYearTrends(
   return fetchApi<YearOverYearTrend[]>(`/usage-statistics/trends/year-over-year?${params}`)
 }
 
-/**
- * Export statistics to file
- */
 export async function exportStatistics(
   format: ExportFormat,
   periodStart: string,
@@ -304,9 +280,6 @@ export async function exportStatistics(
   })
 }
 
-/**
- * Generate IMLS survey data
- */
 export async function generateIMLSSurvey(
   fiscalYear: number,
   branchLocation?: string
@@ -319,9 +292,6 @@ export async function generateIMLSSurvey(
   })
 }
 
-/**
- * Get IMLS survey data (preview without generating file)
- */
 export async function fetchIMLSSurveyData(
   fiscalYear: number,
   branchLocation?: string
@@ -332,9 +302,6 @@ export async function fetchIMLSSurveyData(
   return fetchApi<IMLSSurveyData>(`/usage-statistics/imls-survey/${fiscalYear}/data?${params}`)
 }
 
-/**
- * List generated reports
- */
 export async function fetchReports(
   reportType?: string,
   status?: string,
@@ -347,9 +314,6 @@ export async function fetchReports(
   return fetchApi<StatisticalReport[]>(`/usage-statistics/reports?${params}`)
 }
 
-/**
- * Download a report file
- */
 export async function downloadReport(reportId: number): Promise<void> {
   const token = getAccessToken()
   const response = await fetch(`${API_ROOT}/usage-statistics/reports/${reportId}/download`, {
@@ -647,11 +611,6 @@ export interface StatisticsSettingsResponse extends StatisticsSettingsCreate {
 // POST API Functions
 // ============================================================================
 
-/**
- * Record/create circulation statistics for a period
- * @param data Circulation statistics data to record
- * @returns Created circulation statistics response
- */
 export async function recordCirculationStats(
   data: CirculationStatisticsCreate
 ): Promise<CirculationStatisticsResponse> {
@@ -670,11 +629,6 @@ export async function recordCirculationStats(
   }
 }
 
-/**
- * Record/create collection statistics snapshot
- * @param data Collection statistics data to record
- * @returns Created collection statistics response
- */
 export async function recordCollectionStats(
   data: CollectionStatisticsCreate
 ): Promise<CollectionStatisticsResponse> {
@@ -693,11 +647,6 @@ export async function recordCollectionStats(
   }
 }
 
-/**
- * Record/create patron statistics for a period
- * @param data Patron statistics data to record
- * @returns Created patron statistics response
- */
 export async function recordPatronStats(
   data: PatronStatisticsCreate
 ): Promise<PatronStatisticsResponse> {
@@ -716,11 +665,6 @@ export async function recordPatronStats(
   }
 }
 
-/**
- * Record/create program statistics for a period
- * @param data Program statistics data to record
- * @returns Created program statistics response
- */
 export async function recordProgramStats(
   data: ProgramStatisticsCreate
 ): Promise<ProgramStatisticsResponse> {
@@ -739,11 +683,6 @@ export async function recordProgramStats(
   }
 }
 
-/**
- * Record/create computer usage statistics for a period
- * @param data Computer usage data to record
- * @returns Created computer usage statistics response
- */
 export async function recordComputerUsage(
   data: ComputerUsageCreate
 ): Promise<ComputerUsageResponse> {
@@ -762,11 +701,6 @@ export async function recordComputerUsage(
   }
 }
 
-/**
- * Log a reference question for statistics tracking
- * @param data Reference question data to record
- * @returns Created reference question response
- */
 export async function recordReferenceQuestion(
   data: ReferenceQuestionCreate
 ): Promise<ReferenceQuestionResponse> {
@@ -785,11 +719,6 @@ export async function recordReferenceQuestion(
   }
 }
 
-/**
- * Record daily visit/door count
- * @param data Visit count data to record
- * @returns Created visit count response
- */
 export async function recordVisitCount(
   data: VisitCountCreate
 ): Promise<VisitCountResponse> {
@@ -808,11 +737,6 @@ export async function recordVisitCount(
   }
 }
 
-/**
- * Add a peer library for comparison
- * @param data Peer library data to create
- * @returns Created peer library response
- */
 export async function addPeerLibrary(
   data: PeerLibraryCreate
 ): Promise<PeerLibraryResponse> {
@@ -831,12 +755,6 @@ export async function addPeerLibrary(
   }
 }
 
-/**
- * Add annual statistics data for a peer library
- * @param peerId The peer library ID
- * @param data Peer comparison data to add
- * @returns Created peer comparison data response
- */
 export async function addPeerData(
   peerId: number,
   data: PeerComparisonDataCreate
@@ -856,11 +774,6 @@ export async function addPeerData(
   }
 }
 
-/**
- * Create usage statistics settings
- * @param data Settings data to save
- * @returns Created settings response
- */
 export async function saveStatisticsSettings(
   data: StatisticsSettingsCreate
 ): Promise<StatisticsSettingsResponse> {

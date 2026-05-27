@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Report Generation Log -- queryable audit trail for report generation.
-
-Each row records who ran which report, when, how long it took, whether it was
-a cache hit, and how many records were returned. Designed for the staff-facing
-audit trail UI at /staff/reports/audit-log.
-"""
 
 from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Index, Integer, String
 from sqlalchemy.orm import relationship
@@ -16,7 +9,6 @@ from ..core.database import Base
 
 
 class ReportGenerationLog(Base):
-    """Append-only log of every report generation request."""
 
     __tablename__ = "report_generation_log"
 

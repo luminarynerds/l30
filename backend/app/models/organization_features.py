@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Organization-wide feature toggles model."""
 
 from sqlalchemy import (Boolean, Column, ForeignKey, Integer)
 from sqlalchemy.dialects.postgresql import JSONB
@@ -10,10 +9,6 @@ from ..core.database import Base
 
 
 class OrganizationFeatures(Base, TimestampMixin):
-    """
-    Singleton model for organization-wide feature toggles.
-    Only one row should exist in this table.
-    """
 
     __tablename__ = "organization_features"
 

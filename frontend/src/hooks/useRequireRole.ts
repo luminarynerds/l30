@@ -12,15 +12,6 @@ export interface UseRequireRoleResult {
   isAuthorized: boolean
 }
 
-/**
- * Returns role-gate state for an admin page. Pure: callers decide how to
- * react (render-replace, redirect-on-mount, or both).
- *
- * @example
- *   const { user, authLoading, isAuthorized } = useRequireRole('adminOrDirector')
- *   useEffect(() => { if (!authLoading && !isAuthorized) navigate('/') }, ...)
- *   if (!isAuthorized) return <Denied />
- */
 export function useRequireRole(group: RoleGroup): UseRequireRoleResult {
   const { user, isLoading } = useAuth()
   return {

@@ -2,25 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/**
- * QR-slug naming for the staff QR poster.
- *
- * Slugs are appended as `?qr=<slug>` (or `&qr=<slug>` when the destination
- * already has a query) so Umami's `type=query` distribution can be sliced
- * by which physical sticker drove the visit.
- *
- * Conventions (mirror the destination shape; do not key on display strings):
- *   - /tech                  -> tech-launchpad
- *   - /tech?p=<param>        -> tech-p-<param>
- *   - /guides/<id>           -> guide-<id>
- *   - /legal                 -> legal-main
- *   - /legal/calculators     -> legal-calculators
- *
- * Kept in a flat file with no React imports so the rule is testable on its
- * own and so the backend router can reference the same conventions in its
- * docstring/comments.
- */
-
 export type QrDestinationKind = 'launchpad' | 'triage' | 'guide' | 'legal'
 
 export interface QrDestinationLike {
@@ -29,12 +10,6 @@ export interface QrDestinationLike {
   path: string
 }
 
-/**
- * Build a stable QR slug for a poster destination.
- *
- * Throws on unknown kinds so a new destination kind can't silently produce
- * untracked traffic.
- */
 export function buildQrSlug(dest: QrDestinationLike): string {
   switch (dest.kind) {
     case 'launchpad':
@@ -77,13 +52,6 @@ export function buildQrSlug(dest: QrDestinationLike): string {
   }
 }
 
-/**
- * Compose the fully-qualified QR target URL for a destination.
- *
- * Merges the `qr=<slug>` query param into any existing query string on the
- * path, so `/tech?p=printer` becomes `/tech?p=printer&qr=tech-p-printer`
- * without escaping bugs.
- */
 export function buildQrTargetUrl(origin: string, dest: QrDestinationLike): string {
   const slug = buildQrSlug(dest)
   // Use a placeholder base so `URL` accepts a path-only input; we will splice

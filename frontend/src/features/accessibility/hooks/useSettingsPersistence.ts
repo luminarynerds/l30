@@ -152,9 +152,6 @@ function migrateFromLegacySettings(): Partial<AccessibilitySettings> {
   return migrated;
 }
 
-/**
- * Check if migration is needed and perform it
- */
 function performMigrationIfNeeded(): Partial<AccessibilitySettings> | null {
   try {
     const currentVersion = localStorage.getItem(MIGRATION_VERSION_KEY);
@@ -182,10 +179,6 @@ function performMigrationIfNeeded(): Partial<AccessibilitySettings> | null {
   }
 }
 
-/**
- * Hook to persist accessibility settings to localStorage
- * Automatically saves whenever settings change
- */
 export function useSettingsPersistence(
   settings: AccessibilitySettings
 ): void {
@@ -199,15 +192,6 @@ export function useSettingsPersistence(
   }, [settings]);
 }
 
-/**
- * Load settings from localStorage with validation and migration
- * Returns default settings if loading fails or no settings exist
- *
- * Migration priority (highest to lowest):
- * 1. Existing unified settings (accessibility-settings)
- * 2. Migrated settings from legacy keys
- * 3. Default settings
- */
 export function loadSettingsFromStorage(): AccessibilitySettings {
   try {
     // Defensive check for localStorage availability
@@ -289,10 +273,6 @@ export function loadSettingsFromStorage(): AccessibilitySettings {
   }
 }
 
-/**
- * Clear settings from localStorage
- * Used when resetting to defaults
- */
 export function clearSettingsFromStorage(): void {
   try {
     localStorage.removeItem(STORAGE_KEY);
@@ -301,11 +281,6 @@ export function clearSettingsFromStorage(): void {
   }
 }
 
-/**
- * Clean up legacy storage keys after migration
- * Call this after confirming the migration was successful
- * @param preserveNotificationQueue - Keep the notification queue (quiet-notifications)
- */
 export function cleanupLegacyStorage(preserveNotificationQueue = true): void {
   try {
     Object.entries(LEGACY_KEYS).forEach(([name, key]) => {
@@ -322,10 +297,6 @@ export function cleanupLegacyStorage(preserveNotificationQueue = true): void {
   }
 }
 
-/**
- * Check if legacy settings exist
- * Useful for showing migration notices to users
- */
 export function hasLegacySettings(): boolean {
   try {
     return Object.values(LEGACY_KEYS).some(

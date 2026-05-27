@@ -54,12 +54,6 @@ _FTS_STOPWORDS: frozenset[str] = frozenset({
 
 
 def _is_all_stopwords(q: str) -> bool:
-    """Return True if every token in q is an English FTS stopword.
-
-    Tokenization mirrors the FTS path in _execute_catalog_search: strip
-    operator characters, lowercase, split on whitespace. An empty/whitespace
-    query is NOT treated as all-stopwords (that is the existing browse path).
-    """
     if not q:
         return False
     cleaned = re.sub(r"[!&|():*<>\\'\"]", " ", q).lower()
@@ -70,7 +64,6 @@ def _is_all_stopwords(q: str) -> bool:
 
 
 def _escape_ilike(value: str) -> str:
-    """Escape SQL ILIKE special characters to prevent injection."""
     import re
     value = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", value)
     return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
@@ -109,15 +102,6 @@ async def _execute_catalog_search(
     include_facets: bool = False,
     rerank: bool = False,
 ) -> dict:
-    """Shared catalog search logic used by all list/search endpoints.
-
-    Handles query building, security filtering, pagination, caching,
-    and response formatting in one place.
-
-    The ``language`` filter narrows results to items whose joined
-    BibframeWork carries one of the supplied ISO 639-2/B codes. Codes are
-    matched as a closed set; an empty list means "no language filter".
-    """
     # Sanitize text inputs: strip null bytes and control characters
     def _sanitize(v: str | None) -> str | None:
         if v is None:
@@ -583,7 +567,6 @@ async def _execute_catalog_search(
 
 
 async def _get_catalog_item_with_images(db: AsyncSession, item_id: int) -> CatalogItem:
-    """Fetch a catalog item by ID with images eagerly loaded, or raise 404."""
     result = await db.execute(
         select(CatalogItem)
         .options(selectinload(CatalogItem.images))
@@ -602,19 +585,6 @@ async def check_for_duplicates(
     author: str | None = None,
     exclude_id: int | None = None,
 ) -> list[DuplicateCandidate]:
-    """
-    Check for potential duplicate catalog items.
-
-    Args:
-        db: Database session
-        isbn: ISBN to check for exact match
-        title: Title for fuzzy matching
-        author: Author for fuzzy matching
-        exclude_id: Item ID to exclude from results (for updates)
-
-    Returns:
-        List of potential duplicate candidates with match confidence scores
-    """
     duplicates = []
 
     # 1. ISBN exact match (highest confidence)
@@ -723,17 +693,6 @@ def apply_cataloging_workflow_stamps(
     existing_item: CatalogItem | None,
     actor_id: int,
 ) -> None:
-    """Auto-stamp cataloged_at/cataloged_by_id when status transitions to cataloged.
-
-    Mutates `payload` in place. Stamps only when the resulting cataloging_status
-    is `cataloged` AND the item does not already carry cataloged_at -- we never
-    re-stamp on subsequent edits and we don't clear stamps when status moves
-    away from cataloged (that's a bigger audit decision than this helper).
-
-    Pass existing_item=None for CREATE, the loaded ORM row for UPDATE. The
-    update path uses model_dump(exclude_unset=True), so the helper has to read
-    the prior status off the row to know the post-write state.
-    """
     from datetime import datetime, timezone
 
     resulting_status = payload.get("cataloging_status")
@@ -752,11 +711,6 @@ def apply_cataloging_workflow_stamps(
 
 
 def raise_for_barcode_conflict(exc: Exception) -> None:
-    """Translate a unique-constraint violation on barcode into a 409.
-
-    Re-raises the original exception if the IntegrityError is from any other
-    constraint, so unrelated bugs aren't masked as duplicate-barcode errors.
-    """
     from sqlalchemy.exc import IntegrityError
 
     if isinstance(exc, IntegrityError):

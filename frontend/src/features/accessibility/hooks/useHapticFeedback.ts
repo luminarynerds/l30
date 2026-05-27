@@ -79,9 +79,6 @@ interface HapticFeedback {
   checkSupport: () => boolean;
 }
 
-/**
- * Check if the Vibration API is supported
- */
 function isVibrationSupported(): boolean {
   return (
     typeof window !== 'undefined' &&
@@ -90,22 +87,6 @@ function isVibrationSupported(): boolean {
   );
 }
 
-/**
- * Hook for haptic feedback
- *
- * @example
- * const { vibrate, isSupported } = useHapticFeedback();
- *
- * const handleClick = () => {
- *   vibrate('tap');
- *   // ... do something
- * };
- *
- * const handleError = () => {
- *   vibrate('error');
- *   // ... show error
- * };
- */
 export function useHapticFeedback(
   options: UseHapticFeedbackOptions = {}
 ): HapticFeedback {

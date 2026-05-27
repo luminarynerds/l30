@@ -77,10 +77,6 @@ export interface PanicAlertNotificationPreferencesCreate {
 
 // ==================== Panic Alert Functions ====================
 
-/**
- * Trigger a panic alert.
- * Silent, discreet call that alerts managers/security without visible indication.
- */
 export async function triggerPanicAlert(
   data: PanicAlertCreate,
 ): Promise<PanicAlert> {
@@ -97,9 +93,6 @@ export async function triggerPanicAlert(
   }
 }
 
-/**
- * Get a specific panic alert by ID
- */
 export async function getPanicAlert(alertId: number): Promise<PanicAlert> {
   try {
     return await fetchApi<PanicAlert>(`/panic-alerts/${alertId}`, {
@@ -113,9 +106,6 @@ export async function getPanicAlert(alertId: number): Promise<PanicAlert> {
   }
 }
 
-/**
- * Get list of active panic alerts
- */
 export async function getActivePanicAlerts(
   branchId?: number,
   limit: number = 100,
@@ -140,9 +130,6 @@ export async function getActivePanicAlerts(
   }
 }
 
-/**
- * Get recent panic alerts triggered by current user
- */
 export async function getUserRecentPanicAlerts(
   hours: number = 24,
   limit: number = 50,
@@ -166,9 +153,6 @@ export async function getUserRecentPanicAlerts(
   }
 }
 
-/**
- * Acknowledge a panic alert (staff member responding)
- */
 export async function acknowledgePanicAlert(alertId: number): Promise<PanicAlert> {
   try {
     return await fetchApi<PanicAlert>(`/panic-alerts/${alertId}/acknowledge`, {
@@ -183,9 +167,6 @@ export async function acknowledgePanicAlert(alertId: number): Promise<PanicAlert
   }
 }
 
-/**
- * Resolve a panic alert
- */
 export async function resolvePanicAlert(
   alertId: number,
   resolutionNotes?: string,
@@ -216,9 +197,6 @@ export interface PanicAlertStatsParams {
   branchId?: number
 }
 
-/**
- * Get panic alert statistics overview (defaults to last 30 days).
- */
 export async function getPanicAlertStats(
   params: PanicAlertStatsParams = {},
 ): Promise<PanicAlertStats> {
@@ -243,9 +221,6 @@ export async function getPanicAlertStats(
 
 // ==================== Notification Preferences ====================
 
-/**
- * Get current user's panic alert notification preferences
- */
 export async function getMyNotificationPreferences(): Promise<PanicAlertNotificationPreferences | null> {
   const token = getAccessToken()
   try {
@@ -265,9 +240,6 @@ export async function getMyNotificationPreferences(): Promise<PanicAlertNotifica
   }
 }
 
-/**
- * Set or update panic alert notification preferences
- */
 export async function setMyNotificationPreferences(
   preferences: PanicAlertNotificationPreferencesCreate,
 ): Promise<PanicAlertNotificationPreferences> {

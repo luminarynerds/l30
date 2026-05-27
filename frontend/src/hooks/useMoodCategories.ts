@@ -9,7 +9,6 @@ import {
   type MoodCategory,
 } from '@/api/domains/catalog/mood-categories-api'
 
-/** Active, ordered buckets for patron-facing pages. */
 export function useMoodCategories() {
   return useQuery<MoodCategory[]>({
     queryKey: ['mood-categories', 'public'],
@@ -18,7 +17,6 @@ export function useMoodCategories() {
   })
 }
 
-/** All buckets (incl. inactive) for the admin page. */
 export function useAdminMoodCategories() {
   return useQuery<MoodCategory[]>({
     queryKey: ['mood-categories', 'admin'],

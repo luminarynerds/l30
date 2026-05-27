@@ -74,14 +74,12 @@ DEFAULT_TIERS = {
 
 
 def _generate_card_number() -> str:
-    """Generate a unique ebook access card number."""
     chars = string.ascii_uppercase + string.digits
     random_part = "".join(secrets.choice(chars) for _ in range(8))
     return f"EAC-{random_part}"
 
 
 async def _get_tier_config(tier: EbookCardTier, db: AsyncSession) -> dict:
-    """Get tier configuration from DB, falling back to defaults."""
     result = await db.execute(
         select(EbookCardTierConfig).where(EbookCardTierConfig.tier == tier)
     )
@@ -343,7 +341,6 @@ async def get_card_stats(
     current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
-    """Get aggregate stats for the ebook access card program."""
     # Total counts by status
     status_counts = {}
     for s in EbookCardStatus:
@@ -414,7 +411,6 @@ async def list_all_cards(
     current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
-    """List all ebook access cards with optional filters."""
     query = select(EbookAccessCard).order_by(EbookAccessCard.created_at.desc())
 
     if status_filter:

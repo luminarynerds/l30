@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Job Failure Handling Service.
-
-Provides comprehensive failure handling for background jobs including:
-- Retry logic with exponential backoff
-- Dead letter queue management
-- Job execution tracking
-- Alerting on error thresholds
-"""
 
 import asyncio
 import os
@@ -43,7 +34,6 @@ INSTANCE_ID = os.environ.get("INSTANCE_ID", os.environ.get("HOSTNAME", "default"
 
 
 class RetryConfig:
-    """Configuration for retry behavior."""
 
     def __init__(
         self,
@@ -62,7 +52,6 @@ class RetryConfig:
         self.retryable_exceptions = retryable_exceptions
 
     def calculate_delay(self, attempt: int) -> float:
-        """Calculate delay for given attempt number using exponential backoff."""
         delay = self.initial_delay_seconds * (self.exponential_base ** attempt)
         delay = min(delay, self.max_delay_seconds)
 
@@ -102,21 +91,6 @@ async def retry_with_backoff(
     config: RetryConfig = DEFAULT_RETRY_CONFIG,
     **kwargs: P.kwargs,
 ) -> T:
-    """
-    Execute a function with exponential backoff retry logic.
-
-    Args:
-        func: The async function to execute
-        *args: Positional arguments to pass to the function
-        config: RetryConfig instance with retry parameters
-        **kwargs: Keyword arguments to pass to the function
-
-    Returns:
-        The result of the function
-
-    Raises:
-        The last exception if all retries are exhausted
-    """
     last_exception = None
 
     for attempt in range(config.max_retries + 1):
@@ -154,14 +128,6 @@ async def retry_with_backoff(
 
 
 def with_retry(config: RetryConfig = DEFAULT_RETRY_CONFIG):
-    """
-    Decorator to add retry logic to an async function.
-
-    Usage:
-        @with_retry(config=NETWORK_RETRY_CONFIG)
-        async def fetch_data():
-            ...
-    """
     def decorator(func: Callable[P, T]) -> Callable[P, T]:
         @wraps(func)
         async def wrapper(*args: P.args, **kwargs: P.kwargs) -> T:
@@ -171,18 +137,6 @@ def with_retry(config: RetryConfig = DEFAULT_RETRY_CONFIG):
 
 
 class JobExecutionContext:
-    """
-    Context manager for tracking job execution with metrics and failure handling.
-
-    Usage:
-        async with JobExecutionContext("daily_fine_calculation", "Daily Fine Calculation") as ctx:
-            for item in items:
-                try:
-                    process(item)
-                    ctx.record_success()
-                except Exception as e:
-                    ctx.record_failure(e, entity_type="checkout", entity_id=item.id)
-    """
 
     def __init__(
         self,
@@ -298,7 +252,6 @@ class JobExecutionContext:
         return False
 
     def record_success(self, count: int = 1) -> None:
-        """Record successful processing of item(s)."""
         self.items_processed += count
         self.items_succeeded += count
 
@@ -310,16 +263,6 @@ class JobExecutionContext:
         context: Optional[dict] = None,
         severity: Optional[JobSeverity] = None,
     ) -> None:
-        """
-        Record a failure for potential retry or manual review.
-
-        Args:
-            error: The exception that occurred
-            entity_type: Type of entity that failed (e.g., "checkout", "hold")
-            entity_id: ID of the failed entity
-            context: Additional context about the failure
-            severity: Override default severity for this failure
-        """
         self.items_processed += 1
         self.items_failed += 1
 
@@ -336,11 +279,9 @@ class JobExecutionContext:
         })
 
     def add_metric(self, key: str, value: Any) -> None:
-        """Add a custom metric to the execution log."""
         self.metrics[key] = value
 
     async def _save_execution_log(self) -> None:
-        """Save the job execution log to the database."""
         duration = None
         if self.started_at and self.completed_at:
             duration = (self.completed_at - self.started_at).total_seconds()
@@ -371,7 +312,6 @@ class JobExecutionContext:
         self._db.add(log_entry)
 
     async def _save_failed_records(self) -> None:
-        """Save failed records to the dead letter queue."""
         now = datetime.now(timezone.utc)
 
         for record in self._failed_records:
@@ -396,7 +336,6 @@ class JobExecutionContext:
             self._db.add(failed_record)
 
     async def _check_alerts(self) -> None:
-        """Check if alerting thresholds are exceeded and send alerts."""
         # Get threshold config for this job or default
         stmt = select(JobAlertThreshold).where(
             JobAlertThreshold.job_id.in_([self.job_id, None])
@@ -493,7 +432,6 @@ class JobExecutionContext:
         consecutive_failures: int,
         threshold: JobAlertThreshold,
     ) -> None:
-        """Send alert notification."""
         alert_data = {
             "level": level,
             "job_id": self.job_id,
@@ -554,12 +492,6 @@ class JobExecutionContext:
 
 
 async def process_retry_queue() -> dict:
-    """
-    Process items in the dead letter queue that are due for retry.
-
-    Returns:
-        Dictionary with retry statistics
-    """
     stats = {
         "processed": 0,
         "retried": 0,
@@ -637,15 +569,6 @@ async def process_retry_queue() -> dict:
 
 
 async def _retry_failed_item(record: FailedJobRecord, db: AsyncSession) -> bool:
-    """
-    Attempt to retry a specific failed item.
-
-    This is a dispatcher that routes to the appropriate retry handler
-    based on the job type and entity type.
-
-    Returns:
-        True if retry succeeded, False otherwise
-    """
     # Import handlers here to avoid circular imports
     from .fine_policy_service import apply_fine_policy
 
@@ -693,16 +616,6 @@ async def get_job_health_summary(
     job_id: Optional[str] = None,
     hours: int = 24,
 ) -> dict:
-    """
-    Get a health summary for jobs over a time period.
-
-    Args:
-        job_id: Specific job to check, or None for all jobs
-        hours: Time window in hours
-
-    Returns:
-        Dictionary with health metrics
-    """
     async with AsyncSessionLocal() as db:
         window_start = datetime.now(timezone.utc) - timedelta(hours=hours)
 
@@ -767,15 +680,6 @@ async def get_job_health_summary(
 
 
 async def cleanup_old_job_logs(days: int = 90) -> dict:
-    """
-    Clean up old job execution logs and resolved/abandoned failure records.
-
-    Args:
-        days: Number of days to retain
-
-    Returns:
-        Dictionary with cleanup statistics
-    """
     async with AsyncSessionLocal() as db:
         cutoff = datetime.now(timezone.utc) - timedelta(days=days)
 

@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Pydantic schemas for public computer management."""
 
 from datetime import datetime
 from typing import List, Optional
@@ -12,7 +11,6 @@ from app.schemas._base import StrictInputSchema
 # Computer Schemas
 
 class ComputerResponse(BaseModel):
-    """Response model for a computer."""
     id: int
     name: str
     computer_number: str
@@ -50,7 +48,6 @@ class ComputerResponse(BaseModel):
 
 
 class ComputerListResponse(BaseModel):
-    """List of computers with pagination."""
     total: int
     skip: int
     limit: int
@@ -60,7 +57,6 @@ class ComputerListResponse(BaseModel):
 # Reservation Schemas
 
 class ReservationCreateRequest(StrictInputSchema):
-    """Request to create a computer reservation."""
     computer_id: int | None = None
     start_time: datetime
     duration_minutes: int = Field(..., gt=0, le=480)  # Max 8 hours
@@ -71,7 +67,6 @@ class ReservationCreateRequest(StrictInputSchema):
 
 
 class ReservationResponse(BaseModel):
-    """Response model for a computer reservation."""
     id: int
     computer_id: int | None = None
     patron_id: Optional[int] = None
@@ -102,7 +97,6 @@ class ReservationResponse(BaseModel):
 # Session Schemas
 
 class SessionResponse(BaseModel):
-    """Response model for a computer session."""
     id: int
     reservation_id: int | None = None
     computer_id: int | None = None
@@ -128,7 +122,6 @@ class SessionResponse(BaseModel):
 # Staff Session Termination
 
 class StaffEndSessionRequest(StrictInputSchema):
-    """Request body when staff force-ends a patron's computer session."""
     reason_category: str = Field(
         ...,
         description="One of: time_up, patron_left, policy_violation, technical_issue, other",
@@ -137,7 +130,6 @@ class StaffEndSessionRequest(StrictInputSchema):
 
 
 class StaffBulkActionRequest(StrictInputSchema):
-    """Request body for a bulk staff action across multiple computers."""
     computer_ids: List[int] = Field(..., min_length=1, max_length=100)
     action: str = Field(
         ...,
@@ -166,7 +158,6 @@ class StaffBulkActionResponse(BaseModel):
 # Guest Pass Schemas
 
 class GuestPassCreateRequest(StrictInputSchema):
-    """Request to create a guest pass."""
     guest_name: str
     guest_email: Optional[str] = None
     guest_phone: Optional[str] = None
@@ -176,7 +167,6 @@ class GuestPassCreateRequest(StrictInputSchema):
 
 
 class GuestPassResponse(BaseModel):
-    """Response model for a guest pass."""
     id: int
     guest_name: str
     guest_email: Optional[str] = None
@@ -199,10 +189,6 @@ class GuestPassResponse(BaseModel):
 
 
 class GuestPassPublicResponse(BaseModel):
-    """Restricted response for unauthenticated guest pass validation.
-
-    Omits PII (email, phone, notes) that should not be visible without auth.
-    """
     pass_code: str
     is_active: bool
     max_sessions: int
@@ -235,7 +221,6 @@ class GuestPassPublicResponse(BaseModel):
 # Waitlist Schemas
 
 class WaitlistResponse(BaseModel):
-    """Response model for a waitlist entry."""
     id: int
     computer_id: int | None = None
     patron_id: Optional[int] = None
@@ -257,7 +242,6 @@ class WaitlistResponse(BaseModel):
 # Extension Request Schemas
 
 class ExtensionRequestResponse(BaseModel):
-    """Response model for a session extension request."""
     id: int
     reservation_id: int | None = None
     session_id: int
@@ -276,7 +260,6 @@ class ExtensionRequestResponse(BaseModel):
 # Usage Statistics Schemas
 
 class UsageStatsResponse(BaseModel):
-    """Response model for computer usage statistics."""
     id: int
     computer_id: int | None = None
     date: datetime
@@ -301,7 +284,6 @@ class UsageStatsResponse(BaseModel):
 
 
 class LabMapStation(BaseModel):
-    """Single station on the public lab map."""
     id: int
     name: str
     computer_number: str
@@ -318,6 +300,5 @@ class LabMapStation(BaseModel):
 
 
 class LabMapResponse(BaseModel):
-    """Public lab-map payload."""
     stations: List[LabMapStation]
     generated_at: datetime

@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Walk-in room management service for library rooms."""
 
 import logging
 from datetime import datetime, timedelta, timezone
@@ -33,7 +32,6 @@ async def get_available_walkin_rooms(
     db: AsyncSession,
     now: Optional[datetime] = None,
 ) -> list[Room]:
-    """Get all rooms currently available for walk-in booking."""
     if now is None:
         now = datetime.now(timezone.utc)
 
@@ -69,14 +67,6 @@ async def create_walkin_reservation(
     duration_minutes: Optional[int] = None,
     now: Optional[datetime] = None,
 ) -> tuple[RoomReservation, str]:
-    """
-    Create an immediate walk-in reservation.
-
-    Returns: (reservation, status_message)
-    status_message can be:
-    - "confirmed" - Room booked immediately
-    - "queued" - Added to queue, patron will be notified when ready
-    """
     if now is None:
         now = datetime.now(timezone.utc)
 
@@ -135,10 +125,6 @@ async def release_room_early(
     reservation: RoomReservation,
     user: User,
 ) -> RoomReservation:
-    """
-    Mark a room as released early by user.
-    Auto-complete the reservation and trigger next person in queue.
-    """
     now = datetime.now(timezone.utc)
 
     reservation.released_early_at = now
@@ -157,10 +143,6 @@ async def extend_reservation(
     reservation: RoomReservation,
     additional_minutes: int = 15,
 ) -> RoomReservation:
-    """
-    Extend a walk-in reservation if the room after is empty.
-    Returns updated reservation or raises exception if cannot extend.
-    """
     room = await db.get(Room, reservation.room_id)
 
     new_end_time = reservation.end_time + timedelta(minutes=additional_minutes)
@@ -189,10 +171,6 @@ async def auto_release_after_booking_end(
     room_id: int,
     now: Optional[datetime] = None,
 ) -> list[RoomReservation]:
-    """
-    Auto-complete reservations that have ended and move to next queue person.
-    Called periodically by background job.
-    """
     if now is None:
         now = datetime.now(timezone.utc)
 
@@ -226,10 +204,6 @@ async def notify_queue_patron(
     queue_entry: RoomQueue,
     room: Room,
 ) -> RoomQueue:
-    """
-    Notify a queued patron that their room is ready.
-    Return queue entry updated with notification time.
-    """
     from ..models.sms import SMSNotificationType
     from ..services.sms_service import SMSService
 
@@ -278,7 +252,6 @@ async def record_occupancy_sensor_reading(
     confidence: int = 100,
     sensor_type: Optional[str] = None,
 ) -> RoomOccupancySensor:
-    """Record an occupancy sensor reading for a room."""
     # Find active reservation if any
     now = datetime.now(timezone.utc)
     query = (
@@ -317,7 +290,6 @@ async def _count_active_walkins(
     room_id: int,
     now: Optional[datetime] = None,
 ) -> int:
-    """Count currently active walk-in reservations in a room."""
     if now is None:
         now = datetime.now(timezone.utc)
 
@@ -343,7 +315,6 @@ async def _count_queue_entries(
     db: AsyncSession,
     room_id: int,
 ) -> int:
-    """Count people in queue for a room."""
     query = (
         select(func.count(RoomQueue.id))
         .where(RoomQueue.room_id == room_id)
@@ -360,7 +331,6 @@ async def _estimate_room_ready_time(
     now: datetime,
     duration_needed: int,
 ) -> datetime:
-    """Estimate when a room will be ready for the queue person."""
     # Find next available slot
     query = (
         select(RoomReservation)
@@ -403,10 +373,6 @@ async def _process_queue_next(
     room_id: int,
     now: datetime,
 ) -> Optional[RoomQueue]:
-    """
-    Process queue for room and notify next person if room is available.
-    Returns the queue entry that was notified, or None if no one in queue.
-    """
     # Get next person in queue (by position)
     query = (
         select(RoomQueue)
@@ -434,16 +400,6 @@ async def notify_queue_patrons(
     db: AsyncSession,
     room_id: int,
 ) -> int:
-    """
-    Notify next queued patron that their room is ready via SMSService.
-
-    Args:
-        db: Database session
-        room_id: ID of the room
-
-    Returns:
-        Count of notifications sent (0 or 1)
-    """
     from ..models.sms import SMSNotificationType
     from ..services.sms_service import SMSService
 
@@ -544,10 +500,6 @@ async def _send_text_notification(
     patron: User,
     message: str,
 ) -> bool:
-    """
-    Send text notification to patron.
-    Integration point for SMS provider (Twilio, etc).
-    """
     if not patron.phone:
         logger.warning(f"Patron {patron.id} has no phone number for SMS notification")
         return False

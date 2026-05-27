@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-L30 docs chunker.
-
-Splits markdown documentation into semantic chunks suitable for RAG retrieval.
-
-Approach:
-- Parse YAML frontmatter for metadata (title, doc_type, version, tags).
-- Split body at H1/H2/H3 boundaries. Each section becomes a chunk.
-- Large sections are further split at paragraph boundaries; code blocks are
-  kept intact even if oversized.
-- Each chunk gets the heading breadcrumb prepended for embedding context,
-  e.g. "Reindexing the catalog > How to reindex\\n\\n[content]".
-"""
 
 from __future__ import annotations
 

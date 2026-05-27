@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Cover art verification: TinEye reverse search + Ollama AI-generated detection.
-
-Spec Section 4.2 Track 2:
-- TinEye: Reverse image search for stolen/stock art
-- Ollama: AI flags for AI-generated or stock photo patterns
-- Proof check: Commissioned/licensed art requires uploaded proof document
-"""
 from __future__ import annotations
 
 import logging
@@ -22,7 +15,6 @@ logger = logging.getLogger(__name__)
 
 
 class CoverArtService:
-    """Verify cover art originality and rights."""
 
     def __init__(self, tineye_api_key: str | None = None, tineye_base_url: str | None = None):
         settings = get_settings()
@@ -128,14 +120,6 @@ class CoverArtService:
         return matches
 
     async def _ollama_assess(self, image_path: str) -> dict:
-        """
-        Assess cover art using Ollama.
-
-        NOTE: Current Ollama model (llama3.2) is text-only and cannot analyze images.
-        This returns a neutral assessment. When a multimodal model is available,
-        this should pass the image via the Ollama API's 'images' field.
-        For now, cover art verification relies primarily on TinEye + proof documents.
-        """
         # TODO: Enable when multimodal model is available
         # ollama = get_ollama_service()
         # result = await ollama.generate(prompt=..., images=[base64_image])

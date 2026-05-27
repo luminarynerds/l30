@@ -20,12 +20,6 @@ const THEME_FILES: Record<string, string> = {
   'colorblind': new URL('../styles/colorblind.css', import.meta.url).href,
 };
 
-/**
- * Load a theme CSS file dynamically
- *
- * @param theme - Theme name to load
- * @returns Promise that resolves when theme is loaded
- */
 export async function loadTheme(theme: string): Promise<void> {
   // Already loaded
   if (loadedThemes.has(theme)) {
@@ -79,12 +73,6 @@ export async function loadTheme(theme: string): Promise<void> {
   return loadPromise;
 }
 
-/**
- * Apply a theme by loading its CSS and adding its class
- *
- * @param theme - Theme name to apply
- * @returns Promise that resolves when theme is applied
- */
 export async function applyTheme(theme: string): Promise<void> {
   await loadTheme(theme);
 
@@ -98,12 +86,6 @@ export async function applyTheme(theme: string): Promise<void> {
   }
 }
 
-/**
- * Preload themes that might be needed
- * Useful for improving UX by loading themes before user requests them
- *
- * @param themes - Array of theme names to preload
- */
 export function preloadThemes(themes: string[]): void {
   themes.forEach((theme) => {
     // Use requestIdleCallback for non-critical loading
@@ -115,11 +97,6 @@ export function preloadThemes(themes: string[]): void {
   });
 }
 
-/**
- * Unload a theme CSS file
- *
- * @param theme - Theme name to unload
- */
 export function unloadTheme(theme: string): void {
   const link = document.querySelector(`link[data-theme="${theme}"]`);
   if (link) {
@@ -128,21 +105,10 @@ export function unloadTheme(theme: string): void {
   }
 }
 
-/**
- * Check if a theme is currently loaded
- *
- * @param theme - Theme name to check
- * @returns Whether the theme is loaded
- */
 export function isThemeLoaded(theme: string): boolean {
   return loadedThemes.has(theme);
 }
 
-/**
- * Get list of all loaded themes
- *
- * @returns Array of loaded theme names
- */
 export function getLoadedThemes(): string[] {
   return Array.from(loadedThemes);
 }

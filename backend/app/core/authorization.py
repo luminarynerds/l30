@@ -1,9 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Authorization module for L30 Library.
-Provides permission and role settings checking with stampede protection.
-"""
 
 import asyncio
 import logging
@@ -27,7 +23,6 @@ logger = logging.getLogger(__name__)
 
 
 def _get_current_user():
-    """Lazy import to avoid circular dependencies"""
     from ..api.v1.auth import get_current_user
     return get_current_user
 
@@ -52,7 +47,6 @@ _permission_cache_misses = 0
 
 
 def _is_cache_valid(cached_time: Optional[datetime]) -> bool:
-    """Check if a cached entry is still valid based on TTL."""
     if cached_time is None:
         return False
     age = (datetime.now(timezone.utc) - cached_time).total_seconds()
@@ -60,7 +54,6 @@ def _is_cache_valid(cached_time: Optional[datetime]) -> bool:
 
 
 def get_permission_cache_metrics() -> dict:
-    """Get permission cache hit/miss metrics."""
     total = _permission_cache_hits + _permission_cache_misses
     hit_rate = (_permission_cache_hits / total * 100) if total > 0 else 0.0
     return {
@@ -73,7 +66,6 @@ def get_permission_cache_metrics() -> dict:
 
 
 def reset_permission_cache_metrics() -> None:
-    """Reset permission cache metrics."""
     global _permission_cache_hits, _permission_cache_misses
     _permission_cache_hits = 0
     _permission_cache_misses = 0
@@ -81,14 +73,12 @@ def reset_permission_cache_metrics() -> None:
 
 
 def clear_permissions_cache() -> None:
-    """Clear the permissions cache to force reload on next access."""
     _permissions_cache.clear()
     _role_settings_cache.clear()
     logger.info("Permissions and role settings cache cleared")
 
 
 async def load_permissions_cache(db: AsyncSession) -> None:
-    """Load all role permissions into memory cache with TTL timestamp."""
     _permissions_cache.clear()
     now = datetime.now(timezone.utc)
 
@@ -113,7 +103,6 @@ async def load_permissions_cache(db: AsyncSession) -> None:
 
 
 async def load_role_settings_cache(db: AsyncSession) -> None:
-    """Load all role settings into memory cache with TTL timestamp."""
     _role_settings_cache.clear()
     now = datetime.now(timezone.utc)
 
@@ -133,11 +122,6 @@ async def load_role_settings_cache(db: AsyncSession) -> None:
 
 
 async def get_user_permissions(user: User, db: AsyncSession) -> set[str]:
-    """Get all permission codes for a user based on their role.
-
-    Uses stampede protection to prevent multiple concurrent requests from
-    reloading the cache simultaneously (thundering herd problem).
-    """
     global _permission_cache_hits, _permission_cache_misses
 
     # Check if we have cached data and if it's still valid
@@ -171,20 +155,11 @@ async def get_user_permissions(user: User, db: AsyncSession) -> set[str]:
 
 
 async def has_permission(user: User, permission_code: str, db: AsyncSession) -> bool:
-    """Check if user has a specific permission."""
     permissions = await get_user_permissions(user, db)
     return permission_code in permissions
 
 
 def require_permission(permission_code: str) -> Callable:
-    """
-    Dependency factory that requires a specific permission.
-
-    Usage:
-        @router.get("/patrons", dependencies=[Depends(require_permission("view_patrons"))])
-        async def list_patrons(...):
-            ...
-    """
 
     async def permission_dependency(
         current_user: User = Depends(_get_current_user()),
@@ -201,9 +176,6 @@ def require_permission(permission_code: str) -> Callable:
 
 
 def require_any_permission(*permission_codes: str) -> Callable:
-    """
-    Dependency factory that requires ANY of the specified permissions.
-    """
 
     async def permission_dependency(
         current_user: User = Depends(_get_current_user()),
@@ -221,9 +193,6 @@ def require_any_permission(*permission_codes: str) -> Callable:
 
 
 def require_all_permissions(*permission_codes: str) -> Callable:
-    """
-    Dependency factory that requires ALL of the specified permissions.
-    """
 
     async def permission_dependency(
         current_user: User = Depends(_get_current_user()),
@@ -242,14 +211,6 @@ def require_all_permissions(*permission_codes: str) -> Callable:
 
 
 def require_role(*required_roles: UserRole) -> Callable:
-    """
-    Dependency factory that requires a user to have one of the specified roles.
-
-    Usage:
-        @router.get("/admin")
-        async def admin_endpoint(current_user: User = Depends(require_role(UserRole.ADMIN))):
-            ...
-    """
     async def role_dependency(
         current_user: User = Depends(_get_current_user()),
     ) -> User:
@@ -270,11 +231,6 @@ def require_role(*required_roles: UserRole) -> Callable:
 
 
 async def get_role_settings(role: UserRole, db: AsyncSession) -> RoleSettings | None:
-    """Get settings for a specific role with TTL-based caching.
-
-    Uses stampede protection to prevent multiple concurrent requests from
-    reloading the cache simultaneously (thundering herd problem).
-    """
     # Check if we have cached data and if it's still valid
     if role in _role_settings_cache:
         settings, cached_time = _role_settings_cache[role]
@@ -303,7 +259,6 @@ async def get_role_settings(role: UserRole, db: AsyncSession) -> RoleSettings | 
 
 
 async def get_user_role_settings(user: User, db: AsyncSession) -> RoleSettings | None:
-    """Get role settings for a user."""
     return await get_role_settings(user.role, db)
 
 
@@ -313,12 +268,10 @@ async def get_user_role_settings(user: User, db: AsyncSession) -> RoleSettings |
 
 
 async def can_checkout(user: User, db: AsyncSession) -> bool:
-    """Check if user can check out items (either as patron or staff doing checkout)."""
     return await has_permission(user, "checkout", db)
 
 
 async def can_access_adult_content(user: User, db: AsyncSession) -> bool:
-    """Check if user can access adult content."""
     settings = await get_user_role_settings(user, db)
     if settings:
         return settings.can_access_adult_content
@@ -326,13 +279,11 @@ async def can_access_adult_content(user: User, db: AsyncSession) -> bool:
 
 
 async def is_fine_exempt(user: User, db: AsyncSession) -> bool:
-    """Check if user is exempt from fines."""
     settings = await get_user_role_settings(user, db)
     return settings.fine_exempt if settings else False
 
 
 async def get_unpaid_fine_balance(user: User, db: AsyncSession) -> Decimal:
-    """Get user's total unpaid fine balance."""
     from ..models.fine import Fine, FineStatus
     result = await db.execute(
         select(func.coalesce(func.sum(Fine.amount - Fine.amount_paid), Decimal("0.00")))
@@ -345,16 +296,6 @@ async def get_unpaid_fine_balance(user: User, db: AsyncSession) -> Decimal:
 
 
 async def check_fine_block(user: User, db: AsyncSession) -> tuple[bool, Decimal]:
-    """
-    Check if user can perform circulation operations.
-
-    FINE-FREE MODE:
-    - We don't block based on overdue fines (late fees are $0)
-    - We DO block based on lost/damaged item costs (replacement fees)
-    - Main accountability is via check_overdue_block (items 14+ days overdue)
-
-    Returns (can_proceed, unpaid_balance)
-    """
     from ..services.fine_service import FINE_FREE_MODE, check_overdue_block
 
     if await is_fine_exempt(user, db):
@@ -394,10 +335,6 @@ async def check_fine_block(user: User, db: AsyncSession) -> tuple[bool, Decimal]
 
 
 async def get_checkout_limit(user: User, db: AsyncSession) -> int:
-    """Get maximum number of checkouts for a user.
-
-    Checks age-group limits first, then falls back to role settings.
-    """
     from ..services.age_group_service import get_age_group_checkout_limit
     from ..services.organization_features_service import OrganizationFeaturesService
 
@@ -411,10 +348,6 @@ async def get_checkout_limit(user: User, db: AsyncSession) -> int:
 
 
 async def get_checkout_duration(user: User, db: AsyncSession) -> int:
-    """Get checkout duration in days for a user.
-
-    Checks age-group limits first, then falls back to role settings.
-    """
     from ..services.age_group_service import get_age_group_checkout_duration
     from ..services.organization_features_service import OrganizationFeaturesService
 
@@ -428,10 +361,6 @@ async def get_checkout_duration(user: User, db: AsyncSession) -> int:
 
 
 async def get_hold_limit(user: User, db: AsyncSession) -> int:
-    """Get maximum number of holds for a user.
-
-    Checks age-group limits first, then falls back to role settings.
-    """
     from ..services.age_group_service import get_age_group_hold_limit
     from ..services.organization_features_service import OrganizationFeaturesService
 
@@ -445,7 +374,6 @@ async def get_hold_limit(user: User, db: AsyncSession) -> int:
 
 
 async def get_max_renewals(user: User, db: AsyncSession) -> int:
-    """Get maximum renewals allowed for a user."""
     settings = await get_user_role_settings(user, db)
     return settings.max_renewals if settings else 2
 
@@ -459,16 +387,6 @@ DEFAULT_CARD_EXPIRATION_GRACE_PERIOD_DAYS = 7
 
 
 async def get_card_expiry_years(user: User, db: AsyncSession) -> int:
-    """
-    Get the card expiry years setting for a user's library system.
-
-    Args:
-        user: The user to check
-        db: Database session
-
-    Returns:
-        Number of years until card expires (default: 3)
-    """
     if user.home_library_system_id:
         from ..models.multi_branch import SystemSettings
         result = await db.execute(
@@ -483,16 +401,6 @@ async def get_card_expiry_years(user: User, db: AsyncSession) -> int:
 
 
 async def get_card_grace_period_days(user: User, db: AsyncSession) -> int:
-    """
-    Get the grace period for card expiration from library system settings.
-
-    Args:
-        user: The user to check
-        db: Database session
-
-    Returns:
-        Number of grace period days (default: 7)
-    """
     if user.home_library_system_id:
         from ..models.multi_branch import SystemSettings
         result = await db.execute(
@@ -511,26 +419,6 @@ async def check_card_expiration(
     db: AsyncSession,
     allow_grace_period: bool = True,
 ) -> tuple[bool, int | None]:
-    """
-    Check if a patron's library card has expired.
-
-    Handles edge cases:
-    - No expiration date set: returns (True, None) - can proceed
-    - Within grace period: returns (True, days_remaining) - can proceed with warning
-    - Past grace period: returns (False, days_expired) - blocked
-    - Consortium patrons: checked via ConsortiumPatronLink.expires_at
-
-    Args:
-        user: The user to check
-        db: Database session
-        allow_grace_period: Whether to allow grace period (default True)
-
-    Returns:
-        Tuple of (can_proceed, days_remaining_or_expired)
-        - can_proceed: True if patron can check out, False if blocked
-        - days_remaining_or_expired: Days until expiration (positive) or
-                                     days past expiration (negative), or None if no expiration
-    """
     # Check if user has a card expiration date
     if user.card_expires_at is None:
         return True, None
@@ -555,17 +443,6 @@ async def check_consortium_patron_expiration(
     linked_member_id: int,
     db: AsyncSession,
 ) -> tuple[bool, int | None]:
-    """
-    Check if a consortium patron's registration at a linked library has expired.
-
-    Args:
-        user: The home user
-        linked_member_id: The consortium member they're trying to borrow from
-        db: Database session
-
-    Returns:
-        Tuple of (can_proceed, days_remaining_or_expired)
-    """
     from ..models.multi_branch import ConsortiumPatronLink
 
     result = await db.execute(
@@ -599,16 +476,6 @@ def calculate_card_expiration_date(
     from_date: datetime | None = None,
     expiry_years: int = 3,
 ) -> datetime:
-    """
-    Calculate the card expiration date.
-
-    Args:
-        from_date: Starting date (default: now)
-        expiry_years: Number of years until expiration (default: 3)
-
-    Returns:
-        The expiration datetime
-    """
     if from_date is None:
         from_date = datetime.now(timezone.utc)
 

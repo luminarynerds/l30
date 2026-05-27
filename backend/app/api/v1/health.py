@@ -43,7 +43,6 @@ _app_start_time: float = time.monotonic()
 # ---------------------------------------------------------------------------
 
 async def _check_postgres(db: AsyncSession) -> Dict[str, Any]:
-    """Verify PostgreSQL connectivity, measure latency, and report pool stats."""
     from ...core.database import engine as async_engine
 
     start = time.perf_counter()
@@ -80,7 +79,6 @@ async def _check_postgres(db: AsyncSession) -> Dict[str, Any]:
 
 
 async def _check_redis() -> Dict[str, Any]:
-    """Verify Redis connectivity and gather server info."""
     start = time.perf_counter()
     try:
         redis_client = await get_redis()
@@ -117,10 +115,6 @@ async def _check_redis() -> Dict[str, Any]:
 
 
 def _probe_scheduler_lock() -> str:
-    """Check if another worker holds the scheduler lock. Returns status string.
-
-    This is a synchronous helper because fcntl.flock is blocking I/O.
-    """
     import fcntl
 
     try:
@@ -138,7 +132,6 @@ def _probe_scheduler_lock() -> str:
 
 
 async def _check_scheduler() -> Dict[str, Any]:
-    """Check APScheduler state, job count, and next-run time."""
     try:
         from ...services.schedulers.main import get_scheduler
 
@@ -179,7 +172,6 @@ async def _check_scheduler() -> Dict[str, Any]:
 
 
 def _check_websockets() -> Dict[str, Any]:
-    """Gather stats from both the Patron and RFID WebSocket managers."""
     result: Dict[str, Any] = {"status": "healthy"}
     try:
         from ...core.websocket import patron_ws_manager
@@ -211,7 +203,6 @@ def _check_websockets() -> Dict[str, Any]:
 
 
 def _check_disk() -> Dict[str, Any]:
-    """Check disk usage on the uploads volume and report status."""
     try:
         upload_path = settings.storage_local_path
         usage = shutil.disk_usage(upload_path)
@@ -238,16 +229,6 @@ def _check_disk() -> Dict[str, Any]:
 
 
 async def _check_metislib() -> Dict[str, Any]:
-    """Metis Library upstream liveness probe.
-
-    Deliberately returns ``degraded`` (not ``unhealthy``) on failure so
-    that a Metis outage does not cascade through L30's readiness gate
-    and cause docker/k8s to restart the container. Operators see the
-    degraded state in the dashboard; patron-facing routes that depend
-    on Metis will return 503 on their own (via MetisLibUnavailable);
-    the circuit breaker inside MetisLibClient will fast-fail subsequent
-    calls during the outage window.
-    """
     if not settings.metislib_enabled:
         return {"status": "disabled", "message": "METISLIB_ENABLED=false"}
     if settings.metislib_mock:
@@ -279,7 +260,6 @@ async def _check_metislib() -> Dict[str, Any]:
 
 
 def _check_encryption() -> Dict[str, Any]:
-    """Verify PII encryption with a canary encrypt/decrypt round-trip."""
     from ...core.encryption import (
         decrypt_pii,
         encrypt_pii,
@@ -324,7 +304,6 @@ def _check_encryption() -> Dict[str, Any]:
 
 
 def _overall_status(checks: Dict[str, Any]) -> str:
-    """Derive overall status from individual check statuses."""
     statuses = [c.get("status", "unknown") for c in checks.values()]
     if any(s == "unhealthy" for s in statuses):
         return "unhealthy"

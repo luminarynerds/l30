@@ -2,17 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/**
- * Color Blind SVG Filters
- *
- * Injects SVG filter definitions into the DOM for color blind simulation/correction.
- * These filters use scientifically accurate color transformation matrices.
- *
- * References:
- * - https://www.inf.ufrgs.br/~oliveira/pubs_files/CVD_Simulation/CVD_Simulation.html
- * - https://ixora.io/projects/colorblindness/color-blindness-simulation-research/
- */
-
 export function ColorBlindFilters() {
   return (
     <svg

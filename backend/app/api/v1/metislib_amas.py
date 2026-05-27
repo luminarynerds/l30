@@ -33,7 +33,6 @@ router = APIRouter(prefix="/amas", tags=["amas"])
 # ---------------------------------------------------------------------------
 
 def _require_metislib():
-    """Return MetisLib client or raise 503 if the integration is disabled."""
     settings = get_settings()
     if not settings.metislib_enabled:
         raise HTTPException(status_code=503, detail="AMA service not available")
@@ -41,12 +40,10 @@ def _require_metislib():
 
 
 def _patron_hash(user: User) -> str:
-    """Generate an HMAC patron hash from the user's ID."""
     return generate_patron_hash(user.id)
 
 
 def _staff_name(user: User) -> str:
-    """Build a display name for staff actions."""
     return f"{user.first_name} {user.last_name}".strip()
 
 

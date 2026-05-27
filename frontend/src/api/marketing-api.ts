@@ -188,9 +188,6 @@ export interface CampaignListResponse {
 
 // ==================== Newsletter API Functions ====================
 
-/**
- * Subscribe to newsletter (public endpoint)
- */
 export async function subscribeToNewsletter(
   data: NewsletterSignupRequest
 ): Promise<{ message: string; status: string }> {
@@ -207,9 +204,6 @@ export async function subscribeToNewsletter(
   }
 }
 
-/**
- * Confirm newsletter subscription
- */
 export async function confirmNewsletterSubscription(
   token: string
 ): Promise<{ message: string; status: string }> {
@@ -226,9 +220,6 @@ export async function confirmNewsletterSubscription(
   }
 }
 
-/**
- * Get current user's newsletter status
- */
 export async function getNewsletterStatus(
   authToken: string
 ): Promise<NewsletterStatusResponse> {
@@ -244,9 +235,6 @@ export async function getNewsletterStatus(
   }
 }
 
-/**
- * Unsubscribe from newsletter (authenticated)
- */
 export async function unsubscribeFromNewsletter(
   authToken: string
 ): Promise<{ message: string }> {
@@ -265,9 +253,6 @@ export async function unsubscribeFromNewsletter(
 
 // ==================== Interest Categories API Functions ====================
 
-/**
- * List all interest categories (public)
- */
 export async function getInterestCategories(): Promise<InterestCategory[]> {
   try {
     return await fetchApi<InterestCategory[]>('/marketing/interests')
@@ -279,9 +264,6 @@ export async function getInterestCategories(): Promise<InterestCategory[]> {
   }
 }
 
-/**
- * Get current user's subscribed interests
- */
 export async function getMyInterests(
   authToken: string
 ): Promise<{ interests: InterestCategory[] }> {
@@ -297,9 +279,6 @@ export async function getMyInterests(
   }
 }
 
-/**
- * Update current user's interest subscriptions
- */
 export async function updateMyInterests(
   authToken: string,
   interestIds: number[]
@@ -318,9 +297,6 @@ export async function updateMyInterests(
   }
 }
 
-/**
- * Create interest category (admin only)
- */
 export async function createInterestCategory(
   authToken: string,
   data: InterestCategoryCreate
@@ -347,9 +323,6 @@ export async function createInterestCategory(
 
 // ==================== New Arrival Alerts API Functions ====================
 
-/**
- * List user's new arrival alerts
- */
 export async function getMyAlerts(
   authToken: string
 ): Promise<{ alerts: NewArrivalAlert[] }> {
@@ -365,9 +338,6 @@ export async function getMyAlerts(
   }
 }
 
-/**
- * Create new arrival alert
- */
 export async function createArrivalAlert(
   authToken: string,
   data: NewArrivalAlertCreate
@@ -386,9 +356,6 @@ export async function createArrivalAlert(
   }
 }
 
-/**
- * Delete new arrival alert
- */
 export async function deleteArrivalAlert(
   authToken: string,
   alertId: number
@@ -408,9 +375,6 @@ export async function deleteArrivalAlert(
 
 // ==================== Unsubscribe API Functions (Token-based) ====================
 
-/**
- * Process unsubscribe request via token
- */
 export async function processUnsubscribe(
   unsubscribeToken: string,
   reason?: UnsubscribeReason,
@@ -433,9 +397,6 @@ export async function processUnsubscribe(
   }
 }
 
-/**
- * Get preferences via token
- */
 export async function getPreferencesByToken(
   preferencesToken: string
 ): Promise<{
@@ -455,9 +416,6 @@ export async function getPreferencesByToken(
   }
 }
 
-/**
- * Update preferences via token
- */
 export async function updatePreferencesByToken(
   preferencesToken: string,
   data: {
@@ -484,9 +442,6 @@ export async function updatePreferencesByToken(
 
 // ==================== Admin Campaign API Functions ====================
 
-/**
- * List all campaigns (admin only)
- */
 export async function getCampaigns(
   authToken: string,
   options?: {
@@ -512,9 +467,6 @@ export async function getCampaigns(
   }
 }
 
-/**
- * Get campaign by ID (admin only)
- */
 export async function getCampaign(
   authToken: string,
   campaignId: number
@@ -531,9 +483,6 @@ export async function getCampaign(
   }
 }
 
-/**
- * Create new campaign (admin only)
- */
 export async function createCampaign(
   authToken: string,
   data: CampaignCreate
@@ -552,9 +501,6 @@ export async function createCampaign(
   }
 }
 
-/**
- * Update campaign (admin only)
- */
 export async function updateCampaign(
   authToken: string,
   campaignId: number,
@@ -574,9 +520,6 @@ export async function updateCampaign(
   }
 }
 
-/**
- * Delete campaign (admin only)
- */
 export async function deleteCampaign(
   authToken: string,
   campaignId: number
@@ -594,9 +537,6 @@ export async function deleteCampaign(
   }
 }
 
-/**
- * Send campaign (admin only)
- */
 export async function sendCampaign(
   authToken: string,
   campaignId: number
@@ -616,9 +556,6 @@ export async function sendCampaign(
 
 // ==================== Admin Analytics API Functions ====================
 
-/**
- * Get marketing analytics (admin only)
- */
 export async function getMarketingAnalytics(
   authToken: string,
   options?: {
@@ -640,9 +577,6 @@ export async function getMarketingAnalytics(
   }
 }
 
-/**
- * Get all subscribers (admin only)
- */
 export async function getSubscribers(
   authToken: string,
   options?: {

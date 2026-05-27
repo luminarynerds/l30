@@ -1,21 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-End-of-Day Automation Service.
-
-Manages all end-of-day closing automation including:
-- Generating closing checklists
-- Processing register closings
-- Creating holds pull lists
-- Sending overdue notices
-- Backup confirmations
-- Security check prompts
-- Statistics summaries
-- Tomorrow's events reminders
-- Auto-logout scheduling
-
-This enables reducing closing time from 20 minutes to 5 minutes.
-"""
 
 import logging
 from datetime import date, datetime, timedelta, timezone
@@ -46,7 +30,6 @@ settings = get_settings()
 
 
 class EndOfDayService:
-    """Service for automating end-of-day closing procedures"""
 
     @staticmethod
     async def create_closing_session(
@@ -56,18 +39,6 @@ class EndOfDayService:
         assisted_by_ids: Optional[List[int]] = None,
         branch_id: Optional[int] = None,
     ) -> EODSession:
-        """
-        Create a new end-of-day closing session.
-
-        Args:
-            db: Database session
-            branch_location: The branch being closed
-            staff_id: ID of staff member performing close
-            assisted_by_ids: IDs of additional staff assisting
-
-        Returns:
-            Created EODSession
-        """
         # Resolve missing branch_id/branch_location side via canonical map.
         if branch_id is None and branch_location is not None:
             branch_id = label_to_branch_id(branch_location)
@@ -135,7 +106,6 @@ class EndOfDayService:
         session: EODSession,
         template: EODTemplate,
     ) -> None:
-        """Create tasks for a session based on template"""
         task_configs = template.task_configs or []
 
         for config in task_configs:
@@ -173,17 +143,6 @@ class EndOfDayService:
         retry_count: int = 0,
         max_retries: int = 3,
     ) -> None:
-        """
-        Execute an EOD task based on its type with automatic retry.
-
-        Args:
-            db: Database session
-            task: The task to execute
-            completed_by_id: ID of user completing the task
-            task_data: Optional data provided by staff (e.g., drawer count, discrepancy notes)
-            retry_count: Current retry attempt number
-            max_retries: Maximum retry attempts before failure
-        """
         task.status = EODTaskStatus.IN_PROGRESS
         task.started_at = datetime.now(timezone.utc)
 
@@ -271,13 +230,6 @@ class EndOfDayService:
         session_id: int,
         task_data: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
-        """Execute close registers task.
-
-        Args:
-            db: Database session
-            session_id: ID of the EOD session
-            task_data: Optional staff-provided data (drawer_count, total_cash, discrepancy_notes)
-        """
         result = {
             "message": "Registers closed by staff",
             "status": "manual_completion",
@@ -288,7 +240,6 @@ class EndOfDayService:
 
     @staticmethod
     async def _process_holds(db: AsyncSession, session_id: int) -> Dict[str, Any]:
-        """Execute process holds task - prepare holds for pickup"""
         session = await db.get(EODSession, session_id)
 
         # Get holds ready for pickup at this branch.
@@ -314,7 +265,6 @@ class EndOfDayService:
     async def _send_overdue_notices(
         db: AsyncSession, session_id: int
     ) -> Dict[str, Any]:
-        """Execute send overdue notices task"""
         await db.get(EODSession, session_id)
 
         # Query overdue items
@@ -349,7 +299,6 @@ class EndOfDayService:
     async def _backup_confirmation(
         db: AsyncSession, session_id: int
     ) -> Dict[str, Any]:
-        """Execute backup confirmation task"""
         session = await db.get(EODSession, session_id)
 
         # In production, this would verify backup completion
@@ -370,7 +319,6 @@ class EndOfDayService:
         session_id: int,
         completed_by_id: int,
     ) -> Dict[str, Any]:
-        """Execute security check task with prompts"""
         await db.get(EODSession, session_id)
 
         checks = [
@@ -411,7 +359,6 @@ class EndOfDayService:
     async def _statistics_summary(
         db: AsyncSession, session_id: int
     ) -> Dict[str, Any]:
-        """Execute statistics summary task"""
         session = await db.get(EODSession, session_id)
         today = date.today()
 
@@ -465,7 +412,6 @@ class EndOfDayService:
     async def _tomorrow_events(
         db: AsyncSession, session_id: int
     ) -> Dict[str, Any]:
-        """Execute tomorrow's events reminder task"""
         session = await db.get(EODSession, session_id)
         tomorrow = date.today() + timedelta(days=1)
 
@@ -508,7 +454,6 @@ class EndOfDayService:
     async def _holds_pull_list(
         db: AsyncSession, session_id: int
     ) -> Dict[str, Any]:
-        """Execute holds pull list generation task"""
         session = await db.get(EODSession, session_id)
 
         # Get holds ready for this branch. See _process_holds for
@@ -538,16 +483,6 @@ class EndOfDayService:
         db: AsyncSession,
         session_id: int,
     ) -> EODSession:
-        """
-        Complete an end-of-day session.
-
-        Args:
-            db: Database session
-            session_id: ID of session to complete
-
-        Returns:
-            Updated EODSession
-        """
         session = await db.get(EODSession, session_id)
 
         # Calculate statistics
@@ -602,14 +537,6 @@ class EndOfDayService:
         session_id: int,
         logout_delay_minutes: int = 5,
     ) -> None:
-        """
-        Schedule auto-logout after EOD closing.
-
-        Args:
-            db: Database session
-            session_id: ID of session
-            logout_delay_minutes: Minutes to wait before auto-logout (default 5)
-        """
         session = await db.get(EODSession, session_id)
         session.auto_logout_at = datetime.now(timezone.utc) + timedelta(
             minutes=logout_delay_minutes
@@ -622,19 +549,6 @@ class EndOfDayService:
         task_id: int,
         completed_by_id: int,
     ) -> EODTask:
-        """
-        Retry a previously failed EOD task.
-
-        Useful for transient failures like database connectivity issues.
-
-        Args:
-            db: Database session
-            task_id: ID of task to retry
-            completed_by_id: ID of user retrying the task
-
-        Returns:
-            Updated EODTask after retry attempt
-        """
         task = await db.get(EODTask, task_id)
 
         if not task:
@@ -671,17 +585,6 @@ class EndOfDayService:
         closing_date: date,
         branch_id: Optional[int] = None,
     ) -> EODStatistics:
-        """
-        Create daily end-of-day statistics summary.
-
-        Args:
-            db: Database session
-            branch_location: The branch
-            closing_date: Date of closing
-
-        Returns:
-            Created EODStatistics
-        """
         # Resolve missing side via canonical map.
         if branch_id is None and branch_location is not None:
             branch_id = label_to_branch_id(branch_location)

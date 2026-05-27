@@ -253,13 +253,6 @@ class CatalogItemResponse(CatalogItemBase):
     @computed_field  # type: ignore[prop-decorator]
     @property
     def available_for_hold(self) -> bool:
-        """UX hint: whether placing a hold on this item is meaningful.
-
-        Derived from item status (no separate DB column). True when status is
-        not in NON_HOLDABLE_STATUSES (lost/withdrawn/missing/reference/restricted
-        variants). Items currently checked_out/on_hold/in_transit remain
-        holdable since holds queue behind active loans.
-        """
         return self.status not in NON_HOLDABLE_STATUSES
 
     model_config = {"from_attributes": True}
@@ -281,19 +274,16 @@ class CatalogSearchParams(StrictInputSchema):
 
 
 class FacetValue(BaseModel):
-    """A single facet value with its count."""
     value: str = Field(..., description="The facet value")
     count: int = Field(..., ge=0, description="Number of items matching this value")
 
 
 class FacetGroup(BaseModel):
-    """A group of facet values for a single field."""
     field: str = Field(..., description="The field name for this facet group")
     values: list[FacetValue] = Field(default_factory=list, description="Facet values with counts")
 
 
 class SearchFacets(BaseModel):
-    """Facet counts for search result filtering dimensions."""
     item_type: list[FacetValue] = Field(default_factory=list, description="Counts by item type")
     status: list[FacetValue] = Field(default_factory=list, description="Counts by status")
     publication_year: list[FacetValue] = Field(default_factory=list, description="Counts by publication year")
@@ -310,11 +300,6 @@ class SearchFacets(BaseModel):
 
 
 class CatalogPaginatedResponse(BaseModel):
-    """
-    Paginated response for catalog item list endpoints.
-
-    Uses flat structure for API consistency with existing clients.
-    """
     items: list[CatalogItemResponse] = Field(..., description="List of catalog items")
     total: int = Field(..., ge=0, description="Total number of items")
     page: int = Field(..., ge=1, description="Current page number")
@@ -346,11 +331,6 @@ class CatalogPaginatedResponse(BaseModel):
 
 
 class CatalogAdvancedSearchResponse(CatalogPaginatedResponse):
-    """
-    Response for advanced catalog search endpoint.
-
-    Extends paginated response with the search parameters used.
-    """
     search_params: dict = Field(..., description="Search parameters used for the query")
 
     model_config = {
@@ -371,11 +351,6 @@ class CatalogAdvancedSearchResponse(CatalogPaginatedResponse):
 
 
 class CatalogSimpleSearchResponse(BaseModel):
-    """
-    Response for simple advanced search endpoint.
-
-    Uses 'results' key instead of 'items' for search results.
-    """
     results: list[CatalogItemResponse] = Field(..., description="Search results")
     total: int = Field(..., ge=0, description="Total number of results")
     page: int = Field(..., ge=1, description="Current page number")
@@ -396,11 +371,6 @@ class CatalogSimpleSearchResponse(BaseModel):
 
 
 class CatalogNewArrivalsResponse(CatalogPaginatedResponse):
-    """
-    Response for new arrivals endpoint.
-
-    Extends paginated response with the days parameter used.
-    """
     days: int = Field(..., ge=1, description="Days back to look for new arrivals")
     period: str = Field("week", description="Time period used: 'week' or 'month'")
 
@@ -420,7 +390,6 @@ class CatalogNewArrivalsResponse(CatalogPaginatedResponse):
 
 
 class CatalogRandomResponse(BaseModel):
-    """Response for random catalog item endpoint."""
     item: CatalogItemResponse | None = Field(None, description="Random catalog item, or null if nothing matches")
 
     model_config = {
@@ -443,7 +412,6 @@ class CatalogRandomResponse(BaseModel):
 
 
 class CatalogImageResponse(BaseModel):
-    """Response for a catalog image."""
     id: int
     catalog_item_id: int
     image_url: str
@@ -459,20 +427,17 @@ class CatalogImageResponse(BaseModel):
 
 
 class CatalogImageListResponse(BaseModel):
-    """Response for listing catalog images."""
     images: list[CatalogImageResponse] = Field(default_factory=list)
     total: int = Field(..., ge=0)
 
 
 class CatalogImageUploadResponse(BaseModel):
-    """Response after uploading a catalog image."""
     success: bool = True
     message: str = "Image uploaded successfully"
     image: CatalogImageResponse
 
 
 class CatalogImageReorderRequest(StrictInputSchema):
-    """Request to reorder catalog images."""
     image_ids: list[int] = Field(..., min_length=1, description="Image IDs in desired display order")
 
 
@@ -481,7 +446,6 @@ CatalogItemResponse.model_rebuild()
 
 
 class CoverPopulateResultItem(BaseModel):
-    """Individual result item from cover populate job."""
     id: int = Field(..., description="Catalog item ID")
     title: str = Field(..., description="Catalog item title")
     status: str = Field(..., description="Result status (updated, no_cover_found, error)")
@@ -490,11 +454,6 @@ class CoverPopulateResultItem(BaseModel):
 
 
 class CoverPopulateResponse(BaseModel):
-    """
-    Response for cover populate batch job.
-
-    Returns summary counts and detailed results for each processed item.
-    """
     processed: int = Field(..., ge=0, description="Total items processed")
     updated: int = Field(..., ge=0, description="Items with covers updated")
     skipped: int = Field(..., ge=0, description="Items skipped (no cover found)")
@@ -519,11 +478,6 @@ class CoverPopulateResponse(BaseModel):
 
 
 class CoverStatsResponse(BaseModel):
-    """
-    Response for cover statistics endpoint.
-
-    Provides statistics about catalog cover image coverage.
-    """
     total_items: int = Field(..., ge=0, description="Total catalog items")
     with_covers: int = Field(..., ge=0, description="Items with cover images")
     without_covers: int = Field(..., ge=0, description="Items without cover images")
@@ -549,7 +503,6 @@ class CoverStatsResponse(BaseModel):
 
 
 class DuplicateCandidate(BaseModel):
-    """A potential duplicate catalog item."""
     id: int = Field(..., description="Catalog item ID")
     title: str = Field(..., description="Item title")
     author: str | None = Field(None, description="Item author")
@@ -561,7 +514,6 @@ class DuplicateCandidate(BaseModel):
 
 
 class DuplicateCheckRequest(StrictInputSchema):
-    """Request for duplicate detection check."""
     isbn: str | None = Field(None, max_length=20, description="ISBN to check")
     title: str | None = Field(None, max_length=500, description="Title to check")
     author: str | None = Field(None, max_length=255, description="Author to check")
@@ -569,7 +521,6 @@ class DuplicateCheckRequest(StrictInputSchema):
 
 
 class DuplicateCheckResponse(BaseModel):
-    """Response from duplicate detection check."""
     has_duplicates: bool = Field(..., description="Whether potential duplicates were found")
     duplicates: list[DuplicateCandidate] = Field(default_factory=list, description="List of potential duplicates")
     message: str | None = Field(None, description="Human-readable message")
@@ -597,13 +548,11 @@ class DuplicateCheckResponse(BaseModel):
 
 
 class BulkUpdateRequest(StrictInputSchema):
-    """Request for bulk updating catalog items."""
     item_ids: list[int] = Field(..., min_length=1, max_length=100, description="Item IDs to update")
     updates: dict = Field(..., description="Fields to update")
 
 
 class BulkUpdateResponse(BaseModel):
-    """Response from bulk update operation."""
     success_count: int = Field(..., ge=0, description="Number of items updated successfully")
     failure_count: int = Field(..., ge=0, description="Number of items that failed to update")
     errors: list[dict] = Field(default_factory=list, description="Details of failures")
@@ -615,14 +564,12 @@ class BulkUpdateResponse(BaseModel):
 
 
 class SuggestionItem(BaseModel):
-    """A single autocomplete suggestion."""
     text: str = Field(..., description="Suggestion text (title or author name)")
     type: str = Field(..., description="Suggestion type: 'title' or 'author'")
     item_id: Optional[int] = Field(None, description="Catalog item ID (only for title suggestions)")
 
 
 class SuggestResponse(BaseModel):
-    """Response for search autocomplete/suggest endpoint."""
     suggestions: list[SuggestionItem] = Field(default_factory=list, description="List of suggestions")
 
     model_config = {

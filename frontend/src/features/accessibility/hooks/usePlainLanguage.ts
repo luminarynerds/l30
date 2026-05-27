@@ -20,16 +20,6 @@ import {
   getPlainLanguageExplanation,
 } from '../utils/plainLanguageTransformer';
 
-/**
- * Hook for plain language transformations
- *
- * @example
- * ```tsx
- * const { transform, isEnabled } = usePlainLanguage();
- * const simpleText = transform("Please authenticate your credentials");
- * // Returns: "Please log in with your username and password"
- * ```
- */
 export function usePlainLanguage() {
   const { settings } = useAccessibility();
 

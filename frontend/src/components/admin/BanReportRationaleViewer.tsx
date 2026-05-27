@@ -15,20 +15,6 @@ export interface BanReportRationaleViewerProps {
   banCategory: string
 }
 
-/**
- * Compact, at-a-glance badge that summarises whether the linked catalog
- * item's acquisition rationale already anticipated this ban's reason
- * category. Three states:
- *
- *   - rationalePresent = false      -> "No rationale on file" (warn)
- *   - rationaleAnticipated = true   -> "Defense ready" (ok)
- *   - rationaleAnticipated = false  -> "Re-evaluate" (alert)
- *
- * Tailwind utility classes track the rest of the BanTrackerSection
- * palette (lsc-*, earth-*) so the badge slots in without restyling the
- * surrounding row. Tooltip exposes the primary use case for staff who
- * want one more layer of context without opening the catalog item.
- */
 export function BanReportRationaleViewer({
   rationalePresent,
   rationaleAnticipated,

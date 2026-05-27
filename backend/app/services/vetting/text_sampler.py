@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Multi-position text extraction for vetting pipeline.
-
-Spec Section 4.3: Sample from multiple positions to prevent front-loading evasion.
-Copyleaks receives full extracted text. Ollama receives positional sample with markers.
-"""
 from __future__ import annotations
 
 import asyncio
@@ -22,13 +17,6 @@ def extract_positional_sample(
     full_text: str,
     chunk_size: int = 2000,
 ) -> str:
-    """
-    Extract a multi-position sample from full text with position markers.
-
-    Returns text with [START], [MIDDLE], [END] section markers.
-    For short texts (< 6000 chars), returns [FULL] with the entire text.
-    Empty text returns empty string.
-    """
     if not full_text:
         return ""
 
@@ -64,12 +52,6 @@ def extract_positional_sample(
 
 
 async def extract_full_text(file_path: str, file_format: str) -> str:
-    """
-    Extract the full text content from an ebook file.
-
-    Uses existing extraction logic but without character limits.
-    Returns empty string for unsupported formats or on error.
-    """
     try:
         fmt = file_format.lower() if file_format else ""
         if fmt == "pdf":
@@ -85,7 +67,6 @@ async def extract_full_text(file_path: str, file_format: str) -> str:
 
 
 async def _extract_pdf_full(file_path: str) -> str:
-    """Extract all text from a PDF file."""
     def _sync(path: str) -> str:
         try:
             import pypdf
@@ -102,7 +83,6 @@ async def _extract_pdf_full(file_path: str) -> str:
 
 
 async def _extract_epub_full(file_path: str) -> str:
-    """Extract all text from an EPUB file."""
     def _sync(path: str) -> str:
         try:
             import ebooklib

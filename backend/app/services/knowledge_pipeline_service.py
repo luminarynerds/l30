@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Knowledge Pipeline Service - unified ingestion for the knowledge base.
-
-Four ingestion paths:
-  manual            - staff-curated entries, auto-approved
-  patron_interaction - captured from chat/reference interactions, pending review
-  document_import   - Q&A pairs extracted from LibraryDocument chunks via Ollama
-  synthetic         - AI-generated entries (not yet used; reserved)
-"""
 
 import hashlib
 import logging
@@ -30,19 +21,12 @@ logger = logging.getLogger(__name__)
 
 
 class KnowledgePipelineService:
-    """Unified service for ingesting knowledge entries from all sources.
-
-    SemanticSearchService requires an AsyncSession at construction time,
-    so we instantiate it per-method call (or accept one from the caller).
-    QAExtractionService is stateless and instantiated once.
-    """
 
     def __init__(self):
         self.qa_extraction = QAExtractionService()
         self.anonymizer = AnonymizationService()
 
     def _semantic_search(self, db: AsyncSession) -> SemanticSearchService:
-        """Return a SemanticSearchService bound to the current session."""
         return SemanticSearchService(db)
 
     # ------------------------------------------------------------------
@@ -52,11 +36,6 @@ class KnowledgePipelineService:
     async def generate_and_store_embedding(
         self, db: AsyncSession, entry: KnowledgeEntry
     ) -> Optional[TextEmbedding]:
-        """Generate and persist a TextEmbedding for a KnowledgeEntry.
-
-        Returns the TextEmbedding row on success, None on failure.
-        Also updates entry.embedding_id.
-        """
         try:
             text = f"{entry.title} {entry.content}".strip()
             if not text:
@@ -102,7 +81,6 @@ class KnowledgePipelineService:
         change_reason: Optional[str] = None,
         previous_content: Optional[str] = None,
     ) -> KnowledgeVersion:
-        """Snapshot the current entry state into KnowledgeVersion."""
         version = KnowledgeVersion(
             knowledge_entry_id=entry.id,
             version_number=entry.version,
@@ -138,7 +116,6 @@ class KnowledgePipelineService:
         expires_at=None,
         entry_metadata: Optional[dict] = None,
     ) -> KnowledgeEntry:
-        """Create a manually-authored entry, auto-approved with embedding."""
         entry = KnowledgeEntry(
             title=title,
             content=content,
@@ -181,11 +158,6 @@ class KnowledgePipelineService:
         entry_metadata: Optional[dict] = None,
         patron_id: Optional[int] = None,
     ) -> Optional[KnowledgeEntry]:
-        """Capture a patron interaction as a pending knowledge entry.
-
-        Anonymizes PII before storage. Respects patron opt-out.
-        Returns None if patron has opted out.
-        """
         # Check patron opt-out
         if patron_id is not None:
             from app.models.patron_training_opt_out import PatronTrainingOptOut
@@ -243,7 +215,6 @@ class KnowledgePipelineService:
         persona_domain: Optional[str] = None,
         location_id: Optional[int] = None,
     ) -> list[KnowledgeEntry]:
-        """Extract Q&A pairs from a LibraryDocument and create knowledge entries."""
         result = await db.execute(
             select(LibraryDocument).where(LibraryDocument.id == document_id)
         )
@@ -306,7 +277,6 @@ class KnowledgePipelineService:
         changed_by_name: Optional[str] = None,
         change_reason: Optional[str] = None,
     ) -> Optional[KnowledgeEntry]:
-        """Update an entry, bump its version, and re-embed if content changed."""
         result = await db.execute(
             select(KnowledgeEntry).where(KnowledgeEntry.id == entry_id)
         )

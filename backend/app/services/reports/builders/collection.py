@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Collection Report Builder.
-
-Consolidates collection/inventory metrics from board_report_service,
-branch_reporting_service, and annual_report_service.
-"""
 
 import asyncio
 import logging
@@ -25,7 +19,6 @@ logger = logging.getLogger(__name__)
 
 
 class CollectionReportBuilder(ReportBuilder):
-    """Generates collection and inventory health reports."""
 
     report_name = "collection"
 

@@ -76,11 +76,6 @@ _ADMIN_ROLES = {UserRole.SUPER_ADMIN, UserRole.ADMIN}
 
 
 def _require_org_id(user: User) -> int:
-    """Return the user's organization_id or raise 400.
-
-    Replaces the prior silent fallback to org 1, which leaked records across
-    tenants when the attribute was missing.
-    """
     org_id = getattr(user, "organization_id", None)
     if org_id is None:
         raise HTTPException(status_code=400, detail="User has no organization")

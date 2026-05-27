@@ -34,13 +34,6 @@ function formatBalance(b: number | null): string | null {
   return b.toLocaleString("en-US", { style: "currency", currency: "USD" })
 }
 
-/**
- * Patron-facing circulation display, intended for a second monitor at the
- * desk. Subscribes to the `l30-circ` BroadcastChannel and mirrors the
- * sanitized current transaction (first name + last initial, items + due
- * dates, balance). No backend calls, no PII beyond what the staff page
- * has explicitly chosen to share.
- */
 export default function PatronDisplayPage(): React.ReactElement {
   const [state, setState] = useState<DisplayState | null>(null)
 

@@ -51,21 +51,18 @@ router = APIRouter(prefix="/staff/error-recovery", tags=["staff-error-recovery"]
 
 
 class DestructiveActionConfirmation(BaseModel):
-    """Request to confirm a destructive action before proceeding."""
     action_type: str = Field(..., description="Type of action (checkout, return, waive_fine, etc.)")
     resource_id: int = Field(..., description="ID of resource being affected")
     resource_type: str = Field(..., description="Type of resource (checkout, fine, patron, item)")
 
 
 class DestructiveActionWarning(BaseModel):
-    """Warning about a destructive action."""
     severity: str = Field(..., description="critical, high, medium, low")
     message: str = Field(..., description="Description of the warning")
     irreversible: bool = Field(default=False, description="Whether this action cannot be undone")
 
 
 class DestructiveActionConfirmationResponse(BaseModel):
-    """Response from confirming a destructive action."""
     action_type: str
     resource_id: int
     warnings: List[DestructiveActionWarning]
@@ -74,7 +71,6 @@ class DestructiveActionConfirmationResponse(BaseModel):
 
 
 class ReversalResult(BaseModel):
-    """Result of a reversal/recovery operation."""
     success: bool
     message: str
     audit_log_id: Optional[int] = None
@@ -83,50 +79,42 @@ class ReversalResult(BaseModel):
 
 
 class UndoCheckoutRequest(BaseModel):
-    """Request to undo an accidental checkout."""
     checkout_id: int = Field(..., description="ID of checkout to undo")
     reason: Optional[str] = Field(default="Accidental checkout", description="Reason for undoing")
 
 
 class ReverseReturnRequest(BaseModel):
-    """Request to reverse a mistaken return."""
     checkout_id: int = Field(..., description="ID of checkout to restore")
     reason: Optional[str] = Field(default="Mistaken return", description="Reason for reversal")
 
 
 class UndoFineWaiverRequest(BaseModel):
-    """Request to undo a fine waiver."""
     fine_id: int = Field(..., description="ID of fine to un-waive")
     reason: Optional[str] = Field(default="Waiver error", description="Reason for undoing waiver")
 
 
 class RevertItemStatusRequest(BaseModel):
-    """Request to revert an item status change."""
     item_id: int = Field(..., description="ID of item to revert")
     previous_status: ItemStatus = Field(..., description="Previous status to restore")
     reason: Optional[str] = Field(default="Staff correction", description="Reason for reversion")
 
 
 class RestorePatronRequest(BaseModel):
-    """Request to restore a deactivated patron."""
     patron_id: int = Field(..., description="ID of patron to restore")
     reason: Optional[str] = Field(default="Account restoration", description="Reason for restoration")
 
 
 class UnblockPatronRequest(BaseModel):
-    """Request to unblock a patron."""
     patron_id: int = Field(..., description="ID of patron to unblock")
     reason: Optional[str] = Field(default="Block removal", description="Reason for unblocking")
 
 
 class UnsuspendPatronRequest(BaseModel):
-    """Request to unsuspend a patron."""
     patron_id: int = Field(..., description="ID of patron to unsuspend")
     reason: Optional[str] = Field(default="Suspension removal", description="Reason for unsuspending")
 
 
 class RecoverablePatron(BaseModel):
-    """Patron that can be recovered."""
     id: int
     email: str
     name: str
@@ -137,7 +125,6 @@ class RecoverablePatron(BaseModel):
 
 
 class RecoverablePaltronsResponse(BaseModel):
-    """Response listing recoverable patrons."""
     patrons: List[RecoverablePatron]
     total_count: int
 

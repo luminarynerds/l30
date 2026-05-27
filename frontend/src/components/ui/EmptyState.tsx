@@ -67,44 +67,6 @@ export interface EmptyStateProps {
   showTip?: boolean
 }
 
-/**
- * EmptyState Component
- *
- * Usage Examples:
- *
- * // Simple empty state
- * <EmptyState
- *   icon={BookOpen}
- *   title="No checkouts right now"
- *   description="Ready for your next read? We've got plenty to choose from."
- * />
- *
- * // With primary action
- * <EmptyState
- *   icon={Heart}
- *   title="No favorites saved yet"
- *   description="Heart items you love to find them easily later."
- *   primaryAction={{
- *     label: "Explore catalog",
- *     href: "/catalog"
- *   }}
- * />
- *
- * // With both actions
- * <EmptyState
- *   icon={Search}
- *   title="No results found"
- *   description="Try different keywords or browse our catalog."
- *   primaryAction={{
- *     label: "Clear filters",
- *     onClick: handleClearFilters
- *   }}
- *   secondaryAction={{
- *     label: "Browse all items",
- *     href: "/catalog"
- *   }}
- * />
- */
 export function EmptyState({
   icon: Icon,
   title,
@@ -296,10 +258,6 @@ export function EmptyState({
   )
 }
 
-/**
- * EmptyStateCard - A variant with a card background
- * Useful for when the empty state needs to stand out more
- */
 export function EmptyStateCard(props: EmptyStateProps): React.ReactElement {
   return (
     <div className="bg-lsc-cream/50 dark:bg-earth-800/50 rounded-xl border border-lsc-border dark:border-earth-700">
@@ -308,10 +266,6 @@ export function EmptyStateCard(props: EmptyStateProps): React.ReactElement {
   )
 }
 
-/**
- * EmptyStateInline - A compact variant for inline use
- * Good for smaller sections within a page
- */
 export function EmptyStateInline({
   icon: Icon,
   title,

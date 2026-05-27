@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Pydantic schemas for archival collection-level cataloging."""
 
 from __future__ import annotations
 
@@ -63,7 +62,6 @@ class ArchivalComponentResponse(ArchivalComponentBase):
 
 
 class ArchivalComponentNode(ArchivalComponentResponse):
-    """Component with nested children, used for finding-aid tree responses."""
     children: list[ArchivalComponentNode] = Field(default_factory=list)
 
 

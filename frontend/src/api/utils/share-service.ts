@@ -55,11 +55,6 @@ let _configCache: { data: SharingConfig; expiresAt: number } | null = null
 let _configInflight: Promise<SharingConfig | null> | null = null
 const CONFIG_CACHE_TTL_MS = 5 * 60 * 1000 // 5 minutes
 
-/**
- * Fetch social sharing config from the backend.
- * Uses a 5-minute in-memory cache and deduplicates concurrent requests
- * so only one network call is made even when many components mount at once.
- */
 export async function fetchSharingConfig(): Promise<SharingConfig | null> {
   if (_configCache && Date.now() < _configCache.expiresAt) {
     return _configCache.data
@@ -85,10 +80,6 @@ export async function fetchSharingConfig(): Promise<SharingConfig | null> {
   return _configInflight
 }
 
-/**
- * Append UTM parameters to a URL based on the sharing config.
- * The platform name is used as utm_campaign so each share channel is trackable.
- */
 export function appendUtmParams(
   url: string,
   platform: SharePlatform,
@@ -113,9 +104,6 @@ export function appendUtmParams(
   }
 }
 
-/**
- * Generate a Bluesky share URL
- */
 export function generateBlueskyShareUrl(resource: ShareableResource): string {
   const baseUrl = 'https://bsky.app/intent/compose'
   const text = `${generateShareText(resource)}\${resource.url}`
@@ -123,9 +111,6 @@ export function generateBlueskyShareUrl(resource: ShareableResource): string {
   return `${baseUrl}?${params.toString()}`
 }
 
-/**
- * Generate a Mastodon share URL
- */
 export function generateMastodonShareUrl(resource: ShareableResource): string {
   const baseUrl = 'https://mastodon.social/share'
   const text = `${generateShareText(resource)}\${resource.url}`
@@ -133,9 +118,6 @@ export function generateMastodonShareUrl(resource: ShareableResource): string {
   return `${baseUrl}?${params.toString()}`
 }
 
-/**
- * Generate a Reddit share URL
- */
 export function generateRedditShareUrl(resource: ShareableResource): string {
   const baseUrl = 'https://reddit.com/submit'
   const params = new URLSearchParams({
@@ -145,27 +127,18 @@ export function generateRedditShareUrl(resource: ShareableResource): string {
   return `${baseUrl}?${params.toString()}`
 }
 
-/**
- * Generate an email share URL
- */
 export function generateEmailShareUrl(resource: ShareableResource): string {
   const subject = encodeURIComponent(`Check out: ${resource.title}`)
   const body = encodeURIComponent(`${generateShareText(resource)}\\${resource.url}`)
   return `mailto:?subject=${subject}&body=${body}`
 }
 
-/**
- * Generate a WhatsApp share URL
- */
 export function generateWhatsAppShareUrl(resource: ShareableResource): string {
   const baseUrl = 'https://wa.me/'
   const text = encodeURIComponent(`${generateShareText(resource)}\${resource.url}`)
   return `${baseUrl}?text=${text}`
 }
 
-/**
- * Generate a Telegram share URL
- */
 export function generateTelegramShareUrl(resource: ShareableResource): string {
   const baseUrl = 'https://t.me/share/url'
   const params = new URLSearchParams({
@@ -175,9 +148,6 @@ export function generateTelegramShareUrl(resource: ShareableResource): string {
   return `${baseUrl}?${params.toString()}`
 }
 
-/**
- * Generate appropriate share text based on resource type
- */
 function generateShareText(resource: ShareableResource): string {
   switch (resource.type) {
     case 'book':
@@ -200,9 +170,6 @@ function generateShareText(resource: ShareableResource): string {
   }
 }
 
-/**
- * Get the share URL for a specific platform
- */
 export function getShareUrl(platform: SharePlatform, resource: ShareableResource): string {
   switch (platform) {
     case 'bluesky':
@@ -224,9 +191,6 @@ export function getShareUrl(platform: SharePlatform, resource: ShareableResource
   }
 }
 
-/**
- * Open a share URL in a new window (for social media)
- */
 export function openShareWindow(url: string, platform: SharePlatform, _title: string = 'Share'): Window | null {
   // Use default dimensions for social media share windows
   const width = 600
@@ -247,9 +211,6 @@ export function openShareWindow(url: string, platform: SharePlatform, _title: st
   )
 }
 
-/**
- * Copy share URL to clipboard
- */
 export async function copyToClipboard(text: string): Promise<boolean> {
   try {
     // Use modern Clipboard API if available
@@ -276,9 +237,6 @@ export async function copyToClipboard(text: string): Promise<boolean> {
   }
 }
 
-/**
- * Track a share event on the backend
- */
 export async function trackShare(
   resourceType: ShareableResourceType,
   resourceId: number,
@@ -300,9 +258,6 @@ export async function trackShare(
   }
 }
 
-/**
- * Get share statistics for a resource
- */
 export async function getShareStats(
   resourceType: ShareableResourceType,
   resourceId: number
@@ -318,12 +273,6 @@ export async function getShareStats(
   }
 }
 
-/**
- * Share a resource and track the action.
- *
- * Fetches the admin sharing config to apply UTM parameters to the resource
- * URL before generating platform-specific share URLs.
- */
 export async function shareResource(
   platform: SharePlatform,
   resource: ShareableResource
@@ -356,16 +305,10 @@ export async function shareResource(
   }
 }
 
-/**
- * Get the current page URL
- */
 export function getCurrentPageUrl(): string {
   return window.location.href
 }
 
-/**
- * Build a complete shareable resource from page data
- */
 export function buildShareableResource(
   type: ShareableResourceType,
   id: number,

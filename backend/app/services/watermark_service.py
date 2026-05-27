@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Social DRM watermarking service for indie ebooks.
-
-Embeds invisible watermarks into EPUB and PDF files at download time.
-No encryption, no access restriction — just forensic traceability.
-"""
 import hashlib
 import io
 import logging
@@ -22,7 +17,6 @@ logger = logging.getLogger(__name__)
 
 
 class WatermarkService:
-    """Applies invisible watermarks to ebook files and provides forensic trace."""
 
     def _generate_watermark_id(self, borrow_id: int, user_id: int, ebook_id: int) -> str:
         settings = get_settings()
@@ -34,7 +28,6 @@ class WatermarkService:
         return hashlib.sha256(data).hexdigest()
 
     async def watermark_epub(self, file_bytes: bytes, watermark_id: str) -> bytes:
-        """Embed watermark in EPUB via OPF metadata and hidden HTML span."""
         try:
             from ebooklib import epub
 
@@ -63,7 +56,6 @@ class WatermarkService:
             return file_bytes
 
     async def watermark_pdf(self, file_bytes: bytes, watermark_id: str) -> bytes:
-        """Embed watermark in PDF via XMP metadata."""
         try:
             import pikepdf
 
@@ -94,7 +86,6 @@ class WatermarkService:
         patron_hash: str,
         db: AsyncSession,
     ) -> tuple[bytes, str]:
-        """Apply watermark and record it in the database. Returns (watermarked_bytes, watermark_id)."""
         settings = get_settings()
         if not settings.watermark_enabled:
             return file_bytes, ""
@@ -130,14 +121,12 @@ class WatermarkService:
         return watermarked, watermark_id
 
     async def trace_watermark(self, watermark_id: str, db: AsyncSession) -> Optional[WatermarkRecord]:
-        """Look up a watermark record by its ID."""
         result = await db.execute(
             select(WatermarkRecord).where(WatermarkRecord.watermark_id == watermark_id)
         )
         return result.scalar_one_or_none()
 
     def _extract_watermark_epub(self, file_bytes: bytes) -> Optional[str]:
-        """Extract watermark ID from EPUB metadata."""
         try:
             from ebooklib import epub
             book = epub.read_epub(io.BytesIO(file_bytes))
@@ -150,7 +139,6 @@ class WatermarkService:
         return None
 
     def _extract_watermark_pdf(self, file_bytes: bytes) -> Optional[str]:
-        """Extract watermark ID from PDF XMP metadata."""
         try:
             import pikepdf
             pdf = pikepdf.open(io.BytesIO(file_bytes))
@@ -163,7 +151,6 @@ class WatermarkService:
         return None
 
     async def trace_file(self, file_bytes: bytes, db: AsyncSession) -> Optional[WatermarkRecord]:
-        """Extract watermark from a file and look up the record."""
         from sqlalchemy.orm import selectinload
 
         wm_id = self._extract_watermark_epub(file_bytes) or self._extract_watermark_pdf(file_bytes)

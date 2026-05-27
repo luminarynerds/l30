@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Address Verification and Formatting Service
-
-Provides USPS-compliant address formatting, validation, and normalization.
-"""
 import re
 from dataclasses import dataclass
 from typing import Optional
@@ -93,7 +88,6 @@ DIRECTIONALS = {
 
 @dataclass
 class AddressValidationResult:
-    """Result of address validation"""
     is_valid: bool
     errors: list[str]
     warnings: list[str]
@@ -102,7 +96,6 @@ class AddressValidationResult:
 
 @dataclass
 class NormalizedAddress:
-    """USPS-normalized address"""
     line1: str
     line2: Optional[str]
     city: str
@@ -112,7 +105,6 @@ class NormalizedAddress:
     country: str = "USA"
 
     def format_for_mail(self) -> str:
-        """Format address for mailing label"""
         lines = [self.line1]
         if self.line2:
             lines.append(self.line2)
@@ -121,7 +113,6 @@ class NormalizedAddress:
         return "\n".join(lines)
 
     def format_single_line(self) -> str:
-        """Format as single line for display"""
         parts = [self.line1]
         if self.line2:
             parts.append(self.line2)
@@ -131,7 +122,6 @@ class NormalizedAddress:
 
 
 class AddressService:
-    """Service for address validation and normalization"""
 
     @staticmethod
     def validate_and_normalize(
@@ -142,20 +132,6 @@ class AddressService:
         zip_code: str,
         country: str = "USA"
     ) -> AddressValidationResult:
-        """
-        Validate and normalize an address to USPS standards.
-
-        Args:
-            line1: Street address
-            line2: Secondary address (apt, suite, etc.)
-            city: City name
-            state: State name or abbreviation
-            zip_code: ZIP code (5 or 9 digits)
-            country: Country (default USA)
-
-        Returns:
-            AddressValidationResult with validation status and normalized address
-        """
         errors = []
         warnings = []
 
@@ -248,7 +224,6 @@ class AddressService:
 
     @staticmethod
     def normalize_state(state: str) -> Optional[str]:
-        """Normalize state to 2-letter USPS abbreviation"""
         state = state.strip().upper()
 
         # Already a valid abbreviation
@@ -263,11 +238,6 @@ class AddressService:
 
     @staticmethod
     def normalize_zip_code(zip_code: str) -> Optional[tuple[str, Optional[str]]]:
-        """
-        Normalize ZIP code to standard format.
-
-        Returns tuple of (zip5, zip_plus4) or None if invalid.
-        """
         # Remove all non-digits
         digits = re.sub(r"[^\d]", "", zip_code)
 
@@ -283,7 +253,6 @@ class AddressService:
 
     @staticmethod
     def normalize_address_line(line: str) -> str:
-        """Normalize an address line to USPS standards"""
         if not line:
             return ""
 
@@ -320,7 +289,6 @@ class AddressService:
 
     @staticmethod
     def normalize_city(city: str) -> str:
-        """Normalize city name to USPS standards"""
         city = city.strip().upper()
         city = re.sub(r"\s+", " ", city)
         city = city.replace(".", "")
@@ -336,11 +304,6 @@ class AddressService:
         zip_code: str,
         country: str = "USA"
     ) -> list[str]:
-        """
-        Format a complete address for envelope printing.
-
-        Returns list of lines, all uppercase, USPS compliant.
-        """
         lines = []
 
         # Recipient name
@@ -367,11 +330,6 @@ class AddressService:
 
     @staticmethod
     def parse_single_line_address(address: str) -> Optional[dict]:
-        """
-        Attempt to parse a single-line address into components.
-
-        This is best-effort and may not always succeed.
-        """
         if not address:
             return None
 
@@ -421,7 +379,6 @@ def validate_address(
     zip_code: str,
     country: str = "USA"
 ) -> AddressValidationResult:
-    """Convenience function for address validation"""
     return AddressService.validate_and_normalize(
         line1, line2, city, state, zip_code, country
     )

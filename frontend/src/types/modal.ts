@@ -2,14 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/**
- * Modal Component Type Definitions
- * Standardized interfaces for modal components across the application
- */
-
-/**
- * Base props that all modals should have
- */
 export interface BaseModalProps {
   /** Whether the modal is open/visible */
   isOpen: boolean
@@ -36,10 +28,6 @@ export interface BaseModalProps {
   isLoading?: boolean
 }
 
-/**
- * Props for modals that edit existing data
- * Extends BaseModalProps with required data
- */
 export interface EditModalProps<T> extends BaseModalProps {
   /** The data object being edited */
   data: T
@@ -48,10 +36,6 @@ export interface EditModalProps<T> extends BaseModalProps {
   isSaving?: boolean
 }
 
-/**
- * Props for modals that create new items
- * Extends BaseModalProps with optional initial data
- */
 export interface CreateModalProps extends BaseModalProps {
   /** Optional initial form values */
   initialData?: Record<string, unknown>
@@ -60,10 +44,6 @@ export interface CreateModalProps extends BaseModalProps {
   isSubmitting?: boolean
 }
 
-/**
- * Props for confirmation/alert modals
- * Simple modals with action buttons
- */
 export interface ConfirmationModalProps extends BaseModalProps {
   /** Confirmation message */
   message: string
@@ -87,10 +67,6 @@ export interface ConfirmationModalProps extends BaseModalProps {
   isLoading?: boolean
 }
 
-/**
- * Props for detail view modals (read-only)
- * Display detailed information without editing
- */
 export interface DetailModalProps<T> extends BaseModalProps {
   /** The data being displayed */
   data: T
@@ -105,10 +81,6 @@ export interface DetailModalProps<T> extends BaseModalProps {
   actionLabel?: string
 }
 
-/**
- * Props for search/select modals
- * Modals with search functionality and list selection
- */
 export interface SearchSelectModalProps<T> extends BaseModalProps {
   /** Function to search items */
   onSearch: (query: string) => Promise<T[]>
@@ -126,10 +98,6 @@ export interface SearchSelectModalProps<T> extends BaseModalProps {
   searchPlaceholder?: string
 }
 
-/**
- * Props for modals with stepper/wizard functionality
- * Multi-step modal with navigation between steps
- */
 export interface WizardModalProps extends BaseModalProps {
   /** Total number of steps */
   totalSteps: number
@@ -153,9 +121,6 @@ export interface WizardModalProps extends BaseModalProps {
   isFinishing?: boolean
 }
 
-/**
- * Modal configuration object for programmatic modal creation
- */
 export interface ModalConfig {
   /** Unique identifier for the modal instance */
   id: string
@@ -173,9 +138,6 @@ export interface ModalConfig {
   onClose?: () => void
 }
 
-/**
- * Hook return type for modal state management
- */
 export interface UseModalReturn {
   /** Whether modal is open */
   isOpen: boolean

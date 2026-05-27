@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Usage Statistics Service for IMLS/PLA Reporting.
-
-Provides comprehensive statistics collection, aggregation, and analysis
-for library usage reporting following IMLS/PLA guidelines.
-"""
 
 import asyncio
 import logging
@@ -41,36 +35,15 @@ logger = logging.getLogger(__name__)
 
 
 class UsageStatisticsService:
-    """
-    Main service for usage statistics collection and analysis.
-
-    Handles:
-    - Statistics aggregation by period (daily, weekly, monthly, yearly)
-    - Trend analysis (month-over-month, year-over-year)
-    - IMLS/PLA data formatting
-    - Peer comparison analysis
-    """
 
     def __init__(self, db: AsyncSession):
         self.db = db
 
     async def _resolve_branch_id_from_label(self, label: Optional[str]) -> Optional[int]:
-        """Resolve a free-text branch label to a branches.id.
-
-        Thin wrapper over app.core.branch_resolver.label_to_branch_id so
-        every service that does this lookup uses the same canonical map
-        (PR #416 backfill source of truth). Kept as a method (rather than
-        importing the resolver directly at every callsite) so callers
-        within this service stay unchanged.
-        """
         from ..core.branch_resolver import label_to_branch_id
         return label_to_branch_id(label)
 
     async def _resolve_branch_label_from_id(self, branch_id: Optional[int]) -> Optional[str]:
-        """Resolve a branches.id to its canonical full name.
-
-        Wrapper over app.core.branch_resolver.branch_id_to_label.
-        """
         from ..core.branch_resolver import branch_id_to_label
         return branch_id_to_label(branch_id)
 
@@ -87,19 +60,6 @@ class UsageStatisticsService:
         generated_by_id: Optional[int] = None,
         branch_id: Optional[int] = None,
     ) -> CirculationStatistics:
-        """
-        Generate circulation statistics for a given period.
-
-        Args:
-            period_start: Start date of the period
-            period_end: End date of the period
-            period_type: Type of period (daily, weekly, monthly, yearly)
-            branch_location: Optional branch filter (None = all branches)
-            generated_by_id: User ID who generated the stats
-
-        Returns:
-            CirculationStatistics record
-        """
         if branch_id is None and branch_location is not None:
             branch_id = await self._resolve_branch_id_from_label(branch_location)
         elif branch_id is not None and branch_location is None:
@@ -195,12 +155,6 @@ class UsageStatisticsService:
         start_dt: datetime,
         end_dt: datetime,
     ) -> Dict[str, int]:
-        """Get checkout counts grouped by item type.
-
-        Handles both item_id (direct) and item_copy_id (via item_copies)
-        to resolve the catalog item, ensuring checkouts are not silently
-        dropped when item_id is NULL after catalog item deletion.
-        """
         result = await self.db.execute(
             select(
                 CatalogItem.item_type,
@@ -253,7 +207,6 @@ class UsageStatisticsService:
         branch_location: Optional[str] = None,
         branch_id: Optional[int] = None,
     ) -> CirculationStatisticsSummary:
-        """Get circulation statistics summary for a period."""
         # Try to get existing stats, or generate them
         if branch_id is None and branch_location is not None:
             branch_id = await self._resolve_branch_id_from_label(branch_location)
@@ -307,17 +260,6 @@ class UsageStatisticsService:
         generated_by_id: Optional[int] = None,
         branch_id: Optional[int] = None,
     ) -> CollectionStatistics:
-        """
-        Generate collection statistics snapshot.
-
-        Args:
-            snapshot_date: Date of the snapshot
-            branch_location: Optional branch filter
-            generated_by_id: User ID who generated the stats
-
-        Returns:
-            CollectionStatistics record
-        """
         if branch_id is None and branch_location is not None:
             branch_id = await self._resolve_branch_id_from_label(branch_location)
         elif branch_id is not None and branch_location is None:
@@ -363,7 +305,6 @@ class UsageStatisticsService:
         return stats
 
     async def _count_items_by_format(self) -> Dict[str, int]:
-        """Count items grouped by format/type."""
         result = await self.db.execute(
             select(
                 CatalogItem.item_type,
@@ -381,7 +322,6 @@ class UsageStatisticsService:
         branch_location: Optional[str] = None,
         branch_id: Optional[int] = None,
     ) -> CollectionStatisticsSummary:
-        """Get collection statistics summary."""
         if snapshot_date is None:
             snapshot_date = date.today()
 
@@ -428,13 +368,6 @@ class UsageStatisticsService:
         generated_by_id: Optional[int] = None,
         branch_id: Optional[int] = None,
     ) -> PatronStatistics:
-        """Generate patron statistics for a period.
-
-        Phase 3 tranche 1: accepts both `branch_id` (preferred) and
-        `branch_location` (legacy). If only one is given, the other is
-        resolved via the branches table so both columns get populated on
-        the persisted row.
-        """
         # Branch reconciliation: prefer branch_id; fill the missing side
         # so the new row carries both for back-compat reads.
         if branch_id is None and branch_location is not None:
@@ -510,12 +443,6 @@ class UsageStatisticsService:
         branch_location: Optional[str] = None,
         branch_id: Optional[int] = None,
     ) -> PatronStatisticsSummary:
-        """Get patron statistics summary.
-
-        Phase 3 tranche 1: filter by branch_id when given; resolve from
-        branch_location otherwise. Falls back to "no branch" (branch_id
-        IS NULL) when neither is given or the label is unmappable.
-        """
         if branch_id is None and branch_location is not None:
             branch_id = await self._resolve_branch_id_from_label(branch_location)
 
@@ -575,7 +502,6 @@ class UsageStatisticsService:
         generated_by_id: Optional[int] = None,
         branch_id: Optional[int] = None,
     ) -> ProgramStatistics:
-        """Generate program/event statistics for a period."""
         if branch_id is None and branch_location is not None:
             branch_id = await self._resolve_branch_id_from_label(branch_location)
         elif branch_id is not None and branch_location is None:
@@ -703,7 +629,6 @@ class UsageStatisticsService:
         start_dt: datetime,
         end_dt: datetime,
     ) -> Dict[str, int]:
-        """Count events grouped by category."""
         result = await self.db.execute(
             select(
                 Event.category,
@@ -726,7 +651,6 @@ class UsageStatisticsService:
         branch_location: Optional[str] = None,
         branch_id: Optional[int] = None,
     ) -> ProgramStatisticsSummary:
-        """Get program statistics summary."""
         if branch_id is None and branch_location is not None:
             branch_id = await self._resolve_branch_id_from_label(branch_location)
 
@@ -788,7 +712,6 @@ class UsageStatisticsService:
         branch_location: Optional[str] = None,
         branch_id: Optional[int] = None,
     ) -> ComputerUsageSummary:
-        """Get computer usage statistics summary."""
         if branch_id is None and branch_location is not None:
             branch_id = await self._resolve_branch_id_from_label(branch_location)
 
@@ -849,7 +772,6 @@ class UsageStatisticsService:
         branch_location: Optional[str] = None,
         branch_id: Optional[int] = None,
     ) -> ReferenceStatisticsSummary:
-        """Get reference statistics summary."""
         if branch_id is None and branch_location is not None:
             branch_id = await self._resolve_branch_id_from_label(branch_location)
 
@@ -958,7 +880,6 @@ class UsageStatisticsService:
         branch_location: Optional[str] = None,
         branch_id: Optional[int] = None,
     ) -> VisitStatisticsSummary:
-        """Get visit statistics summary."""
         if branch_id is None and branch_location is not None:
             branch_id = await self._resolve_branch_id_from_label(branch_location)
 
@@ -1032,11 +953,6 @@ class UsageStatisticsService:
         period_type: str = "monthly",
         branch_location: Optional[str] = None,
     ) -> UsageStatisticsDashboard:
-        """
-        Get comprehensive usage statistics dashboard.
-
-        Returns all statistics summaries for a given period.
-        """
         # Run summaries sequentially — they share a single DB session which
         # cannot handle concurrent operations (IllegalStateChangeError).
         circulation = await self.get_circulation_summary(period_start, period_end, period_type, branch_location)
@@ -1068,17 +984,6 @@ class UsageStatisticsService:
         months: int = 12,
         branch_location: Optional[str] = None,
     ) -> List[MonthOverMonthTrend]:
-        """
-        Calculate month-over-month trends for a metric.
-
-        Args:
-            metric: Name of the metric (e.g., "checkouts", "visits", "registrations")
-            months: Number of months to analyze
-            branch_location: Optional branch filter
-
-        Returns:
-            List of MonthOverMonthTrend objects
-        """
         trends = []
         today = date.today()
 
@@ -1131,17 +1036,6 @@ class UsageStatisticsService:
         years: int = 3,
         branch_location: Optional[str] = None,
     ) -> List[YearOverYearTrend]:
-        """
-        Calculate year-over-year trends for a metric.
-
-        Args:
-            metric: Name of the metric
-            years: Number of years to analyze
-            branch_location: Optional branch filter
-
-        Returns:
-            List of YearOverYearTrend objects
-        """
         trends = []
         current_year = date.today().year
 
@@ -1187,7 +1081,6 @@ class UsageStatisticsService:
         end_date: date,
         branch_location: Optional[str] = None,
     ) -> float:
-        """Get the value of a metric for a given period."""
         start_dt = datetime.combine(start_date, datetime.min.time()).replace(tzinfo=timezone.utc)
         end_dt = datetime.combine(end_date, datetime.max.time()).replace(tzinfo=timezone.utc)
 
@@ -1260,17 +1153,6 @@ class UsageStatisticsService:
         branch_location: Optional[str] = None,
         branch_id: Optional[int] = None,
     ) -> IMLSSurveyData:
-        """
-        Generate data formatted for IMLS Public Libraries Survey.
-
-        Args:
-            fiscal_year: Fiscal year for the survey
-            branch_location: Optional branch label filter (deprecated; prefer branch_id)
-            branch_id: Optional branch id filter
-
-        Returns:
-            IMLSSurveyData with all required metrics
-        """
         # Resolve missing side via canonical map.
         if branch_id is None and branch_location is not None:
             branch_id = await self._resolve_branch_id_from_label(branch_location)
@@ -1361,15 +1243,6 @@ class UsageStatisticsService:
         self,
         data_year: int,
     ) -> List[PeerComparisonResult]:
-        """
-        Generate peer comparison analysis.
-
-        Args:
-            data_year: Year of data to compare
-
-        Returns:
-            List of PeerComparisonResult for each metric
-        """
         # Get our library
         our_result = await self.db.execute(
             select(PeerComparisonLibrary).where(

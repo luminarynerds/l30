@@ -85,9 +85,6 @@ export interface FlagListResponse {
 }
 
 export const contentFlagService = {
-  /**
-   * Get flagged content for staff review
-   */
   async getFlaggedContent(
     page: number = 1,
     perPage: number = 20,
@@ -117,18 +114,12 @@ export const contentFlagService = {
     );
   },
 
-  /**
-   * Get detailed information about a specific flag
-   */
   async getFlagDetails(flagId: number): Promise<ContentFlag> {
     return api.get<ContentFlag>(
       `${API_BASE}/admin/content-flags/${flagId}`
     );
   },
 
-  /**
-   * Submit staff feedback and resolve a flag
-   */
   async submitFeedback(flagId: number, feedback: FlagsFeedback): Promise<ContentFlag> {
     return api.post<ContentFlag>(
       `${API_BASE}/admin/content-flags/${flagId}/feedback`,
@@ -136,9 +127,6 @@ export const contentFlagService = {
     );
   },
 
-  /**
-   * Resolve a flag with specific status
-   */
   async resolveFlag(flagId: number, feedback: FlagsFeedback): Promise<ContentFlag> {
     return api.patch<ContentFlag>(
       `${API_BASE}/admin/content-flags/${flagId}/resolve`,
@@ -146,9 +134,6 @@ export const contentFlagService = {
     );
   },
 
-  /**
-   * Moderate an event review (approve/reject/remove)
-   */
   async moderateEventReview(
     reviewId: number,
     action: 'approve' | 'reject' | 'remove',
@@ -160,9 +145,6 @@ export const contentFlagService = {
     );
   },
 
-  /**
-   * Edit an event review comment
-   */
   async editEventReview(
     reviewId: number,
     edit: EventReviewEditRequest
@@ -173,27 +155,18 @@ export const contentFlagService = {
     );
   },
 
-  /**
-   * Get content flagging statistics
-   */
   async getStatistics(days: number = 30): Promise<FlagStatistics> {
     return api.get<FlagStatistics>(
       `${API_BASE}/admin/content-flags/statistics/summary?days=${days}`
     );
   },
 
-  /**
-   * Get flagging statistics by flag type
-   */
   async getStatisticsByType(days: number = 30): Promise<Record<string, unknown>> {
     return api.get<Record<string, unknown>>(
       `${API_BASE}/admin/content-flags/statistics/by-type?days=${days}`
     );
   },
 
-  /**
-   * Get flagging statistics by review type
-   */
   async getStatisticsByReviewType(days: number = 30): Promise<Record<string, unknown>> {
     return api.get<Record<string, unknown>>(
       `${API_BASE}/admin/content-flags/statistics/by-review-type?days=${days}`

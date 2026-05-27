@@ -1,19 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Annual Report Service for State Compliance Reporting.
-
-Comprehensive service for generating, validating, and exporting
-state-required annual reports with pre-populated statistical data
-from all library modules.
-
-Features:
-- Automatic data aggregation from circulation, patron, collection, financial, and staff modules
-- Year-over-year comparisons
-- Data validation against state-specific rules
-- Multi-format export (PDF, Excel, XML)
-- Audit trail and change history tracking
-"""
 
 import asyncio
 import json
@@ -61,7 +47,6 @@ logger = logging.getLogger(__name__)
 
 
 class AnnualReportService:
-    """Service for generating and managing state annual reports."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -74,22 +59,6 @@ class AnnualReportService:
         library_id: Optional[str] = None,
         user_id: Optional[int] = None,
     ) -> AnnualReport:
-        """
-        Generate a comprehensive annual report for a fiscal year.
-
-        Aggregates data from all library modules and creates a complete
-        annual report with all statistical fields pre-populated.
-
-        Args:
-            fiscal_year: The fiscal year for the report
-            state_code: State code (e.g., "CA", "TX")
-            library_name: Library name
-            library_id: Optional state library ID
-            user_id: ID of user generating the report
-
-        Returns:
-            AnnualReport object with all data populated
-        """
         logger.info(f"Generating annual report for FY{fiscal_year}, {state_code}")
 
         try:
@@ -178,7 +147,6 @@ class AnnualReportService:
     # =========================================================================
 
     async def _get_circulation_data(self, start_date: date, end_date: date) -> Dict[str, Any]:
-        """Aggregate circulation statistics for the fiscal year."""
         try:
             period_start = datetime.combine(start_date, datetime.min.time())
             period_end = datetime.combine(end_date, datetime.max.time())
@@ -260,7 +228,6 @@ class AnnualReportService:
     # =========================================================================
 
     async def _get_patron_data(self, start_date: date, end_date: date) -> Dict[str, Any]:
-        """Aggregate patron statistics."""
         try:
             # Total registered patrons
             patron_query = select(func.count(User.id)).where(User.patron_status != PatronStatus.BLOCKED)
@@ -327,7 +294,6 @@ class AnnualReportService:
             return {}
 
     def _categorize_patrons_by_age(self, users: List[User]) -> Dict[str, int]:
-        """Categorize patrons by age group."""
         age_groups = {
             "child_0_5": 0,
             "child_6_12": 0,
@@ -361,7 +327,6 @@ class AnnualReportService:
     # =========================================================================
 
     async def _get_collection_data(self, start_date: date, end_date: date) -> Dict[str, Any]:
-        """Aggregate collection statistics."""
         try:
             stats_query = (
                 select(CollectionStatistics)
@@ -436,7 +401,6 @@ class AnnualReportService:
     # =========================================================================
 
     async def _get_program_data(self, start_date: date, end_date: date) -> Dict[str, Any]:
-        """Aggregate program statistics from Program and ProgramRegistration models."""
         try:
             program_stats_query = (
                 select(ProgramStatistics)
@@ -564,7 +528,6 @@ class AnnualReportService:
     # =========================================================================
 
     async def _get_facility_data(self) -> Dict[str, Any]:
-        """Get facility and building information."""
         try:
             active_branches_query = select(Branch).where(Branch.status == BranchStatus.ACTIVE)
             active_branches_result = await self.db.execute(active_branches_query)
@@ -616,7 +579,6 @@ class AnnualReportService:
     # =========================================================================
 
     async def _get_technology_data(self, start_date: date, end_date: date) -> Dict[str, Any]:
-        """Aggregate technology and computer usage statistics."""
         try:
             usage_query = (
                 select(ComputerUsageStatistics)
@@ -657,7 +619,6 @@ class AnnualReportService:
     # =========================================================================
 
     async def _get_financial_data(self, start_date: date, end_date: date) -> Dict[str, Any]:
-        """Aggregate financial statistics from budget and fine modules."""
         try:
             # Get all fines paid in period
             fines_query = select(func.sum(Fine.amount)).where(
@@ -717,7 +678,6 @@ class AnnualReportService:
     # =========================================================================
 
     async def _get_staff_data(self, start_date: date, end_date: date) -> Dict[str, Any]:
-        """Compute staff FTE from summed actual hours / library FTE divisor."""
         try:
             from ..models.staff_schedule_fairness import StaffShift
             from ..models.multi_branch import SystemSettings
@@ -759,7 +719,6 @@ class AnnualReportService:
             return {}
 
     async def _get_volunteer_hours(self, start_date: date, end_date: date) -> float:
-        """Sum ShiftSignup.actual_hours for VolunteerShifts in the fiscal year."""
         try:
             from ..models.volunteer import VolunteerShift, ShiftSignup
 
@@ -778,7 +737,6 @@ class AnnualReportService:
     # =========================================================================
 
     async def _get_visitor_data(self, start_date: date, end_date: date) -> Dict[str, Any]:
-        """Aggregate visit and reference statistics."""
         try:
             visit_stats_query = (
                 select(VisitStatistics)
@@ -835,12 +793,6 @@ class AnnualReportService:
     async def _get_website_traffic_data(
         self, start_date: date, end_date: date
     ) -> Dict[str, Any]:
-        """Aggregate website traffic from Umami for the fiscal year.
-
-        Returns a dict with totals + top breakdowns. Degrades to a payload of
-        nulls/empty lists if Umami is unconfigured or unreachable -- this
-        must never fail the parent annual report generation.
-        """
         empty = {
             "available": False,
             "pageviews": None,
@@ -936,7 +888,6 @@ class AnnualReportService:
     # =========================================================================
 
     async def _get_prior_year_data(self, fiscal_year: int) -> Dict[str, int]:
-        """Get prior year's annual report data for comparison."""
         try:
             if fiscal_year < 2000:  # Invalid year
                 return {
@@ -982,7 +933,6 @@ class AnnualReportService:
     def _calculate_yoy_comparisons(
         self, current_data: Dict[str, Any], prior_data: Dict[str, Any]
     ) -> Dict[str, Optional[Decimal]]:
-        """Calculate year-over-year growth percentages."""
         comparisons = {}
 
         metrics = [
@@ -1015,12 +965,6 @@ class AnnualReportService:
     # =========================================================================
 
     async def validate_report(self, report_id: int, state_code: Optional[str] = None) -> Tuple[bool, List[str]]:
-        """
-        Validate annual report against state-specific and general rules.
-
-        Returns:
-            Tuple of (is_valid, list of validation errors)
-        """
         # Fetch report
         result = await self.db.execute(
             select(AnnualReport).where(AnnualReport.id == report_id)
@@ -1071,7 +1015,6 @@ class AnnualReportService:
     # =========================================================================
 
     async def get_report(self, report_id: int) -> Optional[AnnualReport]:
-        """Retrieve an annual report."""
         result = await self.db.execute(
             select(AnnualReport).where(AnnualReport.id == report_id)
         )
@@ -1080,7 +1023,6 @@ class AnnualReportService:
     async def list_reports(
         self, fiscal_year: Optional[int] = None, state_code: Optional[str] = None
     ) -> List[AnnualReport]:
-        """List annual reports with optional filtering."""
         query = select(AnnualReport)
 
         if fiscal_year:

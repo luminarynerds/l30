@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-RFID Reader Simulator for Testing.
-
-Simulates RFID reader hardware for development and testing purposes.
-Provides endpoints to simulate tag reads, security alerts, and reader status changes.
-"""
 
 import asyncio
 import logging
@@ -36,26 +30,14 @@ logger = logging.getLogger(__name__)
 
 
 def generate_tag_id() -> str:
-    """Generate a random RFID tag ID (24 hex characters)."""
     return secrets.token_hex(12).upper()
 
 
 def generate_signal_strength() -> float:
-    """Generate a realistic signal strength value (-70 to -20 dBm)."""
     return round(random.uniform(-70, -20), 1)
 
 
 class RFIDSimulator:
-    """
-    Simulates RFID reader behavior for testing without physical hardware.
-
-    Features:
-    - Simulate individual tag reads
-    - Simulate batch scans (stack of items)
-    - Simulate security gate triggers
-    - Simulate reader status changes (online/offline/error)
-    - Auto-scan mode for continuous simulation
-    """
 
     def __init__(self):
         self._auto_scan_tasks: dict[int, asyncio.Task] = {}
@@ -68,7 +50,6 @@ class RFIDSimulator:
         reader_type: RFIDReaderType = RFIDReaderType.CIRCULATION_DESK,
         location: str = "Test Location",
     ) -> RFIDReader:
-        """Create a simulated reader for testing."""
         serial_number = f"SIM-{secrets.token_hex(6).upper()}"
 
         reader = RFIDReader(
@@ -97,15 +78,6 @@ class RFIDSimulator:
         signal_strength: Optional[float] = None,
         found_at_location: Optional[str] = None,
     ) -> dict:
-        """
-        Simulate a single tag being read.
-
-        Args:
-            session_id: Active RFID session to record scan in
-            tag_id: Specific tag ID to simulate (generates random if None)
-            signal_strength: Signal strength in dBm (randomizes if None)
-            found_at_location: Location where tag was found
-        """
         if not tag_id:
             tag_id = generate_tag_id()
         if signal_strength is None:
@@ -164,16 +136,6 @@ class RFIDSimulator:
         include_unregistered: bool = True,
         delay_ms: int = 200,
     ) -> list[dict]:
-        """
-        Simulate multiple tags being read (stack of items on reader pad).
-
-        Args:
-            session_id: Active RFID session
-            count: Number of tags to simulate
-            include_registered: Include tags that exist in database
-            include_unregistered: Include random unregistered tags
-            delay_ms: Delay between reads in milliseconds
-        """
         results = []
         tags_to_read = []
 
@@ -213,14 +175,6 @@ class RFIDSimulator:
         tag_id: Optional[str] = None,
         use_registered_tag: bool = True,
     ) -> dict:
-        """
-        Simulate a security gate alert (item passing through with security bit on).
-
-        Args:
-            reader_id: Security gate reader ID
-            tag_id: Specific tag to trigger alert for
-            use_registered_tag: If True and tag_id is None, use a random registered tag
-        """
         if not tag_id and use_registered_tag:
             # Get a random registered tag with security bit enabled
             tag_result = await db.execute(
@@ -276,14 +230,6 @@ class RFIDSimulator:
         status: RFIDReaderStatus,
         error_message: Optional[str] = None,
     ) -> dict:
-        """
-        Simulate a reader status change (online, offline, error).
-
-        Args:
-            reader_id: Reader to update
-            status: New status
-            error_message: Optional error message for error status
-        """
         reader = await rfid_service.update_reader_heartbeat(
             db=db,
             reader_id=reader_id,
@@ -317,15 +263,6 @@ class RFIDSimulator:
         include_registered: bool = True,
         include_unregistered: bool = False,
     ):
-        """
-        Start automatic continuous scanning simulation.
-
-        Args:
-            session_id: Session to record scans in
-            interval_ms: Time between scans in milliseconds
-            include_registered: Include registered tags
-            include_unregistered: Include random unregistered tags
-        """
         if session_id in self._auto_scan_tasks:
             raise ValueError(f"Auto-scan already running for session {session_id}")
 
@@ -361,7 +298,6 @@ class RFIDSimulator:
         logger.info(f"Started auto-scan for session {session_id}")
 
     async def stop_auto_scan(self, session_id: int):
-        """Stop automatic scanning for a session."""
         if session_id in self._auto_scan_tasks:
             self._auto_scan_tasks[session_id].cancel()
             try:
@@ -372,7 +308,6 @@ class RFIDSimulator:
             logger.info(f"Stopped auto-scan for session {session_id}")
 
     async def stop_all_auto_scans(self):
-        """Stop all automatic scanning tasks."""
         for session_id in list(self._auto_scan_tasks.keys()):
             await self.stop_auto_scan(session_id)
 
@@ -383,14 +318,6 @@ class RFIDSimulator:
         user_id: int,
         count: int = 10,
     ) -> list[RFIDTag]:
-        """
-        Create test RFID tags linked to existing items in the database.
-
-        Args:
-            reader_id: Reader that "programmed" the tags
-            user_id: User who "programmed" the tags
-            count: Number of tags to create
-        """
         from ..models.user import User
 
         # Get user
@@ -423,7 +350,6 @@ class RFIDSimulator:
         return created_tags
 
     def get_auto_scan_status(self) -> dict:
-        """Get status of all auto-scan tasks."""
         return {
             "active_sessions": list(self._auto_scan_tasks.keys()),
             "count": len(self._auto_scan_tasks),

@@ -1,19 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-SIP2 Message Parser and Generator
-
-Implements the 3M Standard Interchange Protocol version 2.00 (SIP2) for
-communication between Automated Circulation Systems (ACS) and self-checkout
-terminals (SC).
-
-Message Format:
-- 2-digit command identifier
-- Fixed-length fields (position-based)
-- Variable-length fields (2-char ID + value + '|')
-- Checksum (optional): 'AZ' + 4-char hex checksum
-- Sequence number (optional): 'AY' + 1-digit sequence
-"""
 
 import logging
 from dataclasses import dataclass, field
@@ -25,7 +11,6 @@ logger = logging.getLogger(__name__)
 
 
 class SIP2Command(str, Enum):
-    """SIP2 command codes for requests and responses."""
 
     # SC -> ACS (Requests)
     PATRON_STATUS_REQUEST = "23"
@@ -63,7 +48,6 @@ class SIP2Command(str, Enum):
 
 
 class SIP2FieldID(str, Enum):
-    """SIP2 variable-length field identifiers."""
 
     # Patron fields
     PATRON_ID = "AA"
@@ -141,7 +125,6 @@ class SIP2FieldID(str, Enum):
 
 @dataclass
 class SIP2Message:
-    """Base class for SIP2 messages."""
 
     command: SIP2Command
     fixed_fields: dict[str, str] = field(default_factory=dict)
@@ -151,7 +134,6 @@ class SIP2Message:
     raw_message: str = ""
 
     def to_sip2(self, include_checksum: bool = True) -> str:
-        """Serialize message to SIP2 format."""
         parts = [str(self.command)]
 
         # Add fixed fields in order
@@ -178,22 +160,12 @@ class SIP2Message:
 
 
 def calculate_checksum(message: str) -> str:
-    """
-    Calculate SIP2 checksum.
-
-    The checksum is calculated as follows:
-    1. Sum all character ASCII values
-    2. Take modulo 65536
-    3. Compute two's complement (negate and add 1)
-    4. Take last 4 hex digits
-    """
     total = sum(ord(c) for c in message)
     check = (-total) & 0xFFFF
     return f"{check:04X}"
 
 
 def verify_checksum(message: str) -> bool:
-    """Verify SIP2 message checksum."""
     if "AZ" not in message:
         return True  # No checksum to verify
 
@@ -209,7 +181,6 @@ def verify_checksum(message: str) -> bool:
 
 
 def format_sip2_date(dt: datetime | None) -> str:
-    """Format datetime as SIP2 timestamp (YYYYMMDDZZZZHHMMSS)."""
     if dt is None:
         dt = datetime.now()
     # SIP2 uses YYYYMMDD    HHMMSS format (4 spaces for timezone)
@@ -217,7 +188,6 @@ def format_sip2_date(dt: datetime | None) -> str:
 
 
 def parse_sip2_date(date_str: str) -> datetime | None:
-    """Parse SIP2 timestamp to datetime."""
     if not date_str or len(date_str) < 8:
         return None
 
@@ -241,19 +211,9 @@ def parse_sip2_date(date_str: str) -> datetime | None:
 
 
 class SIP2Parser:
-    """Parser for SIP2 messages."""
 
     @staticmethod
     def parse(raw_message: str) -> SIP2Message:
-        """
-        Parse a raw SIP2 message into a structured object.
-
-        Args:
-            raw_message: Raw SIP2 message string
-
-        Returns:
-            Parsed SIP2Message object
-        """
         # Clean up message
         message = raw_message.strip().rstrip("\r\n")
 
@@ -280,7 +240,6 @@ class SIP2Parser:
 
     @staticmethod
     def _extract_variable_fields(message: str, start_pos: int) -> dict[str, str]:
-        """Extract variable-length fields from message."""
         fields = {}
         remaining = message[start_pos:]
 
@@ -321,7 +280,6 @@ class SIP2Parser:
 
     @staticmethod
     def _parse_generic(message: str, command: SIP2Command) -> SIP2Message:
-        """Generic parser for messages without specific handlers."""
         variable_fields = SIP2Parser._extract_variable_fields(message, 2)
 
         return SIP2Message(
@@ -332,11 +290,6 @@ class SIP2Parser:
 
     @staticmethod
     def _parse_login_request(message: str, command: SIP2Command) -> SIP2Message:
-        """
-        Parse Login Request (93).
-
-        Format: 93<UID algorithm><PWD algorithm>CN<login user id>|CO<login password>|
-        """
         fixed_fields = {
             "uid_algorithm": message[2:3] if len(message) > 2 else "0",
             "pwd_algorithm": message[3:4] if len(message) > 3 else "0",
@@ -353,11 +306,6 @@ class SIP2Parser:
 
     @staticmethod
     def _parse_sc_status_request(message: str, command: SIP2Command) -> SIP2Message:
-        """
-        Parse SC Status Request (99).
-
-        Format: 99<status code><max print width><protocol version>
-        """
         fixed_fields = {
             "status_code": message[2:3] if len(message) > 2 else "0",
             "max_print_width": message[3:6] if len(message) > 5 else "080",
@@ -372,11 +320,6 @@ class SIP2Parser:
 
     @staticmethod
     def _parse_patron_status_request(message: str, command: SIP2Command) -> SIP2Message:
-        """
-        Parse Patron Status Request (23).
-
-        Format: 23<language><transaction date>AO<institution>|AA<patron id>|AC<terminal pwd>|AD<patron pwd>|
-        """
         fixed_fields = {
             "language": message[2:5] if len(message) > 4 else "001",
             "transaction_date": message[5:23] if len(message) > 22 else "",
@@ -393,11 +336,6 @@ class SIP2Parser:
 
     @staticmethod
     def _parse_patron_info_request(message: str, command: SIP2Command) -> SIP2Message:
-        """
-        Parse Patron Information Request (63).
-
-        Format: 63<language><transaction date><summary>AO<institution>|AA<patron id>|
-        """
         fixed_fields = {
             "language": message[2:5] if len(message) > 4 else "001",
             "transaction_date": message[5:23] if len(message) > 22 else "",
@@ -415,11 +353,6 @@ class SIP2Parser:
 
     @staticmethod
     def _parse_checkout_request(message: str, command: SIP2Command) -> SIP2Message:
-        """
-        Parse Checkout Request (11).
-
-        Format: 11<SC renewal policy><no block><transaction date><nb due date>AO<institution>|AA<patron>|AB<item>|
-        """
         fixed_fields = {
             "sc_renewal_policy": message[2:3] if len(message) > 2 else "N",
             "no_block": message[3:4] if len(message) > 3 else "N",
@@ -438,11 +371,6 @@ class SIP2Parser:
 
     @staticmethod
     def _parse_checkin_request(message: str, command: SIP2Command) -> SIP2Message:
-        """
-        Parse Checkin Request (09).
-
-        Format: 09<no block><transaction date><return date>AP<current location>|AO<institution>|AB<item>|
-        """
         fixed_fields = {
             "no_block": message[2:3] if len(message) > 2 else "N",
             "transaction_date": message[3:21] if len(message) > 20 else "",
@@ -460,11 +388,6 @@ class SIP2Parser:
 
     @staticmethod
     def _parse_item_info_request(message: str, command: SIP2Command) -> SIP2Message:
-        """
-        Parse Item Information Request (17).
-
-        Format: 17<transaction date>AO<institution>|AB<item>|AC<terminal pwd>|
-        """
         fixed_fields = {
             "transaction_date": message[2:20] if len(message) > 19 else "",
         }
@@ -480,11 +403,6 @@ class SIP2Parser:
 
     @staticmethod
     def _parse_fee_paid(message: str, command: SIP2Command) -> SIP2Message:
-        """
-        Parse Fee Paid Request (37).
-
-        Format: 37<transaction date><fee type><payment type><currency type>
-        """
         fixed_fields = {
             "transaction_date": message[2:20] if len(message) > 19 else "",
             "fee_type": message[20:22] if len(message) > 21 else "01",
@@ -503,11 +421,6 @@ class SIP2Parser:
 
     @staticmethod
     def _parse_end_patron_session(message: str, command: SIP2Command) -> SIP2Message:
-        """
-        Parse End Patron Session Request (35).
-
-        Format: 35<transaction date>AO<institution>|AA<patron>|
-        """
         fixed_fields = {
             "transaction_date": message[2:20] if len(message) > 19 else "",
         }
@@ -523,11 +436,6 @@ class SIP2Parser:
 
     @staticmethod
     def _parse_hold_request(message: str, command: SIP2Command) -> SIP2Message:
-        """
-        Parse Hold Request (15).
-
-        Format: 15<hold mode><transaction date>BW<expiration>|BS<pickup location>|...
-        """
         fixed_fields = {
             "hold_mode": message[2:3] if len(message) > 2 else "+",
             "transaction_date": message[3:21] if len(message) > 20 else "",
@@ -544,11 +452,6 @@ class SIP2Parser:
 
     @staticmethod
     def _parse_renew_all_request(message: str, command: SIP2Command) -> SIP2Message:
-        """
-        Parse Renew All Request (65).
-
-        Format: 65<transaction date>AO<institution>|AA<patron>|AD<patron pwd>|
-        """
         fixed_fields = {
             "transaction_date": message[2:20] if len(message) > 19 else "",
         }
@@ -564,11 +467,6 @@ class SIP2Parser:
 
     @staticmethod
     def _parse_block_patron_request(message: str, command: SIP2Command) -> SIP2Message:
-        """
-        Parse Block Patron Request (01).
-
-        Format: 01<card retained><transaction date>AO<institution>|AL<blocked msg>|AA<patron>|AC<terminal pwd>|
-        """
         fixed_fields = {
             "card_retained": message[2:3] if len(message) > 2 else "N",
             "transaction_date": message[3:21] if len(message) > 20 else "",
@@ -585,11 +483,6 @@ class SIP2Parser:
 
     @staticmethod
     def _parse_patron_enable(message: str, command: SIP2Command) -> SIP2Message:
-        """
-        Parse Patron Enable Request (25).
-
-        Format: 25<transaction date>AO<institution>|AA<patron>|
-        """
         fixed_fields = {
             "transaction_date": message[2:20] if len(message) > 19 else "",
         }
@@ -605,11 +498,6 @@ class SIP2Parser:
 
     @staticmethod
     def _parse_item_status_update(message: str, command: SIP2Command) -> SIP2Message:
-        """
-        Parse Item Status Update Request (19).
-
-        Format: 19<transaction date>AO<institution>|AB<item>|CH<item properties>|
-        """
         fixed_fields = {
             "transaction_date": message[2:20] if len(message) > 19 else "",
         }
@@ -625,11 +513,6 @@ class SIP2Parser:
 
     @staticmethod
     def _parse_renew_request(message: str, command: SIP2Command) -> SIP2Message:
-        """
-        Parse Renew Request (29).
-
-        Format: 29<third party allowed><no block><transaction date><nb due date>AO<institution>|AA<patron>|
-        """
         fixed_fields = {
             "third_party_allowed": message[2:3] if len(message) > 2 else "N",
             "no_block": message[3:4] if len(message) > 3 else "N",
@@ -648,15 +531,9 @@ class SIP2Parser:
 
 
 class SIP2ResponseBuilder:
-    """Builder for SIP2 response messages."""
 
     @staticmethod
     def login_response(ok: bool) -> SIP2Message:
-        """
-        Build Login Response (94).
-
-        Format: 94<ok>
-        """
         return SIP2Message(
             command=SIP2Command.LOGIN_RESPONSE,
             fixed_fields={"ok": "1" if ok else "0"},
@@ -677,12 +554,6 @@ class SIP2ResponseBuilder:
         library_name: str = "",
         supported_messages: str = "YYYYYYYYYYYYYY",
     ) -> SIP2Message:
-        """
-        Build ACS Status Response (98).
-
-        Format: 98<online status><checkin ok><checkout ok><ACS renewal><status update ok><offline ok>
-                <timeout><retries><date/time><protocol version>
-        """
         fixed_fields = {
             "01_online_status": "Y" if online else "N",
             "02_checkin_ok": "Y" if checkin_ok else "N",
@@ -723,27 +594,6 @@ class SIP2ResponseBuilder:
         screen_message: str = "",
         print_line: str = "",
     ) -> SIP2Message:
-        """
-        Build Patron Status Response (24).
-
-        Format: 24<patron status><language><transaction date>AO<institution>|AA<patron>|AE<name>|
-
-        Patron status is 14 characters:
-        - charge privileges denied
-        - renewal privileges denied
-        - recall privileges denied
-        - hold privileges denied
-        - card reported lost
-        - too many items charged
-        - too many items overdue
-        - too many renewals
-        - too many claims of items returned
-        - too many items lost
-        - excessive outstanding fines
-        - excessive outstanding fees
-        - recall overdue
-        - too many items billed
-        """
         fixed_fields = {
             "01_patron_status": patron_status,
             "02_language": language,
@@ -788,11 +638,6 @@ class SIP2ResponseBuilder:
         screen_message: str = "",
         print_line: str = "",
     ) -> SIP2Message:
-        """
-        Build Checkout Response (12).
-
-        Format: 12<ok><renewal ok><magnetic media><desensitize><transaction date>
-        """
         fixed_fields = {
             "01_ok": "1" if ok else "0",
             "02_renewal_ok": "Y" if renewal_ok else "N",
@@ -840,11 +685,6 @@ class SIP2ResponseBuilder:
         screen_message: str = "",
         print_line: str = "",
     ) -> SIP2Message:
-        """
-        Build Checkin Response (10).
-
-        Format: 10<ok><resensitize><magnetic media><alert><transaction date>
-        """
         fixed_fields = {
             "01_ok": "1" if ok else "0",
             "02_resensitize": "Y" if resensitize else "N",
@@ -903,26 +743,6 @@ class SIP2ResponseBuilder:
         screen_message: str = "",
         print_line: str = "",
     ) -> SIP2Message:
-        """
-        Build Item Information Response (18).
-
-        Format: 18<circulation status><security marker><fee type><transaction date>
-
-        Circulation status codes:
-        01 = other
-        02 = on order
-        03 = available
-        04 = charged (checked out)
-        05 = charged, not to be recalled
-        06 = in process
-        07 = recalled
-        08 = waiting on hold shelf
-        09 = waiting to be reshelved
-        10 = in transit
-        11 = claimed returned
-        12 = lost
-        13 = missing
-        """
         fixed_fields = {
             "01_circulation_status": f"{circulation_status:02d}",
             "02_security_marker": f"{security_marker:02d}",
@@ -995,11 +815,6 @@ class SIP2ResponseBuilder:
         screen_message: str = "",
         print_line: str = "",
     ) -> SIP2Message:
-        """
-        Build Renew Response (30).
-
-        Format: 30<ok><renewal ok><magnetic media><desensitize><transaction date>
-        """
         fixed_fields = {
             "01_ok": "1" if ok else "0",
             "02_renewal_ok": "Y" if renewal_ok else "N",
@@ -1044,11 +859,6 @@ class SIP2ResponseBuilder:
         patron_id: str = "",
         screen_message: str = "",
     ) -> SIP2Message:
-        """
-        Build End Session Response (36).
-
-        Format: 36<end session><transaction date>AO<institution>|AA<patron>|AF<screen message>|
-        """
         fixed_fields = {
             "01_end_session": "Y" if end_session else "N",
             "02_transaction_date": format_sip2_date(transaction_date),
@@ -1077,11 +887,6 @@ class SIP2ResponseBuilder:
         transaction_id: str = "",
         screen_message: str = "",
     ) -> SIP2Message:
-        """
-        Build Fee Paid Response (38).
-
-        Format: 38<payment accepted><transaction date>AO<institution>|AA<patron>|
-        """
         fixed_fields = {
             "01_payment_accepted": "Y" if payment_accepted else "N",
             "02_transaction_date": format_sip2_date(transaction_date),
@@ -1118,11 +923,6 @@ class SIP2ResponseBuilder:
         title: str = "",
         screen_message: str = "",
     ) -> SIP2Message:
-        """
-        Build Hold Response (16).
-
-        Format: 16<ok><available><transaction date><expiration date>
-        """
         fixed_fields = {
             "01_ok": "1" if ok else "0",
             "02_available": "Y" if available else "N",
@@ -1166,11 +966,6 @@ class SIP2ResponseBuilder:
         valid_patron_pwd: bool = True,
         screen_message: str = "",
     ) -> SIP2Message:
-        """
-        Build Patron Enable Response (26).
-
-        Format: 26<patron status><language><transaction date>AO<institution>|AA<patron>|
-        """
         fixed_fields = {
             "01_patron_status": patron_status,
             "02_language": language,
@@ -1203,11 +998,6 @@ class SIP2ResponseBuilder:
         item_properties: str = "",
         screen_message: str = "",
     ) -> SIP2Message:
-        """
-        Build Item Status Update Response (20).
-
-        Format: 20<item properties ok><transaction date>AB<item>|
-        """
         fixed_fields = {
             "01_item_properties_ok": "1" if item_properties_ok else "0",
             "02_transaction_date": format_sip2_date(transaction_date),
@@ -1241,11 +1031,6 @@ class SIP2ResponseBuilder:
         unrenewed_items: list[str] | None = None,
         screen_message: str = "",
     ) -> SIP2Message:
-        """
-        Build Renew All Response (66).
-
-        Format: 66<ok><renewed count><unrenewed count><transaction date>
-        """
         fixed_fields = {
             "01_ok": "1" if ok else "0",
             "02_renewed_count": f"{renewed_count:04d}",
@@ -1305,12 +1090,6 @@ class SIP2ResponseBuilder:
         currency_type: str = "USD",
         screen_message: str = "",
     ) -> SIP2Message:
-        """
-        Build Patron Information Response (64).
-
-        Format: 64<patron status><language><transaction date><hold count><overdue count>
-                <charged count><fine count><recall count><unavail holds count>
-        """
         fixed_fields = {
             "01_patron_status": patron_status,
             "02_language": language,

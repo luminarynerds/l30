@@ -108,9 +108,6 @@ const SESSION_LOGGING_ENABLED = import.meta.env.VITE_SESSION_LOGGING_ENABLED ===
 const sessionEventLog: SessionEvent[] = []
 const MAX_LOG_SIZE = 100 // Keep last 100 events in memory
 
-/**
- * Log a session event for audit purposes
- */
 function logSessionEvent(
   type: SessionEventType,
   userId?: string,
@@ -149,26 +146,14 @@ function logSessionEvent(
   }
 }
 
-/**
- * Get the session event log (for debugging/audit)
- */
 export function getSessionEventLog(): readonly SessionEvent[] {
   return sessionEventLog
 }
 
-/**
- * Clear the session event log
- */
 export function clearSessionEventLog(): void {
   sessionEventLog.length = 0
 }
 
-/**
- * SECURITY: Notify service worker to clear sensitive data from cache on logout
- *
- * This ensures no patron PII, session tokens, or other sensitive data
- * persists in browser storage after the user logs out.
- */
 async function notifyServiceWorkerLogout(): Promise<void> {
   if (!('serviceWorker' in navigator)) {
     return

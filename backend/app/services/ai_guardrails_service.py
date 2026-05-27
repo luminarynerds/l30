@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""AI Guardrails enforcement service.
-
-Applies content guardrails before and after every AI generation:
-- Blocked topics: scans user prompts for blocked keywords
-- Required disclaimers: appends/prepends text to AI responses
-- Content filters: enforces length limits, strips URLs/code
-- Response prefixes: adds a prefix to the system prompt
-- Usage limits: checks per-role daily/hourly limits
-- Model allowlist: validates the model is permitted
-"""
 
 import logging
 import re
@@ -25,7 +15,6 @@ logger = logging.getLogger(__name__)
 
 
 class GuardrailResult:
-    """Result of guardrail evaluation."""
 
     def __init__(self):
         self.blocked = False
@@ -45,15 +34,6 @@ async def check_prompt_guardrails(
     is_minor: bool = False,
     patron_type: Optional[str] = None,
 ) -> GuardrailResult:
-    """Check a user prompt against all enabled guardrails.
-
-    is_minor / patron_type let admins author rules that only apply to minors
-    (or to specific patron_type values like "child" / "teen"). Anonymous
-    callers should pass is_minor=False unless the calling endpoint has an
-    explicit policy for treating anon as a minor.
-
-    Returns a GuardrailResult indicating whether to block, modify, or allow.
-    """
     result = GuardrailResult()
 
     # Load all enabled guardrails, ordered by priority
@@ -121,12 +101,6 @@ def apply_youth_guardrails(
     guardrail_result: GuardrailResult,
     user,
 ) -> GuardrailResult:
-    """Apply age-appropriate guardrails for youth patrons.
-
-    For teens (13-17) and children: adds a system prompt note requesting
-    age-appropriate responses and disables recommendation features that
-    could leak reading patterns to other users.
-    """
     if user is None:
         return guardrail_result
 
@@ -149,7 +123,6 @@ def apply_response_guardrails(
     response_text: str,
     guardrail_result: GuardrailResult,
 ) -> str:
-    """Apply post-generation guardrails to the AI response."""
     text = response_text
 
     # Trim length
@@ -179,7 +152,6 @@ def build_guarded_system_prompt(
     original_prompt: str,
     guardrail_result: GuardrailResult,
 ) -> str:
-    """Build the final system prompt with guardrail additions."""
     additions = guardrail_result.system_prompt_additions
     if not additions:
         return original_prompt
@@ -193,10 +165,6 @@ async def check_usage_limits(
     user_id: int,
     user_role: str,
 ) -> Tuple[bool, Optional[str]]:
-    """Check if a user has exceeded their AI usage limits.
-
-    Returns (allowed, reason). If allowed=False, reason explains why.
-    """
     # Get the limit for this role
     result = await db.execute(
         select(AIUsageLimit).where(
@@ -246,15 +214,6 @@ async def check_usage_limits(
 
 
 def check_minor_access(tool, user) -> Tuple[bool, Optional[str]]:
-    """Check whether the current user is permitted to use this AI tool given
-    its minor-gating configuration.
-
-    Returns (allowed, reason). When allowed=False, reason is patron-facing.
-
-    Anonymous callers (user is None) are only allowed if the tool sets neither
-    block_for_minors nor requires_parental_consent — endpoints should enforce
-    auth before calling this for tools with those flags set.
-    """
     block_for_minors = bool(getattr(tool, "block_for_minors", False))
     requires_consent = bool(getattr(tool, "requires_parental_consent", False))
     blocked_types = list(getattr(tool, "block_for_patron_types", None) or [])
@@ -283,10 +242,6 @@ async def check_model_allowed(
     db: AsyncSession,
     model_name: str,
 ) -> Tuple[bool, Optional[str]]:
-    """Check if a model is on the allowlist.
-
-    If no allowlist entries exist, all models are allowed (open mode).
-    """
     # Check if any entries exist at all
     count_result = await db.execute(
         select(func.count(AIModelAllowlist.id)).where(AIModelAllowlist.enabled == True)
@@ -330,7 +285,6 @@ async def log_ai_usage(
     was_minor: bool = False,
     patron_type_at_request: Optional[str] = None,
 ) -> AIUsageLog:
-    """Log an AI usage event for audit purposes."""
     log = AIUsageLog(
         user_id=user_id,
         tool_id=tool_id,

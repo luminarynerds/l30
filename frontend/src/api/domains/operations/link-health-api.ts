@@ -143,9 +143,6 @@ export interface CleanupResponse {
 
 // ==================== Dashboard & Stats ====================
 
-/**
- * Get overall link health statistics
- */
 export async function getLinkHealthStats(token: string): Promise<LinkHealthStats> {
   try {
     return await fetchApi<LinkHealthStats>('/link-health/stats', { token })
@@ -157,9 +154,6 @@ export async function getLinkHealthStats(token: string): Promise<LinkHealthStats
   }
 }
 
-/**
- * Get list of broken links
- */
 export async function getBrokenLinks(
   token: string,
   options?: {
@@ -184,9 +178,6 @@ export async function getBrokenLinks(
   }
 }
 
-/**
- * Get links with degraded performance
- */
 export async function getDegradedLinks(
   token: string,
   options?: {
@@ -211,9 +202,6 @@ export async function getDegradedLinks(
 
 // ==================== Single URL Operations ====================
 
-/**
- * Check health of a single URL
- */
 export async function checkSingleUrl(
   token: string,
   request: CheckUrlRequest
@@ -232,9 +220,6 @@ export async function checkSingleUrl(
   }
 }
 
-/**
- * Get check history for a specific URL
- */
 export async function getUrlHistory(
   token: string,
   url: string,
@@ -260,9 +245,6 @@ export async function getUrlHistory(
 
 // ==================== Bulk Operations ====================
 
-/**
- * Start checking all external resource URLs
- */
 export async function checkAllExternalResources(token: string): Promise<BulkCheckResponse> {
   try {
     return await fetchApi<BulkCheckResponse>('/link-health/check/external-resources', {
@@ -277,9 +259,6 @@ export async function checkAllExternalResources(token: string): Promise<BulkChec
   }
 }
 
-/**
- * Check all lesson resource URLs
- */
 export async function checkAllLessonResources(token: string): Promise<BulkCheckResponse> {
   try {
     return await fetchApi<BulkCheckResponse>('/link-health/check/lesson-resources', {
@@ -294,9 +273,6 @@ export async function checkAllLessonResources(token: string): Promise<BulkCheckR
   }
 }
 
-/**
- * Check health of digital platform endpoints
- */
 export async function checkDigitalPlatforms(token: string): Promise<PlatformStatus> {
   try {
     return await fetchApi<PlatformStatus>('/link-health/check/platforms', {
@@ -313,9 +289,6 @@ export async function checkDigitalPlatforms(token: string): Promise<PlatformStat
 
 // ==================== Alerts ====================
 
-/**
- * Get open link health alerts
- */
 export async function getOpenAlerts(
   token: string,
   options?: {
@@ -338,9 +311,6 @@ export async function getOpenAlerts(
   }
 }
 
-/**
- * Acknowledge a link health alert
- */
 export async function acknowledgeAlert(
   token: string,
   alertId: number,
@@ -360,9 +330,6 @@ export async function acknowledgeAlert(
   }
 }
 
-/**
- * Resolve a link health alert
- */
 export async function resolveAlert(
   token: string,
   alertId: number,
@@ -384,9 +351,6 @@ export async function resolveAlert(
 
 // ==================== Configuration ====================
 
-/**
- * Get link health monitoring configuration
- */
 export async function getLinkHealthConfig(token: string): Promise<LinkHealthConfig> {
   try {
     return await fetchApi<LinkHealthConfig>('/link-health/config', { token })
@@ -398,9 +362,6 @@ export async function getLinkHealthConfig(token: string): Promise<LinkHealthConf
   }
 }
 
-/**
- * Update link health monitoring configuration
- */
 export async function updateLinkHealthConfig(
   token: string,
   config: UpdateConfigRequest
@@ -421,9 +382,6 @@ export async function updateLinkHealthConfig(
 
 // ==================== Maintenance ====================
 
-/**
- * Clean up old check history records
- */
 export async function cleanupOldData(
   token: string,
   days?: number
@@ -444,9 +402,6 @@ export async function cleanupOldData(
 
 // ==================== Utility Functions ====================
 
-/**
- * Get status color based on link status
- */
 export function getStatusColor(status: string): string {
   switch (status.toLowerCase()) {
     case 'healthy':
@@ -463,9 +418,6 @@ export function getStatusColor(status: string): string {
   }
 }
 
-/**
- * Get severity color based on alert severity
- */
 export function getSeverityColor(severity: AlertSeverity): string {
   switch (severity) {
     case 'critical':
@@ -481,18 +433,12 @@ export function getSeverityColor(severity: AlertSeverity): string {
   }
 }
 
-/**
- * Format response time for display
- */
 export function formatResponseTime(ms: number | null): string {
   if (ms === null) return 'N/A'
   if (ms < 1000) return `${Math.round(ms)}ms`
   return `${(ms / 1000).toFixed(2)}s`
 }
 
-/**
- * Get human-readable source label
- */
 export function getSourceLabel(source: string): string {
   const labels: Record<string, string> = {
     external_resource: 'External Resource',

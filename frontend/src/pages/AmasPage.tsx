@@ -20,7 +20,6 @@ const STATUS_FILTERS: { value: StatusFilter; label: string; icon: typeof Radio }
   { value: 'archived', label: 'Past', icon: Archive },
 ]
 
-/** Map frontend filter values to the backend status param. */
 function filterToApiStatus(filter: StatusFilter): string | undefined {
   if (filter === 'all') return undefined
   if (filter === 'archived') return 'archived'

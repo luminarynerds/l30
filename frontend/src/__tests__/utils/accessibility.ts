@@ -33,21 +33,6 @@ const defaultAxeConfig: JestAxeConfigureOptions = {
   },
 }
 
-/**
- * Run accessibility tests on a DOM element
- *
- * @param container - The DOM element to test (usually from render().container)
- * @param options - Optional axe configuration overrides
- * @throws Will throw if accessibility violations are found
- *
- * @example
- * ```tsx
- * it('should be accessible', async () => {
- *   const { container } = render(<Button>Click me</Button>)
- *   await testAccessibility(container)
- * })
- * ```
- */
 export async function testAccessibility(
   container: Element,
   options?: JestAxeConfigureOptions
@@ -57,13 +42,6 @@ export async function testAccessibility(
   expect(results).toHaveNoViolations()
 }
 
-/**
- * Run accessibility tests and return detailed results
- * Useful for debugging accessibility issues
- *
- * @param container - The DOM element to test
- * @returns Axe results object with violations, passes, and incomplete checks
- */
 export async function getAccessibilityResults(container: Element) {
   return await axe(container, defaultAxeConfig)
 }

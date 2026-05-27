@@ -1,28 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Home Visit Day Plan service.
-
-Three responsibilities:
-
-1. **Geocode** an address against the public Nominatim API, cached in the
-   ``home_visit_geocode_cache`` table keyed on sha256(normalized address).
-   Public-instance rate limit is 1 req/sec + must include a User-Agent --
-   so all callers go through this service, not raw httpx, to keep the
-   rate limit central.
-
-2. **Route** between consecutive day-plan stops via the public OSRM demo
-   server. Falls back to a haversine great-circle distance + a speed
-   estimate when OSRM is unreachable, so the day plan still renders
-   useful drive/walk minutes for the visitor.
-
-3. **Assemble** the day-plan response for a visitor on a date -- merging
-   home_visits, access notes, geocodes, and legs into a single payload.
-
-All network calls timeout aggressively (3s for Nominatim, 5s for OSRM)
-and absorb errors as warnings on the response. The page must never 500
-because a public API is slow or down.
-"""
 import asyncio
 import hashlib
 import logging
@@ -69,12 +46,6 @@ HAVERSINE_WALK_KMH = 5.0
 
 
 def _normalize_address(address: str) -> str:
-    """Collapse case, whitespace, and trailing punctuation for hash stability.
-
-    ``"123 Main St."`` and ``"  123  main  st  "`` must hash to the same
-    cache key. We deliberately do NOT try to canonicalize "St" vs "Street"
-    or "Apt 3B" vs "#3B" -- those go to Nominatim, which is the expert.
-    """
     text = address.strip().lower()
     text = re.sub(r"\s+", " ", text)
     text = text.rstrip(".,")
@@ -86,7 +57,6 @@ def _hash_address(address: str) -> str:
 
 
 async def _wait_for_nominatim_slot() -> None:
-    """Process-local courtesy delay before hitting the public Nominatim."""
     global _last_nominatim_at
     async with _NOMINATIM_LOCK:
         now = asyncio.get_event_loop().time()
@@ -100,15 +70,6 @@ async def get_or_geocode_address(
     db: AsyncSession,
     address: str,
 ) -> Optional[tuple[float, float]]:
-    """Return (lat, lng) for an address, hitting cache first.
-
-    Returns None on any failure (Nominatim down, no result, timeout).
-    The day-plan endpoint surfaces these as 'no_geocode_for_visit_N'
-    warnings; the UI shows a "Drop pin manually" button.
-
-    Cache hits older than 90d (and not provider='manual') trigger a
-    refresh; if the refresh fails, we keep using the stale entry.
-    """
     if not address or not address.strip():
         return None
 
@@ -160,10 +121,6 @@ async def upsert_manual_geocode(
     lat: float,
     lng: float,
 ) -> None:
-    """Upsert a staff-entered ('manual') override into the geocode cache.
-
-    Used by the "Drop pin manually" UI. Manual overrides never auto-expire.
-    """
     address_hash = _hash_address(address)
     stmt = select(HomeVisitGeocodeCache).where(
         HomeVisitGeocodeCache.address_hash == address_hash
@@ -188,7 +145,6 @@ async def upsert_manual_geocode(
 
 
 async def _nominatim_lookup(address: str) -> Optional[tuple[float, float]]:
-    """Hit the public Nominatim API. Returns None on failure -- never raises."""
     settings = get_settings()
     contact = getattr(settings, "support_email", None) or "l30@example.com"
     user_agent = f"l30/home-visit-day-plan ({contact})"
@@ -217,7 +173,6 @@ async def _nominatim_lookup(address: str) -> Optional[tuple[float, float]]:
 
 
 def _haversine_km(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
-    """Great-circle distance in kilometres."""
     r_km = 6371.0
     dlat = radians(lat2 - lat1)
     dlng = radians(lng2 - lng1)
@@ -229,11 +184,6 @@ def _haversine_km(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
 async def _osrm_route(
     a_lat: float, a_lng: float, b_lat: float, b_lng: float
 ) -> Optional[tuple[float, float, float]]:
-    """Return (distance_km, drive_minutes, walk_minutes) from OSRM.
-
-    Two requests (driving + foot). Returns None if either fails. The leg
-    is reconstructed as a haversine fallback in that case.
-    """
     base = "https://router.project-osrm.org"
     coords = f"{a_lng},{a_lat};{b_lng},{b_lat}"
 
@@ -265,7 +215,6 @@ async def _osrm_route(
 async def compute_leg(
     a_lat: float, a_lng: float, b_lat: float, b_lng: float
 ) -> DayPlanLeg:
-    """Compute leg ETA from A to B. OSRM first, haversine fallback."""
     osrm = await _osrm_route(a_lat, a_lng, b_lat, b_lng)
     if osrm is not None:
         distance_km, drive_min, walk_min = osrm
@@ -290,12 +239,6 @@ async def compute_leg(
 async def get_or_create_access_notes(
     db: AsyncSession, patron_id: int
 ) -> HomeVisitAccessNotes:
-    """Fetch the notes row for a patron, or seed an all-defaults row.
-
-    The route handler decides whether to return that defaulted shape or
-    treat it as "no notes yet". We always return a row so the upsert is
-    just an UPDATE on the second call.
-    """
     stmt = select(HomeVisitAccessNotes).where(
         HomeVisitAccessNotes.patron_id == patron_id
     )
@@ -312,13 +255,6 @@ async def get_or_create_access_notes(
 async def staff_has_visit_access(
     db: AsyncSession, staff_id: int, patron_id: int
 ) -> bool:
-    """True if ``staff_id`` has a current or upcoming visit to ``patron_id``.
-
-    Implements the spec's "any staff with a current or upcoming visit to
-    that patron" rule rather than the more permissive "any staff", which
-    would be a needless PII surface. Admins/directors bypass this check
-    at the route level so they can audit notes.
-    """
     today = date.today()
     stmt = (
         select(ParentHomeVisit.id)
@@ -337,16 +273,6 @@ async def assemble_day_plan(
     visitor_id: int,
     plan_date: date,
 ) -> DayPlanResponse:
-    """Build the day-plan response for one visitor on one date.
-
-    Loads visits, geocodes any that don't have lat/lng yet (and caches),
-    orders by manual sort then scheduled_time, fetches access notes,
-    computes legs between consecutive stops, and assembles the response.
-
-    Per ``feedback_l30_async_property_landmine``, all relationship access
-    here is via explicit selectinload above; we never touch a lazy
-    attribute inside a Pydantic model_validate call.
-    """
     stmt = (
         select(ParentHomeVisit)
         .where(ParentHomeVisit.visitor_id == visitor_id)

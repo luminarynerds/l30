@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Board Audit Log Model for tracking all board governance activities.
-
-This model provides comprehensive audit trails for board operations including:
-- Meeting creation, updates, cancellations
-- Motion creation and state changes
-- Vote creation and casting
-- Minutes approval
-- Document publication
-- Action item tracking
-- Committee management
-- Strategic planning changes
-"""
 
 from enum import Enum
 
@@ -26,7 +13,6 @@ from ..core.database import Base
 
 
 class BoardAuditAction(str, Enum):
-    """Types of board governance actions that can be logged in the audit trail."""
 
     # Meeting actions
     MEETING_CREATED = "meeting_created"
@@ -137,14 +123,6 @@ class BoardAuditAction(str, Enum):
 
 
 class BoardAuditLog(Base):
-    """
-    Audit log for tracking all board governance activities.
-
-    This model provides a comprehensive audit trail of board operations,
-    including who performed the action, what was affected, what changed,
-    and when it happened. Maintains immutable records for compliance
-    and transparency purposes.
-    """
     __tablename__ = "board_audit_logs"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -216,7 +194,6 @@ class BoardAuditLog(Base):
         )
 
     def to_dict(self) -> dict:
-        """Convert audit log to dictionary for logging/serialization."""
         return {
             "id": self.id,
             "user_id": self.user_id,

@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Training data formatter - converts knowledge entries to instruction/response pairs."""
 
 import json
 import logging
@@ -12,13 +11,8 @@ logger = logging.getLogger(__name__)
 
 
 class TrainingDataFormatterService:
-    """Formats knowledge entries into instruction/response training pairs."""
 
     def format_entry(self, entry: KnowledgeEntry) -> list[dict]:
-        """Convert a knowledge entry to one or more instruction/response dicts.
-
-        Returns list of {"instruction": str, "response": str, "is_multi_turn": bool, "turn_index": int}.
-        """
         content = entry.content or ""
         title = entry.title or ""
 
@@ -42,7 +36,6 @@ class TrainingDataFormatterService:
         return []
 
     def _format_qa_content(self, content: str, entry: KnowledgeEntry) -> list[dict]:
-        """Format Q&A style content."""
         pairs = []
         # Split on "Q:" to find multiple Q&A pairs
         parts = content.split("Q:")
@@ -63,7 +56,6 @@ class TrainingDataFormatterService:
         return pairs
 
     def _format_multi_turn(self, content: str, entry: KnowledgeEntry) -> list[dict]:
-        """Format multi-turn conversation into individual training pairs."""
         pairs = []
         lines = content.split("\n")
         current_user = None
@@ -98,10 +90,6 @@ class TrainingDataFormatterService:
         return pairs
 
     def export_jsonl(self, examples: list[dict]) -> str:
-        """Export training examples as JSONL string for fine-tuning.
-
-        Each line: {"messages": [{"role": "user", "content": "..."}, {"role": "assistant", "content": "..."}]}
-        """
         lines = []
         for ex in examples:
             record = {

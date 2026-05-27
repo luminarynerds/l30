@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Seed data for the patron-facing public knowledge base.
-
-Populates knowledge_entries with FAQs, guides, policies, how-tos, and read-alikes
-that render on the /help page. Also seeds faq_patterns for chatbot matching
-and fixes orphaned seasonal_faqs.
-"""
 
 import logging
 from sqlalchemy import select, delete, func
@@ -468,11 +461,6 @@ SEASONAL_FAQS = [
 # ============================================================================
 
 async def seed_knowledge_base_public(db: AsyncSession) -> bool:
-    """
-    Seed the patron-facing public knowledge base.
-
-    Idempotent: skips if knowledge_entries already has more than 5 rows.
-    """
     # Check if patron-facing FAQ entries already exist
     count_result = await db.execute(
         select(func.count()).select_from(KnowledgeEntry).where(

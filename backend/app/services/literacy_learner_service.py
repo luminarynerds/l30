@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Literacy Learner Service - Intake, Assessment, and Profile Management.
-
-This service handles:
-- Learner intake and enrollment
-- Assessment administration and scoring
-- Learner profile management
-- Progress tracking and metrics
-"""
 
 from typing import List, Optional, Dict
 from datetime import datetime, date, timezone
@@ -26,7 +17,6 @@ from app.models.program import Program
 
 
 class LiteraryLearnerService:
-    """Orchestrates learner intake, assessment, and profile management."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -38,18 +28,6 @@ class LiteraryLearnerService:
         demographics: Dict,
         referred_from: Optional[str] = None
     ) -> LiteracyLearner:
-        """
-        Register a new learner in the literacy program.
-
-        Args:
-            user_id: User ID of the learner
-            program_id: Program ID to enroll in
-            demographics: Dictionary with learner information
-            referred_from: Source of referral
-
-        Returns:
-            Created LiteracyLearner instance
-        """
         learner = LiteracyLearner(
             user_id=user_id,
             program_id=program_id,
@@ -82,20 +60,6 @@ class LiteraryLearnerService:
         level: LearnerAssessmentLevel,
         assessment_data: Dict
     ) -> LiteracyAssessmentRecord:
-        """
-        Record a literacy assessment for a learner.
-
-        Args:
-            learner_id: ID of learner being assessed
-            assessor_id: User ID of staff conducting assessment
-            assessment_type: Type of assessment
-            score: Raw score from assessment
-            level: Proficiency level determined
-            assessment_data: Additional assessment details
-
-        Returns:
-            Created LiteracyAssessmentRecord
-        """
         # Calculate percentage if provided
         percentage = assessment_data.get("percentage")
         if percentage is None and assessment_data.get("total_points"):
@@ -139,7 +103,6 @@ class LiteraryLearnerService:
         return assessment
 
     async def get_learner(self, learner_id: int) -> Optional[LiteracyLearner]:
-        """Get learner with relationships loaded."""
         return await self.db.get(
             LiteracyLearner,
             learner_id,
@@ -151,7 +114,6 @@ class LiteraryLearnerService:
         )
 
     async def get_learner_level(self, learner_id: int) -> Optional[LearnerAssessmentLevel]:
-        """Get current assessment level for learner."""
         learner = await self.db.get(LiteracyLearner, learner_id)
         return learner.current_level if learner else None
 
@@ -160,7 +122,6 @@ class LiteraryLearnerService:
         learner_id: int,
         updates: Dict
     ) -> LiteracyLearner:
-        """Update learner profile information."""
         learner = await self.db.get(LiteracyLearner, learner_id)
         if not learner:
             raise ValueError(f"Learner {learner_id} not found")
@@ -189,7 +150,6 @@ class LiteraryLearnerService:
         limit: int = 50,
         offset: int = 0
     ) -> tuple[List[LiteracyLearner], int]:
-        """List learners with optional filtering."""
         query = select(LiteracyLearner)
 
         if program_id:
@@ -219,7 +179,6 @@ class LiteraryLearnerService:
         return list(learners), total
 
     def _level_improved(self, old_level: LearnerAssessmentLevel, new_level: LearnerAssessmentLevel) -> bool:
-        """Check if learner improved to a higher level."""
         levels_order = [
             LearnerAssessmentLevel.PRE_LITERACY,
             LearnerAssessmentLevel.EMERGENT,
@@ -231,7 +190,6 @@ class LiteraryLearnerService:
         return levels_order.index(new_level) > levels_order.index(old_level)
 
     def _level_declined(self, old_level: LearnerAssessmentLevel, new_level: LearnerAssessmentLevel) -> bool:
-        """Check if learner declined to a lower level."""
         levels_order = [
             LearnerAssessmentLevel.PRE_LITERACY,
             LearnerAssessmentLevel.EMERGENT,

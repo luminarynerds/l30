@@ -123,10 +123,6 @@ function cleanBionic(el: Element): void {
   el.removeAttribute(PROCESSED_ATTR);
 }
 
-/**
- * Applies bionic reading globally to <main> content when enabled.
- * Reverts cleanly when disabled.
- */
 export function BionicReadingGlobal() {
   const { settings } = useUnifiedAccessibility();
   const observerRef = useRef<MutationObserver | null>(null);

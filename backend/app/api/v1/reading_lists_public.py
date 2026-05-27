@@ -30,7 +30,6 @@ router = APIRouter(prefix="/reading-lists", tags=["reading-lists-public"])
 
 # Sort options for public reading lists
 class SortBy(str, Enum):
-    """Sort options for public reading lists."""
     newest = "newest"
     most_popular = "most_popular"
     alphabetical = "alphabetical"
@@ -38,7 +37,6 @@ class SortBy(str, Enum):
 
 
 class PublicReadingListPreview:
-    """Preview of a public reading list for discovery browsing."""
 
     def __init__(
         self,
@@ -444,7 +442,6 @@ async def get_trending_lists(
 
 
 async def _get_creator_public_list_count(db: AsyncSession, user_id: int) -> int:
-    """Helper function to get count of public reading lists for a creator."""
     result = await db.execute(
         select(func.count(ReadingList.id)).where(
             and_(

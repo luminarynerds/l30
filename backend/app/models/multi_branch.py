@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Multi-branch and consortium architecture models for library systems.
-
-This module provides:
-- Branch hierarchy: System > Region > Branch
-- Branch-specific settings (hours, contact, policies)
-- Consortium features (shared catalog, reciprocal borrowing)
-- Transit system for moving items between branches
-- Floating collection support
-- Cost sharing and billing between consortium members
-- White-labeling for consortium members
-"""
 
 import enum
 from datetime import date, datetime, time
@@ -35,7 +23,6 @@ from app.models.mixins import TimestampMixin
 # =============================================================================
 
 class BranchType(str, enum.Enum):
-    """Type of branch location"""
     MAIN = "main"
     BRANCH = "branch"
     BOOKMOBILE = "bookmobile"
@@ -45,7 +32,6 @@ class BranchType(str, enum.Enum):
 
 
 class BranchStatus(str, enum.Enum):
-    """Operational status of a branch"""
     ACTIVE = "active"
     TEMPORARILY_CLOSED = "temporarily_closed"
     PERMANENTLY_CLOSED = "permanently_closed"
@@ -54,7 +40,6 @@ class BranchStatus(str, enum.Enum):
 
 
 class DayOfWeek(str, enum.Enum):
-    """Days of the week"""
     MONDAY = "monday"
     TUESDAY = "tuesday"
     WEDNESDAY = "wednesday"
@@ -65,7 +50,6 @@ class DayOfWeek(str, enum.Enum):
 
 
 class TransitStatus(str, enum.Enum):
-    """Status of item transit between branches"""
     REQUESTED = "requested"
     APPROVED = "approved"
     PICKED_UP = "picked_up"
@@ -79,7 +63,6 @@ class TransitStatus(str, enum.Enum):
 
 
 class TransitPriority(str, enum.Enum):
-    """Priority level for transit requests"""
     LOW = "low"
     NORMAL = "normal"
     HIGH = "high"
@@ -89,7 +72,6 @@ class TransitPriority(str, enum.Enum):
 
 
 class TransitReason(str, enum.Enum):
-    """Reason for transit request"""
     HOLD_FULFILLMENT = "hold_fulfillment"
     REBALANCING = "rebalancing"
     RETURN_TO_HOME = "return_to_home"
@@ -104,7 +86,6 @@ class TransitReason(str, enum.Enum):
 
 
 class ConsortiumMemberType(str, enum.Enum):
-    """Type of consortium membership"""
     FOUNDING = "founding"
     FULL = "full"
     ASSOCIATE = "associate"
@@ -113,7 +94,6 @@ class ConsortiumMemberType(str, enum.Enum):
 
 
 class ConsortiumMemberStatus(str, enum.Enum):
-    """Status of consortium membership"""
     ACTIVE = "active"
     SUSPENDED = "suspended"
     WITHDRAWN = "withdrawn"
@@ -122,7 +102,6 @@ class ConsortiumMemberStatus(str, enum.Enum):
 
 
 class BillingCycleType(str, enum.Enum):
-    """Billing cycle frequency"""
     MONTHLY = "monthly"
     QUARTERLY = "quarterly"
     SEMI_ANNUAL = "semi_annual"
@@ -130,7 +109,6 @@ class BillingCycleType(str, enum.Enum):
 
 
 class BillingItemType(str, enum.Enum):
-    """Type of billable item"""
     MEMBERSHIP_FEE = "membership_fee"
     ILL_FEE = "ill_fee"
     TRANSIT_FEE = "transit_fee"
@@ -142,7 +120,6 @@ class BillingItemType(str, enum.Enum):
 
 
 class BillingStatus(str, enum.Enum):
-    """Status of billing record"""
     PENDING = "pending"
     INVOICED = "invoiced"
     PAID = "paid"
@@ -152,7 +129,6 @@ class BillingStatus(str, enum.Enum):
 
 
 class SettingScopeLevel(str, enum.Enum):
-    """Level at which a setting can be configured"""
     CONSORTIUM = "consortium"
     SYSTEM = "system"
     REGION = "region"
@@ -160,7 +136,6 @@ class SettingScopeLevel(str, enum.Enum):
 
 
 class FloatingCollectionType(str, enum.Enum):
-    """Type of floating collection behavior"""
     NO_FLOAT = "no_float"  # Always returns to home branch
     SYSTEM_FLOAT = "system_float"  # Floats within the system
     REGION_FLOAT = "region_float"  # Floats within region only
@@ -172,10 +147,6 @@ class FloatingCollectionType(str, enum.Enum):
 # =============================================================================
 
 class LibrarySystem(TimestampMixin, Base):
-    """
-    Represents a library system (e.g., "Metro County Library System").
-    A system can have multiple regions and branches.
-    """
     __tablename__ = "library_systems"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -219,7 +190,6 @@ class LibrarySystem(TimestampMixin, Base):
 
 
 class SystemSettings(Base):
-    """System-wide settings that apply to all branches"""
     __tablename__ = "system_settings"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -287,10 +257,6 @@ class SystemSettings(Base):
 # =============================================================================
 
 class Region(TimestampMixin, Base):
-    """
-    Optional grouping of branches within a system.
-    E.g., "North Region", "Downtown District"
-    """
     __tablename__ = "regions"
 
     id = Column(Integer, primary_key=True)
@@ -321,9 +287,6 @@ class Region(TimestampMixin, Base):
 # =============================================================================
 
 class Branch(Base, TimestampMixin):
-    """
-    Individual library branch/location.
-    """
     __tablename__ = "branches"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -407,7 +370,6 @@ class Branch(Base, TimestampMixin):
 
     @property
     def full_address(self) -> str:
-        """Format full address string"""
         parts = [self.address_line1]
         if self.address_line2:
             parts.append(self.address_line2)
@@ -416,7 +378,6 @@ class Branch(Base, TimestampMixin):
 
 
 class BranchHours(TimestampMixin, Base):
-    """Regular operating hours for a branch"""
     __tablename__ = "branch_hours"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -452,7 +413,6 @@ class BranchHours(TimestampMixin, Base):
 
 
 class BranchClosure(Base):
-    """Scheduled closures (holidays, renovations, etc.)"""
     __tablename__ = "branch_closures"
 
     id = Column(Integer, primary_key=True)
@@ -516,7 +476,6 @@ class BranchClosure(Base):
 
 
 class BranchSettings(Base):
-    """Branch-specific settings that override system defaults"""
     __tablename__ = "branch_settings"
 
     id = Column(Integer, primary_key=True)
@@ -570,10 +529,6 @@ class BranchSettings(Base):
 # =============================================================================
 
 class BranchItemCopy(Base):
-    """
-    Links item copies to branches. Supports both permanent assignments
-    and floating collections.
-    """
     __tablename__ = "branch_item_copies"
 
     id = Column(Integer, primary_key=True)
@@ -619,7 +574,6 @@ class BranchItemCopy(Base):
 # =============================================================================
 
 class TransitRequest(Base):
-    """Request to move an item between branches"""
     __tablename__ = "transit_requests"
 
     id = Column(Integer, primary_key=True)
@@ -695,7 +649,6 @@ class TransitRequest(Base):
 
 
 class TransitShipment(Base):
-    """Group of items being shipped together between branches"""
     __tablename__ = "transit_shipments"
 
     id = Column(Integer, primary_key=True)
@@ -737,7 +690,6 @@ class TransitShipment(Base):
 
 
 class TransitShipmentItem(Base):
-    """Individual items in a shipment"""
     __tablename__ = "transit_shipment_items"
 
     id = Column(Integer, primary_key=True)
@@ -766,9 +718,6 @@ class TransitShipmentItem(Base):
 # =============================================================================
 
 class Consortium(TimestampMixin, Base):
-    """
-    A consortium of library systems that share resources.
-    """
     __tablename__ = "consortiums"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -805,9 +754,6 @@ class Consortium(TimestampMixin, Base):
 
 
 class ConsortiumMember(TimestampMixin, Base):
-    """
-    Membership of a library system in a consortium.
-    """
     __tablename__ = "consortium_members"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -854,7 +800,6 @@ class ConsortiumMember(TimestampMixin, Base):
 
 
 class ConsortiumSettings(Base):
-    """Consortium-wide settings and policies"""
     __tablename__ = "consortium_settings"
 
     id = Column(Integer, primary_key=True)
@@ -904,7 +849,6 @@ class ConsortiumSettings(Base):
 
 
 class ReciprocalBorrowingSettings(Base):
-    """Member-specific reciprocal borrowing settings"""
     __tablename__ = "reciprocal_borrowing_settings"
 
     id = Column(Integer, primary_key=True)
@@ -937,7 +881,6 @@ class ReciprocalBorrowingSettings(Base):
 # =============================================================================
 
 class ConsortiumBilling(TimestampMixin, Base):
-    """Billing records between consortium members"""
     __tablename__ = "consortium_billing"
 
     id = Column(Integer, primary_key=True)
@@ -996,7 +939,6 @@ class ConsortiumBilling(TimestampMixin, Base):
 
 
 class ConsortiumTransaction(Base):
-    """Track individual transactions for billing purposes"""
     __tablename__ = "consortium_transactions"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -1047,7 +989,6 @@ class ConsortiumTransaction(Base):
 # =============================================================================
 
 class ConsortiumPatronLink(TimestampMixin, Base):
-    """Links patron accounts across consortium members"""
     __tablename__ = "consortium_patron_links"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -1089,7 +1030,6 @@ class ConsortiumPatronLink(TimestampMixin, Base):
 # =============================================================================
 
 class ConsortiumWhiteLabel(Base):
-    """White-labeling configuration for consortium members"""
     __tablename__ = "consortium_white_labels"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -1145,7 +1085,6 @@ class ConsortiumWhiteLabel(Base):
 # =============================================================================
 
 class SettingDefinition(TimestampMixin, Base):
-    """Defines what settings exist and at what level they can be configured"""
     __tablename__ = "setting_definitions"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -1179,7 +1118,6 @@ class SettingDefinition(TimestampMixin, Base):
 
 
 class SettingOverride(Base):
-    """Allows overriding settings at different levels"""
     __tablename__ = "setting_overrides"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -1226,7 +1164,6 @@ class SettingOverride(Base):
 # =============================================================================
 
 class BranchStatistics(Base):
-    """Aggregated statistics per branch for reporting"""
     __tablename__ = "branch_statistics"
 
     id = Column(Integer, primary_key=True)

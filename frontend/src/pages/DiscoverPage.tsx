@@ -70,12 +70,6 @@ interface StatusInfo {
   label: string
 }
 
-/**
- * Map the 19-value ItemStatus enum down to the 4 spec'd display states plus
- * 'unavailable' for terminal/non-circulating statuses and 'unknown' for the
- * legacy sidebar rows that don't carry status yet. Centralised so the badge,
- * the link aria-label and the primary-action picker all agree.
- */
 function statusInfo(rawStatus: string | null | undefined): StatusInfo {
   if (!rawStatus) return { kind: 'unknown', label: '' }
   switch (rawStatus) {
@@ -103,18 +97,6 @@ interface PrimaryAction {
   to: string
 }
 
-/**
- * Format-aware primary action.
- *
- * - Physical, available -> Place hold (deeplinks to /catalog/{id}?action=hold;
- *   the detail page already owns PlaceHoldModal + branch/pickup logic).
- * - Physical, checked_out -> Join waitlist (same target; messaging only).
- * - Physical, on_order / in_transit -> Place hold (queue is meaningful).
- * - Physical, unavailable -> no action (View Details remains via the title link).
- * - Digital (ebook/audiobook) -> Borrow now -> /catalog/{id} (View Details).
- *   Routing direct to OverDrive/Hoopla needs a catalog<->streaming bridge
- *   that doesn't exist yet (streaming_item_id ≠ catalog_id). Follow-up.
- */
 function primaryAction(item: { id: number; item_type?: string | null }, kind: StatusKind): PrimaryAction | null {
   const itemType = (item.item_type ?? '').toLowerCase()
   const isDigital = DIGITAL_ITEM_TYPES.has(itemType)

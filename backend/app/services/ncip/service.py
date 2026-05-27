@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-NCIP Service
-
-Handles incoming NCIP requests from other libraries for interlibrary loan
-operations. Acts as an NCIP responder/server.
-"""
 
 import logging
 from datetime import datetime, timedelta
@@ -47,16 +41,6 @@ logger = logging.getLogger(__name__)
 
 
 class NCIPService:
-    """
-    Service for handling incoming NCIP requests.
-
-    Implements the responder side of NCIP for interlibrary loan,
-    allowing other libraries to:
-    - Look up items in our catalog
-    - Look up patrons (limited info for ILL purposes)
-    - Request items for ILL
-    - Track ILL checkouts and returns
-    """
 
     def __init__(
         self,
@@ -71,15 +55,6 @@ class NCIPService:
         )
 
     async def process_message(self, xml_request: str) -> str:
-        """
-        Process an incoming NCIP XML request and return response.
-
-        Args:
-            xml_request: Raw XML request string
-
-        Returns:
-            XML response string
-        """
         try:
             message = NCIPMessage.from_xml(xml_request)
             logger.info(f"Processing NCIP message: {message.message_type}")
@@ -114,7 +89,6 @@ class NCIPService:
             )
 
     def _error_response(self, problem_type: NCIPProblemType, detail: str) -> str:
-        """Generate generic error response XML."""
         from xml.etree import ElementTree as ET
         from .messages import NCIP_NS, NCIP_NS_PREFIX
 
@@ -131,7 +105,6 @@ class NCIPService:
         return ET.tostring(root, encoding="unicode", xml_declaration=True)
 
     async def handle_lookup_item(self, request: LookupItemRequest) -> LookupItemResponse:
-        """Handle LookupItem request - return item information."""
         item_identifier = request.item_id.item_identifier
 
         # Look up by barcode or ISBN depending on identifier type
@@ -182,7 +155,6 @@ class NCIPService:
         )
 
     def _map_item_status(self, status: ItemStatus) -> str:
-        """Map internal ItemStatus to NCIP CirculationStatus."""
         status_map = {
             ItemStatus.available: "Available On Shelf",
             ItemStatus.checked_out: "On Loan",
@@ -200,15 +172,6 @@ class NCIPService:
         return status_map.get(status, "Not Available")
 
     async def handle_lookup_user(self, request: LookupUserRequest) -> LookupUserResponse:
-        """
-        Handle LookupUser request - return limited patron information for ILL.
-
-        Note:
-            For privacy, we only return minimal information needed for ILL:
-            - User name
-            - Whether user is in good standing (can borrow)
-            - Any blocks that would prevent ILL
-        """
         user_identifier = request.user_id.user_identifier
 
         stmt = select(User).where(User.library_card_number == user_identifier)
@@ -247,7 +210,6 @@ class NCIPService:
         )
 
     async def handle_request_item(self, request: RequestItemRequest) -> RequestItemResponse:
-        """Handle RequestItem - process ILL request from another library."""
         item = None
         if request.item_id:
             stmt = select(CatalogItem).where(
@@ -309,7 +271,6 @@ class NCIPService:
         )
 
     async def handle_checkout_item(self, request: CheckOutItemRequest) -> CheckOutItemResponse:
-        """Handle CheckOutItem - check out ILL item to requesting library's patron."""
         stmt = select(CatalogItem).where(
             CatalogItem.barcode == request.item_id.item_identifier
         )
@@ -347,7 +308,6 @@ class NCIPService:
         )
 
     async def handle_checkin_item(self, request: CheckInItemRequest) -> CheckInItemResponse:
-        """Handle CheckInItem - process return of ILL item."""
         stmt = select(CatalogItem).where(
             CatalogItem.barcode == request.item_id.item_identifier
         )
@@ -373,7 +333,6 @@ class NCIPService:
         )
 
     async def handle_accept_item(self, request: AcceptItemRequest) -> AcceptItemResponse:
-        """Handle AcceptItem - acknowledge receipt of ILL item from another library."""
         logger.info(
             f"Accepting ILL item: {request.item_id.item_identifier} "
             f"for request {request.request_id}"
@@ -385,7 +344,6 @@ class NCIPService:
         )
 
     async def handle_cancel_request(self, request: CancelRequestItemRequest) -> CancelRequestItemResponse:
-        """Handle CancelRequestItem - cancel pending ILL request."""
         if not request.request_id:
             return CancelRequestItemResponse(
                 problem=NCIPProblem(

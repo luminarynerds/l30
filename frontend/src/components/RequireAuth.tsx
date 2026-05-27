@@ -11,31 +11,6 @@ interface RequireAuthProps {
   requiredRoles?: string[]
 }
 
-/**
- * RequireAuth component wraps protected routes to ensure user authentication.
- *
- * Features:
- * - Redirects unauthenticated users to login page
- * - Preserves the original intended destination in location.state.from
- * - Supports role-based access control via requiredRoles prop
- * - Shows loading state while authentication status is being determined
- *
- * Usage:
- * ```tsx
- * <Route path="/account" element={
- *   <RequireAuth>
- *     <AccountPage />
- *   </RequireAuth>
- * } />
- *
- * // With role requirements
- * <Route path="/staff" element={
- *   <RequireAuth requiredRoles={['staff', 'admin']}>
- *     <StaffDashboard />
- *   </RequireAuth>
- * } />
- * ```
- */
 export default function RequireAuth({ children, requiredRoles }: RequireAuthProps): React.ReactElement | null {
   const { user, isLoading, isAuthenticated } = useAuth()
   const location = useLocation()

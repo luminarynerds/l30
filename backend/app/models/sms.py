@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-SMS Notification Models
-
-Models for SMS messaging, delivery tracking, cost tracking, and templates.
-Supports Twilio integration with opt-out handling and do-not-disturb hours.
-"""
 from datetime import time
 from decimal import Decimal
 from enum import Enum
@@ -23,7 +17,6 @@ from ..core.database import Base
 
 
 class SMSDeliveryStatus(str, Enum):
-    """Status of an SMS message in the delivery pipeline"""
     PENDING = "pending"          # Queued for sending
     SENT = "sent"                # Sent to provider (Twilio)
     DELIVERED = "delivered"      # Confirmed delivered to phone
@@ -34,7 +27,6 @@ class SMSDeliveryStatus(str, Enum):
 
 
 class SMSNotificationType(str, Enum):
-    """Types of SMS notifications"""
     # Circulation notifications
     HOLD_READY = "hold_ready"
     HOLD_EXPIRED = "hold_expired"
@@ -59,7 +51,6 @@ class SMSNotificationType(str, Enum):
 
 
 class SMSQueue(Base, TimestampMixin):
-    """Queue of SMS messages to be sent"""
 
     __tablename__ = "sms_queue"
 
@@ -130,7 +121,6 @@ class SMSQueue(Base, TimestampMixin):
 
 
 class SMSDeliveryLog(Base):
-    """Historical log of SMS delivery attempts and status updates"""
 
     __tablename__ = "sms_delivery_log"
 
@@ -158,7 +148,6 @@ class SMSDeliveryLog(Base):
 
 
 class SMSCostRecord(Base):
-    """Aggregated SMS cost tracking per patron and notification type"""
 
     __tablename__ = "sms_cost_records"
 
@@ -197,7 +186,6 @@ class SMSCostRecord(Base):
 
 
 class SMSTemplate(Base):
-    """Predefined SMS templates for different notification types"""
 
     __tablename__ = "sms_templates"
 
@@ -239,7 +227,6 @@ class SMSTemplate(Base):
 
 
 class SMSOptOut(Base):
-    """Track phone numbers that have opted out via STOP message"""
 
     __tablename__ = "sms_opt_outs"
 
@@ -268,7 +255,6 @@ class SMSOptOut(Base):
 
 
 class DoNotDisturbHours(Base):
-    """Do Not Disturb hours configuration - global or per-user"""
 
     __tablename__ = "do_not_disturb_hours"
 
@@ -304,7 +290,6 @@ class DoNotDisturbHours(Base):
 
 
 class PhoneVerification(Base):
-    """Phone number verification tracking"""
 
     __tablename__ = "phone_verifications"
 

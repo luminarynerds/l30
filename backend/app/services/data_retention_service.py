@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Data Retention Service
-
-Implements automated data retention policies:
-- Purge expired refresh tokens
-- Purge old password history beyond retention limit
-- Process scheduled account deletions (GDPR Article 17)
-- Anonymize old checkout records
-- Clean up expired parental consent tokens
-- Clean up expired email re-registration blocks
-
-These jobs should be run periodically via the scheduler.
-"""
 
 import hashlib
 import logging
@@ -61,21 +48,12 @@ DEFAULT_MINOR_RETENTION_MONTHS = 12  # COPPA default if no COPPACompliance recor
 
 
 def hash_email_for_block(email: str) -> str:
-    """Hash email address for storage in deleted_emails table.
-
-    Uses SHA-256 with a salt derived from the app secret.
-    This allows checking if an email was deleted without storing the actual email.
-    """
     salt = settings.secret_key[:16] if hasattr(settings, 'secret_key') else "lsc-email-salt"
     salted = f"{salt}:{email.lower().strip()}"
     return hashlib.sha256(salted.encode()).hexdigest()
 
 
 async def _get_minor_retention_months(db: AsyncSession) -> int:
-    """Query COPPACompliance for minor_data_retention_months.
-
-    Returns the configured value or DEFAULT_MINOR_RETENTION_MONTHS if no record exists.
-    """
     result = await db.execute(
         select(COPPACompliance.minor_data_retention_months).limit(1)
     )
@@ -84,15 +62,6 @@ async def _get_minor_retention_months(db: AsyncSession) -> int:
 
 
 async def _get_minor_patron_ids(db: AsyncSession) -> set[int]:
-    """Return IDs of patrons who are currently minors.
-
-    A patron is considered a minor if:
-    - Their role is CHILD, OR
-    - Their date_of_birth indicates age < COPPA_AGE_THRESHOLD (13)
-
-    Patrons who aged up (role transitioned to PATRON) are NOT included --
-    their records get the standard adult retention period.
-    """
     from datetime import date
 
     today = date.today()
@@ -116,7 +85,6 @@ async def _get_minor_patron_ids(db: AsyncSession) -> set[int]:
 
 
 async def _get_minor_patron_emails(db: AsyncSession, minor_ids: set[int]) -> set[str]:
-    """Return lowercased emails for a set of minor patron IDs."""
     if not minor_ids:
         return set()
     result = await db.execute(
@@ -126,15 +94,6 @@ async def _get_minor_patron_emails(db: AsyncSession, minor_ids: set[int]) -> set
 
 
 async def cleanup_expired_refresh_tokens(db: AsyncSession) -> int:
-    """
-    Remove expired and revoked refresh tokens.
-
-    Tokens are kept for a grace period after expiry/revocation for audit purposes,
-    then permanently deleted to reduce database size and PII exposure.
-
-    Returns:
-        Number of tokens deleted
-    """
     cutoff = datetime.now(timezone.utc) - timedelta(days=REFRESH_TOKEN_CLEANUP_DAYS)
 
     result = await db.execute(
@@ -162,14 +121,6 @@ async def cleanup_expired_refresh_tokens(db: AsyncSession) -> int:
 
 
 async def cleanup_excess_password_history(db: AsyncSession) -> int:
-    """
-    Remove password history entries beyond the retention limit.
-
-    Keeps only the most recent PASSWORD_HISTORY_KEEP_COUNT passwords per user.
-
-    Returns:
-        Number of entries deleted
-    """
     # Bulk delete excess password history using a window function subquery
     from sqlalchemy import func as sa_func, over
 
@@ -201,15 +152,6 @@ async def cleanup_excess_password_history(db: AsyncSession) -> int:
 
 
 async def cleanup_expired_consent_tokens(db: AsyncSession) -> int:
-    """
-    Clear expired parental consent tokens from pending child accounts.
-
-    Does not delete the accounts - just clears the expired tokens.
-    Accounts remain in pending state and can request new consent emails.
-
-    Returns:
-        Number of tokens cleared
-    """
     cutoff = datetime.now(timezone.utc) - timedelta(days=CONSENT_TOKEN_CLEANUP_DAYS)
 
     result = await db.execute(
@@ -235,14 +177,6 @@ async def cleanup_expired_consent_tokens(db: AsyncSession) -> int:
 
 
 async def cleanup_expired_email_blocks(db: AsyncSession) -> int:
-    """
-    Remove expired email re-registration blocks.
-
-    After the blocking period (90 days), records are deleted to minimize data retention.
-
-    Returns:
-        Number of blocks removed
-    """
     now = datetime.now(timezone.utc)
 
     result = await db.execute(
@@ -259,20 +193,6 @@ async def cleanup_expired_email_blocks(db: AsyncSession) -> int:
 async def process_scheduled_deletions(
     db: AsyncSession, *, held_patron_ids: set[int] = frozenset()
 ) -> int:
-    """
-    Process accounts scheduled for deletion that have passed their deletion date.
-
-    This performs the GDPR Article 17 deletion for accounts that requested deletion
-    with a grace period:
-    1. Send final confirmation email
-    2. Record email for 90-day re-registration block
-    3. Create anonymized audit log entry
-    4. Delete/anonymize user data
-    5. Delete user account
-
-    Returns:
-        Number of accounts deleted
-    """
     now = datetime.now(timezone.utc)
 
     # Find accounts scheduled for deletion
@@ -380,7 +300,6 @@ async def _record_deleted_email(
     deletion_type: str,
     staff_id: Optional[int] = None,
 ) -> None:
-    """Record a deleted email to prevent re-registration for 90 days."""
     email_hash = hash_email_for_block(email)
     now = datetime.now(timezone.utc)
 
@@ -409,28 +328,6 @@ async def _record_deleted_email(
 
 
 async def _delete_user_data(db: AsyncSession, user_id: int) -> None:
-    """
-    Delete all personal data for a user (GDPR Article 17).
-
-    DELETED (records lose meaning without the patron):
-    - Authentication tokens and password history
-    - Personal preferences and settings
-    - Holds (cancelled first)
-    - Favorites
-    - Reading lists
-    - Reading logs and stats
-    - Event registrations (matched on patron_email — table has no user_id)
-    - Event reviews (matched on patron_email)
-    - Room reservations, room waitlist entries, room queue entries
-    - Equipment checkouts
-
-    ANONYMIZED (foreign key / PII fields nulled, record retained for stats):
-    - Checkout history (preserved for library statistics)
-    - Fine records (legal/financial requirement)
-    - Audit logs (preserved for compliance)
-    - Attendance check-ins (preserved for program attendance counts)
-    - Computer reservations and computer sessions (preserved for usage stats / CIPA)
-    """
     # Look up the user's email so we can clean up tables keyed on patron_email
     # rather than user_id (events, reviews use email-only identifiers).
     email_result = await db.execute(select(User.email).where(User.id == user_id))
@@ -565,15 +462,6 @@ async def _delete_user_data(db: AsyncSession, user_id: int) -> None:
 async def anonymize_old_checkouts(
     db: AsyncSession, *, held_patron_ids: set[int] = frozenset()
 ) -> int:
-    """
-    Anonymize checkout records older than the retention period.
-
-    Removes the user_id link but keeps the checkout record for library statistics.
-    Only anonymizes returned checkouts.
-
-    Returns:
-        Number of records anonymized
-    """
     cutoff = datetime.now(timezone.utc) - timedelta(days=CHECKOUT_ANONYMIZE_YEARS * 365)
 
     conditions = [
@@ -604,7 +492,6 @@ async def _anonymize_minor_checkouts(
     retention_months: int,
     held_patron_ids: set[int] = frozenset(),
 ) -> int:
-    """Anonymize checkout records for minor patrons using the shorter COPPA retention period."""
     if not minor_ids:
         return 0
 
@@ -639,16 +526,6 @@ async def _anonymize_minor_checkouts(
 async def anonymize_old_access_logs(
     db: AsyncSession, *, held_patron_ids: set[int] = frozenset()
 ) -> int:
-    """
-    Anonymize database access logs older than the retention period.
-
-    Sets user_id to NULL on old records, preserving aggregate
-    statistics (subscription_id, is_onsite, access_method, success)
-    while removing patron linkage.
-
-    Returns:
-        Number of records anonymized
-    """
     cutoff = datetime.now(timezone.utc) - timedelta(days=ACCESS_LOG_RETENTION_DAYS)
 
     conditions = [
@@ -678,7 +555,6 @@ async def _anonymize_minor_access_logs(
     retention_months: int,
     held_patron_ids: set[int] = frozenset(),
 ) -> int:
-    """Anonymize database access logs for minor patrons using the shorter COPPA retention period."""
     if not minor_ids:
         return 0
 
@@ -712,12 +588,6 @@ async def _anonymize_minor_access_logs(
 async def anonymize_old_reading_log_entries(
     db: AsyncSession, *, held_patron_ids: set[int] = frozenset()
 ) -> int:
-    """Anonymize reading program log entries older than the retention period.
-
-    Clears title, author, and notes from ReadingLogEntry records while
-    preserving aggregate metrics (minutes, books, pages) for reporting.
-    Entries belonging to patrons with active litigation holds are skipped.
-    """
     cutoff = datetime.now(timezone.utc) - timedelta(days=CHECKOUT_ANONYMIZE_YEARS * 365)
 
     # ReadingLogEntry links to user via ReadingRegistration.
@@ -753,15 +623,6 @@ async def anonymize_old_reading_log_entries(
     return anonymized_count
 
 async def flag_inactive_accounts(db: AsyncSession) -> int:
-    """
-    Flag accounts inactive for longer than the retention period.
-
-    Does not delete - just marks for review. Staff can then decide
-    whether to archive, contact, or delete these accounts.
-
-    Returns:
-        Number of accounts flagged
-    """
     cutoff = datetime.now(timezone.utc) - timedelta(days=INACTIVE_ACCOUNT_YEARS * 365)
 
     # Find users who haven't logged in (no recent refresh tokens)
@@ -816,18 +677,6 @@ _RETENTION_BATCH_SIZE = 1000
 async def anonymize_old_event_registrations(
     db: AsyncSession, *, held_patron_ids: set[int] = frozenset()
 ) -> dict:
-    """Anonymize or delete EventRegistration rows whose event ended long ago.
-
-    PII fields cleared: patron_name, patron_email, patron_phone.
-    patron_email is NOT NULL on the model, so when anonymizing we substitute
-    a deterministic placeholder of the form "anon-<id>@anonymized.invalid"
-    which doubles as our idempotency marker for subsequent runs.
-
-    Operational metadata (status, registered_at, accommodation_*) is left
-    intact so per-event aggregate reporting continues to work.
-
-    Returns counts: {"anonymized": N, "deleted": M, "skipped_already_anonymized": K}.
-    """
     cfg = get_settings()
     cutoff = datetime.now(timezone.utc) - timedelta(
         days=cfg.event_registration_retention_days
@@ -926,17 +775,6 @@ async def anonymize_old_event_registrations(
 async def anonymize_old_attendance_records(
     db: AsyncSession, *, held_patron_ids: set[int] = frozenset()
 ) -> dict:
-    """Anonymize or delete AttendanceCheckIn rows from sessions older than the
-    configured retention window.
-
-    The model name is AttendanceCheckIn (per backend/app/models/attendance.py).
-    PII fields cleared: guest_name, guest_email, guest_phone, library_card_number.
-    The check-in's link to the parent session and aggregate counts on the
-    session (total_checked_in etc.) are intentionally untouched.
-
-    Cutoff is measured against AttendanceSession.session_date, the canonical
-    "when the record happened" field on the session.
-    """
     cfg = get_settings()
     cutoff_date = (
         datetime.now(timezone.utc) - timedelta(days=cfg.attendance_record_retention_days)
@@ -1035,7 +873,6 @@ async def _anonymize_minor_event_registrations(
     retention_months: int,
     held_patron_ids: set[int] = frozenset(),
 ) -> int:
-    """Anonymize event registrations for minor patrons using the shorter COPPA retention period."""
     if not minor_emails:
         return 0
 
@@ -1099,7 +936,6 @@ async def _anonymize_minor_attendance_records(
     retention_months: int,
     held_patron_ids: set[int] = frozenset(),
 ) -> int:
-    """Anonymize attendance records for minor patrons using the shorter COPPA retention period."""
     if not minor_ids:
         return 0
 
@@ -1174,11 +1010,6 @@ _PATRON_SENSITIVE_JOBS = {
 
 
 async def _get_legal_holds(db: AsyncSession) -> dict[str, bool]:
-    """
-    Query active data retention policies for legal hold status.
-
-    Returns a dict mapping data_type -> has_legal_hold_exception.
-    """
     result = await db.execute(
         select(DataRetentionPolicy.data_type, DataRetentionPolicy.has_legal_hold_exception)
         .where(DataRetentionPolicy.is_active == True)
@@ -1195,11 +1026,6 @@ _LE_TERMINAL_STATUSES = {
 
 
 async def get_litigation_hold_patron_ids(db: AsyncSession) -> set[int]:
-    """Return patron IDs with active (non-terminal) law enforcement requests.
-
-    Any patron who is the subject of an active law enforcement request must
-    not have their records anonymized or deleted until the matter concludes.
-    """
     result = await db.execute(
         select(LawEnforcementRequest.patron_id).where(
             and_(
@@ -1214,10 +1040,6 @@ async def get_litigation_hold_patron_ids(db: AsyncSession) -> set[int]:
 
 
 async def has_active_litigation_hold(db: AsyncSession, patron_id: int) -> bool:
-    """Check if a specific patron has an active litigation hold.
-
-    Useful for UI display and pre-deletion checks.
-    """
     result = await db.execute(
         select(LawEnforcementRequest.id).where(
             and_(
@@ -1232,11 +1054,6 @@ async def has_active_litigation_hold(db: AsyncSession, patron_id: int) -> bool:
 
 
 async def run_all_retention_jobs(db: AsyncSession) -> dict:
-    """
-    Run all data retention jobs.
-
-    Returns summary of actions taken.
-    """
     results: dict = {
         "refresh_tokens_deleted": 0,
         "password_history_cleaned": 0,

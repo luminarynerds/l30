@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Comprehensive SQL Query Debugging Tool
-
-Captures SQLAlchemy queries before execution, prints compiled SQL with parameters,
-and provides tools to systematically test queries with filters removed.
-"""
 
 import logging
 from typing import Any, Optional
@@ -23,34 +17,24 @@ logger = logging.getLogger("app.query_debugger")
 
 
 class QueryDebugger:
-    """Captures and analyzes SQLAlchemy queries."""
 
     def __init__(self, enable_on_startup: bool = False):
-        """Initialize the query debugger."""
         self.enabled = enable_on_startup
         self.captured_queries: list[dict[str, Any]] = []
         self.max_queries = 100
 
     def enable(self) -> None:
-        """Enable query capture."""
         self.enabled = True
         logger.info("Query debugger ENABLED")
 
     def disable(self) -> None:
-        """Disable query capture."""
         self.enabled = False
         logger.info("Query debugger DISABLED")
 
     def clear(self) -> None:
-        """Clear captured queries."""
         self.captured_queries = []
 
     def setup_engine_logging(self, engine: Engine) -> None:
-        """
-        Setup event listeners on SQLAlchemy engine.
-
-        This captures all SQL statements before and after execution.
-        """
         event.listen(engine, "before_cursor_execute", self._before_execute)
         event.listen(engine, "after_cursor_execute", self._after_execute)
         logger.info("Query debugger event listeners attached")
@@ -64,7 +48,6 @@ class QueryDebugger:
         context: Any,
         executemany: bool,
     ) -> None:
-        """Callback before query execution."""
         if not self.enabled:
             return
 
@@ -97,7 +80,6 @@ class QueryDebugger:
         context: Any,
         executemany: bool,
     ) -> None:
-        """Callback after query execution."""
         if not self.enabled:
             return
 
@@ -109,20 +91,6 @@ class QueryDebugger:
     def _compile_sql_with_params(
         statement: str, parameters: Any, dialect: str = "postgresql"
     ) -> str:
-        """
-        Compile SQL statement with parameters bound.
-
-        For raw SQL strings with dict parameters, substitute them manually.
-        For SQLAlchemy compiled statements, use the dialect compiler.
-
-        Args:
-            statement: Raw SQL statement or compiled statement
-            parameters: Query parameters (dict or tuple)
-            dialect: Database dialect (postgresql, sqlite, mysql)
-
-        Returns:
-            SQL statement with parameters bound
-        """
         if not parameters:
             return statement
 
@@ -162,7 +130,6 @@ class QueryDebugger:
 
     @staticmethod
     def _quote_value(value: Any) -> str:
-        """Quote a value for safe SQL representation in logs."""
         if value is None:
             return "NULL"
         elif isinstance(value, bool):
@@ -179,7 +146,6 @@ class QueryDebugger:
             return f"'{str(value)}'"
 
     def print_last_query(self) -> None:
-        """Print the last captured query in human-readable format."""
         if not self.captured_queries:
             logger.debug("No queries captured")
             return
@@ -200,7 +166,6 @@ class QueryDebugger:
         logger.debug("=" * 80 + "\n")
 
     def print_all_queries(self, limit: Optional[int] = None) -> None:
-        """Print all captured queries."""
         queries = self.captured_queries[: limit] if limit else self.captured_queries
         logger.debug("\n" + "=" * 80)
         logger.debug("CAPTURED QUERIES (%s)", len(queries))
@@ -216,7 +181,6 @@ class QueryDebugger:
         logger.debug("\n" + "=" * 80 + "\n")
 
     def export_queries_sql(self, filename: str = "captured_queries.sql") -> None:
-        """Export all captured queries to a SQL file."""
         with open(filename, "w") as f:
             f.write("-- Captured SQLAlchemy Queries\n")
             f.write(f"-- Generated: {utc_now().isoformat()}\n")
@@ -237,7 +201,6 @@ _debugger: Optional[QueryDebugger] = None
 
 
 def get_debugger() -> QueryDebugger:
-    """Get or create the global query debugger instance."""
     global _debugger
     if _debugger is None:
         _debugger = QueryDebugger()
@@ -245,16 +208,6 @@ def get_debugger() -> QueryDebugger:
 
 
 def setup_query_debugging(engine: Engine, enable: bool = False) -> QueryDebugger:
-    """
-    Setup query debugging on a SQLAlchemy engine.
-
-    Args:
-        engine: SQLAlchemy async engine instance
-        enable: Whether to enable debugging immediately
-
-    Returns:
-        QueryDebugger instance
-    """
     global _debugger
     _debugger = QueryDebugger(enable_on_startup=enable)
     _debugger.setup_engine_logging(engine)
@@ -262,27 +215,13 @@ def setup_query_debugging(engine: Engine, enable: bool = False) -> QueryDebugger
 
 
 class DebugSelectBuilder:
-    """Helper to build select queries with systematic filter removal."""
 
     def __init__(self, base_query: Selectable, db: AsyncSession):
-        """
-        Initialize with a base query.
-
-        Args:
-            base_query: SQLAlchemy select() statement
-            db: AsyncSession for execution
-        """
         self.base_query = base_query
         self.db = db
         self.results = {}
 
     async def test_full_query(self) -> tuple[int, str]:
-        """
-        Execute the full query and return row count and SQL.
-
-        Returns:
-            Tuple of (row_count, compiled_sql)
-        """
         debugger = get_debugger()
         original_enabled = debugger.enabled
         debugger.enable()
@@ -308,12 +247,6 @@ class DebugSelectBuilder:
                 debugger.disable()
 
     async def test_without_where_clauses(self) -> tuple[int, str]:
-        """
-        Execute query without WHERE clauses to see base result set.
-
-        Returns:
-            Tuple of (row_count, compiled_sql)
-        """
         # Remove WHERE clause from query
         query_without_where = self.base_query.where(text("1=1"))
 
@@ -342,7 +275,6 @@ class DebugSelectBuilder:
                 debugger.disable()
 
     def print_comparison(self) -> None:
-        """Print comparison of query results with/without filters."""
         logger.debug("\n" + "=" * 80)
         logger.debug("QUERY COMPARISON REPORT")
         logger.debug("=" * 80)

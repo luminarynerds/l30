@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Geocoding via Nominatim (OpenStreetMap)."""
 
 import asyncio
 import logging
@@ -18,10 +17,6 @@ _lock = asyncio.Lock()
 
 
 async def geocode_address(address: str) -> Optional[tuple[float, float]]:
-    """
-    Geocode an address string to (latitude, longitude) via Nominatim.
-    Returns None if geocoding fails. Rate-limited to 1 req/sec.
-    """
     global _last_request_time
 
     async with _lock:

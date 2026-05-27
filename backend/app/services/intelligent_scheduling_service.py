@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Intelligent scheduling helper service.
-
-Provides cross-domain scheduling analysis:
-- Room conflict checks with turnover buffers
-- Volunteer shift gap detection and matching
-- Attendance-driven event slot suggestions
-- Program schedule cloning helpers
-- Equipment availability checks
-- Multi-person "find a time" suggestions
-- Calendar sync links for Google/Outlook
-"""
 
 from __future__ import annotations
 
@@ -52,7 +41,6 @@ def _to_utc(value: datetime) -> datetime:
 
 
 class IntelligentSchedulingService:
-    """Service methods used by intelligent scheduling endpoints."""
 
     @staticmethod
     async def room_conflicts(

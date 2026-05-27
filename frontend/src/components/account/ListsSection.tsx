@@ -41,9 +41,6 @@ interface ListsSectionProps {
   onUpdatePrivacy?: (listId: number, isPublic: boolean) => Promise<ReadingList | null>
 }
 
-/**
- * Formats date to localized string
- */
 function formatDate(dateStr: string): string {
   return new Date(dateStr).toLocaleDateString('en-US', {
     month: 'short',

@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Migration project service — orchestrates multi-phase library migrations.
-
-Enforces sequential phase gating: each phase must complete before the next
-can begin. Wraps ImportService for actual record creation.
-"""
 
 import logging
 from datetime import datetime, timezone
@@ -40,7 +35,6 @@ PHASE_JOB_TYPE = {
 
 
 class MigrationProjectService:
-    """Orchestrates phased library migration with gating."""
 
     # ── Project lifecycle ──────────────────────────────────────────────────
 
@@ -56,7 +50,6 @@ class MigrationProjectService:
         estimated_patron_count: Optional[int] = None,
         notes: Optional[str] = None,
     ) -> MigrationProject:
-        """Create a new migration project with all 6 phases initialized."""
         strategy = None
         if cutover_strategy:
             try:
@@ -96,7 +89,6 @@ class MigrationProjectService:
 
     @staticmethod
     async def get_project(db: AsyncSession, project_id: int) -> Optional[MigrationProject]:
-        """Fetch a project by ID."""
         result = await db.execute(
             select(MigrationProject).where(MigrationProject.id == project_id)
         )
@@ -104,7 +96,6 @@ class MigrationProjectService:
 
     @staticmethod
     async def get_project_with_phases(db: AsyncSession, project_id: int) -> Optional[dict]:
-        """Fetch a project with phases as a plain dict (avoids lazy-load issues)."""
         from sqlalchemy.orm import selectinload
         result = await db.execute(
             select(MigrationProject)
@@ -117,7 +108,6 @@ class MigrationProjectService:
     async def list_projects(
         db: AsyncSession, limit: int = 20, offset: int = 0
     ) -> tuple[list[MigrationProject], int]:
-        """List migration projects ordered by most recent."""
         from sqlalchemy import func
         from sqlalchemy.orm import selectinload
         count_result = await db.execute(
@@ -140,7 +130,6 @@ class MigrationProjectService:
     async def get_phase(
         db: AsyncSession, project_id: int, phase_name: str
     ) -> Optional[MigrationProjectPhase]:
-        """Fetch a specific phase."""
         try:
             phase_enum = MigrationPhase(phase_name)
         except ValueError:
@@ -158,7 +147,6 @@ class MigrationProjectService:
     def _check_phase_gate(
         phases: list[MigrationProjectPhase], target_phase: MigrationPhase
     ) -> Optional[str]:
-        """Check if the target phase can proceed. Returns error message or None."""
         target_idx = PHASE_ORDER.index(target_phase)
 
         if target_idx == 0:
@@ -191,7 +179,6 @@ class MigrationProjectService:
         duplicate_action: str = "skip",
         error_threshold: float = 10.0,
     ) -> dict[str, Any]:
-        """Upload a file for a specific migration phase."""
         project = await cls.get_project(db, project_id)
         if not project:
             raise ValueError("Migration project not found")
@@ -278,7 +265,6 @@ class MigrationProjectService:
         file_content: bytes,
         filename: str,
     ) -> dict[str, Any]:
-        """Run the pre-migration assessment on a sample file."""
         phase.status = MigrationPhaseStatus.EXECUTING
         await db.flush()
 
@@ -376,7 +362,6 @@ class MigrationProjectService:
         phase_name: str,
         batch_size: int = 100,
     ) -> dict[str, Any]:
-        """Execute a validated phase — runs the actual import."""
         phase = await cls.get_phase(db, project_id, phase_name)
         if not phase:
             raise ValueError(f"Phase '{phase_name}' not found")
@@ -446,7 +431,6 @@ class MigrationProjectService:
         project_id: int,
         phase_name: str,
     ) -> dict[str, Any]:
-        """Run a dry-run simulation for a phase."""
         phase = await cls.get_phase(db, project_id, phase_name)
         if not phase:
             raise ValueError(f"Phase '{phase_name}' not found")
@@ -472,7 +456,6 @@ class MigrationProjectService:
         phase_name: str,
         rolled_back_by_id: Optional[int] = None,
     ) -> dict[str, Any]:
-        """Rollback a completed or failed phase."""
         phase = await cls.get_phase(db, project_id, phase_name)
         if not phase:
             raise ValueError(f"Phase '{phase_name}' not found")
@@ -514,7 +497,6 @@ class MigrationProjectService:
     async def get_report(
         cls, db: AsyncSession, project_id: int
     ) -> dict[str, Any]:
-        """Generate a final migration summary report."""
         project = await cls.get_project(db, project_id)
         if not project:
             raise ValueError("Migration project not found")
@@ -563,7 +545,6 @@ class MigrationProjectService:
     async def _unlock_next_phase(
         db: AsyncSession, project_id: int, current_phase: MigrationPhase
     ) -> None:
-        """Unlock the next phase after the current one completes."""
         current_idx = PHASE_ORDER.index(current_phase)
         if current_idx + 1 >= len(PHASE_ORDER):
             return  # No more phases
@@ -583,7 +564,6 @@ class MigrationProjectService:
     async def _relock_subsequent_phases(
         db: AsyncSession, project_id: int, from_phase: MigrationPhase
     ) -> None:
-        """Re-lock all phases after the given phase (used on rollback)."""
         from_idx = PHASE_ORDER.index(from_phase)
         for phase_enum in PHASE_ORDER[from_idx + 1:]:
             result = await db.execute(
@@ -600,7 +580,6 @@ class MigrationProjectService:
     async def _check_project_completion(
         db: AsyncSession, project_id: int
     ) -> None:
-        """Mark project as completed if all required phases are done."""
         result = await db.execute(
             select(MigrationProjectPhase)
             .where(MigrationProjectPhase.project_id == project_id)

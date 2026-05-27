@@ -18,7 +18,6 @@ router = APIRouter(tags=["card-management"])
 
 
 def _generate_full_card() -> str:
-    """Generate a full library card using the branding prefix."""
     import secrets
     import string
 

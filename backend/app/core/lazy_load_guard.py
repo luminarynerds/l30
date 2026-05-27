@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Dev/test-only guard that raises an actionable error when an async ORM
-lazy-load fires during response serialization (the recurring MissingGreenlet
-landmine: see memory feedback_l30_async_property_landmine).
-
-In dev/test (settings.environment in {development, test}), any implicit
-relationship lazy-load triggers AsyncLazyLoadInResponseError naming the
-parent class + relationship + fix hint. Prod is untouched.
-"""
 from __future__ import annotations
 
 import logging
@@ -20,8 +11,6 @@ logger = logging.getLogger(__name__)
 
 
 class AsyncLazyLoadInResponseError(RuntimeError):
-    """Implicit lazy-load on an async ORM object (likely during Pydantic
-    response_model serialization)."""
 
     def __init__(self, parent_cls: str, relationship: str):
         self.parent_cls = parent_cls
@@ -35,10 +24,6 @@ class AsyncLazyLoadInResponseError(RuntimeError):
 
 
 def install_lazy_load_guard() -> bool:
-    """Install the guard if settings.environment is development or test.
-
-    Returns True if installed, False otherwise. Idempotent.
-    """
     from .config import get_settings
 
     settings = get_settings()

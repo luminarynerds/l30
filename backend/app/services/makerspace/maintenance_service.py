@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Equipment maintenance service.
-
-Handles scheduling, tracking, and completing maintenance tasks
-for makerspace equipment.
-"""
 
 import logging
 from datetime import datetime, date, timedelta, timezone
@@ -25,7 +19,6 @@ logger = logging.getLogger(__name__)
 
 
 class MaintenanceService(BaseMakerspaceService[MakerspaceEquipmentMaintenance]):
-    """Service for managing equipment maintenance."""
 
     model = MakerspaceEquipmentMaintenance
 
@@ -41,7 +34,6 @@ class MaintenanceService(BaseMakerspaceService[MakerspaceEquipmentMaintenance]):
         page: int = 1,
         per_page: int = 20
     ) -> tuple[list[MakerspaceEquipmentMaintenance], int]:
-        """Get maintenance records with filtering."""
         query = select(MakerspaceEquipmentMaintenance)
         count_query = select(func.count(MakerspaceEquipmentMaintenance.id))
 
@@ -87,7 +79,6 @@ class MaintenanceService(BaseMakerspaceService[MakerspaceEquipmentMaintenance]):
         db: AsyncSession,
         maintenance_id: int
     ) -> MakerspaceEquipmentMaintenance | None:
-        """Get a maintenance record by ID."""
         result = await db.execute(
             select(MakerspaceEquipmentMaintenance)
             .options(selectinload(MakerspaceEquipmentMaintenance.resource))
@@ -101,7 +92,6 @@ class MaintenanceService(BaseMakerspaceService[MakerspaceEquipmentMaintenance]):
         scheduled_by_id: int,
         data: dict
     ) -> MakerspaceEquipmentMaintenance:
-        """Schedule a maintenance task."""
         maintenance = MakerspaceEquipmentMaintenance(
             scheduled_by_id=scheduled_by_id,
             status=MaintenanceStatus.scheduled,
@@ -118,7 +108,6 @@ class MaintenanceService(BaseMakerspaceService[MakerspaceEquipmentMaintenance]):
         maintenance: MakerspaceEquipmentMaintenance,
         performed_by_id: int
     ) -> MakerspaceEquipmentMaintenance:
-        """Start a maintenance task."""
         # Import here to avoid circular imports
         from .resource_service import MakerspaceResourceService
 
@@ -149,7 +138,6 @@ class MaintenanceService(BaseMakerspaceService[MakerspaceEquipmentMaintenance]):
         next_maintenance_date: date | None = None,
         notes: str | None = None
     ) -> MakerspaceEquipmentMaintenance:
-        """Complete a maintenance task."""
         # Import here to avoid circular imports
         from .resource_service import MakerspaceResourceService
 
@@ -186,7 +174,6 @@ class MaintenanceService(BaseMakerspaceService[MakerspaceEquipmentMaintenance]):
     async def get_overdue(
         db: AsyncSession
     ) -> list[MakerspaceEquipmentMaintenance]:
-        """Get all overdue maintenance tasks."""
         today = date.today()
         result = await db.execute(
             select(MakerspaceEquipmentMaintenance)
@@ -201,7 +188,6 @@ class MaintenanceService(BaseMakerspaceService[MakerspaceEquipmentMaintenance]):
         db: AsyncSession,
         days: int = 7
     ) -> list[MakerspaceEquipmentMaintenance]:
-        """Get maintenance tasks scheduled within the next N days."""
         today = date.today()
         deadline = today + timedelta(days=days)
         result = await db.execute(

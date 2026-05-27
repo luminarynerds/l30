@@ -26,9 +26,6 @@ import { useAccessibility } from '../hooks/useAccessibility';
 import { clsx } from '../../../utils/helpers';
 import { t } from '@/i18n'
 
-/**
- * Props for BreakReminder component
- */
 export interface BreakReminderProps {
   /** Whether break reminders are enabled (from settings) */
   enabled: boolean;
@@ -43,21 +40,6 @@ export interface BreakReminderProps {
   onSnooze?: (snoozeMinutes: number) => void;
 }
 
-/**
- * Break Reminder Component
- *
- * Shows gentle periodic reminders to take breaks during extended use.
- * Designed with neurodivergent users in mind, particularly those who
- * experience hyperfocus and may forget to take breaks.
- *
- * @example
- * ```tsx
- * <BreakReminder
- *   enabled={settings.breakReminders}
- *   intervalMinutes={settings.breakIntervalMinutes}
- * />
- * ```
- */
 export function BreakReminder({
   enabled,
   intervalMinutes = 30,

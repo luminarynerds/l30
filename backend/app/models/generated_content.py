@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Generated Marketing Content Models
-
-Stores AI-generated marketing materials created via the Marketing Hub.
-Supports social posts, newsletter content, flyers, program promos, and event promos.
-"""
 
 from datetime import datetime, timezone
 from enum import Enum
@@ -30,7 +24,6 @@ from ..core.database import Base
 
 
 class ContentType(str, Enum):
-    """Types of marketing content that can be generated."""
     SOCIAL_POST = "social_post"
     NEWSLETTER = "newsletter"
     FLYER = "flyer"
@@ -39,13 +32,6 @@ class ContentType(str, Enum):
 
 
 class GeneratedContent(Base):
-    """
-    AI-generated marketing content.
-
-    Stores the generated text along with metadata about how it was created
-    (prompt, system prompt, temperature, model) and what library data it
-    references (reading program, event, campaign).
-    """
     __tablename__ = "generated_marketing_content"
 
     id = Column(Integer, primary_key=True, index=True)

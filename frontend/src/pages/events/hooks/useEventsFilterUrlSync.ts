@@ -20,18 +20,6 @@ interface UseEventsFilterUrlSyncResult {
   initialActiveFilterCount: number
 }
 
-/**
- * Single source of truth for URL <-> EventsPage filter state.
- *
- * - Hydrates once on mount from the current URL.
- * - Writes back to the URL whenever filters / showPastEvents change.
- * - Uses `replace: true` so back-button history is not polluted by per-keystroke
- *   filter updates.
- *
- * Multi-value params (`audiences`) are emitted as repeated keys
- * (`?audiences=kids&audiences=teens`) to match the existing convention from
- * PR #996 / EventQuickChips.
- */
 export function useEventsFilterUrlSync({
   filters,
   setFilters,

@@ -1,9 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-EDI processor service for orchestrating EDI operations.
-Handles sending orders, receiving responses, and processing transactions.
-"""
 
 import asyncio
 import json
@@ -36,36 +32,12 @@ logger = logging.getLogger(__name__)
 
 
 class EDIProcessor:
-    """
-    Main processor for EDI operations.
-
-    Handles:
-    - Sending purchase orders via EDI
-    - Receiving and processing vendor responses
-    - Managing transaction status and retries
-    - Error handling and logging
-    """
 
     def __init__(self, db: AsyncSession):
-        """
-        Initialize processor with database session.
-
-        Args:
-            db: AsyncSession for database operations
-        """
         self.db = db
         self.parser = EDIParser()
 
     async def get_vendor_profile(self, vendor_id: int) -> VendorEDIProfile | None:
-        """
-        Get EDI profile for a vendor.
-
-        Args:
-            vendor_id: Vendor ID
-
-        Returns:
-            VendorEDIProfile or None if not found
-        """
         result = await self.db.execute(
             select(VendorEDIProfile)
             .where(VendorEDIProfile.vendor_id == vendor_id)
@@ -77,15 +49,6 @@ class EDIProcessor:
         self,
         purchase_order_id: int
     ) -> tuple[bool, EDITransaction | None, str]:
-        """
-        Send a purchase order via EDI.
-
-        Args:
-            purchase_order_id: ID of the purchase order to send
-
-        Returns:
-            Tuple of (success, transaction, message/error)
-        """
         # Get purchase order with items
         result = await self.db.execute(
             select(PurchaseOrder)
@@ -194,15 +157,6 @@ class EDIProcessor:
         self,
         transaction_id: int
     ) -> tuple[bool, str]:
-        """
-        Retry a failed EDI transaction.
-
-        Args:
-            transaction_id: ID of the transaction to retry
-
-        Returns:
-            Tuple of (success, message)
-        """
         result = await self.db.execute(
             select(EDITransaction)
             .where(EDITransaction.id == transaction_id)
@@ -271,15 +225,6 @@ class EDIProcessor:
         self,
         vendor_id: int | None = None
     ) -> dict[str, Any]:
-        """
-        Process inbound EDI messages from vendors.
-
-        Args:
-            vendor_id: Optional vendor ID to process only one vendor
-
-        Returns:
-            Processing results summary
-        """
         results = {
             "vendors_processed": 0,
             "files_processed": 0,
@@ -318,7 +263,6 @@ class EDIProcessor:
         self,
         profile: VendorEDIProfile
     ) -> dict[str, Any]:
-        """Process inbound messages for a single vendor."""
         results = {
             "files_processed": 0,
             "transactions_created": 0,
@@ -396,7 +340,6 @@ class EDIProcessor:
         content: str,
         parsed: ParsedOrderResponse | ParsedShipmentNotice | ParsedInvoice
     ) -> EDITransaction | None:
-        """Create transaction and related records for inbound message."""
         # Determine message type
         if isinstance(parsed, ParsedOrderResponse):
             message_type = EDIMessageType.ORDRSP
@@ -448,7 +391,6 @@ class EDIProcessor:
         return transaction
 
     def _serialize_parsed(self, parsed: Any) -> dict:
-        """Serialize parsed message to dict for storage."""
         if hasattr(parsed, "__dict__"):
             result = {}
             for key, value in parsed.__dict__.items():
@@ -474,7 +416,6 @@ class EDIProcessor:
         profile: VendorEDIProfile,
         po: PurchaseOrder | None
     ) -> None:
-        """Process ORDRSP message."""
         # Count item statuses
         items_accepted = 0
         items_rejected = 0
@@ -591,7 +532,6 @@ class EDIProcessor:
         profile: VendorEDIProfile,
         po: PurchaseOrder | None
     ) -> None:
-        """Process DESADV message."""
         total_shipped = sum(
             item.quantity_shipped or 0
             for item in parsed.line_items
@@ -707,7 +647,6 @@ class EDIProcessor:
         profile: VendorEDIProfile,
         po: PurchaseOrder | None
     ) -> None:
-        """Process INVOIC message."""
         # Calculate variance if PO exists
         variance_amount = None
         if po and parsed.total_amount:
@@ -736,12 +675,6 @@ class EDIProcessor:
         self.db.add(invoice)
 
     async def get_pending_retries(self) -> list[EDITransaction]:
-        """
-        Get transactions due for retry.
-
-        Returns:
-            List of transactions ready to retry
-        """
         result = await self.db.execute(
             select(EDITransaction)
             .where(
@@ -755,12 +688,6 @@ class EDIProcessor:
         return list(result.scalars().all())
 
     async def process_pending_retries(self) -> dict[str, Any]:
-        """
-        Process all pending retries.
-
-        Returns:
-            Summary of retry processing
-        """
         results = {
             "processed": 0,
             "succeeded": 0,
@@ -788,15 +715,6 @@ class EDIProcessor:
         self,
         vendor_id: int | None = None
     ) -> dict[str, Any]:
-        """
-        Get EDI statistics.
-
-        Args:
-            vendor_id: Optional vendor ID to filter by
-
-        Returns:
-            Statistics dictionary
-        """
         from sqlalchemy import func
 
         base_query = select(EDITransaction)

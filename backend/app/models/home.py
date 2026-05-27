@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Home page DB models: hero picks, shelves, and the singleton page config.
-
-All content rendered on `/` comes from rows in these tables — no hardcoded
-defaults. See docs/superpowers/specs/2026-05-17-l30-homepage-shelves-redesign-design.md.
-"""
 
 from enum import Enum
 
@@ -28,10 +23,6 @@ from ..core.database import Base
 
 
 class HomeShelfQueryKind(str, Enum):
-    """How a shelf resolves its items at request time.
-
-    Values intentionally lowercase per [[feedback_l30_enum_case]].
-    """
 
     new_arrivals = "new_arrivals"
     staff_picks = "staff_picks"

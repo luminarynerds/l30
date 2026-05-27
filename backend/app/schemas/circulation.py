@@ -38,11 +38,6 @@ class CheckoutReturn(StrictInputSchema):
 
 
 class NextHoldInfo(BaseModel):
-    """Subset of the next-up hold surfaced in the staff checkin response.
-
-    Built inside the service so Pydantic never touches the Hold ORM
-    relationship (avoids async greenlet trap on serialization).
-    """
     hold_id: int
     patron_first_name: str
     patron_last_initial: str
@@ -98,7 +93,6 @@ class CirculationStats(BaseModel):
 
 
 class HoldAgingBracket(BaseModel):
-    """Count of holds in a specific time bracket."""
     bracket_label: str  # e.g., "0-7 days", "7-14 days", "14-30 days", "30+ days"
     min_days: int
     max_days: int | None  # None for unbounded (30+ days)
@@ -106,7 +100,6 @@ class HoldAgingBracket(BaseModel):
 
 
 class HoldAgingReport(BaseModel):
-    """Overall metrics and breakdown of hold wait times."""
     total_pending_holds: int
     average_wait_days: float
     longest_wait_days: int
@@ -120,7 +113,6 @@ class HoldAgingReport(BaseModel):
 
 
 class PullListItem(BaseModel):
-    """Individual item in the pull list for staff to retrieve from shelves."""
 
     hold_id: int
     item_id: int
@@ -145,7 +137,6 @@ class PullListItem(BaseModel):
 
 
 class LocationGroup(BaseModel):
-    """Group of pull list items by location."""
 
     location: str
     items: list[PullListItem]
@@ -153,7 +144,6 @@ class LocationGroup(BaseModel):
 
 
 class PullListResponse(BaseModel):
-    """Response containing pull list items grouped by location."""
 
     locations: list[LocationGroup]
     total_items: int
@@ -161,7 +151,6 @@ class PullListResponse(BaseModel):
 
 
 class ProblemResolutionRequest(StrictInputSchema):
-    """Request to resolve a checkout problem with an action."""
 
     problem_type: str  # e.g., "on_hold", "fine_balance", "card_expired"
     action_type: str  # e.g., "override", "waive", "pay", "swap_item"
@@ -169,7 +158,6 @@ class ProblemResolutionRequest(StrictInputSchema):
 
 
 class ProblemResolutionResponse(BaseModel):
-    """Response after executing a problem resolution action."""
 
     success: bool
     message: str
@@ -187,12 +175,10 @@ class ProblemResolutionResponse(BaseModel):
 
 
 class PatronOnWayRequest(StrictInputSchema):
-    """Request from patron indicating they are on their way."""
     hold_id: int
 
 
 class PatronOnWayResponse(BaseModel):
-    """Response after marking patron on way."""
     hold_id: int
     patron_on_way: bool
     extended_expires_at: datetime | None = None
@@ -200,7 +186,6 @@ class PatronOnWayResponse(BaseModel):
 
 
 class ExpiringHoldItem(BaseModel):
-    """A hold that is expiring soon, sorted to front of shelf."""
     hold_id: int
     item_id: int
     item_title: str
@@ -218,14 +203,12 @@ class ExpiringHoldItem(BaseModel):
 
 
 class ExpiringHoldsResponse(BaseModel):
-    """Daily list of holds expiring soon for staff action."""
     holds: list[ExpiringHoldItem]
     total_expiring: int
     generated_at: datetime
 
 
 class HoldShelfSlipData(BaseModel):
-    """Data for printing a one-scan hold shelf slip."""
     hold_id: int
     item_title: str
     item_author: str | None = None
@@ -240,7 +223,6 @@ class HoldShelfSlipData(BaseModel):
 
 
 class ReQueueResult(BaseModel):
-    """Result after re-queuing a hold that wasn't picked up."""
     hold_id: int
     new_position: int
     no_show_count: int
@@ -248,7 +230,6 @@ class ReQueueResult(BaseModel):
 
 
 class PatronOnWayStatusItem(BaseModel):
-    """Status item for a hold the patron is on their way to pick up."""
     hold_id: int
     item_title: str | None = None
     item_author: str | None = None
@@ -260,14 +241,12 @@ class PatronOnWayStatusItem(BaseModel):
 
 
 class PatronOnWayStatusResponse(BaseModel):
-    """Response containing real-time shelf readiness for patron's on-way holds."""
     on_way_holds: list[PatronOnWayStatusItem]
     total_on_way_count: int
     all_items_ready: bool
 
 
 class OnWayCancelResponse(BaseModel):
-    """Response after cancelling a patron's on-way signal."""
     hold_id: int
     patron_on_way: bool
     message: str
@@ -275,33 +254,28 @@ class OnWayCancelResponse(BaseModel):
 
 
 class ShelfSlotUpdateRequest(StrictInputSchema):
-    """Request to manually update a hold's shelf slot assignment."""
     shelf_slot: str | None = None
 
 
 class ShelfSlotUpdateResponse(BaseModel):
-    """Response after updating a hold's shelf slot."""
     hold_id: int
     shelf_slot: str | None = None
     message: str
 
 
 class FulfillHoldResponse(BaseModel):
-    """Response after marking a hold as picked up / fulfilled."""
     hold_id: int
     status: str
     message: str
 
 
 class HoldCheckoutResponse(BaseModel):
-    """Response after one-click checkout of a ready hold to its patron."""
     checkout: CheckoutResponse
     hold_id: int
     message: str
 
 
 class StaffPatronOnWayToggleResponse(BaseModel):
-    """Response after staff toggles patron-on-way flag."""
     hold_id: int
     patron_on_way: bool
     message: str

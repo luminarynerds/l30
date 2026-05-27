@@ -78,7 +78,6 @@ async def _get_day_summary(
     day: date,
     scheduled_hours: float | None = None,
 ) -> TimesheetDayResponse:
-    """Build a single-day timesheet summary from time entries."""
     result = await db.execute(
         select(StaffTimeEntry)
         .where(and_(

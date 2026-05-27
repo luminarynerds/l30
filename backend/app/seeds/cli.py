@@ -1,20 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Command-line interface for database seeding.
-
-This module provides CLI commands for managing database initialization:
-- Run all seeds
-- Run specific seed tasks
-- Dry-run mode for verification
-- Verbose logging for debugging
-
-Usage:
-    python -m app.seeds.cli seed
-    python -m app.seeds.cli seed --dry-run
-    python -m app.seeds.cli seed --verbose
-    python -m app.seeds.cli bootstrap
-"""
 
 import asyncio
 import logging
@@ -38,16 +23,6 @@ logger = logging.getLogger(__name__)
 
 
 async def run_all_seeds(dry_run: bool = False, verbose: bool = False) -> bool:
-    """
-    Run all seed operations.
-
-    Args:
-        dry_run: If True, simulate without committing
-        verbose: If True, enable detailed logging
-
-    Returns:
-        True if successful, False otherwise
-    """
     async with AsyncSessionLocal() as session:
         result = await initialize_database(session, dry_run=dry_run, verbose=verbose)
     if not dry_run:
@@ -56,21 +31,10 @@ async def run_all_seeds(dry_run: bool = False, verbose: bool = False) -> bool:
 
 
 async def run_bootstrap_seed(dry_run: bool = False, verbose: bool = False) -> bool:
-    """
-    Run only the bootstrap library system seed.
-
-    Args:
-        dry_run: If True, simulate without committing
-        verbose: If True, enable detailed logging
-
-    Returns:
-        True if successful, False otherwise
-    """
     return await bootstrap(dry_run=dry_run, verbose=verbose)
 
 
 def create_parser() -> ArgumentParser:
-    """Create the argument parser with all subcommands."""
     parser = ArgumentParser(
         description="Bébé Memorial Library - Database Seeding Tool",
         prog="lsc-seed",
@@ -124,7 +88,6 @@ def create_parser() -> ArgumentParser:
 
 
 async def main():
-    """Main CLI entry point."""
     parser = create_parser()
     args = parser.parse_args()
 

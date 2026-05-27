@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Fine Reversal Strategy
-
-Handles fine-related reversal operations:
-- Undo fine waiver (restore to unpaid)
-- Reverse fine payment (partial or full refund)
-"""
 
 import logging
 from decimal import Decimal
@@ -24,12 +17,6 @@ logger = logging.getLogger(__name__)
 
 
 class FineReversalStrategy:
-    """
-    Strategy for fine reversal operations.
-
-    Handles undo fine waiver and reverse fine payment operations
-    with appropriate validation and audit trails.
-    """
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -40,14 +27,6 @@ class FineReversalStrategy:
         performer: User,
         reason: str = "Staff correction - waiver undone",
     ) -> ReversalResult:
-        """
-        Undo a fine waiver, restoring the fine to unpaid status.
-
-        Requirements:
-        - Fine must be in waived status
-        - Fine must not have been partially paid
-        - Creates audit trail entry
-        """
         result = await self.db.execute(
             select(Fine)
             .where(Fine.id == fine_id)
@@ -118,11 +97,6 @@ class FineReversalStrategy:
         performer: User,
         reason: str = "Payment error",
     ) -> ReversalResult:
-        """
-        Reverse (refund) a fine payment, reducing amount_paid.
-
-        Useful for correcting duplicate payments or incorrect payment amounts.
-        """
         result = await self.db.execute(
             select(Fine)
             .where(Fine.id == fine_id)

@@ -71,13 +71,6 @@ from .batching import BatchNotificationService
 
 
 class UnifiedNotificationService(BaseNotificationService):
-    """
-    Unified notification service facade.
-
-    Delegates to domain-specific services while maintaining backwards compatibility
-    with all existing method signatures. This class provides a single entry point
-    for all notification types across the system.
-    """
 
     def __init__(self):
         super().__init__()
@@ -256,12 +249,10 @@ class UnifiedNotificationService(BaseNotificationService):
 
     @staticmethod
     async def get_or_create_preferences(user_id: int, db):
-        """Get or create notification preferences for a user."""
         return await PreferencesManager.get_or_create_preferences(user_id, db)
 
     @staticmethod
     async def update_preferences(user_id: int, preferences_data: dict, db):
-        """Update notification preferences for a user."""
         return await PreferencesManager.update_preferences(user_id, preferences_data, db)
 
 
@@ -271,7 +262,6 @@ class UnifiedNotificationService(BaseNotificationService):
 
 
 class NotificationFactory:
-    """Factory for creating domain-specific notification handlers."""
 
     _unified_service = None
 

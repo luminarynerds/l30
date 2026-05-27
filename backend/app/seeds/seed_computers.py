@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Seed realistic computer lab and digital services data for L30 library.
-
-This script populates:
-- ~17 public computers (desktop & laptop, multiple areas)
-- ~100 computer reservations (past, future, various statuses)
-- ~200 computer sessions (realistic usage patterns, CIPA compliance)
-- ~30 daily usage statistics (aggregated metrics)
-- ~50 computer system logs (activity tracking)
-- Guest passes and waitlist entries for busy times
-"""
 
 import asyncio
 import random
@@ -33,19 +23,16 @@ utc = timezone.utc
 
 
 def past(days_ago: int) -> datetime:
-    """Generate a datetime days_ago in the past (with random hours)."""
     return datetime.now(utc) - timedelta(
         days=days_ago, hours=random.randint(0, 23), minutes=random.randint(0, 59)
     )
 
 
 def future(days_ahead: int) -> datetime:
-    """Generate a datetime days_ahead in the future."""
     return datetime.now(utc) + timedelta(days=days_ahead)
 
 
 async def seed_computers():
-    """Seed computer lab and digital services data."""
     async with AsyncSessionLocal() as session:
         print("\n=== Seeding Computer Lab and Digital Services Data ===\n")
 
@@ -567,7 +554,6 @@ async def seed_computers():
 
 
 async def main():
-    """Run the seed."""
     try:
         success = await seed_computers()
         return 0 if success else 1

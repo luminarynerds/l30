@@ -14,15 +14,6 @@ export interface ImageAltModalProps {
   onCancel: () => void
 }
 
-/**
- * Accessible replacement for `window.prompt()` when adding image alt text.
- *
- * - Alt text is required UNLESS the "decorative" toggle is on.
- * - When decorative, the consumer should emit `alt=""` AND `role="presentation"`
- *   on the resulting <img> so screen readers skip it.
- * - Focus is trapped inside the modal (via the underlying Modal primitive).
- * - ESC cancels. Enter on the alt input submits (when valid).
- */
 export default function ImageAltModal({
   isOpen,
   imageUrl,

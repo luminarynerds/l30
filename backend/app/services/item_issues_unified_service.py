@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Unified Item Issues Service
-
-Provides unified query and filtering for lost items, damaged items, and claims-returned disputes.
-Combines data from three different tables into a single view for operational management.
-"""
 
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
@@ -28,7 +22,6 @@ from ..models.user import User
 
 @dataclass
 class UnifiedItemIssue:
-    """Unified representation of an item issue (lost, damaged, or claims-returned)."""
     id: int
     issue_type: Literal["lost", "damaged", "claims"]  # lost, damaged, claims
     status: str  # reported, claimed (for claims), resolved, etc.
@@ -65,7 +58,6 @@ class UnifiedItemIssue:
 
 
 class ItemIssuesUnifiedService:
-    """Service for querying unified item issues across lost, damaged, and claims."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -81,11 +73,6 @@ class ItemIssuesUnifiedService:
         sort_by: str = "reported_at",  # reported_at, status
         sort_order: str = "desc",  # asc, desc
     ) -> Tuple[List[UnifiedItemIssue], int]:
-        """
-        Get unified list of item issues with filtering and pagination.
-
-        Performance target: <1s for 1000+ items with pagination.
-        """
         # Default to all types if not specified
         if not issue_types:
             issue_types = ["lost", "damaged", "claims"]
@@ -143,7 +130,6 @@ class ItemIssuesUnifiedService:
         patron_id: Optional[int] = None,
         days_ago: Optional[int] = None,
     ) -> Tuple[List[UnifiedItemIssue], int]:
-        """Get lost items as unified issues."""
         query = select(LostItemRecord).options(
             selectinload(LostItemRecord.patron),
             selectinload(LostItemRecord.catalog_item),
@@ -210,7 +196,6 @@ class ItemIssuesUnifiedService:
         patron_id: Optional[int] = None,
         days_ago: Optional[int] = None,
     ) -> Tuple[List[UnifiedItemIssue], int]:
-        """Get damaged items as unified issues."""
         query = select(DamagedItemRecord).options(
             selectinload(DamagedItemRecord.patron),
             selectinload(DamagedItemRecord.catalog_item),
@@ -287,7 +272,6 @@ class ItemIssuesUnifiedService:
         patron_id: Optional[int] = None,
         days_ago: Optional[int] = None,
     ) -> Tuple[List[UnifiedItemIssue], int]:
-        """Get claims-returned disputes as unified issues."""
         query = select(ClaimsReturnedDispute).options(
             selectinload(ClaimsReturnedDispute.patron),
             selectinload(ClaimsReturnedDispute.item_copy),
@@ -366,7 +350,6 @@ class ItemIssuesUnifiedService:
         sort_by: str,
         sort_order: str,
     ) -> List[UnifiedItemIssue]:
-        """Sort issues by field."""
         reverse = sort_order.lower() == "desc"
 
         if sort_by == "reported_at":
@@ -384,7 +367,6 @@ class ItemIssuesUnifiedService:
         new_status: str,
         notes: Optional[str] = None,
     ) -> bool:
-        """Update status of a lost item."""
         result = await self.db.execute(
             select(LostItemRecord).where(LostItemRecord.id == lost_record_id)
         )
@@ -415,7 +397,6 @@ class ItemIssuesUnifiedService:
         new_status: str,
         notes: Optional[str] = None,
     ) -> bool:
-        """Update status of a damaged item."""
         result = await self.db.execute(
             select(DamagedItemRecord).where(DamagedItemRecord.id == damaged_record_id)
         )
@@ -446,7 +427,6 @@ class ItemIssuesUnifiedService:
         new_status: str,
         notes: Optional[str] = None,
     ) -> bool:
-        """Update status of a claims-returned dispute."""
         result = await self.db.execute(
             select(ClaimsReturnedDispute).where(ClaimsReturnedDispute.id == claim_record_id)
         )
@@ -475,7 +455,6 @@ class ItemIssuesUnifiedService:
         self,
         issue_updates: List[dict],  # [{id, issue_type, status}, ...]
     ) -> dict:
-        """Bulk update status for multiple issues."""
         results = {
             "success": 0,
             "failed": 0,

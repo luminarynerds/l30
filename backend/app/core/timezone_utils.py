@@ -1,9 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Timezone utilities for library branch-specific time handling
-Converts UTC timestamps to local timezone for display and scheduling
-"""
 
 import logging
 from datetime import UTC, datetime
@@ -16,12 +12,10 @@ logger = logging.getLogger(__name__)
 
 
 def get_available_timezones() -> list[str]:
-    """Get list of all valid IANA timezone names"""
     return sorted(available_timezones())
 
 
 def validate_timezone(timezone_str: str) -> bool:
-    """Validate if timezone string is valid IANA timezone"""
     try:
         ZoneInfo(timezone_str)
         return True
@@ -30,16 +24,6 @@ def validate_timezone(timezone_str: str) -> bool:
 
 
 def utc_to_local(utc_dt: datetime, timezone_str: str) -> datetime:
-    """
-    Convert UTC datetime to library's local timezone
-
-    Args:
-        utc_dt: UTC datetime (timezone-aware)
-        timezone_str: IANA timezone (e.g., 'America/Los_Angeles')
-
-    Returns:
-        Localized datetime in target timezone
-    """
     if not utc_dt:
         return None
 
@@ -57,16 +41,6 @@ def utc_to_local(utc_dt: datetime, timezone_str: str) -> datetime:
 
 
 def local_to_utc(local_dt: datetime, timezone_str: str) -> datetime:
-    """
-    Convert local datetime to UTC
-
-    Args:
-        local_dt: Naive datetime in local timezone
-        timezone_str: IANA timezone
-
-    Returns:
-        UTC datetime
-    """
     if not local_dt:
         return None
 
@@ -87,17 +61,6 @@ def local_to_utc(local_dt: datetime, timezone_str: str) -> datetime:
 def format_datetime_local(
     utc_dt: datetime, timezone_str: str, format_str: str = "%Y-%m-%d %I:%M %p %Z"
 ) -> str:
-    """
-    Format UTC datetime in library's local timezone
-
-    Args:
-        utc_dt: UTC datetime
-        timezone_str: IANA timezone
-        format_str: strftime format string
-
-    Returns:
-        Formatted datetime string with timezone
-    """
     if not utc_dt:
         return ""
 
@@ -106,15 +69,6 @@ def format_datetime_local(
 
 
 def get_timezone_offset(timezone_str: str) -> str:
-    """
-    Get current UTC offset for timezone (e.g., '-05:00', '+02:00')
-
-    Args:
-        timezone_str: IANA timezone
-
-    Returns:
-        UTC offset string
-    """
     try:
         now = datetime.now(ZoneInfo(timezone_str))
         offset = now.strftime("%z")
@@ -125,16 +79,6 @@ def get_timezone_offset(timezone_str: str) -> str:
 
 
 async def get_branch_timezone(db: AsyncSession, branch_id: int) -> str | None:
-    """
-    Get timezone for a library branch
-
-    Args:
-        db: Async database session
-        branch_id: Branch ID
-
-    Returns:
-        IANA timezone string or None
-    """
     from sqlalchemy.orm import joinedload
 
     from app.models.multi_branch import Branch
@@ -159,5 +103,4 @@ US_TIMEZONES = {
 
 
 def get_common_timezones() -> dict[str, str]:
-    """Get commonly used US timezones with friendly names"""
     return US_TIMEZONES

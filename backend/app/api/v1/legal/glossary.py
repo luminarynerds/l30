@@ -88,7 +88,6 @@ async def create_glossary_term(
 # ============================================================================
 
 def _glossary_to_summary(term) -> dict:
-    """Convert glossary term to summary response dict."""
     return {
         "id": term.id,
         "term": term.term,
@@ -99,7 +98,6 @@ def _glossary_to_summary(term) -> dict:
 
 
 def _glossary_to_response(term) -> dict:
-    """Convert glossary term to full response dict."""
     return {
         "id": term.id,
         "term": term.term,

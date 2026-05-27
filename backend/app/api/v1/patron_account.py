@@ -83,7 +83,6 @@ async def staff_get_account_balance(
     current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
-    """Staff: get a patron's account balance and info."""
     account = await account_service.get_balance(db, patron_id)
     return AccountBalanceResponse.model_validate(account)
 
@@ -97,7 +96,6 @@ async def staff_get_transactions(
     current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
-    """Staff: get a patron's transaction history."""
     transactions, total = await account_service.get_transactions(
         db, patron_id, page=page, per_page=per_page,
         transaction_type=transaction_type,
@@ -117,7 +115,6 @@ async def staff_deposit(
     current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
-    """Staff: deposit funds for a patron (cash/card at desk)."""
     transaction = await account_service.add_funds(
         db, patron_id,
         amount=request.amount,
@@ -135,7 +132,6 @@ async def staff_refund(
     current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
-    """Staff: issue a refund to patron's account."""
     transaction = await account_service.refund(
         db, patron_id,
         amount=request.amount,

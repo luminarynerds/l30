@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Job Failure Tracking Models for background job failure handling.
-
-This module provides:
-- FailedJobRecord: Dead letter queue for tracking failed job items
-- JobExecutionLog: Persistent tracking of job executions and metrics
-"""
 
 from datetime import datetime
 from enum import Enum
@@ -30,7 +23,6 @@ from ..core.database import Base
 
 
 class FailedJobStatus(str, Enum):
-    """Status of a failed job record."""
     PENDING = "pending"  # Awaiting manual review
     RETRYING = "retrying"  # Being retried automatically
     RESOLVED = "resolved"  # Manually marked as resolved
@@ -38,7 +30,6 @@ class FailedJobStatus(str, Enum):
 
 
 class JobSeverity(str, Enum):
-    """Severity level of job failures."""
     LOW = "low"  # Non-critical, can be ignored
     MEDIUM = "medium"  # Should be reviewed
     HIGH = "high"  # Requires attention
@@ -46,15 +37,6 @@ class JobSeverity(str, Enum):
 
 
 class FailedJobRecord(Base):
-    """
-    Dead letter queue for tracking failed job items.
-
-    When a background job fails to process an item, a record is created here
-    for manual review and potential retry. This provides:
-    - Visibility into what failed and why
-    - Ability to retry specific failed items
-    - Audit trail of failure handling
-    """
     __tablename__ = "failed_job_records"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -120,15 +102,6 @@ class FailedJobRecord(Base):
 
 
 class JobExecutionLog(Base):
-    """
-    Persistent log of job executions for tracking and monitoring.
-
-    Records each job run with its outcome, timing, and metrics.
-    Used for:
-    - Tracking job history and patterns
-    - Calculating error rates for alerting
-    - Debugging and auditing
-    """
     __tablename__ = "job_execution_logs"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -180,11 +153,6 @@ class JobExecutionLog(Base):
 
 
 class JobAlertThreshold(Base):
-    """
-    Configuration for job alerting thresholds.
-
-    Allows per-job customization of when alerts should be triggered.
-    """
     __tablename__ = "job_alert_thresholds"
 
     id = Column(Integer, primary_key=True, index=True)

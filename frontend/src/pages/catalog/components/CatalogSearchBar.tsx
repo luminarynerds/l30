@@ -27,12 +27,6 @@ interface CatalogSearchBarProps {
   reduceMotion: boolean
 }
 
-/**
- * Inline help popover that lists the catalog search syntax patrons can use:
- * quoted phrases, field:value tokens, OR, and -negation. The grammar lives
- * in app.services.catalog_query_parser on the backend; keep this UI in
- * sync with the SUPPORTED_FIELDS set there.
- */
 function SearchSyntaxHelp() {
   const [open, setOpen] = useState(false)
   const { t } = useTranslation()

@@ -25,15 +25,10 @@ KNOWN_DEVICE_CACHE_TTL = CacheTTL.LONG  # 1 hour
 
 
 def _known_device_cache_key(user_id: int, device_hash: str) -> str:
-    """Build Redis key for a known device lookup."""
     return f"known_device:{user_id}:{device_hash}"
 
 
 async def _get_known_device_cached(user_id: int, device_hash: str) -> Optional[dict]:
-    """Check Redis for a cached known device record.
-
-    Returns the cached dict on hit, or None on miss / Redis error.
-    """
     from ....core.cache import get_cached
     try:
         return await get_cached(_known_device_cache_key(user_id, device_hash))
@@ -45,7 +40,6 @@ async def _get_known_device_cached(user_id: int, device_hash: str) -> Optional[d
 async def _set_known_device_cached(
     user_id: int, device_hash: str, device_data: dict
 ) -> None:
-    """Write a known device record into Redis (fire-and-forget on error)."""
     from ....core.cache import set_cached
     try:
         await set_cached(
@@ -60,7 +54,6 @@ async def _set_known_device_cached(
 async def _invalidate_known_device_cache(
     user_id: int, device_hash: str
 ) -> None:
-    """Delete a single known-device cache entry."""
     from ....core.cache import get_redis
     try:
         client = await get_redis()
@@ -79,13 +72,6 @@ REFRESH_TOKEN_COOKIE_MAX_AGE = settings.refresh_token_expire_days * 24 * 60 * 60
 
 
 def set_refresh_token_cookie(response: Response, refresh_token: str) -> None:
-    """Set the refresh token as an httpOnly cookie.
-
-    Uses secure cookie settings:
-    - httponly: True (prevents JavaScript access - XSS protection)
-    - secure: True in production (HTTPS only)
-    - samesite: lax (CSRF protection while allowing top-level navigation)
-    """
     is_production = settings.environment == "production"
     response.set_cookie(
         key=REFRESH_TOKEN_COOKIE_NAME,
@@ -99,7 +85,6 @@ def set_refresh_token_cookie(response: Response, refresh_token: str) -> None:
 
 
 def clear_refresh_token_cookie(response: Response) -> None:
-    """Clear the refresh token cookie on logout."""
     is_production = settings.environment == "production"
     response.delete_cookie(
         key=REFRESH_TOKEN_COOKIE_NAME,
@@ -118,20 +103,6 @@ def log_security_event(
     severity: str = "INFO",
     details: Optional[dict] = None,
 ) -> None:
-    """Log security-related events with structured information.
-
-    Logs to both the standard application logger AND the immutable audit log.
-    Critical audit events are: LOGIN_SUCCESS, LOGIN_FAILED, ACCOUNT_LOCKED,
-    TOKEN_REVOKED, ROLE_CHANGED, PERMISSION_CHANGED, PAYMENT_PROCESSED, REFUND_PROCESSED
-
-    Args:
-        event_type: Type of security event (e.g., "LOGIN_SUCCESS", "LOGIN_FAILED", "TOKEN_VERIFICATION_FAILED")
-        user_id: User ID associated with event (if applicable)
-        email: User email associated with event (if applicable)
-        ip_address: IP address of the request
-        severity: Severity level (INFO, WARNING, ERROR, CRITICAL)
-        details: Additional event details as dict
-    """
     log_data = {
         "event_type": event_type,
         "severity": severity,
@@ -178,11 +149,6 @@ def log_security_event(
 
 
 def add_deprecated_get_headers(response: Response, replacement_method: str = "POST") -> None:
-    """Attach deprecation metadata for legacy GET auth endpoints.
-
-    These GET routes remain in place for backwards compatibility during
-    migration, but callers should move to the documented method.
-    """
     response.headers["Warning"] = (
         '299 - "Deprecated auth GET endpoint. Use the documented method instead."'
     )
@@ -232,7 +198,6 @@ async def get_optional_user(
     ),
     db: AsyncSession = Depends(get_db),
 ) -> Optional[User]:
-    """Get current user if authenticated, otherwise return None (for optional auth endpoints)"""
     if token is None:
         return None
 
@@ -256,11 +221,6 @@ async def get_optional_user(
 
 
 def generate_library_card() -> str:
-    """Generate a unique library card number in format LSC<6_digits>.
-
-    Format: LSC followed by 6 digits (e.g., LSC123456)
-    This matches frontend validation pattern /^LSC\\d{6}$/
-    """
     import secrets
     # SECURITY: Use secrets module for cryptographically secure generation
     random_digits = ''.join(str(secrets.randbelow(10)) for _ in range(6))
@@ -268,11 +228,6 @@ def generate_library_card() -> str:
 
 
 def generate_temp_card() -> str:
-    """Generate a temporary library card number.
-
-    Format: TMP-XXXX-XXXX where X is alphanumeric.
-    Uses branding.TEMP_CARD_PREFIX for the prefix.
-    """
     import secrets
     import string
     from ....core.branding import branding

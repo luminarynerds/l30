@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Extract circulation policies from uploaded library documents via AI."""
 import io
 import json
 
@@ -36,7 +35,6 @@ Return only valid JSON with no extra text. Document text follows:
 
 
 async def extract_policies_from_document(file_content: bytes, filename: str) -> dict:
-    """Main entry point. Returns extracted policy dict."""
     text = _extract_text(file_content, filename)
     if not text.strip():
         raise ValueError("Could not extract text from document")
@@ -53,7 +51,6 @@ async def extract_policies_from_document(file_content: bytes, filename: str) -> 
 
 
 def _extract_text(content: bytes, filename: str) -> str:
-    """Extract plain text from PDF, DOCX, or TXT."""
     ext = filename.rsplit(".", 1)[-1].lower() if "." in filename else ""
     if ext == "txt":
         return content.decode("utf-8", errors="replace")

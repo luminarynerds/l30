@@ -141,22 +141,6 @@ class Course(Base, TimestampMixin):
 
     @property
     def skills(self):
-        """SkillBrief-shaped view of `course_skills` for pydantic.
-
-        Wave 5: Pydantic's `from_attributes=True` looks up `course.skills`
-        when serializing `CourseResponse`/`CourseWithModules`. The underlying
-        relationship is named `course_skills` (association object), so we
-        expose this property to bridge the names. Returns plain dicts so
-        pydantic can validate against `SkillBrief` without needing the
-        schema imported here (would be a layer violation).
-
-        IMPORTANT: this is a read-only property. It assumes the caller has
-        eager-loaded `course_skills` + `skill` (via `selectinload(...)
-        .joinedload(...)`); accessing it on a not-loaded relationship in an
-        async session would raise `MissingGreenlet`. Endpoints that don't
-        load it should not hit this path — pydantic will simply receive an
-        empty iterable when `course_skills` is not present.
-        """
         out = []
         course_skills = self.__dict__.get("course_skills")
         if not course_skills:
@@ -176,12 +160,6 @@ class Course(Base, TimestampMixin):
 
 
 class CourseStageTransition(Base):
-    """Append-only audit log of course lifecycle stage transitions.
-
-    One row per stage change. Powers the admin "transition history"
-    drawer and the 'who published this course / when' lookups. Not
-    user-editable; rows are inserted by ``course_lifecycle_service``.
-    """
 
     __tablename__ = "course_stage_transitions"
 
@@ -544,14 +522,6 @@ class Skill(Base, TimestampMixin):
 
 
 class CourseSkill(Base):
-    """Course ↔ Skill association object (Wave 5).
-
-    Each row says "this course teaches this skill at this level (1-5)".
-    Modeled as an association *object* rather than a plain ``secondary``
-    table so we can carry the `level_taught` payload — the skill chips on
-    the trainings table render this number as "L3", and the SkillsList
-    expandable region uses it to label "Level taught: 3" per course.
-    """
 
     __tablename__ = "course_skills"
     __table_args__ = (
@@ -642,7 +612,6 @@ class SkillAssessmentQuestion(Base):
 
 
 class ExternalResource(Base):
-    """External resources from curated providers like data.org"""
     __tablename__ = "external_resources"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -672,7 +641,6 @@ class ExternalResource(Base):
 
 
 class ExternalResourceEnrollment(Base):
-    """Track user engagement with external resources"""
     __tablename__ = "external_resource_enrollments"
     __table_args__ = (
         UniqueConstraint("user_id", "external_resource_id", name="uq_external_resource_enrollment"),
@@ -700,7 +668,6 @@ class ExternalResourceEnrollment(Base):
 
 
 class CourseView(Base):
-    """Track recently viewed courses for each user."""
     __tablename__ = "course_views"
     __table_args__ = (
         UniqueConstraint("user_id", "course_id", name="uq_course_view"),
@@ -719,7 +686,6 @@ class CourseView(Base):
 
 
 class LessonBookmark(Base):
-    """User bookmarks for lessons."""
     __tablename__ = "lesson_bookmarks"
     __table_args__ = (
         UniqueConstraint("user_id", "lesson_id", name="uq_lesson_bookmark"),
@@ -754,7 +720,6 @@ class LearningFeedbackStatus(str, Enum):
 
 
 class CourseFeedback(Base, TimestampMixin):
-    """Feedback submitted by patrons on courses and lessons"""
     __tablename__ = "course_feedback"
     __table_args__ = (
         Index("idx_course_feedback_course", "course_id"),

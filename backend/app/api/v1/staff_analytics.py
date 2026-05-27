@@ -48,17 +48,14 @@ async def analytics_overview(
 
 
 def _parse_date(date_str: str) -> date:
-    """Parse YYYY-MM-DD string to date."""
     return datetime.strptime(date_str, "%Y-%m-%d").date()
 
 
 def _to_datetime(d: date) -> datetime:
-    """Convert date to timezone-aware datetime at start of day."""
     return datetime.combine(d, datetime.min.time(), tzinfo=timezone.utc)
 
 
 def _safe_float(val) -> float:
-    """Convert Decimal/None to float safely."""
     if val is None:
         return 0.0
     return float(val)

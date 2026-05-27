@@ -10,10 +10,6 @@ interface ToggleSwitchProps {
   size?: 'sm' | 'md';
 }
 
-/**
- * Reusable accessible toggle switch component
- * Implements WCAG 2.2 switch pattern with proper ARIA attributes
- */
 export default function ToggleSwitch({
   checked,
   onChange,

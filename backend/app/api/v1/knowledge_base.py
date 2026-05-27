@@ -30,7 +30,6 @@ CATEGORY_FEATURE_FLAGS: dict[str, str] = {
 
 
 async def _get_hidden_categories(db: AsyncSession) -> list[str]:
-    """Return KB category names whose feature flag is currently disabled."""
     hidden = []
     for category, flag in CATEGORY_FEATURE_FLAGS.items():
         if not await OrganizationFeaturesService.is_feature_enabled(db, flag):
@@ -41,11 +40,6 @@ async def _get_hidden_categories(db: AsyncSession) -> list[str]:
 async def _resolve_catalog_match(
     db: AsyncSession, title: Optional[str], author: Optional[str]
 ) -> tuple[Optional[int], Optional[str]]:
-    """Find a single catalog_item by exact case-insensitive title + author.
-
-    Returns (None, None) when zero or more than one item matches — we don't
-    guess. Returns (id, cover_url) on a unique match.
-    """
     if not title or not author:
         return None, None
     from ...models.catalog import CatalogItem
@@ -70,7 +64,6 @@ async def _resolve_catalog_match(
 
 
 class KnowledgeEntryResponse(BaseModel):
-    """Public view of a knowledge entry"""
 
     id: int
     category: str
@@ -91,7 +84,6 @@ class KnowledgeEntryResponse(BaseModel):
 
 
 class ReadAlikeResponse(BaseModel):
-    """Read-alike recommendation"""
 
     id: int
     if_you_liked: str
@@ -124,7 +116,6 @@ class DecisionTreePublicResponse(BaseModel):
 
 
 class KnowledgeEntryCreate(BaseModel):
-    """Create a knowledge base entry"""
 
     category: str = Field(..., min_length=1, max_length=50)
     entry_type: Optional[str] = Field(default=None, max_length=30)
@@ -143,7 +134,6 @@ class KnowledgeEntryCreate(BaseModel):
 
 
 class KnowledgeEntryUpdate(BaseModel):
-    """Update a knowledge base entry"""
 
     category: Optional[str] = Field(default=None, min_length=1, max_length=50)
     entry_type: Optional[str] = Field(default=None, max_length=30)

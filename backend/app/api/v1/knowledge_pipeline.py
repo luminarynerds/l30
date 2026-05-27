@@ -136,7 +136,6 @@ class PipelineStatsResponse(BaseModel):
 
 
 async def _bg_ingest_document(document_id: int, category: str, persona_domain: Optional[str], location_id: Optional[int]) -> None:
-    """Run document ingestion in the background with its own DB session."""
     from app.core.database import AsyncSessionLocal  # noqa: PLC0415
     async with AsyncSessionLocal() as db:
         try:
@@ -156,7 +155,6 @@ async def _bg_ingest_document(document_id: int, category: str, persona_domain: O
 
 
 async def _bg_generate_synthetic(persona_domain: Optional[str], limit: int) -> None:
-    """Run synthetic generation in the background with its own DB session."""
     from app.core.database import AsyncSessionLocal  # noqa: PLC0415
     async with AsyncSessionLocal() as db:
         try:

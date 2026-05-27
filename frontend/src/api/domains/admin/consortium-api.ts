@@ -322,9 +322,6 @@ export interface ConsortiumWhiteLabelUpdate {
 
 // ==================== Consortium API Functions ====================
 
-/**
- * Create a new consortium (SUPER_ADMIN only)
- */
 export async function createConsortium(
   token: string,
   data: ConsortiumCreate
@@ -336,9 +333,6 @@ export async function createConsortium(
   })
 }
 
-/**
- * List all consortiums
- */
 export async function listConsortiums(
   activeOnly = true
 ): Promise<Consortium[]> {
@@ -347,16 +341,10 @@ export async function listConsortiums(
   return fetchApi<Consortium[]>(`/consortiums?${params.toString()}`)
 }
 
-/**
- * Get a consortium by ID with members and settings
- */
 export async function getConsortium(consortiumId: number): Promise<ConsortiumDetail> {
   return fetchApi<ConsortiumDetail>(`/consortiums/${consortiumId}`)
 }
 
-/**
- * Update a consortium (ADMIN only)
- */
 export async function updateConsortium(
   token: string,
   consortiumId: number,
@@ -369,18 +357,12 @@ export async function updateConsortium(
   })
 }
 
-/**
- * Get consortium settings
- */
 export async function getConsortiumSettings(
   consortiumId: number
 ): Promise<ConsortiumSettings> {
   return fetchApi<ConsortiumSettings>(`/consortiums/${consortiumId}/settings`)
 }
 
-/**
- * Update consortium settings (ADMIN only)
- */
 export async function updateConsortiumSettings(
   token: string,
   consortiumId: number,
@@ -395,9 +377,6 @@ export async function updateConsortiumSettings(
 
 // ==================== Member API Functions ====================
 
-/**
- * Add a library system as a consortium member (ADMIN only)
- */
 export async function addMember(
   token: string,
   consortiumId: number,
@@ -410,9 +389,6 @@ export async function addMember(
   })
 }
 
-/**
- * List consortium members
- */
 export async function listMembers(
   consortiumId: number,
   params?: {
@@ -429,16 +405,10 @@ export async function listMembers(
   )
 }
 
-/**
- * Get a consortium member by ID
- */
 export async function getMember(memberId: number): Promise<ConsortiumMemberDetail> {
   return fetchApi<ConsortiumMemberDetail>(`/consortiums/members/${memberId}`)
 }
 
-/**
- * Update a consortium member (ADMIN only)
- */
 export async function updateMember(
   token: string,
   memberId: number,
@@ -451,9 +421,6 @@ export async function updateMember(
   })
 }
 
-/**
- * Suspend a consortium member (ADMIN only)
- */
 export async function suspendMember(
   token: string,
   memberId: number
@@ -464,9 +431,6 @@ export async function suspendMember(
   })
 }
 
-/**
- * Activate a consortium member (ADMIN only)
- */
 export async function activateMember(
   token: string,
   memberId: number
@@ -479,9 +443,6 @@ export async function activateMember(
 
 // ==================== Reciprocal Borrowing API Functions ====================
 
-/**
- * Get reciprocal borrowing settings for a member
- */
 export async function getReciprocalSettings(
   memberId: number
 ): Promise<ReciprocalBorrowingSettings> {
@@ -490,9 +451,6 @@ export async function getReciprocalSettings(
   )
 }
 
-/**
- * Update reciprocal borrowing settings (ADMIN only)
- */
 export async function updateReciprocalSettings(
   token: string,
   memberId: number,
@@ -508,9 +466,6 @@ export async function updateReciprocalSettings(
   )
 }
 
-/**
- * Check if a patron can borrow at a consortium member
- */
 export async function checkCanBorrow(
   memberId: number,
   patronId: number
@@ -522,9 +477,6 @@ export async function checkCanBorrow(
 
 // ==================== Patron Link API Functions ====================
 
-/**
- * Create a patron link for reciprocal borrowing (STAFF only)
- */
 export async function createPatronLink(
   token: string,
   data: ConsortiumPatronLinkCreate
@@ -536,9 +488,6 @@ export async function createPatronLink(
   })
 }
 
-/**
- * Get all consortium links for a patron
- */
 export async function listPatronLinks(
   patronId: number,
   activeOnly = true
@@ -551,9 +500,6 @@ export async function listPatronLinks(
   )
 }
 
-/**
- * Block a patron from borrowing at a consortium member (STAFF only)
- */
 export async function blockPatronAtMember(
   token: string,
   userId: number,
@@ -571,9 +517,6 @@ export async function blockPatronAtMember(
 
 // ==================== Billing API Functions ====================
 
-/**
- * Generate billing for a period (ADMIN only)
- */
 export async function generateBilling(
   token: string,
   consortiumId: number,
@@ -592,9 +535,6 @@ export async function generateBilling(
   )
 }
 
-/**
- * List billing records
- */
 export async function listBillingRecords(
   consortiumId: number,
   params?: {
@@ -619,16 +559,10 @@ export async function listBillingRecords(
   )
 }
 
-/**
- * Get a billing record by ID
- */
 export async function getBillingRecord(billingId: number): Promise<ConsortiumBilling> {
   return fetchApi<ConsortiumBilling>(`/consortiums/billing/${billingId}`)
 }
 
-/**
- * Create an invoice for billing records (ADMIN only)
- */
 export async function createInvoice(
   token: string,
   billingIds: number[],
@@ -644,9 +578,6 @@ export async function createInvoice(
   )
 }
 
-/**
- * Record payment for a billing record (ADMIN only)
- */
 export async function recordPayment(
   token: string,
   billingId: number,
@@ -664,9 +595,6 @@ export async function recordPayment(
   )
 }
 
-/**
- * Dispute a billing record (ADMIN only)
- */
 export async function disputeBilling(
   token: string,
   billingId: number,
@@ -681,9 +609,6 @@ export async function disputeBilling(
   )
 }
 
-/**
- * Get the current balance for a member
- */
 export async function getMemberBalance(
   consortiumId: number,
   memberId: number
@@ -693,9 +618,6 @@ export async function getMemberBalance(
   )
 }
 
-/**
- * Get financial summary for the consortium
- */
 export async function getFinancialSummary(
   consortiumId: number,
   params?: {
@@ -714,9 +636,6 @@ export async function getFinancialSummary(
 
 // ==================== White Label API Functions ====================
 
-/**
- * Get white label configuration for a member
- */
 export async function getWhiteLabel(
   memberId: number
 ): Promise<ConsortiumWhiteLabel | null> {
@@ -725,9 +644,6 @@ export async function getWhiteLabel(
   )
 }
 
-/**
- * Update white label configuration (ADMIN only)
- */
 export async function updateWhiteLabel(
   token: string,
   memberId: number,
@@ -743,9 +659,6 @@ export async function updateWhiteLabel(
   )
 }
 
-/**
- * Get white label configuration by domain
- */
 export async function getWhiteLabelByDomain(
   domain: string
 ): Promise<ConsortiumWhiteLabel> {
@@ -756,9 +669,6 @@ export async function getWhiteLabelByDomain(
 
 // ==================== Search API Functions ====================
 
-/**
- * Get list of library systems to include in catalog search
- */
 export async function getSearchableSystems(
   consortiumId: number,
   requestingSystemId?: number

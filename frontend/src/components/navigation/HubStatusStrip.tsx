@@ -31,11 +31,6 @@ const URGENT_CLASSES =
 const NEUTRAL_CLASSES =
   "bg-lsc-cream dark:bg-lsc-dark/40 text-lsc-dark dark:text-lsc-cream border-lsc-dark/15 dark:border-lsc-cream/15";
 
-/**
- * Small inline strip of live hub counters (e.g. "2 Emergency hubs active").
- * Silent on no-data / loading / errors / unauthorized -- it is a nice-to-have surface.
- * Role-gated: only staff/admin/super_admin/director fetch + render.
- */
 export default function HubStatusStrip({ hubSlug, className }: HubStatusStripProps) {
   const { user } = useAuth();
   const [stats, setStats] = useState<HubStat[] | null>(null);

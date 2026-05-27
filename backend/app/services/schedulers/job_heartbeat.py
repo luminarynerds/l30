@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Job Heartbeat Monitor (Dead Man's Switch).
-
-Checks that critical scheduled jobs have actually run within their expected
-intervals. If a job is missing its schedule, an alert is fired.
-
-This addresses Monitoring Checklist Item #8: if the scheduler dies or a job
-gets deregistered, all scheduled operations silently cease with no alert.
-"""
 
 from datetime import datetime, timedelta, timezone
 
@@ -43,14 +34,6 @@ CRITICAL_JOB_SCHEDULES: dict[str, timedelta] = {
 
 
 async def check_job_heartbeats() -> None:
-    """
-    Check all critical jobs and alert on any that are overdue.
-
-    This function itself is registered as a scheduler job that runs
-    every 15 minutes. If the scheduler dies, this job also stops --
-    but that's caught by the Prometheus "PanicAlertServiceDown" rule
-    which monitors the health endpoint externally.
-    """
     now = datetime.now(timezone.utc)
     missing_jobs = []
     healthy_jobs = []

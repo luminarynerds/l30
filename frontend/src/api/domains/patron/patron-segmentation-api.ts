@@ -207,9 +207,6 @@ export interface PatronByGroupResponse {
 
 // ==================== Tag Management Functions ====================
 
-/**
- * List all tags with optional filtering
- */
 export async function listTags(
   token: string,
   options?: {
@@ -231,9 +228,6 @@ export async function listTags(
   }
 }
 
-/**
- * Create a new custom tag (admin only)
- */
 export async function createTag(token: string, data: TagCreate): Promise<Tag> {
   try {
     return await fetchApi<Tag>('/staff/tags', {
@@ -249,9 +243,6 @@ export async function createTag(token: string, data: TagCreate): Promise<Tag> {
   }
 }
 
-/**
- * Update a tag (admin only)
- */
 export async function updateTag(token: string, tagId: number, data: TagUpdate): Promise<Tag> {
   try {
     return await fetchApi<Tag>(`/staff/tags/${tagId}`, {
@@ -267,9 +258,6 @@ export async function updateTag(token: string, tagId: number, data: TagUpdate): 
   }
 }
 
-/**
- * Delete a custom tag (admin only). System tags cannot be deleted.
- */
 export async function deleteTag(token: string, tagId: number): Promise<void> {
   try {
     await fetchApi<void>(`/staff/tags/${tagId}`, {
@@ -285,9 +273,6 @@ export async function deleteTag(token: string, tagId: number): Promise<void> {
   }
 }
 
-/**
- * Seed system tags if they don't exist (admin only)
- */
 export async function seedSystemTags(token: string): Promise<TagListResponse> {
   try {
     return await fetchApi<TagListResponse>('/staff/tags/seed', {
@@ -304,9 +289,6 @@ export async function seedSystemTags(token: string): Promise<TagListResponse> {
 
 // ==================== Patron Tag Assignment Functions ====================
 
-/**
- * Get all tags assigned to a patron
- */
 export async function getPatronTags(token: string, patronId: number): Promise<PatronTag[]> {
   try {
     return await fetchApi<PatronTag[]>(`/staff/patrons/${patronId}/tags`, { token })
@@ -318,9 +300,6 @@ export async function getPatronTags(token: string, patronId: number): Promise<Pa
   }
 }
 
-/**
- * Assign a tag to a patron
- */
 export async function assignTagToPatron(
   token: string,
   patronId: number,
@@ -345,9 +324,6 @@ export async function assignTagToPatron(
   }
 }
 
-/**
- * Remove a tag from a patron
- */
 export async function removeTagFromPatron(
   token: string,
   patronId: number,
@@ -367,9 +343,6 @@ export async function removeTagFromPatron(
   }
 }
 
-/**
- * Bulk assign a tag to multiple patrons
- */
 export async function bulkAssignTag(
   token: string,
   data: BulkTagAssignment
@@ -390,9 +363,6 @@ export async function bulkAssignTag(
 
 // ==================== Group Management Functions ====================
 
-/**
- * List all patron groups with optional filtering
- */
 export async function listGroups(
   token: string,
   options?: {
@@ -418,9 +388,6 @@ export async function listGroups(
   }
 }
 
-/**
- * Create a new patron group
- */
 export async function createGroup(token: string, data: GroupCreate): Promise<PatronGroup> {
   try {
     return await fetchApi<PatronGroup>('/staff/patron-groups', {
@@ -436,9 +403,6 @@ export async function createGroup(token: string, data: GroupCreate): Promise<Pat
   }
 }
 
-/**
- * Get group details including all members
- */
 export async function getGroupDetail(token: string, groupId: number): Promise<GroupDetail> {
   try {
     return await fetchApi<GroupDetail>(`/staff/patron-groups/${groupId}`, { token })
@@ -450,9 +414,6 @@ export async function getGroupDetail(token: string, groupId: number): Promise<Gr
   }
 }
 
-/**
- * Update a patron group
- */
 export async function updateGroup(
   token: string,
   groupId: number,
@@ -472,9 +433,6 @@ export async function updateGroup(
   }
 }
 
-/**
- * Delete a patron group (admin only)
- */
 export async function deleteGroup(token: string, groupId: number): Promise<void> {
   try {
     await fetchApi<void>(`/staff/patron-groups/${groupId}`, {
@@ -492,9 +450,6 @@ export async function deleteGroup(token: string, groupId: number): Promise<void>
 
 // ==================== Group Member Functions ====================
 
-/**
- * Add a patron to a group
- */
 export async function addGroupMember(
   token: string,
   groupId: number,
@@ -514,9 +469,6 @@ export async function addGroupMember(
   }
 }
 
-/**
- * Bulk add patrons to a group
- */
 export async function bulkAddGroupMembers(
   token: string,
   groupId: number,
@@ -536,9 +488,6 @@ export async function bulkAddGroupMembers(
   }
 }
 
-/**
- * Remove a patron from a group
- */
 export async function removeGroupMember(
   token: string,
   groupId: number,
@@ -560,9 +509,6 @@ export async function removeGroupMember(
 
 // ==================== Group Feature Functions ====================
 
-/**
- * Get statistics for a patron group
- */
 export async function getGroupStats(token: string, groupId: number): Promise<GroupStats> {
   try {
     return await fetchApi<GroupStats>(`/staff/patron-groups/${groupId}/stats`, { token })
@@ -574,9 +520,6 @@ export async function getGroupStats(token: string, groupId: number): Promise<Gro
   }
 }
 
-/**
- * Send a message to all members of a group
- */
 export async function sendGroupMessage(
   token: string,
   groupId: number,
@@ -596,9 +539,6 @@ export async function sendGroupMessage(
   }
 }
 
-/**
- * Export group member list with patron details
- */
 export async function exportGroupMembers(
   token: string,
   groupId: number
@@ -615,9 +555,6 @@ export async function exportGroupMembers(
 
 // ==================== Patron Search by Tag/Group ====================
 
-/**
- * Get all patrons with a specific tag
- */
 export async function getPatronsByTag(
   token: string,
   tagId: number,
@@ -640,9 +577,6 @@ export async function getPatronsByTag(
   }
 }
 
-/**
- * Get all patrons in a specific group
- */
 export async function getPatronsByGroup(
   token: string,
   groupId: number,
@@ -667,9 +601,6 @@ export async function getPatronsByGroup(
 
 // ==================== Utility Functions ====================
 
-/**
- * Get the CSS classes for a tag color badge
- */
 export function getTagColorClasses(color: string): string {
   const colorMap: Record<string, string> = {
     blue: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-rose-light',

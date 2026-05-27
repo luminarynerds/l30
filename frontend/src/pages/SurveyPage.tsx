@@ -11,10 +11,6 @@ import {
 } from '@/api/domains/engagement'
 import { SurveyRenderer } from '@/components/engagement/SurveyRenderer'
 
-/**
- * Authenticated survey page at /learn/surveys/:id. Used for Entry Pulse
- * and any surveys not embedded directly in a lesson.
- */
 export default function SurveyPage() {
   const { id } = useParams<{ id: string }>()
   const surveyId = id ? Number(id) : NaN

@@ -133,9 +133,6 @@ export interface UserFocusStatus {
 
 // API Client Functions
 
-/**
- * Create a new focus time block
- */
 export async function createFocusTimeBlock(data: {
   start_time: string
   end_time: string
@@ -173,9 +170,6 @@ export async function createFocusTimeBlock(data: {
   }
 }
 
-/**
- * Get focus time blocks for the current user
- */
 export async function getFocusTimeBlocks(params?: {
   start_date?: string
   end_date?: string
@@ -204,9 +198,6 @@ export async function getFocusTimeBlocks(params?: {
   }
 }
 
-/**
- * Get a specific focus time block with full details
- */
 export async function getFocusTimeBlock(
   blockId: number
 ): Promise<{
@@ -233,9 +224,6 @@ export async function getFocusTimeBlock(
   }
 }
 
-/**
- * Cancel a focus time block
- */
 export async function cancelFocusTimeBlock(
   blockId: number,
   reason?: string
@@ -262,9 +250,6 @@ export async function cancelFocusTimeBlock(
   }
 }
 
-/**
- * Get pending focus time approvals (for managers)
- */
 export async function getPendingFocusTimeApprovals(): Promise<{
   pending_approvals: FocusTimeApproval[]
 }> {
@@ -284,9 +269,6 @@ export async function getPendingFocusTimeApprovals(): Promise<{
   }
 }
 
-/**
- * Approve a focus time request
- */
 export async function approveFocusTimeRequest(
   approvalId: number,
   data?: {
@@ -317,9 +299,6 @@ export async function approveFocusTimeRequest(
   }
 }
 
-/**
- * Reject a focus time request
- */
 export async function rejectFocusTimeRequest(
   approvalId: number,
   decision_comment: string
@@ -346,9 +325,6 @@ export async function rejectFocusTimeRequest(
   }
 }
 
-/**
- * Create an emergency override for active focus time
- */
 export async function createFocusTimeOverride(data: {
   focus_block_id: number
   reason: OverrideReason
@@ -382,9 +358,6 @@ export async function createFocusTimeOverride(data: {
   }
 }
 
-/**
- * Resolve an override
- */
 export async function resolveFocusTimeOverride(
   overrideId: number,
   resolution_notes: string
@@ -411,9 +384,6 @@ export async function resolveFocusTimeOverride(
   }
 }
 
-/**
- * Get focus time analytics and metrics
- */
 export async function getFocusTimeAnalytics(params?: {
   start_date?: string
   end_date?: string
@@ -440,9 +410,6 @@ export async function getFocusTimeAnalytics(params?: {
   }
 }
 
-/**
- * Get focus time settings
- */
 export async function getFocusTimeSettings(): Promise<{ settings: FocusTimeSettings }> {
   const token = getAccessToken()
   if (!token) throw new Error('Not authenticated')
@@ -460,9 +427,6 @@ export async function getFocusTimeSettings(): Promise<{ settings: FocusTimeSetti
   }
 }
 
-/**
- * Get current focus time status for a user (public endpoint for visual indicators)
- */
 export async function getUserFocusStatus(userId: number): Promise<UserFocusStatus> {
   try {
     return await fetchApi<UserFocusStatus>(`/focus-time/status/${userId}`)

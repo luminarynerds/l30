@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Branch management service for multi-branch library systems.
-
-Handles:
-- Library system, region, and branch hierarchy management
-- Branch settings and policy management
-- Branch hours and closures
-- Item location tracking across branches
-- Setting inheritance and overrides
-"""
 
 from datetime import date, datetime, time, timedelta, timezone
 from decimal import Decimal
@@ -48,7 +38,6 @@ from app.models.user import User
 
 
 class BranchService:
-    """Service for managing branches and their hierarchy."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -63,7 +52,6 @@ class BranchService:
         name: str,
         **kwargs
     ) -> LibrarySystem:
-        """Create a new library system."""
         system = LibrarySystem(
             code=code.upper(),
             name=name,
@@ -81,7 +69,6 @@ class BranchService:
         return system
 
     async def get_library_system(self, system_id: int) -> LibrarySystem | None:
-        """Get a library system by ID."""
         result = await self.db.execute(
             select(LibrarySystem)
             .options(
@@ -94,7 +81,6 @@ class BranchService:
         return result.scalar_one_or_none()
 
     async def get_library_system_by_code(self, code: str) -> LibrarySystem | None:
-        """Get a library system by its code."""
         result = await self.db.execute(
             select(LibrarySystem).where(LibrarySystem.code == code.upper())
         )
@@ -104,7 +90,6 @@ class BranchService:
         self,
         active_only: bool = True
     ) -> list[LibrarySystem]:
-        """List all library systems."""
         query = select(LibrarySystem)
         if active_only:
             query = query.where(LibrarySystem.is_active == True)
@@ -118,7 +103,6 @@ class BranchService:
         system_id: int,
         **kwargs
     ) -> LibrarySystem | None:
-        """Update a library system."""
         system = await self.get_library_system(system_id)
         if not system:
             return None
@@ -142,7 +126,6 @@ class BranchService:
         name: str,
         **kwargs
     ) -> Region:
-        """Create a new region within a library system."""
         region = Region(
             library_system_id=library_system_id,
             code=code.upper(),
@@ -155,7 +138,6 @@ class BranchService:
         return region
 
     async def get_region(self, region_id: int) -> Region | None:
-        """Get a region by ID."""
         result = await self.db.execute(
             select(Region)
             .options(selectinload(Region.branches))
@@ -168,7 +150,6 @@ class BranchService:
         library_system_id: int,
         active_only: bool = True
     ) -> list[Region]:
-        """List regions for a library system."""
         query = select(Region).where(Region.library_system_id == library_system_id)
         if active_only:
             query = query.where(Region.is_active == True)
@@ -190,7 +171,6 @@ class BranchService:
         region_id: int | None = None,
         **kwargs
     ) -> Branch:
-        """Create a new branch."""
         branch = Branch(
             library_system_id=library_system_id,
             region_id=region_id,
@@ -211,7 +191,6 @@ class BranchService:
         return branch
 
     async def get_branch(self, branch_id: int) -> Branch | None:
-        """Get a branch by ID with related data."""
         result = await self.db.execute(
             select(Branch)
             .options(
@@ -249,7 +228,6 @@ class BranchService:
         library_system_id: int,
         code: str
     ) -> Branch | None:
-        """Get a branch by its code within a system."""
         result = await self.db.execute(
             select(Branch).where(
                 and_(
@@ -268,7 +246,6 @@ class BranchService:
         status: BranchStatus | None = None,
         active_only: bool = True
     ) -> list[Branch]:
-        """List branches with optional filters."""
         query = select(Branch)
 
         if library_system_id:
@@ -292,7 +269,6 @@ class BranchService:
         branch_id: int,
         **kwargs
     ) -> Branch | None:
-        """Update a branch."""
         branch = await self.get_branch(branch_id)
         if not branch:
             return None
@@ -320,7 +296,6 @@ class BranchService:
         effective_until: date | None = None,
         **kwargs
     ) -> BranchHours:
-        """Set hours for a specific day at a branch."""
         # Check if hours already exist for this day
         result = await self.db.execute(
             select(BranchHours).where(
@@ -364,7 +339,6 @@ class BranchService:
         branch_id: int,
         effective_date: date | None = None
     ) -> list[BranchHours]:
-        """Get hours for a branch, optionally for a specific date."""
         query = select(BranchHours).where(BranchHours.branch_id == branch_id)
 
         if effective_date:
@@ -389,10 +363,6 @@ class BranchService:
         branch_id: int,
         check_datetime: datetime | None = None
     ) -> tuple[bool, str | None]:
-        """
-        Check if a branch is currently open.
-        Returns (is_open, reason_if_closed).
-        """
         if check_datetime is None:
             check_datetime = datetime.now(timezone.utc)
 
@@ -479,7 +449,6 @@ class BranchService:
         created_by_id: int,
         **kwargs
     ) -> BranchClosure:
-        """Create a branch closure."""
         closure = BranchClosure(
             branch_id=branch_id,
             start_date=start_date,
@@ -499,18 +468,6 @@ class BranchService:
         library_system_id: int | None = None,
         days_ahead: int = 30
     ) -> list[BranchClosure]:
-        """Get upcoming closures for a branch or system.
-
-        Args:
-            branch_id: Filter closures for a specific branch. When provided,
-                "today" is calculated in the branch's timezone.
-            library_system_id: Filter closures for all branches in a system.
-            days_ahead: Number of days into the future to include closures.
-                Closures with start_date within this range are returned.
-
-        Returns:
-            List of closures ordered by start_date.
-        """
         # Determine "today" based on the appropriate timezone
         if branch_id:
             # Get the branch's timezone from its library system
@@ -565,10 +522,6 @@ class BranchService:
         library_system_id: int | None = None,
         consortium_id: int | None = None
     ) -> Any:
-        """
-        Get the effective value of a setting, checking overrides from
-        branch up to consortium level.
-        """
         # Get the setting definition
         result = await self.db.execute(
             select(SettingDefinition).where(SettingDefinition.key == setting_key)
@@ -616,7 +569,6 @@ class BranchService:
         return self._parse_setting_value(definition.default_value, definition.data_type)
 
     def _parse_setting_value(self, value: str | None, data_type: str) -> Any:
-        """Parse a setting value based on its data type."""
         if value is None:
             return None
 
@@ -642,7 +594,6 @@ class BranchService:
         effective_from: datetime | None = None,
         effective_until: datetime | None = None
     ) -> SettingOverride:
-        """Set a setting override at a specific scope level."""
         # Get the setting definition
         result = await self.db.execute(
             select(SettingDefinition).where(SettingDefinition.key == setting_key)
@@ -734,7 +685,6 @@ class BranchService:
         shelving_location: str | None = None,
         set_as_home: bool = True
     ) -> BranchItemCopy:
-        """Assign an item copy to a branch."""
         # Check if assignment already exists
         result = await self.db.execute(
             select(BranchItemCopy).where(BranchItemCopy.item_copy_id == item_copy_id)
@@ -773,7 +723,6 @@ class BranchService:
         shelving_location: str | None = None,
         circulated: bool = False
     ) -> BranchItemCopy | None:
-        """Update the current location of an item."""
         result = await self.db.execute(
             select(BranchItemCopy).where(BranchItemCopy.item_copy_id == item_copy_id)
         )
@@ -822,7 +771,6 @@ class BranchService:
         branch_id: int,
         include_in_transit: bool = False
     ) -> list[BranchItemCopy]:
-        """Get all items currently at a branch."""
         query = select(BranchItemCopy).where(
             BranchItemCopy.current_branch_id == branch_id
         )
@@ -834,7 +782,6 @@ class BranchService:
         self,
         branch_id: int
     ) -> list[BranchItemCopy]:
-        """Get items belonging to a branch but currently elsewhere."""
         result = await self.db.execute(
             select(BranchItemCopy).where(
                 and_(
@@ -855,7 +802,6 @@ class BranchService:
         user_id: int,
         branch_id: int
     ) -> User:
-        """Assign a staff member to work at a branch."""
         result = await self.db.execute(
             select(User).where(User.id == user_id)
         )
@@ -873,7 +819,6 @@ class BranchService:
         self,
         branch_id: int
     ) -> list[User]:
-        """Get all staff assigned to a branch."""
         result = await self.db.execute(
             select(User).where(User.work_branch_id == branch_id)
         )
@@ -888,7 +833,6 @@ class BranchService:
         user_id: int,
         branch_id: int
     ) -> User:
-        """Set a patron's home branch."""
         result = await self.db.execute(
             select(User).where(User.id == user_id)
         )
@@ -913,7 +857,6 @@ class BranchService:
         branch_id: int,
         active_only: bool = True
     ) -> list[User]:
-        """Get patrons whose home branch is this branch."""
         query = select(User).where(User.home_branch_id == branch_id)
         if active_only:
             query = query.where(User.is_active == True)

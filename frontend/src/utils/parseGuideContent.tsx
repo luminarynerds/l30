@@ -52,10 +52,6 @@ function classifyLine(line: string): ParsedLine {
   return { type: 'text', raw: line, text: trimmed, indent }
 }
 
-/**
- * Render inline bracketed markers like [WARNING], [READY], etc.
- * Returns a mix of strings and React elements.
- */
 function renderInline(text: string, parentKey: string): React.ReactNode {
   const parts: React.ReactNode[] = []
   let lastIndex = 0
@@ -83,10 +79,6 @@ function renderInline(text: string, parentKey: string): React.ReactNode {
   return parts.length === 1 ? parts[0]! : <>{parts}</>
 }
 
-/**
- * Build nested sub-items (indented bullets under a list item).
- * Returns the sub-list element and the number of lines consumed.
- */
 function buildSubItems(
   lines: ParsedLine[],
   startIdx: number,

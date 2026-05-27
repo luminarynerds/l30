@@ -18,14 +18,6 @@ interface OptimisticLockResult {
   forceSave: () => void
 }
 
-/**
- * Generic optimistic locking hook. Captures `updated_at` when an entity is
- * loaded, then re-fetches before save to detect concurrent edits.
- *
- * @param entityType  API path segment, e.g. "catalog" -> GET /catalog/:id
- * @param entityId    Primary key, or null when creating a new entity
- * @param updatedAt   The `updated_at` value from when the form was opened
- */
 export function useOptimisticLock(
   entityType: string,
   entityId: number | null,

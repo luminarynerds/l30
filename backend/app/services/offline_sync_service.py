@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Offline sync service -- route preparation, departure, return, batch sync."""
 
 import logging
 import secrets
@@ -27,7 +26,6 @@ logger = logging.getLogger(__name__)
 
 
 def _parse_op_timestamp(raw: str) -> Optional[datetime]:
-    """Parse the bookmobile-supplied ISO 8601 timestamp; None on failure."""
     if not raw:
         return None
     try:
@@ -49,12 +47,6 @@ async def _lookup_patron(db: AsyncSession, barcode: Optional[str]) -> Optional[U
 async def _lookup_item_copy(
     db: AsyncSession, barcode: str,
 ) -> tuple[Optional[ItemCopy], Optional[CatalogItem]]:
-    """Resolve a scanned barcode to (ItemCopy, CatalogItem).
-
-    Most scans hit ItemCopy.barcode (per-physical-copy). If no copy matches,
-    fall back to CatalogItem.barcode for libraries that store the patron-
-    facing barcode on the bib row.
-    """
     copy_result = await db.execute(
         select(ItemCopy).where(ItemCopy.barcode == barcode).limit(1)
     )
@@ -72,11 +64,9 @@ async def _lookup_item_copy(
 
 
 class OfflineSyncService:
-    """Service for bookmobile offline sync lifecycle."""
 
     @staticmethod
     async def prepare_route(db: AsyncSession, branch_id: int) -> PrepareRouteResponse:
-        """Build the patron + item cache payload for a branch."""
 
         # CatalogItem has no branch FK -- fetch available/checked_out items globally.
         # For a real bookmobile deployment, filter by location or a future branch_id column.
@@ -142,7 +132,6 @@ class OfflineSyncService:
         items_cached: int,
         patrons_cached: int,
     ) -> OfflineSyncSession:
-        """Create departure session and generate offline token."""
 
         offline_token = secrets.token_urlsafe(48)
 
@@ -162,7 +151,6 @@ class OfflineSyncService:
 
     @staticmethod
     async def mark_returned(db: AsyncSession, session_id: int) -> OfflineSyncSession:
-        """Mark session as returned."""
         result = await db.execute(
             select(OfflineSyncSession).where(OfflineSyncSession.id == session_id)
         )
@@ -179,7 +167,6 @@ class OfflineSyncService:
         session_id: int,
         operations: List[SyncOperation],
     ) -> List[SyncOperationResult]:
-        """Process queued offline operations with idempotency."""
 
         results: List[SyncOperationResult] = []
         # Distributed checkout locks must be released AFTER commit so a
@@ -281,15 +268,6 @@ class OfflineSyncService:
     async def _apply_operation(
         db: AsyncSession, op: SyncOperation, op_when: datetime,
     ) -> tuple[str, Optional[str], Optional[object]]:
-        """Apply a single offline op to the live circulation tables.
-
-        Returns (status, detail, deferred_release). The deferred_release is
-        a coroutine factory the caller invokes after commit so distributed
-        locks are held until data is durable. Raises ConflictError / APIError
-        for the caller to map; non-fatal "not found" cases are returned as
-        soft failures so a single bad row doesn't poison the rest of the
-        batch.
-        """
         # Imported lazily to avoid a circular import: checkout_service
         # imports operations_audit_service which imports a number of models
         # that pull from this module's neighbors.
@@ -382,7 +360,6 @@ class OfflineSyncService:
     async def validate_offline_token(
         db: AsyncSession, offline_token: str
     ) -> Optional[OfflineSyncSession]:
-        """Validate an offline session token. Returns session if valid and active."""
         result = await db.execute(
             select(OfflineSyncSession).where(
                 and_(

@@ -52,7 +52,6 @@ router = APIRouter(prefix="/print", tags=["print"])
 # ============================================================================
 
 class PrintJobSubmitRequest(BaseModel):
-    """Request to submit a print job"""
     job_name: str
     pages: int
     copies: int = 1
@@ -64,7 +63,6 @@ class PrintJobSubmitRequest(BaseModel):
 
 
 class PrintJobResponse(BaseModel):
-    """Print job response"""
     id: int
     job_name: str
     job_uid: str
@@ -83,7 +81,6 @@ class PrintJobResponse(BaseModel):
 
 
 class PrintPaymentRequest(BaseModel):
-    """Request to process payment"""
     job_id: int
     payment_method: str  # 'card', 'cash', 'account_balance'
     payment_reference: Optional[str] = None
@@ -91,14 +88,12 @@ class PrintPaymentRequest(BaseModel):
 
 
 class PrintReleaseRequest(BaseModel):
-    """Request to release a print job"""
     job_id: int
     release_station_id: int
     card_number_last_4: Optional[str] = None
 
 
 class PrintRefundRequest(BaseModel):
-    """Request to refund a print job"""
     job_id: int
     reason: str
     refund_method: str = "account_credit"  # 'card', 'cash', 'account_credit'
@@ -106,7 +101,6 @@ class PrintRefundRequest(BaseModel):
 
 
 class PrintQuotaResponse(BaseModel):
-    """Print quota response"""
     user_id: int
     monthly_pages_limit: int
     monthly_dollar_limit: float
@@ -120,7 +114,6 @@ class PrintQuotaResponse(BaseModel):
 
 
 class PrinterResponse(BaseModel):
-    """Printer response"""
     id: int
     name: str
     location: str
@@ -135,7 +128,6 @@ class PrinterResponse(BaseModel):
 
 
 class PrinterAlertResponse(BaseModel):
-    """Printer alert response"""
     id: int
     printer_id: int
     printer_name: str

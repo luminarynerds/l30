@@ -31,7 +31,6 @@ router = APIRouter(prefix="/link-health", tags=["link-health"])
 
 
 class LinkHealthCheckResponse(BaseModel):
-    """Response for a single link check."""
 
     id: int
     url: str
@@ -50,7 +49,6 @@ class LinkHealthCheckResponse(BaseModel):
 
 
 class LinkHealthSummaryResponse(BaseModel):
-    """Response for link health summary."""
 
     id: int
     url: str
@@ -77,7 +75,6 @@ class LinkHealthSummaryResponse(BaseModel):
 
 
 class LinkHealthAlertResponse(BaseModel):
-    """Response for link health alert."""
 
     id: int
     url: str
@@ -97,7 +94,6 @@ class LinkHealthAlertResponse(BaseModel):
 
 
 class LinkHealthStatsResponse(BaseModel):
-    """Response for overall health statistics."""
 
     total_monitored: int
     by_status: dict[str, int]
@@ -107,7 +103,6 @@ class LinkHealthStatsResponse(BaseModel):
 
 
 class CheckUrlRequest(BaseModel):
-    """Request to check a single URL."""
 
     url: str = Field(..., min_length=1, max_length=2000)
     source: str = Field(default="other")
@@ -115,19 +110,16 @@ class CheckUrlRequest(BaseModel):
 
 
 class AcknowledgeAlertRequest(BaseModel):
-    """Request to acknowledge an alert."""
 
     notes: str | None = None
 
 
 class ResolveAlertRequest(BaseModel):
-    """Request to resolve an alert."""
 
     notes: str | None = None
 
 
 class UpdateConfigRequest(BaseModel):
-    """Request to update link health configuration."""
 
     default_timeout_seconds: int | None = None
     default_check_interval_minutes: int | None = None
@@ -144,7 +136,6 @@ class UpdateConfigRequest(BaseModel):
 
 
 class BulkCheckResponse(BaseModel):
-    """Response for bulk check operations."""
 
     total: int
     healthy: int
@@ -154,7 +145,6 @@ class BulkCheckResponse(BaseModel):
 
 
 class PlatformStatusResponse(BaseModel):
-    """Response for digital platform status check."""
 
     platforms: dict[str, dict[str, Any]]
 

@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Copyleaks plagiarism detection service.
-
-Spec Section 4.2 Track 1: Full text checked against web + published works.
-Returns match percentage and matched source URLs.
-Degrades gracefully when API key not configured.
-"""
 from __future__ import annotations
 
 import base64
@@ -24,7 +18,6 @@ POLL_TIMEOUT = 300  # 5 minutes max wait
 
 
 class PlagiarismService:
-    """Copyleaks API v3 client for plagiarism detection."""
 
     def __init__(
         self,
@@ -69,7 +62,6 @@ class PlagiarismService:
             )
 
     async def _login(self) -> str:
-        """Authenticate with Copyleaks API. Returns access token."""
         async with httpx.AsyncClient(timeout=30.0) as client:
             resp = await client.post(
                 f"{self.base_url}/v3/account/login/api",
@@ -80,7 +72,6 @@ class PlagiarismService:
             return data["access_token"]
 
     async def _submit_and_poll(self, text: str) -> dict:
-        """Submit text for scanning and poll until complete."""
         import asyncio
 
         if not self._token:

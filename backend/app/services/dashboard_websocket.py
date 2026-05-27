@@ -1,9 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-WebSocket connection manager for real-time dashboard updates.
-Handles client connections, broadcasts, and message routing.
-"""
 import asyncio
 import json
 import logging
@@ -16,7 +12,6 @@ logger = logging.getLogger(__name__)
 
 
 class DashboardWebSocketManager:
-    """Manage WebSocket connections and broadcast updates."""
 
     def __init__(self):
         # connection_id -> WebSocket
@@ -25,7 +20,6 @@ class DashboardWebSocketManager:
         self.user_connections: Dict[int, Set[str]] = {}
 
     async def connect(self, websocket: WebSocket) -> str:
-        """Accept and register a new WebSocket connection."""
         await websocket.accept()
         connection_id = str(uuid.uuid4())
         self.active_connections[connection_id] = websocket
@@ -33,7 +27,6 @@ class DashboardWebSocketManager:
         return connection_id
 
     async def disconnect(self, connection_id: str) -> None:
-        """Unregister a WebSocket connection."""
         if connection_id in self.active_connections:
             del self.active_connections[connection_id]
 
@@ -46,13 +39,11 @@ class DashboardWebSocketManager:
         logger.info(f"WebSocket disconnected: {connection_id}")
 
     async def register_user(self, user_id: int, connection_id: str) -> None:
-        """Register a connection to a user."""
         if user_id not in self.user_connections:
             self.user_connections[user_id] = set()
         self.user_connections[user_id].add(connection_id)
 
     async def send_personal_message(self, message: dict, connection_id: str) -> None:
-        """Send a message to a specific connection."""
         if connection_id not in self.active_connections:
             return
 
@@ -69,7 +60,6 @@ class DashboardWebSocketManager:
         data: dict,
         category: str = "update",
     ) -> None:
-        """Broadcast an update to all connected clients."""
         message = {
             "type": "update",
             "update_type": update_type,
@@ -113,7 +103,6 @@ class DashboardWebSocketManager:
         data: dict,
         category: str = "update",
     ) -> None:
-        """Broadcast to a specific user's connections."""
         if user_id not in self.user_connections:
             return
 
@@ -129,7 +118,6 @@ class DashboardWebSocketManager:
             await self.send_personal_message(message, connection_id)
 
     async def get_stats(self) -> dict:
-        """Get connection statistics."""
         return {
             "total_connections": len(self.active_connections),
             "total_users": len(self.user_connections),

@@ -63,16 +63,10 @@ router = APIRouter(prefix="/events", tags=["events"])
 
 
 def normalize_email(email: str) -> str:
-    """Normalize email to lowercase for consistent comparison."""
     return email.lower().strip()
 
 
 def _ensure_aware_start(dt: datetime) -> datetime:
-    """Coerce naive datetimes to UTC.
-
-    Used when sorting a list that may mix tz-aware (Postgres) and tz-naive
-    (SQLite test fallback) datetimes, since comparing them raises TypeError.
-    """
     if dt.tzinfo is None:
         return dt.replace(tzinfo=timezone.utc)
     return dt
@@ -136,10 +130,6 @@ async def list_event_audiences(
 
 
 def _ical_escape(text: str | None) -> str:
-    """Escape a string per RFC 5545 text value rules.
-
-    Order matters: backslash must be escaped first, then ; , and newline.
-    """
     if not text:
         return ""
     return (
@@ -153,10 +143,6 @@ def _ical_escape(text: str | None) -> str:
 
 
 def _ical_fold(line: str) -> str:
-    """Fold long content lines to <=75 octets per RFC 5545.
-
-    Continuation lines start with a single space. Operates on UTF-8 byte length.
-    """
     encoded = line.encode("utf-8")
     if len(encoded) <= 75:
         return line
@@ -186,7 +172,6 @@ def _ical_fold(line: str) -> str:
 
 
 def _format_utc(dt: datetime) -> str:
-    """Format a datetime as a UTC iCal timestamp YYYYMMDDTHHMMSSZ."""
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=timezone.utc)
     else:
@@ -1860,7 +1845,6 @@ async def cancel_registration(
 
 
 async def _send_event_cancellation_email(event, recipient_email, patron_name, db):
-    """Send a transactional cancellation email. Best-effort; never raises."""
     if not recipient_email:
         return
     try:
@@ -1884,7 +1868,6 @@ async def _send_event_cancellation_email(event, recipient_email, patron_name, db
 
 
 async def _send_event_waitlist_promoted_email(event, recipient_email, patron_name, db):
-    """Send a transactional waitlist-promotion email. Best-effort; never raises."""
     if not recipient_email:
         return
     try:
@@ -2425,11 +2408,6 @@ def _waitlist_redirect_409(event_id: int, code: str) -> None:
 async def _compute_waitlist_position(
     db: AsyncSession, event_id: int, entry_id: int
 ) -> int:
-    """Return the 1-indexed position of `entry_id` among active waitlist rows.
-
-    Ordering matches the partial-index design: created_at asc within active
-    statuses (WAITING + NOTIFIED). Returns 0 if the entry is no longer active.
-    """
     rows = await db.execute(
         select(EventWaitlistEntry.id)
         .where(EventWaitlistEntry.event_id == event_id)

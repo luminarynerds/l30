@@ -1,8 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Document management services for legal resources (forms, packets, guides).
-"""
 
 import logging
 from typing import Optional
@@ -30,7 +27,6 @@ async def get_form_by_id(
     db: AsyncSession,
     form_id: int
 ) -> Optional[LegalForm]:
-    """Get a legal form by ID."""
     result = await db.execute(
         select(LegalForm)
         .options(selectinload(LegalForm.topic))
@@ -51,7 +47,6 @@ async def list_forms(
     skip: int = 0,
     limit: int = 100
 ) -> tuple[list[LegalForm], int]:
-    """List legal forms with filtering and search."""
     base_query = select(LegalForm).options(selectinload(LegalForm.topic))
     count_query = select(func.count(LegalForm.id))
 
@@ -102,7 +97,6 @@ async def search_forms(
     skip: int = 0,
     limit: int = 20
 ) -> tuple[list[LegalForm], int]:
-    """Full-text search for forms."""
     from ._utils import log_search
 
     # Log search for analytics
@@ -152,7 +146,6 @@ async def create_form(
     form_data: dict,
     created_by_id: Optional[int] = None
 ) -> LegalForm:
-    """Create a new legal form."""
     from ._utils import log_content_change
 
     form = LegalForm(**form_data, created_by_id=created_by_id)
@@ -172,7 +165,6 @@ async def update_form(
     form_data: dict,
     updated_by_id: Optional[int] = None
 ) -> LegalForm:
-    """Update an existing legal form."""
     from ._utils import log_content_change
 
     form = await get_form_by_id(db, form_id)
@@ -206,7 +198,6 @@ async def increment_form_views(
     db: AsyncSession,
     form_id: int
 ) -> None:
-    """Increment view count for a form."""
     form = await get_form_by_id(db, form_id)
     if form:
         form.view_count += 1
@@ -217,7 +208,6 @@ async def increment_form_downloads(
     db: AsyncSession,
     form_id: int
 ) -> None:
-    """Increment download count for a form."""
     form = await get_form_by_id(db, form_id)
     if form:
         form.download_count += 1
@@ -232,7 +222,6 @@ async def get_packet_by_id(
     db: AsyncSession,
     packet_id: int
 ) -> Optional[LegalFormPacket]:
-    """Get a form packet by ID with its forms."""
     result = await db.execute(
         select(LegalFormPacket)
         .options(
@@ -248,7 +237,6 @@ async def get_packet_by_slug(
     db: AsyncSession,
     slug: str
 ) -> Optional[LegalFormPacket]:
-    """Get a form packet by slug."""
     result = await db.execute(
         select(LegalFormPacket)
         .options(
@@ -268,7 +256,6 @@ async def list_packets(
     skip: int = 0,
     limit: int = 100
 ) -> tuple[list[LegalFormPacket], int]:
-    """List form packets with filtering."""
     base_query = select(LegalFormPacket).options(
         selectinload(LegalFormPacket.forms),
         selectinload(LegalFormPacket.topic)
@@ -303,7 +290,6 @@ async def create_packet(
     forms_data: list[dict],
     created_by_id: Optional[int] = None
 ) -> LegalFormPacket:
-    """Create a new form packet with forms."""
     packet = LegalFormPacket(**packet_data, created_by_id=created_by_id)
     db.add(packet)
     await db.flush()
@@ -323,7 +309,6 @@ async def update_packet(
     packet_id: int,
     packet_data: dict
 ) -> LegalFormPacket:
-    """Update an existing form packet."""
     packet = await get_packet_by_id(db, packet_id)
     if not packet:
         raise ResourceNotFoundError(
@@ -345,7 +330,6 @@ async def add_form_to_packet(
     packet_id: int,
     form_data: dict
 ) -> LegalFormPacketItem:
-    """Add a form to a packet."""
     packet = await get_packet_by_id(db, packet_id)
     if not packet:
         raise ResourceNotFoundError(
@@ -365,7 +349,6 @@ async def remove_form_from_packet(
     packet_id: int,
     form_id: int
 ) -> None:
-    """Remove a form from a packet."""
     result = await db.execute(
         select(LegalFormPacketItem)
         .where(
@@ -387,7 +370,6 @@ async def get_guide_by_id(
     db: AsyncSession,
     guide_id: int
 ) -> Optional[LegalGuide]:
-    """Get a legal guide by ID."""
     result = await db.execute(
         select(LegalGuide)
         .options(selectinload(LegalGuide.topic))
@@ -400,7 +382,6 @@ async def get_guide_by_slug(
     db: AsyncSession,
     slug: str
 ) -> Optional[LegalGuide]:
-    """Get a legal guide by slug."""
     result = await db.execute(
         select(LegalGuide)
         .options(selectinload(LegalGuide.topic))
@@ -418,7 +399,6 @@ async def list_guides(
     skip: int = 0,
     limit: int = 100
 ) -> tuple[list[LegalGuide], int]:
-    """List legal guides with filtering."""
     base_query = select(LegalGuide).options(selectinload(LegalGuide.topic))
     count_query = select(func.count(LegalGuide.id))
 
@@ -451,7 +431,6 @@ async def create_guide(
     guide_data: dict,
     created_by_id: Optional[int] = None
 ) -> LegalGuide:
-    """Create a new legal guide."""
     from ._utils import log_content_change
 
     guide = LegalGuide(**guide_data, created_by_id=created_by_id)
@@ -471,7 +450,6 @@ async def update_guide(
     guide_data: dict,
     updated_by_id: Optional[int] = None
 ) -> LegalGuide:
-    """Update an existing legal guide."""
     from ._utils import log_content_change
 
     guide = await get_guide_by_id(db, guide_id)
@@ -499,7 +477,6 @@ async def publish_guide(
     guide_id: int,
     published_by_id: Optional[int] = None
 ) -> LegalGuide:
-    """Publish a legal guide."""
     from datetime import datetime, timezone
     from ._utils import log_content_change
 
@@ -526,7 +503,6 @@ async def record_guide_helpful(
     guide_id: int,
     was_helpful: bool
 ) -> None:
-    """Record whether a guide was helpful."""
     guide = await get_guide_by_id(db, guide_id)
     if guide:
         if was_helpful:

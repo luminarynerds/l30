@@ -5,10 +5,6 @@
 import { useMemo } from 'react'
 import { useThemeToggle } from './useThemeToggle'
 
-/**
- * Theme-aware chart colors for Recharts components
- * Provides consistent colors that adapt to light/dark mode
- */
 export interface ChartColorPalette {
   // Primary chart colors (for data series) - tuple type for proper typing
   primary: readonly [string, string, string, string, string, string, string, string]
@@ -37,9 +33,6 @@ export interface ChartColorPalette {
   darkBlue: string
 }
 
-/**
- * Get a color from an array by index, wrapping if needed
- */
 export function getColor(colors: readonly string[], index: number): string {
   return colors[index % colors.length] ?? colors[0] ?? '#7C6545'
 }
@@ -110,10 +103,6 @@ const DARK_COLORS: ChartColorPalette = {
   darkBlue: '#7C96BC',
 }
 
-/**
- * Hook to get theme-aware colors for charts
- * @returns ChartColorPalette with colors appropriate for current theme
- */
 export function useChartColors(): ChartColorPalette & { isDark: boolean } {
   const { isDark } = useThemeToggle()
 
@@ -124,9 +113,6 @@ export function useChartColors(): ChartColorPalette & { isDark: boolean } {
   return { ...colors, isDark }
 }
 
-/**
- * Get tooltip content style object for Recharts Tooltip component
- */
 export function useChartTooltipStyle(): React.CSSProperties {
   const { tooltip } = useChartColors()
 
@@ -138,17 +124,11 @@ export function useChartTooltipStyle(): React.CSSProperties {
   }), [tooltip])
 }
 
-/**
- * Simplified arrays for common chart use cases
- */
 export function useChartPrimaryColors(): readonly [string, string, string, string, string, string, string, string] {
   const { primary } = useChartColors()
   return primary
 }
 
-/**
- * Get colors for lost/damaged reports
- */
 export function useLostDamagedColors(): readonly [string, string, string, string, string, string] {
   const { isDark } = useThemeToggle()
 
@@ -160,9 +140,6 @@ export function useLostDamagedColors(): readonly [string, string, string, string
   }, [isDark])
 }
 
-/**
- * Get colors for room reservation reports
- */
 export function useRoomReservationColors(): {
   primary: string
   secondary: string
@@ -213,9 +190,6 @@ export function useRoomReservationColors(): {
   }, [isDark])
 }
 
-/**
- * Get colors for makerspace reports
- */
 export function useMakerspaceColors(): readonly [string, string, string, string, string, string] {
   const { isDark } = useThemeToggle()
 
@@ -227,9 +201,6 @@ export function useMakerspaceColors(): readonly [string, string, string, string,
   }, [isDark])
 }
 
-/**
- * Get status color map for strategic analytics
- */
 export function useStrategicStatusColors(): Record<string, string> {
   const { isDark } = useThemeToggle()
 
@@ -253,9 +224,6 @@ export function useStrategicStatusColors(): Record<string, string> {
   }, [isDark])
 }
 
-/**
- * Get colors for usage statistics
- */
 export function useUsageStatisticsColors(): {
   primary: string
   secondary: string

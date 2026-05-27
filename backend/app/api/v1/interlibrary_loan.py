@@ -532,7 +532,6 @@ async def update_partner_library(
 # ===========================================================================
 
 def _to_response(ill_request) -> dict:
-    """Convert ILLRequest ORM to response dict."""
     partner_name = None
     if ill_request.partner_library:
         partner_name = ill_request.partner_library.name
@@ -576,7 +575,6 @@ def _to_response(ill_request) -> dict:
 
 
 def _to_patron_view(ill_request, tracking_updates) -> dict:
-    """Convert to patron-friendly view."""
     return {
         "id": ill_request.id,
         "title": ill_request.title,

@@ -20,18 +20,6 @@ interface Props {
   onClose: () => void
 }
 
-/**
- * Staff-facing read-only waitlist viewer for a single book club.
- *
- * Ordering is FIFO and server-derived (PR #914 numbers `position` by
- * `created_at`); the table is intentionally not reorderable. Staff may
- * only remove an entry — removal does NOT promote anyone (the seat count
- * is unchanged), matching DELETE /book-clubs/{id}/waitlist/{patron_id}.
- *
- * The waitlist endpoints 404 when `book_club_waitlist_enabled` is off;
- * this modal is only mounted from a flag-gated trigger, but a 404 still
- * renders the generic load-error state rather than crashing.
- */
 export function StaffBookClubWaitlistModal({ clubId, clubName, onClose }: Props) {
   const queryClient = useQueryClient()
   const [removingId, setRemovingId] = useState<number | null>(null)

@@ -49,7 +49,6 @@ export async function removeReadingGoal(
   await fetchApi(`/reading-goals/${year}`, { method: 'DELETE', token })
 }
 
-/** Trigger shelf data download as CSV or JSON. */
 export function downloadShelfExport(token: string, format: 'csv' | 'json' = 'json') {
   const baseUrl = import.meta.env.VITE_API_URL || '/api/v1'
   const url = `${baseUrl}/shelf-export?format=${format}`

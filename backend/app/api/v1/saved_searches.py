@@ -48,11 +48,6 @@ MAX_PER_USER = 25
 async def _get_owned_or_404(
     db: AsyncSession, search_id: uuid.UUID, user_id: int
 ) -> SavedSearch:
-    """Fetch a saved search the patron owns, or raise 404.
-
-    404 (not 403) when the row exists but belongs to someone else, so the
-    endpoint never reveals the existence of another patron's row.
-    """
     result = await db.execute(
         select(SavedSearch).where(
             SavedSearch.id == search_id,

@@ -1,20 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Comprehensive seed data for L30 reading programs with all features.
-
-Creates:
-1. Reading Programs (6 programs across age groups)
-2. User Registrations (20+ users across programs)
-3. Reading Log Entries (50+ entries with varied progress)
-4. Reading Prizes (5-8 prizes per program with varied types and quantities)
-5. Prize Redemptions (10-15 per program with varied statuses)
-6. Certificate Templates (4 templates with different designs)
-7. Completion Certificates (15-20 certificates with achievement data)
-8. Leaderboards (5-8 leaderboards with different scopes and periods)
-9. Leaderboard Entries (20-30 per leaderboard with ranking data)
-10. Leaderboard History (30-50 historical snapshots)
-"""
 
 import asyncio
 import logging
@@ -36,18 +21,15 @@ random.seed(42)
 
 
 def generate_verification_code(prefix: str, length: int = 6) -> str:
-    """Generate unique verification codes."""
     chars = string.ascii_uppercase + string.digits
     return f"{prefix}-{date.today().strftime('%Y')}-{''.join(random.choices(chars, k=length))}"
 
 
 def generate_certificate_code() -> str:
-    """Generate certificate codes in format CERT-2026-XXXXXX."""
     return generate_verification_code("CERT", 6)
 
 
 async def seed_reading_programs_full(session: AsyncSession):
-    """Seed comprehensive reading program ecosystem with all features."""
 
     try:
         # Get admin user
@@ -910,7 +892,6 @@ async def seed_reading_programs_full(session: AsyncSession):
 
 
 async def main():
-    """Run the seed function."""
     async with AsyncSessionLocal() as session:
         success = await seed_reading_programs_full(session)
         return 0 if success else 1

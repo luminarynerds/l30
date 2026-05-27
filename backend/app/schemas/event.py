@@ -20,7 +20,6 @@ from ._base import StrictInputSchema
 
 
 def ensure_timezone_aware(dt: datetime) -> datetime:
-    """Ensure datetime is timezone-aware, assuming UTC if naive."""
     if dt.tzinfo is None:
         return dt.replace(tzinfo=timezone.utc)
     return dt
@@ -40,12 +39,6 @@ _SENSORY_VOCAB: dict[str, frozenset[str]] = {
 
 
 def normalize_sensory_value(value: str | None, field_name: str) -> str | None:
-    """Lowercase and validate a structured sensory field against its vocabulary.
-
-    Returns None for blank input. Raises ValueError (surfaced by FastAPI as a
-    422, never a 500) for any token outside the field's allowed set, matching
-    the lowercase-enum convention used elsewhere in L30.
-    """
     if value is None:
         return None
     cleaned = value.strip().lower()
@@ -58,7 +51,6 @@ def normalize_sensory_value(value: str | None, field_name: str) -> str | None:
 
 
 class PresenterEntry(BaseModel):
-    """One presenter on an event. Fee is free-text (e.g. "$200", "honorarium")."""
 
     name: str = Field(..., min_length=1, max_length=255)
     bio: Optional[str] = Field(None, max_length=2000)
@@ -202,7 +194,6 @@ class EventCreate(StrictInputSchema, EventBase):
 
 
 class EventUpdate(StrictInputSchema):
-    """Schema for updating events - all fields optional for partial updates."""
 
     title: str | None = Field(None, min_length=1, max_length=500)
     description: str | None = Field(None, max_length=10000)
@@ -314,15 +305,6 @@ class EventResponse(EventBase):
 
 
 class EventWithStats(EventResponse):
-    """Event response with runtime statistics like registration count and ratings.
-
-    NOTE on `id`: this schema is also returned by GET /events when
-    `?expand_recurrence=true`. In that mode virtual instances expanded from
-    a recurring parent have `id=None` (they are not persisted DB rows) and
-    carry the parent's PK in `parent_event_id` plus the discriminator flag
-    `is_virtual_instance=True`. Persisted single events keep their integer
-    `id` as before.
-    """
 
     id: Optional[int] = None  # pyright: ignore[reportIncompatibleVariableOverride]  # None on virtual recurrence instances; populated on persisted events.
     is_virtual_instance: bool = Field(
@@ -341,7 +323,6 @@ class EventWithStats(EventResponse):
 
 
 class RelatedEventsResponse(BaseModel):
-    """Response for related events endpoint."""
 
     items: List[EventWithStats] = Field(..., description="List of related events")
     source_event_id: int = Field(..., description="ID of the source event")
@@ -366,17 +347,6 @@ class RelatedEventsResponse(BaseModel):
 # Bulk-create recurring series (parent + N real children with parent_event_id)
 # ──────────────────────────────────────────────────────────────────────────────
 class EventBulkCreateRequest(StrictInputSchema, EventBase):
-    """Request body for POST /events/bulk-from-recurrence.
-
-    Inherits all EventBase fields, including `recurrence_rule`. The rule is
-    stored on the parent event only; each generated child carries
-    `recurrence_rule=NULL` and `parent_event_id=parent.id`.
-
-    `start_time` / `end_time` describe the FIRST occurrence; subsequent
-    occurrences are computed by expanding the rule.
-
-    `dry_run=True` returns the expansion preview WITHOUT persisting.
-    """
 
     # Inherited `recurrence_rule` (declared optional on EventBase) is REQUIRED here.
     recurrence_rule: str = Field(  # pyright: ignore[reportIncompatibleVariableOverride]

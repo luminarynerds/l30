@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Pydantic schemas for serials management."""
 
 from datetime import date, datetime
 from decimal import Decimal
@@ -163,7 +162,6 @@ class SerialSubscriptionListResponse(BaseModel):
 # -- Issue ------------------------------------------------------------------
 
 class SerialIssueCheckinRequest(StrictInputSchema):
-    """Check in one or more issues."""
     issue_ids: list[int] = Field(..., min_length=1)
     received_date: date | None = None  # defaults to today
     notes: str | None = None

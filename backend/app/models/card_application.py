@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Library Card Application Model
-
-Provides a workflow for patrons to apply for library cards with staff approval.
-"""
 from enum import Enum
 
 from sqlalchemy import (
@@ -19,7 +14,6 @@ from ..core.database import Base
 
 
 class CardApplicationStatus(str, Enum):
-    """Status of library card application."""
     pending = "pending"
     under_review = "under_review"
     approved = "approved"
@@ -27,7 +21,6 @@ class CardApplicationStatus(str, Enum):
 
 
 class LibraryCardApplication(Base):
-    """Application for a library card requiring staff approval."""
     __tablename__ = "library_card_applications"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -94,20 +87,16 @@ class LibraryCardApplication(Base):
 
     @property
     def full_name(self) -> str:
-        """Return the applicant's full name."""
         return f"{self.first_name} {self.last_name}"
 
     @property
     def is_pending(self) -> bool:
-        """Check if application is pending."""
         return self.status == CardApplicationStatus.pending
 
     @property
     def is_approved(self) -> bool:
-        """Check if application was approved."""
         return self.status == CardApplicationStatus.approved
 
     @property
     def is_denied(self) -> bool:
-        """Check if application was denied."""
         return self.status == CardApplicationStatus.denied

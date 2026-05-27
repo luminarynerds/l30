@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Download event tracking and anomaly detection models."""
 import enum
 from datetime import datetime, timezone
 
@@ -24,7 +23,6 @@ class AnomalyStatus(str, enum.Enum):
 
 
 class DownloadEvent(Base):
-    """Immutable append-only download event log."""
     __tablename__ = "download_events"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -43,7 +41,6 @@ class DownloadEvent(Base):
 
 
 class DownloadAnomaly(Base):
-    """Flagged anomalous download patterns for staff review."""
     __tablename__ = "download_anomalies"
 
     id = Column(Integer, primary_key=True, index=True)

@@ -70,9 +70,6 @@ export interface DeliveryRequestDeclineRequest {
 
 // ==================== Patron Functions ====================
 
-/**
- * Create a new delivery request for an item
- */
 export async function createDeliveryRequest(
   token: string,
   request: DeliveryRequestCreateRequest
@@ -94,9 +91,6 @@ export async function createDeliveryRequest(
   }
 }
 
-/**
- * Get all delivery requests for the current patron
- */
 export async function getMyDeliveryRequests(
   token: string,
   status?: DeliveryRequestStatus
@@ -118,9 +112,6 @@ export async function getMyDeliveryRequests(
   }
 }
 
-/**
- * Get a specific delivery request by ID
- */
 export async function getDeliveryRequest(
   token: string,
   requestId: number
@@ -141,9 +132,6 @@ export async function getDeliveryRequest(
   }
 }
 
-/**
- * Cancel a delivery request
- */
 export async function cancelDeliveryRequest(
   token: string,
   requestId: number
@@ -166,9 +154,6 @@ export async function cancelDeliveryRequest(
 
 // ==================== Staff Functions ====================
 
-/**
- * List all delivery requests (staff only)
- */
 export async function listDeliveryRequests(
   token: string,
   filters?: {
@@ -204,9 +189,6 @@ export async function listDeliveryRequests(
   }
 }
 
-/**
- * Approve a pending delivery request (staff only)
- */
 export async function approveDeliveryRequest(
   token: string,
   requestId: number,
@@ -229,9 +211,6 @@ export async function approveDeliveryRequest(
   }
 }
 
-/**
- * Decline a pending delivery request (staff only)
- */
 export async function declineDeliveryRequest(
   token: string,
   requestId: number,
@@ -254,9 +233,6 @@ export async function declineDeliveryRequest(
   }
 }
 
-/**
- * Mark a delivery request as in_delivery (staff only)
- */
 export async function markInDelivery(
   token: string,
   requestId: number
@@ -277,9 +253,6 @@ export async function markInDelivery(
   }
 }
 
-/**
- * Mark a delivery request as completed (staff only)
- */
 export async function markDelivered(
   token: string,
   requestId: number

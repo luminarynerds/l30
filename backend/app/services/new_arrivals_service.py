@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-New Arrival Alerts Service
-
-Handles:
-- Detecting new catalog items
-- Matching items to subscriber alerts
-- Sending new arrival notification emails
-- Batch processing of alerts
-"""
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
@@ -34,7 +25,6 @@ logger = get_logger(__name__)
 
 
 class NewArrivalsService:
-    """Service for managing and sending new arrival alerts."""
 
     # Frequency to days mapping
     FREQUENCY_DAYS = {
@@ -49,17 +39,6 @@ class NewArrivalsService:
         alert: NewArrivalAlert,
         since_date: datetime,
     ) -> list[dict]:
-        """
-        Get new catalog items matching an alert's criteria.
-
-        This would typically query the catalog based on:
-        - Category/Dewey classification
-        - Search query
-        - Author name
-        - Series name
-
-        Returns list of items with: id, title, author, cover_url, catalog_url
-        """
         # Import catalog model (adjust based on actual model structure)
         try:
             from ..models.catalog import CatalogRecord
@@ -142,11 +121,6 @@ class NewArrivalsService:
         db: AsyncSession,
         alert: NewArrivalAlert,
     ) -> bool:
-        """
-        Process a single new arrival alert.
-
-        Returns True if alert was sent successfully.
-        """
         # Check if it's time to send based on frequency
         if alert.last_alert_sent:
             days_since = (datetime.now(timezone.utc) - alert.last_alert_sent).days
@@ -252,7 +226,6 @@ class NewArrivalsService:
         category_name: str,
         items_count: int,
     ) -> bool:
-        """Send SMS notification for new arrivals."""
         # Check if user has SMS enabled
         prefs_result = await db.execute(
             select(NotificationPreferences).where(
@@ -283,12 +256,6 @@ class NewArrivalsService:
             return False
 
     async def process_all_alerts(self, db: AsyncSession) -> dict:
-        """
-        Process all active new arrival alerts.
-
-        This should be called by a scheduled job (e.g., daily cron).
-        Returns statistics about processing.
-        """
         stats = {
             "total_alerts": 0,
             "alerts_sent": 0,
@@ -328,11 +295,6 @@ class NewArrivalsService:
         limit: int = 10,
         days_back: int = 30,
     ) -> list[dict]:
-        """
-        Get recent items for a specific category.
-
-        Useful for displaying "new in this category" on the website.
-        """
         alert = NewArrivalAlert(
             category_id=category_id,
             user_id=0,  # Placeholder for query

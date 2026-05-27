@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-SRU (Search/Retrieve via URL) Client Implementation
-
-Implements both SRU REST and SOAP profiles for searching bibliographic databases.
-Supports both CQL and Type-1 query syntax with XML response parsing.
-
-Standards:
-- SRU 2.0 (https://www.loc.gov/standards/sru/)
-- CQL 1.2 (https://www.loc.gov/standards/sru/cql/)
-"""
 
 import asyncio
 import logging
@@ -39,7 +29,6 @@ logger = logging.getLogger(__name__)
 
 
 class SRUQueryBuilder:
-    """Builds SRU/CQL queries from search parameters."""
 
     @staticmethod
     def build_cql_query(
@@ -49,25 +38,6 @@ class SRUQueryBuilder:
         keywords: Optional[str] = None,
         issn: Optional[str] = None,
     ) -> str:
-        """
-        Build CQL query from search parameters.
-
-        CQL (Contextual Query Language) is more human-readable than Type-1/PQF.
-        Maps to standard BIB-1 attributes.
-
-        Args:
-            isbn: ISBN search
-            title: Title search
-            author: Author search
-            keywords: Keyword/subject search
-            issn: ISSN search
-
-        Returns:
-            CQL query string
-
-        Raises:
-            QueryError: If no search terms provided
-        """
         clauses = []
 
         if isbn:
@@ -103,23 +73,6 @@ class SRUQueryBuilder:
         author: Optional[str] = None,
         keywords: Optional[str] = None,
     ) -> str:
-        """
-        Build Type-1/PQF (Prefix Query Format) query.
-
-        Type-1 is more compact but less human-readable. Uses BIB-1 attribute set.
-
-        Args:
-            isbn: ISBN search
-            title: Title search
-            author: Author search
-            keywords: Keyword/subject search
-
-        Returns:
-            Type-1 query string
-
-        Raises:
-            QueryError: If no search terms provided
-        """
         clauses = []
 
         # BIB-1 attributes: 1=7 (ISBN), 1=4 (title), 1=1003 (author), 1=21 (subject)
@@ -149,44 +102,16 @@ class SRUQueryBuilder:
 
     @staticmethod
     def _escape_cql(text: str) -> str:
-        """
-        Escape special characters in CQL query.
-
-        Args:
-            text: Text to escape
-
-        Returns:
-            Escaped text
-        """
         # In CQL, quotes within quoted strings need escaping
         return text.replace('"', '\\"')
 
 
 class SRUClient(BaseSearchClient):
-    """
-    SRU (Search/Retrieve via URL) client for querying bibliographic databases.
-
-    Supports:
-    - SRU/REST: HTTP GET requests with parameters
-    - SRU/SOAP: HTTP POST with XML SOAP envelope
-    - CQL and Type-1 query syntax
-    - XML response parsing
-
-    Common SRU servers:
-    - LOC (Library of Congress): https://www.loc.gov/cgi-bin/sru
-    - WorldCat: https://www.oclc.org/webservices/sru
-    """
 
     # SRU XML namespace
     SRU_NAMESPACE = "http://www.loc.gov/zing/srw/"
 
     def __init__(self, config: ServerConfig):
-        """
-        Initialize SRU client.
-
-        Args:
-            config: ServerConfig with SRU server details
-        """
         super().__init__(config)
         self.session: Optional[aiohttp.ClientSession] = None
         self.base_url = self._build_base_url()
@@ -197,12 +122,6 @@ class SRUClient(BaseSearchClient):
     # =========================================================================
 
     async def connect(self) -> None:
-        """
-        Establish HTTP session to SRU server.
-
-        Raises:
-            ConnectionError: If connection fails
-        """
         try:
             timeout = aiohttp.ClientTimeout(total=self.config.timeout_seconds)
             self.session = aiohttp.ClientSession(timeout=timeout)
@@ -212,14 +131,12 @@ class SRUClient(BaseSearchClient):
             raise ConnectionError(f"Failed to connect to {self.config.id}: {e}")
 
     async def disconnect(self) -> None:
-        """Close HTTP session."""
         if self.session:
             await self.session.close()
             self.session = None
             self._connection = None
 
     async def _check_connection(self) -> bool:
-        """Check if session is valid."""
         return self.session is not None and not self.session.closed
 
     # =========================================================================
@@ -232,23 +149,6 @@ class SRUClient(BaseSearchClient):
         max_results: int = 10,
         result_type: SearchResultType = SearchResultType.BIBLIOGRAPHIC,
     ) -> List[NormalizedSearchResult]:
-        """
-        Execute search query against SRU server.
-
-        Args:
-            query: CQL or Type-1 query string
-            max_results: Maximum results to retrieve
-            result_type: Type of results requested
-
-        Returns:
-            List of normalized search results
-
-        Raises:
-            ConnectionError: If not connected
-            QueryError: If query invalid
-            TimeoutError: If request times out
-            ParsingError: If response cannot be parsed
-        """
         self._validate_query(query)
         self._validate_results(0, max_results)
 
@@ -281,20 +181,6 @@ class SRUClient(BaseSearchClient):
     async def _execute_search(
         self, query: str, max_results: int
     ) -> List[NormalizedSearchResult]:
-        """
-        Execute search request against SRU server.
-
-        Args:
-            query: Query string
-            max_results: Max results to fetch
-
-        Returns:
-            Parsed results
-
-        Raises:
-            ConnectionError: If request fails
-            ParsingError: If response invalid
-        """
         if self.config.protocol == ProtocolType.SRU_SOAP:
             response = await self._execute_soap_request(query, max_results)
         else:  # SRU_REST or default to REST
@@ -303,19 +189,6 @@ class SRUClient(BaseSearchClient):
         return await self._parse_response(response)
 
     async def _execute_rest_request(self, query: str, max_results: int) -> str:
-        """
-        Execute SRU/REST request (HTTP GET).
-
-        Args:
-            query: CQL query string
-            max_results: Maximum records to retrieve
-
-        Returns:
-            XML response body
-
-        Raises:
-            ConnectionError: If request fails
-        """
         if not self.session:
             raise ConnectionError("Not connected to SRU server")
 
@@ -348,19 +221,6 @@ class SRUClient(BaseSearchClient):
             raise ConnectionError(f"HTTP error contacting {self.config.id}: {e}")
 
     async def _execute_soap_request(self, query: str, max_results: int) -> str:
-        """
-        Execute SRU/SOAP request (HTTP POST with XML).
-
-        Args:
-            query: CQL query string
-            max_results: Maximum records to retrieve
-
-        Returns:
-            XML response body
-
-        Raises:
-            ConnectionError: If request fails
-        """
         if not self.session:
             raise ConnectionError("Not connected to SRU server")
 
@@ -392,20 +252,6 @@ class SRUClient(BaseSearchClient):
     # =========================================================================
 
     async def _parse_response(self, response: str) -> List[NormalizedSearchResult]:
-        """
-        Parse SRU XML response into normalized results.
-
-        Handles both successful responses with records and error responses.
-
-        Args:
-            response: XML response body
-
-        Returns:
-            List of normalized search results
-
-        Raises:
-            ParsingError: If response cannot be parsed
-        """
         try:
             root = ET.fromstring(response)
         except ET.ParseError as e:
@@ -435,30 +281,9 @@ class SRUClient(BaseSearchClient):
         return results
 
     async def _execute_request(self, query: str, max_results: int) -> str:
-        """
-        Base class implementation - calls REST request.
-
-        Args:
-            query: Query string
-            max_results: Max results
-
-        Returns:
-            Response body
-        """
         return await self._execute_rest_request(query, max_results)
 
     def _parse_record(self, record_elem: ET.Element) -> Optional[NormalizedSearchResult]:
-        """
-        Parse single SRU record element.
-
-        Supports both MARCXML and Dublin Core records.
-
-        Args:
-            record_elem: XML element for record
-
-        Returns:
-            Normalized result or None if parsing fails
-        """
         try:
             # Try MARCXML format first
             marcxml = record_elem.find(".//{http://www.loc.gov/MARC21/slim}record")
@@ -477,19 +302,9 @@ class SRUClient(BaseSearchClient):
             return None
 
     def _parse_marcxml_record(self, marcxml: ET.Element) -> NormalizedSearchResult:
-        """
-        Parse MARCXML record format.
-
-        Args:
-            marcxml: MARCXML record element
-
-        Returns:
-            Normalized result
-        """
         ns = {"marc": "http://www.loc.gov/MARC21/slim"}
 
         def get_field(tag: str, subfield: str) -> Optional[str]:
-            """Extract field/subfield value from MARCXML."""
             datafield = marcxml.find(f".//marc:datafield[@tag='{tag}']", ns)
             if datafield is not None:
                 subfield_elem = datafield.find(f"marc:subfield[@code='{subfield}']", ns)
@@ -498,7 +313,6 @@ class SRUClient(BaseSearchClient):
             return None
 
         def get_all_subfields(tag: str, subfield: Optional[str] = None) -> List[str]:
-            """Extract all subfield values for a tag."""
             values = []
             datafields = marcxml.findall(f".//marc:datafield[@tag='{tag}']", ns)
             for df in datafields:
@@ -553,24 +367,13 @@ class SRUClient(BaseSearchClient):
         return result
 
     def _parse_dublin_core_record(self, record_elem: ET.Element) -> NormalizedSearchResult:
-        """
-        Parse Dublin Core record format.
-
-        Args:
-            record_elem: Record element with Dublin Core metadata
-
-        Returns:
-            Normalized result
-        """
         dc_ns = {"dc": "http://purl.org/dc/elements/1.1/"}
 
         def get_dc_value(element_name: str) -> Optional[str]:
-            """Extract Dublin Core element value."""
             elem = record_elem.find(f".//dc:{element_name}", dc_ns)
             return elem.text if elem is not None else None
 
         def get_dc_all_values(element_name: str) -> List[str]:
-            """Extract all values for Dublin Core element."""
             elems = record_elem.findall(f".//dc:{element_name}", dc_ns)
             return [elem.text for elem in elems if elem.text]
 
@@ -591,16 +394,6 @@ class SRUClient(BaseSearchClient):
         return result
 
     def _check_for_sru_errors(self, root: ET.Element) -> None:
-        """
-        Check SRU response for diagnostic/error messages.
-
-        Args:
-            root: Root XML element
-
-        Raises:
-            QueryError: If diagnostic indicates query problem
-            ClientError: If other diagnostic error
-        """
         diagnostics = root.findall(
             ".//srw:diagnostic", {"srw": self.SRU_NAMESPACE}
         ) or root.findall(".//diagnostic")
@@ -625,26 +418,10 @@ class SRUClient(BaseSearchClient):
     # =========================================================================
 
     def _build_base_url(self) -> str:
-        """
-        Build base URL for SRU server.
-
-        Returns:
-            Base URL for requests
-        """
         protocol = "https" if self.config.port == 443 else "http"
         return f"{protocol}://{self.config.host}:{self.config.port}/{self.config.database}"
 
     def _build_soap_request(self, query: str, max_records: int) -> str:
-        """
-        Build SOAP request for SRU search.
-
-        Args:
-            query: CQL query string
-            max_records: Maximum records to retrieve
-
-        Returns:
-            SOAP XML body
-        """
         soap_template = f"""<?xml version="1.0" encoding="UTF-8"?>
 <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"
                    xmlns:sru="http://www.loc.gov/zing/srw/">

@@ -15,18 +15,6 @@ interface FundSpendPreviewProps {
   formatMoney: (n: number) => string
 }
 
-/**
- * Renders a live preview of the impact a pending PO would have on the
- * selected fund's available balance:
- *
- *   Fund: <name>
- *     Available: $X
- *     This PO:   $Y
- *     After:     $Z  (red w/ warning icon if negative)
- *
- * Returns null when no fund is selected so callers can drop it in
- * unconditionally without guards.
- */
 export default function FundSpendPreview({ fund, newAmount, formatMoney }: FundSpendPreviewProps) {
   if (!fund) return null
 

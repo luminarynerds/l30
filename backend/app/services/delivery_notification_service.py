@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Delivery Notification Service - Backward Compatibility Shim
-
-All functionality has been consolidated into unified_notification_service.py.
-This module re-exports delivery-related types and classes from the unified service.
-"""
 
 from typing import Optional
 
@@ -24,7 +18,6 @@ from .notifications import (
 
 
 class DeliveryNotificationService(UnifiedNotificationService):
-    """Backward-compatible wrapper that accepts an optional config argument."""
 
     def __init__(self, config: Optional[NotificationConfig] = None):
         super().__init__()
@@ -32,10 +25,6 @@ class DeliveryNotificationService(UnifiedNotificationService):
 
 
 class DeliveryNotificationScheduler:
-    """Scheduler for automated delivery notifications.
-
-    Thin wrapper over UnifiedNotificationService for backward compatibility.
-    """
 
     def __init__(self, notification_service_instance, db):
         self._unified = notification_service_instance

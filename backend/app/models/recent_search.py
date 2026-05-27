@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Recent search history tracking for staff."""
 
 from sqlalchemy import Column, Integer, String, ForeignKey
 from sqlalchemy.orm import relationship
@@ -10,7 +9,6 @@ from ..core.database import Base
 
 
 class RecentSearch(Base, TimestampMixin):
-    """Track recent searches by staff for quick re-access and suggestions."""
 
     __tablename__ = "recent_searches"
 

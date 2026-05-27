@@ -29,7 +29,6 @@ STAFF_ROLES = (UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR, UserRole
 
 
 def check_indie_admin(user: User) -> None:
-    """Check that user has a staff-level role. Raises 403 if not."""
     if user.role not in STAFF_ROLES:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -40,6 +39,5 @@ def check_indie_admin(user: User) -> None:
 async def require_indie_admin(
     current_user: User = Depends(get_current_user),
 ) -> User:
-    """FastAPI dependency: require staff-level role for indie admin endpoints."""
     check_indie_admin(current_user)
     return current_user

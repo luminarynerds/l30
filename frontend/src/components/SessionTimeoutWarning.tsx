@@ -18,16 +18,6 @@ interface SessionTimeoutWarningProps {
   show: boolean
 }
 
-/**
- * Session Timeout Warning Component
- * WCAG 2.2.1 Timing Adjustable (Level A)
- *
- * Requirements:
- * - Warning appears at least 2 minutes before timeout
- * - Clear message about what will happen
- * - Easy way to extend the session
- * - Option to save work before timeout
- */
 export default function SessionTimeoutWarning({
   timeRemaining,
   onExtend,

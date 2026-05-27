@@ -10,11 +10,6 @@ interface PanelHeaderProps {
   closeLabel: string;
 }
 
-/**
- * Accessibility panel header component
- * Displays title with icon and close button
- * Sticky header for long scrolling panels
- */
 export default function PanelHeader({
   title,
   onClose,

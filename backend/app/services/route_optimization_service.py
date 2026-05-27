@@ -1,20 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Route Optimization Service for HomeDelivery Deliveries
-
-Provides intelligent route optimization with support for:
-- Geographic clustering of deliveries
-- Distance and travel time estimation
-- Configurable mapping API integration (Google Maps, OpenStreetMap, etc.)
-- Time window constraints
-- Vehicle capacity constraints
-
-Supported Mapping Providers:
-- Google Maps Directions API
-- OSRM (Open Source Routing Machine)
-- Mapbox Directions API
-"""
 import logging
 import math
 from dataclasses import dataclass
@@ -34,7 +19,6 @@ logger = logging.getLogger(__name__)
 
 
 class MappingProvider(str, Enum):
-    """Supported mapping API providers."""
     NONE = "none"  # Use basic estimation
     GOOGLE_MAPS = "google_maps"
     OPENSTREETMAP = "openstreetmap"
@@ -43,7 +27,6 @@ class MappingProvider(str, Enum):
 
 @dataclass
 class GeoCoordinate:
-    """Geographic coordinate."""
     latitude: float
     longitude: float
     address: str
@@ -51,7 +34,6 @@ class GeoCoordinate:
 
 @dataclass
 class RouteStop:
-    """A stop on the delivery route."""
     delivery_id: int
     address: str
     coordinates: Optional[GeoCoordinate]
@@ -63,7 +45,6 @@ class RouteStop:
 
 @dataclass
 class OptimizedRoute:
-    """Result of route optimization."""
     stops: list[RouteStop]
     total_distance_miles: float
     total_duration_minutes: int
@@ -73,7 +54,6 @@ class OptimizedRoute:
 
 @dataclass
 class RouteOptimizationConfig:
-    """Configuration for route optimization."""
     provider: MappingProvider = MappingProvider.NONE
     api_key: Optional[str] = None
     start_location: Optional[str] = None
@@ -88,7 +68,6 @@ class RouteOptimizationConfig:
 
 
 class RouteOptimizationService:
-    """Service for optimizing delivery routes."""
 
     def __init__(self, config: Optional[RouteOptimizationConfig] = None):
         self.config = config or RouteOptimizationConfig()
@@ -99,12 +78,6 @@ class RouteOptimizationService:
         route_id: int,
         start_location: Optional[str] = None
     ) -> OptimizedRoute:
-        """
-        Optimize the delivery order for a route.
-
-        Uses the configured mapping provider, or falls back to basic
-        geographic estimation if no provider is configured.
-        """
         # Get route with deliveries
         result = await db.execute(
             select(DeliveryRoute)
@@ -161,7 +134,6 @@ class RouteOptimizationService:
         return optimized
 
     def _delivery_to_stop(self, delivery: Delivery) -> RouteStop:
-        """Convert a delivery to a route stop."""
         return RouteStop(
             delivery_id=delivery.id,
             address=delivery.delivery_address or "",
@@ -172,7 +144,6 @@ class RouteOptimizationService:
         )
 
     async def _geocode_stops(self, stops: list[RouteStop]) -> list[RouteStop]:
-        """Geocode addresses to coordinates using configured provider."""
         # Placeholder for geocoding integration
         # In production, this would call the mapping API
         for stop in stops:
@@ -182,10 +153,6 @@ class RouteOptimizationService:
         return stops
 
     def _estimate_coordinates_from_address(self, address: str) -> Optional[GeoCoordinate]:
-        """
-        Estimate coordinates from address using basic heuristics.
-        This is a placeholder - in production, use actual geocoding.
-        """
         # For now, return None - actual geocoding would be implemented
         # with the mapping provider
         return None
@@ -195,10 +162,6 @@ class RouteOptimizationService:
         stops: list[RouteStop],
         start_location: Optional[str] = None
     ) -> OptimizedRoute:
-        """
-        Optimize route using a basic nearest-neighbor algorithm.
-        This is used when no mapping API is configured.
-        """
         if not stops:
             return OptimizedRoute(
                 stops=[],
@@ -236,7 +199,6 @@ class RouteOptimizationService:
         )
 
     def _nearest_neighbor_optimization(self, stops: list[RouteStop]) -> list[RouteStop]:
-        """Implement nearest-neighbor TSP approximation."""
         if len(stops) <= 1:
             return stops
 
@@ -257,7 +219,6 @@ class RouteOptimizationService:
         return optimized
 
     def _sort_by_address_grouping(self, stops: list[RouteStop]) -> list[RouteStop]:
-        """Sort stops by address similarity (ZIP code, street name)."""
         def address_sort_key(stop: RouteStop) -> tuple:
             addr = stop.address.upper()
             # Extract ZIP code if present (assumes US format)
@@ -278,7 +239,6 @@ class RouteOptimizationService:
         coord1: Optional[GeoCoordinate],
         coord2: Optional[GeoCoordinate]
     ) -> float:
-        """Calculate distance between two coordinates in miles."""
         if not coord1 or not coord2:
             return float('inf')
 
@@ -296,7 +256,6 @@ class RouteOptimizationService:
         return R * c
 
     def _estimate_total_distance(self, stops: list[RouteStop]) -> float:
-        """Estimate total route distance in miles."""
         if len(stops) < 2:
             return 0
 
@@ -315,7 +274,6 @@ class RouteOptimizationService:
         return total
 
     def _estimate_total_duration(self, stops: list[RouteStop], distance_miles: float) -> int:
-        """Estimate total route duration in minutes."""
         # Travel time
         travel_time = (distance_miles / self.config.travel_speed_mph) * 60
 
@@ -329,11 +287,6 @@ class RouteOptimizationService:
         stops: list[RouteStop],
         start_location: Optional[str] = None
     ) -> OptimizedRoute:
-        """
-        Optimize route using Google Maps Directions API.
-
-        Requires GOOGLE_MAPS_API_KEY to be configured.
-        """
         settings = get_settings()
         api_key = settings.google_maps_api_key
 
@@ -422,11 +375,6 @@ class RouteOptimizationService:
         stops: list[RouteStop],
         start_location: Optional[str] = None
     ) -> OptimizedRoute:
-        """
-        Optimize route using OSRM (Open Source Routing Machine).
-
-        Can use public OSRM server or self-hosted instance.
-        """
         settings = get_settings()
         osrm_url = settings.osrm_server_url
 
@@ -506,11 +454,6 @@ class RouteOptimizationService:
         stops: list[RouteStop],
         start_location: Optional[str] = None
     ) -> OptimizedRoute:
-        """
-        Optimize route using Mapbox Optimization API.
-
-        Requires MAPBOX_API_KEY to be configured.
-        """
         settings = get_settings()
         api_key = settings.mapbox_api_key
 
@@ -589,11 +532,6 @@ class RouteOptimizationService:
         self,
         addresses: list[str]
     ) -> list[list[float]]:
-        """
-        Get distance matrix between all addresses.
-
-        Returns a 2D matrix where [i][j] is the distance from address i to j.
-        """
         n = len(addresses)
         matrix = [[0.0] * n for _ in range(n)]
 
@@ -619,11 +557,6 @@ class RouteOptimizationService:
         db: AsyncSession,
         start_time: time
     ) -> list[dict]:
-        """
-        Estimate arrival times for each stop on a route.
-
-        Returns list of dicts with delivery_id and estimated_arrival.
-        """
         result = await db.execute(
             select(DeliveryRoute)
             .options(selectinload(DeliveryRoute.deliveries))
@@ -664,7 +597,6 @@ class RouteOptimizationService:
 
 
 class ClusteringService:
-    """Service for clustering deliveries into efficient routes."""
 
     @staticmethod
     async def cluster_deliveries_by_area(
@@ -672,12 +604,6 @@ class ClusteringService:
         delivery_ids: list[int],
         max_deliveries_per_cluster: int = 10
     ) -> list[list[int]]:
-        """
-        Cluster deliveries by geographic area.
-
-        Returns list of delivery ID lists, each representing a cluster
-        suitable for a single route.
-        """
         result = await db.execute(
             select(Delivery).where(Delivery.id.in_(delivery_ids))
         )
@@ -709,7 +635,6 @@ class ClusteringService:
 
     @staticmethod
     def _extract_zip(address: str) -> str:
-        """Extract ZIP code from address string."""
         if not address:
             return "00000"
 
@@ -728,11 +653,6 @@ class ClusteringService:
         target_date: date,
         max_routes: int = 5
     ) -> list[dict]:
-        """
-        Suggest optimal route groupings for deliveries on a date.
-
-        Returns suggested route configurations.
-        """
         from ..models.home_delivery import DeliveryStatus
 
         # Get all scheduled deliveries for the date

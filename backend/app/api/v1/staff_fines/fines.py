@@ -30,8 +30,6 @@ from ....models.fine_waiver import FineWaiver, FineWaiverStatus
 
 
 def _enum_value(v):
-    """SQLite roundtrips enum columns as raw strings; PostgreSQL gives enum
-    instances. Tolerate both for response serialization."""
     return v.value if hasattr(v, "value") else str(v)
 from ....models.user import User
 from ....schemas.fine import (
@@ -230,10 +228,6 @@ def _is_admin_or_above(user: User) -> bool:
 async def _apply_waiver_to_fine(
     *, db: AsyncSession, fine: Fine, amount: Decimal, actor: User, reason: str
 ) -> None:
-    """Mutate fine in-place: bump amount_paid by waived amount and set status.
-
-    Caller must have FOR UPDATE-locked `fine`.
-    """
     fine.amount_paid = (fine.amount_paid or Decimal("0.00")) + amount
     fine.waived_at = datetime.now(timezone.utc)
     fine.waived_by_id = actor.id
@@ -527,7 +521,6 @@ async def _decide_waiver(
     approve: bool,
     notes: str | None,
 ) -> FineWaiverResponse:
-    """Shared approve/reject path. Approver must already be admin+."""
     result = await db.execute(
         select(FineWaiver).where(FineWaiver.id == waiver_id).with_for_update()
     )
@@ -937,7 +930,6 @@ async def record_payment(
 
 
 def _build_fine_explanation(fine, item: dict, balance) -> str:
-    """Build a human-readable explanation of how a fine was incurred."""
     title = item.get("title", "Unknown item")
     item_type = item.get("item_type", "item")
 

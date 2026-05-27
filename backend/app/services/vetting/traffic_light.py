@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Traffic light aggregation for vetting pipeline.
-
-Spec Section 4.6:
-- Green: All tracks pass
-- Yellow: One or more tracks flagged, errored, or skipped
-- Red: Hard fail on any track
-
-Error/skipped tracks don't turn the light red — they are yellow
-so staff is aware that some checks didn't run.
-"""
 from __future__ import annotations
 
 from .models import TrackResult, TrackStatus

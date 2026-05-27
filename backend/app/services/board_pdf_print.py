@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Print-friendly board packet PDF generator.
-
-Optimized for physical printing: 3-hole punch margins, table of contents,
-section dividers with page breaks, headers/footers with page numbers.
-"""
 
 from datetime import datetime, timezone
 from io import BytesIO
@@ -69,7 +64,6 @@ def _styles():
 
 
 def _header_footer(canvas, doc, meeting_date_str: str):
-    """Draw header rule + footer with page number."""
     canvas.saveState()
     canvas.setStrokeColor(_COLORS["light_rule"])
     canvas.setLineWidth(0.5)
@@ -84,7 +78,6 @@ def _header_footer(canvas, doc, meeting_date_str: str):
 
 
 def _divider(elements, styles, section_title: str):
-    """Add a section divider page with the section title centered."""
     elements.append(PageBreak())
     elements.append(Spacer(1, 2.5 * inch))
     elements.append(Paragraph(section_title, ParagraphStyle(
@@ -109,15 +102,6 @@ def generate_print_friendly_board_packet_pdf(
     action_items: list[dict] | None = None,
     brief_content: str | None = None,
 ) -> bytes:
-    """Generate a print-optimized board packet PDF.
-
-    Same data as the standard packet, reformatted for paper:
-    - Cover page with meeting info
-    - Table of contents
-    - Section divider pages
-    - 3-hole punch left margin
-    - Headers/footers with page numbers
-    """
     styles = _styles()
     buffer = BytesIO()
 

@@ -1,13 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Lost/Damaged Items Reports Service
-
-Comprehensive reporting for lost and damaged items including:
-- Financial reports: charges, collections, credits for found items
-- Inventory reports: items lost by category, location, time period
-- Trend analysis and summary statistics
-"""
 
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
@@ -34,7 +26,6 @@ from ..models.lost_damaged import (
 
 @dataclass
 class FinancialSummary:
-    """Summary of financial activity for lost/damaged items."""
     total_charges: Decimal
     total_collected: Decimal
     total_outstanding: Decimal
@@ -47,7 +38,6 @@ class FinancialSummary:
 
 @dataclass
 class LostItemFinancialDetail:
-    """Financial details for a lost item."""
     lost_record_id: int
     patron_name: str
     item_title: str
@@ -62,7 +52,6 @@ class LostItemFinancialDetail:
 
 @dataclass
 class ChargesByType:
-    """Charges grouped by type."""
     lost_item_charges: Decimal
     damaged_item_charges: Decimal
     processing_fees: Decimal
@@ -71,7 +60,6 @@ class ChargesByType:
 
 @dataclass
 class InventorySummary:
-    """Summary of inventory status for lost/damaged items."""
     total_lost: int
     lost_by_patron: int
     lost_in_transit: int
@@ -87,7 +75,6 @@ class InventorySummary:
 
 @dataclass
 class LostByCategory:
-    """Lost items grouped by category/type."""
     item_type: str
     count: int
     total_value: Decimal
@@ -96,7 +83,6 @@ class LostByCategory:
 
 @dataclass
 class LostByLocation:
-    """Lost items grouped by location."""
     location: str
     count: int
     total_value: Decimal
@@ -105,7 +91,6 @@ class LostByLocation:
 
 @dataclass
 class TrendData:
-    """Trend data for a time period."""
     period: str  # e.g., "2024-01", "Week 1"
     lost_count: int
     damaged_count: int
@@ -116,7 +101,6 @@ class TrendData:
 
 @dataclass
 class PatronRiskReport:
-    """Report on patrons with high lost/damaged item rates."""
     patron_id: int
     patron_name: str
     patron_email: Optional[str]
@@ -129,7 +113,6 @@ class PatronRiskReport:
 
 
 class LostDamagedReportsService:
-    """Service for generating lost/damaged item reports."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -140,14 +123,6 @@ class LostDamagedReportsService:
         end_date: Optional[datetime] = None,
         location: Optional[str] = None,
     ) -> FinancialSummary:
-        """
-        Get financial summary for lost/damaged items.
-
-        Args:
-            start_date: Start of reporting period (default: 30 days ago)
-            end_date: End of reporting period (default: now)
-            location: Filter by item location
-        """
         now = datetime.now(timezone.utc)
         if not end_date:
             end_date = now
@@ -205,7 +180,6 @@ class LostDamagedReportsService:
         start_date: Optional[datetime] = None,
         end_date: Optional[datetime] = None,
     ) -> ChargesByType:
-        """Get charges broken down by type (lost vs damaged)."""
         now = datetime.now(timezone.utc)
         if not end_date:
             end_date = now
@@ -261,7 +235,6 @@ class LostDamagedReportsService:
         limit: int = 100,
         offset: int = 0,
     ) -> Tuple[List[LostItemFinancialDetail], int]:
-        """Get detailed financial records for lost items."""
         now = datetime.now(timezone.utc)
         if not end_date:
             end_date = now
@@ -334,7 +307,6 @@ class LostDamagedReportsService:
         end_date: Optional[datetime] = None,
         location: Optional[str] = None,
     ) -> InventorySummary:
-        """Get summary of lost/damaged item inventory."""
         now = datetime.now(timezone.utc)
         if not end_date:
             end_date = now
@@ -403,7 +375,6 @@ class LostDamagedReportsService:
         start_date: Optional[datetime] = None,
         end_date: Optional[datetime] = None,
     ) -> List[LostByCategory]:
-        """Get lost items grouped by item type/category."""
         now = datetime.now(timezone.utc)
         if not end_date:
             end_date = now
@@ -443,7 +414,6 @@ class LostDamagedReportsService:
         start_date: Optional[datetime] = None,
         end_date: Optional[datetime] = None,
     ) -> List[LostByLocation]:
-        """Get lost items grouped by location."""
         now = datetime.now(timezone.utc)
         if not end_date:
             end_date = now
@@ -481,7 +451,6 @@ class LostDamagedReportsService:
         self,
         months: int = 12,
     ) -> List[TrendData]:
-        """Get monthly trend data for lost/damaged items."""
         now = datetime.now(timezone.utc)
         start_date = now - timedelta(days=months * 30)
 
@@ -570,7 +539,6 @@ class LostDamagedReportsService:
         days_back: int = 365,
         limit: int = 50,
     ) -> List[PatronRiskReport]:
-        """Get report of patrons with high lost/damaged item rates."""
         cutoff = datetime.now(timezone.utc) - timedelta(days=days_back)
 
         # Get patrons with lost items
@@ -674,13 +642,11 @@ class LostDamagedReportsService:
         return risk_reports[:limit]
 
     async def _count_lost_items(self, conditions: list) -> int:
-        """Helper to count lost items with conditions."""
         query = select(func.count()).select_from(LostItemRecord).where(and_(*conditions))
         result = await self.db.execute(query)
         return result.scalar() or 0
 
     async def _count_damaged_items(self, conditions: list) -> int:
-        """Helper to count damaged items with conditions."""
         query = select(func.count()).select_from(DamagedItemRecord).where(and_(*conditions))
         result = await self.db.execute(query)
         return result.scalar() or 0

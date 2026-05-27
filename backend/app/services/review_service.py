@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Service layer for review and rating operations."""
 
 from typing import Optional
 
@@ -14,7 +13,6 @@ from ..models.user import User, UserRole
 
 
 class ReviewService:
-    """Business logic for reviews and ratings."""
 
     @staticmethod
     async def upsert_review(
@@ -139,7 +137,6 @@ class ReviewService:
         catalog_item_id: int,
         current_user_id: Optional[int] = None,
     ) -> dict:
-        """Get published staff reviews + aggregate rating for a catalog item."""
         # Aggregate rating (all ratings, not just staff)
         agg = await db.execute(
             select(

@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Scheduled background jobs for automated consortium billing.
-
-Handles:
-- Automatic billing generation at configurable intervals
-- Invoice creation for billing records
-- Overdue notification and payment reminders
-- Email delivery of invoices to consortium members
-"""
 
 import asyncio
 import logging
@@ -36,7 +27,6 @@ logger = logging.getLogger(__name__)
 
 
 class ConsortiumBillingScheduler:
-    """Scheduler for automated consortium billing operations."""
 
     def __init__(self):
         self.scheduler = AsyncIOScheduler()
@@ -44,19 +34,16 @@ class ConsortiumBillingScheduler:
         self.async_session_maker = None
 
     async def initialize(self, db_engine=None, async_session_maker=None):
-        """Initialize the scheduler with database connection."""
         self.db_engine = db_engine
         self.async_session_maker = async_session_maker
 
     async def get_session(self) -> AsyncSession:
-        """Get a database session."""
         if self.async_session_maker is None:
             from app.core.database import async_session_maker as default_maker
             self.async_session_maker = default_maker
         return self.async_session_maker()
 
     async def start(self):
-        """Start the scheduler with all configured jobs."""
         if self.scheduler.running:
             logger.warning("Scheduler is already running")
             return
@@ -101,13 +88,11 @@ class ConsortiumBillingScheduler:
         logger.info("Consortium billing scheduler started")
 
     async def stop(self):
-        """Stop the scheduler."""
         if self.scheduler.running:
             self.scheduler.shutdown()
             logger.info("Consortium billing scheduler stopped")
 
     async def generate_monthly_billing(self):
-        """Generate billing for all monthly-cycle consortiums."""
         try:
             async with await self.get_session() as session:
                 logger.info("Starting monthly billing generation")
@@ -135,7 +120,6 @@ class ConsortiumBillingScheduler:
             logger.error(f"Error in monthly billing generation: {e}", exc_info=True)
 
     async def generate_quarterly_billing(self):
-        """Generate billing for all quarterly-cycle consortiums."""
         try:
             async with await self.get_session() as session:
                 logger.info("Starting quarterly billing generation")
@@ -168,7 +152,6 @@ class ConsortiumBillingScheduler:
         consortium_id: int,
         period_days: int = 30,
     ):
-        """Helper to generate billing and create invoices for a consortium."""
         try:
             billing_service = ConsortiumBillingService(session)
 
@@ -212,7 +195,6 @@ class ConsortiumBillingScheduler:
             )
 
     async def mark_overdue_invoices(self):
-        """Mark all unpaid invoices past due date as overdue."""
         try:
             async with await self.get_session() as session:
                 billing_service = ConsortiumBillingService(session)
@@ -227,7 +209,6 @@ class ConsortiumBillingScheduler:
             logger.error(f"Error marking overdue invoices: {e}", exc_info=True)
 
     async def send_payment_reminders(self):
-        """Send payment reminder emails for invoices due within 7 days."""
         try:
             async with await self.get_session() as session:
                 today = date.today()
@@ -260,7 +241,6 @@ class ConsortiumBillingScheduler:
         session: AsyncSession,
         invoice_records: list[ConsortiumBilling],
     ):
-        """Send invoice PDFs to consortium members via email."""
         try:
             # TODO: implement via app.core.email.send_email() (supports PDF attachments)
             logger.info(
@@ -270,11 +250,9 @@ class ConsortiumBillingScheduler:
             logger.error(f"Error sending invoices to members: {e}", exc_info=True)
 
     def get_scheduler(self):
-        """Get the underlying APScheduler instance."""
         return self.scheduler
 
     def get_job_status(self, job_id: str):
-        """Get the status of a scheduled job."""
         job = self.scheduler.get_job(job_id)
         if not job:
             return None
@@ -287,7 +265,6 @@ class ConsortiumBillingScheduler:
         }
 
     def get_all_jobs(self):
-        """Get status of all scheduled jobs."""
         return [
             {
                 "id": job.id,
@@ -304,7 +281,6 @@ _scheduler = None
 
 
 def get_scheduler() -> ConsortiumBillingScheduler:
-    """Get or create the global scheduler instance."""
     global _scheduler
     if _scheduler is None:
         _scheduler = ConsortiumBillingScheduler()

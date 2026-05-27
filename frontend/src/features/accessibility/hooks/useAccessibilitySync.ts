@@ -23,9 +23,6 @@ interface UseAccessibilitySyncProps {
   userId?: string;
 }
 
-/** Map API snake_case response to frontend AccessibilitySettings fields.
- * Only maps fields with clean 1:1 correspondence (booleans).
- * font_size, theme, and focus_mode have different value enums between systems. */
 function mapApiToSettings(data: Record<string, unknown>): Partial<AccessibilitySettings> {
   const mapped: Partial<AccessibilitySettings> = {};
   if (typeof data.dyslexia_font === 'boolean') mapped.dyslexiaFont = data.dyslexia_font;
@@ -34,8 +31,6 @@ function mapApiToSettings(data: Record<string, unknown>): Partial<AccessibilityS
   return mapped;
 }
 
-/** Map frontend AccessibilitySettings to API snake_case fields.
- * Only syncs fields with clean 1:1 correspondence (booleans). */
 function mapSettingsToApi(settings: AccessibilitySettings): Record<string, unknown> {
   return {
     dyslexia_font: settings.dyslexiaFont,
@@ -44,15 +39,6 @@ function mapSettingsToApi(settings: AccessibilitySettings): Record<string, unkno
   };
 }
 
-/**
- * Hook to sync accessibility settings with backend API
- *
- * Behavior:
- * - On mount (if authenticated): Load settings from API, merge with current
- * - On settings change (if authenticated): Debounced PUT to API
- * - On logout: Keep local state only
- * - On login: Merge local with API (API takes precedence)
- */
 export function useAccessibilitySync({
   settings,
   isAuthenticated,
@@ -172,10 +158,6 @@ export function useAccessibilitySync({
   }, []);
 }
 
-/**
- * Hook to handle login preference merge
- * Call this after successful login to prompt user to sync settings
- */
 export function useMergePreferencesOnLogin(
   onMergePrompt: (localSettings: AccessibilitySettings, apiSettings: AccessibilitySettings) => void
 ) {
@@ -210,9 +192,6 @@ export function useMergePreferencesOnLogin(
   return checkAndPromptMerge;
 }
 
-/**
- * Save merged settings after user choice
- */
 export async function saveMergedSettings(
   mergedSettings: AccessibilitySettings
 ): Promise<boolean> {

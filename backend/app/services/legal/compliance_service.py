@@ -1,8 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Compliance tracking and regulatory services for legal resources.
-"""
 
 import logging
 from datetime import date, datetime, timedelta, timezone
@@ -34,7 +31,6 @@ async def get_topic_by_id(
     db: AsyncSession,
     topic_id: int
 ) -> Optional[LegalTopic]:
-    """Get a legal topic by ID."""
     result = await db.execute(
         select(LegalTopic)
         .options(selectinload(LegalTopic.children))
@@ -47,7 +43,6 @@ async def get_topic_by_slug(
     db: AsyncSession,
     slug: str
 ) -> Optional[LegalTopic]:
-    """Get a legal topic by slug."""
     result = await db.execute(
         select(LegalTopic)
         .options(selectinload(LegalTopic.children))
@@ -64,7 +59,6 @@ async def list_topics(
     skip: int = 0,
     limit: int = 100
 ) -> tuple[list[LegalTopic], int]:
-    """List legal topics with optional filtering."""
     query = select(LegalTopic).options(selectinload(LegalTopic.children))
     count_query = select(func.count(LegalTopic.id))
 
@@ -101,7 +95,6 @@ async def get_topic_tree(
     db: AsyncSession,
     is_active: bool = True
 ) -> list[LegalTopic]:
-    """Get the full topic tree (root topics with all children loaded)."""
     # Get root topics
     result = await db.execute(
         select(LegalTopic)
@@ -120,7 +113,6 @@ async def create_topic(
     topic_data: dict,
     created_by_id: Optional[int] = None
 ) -> LegalTopic:
-    """Create a new legal topic."""
     topic = LegalTopic(**topic_data, created_by_id=created_by_id)
     db.add(topic)
     await db.commit()
@@ -133,7 +125,6 @@ async def update_topic(
     topic_id: int,
     topic_data: dict
 ) -> LegalTopic:
-    """Update an existing legal topic."""
     topic = await get_topic_by_id(db, topic_id)
     if not topic:
         raise ResourceNotFoundError(
@@ -154,7 +145,6 @@ async def increment_topic_views(
     db: AsyncSession,
     topic_id: int
 ) -> None:
-    """Increment view count for a topic."""
     topic = await get_topic_by_id(db, topic_id)
     if topic:
         topic.view_count += 1
@@ -169,7 +159,6 @@ async def get_court_by_id(
     db: AsyncSession,
     court_id: int
 ) -> Optional[CourtLocation]:
-    """Get a court location by ID."""
     result = await db.execute(
         select(CourtLocation).where(CourtLocation.id == court_id)
     )
@@ -188,7 +177,6 @@ async def list_courts(
     skip: int = 0,
     limit: int = 100
 ) -> tuple[list[CourtLocation], int]:
-    """List court locations with filtering."""
     base_query = select(CourtLocation)
     count_query = select(func.count(CourtLocation.id))
 
@@ -229,7 +217,6 @@ async def create_court(
     court_data: dict,
     created_by_id: Optional[int] = None
 ) -> CourtLocation:
-    """Create a new court location."""
     court = CourtLocation(**court_data, created_by_id=created_by_id)
     db.add(court)
     await db.commit()
@@ -242,7 +229,6 @@ async def update_court(
     court_id: int,
     court_data: dict
 ) -> CourtLocation:
-    """Update an existing court location."""
     court = await get_court_by_id(db, court_id)
     if not court:
         raise ResourceNotFoundError(
@@ -267,7 +253,6 @@ async def get_provider_by_id(
     db: AsyncSession,
     provider_id: int
 ) -> Optional[LegalServiceProvider]:
-    """Get a service provider by ID."""
     result = await db.execute(
         select(LegalServiceProvider)
         .options(selectinload(LegalServiceProvider.clinics))
@@ -289,7 +274,6 @@ async def list_providers(
     skip: int = 0,
     limit: int = 100
 ) -> tuple[list[LegalServiceProvider], int]:
-    """List legal service providers with filtering."""
     base_query = select(LegalServiceProvider)
     count_query = select(func.count(LegalServiceProvider.id))
 
@@ -331,7 +315,6 @@ async def create_provider(
     provider_data: dict,
     created_by_id: Optional[int] = None
 ) -> LegalServiceProvider:
-    """Create a new service provider."""
     provider = LegalServiceProvider(**provider_data, created_by_id=created_by_id)
     db.add(provider)
     await db.commit()
@@ -344,7 +327,6 @@ async def update_provider(
     provider_id: int,
     provider_data: dict
 ) -> LegalServiceProvider:
-    """Update an existing service provider."""
     provider = await get_provider_by_id(db, provider_id)
     if not provider:
         raise ResourceNotFoundError(
@@ -369,7 +351,6 @@ async def get_glossary_term(
     db: AsyncSession,
     slug: str
 ) -> Optional[LegalGlossaryTerm]:
-    """Get a glossary term by slug."""
     result = await db.execute(
         select(LegalGlossaryTerm)
         .where(
@@ -387,7 +368,6 @@ async def list_glossary_terms(
     skip: int = 0,
     limit: int = 100
 ) -> tuple[list[LegalGlossaryTerm], int]:
-    """List glossary terms with optional filtering."""
     base_query = select(LegalGlossaryTerm)
     count_query = select(func.count(LegalGlossaryTerm.id))
 
@@ -422,7 +402,6 @@ async def create_glossary_term(
     db: AsyncSession,
     term_data: dict
 ) -> LegalGlossaryTerm:
-    """Create a new glossary term."""
     term = LegalGlossaryTerm(**term_data)
     db.add(term)
     await db.commit()
@@ -441,7 +420,6 @@ async def check_fee_waiver_eligibility(
     annual_income: float,
     receives_public_benefits: list[str]
 ) -> dict:
-    """Check fee waiver eligibility."""
     result = await db.execute(
         select(FeeWaiverEligibility)
         .where(
@@ -520,7 +498,6 @@ async def check_expungement_eligibility(
     conviction_date: date,
     sentence_completed_date: Optional[date]
 ) -> dict:
-    """Check expungement eligibility."""
     query = select(ExpungementEligibility).where(
         ExpungementEligibility.jurisdiction == jurisdiction,
         ExpungementEligibility.offense_category == offense_category,
@@ -582,7 +559,6 @@ async def list_staff_guidelines(
     category: Optional[str] = None,
     is_active: bool = True
 ) -> list[LegalStaffGuideline]:
-    """List staff guidelines."""
     query = select(LegalStaffGuideline).where(LegalStaffGuideline.is_active == is_active)
 
     if category:
@@ -597,7 +573,6 @@ async def get_staff_guideline(
     db: AsyncSession,
     slug: str
 ) -> Optional[LegalStaffGuideline]:
-    """Get a staff guideline by slug."""
     result = await db.execute(
         select(LegalStaffGuideline)
         .where(
@@ -616,7 +591,6 @@ async def check_form_links(
     db: AsyncSession,
     form_id: int
 ) -> list[LegalFormLinkCheck]:
-    """Check all links for a form and record results."""
     import aiohttp
     from .document_service import get_form_by_id
 
@@ -665,7 +639,6 @@ async def get_broken_links(
     skip: int = 0,
     limit: int = 100
 ) -> tuple[list[LegalFormLinkCheck], int]:
-    """Get all forms with broken links."""
     # Get the most recent check for each form/link combination
     subquery = (
         select(

@@ -81,33 +81,6 @@ export interface GetSharingDashboardParams {
 
 // ==================== API Functions ====================
 
-/**
- * Get the sharing analytics dashboard with comprehensive metrics.
- *
- * Returns detailed sharing analytics including:
- * - Top 10 most shared resources (books, events, reading lists)
- * - Share count breakdown by platform (pie chart data)
- * - Total and unique sharer metrics
- * - Top 10 most active sharers
- * - Share trends over the specified period
- * - Platform usage percentages
- * - Overall trend vs previous period
- *
- * @param params - Optional parameters
- * @param params.days - Analysis period in days (default 30, range 7-365)
- * @returns Promise with sharing dashboard data
- *
- * @example
- * ```ts
- * // Get last 30 days (default)
- * const dashboard = await getSharingDashboard()
- *
- * // Get last 90 days
- * const dashboard = await getSharingDashboard({ days: 90 })
- * ```
- *
- * @requires STAFF, ADMIN, or SUPER_ADMIN role
- */
 export async function getSharingDashboard(
   params?: GetSharingDashboardParams
 ): Promise<SharingDashboardResponse> {
@@ -142,11 +115,6 @@ export async function getSharingDashboard(
 
 // ==================== Utility Functions ====================
 
-/**
- * Format date string from ISO format to readable format
- * @param dateStr - Date string in YYYY-MM-DD or ISO format
- * @returns Formatted date string (e.g., "Jan 15")
- */
 export function formatAnalyticsDate(dateStr: string): string {
   try {
     const date = new Date(dateStr)
@@ -159,11 +127,6 @@ export function formatAnalyticsDate(dateStr: string): string {
   }
 }
 
-/**
- * Get display color for a sharing platform
- * @param platform - Platform identifier
- * @returns Hex color code
- */
 export function getSharingPlatformColor(platform: string): string {
   const colors: Record<string, string> = {
     facebook: '#1877F2',
@@ -180,11 +143,6 @@ export function getSharingPlatformColor(platform: string): string {
   return colors[platform.toLowerCase()] || '#6B7280'
 }
 
-/**
- * Get display name for a sharing platform
- * @param platform - Platform identifier
- * @returns Human-readable platform name
- */
 export function getSharingPlatformDisplayName(platform: string): string {
   const names: Record<string, string> = {
     bluesky: 'Bluesky',
@@ -198,11 +156,6 @@ export function getSharingPlatformDisplayName(platform: string): string {
   return names[platform.toLowerCase()] || platform.charAt(0).toUpperCase() + platform.slice(1)
 }
 
-/**
- * Get trend indicator text
- * @param trend - Trend data
- * @returns Human-readable trend description
- */
 export function getTrendDescription(trend: TrendData): string {
   const direction = trend.direction === 'up' ? 'increased' : trend.direction === 'down' ? 'decreased' : 'remained stable'
   const percentage = Math.abs(trend.change_percentage).toFixed(1)
@@ -214,11 +167,6 @@ export function getTrendDescription(trend: TrendData): string {
   return `${direction.charAt(0).toUpperCase() + direction.slice(1)} by ${percentage}% compared to previous period`
 }
 
-/**
- * Get trend arrow icon character
- * @param direction - Trend direction
- * @returns Arrow character
- */
 export function getTrendArrow(direction: TrendDirection): string {
   switch (direction) {
     case 'up':

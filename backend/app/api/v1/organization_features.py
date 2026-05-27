@@ -66,7 +66,6 @@ router = APIRouter(prefix="/organization-features", tags=["organization-features
 
 
 def _ensure_admin(current_user: User) -> None:
-    """Ensure user has admin role."""
     if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -75,13 +74,6 @@ def _ensure_admin(current_user: User) -> None:
 
 
 def _serialize_features(features: OrganizationFeatures) -> OrganizationFeaturesResponse:
-    """Serialize an OrganizationFeatures row, redacting the SendGrid marketing key.
-
-    Replaces `configuration.email_marketing.sendgrid_api_key` (raw value, never
-    safe to leak) with `sendgrid_api_key_present` (bool) and
-    `sendgrid_api_key_source` ('env' | 'db' | 'none'). The frontend uses
-    `_source` to render the input as read-only when env is the truth.
-    """
     response = OrganizationFeaturesResponse.model_validate(features)
     config = response.configuration
     if not isinstance(config, dict):

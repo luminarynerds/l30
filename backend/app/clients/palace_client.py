@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Palace Project API client.
-
-The Palace Project is an open-source library ebook/audiobook lending platform
-originally developed as SimplyE by NYPL. It uses OPDS (Open Publication
-Distribution System) feeds for catalog access and the Circulation Manager
-API for patron operations.
-
-More info: https://thepalaceproject.org/
-"""
 
 import logging
 from datetime import datetime, timedelta
@@ -27,11 +18,6 @@ logger = logging.getLogger(__name__)
 
 
 class PalaceClient(BaseStreamingClient):
-    """API client for Palace Project (open-source library ebook platform).
-
-    Palace Project uses OPDS 2.0 feeds and a Circulation Manager API.
-    Documentation: https://thepalaceproject.org/documentation/
-    """
 
     # Content type mappings from OPDS types to our standard types
     CONTENT_TYPE_MAP = {
@@ -58,7 +44,6 @@ class PalaceClient(BaseStreamingClient):
         return "Palace Project"
 
     def _get_default_headers(self) -> dict[str, str]:
-        """Return default headers for Palace Project API requests."""
         headers = {
             "Content-Type": "application/json",
             "Accept": "application/opds+json, application/json",
@@ -74,7 +59,6 @@ class PalaceClient(BaseStreamingClient):
         page: int = 1,
         page_size: int = 20,
     ) -> tuple[list[StreamingContent], int]:
-        """Search Palace Project catalog via OPDS feed."""
         params = {
             "q": query,
             "size": page_size,
@@ -113,7 +97,6 @@ class PalaceClient(BaseStreamingClient):
             raise StreamingClientError(f"Search failed: {e}")
 
     async def get_content(self, external_id: str) -> StreamingContent | None:
-        """Get content details by Palace Project publication ID."""
         try:
             response = await self._make_request(
                 "GET", f"/works/{external_id}"
@@ -129,7 +112,6 @@ class PalaceClient(BaseStreamingClient):
         external_id: str,
         patron_barcode: str,
     ) -> StreamingCheckoutResult:
-        """Borrow a title through Palace Project's Circulation Manager."""
         try:
             response = await self._make_request(
                 "POST",
@@ -168,7 +150,6 @@ class PalaceClient(BaseStreamingClient):
         external_checkout_id: str,
         patron_barcode: str,
     ) -> bool:
-        """Return a Palace Project loan early."""
         try:
             await self._make_request(
                 "POST",
@@ -184,7 +165,6 @@ class PalaceClient(BaseStreamingClient):
         self,
         patron_barcode: str,
     ) -> list[StreamingContent]:
-        """Get patron's current Palace Project loans."""
         try:
             response = await self._make_request(
                 "GET",
@@ -210,7 +190,6 @@ class PalaceClient(BaseStreamingClient):
         self,
         patron_barcode: str,
     ) -> StreamingPatronInfo | None:
-        """Get patron's Palace Project account info."""
         try:
             response = await self._make_request(
                 "GET",
@@ -231,22 +210,18 @@ class PalaceClient(BaseStreamingClient):
             raise
 
     def get_app_deep_link(self, external_id: str) -> str | None:
-        """Generate Palace app deep link."""
         return f"palace://work/{external_id}"
 
     def get_web_deep_link(self, external_id: str) -> str | None:
-        """Generate Palace web link."""
         return f"{self.base_url}/works/{external_id}"
 
     def _map_content_type(self, raw_type: str) -> StreamingContentType:
-        """Map OPDS media type to standard content type."""
         return self.CONTENT_TYPE_MAP.get(
             raw_type.lower() if raw_type else "",
             StreamingContentType.EBOOK,
         )
 
     def _parse_opds_publication(self, data: dict) -> StreamingContent | None:
-        """Parse OPDS 2.0 publication data into StreamingContent."""
         if not data:
             return None
 
@@ -333,14 +308,6 @@ class PalaceClient(BaseStreamingClient):
         self,
         feed_url: str | None = None,
     ) -> list[StreamingContent]:
-        """Fetch and parse an OPDS feed.
-
-        Args:
-            feed_url: Optional specific feed URL. Defaults to root catalog.
-
-        Returns:
-            List of content items from the feed.
-        """
         endpoint = feed_url or "/catalog"
 
         try:

@@ -1,28 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Patron-facing catalog search query parser.
-
-Turns free-text patron input into three buckets:
-
-    residue : the bag-of-words / phrase text we hand to
-              ``websearch_to_tsquery('english', ...)`` for FTS scoring.
-    scoped  : ``{field: [value, ...]}`` for ``field:value`` and
-              ``field:"quoted value"`` tokens. Supported fields:
-              title, author, subject, series, isbn.
-    isbn    : a bare 10/13-digit ISBN (with optional hyphens) so the
-              caller can short-circuit straight to the indexed ISBN column.
-
-Design choices worth knowing:
-
-* ``websearch_to_tsquery`` handles quotes, ``OR``, and ``-negation``
-  natively, so we just pass the residue through unchanged. No more
-  hand-rolled ``& :*`` glue.
-* Unknown ``foo:bar`` tokens are NOT errors -- we leave them in the
-  residue so they degrade to bag-of-words instead of silently being
-  dropped. The patron typed something; we should try to honor it.
-* The parser does not call into Postgres or SQLAlchemy. It's a pure
-  string -> dataclass transform so it can be unit-tested cheaply.
-"""
 from __future__ import annotations
 
 import re
@@ -42,11 +19,6 @@ _BARE_FIELD_RE = re.compile(r'(\w+):(\S+)')
 
 @dataclass
 class ParsedQuery:
-    """Structured form of a patron's catalog search query.
-
-    ``is_empty`` is True when the parser found no usable signal in the
-    input -- caller should treat that as the browse path.
-    """
 
     residue: str = ""
     scoped: dict[str, list[str]] = field(default_factory=dict)
@@ -58,11 +30,6 @@ class ParsedQuery:
 
 
 def _looks_like_isbn(token: str) -> bool:
-    """Return True if ``token`` is a bare ISBN-10 or ISBN-13.
-
-    Accepts hyphens and ASCII spaces between digit groups; tolerates an
-    'X' check digit on ISBN-10s.
-    """
     digits = re.sub(r"[- ]", "", token)
     if len(digits) == 10 and re.fullmatch(r"\d{9}[\dX]", digits, re.IGNORECASE):
         return True
@@ -72,10 +39,6 @@ def _looks_like_isbn(token: str) -> bool:
 
 
 def parse(q: str | None) -> ParsedQuery:
-    """Parse a patron search query into ``ParsedQuery``.
-
-    Empty / whitespace-only / ``None`` returns an empty ParsedQuery.
-    """
     if not q:
         return ParsedQuery()
     q = q.strip()

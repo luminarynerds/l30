@@ -452,7 +452,6 @@ async def get_report_audit_log(
 # ---------------------------------------------------------------------------
 
 def _parse_date(value: str) -> datetime:
-    """Parse an ISO date string into a timezone-aware datetime."""
     dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=timezone.utc)
@@ -460,7 +459,6 @@ def _parse_date(value: str) -> datetime:
 
 
 def _extract_record_count(data: bytes, fmt: OutputFormat) -> Optional[int]:
-    """Best-effort extraction of record count from report output."""
     if fmt != OutputFormat.JSON:
         return None
     try:
@@ -489,11 +487,6 @@ async def _audit_report_generated(
     record_count: Optional[int] = None,
     cache_hit: bool = False,
 ) -> None:
-    """Record report generation to both the operations audit log and the
-    dedicated report_generation_log table.
-
-    Failures here never propagate -- audit logging must not break report delivery.
-    """
     # Write to dedicated report generation log
     try:
         log_entry = ReportGenerationLog(

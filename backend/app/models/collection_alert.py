@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Collection Management Alerts Model
-
-Tracks alerts for staff regarding collection health and inventory management:
-- Last available copy checkout alerts
-- High-demand item hold warnings
-- Non-circulating items (12+ months)
-- Long hold queues
-- Low inventory alerts by branch
-"""
 from enum import Enum
 from datetime import datetime
 from sqlalchemy import Column, DateTime, Index, Integer, String, Text, Enum as SQLEnum, ForeignKey, Boolean
@@ -21,7 +11,6 @@ from ..core.database import Base
 
 
 class AlertType(str, Enum):
-    """Types of collection management alerts"""
     LAST_COPY_CHECKOUT = "last_copy_checkout"  # Only 1 copy available
     HIGH_DEMAND_HOLD = "high_demand_hold"  # Placing hold on item with 3+ holds
     LOW_INVENTORY = "low_inventory"  # Less than 3 copies total or 0 in branch
@@ -30,21 +19,18 @@ class AlertType(str, Enum):
 
 
 class CollectionAlertSeverity(str, Enum):
-    """Alert severity levels"""
     INFO = "info"
     WARNING = "warning"
     CRITICAL = "critical"
 
 
 class CollectionAlertStatus(str, Enum):
-    """Alert status"""
     ACTIVE = "active"
     DISMISSED = "dismissed"
     RESOLVED = "resolved"
 
 
 class CollectionAlert(Base, TimestampMixin):
-    """Collection management alert for staff"""
     __tablename__ = "collection_alerts"
     __table_args__ = (
         Index("ix_collection_alerts_item_type_status", "catalog_item_id", "alert_type", "status"),

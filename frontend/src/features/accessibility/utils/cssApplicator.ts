@@ -38,10 +38,6 @@ import {
   ALL_COLOR_BLIND_MODE_CLASSES,
 } from '../config/theme.config';
 
-/**
- * Apply all accessibility settings to the document
- * Uses caching to avoid unnecessary DOM operations
- */
 export function applyThemeClasses(settings: AccessibilitySettings): void {
   // Create a hash of the current settings to detect changes
   const settingsHash = JSON.stringify(settings);
@@ -238,9 +234,6 @@ export function applyThemeClasses(settings: AccessibilitySettings): void {
   root.classList.toggle('remove-time-pressure', settings.removeTimePressure);
 }
 
-/**
- * Remove all accessibility theme classes from document
- */
 export function removeThemeClasses(): void {
   const root = document.documentElement;
 
@@ -284,18 +277,10 @@ export function removeThemeClasses(): void {
   themeCache = null;
 }
 
-/**
- * Clear the theme cache - useful for testing or forced re-application
- */
 export function clearThemeCache(): void {
   themeCache = null;
 }
 
-/**
- * Validate and merge saved settings with defaults
- * Ensures new settings are added when app is updated
- * Validates theme value to ensure it's a valid theme option
- */
 export function validateAndMergeSettings(
   saved: Partial<AccessibilitySettings> | null | undefined,
   defaults: AccessibilitySettings

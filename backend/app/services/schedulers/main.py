@@ -1,13 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Main scheduler initialization and job registration.
-
-This module sets up the APScheduler scheduler and registers all jobs from the
-specialized job modules. It maintains backward compatibility by exposing the same
-public interface as the original scheduler_service module.
-
-Uses a file lock to ensure only one gunicorn worker runs the scheduler.
-"""
 
 import fcntl
 from typing import Optional
@@ -131,17 +123,6 @@ _scheduler_lock_fd = None
 
 
 def init_scheduler() -> None:
-    """Initialize and start the background job scheduler.
-
-    Supports two job store modes:
-    - memory: Default, jobs lost on restart (suitable for development)
-    - sqlalchemy: Persistent storage, survives restarts (recommended for production)
-
-    Configure via SCHEDULER_JOB_STORE environment variable.
-
-    Uses a file lock so only one gunicorn worker runs the scheduler.
-    Also initializes the unified scheduling service for job registry and metrics.
-    """
     global scheduler, unified_scheduling_service, _scheduler_lock_fd
 
     if not settings.scheduler_enabled:
@@ -196,7 +177,6 @@ def init_scheduler() -> None:
         name,
         misfire_grace_time=3600,
     ):
-        """Add job to both native and unified scheduler."""
         scheduler.add_job(
             func,
             trigger,
@@ -906,7 +886,6 @@ def init_scheduler() -> None:
 
 
 def shutdown_scheduler() -> None:
-    """Gracefully shutdown the background job scheduler."""
     global scheduler
 
     if scheduler and scheduler.running:
@@ -916,17 +895,10 @@ def shutdown_scheduler() -> None:
 
 
 def get_scheduler() -> Optional[AsyncIOScheduler]:
-    """Get the current scheduler instance (for testing/monitoring)."""
     return scheduler
 
 
 async def _run_startup_catchup(sched: AsyncIOScheduler) -> None:
-    """
-    Run startup catch-up check and trigger overdue daily jobs.
-
-    This is called asynchronously after the scheduler starts to avoid
-    blocking the startup process.
-    """
     from .startup_catchup import check_and_catchup_daily_jobs, trigger_daily_job
 
     try:

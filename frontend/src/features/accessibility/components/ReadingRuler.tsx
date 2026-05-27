@@ -25,9 +25,6 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { useAccessibility } from '../hooks/useAccessibility';
 import { clsx } from '../../../utils/helpers';
 
-/**
- * Props for ReadingRuler component
- */
 export interface ReadingRulerProps {
   /** Whether reading ruler is enabled */
   enabled: boolean;
@@ -51,21 +48,6 @@ export interface ReadingRulerProps {
   showOnHoverOnly?: boolean;
 }
 
-/**
- * Reading Ruler Component
- *
- * Visual guide that highlights the current line of text being read.
- * Particularly helpful for users with dyslexia or attention difficulties.
- *
- * @example
- * ```tsx
- * <ReadingRuler
- *   enabled={settings.readingGuide}
- *   height={60}
- *   opacity={30}
- * />
- * ```
- */
 export function ReadingRuler({
   enabled,
   height = 60,
@@ -224,14 +206,6 @@ export function ReadingRuler({
   );
 }
 
-/**
- * Hook for managing reading ruler state
- *
- * @example
- * ```tsx
- * const { isEnabled, toggle, enable, disable } = useReadingRuler();
- * ```
- */
 export function useReadingRuler() {
   const { settings, updateSetting } = useAccessibility();
   const [isEnabled, setIsEnabled] = useState(settings.readingGuide);

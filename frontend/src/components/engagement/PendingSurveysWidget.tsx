@@ -16,11 +16,6 @@ interface Props {
   max?: number
 }
 
-/**
- * Read-only list of surveys awaiting the current user. Shows nothing
- * (no chrome) when the list is empty so it can sit on a dashboard
- * without taking up space when there's no work to do.
- */
 export function PendingSurveysWidget({ courseId, max }: Props) {
   const [items, setItems] = useState<PendingSurvey[]>([])
   const [loading, setLoading] = useState(true)

@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Knowledge Base models for library staff expertise sharing and staff knowledge base."""
 
 from enum import Enum
 from sqlalchemy import (JSON, Boolean, Column, DateTime, ForeignKey, Index,
@@ -13,7 +12,6 @@ from ..core.database import Base
 
 
 class ContentType(str, Enum):
-    """Types of content in the staff knowledge base."""
     POLICY = "policy"
     PROCEDURE = "procedure"
     HOW_TO = "how_to"
@@ -24,7 +22,6 @@ class ContentType(str, Enum):
 
 
 class KnowledgeFlagStatus(str, Enum):
-    """Status for content flags."""
     PENDING = "pending"
     UNDER_REVIEW = "under_review"
     RESOLVED = "resolved"
@@ -32,15 +29,6 @@ class KnowledgeFlagStatus(str, Enum):
 
 
 class KnowledgeEntry(Base):
-    """
-    Knowledge Base Entry - staff-curated information for patrons.
-
-    Categories:
-    - read_alike: Book recommendations (if you liked X, try Y)
-    - faq: Frequently asked questions
-    - community: Local information and resources
-    - local_history: Community history and stories
-    """
 
     __tablename__ = "knowledge_entries"
 
@@ -94,9 +82,6 @@ class KnowledgeEntry(Base):
 
 
 class StaffKnowledgeArticle(Base):
-    """
-    Staff Knowledge Base Article - searchable policies, procedures, and how-to guides.
-    """
 
     __tablename__ = "staff_knowledge_articles"
 
@@ -157,9 +142,6 @@ class StaffKnowledgeArticle(Base):
 
 
 class ArticleVersion(Base):
-    """
-    Version history for staff knowledge articles - tracks policy changes.
-    """
 
     __tablename__ = "article_versions"
 
@@ -187,9 +169,6 @@ class ArticleVersion(Base):
 
 
 class DecisionTree(Base):
-    """
-    Decision trees for common staff situations.
-    """
 
     __tablename__ = "decision_trees"
 
@@ -216,9 +195,6 @@ class DecisionTree(Base):
 
 
 class VideoTutorial(Base):
-    """
-    Video tutorials for complex tasks.
-    """
 
     __tablename__ = "video_tutorials"
 
@@ -250,9 +226,6 @@ class VideoTutorial(Base):
 
 
 class OnboardingChecklist(Base):
-    """
-    New staff onboarding checklists with tasks and status tracking.
-    """
 
     __tablename__ = "onboarding_checklists"
 
@@ -280,9 +253,6 @@ class OnboardingChecklist(Base):
 
 
 class StaffQA(Base):
-    """
-    Internal Q&A system - "Ask a colleague" feature with upvoting.
-    """
 
     __tablename__ = "staff_qa"
 
@@ -315,9 +285,6 @@ class StaffQA(Base):
 
 
 class ArticleBookmark(Base):
-    """
-    Staff bookmarks for frequently used articles.
-    """
 
     __tablename__ = "article_bookmarks"
 
@@ -339,9 +306,6 @@ class ArticleBookmark(Base):
 
 
 class KnowledgeContentFlag(Base):
-    """
-    Flag outdated or problematic content for review.
-    """
 
     __tablename__ = "knowledge_content_flags"
 
@@ -371,10 +335,6 @@ class KnowledgeContentFlag(Base):
 
 
 class FAQChatbotConversation(Base):
-    """
-    Track FAQ chatbot conversations with patrons.
-    Helps staff understand what patrons asked and if they were satisfied.
-    """
 
     __tablename__ = "faq_chatbot_conversations"
 
@@ -407,10 +367,6 @@ class FAQChatbotConversation(Base):
 
 
 class FAQPattern(Base):
-    """
-    Question patterns for matching common FAQ queries.
-    Enables semantic understanding of patron questions.
-    """
 
     __tablename__ = "faq_patterns"
 
@@ -435,10 +391,6 @@ class FAQPattern(Base):
 
 
 class FAQAnalytics(Base, TimestampMixin):
-    """
-    Track top questions and chatbot performance.
-    Used for identifying signage improvements and FAQ updates.
-    """
 
     __tablename__ = "faq_analytics"
 
@@ -472,10 +424,6 @@ class FAQAnalytics(Base, TimestampMixin):
 
 
 class SeasonalFAQ(Base):
-    """
-    Manage seasonal FAQ updates and content.
-    Activates/deactivates FAQs based on season and dates.
-    """
 
     __tablename__ = "seasonal_faqs"
 
@@ -503,10 +451,6 @@ class SeasonalFAQ(Base):
 
 
 class PatronChatbotContext(Base):
-    """
-    Staff view: shows that a patron already tried the chatbot.
-    Helps staff understand context when patron needs escalation.
-    """
 
     __tablename__ = "patron_chatbot_context"
 

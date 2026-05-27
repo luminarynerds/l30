@@ -15,33 +15,6 @@ import type {
   AccessibilitySettings,
 } from '../types/accessibility.types';
 
-/**
- * Hook to access accessibility settings and controls
- *
- * This is the primary way components should interact with
- * accessibility settings. It provides type-safe access to:
- * - Current settings
- * - Update function
- * - Reset function
- *
- * Features automatic usage analytics tracking to understand
- * how accessibility features are being used.
- *
- * @throws Error if used outside of AccessibilityProvider
- *
- * @example
- * ```tsx
- * function MyComponent() {
- *   const { settings, updateSetting } = useAccessibility();
- *
- *   return (
- *     <button onClick={() => updateSetting('fontSize', 'large')}>
- *       Increase Font Size
- *     </button>
- *   );
- * }
- * ```
- */
 export function useAccessibility(): AccessibilityContextType &
   AccessibilitySettings & {
     announceToScreenReader: (message: string) => void;

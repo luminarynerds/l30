@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Literacy Program Learner Models for Intake, Assessment, and Profile Management.
-
-This module provides:
-- Learner profile and enrollment tracking
-- Assessment records and proficiency levels
-- Confidential learner information storage
-- Learner goals and milestone tracking
-- Progress aggregation and analytics
-"""
 
 from enum import Enum
 from datetime import datetime, date
@@ -27,7 +17,6 @@ from app.models.mixins import TimestampMixin
 
 
 class LiteracyLearnerStatus(str, Enum):
-    """Learner enrollment and participation status"""
     PROSPECTIVE = "prospective"  # Inquiry stage
     INTAKE_SCHEDULED = "intake_scheduled"  # Scheduled for assessment
     ACTIVE = "active"  # Currently enrolled and attending
@@ -38,7 +27,6 @@ class LiteracyLearnerStatus(str, Enum):
 
 
 class AssessmentType(str, Enum):
-    """Types of literacy assessments"""
     INITIAL_INTAKE = "initial_intake"  # Intake assessment
     PHONICS = "phonics"  # Phonics and decoding
     COMPREHENSION = "comprehension"  # Reading comprehension
@@ -50,7 +38,6 @@ class AssessmentType(str, Enum):
 
 
 class LearnerAssessmentLevel(str, Enum):
-    """Literacy proficiency levels based on IALS/CCSS"""
     PRE_LITERACY = "pre_literacy"  # No reading skills (0-40 wpm)
     EMERGENT = "emergent"  # Beginning reader (40-60 wpm)
     BEGINNING = "beginning"  # Basic proficiency (60-80 wpm)
@@ -60,7 +47,6 @@ class LearnerAssessmentLevel(str, Enum):
 
 
 class GoalType(str, Enum):
-    """Types of learner literacy goals"""
     FLUENCY_IMPROVEMENT = "fluency_improvement"
     COMPREHENSION = "comprehension"
     DECODING = "decoding"
@@ -73,7 +59,6 @@ class GoalType(str, Enum):
 
 
 class GoalStatus(str, Enum):
-    """Status of learner goals"""
     ACTIVE = "active"
     COMPLETED = "completed"
     ON_HOLD = "on_hold"
@@ -82,13 +67,6 @@ class GoalStatus(str, Enum):
 
 
 class LiteracyLearner(Base, TimestampMixin):
-    """
-    Learner profile for literacy program participation.
-
-    Tracks learner enrollment, demographics, assessment history,
-    and progress toward literacy goals. Includes confidential information
-    storage with access controls.
-    """
     __tablename__ = "literacy_learners"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -198,12 +176,6 @@ class LiteracyLearner(Base, TimestampMixin):
 
 
 class LiteracyAssessmentRecord(Base, TimestampMixin):
-    """
-    Literacy assessment results and proficiency measurement.
-
-    Records periodic assessments to track learner progress through
-    literacy levels. Includes assessment scores, type, and recommendations.
-    """
     __tablename__ = "literacy_assessments"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -251,12 +223,6 @@ class LiteracyAssessmentRecord(Base, TimestampMixin):
 
 
 class LiteracyGoal(Base, TimestampMixin):
-    """
-    Learner literacy goals and learning objectives.
-
-    Tracks learner-specific learning goals with target levels,
-    completion dates, and milestone achievements.
-    """
     __tablename__ = "literacy_goals"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -308,12 +274,6 @@ class LiteracyGoal(Base, TimestampMixin):
 
 
 class LiteracyMilestone(Base, TimestampMixin):
-    """
-    Intermediate milestones toward literacy goals.
-
-    Breaks down goals into achievable milestones for better
-    progress tracking and learner motivation.
-    """
     __tablename__ = "literacy_milestones"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -333,12 +293,6 @@ class LiteracyMilestone(Base, TimestampMixin):
 
 
 class LiteracyCelebration(Base, TimestampMixin):
-    """
-    Celebration records for goal and milestone achievements.
-
-    Tracks when learners achieve goals or milestones,
-    supporting learner motivation and engagement.
-    """
     __tablename__ = "literacy_celebrations"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -357,12 +311,6 @@ class LiteracyCelebration(Base, TimestampMixin):
 
 
 class LiteracyProgress(Base, TimestampMixin):
-    """
-    Aggregated learner progress tracking by month/period.
-
-    Summarizes learner activity and progress metrics
-    for dashboard displays and reporting.
-    """
     __tablename__ = "literacy_progress"
 
     id = Column(Integer, primary_key=True, index=True)

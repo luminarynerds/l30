@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Print-on-Demand order models for Indie Vault."""
 import enum
 from datetime import datetime, timezone
 
@@ -21,7 +20,6 @@ class PodOrderStatus(str, enum.Enum):
 
 
 class PodTitleConfig(Base):
-    """Author opt-in config for POD per ebook."""
     __tablename__ = "pod_title_configs"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -44,7 +42,6 @@ class PodTitleConfig(Base):
 
 
 class PodOrder(Base):
-    """Patron print-on-demand order."""
     __tablename__ = "pod_orders"
 
     id = Column(Integer, primary_key=True, index=True)

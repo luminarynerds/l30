@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Support agent chat service.
-
-Manages conversation state, retrieves documentation via RAG, calls Claude
-for responses, and detects escalation signals.
-"""
 
 from __future__ import annotations
 
@@ -77,7 +71,6 @@ def get_or_create_session(session_id: Optional[str]) -> ChatSession:
 
 
 def _build_context_message(chunks: list[RetrievedChunk]) -> str:
-    """Build the documentation context block injected before the user message."""
     if not chunks:
         return ""
     formatted = format_for_prompt(chunks)
@@ -101,16 +94,6 @@ async def chat(
     reporter_email: Optional[str] = None,
     reporter_role: Optional[str] = None,
 ) -> ChatResult:
-    """
-    Process a staff message and return the agent response.
-
-    Flow:
-    1. Check for user-initiated escalation phrases
-    2. Retrieve relevant docs via RAG
-    3. Build messages with context and call Claude
-    4. Detect escalation signals in the response
-    5. Return response (with optional ticket draft)
-    """
     if not ANTHROPIC_API_KEY:
         return ChatResult(
             response="Support agent is not configured. ANTHROPIC_API_KEY is missing.",
@@ -200,7 +183,6 @@ async def chat(
 
 
 async def _call_claude(system_prompt: str, messages: list[dict]) -> str:
-    """Call the Anthropic Messages API."""
     # Trim context from older messages to stay within token limits.
     # Keep full context only on the last 2 user messages.
     trimmed = _trim_messages(messages)
@@ -219,10 +201,6 @@ async def _call_claude(system_prompt: str, messages: list[dict]) -> str:
 
 
 def _trim_messages(messages: list[dict], keep_recent: int = 4) -> list[dict]:
-    """
-    For older messages, strip the <documentation_context> block to save tokens.
-    Keep full context on the most recent `keep_recent` messages.
-    """
     if len(messages) <= keep_recent:
         return list(messages)
 
@@ -246,7 +224,6 @@ def _trim_messages(messages: list[dict], keep_recent: int = 4) -> list[dict]:
 
 
 async def _get_library_config_snapshot(db: AsyncSession) -> str:
-    """Build a text summary of library settings for escalation tickets."""
     from ...models.library_branding import LibraryBranding
     from ...models.multi_branch import SystemSettings
 
@@ -292,7 +269,6 @@ async def _handle_escalation(
     reporter_role: Optional[str],
     agent_preamble: Optional[str] = None,
 ) -> ChatResult:
-    """Generate a ticket draft and return it for staff review."""
     try:
         handoff = await build_handoff(
             signal=signal,

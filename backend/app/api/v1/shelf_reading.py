@@ -808,7 +808,6 @@ async def get_leaderboard(
 async def _update_schedule_on_completion(
     db: AsyncSession, session: ShelfReadingSession
 ) -> None:
-    """Update matching schedule when a session is completed."""
     # Find matching active schedule
     result = await db.execute(
         select(ShelfReadingSchedule).where(

@@ -22,11 +22,6 @@ interface FontSectionProps {
   };
 }
 
-/**
- * Font customization section
- * Includes dyslexia-friendly font toggle and font size selection
- * Supports WCAG 2.2 Level AA text scaling requirements
- */
 export default function FontSection({
   dyslexiaFont,
   fontSize,

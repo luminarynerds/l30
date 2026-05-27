@@ -21,9 +21,6 @@ export interface SkillLevelOption {
 
 // ==================== Service Functions ====================
 
-/**
- * Fetch all available volunteer role options for form population
- */
 export async function getVolunteerRoles(token?: string): Promise<VolunteerRoleOption[]> {
   try {
     const result = await fetchApi('/volunteers/config/roles', {
@@ -36,9 +33,6 @@ export async function getVolunteerRoles(token?: string): Promise<VolunteerRoleOp
   }
 }
 
-/**
- * Fetch all available skill proficiency levels for form population
- */
 export async function getSkillLevels(token?: string): Promise<SkillLevelOption[]> {
   try {
     const result = await fetchApi('/volunteers/config/skill-levels', {

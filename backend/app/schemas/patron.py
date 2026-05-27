@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Patron response schemas for API endpoints.
-
-These schemas provide patron-specific views of user data for the /api/v1/patrons/* endpoints.
-"""
 from datetime import date, datetime
 from typing import Optional
 
@@ -14,7 +9,6 @@ from ..models.user import UserRole
 
 
 class PatronResponse(BaseModel):
-    """Response schema for authenticated patron data including UI preferences."""
 
     id: int
     email: str

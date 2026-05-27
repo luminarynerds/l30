@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Service layer for reading status operations."""
 
 from datetime import datetime, timezone
 from typing import Optional
@@ -14,7 +13,6 @@ from ..models.reading_status import ReadingStatus, ShelfStatus
 
 
 class ReadingStatusService:
-    """Business logic for reading status tracking."""
 
     @staticmethod
     async def get_user_statuses(
@@ -44,10 +42,6 @@ class ReadingStatusService:
         private_notes: Optional[str] = None,
         personal_tags: Optional[list[str]] = None,
     ) -> tuple["ReadingStatus", Optional[dict]]:
-        """Set status and trigger activity + milestone checks.
-
-        Returns (reading_status, milestone_earned_dict_or_none).
-        """
         # Check catalog item exists
         item = await db.execute(
             select(CatalogItem).where(CatalogItem.id == catalog_item_id)

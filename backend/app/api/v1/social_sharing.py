@@ -25,7 +25,6 @@ from .dependencies import is_admin, require_staff
 
 
 class SocialSharingConfigUpdate(BaseModel):
-    """Schema for updating social sharing configuration."""
     sharing_enabled: bool = True
     share_buttons_enabled: bool = True
     share_counts_enabled: bool = True
@@ -47,7 +46,6 @@ router = APIRouter(prefix="/sharing", tags=["sharing"])
 
 
 def _config_to_dict(config: SocialSharingConfig) -> dict:
-    """Convert a SocialSharingConfig row to a JSON-safe dict."""
     return {
         "sharing_enabled": config.sharing_enabled,
         "share_buttons_enabled": config.share_buttons_enabled,

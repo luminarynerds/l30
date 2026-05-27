@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Background job handlers for outreach services.
-
-This module provides scheduled tasks for:
-- Outreach overdue checkout notifications
-- Outreach visit reminders
-- Outreach deposit expiry warnings
-- Outreach monthly statistics aggregation
-- Outreach institutional card expiration processing
-"""
 
 from datetime import date, timedelta
 
@@ -19,13 +10,6 @@ logger = get_logger(__name__)
 
 
 async def process_outreach_overdue_checkouts() -> None:
-    """Process bulk overdue notifications for outreach collections.
-
-    This job runs daily at 8 AM and:
-    1. Finds bulk checkout groups that have overdue items
-    2. Notifies the outreach coordinator of overdue items
-    3. Tracks notification history for auditing
-    """
     logger.info("Starting outreach overdue checkout processing")
 
     try:
@@ -44,11 +28,6 @@ async def process_outreach_overdue_checkouts() -> None:
 
 
 async def send_outreach_visit_reminders() -> None:
-    """Send reminder emails for upcoming outreach visits.
-
-    This job runs daily at 9 AM and sends reminders for
-    visits scheduled for the next day.
-    """
     logger.info("Starting outreach visit reminder job")
 
     try:
@@ -67,11 +46,6 @@ async def send_outreach_visit_reminders() -> None:
 
 
 async def send_outreach_deposit_warnings() -> None:
-    """Send warning emails for deposits nearing expiry.
-
-    This job runs daily at 10 AM and warns about deposits
-    expiring in 7 days.
-    """
     logger.info("Starting outreach deposit warning job")
 
     try:
@@ -90,12 +64,6 @@ async def send_outreach_deposit_warnings() -> None:
 
 
 async def aggregate_outreach_statistics() -> None:
-    """Aggregate monthly outreach statistics.
-
-    This job runs on the 1st of each month at 5 AM and:
-    1. Generates statistics for the previous month
-    2. Syncs outreach data to ProgramStatistics for IMLS reporting
-    """
     logger.info("Starting outreach monthly statistics aggregation")
 
     try:
@@ -139,11 +107,6 @@ async def aggregate_outreach_statistics() -> None:
 
 
 async def process_expired_institutional_cards_job() -> None:
-    """Process institutional cards that have expired.
-
-    This job runs daily at 5:30 AM and updates the status
-    of cards past their expiry date.
-    """
     logger.info("Starting expired institutional cards processing")
 
     try:

@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""MultiPartSet model: groups CatalogItems that are volumes or parts of a set.
-
-Covers multi-volume works (e.g. Gibbon's "Decline and Fall" in 6 volumes),
-monographic series, numbered reference sets, and boxed sets where each
-volume is cataloged as a separate CatalogItem but must be navigable as a
-coherent whole. Without this, sibling volumes have no structural link.
-"""
 from enum import Enum
 
 from sqlalchemy import CheckConstraint, Column, Integer, String, Text

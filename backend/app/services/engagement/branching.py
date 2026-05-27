@@ -1,36 +1,11 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Pure rule evaluator for survey branching.
-
-Rule schema (stored on SurveyQuestion.branching_rules as a JSON list):
-
-    [
-      {
-        "if":   {"op": "gte", "value": 7},
-        "then": {"action": "set_track", "track": "demystify"}
-      },
-      {
-        "if":   {"op": "lt", "value": 4},
-        "then": {"action": "trigger_outcome", "outcome_type": "peer_tip_shown",
-                 "target": "review-bias-tips"}
-      }
-    ]
-
-Operators (op): eq, neq, gt, gte, lt, lte, in, not_in, contains, missing.
-Actions: set_track, jump_to_question, serve_remedial_lesson, trigger_outcome,
-         award_badge.
-
-Rules are evaluated in order; multiple matches are allowed (e.g. set track
-AND queue a peer tip). Evaluation is purely a function of (answer, rules);
-no DB access.
-"""
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
 
 @dataclass
 class Action:
-    """A single side-effect requested by a branching rule."""
     action_type: str
     payload: Dict[str, Any] = field(default_factory=dict)
 
@@ -86,11 +61,6 @@ def _evaluate_condition(answer: Any, condition: Dict[str, Any]) -> bool:
 
 
 def evaluate_question(answer: Any, rules: Optional[List[Dict[str, Any]]]) -> List[Action]:
-    """Apply branching rules for a single question's answer.
-
-    Returns the list of actions whose ``if`` clause matched. Empty list when
-    rules is None/empty or no clause matched.
-    """
     if not rules:
         return []
     out: List[Action] = []
@@ -111,11 +81,6 @@ def evaluate_response(
     answers_by_qid: Dict[int, Any],
     rules_by_qid: Dict[int, Optional[List[Dict[str, Any]]]],
 ) -> List[Action]:
-    """Apply branching rules across every answered question.
-
-    Order of returned actions follows the question_id order in
-    ``rules_by_qid`` to keep behavior deterministic for tests.
-    """
     out: List[Action] = []
     for qid, rules in rules_by_qid.items():
         out.extend(evaluate_question(answers_by_qid.get(qid), rules))
@@ -123,11 +88,6 @@ def evaluate_response(
 
 
 def score_scenario_answer(answer: Any, expected_flags: List[str]) -> int:
-    """Count how many expected flags the user identified in a SCENARIO question.
-
-    Used by the Bias Challenge to set ``SurveyResponse.score``. Answer is
-    expected to be a list of strings; non-list answers score 0.
-    """
     if not isinstance(answer, list):
         return 0
     chosen = {str(x) for x in answer}

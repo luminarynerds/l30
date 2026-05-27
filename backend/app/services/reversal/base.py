@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Reversal Strategy Base Classes and Shared Types
-
-Provides the base protocol for all reversal strategies, shared data classes,
-and constants used across the reversal subsystem.
-"""
 
 import logging
 from dataclasses import dataclass, field
@@ -30,11 +24,6 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class ReversalResult:
-    """Unified result of any reversal or recovery operation.
-
-    Replaces the duplicated ReversalResult, CirculationReversalResult,
-    FineReversalResult, and PatronRecoveryResult classes.
-    """
     success: bool
     message: str
     audit_log_id: Optional[int] = None
@@ -61,7 +50,6 @@ class ReversalResult:
 
 @dataclass
 class CanRevertResult:
-    """Result of checking if an audit action can be reverted."""
     can_revert: bool
     reason: str
     action_type: Optional[str] = None
@@ -79,7 +67,6 @@ class CanRevertResult:
 
 
 class ReversalType(str, Enum):
-    """Unified reversal types across all domains."""
 
     # Audit reversals
     AUDIT_USER_UPDATE = "audit_user_update"
@@ -247,7 +234,6 @@ ACTION_TO_REVERT_ACTION = {
 
 
 async def get_user(db: AsyncSession, user_id: int) -> Optional[User]:
-    """Fetch a user by ID."""
     result = await db.execute(
         select(User).where(User.id == user_id)
     )
@@ -255,7 +241,6 @@ async def get_user(db: AsyncSession, user_id: int) -> Optional[User]:
 
 
 async def get_audit_log(db: AsyncSession, audit_log_id: int) -> Optional[AuditLog]:
-    """Fetch an audit log entry by ID."""
     result = await db.execute(
         select(AuditLog).where(AuditLog.id == audit_log_id)
     )

@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Marketing Communication Models
-
-Handles:
-- Newsletter subscriptions with patron account integration
-- Interest-based mailing lists (category/genre preferences)
-- New arrival alerts by category
-- Unsubscribe token management
-- Marketing consent and preference tracking
-- Mailchimp sync status
-"""
 import secrets
 from datetime import datetime, timezone
 from enum import Enum
@@ -41,14 +30,12 @@ from ..core.database import Base
 
 
 class NewsletterFrequency(str, Enum):
-    """Newsletter delivery frequency options"""
     WEEKLY = "weekly"
     BIWEEKLY = "biweekly"
     MONTHLY = "monthly"
 
 
 class SubscriptionStatus(str, Enum):
-    """Subscription status"""
     ACTIVE = "active"
     PAUSED = "paused"
     UNSUBSCRIBED = "unsubscribed"
@@ -57,7 +44,6 @@ class SubscriptionStatus(str, Enum):
 
 
 class UnsubscribeReason(str, Enum):
-    """Reason for unsubscribing"""
     TOO_FREQUENT = "too_frequent"
     NOT_RELEVANT = "not_relevant"
     NEVER_SIGNED_UP = "never_signed_up"
@@ -67,7 +53,6 @@ class UnsubscribeReason(str, Enum):
 
 
 class MarketingConsentSource(str, Enum):
-    """Source of marketing consent"""
     REGISTRATION = "registration"
     ACCOUNT_SETTINGS = "account_settings"
     NEWSLETTER_FORM = "newsletter_form"
@@ -77,7 +62,6 @@ class MarketingConsentSource(str, Enum):
 
 
 class MailchimpSyncStatus(str, Enum):
-    """Mailchimp synchronization status"""
     PENDING = "pending"
     SYNCED = "synced"
     FAILED = "failed"
@@ -90,11 +74,6 @@ class MailchimpSyncStatus(str, Enum):
 
 
 class NewsletterSubscription(Base):
-    """
-    Newsletter subscription integrated with patron accounts.
-
-    Supports both authenticated patrons and guest subscribers (email-only).
-    """
     __tablename__ = "newsletter_subscriptions"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -195,11 +174,6 @@ class NewsletterSubscription(Base):
 
 
 class InterestCategory(Base):
-    """
-    Interest categories for targeted mailing lists.
-
-    Examples: Fiction, Non-Fiction, Children's Books, Local History, etc.
-    """
     __tablename__ = "interest_categories"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -238,9 +212,6 @@ class InterestCategory(Base):
 
 
 class SubscriberInterest(Base):
-    """
-    Junction table linking subscribers to their interest categories.
-    """
     __tablename__ = "subscriber_interests"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -276,12 +247,6 @@ class SubscriberInterest(Base):
 
 
 class NewArrivalAlert(Base):
-    """
-    New arrival alert subscriptions by category.
-
-    Patrons can subscribe to receive alerts when new items are added
-    in their categories of interest.
-    """
     __tablename__ = "new_arrival_alerts"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -344,16 +309,6 @@ class NewArrivalAlert(Base):
 
 
 class EmailUnsubscribeToken(Base):
-    """
-    Universal unsubscribe tokens for all email types.
-
-    Provides one-click unsubscribe capability for CAN-SPAM compliance.
-    Each email sent gets a unique token that can unsubscribe from:
-    - All marketing emails
-    - Specific newsletter
-    - Specific alert type
-    - Transactional notification type
-    """
     __tablename__ = "email_unsubscribe_tokens"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -400,9 +355,6 @@ class EmailUnsubscribeToken(Base):
 
 
 class MarketingCampaign(Base):
-    """
-    Track marketing campaigns for analytics.
-    """
     __tablename__ = "marketing_campaigns"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -448,9 +400,6 @@ class MarketingCampaign(Base):
 
 
 class CampaignRecipient(Base):
-    """
-    Track individual recipient status for a campaign.
-    """
     __tablename__ = "campaign_recipients"
 
     id = Column(Integer, primary_key=True, index=True)

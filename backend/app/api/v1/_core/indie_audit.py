@@ -19,7 +19,6 @@ async def log_indie_action(
     previous_state: dict | None = None,
     new_state: dict | None = None,
 ):
-    """Log an indie admin action to audit_logs table."""
     try:
         await db.execute(text(
             "INSERT INTO audit_logs (admin_id, target_user_id, action, entity_type, entity_id, details, previous_state, new_state, created_at) "

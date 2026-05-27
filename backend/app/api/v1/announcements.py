@@ -27,7 +27,6 @@ router = APIRouter(prefix="/announcements", tags=["announcements"])
 
 
 class AnnouncementResponse(BaseModel):
-    """Public view of an announcement"""
 
     id: int
     title: str
@@ -83,7 +82,6 @@ class AnnouncementResponse(BaseModel):
 
 
 class AnnouncementCreate(BaseModel):
-    """Create a new announcement"""
 
     title: str = Field(..., min_length=1, max_length=200)
     content: str = Field(..., min_length=1)
@@ -99,7 +97,6 @@ class AnnouncementCreate(BaseModel):
 
 
 class AnnouncementUpdate(BaseModel):
-    """Update an announcement"""
 
     title: Optional[str] = Field(default=None, min_length=1, max_length=200)
     content: Optional[str] = Field(default=None, min_length=1)

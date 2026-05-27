@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Beta welcome email - send to new beta testers with getting-started guide."""
 
 from ..core.config import get_settings
 from ..core.email import send_email
@@ -9,7 +8,6 @@ settings = get_settings()
 
 
 async def send_beta_welcome_email(to_email: str, invite_code: str, user_name: str = "there") -> bool:
-    """Send welcome email to a new beta tester."""
 
     base_url = settings.frontend_url if hasattr(settings, 'frontend_url') else "https://l30.org"
 

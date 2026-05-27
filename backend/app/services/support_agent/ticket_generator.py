@@ -1,13 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Ticket draft generation.
-
-When the support agent decides to escalate, this module takes the
-conversation, the library context, and any docs the agent cited, and
-asks Claude to produce a structured ticket draft. The staff member
-reviews and edits before the draft is committed to the tickets table.
-"""
 
 from __future__ import annotations
 
@@ -40,7 +32,6 @@ class ConversationMessage:
 
 @dataclass
 class TicketContext:
-    """Everything the ticket generator needs about the conversation."""
     library_id: str
     library_name: str
     l30_version: str
@@ -55,7 +46,6 @@ class TicketContext:
 
 @dataclass
 class TicketDraft:
-    """The structured draft Claude produces. Editable by the staff member."""
     summary: str
     description: str
     category: str                           # configuration | bug | integration | data | workflow | other
@@ -73,14 +63,12 @@ VALID_DESTINATIONS = {"library_team", "l30_support"}
 
 
 def _load_prompt() -> str:
-    """Read the ticket prompt template from disk."""
     if not PROMPT_PATH.exists():
         raise FileNotFoundError(f"Ticket prompt not found at {PROMPT_PATH}")
     return PROMPT_PATH.read_text(encoding="utf-8")
 
 
 def _format_transcript(transcript: list[ConversationMessage]) -> str:
-    """Format the conversation as a clean readable transcript for the model."""
     lines = []
     for msg in transcript:
         speaker = "Staff" if msg.role == "staff" else "Agent"
@@ -89,7 +77,6 @@ def _format_transcript(transcript: list[ConversationMessage]) -> str:
 
 
 def _build_user_message(ctx: TicketContext) -> str:
-    """Assemble all the context into a single user message for Claude."""
     parts = []
     parts.append(f"Library: {ctx.library_name} (ID: {ctx.library_id})")
     parts.append(f"L30 version: {ctx.l30_version}")
@@ -113,7 +100,6 @@ def _build_user_message(ctx: TicketContext) -> str:
 
 
 def _validate_draft(data: dict) -> TicketDraft:
-    """Validate Claude response and coerce into a TicketDraft."""
     required = ["summary", "description", "category", "severity", "destination"]
     missing = [f for f in required if not data.get(f)]
     if missing:
@@ -150,12 +136,6 @@ def _validate_draft(data: dict) -> TicketDraft:
 
 
 async def generate_draft(ctx: TicketContext) -> TicketDraft:
-    """
-    Call Claude to generate a structured ticket draft from a conversation.
-
-    Returns a TicketDraft. Caller (the chat UI) shows this to the staff member
-    for review before committing to the tickets table.
-    """
     if not ANTHROPIC_API_KEY:
         raise RuntimeError("ANTHROPIC_API_KEY env var is required")
 
@@ -208,7 +188,6 @@ async def generate_draft(ctx: TicketContext) -> TicketDraft:
 # ---------------------------------------------------------------------------
 
 def _generate_public_id() -> str:
-    """Short human-readable ticket ID, e.g. "L30-A4F2"."""
     return f"L30-{secrets.token_hex(2).upper()}"
 
 
@@ -217,10 +196,6 @@ async def submit_ticket(
     ctx: TicketContext,
     draft: TicketDraft,
 ) -> str:
-    """
-    Persist the (possibly edited) draft to the tickets table.
-    Returns the public_id of the created ticket.
-    """
     public_id = _generate_public_id()
 
     # Scrub patron PII from transcript messages and AI-generated fields

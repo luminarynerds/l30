@@ -18,10 +18,6 @@ interface SuggestionsSkeletonProps {
   count?: number
 }
 
-/**
- * Displays skeleton loading placeholders for suggestions dropdown.
- * Uses varying widths to create a natural appearance.
- */
 export function SuggestionsSkeleton({
   count = 4,
 }: SuggestionsSkeletonProps): React.ReactElement {

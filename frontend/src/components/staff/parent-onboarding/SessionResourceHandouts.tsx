@@ -78,12 +78,6 @@ interface Props {
   patronLanguage?: string | null
 }
 
-/**
- * Mounted on ParentOnboardingSessionPage alongside SessionFollowups-
- * AndReferrals. The page passes the numeric session id (and optionally
- * the patron's language preference once family-snapshot ships); this
- * component owns everything else.
- */
 export function SessionResourceHandouts({ sessionId, patronLanguage }: Props) {
   // All hooks BEFORE any early return so call count is stable across renders
   // (rule-of-hooks; React #310 -- sibling pattern to AddToListDropdown).

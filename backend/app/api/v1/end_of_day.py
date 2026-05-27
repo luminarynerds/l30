@@ -45,7 +45,6 @@ router = APIRouter(prefix="/end-of-day", tags=["end-of-day"])
 # =============================================================================
 
 class EODTaskResponse(BaseModel):
-    """Response model for EOD task"""
     id: int
     session_id: int
     task_type: str
@@ -64,7 +63,6 @@ class EODTaskResponse(BaseModel):
 
 
 class EODSecurityCheckResponse(BaseModel):
-    """Response model for security check"""
     id: int
     session_id: int
     check_type: str
@@ -80,7 +78,6 @@ class EODSecurityCheckResponse(BaseModel):
 
 
 class EODSessionResponse(BaseModel):
-    """Response model for EOD session"""
     id: int
     session_code: str
     template_id: int
@@ -109,23 +106,16 @@ class EODSessionResponse(BaseModel):
 
 
 class CreateSessionRequest(BaseModel):
-    """Request to create a new EOD session.
-
-    branch_id is preferred. branch_location is accepted for back-compat and
-    resolved via the canonical map.
-    """
     branch_id: Optional[int] = Field(None, description="Branch id for closing")
     branch_location: str = Field(..., description="Branch location for closing (deprecated; prefer branch_id)")
     assisted_by_ids: Optional[List[int]] = Field(None, description="IDs of additional staff assisting")
 
 
 class ExecuteTaskRequest(BaseModel):
-    """Request to execute a specific task with optional staff-provided data"""
     task_data: Optional[dict] = Field(None, description="Staff-provided data (e.g., drawer_count, discrepancy_notes)")
 
 
 class SecurityCheckRequest(BaseModel):
-    """Request for security check result"""
     check_type: str = Field(..., description="Type of security check")
     passed: bool = Field(..., description="Whether check passed")
     notes: Optional[str] = Field(None, description="Notes about the check")
@@ -133,7 +123,6 @@ class SecurityCheckRequest(BaseModel):
 
 
 class EODStatisticsResponse(BaseModel):
-    """Response model for EOD statistics"""
     id: int
     closing_date: date
     branch_id: Optional[int] = None

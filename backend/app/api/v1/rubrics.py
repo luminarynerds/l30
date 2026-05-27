@@ -39,7 +39,6 @@ router = APIRouter(prefix="/rubrics", tags=["rubrics"])
 
 
 def _ensure_admin_or_staff(current_user: User) -> None:
-    """Ensure user has admin or staff role."""
     if current_user.role not in [UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.STAFF]:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,

@@ -18,12 +18,6 @@
  * subjects field is in a non-comma shape.
  */
 
-/**
- * Parse a denormalized ``catalog_items.subjects`` value into a clean list.
- *
- * Returns an empty array for nullish or empty input. Never throws --
- * malformed array literals fall through to the comma/semicolon split.
- */
 export function parseSubjectsField(raw: string | null | undefined): string[] {
   if (!raw) return []
   const text = raw.trim()

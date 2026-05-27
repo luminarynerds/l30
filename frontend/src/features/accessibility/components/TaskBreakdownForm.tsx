@@ -26,9 +26,6 @@ import { useAccessibility } from '../hooks/useAccessibility';
 import { clsx } from '../../../utils/helpers';
 import { t } from '@/i18n'
 
-/**
- * Individual step configuration
- */
 export interface FormStep {
   /** Unique step identifier */
   id: string;
@@ -49,9 +46,6 @@ export interface FormStep {
   optional?: boolean;
 }
 
-/**
- * Props for TaskBreakdownForm component
- */
 export interface TaskBreakdownFormProps {
   /** Whether task breakdown is enabled */
   enabled: boolean;
@@ -84,25 +78,6 @@ export interface TaskBreakdownFormProps {
   allowStepJumping?: boolean;
 }
 
-/**
- * Task Breakdown Form Component
- *
- * Transforms complex multi-step forms into manageable chunks.
- * Particularly helpful for neurodivergent users who may feel
- * overwhelmed by long forms.
- *
- * @example
- * ```tsx
- * <TaskBreakdownForm
- *   enabled={settings.taskBreakdown}
- *   steps={[
- *     { id: 'personal', title: 'Personal Info', content: <PersonalInfoFields /> },
- *     { id: 'preferences', title: 'Preferences', content: <PreferencesFields /> },
- *   ]}
- *   onSubmit={handleSubmit}
- * />
- * ```
- */
 export function TaskBreakdownForm({
   enabled,
   steps,

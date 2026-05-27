@@ -285,7 +285,6 @@ async def cancel_workflow_execution(
 async def get_available_templates(
     current_user: User = Depends(require_staff),
 ):
-    """List all pre-built workflow templates."""
     templates = await list_available_templates()
     return {"templates": templates}
 
@@ -296,7 +295,6 @@ async def instantiate_workflow_template(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff),
 ):
-    """Create a new workflow from a pre-built template."""
     try:
         workflow = await instantiate_template(
             db=db,

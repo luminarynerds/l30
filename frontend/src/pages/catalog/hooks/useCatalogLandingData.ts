@@ -27,10 +27,6 @@ export interface ReadingListSummary {
   creator?: { name: string }
 }
 
-/**
- * Fetches the curated shelves and public reading lists used by the catalog
- * landing page. Both are cached for 5 minutes.
- */
 export function useCatalogLandingData() {
   const { data: curatedShelves } = useQuery({
     queryKey: ['curated-shelves'],

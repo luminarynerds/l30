@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Pydantic schemas for the parent-onboarding family-snapshot pane.
-
-Two read shapes (``redacted`` and ``revealed``) and one consent write
-shape. The redacted shape is what ``GET /family-snapshot`` returns by
-default; the revealed shape comes back from the explicit
-``POST /family-snapshot/reveal`` action. Both go through the
-``pii_access_log`` granular service.
-
-Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-session-family-snapshot.md
-"""
 
 from __future__ import annotations
 
@@ -23,13 +13,6 @@ ConsentStatus = Literal["granted", "revoked", "not_requested"]
 
 
 class FamilySnapshotMember(BaseModel):
-    """One household member row in a snapshot response.
-
-    The first name in the read (redacted) payload is the initial + period
-    (``"Mia"`` -> ``"M."``). In the reveal payload it's the full first
-    name. The field name is the same so the frontend can render one
-    component for both states.
-    """
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -48,13 +31,6 @@ class FamilySnapshotMember(BaseModel):
 
 
 class FamilySnapshotResponse(BaseModel):
-    """Full read shape for the family-snapshot card.
-
-    ``sensitive_fields_hidden`` is the renderer's single source of truth:
-    when ``True`` the names + notes are redacted (or omitted entirely
-    if consent is missing). The frontend should not derive this from
-    ``consent_status``; the backend owns the gating logic.
-    """
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -98,7 +74,6 @@ class FamilySnapshotResponse(BaseModel):
 
 
 class PatronConsentDecision(BaseModel):
-    """Body for ``POST /patrons/{id}/consent/family-snapshot``."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -116,7 +91,6 @@ class PatronConsentDecision(BaseModel):
 
 
 class PatronConsentRead(BaseModel):
-    """Read shape for a single ``patron_consents`` row."""
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -131,11 +105,6 @@ class PatronConsentRead(BaseModel):
 
 
 class PatronConsentStatusResponse(BaseModel):
-    """Lightweight ``GET`` shape: derived consent state for one patron.
-
-    Returned by ``GET /patrons/{id}/consent/family-snapshot`` so the UI
-    can render the consent affordance without fetching the snapshot.
-    """
 
     model_config = ConfigDict(from_attributes=True)
 

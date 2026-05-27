@@ -1,8 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Analytics Schemas for L30 Library.
-"""
 
 from datetime import datetime
 from decimal import Decimal
@@ -13,7 +10,6 @@ from pydantic import BaseModel, Field
 
 
 class TrendDirection(str, Enum):
-    """Direction of a metric's trend."""
 
     UP = "up"
     DOWN = "down"
@@ -21,7 +17,6 @@ class TrendDirection(str, Enum):
 
 
 class TimeWindow(str, Enum):
-    """Standard time windows for stats queries."""
 
     TODAY = "today"
     WEEK = "7d"
@@ -32,7 +27,6 @@ class TimeWindow(str, Enum):
 
 
 class TrendData(BaseModel):
-    """Trend information for a single metric."""
 
     direction: TrendDirection = Field(
         ..., description="Trend direction: up, down, or stable"
@@ -50,17 +44,6 @@ class TrendData(BaseModel):
         previous: int | float | Decimal,
         threshold: float = 1.0,
     ) -> "TrendData":
-        """
-        Calculate trend from current and previous values.
-
-        Args:
-            current: Current period value
-            previous: Previous period value
-            threshold: Minimum % change to be considered up/down (default 1%)
-
-        Returns:
-            TrendData with calculated direction and percentage
-        """
         current_float = float(current)
         previous_float = float(previous)
 
@@ -91,7 +74,6 @@ class TrendData(BaseModel):
 
 
 class StatsMetadata(BaseModel):
-    """Metadata included in all stats responses."""
 
     generated_at: datetime = Field(..., description="When the stats were generated")
     cached: bool = Field(
@@ -107,7 +89,6 @@ class StatsMetadata(BaseModel):
 
 
 class CirculationStats(BaseModel):
-    """Circulation statistics response."""
 
     # Counts
     total_checkouts: int = Field(..., description="Total checkouts in period")
@@ -134,7 +115,6 @@ class CirculationStats(BaseModel):
 
 
 class PopularItem(BaseModel):
-    """Popular item information."""
 
     catalog_item_id: int
     title: str
@@ -144,7 +124,6 @@ class PopularItem(BaseModel):
 
 
 class PopularItemsResponse(BaseModel):
-    """Popular items response."""
 
     items: List[PopularItem]
     period_days: int
@@ -152,7 +131,6 @@ class PopularItemsResponse(BaseModel):
 
 
 class TrendDataPoint(BaseModel):
-    """Single data point in a trend chart."""
 
     date: str
     checkouts: int
@@ -160,7 +138,6 @@ class TrendDataPoint(BaseModel):
 
 
 class CirculationTrendsResponse(BaseModel):
-    """Circulation trends over time."""
 
     data: List[TrendDataPoint]
     period_days: int
@@ -175,7 +152,6 @@ class CirculationTrendsResponse(BaseModel):
 
 
 class ReadingStats(BaseModel):
-    """Reading activity statistics."""
 
     # Totals
     total_minutes_read: int = Field(
@@ -201,7 +177,6 @@ class ReadingStats(BaseModel):
 
 
 class TopReader(BaseModel):
-    """Top reader information."""
 
     user_id: int
     user_name: str
@@ -211,7 +186,6 @@ class TopReader(BaseModel):
 
 
 class TopReadersResponse(BaseModel):
-    """Top readers leaderboard."""
 
     readers: List[TopReader]
     period_days: int
@@ -224,7 +198,6 @@ class TopReadersResponse(BaseModel):
 
 
 class PatronEngagementStats(BaseModel):
-    """Patron engagement statistics."""
 
     # Counts
     total_patrons: int = Field(..., description="Total patron accounts")
@@ -257,7 +230,6 @@ class PatronEngagementStats(BaseModel):
 
 
 class DormancyBreakdown(BaseModel):
-    """Breakdown of collection dormancy."""
 
     active_count: int = Field(..., description="Items with checkout < 90 days ago")
     active_percentage: float
@@ -268,7 +240,6 @@ class DormancyBreakdown(BaseModel):
 
 
 class CollectionHealthStats(BaseModel):
-    """Collection health statistics."""
 
     # Total items
     total_items: int = Field(..., description="Total items in collection")
@@ -291,7 +262,6 @@ class CollectionHealthStats(BaseModel):
 
 
 class DriftingItem(BaseModel):
-    """Item entering dormancy (warning zone)."""
 
     catalog_item_id: int
     title: str
@@ -302,7 +272,6 @@ class DriftingItem(BaseModel):
 
 
 class DriftingItemsResponse(BaseModel):
-    """Items in the 'drifting' state (90-180 days)."""
 
     items: List[DriftingItem]
     total_drifting: int
@@ -314,7 +283,6 @@ class DriftingItemsResponse(BaseModel):
 
 
 class FineStats(BaseModel):
-    """Fine/fee statistics."""
 
     # Outstanding
     outstanding_total: float = Field(..., description="Total outstanding fines")
@@ -347,7 +315,6 @@ class FineStats(BaseModel):
 
 
 class SharedResource(BaseModel):
-    """Information about a shared resource."""
 
     resource_id: int
     resource_type: str
@@ -357,7 +324,6 @@ class SharedResource(BaseModel):
 
 
 class PlatformBreakdown(BaseModel):
-    """Share breakdown by platform."""
 
     platform: str
     share_count: int
@@ -365,7 +331,6 @@ class PlatformBreakdown(BaseModel):
 
 
 class TopSharer(BaseModel):
-    """Top user by share count."""
 
     user_id: int
     user_name: str
@@ -375,7 +340,6 @@ class TopSharer(BaseModel):
 
 
 class ShareTrendDataPoint(BaseModel):
-    """Single data point in share trends."""
 
     date: str
     total_shares: int
@@ -383,7 +347,6 @@ class ShareTrendDataPoint(BaseModel):
 
 
 class SharingDashboardResponse(BaseModel):
-    """Sharing analytics dashboard response."""
 
     # Top resources
     top_shared_resources: List[SharedResource] = Field(
@@ -426,7 +389,6 @@ class SharingDashboardResponse(BaseModel):
 
 
 class AnalyticsDashboardResponse(BaseModel):
-    """Unified analytics dashboard response."""
 
     circulation: CirculationStats
     reading: ReadingStats

@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Scheduled jobs for Circulation management (fines, holds, overdues)."""
 
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
@@ -44,36 +43,12 @@ logger = get_logger(__name__)
 
 
 def get_overdue_fine_per_day() -> Decimal:
-    """Get the overdue fine amount per day from settings."""
     return Decimal(settings.overdue_fine_per_day)
 
 
 
 
 async def calculate_daily_overdue_fines() -> None:
-    """Calculate fines for all overdue checkouts using FinePolicy system.
-
-    This job runs daily at 2 AM and:
-    1. Finds all checkouts that are past their due date
-    2. Updates their status to 'overdue' if not already
-    3. Creates or updates fines based on applicable fine policies
-    4. Handles special cases: reading minutes (children), fine-exempt users
-    5. Generates audit logs for all fine changes
-
-    The system uses a configurable FinePolicy system that supports:
-    - Daily rate fines (fixed per day)
-    - Progressive fines (increasing per day)
-    - Tiered fines (different rates for different day ranges)
-    - Maximum caps (ceiling on total fines)
-
-    Uses FOR UPDATE SKIP LOCKED to prevent duplicate processing when
-    multiple scheduler instances run concurrently.
-
-    Enhanced with JobExecutionContext for:
-    - Persistent execution tracking
-    - Dead letter queue for failed items
-    - Automatic alerting on error thresholds
-    """
     async with JobExecutionContext(
         job_id="daily_fine_calculation",
         job_name="Daily Overdue Fine Calculation",
@@ -178,19 +153,6 @@ async def calculate_daily_overdue_fines() -> None:
 
 
 async def expire_old_holds() -> None:
-    """Expire holds that have passed their expiry date.
-
-    This job runs hourly and:
-    1. Finds all holds (ready or pending) that have an expires_at timestamp and are past expiry
-       OR have NULL expires_at but notified_at + hold_expiry_days has passed (legacy data)
-    2. Updates their status to 'expired'
-    3. Notifies patrons that their holds have expired
-    4. Advances the hold queue by promoting the next pending hold to ready
-    5. Updates item availability if no more holds remain
-
-    Handles concurrency safely using FOR UPDATE SKIP LOCKED pattern to prevent
-    duplicate processing when multiple scheduler instances run concurrently.
-    """
     async with JobExecutionContext(
         job_id="hourly_hold_expiration",
         job_name="Hourly Hold Expiration Check",
@@ -371,14 +333,6 @@ async def expire_old_holds() -> None:
 
 
 async def send_overdue_notifications() -> None:
-    """Send email notifications for overdue items.
-
-    This job runs daily at 6 AM and:
-    1. Finds all overdue checkouts
-    2. Groups them by user
-    3. Sends consolidated notification emails
-    4. Respects the notification interval to avoid spamming
-    """
     async with JobExecutionContext(
         job_id="daily_overdue_notifications",
         job_name="Daily Overdue Notifications",
@@ -444,19 +398,6 @@ async def send_overdue_notifications() -> None:
 async def _send_hold_expired_notification(
     user: User, item: CatalogItem, db: Optional[AsyncSession] = None
 ) -> bool:
-    """Send notification that a hold has expired.
-
-    Sends email notification and optionally SMS if user has SMS enabled
-    and a database session is provided.
-
-    Args:
-        user: User whose hold expired
-        item: The item the hold was for
-        db: Optional database session for SMS notification
-
-    Returns:
-        True if email was sent successfully, False otherwise
-    """
     from ..sms_service import SMSService
 
     subject = f"Your hold has expired: {item.title}"
@@ -571,19 +512,6 @@ async def _send_hold_expired_notification(
 async def _send_hold_ready_notification(
     user: User, item: CatalogItem, db: Optional[AsyncSession] = None
 ) -> bool:
-    """Send notification that a hold is ready for pickup.
-
-    Sends email notification and optionally SMS if user has SMS enabled
-    and a database session is provided.
-
-    Args:
-        user: User whose hold is ready
-        item: The item that is ready for pickup
-        db: Optional database session for SMS notification
-
-    Returns:
-        True if email was sent successfully, False otherwise
-    """
     from ..sms_service import SMSService
 
     subject = f"Your hold is ready: {item.title}"

@@ -23,11 +23,6 @@ import ResourcesTab from '../components/legal/tabs/ResourcesTab'
 import { useTranslation } from '@/i18n'
 import LegalTriageWizard, { RestartTriageLink } from '../components/legal/LegalTriageWizard'
 
-/**
- * Section ids — used as both the React landmark id and the wizard's
- * jump target. Keep these in sync with the wizard's onJumpToSection
- * callsite (LegalTriageWizard handlers pass these strings).
- */
 type SectionId = 'resources' | 'clinics' | 'forms' | 'privacy'
 
 const SECTION_LABELS: Record<SectionId, string> = {

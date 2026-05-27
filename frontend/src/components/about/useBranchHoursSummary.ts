@@ -30,11 +30,6 @@ function dayKey(h: BranchHours): string {
   return `${formatTime(h.open_time)}-${formatTime(h.close_time)}`
 }
 
-/**
- * Format an array of BranchHours into a compact summary like:
- *   "Mon-Thu 9am-9pm, Fri-Sat 9am-6pm, Sun closed"
- * Groups consecutive days that share the same hours.
- */
 export function formatHoursSummary(hours: BranchHours[]): string {
   if (!hours || hours.length === 0) return 'Hours not available'
 
@@ -63,10 +58,6 @@ export function formatHoursSummary(hours: BranchHours[]): string {
     .join(', ')
 }
 
-/**
- * Fetches branch hours and returns a compact summary string.
- * Pass `enabled: false` to skip the fetch (e.g. for bookmobiles).
- */
 export function useBranchHoursSummary(branchId: number, enabled = true): {
   summary: string | null
   isLoading: boolean

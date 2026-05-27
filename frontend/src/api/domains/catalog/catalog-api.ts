@@ -260,10 +260,6 @@ export async function searchCatalog(
   }
 }
 
-/**
- * Fetch autocomplete suggestions for the search input.
- * Returns title and author suggestions matching the query.
- */
 export async function fetchSuggestions(query: string): Promise<SuggestResponse> {
   try {
     const queryString = buildQueryString({ q: query })
@@ -402,10 +398,6 @@ export interface BulkUpdateResponse {
 
 // ==================== Duplicate Detection Functions ====================
 
-/**
- * Check for potential duplicate catalog items.
- * Used to warn staff before creating duplicates.
- */
 export async function checkDuplicates(
   token: string,
   request: DuplicateCheckRequest
@@ -426,10 +418,6 @@ export async function checkDuplicates(
 
 // ==================== Bulk Update Functions ====================
 
-/**
- * Bulk update multiple catalog items.
- * Supports: status, location, subjects.
- */
 export async function bulkUpdateCatalogItems(
   token: string,
   itemIds: number[],
@@ -488,10 +476,6 @@ export interface CatalogItemCreateRequest {
 
 // ==================== Catalog Item Creation Functions ====================
 
-/**
- * Create a new catalog item.
- * Requires staff or admin role.
- */
 export async function createCatalogItem(
   token: string,
   item: CatalogItemCreateRequest
@@ -567,10 +551,6 @@ export interface SimpleAdvancedSearchResponse {
 
 // ==================== Advanced Search Functions ====================
 
-/**
- * Advanced catalog search with Boolean operators and field-specific searches.
- * Supports AND, OR, NOT operators.
- */
 export async function advancedSearch(
   request: AdvancedSearchRequest,
   page: number = 1,
@@ -593,10 +573,6 @@ export async function advancedSearch(
   }
 }
 
-/**
- * Simplified advanced catalog search endpoint.
- * Provides a simpler interface for common search use cases.
- */
 export async function searchAdvanced(
   request: SimpleAdvancedSearchRequest
 ): Promise<SimpleAdvancedSearchResponse> {
@@ -618,10 +594,6 @@ export async function searchAdvanced(
 
 // ==================== Staff Catalog Functions ====================
 
-/**
- * Create a new catalog item via staff endpoint.
- * Requires staff authentication.
- */
 export async function staffCreateCatalogItem(
   token: string,
   item: CatalogItemCreateRequest
@@ -642,9 +614,6 @@ export async function staffCreateCatalogItem(
 
 // ==================== Catalog Image Functions ====================
 
-/**
- * List all images for a catalog item.
- */
 export async function listCatalogImages(
   itemId: number
 ): Promise<CatalogImageListResponse> {
@@ -655,10 +624,6 @@ export async function listCatalogImages(
   }
 }
 
-/**
- * Upload an image for a catalog item.
- * Accepts PNG, JPEG, GIF, WebP (max 10MB).
- */
 export async function uploadCatalogImage(
   token: string,
   itemId: number,
@@ -687,9 +652,6 @@ export async function uploadCatalogImage(
   return response.json()
 }
 
-/**
- * Delete an image from a catalog item.
- */
 export async function deleteCatalogImage(
   token: string,
   itemId: number,
@@ -708,9 +670,6 @@ export async function deleteCatalogImage(
   }
 }
 
-/**
- * Update image metadata (primary status, caption).
- */
 export async function updateCatalogImage(
   token: string,
   itemId: number,
@@ -735,9 +694,6 @@ export async function updateCatalogImage(
   }
 }
 
-/**
- * Reorder images for a catalog item.
- */
 export async function reorderCatalogImages(
   token: string,
   itemId: number,

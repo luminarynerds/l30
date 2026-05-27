@@ -3,18 +3,6 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-/**
- * Validates that every <img> in `html` has accessible alt text.
- *
- * An image is valid when it has either:
- *   - a non-empty `alt` attribute, OR
- *   - an empty `alt=""` AND `role="presentation"` (decorative)
- *
- * An empty `alt=""` without `role="presentation"` is treated as a WCAG gap
- * (a missing description on a non-decorative image) and counted as failing.
- *
- * Uses DOMParser instead of regex to avoid quoting/whitespace edge cases.
- */
 export interface BlogBodyImageValidation {
   valid: boolean
   totalImages: number

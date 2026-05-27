@@ -31,7 +31,6 @@ router = APIRouter(prefix="/ai-tools", tags=["ai-tools"])
 
 
 class AIToolResponse(BaseModel):
-    """Public view of an AI tool"""
 
     id: int
     tool_id: str
@@ -53,7 +52,6 @@ class AIToolResponse(BaseModel):
 
 
 class AIToolDetailResponse(BaseModel):
-    """Detailed view including system prompt (for transparency)"""
 
     id: int
     tool_id: str
@@ -80,14 +78,12 @@ class AIToolDetailResponse(BaseModel):
 
 
 class ChatRequest(BaseModel):
-    """Request to chat with an AI tool"""
 
     message: str = Field(..., min_length=1, max_length=2000)
     conversation_history: Optional[List[dict]] = Field(default=None, max_items=20)
 
 
 class ChatResponse(BaseModel):
-    """Response from AI tool"""
 
     success: bool
     response: Optional[str] = None
@@ -98,7 +94,6 @@ class ChatResponse(BaseModel):
 
 
 class AIToolCreate(BaseModel):
-    """Create a new AI tool (admin only)"""
 
     tool_id: str = Field(..., min_length=1, max_length=50)
     name: str = Field(..., min_length=1, max_length=100)
@@ -119,7 +114,6 @@ class AIToolCreate(BaseModel):
 
 
 class AIToolUpdate(BaseModel):
-    """Update AI tool configuration (admin only)"""
 
     name: Optional[str] = Field(default=None, min_length=1, max_length=100)
     description: Optional[str] = None
@@ -139,7 +133,6 @@ class AIToolUpdate(BaseModel):
 
 
 async def get_ollama_base_url(db: AsyncSession) -> str:
-    """Get Ollama base URL from config or default"""
     # Try to get from ai_configurations table if it exists
     try:
         from ...models.ai_config import AIConfiguration
@@ -163,7 +156,6 @@ async def get_ollama_base_url(db: AsyncSession) -> str:
 
 
 class AIToolListResponse(BaseModel):
-    """Paginated list of AI tools"""
 
     items: List[AIToolResponse]
     total: int

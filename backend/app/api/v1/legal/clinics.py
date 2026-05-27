@@ -29,7 +29,6 @@ from ....services.geocoding import geocode_address
 
 
 async def _geocode_clinic(clinic_id: int) -> None:
-    """Background task: geocode a clinic location field."""
     from ....core.database import get_async_session
     from sqlalchemy import select
     from ....models.legal.providers import LegalClinic
@@ -250,7 +249,6 @@ async def create_clinic(
 # ============================================================================
 
 def _clinic_to_summary(clinic) -> dict:
-    """Convert clinic model to summary response dict."""
     spots_available = max(0, clinic.capacity - clinic.current_registrations)
     return {
         "id": clinic.id,
@@ -271,7 +269,6 @@ def _clinic_to_summary(clinic) -> dict:
 
 
 def _clinic_to_response(clinic) -> dict:
-    """Convert clinic model to full response dict."""
     spots_available = max(0, clinic.capacity - clinic.current_registrations)
     return {
         "id": clinic.id,
@@ -320,7 +317,6 @@ def _clinic_to_response(clinic) -> dict:
 
 
 def _registration_to_response(registration) -> dict:
-    """Convert registration model to response dict."""
     return {
         "id": registration.id,
         "clinic_id": registration.clinic_id,

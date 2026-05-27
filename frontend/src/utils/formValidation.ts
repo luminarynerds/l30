@@ -2,14 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/**
- * Form validation utilities with brand-aligned messaging
- * Provides consistent, friendly error messages across all forms
- */
-
-/**
- * Validate email format
- */
 export function validateEmail(email: string): string | null {
   if (!email || !email.trim()) {
     return "We'll need your email to keep you updated on your account"
@@ -23,9 +15,6 @@ export function validateEmail(email: string): string | null {
   return null
 }
 
-/**
- * Validate required text field
- */
 export function validateRequired(value: string, fieldName: string): string | null {
   if (!value || !value.trim()) {
     return `Please enter ${fieldName}`
@@ -33,9 +22,6 @@ export function validateRequired(value: string, fieldName: string): string | nul
   return null
 }
 
-/**
- * Validate name fields
- */
 export function validateName(name: string, fieldType: 'first' | 'last' = 'first'): string | null {
   if (!name || !name.trim()) {
     if (fieldType === 'first') {
@@ -51,9 +37,6 @@ export function validateName(name: string, fieldType: 'first' | 'last' = 'first'
   return null
 }
 
-/**
- * Validate phone number
- */
 export function validatePhone(phone: string, isRequired = false): string | null {
   if (!phone || !phone.trim()) {
     if (isRequired) {
@@ -73,9 +56,6 @@ export function validatePhone(phone: string, isRequired = false): string | null 
   return null
 }
 
-/**
- * Validate password strength
- */
 export function validatePassword(password: string): string | null {
   if (!password) {
     return "Please enter your password"
@@ -98,9 +78,6 @@ export function validatePassword(password: string): string | null {
   return null
 }
 
-/**
- * Validate password confirmation
- */
 export function validatePasswordMatch(password: string, confirmPassword: string): string | null {
   if (!confirmPassword) {
     return "Please confirm your password"
@@ -113,9 +90,6 @@ export function validatePasswordMatch(password: string, confirmPassword: string)
   return null
 }
 
-/**
- * Validate URL
- */
 export function validateUrl(url: string, isRequired = false): string | null {
   if (!url || !url.trim()) {
     if (isRequired) {
@@ -132,9 +106,6 @@ export function validateUrl(url: string, isRequired = false): string | null {
   }
 }
 
-/**
- * Validate date (not in the past)
- */
 export function validateFutureDate(dateString: string, fieldName = 'date'): string | null {
   if (!dateString) {
     return `Please select a ${fieldName}`
@@ -151,9 +122,6 @@ export function validateFutureDate(dateString: string, fieldName = 'date'): stri
   return null
 }
 
-/**
- * Validate text length
- */
 export function validateLength(
   text: string,
   min: number,
@@ -173,9 +141,6 @@ export function validateLength(
   return null
 }
 
-/**
- * Validate number range
- */
 export function validateNumberRange(
   value: string | number,
   min: number,
@@ -195,9 +160,6 @@ export function validateNumberRange(
   return null
 }
 
-/**
- * Validate file upload
- */
 export function validateFile(
   file: File | null,
   options: {
@@ -232,9 +194,6 @@ export function validateFile(
   return null
 }
 
-/**
- * Validate checkbox agreement
- */
 export function validateCheckbox(checked: boolean, message: string): string | null {
   if (!checked) {
     return message

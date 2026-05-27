@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Reports service for makerspace analytics.
-
-Generates utilization, revenue, popularity, and incident reports.
-"""
 
 import logging
 from datetime import datetime, date, timedelta, timezone
@@ -24,7 +19,6 @@ logger = logging.getLogger(__name__)
 
 
 class MakerspaceReportsService:
-    """Service for generating makerspace reports."""
 
     @staticmethod
     async def get_resource_utilization(
@@ -33,7 +27,6 @@ class MakerspaceReportsService:
         end_date: date,
         resource_id: int | None = None
     ) -> list[dict]:
-        """Get resource utilization report."""
         # Import here to avoid circular imports
         from .resource_service import MakerspaceResourceService
 
@@ -115,7 +108,6 @@ class MakerspaceReportsService:
         start_date: date,
         end_date: date
     ) -> dict:
-        """Get revenue report for the period."""
         start_dt = datetime.combine(start_date, datetime.min.time()).replace(tzinfo=timezone.utc)
         end_dt = datetime.combine(end_date, datetime.max.time()).replace(tzinfo=timezone.utc)
 
@@ -192,7 +184,6 @@ class MakerspaceReportsService:
         end_date: date,
         limit: int = 10
     ) -> list[dict]:
-        """Get most popular equipment by usage."""
         # Import here to avoid circular imports
         from .resource_service import MakerspaceResourceService
 
@@ -248,7 +239,6 @@ class MakerspaceReportsService:
         start_date: date,
         end_date: date
     ) -> dict:
-        """Get safety incident summary."""
         start_dt = datetime.combine(start_date, datetime.min.time()).replace(tzinfo=timezone.utc)
         end_dt = datetime.combine(end_date, datetime.max.time()).replace(tzinfo=timezone.utc)
 

@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Donation intake tracking for book/material donations."""
 
 import enum
 from datetime import date
@@ -23,7 +22,6 @@ class DonationStatus(str, enum.Enum):
 
 
 class DonationRecord(Base, TimestampMixin):
-    """Tracks incoming material donations from the public."""
 
     __tablename__ = "donation_records"
 

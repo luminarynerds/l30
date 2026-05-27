@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Pydantic schemas for dashboard profile endpoints."""
 from typing import Literal
 
 from pydantic import BaseModel, Field

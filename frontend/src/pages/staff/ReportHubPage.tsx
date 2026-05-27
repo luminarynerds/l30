@@ -26,11 +26,6 @@ import { apiClient } from "@/lib/api-client";
 const LEGACY_STORAGE_KEY = "l30-report-hub-favorites";
 const REPORT_HUB_SLUG = "report-hub";
 
-/**
- * One-shot client-side migration: copy any localStorage favorites this user
- * had from the previous (per-device, per-session) implementation up to the
- * server, then clear the key. Absence of the key === migration done.
- */
 async function migrateLegacyFavorites(): Promise<void> {
   if (typeof window === "undefined") return;
   let raw: string | null = null;

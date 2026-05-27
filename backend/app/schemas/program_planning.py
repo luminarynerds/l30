@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Pydantic schemas for Program Planning Tools.
-
-Covers: templates, budget tracking, supply checklists, room/equipment booking,
-marketing milestones, volunteer assignments, and post-program evaluations.
-"""
 
 from datetime import date, datetime
 from decimal import Decimal
@@ -483,7 +477,6 @@ class ProgramEvaluationResponse(BaseModel):
 # ============================================================================
 
 class CopyProgramRequest(StrictInputSchema):
-    """Request to copy a successful program from a previous year."""
     source_program_id: int
     new_title: str = Field(..., min_length=1, max_length=255)
     new_program_date: date
@@ -502,7 +495,6 @@ class CopyProgramRequest(StrictInputSchema):
 # ============================================================================
 
 class SuccessMetricsComparison(BaseModel):
-    """Comparison of success metrics across multiple programs."""
     program_id: int
     program_title: str
     program_date: date

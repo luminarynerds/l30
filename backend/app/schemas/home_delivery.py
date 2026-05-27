@@ -1,8 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Pydantic schemas for home delivery patron delivery service.
-"""
 from datetime import date, datetime
 from typing import Optional
 
@@ -22,7 +19,6 @@ from ..models.home_delivery import (
 # ============================================================================
 
 class HomeDeliveryApplicationCreate(StrictInputSchema):
-    """Schema for creating a home delivery service application."""
     reason: str = Field(..., min_length=10, max_length=2000)
     medical_documentation: bool = False
     delivery_address: str = Field(..., min_length=10, max_length=500)
@@ -37,7 +33,6 @@ class HomeDeliveryApplicationCreate(StrictInputSchema):
 
 
 class HomeDeliveryApplicationReview(BaseModel):
-    """Schema for reviewing a home delivery application."""
     status: HomeDeliveryApplicationStatus
     review_notes: Optional[str] = Field(None, max_length=2000)
     denial_reason: Optional[str] = Field(None, max_length=1000)
@@ -51,7 +46,6 @@ class HomeDeliveryApplicationReview(BaseModel):
 
 
 class HomeDeliveryApplicationResponse(BaseModel):
-    """Response schema for home delivery application."""
     id: int
     patron_id: int
     patron_name: Optional[str] = None
@@ -80,7 +74,6 @@ class HomeDeliveryApplicationResponse(BaseModel):
 
 
 class HomeDeliveryApplicationListResponse(BaseModel):
-    """Paginated list of home delivery applications."""
     applications: list[HomeDeliveryApplicationResponse]
     total: int
     limit: int
@@ -92,7 +85,6 @@ class HomeDeliveryApplicationListResponse(BaseModel):
 # ============================================================================
 
 class HomeDeliveryEnrollmentCreate(StrictInputSchema):
-    """Schema for creating enrollment (from approved application)."""
     application_id: int
     delivery_address: Optional[str] = None  # Override from application if needed
     delivery_instructions: Optional[str] = None
@@ -106,7 +98,6 @@ class HomeDeliveryEnrollmentCreate(StrictInputSchema):
 
 
 class HomeDeliveryEnrollmentUpdate(StrictInputSchema):
-    """Schema for updating enrollment."""
     delivery_address: Optional[str] = Field(None, max_length=500)
     delivery_instructions: Optional[str] = Field(None, max_length=1000)
     contact_phone: Optional[str] = Field(None, max_length=20)
@@ -121,7 +112,6 @@ class HomeDeliveryEnrollmentUpdate(StrictInputSchema):
 
 
 class HomeDeliveryEnrollmentStatusUpdate(StrictInputSchema):
-    """Schema for updating enrollment status."""
     status: HomeDeliveryEnrollmentStatus
     pause_reason: Optional[str] = Field(None, max_length=500)
     pause_until: Optional[date] = None
@@ -129,7 +119,6 @@ class HomeDeliveryEnrollmentStatusUpdate(StrictInputSchema):
 
 
 class ReadingPreferenceProfileUpdate(StrictInputSchema):
-    """Schema for updating reading preferences."""
     format_preferences: Optional[list[str]] = None
     preferred_genres: Optional[list[str]] = None
     excluded_genres: Optional[list[str]] = None
@@ -148,7 +137,6 @@ class ReadingPreferenceProfileUpdate(StrictInputSchema):
 
 
 class ReadingPreferenceProfileResponse(BaseModel):
-    """Response schema for reading preferences."""
     id: int
     enrollment_id: int
     format_preferences: list[str]
@@ -172,7 +160,6 @@ class ReadingPreferenceProfileResponse(BaseModel):
 
 
 class HomeDeliveryEnrollmentResponse(BaseModel):
-    """Response schema for home delivery enrollment."""
     id: int
     patron_id: int
     patron_name: Optional[str] = None
@@ -204,7 +191,6 @@ class HomeDeliveryEnrollmentResponse(BaseModel):
 
 
 class HomeDeliveryEnrollmentListResponse(BaseModel):
-    """Paginated list of home delivery enrollments."""
     enrollments: list[HomeDeliveryEnrollmentResponse]
     total: int
     limit: int
@@ -216,7 +202,6 @@ class HomeDeliveryEnrollmentListResponse(BaseModel):
 # ============================================================================
 
 class DeliveryVolunteerCreate(StrictInputSchema):
-    """Schema for creating a delivery volunteer."""
     user_id: int
     phone: str = Field(..., min_length=10, max_length=20)
     emergency_contact_name: Optional[str] = Field(None, max_length=200)
@@ -234,7 +219,6 @@ class DeliveryVolunteerCreate(StrictInputSchema):
 
 
 class DeliveryVolunteerUpdate(StrictInputSchema):
-    """Schema for updating a delivery volunteer."""
     phone: Optional[str] = Field(None, max_length=20)
     emergency_contact_name: Optional[str] = Field(None, max_length=200)
     emergency_contact_phone: Optional[str] = Field(None, max_length=20)
@@ -251,7 +235,6 @@ class DeliveryVolunteerUpdate(StrictInputSchema):
 
 
 class DeliveryVolunteerStatusUpdate(StrictInputSchema):
-    """Schema for updating volunteer status."""
     status: DeliveryVolunteerStatus
     background_check_completed: Optional[bool] = None
     background_check_date: Optional[date] = None
@@ -261,7 +244,6 @@ class DeliveryVolunteerStatusUpdate(StrictInputSchema):
 
 
 class DeliveryVolunteerResponse(BaseModel):
-    """Response schema for delivery volunteer."""
     id: int
     user_id: int
     user_name: Optional[str] = None
@@ -298,7 +280,6 @@ class DeliveryVolunteerResponse(BaseModel):
 
 
 class DeliveryVolunteerListResponse(BaseModel):
-    """Paginated list of delivery volunteers."""
     volunteers: list[DeliveryVolunteerResponse]
     total: int
     limit: int
@@ -306,7 +287,6 @@ class DeliveryVolunteerListResponse(BaseModel):
 
 
 class VolunteerScheduleCreate(StrictInputSchema):
-    """Schema for creating volunteer schedule entry."""
     date: date
     is_available: bool = True
     time_start: Optional[str] = Field(None, pattern=r"^\d{2}:\d{2}$")
@@ -315,7 +295,6 @@ class VolunteerScheduleCreate(StrictInputSchema):
 
 
 class VolunteerScheduleResponse(BaseModel):
-    """Response schema for volunteer schedule."""
     id: int
     volunteer_id: int
     date: date
@@ -329,7 +308,6 @@ class VolunteerScheduleResponse(BaseModel):
 
 
 class VolunteerHourLogCreate(StrictInputSchema):
-    """Schema for logging volunteer hours."""
     date: date
     hours: float = Field(..., gt=0, le=24)
     activity_type: str = Field(..., max_length=50)
@@ -338,7 +316,6 @@ class VolunteerHourLogCreate(StrictInputSchema):
 
 
 class VolunteerHourLogResponse(BaseModel):
-    """Response schema for volunteer hour log."""
     id: int
     volunteer_id: int
     volunteer_name: Optional[str] = None
@@ -357,7 +334,6 @@ class VolunteerHourLogResponse(BaseModel):
 
 
 class VolunteerHourLogListResponse(BaseModel):
-    """Paginated list of volunteer hour logs."""
     logs: list[VolunteerHourLogResponse]
     total: int
     total_hours: float
@@ -370,7 +346,6 @@ class VolunteerHourLogListResponse(BaseModel):
 # ============================================================================
 
 class DeliveryRouteCreate(StrictInputSchema):
-    """Schema for creating a delivery route."""
     name: str = Field(..., min_length=1, max_length=100)
     date: date
     volunteer_id: Optional[int] = None
@@ -380,7 +355,6 @@ class DeliveryRouteCreate(StrictInputSchema):
 
 
 class DeliveryRouteUpdate(StrictInputSchema):
-    """Schema for updating a delivery route."""
     name: Optional[str] = Field(None, max_length=100)
     date: Optional[date] = None
     volunteer_id: Optional[int] = None
@@ -390,29 +364,21 @@ class DeliveryRouteUpdate(StrictInputSchema):
 
 
 class DeliveryRouteStatusUpdate(StrictInputSchema):
-    """Schema for updating route status."""
     status: RouteStatus
     actual_start_time: Optional[datetime] = None
     actual_end_time: Optional[datetime] = None
 
 
 class DeliveryRouteReorderRequest(StrictInputSchema):
-    """Schema for manual reorder of a route's stops.
-
-    Provides a complete permutation of delivery IDs assigned to the route.
-    The endpoint validates that the set matches the route's actual stops.
-    """
     optimized_order: list[int] = Field(..., min_length=1)
 
 
 class DeliveryRouteOptimizeRequest(StrictInputSchema):
-    """Schema for route optimization request."""
     delivery_ids: list[int]
     start_location: Optional[str] = None  # Optional start address
 
 
 class DeliveryRouteResponse(BaseModel):
-    """Response schema for delivery route."""
     id: int
     name: str
     date: date
@@ -437,12 +403,10 @@ class DeliveryRouteResponse(BaseModel):
 
 
 class DeliveryRouteDetailResponse(DeliveryRouteResponse):
-    """Detailed response including deliveries."""
     deliveries: list["DeliveryResponse"] = []
 
 
 class DeliveryRouteListResponse(BaseModel):
-    """Paginated list of delivery routes."""
     routes: list[DeliveryRouteResponse]
     total: int
     limit: int
@@ -454,7 +418,6 @@ class DeliveryRouteListResponse(BaseModel):
 # ============================================================================
 
 class DeliveryCreate(StrictInputSchema):
-    """Schema for creating a delivery."""
     enrollment_id: int
     scheduled_date: date
     scheduled_time_start: Optional[str] = Field(None, pattern=r"^\d{2}:\d{2}$")
@@ -464,7 +427,6 @@ class DeliveryCreate(StrictInputSchema):
 
 
 class DeliveryUpdate(StrictInputSchema):
-    """Schema for updating a delivery."""
     scheduled_date: Optional[date] = None
     scheduled_time_start: Optional[str] = None
     scheduled_time_end: Optional[str] = None
@@ -477,7 +439,6 @@ class DeliveryUpdate(StrictInputSchema):
 
 
 class DeliveryStatusUpdate(StrictInputSchema):
-    """Schema for updating delivery status."""
     status: DeliveryStatus
     volunteer_notes: Optional[str] = Field(None, max_length=1000)
     delivery_signature: Optional[str] = None
@@ -487,7 +448,6 @@ class DeliveryStatusUpdate(StrictInputSchema):
 
 
 class DeliveryItemAdd(BaseModel):
-    """Schema for adding an item to a delivery."""
     item_id: int
     item_copy_id: Optional[int] = None
     selection_reason: Optional[str] = Field(None, max_length=500)
@@ -495,13 +455,11 @@ class DeliveryItemAdd(BaseModel):
 
 
 class DeliveryItemUpdate(StrictInputSchema):
-    """Schema for updating a delivery item."""
     status: Optional[DeliveryItemStatus] = None
     return_condition: Optional[str] = Field(None, max_length=50)
 
 
 class DeliveryItemResponse(BaseModel):
-    """Response schema for delivery item."""
     id: int
     delivery_id: int
     item_id: Optional[int] = None
@@ -524,7 +482,6 @@ class DeliveryItemResponse(BaseModel):
 
 
 class DeliveryResponse(BaseModel):
-    """Response schema for delivery."""
     id: int
     enrollment_id: int
     patron_id: Optional[int] = None
@@ -560,13 +517,11 @@ class DeliveryResponse(BaseModel):
 
 
 class DeliveryDetailResponse(DeliveryResponse):
-    """Detailed response including items."""
     items: list[DeliveryItemResponse] = []
     feedback: Optional["DeliveryFeedbackResponse"] = None
 
 
 class DeliveryListResponse(BaseModel):
-    """Paginated list of deliveries."""
     deliveries: list[DeliveryResponse]
     total: int
     limit: int
@@ -578,7 +533,6 @@ class DeliveryListResponse(BaseModel):
 # ============================================================================
 
 class DeliveryFeedbackCreate(StrictInputSchema):
-    """Schema for creating delivery feedback."""
     overall_rating: int = Field(..., ge=1, le=5)
     item_satisfaction: Optional[int] = Field(None, ge=1, le=5)
     volunteer_rating: Optional[int] = Field(None, ge=1, le=5)
@@ -590,7 +544,6 @@ class DeliveryFeedbackCreate(StrictInputSchema):
 
 
 class DeliveryFeedbackResponse(BaseModel):
-    """Response schema for delivery feedback."""
     id: int
     delivery_id: int
     overall_rating: int
@@ -613,7 +566,6 @@ class DeliveryFeedbackResponse(BaseModel):
 
 
 class DeliveryFeedbackFollowUp(BaseModel):
-    """Schema for completing feedback follow-up."""
     follow_up_notes: str = Field(..., max_length=2000)
 
 
@@ -622,7 +574,6 @@ class DeliveryFeedbackFollowUp(BaseModel):
 # ============================================================================
 
 class HomeDeliveryItemRequestCreate(StrictInputSchema):
-    """Schema for creating an item request."""
     request_type: str = Field(..., max_length=50)  # specific_item, author, genre, topic
     title: Optional[str] = Field(None, max_length=500)
     author: Optional[str] = Field(None, max_length=500)
@@ -631,7 +582,6 @@ class HomeDeliveryItemRequestCreate(StrictInputSchema):
 
 
 class HomeDeliveryItemRequestResponse(BaseModel):
-    """Response schema for item request."""
     id: int
     enrollment_id: int
     request_type: str
@@ -649,7 +599,6 @@ class HomeDeliveryItemRequestResponse(BaseModel):
 
 
 class HomeDeliveryItemRequestListResponse(BaseModel):
-    """Paginated list of item requests."""
     requests: list[HomeDeliveryItemRequestResponse]
     total: int
     limit: int
@@ -661,7 +610,6 @@ class HomeDeliveryItemRequestListResponse(BaseModel):
 # ============================================================================
 
 class HomeDeliveryReportSummary(BaseModel):
-    """Summary statistics for home delivery service."""
     total_enrolled_patrons: int
     active_enrolled_patrons: int
     pending_applications: int
@@ -673,7 +621,6 @@ class HomeDeliveryReportSummary(BaseModel):
 
 
 class HomeDeliveryPatronReport(BaseModel):
-    """Report on patrons served."""
     patron_id: int
     patron_name: str
     enrolled_since: date
@@ -685,7 +632,6 @@ class HomeDeliveryPatronReport(BaseModel):
 
 
 class HomeDeliveryVolunteerReport(BaseModel):
-    """Report on volunteer contributions."""
     volunteer_id: int
     volunteer_name: str
     status: DeliveryVolunteerStatus
@@ -698,7 +644,6 @@ class HomeDeliveryVolunteerReport(BaseModel):
 
 
 class HomeDeliveryDeliveryReport(BaseModel):
-    """Report on deliveries."""
     period: str  # "2024-01" or "2024-W01"
     total_deliveries: int
     completed_deliveries: int
@@ -710,7 +655,6 @@ class HomeDeliveryDeliveryReport(BaseModel):
 
 
 class HomeDeliveryReportResponse(BaseModel):
-    """Combined report response."""
     summary: HomeDeliveryReportSummary
     patron_reports: list[HomeDeliveryPatronReport]
     volunteer_reports: list[HomeDeliveryVolunteerReport]
@@ -723,19 +667,16 @@ class HomeDeliveryReportResponse(BaseModel):
 # ============================================================================
 
 class PatronDeliveryRescheduleRequest(StrictInputSchema):
-    """Schema for patron requesting delivery reschedule."""
     new_date: date
     reason: Optional[str] = Field(None, max_length=500)
 
 
 class PatronEnrollmentPauseRequest(StrictInputSchema):
-    """Schema for patron requesting enrollment pause."""
     pause_until: Optional[date] = None
     reason: Optional[str] = Field(None, max_length=500)
 
 
 class PatronDeliveryTrackingResponse(BaseModel):
-    """Mobile-friendly delivery tracking response."""
     delivery_id: int
     status: DeliveryStatus
     status_display: str
@@ -751,7 +692,6 @@ class PatronDeliveryTrackingResponse(BaseModel):
 
 
 class DeliveryTimelineEvent(BaseModel):
-    """Event in delivery timeline."""
     event: str
     timestamp: Optional[datetime] = None
     description: str
@@ -763,7 +703,6 @@ class DeliveryTimelineEvent(BaseModel):
 # ============================================================================
 
 class DeliveryAnalytics(BaseModel):
-    """Analytics data for deliveries."""
     period_start: date
     period_end: date
     total_deliveries: int
@@ -781,7 +720,6 @@ class DeliveryAnalytics(BaseModel):
 
 
 class VolunteerAnalytics(BaseModel):
-    """Analytics data for volunteers."""
     period_start: date
     period_end: date
     total_active_volunteers: int
@@ -795,7 +733,6 @@ class VolunteerAnalytics(BaseModel):
 
 
 class ServiceAnalytics(BaseModel):
-    """Overall service analytics."""
     period_start: date
     period_end: date
     delivery_analytics: DeliveryAnalytics
@@ -805,7 +742,6 @@ class ServiceAnalytics(BaseModel):
 
 
 class ExportRequest(StrictInputSchema):
-    """Request for data export."""
     report_type: str  # "deliveries", "volunteers", "patrons", "summary"
     format: str = "csv"  # "csv", "json", "xlsx"
     start_date: Optional[date] = None
@@ -814,7 +750,6 @@ class ExportRequest(StrictInputSchema):
 
 
 class ExportResponse(BaseModel):
-    """Response for data export."""
     export_id: str
     status: str  # "pending", "processing", "completed", "failed"
     download_url: Optional[str] = None
@@ -829,7 +764,6 @@ class ExportResponse(BaseModel):
 # ============================================================================
 
 class RouteSuggestion(BaseModel):
-    """Suggested route for a date."""
     suggested_name: str
     delivery_ids: list[int]
     delivery_count: int
@@ -839,7 +773,6 @@ class RouteSuggestion(BaseModel):
 
 
 class RouteSuggestionsResponse(BaseModel):
-    """Response containing route suggestions."""
     date: date
     suggestions: list[RouteSuggestion]
     unassigned_delivery_count: int

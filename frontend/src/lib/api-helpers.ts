@@ -9,10 +9,6 @@
 
 import { getErrorMessage } from './api-client'
 
-/**
- * Build a URL query string from a params object.
- * Skips null/undefined values.
- */
 export function buildQueryString(params?: Record<string, unknown>): string {
   if (!params) return ''
   const searchParams = new URLSearchParams()

@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Service layer for Program Planning Tools.
-
-Handles business logic for:
-- Program template CRUD and copying
-- Budget tracking with auto-totaling
-- Supply checklist management
-- Room and equipment auto-booking
-- Marketing timeline with reminders
-- Volunteer assignment
-- Post-program evaluation
-- Success metrics comparison
-"""
 
 import logging
 from datetime import date, datetime, time, timedelta, timezone
@@ -39,7 +26,6 @@ logger = logging.getLogger(__name__)
 
 
 class ProgramPlanningService:
-    """Service for all program planning operations."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -55,7 +41,6 @@ class ProgramPlanningService:
         skip: int = 0,
         limit: int = 50,
     ) -> list[ProgramTemplate]:
-        """List program templates with optional filtering."""
         query = select(ProgramTemplate).options(
             selectinload(ProgramTemplate.template_budget_items),
             selectinload(ProgramTemplate.template_supply_items),
@@ -70,7 +55,6 @@ class ProgramPlanningService:
         return list(result.scalars().all())
 
     async def get_template(self, template_id: int) -> ProgramTemplate | None:
-        """Get a single template by ID with all nested items."""
         query = select(ProgramTemplate).where(
             ProgramTemplate.id == template_id
         ).options(
@@ -82,7 +66,6 @@ class ProgramPlanningService:
         return result.scalar_one_or_none()
 
     async def create_template(self, data: dict, user_id: int) -> ProgramTemplate:
-        """Create a new program template with nested items."""
         budget_items_data = data.pop("budget_items", None) or []
         supply_items_data = data.pop("supply_items", None) or []
         marketing_milestones_data = data.pop("marketing_milestones", None) or []
@@ -107,7 +90,6 @@ class ProgramPlanningService:
         return await self.get_template(template.id)
 
     async def update_template(self, template_id: int, data: dict) -> ProgramTemplate | None:
-        """Update a program template."""
         template = await self.get_template(template_id)
         if not template:
             return None
@@ -118,7 +100,6 @@ class ProgramPlanningService:
         return await self.get_template(template_id)
 
     async def delete_template(self, template_id: int) -> bool:
-        """Soft-delete a template by deactivating it."""
         template = await self.get_template(template_id)
         if not template:
             return False
@@ -129,7 +110,6 @@ class ProgramPlanningService:
     async def create_template_from_program(
         self, program_id: int, template_name: str, user_id: int
     ) -> ProgramTemplate | None:
-        """Create a template from a successful past program."""
         program = await self.db.get(Program, program_id)
         if not program:
             return None
@@ -200,7 +180,6 @@ class ProgramPlanningService:
     # ========================================================================
 
     async def create_plan(self, data: dict, user_id: int) -> ProgramPlan:
-        """Create a program plan, optionally from a template or copied program."""
         template_id = data.get("template_id")
         copied_from_id = data.get("copied_from_program_id")
 
@@ -231,7 +210,6 @@ class ProgramPlanningService:
         return await self.get_plan(plan.id)
 
     async def get_plan(self, plan_id: int) -> ProgramPlan | None:
-        """Get a plan with all nested items."""
         query = select(ProgramPlan).where(ProgramPlan.id == plan_id).options(
             selectinload(ProgramPlan.budget_items),
             selectinload(ProgramPlan.supply_items),
@@ -245,7 +223,6 @@ class ProgramPlanningService:
         return result.scalar_one_or_none()
 
     async def get_plan_by_program(self, program_id: int) -> ProgramPlan | None:
-        """Get a plan by its program ID."""
         query = select(ProgramPlan).where(ProgramPlan.program_id == program_id).options(
             selectinload(ProgramPlan.budget_items),
             selectinload(ProgramPlan.supply_items),
@@ -259,7 +236,6 @@ class ProgramPlanningService:
         return result.scalar_one_or_none()
 
     async def update_plan(self, plan_id: int, data: dict) -> ProgramPlan | None:
-        """Update a program plan."""
         plan = await self.get_plan(plan_id)
         if not plan:
             return None
@@ -272,11 +248,6 @@ class ProgramPlanningService:
         return await self.get_plan(plan_id)
 
     async def copy_program(self, data: dict, user_id: int) -> dict:
-        """
-        Copy a successful program from last year into a new program + plan.
-
-        Returns dict with the new program_id and plan_id.
-        """
         source_program = await self.db.get(Program, data["source_program_id"])
         if not source_program:
             return {"error": "Source program not found"}
@@ -332,7 +303,6 @@ class ProgramPlanningService:
     # ========================================================================
 
     async def add_budget_item(self, data: dict) -> ProgramBudgetItem:
-        """Add a budget item and recalculate plan totals."""
         item = ProgramBudgetItem(**data)
         self.db.add(item)
         await self.db.flush()
@@ -341,7 +311,6 @@ class ProgramPlanningService:
         return item
 
     async def update_budget_item(self, item_id: int, data: dict) -> ProgramBudgetItem | None:
-        """Update a budget item and recalculate totals."""
         item = await self.db.get(ProgramBudgetItem, item_id)
         if not item:
             return None
@@ -353,7 +322,6 @@ class ProgramPlanningService:
         return item
 
     async def delete_budget_item(self, item_id: int) -> bool:
-        """Delete a budget item and recalculate totals."""
         item = await self.db.get(ProgramBudgetItem, item_id)
         if not item:
             return False
@@ -368,14 +336,12 @@ class ProgramPlanningService:
     # ========================================================================
 
     async def add_supply_item(self, data: dict) -> ProgramSupplyItem:
-        """Add a supply checklist item."""
         item = ProgramSupplyItem(**data)
         self.db.add(item)
         await self.db.commit()
         return item
 
     async def update_supply_item(self, item_id: int, data: dict) -> ProgramSupplyItem | None:
-        """Update a supply checklist item."""
         item = await self.db.get(ProgramSupplyItem, item_id)
         if not item:
             return None
@@ -386,7 +352,6 @@ class ProgramPlanningService:
         return item
 
     async def delete_supply_item(self, item_id: int) -> bool:
-        """Delete a supply item."""
         item = await self.db.get(ProgramSupplyItem, item_id)
         if not item:
             return False
@@ -395,7 +360,6 @@ class ProgramPlanningService:
         return True
 
     async def get_supply_checklist(self, plan_id: int) -> list[ProgramSupplyItem]:
-        """Get all supply items for a plan, ordered by status."""
         result = await self.db.execute(
             select(ProgramSupplyItem)
             .where(ProgramSupplyItem.plan_id == plan_id)
@@ -408,10 +372,6 @@ class ProgramPlanningService:
     # ========================================================================
 
     async def auto_book_room(self, plan_id: int, room_id: int | None = None) -> ProgramRoomBooking | None:
-        """
-        Auto-book a room for a program. If no room_id specified, find an
-        available room matching the template requirements.
-        """
         plan = await self.get_plan(plan_id)
         if not plan:
             return None
@@ -441,14 +401,12 @@ class ProgramPlanningService:
         return booking
 
     async def add_equipment_booking(self, data: dict) -> ProgramEquipmentBooking:
-        """Add an equipment booking request."""
         booking = ProgramEquipmentBooking(**data)
         self.db.add(booking)
         await self.db.commit()
         return booking
 
     async def update_equipment_booking(self, booking_id: int, data: dict) -> ProgramEquipmentBooking | None:
-        """Update an equipment booking."""
         booking = await self.db.get(ProgramEquipmentBooking, booking_id)
         if not booking:
             return None
@@ -463,7 +421,6 @@ class ProgramPlanningService:
     # ========================================================================
 
     async def add_marketing_milestone(self, data: dict) -> ProgramMarketingMilestone:
-        """Add a marketing milestone."""
         milestone = ProgramMarketingMilestone(**data)
         self.db.add(milestone)
         await self.db.commit()
@@ -472,7 +429,6 @@ class ProgramPlanningService:
     async def update_marketing_milestone(
         self, milestone_id: int, data: dict, user_id: int | None = None
     ) -> ProgramMarketingMilestone | None:
-        """Update a marketing milestone, handling completion."""
         milestone = await self.db.get(ProgramMarketingMilestone, milestone_id)
         if not milestone:
             return None
@@ -488,7 +444,6 @@ class ProgramPlanningService:
     async def get_upcoming_marketing_reminders(
         self, days_ahead: int = 7
     ) -> list[ProgramMarketingMilestone]:
-        """Get all incomplete marketing milestones due within N days."""
         cutoff = date.today() + timedelta(days=days_ahead)
         result = await self.db.execute(
             select(ProgramMarketingMilestone)
@@ -508,7 +463,6 @@ class ProgramPlanningService:
     # ========================================================================
 
     async def assign_volunteer(self, data: dict) -> ProgramVolunteerAssignment:
-        """Assign a volunteer to a program."""
         assignment = ProgramVolunteerAssignment(**data)
         self.db.add(assignment)
         await self.db.commit()
@@ -517,7 +471,6 @@ class ProgramPlanningService:
     async def update_volunteer_assignment(
         self, assignment_id: int, data: dict
     ) -> ProgramVolunteerAssignment | None:
-        """Update a volunteer assignment."""
         assignment = await self.db.get(ProgramVolunteerAssignment, assignment_id)
         if not assignment:
             return None
@@ -530,7 +483,6 @@ class ProgramPlanningService:
         return assignment
 
     async def delete_volunteer_assignment(self, assignment_id: int) -> bool:
-        """Remove a volunteer assignment."""
         assignment = await self.db.get(ProgramVolunteerAssignment, assignment_id)
         if not assignment:
             return False
@@ -543,7 +495,6 @@ class ProgramPlanningService:
     # ========================================================================
 
     async def create_evaluation(self, data: dict, user_id: int) -> ProgramEvaluation:
-        """Create a post-program evaluation."""
         eval_obj = ProgramEvaluation(**data, evaluated_by_id=user_id, evaluated_at=datetime.now(timezone.utc))
         self.db.add(eval_obj)
         await self.db.commit()
@@ -552,7 +503,6 @@ class ProgramPlanningService:
     async def update_evaluation(
         self, eval_id: int, data: dict, user_id: int
     ) -> ProgramEvaluation | None:
-        """Update a post-program evaluation."""
         eval_obj = await self.db.get(ProgramEvaluation, eval_id)
         if not eval_obj:
             return None
@@ -565,7 +515,6 @@ class ProgramPlanningService:
         return eval_obj
 
     async def get_evaluation(self, plan_id: int) -> ProgramEvaluation | None:
-        """Get evaluation for a plan."""
         result = await self.db.execute(
             select(ProgramEvaluation).where(ProgramEvaluation.plan_id == plan_id)
         )
@@ -583,7 +532,6 @@ class ProgramPlanningService:
         date_to: date | None = None,
         limit: int = 20,
     ) -> list[dict]:
-        """Compare success metrics across multiple programs."""
         query = (
             select(Program, ProgramPlan, ProgramEvaluation)
             .outerjoin(ProgramPlan, ProgramPlan.program_id == Program.id)
@@ -636,7 +584,6 @@ class ProgramPlanningService:
     # ========================================================================
 
     async def _recalculate_budget(self, plan_id: int) -> None:
-        """Recalculate total_budget and total_spent for a plan."""
         result = await self.db.execute(
             select(
                 func.coalesce(func.sum(ProgramBudgetItem.estimated_amount), 0),
@@ -652,7 +599,6 @@ class ProgramPlanningService:
     async def _apply_template_to_plan(
         self, plan: ProgramPlan, template: ProgramTemplate, program_date: date | None
     ) -> None:
-        """Copy template items into a new plan."""
         for tb in template.template_budget_items:
             item = ProgramBudgetItem(
                 plan_id=plan.id,
@@ -701,7 +647,6 @@ class ProgramPlanningService:
         copy_volunteers: bool = True,
         new_program_date: date | None = None,
     ) -> None:
-        """Copy plan data from a source program's plan to the target plan."""
         source_plan_result = await self.db.execute(
             select(ProgramPlan).where(ProgramPlan.program_id == source_program_id).options(
                 selectinload(ProgramPlan.budget_items),
@@ -775,7 +720,6 @@ class ProgramPlanningService:
         room_type: str | None = None,
         capacity_needed: int | None = None,
     ) -> int | None:
-        """Find an available room for the given date/time."""
         query = select(Room).where(Room.is_active == True)
         if room_type:
             query = query.where(Room.room_type == room_type)

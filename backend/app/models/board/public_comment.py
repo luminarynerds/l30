@@ -24,7 +24,6 @@ class CommentType(str, Enum):
 
 
 class PublicComment(Base):
-    """Tracks public comments submitted for board meetings."""
     __tablename__ = "board_public_comments"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -108,7 +107,6 @@ class PublicComment(Base):
 
 
 class PublicCommentPeriod(Base):
-    """Defines public comment periods for meetings."""
     __tablename__ = "board_public_comment_periods"
 
     id = Column(Integer, primary_key=True, index=True)

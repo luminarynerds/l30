@@ -30,7 +30,6 @@ router = APIRouter(prefix="/board/meetings", tags=["board-minutes"])
 # ============ Authenticated Minutes Management ============
 
 async def _lock_meeting_votes(db, meeting_id, user_id):
-    """Lock all unlocked votes for a meeting."""
     result = await db.execute(
         select(BoardVote).where(BoardVote.meeting_id == meeting_id, BoardVote.locked_at.is_(None))
     )

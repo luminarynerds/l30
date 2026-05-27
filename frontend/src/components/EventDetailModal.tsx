@@ -24,14 +24,6 @@ function isNewThisWeek(createdAt: string): boolean {
   return created >= sevenDaysAgo
 }
 
-/**
- * "Accessibility & what to expect" — surfaces the per-event accessibility
- * provisions, the structured sensory descriptors, and free-text notes on the
- * event detail modal (events review enhancement #2). This is the surface a
- * patron lands on to decide whether to register, so the info is shown
- * expanded rather than behind a disclosure. Renders nothing when staff
- * filled nothing in.
- */
 function WhatToExpectSection({ event }: { event: Event }): React.ReactElement | null {
   const { t } = useTranslation()
 

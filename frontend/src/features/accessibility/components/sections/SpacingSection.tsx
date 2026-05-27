@@ -17,11 +17,6 @@ interface SpacingSectionProps {
   };
 }
 
-/**
- * Line spacing section
- * Allows users to increase line height for improved readability
- * Supports WCAG 2.2 visual presentation requirements
- */
 export default function SpacingSection({
   lineSpacing,
   onLineSpacingChange,

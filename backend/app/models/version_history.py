@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Version History Model for tracking record changes over time.
-
-Provides:
-- Complete version history for any entity
-- Soft delete tracking
-- Field-level change tracking
-- Restoration capability
-"""
 
 from enum import Enum
 from datetime import datetime, timezone
@@ -26,7 +17,6 @@ from .mixins import SoftDeleteMixin, TimestampMixin
 
 
 class EntityType(str, Enum):
-    """Types of entities that can have version history."""
     CHECKOUT = "checkout"
     HOLD = "hold"
     FINE = "fine"
@@ -42,7 +32,6 @@ class EntityType(str, Enum):
 
 
 class ChangeType(str, Enum):
-    """Type of change made to an entity."""
     CREATE = "create"
     UPDATE = "update"
     DELETE = "delete"
@@ -51,15 +40,6 @@ class ChangeType(str, Enum):
 
 
 class VersionHistory(Base, TimestampMixin):
-    """
-    Complete version history for entities in the system.
-
-    Stores every change made to important entities, allowing:
-    - Complete audit trail
-    - Point-in-time restoration
-    - Change analysis
-    - Soft delete tracking
-    """
     __tablename__ = "version_history"
 
     id = Column(Integer, primary_key=True, index=True)

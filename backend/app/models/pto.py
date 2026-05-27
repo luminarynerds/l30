@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-PTO (Paid Time Off) Management Models
-
-This module handles PTO requests, approvals, accruals, and balance tracking.
-Emphasizes positive messaging: time off is essential, not weakness.
-"""
 
 from datetime import date
 from enum import Enum
@@ -17,7 +11,6 @@ from app.core.database import Base
 
 
 class PTORequestStatus(str, Enum):
-    """Status of a PTO request"""
     DRAFT = "draft"
     SUBMITTED = "submitted"
     APPROVED = "approved"
@@ -26,7 +19,6 @@ class PTORequestStatus(str, Enum):
 
 
 class PTOType(str, Enum):
-    """Types of PTO available"""
     VACATION = "vacation"
     SICK = "sick"
     PERSONAL = "personal"
@@ -36,17 +28,12 @@ class PTOType(str, Enum):
 
 
 class PartialDayType(str, Enum):
-    """Type of partial day absence"""
     FULL_DAY = "full_day"
     MORNING_OFF = "morning_off"
     LEAVE_EARLY = "leave_early"
 
 
 class PTORequest(Base):
-    """
-    Represents a PTO request submitted by staff.
-    Encourages advance planning with visibility into coverage.
-    """
     __tablename__ = "pto_requests"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -100,7 +87,6 @@ class PTORequest(Base):
     # Number of days (calculated)
     @property
     def number_of_days(self) -> int:
-        """Calculate number of business days requested"""
         if not self.start_date or not self.end_date:
             return 0
         delta = self.end_date - self.start_date
@@ -112,10 +98,6 @@ class PTORequest(Base):
 
 
 class PTOApproval(Base):
-    """
-    Approval history for PTO requests.
-    Maintains audit trail of all approval decisions.
-    """
     __tablename__ = "pto_approvals"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -131,10 +113,6 @@ class PTOApproval(Base):
 
 
 class PTOBalance(Base):
-    """
-    Tracks PTO accrual and usage for each staff member.
-    Encourages using earned time off without guilt.
-    """
     __tablename__ = "pto_balance"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -159,10 +137,6 @@ class PTOBalance(Base):
 
 
 class PTOReminder(Base):
-    """
-    Tracks PTO balance reminders and notifications sent to users.
-    Encourages advance planning: "You have X days to use!"
-    """
     __tablename__ = "pto_reminders"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -184,10 +158,6 @@ class PTOReminder(Base):
 
 
 class PTOVacationCelebration(Base):
-    """
-    Celebrates staff taking vacations to reinforce positive culture.
-    "Time off isn't weakness" - normalize and celebrate rest.
-    """
     __tablename__ = "pto_vacation_celebrations"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -209,10 +179,6 @@ class PTOVacationCelebration(Base):
 
 
 class PTORecurrence(Base):
-    """
-    Handles recurring PTO requests (e.g., every Wednesday for class).
-    Uses iCalendar RRULE format for recurrence patterns.
-    """
     __tablename__ = "pto_recurrences"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -238,10 +204,6 @@ class PTORecurrence(Base):
 
 
 class PTOCoverage(Base):
-    """
-    Tracks coverage assignments for PTO requests.
-    Ensures team members are aware of who's covering while someone is away.
-    """
     __tablename__ = "pto_coverage"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -264,10 +226,6 @@ class PTOCoverage(Base):
 
 
 class PTOConflict(Base):
-    """
-    Logs detected conflicts in PTO requests (overlapping requests, coverage issues).
-    Helps identify potential scheduling problems.
-    """
     __tablename__ = "pto_conflicts"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -291,10 +249,6 @@ class PTOConflict(Base):
 
 
 class PTOStatusHistory(Base):
-    """
-    Audit trail of all PTO request status changes.
-    Maintains complete history for compliance and analytics.
-    """
     __tablename__ = "pto_status_history"
 
     id = Column(Integer, primary_key=True, index=True)

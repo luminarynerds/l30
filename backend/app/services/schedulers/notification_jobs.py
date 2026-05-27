@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Scheduled jobs for Patron notification delivery."""
 
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
@@ -47,25 +46,11 @@ logger = get_logger(__name__)
 
 
 def get_overdue_fine_per_day() -> Decimal:
-    """Get the overdue fine amount per day from settings."""
     return Decimal(settings.overdue_fine_per_day)
 
 async def _send_hold_expired_notification(
     user: User, item: CatalogItem, db: Optional[AsyncSession] = None
 ) -> bool:
-    """Send notification that a hold has expired.
-
-    Sends email notification and optionally SMS if user has SMS enabled
-    and a database session is provided.
-
-    Args:
-        user: User whose hold expired
-        item: The item the hold was for
-        db: Optional database session for SMS notification
-
-    Returns:
-        True if email was sent successfully, False otherwise
-    """
     from ..sms_service import SMSService
 
     subject = f"Your hold has expired: {item.title}"
@@ -164,19 +149,6 @@ async def _send_hold_expired_notification(
 async def _send_hold_ready_notification(
     user: User, item: CatalogItem, db: Optional[AsyncSession] = None
 ) -> bool:
-    """Send notification that a hold is ready for pickup.
-
-    Sends email notification and optionally SMS if user has SMS enabled
-    and a database session is provided.
-
-    Args:
-        user: User whose hold is ready
-        item: The item that is ready for pickup
-        db: Optional database session for SMS notification
-
-    Returns:
-        True if email was sent successfully, False otherwise
-    """
     from ..sms_service import SMSService
 
     subject = f"Your hold is ready: {item.title}"
@@ -269,17 +241,6 @@ async def _send_hold_ready_notification(
 
 
 async def send_hold_expiration_reminders() -> None:
-    """Send reminder notifications for holds expiring in 2 days.
-
-    This job runs daily at 8 AM and:
-    1. Finds all holds with status='ready' that expire within 2 days
-    2. Skips holds that have already received a reminder (reminder_sent_at set)
-    3. Sends email notification with hold details and pickup location
-    4. Updates reminder_sent_at to prevent duplicate reminders
-
-    Uses FOR UPDATE SKIP LOCKED to prevent duplicate processing when
-    multiple scheduler instances run concurrently.
-    """
     logger.info("Starting hold expiration reminder job")
     reminders_sent = 0
     holds_checked = 0
@@ -389,18 +350,6 @@ async def send_hold_expiration_reminders() -> None:
 
 
 async def send_smart_automated_communications() -> None:
-    """Send personalized, lifecycle-based patron communications.
-
-    This daily morning job powers the "set it and forget it" communication layer:
-    - Pre-due reminders (3 days before due date)
-    - Due-today reminders
-    - Overdue escalation notices (day 1/7/14/30)
-    - Hold pickup expiry reminders (tomorrow)
-    - Library card expiration prompts (next month)
-    - Win-back campaigns for inactive patrons (6+ months)
-    - Post-event feedback requests (day after event)
-    - Reading achievement milestone celebrations (newly unlocked)
-    """
     logger.info("Starting smart automated communications job")
     notifications_sent = 0
 
@@ -765,16 +714,6 @@ async def _send_reading_milestone_communications(
 async def _send_hold_expiration_reminder_notification(
     user: User, item: CatalogItem, expires_at: datetime
 ) -> bool:
-    """Send reminder notification that a hold is expiring soon.
-
-    Args:
-        user: User whose hold is expiring
-        item: The item the hold is for
-        expires_at: When the hold expires
-
-    Returns:
-        True if email was sent successfully, False otherwise
-    """
     subject = "Reminder: Your hold expires soon"
 
     # Format expiration date nicely
@@ -833,24 +772,6 @@ async def _send_hold_expiration_reminder_notification(
 
 
 async def send_event_reminders() -> None:
-    """Send EVENT_REMINDER notifications ~24h before an event start_time.
-
-    Runs hourly. Scans EventRegistration joined to Event where:
-      - event.start_time is between now+23h and now+25h (2-hour window so a
-        missed run still catches it on the next hourly invocation),
-      - event.is_published is True,
-      - registration.status == CONFIRMED,
-      - registration.reminder_requested is True,
-      - registration.reminder_sent_at IS NULL (durable dedup).
-
-    Idempotent: ``reminder_sent_at`` is only set after a successful send,
-    so a failure (transient SMTP error, missing template, etc.) lets the
-    next hourly run retry the same row.
-
-    Uses selectinload(EventRegistration.event) to avoid the async ORM
-    landmine where lazy access to ``reg.event`` during rendering 500s with
-    MissingGreenlet (see feedback_l30_async_property_landmine).
-    """
     from sqlalchemy.orm import selectinload
     from ..notifications.email_sender import EmailSenderService
     from ..notifications.types import NotificationType as _SenderNotificationType

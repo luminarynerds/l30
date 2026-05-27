@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-RFID Reader Service.
-
-Handles RFID reader communication, tag programming, batch operations,
-security gate integration, and inventory scanning.
-
-Supports:
-- SIP2 (Standard Interchange Protocol 2)
-- NCIP (NISO Circulation Interchange Protocol)
-- REST API (modern readers)
-- TCP Socket (raw communication)
-"""
 
 import asyncio
 import logging
@@ -51,11 +39,6 @@ logger = logging.getLogger(__name__)
 
 
 class SIP2Client:
-    """SIP2 Protocol Client for RFID reader communication.
-
-    SIP2 is the Standard Interchange Protocol used by most library automation systems.
-    This client implements the core messages needed for RFID operations.
-    """
 
     # SIP2 Message codes
     PATRON_STATUS_REQUEST = "23"
@@ -80,7 +63,6 @@ class SIP2Client:
         self._sequence = 0
 
     async def connect(self) -> bool:
-        """Establish connection to SIP2 server."""
         try:
             loop = asyncio.get_event_loop()
             self._socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -98,7 +80,6 @@ class SIP2Client:
             return False
 
     async def disconnect(self):
-        """Close SIP2 connection."""
         if self._socket:
             try:
                 self._socket.close()
@@ -108,7 +89,6 @@ class SIP2Client:
             self._socket = None
 
     def _build_message(self, command: str, fields: dict) -> str:
-        """Build a SIP2 message with proper formatting."""
         self._sequence = (self._sequence + 1) % 10
 
         message_parts = [command]
@@ -124,13 +104,11 @@ class SIP2Client:
         return message + "\r"
 
     def _calculate_checksum(self, message: str) -> str:
-        """Calculate SIP2 checksum."""
         total = sum(ord(c) for c in message)
         checksum = (~total + 1) & 0xFFFF
         return f"{checksum:04X}"
 
     def _parse_response(self, response: str) -> dict:
-        """Parse SIP2 response into a dictionary."""
         result = {"raw": response, "code": response[:2] if len(response) >= 2 else ""}
 
         # Parse fixed fields based on response type
@@ -145,7 +123,6 @@ class SIP2Client:
         return result
 
     async def _send_receive(self, message: str) -> Optional[dict]:
-        """Send message and receive response."""
         if not self._socket:
             return None
 
@@ -165,7 +142,6 @@ class SIP2Client:
 
     async def checkout_item(self, patron_id: str, item_barcode: str,
                            no_block: bool = False) -> dict:
-        """Send checkout request via SIP2."""
         fields = {
             "AO": self.institution_id,
             "AA": patron_id,
@@ -195,7 +171,6 @@ class SIP2Client:
 
     async def checkin_item(self, item_barcode: str,
                           return_location: str = "") -> dict:
-        """Send checkin request via SIP2."""
         fields = {
             "AO": self.institution_id,
             "AB": item_barcode,
@@ -223,7 +198,6 @@ class SIP2Client:
         return {"success": False, "message": "SIP2 communication failed"}
 
     async def get_item_info(self, item_barcode: str) -> dict:
-        """Request item information via SIP2."""
         now = utc_now()
         date_str = now.strftime("%Y%m%d    %H%M%S")
 
@@ -249,13 +223,11 @@ class SIP2Client:
 
 
 class RFIDReaderManager:
-    """Manages connections to RFID readers."""
 
     _connections: dict[int, SIP2Client] = {}
 
     @classmethod
     async def get_client(cls, reader: RFIDReader) -> Optional[SIP2Client]:
-        """Get or create a connection to an RFID reader."""
         if reader.id in cls._connections:
             return cls._connections[reader.id]
 
@@ -279,14 +251,12 @@ class RFIDReaderManager:
 
     @classmethod
     async def disconnect_reader(cls, reader_id: int):
-        """Disconnect from a reader."""
         if reader_id in cls._connections:
             await cls._connections[reader_id].disconnect()
             del cls._connections[reader_id]
 
     @classmethod
     async def disconnect_all(cls):
-        """Disconnect all readers."""
         for client in cls._connections.values():
             await client.disconnect()
         cls._connections.clear()
@@ -296,7 +266,6 @@ class RFIDReaderManager:
 
 
 async def get_reader(db: AsyncSession, reader_id: int) -> RFIDReader:
-    """Get reader by ID or raise 404."""
     result = await db.execute(
         select(RFIDReader).where(RFIDReader.id == reader_id)
     )
@@ -307,7 +276,6 @@ async def get_reader(db: AsyncSession, reader_id: int) -> RFIDReader:
 
 
 async def get_tag_by_id(db: AsyncSession, tag_id: str) -> Optional[RFIDTag]:
-    """Get RFID tag by tag ID."""
     result = await db.execute(
         select(RFIDTag)
         .where(RFIDTag.tag_id == tag_id.upper(), RFIDTag.is_active == True)
@@ -317,7 +285,6 @@ async def get_tag_by_id(db: AsyncSession, tag_id: str) -> Optional[RFIDTag]:
 
 
 async def get_tag_by_barcode(db: AsyncSession, barcode: str) -> Optional[RFIDTag]:
-    """Get RFID tag by item barcode."""
     result = await db.execute(
         select(RFIDTag)
         .where(RFIDTag.item_barcode == barcode, RFIDTag.is_active == True)
@@ -326,7 +293,6 @@ async def get_tag_by_barcode(db: AsyncSession, barcode: str) -> Optional[RFIDTag
 
 
 async def resolve_tag_to_item(db: AsyncSession, tag_id: str) -> Optional[tuple[RFIDTag, ItemCopy, CatalogItem]]:
-    """Resolve a tag ID to its associated item copy and catalog item."""
     result = await db.execute(
         select(RFIDTag)
         .where(RFIDTag.tag_id == tag_id.upper(), RFIDTag.is_active == True)
@@ -359,11 +325,6 @@ async def program_tag(
     tag_type: str = "ISO 15693",
     include_item_data: bool = True,
 ) -> dict:
-    """Program a new RFID tag for a library item.
-
-    This simulates the tag programming process. In production, this would
-    communicate with the RFID reader to write data to the tag.
-    """
     # Verify reader exists and is online
     reader = await get_reader(db, reader_id)
     if reader.status != RFIDReaderStatus.ONLINE:
@@ -433,7 +394,6 @@ async def deactivate_tag(
     user: User,
     reason: str,
 ) -> RFIDTag:
-    """Deactivate an RFID tag."""
     tag = await get_tag_by_id(db, tag_id)
     if not tag:
         raise ResourceNotFoundError(code=ErrorCode.RESOURCE_NOT_FOUND, message="RFID tag not found")
@@ -451,11 +411,6 @@ async def update_tag_security(
     tag_id: str,
     security_bit: bool,
 ) -> RFIDTag:
-    """Update the security bit on an RFID tag.
-
-    security_bit=True means item is secured (not checked out)
-    security_bit=False means item is desensitized (checked out)
-    """
     tag = await get_tag_by_id(db, tag_id)
     if not tag:
         raise ResourceNotFoundError(code=ErrorCode.RESOURCE_NOT_FOUND, message="RFID tag not found")
@@ -479,7 +434,6 @@ async def create_session(
     inventory_audit_id: Optional[int] = None,
     target_location: Optional[str] = None,
 ) -> RFIDSession:
-    """Create a new RFID session."""
     # Verify reader exists
     await get_reader(db, reader_id)
 
@@ -499,7 +453,6 @@ async def create_session(
 
 
 async def end_session(db: AsyncSession, session_id: int) -> RFIDSession:
-    """End an active RFID session."""
     result = await db.execute(
         select(RFIDSession).where(RFIDSession.id == session_id)
     )
@@ -525,7 +478,6 @@ async def record_scan(
     antenna_id: Optional[int] = None,
     found_at_location: Optional[str] = None,
 ) -> RFIDScan:
-    """Record a tag scan in a session."""
     # Get session
     session_result = await db.execute(
         select(RFIDSession)
@@ -582,15 +534,6 @@ async def batch_checkout(
     operator: User,
     progress_callback: Optional[callable] = None,
 ) -> dict:
-    """Process batch checkout for multiple items via RFID.
-
-    This handles the common use case of placing a stack of items on the
-    reader pad and checking them all out at once.
-
-    Args:
-        progress_callback: Optional async callback(session_id, total, processed,
-                          successful, failed, current_item) for real-time updates.
-    """
     # Get patron
     patron_result = await db.execute(
         select(User).where(User.id == patron_id)
@@ -653,7 +596,6 @@ async def _process_single_checkout(
     patron: User,
     operator: User,
 ) -> dict:
-    """Process a single item checkout."""
     # Record scan
     scan = await record_scan(db, session_id, tag_id)
 
@@ -749,12 +691,6 @@ async def batch_checkin(
     operator: User,
     progress_callback: Optional[callable] = None,
 ) -> dict:
-    """Process batch checkin for multiple items via RFID.
-
-    Args:
-        progress_callback: Optional async callback(session_id, total, processed,
-                          successful, failed, current_item) for real-time updates.
-    """
     # Create session
     session = await create_session(
         db=db,
@@ -814,7 +750,6 @@ async def _process_single_checkin(
     tag_id: str,
     operator: User,
 ) -> dict:
-    """Process a single item checkin."""
     from .fine_service import check_and_create_overdue_fine
 
     # Record scan
@@ -955,7 +890,6 @@ async def handle_security_alert(
     tag_id: Optional[str],
     signal_strength: Optional[float] = None,
 ) -> SecurityAlert:
-    """Handle a security gate alert for a non-desensitized item."""
     reader = await get_reader(db, reader_id)
 
     # Try to resolve tag
@@ -1005,7 +939,6 @@ async def resolve_security_alert(
     user: User,
     resolution_notes: str,
 ) -> SecurityAlert:
-    """Resolve a security alert."""
     result = await db.execute(
         select(SecurityAlert).where(SecurityAlert.id == alert_id)
     )
@@ -1030,7 +963,6 @@ async def get_unresolved_alerts(
     reader_id: Optional[int] = None,
     limit: int = 50,
 ) -> list[SecurityAlert]:
-    """Get unresolved security alerts."""
     query = select(SecurityAlert).where(SecurityAlert.is_resolved == False)
 
     if reader_id:
@@ -1054,7 +986,6 @@ async def start_inventory_session(
     create_audit: bool = False,
     audit_name: Optional[str] = None,
 ) -> RFIDSession:
-    """Start an inventory scanning session with a handheld reader."""
     # Create audit if requested and no ID provided
     if create_audit and not inventory_audit_id:
         audit = InventoryAudit(
@@ -1098,7 +1029,6 @@ async def process_inventory_scan(
     found_at_location: Optional[str] = None,
     signal_strength: Optional[float] = None,
 ) -> dict:
-    """Process a scan during inventory mode."""
     # Get session
     session_result = await db.execute(
         select(RFIDSession)
@@ -1189,7 +1119,6 @@ async def start_shelf_read_session(
     operator: User,
     target_location: str,
 ) -> RFIDSession:
-    """Start a shelf reading session to verify items are in correct location."""
     session = await create_session(
         db=db,
         session_type=RFIDSessionType.SHELF_READ,
@@ -1204,7 +1133,6 @@ async def get_shelf_read_results(
     db: AsyncSession,
     session_id: int,
 ) -> dict:
-    """Get results of a shelf reading session."""
     session_result = await db.execute(
         select(RFIDSession)
         .where(RFIDSession.id == session_id)
@@ -1253,13 +1181,6 @@ async def find_missing_items(
     location_filter: Optional[str] = None,
     days_since_last_seen: Optional[int] = None,
 ) -> list[dict]:
-    """Find items that are missing (in catalog but not found in inventory scan).
-
-    Can filter by:
-    - inventory_audit_id: Items expected but not found in specific audit
-    - location_filter: Items expected in specific location
-    - days_since_last_seen: Items not scanned in X days
-    """
     missing_items = []
 
     if inventory_audit_id:
@@ -1436,7 +1357,6 @@ async def update_reader_heartbeat(
     status: RFIDReaderStatus = RFIDReaderStatus.ONLINE,
     error: Optional[str] = None,
 ) -> RFIDReader:
-    """Update reader heartbeat and status."""
     reader = await get_reader(db, reader_id)
     reader.last_heartbeat = utc_now()
     reader.status = status
@@ -1448,7 +1368,6 @@ async def update_reader_heartbeat(
 
 
 async def get_rfid_dashboard_stats(db: AsyncSession) -> dict:
-    """Get RFID system dashboard statistics."""
     # Reader stats
     reader_result = await db.execute(
         select(

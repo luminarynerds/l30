@@ -4,11 +4,6 @@
  */
 import { useEffect, useRef } from 'react'
 
-/**
- * Lightweight scroll-triggered reveal using IntersectionObserver.
- * Adds 'is-visible' class when element enters viewport.
- * Respects prefers-reduced-motion.
- */
 export function useScrollReveal<T extends HTMLElement = HTMLDivElement>(
   threshold = 0.15,
 ) {

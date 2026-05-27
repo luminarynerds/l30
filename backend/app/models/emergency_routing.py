@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-After-Hours Emergency Routing Models
-
-Provides comprehensive emergency incident management:
-- Building open/closed status tracking
-- Emergency incident classification and routing
-- Security company and on-call manager notification
-- Police dispatch (non-emergency and 911)
-- Camera/alarm system integration
-- Next-day follow-up workflow
-- Emergency contact management
-"""
 
 from datetime import datetime, timezone
 from enum import Enum
@@ -27,7 +15,6 @@ from ..core.database import Base
 
 
 class BuildingStatus(str, Enum):
-    """Building operational status."""
     OPEN = "open"                    # Building is open and staffed
     CLOSING = "closing"              # Building closing procedures in progress
     CLOSED = "closed"                # Building is closed, after-hours
@@ -35,7 +22,6 @@ class BuildingStatus(str, Enum):
 
 
 class IncidentType(str, Enum):
-    """Classification of emergency incidents."""
     INTRUSION = "intrusion"          # Unauthorized entry
     ALARM = "alarm"                  # Alarm system triggered
     FIRE = "fire"                    # Fire detected
@@ -48,7 +34,6 @@ class IncidentType(str, Enum):
 
 
 class IncidentSeverity(str, Enum):
-    """Incident severity levels."""
     LOW = "low"                      # Monitor situation
     MEDIUM = "medium"                # Notify on-call manager
     HIGH = "high"                    # Police non-emergency
@@ -56,7 +41,6 @@ class IncidentSeverity(str, Enum):
 
 
 class ResponseType(str, Enum):
-    """Response protocol used."""
     INTERNAL_ONLY = "internal"       # Staff/manager only
     SECURITY_COMPANY = "security"    # Security company dispatch
     POLICE_NONEMERGENCY = "police_nonemergency"  # Police (non-emergency)
@@ -65,7 +49,6 @@ class ResponseType(str, Enum):
 
 
 class ContactType(str, Enum):
-    """Type of emergency contact."""
     SECURITY_PRIMARY = "security_primary"
     SECURITY_BACKUP = "security_backup"
     MANAGER_ONCALL = "manager_oncall"
@@ -76,7 +59,6 @@ class ContactType(str, Enum):
 
 
 class FollowUpStatus(str, Enum):
-    """Follow-up task status."""
     PENDING = "pending"
     IN_PROGRESS = "in_progress"
     COMPLETED = "completed"
@@ -84,7 +66,6 @@ class FollowUpStatus(str, Enum):
 
 
 class BuildingStatusLog(Base):
-    """Track building open/closed status changes."""
     __tablename__ = "building_status_logs"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -129,7 +110,6 @@ class BuildingStatusLog(Base):
 
 
 class EmergencyIncident(Base):
-    """After-hours emergency incident record."""
     __tablename__ = "emergency_incidents"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -221,7 +201,6 @@ class EmergencyIncident(Base):
 
 
 class EmergencyContact(Base):
-    """Emergency contact configuration for after-hours response."""
     __tablename__ = "emergency_contacts"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -270,7 +249,6 @@ class EmergencyContact(Base):
 
 
 class OnCallSchedule(Base):
-    """On-call manager schedule for emergency notifications."""
     __tablename__ = "oncall_schedules"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -314,7 +292,6 @@ class OnCallSchedule(Base):
 
 
 class EmergencyNotification(Base):
-    """Notification sent during emergency incident."""
     __tablename__ = "emergency_notifications"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -375,7 +352,6 @@ class EmergencyNotification(Base):
 
 
 class IncidentFollowUp(Base):
-    """Next-day follow-up task for incident investigation."""
     __tablename__ = "incident_followups"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -433,7 +409,6 @@ class IncidentFollowUp(Base):
 
 
 class SystemSecurityCheck(Base):
-    """Door locks, cameras, and alarm system status checks."""
     __tablename__ = "system_security_checks"
 
     id = Column(Integer, primary_key=True, index=True)

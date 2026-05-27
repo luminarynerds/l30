@@ -49,7 +49,6 @@ class StanzaParseResponse(BaseModel):
 
 
 class StanzaImportRequest(BaseModel):
-    """Request to import specific stanzas from a previous parse."""
     stanzas: list[StanzaPreviewItem]
     proxy_config_id: Optional[int] = None
     set_active: bool = True
@@ -212,7 +211,6 @@ async def commit_stanza_import(
 
 
 def _build_import_notes(stanza: StanzaPreviewItem) -> str:
-    """Build notes field from stanza metadata."""
     parts = [f"Imported from EZproxy config (line {stanza.line_number})"]
     if stanza.hosts:
         parts.append(f"Hosts: {", ".join(stanza.hosts)}")

@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Service layer for Standard Ebooks integration."""
 
 import json
 import logging
@@ -41,7 +40,6 @@ class StandardEbooksServiceError(Exception):
 
 
 class StandardEbooksService:
-    """Service for managing Standard Ebooks integration."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -58,7 +56,6 @@ class StandardEbooksService:
             self._client = None
 
     async def search_api(self, query: str) -> StandardEbookSearchResponse:
-        """Search Standard Ebooks catalog via feed."""
         client = await self._get_client()
         try:
             books_data = await client.search(query)
@@ -78,7 +75,6 @@ class StandardEbooksService:
             raise StandardEbooksServiceError(f"Search failed: {e.message}")
 
     async def search_local(self, query: str | None = None, page: int = 1, page_size: int = 20) -> StandardEbookSearchResponse:
-        """Search local cached Standard Ebooks."""
         stmt = select(StandardEbook)
         if query:
             safe_q = query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")

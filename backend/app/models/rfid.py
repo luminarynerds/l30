@@ -1,9 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-RFID models.
-RFIDTag, RFIDReader, RFIDSession, SecurityAlert
-"""
 
 import enum
 from datetime import datetime
@@ -20,7 +16,6 @@ from app.core.database import Base
 
 
 class RFIDReaderType(str, enum.Enum):
-    """Type of RFID reader"""
     CIRCULATION_DESK = "circulation_desk"      # Fixed reader at circulation desk
     SELF_CHECKOUT = "self_checkout"            # Self-checkout kiosk
     SECURITY_GATE = "security_gate"            # Security/exit gate
@@ -30,7 +25,6 @@ class RFIDReaderType(str, enum.Enum):
 
 
 class RFIDReaderStatus(str, enum.Enum):
-    """Status of RFID reader"""
     ONLINE = "online"
     OFFLINE = "offline"
     ERROR = "error"
@@ -38,7 +32,6 @@ class RFIDReaderStatus(str, enum.Enum):
 
 
 class RFIDProtocol(str, enum.Enum):
-    """Communication protocol for RFID reader"""
     SIP2 = "sip2"                              # Standard Interchange Protocol 2
     NCIP = "ncip"                              # NISO Circulation Interchange Protocol
     REST_API = "rest_api"                      # Modern REST API
@@ -47,7 +40,6 @@ class RFIDProtocol(str, enum.Enum):
 
 
 class RFIDSessionType(str, enum.Enum):
-    """Type of RFID session"""
     BATCH_CHECKOUT = "batch_checkout"          # Multiple items checkout
     BATCH_CHECKIN = "batch_checkin"            # Multiple items return
     INVENTORY_SCAN = "inventory_scan"          # Inventory audit mode
@@ -57,7 +49,6 @@ class RFIDSessionType(str, enum.Enum):
 
 
 class SecurityAlertType(str, enum.Enum):
-    """Type of security alert"""
     UNAUTHORIZED_EXIT = "unauthorized_exit"    # Non-desensitized item at gate
     MISSING_TAG = "missing_tag"                # Item without RFID tag
     INVALID_TAG = "invalid_tag"                # Unrecognized tag ID
@@ -65,7 +56,6 @@ class SecurityAlertType(str, enum.Enum):
 
 
 class RFIDReader(Base):
-    """RFID Reader device registration and configuration"""
 
     __tablename__ = "rfid_readers"
 
@@ -121,7 +111,6 @@ class RFIDReader(Base):
 
 
 class RFIDTag(Base):
-    """RFID tag data linked to library items"""
 
     __tablename__ = "rfid_tags"
     __table_args__ = (
@@ -176,7 +165,6 @@ class RFIDTag(Base):
 
 
 class RFIDSession(Base):
-    """RFID operation session for batch operations and inventory"""
 
     __tablename__ = "rfid_sessions"
     __table_args__ = (
@@ -226,7 +214,6 @@ class RFIDSession(Base):
 
 
 class RFIDScan(Base):
-    """Individual RFID tag scan within a session"""
 
     __tablename__ = "rfid_scans"
     __table_args__ = (
@@ -276,7 +263,6 @@ class RFIDScan(Base):
 
 
 class SecurityAlert(Base):
-    """Security gate alerts for non-desensitized items"""
 
     __tablename__ = "security_alerts"
     __table_args__ = (

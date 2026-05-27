@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Board Data Portability Export Service
-
-Generates a ZIP archive of all board governance records in JSON + PDF format
-with SHA-256 checksums for data integrity verification.
-"""
 
 import hashlib
 import io
@@ -79,7 +73,6 @@ def _sha256(data: bytes) -> str:
 
 
 class BoardExportService:
-    """Generates a complete ZIP archive of all board governance records."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -88,7 +81,6 @@ class BoardExportService:
         self._total_records = 0
 
     async def _batched_query(self, stmt):
-        """Execute a query in batches to avoid loading everything at once."""
         offset = 0
         while True:
             if self._total_records >= MAX_TOTAL_RECORDS:
@@ -119,7 +111,6 @@ class BoardExportService:
         })
 
     async def generate_full_export(self) -> io.BytesIO:
-        """Generate ZIP archive of all board data with checksums."""
         today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
         prefix = f"l30-board-export-{today}"
         buf = io.BytesIO()

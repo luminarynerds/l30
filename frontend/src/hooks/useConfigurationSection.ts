@@ -26,18 +26,6 @@ export interface UseConfigurationSectionResult<T> {
   reset: () => void
 }
 
-/**
- * Load/save a named section under `features.configuration[key]`. Hydrates
- * from the shared OrganizationFeatures context, merges with provided
- * defaults, and patches back via `PATCH /organization-features` on save.
- *
- * Tracks the initial (hydrated) value and exposes `dirty` + `changedFields`
- * so consumers can render diff UIs and disable save when clean.
- *
- * `save(reason, overridePayload)` lets the caller pass extra keys that get
- * merged into the outgoing `configuration` object — used by consumers that
- * persist audit history alongside their section.
- */
 export function useConfigurationSection<T extends Record<string, unknown>>(
   key: string,
   defaults: T,

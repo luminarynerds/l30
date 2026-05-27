@@ -168,7 +168,6 @@ async def get_family_challenge(
 
 
 def _serialize_challenge_for_school(c: FamilyReadingChallenge, participant_count: int, school_id: int) -> dict:
-    """Shape a FamilyReadingChallenge to the frontend ReadingChallenge interface."""
     goal_type = (c.goal_type or "").lower()
     goal_minutes = c.goal_value if goal_type == "minutes" else 0
     goal_books = c.goal_value if goal_type == "books" else 0
@@ -1451,8 +1450,6 @@ async def unregister_from_consultation(
 
 
 def _serialize_visit(row: LibraryVisitRequest) -> dict:
-    """Build the response dict for a visit row, including school_name and a
-    legacy `requestDate` field the frontend reads when listing requests."""
     return {
         "id": row.id,
         "school_id": row.school_id,
@@ -1732,8 +1729,6 @@ async def list_scheduled_library_visits(
 
 
 def _serialize_reading_list_request(row: ReadingListRequest) -> dict:
-    """Build the response dict for a reading-list request row, including the
-    parent reading-list title which the page's request table renders."""
     return {
         "id": row.id,
         "school_id": row.school_id,

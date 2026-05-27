@@ -49,18 +49,6 @@ const sizeClasses = {
   xl: 'w-12 h-12',
 }
 
-/**
- * Loading spinner that automatically respects reduced motion preferences.
- *
- * When motion is reduced:
- * - The spin animation is disabled
- * - A static loading indicator is shown instead
- *
- * This is achieved using Tailwind's motion-safe: and motion-reduce: variants
- * which respond to the prefers-reduced-motion media query.
- *
- * Uses friendly, branded loading messages by default.
- */
 export default function LoadingSpinner({
   size = 'md',
   className,
@@ -95,10 +83,6 @@ export default function LoadingSpinner({
   )
 }
 
-/**
- * A full-page centered loading spinner for page-level loading states.
- * Respects reduced motion preferences and shows a friendly loading message.
- */
 export function PageLoadingSpinner({
   label,
   page,
@@ -122,10 +106,6 @@ export function PageLoadingSpinner({
   )
 }
 
-/**
- * An inline button loading spinner for use inside buttons.
- * Respects reduced motion preferences.
- */
 export function ButtonLoadingSpinner({
   className,
   label = 'Working on it...',

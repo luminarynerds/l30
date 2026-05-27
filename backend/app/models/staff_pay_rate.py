@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Staff pay-rate history: one row per rate change, no overlapping windows."""
 from sqlalchemy import (
     CheckConstraint, Column, Date, DateTime, ForeignKey, Integer,
     Numeric, Text,

@@ -38,7 +38,6 @@ class UserRole(str, Enum):
 
 
 class NoticePreference(str, Enum):
-    """Patron notice delivery preference"""
     EMAIL = "email"
     SMS = "sms"
     PRINT = "print"
@@ -46,7 +45,6 @@ class NoticePreference(str, Enum):
 
 
 class AddressStatus(str, Enum):
-    """Status of patron's mailing address"""
     VALID = "valid"
     UNVERIFIED = "unverified"
     RETURNED_MAIL = "returned_mail"
@@ -54,16 +52,6 @@ class AddressStatus(str, Enum):
 
 
 class PatronStatus(str, Enum):
-    """
-    Patron account status for lifecycle management.
-
-    - active: Normal patron in good standing
-    - suspended: Temporary restriction, usually automatic (e.g., overdue items, fines).
-                 Can be auto-lifted when conditions are met (items returned, fines paid,
-                 suspended_until date passes).
-    - blocked: Administrative action by staff. Requires staff intervention to unblock.
-    - deceased: Patron has passed away - all circulation blocked
-    """
     ACTIVE = "active"
     SUSPENDED = "suspended"
     BLOCKED = "blocked"
@@ -492,7 +480,6 @@ class User(Base):
     )
 
     def set_phone(self, value: str | None) -> None:
-        """Set phone with derived hash and last4 for search."""
         self.phone = value  # EncryptedPIIField handles encryption
         if value:
             from ..core.encryption import hash_pii
@@ -509,12 +496,10 @@ class User(Base):
 
     @property
     def reading_minutes_balance(self) -> int:
-        """How many minutes the user still owes (owed - logged)."""
         return max(0, self.reading_minutes_owed - self.reading_minutes_logged)
 
     @property
     def age(self) -> int | None:
-        """Calculate user's current age from date_of_birth."""
         if self.date_of_birth is None:
             return None
         from datetime import date
@@ -525,7 +510,6 @@ class User(Base):
 
     @property
     def is_minor(self) -> bool:
-        """Check if user is under COPPA age threshold."""
         age = self.age
         if age is None:
             return False  # If no DOB, assume not a minor
@@ -533,7 +517,6 @@ class User(Base):
 
     @property
     def is_teen(self) -> bool:
-        """Check if user is aged 13-17 (between COPPA and adult thresholds)."""
         age = self.age
         if age is None:
             return False
@@ -541,26 +524,13 @@ class User(Base):
 
     @property
     def is_youth(self) -> bool:
-        """Check if user is under 18 (minor or teen)."""
         return self.is_minor or self.is_teen
 
     @property
     def requires_parental_consent(self) -> bool:
-        """Check if user requires parental consent (minor without consent)."""
         return self.is_minor and not self.parental_consent_given
 
     def is_card_expired(self, grace_period_days: int = 0) -> bool:
-        """
-        Check if patron's library card has expired.
-
-        Args:
-            grace_period_days: Number of days after expiration during which
-                               the card is still considered valid.
-
-        Returns:
-            True if the card is expired (past expiration + grace period),
-            False if still valid or no expiration date set.
-        """
         if self.card_expires_at is None:
             return False
         from datetime import datetime, timedelta, timezone
@@ -569,13 +539,6 @@ class User(Base):
         return now > (self.card_expires_at + grace_period)
 
     def days_until_card_expires(self) -> int | None:
-        """
-        Calculate days until card expires.
-
-        Returns:
-            Number of days until expiration (negative if already expired),
-            or None if no expiration date set.
-        """
         if self.card_expires_at is None:
             return None
         from datetime import datetime, timezone
@@ -585,27 +548,17 @@ class User(Base):
 
     @property
     def is_deceased(self) -> bool:
-        """Check if patron is marked as deceased."""
         return self.patron_status == PatronStatus.DECEASED
 
     @property
     def is_suspended(self) -> bool:
-        """Check if patron is currently suspended."""
         return self.patron_status == PatronStatus.SUSPENDED
 
     @property
     def is_blocked(self) -> bool:
-        """Check if patron is administratively blocked."""
         return self.patron_status == PatronStatus.BLOCKED
 
     def should_lift_suspension(self) -> bool:
-        """
-        Check if suspension should be automatically lifted based on suspended_until date.
-
-        Returns:
-            True if suspended_until date has passed, False otherwise.
-            Always returns False if patron is not suspended or no date is set.
-        """
         if self.patron_status != PatronStatus.SUSPENDED:
             return False
         if self.suspended_until is None:
@@ -616,7 +569,6 @@ class User(Base):
 
     @property
     def can_access_account(self) -> bool:
-        """Check if user can access their account (active, not locked, not deceased, consent if required)."""
         if not self.is_active:
             return False
         if self.is_deceased:
@@ -629,7 +581,6 @@ class User(Base):
 
     @property
     def can_circulate(self) -> bool:
-        """Check if patron can perform circulation operations (checkout, hold, renew)."""
         if not self.is_active:
             return False
         if self.is_deceased:
@@ -639,7 +590,6 @@ class User(Base):
         return True
 
     def is_locked(self) -> bool:
-        """Check if account is currently locked."""
         from datetime import datetime, timezone
 
         if self.locked_until is None:
@@ -666,7 +616,6 @@ class RefreshToken(Base):
     user = relationship("User", back_populates="refresh_tokens")
 
     def is_valid(self) -> bool:
-        """Check if token is valid (not expired and not revoked)."""
         from datetime import datetime, timezone
 
         if self.revoked_at is not None:
@@ -675,7 +624,6 @@ class RefreshToken(Base):
 
 
 class PasswordHistory(Base):
-    """Stores password history to prevent password reuse."""
 
     __tablename__ = "password_history"
 
@@ -691,14 +639,6 @@ class PasswordHistory(Base):
 
 
 class DeletedEmail(Base):
-    """
-    Tracks emails of deleted accounts to prevent fraud via re-registration.
-
-    GDPR Compliance Note:
-    - Email is hashed for privacy (we don't store the actual email)
-    - Records are automatically purged after the blocking period expires
-    - This is a fraud prevention measure, not a personal data retention
-    """
     __tablename__ = "deleted_emails"
 
     id = Column(Integer, primary_key=True, index=True)

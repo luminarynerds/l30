@@ -33,9 +33,6 @@ router = APIRouter(prefix="/school-partnerships", tags=["school-partnerships-sta
 
 
 def _serialize_visit(row: LibraryVisitRequest) -> dict:
-    """Mirror of school_reading_partnerships._serialize_visit. Kept here so
-    this module is self-contained and won't break if PR #501's file is
-    renamed or refactored."""
     return {
         "id": row.id,
         "school_id": row.school_id,

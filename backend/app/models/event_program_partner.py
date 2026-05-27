@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Programming partners that co-host or sponsor library events.
-
-Distinct from immigrant_services.partner_organizations (a separate community
-referral concept). Used by Event.program_partner_id and by per-presenter
-entries in Event.presenters (JSONB array of {name, bio, fee, program_partner_id}).
-"""
 from sqlalchemy import Boolean, Column, Integer, String, Text
 from sqlalchemy.orm import relationship
 

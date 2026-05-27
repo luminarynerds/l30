@@ -94,9 +94,6 @@ export type {
 
 // ==================== Board Member Functions ====================
 
-/**
- * Create a new board member (admin only)
- */
 export async function createBoardMember(data: BoardMemberCreate): Promise<BoardMember> {
   const token = getAccessToken()
   try {
@@ -113,9 +110,6 @@ export async function createBoardMember(data: BoardMemberCreate): Promise<BoardM
   }
 }
 
-/**
- * Update a board member (admin only)
- */
 export async function updateBoardMember(
   memberId: number,
   data: BoardMemberUpdate
@@ -135,9 +129,6 @@ export async function updateBoardMember(
   }
 }
 
-/**
- * Delete a board member (admin only)
- */
 export async function deleteBoardMember(memberId: number): Promise<void> {
   const token = getAccessToken()
   try {
@@ -156,9 +147,6 @@ export async function deleteBoardMember(memberId: number): Promise<void> {
 
 // ==================== Board Meeting Functions ====================
 
-/**
- * Create a new board meeting (staff/admin)
- */
 export async function createMeeting(data: BoardMeetingCreate): Promise<BoardMeeting> {
   const token = getAccessToken()
   try {
@@ -175,9 +163,6 @@ export async function createMeeting(data: BoardMeetingCreate): Promise<BoardMeet
   }
 }
 
-/**
- * Update a board meeting (staff/admin)
- */
 export async function updateMeeting(
   meetingId: number,
   data: BoardMeetingUpdate
@@ -197,9 +182,6 @@ export async function updateMeeting(
   }
 }
 
-/**
- * Cancel a board meeting (staff/admin)
- */
 export async function cancelMeeting(
   meetingId: number,
   reason: string
@@ -221,9 +203,6 @@ export async function cancelMeeting(
   }
 }
 
-/**
- * Delete a board meeting (admin only)
- */
 export async function deleteMeeting(meetingId: number): Promise<void> {
   const token = getAccessToken()
   try {
@@ -240,9 +219,6 @@ export async function deleteMeeting(meetingId: number): Promise<void> {
   }
 }
 
-/**
- * Search board meetings with full-text and filter support (public)
- */
 export async function searchMeetings(
   params: MeetingSearchParams = {}
 ): Promise<MeetingSearchResponse> {
@@ -268,9 +244,6 @@ export async function searchMeetings(
   }
 }
 
-/**
- * Add an agenda item to a meeting (staff/admin)
- */
 export async function addAgendaItem(
   meetingId: number,
   data: AgendaItemCreate
@@ -290,9 +263,6 @@ export async function addAgendaItem(
   }
 }
 
-/**
- * Create or update meeting minutes (staff/admin)
- */
 export async function createMinutes(
   meetingId: number,
   data: BoardMinutesCreate
@@ -312,9 +282,6 @@ export async function createMinutes(
   }
 }
 
-/**
- * Approve meeting minutes (admin only)
- */
 export async function approveMinutes(
   meetingId: number,
   voteResult: string
@@ -338,9 +305,6 @@ export async function approveMinutes(
 
 // ==================== Board Vote Functions ====================
 
-/**
- * Create a new board vote (admin only)
- */
 export async function createVote(data: BoardVoteCreate): Promise<BoardVote> {
   const token = getAccessToken()
   try {
@@ -357,9 +321,6 @@ export async function createVote(data: BoardVoteCreate): Promise<BoardVote> {
   }
 }
 
-/**
- * Cast a vote (board members only)
- */
 export async function castVote(
   voteId: number,
   data: VoteCastCreate
@@ -379,9 +340,6 @@ export async function castVote(
   }
 }
 
-/**
- * Open a vote for voting (admin only)
- */
 export async function openVote(voteId: number): Promise<{ message: string }> {
   const token = getAccessToken()
   try {
@@ -397,9 +355,6 @@ export async function openVote(voteId: number): Promise<{ message: string }> {
   }
 }
 
-/**
- * Close a vote and tally results (admin only)
- */
 export async function closeVote(voteId: number): Promise<VoteCloseResult> {
   const token = getAccessToken()
   try {
@@ -415,9 +370,6 @@ export async function closeVote(voteId: number): Promise<VoteCloseResult> {
   }
 }
 
-/**
- * Delete a vote (admin only). Cannot delete closed votes.
- */
 export async function deleteVote(voteId: number): Promise<void> {
   const token = getAccessToken()
   try {
@@ -436,9 +388,6 @@ export async function deleteVote(voteId: number): Promise<void> {
 
 // ==================== Board Document Functions ====================
 
-/**
- * Upload a board document (staff/admin)
- */
 export async function createDocument(data: BoardDocumentCreate): Promise<BoardDocument> {
   const token = getAccessToken()
   try {
@@ -455,9 +404,6 @@ export async function createDocument(data: BoardDocumentCreate): Promise<BoardDo
   }
 }
 
-/**
- * Publish a document (admin only)
- */
 export async function publishDocument(documentId: number): Promise<{ message: string }> {
   const token = getAccessToken()
   try {
@@ -473,9 +419,6 @@ export async function publishDocument(documentId: number): Promise<{ message: st
   }
 }
 
-/**
- * Archive a document (admin only)
- */
 export async function archiveDocument(documentId: number): Promise<{ message: string }> {
   const token = getAccessToken()
   try {
@@ -491,9 +434,6 @@ export async function archiveDocument(documentId: number): Promise<{ message: st
   }
 }
 
-/**
- * Delete a document (admin only)
- */
 export async function deleteDocument(documentId: number): Promise<void> {
   const token = getAccessToken()
   try {
@@ -512,9 +452,6 @@ export async function deleteDocument(documentId: number): Promise<void> {
 
 // ==================== Document Version Functions ====================
 
-/**
- * List all versions for a document
- */
 export async function listDocumentVersions(documentId: number): Promise<DocumentVersion[]> {
   const token = getAccessToken()
   try {
@@ -529,9 +466,6 @@ export async function listDocumentVersions(documentId: number): Promise<Document
   }
 }
 
-/**
- * Create a new version for a document (staff/admin)
- */
 export async function createDocumentVersion(
   documentId: number,
   data: DocumentVersionCreate
@@ -551,9 +485,6 @@ export async function createDocumentVersion(
   }
 }
 
-/**
- * Get a specific version of a document by version number
- */
 export async function getDocumentVersion(
   documentId: number,
   versionNumber: number
@@ -576,9 +507,6 @@ export async function getDocumentVersion(
 
 // ==================== Meeting Brief Functions ====================
 
-/**
- * Generate an AI brief for a meeting (staff/admin/board members)
- */
 export async function generateMeetingBrief(meetingId: number): Promise<MeetingBrief> {
   const token = getAccessToken()
   try {
@@ -594,9 +522,6 @@ export async function generateMeetingBrief(meetingId: number): Promise<MeetingBr
   }
 }
 
-/**
- * Delete a meeting brief to allow regeneration (admin only)
- */
 export async function deleteMeetingBrief(meetingId: number): Promise<void> {
   const token = getAccessToken()
   try {
@@ -615,9 +540,6 @@ export async function deleteMeetingBrief(meetingId: number): Promise<void> {
 
 // ==================== Attendance Functions ====================
 
-/**
- * Add an attendance record for a meeting (staff/admin)
- */
 export async function recordAttendance(
   meetingId: number,
   data: AttendanceCreate
@@ -637,9 +559,6 @@ export async function recordAttendance(
   }
 }
 
-/**
- * Check in an attendee (staff/admin)
- */
 export async function checkInAttendee(
   meetingId: number,
   attendanceId: number,
@@ -663,9 +582,6 @@ export async function checkInAttendee(
   }
 }
 
-/**
- * Check out an attendee (staff/admin)
- */
 export async function checkOutAttendee(
   meetingId: number,
   attendanceId: number
@@ -687,9 +603,6 @@ export async function checkOutAttendee(
   }
 }
 
-/**
- * Mark an attendee as absent (staff/admin)
- */
 export async function markAbsent(
   meetingId: number,
   attendanceId: number,
@@ -718,9 +631,6 @@ export async function markAbsent(
 
 // ==================== Action Item Functions ====================
 
-/**
- * Create an action item for a meeting (staff/admin)
- */
 export async function createActionItem(
   meetingId: number,
   data: ActionItemCreate
@@ -740,9 +650,6 @@ export async function createActionItem(
   }
 }
 
-/**
- * Update an action item (staff/admin)
- */
 export async function updateActionItem(
   actionItemId: number,
   data: ActionItemUpdate
@@ -762,9 +669,6 @@ export async function updateActionItem(
   }
 }
 
-/**
- * Update action item status with validation (staff/admin/assignee)
- */
 export async function updateActionItemStatus(
   actionItemId: number,
   data: ActionItemStatusUpdate
@@ -784,9 +688,6 @@ export async function updateActionItemStatus(
   }
 }
 
-/**
- * Delete an action item (admin only)
- */
 export async function deleteActionItem(actionItemId: number): Promise<void> {
   const token = getAccessToken()
   try {
@@ -805,9 +706,6 @@ export async function deleteActionItem(actionItemId: number): Promise<void> {
 
 // ==================== Notice Compliance Functions ====================
 
-/**
- * Generate a public meeting notice (staff/admin)
- */
 export async function generateMeetingNotice(
   meetingId: number,
   data: NoticeGenerateRequest = {}
@@ -827,9 +725,6 @@ export async function generateMeetingNotice(
   }
 }
 
-/**
- * Record that a meeting notice has been posted to a location (staff/admin)
- */
 export async function postMeetingNotice(
   meetingId: number,
   data: NoticePostRequest
@@ -849,9 +744,6 @@ export async function postMeetingNotice(
   }
 }
 
-/**
- * Mark meeting notice as officially published (admin only)
- */
 export async function publishMeetingNotice(meetingId: number): Promise<NoticePublishResult> {
   const token = getAccessToken()
   try {
@@ -867,9 +759,6 @@ export async function publishMeetingNotice(meetingId: number): Promise<NoticePub
   }
 }
 
-/**
- * Remove a posting location from a meeting notice (staff/admin)
- */
 export async function removePostingLocation(
   meetingId: number,
   location: string

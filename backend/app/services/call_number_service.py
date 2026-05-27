@@ -1,38 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Call Number Sorting Service
-
-Implements sorting algorithms for Library of Congress (LC), Dewey Decimal,
-and Manga/Graphic Novel call numbers to ensure proper shelf ordering in library catalogs.
-
-Library of Congress Call Number Format:
-- Class letters (1-3): A, AB, ABC
-- Class number: 1-9999
-- Cutter number(s): .A1-Z99
-- Date/volume: 2024, v.1, etc.
-
-Example LC: PS3557.R3355 A44 2020
-
-Dewey Decimal Call Number Format:
-- Class number: 000-999
-- Decimal extension: .123456...
-- Cutter: A123
-- Date/volume: 2024
-
-Example Dewey: 813.54 S655m 2020
-
-Manga/Graphic Novel Call Number Format:
-- Prefix: GN, MANGA, or COMIC
-- Series title or author: (Author Name | Series Name)
-- Volume number: v.1, v.2, etc.
-- Optional year
-
-Example Manga:
-  GN NARUTO v.1
-  MANGA "Attack on Titan" v.3
-  COMIC "Spider-Man" v.42 2020
-"""
 
 import re
 from dataclasses import dataclass
@@ -41,7 +8,6 @@ from typing import Optional, Tuple
 
 @dataclass
 class ParsedLCCallNumber:
-    """Parsed components of a Library of Congress call number."""
 
     class_letters: str
     class_number: Optional[float]
@@ -57,12 +23,6 @@ class ParsedLCCallNumber:
     raw: str
 
     def sort_key(self) -> Tuple:
-        """
-        Generate a tuple for sorting LC call numbers.
-
-        Returns tuple that can be compared with < > operators
-        for proper shelf order.
-        """
         return (
             self.class_letters or "",
             self.class_number or 0,
@@ -80,7 +40,6 @@ class ParsedLCCallNumber:
 
 @dataclass
 class ParsedDeweyCallNumber:
-    """Parsed components of a Dewey Decimal call number."""
 
     class_number: float
     cutter_letter: Optional[str]
@@ -93,12 +52,6 @@ class ParsedDeweyCallNumber:
     raw: str
 
     def sort_key(self) -> Tuple:
-        """
-        Generate a tuple for sorting Dewey call numbers.
-
-        Returns tuple that can be compared with < > operators
-        for proper shelf order.
-        """
         return (
             self.class_number,
             self.cutter_letter or "",
@@ -113,7 +66,6 @@ class ParsedDeweyCallNumber:
 
 @dataclass
 class ParsedMangaCallNumber:
-    """Parsed components of a Manga/Graphic Novel call number."""
 
     prefix: str  # GN, MANGA, COMIC
     series_name: str  # Series or author name
@@ -123,12 +75,6 @@ class ParsedMangaCallNumber:
     raw: str
 
     def sort_key(self) -> Tuple:
-        """
-        Generate a tuple for sorting Manga call numbers.
-
-        Returns tuple that can be compared with < > operators
-        for proper shelf order. Volumes are sorted numerically.
-        """
         return (
             self.prefix,  # GN, MANGA, COMIC
             self.series_name.lower(),  # Series name, case-insensitive
@@ -139,14 +85,6 @@ class ParsedMangaCallNumber:
 
 
 class CallNumberService:
-    """
-    Service for parsing and sorting library call numbers.
-
-    Supports:
-    - Library of Congress (LC) classification
-    - Dewey Decimal Classification (DDC)
-    - Mixed sorting for libraries using both systems
-    """
 
     # LC call number regex pattern
     # Matches: PS3557.R3355 A44 2020 v.1 c.2
@@ -224,22 +162,6 @@ class CallNumberService:
 
     @classmethod
     def parse_lc_call_number(cls, call_number: str) -> ParsedLCCallNumber:
-        """
-        Parse a Library of Congress call number into sortable components.
-
-        Args:
-            call_number: Raw call number string
-
-        Returns:
-            ParsedLCCallNumber with extracted components
-
-        Examples:
-            >>> CallNumberService.parse_lc_call_number("PS3557.R3355")
-            ParsedLCCallNumber(class_letters='PS', class_number=3557.0, ...)
-
-            >>> CallNumberService.parse_lc_call_number("QA76.73.P98 W35 2020")
-            ParsedLCCallNumber(class_letters='QA', class_number=76.73, ...)
-        """
         call_number = call_number.strip().upper()
         match = cls.LC_PATTERN.match(call_number)
 
@@ -283,22 +205,6 @@ class CallNumberService:
 
     @classmethod
     def parse_dewey_call_number(cls, call_number: str) -> ParsedDeweyCallNumber:
-        """
-        Parse a Dewey Decimal call number into sortable components.
-
-        Args:
-            call_number: Raw call number string
-
-        Returns:
-            ParsedDeweyCallNumber with extracted components
-
-        Examples:
-            >>> CallNumberService.parse_dewey_call_number("813.54 S655m")
-            ParsedDeweyCallNumber(class_number=813.54, cutter_letter='S', ...)
-
-            >>> CallNumberService.parse_dewey_call_number("025.04 C737")
-            ParsedDeweyCallNumber(class_number=25.04, cutter_letter='C', ...)
-        """
         call_number = call_number.strip()
         match = cls.DEWEY_PATTERN.match(call_number)
 
@@ -339,22 +245,6 @@ class CallNumberService:
 
     @classmethod
     def parse_manga_call_number(cls, call_number: str) -> ParsedMangaCallNumber:
-        """
-        Parse a Manga/Graphic Novel call number into sortable components.
-
-        Args:
-            call_number: Raw call number string
-
-        Returns:
-            ParsedMangaCallNumber with extracted components
-
-        Examples:
-            >>> CallNumberService.parse_manga_call_number("GN NARUTO v.1")
-            ParsedMangaCallNumber(prefix='GN', series_name='NARUTO', volume_number=1, ...)
-
-            >>> CallNumberService.parse_manga_call_number('MANGA "Attack on Titan" v.3')
-            ParsedMangaCallNumber(prefix='MANGA', series_name='Attack on Titan', volume_number=3, ...)
-        """
         call_number = call_number.strip()
         match = cls.MANGA_PATTERN.match(call_number)
 
@@ -389,17 +279,6 @@ class CallNumberService:
 
     @classmethod
     def is_lc_call_number(cls, call_number: str) -> bool:
-        """
-        Determine if a call number is Library of Congress format.
-
-        LC call numbers start with 1-3 letters followed by numbers.
-
-        Args:
-            call_number: Call number string to check
-
-        Returns:
-            True if the call number appears to be LC format
-        """
         if not call_number:
             return False
         call_number = call_number.strip()
@@ -408,17 +287,6 @@ class CallNumberService:
 
     @classmethod
     def is_dewey_call_number(cls, call_number: str) -> bool:
-        """
-        Determine if a call number is Dewey Decimal format.
-
-        Dewey call numbers start with a 3-digit number (000-999).
-
-        Args:
-            call_number: Call number string to check
-
-        Returns:
-            True if the call number appears to be Dewey format
-        """
         if not call_number:
             return False
         call_number = call_number.strip()
@@ -427,17 +295,6 @@ class CallNumberService:
 
     @classmethod
     def is_manga_call_number(cls, call_number: str) -> bool:
-        """
-        Determine if a call number is Manga/Graphic Novel format.
-
-        Manga call numbers start with GN, MANGA, or COMIC prefix.
-
-        Args:
-            call_number: Call number string to check
-
-        Returns:
-            True if the call number appears to be Manga format
-        """
         if not call_number:
             return False
         call_number = call_number.strip()
@@ -446,18 +303,6 @@ class CallNumberService:
 
     @classmethod
     def get_sort_key(cls, call_number: str) -> Tuple:
-        """
-        Get a sort key for any call number (LC, Dewey, or Manga).
-
-        Automatically detects the call number type and returns
-        an appropriate sort key. Sort order: Manga, LC, Dewey, Unknown.
-
-        Args:
-            call_number: Call number string
-
-        Returns:
-            Tuple suitable for sorting
-        """
         if not call_number:
             return ("ZZZ", 0)  # Empty sorts to end
 
@@ -479,43 +324,10 @@ class CallNumberService:
 
     @classmethod
     def sort_call_numbers(cls, call_numbers: list[str]) -> list[str]:
-        """
-        Sort a list of call numbers in proper shelf order.
-
-        Handles mixed LC and Dewey call numbers, sorting LC first
-        then Dewey.
-
-        Args:
-            call_numbers: List of call number strings
-
-        Returns:
-            Sorted list of call numbers
-
-        Example:
-            >>> CallNumberService.sort_call_numbers([
-            ...     "813.54 S655",
-            ...     "PS3557.R3355",
-            ...     "QA76.73.P98",
-            ...     "025.04 C737",
-            ... ])
-            ['PS3557.R3355', 'QA76.73.P98', '025.04 C737', '813.54 S655']
-        """
         return sorted(call_numbers, key=cls.get_sort_key)
 
     @classmethod
     def compare_call_numbers(cls, cn1: str, cn2: str) -> int:
-        """
-        Compare two call numbers for ordering.
-
-        Args:
-            cn1: First call number
-            cn2: Second call number
-
-        Returns:
-            -1 if cn1 < cn2 (cn1 comes first)
-             0 if cn1 == cn2
-             1 if cn1 > cn2 (cn2 comes first)
-        """
         key1 = cls.get_sort_key(cn1)
         key2 = cls.get_sort_key(cn2)
 
@@ -527,22 +339,6 @@ class CallNumberService:
 
     @classmethod
     def normalize_lc_call_number(cls, call_number: str) -> str:
-        """
-        Normalize an LC call number to standard format.
-
-        Standardizes spacing and capitalization for consistent
-        display and comparison.
-
-        Args:
-            call_number: Raw call number
-
-        Returns:
-            Normalized call number string
-
-        Example:
-            >>> CallNumberService.normalize_lc_call_number("ps3557.r3355a44 2020")
-            'PS3557.R3355 A44 2020'
-        """
         parsed = cls.parse_lc_call_number(call_number)
 
         parts = [parsed.class_letters]
@@ -583,19 +379,6 @@ class CallNumberService:
 
     @classmethod
     def normalize_dewey_call_number(cls, call_number: str) -> str:
-        """
-        Normalize a Dewey call number to standard format.
-
-        Args:
-            call_number: Raw call number
-
-        Returns:
-            Normalized call number string
-
-        Example:
-            >>> CallNumberService.normalize_dewey_call_number("813.54s655m2020")
-            '813.54 S655m 2020'
-        """
         parsed = cls.parse_dewey_call_number(call_number)
 
         # Format the class number with proper decimal places
@@ -626,19 +409,6 @@ class CallNumberService:
 
     @classmethod
     def normalize_manga_call_number(cls, call_number: str) -> str:
-        """
-        Normalize a Manga/Graphic Novel call number to standard format.
-
-        Args:
-            call_number: Raw call number
-
-        Returns:
-            Normalized call number string
-
-        Example:
-            >>> CallNumberService.normalize_manga_call_number("gn naruto v.1")
-            'GN NARUTO v.1'
-        """
         parsed = cls.parse_manga_call_number(call_number)
 
         parts = [parsed.prefix]
@@ -657,21 +427,6 @@ class CallNumberService:
 
     @classmethod
     def format_manga_spine_label(cls, call_number: str) -> str:
-        """
-        Format a Manga call number for spine label printing.
-
-        Provides a compact format suitable for printing on spine labels.
-
-        Args:
-            call_number: Call number string
-
-        Returns:
-            Formatted spine label text
-
-        Example:
-            >>> CallNumberService.format_manga_spine_label("GN NARUTO v.1")
-            'GN\nNARUTO\nv.1'
-        """
         parsed = cls.parse_manga_call_number(call_number)
 
         # Multi-line format for spine labels
@@ -692,11 +447,6 @@ class CallNumberService:
         author_name: Optional[str] = None,
         shelve_by_series: bool = True,
     ) -> str:
-        """
-        Generate a normalized manga/GN/comic call number.
-
-        Supports either series-title shelving (default) or author-cutter shelving.
-        """
         normalized_prefix = prefix.strip().upper()
         if normalized_prefix not in {"GN", "MANGA", "COMIC"}:
             raise ValueError("prefix must be GN, MANGA, or COMIC")
@@ -717,7 +467,6 @@ class CallNumberService:
 
     @classmethod
     def get_manga_shelving_location(cls, prefix: str, audience: str = "adult") -> str:
-        """Get display shelving location for manga/graphic novel items."""
         normalized_prefix = prefix.strip().upper()
         normalized_audience = audience.strip().lower()
 
@@ -739,7 +488,6 @@ class CallNumberService:
         target_call_number: str,
         window: int = 2,
     ) -> list[str]:
-        """Return sorted neighboring shelf call numbers around a target call number."""
         sorted_numbers = cls.sort_call_numbers(call_numbers)
 
         try:
@@ -757,22 +505,6 @@ class CallNumberService:
         call_number: str,
         range_type: str = "class",
     ) -> Tuple[str, str]:
-        """
-        Get the shelf location range for a call number.
-
-        Useful for generating browse labels and shelf signage.
-
-        Args:
-            call_number: Call number to analyze
-            range_type: Level of specificity ('class', 'subclass', 'number')
-
-        Returns:
-            Tuple of (start, end) call numbers for the range
-
-        Example:
-            >>> CallNumberService.get_shelf_location_range("PS3557.R3355", "class")
-            ('PS', 'PT')
-        """
         if cls.is_lc_call_number(call_number):
             parsed = cls.parse_lc_call_number(call_number)
             letters = parsed.class_letters
@@ -827,27 +559,12 @@ class CallNumberService:
 
 
 def lc_sort_key(call_number: str) -> Tuple:
-    """
-    Convenience function to get LC sort key.
-
-    Can be used directly with Python's sorted() function.
-    """
     return CallNumberService.parse_lc_call_number(call_number).sort_key()
 
 
 def dewey_sort_key(call_number: str) -> Tuple:
-    """
-    Convenience function to get Dewey sort key.
-
-    Can be used directly with Python's sorted() function.
-    """
     return CallNumberService.parse_dewey_call_number(call_number).sort_key()
 
 
 def call_number_sort_key(call_number: str) -> Tuple:
-    """
-    Convenience function to get sort key for any call number type.
-
-    Auto-detects LC vs Dewey format.
-    """
     return CallNumberService.get_sort_key(call_number)

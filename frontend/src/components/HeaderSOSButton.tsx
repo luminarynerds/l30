@@ -21,15 +21,6 @@ const REASON_KEYS = [
   { labelKey: 'components.headerSOSButton.reasonSuspiciousActivity', note: 'Suspicious activity' },
 ] as const
 
-/**
- * Header SOS Button
- *
- * Click 1: Opens a small dropdown menu with reason options
- * Click 2: Tap a reason or generic "Send Alert" — triggers immediately
- * After trigger: Shows "Oops — false alarm" cancel option for 30s
- *
- * Looks like a subtle "?" help icon in the header bar.
- */
 export default function HeaderSOSButton({ variant }: { variant?: 'desktop' | 'mobile' }) {
   const { t } = useTranslation()
   const [state, setState] = useState<State>('idle')

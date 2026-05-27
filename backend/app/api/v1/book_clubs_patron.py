@@ -47,10 +47,6 @@ router = APIRouter(prefix="/book-clubs", tags=["Book Clubs"])
 
 
 def _ical_escape(value: str) -> str:
-    """Escape a TEXT value per RFC 5545 section 3.3.11.
-
-    Backslash MUST be escaped first to avoid double-escaping the others.
-    """
     return (
         value.replace("\\", "\\\\")
         .replace(";", "\\;")
@@ -61,18 +57,10 @@ def _ical_escape(value: str) -> str:
 
 
 def _format_utc(dt: datetime) -> str:
-    """Format a tz-aware datetime as UTC `YYYYMMDDTHHMMSSZ`."""
     return dt.astimezone(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
 
 
 def _build_meetings_ics(club, meetings, base_url: str = "https://l30.org") -> str:
-    """Build an RFC 5545 VCALENDAR body for a club's upcoming meetings.
-
-    - DTEND is DTSTART + 1 hour: meetings have no end_time column, and a
-      visible duration is needed so the event renders as a time block in
-      most calendar clients rather than a zero-length point.
-    - Empty meetings list still returns a valid (but eventless) VCALENDAR.
-    """
     from datetime import timedelta
 
     crlf = "\r\n"

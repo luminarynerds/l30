@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Financial Report Builder.
-
-Consolidates logic from financial_reports_service.py into the unified
-ReportBuilder framework while preserving all existing analytics:
-  - Revenue summary by fine type
-  - Fine collection trends
-  - Payment method analysis
-  - Waived fine tracking
-  - Outstanding balance aging
-  - Budget vs actual
-"""
 
 import asyncio
 import logging
@@ -31,11 +19,6 @@ logger = logging.getLogger(__name__)
 
 
 class FinancialReportBuilder(ReportBuilder):
-    """Generates comprehensive financial reports.
-
-    Preserves 100% of the analytics from the original FinancialReportsService
-    while adding PDF/Excel export.
-    """
 
     report_name = "financial"
 

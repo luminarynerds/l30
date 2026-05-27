@@ -1,19 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Virus/Malware Scanning Service for File Uploads
-
-Provides multi-layered security scanning for uploaded files:
-1. ClamAV integration (primary) - Real antivirus scanning via clamd daemon
-2. Magic bytes validation - Ensures file content matches claimed type
-3. Hash-based checking - Blocks known malware signatures
-
-Configuration:
-- VIRUS_SCAN_ENABLED: Enable/disable scanning (default: True in production)
-- CLAMAV_SOCKET: Path to ClamAV socket (default: /var/run/clamav/clamd.sock)
-- CLAMAV_HOST: ClamAV TCP host (alternative to socket)
-- CLAMAV_PORT: ClamAV TCP port (default: 3310)
-"""
 
 import hashlib
 import logging
@@ -28,7 +14,6 @@ logger = logging.getLogger(__name__)
 
 
 class ScanResult(Enum):
-    """Result of a virus scan operation."""
     CLEAN = "clean"
     INFECTED = "infected"
     SUSPICIOUS = "suspicious"
@@ -38,7 +23,6 @@ class ScanResult(Enum):
 
 @dataclass
 class VirusScanResult:
-    """Detailed result of a virus scan."""
     status: ScanResult
     message: str
     threat_name: Optional[str] = None
@@ -47,7 +31,6 @@ class VirusScanResult:
 
     @property
     def is_safe(self) -> bool:
-        """Returns True if file is safe to accept."""
         return self.status in (ScanResult.CLEAN, ScanResult.SKIPPED)
 
 
@@ -106,15 +89,6 @@ SUSPICIOUS_PATTERNS = [
 
 
 class VirusScannerService:
-    """
-    Multi-layered virus scanning service.
-
-    Provides defense-in-depth through multiple scanning methods:
-    1. ClamAV antivirus (if available)
-    2. File type validation via magic bytes
-    3. Known malware hash checking
-    4. Basic heuristic pattern detection
-    """
 
     def __init__(
         self,
@@ -124,16 +98,6 @@ class VirusScannerService:
         clamav_port: int = 3310,
         fail_on_error: bool = True,
     ):
-        """
-        Initialize the virus scanner.
-
-        Args:
-            enabled: Whether scanning is enabled (can be disabled in dev)
-            clamav_socket: Path to ClamAV Unix socket
-            clamav_host: ClamAV TCP host (alternative to socket)
-            clamav_port: ClamAV TCP port
-            fail_on_error: If True, scanner errors result in rejection (fail-closed)
-        """
         self.enabled = enabled
         self.clamav_socket = clamav_socket or os.getenv(
             "CLAMAV_SOCKET", "/var/run/clamav/clamd.sock"
@@ -145,7 +109,6 @@ class VirusScannerService:
         self._clamd_available: Optional[bool] = None
 
     def _get_clamd_client(self):
-        """Get or create ClamAV daemon client."""
         if self._clamd is not None:
             return self._clamd
 
@@ -178,7 +141,6 @@ class VirusScannerService:
         return None
 
     def _is_clamd_available(self) -> bool:
-        """Check if ClamAV daemon is available."""
         if self._clamd_available is not None:
             return self._clamd_available
 
@@ -192,17 +154,6 @@ class VirusScannerService:
         filename: str,
         expected_format: str,
     ) -> VirusScanResult:
-        """
-        Perform comprehensive virus/malware scan on file content.
-
-        Args:
-            file_content: Raw bytes of the uploaded file
-            filename: Original filename
-            expected_format: Expected file format (pdf, epub, mobi, azw3)
-
-        Returns:
-            VirusScanResult with scan outcome
-        """
         if not self.enabled:
             logger.debug(f"Virus scanning disabled, skipping scan for: {filename}")
             return VirusScanResult(
@@ -243,12 +194,6 @@ class VirusScannerService:
         content: bytes,
         expected_format: str
     ) -> VirusScanResult:
-        """
-        Validate file content matches expected format via magic bytes.
-
-        This prevents attackers from uploading malicious files with
-        renamed extensions (e.g., executable renamed to .pdf).
-        """
         format_lower = expected_format.lower()
         signatures = MAGIC_SIGNATURES.get(format_lower)
 
@@ -281,12 +226,6 @@ class VirusScannerService:
         )
 
     def _check_malware_hash(self, content: bytes) -> VirusScanResult:
-        """
-        Check file hash against known malware signatures.
-
-        Uses SHA256 for hash comparison against a set of known
-        malicious file hashes.
-        """
         file_hash = hashlib.sha256(content).hexdigest()
 
         if file_hash in KNOWN_MALWARE_HASHES:
@@ -311,12 +250,6 @@ class VirusScannerService:
         content: bytes,
         expected_format: str
     ) -> VirusScanResult:
-        """
-        Check for suspicious patterns in file content.
-
-        Uses basic heuristics to detect potentially malicious content
-        such as embedded scripts, executables, or shell commands.
-        """
         detected_patterns = []
 
         # Sample first 100KB and last 10KB for pattern matching
@@ -367,12 +300,6 @@ class VirusScannerService:
         content: bytes,
         filename: str
     ) -> Optional[VirusScanResult]:
-        """
-        Scan file content using ClamAV daemon.
-
-        Returns None if ClamAV is not available (other layers will be used).
-        Returns VirusScanResult if scan was performed.
-        """
         client = self._get_clamd_client()
         if client is None:
             if self.fail_on_error:
@@ -452,16 +379,6 @@ _scanner_instance: Optional[VirusScannerService] = None
 
 
 def get_virus_scanner() -> VirusScannerService:
-    """
-    Get the configured virus scanner instance.
-
-    Configuration is read from application settings (config.py):
-    - virus_scan_enabled: Enable/disable scanning
-    - virus_scan_fail_on_error: Fail-closed behavior on errors
-    - clamav_socket: Path to ClamAV Unix socket
-    - clamav_host: ClamAV TCP host (alternative to socket)
-    - clamav_port: ClamAV TCP port (default: 3310)
-    """
     global _scanner_instance
 
     if _scanner_instance is None:
@@ -493,6 +410,5 @@ def get_virus_scanner() -> VirusScannerService:
 
 
 def reset_scanner() -> None:
-    """Reset scanner instance (useful for testing)."""
     global _scanner_instance
     _scanner_instance = None

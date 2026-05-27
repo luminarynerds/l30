@@ -18,14 +18,6 @@ export interface UseOrganizationFeaturesFieldsResult<T> {
   refresh: () => Promise<void>
 }
 
-/**
- * Load/save a subset of fields that live at the top level of the organization
- * features object (not under `features.configuration`). Used by pages whose
- * settings are plain scalar fields on the root payload — e.g. Organization
- * Features, System Limits.
- *
- * Pair with `useConfigurationSection` which is for `features.configuration[key]`.
- */
 export function useOrganizationFeaturesFields<T extends Record<string, unknown>>(
   defaults: T,
   options?: { successMessage?: string; errorMessage?: string; defaultReason?: string },

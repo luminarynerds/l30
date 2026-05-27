@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""File upload validation utilities.
-
-Provides magic-byte validation and file size enforcement for all upload
-endpoints.  This module is the single source of truth for allowed file
-types across the application.
-"""
 import logging
 import os
 from io import BytesIO
@@ -47,15 +41,6 @@ ALLOWED_EXTENSIONS = {
 
 
 def validate_file_type(content_start: bytes, filename: str) -> Optional[str]:
-    """Validate file type by magic bytes and extension.
-
-    Args:
-        content_start: First 16+ bytes of the file
-        filename: Original filename for extension check
-
-    Returns:
-        Detected MIME type if valid, None if file type is not allowed
-    """
     # Check extension
     ext = os.path.splitext(filename)[1].lower()
     if ext not in ALLOWED_EXTENSIONS:
@@ -97,15 +82,6 @@ def validate_file_type(content_start: bytes, filename: str) -> Optional[str]:
 
 
 def validate_file_size(size: int, category: str = 'default') -> bool:
-    """Validate file size against category limit.
-
-    Args:
-        size: File size in bytes
-        category: Size category ('manuscript', 'image', 'document', 'print', 'default')
-
-    Returns:
-        True if file size is within limits
-    """
     max_size = MAX_FILE_SIZES.get(category, MAX_FILE_SIZES['default'])
     if size > max_size:
         logger.warning(
@@ -116,14 +92,6 @@ def validate_file_size(size: int, category: str = 'default') -> bool:
 
 
 def extract_pdf_page_count(file_bytes: bytes) -> Optional[int]:
-    """Extract page count from a PDF file.
-
-    Args:
-        file_bytes: Raw PDF file content
-
-    Returns:
-        Number of pages, or None if extraction fails
-    """
     try:
         from pypdf import PdfReader
         reader = PdfReader(BytesIO(file_bytes))
@@ -135,15 +103,6 @@ def extract_pdf_page_count(file_bytes: bytes) -> Optional[int]:
 
 
 def extract_page_count(file_bytes: bytes, mime_type: str) -> Optional[int]:
-    """Extract page count based on file type.
-
-    Args:
-        file_bytes: Raw file content
-        mime_type: Detected MIME type
-
-    Returns:
-        Number of pages, or None if extraction not supported
-    """
     if mime_type == 'application/pdf':
         return extract_pdf_page_count(file_bytes)
     if mime_type.startswith('image/'):

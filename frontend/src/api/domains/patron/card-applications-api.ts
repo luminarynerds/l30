@@ -73,12 +73,6 @@ export interface CardApplicationStats {
   average_review_time_hours: number | null
 }
 
-/**
- * Public, token-gated status view of a card application (Issue #1028).
- * Deliberately narrow: no PII, just status + key timestamps. No calendar
- * "estimated_decision_by" -- the email already promises "within N business
- * days" and a calendar date would conflict with that across weekends.
- */
 export interface CardApplicationPublicStatus {
   status: CardApplicationStatus
   submitted_at: string
@@ -87,18 +81,6 @@ export interface CardApplicationPublicStatus {
 
 // ==================== Error Formatting ====================
 
-/**
- * Coerce a card-application error into a human-readable string.
- *
- * Handles three FastAPI body shapes:
- *   1. {detail: 'some message'}                          (string)
- *   2. {detail: [{msg: '...'}]}                          (validation list)
- *   3. {detail: {message, existing_card_number, ...}}    (structured 409)
- *
- * For shape 3 (the staff-review 409 at backend/app/api/v1/card_applications.py:489),
- * appends contextual hints (existing card number, contact branch) so the
- * reviewer sees actionable info rather than a generic message.
- */
 export function formatCardApplicationError(error: unknown, fallback: string): string {
   if (!isApiError(error)) {
     return fallback
@@ -126,10 +108,6 @@ export function formatCardApplicationError(error: unknown, fallback: string): st
 
 // ==================== Public API Functions ====================
 
-/**
- * Submit a new library card application.
- * This is a public endpoint - no authentication required.
- */
 export async function submitCardApplication(
   data: CardApplicationCreate
 ): Promise<CardApplication> {
@@ -146,11 +124,6 @@ export async function submitCardApplication(
   }
 }
 
-/**
- * Look up application status by emailed check_token (Issue #1028).
- * Public endpoint -- no auth. Response carries no PII.
- * Throws 404 for unknown/missing tokens (oracle-safe).
- */
 export async function checkApplicationByToken(
   token: string,
 ): Promise<CardApplicationPublicStatus> {
@@ -169,10 +142,6 @@ export async function checkApplicationByToken(
   }
 }
 
-/**
- * Check application status by email.
- * Public endpoint for applicants to check their status.
- */
 export async function checkApplicationStatus(email: string): Promise<CardApplication> {
   try {
     return await fetchApi<CardApplication>(`/card-applications/check/${encodeURIComponent(email)}`)
@@ -189,10 +158,6 @@ export async function checkApplicationStatus(email: string): Promise<CardApplica
 
 // ==================== Authenticated User Functions ====================
 
-/**
- * Get all applications for the current user.
- * Requires authentication.
- */
 export async function getMyApplications(token: string): Promise<CardApplication[]> {
   try {
     return await fetchApi<CardApplication[]>('/card-applications/my', { token })
@@ -206,10 +171,6 @@ export async function getMyApplications(token: string): Promise<CardApplication[
 
 // ==================== Staff API Functions ====================
 
-/**
- * List all card applications with optional filtering.
- * Staff only.
- */
 export async function listCardApplications(
   token: string,
   params?: {
@@ -238,10 +199,6 @@ export async function listCardApplications(
   }
 }
 
-/**
- * Get card application statistics.
- * Staff only.
- */
 export async function getCardApplicationStats(token: string): Promise<CardApplicationStats> {
   try {
     return await fetchApi<CardApplicationStats>('/card-applications/staff/stats', { token })
@@ -253,10 +210,6 @@ export async function getCardApplicationStats(token: string): Promise<CardApplic
   }
 }
 
-/**
- * Get a specific card application by ID.
- * Staff only.
- */
 export async function getCardApplication(
   token: string,
   applicationId: number
@@ -274,10 +227,6 @@ export async function getCardApplication(
   }
 }
 
-/**
- * Review a card application (approve, deny, or mark under review).
- * Staff only.
- */
 export async function reviewCardApplication(
   token: string,
   applicationId: number,

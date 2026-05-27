@@ -72,19 +72,6 @@ async def unsubscribe_via_token(
     token: str = Query(..., min_length=1, max_length=128),
     db: AsyncSession = Depends(get_db),
 ) -> HTMLResponse:
-    """One-click unsubscribe.
-
-    The token in the URL is the auth -- no session required. Whether or
-    not a row matches, the response is the same generic confirmation
-    page (so token-guess responses don't leak existence). On match, we
-    flip ``is_active`` to False; we keep the row + token so a re-subscribe
-    flow could un-toggle it without minting a new token.
-
-    Accepts both GET (human click from the email footer) and POST
-    (Gmail/Apple Mail one-click unsubscribe, triggered by the
-    ``List-Unsubscribe-Post`` header that app.core.email sets when an
-    unsubscribe URL is present).
-    """
     result = await db.execute(
         select(BanTrackerSubscription).where(
             BanTrackerSubscription.unsubscribe_token == token

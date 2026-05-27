@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Signage Control System Service Layer
-
-Provides comprehensive management of digital signage displays, content,
-scheduling, approval workflows, and analytics.
-"""
 
 from datetime import datetime, timedelta, time
 from typing import Optional, List, Dict, Any
@@ -35,7 +29,6 @@ from ..models.signage import (
 
 
 class SignageService:
-    """Core signage display management."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -54,7 +47,6 @@ class SignageService:
         user_id: Optional[int] = None,
         **kwargs,
     ) -> SignageDisplay:
-        """Create a new signage display."""
         display = SignageDisplay(
             name=name,
             location_description=location_description,
@@ -74,7 +66,6 @@ class SignageService:
         return display
 
     async def get_display(self, display_id: int) -> Optional[SignageDisplay]:
-        """Get a signage display by ID."""
         stmt = select(SignageDisplay).where(SignageDisplay.id == display_id)
         result = await self.db.execute(stmt)
         return result.scalars().first()
@@ -82,7 +73,6 @@ class SignageService:
     async def update_display(
         self, display_id: int, **updates
     ) -> Optional[SignageDisplay]:
-        """Update a signage display."""
         display = await self.get_display(display_id)
         if not display:
             return None
@@ -98,7 +88,6 @@ class SignageService:
     async def update_display_status(
         self, display_id: int, status: SignageDisplayStatus
     ) -> Optional[SignageDisplay]:
-        """Update display status and handle offline state."""
         display = await self.get_display(display_id)
         if not display:
             return None
@@ -122,7 +111,6 @@ class SignageService:
         limit: int = 100,
         offset: int = 0,
     ) -> tuple[List[SignageDisplay], int]:
-        """List signage displays with optional filtering."""
         stmt = select(SignageDisplay)
 
         if status:
@@ -150,7 +138,6 @@ class SignageService:
         return result.scalars().all(), total
 
     async def delete_display(self, display_id: int) -> bool:
-        """Delete a signage display."""
         display = await self.get_display(display_id)
         if not display:
             return False
@@ -159,7 +146,6 @@ class SignageService:
         return True
 
     async def record_heartbeat(self, display_id: int) -> Optional[SignageDisplay]:
-        """Record a heartbeat from a display device."""
         return await self.update_display(
             display_id,
             last_heartbeat=datetime.now(),
@@ -168,7 +154,6 @@ class SignageService:
 
 
 class SignageContentService:
-    """Manage signage content with approval workflows."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -187,7 +172,6 @@ class SignageContentService:
         display_duration_seconds: int = 30,
         **kwargs,
     ) -> SignageContent:
-        """Create new signage content."""
         content = SignageContent(
             title=title,
             content_type=content_type,
@@ -208,7 +192,6 @@ class SignageContentService:
         return content
 
     async def get_content(self, content_id: int) -> Optional[SignageContent]:
-        """Get content by ID with relationships."""
         stmt = (
             select(SignageContent)
             .where(SignageContent.id == content_id)
@@ -220,7 +203,6 @@ class SignageContentService:
     async def submit_for_approval(
         self, content_id: int
     ) -> Optional[SignageContent]:
-        """Submit content for approval workflow."""
         content = await self.get_content(content_id)
         if not content or content.approval_status != SignageApprovalStatus.draft.value:
             return None
@@ -233,7 +215,6 @@ class SignageContentService:
     async def approve_content(
         self, content_id: int, reviewer_id: int
     ) -> Optional[SignageContent]:
-        """Approve content for display."""
         content = await self.get_content(content_id)
         if not content:
             return None
@@ -248,7 +229,6 @@ class SignageContentService:
     async def reject_content(
         self, content_id: int, reviewer_id: int, reason: str
     ) -> Optional[SignageContent]:
-        """Reject content with reason."""
         content = await self.get_content(content_id)
         if not content:
             return None
@@ -269,7 +249,6 @@ class SignageContentService:
         limit: int = 100,
         offset: int = 0,
     ) -> tuple[List[SignageContent], int]:
-        """List content with optional filtering."""
         stmt = select(SignageContent)
 
         if approval_status:
@@ -301,7 +280,6 @@ class SignageContentService:
     async def update_content(
         self, content_id: int, **updates
     ) -> Optional[SignageContent]:
-        """Update content (only if in draft status)."""
         content = await self.get_content(content_id)
         if not content or content.approval_status != SignageApprovalStatus.draft.value:
             return None
@@ -318,7 +296,6 @@ class SignageContentService:
         return content
 
     async def delete_content(self, content_id: int) -> bool:
-        """Delete content (only if not scheduled)."""
         content = await self.get_content(content_id)
         if not content:
             return False
@@ -336,7 +313,6 @@ class SignageContentService:
 
 
 class SignageTemplateService:
-    """Manage reusable signage templates."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -353,7 +329,6 @@ class SignageTemplateService:
         css_styles: Optional[str] = None,
         **kwargs,
     ) -> SignageTemplate:
-        """Create a new template."""
         template = SignageTemplate(
             name=name,
             html_template=html_template,
@@ -371,7 +346,6 @@ class SignageTemplateService:
         return template
 
     async def get_template(self, template_id: int) -> Optional[SignageTemplate]:
-        """Get template by ID."""
         stmt = select(SignageTemplate).where(SignageTemplate.id == template_id)
         result = await self.db.execute(stmt)
         return result.scalars().first()
@@ -383,7 +357,6 @@ class SignageTemplateService:
         limit: int = 100,
         offset: int = 0,
     ) -> tuple[List[SignageTemplate], int]:
-        """List templates with filtering."""
         stmt = select(SignageTemplate)
 
         if category:
@@ -410,7 +383,6 @@ class SignageTemplateService:
     async def update_template(
         self, template_id: int, **updates
     ) -> Optional[SignageTemplate]:
-        """Update a template."""
         template = await self.get_template(template_id)
         if not template:
             return None
@@ -424,7 +396,6 @@ class SignageTemplateService:
         return template
 
     async def delete_template(self, template_id: int) -> bool:
-        """Delete a template."""
         template = await self.get_template(template_id)
         if not template:
             return False
@@ -434,7 +405,6 @@ class SignageTemplateService:
 
 
 class SignageScheduleService:
-    """Manage content scheduling on displays."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -451,7 +421,6 @@ class SignageScheduleService:
         user_id: Optional[int] = None,
         **kwargs,
     ) -> SignageSchedule:
-        """Create a content schedule."""
         schedule = SignageSchedule(
             display_id=display_id,
             content_id=content_id,
@@ -469,7 +438,6 @@ class SignageScheduleService:
         return schedule
 
     async def get_schedule(self, schedule_id: int) -> Optional[SignageSchedule]:
-        """Get a schedule by ID."""
         stmt = select(SignageSchedule).where(SignageSchedule.id == schedule_id)
         result = await self.db.execute(stmt)
         return result.scalars().first()
@@ -477,15 +445,6 @@ class SignageScheduleService:
     async def get_active_content_for_display(
         self, display_id: int
     ) -> Optional[SignageContent]:
-        """Get the currently active content for a display.
-
-        Resolution order:
-        1. Active emergency message scoped to this display or all displays
-           wins over any scheduled content. Returned as a transient
-           SignageContent (not persisted) so callers see one shape.
-        2. Otherwise, the highest-priority active schedule whose linked
-           content is approved.
-        """
         # 1. Emergency override has top priority. Predicate matches
         # SignageEmergencyService.get_active_emergency_messages.
         emergency_stmt = (
@@ -545,7 +504,6 @@ class SignageScheduleService:
     async def list_schedules_for_display(
         self, display_id: int, is_active: Optional[bool] = None
     ) -> List[SignageSchedule]:
-        """List schedules for a display."""
         stmt = select(SignageSchedule).where(SignageSchedule.display_id == display_id)
 
         if is_active is not None:
@@ -558,7 +516,6 @@ class SignageScheduleService:
     async def update_schedule(
         self, schedule_id: int, **updates
     ) -> Optional[SignageSchedule]:
-        """Update a schedule."""
         schedule = await self.get_schedule(schedule_id)
         if not schedule:
             return None
@@ -572,7 +529,6 @@ class SignageScheduleService:
         return schedule
 
     async def delete_schedule(self, schedule_id: int) -> bool:
-        """Delete a schedule."""
         schedule = await self.get_schedule(schedule_id)
         if not schedule:
             return False
@@ -581,7 +537,6 @@ class SignageScheduleService:
         return True
 
     async def deactivate_expired_schedules(self) -> int:
-        """Deactivate schedules that have ended."""
         now = datetime.now()
 
         stmt = (
@@ -605,7 +560,6 @@ class SignageScheduleService:
 
 
 class SignageEmergencyService:
-    """Manage emergency message overrides."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -620,7 +574,6 @@ class SignageEmergencyService:
         message_type: str = "warning",
         **kwargs,
     ) -> SignageEmergencyMessage:
-        """Create an emergency message."""
         message = SignageEmergencyMessage(
             message_title=message_title,
             message_content=message_content,
@@ -642,7 +595,6 @@ class SignageEmergencyService:
     async def get_active_emergency_messages(
         self, display_id: Optional[int] = None
     ) -> List[SignageEmergencyMessage]:
-        """Get active emergency messages."""
         stmt = select(SignageEmergencyMessage).where(
             SignageEmergencyMessage.is_active == True
         )
@@ -662,7 +614,6 @@ class SignageEmergencyService:
     async def deactivate_emergency_message(
         self, message_id: int
     ) -> Optional[SignageEmergencyMessage]:
-        """Deactivate an emergency message."""
         stmt = select(SignageEmergencyMessage).where(
             SignageEmergencyMessage.id == message_id
         )
@@ -680,7 +631,6 @@ class SignageEmergencyService:
 
 
 class SignageAnalyticsService:
-    """Track and report on signage usage and performance."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -692,7 +642,6 @@ class SignageAnalyticsService:
         event_type: str,
         event_data: Optional[Dict[str, Any]] = None,
     ) -> SignageAnalytics:
-        """Record an analytics event."""
         event = SignageAnalytics(
             display_id=display_id,
             content_id=content_id,
@@ -709,7 +658,6 @@ class SignageAnalyticsService:
         display_id: int,
         days: int = 30,
     ) -> Dict[str, Any]:
-        """Get analytics summary for a display."""
         start_date = (datetime.now() - timedelta(days=days)).strftime("%Y-%m-%d")
 
         stmt = select(SignageAnalytics).where(
@@ -756,7 +704,6 @@ class SignageAnalyticsService:
         content_id: int,
         days: int = 30,
     ) -> Dict[str, Any]:
-        """Get performance metrics for content."""
         start_date = (datetime.now() - timedelta(days=days)).strftime("%Y-%m-%d")
 
         stmt = select(SignageAnalytics).where(
@@ -801,7 +748,6 @@ class SignageAnalyticsService:
 
 
 class SignageWayfinderService:
-    """Manage wayfinding and directory display nodes."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -817,7 +763,6 @@ class SignageWayfinderService:
         room_info: Optional[Dict[str, Any]] = None,
         **kwargs,
     ) -> SignageWayfinderNode:
-        """Create a wayfinding node."""
         node = SignageWayfinderNode(
             location_name=location_name,
             created_by_user_id=user_id,
@@ -834,7 +779,6 @@ class SignageWayfinderService:
         return node
 
     async def get_wayfinder_node(self, node_id: int) -> Optional[SignageWayfinderNode]:
-        """Get a wayfinding node."""
         stmt = select(SignageWayfinderNode).where(SignageWayfinderNode.id == node_id)
         result = await self.db.execute(stmt)
         return result.scalars().first()
@@ -842,7 +786,6 @@ class SignageWayfinderService:
     async def list_wayfinder_nodes(
         self, floor_number: Optional[int] = None, location_type: Optional[str] = None
     ) -> List[SignageWayfinderNode]:
-        """List wayfinding nodes."""
         stmt = select(SignageWayfinderNode).where(SignageWayfinderNode.is_active == True)
 
         if floor_number is not None:
@@ -855,7 +798,6 @@ class SignageWayfinderService:
 
 
 class SignageEventPromotionService:
-    """Manage event-driven promotional content for displays."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -872,7 +814,6 @@ class SignageEventPromotionService:
         priority: int = 50,
         **kwargs,
     ) -> SignageEventPromotion:
-        """Create a promotion linking an event to signage content."""
         promotion = SignageEventPromotion(
             event_id=event_id,
             content_id=content_id,
@@ -890,7 +831,6 @@ class SignageEventPromotionService:
         return promotion
 
     async def get_promotion(self, promotion_id: int) -> Optional[SignageEventPromotion]:
-        """Get a promotion by ID."""
         stmt = select(SignageEventPromotion).where(SignageEventPromotion.id == promotion_id)
         result = await self.db.execute(stmt)
         return result.scalars().first()
@@ -903,7 +843,6 @@ class SignageEventPromotionService:
         limit: int = 100,
         offset: int = 0,
     ) -> tuple[List[SignageEventPromotion], int]:
-        """List promotions with optional filtering."""
         stmt = select(SignageEventPromotion)
 
         if event_id:
@@ -930,7 +869,6 @@ class SignageEventPromotionService:
         return result.scalars().all(), total
 
     async def get_promotions_for_event(self, event_id: int) -> List[SignageEventPromotion]:
-        """Get all promotions for a specific event."""
         stmt = (
             select(SignageEventPromotion)
             .where(
@@ -947,7 +885,6 @@ class SignageEventPromotionService:
     async def update_promotion(
         self, promotion_id: int, **updates
     ) -> Optional[SignageEventPromotion]:
-        """Update a promotion."""
         promotion = await self.get_promotion(promotion_id)
         if not promotion:
             return None
@@ -961,7 +898,6 @@ class SignageEventPromotionService:
         return promotion
 
     async def deactivate_promotion(self, promotion_id: int) -> Optional[SignageEventPromotion]:
-        """Deactivate a promotion."""
         promotion = await self.get_promotion(promotion_id)
         if not promotion:
             return None
@@ -972,7 +908,6 @@ class SignageEventPromotionService:
         return promotion
 
     async def delete_promotion(self, promotion_id: int) -> bool:
-        """Delete a promotion."""
         promotion = await self.get_promotion(promotion_id)
         if not promotion:
             return False
@@ -982,7 +917,6 @@ class SignageEventPromotionService:
 
 
 class SignageBranchContentService:
-    """Manage branch-specific content overrides and localization."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -997,7 +931,6 @@ class SignageBranchContentService:
         display_priority: int = 100,
         **kwargs,
     ) -> SignageBranchContent:
-        """Create branch-specific content override."""
         branch_content = SignageBranchContent(
             branch_id=branch_id,
             content_id=content_id,
@@ -1013,7 +946,6 @@ class SignageBranchContentService:
         return branch_content
 
     async def get_branch_content(self, branch_content_id: int) -> Optional[SignageBranchContent]:
-        """Get branch content by ID."""
         stmt = select(SignageBranchContent).where(SignageBranchContent.id == branch_content_id)
         result = await self.db.execute(stmt)
         return result.scalars().first()
@@ -1026,7 +958,6 @@ class SignageBranchContentService:
         limit: int = 100,
         offset: int = 0,
     ) -> tuple[List[SignageBranchContent], int]:
-        """List branch content with optional filtering."""
         stmt = select(SignageBranchContent)
 
         if branch_id:
@@ -1053,7 +984,6 @@ class SignageBranchContentService:
         return result.scalars().all(), total
 
     async def get_content_for_branch(self, branch_id: int) -> List[SignageBranchContent]:
-        """Get all active content overrides for a branch."""
         stmt = (
             select(SignageBranchContent)
             .where(
@@ -1070,7 +1000,6 @@ class SignageBranchContentService:
     async def update_branch_content(
         self, branch_content_id: int, **updates
     ) -> Optional[SignageBranchContent]:
-        """Update branch content."""
         branch_content = await self.get_branch_content(branch_content_id)
         if not branch_content:
             return None
@@ -1084,7 +1013,6 @@ class SignageBranchContentService:
         return branch_content
 
     async def delete_branch_content(self, branch_content_id: int) -> bool:
-        """Delete branch content override."""
         branch_content = await self.get_branch_content(branch_content_id)
         if not branch_content:
             return False

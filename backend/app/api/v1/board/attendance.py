@@ -27,7 +27,6 @@ router = APIRouter(prefix="/board/meetings", tags=["board-attendance"])
 
 
 def _check_director_or_staff(current_user: User):
-    """Helper to verify DIRECTOR or STAFF/ADMIN access."""
     valid_roles = [UserRole.DIRECTOR, UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]
     if current_user.role not in valid_roles:
         raise HTTPException(status_code=403, detail="Director or staff access required")

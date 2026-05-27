@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Community metrics snapshot scheduler jobs."""
 
 from datetime import date
 
@@ -11,11 +10,6 @@ logger = get_logger(__name__)
 
 
 async def generate_community_metrics_snapshots() -> None:
-    """Generate monthly community metrics snapshots.
-
-    Runs on the 1st of each month at 2 AM and generates snapshots
-    for the previous month across all branches.
-    """
     from ...services.community_metrics_service import CommunityMetricsService
 
     today = date.today()

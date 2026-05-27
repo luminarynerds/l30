@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""HTML/plaintext renderer for ban-tracker digest emails.
-
-Kept inline (no Jinja templates dir) because the L30 email pipeline
-uses inline-styled HTML strings throughout app.core.email -- consistent
-with that style instead of introducing a new template engine for one
-template.
-"""
 from __future__ import annotations
 
 import html as _html
@@ -38,7 +31,6 @@ _BAN_TYPE_LABELS = {
 
 
 def _esc(s: object) -> str:
-    """HTML-escape a value, treating None as empty string."""
     if s is None:
         return ""
     return _html.escape(str(s))
@@ -66,7 +58,6 @@ def _report_link(report: BanReport, site_url: str) -> str:
 
 
 def _ban_type_value(report: BanReport) -> str:
-    """Get the string value of report.ban_type whether enum or str."""
     bt = report.ban_type
     if hasattr(bt, "value"):
         return bt.value
@@ -116,13 +107,6 @@ def render_digest_email(
     unsubscribe_url: str,
     site_url: str,
 ) -> str:
-    """Render the digest email body as inline-styled HTML.
-
-    Plaintext fallback is intentionally omitted: ``send_email`` in
-    app.core.email does not currently accept a text body, and adding
-    that plumbing is out of scope for phase 3. Resend auto-derives a
-    plaintext alternative from the HTML for clients that need it.
-    """
     reports_list = list(reports)
     n = len(reports_list)
     greeting_name = user.first_name or "there"

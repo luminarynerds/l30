@@ -23,14 +23,6 @@ interface AccessibleFormFieldProps {
   className?: string;
 }
 
-/**
- * Accessible form field wrapper that provides:
- * - Proper label association with htmlFor
- * - Required field indicator
- * - Help text with aria-describedby
- * - Error message display with aria-live
- * - Consistent styling following L30 design system
- */
 export default function AccessibleFormField({
   id,
   label,
@@ -105,9 +97,6 @@ export default function AccessibleFormField({
   );
 }
 
-/**
- * Accessible toggle/switch component
- */
 interface AccessibleToggleProps {
   id: string;
   label: string;

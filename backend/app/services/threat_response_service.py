@@ -1,19 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Active Threat Response Service
-
-Handles:
-- Threat alert initiation
-- 911 emergency dispatch
-- Lockdown procedures
-- Staff accountability (check-ins)
-- Evacuation management
-- Reunification of children with guardians
-- Parent notification
-- Media response protocols
-- All-clear announcements
-"""
 
 import logging
 from datetime import datetime, timezone
@@ -47,7 +33,6 @@ logger = logging.getLogger(__name__)
 
 
 class ThreatResponseService:
-    """Service for managing active threat responses"""
 
     @staticmethod
     async def initiate_threat_alert(
@@ -60,10 +45,6 @@ class ThreatResponseService:
         location_description: Optional[str] = None,
         external_information: Optional[str] = None,
     ) -> ThreatAlert:
-        """
-        Initiate an active threat alert at a facility.
-        Automatically dispatches 911 and initiates lockdown if SHELTER_IN_PLACE.
-        """
         alert = ThreatAlert(
             threat_type=threat_type,
             threat_level=threat_level,
@@ -89,10 +70,6 @@ class ThreatResponseService:
 
     @staticmethod
     async def _dispatch_911(db: AsyncSession, alert: ThreatAlert) -> None:
-        """
-        Dispatch 911 with facility location and threat details.
-        In production, this would integrate with actual 911 dispatch systems.
-        """
         # Get branch information for location
         result = await db.execute(select(Branch).where(Branch.id == alert.branch_id))
         branch = result.scalar_one_or_none()
@@ -121,7 +98,6 @@ class ThreatResponseService:
 
     @staticmethod
     async def initiate_lockdown(db: AsyncSession, alert_id: int) -> ThreatAlert:
-        """Initiate lockdown procedures at facility."""
         result = await db.execute(
             select(ThreatAlert).where(ThreatAlert.id == alert_id)
         )
@@ -147,10 +123,6 @@ class ThreatResponseService:
         location: Optional[str] = None,
         notes: Optional[str] = None,
     ) -> StaffCheckIn:
-        """
-        Staff member checks in with "I'm safe" status.
-        Critical for accountability during threats.
-        """
         check_in = StaffCheckIn(
             threat_alert_id=alert_id,
             user_id=user_id,
@@ -197,7 +169,6 @@ class ThreatResponseService:
         evacuation_route_id: int,
         rally_point_id: int,
     ) -> EvacuationEvent:
-        """Initiate evacuation procedures."""
         result = await db.execute(
             select(ThreatAlert).where(ThreatAlert.id == alert_id)
         )
@@ -229,7 +200,6 @@ class ThreatResponseService:
     async def get_evacuation_routes(
         db: AsyncSession, branch_id: int
     ) -> List[EvacuationRoute]:
-        """Get active evacuation routes for a branch."""
         result = await db.execute(
             select(EvacuationRoute).where(
                 and_(
@@ -244,7 +214,6 @@ class ThreatResponseService:
     async def get_rally_points(
         db: AsyncSession, branch_id: int
     ) -> List[RallyPoint]:
-        """Get rally point locations for a branch."""
         result = await db.execute(
             select(RallyPoint).where(
                 and_(
@@ -266,7 +235,6 @@ class ThreatResponseService:
         reunified_with: str,
         id_verified: bool = False,
     ) -> ReunificationEvent:
-        """Record reunification of child with guardian after threat."""
         event = ReunificationEvent(
             threat_alert_id=alert_id,
             child_patron_id=child_patron_id,
@@ -305,10 +273,6 @@ class ThreatResponseService:
     async def send_parent_notification(
         db: AsyncSession, alert_id: int
     ) -> None:
-        """
-        Send notifications to parents/guardians of children in programs.
-        Informs them of situation and reunification procedures.
-        """
         result = await db.execute(
             select(ThreatAlert).where(ThreatAlert.id == alert_id)
         )
@@ -361,10 +325,6 @@ class ThreatResponseService:
     async def issue_media_statement(
         db: AsyncSession, alert_id: int, statement: Optional[str] = None
     ) -> None:
-        """
-        Issue media response statement during threat incident.
-        Uses pre-approved protocol statements.
-        """
         result = await db.execute(
             select(ThreatAlert).where(ThreatAlert.id == alert_id)
         )
@@ -408,10 +368,6 @@ class ThreatResponseService:
     async def issue_all_clear(
         db: AsyncSession, alert_id: int, announced_by_id: int
     ) -> AllClearAnnouncement:
-        """
-        Issue all-clear announcement after threat is resolved.
-        Notifies staff and patrons via multiple channels.
-        """
         result = await db.execute(
             select(ThreatAlert).where(ThreatAlert.id == alert_id)
         )
@@ -466,7 +422,6 @@ class ThreatResponseService:
 
     @staticmethod
     async def _notify_staff_of_threat(db: AsyncSession, alert: ThreatAlert) -> None:
-        """Notify all staff at branch of threat."""
         # Get all staff at branch
         staff_result = await db.execute(
             select(User).where(
@@ -482,28 +437,24 @@ class ThreatResponseService:
 
     @staticmethod
     async def _broadcast_lockdown_order(db: AsyncSession, alert: ThreatAlert) -> None:
-        """Broadcast lockdown orders to all users at facility."""
         logger.warning(f"BROADCAST: Lockdown order for alert {alert.id}")
 
     @staticmethod
     async def _broadcast_evacuation_order(
         db: AsyncSession, alert: ThreatAlert, evac: EvacuationEvent
     ) -> None:
-        """Broadcast evacuation orders to all users at facility."""
         logger.warning(f"BROADCAST: Evacuation order for alert {alert.id}")
 
     @staticmethod
     async def _broadcast_all_clear(
         db: AsyncSession, alert: ThreatAlert, announcement: AllClearAnnouncement
     ) -> None:
-        """Broadcast all-clear to all users at facility."""
         logger.info(f"BROADCAST: All-clear for alert {alert.id}")
 
     @staticmethod
     async def get_threat_alert_status(
         db: AsyncSession, alert_id: int
     ) -> dict:
-        """Get current status of threat alert including accountability."""
         result = await db.execute(
             select(ThreatAlert).where(ThreatAlert.id == alert_id)
         )

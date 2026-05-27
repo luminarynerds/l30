@@ -117,12 +117,6 @@ class KnowledgeBaseResponse(KnowledgeBaseEntry):
 
 
 class StaffReplyRequest(BaseModel):
-    """Request for staff to reply to a patron chat session.
-
-    branch_id is the canonical reference. branch_location is accepted for
-    backward compatibility and resolved to branch_id via canonical-label
-    lookup; new callers should pass branch_id directly.
-    """
     message: str = Field(..., min_length=1, max_length=5000)
     question_type: Optional[str] = "ready_reference"
     subject_area: Optional[str] = None
@@ -191,13 +185,6 @@ async def _resolve_branch(
     branch_label: Optional[str],
     db: AsyncSession,
 ) -> tuple[Optional[int], Optional[str]]:
-    """Resolve a (branch_id, branch_label) pair from a request.
-
-    Prefers explicit branch_id; otherwise looks up branch_label in the
-    canonical map. Returns the resolved id plus the canonical branches.name
-    so the legacy branch_location column carries a stable label during the
-    Phase 1-4 transition.
-    """
     if branch_id is None:
         branch_id = _label_to_branch_id(branch_label)
     if branch_id is None:
@@ -895,10 +882,6 @@ async def add_knowledge(
 async def generate_agent_response(
     agent: LibraryAgent, user_message: str, context: dict, db: AsyncSession
 ) -> tuple[str, Optional[str]]:
-    """
-    Generate agent response using Ollama LLM with fallback to rule-based logic.
-    Loads admin-configured model/temperature from the AIConfiguration DB table.
-    """
     detected_intent = detect_intent(user_message)
 
     # Bypass LLM and use grounded rule-based replies when set. Intended for hosts
@@ -982,7 +965,6 @@ async def generate_agent_response(
 def _rule_based_response(
     agent: LibraryAgent, user_message: str, context: dict
 ) -> str:
-    """Fallback rule-based response when Ollama is unavailable."""
     message_lower = user_message.lower()
 
     # Greetings
@@ -1075,7 +1057,6 @@ def _rule_based_response(
 
 
 def detect_intent(message: str) -> Optional[str]:
-    """Detect user intent from message."""
     message_lower = message.lower()
 
     if any(word in message_lower for word in ["hours", "open", "close", "when"]):
@@ -1093,7 +1074,6 @@ def detect_intent(message: str) -> Optional[str]:
 
 
 def get_personality_response(agent: LibraryAgent, base_message: str) -> str:
-    """Add personality flair to response."""
     personality = agent.personality
 
     if personality == "enthusiastic":
@@ -1109,7 +1089,6 @@ def get_personality_response(agent: LibraryAgent, base_message: str) -> str:
 
 
 def get_suggested_followups(agent: LibraryAgent, intent: Optional[str]) -> List[str]:
-    """Get suggested follow-up questions."""
     if intent == "hours_question":
         return [
             "What are the holiday hours?",
@@ -1137,7 +1116,6 @@ def get_suggested_followups(agent: LibraryAgent, intent: Optional[str]) -> List[
 
 
 def generate_system_prompt(agent: AgentBase) -> str:
-    """Generate system prompt for the agent."""
     _lib_name = get_settings().library_name
     return f"""You are {agent.name}, {agent.role} at {_lib_name}.
 

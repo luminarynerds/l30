@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Shelf reading models.
-
-Shelf reading is the process of verifying that items on library shelves
-are in correct call number order. This module provides:
-- ShelfReadingSession: A shelf reading session for a specific shelf/range
-- ShelfReadingScan: Individual item scans within a session
-- ShelfReadingSchedule: Recurring shelf read schedules
-- ShelfReadingStats: Aggregated accuracy statistics per branch
-"""
 
 import enum
 from datetime import datetime
@@ -26,7 +16,6 @@ from app.core.database import Base
 
 
 class ShelfReadingStatus(str, enum.Enum):
-    """Status of a shelf reading session."""
     IN_PROGRESS = "in_progress"
     PAUSED = "paused"
     COMPLETED = "completed"
@@ -34,14 +23,12 @@ class ShelfReadingStatus(str, enum.Enum):
 
 
 class ScanResult(str, enum.Enum):
-    """Result of scanning an individual item during shelf reading."""
     IN_ORDER = "in_order"
     OUT_OF_ORDER = "out_of_order"
     WRONG_SHELF = "wrong_shelf"
 
 
 class ScheduleFrequency(str, enum.Enum):
-    """Frequency for scheduled shelf reads."""
     WEEKLY = "weekly"
     BIWEEKLY = "biweekly"
     MONTHLY = "monthly"
@@ -49,7 +36,6 @@ class ScheduleFrequency(str, enum.Enum):
 
 
 class ShelfReadingSession(Base):
-    """A shelf reading session covering a specific shelf range."""
 
     __tablename__ = "shelf_reading_sessions"
 
@@ -102,7 +88,6 @@ class ShelfReadingSession(Base):
 
 
 class ShelfReadingScan(Base):
-    """Individual item scan within a shelf reading session."""
 
     __tablename__ = "shelf_reading_scans"
     __table_args__ = (
@@ -142,7 +127,6 @@ class ShelfReadingScan(Base):
 
 
 class ShelfReadingSchedule(Base):
-    """Recurring schedule for shelf reading sessions."""
 
     __tablename__ = "shelf_reading_schedules"
 

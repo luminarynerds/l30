@@ -709,11 +709,6 @@ async def list_all_authors(
 
 
 async def _get_library_status(db: AsyncSession, isbn: str | None) -> str:
-    """
-    Determine library status for a book by ISBN.
-
-    Returns: "new", "owned", or "on_order"
-    """
     if not isbn:
         return "new"
 
@@ -757,7 +752,6 @@ async def _get_library_status(db: AsyncSession, isbn: str | None) -> str:
 
 
 async def _get_demand_score(db: AsyncSession, author_id: UUID) -> int:
-    """Get the number of users following an author"""
     result = await db.execute(
         select(func.count(UserFollow.id)).where(UserFollow.author_id == author_id)
     )
@@ -765,7 +759,6 @@ async def _get_demand_score(db: AsyncSession, author_id: UUID) -> int:
 
 
 async def _get_catalog_id(db: AsyncSession, isbn: str | None) -> int | None:
-    """Get catalog item ID by ISBN if it exists"""
     if not isbn:
         return None
 

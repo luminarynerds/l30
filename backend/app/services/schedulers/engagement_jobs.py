@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Scheduled jobs for engagement surveys.
-
-Currently: dispatch longitudinal follow-up surveys 3-6 months after course
-completion via single-use magic links.
-"""
 import secrets
 from datetime import datetime, timedelta, timezone
 
@@ -29,12 +24,10 @@ TOKEN_TTL_DAYS = 21
 
 
 def _make_token() -> str:
-    """43-char URL-safe token; fits in our 64-char column."""
     return secrets.token_urlsafe(32)
 
 
 def _survey_link(token: str) -> str:
-    """Public URL for the magic-link survey response page."""
     base = (settings.frontend_url or "").rstrip("/")
     # Frontend mounts SurveyResponsePage at /survey/respond/:token
     return f"{base}/survey/respond/{token}"
@@ -43,11 +36,6 @@ def _survey_link(token: str) -> str:
 async def _dispatch_for_survey(
     db: AsyncSession, survey: Survey, now: datetime
 ) -> int:
-    """Create pending responses + notifications for one longitudinal survey.
-
-    Returns count of dispatches created. Idempotent per (user, survey): the
-    partial unique index on engagement_survey_responses prevents dupes.
-    """
     if survey.trigger_offset_days is None:
         return 0
     target_window_end = now - timedelta(days=survey.trigger_offset_days)
@@ -119,10 +107,6 @@ async def _dispatch_for_survey(
 
 
 async def dispatch_longitudinal_surveys() -> dict:
-    """Daily job: send longitudinal surveys to users at the offset mark.
-
-    Returns a small summary dict for logs / monitoring.
-    """
     now = datetime.now(timezone.utc)
     async with AsyncSessionLocal() as db:
         survey_stmt = select(Survey).where(

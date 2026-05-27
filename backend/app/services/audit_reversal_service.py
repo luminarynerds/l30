@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Audit Reversal Service
-
-Thin facade that delegates to the unified reversal service.
-Maintains backward compatibility for all existing imports.
-
-Original functionality:
-- Checks if an action is reversible
-- Performs the reversal using data stored in audit log details
-- Creates new audit log entries for reversal actions
-"""
 
 from typing import Any, Dict, List, Optional
 
@@ -37,22 +26,15 @@ __all__ = [
 
 
 class AuditReversalService:
-    """
-    Facade for audit trail reversal operations.
-
-    Delegates to UnifiedReversalService while maintaining the original API.
-    """
 
     def __init__(self, db: AsyncSession):
         self._service = UnifiedReversalService(db)
         self.db = db
 
     async def get_audit_log(self, audit_log_id: int):
-        """Fetch an audit log entry by ID."""
         return await self._service.get_audit_log(audit_log_id)
 
     async def check_can_revert(self, audit_log_id: int) -> CanRevertResult:
-        """Check if a specific audit log entry can be reverted."""
         return await self._service.check_can_revert(audit_log_id)
 
     async def revert(
@@ -62,7 +44,6 @@ class AuditReversalService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> ReversalResult:
-        """Perform the reversal of an audit log entry."""
         return await self._service.revert(
             audit_log_id=audit_log_id,
             admin_id=admin_id,

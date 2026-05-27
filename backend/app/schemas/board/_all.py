@@ -1,8 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Pydantic schemas for board governance module.
-"""
 
 from datetime import datetime
 from typing import List, Optional
@@ -59,7 +56,6 @@ class BoardMemberResponse(BoardMemberBase):
 
 
 class NoticePostingLocation(BaseModel):
-    """Schema for notice posting location tracking."""
     location: str = Field(..., max_length=100)  # e.g., "website", "bulletin_board", "newspaper"
     url: Optional[str] = Field(None, max_length=1000)
     posted_at: Optional[datetime] = None
@@ -114,7 +110,6 @@ class BoardMeetingUpdate(StrictInputSchema):
 
 
 class AgendaPreviewItem(BaseModel):
-    """Lightweight agenda item for meeting list cards."""
     title: str
     item_number: str
 
@@ -147,11 +142,6 @@ class BoardMeetingResponse(BoardMeetingBase):
 
 
 class BoardMeetingListItem(BoardMeetingResponse):
-    """List-endpoint shape: adds artifact URLs so meeting cards can render
-    minutes / recording / agenda-packet badges without a follow-up fetch.
-
-    Populated in `get_public_meetings`; other meeting serializers are unchanged.
-    """
     # Relative deep link to the detail page's minutes section when approved minutes exist.
     minutes_url: Optional[str] = None
     # Whatever is on BoardMinutes.recording_url (typically an external Zoom/YouTube URL).
@@ -165,7 +155,6 @@ class BoardMeetingListItem(BoardMeetingResponse):
 
 
 class MeetingSearchParams(BaseModel):
-    """Query parameters for full-text meeting search."""
     q: Optional[str] = Field(None, description="Full-text search across title, description, location, agenda items")
     meeting_type: Optional[str] = Field(None, description="Filter by meeting type (regular, special, emergency, etc.)")
     status: Optional[str] = Field(None, description="Filter by status: scheduled, completed, cancelled")
@@ -178,7 +167,6 @@ class MeetingSearchParams(BaseModel):
 
 
 class MeetingSearchResponse(BaseModel):
-    """Paginated search results for meetings."""
     results: List["BoardMeetingResponse"]
     total: int
     skip: int
@@ -192,7 +180,6 @@ class MeetingSearchResponse(BaseModel):
 
 
 class NoticeGenerateRequest(StrictInputSchema):
-    """Request to generate a public meeting notice."""
     include_agenda: bool = True
     include_accessibility_info: bool = True
     custom_header: Optional[str] = None
@@ -200,14 +187,12 @@ class NoticeGenerateRequest(StrictInputSchema):
 
 
 class NoticePostRequest(StrictInputSchema):
-    """Request to post a notice to a location."""
     location: str = Field(..., max_length=100)  # e.g., "website", "bulletin_board", "newspaper"
     url: Optional[str] = Field(None, max_length=1000)
     notes: Optional[str] = None
 
 
 class NoticeComplianceStatus(BaseModel):
-    """Status of public meeting notice compliance."""
     meeting_id: int
     meeting_title: str
     scheduled_date: datetime
@@ -223,7 +208,6 @@ class NoticeComplianceStatus(BaseModel):
 
 
 class NoticeResponse(BaseModel):
-    """Response containing generated notice content."""
     meeting_id: int
     notice_content: str
     generated_at: datetime
@@ -566,7 +550,6 @@ class BriefResponse(BaseModel):
 
     @classmethod
     def from_orm_brief(cls, brief):
-        """Map BoardMeetingBrief ORM model to BriefResponse."""
         return cls(
             id=brief.id,
             meeting_id=brief.meeting_id,
@@ -684,7 +667,6 @@ class CommitteeMemberResponse(CommitteeMemberBase):
 
 
 class CommitteeMemberNested(BaseModel):
-    """Nested member info for the with-members endpoint."""
     id: int
     board_member_id: int
     board_member_name: str
@@ -697,7 +679,6 @@ class CommitteeMemberNested(BaseModel):
 
 
 class CommitteeWithMembersResponse(CommitteeResponse):
-    """Committee with nested members list for batch loading."""
     members: List["CommitteeMemberNested"] = []
 
     class Config:
@@ -1006,7 +987,6 @@ class CommentPeriodResponse(CommentPeriodBase):
 
 
 class BoardReportBase(BaseModel):
-    """Base schema for board reports."""
     title: str = Field(..., max_length=500)
     description: Optional[str] = None
     report_period_start: datetime
@@ -1016,13 +996,11 @@ class BoardReportBase(BaseModel):
 
 
 class BoardReportCreate(BoardReportBase, StrictInputSchema):
-    """Schema for creating a board report."""
     template_id: Optional[int] = None
     recipient_emails: Optional[List[str]] = None
 
 
 class BoardReportGenerateRequest(StrictInputSchema):
-    """Request to generate a board report."""
     start_date: datetime
     end_date: datetime
     template_id: Optional[int] = None
@@ -1032,7 +1010,6 @@ class BoardReportGenerateRequest(StrictInputSchema):
 
 
 class BoardReportResponse(BoardReportBase):
-    """Response containing board report data and files."""
     id: int
     status: str
     frequency: str
@@ -1062,7 +1039,6 @@ class BoardReportResponse(BoardReportBase):
 
 
 class BoardReportTemplateBase(BaseModel):
-    """Base schema for board report templates."""
     name: str = Field(..., max_length=255)
     description: Optional[str] = None
     is_default: bool = False
@@ -1077,12 +1053,10 @@ class BoardReportTemplateBase(BaseModel):
 
 
 class BoardReportTemplateCreate(BoardReportTemplateBase, StrictInputSchema):
-    """Schema for creating a report template."""
     pass
 
 
 class BoardReportTemplateUpdate(StrictInputSchema):
-    """Schema for updating a report template."""
     name: Optional[str] = Field(None, max_length=255)
     description: Optional[str] = None
     is_default: Optional[bool] = None
@@ -1097,7 +1071,6 @@ class BoardReportTemplateUpdate(StrictInputSchema):
 
 
 class BoardReportTemplateResponse(BoardReportTemplateBase):
-    """Response containing template details."""
     id: int
     created_at: datetime | None = None
     updated_at: Optional[datetime] = None
@@ -1107,7 +1080,6 @@ class BoardReportTemplateResponse(BoardReportTemplateBase):
 
 
 class BoardReportScheduleBase(BaseModel):
-    """Base schema for report generation schedules."""
     name: str = Field(..., max_length=255)
     is_active: bool = True
     frequency: str = Field(..., pattern="^(monthly|quarterly|annually)$")
@@ -1122,12 +1094,10 @@ class BoardReportScheduleBase(BaseModel):
 
 
 class BoardReportScheduleCreate(BoardReportScheduleBase, StrictInputSchema):
-    """Schema for creating a schedule."""
     pass
 
 
 class BoardReportScheduleUpdate(StrictInputSchema):
-    """Schema for updating a schedule."""
     name: Optional[str] = Field(None, max_length=255)
     is_active: Optional[bool] = None
     frequency: Optional[str] = Field(None, pattern="^(monthly|quarterly|annually)$")
@@ -1142,7 +1112,6 @@ class BoardReportScheduleUpdate(StrictInputSchema):
 
 
 class BoardReportScheduleResponse(BoardReportScheduleBase):
-    """Response containing schedule details."""
     id: int
     last_run_at: Optional[datetime] = None
     next_run_at: Optional[datetime] = None

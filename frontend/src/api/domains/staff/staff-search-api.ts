@@ -48,9 +48,6 @@ function getStaffToken(): string | null {
   return getAccessToken()
 }
 
-/**
- * Perform unified staff search across all entities
- */
 export async function unifiedSearch(
   query: string,
   options?: {
@@ -117,9 +114,6 @@ export async function unifiedSearch(
   }
 }
 
-/**
- * Get recent searches for the current user
- */
 export async function getRecentSearches(
   limit?: number
 ): Promise<ApiResponse<RecentSearchesResponse>> {

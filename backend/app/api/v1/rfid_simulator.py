@@ -26,7 +26,6 @@ router = APIRouter(prefix="/rfid/simulator", tags=["rfid-simulator"])
 
 
 def require_development():
-    """Check that we're in development/testing mode."""
     settings = get_settings()
     if settings.environment not in ["development", "testing", "local"]:
         raise HTTPException(
@@ -39,14 +38,12 @@ def require_development():
 
 
 class CreateReaderRequest(BaseModel):
-    """Request to create a simulated reader."""
     name: str = Field(default="Test Reader", min_length=1, max_length=100)
     reader_type: RFIDReaderType = RFIDReaderType.CIRCULATION_DESK
     location: str = Field(default="Test Location", max_length=200)
 
 
 class SimulateTagReadRequest(BaseModel):
-    """Request to simulate a tag read."""
     session_id: int
     tag_id: Optional[str] = Field(None, description="Specific tag ID, or random if omitted")
     signal_strength: Optional[float] = Field(None, ge=-100, le=0)
@@ -54,7 +51,6 @@ class SimulateTagReadRequest(BaseModel):
 
 
 class SimulateBatchReadRequest(BaseModel):
-    """Request to simulate multiple tag reads."""
     session_id: int
     count: int = Field(default=5, ge=1, le=50)
     include_registered: bool = True
@@ -63,21 +59,18 @@ class SimulateBatchReadRequest(BaseModel):
 
 
 class SimulateSecurityAlertRequest(BaseModel):
-    """Request to simulate a security gate alert."""
     reader_id: int
     tag_id: Optional[str] = None
     use_registered_tag: bool = True
 
 
 class SimulateReaderStatusRequest(BaseModel):
-    """Request to simulate a reader status change."""
     reader_id: int
     status: RFIDReaderStatus
     error_message: Optional[str] = None
 
 
 class AutoScanRequest(BaseModel):
-    """Request to start/stop auto-scanning."""
     session_id: int
     interval_ms: int = Field(default=1000, ge=100, le=10000)
     include_registered: bool = True
@@ -85,7 +78,6 @@ class AutoScanRequest(BaseModel):
 
 
 class CreateTestTagsRequest(BaseModel):
-    """Request to create test RFID tags."""
     reader_id: int
     count: int = Field(default=10, ge=1, le=100)
 

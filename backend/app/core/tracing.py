@@ -1,24 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""OpenTelemetry distributed tracing setup.
-
-Configures end-to-end request tracing across:
-- FastAPI (incoming HTTP requests)
-- SQLAlchemy (database queries)
-- Redis (cache operations)
-- httpx (outbound HTTP calls)
-
-Usage:
-    Call ``setup_tracing(app)`` once during application startup.
-    Call ``shutdown_tracing()`` during application shutdown.
-
-Environment variables (see core/config.py for full list):
-    OTEL_ENABLED=true               Enable tracing
-    OTEL_SERVICE_NAME=l30-library   Service name in traces
-    OTEL_EXPORTER_OTLP_ENDPOINT     Collector endpoint (default: localhost:4317)
-    OTEL_TRACES_SAMPLE_RATE          Sampling rate 0.0-1.0 (default: 1.0)
-    OTEL_LOG_SPANS=true              Also log spans to console (dev mode)
-"""
 
 import logging
 from typing import Optional
@@ -32,11 +13,6 @@ _tracer_provider: Optional[object] = None
 
 
 def setup_tracing(app) -> None:
-    """Initialize OpenTelemetry tracing and instrument libraries.
-
-    Args:
-        app: The FastAPI application instance.
-    """
     global _tracer_provider
     settings = get_settings()
 
@@ -129,7 +105,6 @@ def setup_tracing(app) -> None:
 
 
 def shutdown_tracing() -> None:
-    """Flush pending spans and shut down the tracer provider."""
     global _tracer_provider
     if _tracer_provider is None:
         return
@@ -149,7 +124,6 @@ def shutdown_tracing() -> None:
 
 
 def _instrument_fastapi(app) -> None:
-    """Auto-instrument FastAPI with span-per-request tracing."""
     try:
         from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
 
@@ -163,7 +137,6 @@ def _instrument_fastapi(app) -> None:
 
 
 def _instrument_sqlalchemy() -> None:
-    """Auto-instrument SQLAlchemy engine for query-level spans."""
     try:
         from opentelemetry.instrumentation.sqlalchemy import SQLAlchemyInstrumentor
         from .database import engine
@@ -180,7 +153,6 @@ def _instrument_sqlalchemy() -> None:
 
 
 def _instrument_redis() -> None:
-    """Auto-instrument redis-py for cache operation spans."""
     try:
         from opentelemetry.instrumentation.redis import RedisInstrumentor
 
@@ -191,7 +163,6 @@ def _instrument_redis() -> None:
 
 
 def _instrument_httpx() -> None:
-    """Auto-instrument httpx for outbound HTTP call spans."""
     try:
         from opentelemetry.instrumentation.httpx import HTTPXClientInstrumentor
 
@@ -207,14 +178,6 @@ def _instrument_httpx() -> None:
 
 
 def get_tracer(name: str):
-    """Get a named tracer for manual span creation.
-
-    Args:
-        name: The tracer name, typically ``__name__`` of the calling module.
-
-    Returns:
-        An OpenTelemetry Tracer instance (or a no-op tracer if OTel is not enabled).
-    """
     try:
         from opentelemetry import trace
         return trace.get_tracer(name)
@@ -224,7 +187,6 @@ def get_tracer(name: str):
 
 
 def get_current_span():
-    """Get the currently active span (or a no-op span)."""
     try:
         from opentelemetry import trace
         return trace.get_current_span()
@@ -233,10 +195,6 @@ def get_current_span():
 
 
 def add_span_attributes(**attrs) -> None:
-    """Add attributes to the current active span.
-
-    This is safe to call even when tracing is disabled.
-    """
     try:
         from opentelemetry import trace
         span = trace.get_current_span()
@@ -250,7 +208,6 @@ def add_span_attributes(**attrs) -> None:
 
 
 def record_exception(exc: BaseException) -> None:
-    """Record an exception on the current span."""
     try:
         from opentelemetry import trace
         span = trace.get_current_span()
@@ -268,7 +225,6 @@ def record_exception(exc: BaseException) -> None:
 
 
 class _NoOpSpan:
-    """Minimal no-op span that silently ignores all operations."""
 
     def set_attribute(self, key, value):
         pass
@@ -290,7 +246,6 @@ class _NoOpSpan:
 
 
 class _NoOpTracer:
-    """Minimal no-op tracer that returns no-op spans."""
 
     def start_as_current_span(self, name, **kwargs):
         return _NoOpSpan()

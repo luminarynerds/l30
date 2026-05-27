@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Service for managing Japanese names in the catalog system.
-
-Integrates Japanese name handling with the BIBFRAME contributor system,
-enabling:
-- Flexible name order (family-given vs given-family)
-- Romanization and kanji/hiragana support
-- Searching across name variations
-- Authority record linking to VIAF/LCNAF/NDLSH
-- Pseudonym management
-"""
 
 import logging
 from typing import List, Optional, Dict, Any, Tuple
@@ -31,7 +20,6 @@ from app.utils.japanese_name_handler import (
 
 
 class JapaneseNameService:
-    """Service for managing Japanese names in BIBFRAME contributors."""
 
     @staticmethod
     def create_japanese_contributor(
@@ -51,29 +39,6 @@ class JapaneseNameService:
         jpno_id: Optional[str] = None,
         **kwargs,
     ) -> BibframeContributor:
-        """
-        Create a new BIBFRAME contributor with Japanese name support.
-
-        Args:
-            session: Database session
-            family_name_kanji: Family name in kanji
-            given_name_kanji: Given name in kanji
-            family_name_hiragana: Family name in hiragana
-            given_name_hiragana: Given name in hiragana
-            family_name_romaji: Family name in romaji
-            given_name_romaji: Given name in romaji
-            name_order: Preferred name order (family_given or given_family)
-            romanization_system: Romanization system to use
-            pen_names: List of pen name records
-            viaf_id: VIAF authority ID
-            lcnaf_id: LCNAF authority ID
-            ndlsh_id: National Diet Library Subject Headings ID
-            jpno_id: Japanese National Bibliography Number
-            **kwargs: Additional BibframeContributor fields
-
-        Returns:
-            BibframeContributor instance (not yet committed)
-        """
         # Create the Japanese name object
         japanese_name = JapaneseName(
             family_name_kanji=family_name_kanji,
@@ -171,23 +136,6 @@ class JapaneseNameService:
         given_name_romaji: Optional[str] = None,
         name_order: Optional[NameOrder] = None,
     ) -> BibframeContributor:
-        """
-        Update Japanese name fields for a contributor.
-
-        Args:
-            session: Database session
-            contributor_id: ID of the contributor to update
-            family_name_kanji: New family name in kanji
-            given_name_kanji: New given name in kanji
-            family_name_hiragana: New family name in hiragana
-            given_name_hiragana: New given name in hiragana
-            family_name_romaji: New family name in romaji
-            given_name_romaji: New given name in romaji
-            name_order: New preferred name order
-
-        Returns:
-            Updated BibframeContributor instance
-        """
         contributor = session.query(BibframeContributor).filter_by(id=contributor_id).first()
         if not contributor:
             raise ValueError(f"Contributor with ID {contributor_id} not found")
@@ -231,24 +179,6 @@ class JapaneseNameService:
         search_term: str,
         include_variants: bool = True,
     ) -> List[Tuple[BibframeContributor, float]]:
-        """
-        Search for contributors by Japanese name variations.
-
-        Searches across:
-        - Romaji (family-given and given-family orders)
-        - Kanji
-        - Hiragana
-        - Inverted format
-        - Pseudonyms
-
-        Args:
-            session: Database session
-            search_term: Name to search for (in any format)
-            include_variants: Whether to search across name variations
-
-        Returns:
-            List of (contributor, relevance_score) tuples sorted by relevance
-        """
         # Normalize the search term
         normalized_search = JapaneseNameHandler.normalize_for_search(search_term)
 
@@ -326,21 +256,6 @@ class JapaneseNameService:
         verified: bool = False,
         confidence: Optional[float] = None,
     ) -> AuthorityLink:
-        """
-        Add an authority record link to a contributor.
-
-        Args:
-            session: Database session
-            contributor_id: ID of the contributor
-            authority_source: Source of the authority (VIAF, LCNAF, NDLSH, JPNO, etc.)
-            authority_id: ID in the authority source
-            link_type: Type of link (sameAs, closeMatch, exactMatch)
-            verified: Whether the link is human-verified
-            confidence: Confidence score (0.0-1.0) for automatic matches
-
-        Returns:
-            AuthorityLink instance
-        """
         contributor = session.query(BibframeContributor).filter_by(id=contributor_id).first()
         if not contributor:
             raise ValueError(f"Contributor with ID {contributor_id} not found")
@@ -366,17 +281,6 @@ class JapaneseNameService:
         order: Optional[NameOrder] = None,
         include_kanji: bool = False,
     ) -> str:
-        """
-        Get formatted display name for a contributor.
-
-        Args:
-            contributor: BibframeContributor instance
-            order: Name order to use (uses contributor's preferred if not specified)
-            include_kanji: Whether to include kanji in the display
-
-        Returns:
-            Formatted name string
-        """
         japanese_name = JapaneseName(
             family_name_kanji=contributor.family_name_kanji,
             given_name_kanji=contributor.given_name_kanji,
@@ -395,15 +299,6 @@ class JapaneseNameService:
 
     @staticmethod
     def get_name_variations(contributor: BibframeContributor) -> List[str]:
-        """
-        Get all searchable name variations for a contributor.
-
-        Args:
-            contributor: BibframeContributor instance
-
-        Returns:
-            List of all name variations (for indexing, display options, etc.)
-        """
         japanese_name = JapaneseName(
             family_name_kanji=contributor.family_name_kanji,
             given_name_kanji=contributor.given_name_kanji,
@@ -437,20 +332,6 @@ class JapaneseNameService:
         pen_name_romaji: Optional[str] = None,
         pen_name_type: str = "pseudonym",
     ) -> BibframeContributor:
-        """
-        Add a pseudonym/pen name to a contributor.
-
-        Args:
-            session: Database session
-            contributor_id: ID of the contributor
-            pen_name_kanji: Pen name in kanji
-            pen_name_hiragana: Pen name in hiragana
-            pen_name_romaji: Pen name in romaji
-            pen_name_type: Type of pseudonym (pseudonym, pen_name, real_name, etc.)
-
-        Returns:
-            Updated BibframeContributor instance
-        """
         contributor = session.query(BibframeContributor).filter_by(id=contributor_id).first()
         if not contributor:
             raise ValueError(f"Contributor with ID {contributor_id} not found")

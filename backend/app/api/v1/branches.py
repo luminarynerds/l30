@@ -96,22 +96,18 @@ router = APIRouter(prefix="/branches", tags=["branches"])
 # =============================================================================
 
 async def get_branch_service(db: AsyncSession = Depends(get_db)) -> BranchService:
-    """Get branch service instance."""
     return BranchService(db)
 
 
 async def get_transit_service(db: AsyncSession = Depends(get_db)) -> TransitService:
-    """Get transit service instance."""
     return TransitService(db)
 
 
 async def get_reporting_service(db: AsyncSession = Depends(get_db)) -> BranchReportingService:
-    """Get reporting service instance."""
     return BranchReportingService(db)
 
 
 async def get_closure_management_service(db: AsyncSession = Depends(get_db)) -> ClosureManagementService:
-    """Get closure management service instance."""
     return ClosureManagementService(db)
 
 

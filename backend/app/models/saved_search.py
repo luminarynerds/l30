@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Patron saved-search ORM model.
-
-Each row captures a named snapshot of a catalog search (query + filters +
-sort + view-mode) that a patron can replay with one click. When
-``notify_on_new`` is set, the nightly notifier (follow-up PR) diffs new
-catalog items against the saved query and delivers an alert via the
-existing patron notification path (see PR #544 for the staff-reply
-delivery surface that will be reused).
-"""
 from __future__ import annotations
 
 import uuid
@@ -33,7 +24,6 @@ from .mixins import TimestampMixin
 
 
 class SavedSearch(Base, TimestampMixin):
-    """A patron-named catalog search the patron can replay or get alerts for."""
 
     __tablename__ = "saved_searches"
 

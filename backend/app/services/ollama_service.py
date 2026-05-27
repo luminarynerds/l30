@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Ollama AI provider for local LLM inference."""
 
 import hashlib
 import json
@@ -25,11 +24,6 @@ def _build_llm_cache_key(
     max_tokens: int,
     temperature: float,
 ) -> str:
-    """Deterministic cache key for an LLM call.
-
-    Identical inputs (model, system prompt, prompt/messages, sampling params)
-    produce the same key so repeated calls hit Redis instead of Ollama.
-    """
     blob = json.dumps(
         {
             "m": model,
@@ -46,7 +40,6 @@ def _build_llm_cache_key(
 
 
 class OllamaService:
-    """Service for interacting with local Ollama instance."""
 
     def __init__(self, base_url: str = None, model: str = "llama3.2"):
         base_url = base_url or get_settings().ollama_base_url
@@ -55,7 +48,6 @@ class OllamaService:
         self.timeout = 120.0  # 2 minutes for generation
 
     async def is_available(self) -> bool:
-        """Check if Ollama is running and accessible."""
         try:
             async with httpx.AsyncClient(timeout=5.0) as client:
                 response = await client.get(f"{self.base_url}/api/tags")
@@ -65,7 +57,6 @@ class OllamaService:
             return False
 
     async def list_models(self) -> list[str]:
-        """List available models in Ollama."""
         try:
             async with httpx.AsyncClient(timeout=10.0) as client:
                 response = await client.get(f"{self.base_url}/api/tags")
@@ -84,23 +75,6 @@ class OllamaService:
         temperature: float = 0.7,
         cache_ttl: Optional[int] = None,
     ) -> dict:
-        """
-        Generate text using Ollama.
-
-        Args:
-            cache_ttl: If set, cache the result in Redis for this many seconds
-                keyed by (model, system_prompt, prompt, max_tokens, temperature).
-                Cached responses skip the Ollama call entirely. Pass ``None`` to
-                disable caching for non-deterministic / creative use cases.
-
-        Returns dict with:
-            - response: The generated text
-            - model: Model used
-            - generation_time_ms: Time taken (0 on cache hit)
-            - prompt_tokens: Estimated input tokens
-            - completion_tokens: Estimated output tokens
-            - cached: True when served from Redis
-        """
         start_time = time.time()
 
         cache_key: Optional[str] = None
@@ -178,24 +152,6 @@ class OllamaService:
         temperature: float = 0.7,
         cache_ttl: Optional[int] = None,
     ) -> dict:
-        """
-        Multi-turn chat using Ollama's /api/chat endpoint.
-
-        Args:
-            messages: List of {"role": "user"|"assistant", "content": "..."} dicts
-            system_prompt: Optional system message prepended to messages
-            max_tokens: Max tokens to generate
-            temperature: Sampling temperature
-            cache_ttl: If set, cache the result in Redis for this many seconds.
-
-        Returns dict with:
-            - response: The generated text
-            - model: Model used
-            - generation_time_ms: Time taken (0 on cache hit)
-            - prompt_tokens: Estimated input tokens
-            - completion_tokens: Estimated output tokens
-            - cached: True when served from Redis
-        """
         start_time = time.time()
 
         cache_key: Optional[str] = None
@@ -267,7 +223,6 @@ class OllamaService:
 
 
 class OllamaError(Exception):
-    """Exception for Ollama-related errors."""
 
     pass
 
@@ -277,7 +232,6 @@ _default_service: Optional[OllamaService] = None
 
 
 def get_ollama_service(base_url: str = None, model: str = None) -> OllamaService:
-    """Get or create Ollama service instance."""
     global _default_service
 
     # Use environment variables or defaults

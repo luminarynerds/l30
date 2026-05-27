@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Seed batch: programs, cultural, volunteer, community, ESL, teen, family challenges.
-
-Seeds empty program/community/cultural tables with realistic library data.
-Uses raw SQL via text() — no ORM models.
-"""
 
 import json
 import random
@@ -39,7 +33,6 @@ async def _count(session, table: str) -> int:
 
 
 async def _fix_sequence(session, table: str):
-    """Reset the id sequence to max(id) for a table."""
     await session.execute(text(
         f"SELECT setval(pg_get_serial_sequence('{table}', 'id'), "
         f"COALESCE((SELECT MAX(id) FROM {table}), 1))"
@@ -47,7 +40,6 @@ async def _fix_sequence(session, table: str):
 
 
 async def seed_batch_programs(session: AsyncSession) -> bool:
-    """Seed program/community/cultural tables. Idempotent per section."""
 
     try:
         # ====================================================================

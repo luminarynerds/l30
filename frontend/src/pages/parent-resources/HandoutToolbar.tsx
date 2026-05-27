@@ -20,16 +20,6 @@ interface HandoutToolbarProps {
   onPreviewPrint: () => void
 }
 
-/**
- * Builder toolbar shown in handout mode. Lives above the section list, in the
- * same scroll context, so checkboxes and toolbar stay visually aligned.
- *
- * Toggles are <button role="switch"> per the existing accessibility/controls
- * pattern. Keyboard activation works via the native button handlers.
- *
- * `print:hidden` on the wrapper keeps the toolbar out of the printed output —
- * selection state is already materialized in the DOM by the time print fires.
- */
 export function HandoutToolbar({
   sectionsSelected,
   sectionsTotal,

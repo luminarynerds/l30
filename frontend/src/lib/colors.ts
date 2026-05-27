@@ -3,7 +3,6 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-/** Convert "#rrggbb" to "r g b" space-separated string for CSS rgb() / Tailwind opacity syntax. */
 export function hexToRgb(hex: string): string {
   const r = parseInt(hex.slice(1, 3), 16)
   const g = parseInt(hex.slice(3, 5), 16)
@@ -11,7 +10,6 @@ export function hexToRgb(hex: string): string {
   return `${r} ${g} ${b}`
 }
 
-/** Convert "#rrggbb" to [h (0-360), s (0-100), l (0-100)]. */
 export function hexToHsl(hex: string): [number, number, number] {
   const r = parseInt(hex.slice(1, 3), 16) / 255
   const g = parseInt(hex.slice(3, 5), 16) / 255
@@ -47,29 +45,17 @@ function hslToRgbTuple(h: number, s: number, l: number): [number, number, number
   return [Math.round((r + m) * 255), Math.round((g + m) * 255), Math.round((b + m) * 255)]
 }
 
-/** Convert HSL to "r g b" space-separated string. */
 export function hslToRgbStr(h: number, s: number, l: number): string {
   const [r, g, b] = hslToRgbTuple(h, s, l)
   return `${r} ${g} ${b}`
 }
 
-/** Convert HSL to "#rrggbb" hex. */
 export function hslToHex(h: number, s: number, l: number): string {
   const [r, g, b] = hslToRgbTuple(h, s, l)
   const to2 = (n: number) => n.toString(16).padStart(2, '0')
   return `#${to2(r)}${to2(g)}${to2(b)}`
 }
 
-/**
- * Lift a brand color to a dark-mode-appropriate shade.
- *
- * Library brand colors are typically picked for light backgrounds. On dark
- * backgrounds (#1e1a24) those mid-luminance colors fail WCAG AA (4.5:1).
- * This raises lightness to >=65 and saturation to >=40 so the color stays
- * on-brand but clears the contrast floor.
- *
- * Pure function: returns a new hex string, does not mutate.
- */
 export function lightenForDarkMode(hex: string): string {
   const [h, s, l] = hexToHsl(hex)
   const newL = Math.max(l, 75)
@@ -77,7 +63,6 @@ export function lightenForDarkMode(hex: string): string {
   return hslToHex(h, newS, newL)
 }
 
-/** Compute relative luminance per WCAG 2.x for "#rrggbb". */
 export function relativeLuminance(hex: string): number {
   const channel = (c: number) => {
     const cs = c / 255
@@ -89,7 +74,6 @@ export function relativeLuminance(hex: string): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b
 }
 
-/** Contrast ratio between two "#rrggbb" hex colors per WCAG. */
 export function contrastRatio(a: string, b: string): number {
   const la = relativeLuminance(a)
   const lb = relativeLuminance(b)

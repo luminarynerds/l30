@@ -150,16 +150,6 @@ interface CatalogCoverProps extends CatalogItemThumbnailProps {
   itemId?: number
 }
 
-/**
- * Renders the cover image when present, falling back to the generative
- * `CatalogItemThumbnail` if `coverUrl` is missing OR if the image errors
- * (404, network failure, hotlink block, etc.).
- *
- * Pass `itemId` to route the image request through the backend cover-proxy;
- * this is the right choice for any catalog/shelf surface a patron sees.
- * Direct `coverUrl` rendering is retained for internal/staff contexts where
- * the URL is known-internal already.
- */
 export function CatalogCover({
   coverUrl,
   alt,

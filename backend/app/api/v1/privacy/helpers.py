@@ -37,11 +37,6 @@ EMAIL_BLOCK_PERIOD_DAYS = 90
 
 
 def hash_email_for_block(email: str) -> str:
-    """Hash email address for storage in deleted_emails table.
-
-    Uses SHA-256 with a salt derived from the app secret.
-    This allows checking if an email was deleted without storing the actual email.
-    """
     # Use a consistent salt from settings for deterministic hashing
     salt = settings.secret_key[:16] if hasattr(settings, 'secret_key') else "lsc-email-salt"
     salted = f"{salt}:{email.lower().strip()}"
@@ -49,11 +44,6 @@ def hash_email_for_block(email: str) -> str:
 
 
 async def check_email_blocked(db: AsyncSession, email: str) -> tuple[bool, Optional[datetime]]:
-    """Check if an email is blocked from re-registration.
-
-    Returns:
-        Tuple of (is_blocked, block_expires_at)
-    """
     email_hash = hash_email_for_block(email)
     now = datetime.now(timezone.utc)
 
@@ -78,7 +68,6 @@ async def record_deleted_email(
     deletion_type: str,
     staff_id: Optional[int] = None,
 ) -> None:
-    """Record a deleted email to prevent re-registration for 90 days."""
     email_hash = hash_email_for_block(email)
     now = datetime.now(timezone.utc)
 
@@ -115,10 +104,6 @@ async def create_audit_log(
     ip_address: Optional[str] = None,
     user_agent: Optional[str] = None,
 ) -> None:
-    """Create an audit log entry.
-
-    For GDPR deletions, we store anonymized information (no personal data).
-    """
     audit_entry = AuditLog(
         admin_id=admin_id,
         target_user_id=target_user_id,
@@ -133,7 +118,6 @@ async def create_audit_log(
 async def check_deletion_eligibility(
     db: AsyncSession, user: User
 ) -> DeletionEligibilityResponse:
-    """Check if a user is eligible for account deletion."""
     blockers = []
 
     # Check for unpaid fines
@@ -188,28 +172,6 @@ async def check_deletion_eligibility(
 
 
 async def _perform_user_deletion(db: AsyncSession, user_id: int) -> None:
-    """
-    Perform soft-deletion and anonymization of user data.
-
-    HARD-DELETED (completely removed):
-    - Refresh tokens and password history (session tokens, no personal data)
-    - Favorites (user preference records)
-    - Reading lists (user-created lists)
-    - Reading logs (activity records)
-    - Reading stats (gamification data)
-
-    SOFT-DELETED (marked cancelled, preserve records):
-    - Holds (cancel active holds, keep record for audit trail)
-
-    ANONYMIZED (user_id or email set to NULL/anonymous):
-    - Checkout history (user_id set to NULL, keep for library statistics)
-    - Fine records (user_id set to NULL, legal/financial requirement)
-    - Event registrations (patron_email anonymized as "deleted-[hash]@anonymous.local", keep for audit)
-    - Audit logs (user references set to NULL, keep for compliance)
-
-    SOFT-DELETED (user record deactivated, not destroyed):
-    - User record (email/PII cleared, password invalidated, account disabled)
-    """
     now = datetime.now(timezone.utc)
 
     # 1. Delete refresh tokens and password history (these are session tokens, safe to hard-delete)
@@ -338,7 +300,6 @@ async def send_parental_consent_email(
     child_name: str,
     consent_token: str,
 ) -> None:
-    """Send parental consent request email."""
     consent_url = f"{routes.url(settings.frontend_url, routes.consent)}?token={consent_token}"
 
     subject = f"Parental Consent Required - Library Account for {child_name}"

@@ -1,19 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Attendance Tracking Service Layer.
-
-Handles business logic for:
-- Session management (create, open, close, finalize)
-- QR code generation and validation
-- Library card lookup and check-in
-- Walk-in registration
-- Head count mode
-- Repeat attendee detection
-- Post-event survey distribution
-- Attendance trends computation
-- ROI calculations
-"""
 
 import logging
 import uuid
@@ -41,7 +27,6 @@ logger = logging.getLogger(__name__)
 
 
 class AttendanceService:
-    """Service for attendance tracking operations."""
 
     # ========================================================================
     # Session Management
@@ -62,7 +47,6 @@ class AttendanceService:
         survey_link: Optional[str] = None,
         notes: Optional[str] = None,
     ) -> AttendanceSession:
-        """Create a new attendance tracking session."""
         qr_token = str(uuid.uuid4()).replace("-", "")[:24]
 
         session = AttendanceSession(
@@ -87,7 +71,6 @@ class AttendanceService:
 
     @staticmethod
     async def get_session(db: AsyncSession, session_id: int) -> Optional[AttendanceSession]:
-        """Get an attendance session by ID."""
         result = await db.execute(
             select(AttendanceSession).where(AttendanceSession.id == session_id)
         )
@@ -95,7 +78,6 @@ class AttendanceService:
 
     @staticmethod
     async def get_session_by_qr_token(db: AsyncSession, qr_token: str) -> Optional[AttendanceSession]:
-        """Get an attendance session by QR code token."""
         result = await db.execute(
             select(AttendanceSession).where(AttendanceSession.qr_code_token == qr_token)
         )
@@ -105,7 +87,6 @@ class AttendanceService:
     async def close_session(
         db: AsyncSession, session_id: int, staff_id: int
     ) -> AttendanceSession:
-        """Close an attendance session (no more check-ins allowed)."""
         result = await db.execute(
             select(AttendanceSession).where(AttendanceSession.id == session_id)
         )
@@ -125,7 +106,6 @@ class AttendanceService:
     async def finalize_session(
         db: AsyncSession, session_id: int
     ) -> AttendanceSession:
-        """Finalize a session (lock all data, compute final stats)."""
         result = await db.execute(
             select(AttendanceSession).where(AttendanceSession.id == session_id)
         )
@@ -148,7 +128,6 @@ class AttendanceService:
         page: int = 1,
         per_page: int = 20,
     ) -> tuple[list[AttendanceSession], int]:
-        """List attendance sessions with filters."""
         query = select(AttendanceSession)
         count_query = select(func.count(AttendanceSession.id))
 
@@ -190,11 +169,6 @@ class AttendanceService:
         library_card: Optional[str] = None,
         guest_email: Optional[str] = None,
     ) -> tuple[bool, int, Optional[date]]:
-        """
-        Check if this person has attended events before.
-
-        Returns (is_repeat, visit_count, first_visit_date).
-        """
         conditions = []
         if patron_id:
             conditions.append(AttendanceCheckIn.patron_id == patron_id)
@@ -225,7 +199,6 @@ class AttendanceService:
     async def _update_session_counts(
         db: AsyncSession, session: AttendanceSession, method: CheckInMethod
     ) -> None:
-        """Update denormalized session counts after a check-in."""
         session.total_checked_in = (session.total_checked_in or 0) + 1
         if method == CheckInMethod.WALK_IN:
             session.total_walk_ins = (session.total_walk_ins or 0) + 1
@@ -245,7 +218,6 @@ class AttendanceService:
         guest_email: Optional[str] = None,
         age_range: str = "unknown",
     ) -> AttendanceCheckIn:
-        """Check in via QR code scan."""
         session = await AttendanceService.get_session_by_qr_token(db, qr_token)
         if not session:
             raise ValueError("Invalid QR code")
@@ -283,7 +255,6 @@ class AttendanceService:
         staff_id: int,
         age_range_override: Optional[str] = None,
     ) -> AttendanceCheckIn:
-        """Check in by scanning a library card."""
         session = await AttendanceService.get_session(db, session_id)
         if not session:
             raise ValueError("Session not found")
@@ -365,7 +336,6 @@ class AttendanceService:
         age_range: str = "unknown",
         notes: Optional[str] = None,
     ) -> AttendanceCheckIn:
-        """Quick-add a walk-in attendee."""
         session = await AttendanceService.get_session(db, session_id)
         if not session:
             raise ValueError("Session not found")
@@ -408,17 +378,6 @@ class AttendanceService:
         guest_email: Optional[str] = None,
         age_range: str = "unknown",
     ) -> AttendanceCheckIn:
-        """Record a pre-registered patron's attendance.
-
-        Called by the staff Roster "Mark attended" action. Distinct from
-        check_in_walk_in so attribution links back to the EventRegistration
-        (via registration_id) and rolls up to total_pre_registered, not
-        total_walk_ins.
-
-        Idempotent: if a pre_registered check-in already exists for this
-        (session_id, registration_id), it is returned as-is without
-        creating a duplicate row or double-counting the session totals.
-        """
         session = await AttendanceService.get_session(db, session_id)
         if not session:
             raise ValueError("Session not found")
@@ -471,7 +430,6 @@ class AttendanceService:
         total: int,
         by_age: Optional[dict] = None,
     ) -> AttendanceSession:
-        """Update head count for large event mode."""
         session = await AttendanceService.get_session(db, session_id)
         if not session:
             raise ValueError("Session not found")
@@ -486,7 +444,6 @@ class AttendanceService:
     async def get_session_check_ins(
         db: AsyncSession, session_id: int
     ) -> list[AttendanceCheckIn]:
-        """Get all check-ins for a session."""
         result = await db.execute(
             select(AttendanceCheckIn)
             .where(AttendanceCheckIn.session_id == session_id)
@@ -504,12 +461,6 @@ class AttendanceService:
         session_id: int,
         survey_link: Optional[str] = None,
     ) -> dict:
-        """
-        Mark surveys as sent for all attendees with email addresses.
-
-        In production this would integrate with an email service.
-        For now it updates survey status and returns counts.
-        """
         session = await AttendanceService.get_session(db, session_id)
         if not session:
             raise ValueError("Session not found")
@@ -570,7 +521,6 @@ class AttendanceService:
 
     @staticmethod
     async def get_dashboard(db: AsyncSession) -> dict:
-        """Get attendance dashboard metrics."""
         today = date.today()
         week_start = today - timedelta(days=today.weekday())
         month_start = today.replace(day=1)
@@ -711,7 +661,6 @@ class AttendanceService:
         program_type: Optional[str] = None,
         period_type: str = "monthly",
     ) -> list[dict]:
-        """Get attendance trends for the given filters."""
         query = select(AttendanceTrend)
 
         if start_date:
@@ -754,7 +703,6 @@ class AttendanceService:
         start_date: Optional[date] = None,
         end_date: Optional[date] = None,
     ) -> dict:
-        """Calculate ROI metrics for the given period."""
         if not start_date:
             start_date = date.today() - timedelta(days=365)
         if not end_date:
@@ -841,12 +789,6 @@ class AttendanceService:
 async def _try_grant_event_credits(
     db: AsyncSession, check_in: AttendanceCheckIn
 ) -> None:
-    """Grant any configured reading-program credits for this check-in.
-
-    Catches and logs all failures so a buggy credit grant never blocks a
-    legitimate check-in. The import is local so we don't introduce a
-    cross-module import cycle at module load.
-    """
     try:
         from app.services.event_attendance_credit_service import (
             grant_event_attendance_credits,

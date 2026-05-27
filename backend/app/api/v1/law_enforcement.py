@@ -85,16 +85,6 @@ async def require_law_enforcement_access(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> User:
-    """
-    Dependency that verifies the user has authorization to access
-    law enforcement request data.
-
-    SECURITY: This is a critical access control point. Access is granted if:
-    1. User has one of the AUTHORIZED_ROLES (SUPER_ADMIN, ADMIN, DIRECTOR, LEGAL), OR
-    2. User has the 'law_enforcement_access' permission explicitly assigned
-
-    All access attempts are logged for security audit purposes.
-    """
     # Log access attempt
     client_ip = request.client.host if request.client else "unknown"
     user_agent = request.headers.get("user-agent", "unknown")
@@ -141,7 +131,6 @@ async def require_law_enforcement_access(
 
 
 def get_request_metadata(request: Request) -> tuple[Optional[str], Optional[str]]:
-    """Extract IP address and user agent from request for audit logging."""
     ip_address = request.client.host if request.client else None
     user_agent = request.headers.get("user-agent")
     return ip_address, user_agent

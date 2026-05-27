@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Pydantic schemas for the impact measurement layer (Phase 1)."""
 from datetime import date, datetime
 from enum import Enum
 from typing import Optional
@@ -45,7 +44,6 @@ class EvidenceStrength(str, Enum):
 
 
 class OutcomeIndicatorCreate(StrictInputSchema):
-    """Payload to propose a new outcome indicator (lands as draft)."""
 
     slug: str = Field(min_length=3, max_length=120, pattern=r"^[a-z0-9_]+$")
     name: str = Field(min_length=1, max_length=255)
@@ -60,11 +58,6 @@ class OutcomeIndicatorCreate(StrictInputSchema):
 
 
 class OutcomeIndicatorApprove(BaseModel):
-    """Payload to approve a draft outcome indicator.
-
-    ``board_decision_link_id`` is required when the indicator was
-    proposed with ``requires_board_approval=True``; otherwise optional.
-    """
 
     board_decision_link_id: Optional[int] = None
 
@@ -98,12 +91,6 @@ class OutcomeIndicatorResponse(BaseModel):
 
 
 class ClaimCreate(StrictInputSchema):
-    """Payload to draft a theory-of-change claim.
-
-    Must reference exactly one of ``contributing_program_id`` or
-    ``contributing_initiative_id`` — enforced both here and by a CHECK
-    constraint on the table.
-    """
 
     outcome_indicator_id: int
     contributing_program_id: Optional[int] = None
@@ -128,18 +115,11 @@ class ClaimCreate(StrictInputSchema):
 
 
 class ClaimReview(BaseModel):
-    """Payload to record a periodic review event on a claim."""
 
     notes: Optional[str] = None
 
 
 class ClaimPromote(BaseModel):
-    """Payload to promote a claim up the evidence ladder.
-
-    A ``board_decision_link_id`` is recorded when promoting to
-    ``quasi_experimental`` or ``experimental`` (board attestation),
-    optional for the lower rungs.
-    """
 
     evidence_strength: EvidenceStrength
     board_decision_link_id: Optional[int] = None

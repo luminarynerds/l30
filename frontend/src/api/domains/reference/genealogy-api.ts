@@ -154,16 +154,10 @@ export interface GenealogyDashboard {
 // ============================================================================
 
 export const genealogyInquiriesApi = {
-  /**
-   * Submit a new genealogy research inquiry (public - no auth required)
-   */
   async create(data: GenealogyInquiryCreate): Promise<GenealogyInquiry> {
     return api.post(`${BASE}/inquiries`, data)
   },
 
-  /**
-   * List all inquiries (staff only)
-   */
   async list(params?: { status?: string; skip?: number; limit?: number }): Promise<GenealogyInquirySummary[]> {
     const query = new URLSearchParams()
     if (params?.status) query.set('status', params.status)
@@ -173,16 +167,10 @@ export const genealogyInquiriesApi = {
     return api.get(`${BASE}/inquiries${qs ? `?${qs}` : ''}`)
   },
 
-  /**
-   * Get a single inquiry by ID (staff only)
-   */
   async get(inquiryId: number): Promise<GenealogyInquiry> {
     return api.get(`${BASE}/inquiries/${inquiryId}`)
   },
 
-  /**
-   * Update inquiry (staff only) - add response or update status
-   */
   async update(inquiryId: number, data: { response_from_genealogist?: string; status?: string }): Promise<GenealogyInquiry> {
     return api.put(`${BASE}/inquiries/${inquiryId}`, data)
   },
@@ -193,9 +181,6 @@ export const genealogyInquiriesApi = {
 // ============================================================================
 
 export const genealogyCoursesApi = {
-  /**
-   * List available courses (public)
-   */
   async list(params?: { level?: string }): Promise<GenealogyTrainingCourse[]> {
     const query = new URLSearchParams()
     if (params?.level) query.set('level', params.level)
@@ -203,9 +188,6 @@ export const genealogyCoursesApi = {
     return api.get(`${BASE}/courses${qs ? `?${qs}` : ''}`)
   },
 
-  /**
-   * Get a single course (public)
-   */
   async get(courseId: number): Promise<GenealogyTrainingCourse> {
     return api.get(`${BASE}/courses/${courseId}`)
   },
@@ -216,16 +198,10 @@ export const genealogyCoursesApi = {
 // ============================================================================
 
 export const genealogyEnrollmentApi = {
-  /**
-   * Enroll the current user in a course (requires auth)
-   */
   async enroll(courseId: number): Promise<CourseEnrollment> {
     return api.post(`${BASE}/enrollment`, { course_id: courseId })
   },
 
-  /**
-   * Get the current user's enrollments (requires auth)
-   */
   async getMyEnrollments(): Promise<CourseEnrollment[]> {
     return api.get(`${BASE}/my-enrollments`)
   },
@@ -236,16 +212,10 @@ export const genealogyEnrollmentApi = {
 // ============================================================================
 
 export const genealogyArchivesApi = {
-  /**
-   * Submit a new archive item (public - no auth required)
-   */
   async submit(data: CommunityArchiveSubmissionCreate): Promise<CommunityArchiveSubmission> {
     return api.post(`${BASE}/archives/submit`, data)
   },
 
-  /**
-   * List publicly available archive submissions (public)
-   */
   async listPublic(params?: {
     material_type?: string
     location?: string
@@ -261,9 +231,6 @@ export const genealogyArchivesApi = {
     return api.get(`${BASE}/archives/public${qs ? `?${qs}` : ''}`)
   },
 
-  /**
-   * Get a single archive submission (public if published)
-   */
   async get(submissionId: number): Promise<CommunityArchiveSubmission> {
     return api.get(`${BASE}/archives/${submissionId}`)
   },
@@ -274,9 +241,6 @@ export const genealogyArchivesApi = {
 // ============================================================================
 
 export const genealogyDashboardApi = {
-  /**
-   * Get the genealogy services dashboard stats (public)
-   */
   async get(): Promise<GenealogyDashboard> {
     return api.get(`${BASE}/dashboard`)
   },

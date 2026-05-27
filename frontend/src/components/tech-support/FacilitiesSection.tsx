@@ -5,14 +5,6 @@
 import { Monitor, Printer, Wifi, MapPin } from 'lucide-react'
 import type { TechFacilitySection } from '@/api/tech-support-api'
 
-/**
- * Facilities section — replaces the previously-hardcoded
- * "Public Computer Lab" + "Printer Locations" JSX.
- *
- * Data comes from `getTechFacilities()` and is grouped by `kind`
- * (`computer_lab` | `printer`). Icons are picked by stable
- * `(kind, label)` keys with a sensible fallback per kind.
- */
 interface FacilitiesSectionProps {
   sections: TechFacilitySection[]
 }

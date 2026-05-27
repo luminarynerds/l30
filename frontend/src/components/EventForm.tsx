@@ -106,7 +106,6 @@ const SENSORY_FIELDS = [
   { name: 'crowd_size', i18n: 'crowd', label: 'Expected crowd', help: 'Roughly how busy the space will be.', values: ['small', 'medium', 'large'] },
 ] as const
 
-/** Title-case a lowercase vocabulary token for an i18n fallback ("dim" → "Dim"). */
 function titleCase(token: string): string {
   return token.charAt(0).toUpperCase() + token.slice(1)
 }

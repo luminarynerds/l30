@@ -18,7 +18,6 @@ import { useTranslation } from '@/i18n/I18nContext'
 export type ButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'danger' | 'default' | 'outline' | 'ghost'
 export type ButtonSize = 'sm' | 'md' | 'lg'
 
-/** Action types for contextual loading messages */
 export type ButtonLoadingAction = keyof typeof BUTTON_LOADING_MESSAGE_KEYS
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {

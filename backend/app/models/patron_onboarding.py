@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Patron Onboarding Models
-
-Tracks patron onboarding flow completion, reading preferences,
-and analytics for the 5-step onboarding wizard:
-1. Welcome
-2. Reading Preferences (genres, formats, reading goal)
-3. Home Branch selection
-4. Quick Tour
-5. Completion
-"""
 from enum import Enum
 
 from sqlalchemy import (
@@ -24,17 +13,12 @@ from ..core.database import Base
 
 
 class ReadingGoal(str, Enum):
-    """Patron reading frequency goal."""
     casual = "casual"        # 1-2 books/month
     regular = "regular"      # 3-4 books/month
     avid = "avid"            # 5+ books/month
 
 
 class PatronOnboardingProgress(Base):
-    """
-    Tracks each patron's onboarding flow progress and preferences.
-    One record per patron; created on first login or registration.
-    """
     __tablename__ = "patron_onboarding_progress"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -76,10 +60,6 @@ class PatronOnboardingProgress(Base):
 
 
 class OnboardingAnalyticsEvent(Base):
-    """
-    Tracks analytics events for the onboarding flow.
-    Used to measure completion rates, drop-off points, and engagement.
-    """
     __tablename__ = "onboarding_analytics_events"
 
     id = Column(Integer, primary_key=True, index=True)

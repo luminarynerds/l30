@@ -44,13 +44,6 @@ export interface MonthlyCompletion {
   label: string;
 }
 
-/**
- * Resolve an enrollment's configured deadline.
- *
- * Returns `null` when no deadline is configured (Course.duration_days was
- * null when the learner enrolled). Callers must treat null as "never
- * overdue, never due-soon" — not as a fallback to the current time.
- */
 export function getDueDate(enrollment: { due_at: string | null }): Date | null {
   if (!enrollment?.due_at) return null;
   try {
@@ -79,10 +72,6 @@ export function getTrainingStatus(
   }
 }
 
-/**
- * Days remaining until the enrollment's due date. Negative when overdue.
- * Returns `null` when there is no configured deadline.
- */
 export function getDaysUntilDue(enrollment: { due_at: string | null }): number | null {
   const dueDate = getDueDate(enrollment);
   if (!dueDate) return null;

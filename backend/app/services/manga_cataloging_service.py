@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Service layer for manga cataloging efficiency features
-
-Handles:
-- Template management
-- Quick volume addition
-- Copy and increment volume records
-- ISBN-based cover image fetching
-- Batch volume creation
-"""
 
 import logging
 from typing import Optional
@@ -27,7 +17,6 @@ logger = logging.getLogger(__name__)
 
 
 class MangaCatalogingService:
-    """Service for manga cataloging efficiency features"""
 
     # Open Library and Google Books API endpoints for cover fetching
     OPEN_LIBRARY_API = "https://openlibrary.org/api"
@@ -40,7 +29,6 @@ class MangaCatalogingService:
         author: Optional[str] = None,
         publisher: Optional[str] = None,
     ) -> MangaCatalogingTemplate:
-        """Get existing template or create a default one"""
         # Try to find existing template
         result = await db.execute(
             select(MangaCatalogingTemplate).where(
@@ -72,7 +60,6 @@ class MangaCatalogingService:
 
     @staticmethod
     async def fetch_cover_from_isbn(isbn: str) -> Optional[str]:
-        """Fetch cover image URL from ISBN using multiple sources"""
         if not isbn:
             return None
 
@@ -112,11 +99,6 @@ class MangaCatalogingService:
 
     @staticmethod
     async def lookup_isbn_metadata(isbn: str) -> dict:
-        """Lookup full book metadata from ISBN for auto-fill.
-
-        Queries Open Library and Google Books APIs to return title, author,
-        publisher, publication date, page count, cover URL, and description.
-        """
         if not isbn:
             return {"isbn": isbn, "found": False, "source": None}
 
@@ -213,7 +195,6 @@ class MangaCatalogingService:
     async def get_next_volume_number(
         db: AsyncSession, series_title: str
     ) -> int:
-        """Get the next volume number for a series based on existing volumes."""
         result = await db.execute(
             select(func.max(MangaVolumeRecord.volume_number)).where(
                 MangaVolumeRecord.series_title == series_title
@@ -226,7 +207,6 @@ class MangaCatalogingService:
     async def get_series_info_from_previous_volumes(
         db: AsyncSession, series_title: str
     ) -> dict:
-        """Auto-populate series info from previous volumes in the series"""
         result = await db.execute(
             select(MangaVolumeRecord)
             .where(MangaVolumeRecord.series_title == series_title)
@@ -275,7 +255,6 @@ class MangaCatalogingService:
         request: QuickAddMangaVolumeRequest,
         cataloger_user_id: int,
     ) -> dict:
-        """Quick-add a new manga volume with auto-populated fields"""
 
         # Get or create template
         template = None
@@ -419,7 +398,6 @@ class MangaCatalogingService:
         new_volume_number: int,
         new_isbn: Optional[str] = None,
     ) -> dict:
-        """Copy a volume record and increment the volume number"""
 
         # Get source volume
         result = await db.execute(
@@ -519,7 +497,6 @@ class MangaCatalogingService:
         volumes: list[dict],
         template_id: Optional[int] = None,
     ) -> dict:
-        """Batch create multiple manga volumes"""
 
         # Get or create template
         template = None

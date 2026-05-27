@@ -1,20 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-RDF Serialization Service for BIBFRAME Entities
-
-This service converts BIBFRAME Work, Instance, and Item entities to various
-RDF serialization formats including JSON-LD, Turtle, N-Triples, and RDF/XML.
-
-The JSON-LD output follows the Library of Congress BIBFRAME 2.0 ontology:
-https://id.loc.gov/ontologies/bibframe.html
-
-Supported formats:
-- JSON-LD: Native linked data format, ideal for web APIs
-- Turtle: Human-readable RDF syntax
-- N-Triples: Simple line-based RDF format
-- RDF/XML: XML-based RDF serialization
-"""
 
 import json
 import logging
@@ -45,7 +30,6 @@ _bibframe_logger = logging.getLogger(__name__)
 
 
 def _track_bibframe_parse_error() -> None:
-    """Track JSON parse errors in BIBFRAME RDF serialization (#9)."""
     try:
         from ..core.metrics import increment
         increment("data_parse_error_total", {"service": "bibframe", "field": "json_field"})
@@ -56,12 +40,6 @@ def _track_bibframe_parse_error() -> None:
 
 
 class BibframeRdfService:
-    """
-    Service for serializing BIBFRAME entities to RDF formats.
-
-    Implements the BIBFRAME 2.0 vocabulary with extensions for
-    linked data interoperability with VIAF, LCNAF, Wikidata, etc.
-    """
 
     # Base URIs
     BASE_URI = settings.bibframe_base_uri
@@ -193,7 +171,6 @@ class BibframeRdfService:
     }
 
     def __init__(self, base_uri: Optional[str] = None):
-        """Initialize the RDF service with optional custom base URI."""
         if base_uri:
             self.BASE_URI = base_uri
             self.NAMESPACES["lsc"] = f"{base_uri}/ns/"
@@ -203,23 +180,18 @@ class BibframeRdfService:
     # =========================================================================
 
     def get_work_uri(self, work: BibframeWork) -> str:
-        """Generate URI for a Work."""
         return work.uri or f"{self.BASE_URI}/works/{work.id}"
 
     def get_instance_uri(self, instance: BibframeInstance) -> str:
-        """Generate URI for an Instance."""
         return instance.uri or f"{self.BASE_URI}/instances/{instance.id}"
 
     def get_item_uri(self, item: BibframeItem) -> str:
-        """Generate URI for an Item."""
         return item.uri or f"{self.BASE_URI}/items/{item.id}"
 
     def get_contributor_uri(self, contributor: BibframeContributor) -> str:
-        """Generate URI for a Contributor."""
         return contributor.uri or f"{self.BASE_URI}/contributors/{contributor.id}"
 
     def get_subject_uri(self, subject: BibframeSubject) -> str:
-        """Generate URI for a Subject."""
         return subject.uri or f"{self.BASE_URI}/subjects/{subject.id}"
 
     # =========================================================================
@@ -233,18 +205,6 @@ class BibframeRdfService:
         include_authorities: bool = True,
         embed_context: bool = True,
     ) -> dict[str, Any]:
-        """
-        Convert a BIBFRAME Work to JSON-LD format.
-
-        Args:
-            work: The BibframeWork entity to convert
-            include_instances: Include linked Instance data
-            include_authorities: Include authority links (VIAF, etc.)
-            embed_context: Include JSON-LD context in output
-
-        Returns:
-            JSON-LD document as a dictionary
-        """
         work_uri = self.get_work_uri(work)
 
         jsonld = {
@@ -410,19 +370,6 @@ class BibframeRdfService:
         include_authorities: bool = True,
         embed_context: bool = True,
     ) -> dict[str, Any]:
-        """
-        Convert a BIBFRAME Instance to JSON-LD format.
-
-        Args:
-            instance: The BibframeInstance entity to convert
-            include_work: Include link to parent Work
-            include_items: Include linked Item data
-            include_authorities: Include authority links
-            embed_context: Include JSON-LD context in output
-
-        Returns:
-            JSON-LD document as a dictionary
-        """
         instance_uri = self.get_instance_uri(instance)
 
         jsonld = {
@@ -611,18 +558,6 @@ class BibframeRdfService:
         include_authorities: bool = True,
         embed_context: bool = True,
     ) -> dict[str, Any]:
-        """
-        Convert a BIBFRAME Item to JSON-LD format.
-
-        Args:
-            item: The BibframeItem entity to convert
-            include_instance: Include link to parent Instance
-            include_authorities: Include authority links
-            embed_context: Include JSON-LD context in output
-
-        Returns:
-            JSON-LD document as a dictionary
-        """
         item_uri = self.get_item_uri(item)
 
         jsonld = {
@@ -734,7 +669,6 @@ class BibframeRdfService:
         include_authorities: bool = True,
         embed_context: bool = True,
     ) -> dict[str, Any]:
-        """Convert a Contributor to JSON-LD format."""
         contributor_uri = self.get_contributor_uri(contributor)
 
         # Determine type based on contributor_type
@@ -813,17 +747,6 @@ class BibframeRdfService:
         include_instances: bool = True,
         include_authorities: bool = True,
     ) -> str:
-        """
-        Convert a BIBFRAME Work to Turtle format.
-
-        Args:
-            work: The BibframeWork entity to convert
-            include_instances: Include linked Instance data
-            include_authorities: Include authority links
-
-        Returns:
-            Turtle formatted string
-        """
         jsonld = self.work_to_jsonld(work, include_instances, include_authorities, embed_context=False)
         return self._jsonld_to_turtle(jsonld)
 
@@ -834,7 +757,6 @@ class BibframeRdfService:
         include_items: bool = True,
         include_authorities: bool = True,
     ) -> str:
-        """Convert a BIBFRAME Instance to Turtle format."""
         jsonld = self.instance_to_jsonld(instance, include_work, include_items, include_authorities, embed_context=False)
         return self._jsonld_to_turtle(jsonld)
 
@@ -844,17 +766,10 @@ class BibframeRdfService:
         include_instance: bool = True,
         include_authorities: bool = True,
     ) -> str:
-        """Convert a BIBFRAME Item to Turtle format."""
         jsonld = self.item_to_jsonld(item, include_instance, include_authorities, embed_context=False)
         return self._jsonld_to_turtle(jsonld)
 
     def _jsonld_to_turtle(self, jsonld: dict[str, Any]) -> str:
-        """
-        Convert JSON-LD to Turtle format.
-
-        This is a simplified converter that handles the common patterns
-        in our BIBFRAME data. For full RDF processing, use rdflib.
-        """
         lines = []
 
         # Prefixes
@@ -895,7 +810,6 @@ class BibframeRdfService:
         return "\n".join(lines)
 
     def _to_prefixed_uri(self, uri_or_curie: str) -> str:
-        """Convert a URI or CURIE to prefixed form."""
         if uri_or_curie.startswith("http://") or uri_or_curie.startswith("https://"):
             for prefix, base_uri in self.NAMESPACES.items():
                 if uri_or_curie.startswith(base_uri):
@@ -911,7 +825,6 @@ class BibframeRdfService:
         return f"bf:{uri_or_curie}"
 
     def _value_to_turtle(self, value: Any) -> str:
-        """Convert a value to Turtle object syntax."""
         if value is None:
             return ""
 
@@ -957,7 +870,6 @@ class BibframeRdfService:
         contributor: BibframeContributor,
         role: ContributorRole = ContributorRole.author,
     ) -> dict[str, Any]:
-        """Convert a Contributor to a bf:Contribution node."""
         contribution = {
             "@type": "bf:Contribution",
             "bf:agent": {
@@ -986,7 +898,6 @@ class BibframeRdfService:
         return contribution
 
     def _subject_to_jsonld(self, subject: BibframeSubject) -> dict[str, Any]:
-        """Convert a Subject to a JSON-LD node."""
         subject_types = {
             "topic": "bf:Topic",
             "place": "bf:Place",
@@ -1017,7 +928,6 @@ class BibframeRdfService:
         return node
 
     def _get_authority_uri(self, link: AuthorityLink) -> Optional[str]:
-        """Get the full URI for an authority link."""
         if link.authority_uri:
             return link.authority_uri
 
@@ -1039,30 +949,6 @@ class BibframeRdfService:
         include_authorities: bool = True,
         buffer_size: int = 100,
     ) -> str:
-        """
-        Stream BIBFRAME entities as JSON-LD with buffering for memory efficiency.
-
-        Instead of loading all entities into memory at once, this method yields
-        JSON-LD representations in chunks, significantly reducing memory usage
-        for large datasets.
-
-        Memory improvement: For 10,000 works, reduces peak memory from 500MB+
-        to ~50MB by buffering 100 at a time.
-
-        Args:
-            works: List of Works to export (can be large)
-            instances: List of Instances to export
-            items: List of Items to export
-            include_authorities: Include authority links
-            buffer_size: Number of entities to buffer before yielding (default 100)
-
-        Yields:
-            JSON-LD fragments for assembly into a valid @graph structure
-
-        Note:
-            Caller must assemble output with @context and wrap buffered
-            outputs in a @graph array for valid JSON-LD.
-        """
         output_lines = []
         output_lines.append('{"@context":')
         output_lines.append(json.dumps(self.JSONLD_CONTEXT, ensure_ascii=False))
@@ -1107,21 +993,6 @@ class BibframeRdfService:
         items: Optional[list[BibframeItem]] = None,
         include_authorities: bool = True,
     ) -> str:
-        """
-        Stream BIBFRAME entities as Turtle RDF with proper prefix management.
-
-        Generates Turtle format in streaming fashion, which is more memory-efficient
-        than loading all triples at once.
-
-        Args:
-            works: List of Works to export
-            instances: List of Instances to export
-            items: List of Items to export
-            include_authorities: Include authority links
-
-        Returns:
-            Turtle-formatted RDF string with all prefixes and triples
-        """
         lines = []
 
         # Prefixes (output once at beginning)
@@ -1174,19 +1045,6 @@ class BibframeRdfService:
         format: str = "jsonld",
         include_authorities: bool = True,
     ) -> str:
-        """
-        Export multiple BIBFRAME entities as a single RDF graph.
-
-        Args:
-            works: List of Works to export
-            instances: List of Instances to export
-            items: List of Items to export
-            format: Output format (jsonld, turtle)
-            include_authorities: Include authority links
-
-        Returns:
-            Serialized RDF graph
-        """
         if format == "jsonld":
             graph = {
                 "@context": self.JSONLD_CONTEXT,

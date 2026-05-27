@@ -94,7 +94,6 @@ class PatronTagResponse(BaseModel):
 
 
 class BulkTagAssignmentResponse(BaseModel):
-    """Response for bulk tag assignment operation."""
     assigned: int = Field(..., description="Number of patrons successfully assigned the tag")
     skipped: int = Field(..., description="Number of patrons skipped (not found or already tagged)")
     total_requested: int = Field(..., description="Total number of patron IDs in the request")
@@ -191,14 +190,12 @@ class GroupExportResponse(BaseModel):
 
 
 class BulkMemberAddResponse(BaseModel):
-    """Response for bulk member add operation."""
     added: int = Field(..., description="Number of patrons successfully added to the group")
     skipped: int = Field(..., description="Number of patrons skipped (not found, already member, or capacity reached)")
     total_requested: int = Field(..., description="Total number of patron IDs in the request")
 
 
 class GroupMessageResponse(BaseModel):
-    """Response for group message operation."""
     status: str = Field(..., description="Status of the message operation")
     group_id: int = Field(..., description="ID of the group")
     group_name: str = Field(..., description="Name of the group")

@@ -32,7 +32,6 @@ router = APIRouter(prefix="/strategic", tags=["strategic-collaboration"])
 
 
 def _user_info(user) -> Optional[CommentUserInfo]:
-    """Build a CommentUserInfo from a user ORM object."""
     if not user:
         return None
     return CommentUserInfo(
@@ -41,7 +40,6 @@ def _user_info(user) -> Optional[CommentUserInfo]:
 
 
 def _comment_response(comment, replies=None) -> CommentResponse:
-    """Build a CommentResponse from a comment ORM object."""
     return CommentResponse(
         id=comment.id,
         goal_id=comment.goal_id,

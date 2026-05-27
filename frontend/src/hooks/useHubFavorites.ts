@@ -20,14 +20,6 @@ interface UseHubFavoritesResult {
   isFavorite: (itemPath: string) => boolean;
 }
 
-/**
- * Server-backed favorites for a NavigationHub.
- *
- * - Fetches the current user's favorites for `hubSlug` on mount.
- * - `toggle` does an optimistic update + POST/DELETE; rolls back on error.
- * - Unauthenticated callers get an empty Set and `toggle` is a no-op so
- *   patron-role hub pages can render without 401-ing.
- */
 export function useHubFavorites(hubSlug: string): UseHubFavoritesResult {
   const { isAuthenticated } = useAuth();
   const [favorites, setFavorites] = useState<Set<string>>(() => new Set());

@@ -5,14 +5,6 @@
 import { ExternalLink, Wifi, Laptop, BookOpen, Printer } from 'lucide-react'
 import type { QuickAccessSection } from '@/api/tech-support-api'
 
-/**
- * Demoted external-resources section.
- *
- * Same data source (`getQuickAccessSections()`) but rendered with a
- * quieter, smaller heading and below-the-fold styling. Patrons who
- * came here for an ISP or device-vendor link can still get there;
- * they're just no longer competing for attention with triage tiles.
- */
 interface ExternalResourcesSectionProps {
   sections: QuickAccessSection[]
 }

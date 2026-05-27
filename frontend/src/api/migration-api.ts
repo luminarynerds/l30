@@ -94,7 +94,6 @@ async function handleResponse<T>(res: Response): Promise<T> {
 }
 
 export const migrationApi = {
-  /** Upload file and start analysis */
   async uploadFile(file: File, sourceSystem: string): Promise<MigrationJob> {
     const formData = new FormData()
     formData.append('file', file)
@@ -108,19 +107,16 @@ export const migrationApi = {
     return handleResponse<MigrationJob>(res)
   },
 
-  /** Check migration job progress */
   async getStatus(jobId: number): Promise<MigrationProgress> {
     const res = await fetch(`${BASE}/${jobId}/status`, { headers: authHeaders() })
     return handleResponse<MigrationProgress>(res)
   },
 
-  /** Get analysis report and field mapping preview */
   async getPreview(jobId: number): Promise<{ job_id: number; status: string; analysis_report: AnalysisReport }> {
     const res = await fetch(`${BASE}/${jobId}/preview`, { headers: authHeaders() })
     return handleResponse(res)
   },
 
-  /** Save field mapping and migration options */
   async configure(
     jobId: number,
     fieldMapping: Record<string, string>,
@@ -134,7 +130,6 @@ export const migrationApi = {
     return handleResponse<MigrationJob>(res)
   },
 
-  /** Run dry-run simulation */
   async dryRun(jobId: number): Promise<{ job_id: number; status: string; dry_run_report: DryRunReport }> {
     const res = await fetch(`${BASE}/${jobId}/dry-run`, {
       method: 'POST',
@@ -143,7 +138,6 @@ export const migrationApi = {
     return handleResponse(res)
   },
 
-  /** Execute actual import */
   async execute(jobId: number): Promise<MigrationJob> {
     const res = await fetch(`${BASE}/${jobId}/execute`, {
       method: 'POST',
@@ -152,7 +146,6 @@ export const migrationApi = {
     return handleResponse<MigrationJob>(res)
   },
 
-  /** Rollback completed migration */
   async rollback(jobId: number): Promise<{ job_id: number; status: string; rolled_back: boolean }> {
     const res = await fetch(`${BASE}/${jobId}/rollback`, {
       method: 'POST',
@@ -161,7 +154,6 @@ export const migrationApi = {
     return handleResponse(res)
   },
 
-  /** Get migration history */
   async getHistory(limit = 20, offset = 0): Promise<MigrationHistoryResponse> {
     const res = await fetch(`${BASE}/history?limit=${limit}&offset=${offset}`, { headers: authHeaders() })
     return handleResponse<MigrationHistoryResponse>(res)
