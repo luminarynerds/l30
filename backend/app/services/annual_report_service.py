@@ -219,7 +219,7 @@ class AnnualReportService:
                 "total_holds_filled": total_holds_filled,
                 "collection_turnover_rate": turnover_rate,
             }
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — report-section boundary — section failure must not crash full annual report
             logger.error(f"Error getting circulation data: {str(e)}")
             return {}
 
@@ -289,7 +289,7 @@ class AnnualReportService:
                 "resident_patrons": resident_count,
                 "non_resident_patrons": 0,
             }
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — report-section boundary — section failure must not crash full annual report
             logger.error(f"Error getting patron data: {str(e)}")
             return {}
 
@@ -392,7 +392,7 @@ class AnnualReportService:
                 "items_added_during_year": items_added,
                 "items_withdrawn_during_year": items_withdrawn,
             }
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — report-section boundary — section failure must not crash full annual report
             logger.error(f"Error getting collection data: {str(e)}")
             return {}
 
@@ -519,7 +519,7 @@ class AnnualReportService:
                     "senior": senior_attendance,
                 },
             }
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — report-section boundary — section failure must not crash full annual report
             logger.error(f"Error getting program data: {str(e)}")
             return {}
 
@@ -570,7 +570,7 @@ class AnnualReportService:
                 "number_of_locations": len(branches),
                 "has_bookmobile": has_bookmobile,
             }
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — report-section boundary — section failure must not crash full annual report
             logger.error(f"Error getting facility data: {str(e)}")
             return {}
 
@@ -610,7 +610,7 @@ class AnnualReportService:
                     "makerspaces": sum(1 for branch in branches if branch.has_makerspace),
                 } or None,
             }
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — report-section boundary — section failure must not crash full annual report
             logger.error(f"Error getting technology data: {str(e)}")
             return {}
 
@@ -669,7 +669,7 @@ class AnnualReportService:
                 "technology_expenditure": Decimal("0"),
                 "facility_expenditure": Decimal("0"),
             }
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — report-section boundary — section failure must not crash full annual report
             logger.error(f"Error getting financial data: {str(e)}")
             return {}
 
@@ -714,7 +714,7 @@ class AnnualReportService:
                 "staff_by_role": {str(r.value if hasattr(r, "value") else r): h for r, h in hours_by_role.items()} or None,
                 "volunteer_hours": await self._get_volunteer_hours(start_date, end_date),
             }
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — report-section boundary — section failure must not crash full annual report
             logger.error(f"Error getting staff data: {str(e)}")
             return {}
 
@@ -728,7 +728,7 @@ class AnnualReportService:
                 .where(VolunteerShift.shift_date.between(start_date, end_date))
             )
             return float(result.scalar() or 0)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — report-section boundary — section failure must not crash full annual report
             logger.error(f"Error getting volunteer hours: {str(e)}")
             return 0.0
 
@@ -782,7 +782,7 @@ class AnnualReportService:
                 "reference_questions_answered": reference_stats.total_questions if reference_stats else 0,
                 "avg_reference_duration_minutes": reference_stats.avg_duration_minutes if reference_stats else None,
             }
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — report-section boundary — section failure must not crash full annual report
             logger.error(f"Error getting visitor data: {str(e)}")
             return {}
 
@@ -922,7 +922,7 @@ class AnnualReportService:
                 "total_programs": None,
                 "total_expenditure": None,
             }
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — report-section boundary — section failure must not crash full annual report
             logger.error(f"Error getting prior year data: {str(e)}")
             return {}
 
