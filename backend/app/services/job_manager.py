@@ -34,7 +34,6 @@ from .job_executor import (
     process_expired_institutional_cards_job,
     refresh_caches,
     send_database_renewal_notifications,
-    check_certificate_expiration,
     update_database_subscription_statuses,
 )
 from .job_retry_handler import (
@@ -180,16 +179,6 @@ def init_scheduler() -> None:
         name="Expired Suspension Processing",
         replace_existing=True,
         misfire_grace_time=1800,  # 30 minute grace period
-    )
-
-    # SSL/TLS certificate expiration check at 6 AM
-    scheduler.add_job(
-        check_certificate_expiration,
-        CronTrigger(hour=6, minute=30),
-        id="certificate_expiration_check",
-        name="SSL Certificate Expiration Check",
-        replace_existing=True,
-        misfire_grace_time=3600,  # 1 hour grace period
     )
 
     # Database subscription status update at 1 AM
@@ -615,30 +604,6 @@ async def _send_database_renewal_email(
             exc_info=True,
         )
         return False
-
-
-async def check_certificate_expiration() -> None:
-    logger.info("Starting certificate expiration check")
-
-    try:
-        from .certificate_monitor_service import run_certificate_check
-
-        summary = await run_certificate_check()
-
-        logger.info(
-            "Certificate expiration check completed",
-            extra={
-                "total_checked": summary["total_checked"],
-                "valid": summary["valid"],
-                "warning": summary["warning"],
-                "critical": summary["critical"],
-                "expired": summary["expired"],
-                "errors": summary["errors"],
-            },
-        )
-    except Exception as e:
-        logger.error(f"Error checking certificate expiration: {e}", exc_info=True)
-        raise
 
 
 async def update_database_subscription_statuses() -> None:
