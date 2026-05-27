@@ -1,5 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
+"""QueryCounterMiddleware - wired in main.py via app.add_middleware(QueryCounterMiddleware, threshold=10)."""
 
 import contextvars
 import logging
@@ -32,6 +33,8 @@ def get_query_count() -> int:
 
 
 def install_query_counter_hook(engine) -> None:
+    """For async engines, listen on the underlying sync engine -
+    SQLAlchemy dispatches cursor-level events on the sync side."""
     from sqlalchemy import event
 
     target = engine.sync_engine if hasattr(engine, "sync_engine") else engine

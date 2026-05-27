@@ -60,6 +60,9 @@ def _is_sensitive_endpoint(path: str) -> bool:
 
 
 class SecurityHeadersMiddleware(BaseHTTPMiddleware):
+    """X-Content-Type-Options, X-Frame-Options, X-XSS-Protection, and Referrer-Policy
+    are set at the nginx/Cloudflare edge layer (see nginx.prod.conf and Cloudflare
+    Transform Rules) - this middleware only owns the headers nginx doesnt set."""
 
     async def dispatch(self, request: Request, call_next: Callable) -> Response:
         response = await call_next(request)

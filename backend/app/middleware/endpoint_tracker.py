@@ -54,6 +54,8 @@ class EndpointStats:
 
 
 class EndpointTracker:
+    """Uses asyncio locks rather than threading.Lock - FastAPI is async, and threading locks
+    would block the event loop."""
 
     MAX_TRACKED_ENDPOINTS = 1000  # Keep last 1000 endpoints for analysis
 
