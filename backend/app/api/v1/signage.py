@@ -34,7 +34,6 @@ from ...services.signage_service import (
 
 
 class SignageDisplayCreate(BaseModel):
-    """Create a new signage display."""
 
     name: str
     location_description: str
@@ -49,7 +48,6 @@ class SignageDisplayCreate(BaseModel):
 
 
 class SignageDisplayUpdate(BaseModel):
-    """Update signage display."""
 
     name: Optional[str] = None
     status: Optional[str] = None
@@ -58,7 +56,6 @@ class SignageDisplayUpdate(BaseModel):
 
 
 class SignageDisplayResponse(BaseModel):
-    """Display response."""
 
     id: int
     name: str
@@ -74,7 +71,6 @@ class SignageDisplayResponse(BaseModel):
 
 
 class SignageContentCreate(BaseModel):
-    """Create signage content."""
 
     title: str
     content_type: str
@@ -90,7 +86,6 @@ class SignageContentCreate(BaseModel):
 
 
 class SignageContentUpdate(BaseModel):
-    """Update signage content (draft only)."""
 
     title: Optional[str] = None
     description: Optional[str] = None
@@ -100,7 +95,6 @@ class SignageContentUpdate(BaseModel):
 
 
 class SignageContentResponse(BaseModel):
-    """Content response."""
 
     id: int
     title: str
@@ -114,7 +108,6 @@ class SignageContentResponse(BaseModel):
 
 
 class SignageTemplateCreate(BaseModel):
-    """Create signage template."""
 
     name: str
     html_template: str
@@ -125,7 +118,6 @@ class SignageTemplateCreate(BaseModel):
 
 
 class SignageTemplateResponse(BaseModel):
-    """Template response."""
 
     id: int
     name: str
@@ -138,7 +130,6 @@ class SignageTemplateResponse(BaseModel):
 
 
 class SignageScheduleCreate(BaseModel):
-    """Schedule content on display."""
 
     display_id: int
     content_id: int
@@ -150,7 +141,6 @@ class SignageScheduleCreate(BaseModel):
 
 
 class SignageScheduleResponse(BaseModel):
-    """Schedule response."""
 
     id: int
     display_id: int
@@ -164,7 +154,6 @@ class SignageScheduleResponse(BaseModel):
 
 
 class SignageEmergencyMessageCreate(BaseModel):
-    """Create emergency message."""
 
     message_title: str
     message_content: str
@@ -178,7 +167,6 @@ class SignageEmergencyMessageCreate(BaseModel):
 
 
 class SignageEmergencyMessageResponse(BaseModel):
-    """Emergency message response."""
 
     id: int
     message_title: str
@@ -191,7 +179,6 @@ class SignageEmergencyMessageResponse(BaseModel):
 
 
 class SignageAnalyticsResponse(BaseModel):
-    """Analytics response."""
 
     display_id: Optional[int] = None
     content_id: Optional[int] = None
@@ -201,7 +188,6 @@ class SignageAnalyticsResponse(BaseModel):
 
 
 class SignageWayfinderNodeCreate(BaseModel):
-    """Create wayfinding node."""
 
     location_name: str
     display_id: Optional[int] = None
@@ -212,7 +198,6 @@ class SignageWayfinderNodeCreate(BaseModel):
 
 
 class SignageWayfinderNodeResponse(BaseModel):
-    """Wayfinding node response."""
 
     id: int
     location_name: str
@@ -843,7 +828,6 @@ async def signage_system_status(
 
 
 class SignageEventPromotionCreate(BaseModel):
-    """Create an event promotion."""
 
     event_id: int
     content_id: int
@@ -855,7 +839,6 @@ class SignageEventPromotionCreate(BaseModel):
 
 
 class SignageEventPromotionUpdate(BaseModel):
-    """Update an event promotion."""
 
     display_id: Optional[int] = None
     promotion_start: Optional[datetime] = None
@@ -865,7 +848,6 @@ class SignageEventPromotionUpdate(BaseModel):
 
 
 class SignageEventPromotionResponse(BaseModel):
-    """Event promotion response."""
 
     id: int
     event_id: int
@@ -888,7 +870,6 @@ class SignageEventPromotionResponse(BaseModel):
 
 
 class SignageBranchContentCreate(BaseModel):
-    """Create branch-specific content."""
 
     branch_id: int
     content_id: int
@@ -898,7 +879,6 @@ class SignageBranchContentCreate(BaseModel):
 
 
 class SignageBranchContentUpdate(BaseModel):
-    """Update branch content."""
 
     override_content: Optional[str] = None
     is_localized: Optional[bool] = None
@@ -906,7 +886,6 @@ class SignageBranchContentUpdate(BaseModel):
 
 
 class SignageBranchContentResponse(BaseModel):
-    """Branch content response."""
 
     id: int
     branch_id: int

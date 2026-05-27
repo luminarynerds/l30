@@ -37,7 +37,6 @@ router = APIRouter(prefix="/events", tags=["events", "series"])
 async def _load_upcoming_series_events(
     db: AsyncSession, series_id: str, *, lock: bool = False
 ) -> list[Event]:
-    """Return upcoming published events in a series, ordered by start_time."""
     now = datetime.now(timezone.utc)
     stmt = (
         select(Event)
@@ -53,7 +52,6 @@ async def _load_upcoming_series_events(
 
 
 def _recurrence_summary(occurrences: list[Event]) -> str | None:
-    """Cheap human summary derived from the upcoming occurrences."""
     if not occurrences:
         return None
     if len(occurrences) == 1:

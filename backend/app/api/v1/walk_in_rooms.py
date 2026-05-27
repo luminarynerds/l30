@@ -30,7 +30,6 @@ router = APIRouter(prefix="/walk-in", tags=["Walk-in Rooms"])
 
 # Schemas
 class WalkInRoomResponse(BaseModel):
-    """Response for available walk-in room."""
 
     id: int
     name: str
@@ -48,14 +47,12 @@ class WalkInRoomResponse(BaseModel):
 
 
 class WalkInReservationRequest(BaseModel):
-    """Request to create a walk-in reservation."""
 
     room_id: int
     duration_minutes: Optional[int] = Field(None, description="Override room's default duration")
 
 
 class WalkInReservationResponse(BaseModel):
-    """Response for walk-in reservation."""
 
     status: str  # "confirmed" or "queued"
     reservation_id: Optional[int] = None
@@ -68,20 +65,17 @@ class WalkInReservationResponse(BaseModel):
 
 
 class ReleaseRoomRequest(BaseModel):
-    """Request to release a room early."""
 
     reservation_id: int
 
 
 class ExtendReservationRequest(BaseModel):
-    """Request to extend a reservation."""
 
     reservation_id: int
     additional_minutes: int = Field(15, ge=5, le=60)
 
 
 class OccupancySensorRequest(BaseModel):
-    """Record occupancy sensor reading."""
 
     room_id: int
     is_occupied: bool
@@ -90,7 +84,6 @@ class OccupancySensorRequest(BaseModel):
 
 
 class QueueDisplayResponse(BaseModel):
-    """Display info for queue."""
 
     room_id: int
     room_name: str

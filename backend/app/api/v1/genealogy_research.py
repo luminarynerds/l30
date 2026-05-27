@@ -106,7 +106,6 @@ async def _check_access(
     user_id: int,
     required_role: Optional[ProjectRole] = None,
 ) -> ProjectCollaborator:
-    """Check user has access to project, raise 403 if not."""
     # Also allow if project is public and user just wants to view
     project = await GenealogyResearchService.get_project(db, project_id)
     if not project:

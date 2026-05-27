@@ -36,7 +36,6 @@ logger = logging.getLogger(__name__)
 
 
 class StateComplianceSummary(BaseModel):
-    """Summary of state compliance configuration."""
     state_code: str
     state_name: str
     configured: bool
@@ -50,7 +49,6 @@ class StateComplianceSummary(BaseModel):
 
 
 class DisclosureValidationRequest(BaseModel):
-    """Request to validate a disclosure request."""
     state_code: str = Field(..., min_length=2, max_length=2)
     request_type: str = Field(..., description="Type of request: subpoena, warrant, court_order, informal")
     record_type: str = Field(default="circulation", description="Type of record: circulation, registration, internet, programs")
@@ -61,7 +59,6 @@ class DisclosureValidationRequest(BaseModel):
 
 
 class DisclosureValidationResponse(BaseModel):
-    """Response from disclosure validation."""
     valid: bool
     reason: str
     state_code: str
@@ -76,7 +73,6 @@ class DisclosureValidationResponse(BaseModel):
 
 
 class RegistrationValidationRequest(BaseModel):
-    """Request to validate registration documents."""
     state_code: str = Field(..., min_length=2, max_length=2)
     age: int = Field(..., ge=0, le=150)
     has_photo_id: bool = False
@@ -86,7 +82,6 @@ class RegistrationValidationRequest(BaseModel):
 
 
 class RegistrationValidationResponse(BaseModel):
-    """Response from registration document validation."""
     valid: bool
     missing_requirements: List[str]
     is_adult: bool
@@ -95,7 +90,6 @@ class RegistrationValidationResponse(BaseModel):
 
 
 class RetentionPeriods(BaseModel):
-    """Data retention periods for a state."""
     checkout_record_retention_years: int
     financial_record_retention_years: int
     patron_data_retention_after_closure_days: int
@@ -103,7 +97,6 @@ class RetentionPeriods(BaseModel):
 
 
 class ReportingRequirements(BaseModel):
-    """State library reporting requirements."""
     state_library_name: Optional[str] = None
     state_library_id: Optional[str] = None
     annual_report_due: Optional[str] = None
@@ -113,7 +106,6 @@ class ReportingRequirements(BaseModel):
 
 
 class UpcomingDeadline(BaseModel):
-    """Upcoming report deadline."""
     state_code: str
     state_name: str
     state_library_name: Optional[str] = None
@@ -123,7 +115,6 @@ class UpcomingDeadline(BaseModel):
 
 
 class PatronNotificationRequirements(BaseModel):
-    """Patron notification requirements for a state."""
     notification_required: bool
     notification_allowed: bool
     delay_days: int
@@ -137,7 +128,6 @@ class PatronNotificationRequirements(BaseModel):
 
 
 def require_staff_or_higher(current_user: User = Depends(get_current_user)) -> User:
-    """Require STAFF, ADMIN, or SUPER_ADMIN role."""
     if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR, UserRole.LEGAL]:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -147,7 +137,6 @@ def require_staff_or_higher(current_user: User = Depends(get_current_user)) -> U
 
 
 def require_director_or_higher(current_user: User = Depends(get_current_user)) -> User:
-    """Require DIRECTOR, ADMIN, or SUPER_ADMIN role."""
     if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -732,7 +721,6 @@ async def get_vpat_document(
 
 
 class CreateVPATRequest(BaseModel):
-    """Request to create a new VPAT report."""
     report_name: str = Field(..., min_length=1, max_length=255)
     report_version: str = Field(..., min_length=1, max_length=20)
     evaluation_date: date
@@ -818,7 +806,6 @@ async def get_vpat_criteria(
 
 
 class UpdateVPATCriterionRequest(BaseModel):
-    """Request to update a VPAT criterion."""
     conformance_level: str = Field(..., description="supports, partially_supports, does_not_support, not_applicable")
     remarks: Optional[str] = None
 

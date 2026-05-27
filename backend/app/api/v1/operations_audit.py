@@ -106,7 +106,6 @@ class PolicyChangeResponse(BaseModel):
 
 
 class FineWaiverSummary(BaseModel):
-    """Summary of fine waivers by staff member - answers 'who waived how much?'"""
     staff_id: Optional[int] = None
     staff_identifier: Optional[str] = None
     total_waived_cents: int
@@ -123,7 +122,6 @@ class FineWaiverSummaryResponse(BaseModel):
 
 
 class CirculationDailySummary(BaseModel):
-    """Daily circulation stats - answers 'why did circulation drop?'"""
     date: str
     checkouts: int
     returns: int

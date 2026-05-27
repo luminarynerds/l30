@@ -40,7 +40,6 @@ async def _verify_api_key(
     x_api_key: str,
     request: Request,
 ) -> APIKey:
-    """Verify API key and return the key record."""
     if not x_api_key:
         raise HTTPException(status_code=401, detail="API key required")
 

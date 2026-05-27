@@ -252,7 +252,6 @@ async def delete_edi_profile(
 
 
 def _profile_to_response(profile: VendorEDIProfile) -> VendorEDIProfileResponse:
-    """Convert profile model to response schema"""
     vendor_settings = None
     if profile.vendor_settings:
         try:
@@ -774,7 +773,6 @@ async def auto_approve_invoices(
 
 
 def _invoice_to_response(inv: EDIInvoice) -> EDIInvoiceResponse:
-    """Convert invoice model to response"""
     return EDIInvoiceResponse(
         id=inv.id,
         edi_transaction_id=inv.edi_transaction_id,
@@ -808,7 +806,6 @@ def _invoice_to_response(inv: EDIInvoice) -> EDIInvoiceResponse:
 
 
 def _invoice_to_detail(inv: EDIInvoice) -> EDIInvoiceDetail:
-    """Convert invoice model to detail response"""
     from ...schemas.edi import EDIInvoiceLineItem
 
     line_items = []

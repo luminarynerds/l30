@@ -112,7 +112,6 @@ async def _get_current_volunteer(
     current_user: User,
     db: AsyncSession,
 ) -> Optional[Volunteer]:
-    """Resolve current user -> Volunteer (or None if no profile)."""
     volunteer = await VolunteerProfileService.get_volunteer_by_user(
         db=db,
         user_id=current_user.id,
@@ -1169,14 +1168,12 @@ async def get_volunteer_appreciation(
 # ============================================================================
 
 class VolunteerRoleOption(BaseModel):
-    """Volunteer role configuration option."""
     key: str
     label: str
     description: str
 
 
 class SkillLevelOption(BaseModel):
-    """Skill proficiency level option."""
     key: str
     label: str
     description: str

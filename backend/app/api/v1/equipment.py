@@ -422,7 +422,6 @@ def _build_checkout_response(
     checkout: EquipmentCheckout,
     equipment: Optional[Equipment],
 ) -> EquipmentCheckoutResponse:
-    """Build the standard EquipmentCheckoutResponse for a checkout + equipment."""
     return EquipmentCheckoutResponse(
         id=checkout.id,
         equipment_id=checkout.equipment_id,

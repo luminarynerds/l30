@@ -77,32 +77,22 @@ class SubscriptionsListResponse(BaseModel):
 
 
 def _new_token() -> str:
-    """Generate a URL-safe token. Matches existing codebase conventions."""
     return secrets.token_urlsafe(32)
 
 
 def _build_unsubscribe_url(token: str) -> str:
-    """Build the public unsubscribe URL pointing at this API endpoint."""
     settings = get_settings()
     base = (settings.frontend_url or "").rstrip("/")
     return f"{base}/api/v1/blog/unsubscribe?token={token}"
 
 
 def _build_confirm_url(token: str) -> str:
-    """Build the public confirmation URL pointing at this API endpoint."""
     settings = get_settings()
     base = (settings.frontend_url or "").rstrip("/")
     return f"{base}/api/v1/blog/confirm?token={token}"
 
 
 async def _send_confirmation_email(email: str, confirm_token: str, unsubscribe_token: str) -> bool:
-    """Send the double-opt-in confirmation email.
-
-    NOTE: The shared ``send_email`` daily-cap fires BEFORE the
-    ``is_transactional`` flag is consulted, so confirmation emails CAN be
-    silently dropped when the cap is hit. Tracking still records a DLQ row.
-    See ``feedback_l30_email_safeguard_cap_masks_failure.md``.
-    """
     confirm_url = _build_confirm_url(confirm_token)
     unsubscribe_url = _build_unsubscribe_url(unsubscribe_token)
     html = f"""\

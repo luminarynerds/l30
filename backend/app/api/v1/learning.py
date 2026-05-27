@@ -82,16 +82,6 @@ async def check_circular_prerequisites(
     visited: Optional[set] = None,
     depth: int = 0,
 ) -> bool:
-    """
-    Check if adding new prerequisites would create a circular dependency.
-    Returns True if a cycle would be created, False otherwise.
-
-    A cycle exists if:
-    - course_id is in new_prerequisite_ids (direct self-reference)
-    - Any prerequisite (or prerequisite's prerequisite, etc.) eventually requires course_id
-
-    Enforces a maximum depth to prevent runaway recursion.
-    """
     if depth >= MAX_PREREQUISITE_DEPTH:
         return True  # Treat excessively deep chains as circular
 
@@ -135,10 +125,6 @@ async def get_user_completed_course_ids(
     user_id: int,
     course_ids: List[int]
 ) -> set:
-    """
-    Get the set of course IDs from the given list that the user has completed.
-    A course is completed when Enrollment.completed_at IS NOT NULL.
-    """
     if not course_ids:
         return set()
 
@@ -154,13 +140,6 @@ async def get_user_completed_course_ids(
 
 
 def _skills_for_course(course: Course) -> List[SkillBrief]:
-    """Materialize a Course's eager-loaded course_skills into SkillBrief.
-
-    Wave 5: relies on `selectinload(Course.course_skills).joinedload(
-    CourseSkill.skill)` being applied upstream so we can read the
-    relationship synchronously without triggering a fresh query (avoids
-    N+1 on the trainings table).
-    """
     out: List[SkillBrief] = []
     for cs in getattr(course, "course_skills", []) or []:
         skill = getattr(cs, "skill", None)
@@ -181,10 +160,6 @@ async def get_prerequisite_courses_with_status(
     prerequisite_ids: List[int],
     user_id: Optional[int] = None
 ) -> List[PrerequisiteCourseInfo]:
-    """
-    Get prerequisite courses with their completion status for a user.
-    If user_id is None, all prerequisites will show as not completed.
-    """
     if not prerequisite_ids:
         return []
 
@@ -596,34 +571,12 @@ async def restore_course(
 
 
 def _coerce_lifecycle_stage(course: Course) -> None:
-    """Normalize ``course.lifecycle_stage`` to the enum in-place.
-
-    The column is declared as ``SQLEnum(CourseLifecycleStage,
-    native_enum=False)`` which on PostgreSQL adapts cleanly back to the
-    Python enum but on SQLite (used by the test fixture) sometimes
-    surfaces a bare ``str``. Coercing here keeps every downstream
-    ``ALLOWED_TRANSITIONS`` lookup and ``.value`` access type-safe
-    without scattering ``CourseLifecycleStage(course.lifecycle_stage)``
-    calls through the endpoint bodies.
-    """
     stage = course.lifecycle_stage
     if isinstance(stage, str):
         course.lifecycle_stage = CourseLifecycleStage(stage)
 
 
 def _admin_courses_query():
-    """Build the per-course aggregate select used by the admin endpoints.
-
-    Returns the unfiltered SELECT with all join + COALESCE wiring already
-    in place. Callers add .where(...) / .order_by(...) before executing.
-
-    Single-source helper so:
-      - ``GET /admin/courses`` (this PR + PR-845)
-      - ``GET /admin/courses/review-queue`` (this PR)
-      - ``POST /admin/courses/{id}/transition`` (this PR, single-row response)
-    all share the exact same enrollment / progress / lifecycle semantics
-    without duplicating subquery wiring.
-    """
     # Subquery for module counts per course
     module_counts = (
         select(Module.course_id, func.count(Module.id).label("module_count"))
@@ -718,12 +671,6 @@ def _admin_courses_query():
 
 
 def _row_to_admin_item(row, *, now: datetime) -> CourseListItemAdmin:
-    """Materialize one ``_admin_courses_query`` row into the schema.
-
-    Encapsulates the column-unpack + computed-field logic so the
-    list endpoint, the single-row /transition response, and the
-    /review-queue endpoint stay in lockstep.
-    """
     course = row[0]
     _coerce_lifecycle_stage(course)
     reviewer = None

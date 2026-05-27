@@ -29,7 +29,6 @@ router = APIRouter(prefix="/free-ebooks", tags=["free-ebooks"])
 
 
 class FreeEbookSource(str, PyEnum):
-    """Available free ebook sources."""
     GUTENBERG = "gutenberg"
     OPEN_LIBRARY = "open_library"
     STANDARD_EBOOKS = "standard_ebooks"
@@ -40,7 +39,6 @@ class FreeEbookSource(str, PyEnum):
 
 
 class UnifiedBookResult(BaseModel):
-    """A book result from any free ebook source."""
     source: str
     source_id: str  # Source-specific identifier
     title: str
@@ -53,7 +51,6 @@ class UnifiedBookResult(BaseModel):
 
 
 class UnifiedSearchResponse(BaseModel):
-    """Combined search results across all sources."""
     query: str | None
     total_results: int
     sources_searched: list[str]
@@ -62,20 +59,17 @@ class UnifiedSearchResponse(BaseModel):
 
 
 class FreeEbooksOverview(BaseModel):
-    """Overview of all free ebook sources."""
     sources: list[dict]
     total_cached_books: int
     total_cached_audiobooks: int
 
 
 class IngestionRequest(BaseModel):
-    """Request to ingest free ebook records into the general catalog."""
     sources: str = "all"  # Comma-separated source names or "all"
     limit_per_source: int | None = None  # Max records to ingest per source
 
 
 class IngestionResponse(BaseModel):
-    """Response from catalog ingestion."""
     ok: bool
     message: str
     results: dict
@@ -134,7 +128,6 @@ async def _search_source(
     page: int,
     db: AsyncSession,
 ) -> list[UnifiedBookResult]:
-    """Search a single source and return unified results."""
     results: list[UnifiedBookResult] = []
 
     if source == FreeEbookSource.GUTENBERG:

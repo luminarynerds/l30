@@ -50,7 +50,6 @@ router = APIRouter(prefix="/admin/content-flags", tags=["content-flags"])
 
 
 async def build_review_content(flag: ContentFlag, db: AsyncSession) -> Optional[ContentFlagReviewContent]:
-    """Load review content details for a flag when available."""
     if flag.review_type != "event_review":
         return None
 

@@ -665,7 +665,6 @@ async def get_for_you_feed(
 
 
 def _to_feed_item(book: dict) -> dict:
-    """Convert a MetisLib catalog item to a feed item dict."""
     title = book.get("title", "Untitled")
     bid = book.get("id", 0)
     safe_title = title.lower().replace(" ", "-")[:30] if title else "book"

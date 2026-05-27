@@ -50,7 +50,6 @@ def _build_export_trust_headers(
     generated_at: datetime,
     payload_bytes: bytes,
 ) -> dict[str, str]:
-    """Create provenance headers so exports are board-ready and verifiable."""
     return {
         "X-Report-Type": report_type,
         "X-Report-Format": export_format,

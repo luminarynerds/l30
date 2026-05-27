@@ -26,7 +26,6 @@ router = APIRouter(
 
 
 class APIEndpointStatus:
-    """Represents the status of an API endpoint."""
 
     def __init__(self, name: str, path: str, method: str = "GET"):
         self.name = name
@@ -100,16 +99,6 @@ async def check_endpoint_health(
     endpoint: tuple,
     client_session=None
 ) -> Dict[str, Any]:
-    """
-    Check if an endpoint is responding properly.
-
-    Args:
-        endpoint: Tuple of (name, path, method)
-        client_session: Optional HTTP client session for testing
-
-    Returns:
-        Status dictionary with endpoint info and health status
-    """
     name, path, method = endpoint
     status_obj = APIEndpointStatus(name, path, method)
 

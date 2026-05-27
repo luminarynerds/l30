@@ -97,7 +97,6 @@ async def create_court(
 # ============================================================================
 
 def _court_to_summary(court) -> dict:
-    """Convert court model to summary response dict."""
     return {
         "id": court.id,
         "name": court.name,
@@ -112,7 +111,6 @@ def _court_to_summary(court) -> dict:
 
 
 def _court_to_response(court) -> dict:
-    """Convert court model to full response dict."""
     return {
         "id": court.id,
         "name": court.name,

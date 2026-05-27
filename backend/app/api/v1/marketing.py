@@ -54,7 +54,6 @@ logger = get_logger(__name__)
 
 
 class NewsletterSignupRequest(BaseModel):
-    """Request to sign up for newsletter"""
     email: EmailStr
     first_name: Optional[str] = Field(None, max_length=100)
     last_name: Optional[str] = Field(None, max_length=100)
@@ -64,17 +63,14 @@ class NewsletterSignupRequest(BaseModel):
 
 
 class NewsletterConfirmRequest(BaseModel):
-    """Request to confirm newsletter subscription"""
     token: str
 
 
 class InterestUpdateRequest(BaseModel):
-    """Request to update interest preferences"""
     interest_ids: list[int]
 
 
 class NewArrivalAlertRequest(BaseModel):
-    """Request to create a new arrival alert"""
     category_id: Optional[int] = None
     search_query: Optional[str] = Field(None, max_length=500)
     author_name: Optional[str] = Field(None, max_length=255)
@@ -84,14 +80,12 @@ class NewArrivalAlertRequest(BaseModel):
 
 
 class UnsubscribeRequest(BaseModel):
-    """Request to unsubscribe"""
     token: str
     reason: Optional[UnsubscribeReason] = None
     feedback: Optional[str] = Field(None, max_length=1000)
 
 
 class PreferencesUpdateRequest(BaseModel):
-    """Request to update email preferences via token"""
     token: str
     newsletter_enabled: Optional[bool] = None
     frequency: Optional[NewsletterFrequency] = None
@@ -99,7 +93,6 @@ class PreferencesUpdateRequest(BaseModel):
 
 
 class InterestCategoryResponse(BaseModel):
-    """Response for an interest category"""
     id: int
     name: str
     slug: str
@@ -113,7 +106,6 @@ class InterestCategoryResponse(BaseModel):
 
 
 class NewsletterSubscriptionResponse(BaseModel):
-    """Response for newsletter subscription status"""
     email: str
     status: str
     frequency: str

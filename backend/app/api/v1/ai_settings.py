@@ -28,7 +28,6 @@ router = APIRouter(prefix="/admin/ai", tags=["admin-ai"])
 
 
 def _validate_ollama_url(url: str) -> None:
-    """Prevent SSRF by validating Ollama URL."""
     parsed = urlparse(url)
     if parsed.scheme not in ("http", "https"):
         raise HTTPException(status_code=400, detail="Invalid Ollama URL scheme")

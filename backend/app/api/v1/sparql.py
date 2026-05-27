@@ -53,14 +53,12 @@ router = APIRouter(prefix="/sparql", tags=["SPARQL"])
 
 
 class SparqlQueryRequest(BaseModel):
-    """Request body for SPARQL queries."""
     query: str = Field(..., min_length=1, max_length=10000, description="SPARQL query string")
     default_graph_uri: Optional[str] = Field(None, description="Default graph URI (not yet supported)")
     named_graph_uri: Optional[list[str]] = Field(None, description="Named graph URIs (not yet supported)")
 
 
 class SparqlBinding(BaseModel):
-    """A single variable binding in SPARQL results."""
     type: str  # "uri", "literal", "bnode"
     value: str
     datatype: Optional[str] = None
@@ -68,7 +66,6 @@ class SparqlBinding(BaseModel):
 
 
 class SparqlResults(BaseModel):
-    """SPARQL query results in JSON format."""
     head: dict
     results: dict
 
@@ -79,7 +76,6 @@ class SparqlResults(BaseModel):
 
 
 def get_result_format(accept: Optional[str], format_param: Optional[str]) -> str:
-    """Determine result format from Accept header or format parameter."""
     if format_param:
         format_param = format_param.lower()
         if format_param in ("json", "application/sparql-results+json"):
@@ -102,7 +98,6 @@ def get_result_format(accept: Optional[str], format_param: Optional[str]) -> str
 
 
 def results_to_xml(results: dict) -> str:
-    """Convert SPARQL JSON results to XML format."""
     # Create root element
     root = ET.Element("sparql")
     root.set("xmlns", "http://www.w3.org/2005/sparql-results#")
@@ -142,7 +137,6 @@ def results_to_xml(results: dict) -> str:
 
 
 def results_to_csv(results: dict) -> str:
-    """Convert SPARQL JSON results to CSV format."""
     lines = []
 
     vars = results.get("head", {}).get("vars", [])

@@ -648,7 +648,6 @@ def _build_volunteer_response(
     user: Optional[User] = None,
     assigned_patrons_count: int = 0
 ) -> DeliveryVolunteerResponse:
-    """Build volunteer response with user data."""
     user = user or volunteer.user
 
     return DeliveryVolunteerResponse(

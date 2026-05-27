@@ -377,7 +377,6 @@ async def get_skill_gap_analysis(
 
 
 class MySkillsSummary(BaseModel):
-    """Lightweight summary of the current user's skill coverage."""
 
     skills_covered: int = Field(
         ...,

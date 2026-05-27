@@ -39,7 +39,6 @@ router = APIRouter(prefix="/admin/cache", tags=["admin", "cache"])
 # ---------------------------------------------------------------------------
 
 class CacheStatsResponse(BaseModel):
-    """Response for GET /stats."""
     redis_stats: Dict[str, Any] = Field(
         ..., description="Global Redis statistics (hit rate, memory, eviction)"
     )

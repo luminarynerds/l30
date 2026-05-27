@@ -38,7 +38,6 @@ router = APIRouter(prefix="/staff/positivity", tags=["staff-positivity"])
 
 
 def _entry_to_full_response(entry: PositivityEntry) -> PositivityEntryFullResponse:
-    """Convert a PositivityEntry ORM object to a full response."""
     return PositivityEntryFullResponse(
         id=entry.id,
         entry_type=entry.entry_type,

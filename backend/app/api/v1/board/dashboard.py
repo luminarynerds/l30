@@ -45,7 +45,6 @@ router = APIRouter(prefix="/board/dashboard", tags=["board-dashboard"])
 async def _require_board_access(
     current_user: User, db: AsyncSession
 ) -> None:
-    """Raise 403 unless user is staff/admin/director or a current board member."""
     if current_user.role in (
         UserRole.STAFF,
         UserRole.ADMIN,
@@ -68,7 +67,6 @@ async def _require_board_access(
 async def _require_president(
     current_user: User, db: AsyncSession
 ) -> None:
-    """Raise 403 unless user is admin/director or the current board president."""
     if current_user.role in (
         UserRole.ADMIN,
         UserRole.SUPER_ADMIN,

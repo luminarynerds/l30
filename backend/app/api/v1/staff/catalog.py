@@ -352,13 +352,11 @@ async def staff_delete_catalog_item(
 # ============================================================================
 
 class MARCEnhancementRequest(BaseModel):
-    """Request to enhance catalog item with Google Books data."""
     search_query: Optional[str] = None
     overwrite_existing: bool = False
 
 
 class MARCEnhancementResponse(BaseModel):
-    """Response with enhanced MARC metadata from Google Books."""
     description: Optional[str] = None
     page_count: Optional[int] = None
     publisher: Optional[str] = None
@@ -525,7 +523,6 @@ async def bulk_enhance_catalog_from_google_books(
 # ============================================================================
 
 class AIEnrichmentResponse(BaseModel):
-    """Response from AI enrichment generation."""
     success: bool
     generated_text: Optional[str] = None
     generated_subjects: Optional[list[str]] = None
@@ -536,14 +533,12 @@ class AIEnrichmentResponse(BaseModel):
 
 
 class AIApplyEnrichmentRequest(BaseModel):
-    """Request to apply AI-generated enrichment to a catalog item."""
     field: str  # "description" or "subjects"
     value: str
     overwrite: bool = False
 
 
 class AIBulkEnrichRequest(BaseModel):
-    """Request for bulk AI enrichment."""
     item_ids: list[int]
     enrichment_type: str  # "description" or "subjects"
 

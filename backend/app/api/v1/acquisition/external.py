@@ -39,7 +39,6 @@ router = APIRouter(prefix="/acquisition", tags=["acquisition-external"])
 
 
 class ISBNLookupResult(BaseModel):
-    """Result from ISBN lookup"""
     isbn: str
     isbn_10: str | None = None
     isbn_13: str | None = None
@@ -62,19 +61,16 @@ class ISBNLookupResult(BaseModel):
 
 
 class ISBNLookupResponse(BaseModel):
-    """Response for single ISBN lookup"""
     success: bool
     result: ISBNLookupResult | None = None
     error: str | None = None
 
 
 class BulkISBNRequest(BaseModel):
-    """Request for bulk ISBN lookup"""
     isbns: list[str] = Field(..., min_length=1, max_length=100)
 
 
 class BulkISBNResult(BaseModel):
-    """Single result in bulk lookup"""
     isbn: str
     success: bool
     result: ISBNLookupResult | None = None
@@ -82,7 +78,6 @@ class BulkISBNResult(BaseModel):
 
 
 class BulkISBNResponse(BaseModel):
-    """Response for bulk ISBN lookup"""
     total: int
     successful: int
     failed: int
@@ -90,7 +85,6 @@ class BulkISBNResponse(BaseModel):
 
 
 class RecentSearch(BaseModel):
-    """A recent search entry"""
     query: str
     timestamp: str
     result_count: int
@@ -100,12 +94,10 @@ class RecentSearch(BaseModel):
 
 
 def normalize_isbn(isbn: str) -> str:
-    """Remove hyphens and spaces from ISBN"""
     return re.sub(r'[-\s]', '', isbn.strip())
 
 
 def is_valid_isbn_10(isbn: str) -> bool:
-    """Validate ISBN-10 format and checksum"""
     isbn = normalize_isbn(isbn)
     if len(isbn) != 10:
         return False
@@ -124,7 +116,6 @@ def is_valid_isbn_10(isbn: str) -> bool:
 
 
 def is_valid_isbn_13(isbn: str) -> bool:
-    """Validate ISBN-13 format and checksum"""
     isbn = normalize_isbn(isbn)
     if len(isbn) != 13:
         return False
@@ -143,13 +134,11 @@ def is_valid_isbn_13(isbn: str) -> bool:
 
 
 def is_valid_isbn(isbn: str) -> bool:
-    """Check if string is a valid ISBN-10 or ISBN-13"""
     isbn = normalize_isbn(isbn)
     return is_valid_isbn_10(isbn) or is_valid_isbn_13(isbn)
 
 
 def isbn_10_to_13(isbn_10: str) -> str | None:
-    """Convert ISBN-10 to ISBN-13"""
     isbn_10 = normalize_isbn(isbn_10)
     if not is_valid_isbn_10(isbn_10):
         return None
@@ -167,7 +156,6 @@ def isbn_10_to_13(isbn_10: str) -> str | None:
 
 
 def isbn_13_to_10(isbn_13: str) -> str | None:
-    """Convert ISBN-13 to ISBN-10 (only works for 978 prefix)"""
     isbn_13 = normalize_isbn(isbn_13)
     if not is_valid_isbn_13(isbn_13) or not isbn_13.startswith('978'):
         return None
@@ -293,7 +281,6 @@ async def search_external_catalogs(
 
 
 async def lookup_isbn_open_library(isbn: str) -> dict | None:
-    """Look up ISBN in Open Library API"""
     normalized = normalize_isbn(isbn)
 
     async with httpx.AsyncClient() as client:
@@ -389,7 +376,6 @@ async def lookup_isbn_open_library(isbn: str) -> dict | None:
 
 
 async def lookup_isbn_google_books(isbn: str) -> dict | None:
-    """Look up ISBN in Google Books API"""
     normalized = normalize_isbn(isbn)
 
     async with httpx.AsyncClient() as client:
@@ -487,7 +473,6 @@ async def lookup_isbn_google_books(isbn: str) -> dict | None:
 async def check_catalog_existence(
     db: AsyncSession, isbn: str
 ) -> tuple[bool, int | None]:
-    """Check if ISBN exists in the library catalog"""
     normalized = normalize_isbn(isbn)
 
     # Try both ISBN-10 and ISBN-13 forms
@@ -519,7 +504,6 @@ async def check_catalog_existence(
 async def check_previous_orders(
     db: AsyncSession, isbn: str
 ) -> tuple[bool, list[str]]:
-    """Check if ISBN was previously ordered"""
     normalized = normalize_isbn(isbn)
 
     # Try both ISBN-10 and ISBN-13 forms
@@ -556,7 +540,6 @@ async def check_previous_orders(
 async def lookup_single_isbn(
     isbn: str, db: AsyncSession | None = None
 ) -> ISBNLookupResult | None:
-    """Look up a single ISBN from external sources and check local database"""
     normalized = normalize_isbn(isbn)
 
     if not is_valid_isbn(normalized):

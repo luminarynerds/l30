@@ -68,12 +68,6 @@ DEFAULT_SLA_BUSINESS_DAYS = 2
 
 
 def business_days_between(start: datetime, end: datetime) -> int:
-    """Inclusive of weekdays, excludes Sat/Sun. Holidays not yet modeled.
-
-    Normalizes naive datetimes to UTC so callers can mix tz-aware
-    `datetime.now(timezone.utc)` with naive DB-stored timestamps (SQLite test
-    DB returns naive values for TIMESTAMP columns).
-    """
     if start.tzinfo is None:
         start = start.replace(tzinfo=timezone.utc)
     if end.tzinfo is None:
@@ -150,10 +144,6 @@ SUPPORT_CATEGORY_ROUTES: dict[str, str] = {
 
 
 def _resolve_patron_category(raw: Optional[str]) -> Optional[str]:
-    """Normalize an inbound category string to a SupportTicketCategory enum
-    value. Accepts both the patron-form camelCase keys and the already-
-    canonical snake_case enum values. Returns ``None`` if the value can't
-    be resolved (callers may treat as invalid)."""
     if not raw:
         return None
     if raw in _VALID_CATEGORIES:
@@ -162,13 +152,6 @@ def _resolve_patron_category(raw: Optional[str]) -> Optional[str]:
 
 
 class SupportTicketBase(BaseModel):
-    """Base support ticket fields.
-
-    name/email are optional to support anonymous + COPPA-safe under-13 +
-    "no reply needed" submissions from the patron contact page. The
-    escalation modal continues to send both. Server enforces per-method
-    requirements in create_support_ticket().
-    """
 
     name: Optional[str] = Field(default=None, max_length=255)
     email: Optional[EmailStr] = None
@@ -184,7 +167,6 @@ class SupportTicketBase(BaseModel):
 
 
 class SupportTicketCreate(SupportTicketBase):
-    """Create a new support ticket"""
 
     timestamp: str = Field(..., description="ISO format timestamp from client")
     # Honeypot: legitimate clients leave this blank. Bots fill every field.
@@ -197,7 +179,6 @@ class SupportTicketCreate(SupportTicketBase):
 
 
 class SupportTicketUpdate(BaseModel):
-    """Update support ticket (staff only)"""
 
     status: Optional[str] = Field(default=None, pattern="^(open|in_progress|resolved|closed)$")
     category: Optional[str] = Field(default=None, max_length=64)
@@ -206,13 +187,6 @@ class SupportTicketUpdate(BaseModel):
 
 
 class SupportTicketResponseSchema(BaseModel):
-    """Response when creating a support ticket.
-
-    ``category`` / ``response_route`` / ``sla_business_days`` are populated
-    on patron-contact-page submissions so the receipt can show "we'll reply
-    in N business days via the records officer". Escalation modal callers
-    that don't supply a category get these as ``None``.
-    """
 
     ticket_id: str
     status: str
@@ -227,7 +201,6 @@ class SupportTicketResponseSchema(BaseModel):
 
 
 class SupportTicketDetail(BaseModel):
-    """Detailed view of a support ticket"""
 
     id: int
     ticket_number: str
@@ -258,7 +231,6 @@ class SupportTicketDetail(BaseModel):
 
 
 class SupportTicketListResponse(BaseModel):
-    """List of support tickets"""
 
     tickets: List[SupportTicketDetail]
     total: int
@@ -269,7 +241,6 @@ class TicketNoteCreate(BaseModel):
 
 
 class TicketResponseCreate(BaseModel):
-    """Outbound response to the patron."""
 
     body: str = Field(..., min_length=1)
     set_status: Optional[str] = Field(
@@ -298,7 +269,6 @@ class SupportTicketEventOut(BaseModel):
 
 
 def generate_ticket_number() -> str:
-    """Generate a unique ticket number"""
     now = datetime.now(timezone.utc)
     year = now.year
     random_part = str(uuid.uuid4()).replace("-", "")[:8].upper()
@@ -326,8 +296,6 @@ async def _record_event(
     to_value: Optional[str] = None,
     note: Optional[str] = None,
 ) -> None:
-    """Append a row to support_ticket_events. Best-effort; logs but does
-    not raise so a missing audit row never blocks the user-facing update."""
     try:
         evt = SupportTicketEvent(
             ticket_id=ticket.id,
@@ -360,7 +328,6 @@ def _is_admin(user: Optional[User]) -> bool:
 
 
 def _serialize_detail(ticket: SupportTicket) -> SupportTicketDetail:
-    """Build the detail schema, including derived SLA fields."""
     sla = sla_for_category(ticket.category)
     age = None
     submitted = getattr(ticket, "submitted_at", None)

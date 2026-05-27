@@ -29,7 +29,6 @@ router = APIRouter(prefix="/search", tags=["postgres-search"])
 
 
 class SearchResultItem(BaseModel):
-    """A single search result."""
     id: int | None = None
     title: str
     author: str | None = None
@@ -50,7 +49,6 @@ class SearchResultItem(BaseModel):
 
 
 class SearchFacetsResponse(BaseModel):
-    """Facet counts for filtering."""
     item_types: dict[str, int] = {}
     statuses: dict[str, int] = {}
     year_ranges: dict[str, int] = {}
@@ -58,7 +56,6 @@ class SearchFacetsResponse(BaseModel):
 
 
 class PgSearchResponse(BaseModel):
-    """Full search response."""
     query: str
     results: list[SearchResultItem]
     total_results: int
@@ -71,7 +68,6 @@ class PgSearchResponse(BaseModel):
 
 
 class SuggestionItem(BaseModel):
-    """A single search suggestion."""
     id: int | None = None
     title: str | None = None
     author: str | None = None
@@ -84,7 +80,6 @@ class SuggestionItem(BaseModel):
 
 
 class SuggestionsResponse(BaseModel):
-    """Search suggestions response."""
     query: str
     suggestions: list[SuggestionItem]
     search_time_ms: float

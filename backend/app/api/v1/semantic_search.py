@@ -50,20 +50,17 @@ router = APIRouter(prefix="/search", tags=["semantic-search"])
 
 
 class EmbeddingGenerationRequest(BaseModel):
-    """Request to generate embeddings."""
     entity_types: list[str]
     batch_size: int = 100
     skip_existing: bool = True
 
 
 class GemScoreRecalcRequest(BaseModel):
-    """Request to recalculate hidden gem scores."""
     source_collection: Optional[str] = None
     batch_size: int = 500
 
 
 class AuthorEmbeddingRebuildRequest(BaseModel):
-    """Request to rebuild author embeddings."""
     batch_size: int = 100
 
 

@@ -81,7 +81,6 @@ router = APIRouter(prefix="/account/security", tags=["account-security"])
 
 
 def _mask_email(email: str) -> str:
-    """Mask email for audit logs: j***@example.com"""
     if not email or '@' not in email:
         return '***'
     local, domain = email.rsplit('@', 1)

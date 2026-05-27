@@ -80,12 +80,6 @@ _FETCH_TIMEOUT_SECONDS = 10.0
 
 
 def _resolve_cover_source(item: CatalogItem) -> str | None:
-    """Return the upstream URL for an item cover, or ``None``.
-
-    Prefers the primary uploaded image, then any uploaded image, then the
-    legacy ``cover_url`` field. Mirrors the frontend selection logic in
-    ``CatalogGridCard`` / ``CatalogListCard``.
-    """
     images = getattr(item, "images", None) or []
     primary = next((img for img in images if img.is_primary), None) or (
         images[0] if images else None
@@ -96,8 +90,6 @@ def _resolve_cover_source(item: CatalogItem) -> str | None:
 
 
 def _is_internal_url(url: str) -> bool:
-    """Internal/static URLs the browser can fetch directly without leaking
-    a referer -- we redirect rather than proxy these."""
     parsed = urlparse(url)
     if not parsed.scheme and url.startswith("/"):
         return True
@@ -105,18 +97,11 @@ def _is_internal_url(url: str) -> bool:
 
 
 def _cache_path_for(url: str) -> Path:
-    """Stable on-disk path for a given upstream URL.
-
-    SHA-256 of the URL is overkill for collisions but it is cheap and gives
-    us a flat directory we can ``rm -rf`` without thinking.
-    """
     digest = hashlib.sha256(url.encode("utf-8")).hexdigest()
     return COVER_CACHE_DIR / digest[:2] / digest[2:4] / digest
 
 
 def _sniff_content_type(url: str, upstream_ct: str | None) -> str:
-    """Trust the upstream content-type when it looks like an image; fall
-    back to extension; fall back to ``application/octet-stream``."""
     if upstream_ct and upstream_ct.startswith("image/"):
         return upstream_ct.split(";", 1)[0].strip()
     parsed = urlparse(url)
@@ -130,7 +115,6 @@ def _sniff_content_type(url: str, upstream_ct: str | None) -> str:
 
 
 async def _fetch_and_cache(url: str, cache_path: Path) -> tuple[bytes, str]:
-    """Download ``url`` once, persist to ``cache_path``, return body + ct."""
     cache_path.parent.mkdir(parents=True, exist_ok=True)
     async with httpx.AsyncClient(
         timeout=_FETCH_TIMEOUT_SECONDS,
@@ -170,15 +154,6 @@ def _weak_etag(item_id: int, url: str) -> str:
 
 
 def _visibility_ok(item: CatalogItem, user: User | None) -> bool:
-    """Apply the same visibility rules as ``GET /catalog/items/{id}``.
-
-    The previous implementation hard-coded ``(UserRole.STAFF, UserRole.ADMIN)``
-    for the non-cataloged bypass, which meant SUPER_ADMIN / DIRECTOR / LEGAL
-    saw 404 on covers for items they could see everywhere else. It also only
-    matched the ``UNCATALOGED`` state, not the other non-cataloged states.
-    Both gaps are fixed by mirroring the predicate used in
-    ``GET /catalog/items/{id}`` exactly.
-    """
     if item.cataloging_status != CatalogingStatus.CATALOGED and not (
         user is not None and is_staff_or_admin(user)
     ):

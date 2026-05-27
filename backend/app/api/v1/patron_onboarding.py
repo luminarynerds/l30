@@ -45,7 +45,6 @@ router = APIRouter(prefix="/patrons/me", tags=["patron-onboarding"])
 
 
 async def get_current_user(token: str = Depends(verify_token), db: AsyncSession = Depends(get_db)) -> User:
-    """Get the current authenticated user from the token."""
     payload = token
     user_id = payload.get("sub") if isinstance(payload, dict) else payload
     result = await db.execute(select(User).where(User.id == int(user_id)))
@@ -58,13 +57,6 @@ async def get_current_user(token: str = Depends(verify_token), db: AsyncSession 
 async def get_or_create_progress(
     patron_id: int, db: AsyncSession
 ) -> PatronOnboardingProgress:
-    """Get existing onboarding progress or create a new record.
-
-    Race-safe via a savepoint: two concurrent first-step requests both miss the
-    initial SELECT, so the loser's flush trips the patron_id UNIQUE constraint.
-    The savepoint rolls back only the failed INSERT, leaving the outer
-    transaction usable, and the re-SELECT then returns the winner's row.
-    """
     result = await db.execute(
         select(PatronOnboardingProgress).where(
             PatronOnboardingProgress.patron_id == patron_id
@@ -326,7 +318,6 @@ analytics_router = APIRouter(prefix="/admin/onboarding", tags=["admin-onboarding
 async def get_onboarding_analytics(
     db: AsyncSession = Depends(get_db),
 ):
-    """Get onboarding analytics summary (admin only)."""
     # Total started
     total_started = await db.scalar(
         select(sql_func.count(PatronOnboardingProgress.id))

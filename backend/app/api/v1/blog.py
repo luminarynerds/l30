@@ -49,13 +49,6 @@ router = APIRouter(prefix="/blog", tags=["blog"])
 
 
 def _extract_client_ip(request: Request) -> str:
-    """Return the originating client IP for view-counter dedup.
-
-    Behind nginx, `request.client.host` is always the proxy container IP,
-    so prefer the first hop in `X-Forwarded-For` when one is present. Falls
-    back to `request.client.host` (or empty string) when XFF is absent or
-    whitespace-only.
-    """
     xff = (request.headers.get("x-forwarded-for") or "").strip()
     if xff:
         first = xff.split(",")[0].strip()
@@ -84,7 +77,6 @@ def _b64url_decode(token: str) -> bytes:
 
 
 def _sign_preview_token(post_id: int, ttl_seconds: int = _PREVIEW_TOKEN_TTL_SECONDS) -> tuple[str, datetime]:
-    """Mint a timed token binding `post_id`. Returns (token, expires_at)."""
     settings = get_settings()
     expires_at = datetime.now(timezone.utc) + timedelta(seconds=ttl_seconds)
     exp_unix = int(expires_at.timestamp())
@@ -99,7 +91,7 @@ def _sign_preview_token(post_id: int, ttl_seconds: int = _PREVIEW_TOKEN_TTL_SECO
 
 
 class PreviewTokenError(Exception):
-    """Base class for preview token validation failures."""
+    pass
 
 
 class PreviewTokenExpired(PreviewTokenError):
@@ -111,7 +103,6 @@ class PreviewTokenInvalid(PreviewTokenError):
 
 
 def _verify_preview_token(token: str) -> int:
-    """Verify a preview token. Returns the signed post_id or raises."""
     settings = get_settings()
     if not token or "." not in token:
         raise PreviewTokenInvalid("malformed token")
@@ -145,7 +136,6 @@ class PreviewLinkResponse(BaseModel):
 
 
 def slugify(text: str) -> str:
-    """Generate URL-safe slug from text."""
     text = text.lower().strip()
     text = re.sub(r"[^\w\s-]", "", text)
     text = re.sub(r"[\s_]+", "-", text)
@@ -415,9 +405,6 @@ def _build_atom_feed(
 
 
 def _restore_cdata_sections(xml_str: str) -> str:
-    """Replace sentinel tokens with `<![CDATA[...]]>` and undo XML escaping
-    inside the wrapped content. Outside the CDATA spans, escaping is preserved.
-    """
     out_parts: list[str] = []
     remaining = xml_str
     while True:
@@ -1338,7 +1325,6 @@ async def bulk_delete(post_ids: list[int], db: AsyncSession = Depends(get_db), c
 
 
 async def _sync_tags(db: AsyncSession, post: BlogPost, tag_names: list[str]):
-    """Sync post tags: create missing tags, update relationship."""
     post.tags = []
     for name in tag_names:
         name = name.strip()
@@ -1360,14 +1346,6 @@ async def _sync_co_authors(
     co_author_ids: list[int] | None,
     primary_author_id: int | None,
 ) -> None:
-    """Sync the co_authors M2M.
-
-    - None/empty list clears all co-authors (caller distinguishes "leave
-      untouched" by passing None at the route layer before calling this).
-    - Validates each user exists; raises 400 if any are missing.
-    - Silently drops primary_author_id if it appears in co_author_ids
-      (UI footgun, not a security issue).
-    """
     ids = list(dict.fromkeys(co_author_ids or []))  # dedupe, preserve order
     if primary_author_id is not None:
         ids = [i for i in ids if i != primary_author_id]
@@ -1389,7 +1367,6 @@ async def _sync_co_authors(
 
 
 async def _cleanup_orphan_tags(db: AsyncSession):
-    """Remove tags with no associated posts."""
     orphan_query = (
         select(BlogTag)
         .outerjoin(BlogPostTag)
@@ -1412,12 +1389,6 @@ def _user_to_author_summary(user: User | None) -> BlogAuthorSummary | None:
 
 
 def _compute_byline(post: BlogPost) -> str:
-    """Compose the byline display string.
-
-    Prefer the structured author FK (current). Fall back to legacy
-    free-text author_name/author_role strings for posts that pre-date
-    the FK (and for posts the backfill couldn't match).
-    """
     if post.author is not None:
         name = post.author.full_name
         role = post.author.staff_role or (
@@ -1436,16 +1407,6 @@ def _compute_byline(post: BlogPost) -> str:
 
 
 async def _refetch_post_by_id(db: AsyncSession, post_id: int) -> BlogPost:
-    """Re-fetch a BlogPost with relationships eager-loaded.
-
-    Use after db.commit() to avoid MissingGreenlet during response
-    serialization. The partial-refresh pattern (db.refresh(post,
-    ["updated_at", "tags"])) introduced in PR #1233 proved insufficient
-    -- L30-BACKEND-3 continued firing after that fix shipped because
-    the post object retained expired-attribute state on attributes
-    outside the refresh list (and access patterns from _post_to_response
-    triggered sync lazy-load in async context).
-    """
     result = await db.execute(
         select(BlogPost)
         .options(selectinload(BlogPost.tags))

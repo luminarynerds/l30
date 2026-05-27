@@ -45,7 +45,6 @@ def _render_slip_html(
     due_date: datetime,
     library_name: str,
 ) -> str:
-    """Render a compact HTML slip suitable for transactional email."""
     co = checked_out_at.strftime("%b %d, %Y %I:%M %p")
     due = due_date.strftime("%b %d, %Y")
     author_line = f"<div>by {item_author}</div>" if item_author else ""

@@ -41,18 +41,6 @@ async def _emit_rationale_to_kb(
     catalog_item_id: int,
     rat: AcquisitionRationale,
 ) -> None:
-    """Best-effort: emit a saved rationale to librarian-agent as an AKU.
-
-    Called AFTER db.commit() so the user's save is durable regardless of KB
-    availability. Catches all exceptions to ensure save-path responses are not
-    affected by KB outages (network error, HTTPException from settings access,
-    db.get failure, etc.).
-
-    Re-fetches CatalogItem fresh rather than accepting it as a param so the
-    emit payload reflects the latest title even if the item was renamed in a
-    concurrent transaction between the route handler's earlier fetch and this
-    call. The extra DB round-trip is negligible compared to the network call.
-    """
     try:
         catalog_item = await db.get(CatalogItem, catalog_item_id)
         if catalog_item is None:

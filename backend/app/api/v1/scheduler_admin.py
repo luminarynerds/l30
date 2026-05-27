@@ -16,7 +16,6 @@ router = APIRouter(prefix="/admin/scheduler", tags=["Admin Scheduler"])
 
 
 class JobInfo(Dict[str, Any]):
-    """Job information response."""
     pass
 
 

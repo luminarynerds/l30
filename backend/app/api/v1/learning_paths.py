@@ -31,7 +31,6 @@ router = APIRouter(prefix="/learning-paths", tags=["learning-paths"])
 
 
 def _ensure_admin(current_user: User) -> None:
-    """Ensure user has admin role."""
     if current_user.role not in [UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.STAFF]:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,

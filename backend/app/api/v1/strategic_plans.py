@@ -35,7 +35,6 @@ router = APIRouter(prefix="/strategic", tags=["strategic-plans"])
 # ============================================================================
 
 class GoalResponse(BaseModel):
-    """Goal reference in plan responses."""
     id: int
     title: str
 
@@ -95,7 +94,6 @@ class PlanSummary(BaseModel):
 
 
 class PaginatedPlanSummary(BaseModel):
-    """Paginated list of plan summaries."""
     items: List[PlanSummary]
     total: int
     page: int

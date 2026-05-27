@@ -23,7 +23,6 @@ _job_status: dict = {"running": False, "last_result": None}
 
 
 async def _run_reconciliation():
-    """Background task: run contributor + subject reconciliation."""
     global _job_status
     try:
         async with AsyncSessionLocal() as db:

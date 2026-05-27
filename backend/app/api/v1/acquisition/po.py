@@ -461,7 +461,6 @@ async def submit_for_approval(
     try:
 
         async def notify_directors_callback(po):
-            """Callback to notify all directors of pending approval"""
             from sqlalchemy import select
 
             directors_result = await db.execute(
@@ -514,7 +513,6 @@ async def approve_purchase_order(
     try:
 
         async def notify_creator_callback(po, approved_by_name):
-            """Callback to notify PO creator of approval"""
             creator_email = po.created_by.email
             po_number = po.po_number
             email_content = render_po_approved_email(po, approved_by_name)
@@ -558,7 +556,6 @@ async def reject_purchase_order(
     try:
 
         async def notify_creator_callback(po, rejected_by_name):
-            """Callback to notify PO creator of rejection"""
             creator_email = po.created_by.email
             po_number = po.po_number
             email_content = render_po_rejected_email(po, rejected_by_name)
@@ -634,7 +631,6 @@ async def receive_order(
             performed_by_id,
             related_po_id,
         ):
-            """Callback to create lifecycle events for received items"""
             await create_lifecycle_event(
                 db=db,
                 item_copy_id=item_copy_id,

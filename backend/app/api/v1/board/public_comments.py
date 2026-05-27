@@ -50,7 +50,6 @@ router = APIRouter(tags=["board-public-comments"])
 
 
 class PublicCommentSubmitBody(BaseModel):
-    """Comment submission body. meeting_id comes from the URL path."""
 
     agenda_item_id: Optional[int] = None
     commenter_name: str = Field(..., max_length=200)
@@ -63,7 +62,6 @@ class PublicCommentSubmitBody(BaseModel):
 
 
 class CommentPeriodCreateBody(BaseModel):
-    """Comment-period create body. meeting_id comes from the URL path."""
 
     title: str = Field(..., max_length=200)
     description: Optional[str] = None

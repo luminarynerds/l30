@@ -34,7 +34,6 @@ router = APIRouter(prefix="/admin/audit", tags=["audit-reversal"])
 
 
 class ReversibilityCheckResponse(BaseModel):
-    """Response for checking if an audit entry can be reverted."""
     audit_log_id: int
     is_reversible: bool
     action: str
@@ -44,7 +43,6 @@ class ReversibilityCheckResponse(BaseModel):
 
 
 class ReversalResponse(BaseModel):
-    """Response for a reversal operation."""
     success: bool
     audit_log_id: int
     action: str
@@ -54,7 +52,6 @@ class ReversalResponse(BaseModel):
 
 
 class ReversibleActionsResponse(BaseModel):
-    """Response listing all reversible and non-reversible action types."""
     reversible: List[str]
     non_reversible: List[str]
 
@@ -67,13 +64,6 @@ class ReversibleActionsResponse(BaseModel):
 async def require_admin_for_reversal(
     current_user: User = Depends(get_current_user),
 ) -> User:
-    """
-    Require ADMIN or SUPER_ADMIN role for reversal operations.
-
-    This is more restrictive than require_admin in dependencies.py
-    as reversal operations are sensitive and should only be performed
-    by higher-privileged users.
-    """
     if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,

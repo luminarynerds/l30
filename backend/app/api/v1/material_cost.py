@@ -29,10 +29,6 @@ router = APIRouter(prefix="/material-costs", tags=["transparency"])
 
 
 def get_cost_comparison_data() -> MaterialCostComparisonResponse:
-    """
-    Returns comprehensive cost comparison data for all material formats.
-    Data is based on industry averages and library consortium data.
-    """
     return MaterialCostComparisonResponse(
         last_updated="2024-01",
         data_sources=[

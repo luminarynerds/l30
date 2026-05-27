@@ -59,7 +59,6 @@ DENIED_RESUBMIT_BLOCK_DAYS = 30
 
 
 def generate_card_number() -> str:
-    """Generate a unique library card number."""
     # Format: {CARD_PREFIX}-XXXXXX (6 alphanumeric characters)
     chars = string.ascii_uppercase + string.digits
     random_part = ''.join(secrets.choice(chars) for _ in range(6))
@@ -70,7 +69,6 @@ def _build_application_response(
     application: LibraryCardApplication,
     reviewer: Optional[User] = None
 ) -> CardApplicationResponse:
-    """Build response from application model."""
     reviewer_name = None
     if reviewer:
         reviewer_name = reviewer.full_name

@@ -35,7 +35,6 @@ admin_router = APIRouter(prefix="/admin/mood-categories", tags=["admin-mood-cate
 async def list_active_mood_categories(
     db: AsyncSession = Depends(get_db),
 ):
-    """Active buckets for the patron-facing landing page, ordered."""
     result = await db.execute(
         select(MoodCategory)
         .where(MoodCategory.is_active.is_(True))
@@ -83,7 +82,6 @@ async def reorder_mood_categories(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_admin),
 ):
-    """Assign display_order from the order of `ids`."""
     if len(set(data.ids)) != len(data.ids):
         raise HTTPException(status_code=400, detail="Duplicate ids in reorder payload")
 

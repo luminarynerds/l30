@@ -62,7 +62,6 @@ ENUM_FIELDS = {
 # ---------------------------------------------------------------------------
 
 class BatchUpdateFilter(BaseModel):
-    """Filter criteria for selecting catalog records to update."""
     item_type: Optional[str] = Field(None, description="Filter by item type")
     status: Optional[str] = Field(None, description="Filter by current status")
     location: Optional[str] = Field(None, description="Filter by current location")
@@ -73,7 +72,6 @@ class BatchUpdateFilter(BaseModel):
 
 
 class BatchUpdateRequest(BaseModel):
-    """Request body for batch field update."""
     filter: BatchUpdateFilter
     updates: dict[str, str] = Field(
         ...,
@@ -85,7 +83,6 @@ class BatchUpdateRequest(BaseModel):
 
 
 class BatchUpdateSampleItem(BaseModel):
-    """Abbreviated catalog item for preview responses."""
     id: int
     title: str
     author: Optional[str] = None
@@ -97,7 +94,6 @@ class BatchUpdateSampleItem(BaseModel):
 
 
 class BatchUpdateResponse(BaseModel):
-    """Response from batch update or preview."""
     updated_count: int = Field(..., description="Number of records affected (or would be affected)")
     filter_used: dict = Field(..., description="Filter criteria that was applied")
     fields_updated: dict = Field(..., description="Field:value pairs applied (or previewed)")
@@ -109,7 +105,6 @@ class BatchUpdateResponse(BaseModel):
 
 
 class BatchUpdatePreviewResponse(BaseModel):
-    """Response from batch update preview endpoint."""
     count: int = Field(..., description="Number of records matching the filter")
     filter_used: dict = Field(..., description="Filter criteria applied")
     sample: list[BatchUpdateSampleItem] = Field(
@@ -123,7 +118,6 @@ class BatchUpdatePreviewResponse(BaseModel):
 # ---------------------------------------------------------------------------
 
 def _build_filter_query(fltr: BatchUpdateFilter):
-    """Build a SQLAlchemy select query from filter criteria."""
     query = select(CatalogItem)
 
     if fltr.item_type:
@@ -159,7 +153,6 @@ def _build_filter_query(fltr: BatchUpdateFilter):
 
 
 def _validate_updates(updates: dict[str, str]) -> None:
-    """Validate that all update fields are allowed and values are valid."""
     if not updates:
         raise HTTPException(status_code=400, detail="Please specify at least one field to update.")
 
@@ -186,7 +179,6 @@ def _validate_updates(updates: dict[str, str]) -> None:
 
 
 def _item_to_sample(item: CatalogItem) -> BatchUpdateSampleItem:
-    """Convert a CatalogItem to a sample preview item."""
     return BatchUpdateSampleItem(
         id=item.id,
         title=item.title,
@@ -198,7 +190,6 @@ def _item_to_sample(item: CatalogItem) -> BatchUpdateSampleItem:
 
 
 async def _sync_bibframe_background(item_id: int) -> None:
-    """Background task: update BIBFRAME linked data for a batch-updated item."""
     try:
         async with AsyncSessionLocal() as db:
             result = await db.execute(

@@ -16,17 +16,11 @@ HOLD_EXPIRY_DAYS = 7
 
 
 async def get_user_hold_expiry(user, db):
-    """Get hold expiry in days for a user based on their role."""
     settings = await get_user_role_settings(user, db)
     return settings.hold_duration_days if settings else HOLD_EXPIRY_DAYS
 
 
 async def check_hold_limit(user, db):
-    """Raise exception if user has reached hold limit.
-
-    Uses SELECT FOR UPDATE on user's active holds to prevent TOCTOU race
-    where concurrent hold placements could exceed the limit.
-    """
     settings = await get_user_role_settings(user, db)
     max_holds = settings.max_holds if settings else 5
 
@@ -50,7 +44,6 @@ async def check_hold_limit(user, db):
 
 
 async def validate_pickup_location(db: AsyncSession, pickup_location_id: int | None) -> None:
-    """Ensure pickup location points at a valid branch when provided."""
     if pickup_location_id is None:
         return
 

@@ -28,7 +28,6 @@ router = APIRouter(prefix="/board/export", tags=["board-export"])
 
 
 def _serialize(obj):
-    """JSON serializer for objects not serializable by default."""
     if isinstance(obj, datetime):
         return obj.isoformat()
     if isinstance(obj, date):
@@ -39,7 +38,6 @@ def _serialize(obj):
 
 
 def _model_to_dict(obj, exclude=None):
-    """Convert SQLAlchemy model to dict, excluding relationships."""
     exclude = exclude or set()
     result = {}
     for col in obj.__table__.columns:
@@ -50,7 +48,6 @@ def _model_to_dict(obj, exclude=None):
 
 
 def _require_director_or_admin(current_user: User):
-    """Raise 403 if user is not director or admin."""
     if current_user.role not in [UserRole.DIRECTOR, UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Director or admin access required")
 
@@ -160,7 +157,6 @@ async def export_documents(
 
 
 def _export_records(records: list[dict], name: str, format: str) -> Response:
-    """Render records as CSV or JSON download."""
     today = date.today().isoformat()
 
     if format == "csv":
