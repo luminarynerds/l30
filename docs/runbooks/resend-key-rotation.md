@@ -2,51 +2,48 @@
   SPDX-FileCopyrightText: 2026 Luminary Nerds
   SPDX-License-Identifier: AGPL-3.0-or-later
 -->
-# Runbook: Email Provider Key Rotation (SendGrid / Resend)
+# Runbook: Resend API Key Rotation
 
 ## Who this is for
 
 The L30 admin rotating the API key for the library's transactional email
-provider, either as routine hygiene or in response to a suspected leak.
+provider (Resend), either as routine hygiene or in response to a
+suspected leak.
 
-This runbook documents one quirk worth knowing up front: L30 has a legacy
-DB field literally named `sendgrid_api_key`, but the production sender is
-**Resend** (`backend/app/core/email.py:286` posts to `api.resend.com`).
-SendGrid in L30 today is only a bounce-event webhook handler
-(`handle_sendgrid_event`) and a fallback path in the marketing-email key
-resolver. When this runbook says "rotate the SendGrid key" it almost
-always means *rotate the Resend key* — the field name is historical.
+One quirk worth knowing up front: L30 has a legacy DB field literally
+named `sendgrid_api_key` (a fallback path in the marketing-email key
+resolver — see `backend/app/core/email_config.py:24`). The production
+sender is Resend (`backend/app/core/email.py:256` posts to
+`api.resend.com`). The SendGrid bounce webhook handler was removed in
+2026; SendGrid is no longer wired into L30 at all. The DB field name is
+historical and will eventually be renamed.
 
-Estimated time: 15–30 minutes including a smoke send and revoke.
+Estimated time: 15-30 minutes including a smoke send and revoke.
 
 ---
 
 ## 0. Decide what you're actually rotating
 
-Three possible interpretations. Pick the one that matches your situation:
+Two possible interpretations. Pick the one that matches your situation:
 
 | Interpretation                            | Where the key lives                                                                                | When this applies                                                                              |
 |-------------------------------------------|----------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------|
 | **Resend transactional key** (most common) | `RESEND_API_KEY` env var in `/opt/l30/backend/.env`                                                | Routine rotation, primary sender, what fires password resets / hold notices / card approvals.  |
 | **DB marketing key (legacy name)**        | `organization_features.configuration.email_marketing.sendgrid_api_key` (Postgres row, JSONB field) | Only used as a fallback if env is empty. Rotate if it was set manually and you want it clean.  |
-| **SendGrid webhook signing secret**       | Not currently stored — `handle_sendgrid_event` doesn't verify signatures.                          | If SendGrid bounce webhook is being decommissioned. Out of scope for a rotation runbook.       |
 
 If you're not sure: it's almost certainly **the Resend env key**. The DB
 field is named `sendgrid_api_key` for historical reasons but its content
-is whatever provider is configured — usually nothing, since env wins.
+is the active provider's key — usually nothing, since env wins.
 
 ---
 
 ## 1. Generate the replacement key
 
-In the provider's dashboard:
+In the Resend dashboard:
 
-- **Resend:** https://resend.com/api-keys → "Create API Key" → name it
+- https://resend.com/api-keys -> "Create API Key" -> name it
   `l30-prod-YYYY-MM-DD`, scope "Full access" (sending requires full).
-  Copy the value immediately — Resend only shows it once.
-- **SendGrid (if you're truly rotating SendGrid):**
-  https://app.sendgrid.com/settings/api_keys → "Create API Key" → "Full
-  Access". Copy immediately.
+- Copy the value immediately — Resend only shows it once.
 
 Do not paste the key into any chat, ticket, or commit. Hold it in your
 clipboard or a password manager.
@@ -54,8 +51,6 @@ clipboard or a password manager.
 ---
 
 ## 2. Update the env file on prod
-
-Resend env-var rotation:
 
 ```bash
 ssh stacks
@@ -130,16 +125,14 @@ successful send.
 
 ---
 
-## 5. Revoke the old key in the provider dashboard
+## 5. Revoke the old key in the Resend dashboard
 
 Only after step 4 confirms the new key works:
 
-- **Resend:** https://resend.com/api-keys → find the old `l30-prod-…`
-  entry → "Delete". This is irreversible.
-- **SendGrid:** https://app.sendgrid.com/settings/api_keys → old key →
-  "Delete API Key".
+- https://resend.com/api-keys -> find the old `l30-prod-...` entry ->
+  "Delete". This is irreversible.
 
-Watch the backend logs for the next 5–10 minutes. Any background job
+Watch the backend logs for the next 5-10 minutes. Any background job
 that cached the old key would fail here; in practice there is no caching
 beyond process memory, so this is belt-and-suspenders.
 
@@ -194,18 +187,16 @@ WHERE id = <row_id>;
 ```
 
 No backend restart needed for DB-stored config — it's read per-request.
-Smoke and revoke as in steps 4–5.
+Smoke and revoke as in steps 4-5.
 
 ---
 
 ## Drift to clean up later
 
 - The DB field `sendgrid_api_key` should be renamed (or deprecated and
-  paired with a `resend_api_key` sibling). The current name is misleading.
-- `handle_sendgrid_event` (the bounce webhook handler in
-  `backend/app/core/email.py:1362`) does not verify SendGrid's HMAC
-  signature. If the SendGrid webhook is still pointed at L30, add
-  signature verification before treating bounces as authoritative. If
-  SendGrid is no longer used at all, delete the handler.
-- This runbook should be renamed to `email-key-rotation.md` once the DB
-  field is renamed.
+  paired with a `resend_api_key` sibling). The current name is misleading
+  — see `backend/app/core/email_config.py:20-24` for the legacy-name note.
+- The SendGrid bounce webhook handler (`handle_sendgrid_event`) was
+  removed in Sweep C-5 (#1272). If anything in the Resend dashboard or
+  upstream config still points at the old webhook URL, it can be
+  decommissioned.
