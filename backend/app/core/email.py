@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import asyncio
 import base64
+import contextlib
 import time
 from typing import Optional
 
@@ -285,10 +286,9 @@ async def send_email(
 
             if not sent_ok:
                 error_detail = ""
-                try:
+                # response.text may be missing or undecodable; log without it.
+                with contextlib.suppress(AttributeError, UnicodeDecodeError):
                     error_detail = response.text[:500]
-                except (AttributeError, UnicodeDecodeError):
-                    pass
                 logger.error(
                     "resend API error",
                     extra={
