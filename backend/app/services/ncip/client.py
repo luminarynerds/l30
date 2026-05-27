@@ -140,7 +140,7 @@ class NCIPClient:
 
         try:
             return LookupItemResponse.parse(ET.fromstring(response_xml).find(".//{*}LookupItemResponse"))
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # protocol boundary - must return NCIPProblem not raise
             logger.error(f"Failed to parse LookupItemResponse: {e}")
             return LookupItemResponse(
                 problem=NCIPProblem(
@@ -172,7 +172,7 @@ class NCIPClient:
 
         try:
             return LookupUserResponse.parse(ET.fromstring(response_xml).find(".//{*}LookupUserResponse"))
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # protocol boundary - must return NCIPProblem not raise
             logger.error(f"Failed to parse LookupUserResponse: {e}")
             return LookupUserResponse(
                 problem=NCIPProblem(
@@ -223,7 +223,7 @@ class NCIPClient:
 
         try:
             return RequestItemResponse.parse(ET.fromstring(response_xml).find(".//{*}RequestItemResponse"))
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # protocol boundary - must return NCIPProblem not raise
             logger.error(f"Failed to parse RequestItemResponse: {e}")
             return RequestItemResponse(
                 problem=NCIPProblem(
@@ -264,7 +264,7 @@ class NCIPClient:
             return CancelRequestItemResponse.parse(
                 ET.fromstring(response_xml).find(".//{*}CancelRequestItemResponse")
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # protocol boundary - must return NCIPProblem not raise
             logger.error(f"Failed to parse CancelRequestItemResponse: {e}")
             return CancelRequestItemResponse(
                 problem=NCIPProblem(
@@ -297,7 +297,7 @@ class NCIPClient:
 
         try:
             return CheckOutItemResponse.parse(ET.fromstring(response_xml).find(".//{*}CheckOutItemResponse"))
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # protocol boundary - must return NCIPProblem not raise
             logger.error(f"Failed to parse CheckOutItemResponse: {e}")
             return CheckOutItemResponse(
                 problem=NCIPProblem(
@@ -323,7 +323,7 @@ class NCIPClient:
 
         try:
             return CheckInItemResponse.parse(ET.fromstring(response_xml).find(".//{*}CheckInItemResponse"))
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # protocol boundary - must return NCIPProblem not raise
             logger.error(f"Failed to parse CheckInItemResponse: {e}")
             return CheckInItemResponse(
                 problem=NCIPProblem(
@@ -372,7 +372,7 @@ class NCIPClient:
 
         try:
             return AcceptItemResponse.parse(ET.fromstring(response_xml).find(".//{*}AcceptItemResponse"))
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # protocol boundary - must return NCIPProblem not raise
             logger.error(f"Failed to parse AcceptItemResponse: {e}")
             return AcceptItemResponse(
                 problem=NCIPProblem(
