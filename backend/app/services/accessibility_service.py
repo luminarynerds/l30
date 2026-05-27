@@ -58,7 +58,7 @@ class AccessibilityService:
             except FileNotFoundError:
                 logger.error("Ace binary not found at: %s", ace_cmd)
                 return {"score": None, "error": "Ace not installed", "violations": []}
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - service-entrypoint boundary — Ace tool failure must return result dict
                 logger.error("Ace check failed: %s", e)
                 return {"score": None, "error": str(e), "violations": []}
 
@@ -130,7 +130,7 @@ class AccessibilityService:
                 page = pdf.pages[0]
                 if not page.get("/Contents"):
                     text_extractable = False
-            except Exception:
+            except (IndexError, KeyError, AttributeError):
                 text_extractable = False
 
             score = 100.0
@@ -162,7 +162,7 @@ class AccessibilityService:
             }
         except ImportError:
             return {"score": None, "error": "pikepdf not installed", "violations": []}
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - service-entrypoint boundary — PDF parse failure must return result dict
             return {"score": None, "error": str(e), "violations": []}
 
 

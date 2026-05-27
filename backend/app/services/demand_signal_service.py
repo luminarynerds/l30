@@ -8,6 +8,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
 from sqlalchemy import case, func, select
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.database import AsyncSessionLocal
@@ -52,11 +53,11 @@ async def record_signal(
         )
         db.add(row)
         await db.commit()
-    except Exception:  # pragma: no cover -- defensive
+    except SQLAlchemyError:  # pragma: no cover -- defensive
         logger.warning("demand_signal.record_failed", exc_info=True)
         try:
             await db.rollback()
-        except Exception:
+        except SQLAlchemyError:
             pass
 
 
@@ -82,7 +83,7 @@ async def record_signal_detached(
                 patron_id=patron_id,
                 metadata=metadata,
             )
-    except Exception:  # pragma: no cover -- defensive
+    except SQLAlchemyError:  # pragma: no cover -- defensive
         logger.warning("demand_signal.detached_record_failed", exc_info=True)
 
 

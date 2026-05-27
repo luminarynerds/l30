@@ -483,7 +483,7 @@ async def notify_queue_patrons(
 
         return 1
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - notification boundary — SMS queue failure must not crash walk-in flow
         logger.error(
             "Failed to queue walk-in SMS notification",
             extra={
@@ -522,6 +522,6 @@ async def _send_text_notification(
             }
         )
         return True
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - notification boundary — SMS provider failure must not crash walk-in flow
         logger.error(f"Failed to send SMS to {patron.phone[-4:]}: {str(e)}")
         return False
