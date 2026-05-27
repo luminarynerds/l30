@@ -115,7 +115,6 @@ class SurveyResponseSubmit(StrictInputSchema):
 
 
 class SurveyOutcomePublic(BaseModel):
-    """Subset of SurveyOutcome rows safe to return to the client."""
     model_config = ConfigDict(from_attributes=True)
     outcome_type: str
     target: Optional[str] = None
@@ -123,7 +122,6 @@ class SurveyOutcomePublic(BaseModel):
 
 
 class SurveyResponseResult(BaseModel):
-    """Returned to the client after submitting a response."""
     response_id: int
     status: SurveyResponseStatus
     score: Optional[int] = None

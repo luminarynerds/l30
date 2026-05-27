@@ -15,7 +15,6 @@ from app.schemas._base import StrictInputSchema
 # ============ OFFLINE MODE ============
 
 class OfflineModeCreate(StrictInputSchema):
-    """Request to activate offline mode"""
     reason: str = Field(..., description="Reason for offline mode activation")
     affected_services: List[str] = Field(..., description="List of affected services")
     affected_branches: Optional[List[int]] = Field(None, description="Branch IDs affected, null for all")
@@ -24,7 +23,6 @@ class OfflineModeCreate(StrictInputSchema):
 
 
 class OfflineModeResponse(BaseModel):
-    """Offline mode response"""
     id: int
     status: str
     activated_at: datetime
@@ -39,7 +37,6 @@ class OfflineModeResponse(BaseModel):
 
 
 class OfflineModeStatusResponse(BaseModel):
-    """Current offline mode status"""
     is_offline: bool
     status: str
     activated_at: Optional[datetime] = None
@@ -56,7 +53,6 @@ class OfflineModeStatusResponse(BaseModel):
 # ============ PAPER BACKUP ============
 
 class PaperFormCreate(StrictInputSchema):
-    """Request to create paper backup form"""
     form_type: str
     form_name: str
     form_template: str
@@ -66,7 +62,6 @@ class PaperFormCreate(StrictInputSchema):
 
 
 class PaperSubmissionCreate(StrictInputSchema):
-    """Request to submit paper form"""
     form_id: int
     transaction_date: datetime
     staff_initials: str
@@ -78,7 +73,6 @@ class PaperSubmissionCreate(StrictInputSchema):
 
 
 class PaperSubmissionResponse(BaseModel):
-    """Paper submission response"""
     id: int
     form_id: int
     form_type: str
@@ -97,7 +91,6 @@ class PaperSubmissionResponse(BaseModel):
 # ============ DATA SYNC ============
 
 class DataSyncItemCreate(StrictInputSchema):
-    """Request to queue sync item"""
     sync_source: str
     entity_type: str
     entity_data: Dict[str, Any]
@@ -106,7 +99,6 @@ class DataSyncItemCreate(StrictInputSchema):
 
 
 class DataSyncItemResponse(BaseModel):
-    """Data sync item response"""
     id: int
     sync_source: str
     entity_type: str
@@ -123,7 +115,6 @@ class DataSyncItemResponse(BaseModel):
 
 
 class SyncStatisticsResponse(BaseModel):
-    """Synchronization statistics"""
     total_items: int
     pending: int
     synced: int
@@ -134,7 +125,6 @@ class SyncStatisticsResponse(BaseModel):
 # ============ EMERGENCY CONTACT CASCADE ============
 
 class CascadeCreate(StrictInputSchema):
-    """Request to create emergency contact cascade"""
     cascade_name: str
     auto_trigger_events: List[str]
     message_template: str
@@ -143,7 +133,6 @@ class CascadeCreate(StrictInputSchema):
 
 
 class CascadeContactCreate(StrictInputSchema):
-    """Request to add contact to cascade"""
     level: int
     contact_role: str
     contact_name: str
@@ -155,7 +144,6 @@ class CascadeContactCreate(StrictInputSchema):
 
 
 class CascadeContactResponse(BaseModel):
-    """Cascade contact response"""
     id: int
     level: int
     contact_role: str
@@ -170,7 +158,6 @@ class CascadeContactResponse(BaseModel):
 
 
 class CascadeResponse(BaseModel):
-    """Emergency contact cascade response"""
     id: int
     cascade_name: str
     cascade_description: Optional[str]
@@ -184,7 +171,6 @@ class CascadeResponse(BaseModel):
 
 
 class CascadeExecutionResponse(BaseModel):
-    """Cascade execution response"""
     id: int
     cascade_id: int
     trigger_reason: str
@@ -201,7 +187,6 @@ class CascadeExecutionResponse(BaseModel):
 # ============ BUILDING CLOSURE ============
 
 class ClosureCreate(StrictInputSchema):
-    """Request to create building closure"""
     closure_reason: str
     reason_details: str
     closure_start: datetime
@@ -212,7 +197,6 @@ class ClosureCreate(StrictInputSchema):
 
 
 class ClosureResponse(BaseModel):
-    """Building closure response"""
     id: int
     closure_reason: str
     reason_details: str
@@ -233,7 +217,6 @@ class ClosureResponse(BaseModel):
 # ============ SERVICE CONTINUITY ============
 
 class ServicePriorityCreate(StrictInputSchema):
-    """Request to create service continuity priority"""
     service_name: str
     service_category: str
     priority: str
@@ -246,7 +229,6 @@ class ServicePriorityCreate(StrictInputSchema):
 
 
 class ServicePriorityResponse(BaseModel):
-    """Service priority response"""
     id: int
     service_name: str
     service_description: Optional[str]
@@ -270,7 +252,6 @@ class ServicePriorityResponse(BaseModel):
 # ============ COLLECTION RECOVERY ============
 
 class ProjectCreate(StrictInputSchema):
-    """Request to create collection recovery project"""
     project_name: str
     disaster_type: str
     disaster_date: datetime
@@ -280,7 +261,6 @@ class ProjectCreate(StrictInputSchema):
 
 
 class DamagedItemCreate(StrictInputSchema):
-    """Request to add damaged item"""
     item_barcode: str
     damage_type: str
     damage_severity: str
@@ -290,7 +270,6 @@ class DamagedItemCreate(StrictInputSchema):
 
 
 class ProjectResponse(BaseModel):
-    """Collection recovery project response"""
     id: int
     project_name: str
     project_description: Optional[str]
@@ -308,7 +287,6 @@ class ProjectResponse(BaseModel):
 
 
 class RecoveryStatisticsResponse(BaseModel):
-    """Recovery statistics response"""
     total_items: int
     salvageable: int
     unsalvageable: int
@@ -320,7 +298,6 @@ class RecoveryStatisticsResponse(BaseModel):
 # ============ INSURANCE DOCUMENTATION ============
 
 class InsuranceDocumentationCreate(StrictInputSchema):
-    """Request to create insurance documentation"""
     incident_date: datetime
     incident_type: str
     incident_description: str
@@ -334,7 +311,6 @@ class InsuranceDocumentationCreate(StrictInputSchema):
 
 
 class InsuranceDocumentationResponse(BaseModel):
-    """Insurance documentation response"""
     id: int
     incident_date: datetime
     incident_type: str
@@ -358,7 +334,6 @@ class InsuranceDocumentationResponse(BaseModel):
 # ============ POST-DISASTER ASSESSMENT ============
 
 class AssessmentCreate(StrictInputSchema):
-    """Request to create post-disaster assessment"""
     disaster_type: str
     disaster_date: datetime
     phase: str
@@ -372,7 +347,6 @@ class AssessmentCreate(StrictInputSchema):
 
 
 class AssessmentResponse(BaseModel):
-    """Post-disaster assessment response"""
     id: int
     assessment_date: datetime
     disaster_type: str
@@ -397,7 +371,6 @@ class AssessmentResponse(BaseModel):
 # ============ COMMUNITY RESOURCE HUB ============
 
 class HubCreate(StrictInputSchema):
-    """Request to create community resource hub"""
     hub_name: str
     branch_id: int
     location_description: str
@@ -408,13 +381,11 @@ class HubCreate(StrictInputSchema):
 
 
 class HubActivationRequest(StrictInputSchema):
-    """Request to activate hub"""
     activation_reason: str
     activation_message: str
 
 
 class HubResponse(BaseModel):
-    """Community resource hub response"""
     id: int
     hub_name: str
     branch_id: int

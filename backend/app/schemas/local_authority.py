@@ -14,7 +14,6 @@ from ..models.local_authority import LocalAuthorityStatus, LocalAuthorityType
 
 
 class ExternalCrosswalk(BaseModel):
-    """Pointer from a local authority to a record in an external authority file."""
     source: AuthoritySource
     authority_id: str = Field(..., max_length=100)
     uri: Optional[str] = Field(None, max_length=500)
@@ -22,7 +21,6 @@ class ExternalCrosswalk(BaseModel):
 
 
 class RelatedAuthority(BaseModel):
-    """MARC 5XX-style see-also pointer."""
     label: str = Field(..., max_length=500)
     relationship: Optional[str] = Field(None, max_length=50, description="e.g. broader, narrower, related")
     local_authority_id: Optional[int] = None
@@ -74,7 +72,6 @@ class LocalAuthorityListResponse(BaseModel):
 
 
 class LocalAuthorityLinkRequest(StrictInputSchema):
-    """Attach a LocalAuthority to a BIBFRAME entity via AuthorityLink."""
     work_id: Optional[int] = None
     instance_id: Optional[int] = None
     item_id: Optional[int] = None

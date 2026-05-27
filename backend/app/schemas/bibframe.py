@@ -30,7 +30,6 @@ from ..models.bibframe import (
 
 
 class LinkedDataMixin(BaseModel):
-    """Mixin for linked data fields."""
     uri: Optional[str] = Field(None, max_length=500, description="Canonical URI for this entity")
     linked_data: Optional[dict[str, Any]] = Field(None, description="Additional RDF triples as JSON-LD")
 
@@ -41,7 +40,6 @@ class LinkedDataMixin(BaseModel):
 
 
 class AuthorityLinkBase(BaseModel):
-    """Base schema for authority links."""
     source: AuthoritySource = Field(..., description="Authority source (VIAF, LCNAF, etc.)")
     authority_id: str = Field(..., max_length=100, description="ID in the authority source")
     authority_uri: Optional[str] = Field(None, max_length=500, description="Full URI to authority record")
@@ -51,7 +49,6 @@ class AuthorityLinkBase(BaseModel):
 
 
 class AuthorityLinkCreate(StrictInputSchema, AuthorityLinkBase):
-    """Schema for creating authority links."""
     work_id: Optional[int] = None
     instance_id: Optional[int] = None
     item_id: Optional[int] = None
@@ -60,7 +57,6 @@ class AuthorityLinkCreate(StrictInputSchema, AuthorityLinkBase):
 
 
 class AuthorityLinkResponse(AuthorityLinkBase):
-    """Schema for authority link responses."""
     id: int
     verified: bool = False
     verified_by_id: Optional[int] = None
@@ -79,7 +75,6 @@ class AuthorityLinkResponse(AuthorityLinkBase):
 
 
 class ContributorBase(BaseModel):
-    """Base schema for contributors."""
     name: str = Field(..., min_length=1, max_length=500, description="Display name")
     contributor_type: str = Field("person", max_length=20, description="person, organization, or meeting")
     name_inverted: Optional[str] = Field(None, max_length=500, description="Inverted name (Last, First)")
@@ -94,7 +89,6 @@ class ContributorBase(BaseModel):
 
 
 class ContributorCreate(StrictInputSchema, ContributorBase, LinkedDataMixin):
-    """Schema for creating contributors."""
     viaf_id: Optional[str] = Field(None, max_length=50)
     lcnaf_id: Optional[str] = Field(None, max_length=50)
     isni: Optional[str] = Field(None, max_length=20)
@@ -103,7 +97,6 @@ class ContributorCreate(StrictInputSchema, ContributorBase, LinkedDataMixin):
 
 
 class ContributorUpdate(StrictInputSchema):
-    """Schema for updating contributors."""
     name: Optional[str] = Field(None, min_length=1, max_length=500)
     contributor_type: Optional[str] = Field(None, max_length=20)
     name_inverted: Optional[str] = Field(None, max_length=500)
@@ -118,7 +111,6 @@ class ContributorUpdate(StrictInputSchema):
 
 
 class ContributorResponse(ContributorBase, LinkedDataMixin):
-    """Schema for contributor responses."""
     id: int
     name_sort: Optional[str] = None
     viaf_id: Optional[str] = None
@@ -134,7 +126,6 @@ class ContributorResponse(ContributorBase, LinkedDataMixin):
 
 
 class ContributorBrief(BaseModel):
-    """Brief contributor info for embedding in other responses."""
     id: int
     name: str
     contributor_type: str
@@ -145,7 +136,6 @@ class ContributorBrief(BaseModel):
 
 
 class WorkContributor(ContributorBrief):
-    """Contributor with role information for Work responses."""
     role: ContributorRole = ContributorRole.author
     is_primary: bool = False
 
@@ -156,7 +146,6 @@ class WorkContributor(ContributorBrief):
 
 
 class SubjectBase(BaseModel):
-    """Base schema for subjects."""
     label: str = Field(..., min_length=1, max_length=500, description="Subject heading")
     subject_type: str = Field("topic", max_length=50, description="topic, place, temporal, person, organization")
     broader_term: Optional[str] = Field(None, max_length=500)
@@ -166,7 +155,6 @@ class SubjectBase(BaseModel):
 
 
 class SubjectCreate(StrictInputSchema, SubjectBase, LinkedDataMixin):
-    """Schema for creating subjects."""
     source: Optional[AuthoritySource] = None
     source_id: Optional[str] = Field(None, max_length=100)
     lcsh_id: Optional[str] = Field(None, max_length=50)
@@ -175,7 +163,6 @@ class SubjectCreate(StrictInputSchema, SubjectBase, LinkedDataMixin):
 
 
 class SubjectResponse(SubjectBase, LinkedDataMixin):
-    """Schema for subject responses."""
     id: int
     label_normalized: Optional[str] = None
     source: Optional[AuthoritySource] = None
@@ -191,7 +178,6 @@ class SubjectResponse(SubjectBase, LinkedDataMixin):
 
 
 class SubjectBrief(BaseModel):
-    """Brief subject info for embedding in other responses."""
     id: int
     label: str
     subject_type: str
@@ -207,7 +193,6 @@ class SubjectBrief(BaseModel):
 
 
 class WorkBase(BaseModel):
-    """Base schema for BIBFRAME Works."""
     title: str = Field(..., min_length=1, max_length=1000, description="Work title")
     subtitle: Optional[str] = Field(None, max_length=500)
     title_variant: Optional[list[str]] = Field(None, description="Alternative titles")
@@ -228,7 +213,6 @@ class WorkBase(BaseModel):
 
 
 class WorkCreate(StrictInputSchema, WorkBase, LinkedDataMixin):
-    """Schema for creating Works."""
     title_sort: Optional[str] = Field(None, max_length=1000)
     source: Optional[str] = Field(None, max_length=100)
     source_record_id: Optional[str] = Field(None, max_length=100)
@@ -238,7 +222,6 @@ class WorkCreate(StrictInputSchema, WorkBase, LinkedDataMixin):
 
 
 class WorkUpdate(StrictInputSchema):
-    """Schema for updating Works."""
     title: Optional[str] = Field(None, min_length=1, max_length=1000)
     subtitle: Optional[str] = Field(None, max_length=500)
     title_variant: Optional[list[str]] = None
@@ -256,7 +239,6 @@ class WorkUpdate(StrictInputSchema):
 
 
 class WorkResponse(WorkBase, LinkedDataMixin):
-    """Schema for Work responses."""
     id: int
     title_sort: Optional[str] = None
     source: Optional[str] = None
@@ -275,7 +257,6 @@ class WorkResponse(WorkBase, LinkedDataMixin):
 
 
 class WorkBrief(BaseModel):
-    """Brief Work info for embedding in Instance responses."""
     id: int
     title: str
     work_type: WorkType
@@ -291,7 +272,6 @@ class WorkBrief(BaseModel):
 
 
 class InstanceBase(BaseModel):
-    """Base schema for BIBFRAME Instances."""
     title: str = Field(..., min_length=1, max_length=1000, description="Instance title")
     subtitle: Optional[str] = Field(None, max_length=500)
     title_statement: Optional[str] = Field(None, max_length=1000)
@@ -347,7 +327,6 @@ class InstanceBase(BaseModel):
 
 
 class InstanceCreate(StrictInputSchema, InstanceBase, LinkedDataMixin):
-    """Schema for creating Instances."""
     work_id: int = Field(..., description="ID of the parent Work")
     source: Optional[str] = Field(None, max_length=100)
     source_record_id: Optional[str] = Field(None, max_length=100)
@@ -357,7 +336,6 @@ class InstanceCreate(StrictInputSchema, InstanceBase, LinkedDataMixin):
 
 
 class InstanceUpdate(StrictInputSchema):
-    """Schema for updating Instances."""
     title: Optional[str] = Field(None, min_length=1, max_length=1000)
     subtitle: Optional[str] = Field(None, max_length=500)
     instance_type: Optional[InstanceType] = None
@@ -376,7 +354,6 @@ class InstanceUpdate(StrictInputSchema):
 
 
 class InstanceResponse(InstanceBase, LinkedDataMixin):
-    """Schema for Instance responses."""
     id: int
     work_id: int
     source: Optional[str] = None
@@ -395,7 +372,6 @@ class InstanceResponse(InstanceBase, LinkedDataMixin):
 
 
 class InstanceBrief(BaseModel):
-    """Brief Instance info for embedding in Item responses."""
     id: int
     title: str
     isbn_13: Optional[str] = None
@@ -412,7 +388,6 @@ class InstanceBrief(BaseModel):
 
 
 class ItemBase(BaseModel):
-    """Base schema for BIBFRAME Items."""
     barcode: Optional[str] = Field(None, max_length=50)
     accession_number: Optional[str] = Field(None, max_length=50)
     copy_number: int = Field(1, ge=1)
@@ -437,13 +412,11 @@ class ItemBase(BaseModel):
 
 
 class ItemCreate(StrictInputSchema, ItemBase, LinkedDataMixin):
-    """Schema for creating Items."""
     instance_id: int = Field(..., description="ID of the parent Instance")
     item_copy_id: Optional[int] = None
 
 
 class ItemUpdate(StrictInputSchema):
-    """Schema for updating Items."""
     barcode: Optional[str] = Field(None, max_length=50)
     call_number: Optional[str] = Field(None, max_length=100)
     shelving_location: Optional[str] = Field(None, max_length=100)
@@ -459,7 +432,6 @@ class ItemUpdate(StrictInputSchema):
 
 
 class ItemResponse(ItemBase, LinkedDataMixin):
-    """Schema for Item responses."""
     id: int
     instance_id: int
     item_copy_id: Optional[int] = None
@@ -479,7 +451,6 @@ class ItemResponse(ItemBase, LinkedDataMixin):
 
 
 class WorkSearchParams(BaseModel):
-    """Parameters for searching Works."""
     q: Optional[str] = Field(None, max_length=500, description="Full-text search query")
     title: Optional[str] = Field(None, max_length=500)
     contributor: Optional[str] = Field(None, max_length=255, description="Contributor name")
@@ -493,7 +464,6 @@ class WorkSearchParams(BaseModel):
 
 
 class InstanceSearchParams(BaseModel):
-    """Parameters for searching Instances."""
     q: Optional[str] = Field(None, max_length=500)
     title: Optional[str] = Field(None, max_length=500)
     isbn: Optional[str] = Field(None, max_length=17)
@@ -507,7 +477,6 @@ class InstanceSearchParams(BaseModel):
 
 
 class ItemSearchParams(BaseModel):
-    """Parameters for searching Items."""
     barcode: Optional[str] = Field(None, max_length=50)
     call_number: Optional[str] = Field(None, max_length=100)
     branch: Optional[str] = Field(None, max_length=100)
@@ -519,7 +488,6 @@ class ItemSearchParams(BaseModel):
 
 
 class PaginatedResponse(BaseModel):
-    """Generic paginated response wrapper."""
     items: list[Any]
     total: int
     page: int
@@ -528,17 +496,14 @@ class PaginatedResponse(BaseModel):
 
 
 class WorkListResponse(PaginatedResponse):
-    """Paginated list of Works."""
     items: list[WorkResponse]
 
 
 class InstanceListResponse(PaginatedResponse):
-    """Paginated list of Instances."""
     items: list[InstanceResponse]
 
 
 class ItemListResponse(PaginatedResponse):
-    """Paginated list of Items."""
     items: list[ItemResponse]
 
 
@@ -548,7 +513,6 @@ class ItemListResponse(PaginatedResponse):
 
 
 class JsonLdContext(BaseModel):
-    """JSON-LD context for BIBFRAME data."""
     context: dict[str, Any] = Field(
         default_factory=lambda: {
             "@vocab": "http://id.loc.gov/ontologies/bibframe/",
@@ -566,12 +530,10 @@ class JsonLdContext(BaseModel):
 
 
 class LinkedDataFormat(BaseModel):
-    """Supported linked data serialization formats."""
     format: str = Field(..., description="Output format: jsonld, turtle, ntriples, rdfxml")
 
 
 class BibframeExportRequest(StrictInputSchema):
-    """Request to export BIBFRAME data in RDF format."""
     work_ids: Optional[list[int]] = None
     instance_ids: Optional[list[int]] = None
     item_ids: Optional[list[int]] = None
@@ -586,7 +548,6 @@ class BibframeExportRequest(StrictInputSchema):
 
 
 class MarcToBibframeRequest(StrictInputSchema):
-    """Request to convert MARC record to BIBFRAME."""
     marc_xml: Optional[str] = Field(None, description="MARC record in XML format")
     marc_json: Optional[dict[str, Any]] = Field(None, description="MARC record in JSON format")
     catalog_item_id: Optional[int] = Field(None, description="Link to existing catalog item")
@@ -594,7 +555,6 @@ class MarcToBibframeRequest(StrictInputSchema):
 
 
 class MarcToBibframeResponse(BaseModel):
-    """Response from MARC to BIBFRAME conversion."""
     work: Optional[WorkResponse] = None
     instance: Optional[InstanceResponse] = None
     items: Optional[list[ItemResponse]] = None
@@ -604,7 +564,6 @@ class MarcToBibframeResponse(BaseModel):
 
 
 class BibframeToMarcRequest(StrictInputSchema):
-    """Request to convert BIBFRAME to MARC."""
     work_id: Optional[int] = None
     instance_id: Optional[int] = None
     format: str = Field("marcxml", description="Output format: marc21, marcxml")
@@ -616,14 +575,12 @@ class BibframeToMarcRequest(StrictInputSchema):
 
 
 class LocSearchRequest(StrictInputSchema):
-    """Request to search Library of Congress BIBFRAME data."""
     query: str = Field(..., min_length=1, max_length=500)
     search_type: str = Field("keyword", description="Search type: keyword, title, author, subject, isbn, lccn")
     max_results: int = Field(10, ge=1, le=50)
 
 
 class LocSearchResult(BaseModel):
-    """Single result from Library of Congress search."""
     uri: str
     title: str
     contributors: list[str] = Field(default_factory=list)
@@ -633,14 +590,12 @@ class LocSearchResult(BaseModel):
 
 
 class LocSearchResponse(BaseModel):
-    """Response from Library of Congress search."""
     results: list[LocSearchResult]
     total_results: int
     query: str
 
 
 class LocImportRequest(StrictInputSchema):
-    """Request to import a record from Library of Congress."""
     uri: str = Field(..., description="URI of the LC BIBFRAME record to import")
     create_work: bool = Field(True, description="Create a Work record")
     create_instance: bool = Field(True, description="Create an Instance record")

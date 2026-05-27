@@ -137,7 +137,6 @@ class RFIDTagResponse(RFIDTagBase):
 
 
 class RFIDTagProgramRequest(StrictInputSchema):
-    """Request to program a new RFID tag for an item"""
     item_barcode: str = Field(..., max_length=50)
     reader_id: int
     tag_type: str | None = Field(None, max_length=50)
@@ -145,7 +144,6 @@ class RFIDTagProgramRequest(StrictInputSchema):
 
 
 class RFIDTagProgramResponse(BaseModel):
-    """Response from tag programming operation"""
     success: bool
     tag_id: str | None = None
     message: str
@@ -188,7 +186,6 @@ class RFIDSessionResponse(BaseModel):
 
 
 class RFIDSessionSummary(BaseModel):
-    """Summary of a completed session"""
     session_id: int
     session_type: RFIDSessionType
     duration_seconds: int
@@ -205,7 +202,6 @@ class RFIDSessionSummary(BaseModel):
 
 
 class RFIDScanCreate(StrictInputSchema):
-    """Submit a tag scan from a reader"""
     tag_id: str = Field(..., max_length=64)
     signal_strength: float | None = Field(None, ge=-100, le=0)
     antenna_id: int | None = Field(None, ge=0)
@@ -235,12 +231,10 @@ class RFIDScanResponse(BaseModel):
 
 
 class RFIDScanBatchRequest(StrictInputSchema):
-    """Batch scan submission"""
     scans: list[RFIDScanCreate] = Field(..., min_length=1, max_length=100)
 
 
 class RFIDScanBatchResponse(BaseModel):
-    """Response for batch scan"""
     session_id: int
     scans_received: int
     scans_processed: int
@@ -252,14 +246,12 @@ class RFIDScanBatchResponse(BaseModel):
 
 
 class BatchCheckoutRequest(StrictInputSchema):
-    """Request for batch checkout via RFID"""
     reader_id: int
     patron_id: int
     tag_ids: list[str] = Field(..., min_length=1, max_length=50)
 
 
 class BatchCheckoutItemResult(BaseModel):
-    """Result for a single item in batch checkout"""
     tag_id: str
     item_barcode: str | None
     item_title: str | None
@@ -270,7 +262,6 @@ class BatchCheckoutItemResult(BaseModel):
 
 
 class BatchCheckoutResponse(BaseModel):
-    """Response from batch checkout"""
     session_id: int
     patron_id: int
     total_items: int
@@ -283,13 +274,11 @@ class BatchCheckoutResponse(BaseModel):
 
 
 class BatchCheckinRequest(StrictInputSchema):
-    """Request for batch checkin via RFID"""
     reader_id: int
     tag_ids: list[str] = Field(..., min_length=1, max_length=50)
 
 
 class BatchCheckinItemResult(BaseModel):
-    """Result for a single item in batch checkin"""
     tag_id: str
     item_barcode: str | None
     item_title: str | None
@@ -301,7 +290,6 @@ class BatchCheckinItemResult(BaseModel):
 
 
 class BatchCheckinResponse(BaseModel):
-    """Response from batch checkin"""
     session_id: int
     total_items: int
     successful: int
@@ -315,7 +303,6 @@ class BatchCheckinResponse(BaseModel):
 
 
 class SecurityAlertCreate(StrictInputSchema):
-    """Create a security alert from gate"""
     reader_id: int
     alert_type: SecurityAlertType
     tag_id: str | None = Field(None, max_length=64)
@@ -349,7 +336,6 @@ class SecurityAlertResponse(BaseModel):
 
 
 class SecurityAlertResolve(BaseModel):
-    """Resolve a security alert"""
     resolution_notes: str = Field(..., min_length=1, max_length=1000)
 
 
@@ -357,7 +343,6 @@ class SecurityAlertResolve(BaseModel):
 
 
 class InventoryScanRequest(StrictInputSchema):
-    """Start inventory scan session"""
     reader_id: int
     inventory_audit_id: int | None = None  # Link to existing audit
     target_location: str | None = Field(None, max_length=100)
@@ -366,13 +351,11 @@ class InventoryScanRequest(StrictInputSchema):
 
 
 class ShelfReadRequest(StrictInputSchema):
-    """Start shelf reading session"""
     reader_id: int
     target_location: str = Field(..., max_length=100)
 
 
 class ShelfReadResult(BaseModel):
-    """Result of shelf reading"""
     session_id: int
     location: str
     items_scanned: int
@@ -384,14 +367,12 @@ class ShelfReadResult(BaseModel):
 
 
 class MissingItemsRequest(StrictInputSchema):
-    """Request to find missing items"""
     inventory_audit_id: int | None = None
     location_filter: str | None = Field(None, max_length=100)
     days_since_last_seen: int | None = Field(None, ge=1)
 
 
 class MissingItemResponse(BaseModel):
-    """Missing item details"""
     item_copy_id: int
     barcode: str
     title: str
@@ -408,7 +389,6 @@ class MissingItemResponse(BaseModel):
 
 
 class ReaderCommandRequest(StrictInputSchema):
-    """Send command to RFID reader"""
     command: str = Field(..., max_length=50)  # read, write, security_on, security_off, etc.
     tag_id: str | None = Field(None, max_length=64)
     data: dict | None = None
@@ -416,7 +396,6 @@ class ReaderCommandRequest(StrictInputSchema):
 
 
 class ReaderCommandResponse(BaseModel):
-    """Response from reader command"""
     success: bool
     command: str
     response_data: dict | None = None
@@ -428,7 +407,6 @@ class ReaderCommandResponse(BaseModel):
 
 
 class RFIDDashboardStats(BaseModel):
-    """RFID system dashboard statistics"""
     total_readers: int
     readers_online: int
     readers_offline: int
@@ -447,7 +425,6 @@ class RFIDDashboardStats(BaseModel):
 
 
 class RFIDReaderListResponse(BaseModel):
-    """Paginated list of RFID readers"""
     items: list[RFIDReaderResponse]
     total: int = Field(..., ge=0, description="Total number of items")
     page: int = Field(..., ge=1, description="Current page number")
@@ -465,7 +442,6 @@ class RFIDReaderListResponse(BaseModel):
 
 
 class RFIDTagListResponse(BaseModel):
-    """Paginated list of RFID tags"""
     items: list[RFIDTagResponse]
     total: int = Field(..., ge=0, description="Total number of items")
     page: int = Field(..., ge=1, description="Current page number")
@@ -483,7 +459,6 @@ class RFIDTagListResponse(BaseModel):
 
 
 class SecurityAlertListResponse(BaseModel):
-    """Paginated list of security alerts"""
     items: list[SecurityAlertResponse]
     total: int = Field(..., ge=0, description="Total number of items")
     page: int = Field(..., ge=1, description="Current page number")

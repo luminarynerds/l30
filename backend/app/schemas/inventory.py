@@ -136,7 +136,6 @@ class AuditScanResponse(BaseModel):
 
 
 class ItemCopyListResponse(BaseModel):
-    """Paginated response for item copies list."""
     items: list[ItemCopyResponse]
     total: int
     page: int
@@ -144,7 +143,6 @@ class ItemCopyListResponse(BaseModel):
 
 
 class AuditListResponse(BaseModel):
-    """Paginated response for inventory audits list."""
     items: list[AuditResponse]
     total: int
     page: int

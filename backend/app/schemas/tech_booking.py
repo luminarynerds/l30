@@ -15,7 +15,6 @@ from app.schemas._base import StrictInputSchema
 # ============================================================================
 
 class TechTopicEnum(str):
-    """Technology topics available for assistance."""
     email = "email"
     smartphone = "smartphone"
     tablet = "tablet"
@@ -39,7 +38,6 @@ class TechTopicEnum(str):
 # ============================================================================
 
 class TechAssistanceStaffBase(BaseModel):
-    """Base schema for tech assistance staff."""
     expertise_topics: list[str] = Field(..., min_items=1)
     max_concurrent_sessions: int = Field(default=3, ge=1, le=10)
     bio: Optional[str] = None
@@ -48,12 +46,10 @@ class TechAssistanceStaffBase(BaseModel):
 
 
 class TechAssistanceStaffCreate(StrictInputSchema, TechAssistanceStaffBase):
-    """Schema for creating tech assistance staff."""
     pass
 
 
 class TechAssistanceStaffUpdate(StrictInputSchema):
-    """Schema for updating tech assistance staff."""
     expertise_topics: Optional[list[str]] = None
     max_concurrent_sessions: Optional[int] = Field(None, ge=1, le=10)
     bio: Optional[str] = None
@@ -63,7 +59,6 @@ class TechAssistanceStaffUpdate(StrictInputSchema):
 
 
 class TechAssistanceStaffResponse(TechAssistanceStaffBase):
-    """Schema for tech assistance staff response."""
     id: int
     staff_id: int
     is_active: bool
@@ -78,7 +73,6 @@ class TechAssistanceStaffResponse(TechAssistanceStaffBase):
 # ============================================================================
 
 class TechAssistanceBookingBase(BaseModel):
-    """Base schema for tech assistance booking."""
     start_time: datetime = Field(...)
     end_time: datetime = Field(...)
     topic: str = Field(..., min_length=1)
@@ -125,14 +119,12 @@ class TechAssistanceBookingBase(BaseModel):
 
 
 class TechAssistanceBookingCreate(StrictInputSchema, TechAssistanceBookingBase):
-    """Schema for creating tech assistance booking."""
     contact_name: Optional[str] = Field(None, max_length=255)
     contact_email: Optional[str] = Field(None, max_length=255)
     contact_phone: Optional[str] = Field(None, max_length=50)
 
 
 class TechAssistanceBookingUpdate(StrictInputSchema):
-    """Schema for updating tech assistance booking."""
     start_time: Optional[datetime] = None
     end_time: Optional[datetime] = None
     topic: Optional[str] = None
@@ -143,7 +135,6 @@ class TechAssistanceBookingUpdate(StrictInputSchema):
 
 
 class TechAssistanceBookingResponse(TechAssistanceBookingBase):
-    """Schema for tech assistance booking response."""
     id: int
     patron_id: Optional[int] = None
     contact_name: Optional[str] = None
@@ -161,7 +152,6 @@ class TechAssistanceBookingResponse(TechAssistanceBookingBase):
 
 
 class TechAssistanceBookingListResponse(BaseModel):
-    """Schema for listing tech assistance bookings."""
     id: int
     start_time: datetime
     end_time: datetime
@@ -180,7 +170,6 @@ class TechAssistanceBookingListResponse(BaseModel):
 # ============================================================================
 
 class TechSessionNoteBase(BaseModel):
-    """Base schema for session notes."""
     content: str = Field(..., min_length=1)
     topics_covered: Optional[list[str]] = None
     concepts_taught: Optional[list[str]] = None
@@ -190,12 +179,10 @@ class TechSessionNoteBase(BaseModel):
 
 
 class TechSessionNoteCreate(StrictInputSchema, TechSessionNoteBase):
-    """Schema for creating session notes."""
     pass
 
 
 class TechSessionNoteUpdate(StrictInputSchema):
-    """Schema for updating session notes."""
     content: Optional[str] = Field(None, min_length=1)
     topics_covered: Optional[list[str]] = None
     concepts_taught: Optional[list[str]] = None
@@ -205,7 +192,6 @@ class TechSessionNoteUpdate(StrictInputSchema):
 
 
 class TechSessionNoteResponse(TechSessionNoteBase):
-    """Schema for session notes response."""
     id: int
     booking_id: int
     created_by: Optional[int] = None
@@ -220,7 +206,6 @@ class TechSessionNoteResponse(TechSessionNoteBase):
 # ============================================================================
 
 class TechFollowUpBookingBase(BaseModel):
-    """Base schema for follow-up booking."""
     status: str = Field(default="not_needed")
     suggested_topics: Optional[list[str]] = None
     reason: Optional[str] = None
@@ -229,12 +214,10 @@ class TechFollowUpBookingBase(BaseModel):
 
 
 class TechFollowUpBookingCreate(StrictInputSchema, TechFollowUpBookingBase):
-    """Schema for creating follow-up booking."""
     pass
 
 
 class TechFollowUpBookingUpdate(StrictInputSchema):
-    """Schema for updating follow-up booking."""
     status: Optional[str] = None
     suggested_topics: Optional[list[str]] = None
     reason: Optional[str] = None
@@ -243,7 +226,6 @@ class TechFollowUpBookingUpdate(StrictInputSchema):
 
 
 class TechFollowUpBookingResponse(TechFollowUpBookingBase):
-    """Schema for follow-up booking response."""
     id: int
     original_booking_id: int
     follow_up_booking_id: Optional[int] = None
@@ -259,7 +241,6 @@ class TechFollowUpBookingResponse(TechFollowUpBookingBase):
 # ============================================================================
 
 class TechResourceHandoutBase(BaseModel):
-    """Base schema for resource handout."""
     title: str = Field(..., min_length=1, max_length=255)
     description: Optional[str] = None
     resource_url: Optional[str] = Field(None, max_length=500)
@@ -269,12 +250,10 @@ class TechResourceHandoutBase(BaseModel):
 
 
 class TechResourceHandoutCreate(StrictInputSchema, TechResourceHandoutBase):
-    """Schema for creating resource handout."""
     pass
 
 
 class TechResourceHandoutUpdate(StrictInputSchema):
-    """Schema for updating resource handout."""
     title: Optional[str] = Field(None, min_length=1, max_length=255)
     description: Optional[str] = None
     resource_url: Optional[str] = Field(None, max_length=500)
@@ -285,7 +264,6 @@ class TechResourceHandoutUpdate(StrictInputSchema):
 
 
 class TechResourceHandoutResponse(TechResourceHandoutBase):
-    """Schema for resource handout response."""
     id: int
     booking_id: int
     sent_to_patron: bool
@@ -301,7 +279,6 @@ class TechResourceHandoutResponse(TechResourceHandoutBase):
 # ============================================================================
 
 class TechSkillImpactBase(BaseModel):
-    """Base schema for skill impact tracking."""
     skills_learned: Optional[list[str]] = None
     confidence_before: Optional[int] = Field(None, ge=1, le=5)
     confidence_after: Optional[int] = Field(None, ge=1, le=5)
@@ -314,12 +291,10 @@ class TechSkillImpactBase(BaseModel):
 
 
 class TechSkillImpactCreate(StrictInputSchema, TechSkillImpactBase):
-    """Schema for creating skill impact."""
     pass
 
 
 class TechSkillImpactUpdate(StrictInputSchema):
-    """Schema for updating skill impact."""
     skills_learned: Optional[list[str]] = None
     confidence_before: Optional[int] = Field(None, ge=1, le=5)
     confidence_after: Optional[int] = Field(None, ge=1, le=5)
@@ -332,7 +307,6 @@ class TechSkillImpactUpdate(StrictInputSchema):
 
 
 class TechSkillImpactResponse(TechSkillImpactBase):
-    """Schema for skill impact response."""
     id: int
     booking_id: int
     created_at: datetime | None = None
@@ -346,7 +320,6 @@ class TechSkillImpactResponse(TechSkillImpactBase):
 # ============================================================================
 
 class TechVolunteerTutorBase(BaseModel):
-    """Base schema for volunteer tutor."""
     expertise_topics: list[str] = Field(..., min_items=1)
     phone: Optional[str] = Field(None, max_length=50)
     email: Optional[str] = Field(None, max_length=255)
@@ -356,12 +329,10 @@ class TechVolunteerTutorBase(BaseModel):
 
 
 class TechVolunteerTutorCreate(StrictInputSchema, TechVolunteerTutorBase):
-    """Schema for creating volunteer tutor."""
     pass
 
 
 class TechVolunteerTutorUpdate(StrictInputSchema):
-    """Schema for updating volunteer tutor."""
     expertise_topics: Optional[list[str]] = None
     phone: Optional[str] = Field(None, max_length=50)
     email: Optional[str] = Field(None, max_length=255)
@@ -372,7 +343,6 @@ class TechVolunteerTutorUpdate(StrictInputSchema):
 
 
 class TechVolunteerTutorResponse(TechVolunteerTutorBase):
-    """Schema for volunteer tutor response."""
     id: int
     volunteer_id: int
     is_active: bool
@@ -391,7 +361,6 @@ class TechVolunteerTutorResponse(TechVolunteerTutorBase):
 # ============================================================================
 
 class BookingDetailResponse(TechAssistanceBookingResponse):
-    """Detailed booking response with related data."""
     assigned_staff: Optional[TechAssistanceStaffResponse] = None
     session_notes: list[TechSessionNoteResponse] = []
     resources: list[TechResourceHandoutResponse] = []
@@ -407,7 +376,6 @@ class BookingDetailResponse(TechAssistanceBookingResponse):
 # ============================================================================
 
 class AvailabilitySlot(BaseModel):
-    """A single available time slot."""
     date: str
     start_time: str
     end_time: str
@@ -417,7 +385,6 @@ class AvailabilitySlot(BaseModel):
 
 
 class AvailabilityResponse(BaseModel):
-    """Response for availability query."""
     slots: list[AvailabilitySlot] = []
     topic: Optional[str] = None
     date_range_start: str
@@ -429,7 +396,6 @@ class AvailabilityResponse(BaseModel):
 # ============================================================================
 
 class CancelBookingRequest(StrictInputSchema):
-    """Schema for cancelling a booking."""
     reason: Optional[str] = Field(None, max_length=500)
 
 
@@ -438,7 +404,6 @@ class CancelBookingRequest(StrictInputSchema):
 # ============================================================================
 
 class CompleteSessionRequest(StrictInputSchema):
-    """Schema for completing a tech session with notes and impact."""
     notes: Optional[TechSessionNoteCreate] = None
     impact: Optional[TechSkillImpactCreate] = None
     follow_up_needed: bool = False
@@ -453,7 +418,6 @@ class CompleteSessionRequest(StrictInputSchema):
 # ============================================================================
 
 class ImpactSummaryResponse(BaseModel):
-    """Summary of patron's tech skill impact across sessions."""
     total_sessions: int = 0
     average_confidence_improvement: float = 0.0
     goal_achievement_rate: float = 0.0
@@ -466,7 +430,6 @@ class ImpactSummaryResponse(BaseModel):
 # ============================================================================
 
 class PatronBookingHistoryResponse(BaseModel):
-    """Patron's booking history with continuity info."""
     bookings: list[BookingDetailResponse] = []
     total_sessions: int = 0
     topics_covered: list[str] = []

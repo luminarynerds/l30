@@ -34,7 +34,6 @@ class ProfileType(str):
 
 
 class LibraryStatus(str):
-    """Status relative to library inventory"""
 
     NEW = "new"  # Not in catalog
     OWNED = "owned"  # In inventory
@@ -75,7 +74,6 @@ class AuthorResponse(AuthorBase):
 
 
 class AuthorSearchResult(BaseModel):
-    """Result from external author search"""
 
     source: str  # google_books, open_library
     source_id: str
@@ -137,14 +135,12 @@ class BookResponse(BookBase):
 
 
 class BookWithLibraryStatus(BookResponse):
-    """Book with library ownership status"""
 
     library_status: str = "new"  # new, owned, on_order
     demand_score: int = 0  # Count of users following this author
 
 
 class ExternalBookResult(BaseModel):
-    """Result from external book search/fetch"""
 
     source: str
     source_id: str
@@ -197,7 +193,6 @@ class FollowResponse(BaseModel):
 
 
 class ReleaseFeedItem(BaseModel):
-    """A book in the user's release feed"""
 
     book: BookResponse
     author: AuthorResponse
@@ -214,7 +209,6 @@ class ReleaseFeedResponse(BaseModel):
 
 
 class LibrarianReleaseItem(BaseModel):
-    """Release item for librarian acquisition view"""
 
     book: BookResponse
     author_name: str
@@ -231,7 +225,6 @@ class LibrarianReleasesResponse(BaseModel):
 
 
 class CreatePOFromReleasesRequest(StrictInputSchema):
-    """Request to create PO from tracked releases"""
 
     tracker_book_ids: list[UUID]
     vendor_id: int
@@ -271,7 +264,6 @@ class IngestionStats(BaseModel):
 
 
 class AuthorSearchResultItem(BaseModel):
-    """Individual author search result from local or external source."""
 
     id: str | None = None  # None for external sources
     name: str
@@ -282,13 +274,11 @@ class AuthorSearchResultItem(BaseModel):
 
 
 class AuthorSearchResultsResponse(BaseModel):
-    """Response for author search endpoint."""
 
     results: list[AuthorSearchResultItem]
 
 
 class FollowedAuthorItem(BaseModel):
-    """Item in the followed authors list."""
 
     follow_id: int
     author: AuthorResponse
@@ -297,21 +287,18 @@ class FollowedAuthorItem(BaseModel):
 
 
 class FollowedAuthorsResponse(BaseModel):
-    """Response for listing followed authors."""
 
     items: list[FollowedAuthorItem]
     total: int
 
 
 class CreateAndFollowAuthorResponse(BaseModel):
-    """Response for create-and-follow author endpoint."""
 
     author: AuthorResponse
     status: str = "following"
 
 
 class StaffAuthorsResponse(BaseModel):
-    """Paginated response for staff author listing."""
 
     items: list[AuthorResponse]
     total: int

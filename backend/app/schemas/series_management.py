@@ -21,7 +21,6 @@ from ..models.series_management import (
 
 
 class SeriesReadingOrderCreate(StrictInputSchema):
-    """Create a new book in series reading order."""
     series_title: str = Field(..., min_length=1, max_length=500)
     series_type: SeriesType = SeriesType.main_series
     bibframe_work_id: int
@@ -34,7 +33,6 @@ class SeriesReadingOrderCreate(StrictInputSchema):
 
 
 class SeriesReadingOrderResponse(BaseModel):
-    """Response for series reading order."""
     id: int
     series_title: str
     series_type: SeriesType
@@ -55,7 +53,6 @@ class SeriesReadingOrderResponse(BaseModel):
 
 
 class PatronReadingHistoryCreate(StrictInputSchema):
-    """Log a book read by patron."""
     bibframe_work_id: int
     is_completed: bool = True
     rating: Optional[float] = Field(None, ge=0, le=5)
@@ -64,7 +61,6 @@ class PatronReadingHistoryCreate(StrictInputSchema):
 
 
 class PatronReadingHistoryResponse(BaseModel):
-    """Response for patron reading history."""
     id: int
     user_id: int
     bibframe_work_id: int
@@ -86,7 +82,6 @@ class PatronReadingHistoryResponse(BaseModel):
 
 
 class SeriesCompletionResponse(BaseModel):
-    """Response for series completion progress."""
     id: int
     user_id: int
     series_title: str
@@ -107,7 +102,6 @@ class SeriesCompletionResponse(BaseModel):
 
 
 class SeriesCompletionUpdate(StrictInputSchema):
-    """Update series completion tracking."""
     is_following: Optional[bool] = None
     preferred: Optional[bool] = None
 
@@ -118,7 +112,6 @@ class SeriesCompletionUpdate(StrictInputSchema):
 
 
 class SeriesWaitlistCreate(StrictInputSchema):
-    """Add patron to series waitlist."""
     series_title: str = Field(..., min_length=1, max_length=500)
     next_book_sequence: Optional[float] = None
     next_book_title: Optional[str] = None
@@ -126,7 +119,6 @@ class SeriesWaitlistCreate(StrictInputSchema):
 
 
 class SeriesWaitlistResponse(BaseModel):
-    """Response for series waitlist entry."""
     id: int
     user_id: int
     series_title: str
@@ -148,7 +140,6 @@ class SeriesWaitlistResponse(BaseModel):
 
 
 class SeriesRecommendationResponse(BaseModel):
-    """Response for series recommendation."""
     id: int
     user_id: int
     series_title: str
@@ -170,7 +161,6 @@ class SeriesRecommendationResponse(BaseModel):
 
 
 class SeriesNotificationRuleCreate(StrictInputSchema):
-    """Create a notification rule for series updates."""
     series_title: str = Field(..., min_length=1, max_length=500)
     trigger_type: NotificationTrigger
     notification_method: str = "email"  # email, sms, both
@@ -178,7 +168,6 @@ class SeriesNotificationRuleCreate(StrictInputSchema):
 
 
 class SeriesNotificationRuleResponse(BaseModel):
-    """Response for notification rule."""
     id: int
     user_id: int
     series_title: str
@@ -194,7 +183,6 @@ class SeriesNotificationRuleResponse(BaseModel):
 
 
 class SeriesNotificationRuleUpdate(StrictInputSchema):
-    """Update notification rule."""
     is_active: Optional[bool] = None
     notification_method: Optional[str] = None
     frequency: Optional[str] = None
@@ -206,7 +194,6 @@ class SeriesNotificationRuleUpdate(StrictInputSchema):
 
 
 class NextBookSuggestion(BaseModel):
-    """Suggestion for next book in series patron is reading."""
     type: str = "next_in_series"
     series_title: str
     message: str
@@ -217,13 +204,11 @@ class NextBookSuggestion(BaseModel):
 
 
 class SeriesSuggestionsResponse(BaseModel):
-    """Response with series suggestions for patron."""
     suggestions: List[NextBookSuggestion]
     count: int
 
 
 class AvailableNextBook(BaseModel):
-    """Available next book in series patron is reading."""
     series_title: str
     book_number: float
     book_title: str
@@ -232,7 +217,6 @@ class AvailableNextBook(BaseModel):
 
 
 class AvailableBooksResponse(BaseModel):
-    """Response with available next books."""
     available_books: List[AvailableNextBook]
     count: int
 
@@ -243,7 +227,6 @@ class AvailableBooksResponse(BaseModel):
 
 
 class SeriesInfoResponse(BaseModel):
-    """Complete information about a series."""
     series_title: str
     total_books: int
     books: List[SeriesReadingOrderResponse]
@@ -253,7 +236,6 @@ class SeriesInfoResponse(BaseModel):
 
 
 class SeriesPopularityResponse(BaseModel):
-    """Popularity metrics for a series."""
     series_title: str
     patron_followers: int
     patron_completion_count: int
@@ -272,12 +254,10 @@ class SeriesPopularityResponse(BaseModel):
 
 
 class BulkReadingHistoryCreate(StrictInputSchema):
-    """Add multiple books to reading history."""
     books: List[PatronReadingHistoryCreate] = Field(..., min_items=1, max_items=100)
 
 
 class BulkReadingHistoryResponse(BaseModel):
-    """Response from bulk reading history operation."""
     success_count: int
     error_count: int
     results: List[PatronReadingHistoryResponse]
@@ -289,7 +269,6 @@ class BulkReadingHistoryResponse(BaseModel):
 
 
 class PatronSeriesAnalytics(BaseModel):
-    """Analytics for patron's series reading."""
     total_series_started: int
     series_completed: int
     average_completion_percentage: float

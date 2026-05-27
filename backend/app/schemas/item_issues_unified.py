@@ -14,7 +14,6 @@ from app.schemas._base import StrictInputSchema
 
 
 class UnifiedItemIssueResponse(BaseModel):
-    """Response for a unified item issue (lost, damaged, or claims-returned)."""
     id: int
     issue_type: Literal["lost", "damaged", "claims"]
     status: str  # reported, claimed, resolved, etc.
@@ -43,7 +42,6 @@ class UnifiedItemIssueResponse(BaseModel):
 
 
 class UnifiedItemIssuesListResponse(BaseModel):
-    """Response for unified item issues list."""
     items: List[UnifiedItemIssueResponse]
     total: int
     limit: int
@@ -51,7 +49,6 @@ class UnifiedItemIssuesListResponse(BaseModel):
 
 
 class GetUnifiedIssuesRequest(StrictInputSchema):
-    """Request parameters for listing unified item issues."""
     issue_types: Optional[List[Literal["lost", "damaged", "claims"]]] = Field(
         None,
         description="Filter by issue type (lost, damaged, claims). If not specified, returns all types."
@@ -73,13 +70,11 @@ class GetUnifiedIssuesRequest(StrictInputSchema):
 
 
 class UpdateStatusRequest(StrictInputSchema):
-    """Request to update status of an issue."""
     status: str = Field(..., description="New status")
     notes: Optional[str] = Field(None, description="Notes about the status change")
 
 
 class BulkUpdateStatusRequest(StrictInputSchema):
-    """Request to bulk update statuses."""
     updates: List[dict] = Field(
         ...,
         description="List of updates: [{id, issue_type, status, notes?}, ...]"
@@ -87,14 +82,12 @@ class BulkUpdateStatusRequest(StrictInputSchema):
 
 
 class BulkUpdateStatusResponse(BaseModel):
-    """Response from bulk status update."""
     success: int
     failed: int
     errors: List[str]
 
 
 class ContactPatronRequest(StrictInputSchema):
-    """Request to contact patron about an issue."""
     message: str = Field(..., min_length=10, description="Message to send to patron")
     send_email: bool = Field(True, description="Send email notification")
     send_sms: bool = Field(False, description="Send SMS notification")

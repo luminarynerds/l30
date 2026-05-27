@@ -39,7 +39,6 @@ from ..models.partner_collaboration import (
 # ============================================================================
 
 class SharedEventCreate(StrictInputSchema):
-    """Create a new shared event."""
     title: str = Field(..., max_length=300, description="Event title")
     description: Optional[str] = Field(None, description="Event description")
     event_type: str = Field(..., description="Type of event")
@@ -58,7 +57,6 @@ class SharedEventCreate(StrictInputSchema):
 
 
 class SharedEventUpdate(StrictInputSchema):
-    """Update a shared event."""
     title: Optional[str] = None
     description: Optional[str] = None
     event_date: Optional[str] = None
@@ -72,7 +70,6 @@ class SharedEventUpdate(StrictInputSchema):
 
 
 class SharedEventResponse(BaseModel):
-    """Response schema for shared event."""
     id: int
     title: str
     event_type: SharedEventType
@@ -99,7 +96,6 @@ class SharedEventResponse(BaseModel):
 # ============================================================================
 
 class ResourceSharingRequestCreate(StrictInputSchema):
-    """Create a resource sharing request."""
     title: str = Field(..., max_length=300)
     description: str = Field(...)
     resource_type: str = Field(..., description="Type of resource")
@@ -116,7 +112,6 @@ class ResourceSharingRequestCreate(StrictInputSchema):
 
 
 class ResourceSharingRequestUpdate(StrictInputSchema):
-    """Update a resource sharing request."""
     status: Optional[str] = None
     providing_partner_id: Optional[int] = None
     delivery_date: Optional[str] = None
@@ -127,7 +122,6 @@ class ResourceSharingRequestUpdate(StrictInputSchema):
 
 
 class ResourceSharingRequestResponse(BaseModel):
-    """Response schema for resource sharing request."""
     id: int
     title: str
     description: str
@@ -151,7 +145,6 @@ class ResourceSharingRequestResponse(BaseModel):
 # ============================================================================
 
 class ProgramSessionCreate(StrictInputSchema):
-    """Create a program session."""
     title: str = Field(..., max_length=300)
     session_number: Optional[int] = None
     session_date: str = Field(...)
@@ -164,7 +157,6 @@ class ProgramSessionCreate(StrictInputSchema):
 
 
 class CoSponsoredProgramCreate(StrictInputSchema):
-    """Create a co-sponsored program."""
     name: str = Field(..., max_length=300)
     description: Optional[str] = None
     program_type: Optional[str] = None
@@ -180,7 +172,6 @@ class CoSponsoredProgramCreate(StrictInputSchema):
 
 
 class CoSponsoredProgramResponse(BaseModel):
-    """Response schema for co-sponsored program."""
     id: int
     name: str
     program_type: Optional[str]
@@ -204,7 +195,6 @@ class CoSponsoredProgramResponse(BaseModel):
 # ============================================================================
 
 class PartnerContactCreate(StrictInputSchema):
-    """Create a partner contact."""
     first_name: str = Field(..., max_length=100)
     last_name: str = Field(..., max_length=100)
     title: Optional[str] = Field(None, max_length=150)
@@ -223,7 +213,6 @@ class PartnerContactCreate(StrictInputSchema):
 
 
 class PartnerContactResponse(BaseModel):
-    """Response schema for partner contact."""
     id: int
     partner_id: int
     first_name: str
@@ -248,7 +237,6 @@ class PartnerContactResponse(BaseModel):
 # ============================================================================
 
 class PartnershipMeetingCreate(StrictInputSchema):
-    """Create a partnership meeting record."""
     meeting_type: str = Field(..., description="Type of meeting")
     title: str = Field(..., max_length=300)
     meeting_date: str = Field(...)
@@ -267,7 +255,6 @@ class PartnershipMeetingCreate(StrictInputSchema):
 
 
 class PartnershipMeetingResponse(BaseModel):
-    """Response schema for partnership meeting."""
     id: int
     partner_id: int
     meeting_type: MeetingType
@@ -292,7 +279,6 @@ class PartnershipMeetingResponse(BaseModel):
 # ============================================================================
 
 class PartnershipAgreementCreate(StrictInputSchema):
-    """Create a partnership agreement."""
     agreement_type: str = Field(..., max_length=100)
     title: str = Field(..., max_length=300)
     start_date: str
@@ -308,7 +294,6 @@ class PartnershipAgreementCreate(StrictInputSchema):
 
 
 class PartnershipAgreementResponse(BaseModel):
-    """Response schema for partnership agreement."""
     id: int
     partner_id: int
     agreement_type: str
@@ -329,7 +314,6 @@ class PartnershipAgreementResponse(BaseModel):
 # ============================================================================
 
 class JointGrantOpportunityCreate(StrictInputSchema):
-    """Create a joint grant opportunity."""
     title: str = Field(..., max_length=300)
     description: Optional[str] = None
     funding_source: str = Field(..., max_length=300)
@@ -344,7 +328,6 @@ class JointGrantOpportunityCreate(StrictInputSchema):
 
 
 class JointGrantOpportunityResponse(BaseModel):
-    """Response schema for joint grant opportunity."""
     id: int
     title: str
     funding_source: str
@@ -367,7 +350,6 @@ class JointGrantOpportunityResponse(BaseModel):
 # ============================================================================
 
 class ImpactMetricCreate(StrictInputSchema):
-    """Create an impact metric."""
     metric_type: str = Field(...)
     metric_name: str = Field(..., max_length=200)
     target_value: Optional[float] = None
@@ -378,7 +360,6 @@ class ImpactMetricCreate(StrictInputSchema):
 
 
 class PartnerImpactReportCreate(StrictInputSchema):
-    """Create a partner impact report."""
     reporting_period_start: str
     reporting_period_end: str
     programs_delivered: int = 0
@@ -395,7 +376,6 @@ class PartnerImpactReportCreate(StrictInputSchema):
 
 
 class PartnerImpactReportResponse(BaseModel):
-    """Response schema for partner impact report."""
     id: int
     partner_id: int
     reporting_period_start: date
@@ -419,7 +399,6 @@ class PartnerImpactReportResponse(BaseModel):
 # ============================================================================
 
 class PartnerRecognitionCreate(StrictInputSchema):
-    """Create partner recognition."""
     recognition_type: str = Field(...)
     title: str = Field(..., max_length=300)
     reason: str = Field(...)
@@ -431,7 +410,6 @@ class PartnerRecognitionCreate(StrictInputSchema):
 
 
 class PartnerRecognitionResponse(BaseModel):
-    """Response schema for partner recognition."""
     id: int
     partner_id: int
     recognition_type: RecognitionType
@@ -447,7 +425,6 @@ class PartnerRecognitionResponse(BaseModel):
 
 
 class ThankYouMessageCreate(StrictInputSchema):
-    """Create a thank you message."""
     contact_id: Optional[int] = None
     subject: str = Field(..., max_length=300)
     message_body: str = Field(...)
@@ -460,7 +437,6 @@ class ThankYouMessageCreate(StrictInputSchema):
 
 
 class ThankYouMessageResponse(BaseModel):
-    """Response schema for thank you message."""
     id: int
     partner_id: int
     contact_id: Optional[int]

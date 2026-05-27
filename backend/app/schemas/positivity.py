@@ -12,19 +12,16 @@ from app.schemas._base import StrictInputSchema
 
 
 class PositivityEntryCreate(StrictInputSchema):
-    """Create a positivity entry"""
     entry_type: str = Field(..., description="Type of positivity entry")
     text: str = Field(..., min_length=1, max_length=5000, description="Entry text content")
 
 
 class PositivityEntryUpdate(StrictInputSchema):
-    """Update a positivity entry"""
     entry_type: Optional[str] = None
     text: Optional[str] = Field(None, min_length=1, max_length=5000)
 
 
 class PositivityEntryResponse(BaseModel):
-    """Response for a positivity entry"""
     id: int
     entry_type: str
     text: str
@@ -36,7 +33,6 @@ class PositivityEntryResponse(BaseModel):
 
 
 class PositivityEntryFullResponse(BaseModel):
-    """Full response for a positivity entry including advocacy and moderation fields"""
     id: int
     entry_type: str
     text: str
@@ -58,7 +54,6 @@ class PositivityEntryFullResponse(BaseModel):
 
 
 class PositivityEntriesListResponse(BaseModel):
-    """Response for listing positivity entries"""
     entries: List[PositivityEntryFullResponse]
     total: int
     page: int
@@ -67,7 +62,6 @@ class PositivityEntriesListResponse(BaseModel):
 
 
 class PositivityDigestResponse(BaseModel):
-    """Monthly positivity digest"""
     feedback: int = 0
     win: int = 0
     program: int = 0
@@ -84,7 +78,6 @@ class PositivityDigestResponse(BaseModel):
 # --- Patron Submission Schemas ---
 
 class PatronPositivitySubmission(BaseModel):
-    """Patron-submitted positivity entry (no auth required)"""
     entry_type: str = Field(..., description="Type: feedback, thank-you, or story")
     text: str = Field(..., min_length=10, max_length=5000, description="The experience text")
     patron_name: Optional[str] = Field(None, max_length=255, description="Optional patron name")
@@ -92,7 +85,6 @@ class PatronPositivitySubmission(BaseModel):
 
 
 class PatronSubmissionResponse(BaseModel):
-    """Response after patron submits a positivity entry"""
     message: str
     id: int
 
@@ -100,12 +92,10 @@ class PatronSubmissionResponse(BaseModel):
 # --- Advocacy Schemas ---
 
 class AdvocacyFlagRequest(StrictInputSchema):
-    """Toggle advocacy flag on an entry"""
     flagged: bool
 
 
 class AdvocacyEntriesResponse(BaseModel):
-    """Response for advocacy-flagged entries"""
     entries: List[PositivityEntryFullResponse]
     count: int
     period_days: int
@@ -114,6 +104,5 @@ class AdvocacyEntriesResponse(BaseModel):
 # --- Moderation Schemas ---
 
 class ModerationActionRequest(StrictInputSchema):
-    """Approve or reject a patron submission"""
     action: str = Field(..., description="'approve' or 'reject'")
     note: Optional[str] = Field(None, max_length=1000, description="Optional moderation note")

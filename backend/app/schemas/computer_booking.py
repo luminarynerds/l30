@@ -11,7 +11,6 @@ from app.schemas._base import StrictInputSchema
 
 
 class StationResponse(BaseModel):
-    """Computer station with real-time status."""
     id: int
     name: str
     computer_number: str

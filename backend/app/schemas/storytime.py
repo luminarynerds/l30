@@ -27,7 +27,6 @@ from app.schemas._base import StrictInputSchema
 # ============================================================================
 
 class StorytimeSeriesCreate(StrictInputSchema):
-    """Create storytime series."""
     title: str = Field(..., min_length=1, max_length=255)
     description: Optional[str] = None
     series_type: str = "weekly"
@@ -50,7 +49,6 @@ class StorytimeSeriesCreate(StrictInputSchema):
 
 
 class StorytimeSeriesUpdate(StrictInputSchema):
-    """Update storytime series."""
     title: Optional[str] = None
     description: Optional[str] = None
     series_type: Optional[str] = None
@@ -72,7 +70,6 @@ class StorytimeSeriesUpdate(StrictInputSchema):
 
 
 class StorytimeSeriesResponse(BaseModel):
-    """Response model for storytime series."""
     id: int
     title: str
     description: Optional[str]
@@ -104,7 +101,6 @@ class StorytimeSeriesResponse(BaseModel):
 # ============================================================================
 
 class StorytimeSessionCreate(StrictInputSchema):
-    """Create storytime session."""
     series_id: int
     session_date: date
     start_time: datetime
@@ -118,7 +114,6 @@ class StorytimeSessionCreate(StrictInputSchema):
 
 
 class StorytimeSessionUpdate(StrictInputSchema):
-    """Update storytime session."""
     session_date: Optional[date] = None
     start_time: Optional[datetime] = None
     end_time: Optional[datetime] = None
@@ -135,7 +130,6 @@ class StorytimeSessionUpdate(StrictInputSchema):
 
 
 class StorytimeSessionResponse(BaseModel):
-    """Response model for storytime session."""
     id: int
     series_id: int
     session_date: date
@@ -164,7 +158,6 @@ class StorytimeSessionResponse(BaseModel):
 # ============================================================================
 
 class StorytimeAttendanceCreate(StrictInputSchema):
-    """Create attendance record (walk-in)."""
     session_id: int
     user_id: Optional[int] = None
     child_name: Optional[str] = None
@@ -179,7 +172,6 @@ class StorytimeAttendanceCreate(StrictInputSchema):
 
 
 class StorytimeAttendanceResponse(BaseModel):
-    """Response model for attendance."""
     id: int
     session_id: int
     user_id: Optional[int]
@@ -203,7 +195,6 @@ class StorytimeAttendanceResponse(BaseModel):
 # ============================================================================
 
 class RepeatAttendeeResponse(BaseModel):
-    """Response model for repeat attendee."""
     id: int
     caregiver_identifier: str
     caregiver_name: Optional[str]
@@ -227,7 +218,6 @@ class RepeatAttendeeResponse(BaseModel):
 # ============================================================================
 
 class StorytimeThemeCreate(StrictInputSchema):
-    """Create storytime theme."""
     series_id: int
     title: str = Field(..., min_length=1, max_length=255)
     description: Optional[str] = None
@@ -241,7 +231,6 @@ class StorytimeThemeCreate(StrictInputSchema):
 
 
 class StorytimeThemeUpdate(StrictInputSchema):
-    """Update storytime theme."""
     title: Optional[str] = None
     description: Optional[str] = None
     theme_color: Optional[str] = None
@@ -254,7 +243,6 @@ class StorytimeThemeUpdate(StrictInputSchema):
 
 
 class StorytimeThemeResponse(BaseModel):
-    """Response model for storytime theme."""
     id: int
     series_id: int
     title: str
@@ -279,7 +267,6 @@ class StorytimeThemeResponse(BaseModel):
 # ============================================================================
 
 class StorytimeBookCreate(StrictInputSchema):
-    """Create storytime book."""
     title: str = Field(..., min_length=1, max_length=255)
     author: str = Field(..., min_length=1, max_length=255)
     illustrator: Optional[str] = None
@@ -295,7 +282,6 @@ class StorytimeBookCreate(StrictInputSchema):
 
 
 class StorytimeBookUpdate(StrictInputSchema):
-    """Update storytime book."""
     title: Optional[str] = None
     author: Optional[str] = None
     illustrator: Optional[str] = None
@@ -310,7 +296,6 @@ class StorytimeBookUpdate(StrictInputSchema):
 
 
 class StorytimeBookResponse(BaseModel):
-    """Response model for storytime book."""
     id: int
     title: str
     author: str
@@ -338,7 +323,6 @@ class StorytimeBookResponse(BaseModel):
 # ============================================================================
 
 class StorytimeSongCreate(StrictInputSchema):
-    """Create storytime song."""
     title: str = Field(..., min_length=1, max_length=255)
     composer: Optional[str] = None
     lyricist: Optional[str] = None
@@ -354,7 +338,6 @@ class StorytimeSongCreate(StrictInputSchema):
 
 
 class StorytimeSongResponse(BaseModel):
-    """Response model for storytime song."""
     id: int
     title: str
     composer: Optional[str]
@@ -377,7 +360,6 @@ class StorytimeSongResponse(BaseModel):
 
 
 class StorytimeRhymeCreate(StrictInputSchema):
-    """Create storytime rhyme."""
     title: str = Field(..., min_length=1, max_length=255)
     author: Optional[str] = None
     text: str
@@ -391,7 +373,6 @@ class StorytimeRhymeCreate(StrictInputSchema):
 
 
 class StorytimeRhymeResponse(BaseModel):
-    """Response model for storytime rhyme."""
     id: int
     title: str
     author: Optional[str]
@@ -416,7 +397,6 @@ class StorytimeRhymeResponse(BaseModel):
 # ============================================================================
 
 class StorytimeCraftCreate(StrictInputSchema):
-    """Create storytime craft."""
     title: str = Field(..., min_length=1, max_length=255)
     description: Optional[str] = None
     age_groups: List[str] = []
@@ -435,7 +415,6 @@ class StorytimeCraftCreate(StrictInputSchema):
 
 
 class StorytimeCraftResponse(BaseModel):
-    """Response model for storytime craft."""
     id: int
     title: str
     description: Optional[str]
@@ -465,7 +444,6 @@ class StorytimeCraftResponse(BaseModel):
 # ============================================================================
 
 class CraftSupplyInventoryCreate(StrictInputSchema):
-    """Create craft supply inventory item."""
     supply_name: str = Field(..., min_length=1, max_length=255)
     category: Optional[str] = None
     quantity_on_hand: int = Field(0, ge=0)
@@ -477,7 +455,6 @@ class CraftSupplyInventoryCreate(StrictInputSchema):
 
 
 class CraftSupplyInventoryResponse(BaseModel):
-    """Response model for craft supply inventory."""
     id: int
     supply_name: str
     category: Optional[str]
@@ -501,7 +478,6 @@ class CraftSupplyInventoryResponse(BaseModel):
 # ============================================================================
 
 class CaregiverContactCreate(StrictInputSchema):
-    """Create caregiver contact."""
     name: str = Field(..., min_length=1, max_length=255)
     email: EmailStr
     phone: Optional[str] = None
@@ -517,7 +493,6 @@ class CaregiverContactCreate(StrictInputSchema):
 
 
 class CaregiverContactUpdate(StrictInputSchema):
-    """Update caregiver contact."""
     name: Optional[str] = None
     phone: Optional[str] = None
     child_name: Optional[str] = None
@@ -532,7 +507,6 @@ class CaregiverContactUpdate(StrictInputSchema):
 
 
 class CaregiverContactResponse(BaseModel):
-    """Response model for caregiver contact."""
     id: int
     name: str
     email: str
@@ -555,7 +529,6 @@ class CaregiverContactResponse(BaseModel):
 
 
 class CaregiverCommunicationCreate(StrictInputSchema):
-    """Create caregiver communication."""
     caregiver_contact_id: int
     session_id: Optional[int] = None
     communication_type: str
@@ -565,7 +538,6 @@ class CaregiverCommunicationCreate(StrictInputSchema):
 
 
 class CaregiverCommunicationResponse(BaseModel):
-    """Response model for caregiver communication."""
     id: int
     caregiver_contact_id: int
     session_id: Optional[int]
@@ -591,7 +563,6 @@ class CaregiverCommunicationResponse(BaseModel):
 # ============================================================================
 
 class StorytimeSubLeaderCreate(StrictInputSchema):
-    """Create sub storytime leader."""
     name: str = Field(..., min_length=1, max_length=255)
     email: EmailStr
     phone: Optional[str] = None
@@ -606,7 +577,6 @@ class StorytimeSubLeaderCreate(StrictInputSchema):
 
 
 class StorytimeSubLeaderUpdate(StrictInputSchema):
-    """Update sub storytime leader."""
     name: Optional[str] = None
     phone: Optional[str] = None
     experience_level: Optional[str] = None
@@ -621,7 +591,6 @@ class StorytimeSubLeaderUpdate(StrictInputSchema):
 
 
 class StorytimeSubLeaderResponse(BaseModel):
-    """Response model for sub storytime leader."""
     id: int
     name: str
     email: str
@@ -647,14 +616,12 @@ class StorytimeSubLeaderResponse(BaseModel):
 
 
 class SubLeaderAssignmentCreate(StrictInputSchema):
-    """Create sub leader assignment."""
     session_id: int
     sub_leader_id: int
     special_instructions: Optional[str] = None
 
 
 class SubLeaderAssignmentResponse(BaseModel):
-    """Response model for sub leader assignment."""
     id: int
     session_id: int
     sub_leader_id: int
@@ -676,7 +643,6 @@ class SubLeaderAssignmentResponse(BaseModel):
 # ============================================================================
 
 class StorytimeAnnualPlanCreate(StrictInputSchema):
-    """Create annual storytime plan."""
     year: int
     annual_theme: Optional[str] = None
     goals: List[str] = []
@@ -688,7 +654,6 @@ class StorytimeAnnualPlanCreate(StrictInputSchema):
 
 
 class StorytimeAnnualPlanResponse(BaseModel):
-    """Response model for annual storytime plan."""
     id: int
     year: int
     annual_theme: Optional[str]
@@ -705,7 +670,6 @@ class StorytimeAnnualPlanResponse(BaseModel):
 
 
 class StorytimeMonthlyPlanCreate(StrictInputSchema):
-    """Create monthly storytime plan."""
     year: int
     month: int = Field(..., ge=1, le=12)
     monthly_theme: Optional[str] = None
@@ -718,7 +682,6 @@ class StorytimeMonthlyPlanCreate(StrictInputSchema):
 
 
 class StorytimeMonthlyPlanResponse(BaseModel):
-    """Response model for monthly storytime plan."""
     id: int
     year: int
     month: int
@@ -740,7 +703,6 @@ class StorytimeMonthlyPlanResponse(BaseModel):
 # ============================================================================
 
 class WeatherAlertCreate(StrictInputSchema):
-    """Create weather alert."""
     alert_type: str = Field(..., min_length=1, max_length=100)
     description: Optional[str] = None
     severity: Optional[str] = None
@@ -752,7 +714,6 @@ class WeatherAlertCreate(StrictInputSchema):
 
 
 class WeatherAlertResponse(BaseModel):
-    """Response model for weather alert."""
     id: int
     alert_type: str
     description: Optional[str]
@@ -770,6 +731,5 @@ class WeatherAlertResponse(BaseModel):
 
 
 class WeatherCancellationApplyRequest(StrictInputSchema):
-    """Apply weather cancellations to matching storytime sessions."""
     include_only_scheduled: bool = True
     cancellation_reason: Optional[str] = "Cancelled due to weather alert"

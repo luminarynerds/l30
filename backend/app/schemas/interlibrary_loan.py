@@ -108,7 +108,6 @@ class PartnerLibraryResponse(BaseModel):
 # ---------------------------------------------------------------------------
 
 class ILLRequestCreate(StrictInputSchema):
-    """Patron-facing request: 'We don't have it, want us to get it?'"""
     title: str = Field(..., min_length=1, max_length=500)
     author: str | None = None
     isbn: str | None = None
@@ -123,7 +122,6 @@ class ILLRequestCreate(StrictInputSchema):
 
 
 class ILLRequestStaffCreate(StrictInputSchema):
-    """Staff-initiated ILL request with additional fields."""
     patron_id: int
     request_type: ILLRequestType = ILLRequestType.borrow
     partner_library_id: int | None = None
@@ -145,7 +143,6 @@ class ILLRequestStaffCreate(StrictInputSchema):
 
 
 class ILLRequestUpdate(StrictInputSchema):
-    """Staff update of an ILL request."""
     status: ILLRequestStatus | None = None
     partner_library_id: int | None = None
     shipping_method: ShippingMethod | None = None
@@ -216,7 +213,6 @@ class ILLRequestResponse(BaseModel):
 
 
 class ILLRequestPatronView(StrictInputSchema):
-    """Patron-facing view with tracking updates."""
     id: int
     title: str
     author: str | None = None
@@ -261,7 +257,6 @@ class ILLCostRecordResponse(BaseModel):
 # ---------------------------------------------------------------------------
 
 class PartnerSearchResult(BaseModel):
-    """Result from auto-searching partner library catalogs."""
     partner_library_id: int
     partner_library_name: str
     partner_library_code: str
@@ -276,7 +271,6 @@ class PartnerSearchResult(BaseModel):
 # ---------------------------------------------------------------------------
 
 class ILLFillRateReport(BaseModel):
-    """Fill rate statistics for ILL requests."""
     total_requests: int
     filled_requests: int
     unfilled_requests: int
@@ -288,7 +282,6 @@ class ILLFillRateReport(BaseModel):
 
 
 class ILLCostSummary(BaseModel):
-    """Cost tracking summary."""
     total_borrowing_costs: Decimal
     total_lending_revenue: Decimal
     net_cost: Decimal
@@ -299,7 +292,6 @@ class ILLCostSummary(BaseModel):
 
 
 class ReciprocallLendingStats(BaseModel):
-    """Stats for the reciprocal lending dashboard."""
     partner_library_id: int
     partner_library_name: str
     partner_library_code: str
@@ -314,7 +306,6 @@ class ReciprocallLendingStats(BaseModel):
 
 
 class ReciprocallLendingDashboard(BaseModel):
-    """Overall reciprocal lending dashboard."""
     total_partners: int
     active_partners: int
     total_items_borrowed: int
@@ -327,7 +318,6 @@ class ReciprocallLendingDashboard(BaseModel):
 
 
 class DueDateReminderConfig(BaseModel):
-    """Configuration for ILL due date reminders."""
     days_before_due: list[int] = [7, 3, 1]
     send_email: bool = True
     send_sms: bool = False

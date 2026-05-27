@@ -15,7 +15,6 @@ from app.schemas._base import StrictInputSchema
 # ============================================================================
 
 class BanReportBase(BaseModel):
-    """Base schema for book ban reports."""
     title: str
     author: str
     isbn: str | None = None
@@ -51,12 +50,10 @@ class BanReportBase(BaseModel):
 
 
 class BanReportCreate(StrictInputSchema, BanReportBase):
-    """Schema for staff manual entry of a ban report."""
     pass
 
 
 class BanReportUpdate(StrictInputSchema):
-    """Schema for updating a ban report — all fields optional."""
     title: str | None = None
     author: str | None = None
     isbn: str | None = None
@@ -76,14 +73,6 @@ class BanReportUpdate(StrictInputSchema):
 
 
 class BanReportResponse(BanReportBase):
-    """Schema for ban report responses — includes server-generated fields.
-
-    The three ``rationale_*`` fields are populated by route handlers via
-    the acquisition_rationale lookup and are not stored on the BanReport
-    row. They surface to the admin UI as an anticipated/not-anticipated
-    badge so staff can see at-a-glance whether the rationale on file
-    already named this ban's reason_category as a foreseen challenge.
-    """
     id: int
     catalog_match_id: int | None = None
     matched_at: datetime | None = None
@@ -102,7 +91,6 @@ class BanReportResponse(BanReportBase):
 
 
 class BanReportPublicResponse(BaseModel):
-    """Sanitized public-facing ban report response."""
     id: int
     title: str
     author: str
@@ -123,7 +111,6 @@ class BanReportPublicResponse(BaseModel):
 
 
 class BanReportStats(BaseModel):
-    """Aggregate statistics for ban reports."""
     total_reports: int
     total_states: int
     total_catalog_matches: int
@@ -133,7 +120,6 @@ class BanReportStats(BaseModel):
 
 
 class BanReportTimelineBucket(BaseModel):
-    """One month bucket of ban report counts, grouped by ban_type."""
     month: str  # ISO YYYY-MM
     banned: int = 0
     restricted: int = 0
@@ -142,12 +128,10 @@ class BanReportTimelineBucket(BaseModel):
 
 
 class BanReportTimelineResponse(BaseModel):
-    """Monthly timeline of ban reports, ascending."""
     buckets: list[BanReportTimelineBucket]
 
 
 class PaginatedBanReports(BaseModel):
-    """Paginated list of ban reports."""
     items: list[BanReportResponse]
     total: int
     page: int
@@ -156,7 +140,6 @@ class PaginatedBanReports(BaseModel):
 
 
 class PaginatedPublicBanReports(BaseModel):
-    """Paginated list of public ban reports."""
     items: list[BanReportPublicResponse]
     total: int
     page: int
@@ -165,7 +148,6 @@ class PaginatedPublicBanReports(BaseModel):
 
 
 class MostBannedBook(BaseModel):
-    """A book aggregated by title+author with report count."""
     title: str
     author: str
     report_count: int
@@ -178,7 +160,6 @@ class MostBannedBook(BaseModel):
 # ============================================================================
 
 class BanAlertResponse(BaseModel):
-    """Schema for ban alert notifications."""
     id: int
     ban_report_id: int
     seen_at: datetime | None = None
@@ -194,7 +175,6 @@ class BanAlertResponse(BaseModel):
 # ============================================================================
 
 class LetterTemplateBase(BaseModel):
-    """Base schema for advocacy letter templates."""
     title: str
     subject_line: str
     body_template: str
@@ -211,12 +191,10 @@ class LetterTemplateBase(BaseModel):
 
 
 class LetterTemplateCreate(StrictInputSchema, LetterTemplateBase):
-    """Schema for creating a letter template."""
     pass
 
 
 class LetterTemplateUpdate(StrictInputSchema):
-    """Schema for updating a letter template — all fields optional."""
     title: str | None = None
     subject_line: str | None = None
     body_template: str | None = None
@@ -225,7 +203,6 @@ class LetterTemplateUpdate(StrictInputSchema):
 
 
 class LetterTemplateResponse(LetterTemplateBase):
-    """Schema for letter template responses."""
     id: int
     created_at: datetime | None = None
     updated_at: datetime | None = None
@@ -239,7 +216,6 @@ class LetterTemplateResponse(LetterTemplateBase):
 # ============================================================================
 
 class RepresentativeInfo(BaseModel):
-    """Schema for a single elected representative."""
     name: str
     office: str
     level: str | None = None
@@ -252,7 +228,6 @@ class RepresentativeInfo(BaseModel):
 
 
 class CivicLookupResponse(BaseModel):
-    """Schema for civic API address lookup results."""
     address: str
     officials: list[RepresentativeInfo]
     not_configured: bool = False
@@ -271,7 +246,6 @@ SubscriptionBanType = Literal["banned", "restricted", "challenged"]
 
 
 class _SubscriptionInputBase(StrictInputSchema):
-    """Shared input-side validation for create + update."""
 
     @field_validator("state_filter", mode="before", check_fields=False)
     @classmethod
@@ -287,7 +261,6 @@ class _SubscriptionInputBase(StrictInputSchema):
 
 
 class BanTrackerSubscriptionCreate(_SubscriptionInputBase):
-    """Create payload. Cross-field rule: scope='state' ⇒ state_filter required."""
 
     scope: SubscriptionScope
     state_filter: Optional[str] = Field(default=None, min_length=2, max_length=2)
@@ -302,7 +275,6 @@ class BanTrackerSubscriptionCreate(_SubscriptionInputBase):
 
 
 class BanTrackerSubscriptionUpdate(_SubscriptionInputBase):
-    """Partial update payload. All fields optional; state-scope rule still applies."""
 
     scope: Optional[SubscriptionScope] = None
     state_filter: Optional[str] = Field(default=None, min_length=2, max_length=2)
@@ -318,7 +290,6 @@ class BanTrackerSubscriptionUpdate(_SubscriptionInputBase):
 
 
 class BanTrackerSubscriptionResponse(BaseModel):
-    """Owner-only response. Excludes unsubscribe_token + user_id by design."""
 
     id: int
     scope: str
@@ -338,12 +309,6 @@ class BanTrackerSubscriptionResponse(BaseModel):
 # ============================================================================
 
 class PublicBanReportSubmission(StrictInputSchema):
-    """Unauthenticated patron-submitted ban report. Turnstile-gated.
-
-    The submitted ``ban_type`` is preserved in notes but the row is always
-    stored with ``ban_type='pending'`` until staff verify it in the
-    compliance dashboard.
-    """
     title: str = Field(..., min_length=1, max_length=300)
     author: str = Field(..., min_length=1, max_length=200)
     state: str = Field(..., min_length=2, max_length=2)

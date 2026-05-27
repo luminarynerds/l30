@@ -10,7 +10,6 @@ from app.schemas._base import StrictInputSchema
 
 
 class HomepageQuotePublic(BaseModel):
-    """Patron-facing view: minimal, no admin-only fields."""
 
     id: int
     quote_text: str
@@ -21,7 +20,6 @@ class HomepageQuotePublic(BaseModel):
 
 
 class HomepageQuoteAdmin(BaseModel):
-    """Admin view: includes locale + activation + ordering."""
 
     id: int
     locale: str

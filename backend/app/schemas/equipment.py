@@ -29,7 +29,6 @@ from app.models.equipment import (
 
 
 class EquipmentBase(BaseModel):
-    """Base equipment fields."""
     name: str = Field(..., min_length=1, max_length=255)
     description: Optional[str] = None
     equipment_type: EquipmentType
@@ -61,12 +60,10 @@ class EquipmentBase(BaseModel):
 
 
 class EquipmentCreate(StrictInputSchema, EquipmentBase):
-    """Schema for creating equipment."""
     pass
 
 
 class EquipmentUpdate(StrictInputSchema):
-    """Schema for updating equipment."""
     name: Optional[str] = Field(None, min_length=1, max_length=255)
     description: Optional[str] = None
     equipment_type: Optional[EquipmentType] = None
@@ -100,7 +97,6 @@ class EquipmentUpdate(StrictInputSchema):
 
 
 class EquipmentResponse(EquipmentBase):
-    """Schema for equipment response."""
     id: int
     status: EquipmentStatus
     condition: EquipmentCondition
@@ -118,7 +114,6 @@ class EquipmentResponse(EquipmentBase):
 
 
 class EquipmentListResponse(BaseModel):
-    """Paginated list of equipment."""
     items: list[EquipmentResponse]
     total: int
     page: int
@@ -127,7 +122,6 @@ class EquipmentListResponse(BaseModel):
 
 
 class EquipmentBriefResponse(BaseModel):
-    """Brief equipment response for lists."""
     id: int
     name: str
     equipment_type: EquipmentType
@@ -147,7 +141,6 @@ class EquipmentBriefResponse(BaseModel):
 
 
 class EquipmentCheckoutCreate(StrictInputSchema):
-    """Schema for creating equipment checkout."""
     equipment_id: int
     patron_id: Optional[int] = None  # For staff checking out for a patron
     checkout_notes: Optional[str] = None
@@ -155,7 +148,6 @@ class EquipmentCheckoutCreate(StrictInputSchema):
 
 
 class EquipmentCheckoutReturn(BaseModel):
-    """Schema for returning equipment."""
     condition_at_return: EquipmentCondition
     return_notes: Optional[str] = None
     refund_deposit: bool = True  # Whether to refund the deposit
@@ -164,26 +156,22 @@ class EquipmentCheckoutReturn(BaseModel):
 
 
 class EquipmentCheckoutRenew(BaseModel):
-    """Schema for renewing equipment checkout."""
     notes: Optional[str] = None
 
 
 class EquipmentReportLost(BaseModel):
-    """Schema for reporting equipment as lost (outside the return flow)."""
     reason: str = Field(..., min_length=1, max_length=500)
     assess_replacement_fee: bool = True
     notes: Optional[str] = None
 
 
 class EquipmentReportDamaged(BaseModel):
-    """Schema for reporting equipment as damaged (outside the return flow)."""
     damage_description: str = Field(..., min_length=1, max_length=1000)
     fee_amount: Optional[Decimal] = Field(None, ge=0)
     notes: Optional[str] = None
 
 
 class EquipmentCheckoutResponse(BaseModel):
-    """Schema for equipment checkout response."""
     id: int
     equipment_id: int
     user_id: Optional[int] = None
@@ -222,7 +210,6 @@ class EquipmentCheckoutResponse(BaseModel):
 
 
 class EquipmentCheckoutListResponse(BaseModel):
-    """Paginated list of equipment checkouts."""
     items: list[EquipmentCheckoutResponse]
     total: int
     page: int
@@ -236,14 +223,12 @@ class EquipmentCheckoutListResponse(BaseModel):
 
 
 class AgreementCreate(StrictInputSchema):
-    """Schema for creating equipment agreement."""
     patron_id: Optional[int] = None  # For staff creating for patron
     equipment_types_covered: Optional[list[EquipmentType]] = None
     notes: Optional[str] = None
 
 
 class AgreementSign(BaseModel):
-    """Schema for signing equipment agreement."""
     signature: str = Field(..., min_length=1, max_length=255)
 
     @field_validator('signature')
@@ -255,7 +240,6 @@ class AgreementSign(BaseModel):
 
 
 class AgreementResponse(BaseModel):
-    """Schema for equipment agreement response."""
     id: int
     user_id: int
     agreement_version: str
@@ -279,7 +263,6 @@ class AgreementResponse(BaseModel):
 
 
 class AgreementListResponse(BaseModel):
-    """Paginated list of agreements."""
     items: list[AgreementResponse]
     total: int
     page: int
@@ -288,7 +271,6 @@ class AgreementListResponse(BaseModel):
 
 
 class AgreementStatusResponse(BaseModel):
-    """Check if patron has valid agreement."""
     has_valid_agreement: bool
     agreement_id: Optional[int] = None
     signed_at: Optional[datetime] = None
@@ -302,7 +284,6 @@ class AgreementStatusResponse(BaseModel):
 
 
 class MaintenanceCreate(StrictInputSchema):
-    """Schema for creating maintenance record."""
     equipment_id: int
     maintenance_type: EquipmentMaintenanceType
     description: Optional[str] = None
@@ -310,7 +291,6 @@ class MaintenanceCreate(StrictInputSchema):
 
 
 class MaintenanceUpdate(StrictInputSchema):
-    """Schema for updating maintenance record."""
     maintenance_type: Optional[EquipmentMaintenanceType] = None
     status: Optional[EquipmentMaintenanceStatus] = None
     description: Optional[str] = None
@@ -329,7 +309,6 @@ class MaintenanceUpdate(StrictInputSchema):
 
 
 class MaintenanceComplete(BaseModel):
-    """Schema for completing maintenance."""
     work_performed: str
     condition_after: EquipmentCondition
     issues_found: Optional[str] = None
@@ -343,7 +322,6 @@ class MaintenanceComplete(BaseModel):
 
 
 class MaintenanceResponse(BaseModel):
-    """Schema for maintenance record response."""
     id: int
     equipment_id: int
     maintenance_type: EquipmentMaintenanceType
@@ -377,7 +355,6 @@ class MaintenanceResponse(BaseModel):
 
 
 class MaintenanceListResponse(BaseModel):
-    """Paginated list of maintenance records."""
     items: list[MaintenanceResponse]
     total: int
     page: int
@@ -391,7 +368,6 @@ class MaintenanceListResponse(BaseModel):
 
 
 class ReservationCreate(StrictInputSchema):
-    """Schema for creating equipment reservation."""
     equipment_id: int
     start_date: date
     end_date: date
@@ -408,7 +384,6 @@ class ReservationCreate(StrictInputSchema):
 
 
 class ReservationUpdate(StrictInputSchema):
-    """Schema for updating reservation."""
     start_date: Optional[date] = None
     end_date: Optional[date] = None
     purpose: Optional[str] = None
@@ -416,7 +391,6 @@ class ReservationUpdate(StrictInputSchema):
 
 
 class ReservationResponse(BaseModel):
-    """Schema for reservation response."""
     id: int
     equipment_id: int
     user_id: int
@@ -448,7 +422,6 @@ class ReservationResponse(BaseModel):
 
 
 class ReservationListResponse(BaseModel):
-    """Paginated list of reservations."""
     items: list[ReservationResponse]
     total: int
     page: int
@@ -457,7 +430,6 @@ class ReservationListResponse(BaseModel):
 
 
 class EquipmentAvailabilityResponse(BaseModel):
-    """Equipment availability check response."""
     equipment_id: int
     is_available: bool
     current_status: EquipmentStatus
@@ -472,7 +444,6 @@ class EquipmentAvailabilityResponse(BaseModel):
 
 
 class AlertResponse(BaseModel):
-    """Schema for equipment alert response."""
     id: int
     alert_type: str
     priority: str
@@ -503,7 +474,6 @@ class AlertResponse(BaseModel):
 
 
 class AlertListResponse(BaseModel):
-    """Paginated list of alerts."""
     items: list[AlertResponse]
     total: int
     page: int
@@ -512,12 +482,10 @@ class AlertListResponse(BaseModel):
 
 
 class AlertAcknowledge(BaseModel):
-    """Schema for acknowledging an alert."""
     notes: Optional[str] = None
 
 
 class AlertResolve(BaseModel):
-    """Schema for resolving an alert."""
     resolution_notes: str
 
 
@@ -527,7 +495,6 @@ class AlertResolve(BaseModel):
 
 
 class EquipmentUtilizationReport(BaseModel):
-    """Equipment utilization report."""
     equipment_id: int
     equipment_name: str
     equipment_type: EquipmentType
@@ -539,7 +506,6 @@ class EquipmentUtilizationReport(BaseModel):
 
 
 class EquipmentConditionTrend(BaseModel):
-    """Equipment condition trend data."""
     equipment_id: int
     equipment_name: str
     current_condition: EquipmentCondition
@@ -548,7 +514,6 @@ class EquipmentConditionTrend(BaseModel):
 
 
 class PopularEquipmentReport(BaseModel):
-    """Popular equipment report."""
     equipment_id: int
     equipment_name: str
     equipment_type: EquipmentType
@@ -559,7 +524,6 @@ class PopularEquipmentReport(BaseModel):
 
 
 class EquipmentDemandAnalytics(BaseModel):
-    """Demand pressure metrics used for collection expansion planning."""
 
     equipment_type: EquipmentType
     inventory_count: int
@@ -574,7 +538,6 @@ class EquipmentDemandAnalytics(BaseModel):
 
 
 class EquipmentReportSummary(BaseModel):
-    """Summary equipment report."""
     total_equipment: int
     available_equipment: int
     checked_out_equipment: int
@@ -588,7 +551,6 @@ class EquipmentReportSummary(BaseModel):
 
 
 class PatronEquipmentHistory(BaseModel):
-    """Patron's equipment checkout history."""
     patron_id: int
     patron_name: str
     total_checkouts: int
@@ -606,7 +568,6 @@ class PatronEquipmentHistory(BaseModel):
 
 
 class EquipmentItemResponse(BaseModel):
-    """Patron-facing equipment item response with essential fields."""
     model_config = ConfigDict(from_attributes=True)
 
     id: int
@@ -623,7 +584,6 @@ class EquipmentItemResponse(BaseModel):
 
 
 class PatronEquipmentListResponse(BaseModel):
-    """Patron-facing list of equipment items."""
     model_config = ConfigDict(from_attributes=True)
 
     items: list[EquipmentItemResponse]
@@ -631,14 +591,12 @@ class PatronEquipmentListResponse(BaseModel):
 
 
 class PatronCheckoutRequest(StrictInputSchema):
-    """Patron request to check out equipment."""
     model_config = ConfigDict(from_attributes=True)
 
     equipment_id: int
 
 
 class PatronCheckoutResponse(BaseModel):
-    """Response after a patron checks out equipment."""
     model_config = ConfigDict(from_attributes=True)
 
     id: int
@@ -650,7 +608,6 @@ class PatronCheckoutResponse(BaseModel):
 
 
 class PatronLoanResponse(BaseModel):
-    """Patron-facing loan/checkout record with overdue indicator."""
     model_config = ConfigDict(from_attributes=True)
 
     id: int
@@ -664,7 +621,6 @@ class PatronLoanResponse(BaseModel):
 
 
 class PatronLoanListResponse(BaseModel):
-    """Patron-facing list of loan records."""
     model_config = ConfigDict(from_attributes=True)
 
     items: list[PatronLoanResponse]

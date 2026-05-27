@@ -21,7 +21,6 @@ from .common import PaginatedResponse
 
 
 def ensure_timezone_aware(dt: datetime) -> datetime:
-    """Ensure datetime is timezone-aware, assuming UTC if naive."""
     if dt.tzinfo is None:
         return dt.replace(tzinfo=timezone.utc)
     return dt
@@ -861,7 +860,6 @@ PaginatedJobWithDetailsResponse = PaginatedResponse[JobWithDetails]
 # =============================================================================
 
 class StaffResourceListResponse(BaseModel):
-    """Paginated list response for makerspace resources."""
     items: list[MakerspaceResourceResponse]
     total: int = Field(..., ge=0, description="Total number of items")
     page: int = Field(..., ge=1, description="Current page number")
@@ -869,13 +867,11 @@ class StaffResourceListResponse(BaseModel):
 
 
 class StaffCertificationListItem(CertificationResponse):
-    """Certification item with additional details for staff listing."""
     certification_type_name: str | None = None
     user_name: str | None = None
 
 
 class StaffCertificationListResponse(BaseModel):
-    """Paginated list response for certifications."""
     items: list[StaffCertificationListItem]
     total: int = Field(..., ge=0, description="Total number of items")
     page: int = Field(..., ge=1, description="Current page number")
@@ -883,7 +879,6 @@ class StaffCertificationListResponse(BaseModel):
 
 
 class StaffReservationListResponse(BaseModel):
-    """Paginated list response for reservations."""
     items: list[ReservationWithDetails]
     total: int = Field(..., ge=0, description="Total number of items")
     page: int = Field(..., ge=1, description="Current page number")
@@ -891,7 +886,6 @@ class StaffReservationListResponse(BaseModel):
 
 
 class StaffJobListResponse(BaseModel):
-    """Paginated list response for jobs."""
     items: list[JobWithDetails]
     total: int = Field(..., ge=0, description="Total number of items")
     page: int = Field(..., ge=1, description="Current page number")
@@ -899,7 +893,6 @@ class StaffJobListResponse(BaseModel):
 
 
 class StaffConsumableListResponse(BaseModel):
-    """Paginated list response for consumables."""
     items: list[ConsumableResponse]
     total: int = Field(..., ge=0, description="Total number of items")
     page: int = Field(..., ge=1, description="Current page number")
@@ -907,12 +900,10 @@ class StaffConsumableListResponse(BaseModel):
 
 
 class StaffIncidentListItem(SafetyIncidentResponse):
-    """Incident item with additional details for staff listing."""
     resource_name: str | None = None
 
 
 class StaffIncidentListResponse(BaseModel):
-    """Paginated list response for safety incidents."""
     items: list[StaffIncidentListItem]
     total: int = Field(..., ge=0, description="Total number of items")
     page: int = Field(..., ge=1, description="Current page number")
@@ -920,12 +911,10 @@ class StaffIncidentListResponse(BaseModel):
 
 
 class StaffMaintenanceListItem(MaintenanceResponse):
-    """Maintenance item with additional details for staff listing."""
     resource_name: str | None = None
 
 
 class StaffMaintenanceListResponse(BaseModel):
-    """Paginated list response for maintenance records."""
     items: list[StaffMaintenanceListItem]
     total: int = Field(..., ge=0, description="Total number of items")
     page: int = Field(..., ge=1, description="Current page number")
@@ -937,7 +926,6 @@ class StaffMaintenanceListResponse(BaseModel):
 # =============================================================================
 
 class ResourceRevenueItem(BaseModel):
-    """Revenue breakdown by individual resource."""
     resource_id: int
     resource_name: str
     resource_type: str
@@ -945,7 +933,6 @@ class ResourceRevenueItem(BaseModel):
 
 
 class StaffRevenueReportResponse(BaseModel):
-    """Revenue report response for staff endpoints."""
     period_start: date
     period_end: date
     total_revenue: Decimal
@@ -958,14 +945,12 @@ class StaffRevenueReportResponse(BaseModel):
 
 
 class ResourceIncidentItem(BaseModel):
-    """Incident count breakdown by resource."""
     resource_id: int
     resource_name: str
     incident_count: int
 
 
 class StaffIncidentSummaryReportResponse(BaseModel):
-    """Incident summary report response for staff endpoints."""
     period_start: date
     period_end: date
     total_incidents: int
@@ -979,7 +964,6 @@ class StaffIncidentSummaryReportResponse(BaseModel):
 # =============================================================================
 
 class QueueJobItem(BaseModel):
-    """Individual job item in the queue status response."""
     position: int = Field(..., ge=1, description="Position in the queue (1-indexed)")
     job_number: str = Field(..., description="Unique job identifier")
     status: str = Field(..., description="Current job status")
@@ -989,7 +973,6 @@ class QueueJobItem(BaseModel):
 
 
 class QueueStatusResponse(BaseModel):
-    """Response for the public job queue status endpoint."""
     queue: list[QueueJobItem] = Field(..., description="List of jobs in the queue")
     total_jobs: int = Field(..., ge=0, description="Total number of jobs in the queue")
 
@@ -999,14 +982,12 @@ class QueueStatusResponse(BaseModel):
 # =============================================================================
 
 class OperatingHoursDay(BaseModel):
-    """Operating hours for a specific day."""
     open: str = Field(..., pattern=r"^\d{2}:\d{2}$")
     close: str = Field(..., pattern=r"^\d{2}:\d{2}$")
     is_closed: bool = False
 
 
 class ResourceOperatingHours(BaseModel):
-    """Operating hours for a resource."""
     resource_id: int
     resource_name: str
     available_from: str
@@ -1018,7 +999,6 @@ class ResourceOperatingHours(BaseModel):
 
 
 class DynamicTimeSlot(BaseModel):
-    """A dynamically generated time slot."""
     start_time: datetime
     end_time: datetime
     is_available: bool
@@ -1027,7 +1007,6 @@ class DynamicTimeSlot(BaseModel):
 
 
 class DynamicAvailabilityResponse(BaseModel):
-    """Response for dynamic availability check."""
     resource_id: int
     resource_name: str
     date: date
@@ -1095,7 +1074,6 @@ class WaitlistWithDetails(WaitlistResponse):
 
 
 class WaitlistPositionResponse(BaseModel):
-    """Response showing user's position in waitlist."""
     waitlist_id: int
     position: int
     total_waiting: int
@@ -1269,7 +1247,6 @@ class WorkshopResponse(BaseModel):
 
 
 class WorkshopSummary(BaseModel):
-    """Lightweight workshop summary for listings."""
     id: int
     title: str
     short_description: str | None
@@ -1350,7 +1327,6 @@ class WorkshopRegistrationWithDetails(WorkshopRegistrationResponse):
 
 
 class MyWorkshopRegistration(BaseModel):
-    """User-friendly view of their workshop registration."""
     registration_id: int
     workshop_id: int
     workshop_title: str

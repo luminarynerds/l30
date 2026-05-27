@@ -24,7 +24,6 @@ from ._base import StrictInputSchema
 # ── Request schemas ───────────────────────────────────────────────────────
 
 class ImportUploadRequest(StrictInputSchema):
-    """Metadata sent alongside the uploaded file."""
     job_type: ImportJobType
     duplicate_action: DuplicateAction = DuplicateAction.SKIP
     error_threshold: float = Field(
@@ -34,7 +33,6 @@ class ImportUploadRequest(StrictInputSchema):
 
 
 class ColumnMappingRequest(StrictInputSchema):
-    """Column mapping from source CSV headers to target fields."""
     mapping: dict[str, str] = Field(
         ...,
         description="Map of source column name → target field name",
@@ -42,7 +40,6 @@ class ColumnMappingRequest(StrictInputSchema):
 
 
 class ImportExecuteRequest(StrictInputSchema):
-    """Options when executing the real import."""
     batch_size: int = Field(default=100, ge=1, le=1000)
     duplicate_action: Optional[DuplicateAction] = None
 
@@ -50,7 +47,6 @@ class ImportExecuteRequest(StrictInputSchema):
 # ── Response schemas ──────────────────────────────────────────────────────
 
 class ImportJobResponse(BaseModel):
-    """Summary view of an import job."""
     id: int
     job_type: ImportJobType
     file_format: ImportFileFormat
@@ -83,7 +79,6 @@ class ValidationError(BaseModel):
 
 
 class ValidationReport(BaseModel):
-    """Validation results for an import job."""
     job_id: int
     status: ImportJobStatus
     total_rows: int
@@ -95,7 +90,6 @@ class ValidationReport(BaseModel):
 
 
 class PreviewRow(BaseModel):
-    """A single row in the import preview."""
     row_number: int
     status: ImportRecordStatus
     data: dict[str, Any]
@@ -107,7 +101,6 @@ class PreviewRow(BaseModel):
 
 
 class ImportPreviewResponse(BaseModel):
-    """Preview of validated rows."""
     job_id: int
     total_rows: int
     preview_rows: list[PreviewRow]
@@ -117,7 +110,6 @@ class ImportPreviewResponse(BaseModel):
 
 
 class DryRunResult(BaseModel):
-    """Dry run simulation results."""
     job_id: int
     would_create: int
     would_update: int
@@ -127,7 +119,6 @@ class DryRunResult(BaseModel):
 
 
 class ImportProgressResponse(BaseModel):
-    """Real-time progress of an import job."""
     job_id: int
     status: ImportJobStatus
     total_rows: int
@@ -142,7 +133,6 @@ class ImportProgressResponse(BaseModel):
 
 
 class ImportHistoryItem(BaseModel):
-    """Import job in the history list."""
     id: int
     job_type: ImportJobType
     status: ImportJobStatus
@@ -159,7 +149,6 @@ class ImportHistoryItem(BaseModel):
 
 
 class ImportHistoryResponse(BaseModel):
-    """Paginated list of past imports."""
     items: list[ImportHistoryItem]
     total: int
     limit: int
@@ -167,7 +156,6 @@ class ImportHistoryResponse(BaseModel):
 
 
 class RollbackResponse(BaseModel):
-    """Result of a rollback operation."""
     job_id: int
     status: ImportJobStatus
     records_rolled_back: int
@@ -175,7 +163,6 @@ class RollbackResponse(BaseModel):
 
 
 class TemplateInfo(BaseModel):
-    """Info about a downloadable CSV template."""
     job_type: ImportJobType
     filename: str
     description: str

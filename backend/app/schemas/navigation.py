@@ -11,7 +11,6 @@ from pydantic import BaseModel
 
 
 class NavigationItem(BaseModel):
-    """A single navigation item."""
     id: str
     label: str
     path: str
@@ -37,7 +36,6 @@ class NavigationItem(BaseModel):
 
 
 class NavigationSection(BaseModel):
-    """A section of navigation items (e.g., staff operations, admin settings)."""
     id: str
     label: str
     items: list[NavigationItem]
@@ -53,7 +51,6 @@ class NavigationSection(BaseModel):
 
 
 class NavigationResponse(BaseModel):
-    """Response from the navigation endpoint."""
     sections: list[NavigationSection]
     role: str
     canAccessAdmin: bool

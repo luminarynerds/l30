@@ -10,12 +10,10 @@ from app.schemas._base import StrictInputSchema
 
 
 class FieldMappingRequest(StrictInputSchema):
-    """User-provided mapping of source columns to L30 fields."""
     mapping: dict[str, str] = Field(..., description="Source column -> L30 field name mapping")
 
 
 class MigrationOptionsRequest(StrictInputSchema):
-    """Migration options: which data types to import."""
     migrate_patrons: bool = True
     migrate_catalog: bool = True
     migrate_checkouts: bool = False
@@ -23,7 +21,6 @@ class MigrationOptionsRequest(StrictInputSchema):
 
 
 class AnalysisReport(BaseModel):
-    """Results from analyzing the uploaded file."""
     detected_columns: list[str] = Field(default_factory=list, description="Columns found in file")
     total_rows: int
     sample_rows: list[dict[str, Any]] = Field(default_factory=list)
@@ -33,7 +30,6 @@ class AnalysisReport(BaseModel):
 
 
 class DryRunReport(BaseModel):
-    """Results from a dry-run simulation."""
     would_create: int
     would_update: int
     would_skip: int
@@ -43,7 +39,6 @@ class DryRunReport(BaseModel):
 
 
 class MigrationJobResponse(BaseModel):
-    """Full migration job state."""
     id: int
     status: str
     source_system: str
@@ -68,7 +63,6 @@ class MigrationJobResponse(BaseModel):
 
 
 class MigrationProgressResponse(BaseModel):
-    """Current progress of a migration job."""
     job_id: int
     status: str
     total_rows: int
@@ -81,7 +75,6 @@ class MigrationProgressResponse(BaseModel):
 
 
 class MigrationHistoryItem(BaseModel):
-    """One item in migration history."""
     id: int
     source_system: str
     original_filename: str
@@ -97,7 +90,6 @@ class MigrationHistoryItem(BaseModel):
 
 
 class MigrationHistoryResponse(BaseModel):
-    """List of past migrations."""
     items: list[MigrationHistoryItem]
     total: int
     limit: int

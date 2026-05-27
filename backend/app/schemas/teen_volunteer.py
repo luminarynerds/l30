@@ -27,7 +27,6 @@ from app.schemas._base import StrictInputSchema
 # ============================================================================
 
 class ParentGuardianConsentCreate(StrictInputSchema):
-    """Create/update parent guardian consent."""
     status: str = Field(..., description="Consent status")
     consent_form_version: str
     acknowledges_health_risks: bool = False
@@ -42,7 +41,6 @@ class ParentGuardianConsentCreate(StrictInputSchema):
 
 
 class ParentGuardianConsentResponse(BaseModel):
-    """Parent guardian consent response."""
     id: int
     volunteer_id: int
     status: str
@@ -62,7 +60,6 @@ class ParentGuardianConsentResponse(BaseModel):
 # ============================================================================
 
 class TeenVolunteerRegister(BaseModel):
-    """Registration for new teen volunteers."""
     first_name: str = Field(..., min_length=1, max_length=100)
     last_name: str = Field(..., min_length=1, max_length=100)
     email: EmailStr
@@ -94,7 +91,6 @@ class TeenVolunteerRegister(BaseModel):
     @field_validator('date_of_birth')
     @classmethod
     def validate_age(cls, v):
-        """Ensure teen is 13-18 years old."""
         from datetime import datetime
         today = datetime.now().date()
         age = (today - v).days // 365
@@ -106,7 +102,6 @@ class TeenVolunteerRegister(BaseModel):
 
 
 class TeenVolunteerProfile(BaseModel):
-    """Teen volunteer profile response."""
     id: int
     user_id: int
     status: str
@@ -147,7 +142,6 @@ class TeenVolunteerProfile(BaseModel):
 
 
 class TeenVolunteerUpdate(StrictInputSchema):
-    """Update teen volunteer profile."""
     interests: Optional[List[str]] = None
     preferred_task_types: Optional[List[str]] = None
     available_days: Optional[List[str]] = None
@@ -163,7 +157,6 @@ class TeenVolunteerUpdate(StrictInputSchema):
 # ============================================================================
 
 class TeenVolunteerHourLogCreate(StrictInputSchema):
-    """Log service hours."""
     service_date: date
     hours: float = Field(..., gt=0, le=24)
     minutes: int = Field(0, ge=0, le=59)
@@ -182,7 +175,6 @@ class TeenVolunteerHourLogCreate(StrictInputSchema):
 
 
 class TeenVolunteerHourLogResponse(BaseModel):
-    """Service hour log response."""
     id: int
     volunteer_id: int
     service_date: date
@@ -202,7 +194,6 @@ class TeenVolunteerHourLogResponse(BaseModel):
 
 
 class TeenVolunteerHourLogList(BaseModel):
-    """List of service hour logs with summary."""
     logs: List[TeenVolunteerHourLogResponse]
     total_hours: float
     total_verified_hours: float
@@ -216,7 +207,6 @@ class TeenVolunteerHourLogList(BaseModel):
 # ============================================================================
 
 class TeenVolunteerTaskCreate(StrictInputSchema):
-    """Create a task assignment."""
     title: str = Field(..., min_length=1, max_length=200)
     description: str = Field(..., min_length=10)
     task_type: str
@@ -231,7 +221,6 @@ class TeenVolunteerTaskCreate(StrictInputSchema):
 
 
 class TeenVolunteerTaskAssign(BaseModel):
-    """Assign a task to a volunteer."""
     task_id: int
     volunteer_id: int
     due_date: Optional[date] = None
@@ -239,7 +228,6 @@ class TeenVolunteerTaskAssign(BaseModel):
 
 
 class TeenVolunteerTaskResponse(BaseModel):
-    """Task assignment response."""
     id: int
     volunteer_id: int
     title: str
@@ -258,7 +246,6 @@ class TeenVolunteerTaskResponse(BaseModel):
 
 
 class TeenVolunteerTaskComplete(BaseModel):
-    """Complete a task assignment."""
     volunteer_feedback: Optional[str] = None
     difficulty_rating: int = Field(..., ge=1, le=5)
 
@@ -268,7 +255,6 @@ class TeenVolunteerTaskComplete(BaseModel):
 # ============================================================================
 
 class SchoolVerificationLetterRequest(StrictInputSchema):
-    """Request a school verification letter."""
     service_period_start: date
     service_period_end: date
     school_email: Optional[str] = None
@@ -277,7 +263,6 @@ class SchoolVerificationLetterRequest(StrictInputSchema):
 
 
 class SchoolVerificationLetterResponse(BaseModel):
-    """School verification letter response."""
     id: int
     volunteer_id: int
     request_date: datetime
@@ -298,7 +283,6 @@ class SchoolVerificationLetterResponse(BaseModel):
 # ============================================================================
 
 class MentorshipPairingCreate(StrictInputSchema):
-    """Create a mentorship pairing."""
     mentor_id: int
     mentee_id: int
     pairing_reason: Optional[str] = None
@@ -311,7 +295,6 @@ class MentorshipPairingCreate(StrictInputSchema):
 
 
 class MentorshipPairingResponse(BaseModel):
-    """Mentorship pairing response."""
     id: int
     mentor_id: int
     mentee_id: int
@@ -328,7 +311,6 @@ class MentorshipPairingResponse(BaseModel):
 
 
 class MentorshipPairingUpdate(StrictInputSchema):
-    """Update mentorship pairing."""
     goals: Optional[List[str]] = None
     focus_areas: Optional[List[str]] = None
     meeting_frequency: Optional[str] = None
@@ -343,7 +325,6 @@ class MentorshipPairingUpdate(StrictInputSchema):
 # ============================================================================
 
 class CollegeApplicationSupportResponse(BaseModel):
-    """College application support response."""
     id: int
     volunteer_id: int
     has_letter_of_recommendation: bool
@@ -361,7 +342,6 @@ class CollegeApplicationSupportResponse(BaseModel):
 
 
 class CollegeApplicationSupportUpdate(StrictInputSchema):
-    """Update college application support."""
     has_letter_of_recommendation: Optional[bool] = None
     certified_hours: Optional[float] = None
     essay_feedback_provided: Optional[bool] = None
@@ -379,7 +359,6 @@ class CollegeApplicationSupportUpdate(StrictInputSchema):
 # ============================================================================
 
 class TeenAdvisoryBoardMemberResponse(BaseModel):
-    """Teen advisory board member response."""
     id: int
     volunteer_id: int
     joined_date: datetime
@@ -397,7 +376,6 @@ class TeenAdvisoryBoardMemberResponse(BaseModel):
 
 
 class TeenAdvisoryBoardMemberUpdate(StrictInputSchema):
-    """Update teen advisory board member."""
     position: Optional[str] = None
     term_end: Optional[date] = None
     is_active: Optional[bool] = None
@@ -410,7 +388,6 @@ class TeenAdvisoryBoardMemberUpdate(StrictInputSchema):
 # ============================================================================
 
 class TeenAchievementResponse(BaseModel):
-    """Achievement/badge response."""
     id: int
     volunteer_id: int
     achievement_type: str
@@ -428,7 +405,6 @@ class TeenAchievementResponse(BaseModel):
 
 
 class TeenVolunteerStatsResponse(BaseModel):
-    """Teen volunteer statistics response."""
     total_service_hours: float
     total_verified_hours: float
     total_tasks_completed: int
@@ -446,7 +422,6 @@ class TeenVolunteerStatsResponse(BaseModel):
 # ============================================================================
 
 class SummerReadingHelperAssignmentCreate(StrictInputSchema):
-    """Create summer reading helper assignment."""
     summer_year: int
     responsibilities: List[str] = []
     age_groups_assigned: List[str] = []
@@ -454,7 +429,6 @@ class SummerReadingHelperAssignmentCreate(StrictInputSchema):
 
 
 class SummerReadingHelperAssignmentResponse(BaseModel):
-    """Summer reading helper assignment response."""
     id: int
     volunteer_id: int
     summer_year: int
@@ -472,7 +446,6 @@ class SummerReadingHelperAssignmentResponse(BaseModel):
 
 
 class SummerReadingHelperAssignmentUpdate(StrictInputSchema):
-    """Update summer reading helper assignment."""
     status: Optional[str] = None
     total_hours: Optional[float] = None
     children_helped: Optional[int] = None
@@ -486,13 +459,11 @@ class SummerReadingHelperAssignmentUpdate(StrictInputSchema):
 # ============================================================================
 
 class TeenVolunteerApprove(BaseModel):
-    """Approve a teen volunteer application."""
     approval_notes: Optional[str] = None
     background_check_date: Optional[date] = None
     training_date: Optional[date] = None
 
 
 class TeenVolunteerHourVerify(BaseModel):
-    """Verify service hours."""
     verified: bool = True
     verification_notes: Optional[str] = None

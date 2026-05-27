@@ -64,7 +64,6 @@ class HubVisitCreate(StrictInputSchema):
 
 
 class ShortcutEntry(BaseModel):
-    """One aggregated visit-count row for a (user, hub, item) triple."""
 
     item_path: str
     visit_count: int
@@ -72,7 +71,6 @@ class ShortcutEntry(BaseModel):
 
 
 class HubShortcutsResponse(BaseModel):
-    """Top-N most-visited items for the current user within a hub (last 14 days)."""
 
     hub_slug: str
     shortcuts: List[ShortcutEntry]

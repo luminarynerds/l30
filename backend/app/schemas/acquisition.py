@@ -18,7 +18,6 @@ from ..models.acquisition import (FundStatus, PurchaseOrderStatus,
 
 
 class FundListResponse(BaseModel):
-    """Paginated response for fund list"""
     items: list["FundResponse"]
     total: int
     page: int
@@ -26,13 +25,11 @@ class FundListResponse(BaseModel):
 
 
 class FundRolloverResponse(BaseModel):
-    """Response for fund rollover operation"""
     message: str
     funds_created: int
 
 
 class VendorListResponse(BaseModel):
-    """Paginated response for vendor list"""
     items: list["VendorResponse"]
     total: int
     page: int
@@ -40,7 +37,6 @@ class VendorListResponse(BaseModel):
 
 
 class SelectionItemListResponse(BaseModel):
-    """Paginated response for selection item list"""
     items: list["SelectionItemResponse"]
     total: int
     page: int
@@ -48,7 +44,6 @@ class SelectionItemListResponse(BaseModel):
 
 
 class PurchaseOrderListResponse(BaseModel):
-    """Paginated response for purchase order list"""
     items: list["PurchaseOrderResponse"]
     total: int
     page: int
@@ -316,7 +311,6 @@ class ExternalSearchResponse(BaseModel):
 
 
 class FundSuggestion(BaseModel):
-    """Suggested alternative fund with sufficient balance"""
     id: int
     code: str
     name: str
@@ -324,7 +318,6 @@ class FundSuggestion(BaseModel):
 
 
 class BudgetValidationResponse(BaseModel):
-    """Response for budget validation check"""
     is_valid: bool
     fund_id: int | None
     fund_code: str | None
@@ -343,12 +336,10 @@ class BudgetValidationResponse(BaseModel):
 
 
 class BatchApproveRequest(StrictInputSchema):
-    """Request schema for batch approving purchase orders"""
     po_ids: list[int] = Field(..., min_length=1, description="List of PO IDs to approve")
 
 
 class BatchApproveResult(BaseModel):
-    """Result for a single PO in batch approve operation"""
     po_id: int
     po_number: str
     success: bool
@@ -357,7 +348,6 @@ class BatchApproveResult(BaseModel):
 
 
 class BatchApproveResponse(BaseModel):
-    """Response schema for batch approve operation"""
     total_requested: int
     approved_count: int
     failed_count: int
@@ -366,7 +356,6 @@ class BatchApproveResponse(BaseModel):
 
 
 class BatchAddToPoRequest(StrictInputSchema):
-    """Request schema for batch adding selection items to a PO"""
     selection_item_ids: list[int] = Field(..., min_length=1, description="Selection item IDs to add")
     purchase_order_id: int | None = Field(None, description="Existing PO ID, or None to create new")
     vendor_id: int | None = Field(None, description="Vendor ID if creating new PO")
@@ -374,7 +363,6 @@ class BatchAddToPoRequest(StrictInputSchema):
 
 
 class BatchAddToPoResponse(BaseModel):
-    """Response schema for batch add to PO operation"""
     purchase_order_id: int
     po_number: str
     items_added: int
@@ -383,30 +371,25 @@ class BatchAddToPoResponse(BaseModel):
 
 
 class BatchReceiveAllRequest(StrictInputSchema):
-    """Request schema for receive all items on a PO"""
     pass  # No body needed, just PO ID in URL
 
 
 class BatchUpdatePriorityRequest(StrictInputSchema):
-    """Request schema for batch updating selection list priority"""
     item_ids: list[int] = Field(..., min_length=1, description="Selection item IDs to update")
     priority: SelectionPriority
 
 
 class BatchUpdatePriorityResponse(BaseModel):
-    """Response schema for batch priority update"""
     updated_count: int
     failed_count: int
     failed_items: list[dict] | None = None
 
 
 class BatchDeleteSelectionRequest(StrictInputSchema):
-    """Request schema for batch deleting selection items"""
     item_ids: list[int] = Field(..., min_length=1, description="Selection item IDs to delete")
 
 
 class BatchDeleteSelectionResponse(BaseModel):
-    """Response schema for batch delete operation"""
     deleted_count: int
     failed_count: int
     failed_items: list[dict] | None = None
@@ -416,7 +399,6 @@ class BatchDeleteSelectionResponse(BaseModel):
 
 
 class TemplateItemBase(BaseModel):
-    """A single item template within an order template"""
     title: str = Field(..., max_length=500)
     author: str | None = Field(None, max_length=255)
     isbn: str | None = Field(None, max_length=50)
@@ -462,26 +444,22 @@ class OrderTemplateResponse(OrderTemplateBase):
 
 
 class OrderTemplateDetail(OrderTemplateResponse):
-    """Detailed view of an order template with all item information"""
     pass
 
 
 class CreatePOFromTemplateRequest(StrictInputSchema):
-    """Request to create a new PO from a template"""
     vendor_id: int | None = None  # Override template vendor
     fund_id: int | None = None  # Override template fund
     notes: str | None = None
 
 
 class SaveAsTemplateRequest(StrictInputSchema):
-    """Request to save an existing PO as a template"""
     name: str = Field(..., max_length=255)
     description: str | None = None
     is_shared: bool = False
 
 
 class ReorderPORequest(StrictInputSchema):
-    """Request to create a new PO by reordering a previous one"""
     vendor_id: int | None = None  # Override original vendor
     fund_id: int | None = None  # Override original fund
     notes: str | None = None

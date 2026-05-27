@@ -63,7 +63,6 @@ class ArchivalComponentResponse(ArchivalComponentBase):
 
 
 class ArchivalComponentNode(ArchivalComponentResponse):
-    """Component with nested children, used for finding-aid tree responses."""
     children: list[ArchivalComponentNode] = Field(default_factory=list)
 
 

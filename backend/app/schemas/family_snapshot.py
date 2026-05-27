@@ -23,13 +23,6 @@ ConsentStatus = Literal["granted", "revoked", "not_requested"]
 
 
 class FamilySnapshotMember(BaseModel):
-    """One household member row in a snapshot response.
-
-    The first name in the read (redacted) payload is the initial + period
-    (``"Mia"`` -> ``"M."``). In the reveal payload it's the full first
-    name. The field name is the same so the frontend can render one
-    component for both states.
-    """
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -48,13 +41,6 @@ class FamilySnapshotMember(BaseModel):
 
 
 class FamilySnapshotResponse(BaseModel):
-    """Full read shape for the family-snapshot card.
-
-    ``sensitive_fields_hidden`` is the renderer's single source of truth:
-    when ``True`` the names + notes are redacted (or omitted entirely
-    if consent is missing). The frontend should not derive this from
-    ``consent_status``; the backend owns the gating logic.
-    """
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -98,7 +84,6 @@ class FamilySnapshotResponse(BaseModel):
 
 
 class PatronConsentDecision(BaseModel):
-    """Body for ``POST /patrons/{id}/consent/family-snapshot``."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -116,7 +101,6 @@ class PatronConsentDecision(BaseModel):
 
 
 class PatronConsentRead(BaseModel):
-    """Read shape for a single ``patron_consents`` row."""
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -131,11 +115,6 @@ class PatronConsentRead(BaseModel):
 
 
 class PatronConsentStatusResponse(BaseModel):
-    """Lightweight ``GET`` shape: derived consent state for one patron.
-
-    Returned by ``GET /patrons/{id}/consent/family-snapshot`` so the UI
-    can render the consent affordance without fetching the snapshot.
-    """
 
     model_config = ConfigDict(from_attributes=True)
 

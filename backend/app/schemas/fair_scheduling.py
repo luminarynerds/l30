@@ -79,7 +79,6 @@ class EmploymentType(str, Enum):
 # =============================================================================
 
 class ScheduleGenerationCreate(StrictInputSchema):
-    """Request to generate a new schedule."""
     branch_id: int
     period_start: date
     period_end: date
@@ -87,7 +86,6 @@ class ScheduleGenerationCreate(StrictInputSchema):
 
 
 class ScheduleGenerationResponse(BaseModel):
-    """Response from schedule generation."""
     id: int
     branch_id: int
     period_start: date
@@ -106,7 +104,6 @@ class ScheduleGenerationResponse(BaseModel):
 
 
 class SchedulePublishRequest(StrictInputSchema):
-    """Request to publish a generated schedule."""
     generation_id: int
 
 
@@ -115,7 +112,6 @@ class SchedulePublishRequest(StrictInputSchema):
 # =============================================================================
 
 class ScheduleExplanationResponse(BaseModel):
-    """Why a particular shift was assigned to a staff member."""
     id: int
     generation_id: int
     shift_id: int
@@ -130,7 +126,6 @@ class ScheduleExplanationResponse(BaseModel):
 
 
 class StaffScheduleExplanation(BaseModel):
-    """All explanations for a staff member's schedule."""
     staff_id: int
     staff_name: str
     total_shifts: int
@@ -146,7 +141,6 @@ class StaffScheduleExplanation(BaseModel):
 # =============================================================================
 
 class LearnedPreferenceResponse(BaseModel):
-    """A learned preference for a staff member."""
     id: int
     staff_id: int
     preference_category: str
@@ -164,18 +158,15 @@ class LearnedPreferenceResponse(BaseModel):
 
 
 class PreferenceLearningRequest(StrictInputSchema):
-    """Request to run preference learning for a staff member."""
     staff_id: int
     lookback_days: int = Field(default=180, ge=30, le=365)
 
 
 class PreferenceConfirmRequest(StrictInputSchema):
-    """Staff confirms or rejects a learned preference."""
     confirmed: bool
 
 
 class StaffPreferenceSummary(BaseModel):
-    """Summary of all learned preferences for a staff member."""
     staff_id: int
     staff_name: str
     total_preferences: int
@@ -190,7 +181,6 @@ class StaffPreferenceSummary(BaseModel):
 # =============================================================================
 
 class CalloutCreateRequest(StrictInputSchema):
-    """Request to record a staff call-out."""
     branch_id: int
     shift_id: int
     callout_staff_id: int
@@ -198,7 +188,6 @@ class CalloutCreateRequest(StrictInputSchema):
 
 
 class CalloutCoverageResponse(BaseModel):
-    """Response for a call-out coverage request."""
     id: int
     branch_id: int
     original_shift_id: int
@@ -221,7 +210,6 @@ class CalloutCoverageResponse(BaseModel):
 
 
 class CoverageCandidate(BaseModel):
-    """A ranked candidate for covering a call-out."""
     staff_id: int
     name: str
     score: float
@@ -232,13 +220,11 @@ class CoverageCandidate(BaseModel):
 
 
 class CoverageAssignRequest(StrictInputSchema):
-    """Request to assign coverage to a staff member."""
     covering_staff_id: int
     notes: Optional[str] = None
 
 
 class CoverageResponseRecord(BaseModel):
-    """Record a staff response to a coverage request."""
     staff_id: int
     response: str = Field(description="accepted, declined, no_response")
     reason: Optional[str] = None
@@ -249,7 +235,6 @@ class CoverageResponseRecord(BaseModel):
 # =============================================================================
 
 class FatigueRecordResponse(BaseModel):
-    """Fatigue assessment for a staff member."""
     id: int
     staff_id: int
     record_date: date
@@ -273,7 +258,6 @@ class FatigueRecordResponse(BaseModel):
 
 
 class TeamFatigueResponse(BaseModel):
-    """Fatigue summary for a team/branch."""
     branch_id: int
     as_of_date: date
     staff_fatigue: List[Dict[str, Any]]
@@ -289,7 +273,6 @@ class TeamFatigueResponse(BaseModel):
 # =============================================================================
 
 class PayrollRecordResponse(BaseModel):
-    """A payroll record for a shift."""
     id: int
     staff_id: int
     shift_id: int
@@ -315,7 +298,6 @@ class PayrollRecordResponse(BaseModel):
 
 
 class PayrollExportRequest(StrictInputSchema):
-    """Request to export payroll data."""
     branch_id: Optional[int] = None
     pay_period_start: date
     pay_period_end: date
@@ -323,7 +305,6 @@ class PayrollExportRequest(StrictInputSchema):
 
 
 class PayrollExportResponse(BaseModel):
-    """Response from payroll export."""
     batch_id: str
     export_status: PayrollExportStatus
     total_records: int
@@ -336,7 +317,6 @@ class PayrollExportResponse(BaseModel):
 
 
 class PayrollSummaryResponse(BaseModel):
-    """Summary of payroll for a pay period."""
     pay_period_start: str
     pay_period_end: str
     total_records: int
@@ -349,7 +329,6 @@ class PayrollSummaryResponse(BaseModel):
 
 
 class PayrollApproveRequest(StrictInputSchema):
-    """Request to approve payroll records."""
     pay_period_start: date
     pay_period_end: date
     staff_id: Optional[int] = None
@@ -360,7 +339,6 @@ class PayrollApproveRequest(StrictInputSchema):
 # =============================================================================
 
 class StaffSchedulingProfileCreate(StrictInputSchema):
-    """Create a scheduling profile for a staff member."""
     staff_id: int
     branch_id: Optional[int] = None
     employment_type: EmploymentType
@@ -377,7 +355,6 @@ class StaffSchedulingProfileCreate(StrictInputSchema):
 
 
 class StaffSchedulingProfileUpdate(StrictInputSchema):
-    """Update a scheduling profile."""
     employment_type: Optional[EmploymentType] = None
     contracted_hours_per_week: Optional[float] = None
     min_hours_per_week: Optional[float] = None
@@ -393,7 +370,6 @@ class StaffSchedulingProfileUpdate(StrictInputSchema):
 
 
 class StaffSchedulingProfileResponse(BaseModel):
-    """Response for a scheduling profile."""
     id: int
     staff_id: int
     branch_id: Optional[int]
@@ -420,7 +396,6 @@ class StaffSchedulingProfileResponse(BaseModel):
 # =============================================================================
 
 class FairSchedulingDashboardResponse(BaseModel):
-    """Comprehensive fair scheduling dashboard."""
     # Current period overview
     current_generation: Optional[ScheduleGenerationResponse]
     overall_fairness_score: float
@@ -449,7 +424,6 @@ class FairSchedulingDashboardResponse(BaseModel):
 # =============================================================================
 
 class MyShiftResponse(BaseModel):
-    """A single upcoming or in-progress shift for the current staff member."""
     shift_id: int
     branch_id: int
     shift_date: date
@@ -468,7 +442,6 @@ class MyShiftResponse(BaseModel):
 
 
 class MyShiftsResponse(BaseModel):
-    """List of upcoming shifts for the current staff member."""
     shifts: List[MyShiftResponse]
     range_start: date
     range_end: date

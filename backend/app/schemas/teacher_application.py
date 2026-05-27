@@ -11,7 +11,6 @@ from ..models.teacher_application import TeacherApplicationStatus
 
 
 class TeacherApplicationCreate(StrictInputSchema):
-    """Body for POST /teacher-applications. Authenticated user submits."""
     school_id: Optional[int] = None
     school_name_freetext: Optional[str] = Field(None, max_length=255)
     grade_level: Optional[str] = Field(None, max_length=100)
@@ -29,7 +28,6 @@ class TeacherApplicationCreate(StrictInputSchema):
 
 
 class TeacherApplicationReview(StrictInputSchema):
-    """Body for POST /staff/teacher-applications/{id}/approve|/deny."""
     status: TeacherApplicationStatus
     school_id: Optional[int] = None
     review_notes: Optional[str] = Field(None, max_length=2000)
@@ -82,7 +80,6 @@ class TeacherApplicationListResponse(BaseModel):
 
 
 class TeacherSchoolOption(BaseModel):
-    """Minimal school option for the patron-facing dropdown."""
     id: int
     name: str
 

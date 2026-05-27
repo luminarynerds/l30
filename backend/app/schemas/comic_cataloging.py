@@ -18,7 +18,6 @@ from ._base import StrictInputSchema
 
 
 class ComicSeriesCreate(StrictInputSchema):
-    """Create a new comic series"""
 
     title: str
     sort_title: Optional[str] = None
@@ -40,7 +39,6 @@ class ComicSeriesCreate(StrictInputSchema):
 
 
 class ComicSeriesUpdate(StrictInputSchema):
-    """Update a comic series"""
 
     title: Optional[str] = None
     sort_title: Optional[str] = None
@@ -62,7 +60,6 @@ class ComicSeriesUpdate(StrictInputSchema):
 
 
 class ComicSeriesResponse(BaseModel):
-    """Response model for comic series"""
 
     id: int
     title: str
@@ -94,7 +91,6 @@ class ComicSeriesResponse(BaseModel):
 
 
 class ComicIssueCreate(StrictInputSchema):
-    """Create a new comic issue"""
 
     series_id: int
     catalog_item_id: int
@@ -129,7 +125,6 @@ class ComicIssueCreate(StrictInputSchema):
 
 
 class ComicIssueUpdate(StrictInputSchema):
-    """Update a comic issue"""
 
     issue_number: Optional[str] = None
     variant_designation: Optional[str] = None
@@ -162,7 +157,6 @@ class ComicIssueUpdate(StrictInputSchema):
 
 
 class ComicIssueResponse(BaseModel):
-    """Response model for comic issue"""
 
     id: int
     series_id: int
@@ -207,7 +201,6 @@ class ComicIssueResponse(BaseModel):
 
 
 class VariantCoverCreate(StrictInputSchema):
-    """Create a new variant cover"""
 
     issue_id: int
     variant_type: str
@@ -221,7 +214,6 @@ class VariantCoverCreate(StrictInputSchema):
 
 
 class VariantCoverResponse(BaseModel):
-    """Response model for variant cover"""
 
     id: int
     issue_id: int
@@ -243,7 +235,6 @@ class VariantCoverResponse(BaseModel):
 
 
 class ComicIssueCreatorCreate(StrictInputSchema):
-    """Create a comic issue creator relationship"""
 
     issue_id: int
     creator_name: str
@@ -254,7 +245,6 @@ class ComicIssueCreatorCreate(StrictInputSchema):
 
 
 class ComicIssueCreatorResponse(BaseModel):
-    """Response model for comic issue creator"""
 
     id: int
     issue_id: int
@@ -273,7 +263,6 @@ class ComicIssueCreatorResponse(BaseModel):
 
 
 class StoryArcCreate(StrictInputSchema):
-    """Create a new story arc"""
 
     series_id: int
     arc_title: str
@@ -299,7 +288,6 @@ class StoryArcCreate(StrictInputSchema):
 
 
 class StoryArcUpdate(StrictInputSchema):
-    """Update a story arc"""
 
     arc_title: Optional[str] = None
     description: Optional[str] = None
@@ -324,7 +312,6 @@ class StoryArcUpdate(StrictInputSchema):
 
 
 class StoryArcResponse(BaseModel):
-    """Response model for story arc"""
 
     id: int
     series_id: int
@@ -360,7 +347,6 @@ class StoryArcResponse(BaseModel):
 
 
 class ComicContentAdvisoryCreate(StrictInputSchema):
-    """Create a comic content advisory"""
 
     issue_id: int
     warning_type: str
@@ -371,7 +357,6 @@ class ComicContentAdvisoryCreate(StrictInputSchema):
 
 
 class ComicContentAdvisoryResponse(BaseModel):
-    """Response model for comic content advisory"""
 
     id: int
     issue_id: int
@@ -390,7 +375,6 @@ class ComicContentAdvisoryResponse(BaseModel):
 
 
 class ReadingOrderEventCreate(StrictInputSchema):
-    """Create a reading order event"""
 
     event_name: str
     description: Optional[str] = None
@@ -403,7 +387,6 @@ class ReadingOrderEventCreate(StrictInputSchema):
 
 
 class ReadingOrderEventResponse(BaseModel):
-    """Response model for reading order event"""
 
     id: int
     event_name: str
@@ -426,14 +409,12 @@ class ReadingOrderEventResponse(BaseModel):
 
 
 class ComicSeriesDetailResponse(ComicSeriesResponse):
-    """Detailed comic series response with related data"""
 
     issue_count: Optional[int] = None
     story_arc_count: Optional[int] = None
 
 
 class ComicIssueDetailResponse(ComicIssueResponse):
-    """Detailed comic issue response with related data"""
 
     variant_covers: Optional[list[VariantCoverResponse]] = None
     creators: Optional[list[ComicIssueCreatorResponse]] = None
@@ -441,7 +422,6 @@ class ComicIssueDetailResponse(ComicIssueResponse):
 
 
 class QuickAddComicIssueRequest(StrictInputSchema):
-    """Quick add comic issue request"""
 
     series_id: int
     issue_number: str

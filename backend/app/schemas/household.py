@@ -15,10 +15,6 @@ from ._base import StrictInputSchema
 
 
 class LinkRequestCreate(StrictInputSchema):
-    """Request schema for creating a household link request.
-
-    A child account uses this to request a link to a parent account.
-    """
     parent_email: EmailStr = Field(..., description="Email of parent account to link to")
     message: Optional[str] = Field(
         None,
@@ -28,10 +24,6 @@ class LinkRequestCreate(StrictInputSchema):
 
 
 class LinkApprovalRequest(StrictInputSchema):
-    """Request schema for approving or declining a household link.
-
-    Parent uses this to approve or reject a link request from a child.
-    """
     approved: bool = Field(..., description="True to approve, False to decline link")
     decline_reason: Optional[str] = Field(
         None,
@@ -42,7 +34,6 @@ class LinkApprovalRequest(StrictInputSchema):
     @field_validator("decline_reason")
     @classmethod
     def validate_decline_reason(cls, v: Optional[str], info) -> Optional[str]:
-        """Decline reason is required when declining a request."""
         approved = info.data.get("approved")
         if approved is False and not v:
             raise ValueError("decline_reason is required when declining a request")
@@ -52,7 +43,6 @@ class LinkApprovalRequest(StrictInputSchema):
 
 
 class LinkedAccountInfo(BaseModel):
-    """Information about a linked account in a household."""
     id: int
     first_name: str
     last_name: str
@@ -66,7 +56,6 @@ class LinkedAccountInfo(BaseModel):
 
 
 class HouseholdLinkResponse(BaseModel):
-    """Response schema for household link operations."""
     id: int
     requester_id: int
     requester_name: str  # full name of requester
@@ -82,13 +71,11 @@ class HouseholdLinkResponse(BaseModel):
 
 
 class HouseholdLinkListResponse(BaseModel):
-    """Response schema for listing household links."""
     links: List[HouseholdLinkResponse]
     total: int
 
 
 class Hold(BaseModel):
-    """Hold information for household aggregation."""
     id: int
     title: str
     author: Optional[str] = None
@@ -101,7 +88,6 @@ class Hold(BaseModel):
 
 
 class Checkout(BaseModel):
-    """Checkout information for household aggregation."""
     id: int
     title: str
     author: Optional[str] = None
@@ -115,7 +101,6 @@ class Checkout(BaseModel):
 
 
 class Fine(BaseModel):
-    """Fine information for household aggregation."""
     id: int
     user_id: int
     user_name: str
@@ -127,7 +112,6 @@ class Fine(BaseModel):
 
 
 class HouseholdOverviewResponse(BaseModel):
-    """Comprehensive household overview combining all family member data."""
     # Current account context
     viewing_as_user_id: int
     viewing_as_name: str
@@ -155,7 +139,6 @@ class HouseholdOverviewResponse(BaseModel):
 
 
 class FamilyAccountInfo(BaseModel):
-    """Simplified account info for family dropdown switcher."""
     id: int
     name: str
     email: str

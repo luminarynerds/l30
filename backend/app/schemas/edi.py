@@ -313,12 +313,10 @@ class EDIOrderResponseDetail(EDIOrderResponseResponse):
 
 
 class SendEDIOrderRequest(StrictInputSchema):
-    """Request to send a purchase order via EDI"""
     purchase_order_id: int
 
 
 class SendEDIOrderResponse(BaseModel):
-    """Response from sending an EDI order"""
     success: bool
     transaction_id: int | None = None
     interchange_control_number: str | None = None
@@ -375,7 +373,6 @@ class RetryTransactionResponse(BaseModel):
 
 
 class EDIStatistics(BaseModel):
-    """Statistics for EDI operations"""
     total_transactions: int
     pending_transactions: int
     failed_transactions: int
@@ -393,7 +390,6 @@ class EDIStatistics(BaseModel):
 
 
 class ReconciliationResult(BaseModel):
-    """Result of invoice reconciliation"""
     invoice_id: int
     purchase_order_id: int | None
     status: str  # "matched", "partial_match", "unmatched", "disputed"
@@ -408,12 +404,10 @@ class ReconciliationResult(BaseModel):
 
 
 class BatchReconciliationRequest(StrictInputSchema):
-    """Request to reconcile multiple invoices"""
     invoice_ids: list[int] = Field(default=[], description="Specific invoices to reconcile (empty = all pending)")
 
 
 class BatchReconciliationResponse(BaseModel):
-    """Response from batch reconciliation"""
     total_processed: int
     matched: int
     partial_match: int
@@ -426,7 +420,6 @@ class BatchReconciliationResponse(BaseModel):
 
 
 class EDITransactionListResponse(BaseModel):
-    """Paginated response for EDI transactions list"""
     items: list[EDITransactionResponse]
     total: int
     page: int
@@ -435,7 +428,6 @@ class EDITransactionListResponse(BaseModel):
 
 
 class EDIInvoiceListResponse(BaseModel):
-    """Paginated response for EDI invoices list"""
     items: list[EDIInvoiceResponse]
     total: int
     page: int
@@ -444,7 +436,6 @@ class EDIInvoiceListResponse(BaseModel):
 
 
 class EDIOrderResponseListResponse(BaseModel):
-    """Paginated response for EDI order responses list"""
     items: list[EDIOrderResponseResponse]
     total: int
     page: int
@@ -453,7 +444,6 @@ class EDIOrderResponseListResponse(BaseModel):
 
 
 class EDIShipmentNoticeListResponse(BaseModel):
-    """Paginated response for EDI shipment notices list"""
     items: list[EDIShipmentNoticeResponse]
     total: int
     page: int

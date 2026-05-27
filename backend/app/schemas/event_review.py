@@ -16,7 +16,6 @@ from ._base import StrictInputSchema
 
 
 class EventReviewCreate(StrictInputSchema):
-    """Schema for creating a new event review."""
 
     patron_email: EmailStr = Field(..., description="Email used when registering for the event")
     rating: int = Field(..., ge=1, le=5, description="Rating from 1 to 5 stars")
@@ -25,18 +24,12 @@ class EventReviewCreate(StrictInputSchema):
     @field_validator("comment", mode="before")
     @classmethod
     def validate_comment(cls, v: str | None) -> str | None:
-        """Ensure comment is not just whitespace if provided."""
         if v and not v.strip():
             raise ValueError("Comment cannot be empty or whitespace only")
         return v
 
 
 class EventReviewResponse(BaseModel):
-    """Schema for event review response.
-
-    patron_email is Optional so it can be redacted (set to None)
-    when returned from public endpoints.
-    """
 
     id: int
     event_id: int
@@ -50,7 +43,6 @@ class EventReviewResponse(BaseModel):
 
 
 class EventReviewDetailResponse(BaseModel):
-    """Detailed schema for event review with moderation info."""
 
     id: int
     event_id: int
@@ -72,14 +64,12 @@ class EventReviewDetailResponse(BaseModel):
 
 
 class ReviewModerationAction(StrictInputSchema):
-    """Schema for moderation action on a review."""
 
     action: str = Field(..., description="Action to take: 'approve', 'reject', or 'remove'")
     reason: str | None = Field(None, max_length=1000, description="Reason for the action")
 
 
 class ReviewModerationQueue(BaseModel):
-    """Schema for moderation queue response."""
 
     id: int
     event_id: int
@@ -95,7 +85,6 @@ class ReviewModerationQueue(BaseModel):
 
 
 class EventReviewSummary(BaseModel):
-    """Summary of reviews for an event."""
 
     event_id: int
     average_rating: float | None
@@ -108,7 +97,6 @@ class EventReviewSummary(BaseModel):
 # ============================================================================
 
 class ContentFlagAnalysisDetail(BaseModel):
-    """Detailed analysis result for a single flag category."""
 
     id: int
     flag_category: str
@@ -120,7 +108,6 @@ class ContentFlagAnalysisDetail(BaseModel):
 
 
 class ContentFlagListResponse(BaseModel):
-    """Minimal response for flagged content list."""
 
     id: int
     review_id: int
@@ -135,7 +122,6 @@ class ContentFlagListResponse(BaseModel):
 
 
 class ContentFlagReviewContent(BaseModel):
-    """Review content details associated with a content flag."""
 
     review_id: int
     review_type: str
@@ -154,7 +140,6 @@ class ContentFlagReviewContent(BaseModel):
 
 
 class ContentFlagResponse(BaseModel):
-    """Complete response for a single flag with all details."""
 
     id: int
     review_id: int
@@ -177,7 +162,6 @@ class ContentFlagResponse(BaseModel):
 
 
 class ContentFlagFeedbackRequest(StrictInputSchema):
-    """Request to submit staff feedback on a flag."""
 
     status: str = Field(
         ...,
@@ -200,7 +184,6 @@ class ContentFlagFeedbackRequest(StrictInputSchema):
 
 
 class ContentFlagStatisticsResponse(BaseModel):
-    """Statistics on content flagging."""
 
     total_flags: int
     avg_confidence: float
@@ -214,7 +197,6 @@ class ContentFlagStatisticsResponse(BaseModel):
 
 
 class EventReviewEditRequest(StrictInputSchema):
-    """Request for staff editing event review content."""
 
     comment: str = Field(..., max_length=2000, description="Updated review comment")
     reason: str | None = Field(None, max_length=1000, description="Reason for edit")

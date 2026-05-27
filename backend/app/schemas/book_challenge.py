@@ -17,7 +17,6 @@ from .acquisition_rationale import AcquisitionRationaleRead
 # ============================================================================
 
 class BookChallengeBase(BaseModel):
-    """Base schema for book challenges."""
     title: str = Field(..., min_length=1, max_length=500)
     author: str | None = Field(None, max_length=255)
     isbn: str | None = Field(None, max_length=20)
@@ -28,14 +27,12 @@ class BookChallengeBase(BaseModel):
 
 
 class BookChallengeCreate(StrictInputSchema, BookChallengeBase):
-    """Schema for creating a new book challenge (staff-initiated)."""
     challenger_name: str | None = Field(None, max_length=255)
     challenger_is_patron: bool = True
     challenger_contact: str | None = Field(None, max_length=255)
 
 
 class PublicReconsiderationRequest(StrictInputSchema):
-    """Schema for a public patron reconsideration form submission."""
     title: str = Field(..., min_length=1, max_length=500, description="Title of the material")
     author: str | None = Field(None, max_length=255, description="Author of the material")
     isbn: str | None = Field(None, max_length=20)
@@ -74,14 +71,12 @@ class PublicReconsiderationRequest(StrictInputSchema):
 
 
 class PublicReconsiderationResponse(BaseModel):
-    """Acknowledgement response for a public reconsideration request."""
     message: str
     reference_id: int
     expected_response_days: int = 30
 
 
 class BookChallengeUpdate(StrictInputSchema):
-    """Schema for updating a book challenge."""
     status: str | None = None
     outcome: str | None = None
     resolution_summary: str | None = None
@@ -97,7 +92,6 @@ class BookChallengeUpdate(StrictInputSchema):
 
 
 class BookChallengeResponse(BookChallengeBase):
-    """Schema for book challenge responses."""
     id: int
     status: str
     outcome: str
@@ -115,7 +109,6 @@ class BookChallengeResponse(BookChallengeBase):
 
 
 class BookChallengePublicResponse(BaseModel):
-    """Sanitized public response for intellectual freedom page."""
     id: int
     catalog_item_id: int | None = None
     public_title: str | None = None
@@ -133,7 +126,6 @@ class BookChallengePublicResponse(BaseModel):
 
 
 class BookChallengeDetailResponse(BookChallengeResponse):
-    """Detailed response including notes (for staff)."""
     challenger_name: str | None = None
     challenger_is_patron: bool | None = None
     challenger_contact: str | None = None
@@ -151,13 +143,11 @@ class BookChallengeDetailResponse(BookChallengeResponse):
 # ============================================================================
 
 class BookChallengeNoteCreate(StrictInputSchema):
-    """Schema for creating a challenge note."""
     note: str = Field(..., min_length=1)
     is_internal: bool = True
 
 
 class BookChallengeNoteResponse(BaseModel):
-    """Schema for challenge note responses."""
     id: int
     challenge_id: int
     note: str
@@ -173,7 +163,6 @@ class BookChallengeNoteResponse(BaseModel):
 # ============================================================================
 
 class IntellectualFreedomResourceBase(BaseModel):
-    """Base schema for intellectual freedom resources."""
     title: str = Field(..., min_length=1, max_length=255)
     description: str | None = None
     content: str | None = None
@@ -184,12 +173,10 @@ class IntellectualFreedomResourceBase(BaseModel):
 
 
 class IntellectualFreedomResourceCreate(StrictInputSchema, IntellectualFreedomResourceBase):
-    """Schema for creating a resource."""
     pass
 
 
 class IntellectualFreedomResourceUpdate(StrictInputSchema):
-    """Schema for updating a resource."""
     title: str | None = Field(None, min_length=1, max_length=255)
     description: str | None = None
     content: str | None = None
@@ -200,7 +187,6 @@ class IntellectualFreedomResourceUpdate(StrictInputSchema):
 
 
 class IntellectualFreedomResourceResponse(IntellectualFreedomResourceBase):
-    """Schema for resource responses."""
     id: int
     created_at: datetime | None = None
     updated_at: datetime | None = None
@@ -214,7 +200,6 @@ class IntellectualFreedomResourceResponse(IntellectualFreedomResourceBase):
 # ============================================================================
 
 class BookChallengeStats(BaseModel):
-    """Statistics about book challenges."""
     total_challenges: int
     pending_challenges: int
     resolved_this_year: int
@@ -231,7 +216,6 @@ class BookChallengeStats(BaseModel):
 # ============================================================================
 
 class PaginatedBookChallenges(BaseModel):
-    """Paginated list of book challenges."""
     items: List[BookChallengeResponse]
     total: int
     page: int
@@ -240,12 +224,6 @@ class PaginatedBookChallenges(BaseModel):
 
 
 class PaginatedBookChallengePublic(BaseModel):
-    """Paginated list of public (patron-facing) book challenges.
-
-    Used by the Intellectual Freedom page Transparency Log. Each item is
-    already-sanitised; author is suppressed when ``public_title`` is set
-    so the library's anonymity-by-default policy holds end-to-end.
-    """
     items: List[BookChallengePublicResponse]
     total: int
     page: int

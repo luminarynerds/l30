@@ -17,7 +17,6 @@ from ..models.room import RejectionReason
 # ============================================================================
 
 class EquipmentBase(BaseModel):
-    """Base schema for equipment."""
     name: str = Field(..., min_length=1, max_length=255)
     description: str | None = None
     equipment_code: str = Field(..., min_length=1, max_length=50)
@@ -26,12 +25,10 @@ class EquipmentBase(BaseModel):
 
 
 class EquipmentCreate(StrictInputSchema, EquipmentBase):
-    """Schema for creating equipment."""
     total_quantity: int = Field(default=1, ge=1)
 
 
 class EquipmentUpdate(StrictInputSchema):
-    """Schema for updating equipment."""
     name: str | None = Field(None, min_length=1, max_length=255)
     description: str | None = None
     equipment_code: str | None = Field(None, min_length=1, max_length=50)
@@ -42,7 +39,6 @@ class EquipmentUpdate(StrictInputSchema):
 
 
 class EquipmentResponse(EquipmentBase):
-    """Schema for equipment response."""
     id: int
     total_quantity: int
     is_active: bool
@@ -57,20 +53,17 @@ class EquipmentResponse(EquipmentBase):
 # ============================================================================
 
 class EquipmentOption(BaseModel):
-    """Equipment option available for a room."""
     id: str
     name: str
     requires_staff: bool = False
 
 
 class OperatingHours(BaseModel):
-    """Operating hours for a single day."""
     open: str = Field(..., pattern=r"^\d{2}:\d{2}$")  # HH:MM format
     close: str = Field(..., pattern=r"^\d{2}:\d{2}$")
 
 
 class WeeklyOperatingHours(BaseModel):
-    """Operating hours for each day of the week."""
     monday: OperatingHours | None = None
     tuesday: OperatingHours | None = None
     wednesday: OperatingHours | None = None
@@ -81,7 +74,6 @@ class WeeklyOperatingHours(BaseModel):
 
 
 class RoomBase(BaseModel):
-    """Base schema for room."""
     name: str = Field(..., min_length=1, max_length=255)
     description: str | None = None
     branch_id: int | None = None
@@ -133,12 +125,10 @@ class RoomBase(BaseModel):
 
 
 class RoomCreate(StrictInputSchema, RoomBase):
-    """Schema for creating a room."""
     pass
 
 
 class RoomUpdate(StrictInputSchema):
-    """Schema for updating a room."""
     name: str | None = Field(None, min_length=1, max_length=255)
     description: str | None = None
     branch_id: int | None = None
@@ -184,7 +174,6 @@ class RoomUpdate(StrictInputSchema):
 
 
 class RoomResponse(BaseModel):
-    """Schema for room response."""
     id: int
     name: str
     description: str | None
@@ -220,7 +209,6 @@ class RoomResponse(BaseModel):
 
 
 class RoomListResponse(BaseModel):
-    """Response for room listing."""
     items: list[RoomResponse]
     total: int
     page: int
@@ -228,7 +216,6 @@ class RoomListResponse(BaseModel):
 
 
 class RoomAvailabilitySlot(BaseModel):
-    """An available time slot for a room."""
     start_time: datetime
     end_time: datetime
     duration_minutes: int
@@ -236,7 +223,6 @@ class RoomAvailabilitySlot(BaseModel):
 
 
 class RoomAvailabilityResponse(BaseModel):
-    """Room availability for a specific date."""
     room_id: int
     room_name: str
     date: str  # YYYY-MM-DD
@@ -249,7 +235,6 @@ class RoomAvailabilityResponse(BaseModel):
 # ============================================================================
 
 class ReservationBase(BaseModel):
-    """Base schema for reservation."""
     room_id: int
     start_time: datetime
     end_time: datetime
@@ -268,7 +253,6 @@ class ReservationBase(BaseModel):
 
 
 class ReservationCreate(StrictInputSchema, ReservationBase):
-    """Schema for creating a reservation."""
     # Recurring reservation fields (optional)
     is_recurring: bool | None = False
     recurrence_pattern: str | None = None  # daily, weekly, biweekly, monthly
@@ -293,7 +277,6 @@ class ReservationCreate(StrictInputSchema, ReservationBase):
 
 
 class ReservationUpdate(StrictInputSchema):
-    """Schema for updating a reservation."""
     start_time: datetime | None = None
     end_time: datetime | None = None
     purpose: str | None = Field(None, max_length=500)
@@ -305,7 +288,6 @@ class ReservationUpdate(StrictInputSchema):
 
 
 class ReservationApproval(BaseModel):
-    """Schema for approving/rejecting a reservation."""
     approved: bool
     rejection_reason: str | None = Field(None, max_length=500)
     rejection_reason_code: str | None = None  # RejectionReason value, structured category
@@ -327,11 +309,6 @@ class ReservationApproval(BaseModel):
 
 
 class ReservationDeny(BaseModel):
-    """Schema for staff to structurally deny a reservation.
-
-    rejection_reason_code is a controlled enum (content-neutral categories);
-    rejection_reason is supplementary free-text notes.
-    """
     rejection_reason_code: str = Field(...)
     rejection_reason: str | None = Field(None, max_length=500)
     internal_notes: str | None = None
@@ -350,17 +327,14 @@ class ReservationDeny(BaseModel):
 
 
 class AccommodationAcknowledge(BaseModel):
-    """Schema for staff to acknowledge an accommodation request."""
     notes: str | None = Field(None, max_length=1000)
 
 
 class ReservationCancellation(BaseModel):
-    """Schema for cancelling a reservation."""
     reason: str | None = Field(None, max_length=500)
 
 
 class StaffOverrideCreate(StrictInputSchema):
-    """Schema for staff to create an override booking."""
     room_id: int
     start_time: datetime
     end_time: datetime
@@ -373,7 +347,6 @@ class StaffOverrideCreate(StrictInputSchema):
 
 
 class ReservationBriefResponse(BaseModel):
-    """Brief reservation info for availability display."""
     id: int
     start_time: datetime
     end_time: datetime
@@ -384,7 +357,6 @@ class ReservationBriefResponse(BaseModel):
 
 
 class ReservationResponse(BaseModel):
-    """Full reservation response."""
     id: int
     room_id: int
     patron_id: int | None
@@ -436,14 +408,12 @@ class ReservationResponse(BaseModel):
 
 
 class ReservationDetailResponse(ReservationResponse):
-    """Detailed reservation response with room info."""
     room: RoomResponse | None = None
     internal_notes: str | None = None  # Only included for staff
     child_reservations: list["ReservationBriefResponse"] | None = None
 
 
 class ReservationListResponse(BaseModel):
-    """Response for reservation listing."""
     items: list[ReservationResponse]
     total: int
     page: int
@@ -455,7 +425,6 @@ class ReservationListResponse(BaseModel):
 # ============================================================================
 
 class RoomUtilizationReport(BaseModel):
-    """Utilization report for a room."""
     room_id: int
     room_name: str
     period_start: datetime
@@ -474,7 +443,6 @@ class RoomUtilizationReport(BaseModel):
 
 
 class PopularTimesReport(BaseModel):
-    """Report showing popular booking times."""
     room_id: int | None  # None for aggregate across all rooms
     room_name: str | None
     day_of_week: dict[str, int]  # Day name -> booking count
@@ -484,7 +452,6 @@ class PopularTimesReport(BaseModel):
 
 
 class NoShowReport(BaseModel):
-    """Report on no-show patterns."""
     period_start: datetime
     period_end: datetime
     total_reservations: int
@@ -496,7 +463,6 @@ class NoShowReport(BaseModel):
 
 
 class UsageReportResponse(BaseModel):
-    """Comprehensive usage report."""
     period_start: datetime
     period_end: datetime
     room_utilization: list[RoomUtilizationReport]
@@ -510,7 +476,6 @@ class UsageReportResponse(BaseModel):
 # ============================================================================
 
 class WaitlistCreate(StrictInputSchema):
-    """Schema for adding a patron to the waitlist."""
     room_id: int
     desired_start_time: datetime
     desired_end_time: datetime
@@ -523,7 +488,6 @@ class WaitlistCreate(StrictInputSchema):
 
 
 class WaitlistResponse(BaseModel):
-    """Schema for waitlist entry response."""
     id: int
     room_id: int
     patron_id: int
@@ -540,7 +504,6 @@ class WaitlistResponse(BaseModel):
 
 
 class WaitlistListResponse(BaseModel):
-    """Response for waitlist listing."""
     items: list[WaitlistResponse]
     total: int
     page: int
@@ -552,14 +515,12 @@ class WaitlistListResponse(BaseModel):
 # ============================================================================
 
 class PrepNoteCreate(StrictInputSchema):
-    """Schema for creating prep notes."""
     setup_instructions: str | None = None
     equipment_to_setup: list[str] | None = None
     special_requirements: str | None = None
 
 
 class PrepNoteUpdate(StrictInputSchema):
-    """Schema for updating prep notes."""
     setup_instructions: str | None = None
     equipment_to_setup: list[str] | None = None
     special_requirements: str | None = None
@@ -567,7 +528,6 @@ class PrepNoteUpdate(StrictInputSchema):
 
 
 class PrepNoteResponse(BaseModel):
-    """Schema for prep note response."""
     id: int
     reservation_id: int
     setup_instructions: str | None
@@ -583,7 +543,6 @@ class PrepNoteResponse(BaseModel):
 
 
 class PrepNoteListResponse(BaseModel):
-    """Response for prep notes listing."""
     items: list[PrepNoteResponse]
     total: int
     page: int

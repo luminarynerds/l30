@@ -25,7 +25,6 @@ from ..models.publisher_data import (
 
 
 class PublisherBase(BaseModel):
-    """Base publisher fields."""
     name: str = Field(..., min_length=1, max_length=500)
     display_name: Optional[str] = None
     publisher_type: PublisherType = PublisherType.publisher
@@ -34,7 +33,6 @@ class PublisherBase(BaseModel):
 
 
 class PublisherCreate(StrictInputSchema, PublisherBase):
-    """Create a new publisher/imprint."""
     name_sort: Optional[str] = None
     parent_publisher_id: Optional[int] = None
     headquarters_location: Optional[str] = None
@@ -51,7 +49,6 @@ class PublisherCreate(StrictInputSchema, PublisherBase):
 
 
 class PublisherUpdate(StrictInputSchema):
-    """Update publisher fields."""
     display_name: Optional[str] = None
     description: Optional[str] = None
     history: Optional[str] = None
@@ -67,7 +64,6 @@ class PublisherUpdate(StrictInputSchema):
 
 
 class PublisherResponse(PublisherBase):
-    """Response for publisher."""
     id: int
     name_sort: Optional[str]
     parent_publisher_id: Optional[int]
@@ -85,7 +81,6 @@ class PublisherResponse(PublisherBase):
 
 
 class PublisherWithImprintsResponse(PublisherResponse):
-    """Publisher response with imprint children."""
     imprints: List[PublisherResponse] = []
 
 
@@ -95,7 +90,6 @@ class PublisherWithImprintsResponse(PublisherResponse):
 
 
 class MangaMagazineCreate(StrictInputSchema):
-    """Create a manga magazine."""
     name: str = Field(..., min_length=1, max_length=500)
     english_name: Optional[str] = None
     publisher_id: int
@@ -110,7 +104,6 @@ class MangaMagazineCreate(StrictInputSchema):
 
 
 class MangaMagazineResponse(BaseModel):
-    """Response for manga magazine."""
     id: int
     name: str
     english_name: Optional[str]
@@ -134,7 +127,6 @@ class MangaMagazineResponse(BaseModel):
 
 
 class MangaSerializationCreate(StrictInputSchema):
-    """Create manga serialization record."""
     bibframe_work_id: int
     magazine_id: int
     start_date: Optional[str] = None  # e.g., "2019" or "2019-01"
@@ -146,7 +138,6 @@ class MangaSerializationCreate(StrictInputSchema):
 
 
 class MangaSerializationResponse(BaseModel):
-    """Response for manga serialization."""
     id: int
     bibframe_work_id: int
     magazine_id: int
@@ -167,7 +158,6 @@ class MangaSerializationResponse(BaseModel):
 
 
 class PublisherSeriesCreate(StrictInputSchema):
-    """Create publisher series tracking."""
     publisher_id: int
     series_title: str = Field(..., min_length=1, max_length=500)
     series_description: Optional[str] = None
@@ -177,7 +167,6 @@ class PublisherSeriesCreate(StrictInputSchema):
 
 
 class PublisherSeriesResponse(BaseModel):
-    """Response for publisher series."""
     id: int
     publisher_id: int
     series_title: str
@@ -197,7 +186,6 @@ class PublisherSeriesResponse(BaseModel):
 
 
 class MangaMetadataCreate(StrictInputSchema):
-    """Create manga-specific metadata."""
     bibframe_work_id: int
     original_japanese_title: Optional[str] = None
     romaji_title: Optional[str] = None
@@ -214,7 +202,6 @@ class MangaMetadataCreate(StrictInputSchema):
 
 
 class MangaMetadataResponse(BaseModel):
-    """Response for manga metadata."""
     id: int
     bibframe_work_id: int
     original_japanese_title: Optional[str]
@@ -240,7 +227,6 @@ class MangaMetadataResponse(BaseModel):
 
 
 class CollectionDevelopmentQuery(BaseModel):
-    """Query for collection development by publisher."""
     publisher_id: Optional[int] = None
     publisher_name: Optional[str] = None
     imprint_only: bool = False
@@ -249,7 +235,6 @@ class CollectionDevelopmentQuery(BaseModel):
 
 
 class CollectionDevelopmentResponse(BaseModel):
-    """Response with collection info by publisher."""
     publisher: PublisherResponse
     series_count: int
     total_titles: int

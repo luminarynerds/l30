@@ -142,7 +142,6 @@ class PlanSummary(BaseModel):
 
 
 class PaginatedPlanSummary(BaseModel):
-    """Paginated list of plan summaries."""
     items: List[PlanSummary]
     total: int
     page: int
@@ -151,7 +150,6 @@ class PaginatedPlanSummary(BaseModel):
 
 
 class PaginatedGoalResponse(BaseModel):
-    """Paginated list of goals."""
     items: List[GoalResponse]
     total: int
     page: int
@@ -160,7 +158,6 @@ class PaginatedGoalResponse(BaseModel):
 
 
 class PaginatedMilestoneResponse(BaseModel):
-    """Paginated list of milestones."""
     items: List["MilestoneResponse"]
     total: int
     page: int

@@ -47,7 +47,6 @@ from ._base import StrictInputSchema
 
 
 class PrizeType(str, Enum):
-    """Types of prizes available in reading programs."""
     PHYSICAL = "physical"
     DIGITAL = "digital"
     EXPERIENCE = "experience"
@@ -56,7 +55,6 @@ class PrizeType(str, Enum):
 
 
 class ThresholdType(str, Enum):
-    """Metrics used to determine prize eligibility."""
     BOOKS = "books"
     MINUTES = "minutes"
     PAGES = "pages"
@@ -64,7 +62,6 @@ class ThresholdType(str, Enum):
 
 
 class RedemptionStatus(str, Enum):
-    """Status of a prize redemption."""
     PENDING = "pending"
     APPROVED = "approved"
     DELIVERED = "delivered"
@@ -73,7 +70,6 @@ class RedemptionStatus(str, Enum):
 
 
 class LeaderboardType(str, Enum):
-    """Types of leaderboards available."""
     PROGRAM = "program"
     REGIONAL = "regional"
     AGE_GROUP = "age_group"
@@ -82,7 +78,6 @@ class LeaderboardType(str, Enum):
 
 
 class LeaderboardPeriod(str, Enum):
-    """Time periods for leaderboard rankings."""
     WEEKLY = "weekly"
     MONTHLY = "monthly"
     QUARTERLY = "quarterly"
@@ -96,7 +91,6 @@ class LeaderboardPeriod(str, Enum):
 
 
 class PrizeBase(BaseModel):
-    """Base model for prize data."""
 
     name: str = Field(..., max_length=255, description="Name of the prize")
     description: Optional[str] = Field(
@@ -134,7 +128,6 @@ class PrizeBase(BaseModel):
 
 
 class PrizeCreate(StrictInputSchema, PrizeBase):
-    """Schema for creating a new prize."""
 
     program_id: int = Field(..., description="ID of the reading program")
     sort_order: int = Field(
@@ -145,14 +138,12 @@ class PrizeCreate(StrictInputSchema, PrizeBase):
     @field_validator("available_until")
     @classmethod
     def validate_dates(cls, v, info):
-        """Ensure available_until is after available_from."""
         if "available_from" in info.data and v < info.data["available_from"]:
             raise ValueError("available_until must be after available_from")
         return v
 
 
 class PrizeResponse(PrizeBase):
-    """Schema for prize response data."""
 
     id: int = Field(..., description="Unique prize identifier")
     program_id: int = Field(..., description="ID of the reading program")
@@ -195,7 +186,6 @@ class PrizeResponse(PrizeBase):
 
 
 class RedemptionResponse(BaseModel):
-    """Schema for prize redemption response data."""
 
     id: int = Field(..., description="Unique redemption identifier")
     prize_id: int = Field(..., description="ID of the redeemed prize")
@@ -246,7 +236,6 @@ class RedemptionResponse(BaseModel):
 
 
 class CertificateTemplateBase(BaseModel):
-    """Base model for certificate template data."""
 
     name: str = Field(..., max_length=255, description="Name of the certificate template")
     description: Optional[str] = Field(
@@ -276,7 +265,6 @@ class CertificateTemplateBase(BaseModel):
 
 
 class CertificateTemplateCreate(StrictInputSchema, CertificateTemplateBase):
-    """Schema for creating a new certificate template."""
 
     program_id: Optional[int] = Field(
         None, description="ID of the reading program (None for shared templates)"
@@ -287,7 +275,6 @@ class CertificateTemplateCreate(StrictInputSchema, CertificateTemplateBase):
 
 
 class CertificateTemplateResponse(CertificateTemplateBase):
-    """Schema for certificate template response data."""
 
     id: int = Field(..., description="Unique template identifier")
     program_id: Optional[int] = Field(
@@ -324,7 +311,6 @@ class CertificateTemplateResponse(CertificateTemplateBase):
 
 
 class CompletionCertificateResponse(BaseModel):
-    """Schema for issued completion certificate response data."""
 
     id: int = Field(..., description="Unique certificate identifier")
     certificate_code: str = Field(
@@ -383,7 +369,6 @@ class CompletionCertificateResponse(BaseModel):
 
 
 class LeaderboardBase(BaseModel):
-    """Base model for leaderboard data."""
 
     name: str = Field(..., max_length=255, description="Name of the leaderboard")
     description: Optional[str] = Field(
@@ -419,7 +404,6 @@ class LeaderboardBase(BaseModel):
 
 
 class LeaderboardCreate(StrictInputSchema, LeaderboardBase):
-    """Schema for creating a new leaderboard."""
 
     program_id: Optional[int] = Field(
         None, description="ID of the reading program"
@@ -440,14 +424,12 @@ class LeaderboardCreate(StrictInputSchema, LeaderboardBase):
     @field_validator("period_end")
     @classmethod
     def validate_period_dates(cls, v, info):
-        """Ensure period_end is after period_start."""
         if "period_start" in info.data and v < info.data["period_start"]:
             raise ValueError("period_end must be after period_start")
         return v
 
 
 class LeaderboardEntryResponse(BaseModel):
-    """Schema for leaderboard entry response data."""
 
     id: int = Field(..., description="Unique leaderboard entry identifier")
     leaderboard_id: int = Field(..., description="ID of the leaderboard")
@@ -497,7 +479,6 @@ class LeaderboardEntryResponse(BaseModel):
 
 
 class LeaderboardResponse(LeaderboardBase):
-    """Schema for leaderboard response data with entries."""
 
     id: int = Field(..., description="Unique leaderboard identifier")
     program_id: Optional[int] = Field(
@@ -537,7 +518,6 @@ class LeaderboardResponse(LeaderboardBase):
 
 
 class PaginationParams(StrictInputSchema):
-    """Parameters for paginated list requests."""
 
     skip: int = Field(
         default=0, ge=0, description="Number of items to skip"
@@ -549,14 +529,12 @@ class PaginationParams(StrictInputSchema):
     @field_validator("limit")
     @classmethod
     def validate_limit(cls, v):
-        """Ensure limit does not exceed maximum."""
         if v > 1000:
             raise ValueError("Limit cannot exceed 1000")
         return v
 
 
 class PrizeListResponse(BaseModel):
-    """Schema for list of prizes response."""
 
     total: int = Field(..., ge=0, description="Total number of prizes")
     items: List[PrizeResponse] = Field(
@@ -594,7 +572,6 @@ class PrizeListResponse(BaseModel):
 
 
 class CertificateListResponse(BaseModel):
-    """Schema for list of certificates response."""
 
     total: int = Field(..., ge=0, description="Total number of certificates")
     items: List[CompletionCertificateResponse] = Field(
@@ -626,7 +603,6 @@ class CertificateListResponse(BaseModel):
 
 
 class LeaderboardListResponse(BaseModel):
-    """Schema for list of leaderboards response."""
 
     total: int = Field(..., ge=0, description="Total number of leaderboards")
     items: List[LeaderboardResponse] = Field(
@@ -666,7 +642,6 @@ class LeaderboardListResponse(BaseModel):
 
 
 class ErrorResponse(BaseModel):
-    """Standard error response for API errors."""
 
     detail: str = Field(..., description="Human-readable error message")
     error_code: Optional[str] = Field(

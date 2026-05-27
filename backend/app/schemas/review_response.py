@@ -13,23 +13,19 @@ from ._base import StrictInputSchema
 
 
 class ReviewResponseBase(BaseModel):
-    """Base schema for review responses."""
     content: str = Field(..., min_length=10, max_length=2000,
                         description="Response content from author or staff")
 
 
 class EventReviewResponseCreate(ReviewResponseBase, StrictInputSchema):
-    """Schema for creating an event review response."""
     pass
 
 
 class EventReviewResponseUpdate(StrictInputSchema):
-    """Schema for updating an event review response."""
     content: str = Field(..., min_length=10, max_length=2000)
 
 
 class EventReviewResponseResponse(ReviewResponseBase):
-    """Schema for event review response output."""
     id: int
     review_id: int
     author_id: int

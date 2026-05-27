@@ -63,7 +63,6 @@ class CollectionCreate(StrictInputSchema, CollectionBase):
 
 
 class CollectionUpdate(StrictInputSchema):
-    """All fields optional; only supplied keys update."""
 
     model_config = ConfigDict(extra="ignore")
 

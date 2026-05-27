@@ -33,7 +33,6 @@ from app.models.found_items import (
 
 
 class StorageLocationCreateRequest(StrictInputSchema):
-    """Request to create a new storage location."""
 
     location_name: str = Field(..., min_length=1, max_length=200)
     location_code: str = Field(..., min_length=1, max_length=50)
@@ -46,7 +45,6 @@ class StorageLocationCreateRequest(StrictInputSchema):
 
 
 class StorageLocationUpdateRequest(StrictInputSchema):
-    """Request to update a storage location."""
 
     location_name: Optional[str] = None
     description: Optional[str] = None
@@ -58,7 +56,6 @@ class StorageLocationUpdateRequest(StrictInputSchema):
 
 
 class StorageLocationResponse(BaseModel):
-    """Response for storage location data."""
 
     id: int
     location_name: str
@@ -82,7 +79,6 @@ class StorageLocationResponse(BaseModel):
 
 
 class FoundItemPhotoResponse(BaseModel):
-    """Response for found item photo data."""
 
     id: int
     photo_url: str
@@ -100,7 +96,6 @@ class FoundItemPhotoResponse(BaseModel):
 
 
 class FoundItemMatchResponse(BaseModel):
-    """Response for found item match data."""
 
     id: int
     lost_item_record_id: int
@@ -117,7 +112,6 @@ class FoundItemMatchResponse(BaseModel):
 
 
 class ConfirmMatchRequest(StrictInputSchema):
-    """Request to confirm a found/lost item match."""
 
     is_confirmed: bool
     confirmation_notes: Optional[str] = None
@@ -129,7 +123,6 @@ class ConfirmMatchRequest(StrictInputSchema):
 
 
 class ClaimVerificationResponse(BaseModel):
-    """Response for found item claim verification data."""
 
     id: int
     found_item_id: int
@@ -149,14 +142,12 @@ class ClaimVerificationResponse(BaseModel):
 
 
 class FileClaimRequest(StrictInputSchema):
-    """Request to file a claim for a found item."""
 
     claim_statement: str = Field(..., min_length=10, max_length=1000)
     distinctive_features: Optional[dict] = None
 
 
 class VerifyClaimRequest(StrictInputSchema):
-    """Request to verify a claim for a found item."""
 
     identity_verified: bool
     verification_method: str = Field(..., min_length=1, max_length=100)
@@ -165,14 +156,12 @@ class VerifyClaimRequest(StrictInputSchema):
 
 
 class ReviewClaimRequest(StrictInputSchema):
-    """Request to approve/reject a claim."""
 
     approval_decision: bool
     rejection_reason: Optional[str] = None
 
 
 class MarkPickupRequest(StrictInputSchema):
-    """Request to mark a claimed item as picked up."""
 
     picked_up_by_id: int
 
@@ -183,7 +172,6 @@ class MarkPickupRequest(StrictInputSchema):
 
 
 class FoundItemCreateRequest(StrictInputSchema):
-    """Request to log a new found item."""
 
     description: str = Field(..., min_length=10, max_length=500)
     category: str = Field(..., min_length=1, max_length=100)
@@ -203,7 +191,6 @@ class FoundItemCreateRequest(StrictInputSchema):
 
 
 class FoundItemUpdateRequest(StrictInputSchema):
-    """Request to update a found item."""
 
     description: Optional[str] = None
     category: Optional[str] = None
@@ -221,20 +208,17 @@ class FoundItemUpdateRequest(StrictInputSchema):
 
 
 class UpdateStorageLocationRequest(StrictInputSchema):
-    """Request to move a found item to a different storage location."""
 
     storage_location_id: int
 
 
 class DisposeFoundItemRequest(StrictInputSchema):
-    """Request to dispose of a found item after retention period."""
 
     disposal_method: DisposalMethod
     disposal_notes: Optional[str] = None
 
 
 class FoundItemResponse(BaseModel):
-    """Response for found item data."""
 
     id: int
     description: str
@@ -269,7 +253,6 @@ class FoundItemResponse(BaseModel):
 
 
 class FoundItemListResponse(BaseModel):
-    """Response for paginated list of found items."""
 
     items: List[FoundItemResponse]
     total: int
@@ -278,7 +261,6 @@ class FoundItemListResponse(BaseModel):
 
 
 class FoundItemSearchRequest(StrictInputSchema):
-    """Request to search found items."""
 
     search_query: Optional[str] = None
     category: Optional[str] = None
@@ -292,13 +274,11 @@ class FoundItemSearchRequest(StrictInputSchema):
 
 
 class AutoMatchFoundItemRequest(StrictInputSchema):
-    """Request to trigger auto-matching for a found item."""
 
     found_item_id: int
 
 
 class AutoMatchResult(BaseModel):
-    """Result of auto-matching found item to lost reports."""
 
     found_item_id: int
     matches: List[FoundItemMatchResponse]
@@ -307,7 +287,6 @@ class AutoMatchResult(BaseModel):
 
 
 class BulkUpdateStatusRequest(StrictInputSchema):
-    """Request to bulk update status of multiple found items."""
 
     found_item_ids: List[int]
     new_status: FoundItemStatus
@@ -319,7 +298,6 @@ class BulkUpdateStatusRequest(StrictInputSchema):
 
 
 class SuccessResponse(BaseModel):
-    """Generic success response wrapper."""
 
     success: bool = True
     message: str
@@ -327,7 +305,6 @@ class SuccessResponse(BaseModel):
 
 
 class StorageLocationListResponse(BaseModel):
-    """Response for paginated list of storage locations."""
 
     items: List[StorageLocationResponse]
     total: int

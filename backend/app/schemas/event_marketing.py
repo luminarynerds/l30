@@ -17,7 +17,6 @@ from ._base import StrictInputSchema
 
 
 class EventMarketingCampaignCreate(StrictInputSchema):
-    """Create a marketing campaign for an event."""
     event_id: int
     campaign_name: str = Field(..., min_length=1, max_length=300)
     short_description: str | None = Field(None, max_length=500)
@@ -45,7 +44,6 @@ class EventMarketingCampaignCreate(StrictInputSchema):
 
 
 class EventMarketingCampaignUpdate(StrictInputSchema):
-    """Update a marketing campaign."""
     campaign_name: str | None = Field(None, min_length=1, max_length=300)
     short_description: str | None = Field(None, max_length=500)
     marketing_copy: str | None = None
@@ -58,7 +56,6 @@ class EventMarketingCampaignUpdate(StrictInputSchema):
 
 
 class EventMarketingCampaignResponse(BaseModel):
-    """Response for a marketing campaign."""
     id: int
     event_id: int
     campaign_name: str
@@ -86,7 +83,6 @@ class EventMarketingCampaignResponse(BaseModel):
 
 
 class DistributionResponse(BaseModel):
-    """Response for a channel distribution."""
     id: int
     campaign_id: int
     channel: str
@@ -110,13 +106,11 @@ class DistributionResponse(BaseModel):
 
 
 class DistributeRequest(StrictInputSchema):
-    """Request to distribute an event to specific channels."""
     channels: list[str] | None = None  # None = all configured channels
     schedule_at: datetime | None = None  # None = post immediately
 
 
 class CalendarSubmissionRequest(StrictInputSchema):
-    """Submit event to a community calendar."""
     provider: str = Field(..., max_length=50)
     additional_details: str | None = Field(None, max_length=2000)
 
@@ -127,7 +121,6 @@ class CalendarSubmissionRequest(StrictInputSchema):
 
 
 class FlyerGenerateRequest(StrictInputSchema):
-    """Request to generate a print flyer."""
     size: str = Field(default="letter")
     title: str | None = Field(None, max_length=300)
     subtitle: str | None = Field(None, max_length=500)
@@ -151,7 +144,6 @@ class FlyerGenerateRequest(StrictInputSchema):
 
 
 class FlyerResponse(BaseModel):
-    """Response for a generated flyer."""
     id: int
     campaign_id: int
     size: str
@@ -177,7 +169,6 @@ class FlyerResponse(BaseModel):
 
 
 class GraphicGenerateRequest(StrictInputSchema):
-    """Request to generate a shareable graphic."""
     format: str
     title: str | None = Field(None, max_length=300)
     template_name: str | None = Field(None, max_length=100)
@@ -199,7 +190,6 @@ class GraphicGenerateRequest(StrictInputSchema):
 
 
 class GraphicResponse(BaseModel):
-    """Response for a generated graphic."""
     id: int
     campaign_id: int
     format: str
@@ -222,7 +212,6 @@ class GraphicResponse(BaseModel):
 
 
 class TrackingLinkCreateRequest(StrictInputSchema):
-    """Request to create a tracking link for a channel."""
     source: str = Field(..., max_length=100)
     medium: str | None = Field(None, max_length=100)
     campaign_tag: str | None = Field(None, max_length=200)
@@ -230,7 +219,6 @@ class TrackingLinkCreateRequest(StrictInputSchema):
 
 
 class TrackingLinkResponse(BaseModel):
-    """Response with a generated tracking link."""
     id: int
     campaign_id: int
     source: str
@@ -248,7 +236,6 @@ class TrackingLinkResponse(BaseModel):
 
 
 class RegistrationSourceStats(BaseModel):
-    """Aggregated statistics for registration sources."""
     source: str
     medium: str | None
     total_clicks: int
@@ -257,7 +244,6 @@ class RegistrationSourceStats(BaseModel):
 
 
 class CampaignAnalytics(BaseModel):
-    """Overall analytics for a marketing campaign."""
     campaign_id: int
     event_id: int
     campaign_name: str
@@ -277,7 +263,6 @@ class CampaignAnalytics(BaseModel):
 
 
 class EventEmailRequest(StrictInputSchema):
-    """Request to send event notifications to interested patrons."""
     subject: str | None = Field(None, max_length=200)
     preview_text: str | None = Field(None, max_length=200)
     target_interests: list[int] | None = None  # Interest category IDs
@@ -286,7 +271,6 @@ class EventEmailRequest(StrictInputSchema):
 
 
 class EventEmailResponse(BaseModel):
-    """Response for event email dispatch."""
     campaign_id: int
     recipients_count: int
     scheduled_at: datetime | None
@@ -299,13 +283,11 @@ class EventEmailResponse(BaseModel):
 
 
 class ArchiveRequest(StrictInputSchema):
-    """Request to archive an event."""
     request_feedback: bool = True
     feedback_deadline_days: int = Field(default=14, ge=1, le=90)
 
 
 class FeedbackSubmitRequest(StrictInputSchema):
-    """Submit post-event feedback."""
     overall_rating: int = Field(..., ge=1, le=5)
     would_attend_again: bool | None = None
     would_recommend: bool | None = None
@@ -319,7 +301,6 @@ class FeedbackSubmitRequest(StrictInputSchema):
 
 
 class FeedbackResponse(BaseModel):
-    """Response for submitted feedback."""
     id: int
     campaign_id: int
     event_id: int
@@ -337,7 +318,6 @@ class FeedbackResponse(BaseModel):
 
 
 class FeedbackSummary(BaseModel):
-    """Aggregated feedback summary for a campaign."""
     campaign_id: int
     event_id: int
     total_responses: int
@@ -354,7 +334,6 @@ class FeedbackSummary(BaseModel):
 
 
 class SocialMediaConfigUpdate(StrictInputSchema):
-    """Update social media platform configuration."""
     display_name: str | None = Field(None, max_length=200)
     api_key: str | None = None
     api_secret: str | None = None
@@ -368,7 +347,6 @@ class SocialMediaConfigUpdate(StrictInputSchema):
 
 
 class SocialMediaConfigResponse(BaseModel):
-    """Response for social media config (redacts secrets)."""
     id: int
     platform: str
     display_name: str | None

@@ -132,5 +132,4 @@ class MoodCategoryResponse(MoodCategoryBase):
 
 
 class MoodCategoryReorder(BaseModel):
-    """Body for PATCH /admin/mood-categories/reorder."""
     ids: List[int] = Field(..., min_length=1)

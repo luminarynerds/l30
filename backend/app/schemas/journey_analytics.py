@@ -19,7 +19,6 @@ from app.schemas._base import StrictInputSchema
 # ============================================================================
 
 class FunnelStage(BaseModel):
-    """Single stage in a journey funnel."""
     stage_name: str = Field(..., description="e.g., 'search_initiated', 'results_displayed'")
     event_count: int = Field(..., description="Number of events at this stage")
     unique_sessions: int = Field(..., description="Unique sessions reaching this stage")
@@ -47,7 +46,6 @@ class FunnelStage(BaseModel):
 
 
 class JourneyFunnelResponse(BaseModel):
-    """Complete funnel for a single journey."""
     journey_type: str = Field(..., description="e.g., 'search_to_hold'")
     segment_key: Optional[str] = Field(None, description="Segment filter applied (device_mobile|user_returning|access_false)")
     total_sessions: int = Field(..., description="Total journeys started")
@@ -89,7 +87,6 @@ class JourneyFunnelResponse(BaseModel):
 # ============================================================================
 
 class DropOffPoint(BaseModel):
-    """Single drop-off point analysis."""
     stage: str = Field(..., description="Stage where users dropped off")
     dropoff_count: int = Field(..., description="Number of users who abandoned at this stage")
     dropoff_rate: float = Field(..., description="Percentage of users dropping off here")
@@ -115,7 +112,6 @@ class DropOffPoint(BaseModel):
 
 
 class JourneyDropOffResponse(BaseModel):
-    """Drop-off analysis for a journey."""
     journey_type: str
     total_dropoffs: int = Field(..., description="Total users who abandoned")
     overall_abandonment_rate: float = Field(..., description="Percentage of users abandoning")
@@ -129,7 +125,6 @@ class JourneyDropOffResponse(BaseModel):
 # ============================================================================
 
 class SegmentMetrics(BaseModel):
-    """Metrics for a specific segment (device, user type, accessibility)."""
     segment_name: str = Field(..., description="e.g., 'Mobile Returning Users with Accessibility'")
     segment_key: str = Field(..., description="Composite key for filtering")
     device_type: Optional[str] = None
@@ -162,7 +157,6 @@ class SegmentMetrics(BaseModel):
 
 
 class JourneyMetricsResponse(BaseModel):
-    """Overall metrics for a journey across all segments."""
     journey_type: str
     time_period: str = Field(..., description="'24_hours', '7_days', '28_days'")
     total_sessions: int
@@ -180,7 +174,6 @@ class JourneyMetricsResponse(BaseModel):
 # ============================================================================
 
 class RealtimeUpdate(StrictInputSchema):
-    """Real-time metric update (sent via WebSocket)."""
     journey_type: str
     timestamp: datetime
     metric_type: str = Field(..., description="'completion_rate', 'new_sessions', 'error_spike'")
@@ -192,7 +185,6 @@ class RealtimeUpdate(StrictInputSchema):
 
 
 class RealtimeMetricsResponse(BaseModel):
-    """Real-time metrics snapshot."""
     journeys: Dict[str, Dict[str, Any]] = Field(..., description="Current metrics per journey")
     last_updated: datetime
     next_update_in_seconds: int = 30
@@ -203,7 +195,6 @@ class RealtimeMetricsResponse(BaseModel):
 # ============================================================================
 
 class RegressionAlert(BaseModel):
-    """24-hour regression detection alert."""
     alert_id: int
     journey_type: str
     alert_type: str = Field(..., description="'completion_rate_drop', 'error_rate_spike'")
@@ -235,7 +226,6 @@ class RegressionAlert(BaseModel):
 
 
 class AlertsResponse(BaseModel):
-    """List of active alerts."""
     active_alerts: List[RegressionAlert]
     total_count: int
     unresolved_count: int
@@ -247,7 +237,6 @@ class AlertsResponse(BaseModel):
 # ============================================================================
 
 class JourneyDashboardResponse(BaseModel):
-    """Complete dashboard data for frontend."""
     timestamp: datetime
     time_period: str = Field("24_hours")
 
@@ -295,14 +284,12 @@ class JourneyDashboardResponse(BaseModel):
 # ============================================================================
 
 class TrendPoint(BaseModel):
-    """Single data point in a trend line."""
     timestamp: datetime
     value: float
     sessions_count: Optional[int] = None
 
 
 class HistoricalTrendResponse(BaseModel):
-    """Historical trends for comparison."""
     journey_type: str
     metric: str = Field(..., description="'completion_rate', 'session_count', 'error_rate'")
     period_7_days: List[TrendPoint]

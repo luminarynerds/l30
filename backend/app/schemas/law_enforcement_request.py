@@ -29,7 +29,6 @@ from ..models.law_enforcement_request import (
 
 
 class LawEnforcementRequestBase(StrictInputSchema):
-    """Base schema for law enforcement request data."""
     requesting_agency: str = Field(..., min_length=1, max_length=255)
     agency_contact_name: Optional[str] = Field(None, max_length=200)
     agency_contact_phone: Optional[str] = Field(None, max_length=50)
@@ -55,12 +54,10 @@ class LawEnforcementRequestBase(StrictInputSchema):
 
 
 class LawEnforcementRequestCreate(LawEnforcementRequestBase):
-    """Schema for creating a new law enforcement request."""
 
     @field_validator('request_type')
     @classmethod
     def validate_request_type(cls, v: RequestType) -> RequestType:
-        """Warn about informal requests."""
         if v == RequestType.INFORMAL_REQUEST:
             # Informal requests should generally be declined
             # but we still want to track them
@@ -69,7 +66,6 @@ class LawEnforcementRequestCreate(LawEnforcementRequestBase):
 
 
 class LawEnforcementRequestUpdate(StrictInputSchema):
-    """Schema for updating a law enforcement request."""
     requesting_agency: Optional[str] = Field(None, min_length=1, max_length=255)
     agency_contact_name: Optional[str] = Field(None, max_length=200)
     agency_contact_phone: Optional[str] = Field(None, max_length=50)
@@ -98,13 +94,11 @@ class LawEnforcementRequestUpdate(StrictInputSchema):
 
 
 class LegalReviewUpdate(StrictInputSchema):
-    """Schema for updating the legal review status."""
     legal_review_status: LegalReviewStatus
     legal_review_notes: Optional[str] = None
 
 
 class LegalReviewResponse(BaseModel):
-    """Schema for legal review information."""
     legal_review_status: LegalReviewStatus
     legal_reviewer_id: Optional[int] = None
     legal_reviewer_name: Optional[str] = None
@@ -120,13 +114,11 @@ class LegalReviewResponse(BaseModel):
 
 
 class WorkflowStatusUpdate(StrictInputSchema):
-    """Schema for updating workflow status."""
     workflow_status: WorkflowStatus
     notes: Optional[str] = None
 
 
 class WorkflowStatusResponse(BaseModel):
-    """Schema for workflow status information."""
     workflow_status: WorkflowStatus
     checklist_progress: dict  # {completed: int, total: int, percent: float}
 
@@ -139,14 +131,12 @@ class WorkflowStatusResponse(BaseModel):
 
 
 class ChecklistItemUpdate(StrictInputSchema):
-    """Schema for updating a checklist item."""
     is_completed: Optional[bool] = None
     is_applicable: Optional[bool] = None
     completion_notes: Optional[str] = None
 
 
 class ChecklistItemResponse(BaseModel):
-    """Schema for checklist item response."""
     id: int
     item_type: ChecklistItemType
     item_description: str
@@ -168,14 +158,12 @@ class ChecklistItemResponse(BaseModel):
 
 
 class ResponseUpdate(StrictInputSchema):
-    """Schema for recording response to a request."""
     response_method: str = Field(..., max_length=100)
     response_summary: str
     data_provided_summary: Optional[str] = None
 
 
 class PatronNotificationRecord(BaseModel):
-    """Schema for recording patron notification."""
     notification_method: str = Field(..., max_length=100)
     notification_notes: Optional[str] = None
 
@@ -186,7 +174,6 @@ class PatronNotificationRecord(BaseModel):
 
 
 class AuditLogResponse(BaseModel):
-    """Schema for audit log entry response."""
     id: int
     action: AuditActionType
     performed_by_id: Optional[int] = None
@@ -198,7 +185,6 @@ class AuditLogResponse(BaseModel):
 
 
 class AddNoteRequest(StrictInputSchema):
-    """Schema for adding a note to a request."""
     note: str = Field(..., min_length=1)
 
 
@@ -208,7 +194,6 @@ class AddNoteRequest(StrictInputSchema):
 
 
 class ResponseTemplateCreate(StrictInputSchema):
-    """Schema for creating a response template."""
     name: str = Field(..., min_length=1, max_length=200)
     description: Optional[str] = None
     template_type: str = Field(..., max_length=50)
@@ -218,7 +203,6 @@ class ResponseTemplateCreate(StrictInputSchema):
 
 
 class ResponseTemplateUpdate(StrictInputSchema):
-    """Schema for updating a response template."""
     name: Optional[str] = Field(None, min_length=1, max_length=200)
     description: Optional[str] = None
     template_type: Optional[str] = Field(None, max_length=50)
@@ -229,7 +213,6 @@ class ResponseTemplateUpdate(StrictInputSchema):
 
 
 class ResponseTemplateResponse(BaseModel):
-    """Schema for response template response."""
     id: int
     name: str
     description: Optional[str] = None
@@ -245,7 +228,6 @@ class ResponseTemplateResponse(BaseModel):
 
 
 class RenderedTemplate(BaseModel):
-    """Schema for a rendered template with placeholders filled."""
     subject: Optional[str] = None
     body: str
 
@@ -256,7 +238,6 @@ class RenderedTemplate(BaseModel):
 
 
 class PatronSummary(BaseModel):
-    """Minimal patron info for law enforcement request context."""
     id: int
     first_name: str
     last_name: str
@@ -266,7 +247,6 @@ class PatronSummary(BaseModel):
 
 
 class LawEnforcementRequestResponse(BaseModel):
-    """Full response schema for a law enforcement request."""
     id: int
     tracking_number: str
 
@@ -330,7 +310,6 @@ class LawEnforcementRequestResponse(BaseModel):
 
 
 class LawEnforcementRequestListItem(StrictInputSchema):
-    """Simplified schema for list views."""
     id: int
     tracking_number: str
     requesting_agency: str
@@ -350,13 +329,11 @@ class LawEnforcementRequestListItem(StrictInputSchema):
 
 
 class TransparencyReportRequest(StrictInputSchema):
-    """Schema for requesting a transparency report."""
     year: int = Field(..., ge=2000, le=2100)
     include_details: bool = False  # Whether to include request-level details
 
 
 class TransparencyReportSummary(BaseModel):
-    """Summary statistics for transparency report."""
     year: int
     total_requests: int
     requests_by_type: dict[str, int]
@@ -379,7 +356,6 @@ class TransparencyReportSummary(BaseModel):
 
 
 class TransparencyReportDetail(BaseModel):
-    """Detailed entry for transparency report (anonymized)."""
     tracking_number: str
     request_type: RequestType
     requesting_agency: str
@@ -392,7 +368,6 @@ class TransparencyReportDetail(BaseModel):
 
 
 class TransparencyReport(BaseModel):
-    """Full transparency report."""
     report_generated_at: datetime
     summary: TransparencyReportSummary
     details: Optional[list[TransparencyReportDetail]] = None
@@ -404,7 +379,6 @@ class TransparencyReport(BaseModel):
 
 
 class PatronDataExportRequest(StrictInputSchema):
-    """Schema for requesting patron data export for law enforcement."""
     request_id: int  # The law enforcement request this is for
     include_profile: bool = True
     include_checkouts: bool = True
@@ -416,7 +390,6 @@ class PatronDataExportRequest(StrictInputSchema):
 
 
 class PatronDataExportResponse(BaseModel):
-    """Schema for patron data export response."""
     request_id: int
     patron_id: int
     exported_at: datetime
@@ -434,7 +407,6 @@ class PatronDataExportResponse(BaseModel):
 
 
 class LawEnforcementRequestListResponse(BaseModel):
-    """Schema for paginated list of law enforcement requests."""
     items: list[LawEnforcementRequestListItem]
     total: int
     skip: int
@@ -442,7 +414,6 @@ class LawEnforcementRequestListResponse(BaseModel):
 
 
 class LawEnforcementStatsResponse(BaseModel):
-    """Schema for law enforcement request statistics."""
     total_requests: int
     pending_review: int
     in_progress: int

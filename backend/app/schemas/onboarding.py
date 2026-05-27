@@ -27,7 +27,6 @@ from app.schemas._base import StrictInputSchema
 # ============================================================================
 
 class PreArrivalChecklistItemCreateRequest(StrictInputSchema):
-    """Request to create a pre-arrival checklist item."""
 
     title: str = Field(..., min_length=1, max_length=200)
     description: Optional[str] = None
@@ -37,7 +36,6 @@ class PreArrivalChecklistItemCreateRequest(StrictInputSchema):
 
 
 class PreArrivalChecklistItemUpdateRequest(StrictInputSchema):
-    """Request to update a pre-arrival checklist item."""
 
     status: Optional[str] = None
     completed_at: Optional[datetime] = None
@@ -46,7 +44,6 @@ class PreArrivalChecklistItemUpdateRequest(StrictInputSchema):
 
 
 class PreArrivalChecklistItemResponse(BaseModel):
-    """Response for pre-arrival checklist item data."""
 
     id: int
     title: str
@@ -68,7 +65,6 @@ class PreArrivalChecklistItemResponse(BaseModel):
 # ============================================================================
 
 class OrientationScheduleCreateRequest(StrictInputSchema):
-    """Request to create an orientation schedule item."""
 
     activity_title: str = Field(..., min_length=1, max_length=200)
     description: Optional[str] = None
@@ -79,7 +75,6 @@ class OrientationScheduleCreateRequest(StrictInputSchema):
 
 
 class OrientationScheduleUpdateRequest(StrictInputSchema):
-    """Request to update an orientation schedule item."""
 
     activity_title: Optional[str] = None
     description: Optional[str] = None
@@ -93,7 +88,6 @@ class OrientationScheduleUpdateRequest(StrictInputSchema):
 
 
 class OrientationScheduleResponse(BaseModel):
-    """Response for orientation schedule data."""
 
     id: int
     activity_title: str
@@ -115,7 +109,6 @@ class OrientationScheduleResponse(BaseModel):
 # ============================================================================
 
 class TrainingModuleCreateRequest(StrictInputSchema):
-    """Request to create a training module."""
 
     title: str = Field(..., min_length=1, max_length=200)
     description: Optional[str] = None
@@ -129,7 +122,6 @@ class TrainingModuleCreateRequest(StrictInputSchema):
 
 
 class TrainingModuleResponse(BaseModel):
-    """Response for training module data."""
 
     id: int
     title: str
@@ -146,14 +138,12 @@ class TrainingModuleResponse(BaseModel):
 
 
 class TrainingModuleAssignmentCreateRequest(StrictInputSchema):
-    """Request to assign a training module."""
 
     training_module_id: int
     due_date: date
 
 
 class TrainingModuleAssignmentUpdateRequest(StrictInputSchema):
-    """Request to update a training module assignment."""
 
     status: Optional[str] = None
     score: Optional[int] = None
@@ -164,7 +154,6 @@ class TrainingModuleAssignmentUpdateRequest(StrictInputSchema):
 
 
 class TrainingModuleAssignmentResponse(BaseModel):
-    """Response for training module assignment data."""
 
     id: int
     training_module_id: int
@@ -189,7 +178,6 @@ class TrainingModuleAssignmentResponse(BaseModel):
 # ============================================================================
 
 class PolicyCreateRequest(StrictInputSchema):
-    """Request to create a policy."""
 
     title: str = Field(..., min_length=1, max_length=200)
     description: Optional[str] = None
@@ -201,7 +189,6 @@ class PolicyCreateRequest(StrictInputSchema):
 
 
 class PolicyResponse(BaseModel):
-    """Response for policy data."""
 
     id: int
     title: str
@@ -218,13 +205,11 @@ class PolicyResponse(BaseModel):
 
 
 class PolicyAcknowledgmentCreateRequest(StrictInputSchema):
-    """Request to acknowledge a policy."""
 
     policy_id: int
 
 
 class PolicyAcknowledgmentResponse(BaseModel):
-    """Response for policy acknowledgment data."""
 
     id: int
     policy_id: int
@@ -242,7 +227,6 @@ class PolicyAcknowledgmentResponse(BaseModel):
 # ============================================================================
 
 class SystemAccessCreateRequest(StrictInputSchema):
-    """Request to create a system access item."""
 
     system_name: str = Field(..., min_length=1, max_length=100)
     description: Optional[str] = None
@@ -252,7 +236,6 @@ class SystemAccessCreateRequest(StrictInputSchema):
 
 
 class SystemAccessResponse(BaseModel):
-    """Response for system access data."""
 
     id: int
     system_name: str
@@ -265,13 +248,11 @@ class SystemAccessResponse(BaseModel):
 
 
 class SystemAccessProvisioningCreateRequest(StrictInputSchema):
-    """Request to provision system access."""
 
     system_access_id: int
 
 
 class SystemAccessProvisioningUpdateRequest(StrictInputSchema):
-    """Request to update system access provisioning."""
 
     status: Optional[str] = None
     provisioned_by_id: Optional[int] = None
@@ -285,7 +266,6 @@ class SystemAccessProvisioningUpdateRequest(StrictInputSchema):
 
 
 class SystemAccessProvisioningResponse(BaseModel):
-    """Response for system access provisioning data."""
 
     id: int
     system_access_id: int
@@ -311,7 +291,6 @@ class SystemAccessProvisioningResponse(BaseModel):
 # ============================================================================
 
 class CheckInMeetingCreateRequest(StrictInputSchema):
-    """Request to create a check-in meeting."""
 
     period: str
     scheduled_date: date
@@ -322,7 +301,6 @@ class CheckInMeetingCreateRequest(StrictInputSchema):
 
 
 class CheckInMeetingUpdateRequest(StrictInputSchema):
-    """Request to update a check-in meeting."""
 
     scheduled_date: Optional[date] = None
     scheduled_time: Optional[datetime] = None
@@ -339,7 +317,6 @@ class CheckInMeetingUpdateRequest(StrictInputSchema):
 
 
 class CheckInMeetingResponse(BaseModel):
-    """Response for check-in meeting data."""
 
     id: int
     period: str
@@ -365,7 +342,6 @@ class CheckInMeetingResponse(BaseModel):
 # ============================================================================
 
 class IntroductionAnnouncementCreateRequest(StrictInputSchema):
-    """Request to create an introduction announcement."""
 
     title: str = Field(..., min_length=1, max_length=200)
     content: str
@@ -375,7 +351,6 @@ class IntroductionAnnouncementCreateRequest(StrictInputSchema):
 
 
 class IntroductionAnnouncementUpdateRequest(StrictInputSchema):
-    """Request to update an introduction announcement."""
 
     title: Optional[str] = None
     content: Optional[str] = None
@@ -387,7 +362,6 @@ class IntroductionAnnouncementUpdateRequest(StrictInputSchema):
 
 
 class IntroductionAnnouncementResponse(BaseModel):
-    """Response for introduction announcement data."""
 
     id: int
     title: str
@@ -408,7 +382,6 @@ class IntroductionAnnouncementResponse(BaseModel):
 # ============================================================================
 
 class OnboardingFeedbackCreateRequest(StrictInputSchema):
-    """Request to create onboarding feedback."""
 
     feedback_type: str
     rating: Optional[int] = Field(None, ge=1, le=5)
@@ -417,7 +390,6 @@ class OnboardingFeedbackCreateRequest(StrictInputSchema):
 
 
 class OnboardingFeedbackResponse(BaseModel):
-    """Response for onboarding feedback data."""
 
     id: int
     feedback_type: str
@@ -434,7 +406,6 @@ class OnboardingFeedbackResponse(BaseModel):
 # ============================================================================
 
 class StaffOnboardingCreateRequest(StrictInputSchema):
-    """Request to create a staff onboarding record."""
 
     user_id: int
     department: str = Field(..., min_length=1, max_length=100)
@@ -447,7 +418,6 @@ class StaffOnboardingCreateRequest(StrictInputSchema):
 
 
 class StaffOnboardingUpdateRequest(StrictInputSchema):
-    """Request to update a staff onboarding record."""
 
     status: Optional[str] = None
     department: Optional[str] = None
@@ -465,7 +435,6 @@ class StaffOnboardingUpdateRequest(StrictInputSchema):
 
 
 class StaffOnboardingProgressResponse(BaseModel):
-    """Response for staff onboarding progress."""
 
     id: int
     user_id: int
@@ -501,7 +470,6 @@ class StaffOnboardingProgressResponse(BaseModel):
 
 
 class StaffOnboardingBasicResponse(BaseModel):
-    """Response for basic staff onboarding data (without nested items)."""
 
     id: int
     user_id: int
@@ -527,7 +495,6 @@ class StaffOnboardingBasicResponse(BaseModel):
 # ============================================================================
 
 class StaffOnboardingListResponse(BaseModel):
-    """Response for list view of staff onboarding records."""
 
     id: int
     user_id: int
@@ -546,7 +513,6 @@ class StaffOnboardingListResponse(BaseModel):
 
 
 class OnboardingProgressSummary(BaseModel):
-    """Summary of onboarding progress for dashboard."""
 
     total_onboarding_count: int
     in_progress_count: int

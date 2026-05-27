@@ -25,7 +25,6 @@ from ..models.user import AddressStatus, NoticePreference
 # ============================================================================
 
 class AddressBase(BaseModel):
-    """Base address schema"""
     address_line1: str = Field(..., max_length=100, description="Street address")
     address_line2: Optional[str] = Field(None, max_length=100, description="Apt, Suite, etc.")
     city: str = Field(..., max_length=100)
@@ -35,12 +34,10 @@ class AddressBase(BaseModel):
 
 
 class AddressValidationRequest(StrictInputSchema, AddressBase):
-    """Request to validate an address"""
     pass
 
 
 class AddressValidationResponse(BaseModel):
-    """Response from address validation"""
     is_valid: bool
     errors: list[str]
     warnings: list[str]
@@ -48,7 +45,6 @@ class AddressValidationResponse(BaseModel):
 
 
 class PatronAddressUpdate(StrictInputSchema, AddressBase):
-    """Update patron's mailing address"""
     notice_preference: Optional[NoticePreference] = None
 
 
@@ -57,7 +53,6 @@ class PatronAddressUpdate(StrictInputSchema, AddressBase):
 # ============================================================================
 
 class PrintNoticeBase(BaseModel):
-    """Base print notice schema"""
     notice_type: PrintNoticeType
     subject: str = Field(..., max_length=255)
     body_html: Optional[str] = None
@@ -66,7 +61,6 @@ class PrintNoticeBase(BaseModel):
 
 
 class PrintNoticeCreate(StrictInputSchema):
-    """Create a new print notice"""
     patron_id: int
     notice_type: PrintNoticeType
     subject: str = Field(..., max_length=255)
@@ -79,31 +73,26 @@ class PrintNoticeCreate(StrictInputSchema):
 
 
 class PrintNoticeOverdueCreate(StrictInputSchema):
-    """Create an overdue notice"""
     patron_id: int
     checkout_ids: list[int] = Field(..., min_length=1)
 
 
 class PrintNoticeFineCreate(StrictInputSchema):
-    """Create a fine notice"""
     patron_id: int
     fine_ids: list[int] = Field(..., min_length=1)
 
 
 class PrintNoticeHoldReadyCreate(StrictInputSchema):
-    """Create a hold ready notice"""
     patron_id: int
     hold_id: int
 
 
 class PrintNoticeAccountExpiringCreate(StrictInputSchema):
-    """Create an account expiring notice"""
     patron_id: int
     expiration_date: datetime
 
 
 class PrintNoticeResponse(BaseModel):
-    """Print notice response"""
     id: int
     patron_id: int
     notice_type: PrintNoticeType
@@ -142,7 +131,6 @@ class PrintNoticeResponse(BaseModel):
 
 
 class PrintNoticeListResponse(BaseModel):
-    """List of print notices"""
     items: list[PrintNoticeResponse]
     total: int
     limit: int
@@ -154,19 +142,16 @@ class PrintNoticeListResponse(BaseModel):
 # ============================================================================
 
 class PrintNoticeBatchCreate(StrictInputSchema):
-    """Create a new batch"""
     name: Optional[str] = Field(None, max_length=200)
     notice_types: Optional[list[PrintNoticeType]] = None
     auto_close_hours: Optional[int] = Field(None, ge=1, le=168)
 
 
 class PrintNoticeBatchAddNotices(BaseModel):
-    """Add notices to a batch"""
     notice_ids: list[int] = Field(..., min_length=1)
 
 
 class PrintNoticeBatchResponse(BaseModel):
-    """Batch response"""
     id: int
     batch_number: str
     name: Optional[str] = None
@@ -194,12 +179,10 @@ class PrintNoticeBatchResponse(BaseModel):
 
 
 class PrintNoticeBatchDetailResponse(PrintNoticeBatchResponse):
-    """Batch detail with notices"""
     notices: list[PrintNoticeResponse] = []
 
 
 class PrintNoticeBatchListResponse(BaseModel):
-    """List of batches"""
     items: list[PrintNoticeBatchResponse]
     total: int
     limit: int
@@ -207,13 +190,11 @@ class PrintNoticeBatchListResponse(BaseModel):
 
 
 class BatchMergeResult(BaseModel):
-    """Result of merging notices in a batch"""
     merged_count: int
     total_savings: float
 
 
 class BatchPDFGenerationResult(BaseModel):
-    """Result of generating PDFs for a batch"""
     generated_count: int
     total_pages: int
     manifest_path: str
@@ -224,13 +205,11 @@ class BatchPDFGenerationResult(BaseModel):
 # ============================================================================
 
 class ReturnedMailRequest(StrictInputSchema):
-    """Mark a notice as returned mail"""
     return_reason: str = Field(..., max_length=255)
     update_patron_address: bool = True
 
 
 class ReturnedMailBulkRequest(StrictInputSchema):
-    """Mark multiple notices as returned mail"""
     notice_ids: list[int] = Field(..., min_length=1)
     return_reason: str = Field(..., max_length=255)
     update_patron_addresses: bool = True
@@ -241,7 +220,6 @@ class ReturnedMailBulkRequest(StrictInputSchema):
 # ============================================================================
 
 class CostConfigUpdate(StrictInputSchema):
-    """Update cost configuration"""
     cost_per_page: Optional[Decimal] = Field(None, ge=0)
     first_class_letter: Optional[Decimal] = Field(None, ge=0)
     first_class_large_envelope: Optional[Decimal] = Field(None, ge=0)
@@ -251,7 +229,6 @@ class CostConfigUpdate(StrictInputSchema):
 
 
 class CostConfigResponse(BaseModel):
-    """Cost configuration response"""
     id: int
     cost_per_page: Decimal
     first_class_letter: Decimal
@@ -274,7 +251,6 @@ class CostConfigResponse(BaseModel):
 # ============================================================================
 
 class PrintNoticeHistoryResponse(BaseModel):
-    """Notice history response"""
     id: int
     notice_id: Optional[int] = None
     batch_id: Optional[int] = None
@@ -296,7 +272,6 @@ class PrintNoticeHistoryResponse(BaseModel):
 
 
 class PrintNoticeHistoryListResponse(BaseModel):
-    """List of notice history"""
     items: list[PrintNoticeHistoryResponse]
     total: int
     limit: int
@@ -308,13 +283,11 @@ class PrintNoticeHistoryListResponse(BaseModel):
 # ============================================================================
 
 class CostSummaryRequest(StrictInputSchema):
-    """Request for cost summary"""
     start_date: Optional[datetime] = None
     end_date: Optional[datetime] = None
 
 
 class CostSummaryResponse(BaseModel):
-    """Cost summary response"""
     total_notices: int
     total_cost: float
     returned_count: int
@@ -328,7 +301,6 @@ class CostSummaryResponse(BaseModel):
 # ============================================================================
 
 class PatronNoticePreferenceUpdate(StrictInputSchema):
-    """Update patron's notice preference"""
     notice_preference: NoticePreference
     address_line1: Optional[str] = Field(None, max_length=100)
     address_line2: Optional[str] = Field(None, max_length=100)
@@ -338,6 +310,5 @@ class PatronNoticePreferenceUpdate(StrictInputSchema):
 
 
 class PatronAddressStatusUpdate(StrictInputSchema):
-    """Update patron's address status"""
     address_status: AddressStatus
     notes: Optional[str] = None

@@ -12,29 +12,24 @@ from ._base import StrictInputSchema
 
 
 class PatronPreferencesUpdate(StrictInputSchema):
-    """Request to save patron reading preferences (Step 2)."""
     preferred_genres: List[str] = Field(..., min_length=3, description="At least 3 genres")
     preferred_formats: List[str] = Field(..., min_length=1, description="At least 1 format")
     reading_goal: str = Field(..., pattern="^(casual|regular|avid)$")
 
 
 class PatronHomeBranchUpdate(StrictInputSchema):
-    """Request to set patron's home branch (Step 3)."""
     branch_id: int
 
 
 class OnboardingStepUpdate(StrictInputSchema):
-    """Request to mark a step as completed."""
     step: int = Field(..., ge=1, le=5)
 
 
 class OnboardingSkipRequest(StrictInputSchema):
-    """Request to skip onboarding."""
     current_step: Optional[int] = None
 
 
 class OnboardingAnalyticsEventCreate(StrictInputSchema):
-    """Request to log an onboarding analytics event."""
     event_type: str = Field(..., max_length=50)
     step_number: Optional[int] = Field(None, ge=1, le=5)
     step_name: Optional[str] = Field(None, max_length=50)
@@ -42,7 +37,6 @@ class OnboardingAnalyticsEventCreate(StrictInputSchema):
 
 
 class PatronOnboardingStatusResponse(BaseModel):
-    """Response for patron onboarding status."""
     patron_id: int
     current_step: int
     step_welcome_completed: bool
@@ -63,7 +57,6 @@ class PatronOnboardingStatusResponse(BaseModel):
 
 
 class OnboardingAnalyticsSummary(BaseModel):
-    """Analytics summary for onboarding flow."""
     total_started: int
     total_completed: int
     total_skipped: int

@@ -34,7 +34,6 @@ from ..models.genealogy_research import (
 
 
 class ResearchProjectCreate(StrictInputSchema):
-    """Create a new research project."""
     name: str = Field(..., min_length=1, max_length=255)
     description: Optional[str] = None
     is_public: bool = False
@@ -43,7 +42,6 @@ class ResearchProjectCreate(StrictInputSchema):
 
 
 class ResearchProjectUpdate(StrictInputSchema):
-    """Update a research project."""
     name: Optional[str] = Field(None, min_length=1, max_length=255)
     description: Optional[str] = None
     is_public: Optional[bool] = None
@@ -52,7 +50,6 @@ class ResearchProjectUpdate(StrictInputSchema):
 
 
 class ResearchProjectResponse(BaseModel):
-    """Research project response."""
     id: int
     name: str
     description: Optional[str]
@@ -70,7 +67,6 @@ class ResearchProjectResponse(BaseModel):
 
 
 class ResearchProjectSummary(BaseModel):
-    """Summary view of research projects for listing."""
     id: int
     name: str
     description: Optional[str]
@@ -89,18 +85,15 @@ class ResearchProjectSummary(BaseModel):
 
 
 class CollaboratorInvite(BaseModel):
-    """Invite a user to collaborate on a project."""
     user_id: int
     role: ProjectRole = ProjectRole.VIEWER
 
 
 class CollaboratorUpdate(StrictInputSchema):
-    """Update collaborator permissions."""
     role: ProjectRole
 
 
 class CollaboratorResponse(BaseModel):
-    """Collaborator response."""
     id: int
     project_id: int
     user_id: int
@@ -118,7 +111,6 @@ class CollaboratorResponse(BaseModel):
 
 
 class PersonCreate(StrictInputSchema):
-    """Create a new person record."""
     given_names: str = Field(..., min_length=1, max_length=255)
     surname: Optional[str] = Field(None, max_length=255)
     maiden_name: Optional[str] = Field(None, max_length=255)
@@ -146,7 +138,6 @@ class PersonCreate(StrictInputSchema):
 
 
 class PersonUpdate(StrictInputSchema):
-    """Update a person record."""
     given_names: Optional[str] = Field(None, min_length=1, max_length=255)
     surname: Optional[str] = Field(None, max_length=255)
     maiden_name: Optional[str] = None
@@ -174,7 +165,6 @@ class PersonUpdate(StrictInputSchema):
 
 
 class PersonResponse(BaseModel):
-    """Full person response."""
     id: int
     project_id: int
     given_names: str
@@ -213,7 +203,6 @@ class PersonResponse(BaseModel):
 
 
 class PersonSummary(BaseModel):
-    """Summary person for lists and tree views."""
     id: int
     given_names: str
     surname: Optional[str]
@@ -234,7 +223,6 @@ class PersonSummary(BaseModel):
 
 
 class RelationshipCreate(StrictInputSchema):
-    """Create a family relationship."""
     person1_id: int
     person2_id: int
     relationship_type: RelationshipType
@@ -250,7 +238,6 @@ class RelationshipCreate(StrictInputSchema):
 
 
 class RelationshipUpdate(StrictInputSchema):
-    """Update a relationship."""
     marriage_date: Optional[str] = None
     marriage_place: Optional[str] = None
     divorce_date: Optional[str] = None
@@ -261,7 +248,6 @@ class RelationshipUpdate(StrictInputSchema):
 
 
 class RelationshipResponse(BaseModel):
-    """Relationship response."""
     id: int
     project_id: int
     person1_id: int
@@ -285,7 +271,6 @@ class RelationshipResponse(BaseModel):
 
 
 class FamilyTreeNode(BaseModel):
-    """A node in the family tree visualization."""
     person: PersonSummary
     parents: List[int] = []  # person IDs
     children: List[int] = []
@@ -294,7 +279,6 @@ class FamilyTreeNode(BaseModel):
 
 
 class FamilyTreeResponse(BaseModel):
-    """Complete family tree data for visualization."""
     project_id: int
     root_person_id: Optional[int]
     nodes: List[FamilyTreeNode]
@@ -309,7 +293,6 @@ class FamilyTreeResponse(BaseModel):
 
 
 class DocumentCreate(StrictInputSchema):
-    """Create a new document record."""
     title: str = Field(..., min_length=1, max_length=500)
     description: Optional[str] = None
     document_type: DocumentType
@@ -325,7 +308,6 @@ class DocumentCreate(StrictInputSchema):
 
 
 class DocumentUpdate(StrictInputSchema):
-    """Update a document."""
     title: Optional[str] = Field(None, min_length=1, max_length=500)
     description: Optional[str] = None
     document_type: Optional[DocumentType] = None
@@ -339,7 +321,6 @@ class DocumentUpdate(StrictInputSchema):
 
 
 class DocumentResponse(BaseModel):
-    """Full document response."""
     id: int
     project_id: int
     title: str
@@ -372,7 +353,6 @@ class DocumentResponse(BaseModel):
 
 
 class DocumentSummary(BaseModel):
-    """Summary document for lists."""
     id: int
     title: str
     document_type: str
@@ -385,7 +365,6 @@ class DocumentSummary(BaseModel):
 
 
 class PersonDocumentLinkCreate(StrictInputSchema):
-    """Link a person to a document."""
     person_id: int
     document_id: int
     role_in_document: Optional[str] = None
@@ -395,7 +374,6 @@ class PersonDocumentLinkCreate(StrictInputSchema):
 
 
 class PersonDocumentLinkResponse(BaseModel):
-    """Person-document link response."""
     id: int
     person_id: int
     document_id: int
@@ -414,7 +392,6 @@ class PersonDocumentLinkResponse(BaseModel):
 
 
 class TimelineEventCreate(StrictInputSchema):
-    """Create a timeline event."""
     person_id: int
     event_type: TimelineEventType
     title: str = Field(..., min_length=1, max_length=500)
@@ -433,7 +410,6 @@ class TimelineEventCreate(StrictInputSchema):
 
 
 class TimelineEventUpdate(StrictInputSchema):
-    """Update a timeline event."""
     event_type: Optional[TimelineEventType] = None
     title: Optional[str] = None
     description: Optional[str] = None
@@ -448,7 +424,6 @@ class TimelineEventUpdate(StrictInputSchema):
 
 
 class TimelineEventResponse(BaseModel):
-    """Timeline event response."""
     id: int
     project_id: int
     person_id: int
@@ -470,14 +445,12 @@ class TimelineEventResponse(BaseModel):
 
 
 class PersonTimelineResponse(BaseModel):
-    """Complete timeline for a person."""
     person_id: int
     person_name: str
     events: List[TimelineEventResponse]
 
 
 class FamilyTimelineResponse(BaseModel):
-    """Merged timeline for multiple family members."""
     project_id: int
     person_ids: List[int]
     events: List[TimelineEventResponse]
@@ -490,7 +463,6 @@ class FamilyTimelineResponse(BaseModel):
 
 
 class ResearchNoteCreate(StrictInputSchema):
-    """Create a research note."""
     title: str = Field(..., min_length=1, max_length=500)
     content: str = Field(..., min_length=1)
     note_type: ResearchNoteType
@@ -502,7 +474,6 @@ class ResearchNoteCreate(StrictInputSchema):
 
 
 class ResearchNoteUpdate(StrictInputSchema):
-    """Update a research note."""
     title: Optional[str] = None
     content: Optional[str] = None
     note_type: Optional[ResearchNoteType] = None
@@ -514,7 +485,6 @@ class ResearchNoteUpdate(StrictInputSchema):
 
 
 class ResearchNoteResponse(BaseModel):
-    """Research note response."""
     id: int
     project_id: int
     author_id: int
@@ -540,7 +510,6 @@ class ResearchNoteResponse(BaseModel):
 
 
 class RecordLinkResponse(BaseModel):
-    """Record link response."""
     id: int
     project_id: int
     source_document_id: Optional[int]
@@ -558,7 +527,6 @@ class RecordLinkResponse(BaseModel):
 
 
 class RecordLinkReview(BaseModel):
-    """Review a suggested record link."""
     status: RecordLinkStatus
     reviewer_notes: Optional[str] = None
 
@@ -569,7 +537,6 @@ class RecordLinkReview(BaseModel):
 
 
 class DNAProfileCreate(StrictInputSchema):
-    """Create a DNA profile."""
     person_id: int
     test_type: DNATestType
     testing_company: Optional[str] = None
@@ -582,7 +549,6 @@ class DNAProfileCreate(StrictInputSchema):
 
 
 class DNAProfileResponse(BaseModel):
-    """DNA profile response."""
     id: int
     person_id: int
     project_id: int
@@ -601,7 +567,6 @@ class DNAProfileResponse(BaseModel):
 
 
 class DNAMatchResponse(BaseModel):
-    """DNA match response."""
     id: int
     profile1_id: int
     profile2_id: int
@@ -618,7 +583,6 @@ class DNAMatchResponse(BaseModel):
 
 
 class DNAMatchCreate(StrictInputSchema):
-    """Create a DNA match between two profiles."""
     profile1_id: int
     profile2_id: int
     shared_centimorgans: Optional[float] = None
@@ -635,7 +599,6 @@ class DNAMatchCreate(StrictInputSchema):
 
 
 class ResearchGuidanceResponse(BaseModel):
-    """Research guidance suggestion response."""
     id: int
     project_id: int
     person_id: Optional[int]
@@ -657,12 +620,10 @@ class ResearchGuidanceResponse(BaseModel):
 
 
 class GuidanceDismiss(BaseModel):
-    """Dismiss a guidance suggestion."""
     is_dismissed: bool = True
 
 
 class GuidanceComplete(BaseModel):
-    """Mark a guidance suggestion as completed."""
     is_completed: bool = True
 
 
@@ -672,7 +633,6 @@ class GuidanceComplete(BaseModel):
 
 
 class ExternalReferenceCreate(StrictInputSchema):
-    """Create an external database reference."""
     person_id: Optional[int] = None
     document_id: Optional[int] = None
     source: ExternalDatabaseSource
@@ -683,7 +643,6 @@ class ExternalReferenceCreate(StrictInputSchema):
 
 
 class ExternalReferenceResponse(BaseModel):
-    """External reference response."""
     id: int
     project_id: int
     person_id: Optional[int]
@@ -706,7 +665,6 @@ class ExternalReferenceResponse(BaseModel):
 
 
 class GenealogySearchQuery(BaseModel):
-    """Search across genealogy research data."""
     query: str = Field(..., min_length=1, max_length=500)
     search_persons: bool = True
     search_documents: bool = True
@@ -715,7 +673,6 @@ class GenealogySearchQuery(BaseModel):
 
 
 class GenealogySearchResult(BaseModel):
-    """A single search result."""
     result_type: str  # "person", "document", "note"
     id: int
     title: str
@@ -725,14 +682,12 @@ class GenealogySearchResult(BaseModel):
 
 
 class GenealogySearchResponse(BaseModel):
-    """Search response with results."""
     query: str
     total_results: int
     results: List[GenealogySearchResult]
 
 
 class ResearchProjectDashboard(BaseModel):
-    """Dashboard for a research project."""
     project: ResearchProjectResponse
     recent_persons: List[PersonSummary]
     recent_documents: List[DocumentSummary]

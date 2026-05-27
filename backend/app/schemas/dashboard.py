@@ -13,7 +13,6 @@ from enum import Enum
 
 
 class CirculationSnapshot(BaseModel):
-    """Current circulation metrics snapshot."""
 
     active_checkouts: int = Field(..., description="Items currently checked out")
     returned_total: int = Field(..., description="Total items returned")
@@ -38,7 +37,6 @@ class CirculationSnapshot(BaseModel):
 
 
 class OverdueItemDetail(BaseModel):
-    """Details for a single overdue item."""
 
     checkout_id: int
     due_date: datetime
@@ -57,7 +55,6 @@ class OverdueItemDetail(BaseModel):
 
 
 class OverdueItemsResponse(BaseModel):
-    """Paginated overdue items response."""
 
     items: List[OverdueItemDetail]
     total: int
@@ -66,7 +63,6 @@ class OverdueItemsResponse(BaseModel):
 
 
 class PopularItem(BaseModel):
-    """Item popularity metrics."""
 
     item_id: int
     title: str
@@ -79,7 +75,6 @@ class PopularItem(BaseModel):
 
 
 class PopularItemsResponse(BaseModel):
-    """Top popular items response."""
 
     items: List[PopularItem]
     days_range: int
@@ -87,7 +82,6 @@ class PopularItemsResponse(BaseModel):
 
 
 class ThemeMetric(BaseModel):
-    """Circulation metrics for a single theme/subject."""
 
     theme: str
     checkout_count: int
@@ -98,14 +92,12 @@ class ThemeMetric(BaseModel):
 
 
 class ThemeVelocityResponse(BaseModel):
-    """Theme/subject circulation velocity metrics."""
 
     metrics: List[ThemeMetric]
     days_range: int
 
 
 class HoldQueueStatus(BaseModel):
-    """Hold queue analytics."""
 
     total_pending: int
     ready_for_pickup: int
@@ -116,7 +108,6 @@ class HoldQueueStatus(BaseModel):
 
 
 class HealthComponent(BaseModel):
-    """Individual health component score."""
 
     name: str
     score: float = Field(..., ge=0, le=100)
@@ -124,7 +115,6 @@ class HealthComponent(BaseModel):
 
 
 class CollectionHealthResponse(BaseModel):
-    """Overall collection health assessment."""
 
     overall_score: float = Field(..., ge=0, le=100, description="Weighted health score")
     components: List[HealthComponent]
@@ -132,7 +122,6 @@ class CollectionHealthResponse(BaseModel):
 
 
 class SystemAlert(BaseModel):
-    """Operational system alert."""
 
     id: str
     priority: str = Field(..., description="'critical', 'warning', or 'info'")
@@ -145,13 +134,11 @@ class SystemAlert(BaseModel):
 
 
 class SystemAlertsResponse(BaseModel):
-    """System alerts response."""
 
     alerts: List[SystemAlert]
 
 
 class DashboardMetricsResponse(BaseModel):
-    """Complete dashboard metrics snapshot."""
 
     circulation_snapshot: CirculationSnapshot
     holds_queue: HoldQueueStatus
@@ -161,7 +148,6 @@ class DashboardMetricsResponse(BaseModel):
 
 
 class QuickActionRequest(StrictInputSchema):
-    """Request to execute a quick dashboard action."""
 
     action_type: str = Field(
         ...,
@@ -172,7 +158,6 @@ class QuickActionRequest(StrictInputSchema):
 
 
 class QuickActionResponse(BaseModel):
-    """Response from quick action execution."""
 
     success: bool
     message: str

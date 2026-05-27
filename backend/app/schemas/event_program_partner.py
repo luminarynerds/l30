@@ -18,11 +18,6 @@ _SLUG_NON_ALNUM = re.compile(r"[^a-z0-9]+")
 
 
 def slugify(name: str) -> str:
-    """Lowercase, snake-cased slug.
-
-    "Friends of the Library" -> "friends_of_the_library"
-    Empty / pathological inputs collapse to "partner".
-    """
     lowered = name.strip().lower()
     cleaned = _SLUG_NON_ALNUM.sub("_", lowered).strip("_")
     return cleaned or "partner"
@@ -38,13 +33,11 @@ class EventProgramPartnerBase(BaseModel):
 
 
 class EventProgramPartnerCreate(StrictInputSchema, EventProgramPartnerBase):
-    """Slug omitted on create — server derives it from name."""
 
     pass
 
 
 class EventProgramPartnerUpdate(StrictInputSchema):
-    """All fields optional. Slug ONLY changes if explicitly provided."""
 
     name: Optional[str] = Field(None, min_length=1, max_length=200)
     slug: Optional[str] = Field(None, min_length=1, max_length=200)

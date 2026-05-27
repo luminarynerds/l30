@@ -14,7 +14,6 @@ _LIBRARY_NAME = os.environ.get("LIBRARY_NAME", "My Library")
 
 
 class OpenGraphTags(BaseModel):
-    """Open Graph meta tags for social sharing."""
 
     og_title: str = Field(..., description="The title of the resource")
     og_description: str = Field(..., description="A brief description of the resource")
@@ -25,7 +24,6 @@ class OpenGraphTags(BaseModel):
 
 
 class TwitterCardTags(BaseModel):
-    """Twitter Card meta tags for social sharing."""
 
     twitter_card: str = Field(default="summary_large_image", description="Card type: summary, summary_large_image, player")
     twitter_title: str = Field(..., description="The title for Twitter")
@@ -36,7 +34,6 @@ class TwitterCardTags(BaseModel):
 
 
 class MetaTagsResponse(BaseModel):
-    """Complete meta tags response for social sharing."""
 
     resource_type: str = Field(..., description="Type of resource: book, event, author, reading-list")
     resource_id: int = Field(..., description="ID of the resource")
@@ -91,7 +88,6 @@ class MetaTagsResponse(BaseModel):
 
 
 class MetaTagsNotFoundResponse(BaseModel):
-    """Response when resource is not found, returns default meta tags."""
 
     resource_type: str
     resource_id: int

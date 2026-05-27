@@ -13,7 +13,6 @@ from ._base import StrictInputSchema
 
 
 class MangaCatalogingTemplateCreate(StrictInputSchema):
-    """Create a new manga cataloging template"""
 
     name: str
     description: Optional[str] = None
@@ -35,7 +34,6 @@ class MangaCatalogingTemplateCreate(StrictInputSchema):
 
 
 class MangaCatalogingTemplateUpdate(StrictInputSchema):
-    """Update a manga cataloging template"""
 
     name: Optional[str] = None
     description: Optional[str] = None
@@ -57,7 +55,6 @@ class MangaCatalogingTemplateUpdate(StrictInputSchema):
 
 
 class MangaCatalogingTemplateResponse(BaseModel):
-    """Response model for manga cataloging template"""
 
     id: int
     name: str
@@ -85,7 +82,6 @@ class MangaCatalogingTemplateResponse(BaseModel):
 
 
 class MangaVolumeRecordCreate(StrictInputSchema):
-    """Create a new manga volume record"""
 
     catalog_item_id: int
     series_title: str
@@ -101,7 +97,6 @@ class MangaVolumeRecordCreate(StrictInputSchema):
 
 
 class MangaVolumeRecordUpdate(StrictInputSchema):
-    """Update a manga volume record"""
 
     volume_number: Optional[int] = None
     volume_title: Optional[str] = None
@@ -116,7 +111,6 @@ class MangaVolumeRecordUpdate(StrictInputSchema):
 
 
 class MangaVolumeRecordResponse(BaseModel):
-    """Response model for manga volume record"""
 
     id: int
     catalog_item_id: int
@@ -140,7 +134,6 @@ class MangaVolumeRecordResponse(BaseModel):
 
 
 class QuickAddMangaVolumeRequest(StrictInputSchema):
-    """Request to quick-add a new manga volume to an existing series"""
 
     series_title: str
     volume_number: int
@@ -156,7 +149,6 @@ class QuickAddMangaVolumeRequest(StrictInputSchema):
 
 
 class CopyAndIncrementVolumeRequest(StrictInputSchema):
-    """Request to copy a volume record and increment the volume number"""
 
     source_volume_id: int
     new_volume_number: int
@@ -164,7 +156,6 @@ class CopyAndIncrementVolumeRequest(StrictInputSchema):
 
 
 class BatchCreateMangaVolumesRequest(StrictInputSchema):
-    """Request to batch create multiple manga volumes"""
 
     series_title: str
     template_id: Optional[int] = None
@@ -173,7 +164,6 @@ class BatchCreateMangaVolumesRequest(StrictInputSchema):
 
 
 class ISBNLookupResponse(BaseModel):
-    """Response from ISBN metadata lookup for auto-fill"""
 
     isbn: str
     found: bool
@@ -190,7 +180,6 @@ class ISBNLookupResponse(BaseModel):
 
 
 class SeriesInfoResponse(BaseModel):
-    """Response for series info with auto-populate data and next volume"""
 
     series_title: str
     total_volumes: int
@@ -199,7 +188,6 @@ class SeriesInfoResponse(BaseModel):
 
 
 class MangaCatalogingStats(BaseModel):
-    """Statistics for manga cataloging"""
 
     total_templates: int
     total_volumes: int

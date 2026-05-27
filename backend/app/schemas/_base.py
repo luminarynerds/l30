@@ -16,6 +16,5 @@ from pydantic import BaseModel, ConfigDict
 
 
 class StrictInputSchema(BaseModel):
-    """Pydantic base for input schemas. Rejects unknown fields with 422."""
 
     model_config = ConfigDict(extra="forbid")

@@ -14,7 +14,6 @@ from app.schemas._base import StrictInputSchema
 # ==================== Article Versions ====================
 
 class ArticleVersionResponse(BaseModel):
-    """Response for an article version"""
     id: int
     version_number: int
     title: str
@@ -27,7 +26,6 @@ class ArticleVersionResponse(BaseModel):
 # ==================== Staff Knowledge Article ====================
 
 class StaffKnowledgeArticleCreate(StrictInputSchema):
-    """Create a staff knowledge article"""
     title: str = Field(..., min_length=5, max_length=250)
     description: Optional[str] = Field(None, max_length=500)
     content: str = Field(..., min_length=10)
@@ -39,7 +37,6 @@ class StaffKnowledgeArticleCreate(StrictInputSchema):
 
 
 class StaffKnowledgeArticleUpdate(StrictInputSchema):
-    """Update a staff knowledge article"""
     title: Optional[str] = Field(None, min_length=5, max_length=250)
     description: Optional[str] = Field(None, max_length=500)
     content: Optional[str] = Field(None, min_length=10)
@@ -51,7 +48,6 @@ class StaffKnowledgeArticleUpdate(StrictInputSchema):
 
 
 class StaffKnowledgeArticleResponse(BaseModel):
-    """Response for a staff knowledge article"""
     id: int
     title: str
     description: Optional[str] = None
@@ -73,14 +69,12 @@ class StaffKnowledgeArticleResponse(BaseModel):
 
 
 class StaffKnowledgeArticleWithVersions(StaffKnowledgeArticleResponse):
-    """Article response with full version history"""
     versions: List[ArticleVersionResponse] = []
 
 
 # ==================== Decision Trees ====================
 
 class DecisionTreeCreate(StrictInputSchema):
-    """Create a decision tree"""
     title: str = Field(..., min_length=5, max_length=250)
     description: Optional[str] = Field(None, max_length=500)
     category: str = Field(..., max_length=100)
@@ -89,7 +83,6 @@ class DecisionTreeCreate(StrictInputSchema):
 
 
 class DecisionTreeUpdate(StrictInputSchema):
-    """Update a decision tree"""
     title: Optional[str] = Field(None, min_length=5, max_length=250)
     description: Optional[str] = Field(None, max_length=500)
     tree_data: Optional[Any] = None
@@ -97,7 +90,6 @@ class DecisionTreeUpdate(StrictInputSchema):
 
 
 class DecisionTreeResponse(BaseModel):
-    """Response for a decision tree"""
     id: int
     title: str
     description: Optional[str] = None
@@ -114,7 +106,6 @@ class DecisionTreeResponse(BaseModel):
 # ==================== Video Tutorials ====================
 
 class VideoTutorialCreate(StrictInputSchema):
-    """Create a video tutorial"""
     title: str = Field(..., min_length=5, max_length=250)
     description: Optional[str] = Field(None, max_length=500)
     category: str = Field(..., max_length=100)
@@ -127,7 +118,6 @@ class VideoTutorialCreate(StrictInputSchema):
 
 
 class VideoTutorialUpdate(StrictInputSchema):
-    """Update a video tutorial"""
     title: Optional[str] = Field(None, min_length=5, max_length=250)
     description: Optional[str] = Field(None, max_length=500)
     video_url: Optional[str] = Field(None, max_length=500)
@@ -139,7 +129,6 @@ class VideoTutorialUpdate(StrictInputSchema):
 
 
 class VideoTutorialResponse(BaseModel):
-    """Response for a video tutorial"""
     id: int
     title: str
     description: Optional[str] = None
@@ -160,14 +149,12 @@ class VideoTutorialResponse(BaseModel):
 # ==================== Onboarding Checklists ====================
 
 class ChecklistItemUpdate(StrictInputSchema):
-    """Update a single checklist item"""
     task_id: str
     completed: bool
     completed_at: Optional[datetime] = None
 
 
 class OnboardingChecklistCreate(StrictInputSchema):
-    """Create an onboarding checklist"""
     user_id: int
     title: str = Field(..., min_length=5, max_length=250)
     description: Optional[str] = None
@@ -179,14 +166,12 @@ class OnboardingChecklistCreate(StrictInputSchema):
 
 
 class OnboardingChecklistUpdate(StrictInputSchema):
-    """Update an onboarding checklist"""
     title: Optional[str] = Field(None, min_length=5, max_length=250)
     description: Optional[str] = None
     checklist_items: Optional[List[dict]] = None
 
 
 class OnboardingChecklistResponse(BaseModel):
-    """Response for an onboarding checklist"""
     id: int
     user_id: int
     title: str
@@ -204,7 +189,6 @@ class OnboardingChecklistResponse(BaseModel):
 # ==================== Staff Q&A ====================
 
 class StaffQACreate(StrictInputSchema):
-    """Create a Q&A question"""
     question: str = Field(..., min_length=10)
     category: str = Field(..., max_length=100)
     tags: Optional[str] = Field(None, max_length=500)
@@ -212,12 +196,10 @@ class StaffQACreate(StrictInputSchema):
 
 
 class StaffQAAnswerCreate(StrictInputSchema):
-    """Answer a Q&A question"""
     answer: str = Field(..., min_length=10)
 
 
 class StaffQAResponse(BaseModel):
-    """Response for a Q&A entry"""
     id: int
     question: str
     category: str
@@ -238,12 +220,10 @@ class StaffQAResponse(BaseModel):
 # ==================== Bookmarks ====================
 
 class ArticleBookmarkCreate(StrictInputSchema):
-    """Create a bookmark"""
     article_id: int
 
 
 class ArticleBookmarkResponse(BaseModel):
-    """Response for a bookmark"""
     id: int
     user_id: int
     article_id: int
@@ -254,20 +234,17 @@ class ArticleBookmarkResponse(BaseModel):
 # ==================== Content Flags ====================
 
 class ContentFlagCreate(StrictInputSchema):
-    """Flag content for review"""
     article_id: int
     reason: str = Field(..., max_length=100)  # outdated, incorrect, unclear, etc.
     description: str = Field(..., min_length=10)
 
 
 class ContentFlagResolve(BaseModel):
-    """Resolve a content flag"""
     status: str  # resolved, dismissed
     reviewer_notes: Optional[str] = None
 
 
 class ContentFlagResponse(BaseModel):
-    """Response for a content flag"""
     id: int
     article_id: int
     reason: str
@@ -285,7 +262,6 @@ class ContentFlagResponse(BaseModel):
 # ==================== Search Responses ====================
 
 class ArticleSearchResult(BaseModel):
-    """Search result for articles"""
     id: int
     title: str
     description: Optional[str] = None
@@ -298,6 +274,5 @@ class ArticleSearchResult(BaseModel):
 
 
 class SearchResponse(BaseModel):
-    """Generic search response"""
     total: int
     results: List[Any]

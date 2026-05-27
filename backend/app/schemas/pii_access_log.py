@@ -24,7 +24,6 @@ PIIAccessAction = Literal["read", "reveal", "export", "print"]
 
 
 class PIIAccessLogCreate(StrictInputSchema):
-    """Payload posted by the staff frontend when patron PII is viewed."""
 
     patron_id: int = Field(
         ...,
@@ -59,11 +58,6 @@ class PIIAccessLogCreate(StrictInputSchema):
 
 
 class PIIAccessLogRead(BaseModel):
-    """Read shape for the granular flow.
-
-    Maps the storage column ``timestamp`` onto ``accessed_at`` for the
-    new API surface; the existing batched viewer keeps using ``timestamp``.
-    """
 
     model_config = ConfigDict(from_attributes=True)
 

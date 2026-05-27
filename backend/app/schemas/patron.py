@@ -14,7 +14,6 @@ from ..models.user import UserRole
 
 
 class PatronResponse(BaseModel):
-    """Response schema for authenticated patron data including UI preferences."""
 
     id: int
     email: str

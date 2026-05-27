@@ -11,14 +11,12 @@ from app.schemas._base import StrictInputSchema
 
 
 class AgeGroupLimitConfig(BaseModel):
-    """Circulation limits for a single age group."""
     max_checkouts: int = Field(default=10, ge=1, le=50)
     max_holds: int = Field(default=10, ge=1, le=50)
     checkout_duration_days: int = Field(default=28, ge=1, le=365)
 
 
 class AgeGroupLimits(BaseModel):
-    """Per-age-group circulation limits."""
     juvenile: AgeGroupLimitConfig = Field(
         default_factory=lambda: AgeGroupLimitConfig(max_checkouts=5, max_holds=3, checkout_duration_days=14)
     )
@@ -34,7 +32,6 @@ class AgeGroupLimits(BaseModel):
 
 
 class OrganizationFeaturesBase(BaseModel):
-    """Base schema with all configurable fields."""
 
     # Boolean toggles
     gamification_enabled: bool = True
@@ -142,7 +139,6 @@ class OrganizationFeaturesBase(BaseModel):
 
 
 class OrganizationFeaturesResponse(OrganizationFeaturesBase):
-    """Response schema with metadata."""
 
     id: int
     created_at: datetime | None = None
@@ -154,7 +150,6 @@ class OrganizationFeaturesResponse(OrganizationFeaturesBase):
 
 
 class OrganizationFeaturesUpdate(StrictInputSchema):
-    """Partial update schema - all fields optional."""
 
     # Boolean toggles
     gamification_enabled: Optional[bool] = None

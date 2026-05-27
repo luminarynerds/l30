@@ -89,11 +89,6 @@ _ALLOWED_QUIZ_QUESTION_TYPES = {"multiple_choice", "true_false", "short_answer"}
 
 
 class AdminQuizQuestionCreate(StrictInputSchema, QuizQuestionBase):
-    """Body for POST /admin/lessons/{lesson_id}/quiz-questions.
-
-    lesson_id is in the path, not the body — preventing creator-spoof via
-    mismatched body field. extra='forbid' inherited from StrictInputSchema.
-    """
 
     @field_validator("question_type")
     @classmethod
@@ -105,18 +100,10 @@ class AdminQuizQuestionCreate(StrictInputSchema, QuizQuestionBase):
 
 
 class AdminQuizQuestionUpdate(AdminQuizQuestionCreate):
-    """Body for PUT /admin/lessons/{lesson_id}/quiz-questions/{question_id}.
-
-    Full replace, not partial — PATCH-the-whole-lesson with embedded
-    questions was rejected as a data-loss footgun.
-    """
+    pass
 
 
 class AdminQuizQuestionResponse(QuizQuestionBase):
-    """Response for admin quiz-question writes. Includes lesson_id (the
-    existing QuizQuestionResponse omits it because it's nested inside
-    LessonWithQuiz where the parent already supplies the lesson context).
-    """
 
     id: int
     lesson_id: int
@@ -126,7 +113,6 @@ class AdminQuizQuestionResponse(QuizQuestionBase):
 
 
 class QuizQuestionReorderItem(StrictInputSchema):
-    """One item of the PATCH /reorder body."""
 
     question_id: int
     sort_order: int
@@ -179,13 +165,6 @@ class LessonUpdate(StrictInputSchema):
 
 
 class LessonProgressBrief(BaseModel):
-    """Tiny progress payload embedded in lesson responses for the current user.
-
-    Used by the lesson viewer to restore scroll position on resume. Lives on
-    LessonResponse so the single GET /learning/lessons/{id} call returns both
-    the lesson content and the user's saved scroll_position — no second
-    round-trip to /lessons/{id}/complete just to learn where to scroll.
-    """
     scroll_position: Optional[float] = None
     status: Optional[str] = None
 
@@ -277,26 +256,10 @@ class CourseUpdate(StrictInputSchema):
 
 
 class CoursePublishToggleRequest(StrictInputSchema):
-    """Body for PATCH /learning/admin/courses/{course_id}/publish.
-
-    Tiny, focused payload so the inline admin list toggle can flip a
-    single boolean without sending the full CourseUpdate envelope.
-    """
     is_published: bool
 
 
 class CourseCloneRequest(StrictInputSchema):
-    """Request body for POST /learning/admin/courses/{id}/clone.
-
-    `new_title` becomes the title of the cloned draft. We enforce the 3-200
-    length here so the endpoint can rely on Pydantic to 422 short/long titles
-    before any DB work happens. Duplicate-title (against existing,
-    non-soft-deleted courses) is checked server-side in the endpoint.
-
-    `include_unpublished_lessons` is reserved for future use: the current
-    `Lesson` model has no `is_published` field, so when False is sent we
-    still copy every lesson and document the no-op behavior in the endpoint.
-    """
 
     new_title: str = Field(..., min_length=3, max_length=200)
     include_unpublished_lessons: bool = True
@@ -315,36 +278,16 @@ class CourseCloneRequest(StrictInputSchema):
 
 
 class CourseImportLesson(StrictInputSchema, LessonBase):
-    """Lesson in a bulk-import payload, with optional nested quiz questions.
-
-    Inherits LessonBase (title, lesson_type-as-enum, content,
-    sort_order, ...) so type validation is identical to LessonCreate.
-    `module_id` is intentionally absent — set server-side after the parent
-    Module is flushed.
-    """
 
     quiz_questions: List[AdminQuizQuestionCreate] = Field(default_factory=list)
 
 
 class CourseImportModule(StrictInputSchema, ModuleBase):
-    """Module in a bulk-import payload, with nested lessons.
-
-    `course_id` is intentionally absent — set server-side after the parent
-    Course is flushed.
-    """
 
     lessons: List[CourseImportLesson] = Field(default_factory=list)
 
 
 class CourseImportPayload(StrictInputSchema):
-    """Top-level body for POST /learning/admin/courses/import.
-
-    `target_stage` is constrained to `draft` via Literal so anyone trying to
-    publish-on-import gets a clean 422 — publishing must go through
-    /admin/courses/{id}/transition to preserve audit-trail integrity. The
-    column server-default ('draft') is the actual landing stage; this field
-    is here so the FE can be explicit and the spec is self-documenting.
-    """
 
     course: CourseCreate
     modules: List[CourseImportModule] = Field(default_factory=list)
@@ -357,12 +300,6 @@ class CourseImportPayload(StrictInputSchema):
 
 
 class SkillBrief(BaseModel):
-    """Tiny skill payload embedded in course responses.
-
-    Kept intentionally small — chip rendering only needs the name and the
-    level taught. Pulling the full Skill payload into every course response
-    would balloon the trainings table response with no UI win.
-    """
 
     id: int
     name: str
@@ -373,7 +310,6 @@ class SkillBrief(BaseModel):
 
 
 class CourseBrief(BaseModel):
-    """Tiny course payload for the reverse skill → courses lookup."""
 
     id: int
     title: str
@@ -468,26 +404,6 @@ class CourseListItem(CourseResponse):
 
 
 class CourseListItemAdmin(CourseListItem):
-    """Admin-only course list item with per-course enrollment + progress aggregates.
-
-    Returned by GET /api/v1/learning/admin/courses so the staff training admin
-    surface can show "X enrolled, Y% complete" inline and warn "Deleting will
-    affect N enrolled patrons" on destructive actions. Patron-facing
-    /learning/courses keeps using CourseListItem so we don't leak per-course
-    enrollment counts to learners.
-
-    Aggregate semantics (computed in a single round-trip — see
-    learning.list_all_courses_admin):
-      - enrollment_count: total Enrollment rows for the course.
-      - completion_count: enrollments with Enrollment.completed_at IS NOT NULL
-        (matches how the rest of the system defines course completion —
-        learning_paths.py:125).
-      - in_progress_count: enrolled, not completed, AND has at least one
-        lesson_progress row across any lesson in any module of this course.
-      - last_activity_at: most recent activity timestamp across all lesson
-        progress rows for this course's lessons; coalesces completed_at
-        over started_at because lesson_progress has no updated_at column.
-    """
 
     enrollment_count: int = 0
     completion_count: int = 0
@@ -510,23 +426,12 @@ class CourseListItemAdmin(CourseListItem):
 
 
 class LastReviewedBy(BaseModel):
-    """Tiny actor payload embedded in admin course list rows.
-
-    Just enough to render "Reviewed by: <name>" without leaking the full
-    User row. ``display_name`` is the User.full_name property.
-    """
 
     id: int
     display_name: str
 
 
 class CourseStageTransitionRequest(StrictInputSchema):
-    """Body for POST /learning/admin/courses/{id}/transition.
-
-    ``confirm`` defaults False; the endpoint requires it when archiving a
-    course that still has enrollments so an admin does not accidentally
-    hide active learners' courses with a single click.
-    """
 
     to_stage: CourseLifecycleStage
     note: Optional[str] = Field(None, max_length=2000)
@@ -534,11 +439,6 @@ class CourseStageTransitionRequest(StrictInputSchema):
 
 
 class ReviewQueueResponse(BaseModel):
-    """Wrapper for GET /learning/admin/courses/review-queue.
-
-    Returns the bare admin rows plus two cheap-to-compute aggregates the
-    FE wants in the header so it does not have to re-aggregate client-side.
-    """
 
     due_count: int
     soonest_due_at: Optional[datetime] = None
@@ -546,13 +446,6 @@ class ReviewQueueResponse(BaseModel):
 
 
 class CourseStageTransitionHistoryItem(BaseModel):
-    """One row of the course_stage_transitions audit log.
-
-    Returned by GET /learning/admin/courses/{id}/transitions so the
-    course-edit "Stage history" panel can render
-    "draft -> in_review · by <name> · <when> · <note>" without leaking
-    the full User row (only id + display_name, like LastReviewedBy).
-    """
 
     id: int
     from_stage: Optional[CourseLifecycleStage] = None
@@ -564,7 +457,6 @@ class CourseStageTransitionHistoryItem(BaseModel):
 
 # Prerequisite schemas
 class PrerequisiteCourseInfo(BaseModel):
-    """Basic info about a prerequisite course."""
     id: int
     title: str
     completed: bool = False
@@ -574,14 +466,12 @@ class PrerequisiteCourseInfo(BaseModel):
 
 
 class CoursePrerequisitesStatus(BaseModel):
-    """Status of all prerequisites for a course."""
     prerequisites: List[PrerequisiteCourseInfo] = []
     all_met: bool = True
     missing_count: int = 0
 
 
 class CourseWithPrerequisites(CourseResponse):
-    """Course with detailed prerequisite course information."""
     prerequisite_courses: List[PrerequisiteCourseInfo] = []
 
 
@@ -606,13 +496,6 @@ class EnrollmentResponse(BaseModel):
 
 
 class AssignCourseRequest(StrictInputSchema):
-    """Manager-driven course assignment payload (Wave 4).
-
-    `due_at` is optional — when omitted, the endpoint falls back to the
-    course's configured `duration_days`, otherwise leaves the deadline NULL.
-    `is_required=True` is the common-case default (managers usually assign
-    *required* trainings; recommendations are typically self-enroll).
-    """
 
     user_id: int
     course_id: int
@@ -920,21 +803,18 @@ class ExternalResourceEnrollmentWithResource(BaseModel):
 
 
 class WeeklyActivityDay(BaseModel):
-    """Single day of weekly activity data."""
     day: str  # Mon, Tue, Wed, Thu, Fri, Sat, Sun
     lessons: int = 0
     minutes: int = 0
 
 
 class WeeklyActivityResponse(BaseModel):
-    """Weekly activity data for the last 7 days."""
     activity: List[WeeklyActivityDay]
     total_lessons: int = 0
     total_minutes: int = 0
 
 
 class RecentActivityItem(BaseModel):
-    """A single activity feed item (lesson completion)."""
     lesson_id: int
     lesson_title: str
     course_id: int
@@ -945,20 +825,17 @@ class RecentActivityItem(BaseModel):
 
 
 class StreakDay(BaseModel):
-    """Single day in streak history."""
     date: str  # ISO date string
     had_activity: bool
 
 
 class DifficultyDistribution(BaseModel):
-    """Course difficulty distribution."""
     beginner: int = 0
     intermediate: int = 0
     advanced: int = 0
 
 
 class ComprehensiveAnalyticsResponse(BaseModel):
-    """Comprehensive learning analytics data."""
     # Course stats
     total_courses_enrolled: int = 0
     courses_completed: int = 0
@@ -1036,7 +913,6 @@ class CourseFeedbackResponse(BaseModel):
 
 
 class CourseFeedbackAdminResponse(CourseFeedbackResponse):
-    """Extended response with user and course details for admin views."""
     user_name: Optional[str] = None
     user_email: Optional[str] = None
     course_title: Optional[str] = None
@@ -1099,7 +975,6 @@ class LessonPositionUpdate(StrictInputSchema):
 
 
 class TeamMemberProgress(BaseModel):
-    """Aggregated training progress for a single direct report."""
 
     user_id: int
     name: str = Field(..., description="Display name; full_name if set, email fallback.")

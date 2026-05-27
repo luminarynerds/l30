@@ -16,7 +16,6 @@ from ..models.patron_activity import PatronActivityType
 
 
 class PatronActivityResponse(BaseModel):
-    """Response schema for a single patron activity."""
     id: int
     patron_id: int
     staff_id: int | None
@@ -37,7 +36,6 @@ class PatronActivityResponse(BaseModel):
 
 
 class PatronActivityListResponse(BaseModel):
-    """Response schema for paginated activity list."""
     activities: list[PatronActivityResponse]
     total: int
     page: int
@@ -46,19 +44,16 @@ class PatronActivityListResponse(BaseModel):
 
 
 class PatronActivityFilter(StrictInputSchema):
-    """Filter options for activity timeline queries."""
     activity_types: list[PatronActivityType] | None = None
     start_date: datetime | None = None
     end_date: datetime | None = None
 
 
 class PatronPhotoUpload(StrictInputSchema):
-    """Schema for patron photo upload."""
     photo_data: str  # Base64 encoded image data
     content_type: str = "image/jpeg"  # image/jpeg, image/png, etc.
 
 
 class PatronPhotoResponse(BaseModel):
-    """Response schema for photo upload."""
     photo_url: str
     message: str = "Photo uploaded successfully"

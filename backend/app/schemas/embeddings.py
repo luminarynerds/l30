@@ -24,7 +24,6 @@ from app.schemas._base import StrictInputSchema
 
 
 class SemanticSearchResult(BaseModel):
-    """A single semantic search result with similarity scoring."""
     id: str
     source: str  # "local", "gutenberg"
     source_id: str
@@ -42,7 +41,6 @@ class SemanticSearchResult(BaseModel):
 
 
 class SemanticSearchResponse(BaseModel):
-    """Response from semantic search endpoint."""
     query: str
     search_type: str = "semantic"
     total_results: int
@@ -57,7 +55,6 @@ class SemanticSearchResponse(BaseModel):
 
 
 class HybridSearchResponse(BaseModel):
-    """Response from hybrid search (semantic + keyword with RRF)."""
     query: str
     total_results: int
     semantic_results: list[SemanticSearchResult] = []
@@ -71,7 +68,6 @@ class HybridSearchResponse(BaseModel):
 
 
 class CrossCollectionSearchResponse(BaseModel):
-    """Response from cross-collection semantic search."""
     query: str
     total_results: int
     results: list[SemanticSearchResult]
@@ -84,7 +80,6 @@ class CrossCollectionSearchResponse(BaseModel):
 
 
 class AutocompleteSuggestion(BaseModel):
-    """A single autocomplete suggestion."""
     id: str
     title: str
     author: Optional[str] = None
@@ -96,7 +91,6 @@ class AutocompleteSuggestion(BaseModel):
 
 
 class AutocompleteResponse(BaseModel):
-    """Response from autocomplete endpoint."""
     query: str
     suggestions: list[AutocompleteSuggestion]
     search_time_ms: float
@@ -108,7 +102,6 @@ class AutocompleteResponse(BaseModel):
 
 
 class SimilarItemsResponse(BaseModel):
-    """Response for finding similar items."""
     item_id: str
     item_title: str
     similar_items: list[SemanticSearchResult]
@@ -120,7 +113,6 @@ class SimilarItemsResponse(BaseModel):
 
 
 class HiddenGemResult(BaseModel):
-    """A single hidden gem recommendation."""
     entity_type: str
     entity_id: int
     source_collection: str
@@ -134,7 +126,6 @@ class HiddenGemResult(BaseModel):
 
 
 class HiddenGemsResponse(BaseModel):
-    """Response from hidden gem discovery endpoint."""
     gems: list[HiddenGemResult]
     total: int
     filters: dict[str, Any] = {}
@@ -145,7 +136,6 @@ class HiddenGemsResponse(BaseModel):
 
 
 class SimilarAuthor(BaseModel):
-    """A similar author with similarity details."""
     author_name: str
     book_count: int
     source_collections: list[str] = []
@@ -155,7 +145,6 @@ class SimilarAuthor(BaseModel):
 
 
 class SimilarAuthorsResponse(BaseModel):
-    """Response from author similarity endpoint."""
     author: str
     author_book_count: int = 0
     author_genres: list[str] = []
@@ -167,7 +156,6 @@ class SimilarAuthorsResponse(BaseModel):
 
 
 class EmbeddingProgress(BaseModel):
-    """Progress information for embedding generation."""
     entity_type: str
     total_count: int
     embedded_count: int
@@ -180,7 +168,6 @@ class EmbeddingProgress(BaseModel):
 
 
 class EmbeddingStats(BaseModel):
-    """Statistics about embeddings."""
     total_embeddings: int
     embedded_count: int
     failed_count: int
@@ -192,14 +179,12 @@ class EmbeddingStats(BaseModel):
 
 
 class EmbeddingRequest(StrictInputSchema):
-    """Request to generate embeddings."""
     entity_types: list[str] = Field(...)
     batch_size: int = Field(default=100, ge=1, le=1000)
     skip_existing: bool = Field(default=True)
 
 
 class EmbeddingStatusResponse(BaseModel):
-    """Response with embedding generation status."""
     request_id: str
     started_at: datetime
     status: str
@@ -208,7 +193,6 @@ class EmbeddingStatusResponse(BaseModel):
 
 
 class SemanticSuggestion(BaseModel):
-    """Suggestion from semantic search."""
     id: str
     title: str
     author: Optional[str] = None
@@ -219,7 +203,6 @@ class SemanticSuggestion(BaseModel):
 
 
 class SemanticSuggestionsResponse(BaseModel):
-    """Response from semantic autocomplete suggestions."""
     query: str
     suggestions: list[SemanticSuggestion]
     search_time_ms: float
@@ -227,7 +210,6 @@ class SemanticSuggestionsResponse(BaseModel):
 
 
 class SearchTypeSelectorResponse(BaseModel):
-    """Information about search type options."""
     available_types: list[dict[str, Any]]
     recommended_type: str
     explanation: str

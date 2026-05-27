@@ -163,7 +163,6 @@ class SerialSubscriptionListResponse(BaseModel):
 # -- Issue ------------------------------------------------------------------
 
 class SerialIssueCheckinRequest(StrictInputSchema):
-    """Check in one or more issues."""
     issue_ids: list[int] = Field(..., min_length=1)
     received_date: date | None = None  # defaults to today
     notes: str | None = None
