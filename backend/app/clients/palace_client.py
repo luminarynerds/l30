@@ -182,7 +182,7 @@ class PalaceClient(BaseStreamingClient):
 
         except StreamingClientError:
             raise
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # external streaming API boundary; degrade to empty result
             logger.error(f"Error getting Palace Project loans: {e}")
             return []
 
@@ -300,7 +300,7 @@ class PalaceClient(BaseStreamingClient):
                 raw_data=data,
             )
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # tolerate malformed publication entries; degrade to None
             logger.error(f"Error parsing Palace Project publication: {e}")
             return None
 
@@ -323,6 +323,6 @@ class PalaceClient(BaseStreamingClient):
 
         except StreamingClientError:
             raise
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # external streaming API boundary; degrade to empty result
             logger.error(f"Error fetching Palace Project OPDS feed: {e}")
             return []

@@ -243,7 +243,7 @@ class LibriVoxClient:
         for book in books_data:
             try:
                 books.append(self._parse_audiobook(book))
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001  # skip malformed feed entries; continue parsing
                 logger.warning(f"Failed to parse LibriVox audiobook: {e}")
 
         return LibriVoxSearchResult(
