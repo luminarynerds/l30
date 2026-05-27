@@ -223,7 +223,7 @@ async def send_booking_confirmation(
         await db.commit()
 
         return True
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - notification boundary — email failure must not crash booking flow
         logger.error(f"Failed to send confirmation for booking {booking.id}: {e}")
         return False
 
@@ -271,7 +271,7 @@ async def send_appointment_reminder(
         await db.commit()
 
         return True
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - notification boundary — email failure must not crash reminder flow
         logger.error(f"Failed to send reminder for booking {booking.id}: {e}")
         return False
 
@@ -329,7 +329,7 @@ async def send_handout_materials(
 
         await db.commit()
         return True
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - notification boundary — email failure must not crash handout flow
         logger.error(f"Failed to send handout materials for booking {booking.id}: {e}")
         return False
 

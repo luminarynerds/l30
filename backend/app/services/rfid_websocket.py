@@ -202,7 +202,7 @@ class RFIDWebSocketManager:
                 await self._cleanup_stale_sessions()
             except asyncio.CancelledError:
                 break
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - per-iteration boundary — must not crash cleanup loop
                 logger.error(f"Error in cleanup loop: {e}")
 
     async def _cleanup_stale_sessions(self):
@@ -311,7 +311,7 @@ class RFIDWebSocketManager:
         for message in queued_messages:
             try:
                 await websocket.send_json(message)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - protocol boundary — websocket send failure must not crash reconnection delivery
                 logger.warning(f"Failed to deliver queued message: {e}")
                 break
 
@@ -414,7 +414,7 @@ class RFIDWebSocketManager:
         for websocket in websockets_to_notify:
             try:
                 await websocket.send_json(message)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - per-iteration boundary — single websocket failure must not drop other broadcast targets
                 logger.warning(f"Failed to send to WebSocket: {e}")
                 disconnected.append(websocket)
 

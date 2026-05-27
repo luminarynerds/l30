@@ -8,6 +8,7 @@ from typing import Optional, Dict, Any
 from datetime import datetime, timedelta
 
 from sqlalchemy import and_, select, func
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models.content_flag import ContentFlag, FlagType, FlagStatus, FlagAnalysisResult
@@ -322,7 +323,7 @@ class ContentFlaggingService:
             # Exact duplicate check would be based on reviewing similar text
             # In production, use Levenshtein distance or semantic similarity
 
-        except Exception as e:
+        except SQLAlchemyError as e:
             logger.warning(f"Failed to check for duplicates: {e}")
 
         confidence_score = min(100, score)
@@ -396,7 +397,7 @@ class ContentFlaggingService:
                 analysis_details=analysis_details
             )
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - service-entrypoint boundary — must return ContentAnalysisResult on any failure
             logger.error(f"Error analyzing review content: {e}")
             return ContentAnalysisResult(
                 flags=[],
@@ -454,7 +455,7 @@ class ContentFlaggingService:
 
             return content_flag
 
-        except Exception as e:
+        except SQLAlchemyError as e:
             logger.error(f"Failed to save content flags: {e}")
             await db.rollback()
             return None
@@ -532,7 +533,7 @@ class ContentFlaggingService:
 
             return flag
 
-        except Exception as e:
+        except SQLAlchemyError as e:
             logger.error(f"Failed to resolve flag: {e}")
             await db.rollback()
             return None

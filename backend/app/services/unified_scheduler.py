@@ -163,7 +163,7 @@ class SchedulingService:
                 del self.job_registry[job_id]
             logger.info(f"Removed job {job_id}")
             return True
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - scheduler job boundary — must not crash scheduler
             logger.warning(f"Failed to remove job {job_id}: {e}")
             return False
 
@@ -178,7 +178,7 @@ class SchedulingService:
                 logger.info(f"Paused job {job_id}")
                 return True
             return False
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - scheduler job boundary — must not crash scheduler
             logger.warning(f"Failed to pause job {job_id}: {e}")
             return False
 
@@ -193,7 +193,7 @@ class SchedulingService:
                 logger.info(f"Resumed job {job_id}")
                 return True
             return False
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - scheduler job boundary — must not crash scheduler
             logger.warning(f"Failed to resume job {job_id}: {e}")
             return False
 

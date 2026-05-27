@@ -1,9 +1,11 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+import asyncio
 from datetime import datetime, timedelta
 from typing import Optional, List, Dict, Any
 import httpx
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, and_, desc
 
@@ -58,7 +60,7 @@ class WeatherIntegrationService:
                     "description": data["weather"][0]["description"],
                     "timestamp": datetime.now(),
                 }
-        except Exception as e:
+        except (httpx.HTTPError, asyncio.TimeoutError, KeyError, ValueError) as e:
             print(f"Weather API error: {e}")
             # Fall back to cached data
             return await self._get_cached_weather(latitude, longitude)
@@ -95,7 +97,7 @@ class WeatherIntegrationService:
                 self.db.add(weather_entry)
 
             await self.db.flush()
-        except Exception as e:
+        except SQLAlchemyError as e:
             print(f"Weather cache error: {e}")
 
     async def _get_cached_weather(
@@ -228,7 +230,7 @@ class OccupancyDetectionService:
                     )
 
                     await self.db.flush()
-            except Exception as e:
+            except (httpx.HTTPError, asyncio.TimeoutError, SQLAlchemyError) as e:
                 print(f"Occupancy API error: {e}")
 
         return {
