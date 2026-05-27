@@ -21,7 +21,7 @@ from app.models.makerspace import (
     MakerspaceResource, MakerspaceReservation, MakerspaceCertification,
     MakerspaceCertificationType, SafetyIncident,
     ResourceType, ResourceStatus, MakerspaceReservationStatus, CertificationStatus,
-    IncidentSeverity,
+    MakerspaceIncidentSeverity,
 )
 from app.models.lost_damaged import (
     DamagedItemRecord, LostItemRecord, MendingQueue,
@@ -550,10 +550,10 @@ class TestSafetyIncidentReporting:
 
     def test_incident_severity_enum_values(self):
         """Verify incident severity enum has all required values."""
-        assert IncidentSeverity.minor is not None
-        assert IncidentSeverity.moderate is not None
-        assert IncidentSeverity.major is not None
-        assert IncidentSeverity.critical is not None
+        assert MakerspaceIncidentSeverity.minor is not None
+        assert MakerspaceIncidentSeverity.moderate is not None
+        assert MakerspaceIncidentSeverity.major is not None
+        assert MakerspaceIncidentSeverity.critical is not None
 
     def test_safety_incident_creation(self, sample_resource, staff_user):
         """Verify safety incident can be created."""
@@ -561,13 +561,13 @@ class TestSafetyIncidentReporting:
         incident.id = 1
         incident.resource_id = sample_resource.id
         incident.reported_by_id = staff_user.id
-        incident.severity = IncidentSeverity.moderate
+        incident.severity = MakerspaceIncidentSeverity.moderate
         incident.description = "Minor burn from hot end"
         incident.incident_date = datetime.now(timezone.utc)
         incident.is_resolved = False
 
         assert incident.resource_id is not None
-        assert incident.severity == IncidentSeverity.moderate
+        assert incident.severity == MakerspaceIncidentSeverity.moderate
         assert incident.is_resolved is False
 
     def test_safety_incident_resolution(self):

@@ -23,7 +23,7 @@ from app.models.legal_compliance import (
     ComplianceDashboardMetric, DocumentAuditLog,
     LegalDocumentType, DocumentCategory, LegalDocumentStatus,
     RequirementType, ComplianceStatus, ReviewFrequency, ReviewStatus,
-    AlertSeverity, AlertStatus, ChangeType
+    LegalAlertSeverity, AlertStatus, LegalChangeType
 )
 from app.models.user import User
 
@@ -683,7 +683,7 @@ async def test_acknowledge_alert(client: AsyncClient, staff_token: str, db: Asyn
     alert = ComplianceAlert(
         title="Acknowledge Test",
         message="Test alert to acknowledge",
-        severity=AlertSeverity.medium,
+        severity=LegalAlertSeverity.medium,
         alert_type="test",
         status=AlertStatus.active
     )
@@ -706,7 +706,7 @@ async def test_resolve_alert(client: AsyncClient, staff_token: str, db: AsyncSes
     alert = ComplianceAlert(
         title="Resolve Test",
         message="Test alert to resolve",
-        severity=AlertSeverity.low,
+        severity=LegalAlertSeverity.low,
         alert_type="test",
         status=AlertStatus.acknowledged
     )
@@ -753,7 +753,7 @@ async def test_list_regulatory_changes(client: AsyncClient, staff_token: str, db
 
     change = RegulatoryChange(
         title="Test Change",
-        change_type=ChangeType.new_regulation,
+        change_type=LegalChangeType.new_regulation,
         description="Test regulatory change",
         announcement_date=date.today(),
         jurisdiction="State",
