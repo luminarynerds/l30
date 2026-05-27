@@ -108,26 +108,6 @@ async def require_library_admin(
 
 
 # =============================================================================
-# Allow-list Role Factory (PR-3 guardrails primitive)
-# =============================================================================
-
-
-def require_role(*allowed: UserRole):
-    allowed_set = frozenset(allowed)
-
-    async def _checker(current_user: User = Depends(get_current_user)) -> User:
-        if current_user.role not in allowed_set:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="Insufficient role",
-            )
-        return current_user
-
-    _checker.__name__ = f"require_role_{chr(95).join(r.value for r in allowed)}"
-    return _checker
-
-
-# =============================================================================
 # Helper Functions for In-Endpoint Authorization
 # =============================================================================
 
