@@ -40,9 +40,6 @@ export const AccessibilityContext = createContext<
   AccessibilityContextType | undefined
 >(undefined);
 
-/**
- * Error boundary component for accessibility system failures
- */
 function AccessibilityErrorBoundary({
   children,
   onError
@@ -102,30 +99,10 @@ function AccessibilityErrorBoundary({
   return <>{children}</>;
 }
 
-/**
- * Props for AccessibilityProvider
- */
 interface AccessibilityProviderProps {
   children: ReactNode;
 }
 
-/**
- * Provider component for accessibility settings
- *
- * This provider manages accessibility settings state and provides
- * functions to update or reset settings. It automatically:
- * - Loads settings from localStorage on mount
- * - Persists settings to localStorage on change
- * - Applies CSS classes and theme changes
- * - Syncs language with i18next
- *
- * @example
- * ```tsx
- * <AccessibilityProvider>
- *   <App />
- * </AccessibilityProvider>
- * ```
- */
 export function AccessibilityProvider({
   children,
 }: AccessibilityProviderProps) {

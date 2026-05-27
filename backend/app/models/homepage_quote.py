@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Homepage quote model - admin-curated literary quotes shown on the home page."""
 
 from sqlalchemy import Boolean, Column, Index, Integer, String, Text
 
@@ -9,7 +8,6 @@ from app.models.mixins import TimestampMixin
 
 
 class HomepageQuote(Base, TimestampMixin):
-    """An admin-curated quote rotated on the patron homepage."""
 
     __tablename__ = "homepage_quotes"
 

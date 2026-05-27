@@ -30,7 +30,6 @@ router = APIRouter(prefix="/program-partners", tags=["program-partners"])
 
 
 async def _unique_slug(db: AsyncSession, base: str, exclude_id: Optional[int] = None) -> str:
-    """Return `base` if free; otherwise append _2, _3, ... until unique."""
     slug = base
     suffix = 2
     while True:

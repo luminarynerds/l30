@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Seed data for niche domains: Genealogy/Local History."""
 
 import json
 import random
@@ -25,7 +24,6 @@ def _past_date(days_ago: int) -> date:
 
 
 async def seed_batch_niche1(session: AsyncSession) -> bool:
-    """Seed genealogy domain. Idempotent."""
 
     # Grab reusable IDs
     users_r = await session.execute(text("SELECT id, role FROM users"))

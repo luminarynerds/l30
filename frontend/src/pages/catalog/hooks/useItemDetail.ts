@@ -5,10 +5,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { getCatalogItem } from '@/api/api'
 
-/**
- * Hook for loading catalog item details
- * Handles fetching and auto-refreshing item data
- */
 export function useItemDetail(id: number | undefined) {
   const {
     data: item,

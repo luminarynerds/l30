@@ -16,12 +16,6 @@ export interface SimilarRationalesPanelProps {
   query: string
 }
 
-/**
- * Extract the primary use case slug from a hit. Prefers structured
- * `metadata.primary_use_case`, then falls back to the namespaced tag prefix
- * `meta:primary_use_case:<slug>` emitted by LibrarianAgentClient. Robust to
- * tag ordering changes.
- */
 function pickPrimaryUseCase(hit: {
   metadata?: Record<string, unknown>
   tags?: string[]

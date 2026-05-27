@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Staff Panic Alert Service
-
-Handles the creation, management, and notification of discreet panic alerts
-for staff safety.
-"""
 
 from datetime import datetime, timedelta
 from typing import Optional
@@ -39,7 +33,6 @@ panic_logger = PanicAlertLogger()
 
 
 class PanicAlertService:
-    """Service for managing staff panic alerts"""
 
     @staticmethod
     async def trigger_alert(
@@ -48,18 +41,6 @@ class PanicAlertService:
         alert_data: PanicAlertCreate,
         branch_id: Optional[int] = None,
     ) -> PanicAlertResponse:
-        """
-        Trigger a panic alert for a staff member.
-
-        Args:
-            session: Database session
-            user_id: ID of the staff member triggering the alert
-            alert_data: Alert details
-            branch_id: Optional branch where alert was triggered
-
-        Returns:
-            Created panic alert response
-        """
         try:
             db_alert = PanicAlert(
                 triggered_by_user_id=user_id,
@@ -112,17 +93,6 @@ class PanicAlertService:
     async def acknowledge_alert(
         session: AsyncSession, alert_id: int, acknowledged_by_user_id: int
     ) -> PanicAlertResponse:
-        """
-        Acknowledge a panic alert (staff member responding)
-
-        Args:
-            session: Database session
-            alert_id: ID of the alert to acknowledge
-            acknowledged_by_user_id: ID of user acknowledging
-
-        Returns:
-            Updated panic alert response
-        """
         result = await session.execute(select(PanicAlert).where(PanicAlert.id == alert_id))
         alert = result.scalar_one_or_none()
 
@@ -170,17 +140,6 @@ class PanicAlertService:
         alert_id: int,
         resolution_notes: Optional[str] = None,
     ) -> PanicAlertResponse:
-        """
-        Resolve a panic alert (situation handled)
-
-        Args:
-            session: Database session
-            alert_id: ID of the alert to resolve
-            resolution_notes: Notes about how the situation was resolved
-
-        Returns:
-            Updated panic alert response
-        """
         result = await session.execute(select(PanicAlert).where(PanicAlert.id == alert_id))
         alert = result.scalar_one_or_none()
 
@@ -225,7 +184,6 @@ class PanicAlertService:
 
     @staticmethod
     async def get_alert(session: AsyncSession, alert_id: int) -> Optional[PanicAlertResponse]:
-        """Get a specific panic alert"""
         result = await session.execute(select(PanicAlert).where(PanicAlert.id == alert_id))
         alert = result.scalar_one_or_none()
 
@@ -240,17 +198,6 @@ class PanicAlertService:
         branch_id: Optional[int] = None,
         limit: int = 100,
     ) -> list[PanicAlertListResponse]:
-        """
-        Get active panic alerts, optionally filtered by branch.
-
-        Args:
-            session: Database session
-            branch_id: Optional branch to filter by
-            limit: Maximum number of results
-
-        Returns:
-            List of active panic alerts
-        """
         query = select(PanicAlert).where(PanicAlert.status == PanicAlertStatus.ACTIVE)
 
         if branch_id:
@@ -270,18 +217,6 @@ class PanicAlertService:
         hours: int = 24,
         limit: int = 50,
     ) -> list[PanicAlertListResponse]:
-        """
-        Get recent panic alerts for a specific user.
-
-        Args:
-            session: Database session
-            user_id: User ID to filter by
-            hours: How many hours back to look
-            limit: Maximum number of results
-
-        Returns:
-            List of recent panic alerts
-        """
         # Calculate timestamp for lookback
         cutoff_time = utc_now() - timedelta(hours=hours)
 
@@ -304,16 +239,6 @@ class PanicAlertService:
 
     @staticmethod
     async def _notify_alert_recipients(session: AsyncSession, alert: PanicAlert) -> None:
-        """
-        Notify appropriate staff members about a panic alert.
-
-        Sends HIGH PRIORITY notifications bypassing DND hours.
-        Uses UnifiedNotificationService for delivery and retry logic.
-
-        Args:
-            session: Database session
-            alert: The panic alert that was triggered
-        """
         # Get users who want to receive panic alerts
         query = select(PanicAlertNotificationPreferences).where(
             PanicAlertNotificationPreferences.receive_panic_alerts == True
@@ -540,7 +465,6 @@ class PanicAlertService:
     async def _notify_triggerer_acknowledged(
         session: AsyncSession, alert: PanicAlert, acknowledged_by_user_id: int
     ) -> None:
-        """Notify the staff member who triggered the alert that it has been acknowledged."""
         # Get acknowledger name
         ack_result = await session.execute(
             select(User).where(User.id == acknowledged_by_user_id)
@@ -578,7 +502,6 @@ class PanicAlertService:
     async def get_notification_preferences(
         session: AsyncSession, user_id: int
     ) -> Optional[PanicAlertNotificationPreferences]:
-        """Get notification preferences for a user"""
         result = await session.execute(
             select(PanicAlertNotificationPreferences).where(
                 PanicAlertNotificationPreferences.user_id == user_id
@@ -592,7 +515,6 @@ class PanicAlertService:
         user_id: int,
         preferences: PanicAlertNotificationPreferencesCreate,
     ) -> PanicAlertNotificationPreferences:
-        """Create or update notification preferences for a user"""
         result = await session.execute(
             select(PanicAlertNotificationPreferences).where(
                 PanicAlertNotificationPreferences.user_id == user_id

@@ -179,10 +179,6 @@ export interface HiddenGemsParams {
 
 // ==================== API Functions ====================
 
-/**
- * Semantic search using pgvector cosine similarity.
- * Best for natural language queries like "books about space exploration".
- */
 export async function semanticSearch(
   params: SemanticSearchParams
 ): Promise<SemanticSearchResponse> {
@@ -203,10 +199,6 @@ export async function semanticSearch(
   }
 }
 
-/**
- * Hybrid search combining semantic + keyword with reciprocal rank fusion.
- * Best general-purpose search that handles both exact and conceptual matches.
- */
 export async function hybridSearch(
   params: HybridSearchParams
 ): Promise<HybridSearchResponse> {
@@ -228,9 +220,6 @@ export async function hybridSearch(
   }
 }
 
-/**
- * Search across local catalog and Gutenberg with unified scoring.
- */
 export async function crossCollectionSearch(
   query: string,
   limit?: number,
@@ -249,10 +238,6 @@ export async function crossCollectionSearch(
   }
 }
 
-/**
- * Intelligent autocomplete with typo tolerance using pg_trgm.
- * Fast (~5-20ms) character-level fuzzy matching.
- */
 export async function autocomplete(
   params: AutocompleteParams
 ): Promise<AutocompleteResponse> {
@@ -271,9 +256,6 @@ export async function autocomplete(
   }
 }
 
-/**
- * Find items similar to a given catalog item using embedding distance.
- */
 export async function findSimilarItems(
   source: string,
   sourceId: string,
@@ -291,9 +273,6 @@ export async function findSimilarItems(
   }
 }
 
-/**
- * Discover hidden gem books - underrated titles with high subject similarity.
- */
 export async function getHiddenGems(
   params: HiddenGemsParams = {}
 ): Promise<HiddenGemsResponse> {
@@ -311,9 +290,6 @@ export async function getHiddenGems(
   }
 }
 
-/**
- * Find authors similar to a given author using aggregated book embeddings.
- */
 export async function findSimilarAuthors(
   author: string,
   limit?: number
@@ -330,9 +306,6 @@ export async function findSimilarAuthors(
   }
 }
 
-/**
- * Get health status of the semantic search system.
- */
 export async function getSemanticHealth(): Promise<EmbeddingHealthResponse> {
   try {
     return await fetchApi<EmbeddingHealthResponse>('/search/embeddings/health')
@@ -348,9 +321,6 @@ export async function getSemanticHealth(): Promise<EmbeddingHealthResponse> {
   }
 }
 
-/**
- * Get embedding statistics.
- */
 export async function getEmbeddingStats(): Promise<EmbeddingStatsResponse | null> {
   try {
     return await fetchApi<EmbeddingStatsResponse>('/search/embeddings/stats')
@@ -361,9 +331,6 @@ export async function getEmbeddingStats(): Promise<EmbeddingStatsResponse | null
 
 // ==================== Helpers ====================
 
-/**
- * Get a human-readable label for search confidence.
- */
 export function getConfidenceLabel(confidence: string): string {
   const labels: Record<string, string> = {
     high: 'Strong match',
@@ -373,9 +340,6 @@ export function getConfidenceLabel(confidence: string): string {
   return labels[confidence] || confidence
 }
 
-/**
- * Get color class for confidence badge.
- */
 export function getConfidenceColor(confidence: string): string {
   const colors: Record<string, string> = {
     high: 'text-status-success-700 bg-status-success-100',
@@ -385,18 +349,12 @@ export function getConfidenceColor(confidence: string): string {
   return colors[confidence] || 'text-earth-600 dark:text-earth-200 bg-earth-100'
 }
 
-/**
- * Get color class for similarity score.
- */
 export function getSimilarityColor(score: number): string {
   if (score >= 0.7) return 'text-status-success-600'
   if (score >= 0.5) return 'text-status-warning-600'
   return 'text-earth-600 dark:text-earth-200'
 }
 
-/**
- * Format match type for display.
- */
 export function getMatchTypeLabel(matchType: string): string {
   const labels: Record<string, string> = {
     semantic: 'AI Match',

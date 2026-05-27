@@ -122,15 +122,6 @@ export async function getBookClub(clubId: number): Promise<BookClubDetail> {
   return fetchApi<BookClubDetail>(`/book-clubs/${clubId}`)
 }
 
-/**
- * Outcome of POST /book-clubs/{id}/join or POST /book-clubs/{id}/waitlist.
- * Backend (PR #914) returns `status` + `position` + `success`.
- * - joined: added as a member (201)
- * - waitlisted: club was full, added to waitlist (202); `position` set
- * - already_member / already_waitlisted: no-op (409); `success` false
- * - uncapped: explicit-waitlist call on a club with no member limit (409)
- * - not_found: club missing (surfaces as a thrown 404 from fetchApi)
- */
 export type BookClubJoinStatus =
   | 'joined'
   | 'waitlisted'
@@ -153,20 +144,10 @@ export async function leaveBookClub(clubId: number): Promise<{ success: boolean 
   return fetchApi<{ success: boolean }>(`/book-clubs/${clubId}/leave`, { method: 'DELETE' })
 }
 
-/**
- * Explicitly join a club's waitlist. Gated server-side by
- * `book_club_waitlist_enabled` (404 when the flag is off). 202 on
- * success; 409 if already a member/waitlisted or the club is uncapped.
- */
 export async function joinBookClubWaitlist(clubId: number): Promise<BookClubJoinResult> {
   return fetchApi<BookClubJoinResult>(`/book-clubs/${clubId}/waitlist`, { method: 'POST' })
 }
 
-/**
- * Patron leaves their own waitlist entry. No promotion (a patron
- * leaving the waitlist does not free a membership seat). 204 on
- * success; the backend returns no body.
- */
 export async function leaveBookClubWaitlist(clubId: number): Promise<void> {
   await fetchApi<void>(`/book-clubs/${clubId}/waitlist`, { method: 'DELETE' })
 }
@@ -189,10 +170,6 @@ export interface BookClubWaitlistListResponse {
   entries: BookClubWaitlistEntry[]
 }
 
-/**
- * Staff-only. Ordered (FIFO) waitlist for a club. Returns 404 when the
- * `book_club_waitlist_enabled` flag is off.
- */
 export async function getBookClubWaitlist(
   clubId: number,
   token?: string,
@@ -202,10 +179,6 @@ export async function getBookClubWaitlist(
   })
 }
 
-/**
- * Staff-only. Removes a patron from a club's waitlist. No promotion
- * (the seat count is unchanged). 204 on success.
- */
 export async function removeBookClubWaitlistEntry(
   clubId: number,
   patronId: number,
@@ -289,7 +262,6 @@ export interface DiscussionSearchResponse {
   include_archived: boolean
 }
 
-/** Staff-only. Returns 404 if the book_club_history_enabled flag is off. */
 export async function archiveBookClubMeeting(
   clubId: number,
   meetingId: number
@@ -300,7 +272,6 @@ export async function archiveBookClubMeeting(
   )
 }
 
-/** Staff-only. Returns 404 if the book_club_history_enabled flag is off. */
 export async function unarchiveBookClubMeeting(
   clubId: number,
   meetingId: number
@@ -311,12 +282,6 @@ export async function unarchiveBookClubMeeting(
   )
 }
 
-/**
- * Staff-only. List meetings with archive filtering.
- *
- * archived="false" returns active meetings only (default),
- * "true" returns archived only, "all" returns both.
- */
 export async function listClubMeetings(
   clubId: number,
   params?: { archived?: 'false' | 'true' | 'all' }
@@ -329,13 +294,6 @@ export async function listClubMeetings(
   )
 }
 
-/**
- * Search discussions across a club. Returns 404 if the
- * book_club_history_enabled flag is off. Staff can opt into
- * include_archived; patron callers are forced to active-only AND
- * must be a member of the club (non-members get an empty result
- * shape rather than 403, to avoid disclosing membership state).
- */
 export async function searchClubDiscussions(
   clubId: number,
   params: {
@@ -385,13 +343,6 @@ export interface MemberImportResponse {
   rows: MemberImportRowResult[]
 }
 
-/**
- * Bulk-import book club members from a CSV file.
- *
- * Uses raw fetch + FormData (not fetchApi, which forces a JSON
- * Content-Type). Endpoint always returns 200 on partial failure;
- * request-level errors (404 / 422 / 403) throw.
- */
 export async function importBookClubMembers(
   clubId: number,
   file: File,

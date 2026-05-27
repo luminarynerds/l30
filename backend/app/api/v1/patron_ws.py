@@ -39,12 +39,6 @@ async def patron_websocket_endpoint(
         description="Comma-separated channels: holds,checkouts,fines,programs,catalog,all",
     ),
 ):
-    """
-    Authenticated WebSocket for patron real-time notifications.
-
-    The JWT token is verified during the handshake. If invalid, the
-    connection is closed with code 4001 (authentication failed).
-    """
     # --- Authenticate via JWT ---
     try:
         payload = verify_token(token, check_revocation=True)

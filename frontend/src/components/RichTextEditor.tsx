@@ -277,9 +277,6 @@ export default function RichTextEditor({
   );
 }
 
-/**
- * RichTextDisplay - Safely renders HTML content from the rich text editor
- */
 interface RichTextDisplayProps {
   content: string | undefined | null;
   className?: string;

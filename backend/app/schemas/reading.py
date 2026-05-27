@@ -7,7 +7,6 @@
 #   - frontend/src/components/ReadingLogEntryForm.tsx   (reading log entry fields)
 #   - frontend/src/pages/ReadingMinutesPage.tsx         (minutes min/max)
 # ──────────────────────────────────────────────────────────────────────────────
-"""Schemas for Reading Log endpoints and Reading Programs."""
 
 from datetime import date, datetime
 from typing import List, Optional
@@ -20,7 +19,6 @@ from ..models.reading import ReadingLogFormat, ReadingLogStatus, ReadingProgramT
 
 
 class ReadingLogCreate(StrictInputSchema):
-    """Schema for submitting a new reading log."""
 
     minutes: int = Field(..., ge=5, le=120, description="Reading minutes (5-120)")
     book_title: Optional[str] = Field(None, max_length=500)
@@ -30,7 +28,6 @@ class ReadingLogCreate(StrictInputSchema):
 
 
 class ReadingLogResponse(BaseModel):
-    """Schema for reading log response."""
 
     id: int
     user_id: int
@@ -50,14 +47,12 @@ class ReadingLogResponse(BaseModel):
 
 
 class ReadingLogReview(BaseModel):
-    """Schema for staff reviewing a reading log."""
 
     approved: bool
     rejection_reason: Optional[str] = Field(None, max_length=500)
 
 
 class ReadingBalanceResponse(BaseModel):
-    """Schema for patron's reading balance."""
 
     minutes_owed: int
     minutes_logged: int
@@ -72,7 +67,6 @@ class ReadingBalanceResponse(BaseModel):
 
 
 class ReadingProgramCreate(StrictInputSchema):
-    """Schema for creating a reading program."""
 
     name: str = Field(..., min_length=1, max_length=200)
     description: Optional[str] = None
@@ -96,7 +90,6 @@ class ReadingProgramCreate(StrictInputSchema):
 
 
 class ReadingProgramResponse(BaseModel):
-    """Schema for reading program response."""
 
     id: int
     name: str
@@ -137,14 +130,12 @@ class ReadingProgramResponse(BaseModel):
 
 
 class ReadingRegistrationCreate(StrictInputSchema):
-    """Schema for registering in a reading program."""
 
     program_id: int
     goal_target: Optional[int] = Field(None, ge=1, description="Personal goal override")
 
 
 class ReadingRegistrationResponse(BaseModel):
-    """Schema for reading registration response."""
 
     id: int
     user_id: int
@@ -163,7 +154,6 @@ class ReadingRegistrationResponse(BaseModel):
 
 
 class ReadingLogEntryCreate(StrictInputSchema):
-    """Schema for creating a reading log entry."""
 
     registration_id: int
     books_read: int = Field(0, ge=0, le=100)
@@ -185,7 +175,6 @@ class ReadingLogEntryCreate(StrictInputSchema):
 
 
 class ReadingLogEntryResponse(BaseModel):
-    """Schema for reading log entry response."""
 
     id: int
     registration_id: int
@@ -209,7 +198,6 @@ class ReadingLogEntryResponse(BaseModel):
 
 
 class ReadingAchievementResponse(BaseModel):
-    """Schema for reading achievement response."""
 
     id: int
     user_id: int
@@ -224,7 +212,6 @@ class ReadingAchievementResponse(BaseModel):
 
 
 class ProgramProgressResponse(BaseModel):
-    """Schema for patron's progress in a program."""
 
     registration: ReadingRegistrationResponse
     program: ReadingProgramResponse
@@ -245,7 +232,6 @@ class ProgramProgressResponse(BaseModel):
 
 
 class LeaderboardEntry(BaseModel):
-    """Schema for a single leaderboard entry."""
 
     rank: int
     user_id: int
@@ -262,7 +248,6 @@ class LeaderboardEntry(BaseModel):
 
 
 class LeaderboardResponse(BaseModel):
-    """Schema for program leaderboard response."""
 
     program_id: int
     program_name: str
@@ -273,7 +258,6 @@ class LeaderboardResponse(BaseModel):
 
 
 class BadgeProgressResponse(BaseModel):
-    """Schema for badge progress."""
 
     badge_id: str
     name: str
@@ -287,14 +271,12 @@ class BadgeProgressResponse(BaseModel):
 
 
 class NewAchievementResponse(BaseModel):
-    """Schema for newly earned achievement notification."""
 
     achievement: ReadingAchievementResponse
     is_new: bool = True
 
 
 class StreakInfoResponse(BaseModel):
-    """Schema for streak information."""
 
     current_streak: int
     longest_streak: int
@@ -303,7 +285,6 @@ class StreakInfoResponse(BaseModel):
 
 
 class LogEntryWithAchievementsResponse(BaseModel):
-    """Schema for log entry creation response with achievements."""
 
     log_entry: ReadingLogEntryResponse
     new_achievements: List[ReadingAchievementResponse]
@@ -316,7 +297,6 @@ class LogEntryWithAchievementsResponse(BaseModel):
 
 
 class SharedReadingListItemCreate(StrictInputSchema):
-    """Schema for adding item to shared reading list."""
 
     isbn: Optional[str] = None
     title: str = Field(..., min_length=1, max_length=500)
@@ -330,7 +310,6 @@ class SharedReadingListItemCreate(StrictInputSchema):
 
 
 class SharedReadingListItemResponse(BaseModel):
-    """Schema for shared reading list item response."""
 
     id: int
     reading_list_id: int
@@ -350,7 +329,6 @@ class SharedReadingListItemResponse(BaseModel):
 
 
 class SharedReadingListCreate(StrictInputSchema):
-    """Schema for creating a shared reading list."""
 
     name: str = Field(..., min_length=1, max_length=300)
     description: Optional[str] = None
@@ -364,7 +342,6 @@ class SharedReadingListCreate(StrictInputSchema):
 
 
 class SharedReadingListResponse(BaseModel):
-    """Schema for shared reading list response."""
 
     id: int
     name: str
@@ -394,7 +371,6 @@ class SharedReadingListResponse(BaseModel):
 
 
 class SchoolBadgeCreate(StrictInputSchema):
-    """Schema for creating a school-specific badge."""
 
     badge_name: str = Field(..., min_length=1, max_length=200)
     badge_description: Optional[str] = None
@@ -405,7 +381,6 @@ class SchoolBadgeCreate(StrictInputSchema):
 
 
 class SchoolBadgeResponse(BaseModel):
-    """Schema for school badge response."""
 
     id: int
     partner_id: int
@@ -421,7 +396,6 @@ class SchoolBadgeResponse(BaseModel):
 
 
 class SchoolBadgeEarnedResponse(BaseModel):
-    """Schema for earned school badge."""
 
     id: int
     badge_id: int
@@ -438,18 +412,6 @@ class SchoolBadgeEarnedResponse(BaseModel):
 
 
 class FamilyChallengeRegistrationCreate(StrictInputSchema):
-    """Schema for registering a family in a reading challenge.
-
-    Two shapes are accepted for back-compat:
-
-    1. Page shape (used by FamilyReadingChallengesPage):
-         { schoolId, familyName, studentAge }
-       parent_user_id is taken from the authenticated user (the teacher
-       registering on the family's behalf).
-
-    2. Linked-account shape (legacy / future):
-         { parent_user_id, child_user_id, parent_goal?, child_goal? }
-    """
 
     # Page shape (camelCase to match the existing fetch body).
     schoolId: Optional[int] = None
@@ -464,7 +426,6 @@ class FamilyChallengeRegistrationCreate(StrictInputSchema):
 
 
 class FamilyChallengeRegistrationResponse(BaseModel):
-    """Schema for family challenge registration response."""
 
     id: int
     challenge_id: int
@@ -482,7 +443,6 @@ class FamilyChallengeRegistrationResponse(BaseModel):
 
 
 class FamilyReadingChallengeCreate(StrictInputSchema):
-    """Schema for creating family reading challenge."""
 
     program_id: int
     name: str = Field(..., min_length=1, max_length=200)
@@ -497,7 +457,6 @@ class FamilyReadingChallengeCreate(StrictInputSchema):
 
 
 class FamilyReadingChallengeResponse(BaseModel):
-    """Schema for family reading challenge response."""
 
     id: int
     program_id: int
@@ -517,7 +476,6 @@ class FamilyReadingChallengeResponse(BaseModel):
 
 
 class TakeHomeReadingBundleCreate(StrictInputSchema):
-    """Schema for creating take-home reading bundle."""
 
     partner_id: int
     name: str = Field(..., min_length=1, max_length=200)
@@ -530,7 +488,6 @@ class TakeHomeReadingBundleCreate(StrictInputSchema):
 
 
 class TakeHomeReadingBundleResponse(BaseModel):
-    """Schema for take-home bundle response."""
 
     id: int
     partner_id: int
@@ -561,7 +518,6 @@ class TakeHomeReadingBundleResponse(BaseModel):
 
 
 class TeacherTrainingModuleCreate(StrictInputSchema):
-    """Schema for creating training module."""
 
     partner_id: int
     title: str = Field(..., min_length=1, max_length=200)
@@ -573,7 +529,6 @@ class TeacherTrainingModuleCreate(StrictInputSchema):
 
 
 class TeacherTrainingModuleResponse(BaseModel):
-    """Schema for training module response."""
 
     id: int
     partner_id: int
@@ -590,7 +545,6 @@ class TeacherTrainingModuleResponse(BaseModel):
 
 
 class TrainingCompletionResponse(BaseModel):
-    """Schema for training completion response."""
 
     id: int
     module_id: int
@@ -606,7 +560,6 @@ class TrainingCompletionResponse(BaseModel):
 
 
 class ReadingAmbassadorCertificationCreate(StrictInputSchema):
-    """Schema for creating ambassador certification."""
 
     user_id: int
     partner_id: int
@@ -615,7 +568,6 @@ class ReadingAmbassadorCertificationCreate(StrictInputSchema):
 
 
 class ReadingAmbassadorCertificationResponse(BaseModel):
-    """Schema for ambassador certification response."""
 
     id: int
     user_id: int
@@ -633,14 +585,12 @@ class ReadingAmbassadorCertificationResponse(BaseModel):
 
 
 class ReadingAmbassadorCertificationUpdate(StrictInputSchema):
-    """Schema for updating ambassador certification."""
     certification_level: Optional[str] = Field(None, pattern="^(bronze|silver|gold|platinum)$")
     certification_name: Optional[str] = None
     is_active: Optional[bool] = None
 
 
 class ReadingAmbassadorCertificationListItem(BaseModel):
-    """Enriched certification for list views -- includes resolved names and computed status."""
     id: int
     teacher_name: str
     school_name: str
@@ -658,12 +608,10 @@ class ReadingAmbassadorCertificationListItem(BaseModel):
 
 
 class ReadingAmbassadorCertificationListResponse(BaseModel):
-    """Wrapper for list endpoint."""
     certifications: List[ReadingAmbassadorCertificationListItem]
 
 
 class LibrarianConsultationSlotCreate(StrictInputSchema):
-    """Schema for creating consultation slot."""
 
     partner_id: int
     librarian_id: int
@@ -678,7 +626,6 @@ class LibrarianConsultationSlotCreate(StrictInputSchema):
 
 
 class LibrarianConsultationSlotResponse(BaseModel):
-    """Schema for consultation slot response."""
 
     id: int
     partner_id: int
@@ -700,7 +647,6 @@ class LibrarianConsultationSlotResponse(BaseModel):
 
 
 class EventReadingProgramCreditCreate(StrictInputSchema):
-    """Staff payload to grant a reading-program credit for an event."""
 
     program_id: int = Field(..., gt=0)
     minutes_credit: int = Field(0, ge=0, le=120)
@@ -709,7 +655,6 @@ class EventReadingProgramCreditCreate(StrictInputSchema):
 
 
 class EventReadingProgramCreditResponse(BaseModel):
-    """Response for an event<->program credit row."""
 
     id: int
     event_id: int
@@ -734,8 +679,6 @@ def _to_camel(s: str) -> str:
 
 
 class _CamelModel(BaseModel):
-    """Base for library-visit schemas: accept and emit camelCase JSON, but allow
-    snake_case in code (populate_by_name=True so kwargs can use either)."""
 
     model_config = {
         "alias_generator": _to_camel,
@@ -745,7 +688,6 @@ class _CamelModel(BaseModel):
 
 
 class LibraryVisitRequestCreate(StrictInputSchema, _CamelModel):
-    """Payload from the LibraryVisitSchedulingPage Request modal."""
 
     school_id: int = Field(..., gt=0)
     requested_date: datetime
@@ -756,7 +698,6 @@ class LibraryVisitRequestCreate(StrictInputSchema, _CamelModel):
 
 
 class LibraryVisitRequestResponse(_CamelModel):
-    """Single visit/request row returned to the page."""
 
     id: int
     school_id: int
@@ -778,13 +719,11 @@ class LibraryVisitRequestResponse(_CamelModel):
 
 
 class LibraryVisitApprove(_CamelModel):
-    """Staff approval payload."""
 
     scheduled_date: datetime
 
 
 class LibraryVisitReject(_CamelModel):
-    """Staff rejection payload."""
 
     reason: str = Field(..., min_length=1, max_length=1000)
 
@@ -802,7 +741,6 @@ def _rlr_to_camel(s: str) -> str:
 
 
 class _ReadingListRequestCamelModel(StrictInputSchema):
-    """Base for reading-list-request schemas: accept and emit camelCase JSON."""
 
     model_config = {
         "alias_generator": _rlr_to_camel,
@@ -812,17 +750,12 @@ class _ReadingListRequestCamelModel(StrictInputSchema):
 
 
 class ReadingListRequestCreate(_ReadingListRequestCamelModel, StrictInputSchema):
-    """Payload from the TeacherReadingListsPage Request modal.
-
-    Posted to POST /schools/{school_id}/reading-lists/{list_id}/request.
-    """
 
     copies: int = Field(1, ge=1, le=200)
     notes: Optional[str] = Field(None, max_length=2000)
 
 
 class ReadingListRequestResponse(_ReadingListRequestCamelModel):
-    """Single reading-list-request row, shaped for the page's ListRequest interface."""
 
     id: int
     school_id: int
@@ -840,7 +773,6 @@ class ReadingListRequestResponse(_ReadingListRequestCamelModel):
 
 
 class ReadingListRequestReject(_ReadingListRequestCamelModel):
-    """Staff rejection payload."""
 
     reason: str = Field(..., min_length=1, max_length=1000)
 
@@ -851,7 +783,6 @@ class ReadingListRequestReject(_ReadingListRequestCamelModel):
 
 
 class BooklistCatalogItem(BaseModel):
-    """Catalog item summary embedded in a booklist response."""
 
     id: int
     title: str
@@ -865,7 +796,6 @@ class BooklistCatalogItem(BaseModel):
 
 
 class ProgramBooklistItemCreate(StrictInputSchema):
-    """Payload for staff adding a catalog item to a program booklist."""
 
     catalog_item_id: int
     display_order: int = 0
@@ -873,14 +803,12 @@ class ProgramBooklistItemCreate(StrictInputSchema):
 
 
 class ProgramBooklistItemUpdate(StrictInputSchema):
-    """Partial update for a booklist row (note + display_order)."""
 
     display_order: Optional[int] = None
     note: Optional[str] = Field(None, max_length=500)
 
 
 class ProgramBooklistItemResponse(BaseModel):
-    """A single booklist row, with embedded catalog summary."""
 
     id: int
     program_id: int
@@ -894,7 +822,6 @@ class ProgramBooklistItemResponse(BaseModel):
 
 
 class ProgramBooklistResponse(BaseModel):
-    """Wrapper response for GET booklist."""
 
     items: List[ProgramBooklistItemResponse]
 
@@ -905,7 +832,6 @@ class ProgramBooklistReorderEntry(BaseModel):
 
 
 class ProgramBooklistReorderRequest(StrictInputSchema):
-    """Bulk reorder payload."""
 
     order: List[ProgramBooklistReorderEntry]
 
@@ -916,7 +842,6 @@ class ProgramBooklistReorderRequest(StrictInputSchema):
 
 
 class PaperLogRedeemEntry(BaseModel):
-    """A single reading entry transcribed from a paper log."""
 
     entry_date: date
     title: Optional[str] = Field(None, max_length=500)
@@ -928,14 +853,12 @@ class PaperLogRedeemEntry(BaseModel):
 
 
 class PaperLogRedeemRequest(StrictInputSchema):
-    """Redeem a paper log claim code with one or more transcribed entries."""
 
     code: str = Field(..., min_length=8, max_length=8)
     entries: List[PaperLogRedeemEntry] = Field(..., min_length=1, max_length=50)
 
 
 class PaperLogRedeemResponse(BaseModel):
-    """Redemption result + post-redeem progress summary."""
 
     registration_id: int
     program_id: int
@@ -948,7 +871,6 @@ class PaperLogRedeemResponse(BaseModel):
 
 
 class PaperLogCodeResponse(BaseModel):
-    """Response after staff force-regenerates a claim code."""
 
     registration_id: int
     paper_log_code: str

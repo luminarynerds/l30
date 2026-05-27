@@ -28,24 +28,15 @@ const RTL_LANGUAGES = [
 
 type RTLLanguage = typeof RTL_LANGUAGES[number];
 
-/**
- * Check if a language code is RTL
- */
 export function isRTLLanguage(language: string): boolean {
   const langCode = (language.split('-')[0] || '').toLowerCase();
   return RTL_LANGUAGES.includes(langCode as RTLLanguage);
 }
 
-/**
- * Get text direction for a language
- */
 export function getTextDirection(language: string): 'ltr' | 'rtl' {
   return isRTLLanguage(language) ? 'rtl' : 'ltr';
 }
 
-/**
- * RTL support state
- */
 export interface RTLState {
   /** Whether current language is RTL */
   isRTL: boolean;
@@ -61,18 +52,6 @@ export interface RTLState {
   mirrorValue: <T>(ltrValue: T, rtlValue: T) => T;
 }
 
-/**
- * Hook for RTL language support
- *
- * @example
- * const { isRTL, direction, getLogicalProperty } = useRTL();
- *
- * return (
- *   <div style={{ textAlign: getLogicalProperty('start') }}>
- *     {isRTL ? 'مرحبا' : 'Hello'}
- *   </div>
- * );
- */
 export function useRTL(): RTLState {
   const { settings } = useAccessibility();
   const language = settings.language;
@@ -133,26 +112,12 @@ export function useRTL(): RTLState {
   };
 }
 
-/**
- * RTL-aware CSS class generator
- *
- * @example
- * const cls = rtlClass('ml-4', 'mr-4');
- * // Returns 'ml-4' for LTR, 'mr-4' for RTL
- */
 export function createRTLClassHelper(isRTL: boolean) {
   return (ltrClass: string, rtlClass: string): string => {
     return isRTL ? rtlClass : ltrClass;
   };
 }
 
-/**
- * Transform a margin/padding value for RTL
- * Swaps left/right values
- *
- * @example
- * transformSpacing('0 16px 0 8px', true) // Returns '0 8px 0 16px'
- */
 export function transformSpacing(value: string, isRTL: boolean): string {
   if (!isRTL) return value;
 
@@ -164,12 +129,6 @@ export function transformSpacing(value: string, isRTL: boolean): string {
   return value;
 }
 
-/**
- * Transform a translate value for RTL
- *
- * @example
- * transformTranslate('translateX(10px)', true) // Returns 'translateX(-10px)'
- */
 export function transformTranslate(value: string, isRTL: boolean): string {
   if (!isRTL) return value;
 

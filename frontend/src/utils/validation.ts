@@ -2,16 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/**
- * Reusable validation utilities
- * Consolidates validation logic used across multiple form components
- * These functions are simpler, lower-level validators than formValidation.ts
- * Use these for generic validation, use formValidation.ts for brand-friendly messages
- */
-
-/**
- * Email validation - returns error message or null
- */
 export function validateEmail(value: string): string | null {
   if (!value || !value.trim()) {
     return 'Email is required'
@@ -25,9 +15,6 @@ export function validateEmail(value: string): string | null {
   return null
 }
 
-/**
- * Password validation - checks 8-128 character requirement
- */
 export function validatePassword(value: string): string | null {
   if (!value) {
     return 'Password is required'
@@ -44,9 +31,6 @@ export function validatePassword(value: string): string | null {
   return null
 }
 
-/**
- * Name validation - checks non-empty and length
- */
 export function validateName(value: string, fieldName = 'Name'): string | null {
   if (!value || !value.trim()) {
     return `${fieldName} is required`
@@ -63,9 +47,6 @@ export function validateName(value: string, fieldName = 'Name'): string | null {
   return null
 }
 
-/**
- * Required field validation
- */
 export function validateRequired(value: unknown, fieldName = 'Field'): string | null {
   if (value === null || value === undefined || value === '' || (typeof value === 'string' && !value.trim())) {
     return `${fieldName} is required`
@@ -74,9 +55,6 @@ export function validateRequired(value: unknown, fieldName = 'Field'): string | 
   return null
 }
 
-/**
- * Text length validation
- */
 export function validateLength(value: string, min: number, max: number, fieldName = 'Field'): string | null {
   if (!value) {
     return null // Use validateRequired separately if field is required
@@ -95,19 +73,10 @@ export function validateLength(value: string, min: number, max: number, fieldNam
   return null
 }
 
-/**
- * Validation rules type for validateForm helper
- */
 export type ValidationRules<T> = {
   [K in keyof T]?: (value: T[K]) => string | null
 }
 
-/**
- * Validate a single field with rules
- *
- * @example
- * validateField('email', 'test@example.com', { email: validateEmail })
- */
 export function validateField(
   field: string,
   value: unknown,

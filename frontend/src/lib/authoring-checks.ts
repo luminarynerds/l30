@@ -42,7 +42,6 @@ export interface AuthoringIssue {
   fieldId?: string
 }
 
-/** Parse markdown body for image syntax `![alt](url)` and return URLs with empty alt. */
 export function parseMissingAltImages(body: unknown): string[] {
   if (typeof body !== 'string' || !body) return []
   const missing: string[] = []
@@ -56,7 +55,6 @@ export function parseMissingAltImages(body: unknown): string[] {
   return missing
 }
 
-/** Per-lesson checks. Returns 0..N issues. */
 export function checkLesson(lesson: AuthoringLesson): AuthoringIssue[] {
   const issues: AuthoringIssue[] = []
   const scope: IssueScope = { kind: 'lesson', lessonId: lesson.id }
@@ -119,7 +117,6 @@ export function checkLesson(lesson: AuthoringLesson): AuthoringIssue[] {
   return issues
 }
 
-/** Course-level checks (does NOT recurse into lessons). */
 export function checkCourse(
   course: AuthoringCourse,
   modules: AuthoringModule[],
@@ -156,7 +153,6 @@ export function checkCourse(
   return issues
 }
 
-/** Aggregate: all course + module + lesson issues in one flat list. */
 export function collectAllIssues(
   course: AuthoringCourse,
   modules: AuthoringModule[],

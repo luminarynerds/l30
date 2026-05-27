@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Seed data for Staff Knowledge Base.
-
-Populates articles, decision trees, video tutorials, onboarding checklists,
-and Q&A entries so staff have a working knowledge base from day one.
-"""
 
 import logging
 from sqlalchemy import select
@@ -955,7 +949,6 @@ QA_ENTRIES = [
 # ============================================================================
 
 async def seed_staff_knowledge_base(db: AsyncSession) -> None:
-    """Seed the staff knowledge base with articles, decision trees, videos, and Q&A."""
 
     # Check if already seeded
     existing = await db.execute(

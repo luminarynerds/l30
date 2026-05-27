@@ -35,7 +35,6 @@ from .auth import get_current_user
 
 
 async def require_gamification_enabled(db: AsyncSession = Depends(get_db)) -> None:
-    """Require gamification feature to be enabled."""
     enabled = await OrganizationFeaturesService.is_feature_enabled(db, "gamification_enabled")
     if not enabled:
         raise HTTPException(
@@ -52,7 +51,6 @@ router = APIRouter(
 
 
 def calculate_level(xp: int) -> int:
-    """Calculate level from XP."""
     level = 1
     xp_needed = 100
     remaining = xp
@@ -400,11 +398,6 @@ async def complete_ai_literacy_lab(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Award the badge tied to an AI literacy lab on first completion.
-
-    Idempotent: subsequent calls return the existing badge without bumping XP.
-    Score/total are accepted for the body contract but completion alone awards.
-    """
     if slug not in ALLOWED_LAB_SLUGS:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,

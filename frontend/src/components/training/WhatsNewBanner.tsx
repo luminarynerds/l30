@@ -341,9 +341,6 @@ export function WhatsNewBanner({
   );
 }
 
-/**
- * Hook to manage what's new announcements state
- */
 export function useWhatsNewAnnouncements(storageKey = 'whats_new') {
   const fullStorageKey = `${STORAGE_KEY_PREFIX}${storageKey}`;
   const [dismissedIds, setDismissedIds] = useState<Set<string>>(() => getDismissedIds(fullStorageKey));

@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Purchase Order Facade Service - Orchestrates complex PO operations
-
-Consolidates business logic extracted from acquisition_po.py router:
-- PO CRUD operations with validation
-- PO workflow (draft -> pending approval -> approved -> submitted -> received)
-- Budget encumbrance and spending tracking
-- Item receiving with catalog creation and lifecycle events
-- Email notifications and PDF generation coordination
-
-Addresses: 38 database queries in acquisition_po.py
-"""
 
 import asyncio
 import logging
@@ -70,11 +58,6 @@ logger = logging.getLogger(__name__)
 
 
 class POFacadeService:
-    """
-    Business logic facade for Purchase Order operations.
-
-    Separates HTTP concerns from business rules, database access, and external services.
-    """
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -86,7 +69,6 @@ class POFacadeService:
     # =========================================================================
 
     def _require_staff(self, user: User) -> None:
-        """Verify user is staff or higher."""
         if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
             raise ForbiddenError(
                 code=ErrorCode.STAFF_ONLY,
@@ -94,7 +76,6 @@ class POFacadeService:
             )
 
     def _require_director(self, user: User) -> None:
-        """Verify user is director (admin or super admin)."""
         if user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
             raise ForbiddenError(
                 code=ErrorCode.ADMIN_ONLY,
@@ -102,7 +83,6 @@ class POFacadeService:
             )
 
     def _require_owner_or_director(self, user: User, po_created_by_id: int) -> None:
-        """Verify user is PO creator or director."""
         if (
             user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]
             and user.id != po_created_by_id
@@ -125,20 +105,6 @@ class POFacadeService:
         per_page: int = 20,
         current_user: Optional[User] = None,
     ) -> PurchaseOrderListResponse:
-        """
-        List purchase orders with filters and pagination.
-
-        Args:
-            status: Optional status filter
-            vendor_id: Optional vendor filter
-            fund_id: Optional fund filter
-            page: Page number (1-indexed)
-            per_page: Items per page
-            current_user: Current user (for authorization)
-
-        Returns:
-            PurchaseOrderListResponse with items, total, page, per_page
-        """
         if current_user:
             self._require_staff(current_user)
 
@@ -163,19 +129,6 @@ class POFacadeService:
         po_in: PurchaseOrderCreate,
         current_user: User,
     ) -> PurchaseOrderResponse:
-        """
-        Create a new purchase order.
-
-        Args:
-            po_in: Purchase order creation schema
-            current_user: User creating the PO
-
-        Returns:
-            Created PurchaseOrder
-
-        Raises:
-            HTTPException on validation failures
-        """
         self._require_staff(current_user)
 
         # Validate fund exists and is active (skip for drafts without fund)
@@ -252,19 +205,6 @@ class POFacadeService:
         po_id: int,
         current_user: User,
     ) -> PurchaseOrderDetail:
-        """
-        Get purchase order details with items.
-
-        Args:
-            po_id: Purchase order ID
-            current_user: Current user
-
-        Returns:
-            PurchaseOrderDetail
-
-        Raises:
-            HTTPException if not found
-        """
         self._require_staff(current_user)
 
         po = await self.repo.get_purchase_order_by_id(
@@ -287,20 +227,6 @@ class POFacadeService:
         po_in: PurchaseOrderUpdate,
         current_user: User,
     ) -> PurchaseOrderResponse:
-        """
-        Update a purchase order (draft only).
-
-        Args:
-            po_id: Purchase order ID
-            po_in: Update schema
-            current_user: Current user
-
-        Returns:
-            Updated PurchaseOrder
-
-        Raises:
-            HTTPException on validation failures
-        """
         self._require_staff(current_user)
 
         po = await self.repo.get_purchase_order_by_id(
@@ -338,16 +264,6 @@ class POFacadeService:
         po_id: int,
         current_user: User,
     ) -> None:
-        """
-        Delete a purchase order (draft status only).
-
-        Args:
-            po_id: Purchase order ID
-            current_user: Current user
-
-        Raises:
-            HTTPException on validation failures
-        """
         self._require_staff(current_user)
 
         po = await self.repo.get_purchase_order_by_id(self.db, po_id)
@@ -378,20 +294,6 @@ class POFacadeService:
         item_in: POItemCreate,
         current_user: User,
     ) -> POItemResponse:
-        """
-        Add item to purchase order.
-
-        Args:
-            po_id: Purchase order ID
-            item_in: Item creation schema
-            current_user: Current user
-
-        Returns:
-            Created POItem
-
-        Raises:
-            HTTPException on validation failures
-        """
         self._require_staff(current_user)
 
         po = await self.repo.get_purchase_order_by_id(self.db, po_id)
@@ -428,17 +330,6 @@ class POFacadeService:
         item_id: int,
         current_user: User,
     ) -> None:
-        """
-        Delete item from draft purchase order.
-
-        Args:
-            po_id: Purchase order ID
-            item_id: Item ID
-            current_user: Current user
-
-        Raises:
-            HTTPException on validation failures
-        """
         self._require_staff(current_user)
 
         po = await self.repo.get_purchase_order_by_id(self.db, po_id)
@@ -480,21 +371,6 @@ class POFacadeService:
         item_update: POItemUpdate,
         current_user: User,
     ) -> POItemResponse:
-        """
-        Update item in draft purchase order.
-
-        Args:
-            po_id: Purchase order ID
-            item_id: Item ID
-            item_update: Update schema
-            current_user: Current user
-
-        Returns:
-            Updated POItem
-
-        Raises:
-            HTTPException on validation failures
-        """
         self._require_staff(current_user)
 
         po = await self.repo.get_purchase_order_by_id(self.db, po_id)
@@ -541,20 +417,6 @@ class POFacadeService:
         current_user: User,
         notify_directors_callback=None,
     ) -> PurchaseOrderResponse:
-        """
-        Submit purchase order for approval.
-
-        Args:
-            po_id: Purchase order ID
-            current_user: Current user
-            notify_directors_callback: Async callback to send approval notifications
-
-        Returns:
-            Updated PurchaseOrder
-
-        Raises:
-            HTTPException on validation failures
-        """
         self._require_staff(current_user)
 
         po = await self.repo.get_purchase_order_by_id(
@@ -597,20 +459,6 @@ class POFacadeService:
         current_user: User,
         notify_creator_callback=None,
     ) -> PurchaseOrderResponse:
-        """
-        Approve a purchase order (director only).
-
-        Args:
-            po_id: Purchase order ID
-            current_user: Current user (must be director)
-            notify_creator_callback: Async callback to notify creator
-
-        Returns:
-            Updated PurchaseOrder
-
-        Raises:
-            HTTPException on validation failures
-        """
         self._require_director(current_user)
 
         po = await self.repo.get_purchase_order_by_id(
@@ -651,21 +499,6 @@ class POFacadeService:
         current_user: User,
         notify_creator_callback=None,
     ) -> PurchaseOrderResponse:
-        """
-        Reject a purchase order (director only).
-
-        Args:
-            po_id: Purchase order ID
-            request: Rejection request with notes
-            current_user: Current user (must be director)
-            notify_creator_callback: Async callback to notify creator
-
-        Returns:
-            Updated PurchaseOrder
-
-        Raises:
-            HTTPException on validation failures
-        """
         self._require_director(current_user)
 
         po = await self.repo.get_purchase_order_by_id(
@@ -714,19 +547,6 @@ class POFacadeService:
         po_id: int,
         current_user: User,
     ) -> PurchaseOrderResponse:
-        """
-        Submit approved order to vendor (encumbers budget).
-
-        Args:
-            po_id: Purchase order ID
-            current_user: Current user
-
-        Returns:
-            Updated PurchaseOrder
-
-        Raises:
-            HTTPException on validation failures
-        """
         self._require_staff(current_user)
 
         po = await self.repo.get_purchase_order_by_id(
@@ -788,13 +608,6 @@ class POFacadeService:
         return PurchaseOrderResponse.model_validate(po)
 
     async def _try_edi_submit(self, po: PurchaseOrder) -> dict | None:
-        """
-        Attempt to submit a PO via EDI if the vendor supports it.
-
-        Returns None if vendor has no EDI profile (manual vendor).
-        Returns a result dict if EDI was attempted.
-        Never raises -- all exceptions are caught and returned as error dicts.
-        """
         try:
             from .edi.edi_processor import EDIProcessor
 
@@ -826,23 +639,6 @@ class POFacadeService:
         current_user: User,
         create_lifecycle_event_callback=None,
     ) -> PurchaseOrderResponse:
-        """
-        Receive items from vendor.
-
-        Creates catalog items, item copies, lifecycle events, and updates budget.
-
-        Args:
-            po_id: Purchase order ID
-            request: Receive items request
-            current_user: Current user
-            create_lifecycle_event_callback: Callback to create lifecycle events
-
-        Returns:
-            Updated PurchaseOrder
-
-        Raises:
-            HTTPException on validation failures
-        """
         self._require_staff(current_user)
 
         po = await self.repo.get_purchase_order_by_id(
@@ -1005,15 +801,6 @@ class POFacadeService:
         po: PurchaseOrder,
         items_to_receive: list[dict],
     ) -> None:
-        """
-        Auto-receive items from an EDI shipment notice (DESADV).
-
-        System-initiated -- no auth check. Caller is responsible for commit.
-
-        Args:
-            po: Loaded PurchaseOrder with items, fund, and vendor.
-            items_to_receive: List of {"item_id": int, "received_quantity": int}.
-        """
         received_value = Decimal("0.00")
         all_received = True
 
@@ -1106,18 +893,6 @@ class POFacadeService:
         request: BatchApproveRequest,
         current_user: User,
     ) -> BatchApproveResponse:
-        """
-        Batch approve multiple purchase orders (director only).
-
-        Validates budget for each PO and reports failures.
-
-        Args:
-            request: BatchApproveRequest with list of PO IDs
-            current_user: Current user (must be director)
-
-        Returns:
-            BatchApproveResponse with results for each PO
-        """
         self._require_director(current_user)
 
         results: list[BatchApproveResult] = []
@@ -1205,22 +980,6 @@ class POFacadeService:
         current_user: User,
         create_lifecycle_event_callback=None,
     ) -> PurchaseOrderResponse:
-        """
-        Receive all unreceived items on a purchase order.
-
-        Useful when entire order arrives intact.
-
-        Args:
-            po_id: Purchase order ID
-            current_user: Current user
-            create_lifecycle_event_callback: Callback to create lifecycle events
-
-        Returns:
-            Updated PurchaseOrder
-
-        Raises:
-            HTTPException on validation failures
-        """
         self._require_staff(current_user)
 
         po = await self.repo.get_purchase_order_by_id(

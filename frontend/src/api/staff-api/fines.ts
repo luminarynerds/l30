@@ -450,13 +450,6 @@ export interface PendingWaiverListResponse {
   total_count: number
 }
 
-/**
- * Waive a fine with mandatory reason.
- *
- * POST /staff/fines/{fine_id}/waive
- * Returns a waiver envelope; check `status` to distinguish auto-waived
- * from pending_approval. The fine balance only changes when status === 'waived'.
- */
 export async function waiveFine(
   token: string,
   fineId: number,
@@ -485,7 +478,6 @@ export async function waiveFine(
   }
 }
 
-/** GET /staff/fine-waivers/pending — admin/director/super_admin only. */
 export async function listPendingWaivers(
   token: string,
   opts: { limit?: number; offset?: number } = {}
@@ -498,7 +490,6 @@ export async function listPendingWaivers(
   return fetchApi<PendingWaiverListResponse>(path, { method: 'GET', token })
 }
 
-/** POST /staff/fine-waivers/{waiver_id}/approve — admin+. */
 export async function approveFineWaiver(
   token: string,
   waiverId: number,
@@ -514,7 +505,6 @@ export async function approveFineWaiver(
   )
 }
 
-/** POST /staff/fine-waivers/{waiver_id}/reject — admin+. */
 export async function rejectFineWaiver(
   token: string,
   waiverId: number,

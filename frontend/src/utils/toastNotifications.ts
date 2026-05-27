@@ -147,21 +147,10 @@ export const TOAST_MESSAGES = {
   },
 } as const
 
-/**
- * Displays a success toast notification
- * @param message - The success message to display
- * @param duration - Duration in milliseconds (default: 4000)
- */
 export function notifySuccess(message: string, duration = 4000): void {
   toast.success(message, { duration })
 }
 
-/**
- * Displays an error toast notification
- * @param error - Error object or string
- * @param defaultMessage - Fallback message if error details cannot be extracted
- * @param duration - Duration in milliseconds (default: 5000)
- */
 export function notifyError(
   error: unknown,
   defaultMessage: string,
@@ -181,11 +170,6 @@ export function notifyError(
   toast.error(errorMessage, { duration })
 }
 
-/**
- * Displays a warning toast notification
- * @param message - The warning message to display
- * @param duration - Duration in milliseconds (default: 4500)
- */
 export function notifyWarning(message: string, duration = 4500): void {
   toast(message, {
     duration,
@@ -193,11 +177,6 @@ export function notifyWarning(message: string, duration = 4500): void {
   })
 }
 
-/**
- * Displays an info toast notification
- * @param message - The info message to display
- * @param duration - Duration in milliseconds (default: 4000)
- */
 export function notifyInfo(message: string, duration = 4000): void {
   toast(message, {
     duration,
@@ -205,29 +184,14 @@ export function notifyInfo(message: string, duration = 4000): void {
   })
 }
 
-/**
- * Displays a loading toast notification
- * @param message - The loading message to display
- * @returns Toast ID for programmatic dismissal
- */
 export function notifyLoading(message: string): string {
   return toast.loading(message)
 }
 
-/**
- * Dismisses a specific toast notification
- * @param toastId - The toast ID returned from notifyLoading or other toast functions
- */
 export function dismissToast(toastId: string): void {
   toast.dismiss(toastId)
 }
 
-/**
- * Updates an existing toast notification (e.g., convert loading to success)
- * @param toastId - The toast ID to update
- * @param message - New message
- * @param type - Type of notification ('success', 'error', 'info', 'warning')
- */
 export function updateToast(
   toastId: string,
   message: string,

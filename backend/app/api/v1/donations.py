@@ -45,12 +45,10 @@ router = APIRouter(prefix="/donations", tags=["donations"])
 
 
 def _generate_barcode() -> str:
-    """Generate a unique barcode for a donated item copy."""
     return f"DON-{uuid.uuid4().hex[:8].upper()}"
 
 
 def _donation_to_response(donation: DonationRecord) -> dict:
-    """Build response dict from a DonationRecord with relationship data."""
     data = {
         "id": donation.id,
         "donor_name": donation.donor_name,
@@ -91,7 +89,6 @@ def _donation_to_response(donation: DonationRecord) -> dict:
 
 
 def _load_options():
-    """Standard relationship loading options for donation queries."""
     return [
         selectinload(DonationRecord.received_by),
         selectinload(DonationRecord.reviewed_by),

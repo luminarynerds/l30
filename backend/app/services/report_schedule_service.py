@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Unified Report Scheduler Service.
-
-Handles recurring generation and email delivery of any unified report type
-(circulation, financial, patron_activity, collection, compliance,
-community_outcomes).  Mirrors the board_report_scheduler pattern but delegates
-report generation to the unified ReportFactory.
-"""
 
 import logging
 from datetime import datetime, timezone
@@ -33,7 +26,6 @@ _WEEKDAY_NAMES = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 
 
 class UnifiedReportScheduler:
-    """Manages recurring unified report generation schedules."""
 
     def __init__(self) -> None:
         self.scheduler: Optional[AsyncIOScheduler] = None
@@ -195,7 +187,6 @@ def _parse_time(time_str: Optional[str]) -> tuple[int, int]:
 
 
 def _period_filters(frequency: str, now: datetime, branch_id: Optional[int]) -> ReportFilters:
-    """Build filters covering the previous full period."""
     from datetime import timedelta
 
     if frequency == "daily":
@@ -218,7 +209,6 @@ async def _send_report_email(
     output_format: OutputFormat,
     schedule_name: str,
 ) -> None:
-    """Send generated report as email attachment."""
     from ..core.email import send_email
 
     ext_map = {OutputFormat.CSV: "csv", OutputFormat.EXCEL: "xlsx", OutputFormat.PDF: "pdf"}

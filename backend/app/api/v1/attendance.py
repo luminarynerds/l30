@@ -49,7 +49,6 @@ router = APIRouter(prefix="/attendance", tags=["attendance"])
 
 
 def _session_to_response(session) -> dict:
-    """Convert an AttendanceSession to a response dict with computed fields."""
     effective = (session.total_checked_in or 0) + (session.head_count_total or 0)
     cost_per = None
     if session.event_cost and effective > 0:
@@ -88,7 +87,6 @@ def _session_to_response(session) -> dict:
 
 
 def _checkin_to_response(check_in, patron_name: str = None) -> dict:
-    """Convert an AttendanceCheckIn to a response dict."""
     return {
         "id": check_in.id,
         "session_id": check_in.session_id,

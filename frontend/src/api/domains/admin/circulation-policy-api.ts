@@ -241,7 +241,6 @@ export function roleLabel(role: CirculationPolicyRole): string {
   return ROLE_LABELS[role]
 }
 
-/** Compact human-readable scope string for the table. NULL axes render as em dash. */
 export function describeScope(p: Pick<CirculationPolicyResponse, 'role' | 'item_type' | 'binding' | 'collection_id'>): {
   role: string
   itemType: string

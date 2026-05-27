@@ -3,15 +3,6 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import * as Sentry from "@/lib/sentry-lazy"
-/**
- * Translation system with ICU message format support.
- *
- * All language packs (including English ~598 KB raw) are dynamically
- * imported via loadLanguage(). main.tsx awaits the initial language
- * before mounting React, so the index.html skeleton stays visible
- * during the brief locale fetch instead of a blank flicker.
- */
-
 export type Language = 'en' | 'es' | 'fr' | 'de' | 'zh' | 'ar' | 'ru'
 
 const VALID_LANGUAGES: readonly Language[] = ['en', 'es', 'fr', 'de', 'zh', 'ar', 'ru']
@@ -58,11 +49,6 @@ const translations: Partial<Record<Language, TranslationObject>> = {}
 const loadedLanguages = new Set<Language>()
 const inflight = new Map<Language, Promise<void>>()
 
-/**
- * Load a language's translations on demand.
- * Returns immediately if already loaded. Concurrent calls for the same
- * language share a single in-flight promise. Safe to call multiple times.
- */
 export async function loadLanguage(lang: Language): Promise<void> {
   if (loadedLanguages.has(lang)) return
   const existing = inflight.get(lang)
@@ -108,26 +94,14 @@ export async function loadLanguage(lang: Language): Promise<void> {
   return p
 }
 
-/**
- * Check if a language's translations are loaded
- */
 export function isLanguageLoaded(lang: Language): boolean {
   return loadedLanguages.has(lang)
 }
 
-/**
- * Get a nested value from an object using dot notation
- */
 function getNestedValue(obj: unknown, path: string): unknown {
   return path.split('.').reduce<unknown>((current, key) => (current as Record<string, unknown> | undefined)?.[key], obj)
 }
 
-/**
- * Simple ICU message format parser for plurals and variables
- * Supports:
- * - Variables: {name}, {count}
- * - Plurals: {count, plural, =0 {no items} =1 {1 item} other {# items}}
- */
 function parseICUMessage(message: string, params: Record<string, unknown> = {}): string {
   // Handle plurals with improved regex that properly handles nested content
   const pluralRegex = /\{(\w+),\s*plural,\s*(.+)\}/
@@ -222,15 +196,6 @@ function parseICUMessage(message: string, params: Record<string, unknown> = {}):
   return message
 }
 
-/**
- * Get translation for a key
- *
- * Contract: Sentry warns ONLY when a user actually sees broken text. When a
- * defaultValue is provided and the key is missing, the caller has signalled
- * the miss is tolerable and the user is shielded — no warning. When no
- * defaultValue is provided and the key is missing, the raw dotted-path leaks
- * to the UI and Sentry warns so the gap can be fixed.
- */
 export function getTranslation(
   key: string,
   lang: string = 'en',
@@ -278,23 +243,14 @@ export function getTranslation(
   return value
 }
 
-/**
- * Create a translation function bound to a specific language
- */
 export function createTranslator(lang: Language) {
   return (key: string, params?: Record<string, unknown>) => getTranslation(key, lang, params)
 }
 
-/**
- * Get all translations for a language
- */
 export function getLanguageTranslations(lang: Language): TranslationObject {
   return translations[lang] || translations.en || {}
 }
 
-/**
- * Check if a language is RTL
- */
 export function isRTL(lang: Language): boolean {
   return languages[lang]?.rtl || false
 }
@@ -302,23 +258,10 @@ export function isRTL(lang: Language): boolean {
 // Module-level current language, updated by I18nProvider via setCurrentLanguage()
 let currentLanguage: Language = 'en'
 
-/**
- * Set the current language (called by I18nProvider on language change)
- */
 export function setCurrentLanguage(lang: Language): void {
   currentLanguage = lang
 }
 
-/**
- * Standalone translation function that uses the current language.
- * Can be imported directly without needing the useTranslation hook.
- * Note: Does not trigger re-renders — use useTranslation() in components
- * where language-change reactivity is needed for rendered text.
- * Safe for toasts, ARIA labels, and event handlers.
- *
- * Second arg may be either an ICU params object or a defaultValue string;
- * the string form mirrors the context t() in I18nContext.
- */
 export function t(
   key: string,
   paramsOrFallback?: Record<string, unknown> | string,

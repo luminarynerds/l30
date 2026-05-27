@@ -10,9 +10,6 @@
 import React from 'react'
 import { t } from '@/i18n'
 
-/**
- * Skeleton for info cards
- */
 export function InfoCardSkeleton(): React.ReactElement {
   return (
     <div
@@ -39,9 +36,6 @@ export function InfoCardSkeleton(): React.ReactElement {
   )
 }
 
-/**
- * Skeleton for a single staff bio card
- */
 export function StaffBioSkeleton(): React.ReactElement {
   return (
     <div
@@ -70,9 +64,6 @@ export function StaffBioSkeleton(): React.ReactElement {
   )
 }
 
-/**
- * Skeleton grid for staff bios
- */
 export function StaffBioSkeletonGrid({ count = 4 }: { count?: number }): React.ReactElement {
   return (
     <div className="grid md:grid-cols-2 gap-6">

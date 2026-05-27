@@ -48,14 +48,12 @@ router = APIRouter()
 # ============================================================================
 
 class BulkMendingAssignRequest(BaseModel):
-    """Request to bulk assign mending queue items."""
     mending_entry_ids: List[int] = Field(..., min_length=1, max_length=100)
     assigned_to_id: int = Field(..., description="Staff member to assign")
     priority: Optional[int] = Field(None, ge=1, le=5, description="Optional priority override")
 
 
 class BulkMendingAssignResponse(BaseModel):
-    """Response from bulk mending assignment."""
     success_count: int
     failure_count: int
     results: List[dict]

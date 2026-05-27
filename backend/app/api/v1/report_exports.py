@@ -53,7 +53,6 @@ _FORMAT_METADATA = {
 
 
 def _parse_output_format(format_str: str) -> OutputFormat:
-    """Parse a format query parameter into an OutputFormat enum."""
     normalized = format_str.strip().lower()
     try:
         return OutputFormat(normalized)
@@ -66,7 +65,6 @@ def _parse_output_format(format_str: str) -> OutputFormat:
 
 
 def _parse_report_type(type_str: str) -> ReportType:
-    """Parse a report type path parameter into a ReportType enum."""
     normalized = type_str.strip().lower()
     try:
         return ReportType(normalized)

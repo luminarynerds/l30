@@ -1,24 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Event-driven report cache invalidation.
-
-Instead of relying on fixed TTLs to expire stale reports, this module lets
-service-layer code invalidate relevant report caches immediately after a data
-change (checkout, return, fine payment, patron update, etc.).
-
-Usage:
-    from app.services.reports.cache_invalidator import invalidate_report_cache
-
-    # After a checkout or return:
-    await invalidate_report_cache("circulation")
-
-    # After a fine payment:
-    await invalidate_report_cache("financial")
-
-    # Nuke everything:
-    await invalidate_report_cache()
-"""
 
 import logging
 from typing import Optional
@@ -39,15 +20,6 @@ _REPORT_TYPE_PREFIXES = {
 
 
 async def invalidate_report_cache(report_type: Optional[str] = None) -> int:
-    """Delete cached report keys from Redis.
-
-    Args:
-        report_type: One of the report type strings (e.g. "circulation",
-            "financial").  If None, invalidates ALL report caches.
-
-    Returns:
-        Number of keys deleted.  Returns 0 if Redis is unavailable.
-    """
     try:
         redis = await get_redis()
     except Exception:

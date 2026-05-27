@@ -1,19 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Unified Search Service.
-
-Provides server-side unified search across physical catalog and digital collections:
-- Local catalog items (physical books, DVDs, etc.)
-- Palace Project digital content (ebooks, audiobooks)
-- Indie ebooks
-
-Features:
-- Parallel search across all sources
-- Result deduplication by ISBN
-- Unified availability display
-- Relevance scoring and sorting
-"""
 import asyncio
 import hashlib
 import logging
@@ -33,22 +19,12 @@ tracer = get_tracer(__name__)
 
 
 class ContentSource(str, Enum):
-    """Source of search result."""
     LOCAL = "local"
     PALACE = "palace"
     INDIE = "indie"
 
 
 class ContentFormat(str, Enum):
-    """Content format type.
-
-    Values that overlap with patron-borrowable catalog items must stay in sync
-    with `app.models.catalog.ItemType` (lowercase string values). Adding a
-    value here without a matching entry in
-    `UnifiedSearchService._FORMAT_MAP` lets the format pass API validation
-    but never matches any local row (the per-item coercion falls through to
-    OTHER). Update both together.
-    """
     BOOK = "book"
     EBOOK = "ebook"
     AUDIOBOOK = "audiobook"
@@ -69,7 +45,6 @@ class ContentFormat(str, Enum):
 
 @dataclass
 class UnifiedSearchResult:
-    """Unified search result across all sources."""
     # Identification
     id: str  # Unique ID (source:source_id)
     source: ContentSource
@@ -111,7 +86,6 @@ class UnifiedSearchResult:
     related_sources: list[dict[str, Any]] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
-        """Convert to dictionary."""
         return {
             "id": self.id,
             "source": self.source.value,
@@ -141,7 +115,6 @@ class UnifiedSearchResult:
 
 @dataclass
 class UnifiedSearchResponse:
-    """Response from unified search."""
     query: str
     total_results: int
     results: list[UnifiedSearchResult]
@@ -163,9 +136,6 @@ class UnifiedSearchResponse:
 
 
 class UnifiedSearchService:
-    """
-    Service for searching across all library content sources.
-    """
 
     _FORMAT_MAP = {
         "book": ContentFormat.BOOK,
@@ -212,21 +182,6 @@ class UnifiedSearchService:
         author_facets: list[str] | None = None,
         series_facets: list[str] | None = None,
     ) -> UnifiedSearchResponse:
-        """
-        Perform unified search across all content sources.
-
-        Args:
-            query: Search query string
-            sources: Filter to specific sources (default: all)
-            formats: Filter to specific formats
-            available_only: Only return available items
-            limit: Maximum results to return
-            offset: Pagination offset
-            deduplicate: Merge results with same ISBN
-
-        Returns:
-            UnifiedSearchResponse with merged results
-        """
         with tracer.start_as_current_span("unified_search.search"):
             add_span_attributes(
                 **{"search.query": query, "search.limit": limit, "search.offset": offset,
@@ -354,20 +309,6 @@ class UnifiedSearchService:
         author_facets: list[str] | None = None,
         series_facets: list[str] | None = None,
     ) -> list[UnifiedSearchResult]:
-        """Search the local catalog via the canonical filter-aware helper.
-
-        Delegates to ``_execute_catalog_search`` so year/lexile/language/availability
-        (incl. the BIBFRAME language join), anonymous visibility, and
-        caching all behave identically to ``/catalog/*``.
-
-        The ``formats`` filter is also pushed down into SQL via
-        ``item_types`` so the per_page window does not drop matches that
-        the default-relevance ordering puts behind books (see PR #936).
-        ContentFormat values that have no ItemType analog (video_streaming,
-        music, comic, other) are skipped from the SQL push-down; the
-        Python post-filter still catches those should they appear in a
-        result row.
-        """
         try:
             # Imported inside the method to avoid a circular import (catalog.helpers imports back into services).
             from ..api.v1.catalog.helpers import _execute_catalog_search
@@ -478,7 +419,6 @@ class UnifiedSearchService:
         year_max: int | None = None,
         language: list[str] | None = None,
     ) -> list[UnifiedSearchResult]:
-        """Search indie ebooks via MetisLib catalog API."""
         if formats and ContentFormat.EBOOK not in formats:
             return []
         try:

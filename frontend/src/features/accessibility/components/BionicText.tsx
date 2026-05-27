@@ -25,15 +25,6 @@ interface BionicTextProps {
   enabled?: boolean;
 }
 
-/**
- * Component that renders text with bionic reading formatting
- *
- * @example
- * <BionicText>This text will have bionic formatting when enabled</BionicText>
- *
- * @example
- * <BionicText as="h2" className="text-xl">Heading with bionic reading</BionicText>
- */
 export function BionicText({
   children,
   as: Component = 'span',
@@ -53,13 +44,6 @@ export function BionicText({
   return <Component className={className}>{content}</Component>;
 }
 
-/**
- * Higher-order component to wrap any component with bionic reading support
- *
- * @example
- * const BionicParagraph = withBionicReading('p');
- * <BionicParagraph>Text content here</BionicParagraph>
- */
 export function withBionicReading<P extends { children?: React.ReactNode }>(
   WrappedComponent: React.ComponentType<P>
 ) {

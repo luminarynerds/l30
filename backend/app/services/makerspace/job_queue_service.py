@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Job queue service for managing makerspace print/fabrication jobs.
-
-Handles job submission, review, queue management, and lifecycle tracking.
-"""
 
 import logging
 import secrets
@@ -25,13 +20,11 @@ logger = logging.getLogger(__name__)
 
 
 class JobQueueService(BaseMakerspaceService[MakerspaceJob]):
-    """Service for managing the makerspace job queue."""
 
     model = MakerspaceJob
 
     @staticmethod
     def _generate_job_number() -> str:
-        """Generate a unique job number."""
         return f"JOB-{datetime.now().strftime('%Y%m%d')}-{secrets.token_hex(3).upper()}"
 
     @staticmethod
@@ -45,7 +38,6 @@ class JobQueueService(BaseMakerspaceService[MakerspaceJob]):
         page: int = 1,
         per_page: int = 20
     ) -> tuple[list[MakerspaceJob], int]:
-        """Get jobs with filtering."""
         query = select(MakerspaceJob)
         count_query = select(func.count(MakerspaceJob.id))
 
@@ -90,7 +82,6 @@ class JobQueueService(BaseMakerspaceService[MakerspaceJob]):
         db: AsyncSession,
         resource_id: int | None = None
     ) -> list[MakerspaceJob]:
-        """Get the current print queue (queued jobs in order)."""
         query = (
             select(MakerspaceJob)
             .where(MakerspaceJob.status.in_([
@@ -122,7 +113,6 @@ class JobQueueService(BaseMakerspaceService[MakerspaceJob]):
         db: AsyncSession,
         job_id: int
     ) -> MakerspaceJob | None:
-        """Get a job by ID."""
         result = await db.execute(
             select(MakerspaceJob)
             .options(
@@ -138,7 +128,6 @@ class JobQueueService(BaseMakerspaceService[MakerspaceJob]):
         db: AsyncSession,
         job_number: str
     ) -> MakerspaceJob | None:
-        """Get a job by job number."""
         result = await db.execute(
             select(MakerspaceJob)
             .options(
@@ -156,7 +145,6 @@ class JobQueueService(BaseMakerspaceService[MakerspaceJob]):
         data: dict,
         file_info: dict | None = None
     ) -> MakerspaceJob:
-        """Submit a new job to the queue."""
         job = MakerspaceJob(
             job_number=JobQueueService._generate_job_number(),
             user_id=user_id,
@@ -185,7 +173,6 @@ class JobQueueService(BaseMakerspaceService[MakerspaceJob]):
         rejection_reason: str | None = None,
         estimates: dict | None = None
     ) -> MakerspaceJob:
-        """Review a submitted job."""
         if job.status not in [JobStatus.submitted, JobStatus.pending_review]:
             raise ValueError(f"Cannot review job in {job.status} status")
 
@@ -225,7 +212,6 @@ class JobQueueService(BaseMakerspaceService[MakerspaceJob]):
         db: AsyncSession,
         job: MakerspaceJob
     ) -> MakerspaceJob:
-        """Start processing a job."""
         if job.status not in [JobStatus.approved, JobStatus.queued]:
             raise ValueError(f"Cannot start job in {job.status} status")
 
@@ -249,7 +235,6 @@ class JobQueueService(BaseMakerspaceService[MakerspaceJob]):
         consumables_used: list[dict] | None = None,
         notes: str | None = None
     ) -> MakerspaceJob:
-        """Mark a job as completed."""
         # Import here to avoid circular imports
         from .consumable_service import ConsumableService
 
@@ -299,7 +284,6 @@ class JobQueueService(BaseMakerspaceService[MakerspaceJob]):
         db: AsyncSession,
         job: MakerspaceJob
     ) -> MakerspaceJob:
-        """Mark a job as ready for pickup."""
         if job.status != JobStatus.completed:
             raise ValueError(f"Cannot mark job as ready in {job.status} status")
 
@@ -316,7 +300,6 @@ class JobQueueService(BaseMakerspaceService[MakerspaceJob]):
         job: MakerspaceJob,
         picked_up_by_id: int | None = None
     ) -> MakerspaceJob:
-        """Mark a job as picked up."""
         if job.status != JobStatus.ready_pickup:
             raise ValueError(f"Cannot mark as picked up: job is in {job.status} status")
 
@@ -334,7 +317,6 @@ class JobQueueService(BaseMakerspaceService[MakerspaceJob]):
         job: MakerspaceJob,
         failure_reason: str
     ) -> MakerspaceJob:
-        """Mark a job as failed."""
         if job.status != JobStatus.in_progress:
             raise ValueError(f"Cannot fail job in {job.status} status")
 
@@ -356,7 +338,6 @@ class JobQueueService(BaseMakerspaceService[MakerspaceJob]):
         job: MakerspaceJob,
         reason: str | None = None
     ) -> MakerspaceJob:
-        """Cancel a job."""
         if job.status in [JobStatus.completed, JobStatus.picked_up, JobStatus.cancelled]:
             raise ValueError(f"Cannot cancel job in {job.status} status")
 
@@ -377,7 +358,6 @@ class JobQueueService(BaseMakerspaceService[MakerspaceJob]):
         db: AsyncSession,
         job_ids: list[int]
     ) -> list[MakerspaceJob]:
-        """Reorder the job queue."""
         jobs = []
         for position, job_id in enumerate(job_ids, start=1):
             result = await db.execute(

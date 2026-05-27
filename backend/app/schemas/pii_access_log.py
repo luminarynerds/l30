@@ -1,13 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Pydantic schemas for the granular PII access log flow.
-
-These cover the per-record write path (staff frontend posts one event per
-PII surface viewed). The middleware/batched flow keeps using
-:func:`app.core.pii_audit.log_pii_access` directly and does not need
-schemas.
-"""
 
 from __future__ import annotations
 
@@ -24,7 +16,6 @@ PIIAccessAction = Literal["read", "reveal", "export", "print"]
 
 
 class PIIAccessLogCreate(StrictInputSchema):
-    """Payload posted by the staff frontend when patron PII is viewed."""
 
     patron_id: int = Field(
         ...,
@@ -59,11 +50,6 @@ class PIIAccessLogCreate(StrictInputSchema):
 
 
 class PIIAccessLogRead(BaseModel):
-    """Read shape for the granular flow.
-
-    Maps the storage column ``timestamp`` onto ``accessed_at`` for the
-    new API surface; the existing batched viewer keeps using ``timestamp``.
-    """
 
     model_config = ConfigDict(from_attributes=True)
 

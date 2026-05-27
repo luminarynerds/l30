@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Financial Reports Schema Definitions
-
-Defines request and response schemas for financial reporting endpoints.
-"""
 
 from datetime import datetime
 from decimal import Decimal
@@ -17,25 +12,21 @@ from pydantic import BaseModel, Field
 
 
 class RevenueByCategoryItem(BaseModel):
-    """Revenue by category breakdown."""
     count: int = Field(..., description="Number of fine payments")
     total: float = Field(..., description="Total amount collected")
 
 
 class PeriodRange(BaseModel):
-    """Date range for report period."""
     start_date: str = Field(..., description="Report start date (ISO format)")
     end_date: str = Field(..., description="Report end date (ISO format)")
 
 
 class MonthlyBreakdownItem(BaseModel):
-    """Monthly revenue breakdown."""
     month: str = Field(..., description="Month in YYYY-MM format")
     revenue: float = Field(..., description="Revenue for the month")
 
 
 class RevenueSummaryResponse(BaseModel):
-    """Response for revenue summary report."""
     total_revenue: float = Field(..., description="Total revenue collected")
     by_type: Dict[str, RevenueByCategoryItem] = Field(
         ..., description="Revenue breakdown by fine type"
@@ -50,14 +41,12 @@ class RevenueSummaryResponse(BaseModel):
 
 
 class DailyDataPoint(BaseModel):
-    """Daily combined collection and outstanding data point."""
     date: str = Field(..., description="Date (YYYY-MM-DD)")
     collected: float = Field(..., description="Amount collected on this date")
     outstanding: float = Field(..., description="Outstanding balance as of this date")
 
 
 class FineTrendsResponse(BaseModel):
-    """Response for fine trends report."""
     daily_data: List[DailyDataPoint] = Field(
         ..., description="Daily collection and outstanding data"
     )
@@ -71,14 +60,12 @@ class FineTrendsResponse(BaseModel):
 
 
 class PaymentMethodDetail(BaseModel):
-    """Details for a payment method."""
     count: int = Field(..., description="Number of payments using this method")
     total: float = Field(..., description="Total amount collected via this method")
     percentage: float = Field(..., description="Percentage of total collected")
 
 
 class PaymentMethodsResponse(BaseModel):
-    """Response for payment methods report."""
     payment_methods: Dict[str, PaymentMethodDetail] = Field(
         ..., description="Breakdown by payment method"
     )
@@ -90,7 +77,6 @@ class PaymentMethodsResponse(BaseModel):
 
 
 class WaivedFineDetail(BaseModel):
-    """Details for a waived fine."""
     id: int = Field(..., description="Fine ID")
     patron_id: Optional[int] = Field(None, description="Patron ID")
     fine_type: str = Field(..., description="Type of fine")
@@ -101,20 +87,17 @@ class WaivedFineDetail(BaseModel):
 
 
 class WaivedFinesSummary(BaseModel):
-    """Summary statistics for waived fines."""
     total_waived_count: int = Field(..., description="Total waived fines in period")
     total_waived_amount: float = Field(..., description="Total amount waived")
 
 
 class PaginationInfo(BaseModel):
-    """Pagination information."""
     limit: int = Field(..., description="Records per page")
     offset: int = Field(..., description="Offset for current page")
     total: int = Field(..., description="Total records available")
 
 
 class WaivedFinesResponse(BaseModel):
-    """Response for waived fines report."""
     fines: List[WaivedFineDetail] = Field(..., description="List of waived fines")
     summary: WaivedFinesSummary = Field(..., description="Summary statistics")
     pagination: PaginationInfo = Field(..., description="Pagination info")
@@ -126,7 +109,6 @@ class WaivedFinesResponse(BaseModel):
 
 
 class DelinquentAccount(BaseModel):
-    """Details for a delinquent account."""
     patron_id: Optional[int] = Field(None, description="Patron ID")
     patron_name: Optional[str] = Field(None, description="Patron name")
     balance: float = Field(..., description="Remaining balance")
@@ -134,7 +116,6 @@ class DelinquentAccount(BaseModel):
 
 
 class OutstandingBalancesResponse(BaseModel):
-    """Response for outstanding balances report."""
     total_outstanding: float = Field(..., description="Total outstanding balance")
     by_age: Dict[str, float] = Field(..., description="Outstanding balance by age category")
     delinquent_accounts: List[DelinquentAccount] = Field(
@@ -146,7 +127,6 @@ class OutstandingBalancesResponse(BaseModel):
 
 
 class BudgetVsActualResponse(BaseModel):
-    """Response for budget vs actual analysis."""
     note: Optional[str] = Field(None, description="Additional notes")
     monthly_actual: Dict[str, float] = Field(
         ..., description="Actual revenue by month"
@@ -158,7 +138,6 @@ class BudgetVsActualResponse(BaseModel):
 
 
 class ExportResponse(BaseModel):
-    """Response for export requests."""
     status: str = Field(..., description="Export status")
     format: str = Field(..., description="Export format (csv, json, etc)")
     report_type: str = Field(..., description="Type of report exported")
@@ -169,6 +148,5 @@ class ExportResponse(BaseModel):
 
 
 class CacheClearResponse(BaseModel):
-    """Response for cache clear operation."""
     status: str = Field(..., description="Operation status")
     message: str = Field(..., description="Detailed message")

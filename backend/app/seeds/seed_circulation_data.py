@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Seed realistic circulation data (checkouts, holds, reviews, reading statuses) for L30 library.
-
-This script populates:
-- ~500 historical checkouts (mix of returned, active, overdue)
-- ~150 holds (active, ready, fulfilled, expired)
-- ~300 catalog reviews (1-5 stars, with text)
-- ~400 reading statuses (want to read, currently reading, finished, abandoned)
-- Updates catalog_items.total_checkouts to match actual checkout history
-"""
 
 import asyncio
 import random
@@ -24,14 +15,12 @@ utc = timezone.utc
 
 
 def past(days_ago: int) -> datetime:
-    """Generate a datetime `days_ago` in the past (with random hours)."""
     return datetime.now(utc) - timedelta(
         days=days_ago, hours=random.randint(0, 23), minutes=random.randint(0, 59)
     )
 
 
 def future(days_ahead: int) -> datetime:
-    """Generate a datetime `days_ahead` in the future."""
     return datetime.now(utc) + timedelta(days=days_ahead)
 
 
@@ -70,7 +59,6 @@ REVIEW_TEMPLATES = {
 
 
 async def seed_circulation():
-    """Seed comprehensive circulation data."""
     async with AsyncSessionLocal() as session:
         print("\n=== Seeding Circulation Data ===\n")
 

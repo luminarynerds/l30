@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""MARC batch import/export job tracking."""
 
 from enum import Enum
 
@@ -27,7 +26,6 @@ class MarcBatchJobStatus(str, Enum):
 
 
 class MarcBatchJob(Base, TimestampMixin):
-    """Tracks MARC batch import/export jobs."""
     __tablename__ = "marc_batch_jobs"
 
     id = Column(Integer, primary_key=True, index=True)

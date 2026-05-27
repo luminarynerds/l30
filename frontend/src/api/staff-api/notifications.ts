@@ -28,9 +28,6 @@ export interface LostItemClassification {
 
 // ==================== Notifications Service Functions ====================
 
-/**
- * Fetch all available notification templates for form population
- */
 export async function getNotificationTemplates(token: string): Promise<NotificationTemplate[]> {
   try {
     return await fetchApi<NotificationTemplate[]>('/notifications/templates', {
@@ -42,9 +39,6 @@ export async function getNotificationTemplates(token: string): Promise<Notificat
   }
 }
 
-/**
- * Fetch all available checklist categories for form population
- */
 export async function getChecklistCategories(token: string): Promise<ChecklistCategory[]> {
   try {
     return await fetchApi<ChecklistCategory[]>('/onboarding/config/checklist-categories', {
@@ -56,9 +50,6 @@ export async function getChecklistCategories(token: string): Promise<ChecklistCa
   }
 }
 
-/**
- * Fetch all available lost item classifications for form population
- */
 export async function getLostItemClassifications(token: string): Promise<LostItemClassification[]> {
   try {
     return await fetchApi<LostItemClassification[]>('/staff/lost-damaged/config/loss-classifications', {

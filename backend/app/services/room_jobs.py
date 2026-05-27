@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Background job handlers for room reservation management.
-
-This module provides scheduled tasks for:
-- Room no-show processing
-- Room reservation completion
-- Room reservation reminder notifications
-"""
 
 from datetime import datetime, timezone
 
@@ -22,13 +15,6 @@ logger = get_logger(__name__)
 
 
 async def process_room_no_shows() -> None:
-    """Process room reservations that have passed the no-show grace period.
-
-    This job runs every 5 minutes and:
-    1. Finds confirmed reservations that started 15+ minutes ago without check-in
-    2. Marks them as no-show
-    3. Releases the room for other patrons
-    """
     logger.info("Starting room no-show processing")
     no_shows_processed = 0
 
@@ -48,12 +34,6 @@ async def process_room_no_shows() -> None:
 
 
 async def complete_room_reservations() -> None:
-    """Mark checked-in room reservations as completed when they end.
-
-    This job runs every 15 minutes and:
-    1. Finds checked-in reservations that have passed their end time
-    2. Marks them as completed
-    """
     logger.info("Starting room reservation completion check")
     reservations_completed = 0
 
@@ -73,13 +53,6 @@ async def complete_room_reservations() -> None:
 
 
 async def send_room_reservation_reminders() -> None:
-    """Send reminder emails for upcoming room reservations.
-
-    This job runs daily at 7 AM and:
-    1. Finds confirmed reservations starting within the next 24 hours
-    2. Sends reminder emails to patrons
-    3. Marks reminders as sent to avoid duplicates
-    """
     logger.info("Starting room reservation reminder job")
     reminders_sent = 0
 
@@ -136,12 +109,6 @@ async def send_room_reservation_reminders() -> None:
 
 
 async def cleanup_expired_waitlist() -> None:
-    """Clean up expired waitlist entries.
-
-    This job runs daily and:
-    1. Finds waitlist entries that have expired
-    2. Marks them as expired
-    """
     logger.info("Starting waitlist cleanup job")
     expired_count = 0
 

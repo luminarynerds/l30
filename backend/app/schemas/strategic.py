@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Pydantic schemas for strategic planning endpoints.
-
-Shared across all strategic planning sub-routers to ensure consistent
-request/response contracts.
-"""
 
 import os
 from datetime import datetime
@@ -142,7 +137,6 @@ class PlanSummary(BaseModel):
 
 
 class PaginatedPlanSummary(BaseModel):
-    """Paginated list of plan summaries."""
     items: List[PlanSummary]
     total: int
     page: int
@@ -151,7 +145,6 @@ class PaginatedPlanSummary(BaseModel):
 
 
 class PaginatedGoalResponse(BaseModel):
-    """Paginated list of goals."""
     items: List[GoalResponse]
     total: int
     page: int
@@ -160,7 +153,6 @@ class PaginatedGoalResponse(BaseModel):
 
 
 class PaginatedMilestoneResponse(BaseModel):
-    """Paginated list of milestones."""
     items: List["MilestoneResponse"]
     total: int
     page: int

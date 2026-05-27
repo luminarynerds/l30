@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Indie ebook bookmark model -- save for later / reading list."""
 from sqlalchemy import Column, DateTime, ForeignKey, Index, Integer, UniqueConstraint, func
 from sqlalchemy.orm import relationship
 
@@ -8,7 +7,6 @@ from app.core.database import Base
 
 
 class IndieBookmark(Base):
-    """Patron bookmark for an indie ebook (save for later)."""
     __tablename__ = "indie_bookmarks"
 
     id = Column(Integer, primary_key=True, index=True)

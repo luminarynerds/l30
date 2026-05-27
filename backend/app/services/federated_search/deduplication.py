@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Deduplication and merging algorithms for federated search results.
-
-Implements:
-- ISBN-based exact matching
-- Fuzzy matching for title and author
-- Fingerprinting for duplicate detection
-- Metadata merging from multiple sources
-- Confidence scoring for deduplication quality
-"""
 
 import hashlib
 import logging
@@ -24,19 +14,12 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class DuplicateGroup:
-    """Group of records identified as duplicates."""
     primary_result: NormalizedSearchResult
     duplicate_results: List[NormalizedSearchResult] = field(default_factory=list)
     confidence_score: float = 1.0
     match_reason: str = ""
 
     def merge_metadata(self) -> NormalizedSearchResult:
-        """
-        Merge metadata from all results in group.
-
-        Returns:
-            Merged NormalizedSearchResult with best available data
-        """
         merged = NormalizedSearchResult(
             source_id=self.primary_result.source_id,
             source_name=self.primary_result.source_name,
@@ -153,7 +136,6 @@ class DuplicateGroup:
 
 
 class DeduplicationEngine:
-    """Engine for detecting and merging duplicate search results."""
 
     # Fuzzy matching thresholds (0.0 to 1.0)
     ISBN_EXACT_THRESHOLD = 1.0
@@ -162,27 +144,11 @@ class DeduplicationEngine:
     COMBINED_THRESHOLD = 0.90  # Multiple matches
 
     def __init__(self, enable_fuzzy: bool = True, enable_fingerprinting: bool = True):
-        """
-        Initialize deduplication engine.
-
-        Args:
-            enable_fuzzy: Enable fuzzy title/author matching
-            enable_fingerprinting: Enable fingerprint-based detection
-        """
         self.enable_fuzzy = enable_fuzzy
         self.enable_fingerprinting = enable_fingerprinting
         self.fingerprint_cache: Dict[str, str] = {}
 
     def deduplicate(self, results: List[NormalizedSearchResult]) -> List[DuplicateGroup]:
-        """
-        Identify duplicate results and group them.
-
-        Args:
-            results: List of results from multiple sources
-
-        Returns:
-            List of DuplicateGroup objects, each containing duplicates
-        """
         if not results:
             return []
 
@@ -215,29 +181,11 @@ class DeduplicationEngine:
         return groups
 
     def merge_groups(self, groups: List[DuplicateGroup]) -> List[NormalizedSearchResult]:
-        """
-        Merge duplicate groups into single results.
-
-        Args:
-            groups: List of duplicate groups
-
-        Returns:
-            List of merged results
-        """
         return [group.merge_metadata() for group in groups]
 
     def deduplicate_and_merge(
         self, results: List[NormalizedSearchResult]
     ) -> List[NormalizedSearchResult]:
-        """
-        Deduplicate and merge results in one operation.
-
-        Args:
-            results: List of results
-
-        Returns:
-            Deduplicated and merged results
-        """
         groups = self.deduplicate(results)
         return self.merge_groups(groups)
 
@@ -248,12 +196,6 @@ class DeduplicationEngine:
     def _find_match(
         self, result1: NormalizedSearchResult, result2: NormalizedSearchResult
     ) -> Optional[Tuple[str, float]]:
-        """
-        Determine if two results are duplicates.
-
-        Returns:
-            Tuple of (match_reason, confidence_score) or None if no match
-        """
         # ISBN matching (highest confidence)
         if self._isbn_match(result1, result2):
             return ("isbn_match", 1.0)
@@ -284,16 +226,6 @@ class DeduplicationEngine:
         return None
 
     def _isbn_match(self, result1: NormalizedSearchResult, result2: NormalizedSearchResult) -> bool:
-        """
-        Check if both results have same ISBN.
-
-        Args:
-            result1: First result
-            result2: Second result
-
-        Returns:
-            True if ISBNs match
-        """
         if not result1.isbn or not result2.isbn:
             return False
 
@@ -303,15 +235,6 @@ class DeduplicationEngine:
         return isbn1 == isbn2 if isbn1 and isbn2 else False
 
     def _normalize_isbn(self, isbn: str) -> Optional[str]:
-        """
-        Normalize ISBN by removing dashes and spaces.
-
-        Args:
-            isbn: ISBN string
-
-        Returns:
-            Normalized ISBN or None if invalid
-        """
         if not isbn:
             return None
 
@@ -330,19 +253,6 @@ class DeduplicationEngine:
     def _fingerprint_match(
         self, result1: NormalizedSearchResult, result2: NormalizedSearchResult
     ) -> bool:
-        """
-        Compare fingerprints of two results.
-
-        Fingerprints are based on title and author for quick duplicate detection
-        without expensive string distance calculations.
-
-        Args:
-            result1: First result
-            result2: Second result
-
-        Returns:
-            True if fingerprints match
-        """
         if not result1.title or not result2.title:
             return False
 
@@ -352,18 +262,6 @@ class DeduplicationEngine:
         return fp1 == fp2
 
     def _compute_fingerprint(self, title: Optional[str], author: Optional[str]) -> str:
-        """
-        Compute fingerprint for duplicate detection.
-
-        Fingerprint is a hash of normalized title and author for quick matching.
-
-        Args:
-            title: Record title
-            author: Record author
-
-        Returns:
-            Hex fingerprint string
-        """
         # Extract first letters of each word in title (title fingerprint)
         title_fp = ""
         if title:
@@ -388,16 +286,6 @@ class DeduplicationEngine:
     # =========================================================================
 
     def _title_similarity(self, title1: Optional[str], title2: Optional[str]) -> float:
-        """
-        Calculate title similarity (0.0 to 1.0).
-
-        Args:
-            title1: First title
-            title2: Second title
-
-        Returns:
-            Similarity score
-        """
         if not title1 or not title2:
             return 0.0
 
@@ -423,16 +311,6 @@ class DeduplicationEngine:
         return max(0.0, min(1.0, similarity))
 
     def _author_similarity(self, author1: Optional[str], author2: Optional[str]) -> float:
-        """
-        Calculate author similarity (0.0 to 1.0).
-
-        Args:
-            author1: First author
-            author2: Second author
-
-        Returns:
-            Similarity score
-        """
         if not author1 or not author2:
             return 0.0
 
@@ -465,15 +343,6 @@ class DeduplicationEngine:
         return max(0.0, min(1.0, similarity))
 
     def _normalize_text(self, text: str) -> str:
-        """
-        Normalize text for comparison.
-
-        Args:
-            text: Text to normalize
-
-        Returns:
-            Normalized text (lowercase, no punctuation)
-        """
         # Convert to lowercase
         text = text.lower()
 
@@ -489,18 +358,6 @@ class DeduplicationEngine:
 
     @staticmethod
     def _levenshtein_distance(s1: str, s2: str) -> int:
-        """
-        Calculate Levenshtein distance between two strings.
-
-        Measures minimum edits (insert, delete, substitute) to transform s1 to s2.
-
-        Args:
-            s1: First string
-            s2: Second string
-
-        Returns:
-            Distance (lower = more similar)
-        """
         if len(s1) < len(s2):
             return DeduplicationEngine._levenshtein_distance(s2, s1)
 
@@ -528,15 +385,6 @@ class DeduplicationEngine:
     # =========================================================================
 
     def estimate_deduplication_rate(self, results: List[NormalizedSearchResult]) -> float:
-        """
-        Estimate percentage of duplicates in result set.
-
-        Args:
-            results: List of results
-
-        Returns:
-            Estimated deduplication rate (0.0 to 1.0)
-        """
         if not results:
             return 0.0
 

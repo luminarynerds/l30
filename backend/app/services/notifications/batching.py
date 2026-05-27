@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Batch notification processing.
-
-Handles queuing and sending notifications in batches.
-"""
 
 import logging
 from datetime import datetime, timedelta, timezone
@@ -24,7 +19,6 @@ logger = logging.getLogger(__name__)
 
 
 class BatchNotificationService:
-    """Handles batch notification processing and queuing."""
 
     @staticmethod
     async def queue_notification(
@@ -37,7 +31,6 @@ class BatchNotificationService:
         scheduled_for: Optional[datetime] = None,
         db: Optional[AsyncSession] = None,
     ):
-        """Queue a notification for batch sending."""
         if not db:
             return None
 
@@ -64,7 +57,6 @@ class BatchNotificationService:
     async def send_queued_notifications(
         db: AsyncSession, batch_size: int = 50
     ) -> Dict[str, int]:
-        """Process and send queued notifications."""
         from ...models.notification import (
             NotificationQueue,
             NotificationHistory,

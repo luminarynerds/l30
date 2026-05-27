@@ -371,13 +371,6 @@ export async function getAllCoursesAdmin(): Promise<CourseListItemAdmin[]> {
 // CourseListItem (not Admin), so DO NOT replace the whole row in local state.
 // Caller should merge `is_published` + `updated_at` onto the existing
 // CourseListItemAdmin to preserve enrollment aggregates.
-/**
- * @deprecated Use {@link transitionCourseStage} instead. The publish
- * endpoint is deprecated server-side (emits `Deprecation: true`); it
- * routes through the lifecycle service internally. The request still
- * sends `is_published` (a request-body field on CoursePublishToggleRequest,
- * not the dropped column).
- */
 export async function togglePublish(
   courseId: number,
   isPublished: boolean,

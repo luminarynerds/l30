@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Anonymization Service - strips PII from text before it enters the knowledge base.
-
-Two-layer approach:
-  1. Regex patterns catch structured PII (emails, phones, card numbers, SSNs, DOBs)
-  2. Ollama NER catches unstructured PII (names, addresses) that regex misses
-
-Falls back to regex-only if Ollama is unavailable.
-"""
 
 import json
 import logging
@@ -23,7 +14,6 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class AnonymizationResult:
-    """Result of anonymizing a text string."""
     cleaned_text: str
     detected_pii_types: list[str] = field(default_factory=list)
     ollama_enhanced: bool = False
@@ -115,7 +105,6 @@ IMPORTANT:
 
 
 class AnonymizationService:
-    """Strips PII from text using regex + optional Ollama NER."""
 
     def __init__(self):
         self._ollama = None
@@ -126,7 +115,6 @@ class AnonymizationService:
         return self._ollama
 
     async def anonymize(self, text: str) -> AnonymizationResult:
-        """Anonymize text by removing PII. Regex first, then Ollama NER if available."""
         if not text or not text.strip():
             return AnonymizationResult(cleaned_text=text)
 
@@ -157,7 +145,6 @@ class AnonymizationService:
         )
 
     def _apply_regex(self, text: str) -> tuple[str, set[str]]:
-        """Apply all regex-based PII patterns."""
         detected: set[str] = set()
         cleaned = text
         for pattern, replacement, pii_type in _REGEX_RULES:
@@ -167,11 +154,6 @@ class AnonymizationService:
         return cleaned, detected
 
     async def _apply_ner(self, text: str) -> tuple[str, set[str]]:
-        """Use Ollama to detect remaining PII via NER.
-
-        Uses /api/generate directly (compatible with older Ollama versions
-        that don't support /api/chat).
-        """
         import httpx
 
         ollama = self._get_ollama()

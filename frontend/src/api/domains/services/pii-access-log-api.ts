@@ -37,13 +37,6 @@ export interface PIIAccessLogReadResponse {
   accessed_at: string
 }
 
-/**
- * Record one PII access event. Returns a promise that resolves with the
- * server's read shape on success, or `null` on any error -- never throws.
- *
- * Callers should treat this as fire-and-forget: do NOT block the calling
- * component's render or mutation flow on the resolution.
- */
 export async function logPiiAccess(
   payload: LogPiiAccessPayload,
 ): Promise<PIIAccessLogReadResponse | null> {

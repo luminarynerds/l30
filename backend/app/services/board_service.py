@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Service layer for board governance operations."""
 
 import logging
 from datetime import datetime, timezone
@@ -27,15 +26,6 @@ async def create_board_member(
     member_data: dict,
     db: AsyncSession,
 ) -> BoardMember:
-    """Create a new board member.
-
-    Args:
-        member_data: Dictionary with board member fields
-        db: Database session
-
-    Returns:
-        Created BoardMember object
-    """
     db_member = BoardMember(**member_data)
     db.add(db_member)
     await db.commit()
@@ -48,19 +38,6 @@ async def update_board_member(
     member_data: dict,
     db: AsyncSession,
 ) -> BoardMember:
-    """Update an existing board member.
-
-    Args:
-        member_id: ID of board member to update
-        member_data: Dictionary with updated fields
-        db: Database session
-
-    Returns:
-        Updated BoardMember object
-
-    Raises:
-        ResourceNotFoundError: If member not found
-    """
     result = await db.execute(select(BoardMember).where(BoardMember.id == member_id))
     db_member = result.scalar_one_or_none()
     if not db_member:
@@ -80,16 +57,6 @@ async def create_meeting(
     created_by_id: int,
     db: AsyncSession,
 ) -> BoardMeeting:
-    """Create a new board meeting.
-
-    Args:
-        meeting_data: Dictionary with meeting fields
-        created_by_id: ID of user creating the meeting
-        db: Database session
-
-    Returns:
-        Created BoardMeeting object
-    """
     db_meeting = BoardMeeting(**meeting_data, created_by_id=created_by_id)
     db.add(db_meeting)
     await db.commit()
@@ -102,19 +69,6 @@ async def update_meeting(
     meeting_data: dict,
     db: AsyncSession,
 ) -> BoardMeeting:
-    """Update an existing board meeting.
-
-    Args:
-        meeting_id: ID of meeting to update
-        meeting_data: Dictionary with updated fields
-        db: Database session
-
-    Returns:
-        Updated BoardMeeting object
-
-    Raises:
-        ResourceNotFoundError: If meeting not found
-    """
     result = await db.execute(select(BoardMeeting).where(BoardMeeting.id == meeting_id))
     db_meeting = result.scalar_one_or_none()
     if not db_meeting:
@@ -134,19 +88,6 @@ async def cancel_meeting(
     reason: str,
     db: AsyncSession,
 ) -> dict:
-    """Cancel a board meeting.
-
-    Args:
-        meeting_id: ID of meeting to cancel
-        reason: Cancellation reason
-        db: Database session
-
-    Returns:
-        Result message dict
-
-    Raises:
-        ResourceNotFoundError: If meeting not found
-    """
     result = await db.execute(select(BoardMeeting).where(BoardMeeting.id == meeting_id))
     db_meeting = result.scalar_one_or_none()
     if not db_meeting:
@@ -165,21 +106,6 @@ async def add_agenda_item(
     created_by_id: int,
     db: AsyncSession,
 ) -> AgendaItem:
-    """Add agenda item to a meeting.
-
-    Args:
-        meeting_id: ID of meeting
-        item_data: Dictionary with agenda item fields
-        created_by_id: ID of user creating the item
-        db: Database session
-
-    Returns:
-        Created AgendaItem object
-
-    Raises:
-        ResourceNotFoundError: If meeting not found
-        BusinessLogicError: If meeting is cancelled
-    """
     # Verify meeting exists and is not cancelled
     meeting_result = await db.execute(
         select(BoardMeeting).where(BoardMeeting.id == meeting_id)
@@ -207,21 +133,6 @@ async def create_minutes(
     created_by_id: int,
     db: AsyncSession,
 ) -> BoardMinutes:
-    """Create or update meeting minutes.
-
-    Args:
-        meeting_id: ID of meeting
-        minutes_data: Dictionary with minutes fields
-        created_by_id: ID of user creating minutes
-        db: Database session
-
-    Returns:
-        Created or updated BoardMinutes object
-
-    Raises:
-        ResourceNotFoundError: If meeting not found
-        BusinessLogicError: If meeting is cancelled
-    """
     # Verify meeting exists and is not cancelled
     meeting_result = await db.execute(
         select(BoardMeeting).where(BoardMeeting.id == meeting_id)
@@ -265,19 +176,6 @@ async def approve_minutes(
     approved_by_id: int,
     db: AsyncSession,
 ) -> BoardMinutes:
-    """Approve meeting minutes.
-
-    Args:
-        minutes_id: ID of minutes to approve
-        approved_by_id: ID of the user approving the minutes
-        db: Database session
-
-    Returns:
-        Updated BoardMinutes object
-
-    Raises:
-        ResourceNotFoundError: If minutes not found
-    """
     result = await db.execute(select(BoardMinutes).where(BoardMinutes.id == minutes_id))
     db_minutes = result.scalar_one_or_none()
     if not db_minutes:
@@ -297,20 +195,6 @@ async def record_vote(
     cast_by_id: int,
     db: AsyncSession,
 ) -> BoardVoteCast:
-    """Record a board vote.
-
-    Args:
-        meeting_id: ID of meeting
-        vote_data: Dictionary with vote details
-        cast_by_id: ID of voting member
-        db: Database session
-
-    Returns:
-        Created BoardVoteCast object
-
-    Raises:
-        ResourceNotFoundError: If meeting or vote not found
-    """
     # Verify meeting exists
     meeting_result = await db.execute(
         select(BoardMeeting).where(BoardMeeting.id == meeting_id)
@@ -339,20 +223,6 @@ async def create_action_item(
     created_by_id: int,
     db: AsyncSession,
 ) -> MeetingActionItem:
-    """Create a meeting action item.
-
-    Args:
-        meeting_id: ID of meeting
-        item_data: Dictionary with action item fields
-        created_by_id: ID of user creating item
-        db: Database session
-
-    Returns:
-        Created MeetingActionItem object
-
-    Raises:
-        ResourceNotFoundError: If meeting not found
-    """
     # Verify meeting exists
     meeting_result = await db.execute(
         select(BoardMeeting).where(BoardMeeting.id == meeting_id)

@@ -306,20 +306,6 @@ def _build_item_response(
     stale_after_months: int,
     lang: Optional[str] = None,
 ) -> ResourceGuideItemResponse:
-    """Compose an ItemResponse with the computed verification-trail fields.
-
-    Computes `stale` and `open_flag_count` from already-loaded relationships
-    so the route does NOT trigger lazy loads inside Pydantic serialization
-    (feedback_l30_async_property_landmine). Callers must guarantee
-    `item.verified_by` and `item.flags` are eager-loaded.
-
-    When `lang` is provided (ISO 639-1, lowercase), the top-level `title`
-    and `description` are replaced by the matching entry in
-    `item.translations[lang]` if present. Falsy / missing translation
-    fields fall back to the source-language columns so a partial
-    translation never blanks the card. The full `translations` map is
-    always returned so the staff edit UI can render every language.
-    """
     verified_by_name: Optional[str] = None
     if item.verified_by is not None:
         # Prefer full_name; fall back to email local-part; ultimately the id
@@ -388,8 +374,6 @@ def _build_section_response(
 
 
 def _build_flag_response(flag: ParentResourceGuideFlag) -> ResourceGuideFlagResponse:
-    """Compose a flag row for the staff queue. Caller must eager-load
-    `item`, `flagged_by`, `resolved_by` relationships."""
     flagged_by_name: Optional[str] = None
     if flag.flagged_by is not None:
         full = getattr(flag.flagged_by, "full_name", None)
@@ -1161,7 +1145,6 @@ _CONFIDENTIAL_STRIPPED_KEYS = {
 def _serialize_group(
     g: ParentConnectionGroup, *, is_staff_caller: bool
 ) -> dict:
-    """Build the JSON-safe dict for one group, honoring confidentiality."""
     member_count = len([m for m in (g.members or []) if m.status == "active"])
     is_confidential = bool(getattr(g, "confidential", False))
     description = g.description
@@ -1197,7 +1180,6 @@ def _serialize_group(
 async def _caller_can_approve(
     db: AsyncSession, user: User, group: ParentConnectionGroup
 ) -> bool:
-    """True if user is admin/director/super_admin OR the group's facilitator."""
     role = getattr(user, "role", None)
     if role in {UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR}:
         return True
@@ -1425,7 +1407,6 @@ async def list_connection_group_members(
 
 
 async def _send_resend(*, to_email: str, subject: str, html: str, tag: str) -> bool:
-    """Send via the shared email module. Returns True on success/dev no-op."""
     from ...core.email import send_email
     try:
         return await send_email(
@@ -1444,11 +1425,6 @@ async def _notify_request_received_and_pending(
     group: ParentConnectionGroup,
     patron_id: int,
 ) -> bool:
-    """Fire the patron-receipt + facilitator-pending notifications.
-
-    Returns True if any email was suppressed by the daily cap, so the caller
-    can surface email_partial=True (per feedback_l30_email_safeguard_cap_masks_failure).
-    """
     patron_q = await db.execute(select(User).where(User.id == patron_id))
     patron = patron_q.scalar_one_or_none()
     partial = False
@@ -1737,21 +1713,6 @@ async def _dispatch_meeting_emails(
     new_meeting: Optional[ParentConnectionGroupMeeting] = None,
     patron_message: Optional[str] = None,
 ) -> tuple[int, bool, bool]:
-    """Send the appropriate notification email to every active member.
-
-    Returns (dispatched_count, email_dispatched, email_partial).
-
-    Behavior:
-      * Always logs "EMAIL_SEND <tag> user=X group=Y meeting=Z" BEFORE
-        invoking the safeguard-aware send (per
-        feedback_l30_email_safeguard_cap_masks_failure — the daily cap can
-        drop sends and still return truthy elsewhere; logging beforehand
-        is the only reliable post-hoc audit).
-      * Catches per-recipient exceptions so one bad email address doesn't
-        500 the route. The Sentry breadcrumb is the daily-debug surface.
-      * Persists dispatched_count + email_dispatched_at on the meeting row
-        so a later admin read shows what actually shipped.
-    """
     # Local import keeps the import graph clean — email.py imports config
     # which imports settings, and we don't want that on module load for a
     # rarely-hit code path.
@@ -2228,7 +2189,6 @@ async def list_my_home_visits(
 async def require_home_visit_safety_enabled(
     db: AsyncSession = Depends(get_db),
 ) -> None:
-    """Block safety routes when the org-wide flag is off."""
     enabled = await OrganizationFeaturesService.is_feature_enabled(
         db, "home_visit_safety_enabled"
     )
@@ -2460,7 +2420,6 @@ async def check_home_visit_conflicts(
 async def require_home_visit_day_plan_enabled(
     db: AsyncSession = Depends(get_db),
 ) -> None:
-    """Block day-plan routes when the org-wide flag is off."""
     enabled = await OrganizationFeaturesService.is_feature_enabled(
         db, "home_visit_day_plan_enabled"
     )
@@ -2754,7 +2713,6 @@ async def complete_home_visit(
 
 
 def _map_transition_error(exc: InvalidHomeVisitTransitionError) -> HTTPException:
-    """Convert the service-layer exception into a 409 with a friendly body."""
     return HTTPException(
         status_code=status.HTTP_409_CONFLICT,
         detail={
@@ -2968,12 +2926,6 @@ from ...services.parent_onboarding_service import (  # noqa: E402
 def _compose_followup_response(
     followup: ParentOnboardingFollowup,
 ) -> FollowupResponse:
-    """Build the response body, including the assignee's display name.
-
-    The assignee relationship is eager-loaded in the service layer so
-    accessing `followup.assignee.first_name` here is safe (no MissingGreenlet
-    landmine even on Postgres async sessions).
-    """
     assignee_name: Optional[str] = None
     if followup.assignee is not None:
         first = followup.assignee.first_name or ""
@@ -3002,7 +2954,6 @@ def _compose_followup_response(
 def _compose_referral_response(
     referral: ParentOnboardingReferral,
 ) -> ReferralResponse:
-    """Build the response body, surfacing the partner agency name when set."""
     agency_name: Optional[str] = None
     if referral.partner_agency is not None:
         agency_name = referral.partner_agency.name
@@ -3328,11 +3279,6 @@ def _compose_handout_response(
 def _compose_session_handout_response(
     assignment: ParentOnboardingSessionHandout,
 ) -> SessionHandoutResponse:
-    """Surface a join row with display title + given-by name composed.
-
-    The relationships are eager-loaded by the service layer; this composer
-    only reads attributes that are guaranteed to be in-session.
-    """
     display_title: Optional[str] = None
     if assignment.resource_handout is not None:
         display_title = assignment.resource_handout.title

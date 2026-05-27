@@ -67,16 +67,11 @@ _LIBRARIAN_ROLES = (
 
 
 def _staff_outreach_link(frontend_url: str, school_id: int) -> str:
-    """Deep link to the staff outreach page for a school. The page hashes
-    the partner_id in its sidebar state; we pass the school_id as a query
-    parameter so the existing list view can highlight it.
-    """
     base = (frontend_url or "").rstrip("/")
     return f"{base}/staff/outreach?schoolId={school_id}"
 
 
 def _action_verb(action_type: str) -> str:
-    """Map an action_type slug to a human verb for the email subject."""
     return {
         "reading_list_request": "requested",
         "consultation_book": "booked",
@@ -89,7 +84,6 @@ def _action_verb(action_type: str) -> str:
 
 
 def _action_noun(action_type: str) -> str:
-    """Map an action_type slug to a human noun for the email subject/body."""
     return {
         "reading_list_request": "a reading-list request",
         "consultation_book": "a librarian consultation",
@@ -102,10 +96,6 @@ def _action_noun(action_type: str) -> str:
 
 
 def is_within_cancel_grace(created_at: Optional[datetime]) -> bool:
-    """Return True if ``created_at`` is within the cancel-noise grace window
-    of now. ``None`` is treated as "outside grace" (notify normally) -- we
-    can't prove fat-finger when we don't know when the booking was made.
-    """
     if created_at is None:
         return False
     # Models use timezone-aware DateTime(timezone=True); coerce naive safely.
@@ -120,12 +110,6 @@ async def _resolve_recipients(
     *,
     target_user_id: Optional[int],
 ) -> list[User]:
-    """Return the list of librarian users to notify.
-
-    If ``target_user_id`` is provided (e.g. a consultation slot's
-    ``librarian_id``), notify only that user. Otherwise broadcast to every
-    active staff-level user.
-    """
     if target_user_id is not None:
         result = await db.execute(
             select(User).where(User.id == target_user_id, User.is_active == True)  # noqa: E712
@@ -146,9 +130,6 @@ async def _resolve_school(
     db: AsyncSession,
     school_id: Optional[int],
 ) -> Optional[OutreachPartner]:
-    """Best-effort school lookup. Returns None if school_id is None or row
-    is missing -- we still send the notification, just with an unknown
-    school name."""
     if school_id is None:
         return None
     result = await db.execute(
@@ -166,9 +147,6 @@ def _render_email_html(
     extra_details: Optional[str],
     deep_link: str,
 ) -> str:
-    """Minimal inline-HTML email body. Mirrors the style of
-    ``send_card_application_received`` -- no shared template required.
-    """
     detail_block = (
         f'<p style="color:#5C4F3D;">{extra_details}</p>' if extra_details else ""
     )
@@ -206,29 +184,6 @@ async def _notify_librarian_of_teacher_action(
     target_user_id: Optional[int] = None,
     booked_at: Optional[datetime] = None,
 ) -> None:
-    """Notify librarian(s) that a teacher performed ``action_type``.
-
-    Dispatches two channels:
-      1. In-app ``Notification`` row per recipient (reuses
-         ``NotificationType.EVENT_UPDATED`` -- no enum migration needed).
-      2. Resend email per recipient with a unique tag per (action, user_id).
-
-    Failures NEVER 500 the caller. Every external dispatch is wrapped in
-    try/except, and the helper itself returns None on any unhandled error.
-
-    Args:
-        db: Active AsyncSession. We do NOT commit -- caller's commit covers
-            the in-app rows (they participate in the same transaction).
-        teacher: The acting teacher.
-        school_id: The school the action targets. May be None if the action
-            doesn't carry one (the school name in the email then defaults).
-        action_type: A short slug. See ``_action_verb``/``_action_noun``.
-        payload: Optional dict folded into ``Notification.context_data`` and
-            rendered into the email body via ``extra_details``.
-        target_user_id: If set, notify only this user (overrides the broadcast).
-        booked_at: For cancel actions, when the underlying booking was made.
-            If within ``NOTIFY_CANCEL_GRACE_SECONDS`` of now, skip-noise.
-    """
     try:
         is_cancel = action_type.endswith("_cancel")
         if is_cancel and is_within_cancel_grace(booked_at):

@@ -29,9 +29,6 @@ interface WorkflowCardProps {
   onExpandedChange?: (expanded: boolean) => void
 }
 
-/**
- * Priority badge component
- */
 function PriorityBadge({
   priority,
 }: {
@@ -51,9 +48,6 @@ function PriorityBadge({
   )
 }
 
-/**
- * Header section of the workflow card
- */
 function WorkflowHeader({
   title,
   description,
@@ -121,10 +115,6 @@ function WorkflowHeader({
   )
 }
 
-/**
- * WorkflowCard - Main component combining header and steps
- * Supports collapsible interface with time estimates and priority indicators
- */
 export function WorkflowCard({
   id,
   title,

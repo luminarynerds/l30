@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Hardened Ollama content review for vetting pipeline.
-
-Spec Section 4.2 Track 3: Quality, appropriateness, AI-generated likelihood.
-Uses sanitized prompts (Section 4.4) and positional text sampling (Section 4.3).
-"""
 from __future__ import annotations
 
 import json
@@ -48,7 +43,6 @@ should be recognized. Look for originality, coherent narrative, and authentic vo
 
 
 class ContentReviewService:
-    """Hardened content analysis via Ollama with sanitized inputs."""
 
     async def review(
         self,

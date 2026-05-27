@@ -18,13 +18,6 @@ interface TeacherCardSectionProps {
   onPatronUpdated?: ((patron: PatronDetail) => void) | undefined
 }
 
-/**
- * Issue / change / revoke a teacher card for a patron. Wraps the
- * PATCH /api/v1/staff/patrons/{id}/teacher-card endpoint.
- *
- * Visible to staff viewing any patron. Shows the linked school when
- * `patron.role === 'teacher'`, and offers a school picker for issue/change.
- */
 export function TeacherCardSection({ patron, onPatronUpdated }: TeacherCardSectionProps) {
   const { token } = useAuth()
   const [schools, setSchools] = useState<TeacherCardSchoolOption[]>([])

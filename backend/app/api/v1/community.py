@@ -18,7 +18,6 @@ from .dependencies import check_staff_access, check_admin_access
 
 
 async def require_community_features_enabled(db: AsyncSession = Depends(get_db)) -> None:
-    """Require community features to be enabled."""
     enabled = await OrganizationFeaturesService.is_feature_enabled(db, "community_features_enabled")
     if not enabled:
         raise HTTPException(
@@ -36,7 +35,6 @@ router = APIRouter(prefix="/community", tags=["community"])
 
 
 class StaffBioResponse(BaseModel):
-    """Public view of staff bio"""
 
     id: int
     staff_name: str
@@ -53,7 +51,6 @@ class StaffBioResponse(BaseModel):
 
 
 class StaffBioCreate(BaseModel):
-    """Create a staff bio"""
 
     staff_name: str = Field(..., min_length=1, max_length=100)
     role: str = Field(..., min_length=1, max_length=100)
@@ -67,7 +64,6 @@ class StaffBioCreate(BaseModel):
 
 
 class StaffBioUpdate(BaseModel):
-    """Update a staff bio (admin)"""
 
     staff_name: Optional[str] = Field(default=None, min_length=1, max_length=100)
     role: Optional[str] = Field(default=None, min_length=1, max_length=100)
@@ -81,7 +77,6 @@ class StaffBioUpdate(BaseModel):
 
 
 class StaffBioSelfUpdate(BaseModel):
-    """Self-service update -- staff can edit their own personality fields."""
 
     bio: Optional[str] = Field(default=None, min_length=1)
     photo_url: Optional[str] = Field(default=None, max_length=500)

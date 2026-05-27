@@ -1,8 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Pydantic schemas for library card application workflow.
-"""
 from datetime import date, datetime
 from typing import Optional
 
@@ -18,7 +15,6 @@ from ..models.card_application import CardApplicationStatus
 # ============================================================================
 
 class CardApplicationCreate(StrictInputSchema):
-    """Schema for creating a library card application."""
     first_name: str = Field(..., min_length=1, max_length=100)
     last_name: str = Field(..., min_length=1, max_length=100)
     email: EmailStr
@@ -50,7 +46,6 @@ class CardApplicationCreate(StrictInputSchema):
 
 
 class CardApplicationReview(StrictInputSchema):
-    """Schema for reviewing a card application."""
     status: CardApplicationStatus
     review_notes: Optional[str] = Field(None, max_length=2000)
     denial_reason: Optional[str] = Field(None, max_length=1000)
@@ -72,7 +67,6 @@ class CardApplicationReview(StrictInputSchema):
 
 
 class CardApplicationResponse(BaseModel):
-    """Response schema for card application."""
     id: int
     user_id: Optional[int] = None
     first_name: str
@@ -110,16 +104,6 @@ class CardApplicationResponse(BaseModel):
 
 
 class CardApplicationCoppaResponse(BaseModel):
-    """Response returned when a card application is blocked by COPPA age gate.
-
-    No PII is persisted.  The response directs the applicant (or their
-    parent/guardian) to complete registration in person at a branch.
-
-    ``detail`` mirrors ``message`` so the frontend's standardized
-    ``error.detail`` fallback surfaces a helpful string instead of the generic
-    "Failed to submit application" copy.  ``message``,  ``applicant_age``,
-    and ``minimum_online_age`` are preserved for structured consumers.
-    """
     consent_required: bool = True
     detail: str
     message: str
@@ -128,7 +112,6 @@ class CardApplicationCoppaResponse(BaseModel):
 
 
 class CardApplicationListResponse(BaseModel):
-    """Paginated list of card applications."""
     applications: list[CardApplicationResponse]
     total: int
     limit: int
@@ -136,16 +119,6 @@ class CardApplicationListResponse(BaseModel):
 
 
 class CardApplicationPublicStatusResponse(BaseModel):
-    """Public, token-gated status view of a card application.
-
-    Deliberately narrow: NO PII. Carries only the fields needed for the
-    patron to understand where their application stands. See Issue #1028.
-
-    Note: deliberately NOT exposing a calendar "estimated_decision_by".
-    The email copy promises "within N business days", and a precise
-    calendar date here would conflict with that promise across weekends
-    and holidays. The UI surfaces the same "few business days" copy.
-    """
     status: CardApplicationStatus
     submitted_at: datetime
     reviewed_at: Optional[datetime] = None
@@ -156,7 +129,6 @@ class CardApplicationPublicStatusResponse(BaseModel):
 # ============================================================================
 
 class CardApplicationStats(BaseModel):
-    """Statistics for card applications."""
     total_pending: int
     total_under_review: int
     total_approved: int

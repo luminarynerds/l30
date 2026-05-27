@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Pydantic schemas for Project Gutenberg API."""
 
 from datetime import datetime
 
@@ -17,7 +16,6 @@ from ..models.gutenberg import GutenbergFormat
 
 
 class GutenbergAuthorResponse(BaseModel):
-    """Author information from Gutenberg."""
     name: str
     birth_year: int | None = None
     death_year: int | None = None
@@ -29,7 +27,6 @@ class GutenbergAuthorResponse(BaseModel):
 
 
 class GutenbergBookBase(BaseModel):
-    """Base schema for Gutenberg book."""
     gutenberg_id: int
     title: str
     languages: str | None = None
@@ -39,7 +36,6 @@ class GutenbergBookBase(BaseModel):
 
 
 class GutenbergBookResponse(GutenbergBookBase):
-    """Schema for Gutenberg book response."""
     id: int
     authors: list[GutenbergAuthorResponse] | None = None
     subjects: list[str] | None = None
@@ -54,7 +50,6 @@ class GutenbergBookResponse(GutenbergBookBase):
 
 
 class GutenbergBookDetail(GutenbergBookResponse):
-    """Detailed book response with download links."""
     epub_url: str | None = None
     kindle_url: str | None = None
     html_url: str | None = None
@@ -65,7 +60,6 @@ class GutenbergBookDetail(GutenbergBookResponse):
 
 
 class GutenbergBookSummary(BaseModel):
-    """Simplified book response for lists."""
     id: int
     gutenberg_id: int
     title: str
@@ -84,7 +78,6 @@ class GutenbergBookSummary(BaseModel):
 
 
 class GutenbergSearchQuery(BaseModel):
-    """Schema for Gutenberg search request."""
     query: str | None = Field(None, description="General search query")
     author: str | None = Field(None, description="Filter by author name")
     title: str | None = Field(None, description="Filter by title")
@@ -95,7 +88,6 @@ class GutenbergSearchQuery(BaseModel):
 
 
 class GutenbergSearchResponse(BaseModel):
-    """Schema for Gutenberg search response."""
     count: int
     page: int
     page_size: int
@@ -111,13 +103,11 @@ class GutenbergSearchResponse(BaseModel):
 
 
 class GutenbergDownloadCreate(StrictInputSchema):
-    """Schema for recording a download."""
     book_id: int
     format: GutenbergFormat
 
 
 class GutenbergDownloadResponse(BaseModel):
-    """Schema for download record response."""
     id: int
     user_id: int
     book_id: int
@@ -135,18 +125,15 @@ class GutenbergDownloadResponse(BaseModel):
 
 
 class GutenbergFavoriteCreate(StrictInputSchema):
-    """Schema for creating a favorite."""
     book_id: int
     notes: str | None = None
 
 
 class GutenbergFavoriteUpdate(StrictInputSchema):
-    """Schema for updating a favorite."""
     notes: str | None = None
 
 
 class GutenbergFavoriteResponse(BaseModel):
-    """Schema for favorite response."""
     id: int
     user_id: int
     book_id: int
@@ -164,7 +151,6 @@ class GutenbergFavoriteResponse(BaseModel):
 
 
 class GutenbergSyncStatusResponse(BaseModel):
-    """Schema for sync status response."""
     id: int
     last_full_sync_at: datetime | None = None
     last_incremental_sync_at: datetime | None = None
@@ -180,7 +166,6 @@ class GutenbergSyncStatusResponse(BaseModel):
 
 
 class GutenbergSyncTrigger(BaseModel):
-    """Schema for triggering a sync."""
     full_sync: bool = Field(False, description="Perform full sync instead of incremental")
     max_pages: int | None = Field(None, description="Maximum pages to sync (for testing)")
     languages: list[str] | None = Field(None, description="Filter by languages")
@@ -192,7 +177,6 @@ class GutenbergSyncTrigger(BaseModel):
 
 
 class GutenbergStatsResponse(BaseModel):
-    """Schema for Gutenberg statistics."""
     total_books: int
     total_downloads: int
     total_favorites: int
@@ -204,7 +188,6 @@ class GutenbergStatsResponse(BaseModel):
 
 
 class GutenbergPatronDashboard(BaseModel):
-    """Schema for patron's Gutenberg dashboard."""
     recent_downloads: list[GutenbergDownloadResponse]
     favorites: list[GutenbergFavoriteResponse]
     total_downloads: int

@@ -32,9 +32,6 @@ interface UseAdaptiveDebounceOptions {
   getDelay?: (value: string) => number
 }
 
-/**
- * Calculate debounce delay based on query characteristics
- */
 function getAdaptiveDelay(query: string): number {
   const trimmed = query.trim()
   const length = trimmed.length
@@ -55,13 +52,6 @@ function getAdaptiveDelay(query: string): number {
   return 50
 }
 
-/**
- * Hook that debounces a value with adaptive delay based on its length
- *
- * @param value - Value to debounce
- * @param options - Configuration options
- * @returns Debounced value
- */
 export function useAdaptiveDebounce(
   value: string,
   options: UseAdaptiveDebounceOptions = {}
@@ -102,9 +92,6 @@ export function useAdaptiveDebounce(
   return debouncedValue
 }
 
-/**
- * Hook that debounces a value and provides debug info
- */
 export function useAdaptiveDebounceWithDebug(
   value: string,
   options: UseAdaptiveDebounceOptions = {}
@@ -162,9 +149,6 @@ export function useAdaptiveDebounceWithDebug(
   }
 }
 
-/**
- * Custom delay function that uses result count to adjust timing
- */
 export function createResultAwareDelay(resultCount: number = 0): (query: string) => number {
   return (query: string): number => {
     const base = getAdaptiveDelay(query)

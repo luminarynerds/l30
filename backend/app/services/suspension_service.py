@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Suspension Service - Manages patron account suspensions
-
-This service provides functionality for:
-- Auto-suspending patrons with overdue items or unpaid fines
-- Auto-lifting suspensions when conditions are met
-- Staff-initiated suspend/unsuspend operations
-- Checking suspension status during circulation operations
-"""
 
 import logging
 from datetime import datetime, timedelta
@@ -50,15 +41,6 @@ FINE_SUSPENSION_THRESHOLD = Decimal(str(FinancialConfig.FINE_MAX_PER_USER))  # F
 async def check_patron_suspension_status(
     patron: User, db: AsyncSession
 ) -> Tuple[bool, Optional[str], Optional[ErrorCode]]:
-    """
-    Check if a patron can perform circulation operations based on their status.
-
-    Returns:
-        (can_circulate, reason, error_code) tuple
-        - can_circulate: True if patron can checkout/hold/renew, False otherwise
-        - reason: Human-readable reason if blocked
-        - error_code: The appropriate error code if blocked
-    """
     # Check if patron is deceased
     if patron.patron_status == PatronStatus.DECEASED:
         return False, "This account belongs to a deceased patron. All circulation operations are blocked.", ErrorCode.PATRON_DECEASED
@@ -92,21 +74,6 @@ async def check_patron_suspension_status(
 async def check_and_auto_suspend_for_overdue(
     user_id: int, db: AsyncSession
 ) -> Tuple[bool, int]:
-    """
-    Check if user has items overdue beyond threshold and auto-suspend if needed.
-
-    This is called during circulation operations to enforce accountability.
-    For fine-free libraries, this is the primary accountability mechanism.
-
-    Args:
-        user_id: User to check
-        db: Database session
-
-    Returns:
-        (can_proceed, overdue_count) tuple
-        - can_proceed: True if user can proceed with circulation
-        - overdue_count: Number of long-overdue items
-    """
     threshold_date = utc_now() - timedelta(days=OVERDUE_SUSPENSION_DAYS)
 
     # Count items overdue beyond threshold
@@ -153,17 +120,6 @@ async def check_and_auto_suspend_for_overdue(
 async def check_and_auto_suspend_for_fines(
     user_id: int, db: AsyncSession, threshold: Optional[Decimal] = None
 ) -> Tuple[bool, Decimal]:
-    """
-    Check if user has unpaid fines beyond threshold and auto-suspend if needed.
-
-    Args:
-        user_id: User to check
-        db: Database session
-        threshold: Fine threshold (defaults to FINE_SUSPENSION_THRESHOLD)
-
-    Returns:
-        (can_proceed, fine_balance) tuple
-    """
     if threshold is None:
         threshold = FINE_SUSPENSION_THRESHOLD
 
@@ -217,19 +173,6 @@ async def suspend_patron(
     suspended_by_id: Optional[int] = None,
     suspended_until: Optional[datetime] = None,
 ) -> User:
-    """
-    Suspend a patron account.
-
-    Args:
-        patron: User to suspend
-        db: Database session
-        reason: Reason for suspension
-        suspended_by_id: Staff ID who initiated suspension (None for auto)
-        suspended_until: When suspension should auto-lift (None = indefinite)
-
-    Returns:
-        Updated User object
-    """
     if patron.patron_status == PatronStatus.DECEASED:
         raise ConflictError(
             code=ErrorCode.INVALID_STATE,
@@ -279,18 +222,6 @@ async def lift_suspension(
     lifted_by_id: Optional[int] = None,
     auto: bool = False,
 ) -> User:
-    """
-    Lift a suspension from a patron account.
-
-    Args:
-        patron: User to unsuspend
-        db: Database session
-        lifted_by_id: Staff ID who lifted suspension (None for auto)
-        auto: Whether this is an automatic lift
-
-    Returns:
-        Updated User object
-    """
     if patron.patron_status != PatronStatus.SUSPENDED:
         raise ConflictError(
             code=ErrorCode.INVALID_STATE,
@@ -328,18 +259,6 @@ async def block_patron(
     reason: str,
     blocked_by_id: int,
 ) -> User:
-    """
-    Block a patron account (administrative action).
-
-    Args:
-        patron: User to block
-        db: Database session
-        reason: Reason for block
-        blocked_by_id: Staff ID who initiated block
-
-    Returns:
-        Updated User object
-    """
     if patron.patron_status == PatronStatus.DECEASED:
         raise ConflictError(
             code=ErrorCode.INVALID_STATE,
@@ -385,17 +304,6 @@ async def unblock_patron(
     db: AsyncSession,
     unblocked_by_id: int,
 ) -> User:
-    """
-    Unblock a patron account (administrative action).
-
-    Args:
-        patron: User to unblock
-        db: Database session
-        unblocked_by_id: Staff ID who initiated unblock
-
-    Returns:
-        Updated User object
-    """
     if patron.patron_status not in [PatronStatus.BLOCKED, PatronStatus.SUSPENDED]:
         raise ConflictError(
             code=ErrorCode.INVALID_STATE,
@@ -438,18 +346,6 @@ async def unblock_patron(
 async def check_and_lift_on_return(
     user_id: int, db: AsyncSession
 ) -> Optional[User]:
-    """
-    Check if returning items should auto-lift a suspension.
-
-    Called after a successful item return to potentially restore account.
-
-    Args:
-        user_id: User who returned items
-        db: Database session
-
-    Returns:
-        Updated User if suspension was lifted, None otherwise
-    """
     # Get user
     user_result = await db.execute(select(User).where(User.id == user_id))
     user = user_result.scalar_one_or_none()
@@ -486,19 +382,6 @@ async def check_and_lift_on_return(
 async def check_and_lift_on_fine_payment(
     user_id: int, db: AsyncSession, threshold: Optional[Decimal] = None
 ) -> Optional[User]:
-    """
-    Check if paying fines should auto-lift a suspension.
-
-    Called after a successful fine payment to potentially restore account.
-
-    Args:
-        user_id: User who paid fines
-        db: Database session
-        threshold: Fine threshold to check against
-
-    Returns:
-        Updated User if suspension was lifted, None otherwise
-    """
     if threshold is None:
         threshold = FINE_SUSPENSION_THRESHOLD
 
@@ -544,16 +427,6 @@ async def check_and_lift_on_fine_payment(
 
 
 async def has_pending_check_payments(user_id: int, db: AsyncSession) -> bool:
-    """
-    Check if a user has any check payments still pending clearance.
-
-    Args:
-        user_id: User to check
-        db: Database session
-
-    Returns:
-        True if there are uncleared check payments
-    """
     stmt = select(func.count(FinePaymentHistory.id)).where(
         FinePaymentHistory.user_id == user_id,
         FinePaymentHistory.payment_method == PaymentMethod.check,
@@ -569,20 +442,6 @@ async def handle_bounced_check(
     db: AsyncSession,
     staff_id: int,
 ) -> FinePaymentHistory:
-    """
-    Handle a bounced check by reversing the payment and re-suspending the patron.
-
-    Args:
-        payment_id: ID of the FinePaymentHistory record for the bounced check
-        db: Database session
-        staff_id: Staff member recording the bounce
-
-    Returns:
-        Updated FinePaymentHistory record
-
-    Raises:
-        ConflictError: If payment is not a pending check or already processed
-    """
     # Get the payment record
     result = await db.execute(
         select(FinePaymentHistory)
@@ -674,19 +533,6 @@ async def handle_check_cleared(
     db: AsyncSession,
     staff_id: int,
 ) -> FinePaymentHistory:
-    """
-    Mark a check payment as cleared.
-
-    After clearing, re-check if the patron's suspension should be lifted.
-
-    Args:
-        payment_id: ID of the FinePaymentHistory record
-        db: Database session
-        staff_id: Staff member confirming clearance
-
-    Returns:
-        Updated FinePaymentHistory record
-    """
     result = await db.execute(
         select(FinePaymentHistory)
         .where(FinePaymentHistory.id == payment_id)
@@ -729,17 +575,6 @@ async def handle_check_cleared(
 
 
 async def process_expired_suspensions(db: AsyncSession) -> int:
-    """
-    Process all suspensions that have reached their suspended_until date.
-
-    This should be called by a scheduler job.
-
-    Args:
-        db: Database session
-
-    Returns:
-        Number of suspensions lifted
-    """
     now = utc_now()
 
     # Find all suspended users whose suspended_until date has passed

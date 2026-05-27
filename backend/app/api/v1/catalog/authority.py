@@ -66,11 +66,6 @@ def _normalize(term: str) -> str:
 async def _load_relations_grouped(
     db: AsyncSession, term_ids: list[int]
 ) -> dict[int, dict[str, list[RelatedTerm]]]:
-    """Load all relations for the given term IDs in a single query.
-
-    Returns {term_id: {relation_type: [RelatedTerm, ...]}}. Avoids N+1 across
-    the four relation_type buckets per term.
-    """
     if not term_ids:
         return {}
 

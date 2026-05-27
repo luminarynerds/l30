@@ -1582,20 +1582,6 @@ async def check_computer_availability(
 
 @router.websocket("/staff/floor/ws")
 async def staff_floor_ws(websocket: WebSocket, token: str = Query(...)) -> None:
-    """Live event stream for the staff Public Computers Floor View.
-
-    Authenticated via JWT in the `token` query parameter (the standard
-    `Authorization: Bearer` header isn't usable from a browser WebSocket).
-    Connection is closed if the token is missing/invalid or the user is
-    not staff.
-
-    Server emits small JSON events of the form:
-        {"type": "session_ended", "computer_id": 12, "reservation_id": 99}
-
-    Clients refetch /staff/floor-view on any event to get the new state.
-    The keepalive loop accepts and ignores any inbound text frames so that
-    standard WebSocket idle timeouts don't drop the connection.
-    """
     from ...core.security import verify_token
     from ...core.database import async_session_maker
     from ...models.user import User as UserModel, UserRole

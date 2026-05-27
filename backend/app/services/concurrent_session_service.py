@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Concurrent user enforcement for database subscriptions.
-
-Uses Redis sorted sets with TTL-scored members to approximate
-active sessions. Fails open if Redis is unreachable.
-"""
 import logging
 import time
 import uuid
@@ -38,19 +33,6 @@ async def check_and_acquire_session(
     user_id: Optional[int] = None,
     ip_hash: Optional[str] = None,
 ) -> tuple[bool, int]:
-    """Attempt to acquire a concurrent session slot.
-
-    Args:
-        subscription_id: The database subscription ID.
-        simultaneous_users: Max concurrent users allowed.
-        session_ttl_minutes: Per-subscription TTL override (None = default).
-        user_id: Authenticated user ID, if any.
-        ip_hash: Hashed client IP for anonymous users.
-
-    Returns:
-        Tuple of (admitted: bool, active_count: int).
-        If Redis is unreachable, returns (True, -1) -- fail-open.
-    """
     client = await get_redis()
     if client is None:
         logger.warning(
@@ -99,10 +81,6 @@ async def check_and_acquire_session(
 
 
 async def get_active_session_count(subscription_id: int) -> Optional[int]:
-    """Get current active session count for a subscription.
-
-    Returns None if Redis is unreachable.
-    """
     client = await get_redis()
     if client is None:
         return None

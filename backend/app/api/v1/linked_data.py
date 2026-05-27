@@ -107,7 +107,6 @@ router = APIRouter(prefix="/linked-data", tags=["Linked Data"])
 
 
 def get_preferred_format(accept: Optional[str] = None) -> str:
-    """Determine preferred response format from Accept header."""
     if not accept:
         return "json"
 
@@ -130,7 +129,6 @@ def create_linked_data_response(
     format: str,
     status_code: int = 200,
 ) -> Response:
-    """Create appropriate response based on format."""
     if format == "jsonld":
         return JSONResponse(
             content=data,

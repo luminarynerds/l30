@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Notification dispatch for staff replies to patron reference chats.
-
-Triggered after a staff member replies on /staff/reference-chat. Creates:
-- A PatronNotification row (in-app live notification) if the session has a user_id.
-- An email to the patron's account email OR to the session's patron_followup_email.
-- Idempotent on staff_reply conversation id (safe to retry on dispatch failure).
-"""
 import logging
 from typing import Optional
 
@@ -33,15 +26,6 @@ async def send_staff_reply_notification(
     db: AsyncSession,
     staff_reply: AgentConversation,
 ) -> None:
-    """Notify a patron of a staff reply via in-app + email channels.
-
-    `staff_reply` MUST be the AgentConversation row representing the staff
-    reply (its ``conversation_context["staff_reply"]`` is truthy). The
-    caller is responsible for inserting/committing the row before invoking.
-
-    The function is idempotent on ``source_event_id = "staff_reply:<conv_id>"``
-    so a retry after a transient email failure will not double-notify.
-    """
     context = staff_reply.conversation_context or {}
     if not context.get("staff_reply"):
         logger.warning(

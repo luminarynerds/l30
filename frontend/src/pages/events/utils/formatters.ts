@@ -68,17 +68,6 @@ export interface FormatEventDateTimeRangeOptions {
   includeDate?: boolean
 }
 
-/**
- * Render an event's start (and optional end) for display next to the card's
- * date badge. Day-of-week + start time + duration (or end time for multi-day).
- *
- * Examples (LIBRARY_TIMEZONE = America/New_York):
- *   start only:                  "Fri, 1:00 PM"
- *   30-min event:                "Fri, 1:00 PM (30 min)"
- *   90-min event:                "Fri, 1:00 PM (90 min)"
- *   24h+ same start/end weekday: "Fri, May 22 (all-day)"
- *   multi-day:                   "Fri, May 22 - Sun, May 24"
- */
 export function formatEventDateTimeRange(
   startStr: string,
   endStr?: string | null,

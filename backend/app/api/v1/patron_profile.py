@@ -56,7 +56,6 @@ class PatronProfileResponse(BaseModel):
 
 
 class PatronProfileUpdateRequest(BaseModel):
-    """Fields a patron can update on their own profile."""
     phone: str | None = Field(None, max_length=50)
     address: str | None = Field(None, max_length=500)
     preferred_contact_method: str | None = Field(None, max_length=20)
@@ -66,7 +65,6 @@ class PatronProfileUpdateRequest(BaseModel):
 
 
 class PatronEmailChangeRequest(BaseModel):
-    """Request to change patron's own email. Requires current password for security."""
     new_email: EmailStr
     current_password: str
 

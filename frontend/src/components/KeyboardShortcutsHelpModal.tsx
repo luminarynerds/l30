@@ -20,10 +20,6 @@ interface KeyboardShortcutsHelpModalProps {
   groups: ShortcutGroup[]
 }
 
-/**
- * Modal displaying available keyboard shortcuts
- * Supports dark mode and is accessible
- */
 export default function KeyboardShortcutsHelpModal({
   isOpen,
   onClose,

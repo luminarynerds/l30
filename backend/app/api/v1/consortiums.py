@@ -68,17 +68,14 @@ router = APIRouter(prefix="/consortiums", tags=["consortiums"])
 # =============================================================================
 
 async def get_consortium_service(db: AsyncSession = Depends(get_db)) -> ConsortiumService:
-    """Get consortium service instance."""
     return ConsortiumService(db)
 
 
 async def get_billing_service(db: AsyncSession = Depends(get_db)) -> ConsortiumBillingService:
-    """Get billing service instance."""
     return ConsortiumBillingService(db)
 
 
 async def get_invoice_export_service(db: AsyncSession = Depends(get_db)) -> ConsortiumInvoiceExportService:
-    """Get invoice export service instance."""
     return ConsortiumInvoiceExportService(db)
 
 

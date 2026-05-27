@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Legal models: resources context."""
 
 from sqlalchemy import (
     Boolean, Column, Date, DateTime, Float, Index, Integer, String, Text,
@@ -23,7 +22,6 @@ from .enums import (
 # ============================================================================
 
 class LegalGlossaryTerm(Base):
-    """Legal term with plain language definitions."""
     __tablename__ = "legal_glossary_terms"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -76,7 +74,6 @@ class LegalGlossaryTerm(Base):
 # ============================================================================
 
 class EmergencyResource(Base):
-    """Emergency legal resources and hotlines."""
     __tablename__ = "emergency_resources"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -136,7 +133,6 @@ class EmergencyResource(Base):
 # ============================================================================
 
 class ExpungementEligibility(Base):
-    """Expungement eligibility rules by offense type."""
     __tablename__ = "expungement_eligibility"
 
     id = Column(Integer, primary_key=True)
@@ -181,7 +177,6 @@ class ExpungementEligibility(Base):
 # ============================================================================
 
 class ComplianceRequirement(Base):
-    """Legal compliance requirements for individuals and organizations."""
     __tablename__ = "compliance_requirements"
 
     id = Column(Integer, primary_key=True, index=True)

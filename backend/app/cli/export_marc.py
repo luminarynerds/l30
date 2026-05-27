@@ -1,13 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""CLI wrapper for MARC export.
-
-Run from inside the backend container:
-
-    python -m app.cli.export_marc --format marc21 > export.mrc
-    python -m app.cli.export_marc --format marcxml --item-type book > export.xml
-    python -m app.cli.export_marc --since 2026-01-01 --user-id 1 > delta.mrc
-"""
 
 import argparse
 import asyncio

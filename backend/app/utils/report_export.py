@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Utility for inline report exporting from existing endpoint data.
-
-Converts dict/list data returned by report endpoints into downloadable
-CSV, Excel, or PDF responses. Used by adding an optional `format` query
-parameter to existing report endpoints.
-"""
 
 import csv
 import io
@@ -22,7 +15,6 @@ logger = logging.getLogger(__name__)
 
 
 def _serialize(value: Any) -> Any:
-    """Make a value safe for CSV/Excel/PDF display."""
     if isinstance(value, Decimal):
         return float(value)
     if isinstance(value, datetime):
@@ -40,14 +32,6 @@ def _serialize(value: Any) -> Any:
 
 
 def _extract_rows(data: Any) -> List[Dict[str, Any]]:
-    """Extract a flat list of row dicts from endpoint response data.
-
-    Handles common patterns:
-    - {"items": [...]}  -> the list
-    - [...]             -> the list directly
-    - {"data": [...]}   -> the list
-    - {"key": scalar, ...} -> single-row dict
-    """
     if isinstance(data, list):
         return data
     if isinstance(data, dict):
@@ -62,7 +46,6 @@ def _extract_rows(data: Any) -> List[Dict[str, Any]]:
 
 
 def export_csv(data: Any, title: str = "Report") -> bytes:
-    """Convert endpoint data to CSV bytes."""
     rows = _extract_rows(data)
     buf = io.StringIO()
     writer = csv.writer(buf)
@@ -87,7 +70,6 @@ def export_csv(data: Any, title: str = "Report") -> bytes:
 
 
 def export_excel(data: Any, title: str = "Report") -> bytes:
-    """Convert endpoint data to Excel bytes."""
     from openpyxl import Workbook
     from openpyxl.styles import Font, PatternFill
 
@@ -144,7 +126,6 @@ def export_excel(data: Any, title: str = "Report") -> bytes:
 
 
 def export_pdf(data: Any, title: str = "Report") -> bytes:
-    """Convert endpoint data to PDF bytes."""
     from reportlab.lib import colors
     from reportlab.lib.pagesizes import letter
     from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -204,11 +185,6 @@ def make_export_response(
     title: str = "Report",
     filename_prefix: str = "report",
 ) -> Optional[Response]:
-    """Convert data to a downloadable Response for the given format.
-
-    Returns None if format is 'json' or not recognized (caller should
-    return the normal JSON response).
-    """
     fmt = format.strip().lower() if format else ""
 
     if fmt == "csv":

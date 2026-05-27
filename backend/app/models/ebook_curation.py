@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Ebook Curation — Staff-managed featured ebooks and collections.
-
-Local to L30 (not MetisLib). Stores references to MetisLib ebook IDs.
-Ebook metadata is hydrated from MetisLib at display time via Redis-cached client.
-"""
 from sqlalchemy import (
     Column, Integer, String, Text, DateTime, ForeignKey, UniqueConstraint, Enum as SAEnum
 )
@@ -22,7 +16,6 @@ class CollectionStatus(str, enum.Enum):
 
 
 class EbookFeatured(Base):
-    """Staff-curated featured ebook picks."""
     __tablename__ = "ebook_featured"
 
     id = Column(Integer, primary_key=True, autoincrement=True)
@@ -40,7 +33,6 @@ class EbookFeatured(Base):
 
 
 class EbookCollection(Base):
-    """Curated reading list of ebooks."""
     __tablename__ = "ebook_collections"
 
     id = Column(Integer, primary_key=True, autoincrement=True)
@@ -57,7 +49,6 @@ class EbookCollection(Base):
 
 
 class EbookCollectionItem(Base):
-    """Junction: ebook in a collection."""
     __tablename__ = "ebook_collection_items"
 
     collection_id = Column(Integer, ForeignKey("ebook_collections.id", ondelete="CASCADE"), primary_key=True)

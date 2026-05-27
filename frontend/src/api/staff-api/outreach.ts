@@ -64,9 +64,6 @@ export interface NotificationLog {
 // Partner Management
 // ============================================================================
 
-/**
- * Bulk update partner status (active, inactive, suspended, etc.)
- */
 export async function bulkUpdatePartnerStatus(
   partnerIds: number[],
   status: string,
@@ -78,9 +75,6 @@ export async function bulkUpdatePartnerStatus(
   });
 }
 
-/**
- * Get partner activity report (checkouts, returns, engagement metrics)
- */
 export async function getPartnerActivityReport(
   partnerId: number,
   startDate?: string,
@@ -97,9 +91,6 @@ export async function getPartnerActivityReport(
   );
 }
 
-/**
- * Get partner engagement audit (historical data and trends)
- */
 export async function getPartnerEngagementAudit(
   partnerId: number
  
@@ -114,9 +105,6 @@ export async function getPartnerEngagementAudit(
 // Visit Management
 // ============================================================================
 
-/**
- * Bulk cancel visits for partners
- */
 export async function bulkCancelVisits(
   visitIds: number[],
   reason: string
@@ -127,9 +115,6 @@ export async function bulkCancelVisits(
   });
 }
 
-/**
- * Get visit completion audit trail
- */
 export async function getVisitCompletionAudit(
   partnerId: number
  
@@ -144,9 +129,6 @@ export async function getVisitCompletionAudit(
 // Bulk Operations
 // ============================================================================
 
-/**
- * Bulk extend due dates for partner checkouts
- */
 export async function bulkExtendDueDates(
   checkoutIds: number[],
   daysToExtend: number,
@@ -158,19 +140,12 @@ export async function bulkExtendDueDates(
   });
 }
 
-/**
- * Get bulk extend status (pending extensions, completion status)
- */
- 
 export async function getBulkCheckoutExtendStatus(): Promise<unknown> {
   return fetchApi('/staff/outreach/checkouts/bulk-extend-status', {
     method: 'GET',
   });
 }
 
-/**
- * Bulk forfeit deposits for partner accounts
- */
 export async function bulkForfeitDeposits(
   depositIds: number[],
   reason: string
@@ -181,10 +156,6 @@ export async function bulkForfeitDeposits(
   });
 }
 
-/**
- * Get deposit bulk forfeit status
- */
- 
 export async function getDepositBulkForfeitStatus(): Promise<unknown> {
   return fetchApi('/staff/outreach/deposits/bulk-forfeit-status', {
     method: 'GET',
@@ -195,9 +166,6 @@ export async function getDepositBulkForfeitStatus(): Promise<unknown> {
 // Reporting & Analytics
 // ============================================================================
 
-/**
- * Get overdue summary for outreach partners
- */
 export async function getOverdueSummary(
   branchId?: number
  
@@ -211,9 +179,6 @@ export async function getOverdueSummary(
   );
 }
 
-/**
- * Get deposit summary report
- */
 export async function getDepositSummary(
   branchId?: number
  
@@ -227,9 +192,6 @@ export async function getDepositSummary(
   );
 }
 
-/**
- * Regenerate outreach statistics
- */
 export async function regenerateStatistics(
   includePartners?: boolean,
   includeVisits?: boolean,
@@ -246,9 +208,6 @@ export async function regenerateStatistics(
 // Export Functions
 // ============================================================================
 
-/**
- * Export partners data as CSV
- */
 export async function exportPartnersCsv(
   statusFilter?: string
 ): Promise<Blob> {
@@ -263,9 +222,6 @@ export async function exportPartnersCsv(
   return response.blob();
 }
 
-/**
- * Export visits data as CSV
- */
 export async function exportVisitsCsv(
   partnerId?: number,
   statusFilter?: string
@@ -282,9 +238,6 @@ export async function exportVisitsCsv(
   return response.blob();
 }
 
-/**
- * Export bulk checkouts data as CSV
- */
 export async function exportBulkCheckoutsCsv(
   partnerId?: number
 ): Promise<Blob> {
@@ -299,9 +252,6 @@ export async function exportBulkCheckoutsCsv(
   return response.blob();
 }
 
-/**
- * Export deposits data as CSV
- */
 export async function exportDepositsCsv(
   partnerId?: number,
   statusFilter?: string
@@ -318,9 +268,6 @@ export async function exportDepositsCsv(
   return response.blob();
 }
 
-/**
- * Export institutional cards data as CSV
- */
 export async function exportInstitutionalCardsCsv(
   partnerId?: number
 ): Promise<Blob> {
@@ -339,18 +286,12 @@ export async function exportInstitutionalCardsCsv(
 // Notification Templates & Logs
 // ============================================================================
 
-/**
- * List notification templates for outreach
- */
 export async function listNotificationTemplates(): Promise<NotificationTemplate[]> {
   return fetchApi('/staff/outreach/notification-templates', {
     method: 'GET',
   });
 }
 
-/**
- * Create notification template
- */
 export async function createNotificationTemplate(
   name: string,
   subject: string,
@@ -363,9 +304,6 @@ export async function createNotificationTemplate(
   });
 }
 
-/**
- * Preview notification template
- */
 export async function previewNotification(
   templateId: number,
   partnerId: number
@@ -377,9 +315,6 @@ export async function previewNotification(
   });
 }
 
-/**
- * List notification logs
- */
 export async function listNotificationLogs(
   templateId?: number,
   limit?: number,
@@ -397,10 +332,6 @@ export async function listNotificationLogs(
   );
 }
 
-/**
- * Get notification statistics
- */
- 
 export async function getNotificationStats(): Promise<unknown> {
   return fetchApi('/staff/outreach/notification-logs/stats', {
     method: 'GET',

@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Printing schemas for API validation."""
 
 from datetime import datetime
 from decimal import Decimal
@@ -12,7 +11,6 @@ from app.schemas._base import StrictInputSchema
 
 
 class PrintJobCreateRequest(StrictInputSchema):
-    """Request to create/upload a print job."""
     job_name: str = Field(..., min_length=1, max_length=255)
     pages: int = Field(..., gt=0)
     copies: int = Field(1, ge=1, le=100)
@@ -26,7 +24,6 @@ class PrintJobCreateRequest(StrictInputSchema):
 
 
 class PrintJobUpdateRequest(StrictInputSchema):
-    """Update print job settings before release."""
     copies: Optional[int] = Field(None, ge=1, le=100)
     color_mode: Optional[str] = Field(None, pattern="^(blackwhite|color)$")
     paper_size: Optional[str] = Field(None, pattern="^(letter|legal|a4)$")
@@ -34,7 +31,6 @@ class PrintJobUpdateRequest(StrictInputSchema):
 
 
 class PrintJobResponse(BaseModel):
-    """Print job response."""
     id: int
     job_name: str
     job_uid: str
@@ -65,7 +61,6 @@ class PrintJobListResponse(BaseModel):
 
 
 class PrintCostEstimate(BaseModel):
-    """Real-time cost estimate."""
     pages: int
     copies: int
     color_mode: str
@@ -77,7 +72,6 @@ class PrintCostEstimate(BaseModel):
 
 
 class PrinterResponse(BaseModel):
-    """Printer info."""
     id: int
     name: str
     printer_type: str
@@ -97,12 +91,10 @@ class PrinterListResponse(BaseModel):
 
 
 class PrintReleaseRequest(StrictInputSchema):
-    """Release a job to printer."""
     payment_method: Optional[str] = Field(None, pattern="^(account_balance|credit_card|cash)$")
 
 
 class PrintPreviewResponse(BaseModel):
-    """Preview images for a print job."""
     job_id: int
     preview_url: Optional[str] = None
     page_count: int

@@ -1,19 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Work Relationships Model
-from app.models.mixins import TimestampMixin
-
-Handles cross-format adaptations and relationships between works:
-- Manga linked to anime adaptations
-- Light novels linked to manga adaptations
-- Film novelizations linked to movies
-- Soundtrack CDs linked to series
-- Art books linked to main series
-- "If you liked X, try Y" suggestions
-
-This enables patrons to discover all formats of their favorite stories.
-"""
 
 from datetime import datetime
 from enum import Enum
@@ -39,7 +25,6 @@ from ..core.database import Base
 
 
 class RelationshipType(str, Enum):
-    """Types of relationships between works."""
     # Adaptation relationships
     manga_to_anime = "manga_to_anime"  # Manga adapted as anime
     light_novel_to_manga = "light_novel_to_manga"  # Light novel adapted as manga
@@ -74,25 +59,12 @@ class RelationshipType(str, Enum):
 
 
 class RelationshipDirection(str, Enum):
-    """Direction of relationship."""
     forward = "forward"  # Source -> Target (manga -> anime)
     backward = "backward"  # Target -> Source (anime <- manga)
     bidirectional = "bidirectional"  # Both directions
 
 
 class WorkRelationship(Base):
-    """
-    Links two BIBFRAME works to represent adaptations and cross-format relationships.
-
-    Example usage:
-    - source_work_id: Light Novel "That Time I Got Reincarnated as a Slime"
-    - target_work_id: Manga "That Time I Got Reincarnated as a Slime"
-    - relationship_type: light_novel_to_manga
-
-    This enables users to discover:
-    - "If you liked the light novel, read the manga"
-    - "Available in these formats: light novel, manga, anime"
-    """
     __tablename__ = "work_relationships"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -194,12 +166,6 @@ class WorkRelationship(Base):
 
 
 class CrossFormatDiscovery(Base):
-    """
-    Pre-computed cross-format discovery data for efficient searching.
-
-    Caches all available formats and related works for a conceptual series,
-    enabling fast discovery queries like "Show me all formats of [Series]".
-    """
     __tablename__ = "cross_format_discovery"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -245,17 +211,6 @@ class CrossFormatDiscovery(Base):
 
 
 class FormatSuggestion(Base):
-    """
-    "If you liked X format, read/watch Y format" suggestions.
-
-    Stores personalized or global suggestions that help patrons discover
-    alternative formats of the same story.
-
-    Example:
-    - "If you liked the anime, read the manga"
-    - "If you read the light novel, try the manga"
-    - "If you watched the film, read the novelization"
-    """
     __tablename__ = "format_suggestions"
 
     id = Column(Integer, primary_key=True, index=True)

@@ -74,7 +74,6 @@ router = APIRouter(prefix="/databases", tags=["databases"])
 
 
 def update_subscription_status(subscription: DatabaseSubscription) -> None:
-    """Update subscription status based on dates."""
     today = date.today()
 
     if subscription.subscription_end < today:
@@ -92,7 +91,6 @@ def update_subscription_status(subscription: DatabaseSubscription) -> None:
 
 
 async def _increment_turnaway_stats(db: AsyncSession, subscription_id: int) -> None:
-    """Increment no_license counter in DatabaseUsageStats for current month."""
     now = datetime.now(timezone.utc)
     result = await db.execute(
         select(DatabaseUsageStats).where(
@@ -305,7 +303,6 @@ async def delete_vendor(
 
 
 def _sushi_credential_to_response(cred: SUSHICredential) -> SUSHICredentialResponse:
-    """Serialize a SUSHICredential, hiding the encrypted api_key value."""
     return SUSHICredentialResponse(
         id=cred.id,
         vendor_id=cred.vendor_id,

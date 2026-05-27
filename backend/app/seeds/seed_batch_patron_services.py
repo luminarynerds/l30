@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Seed data for patron services — homebound delivery, accounts, tech help, cards, and more."""
 
 import json
 import random
@@ -26,7 +25,6 @@ def _future_date(days_ahead: int) -> date:
 
 
 async def seed_batch_patron_services(session: AsyncSession) -> bool:
-    """Seed patron services tables. Idempotent — checks each table."""
 
     # ── Grab reusable IDs ──────────────────────────────────────────
     users_r = await session.execute(text("SELECT id, role FROM users"))

@@ -52,10 +52,6 @@ export interface MarcExportJobPayload {
 
 // ==================== API Functions ====================
 
-/**
- * Export MARC records immediately and return the file as a Blob.
- * Used by the staff Export MARC page "Download" button.
- */
 export async function exportMarcNow(params: MarcExportNowParams): Promise<Blob> {
   const qs = new URLSearchParams()
   qs.set('format', params.format)
@@ -72,7 +68,6 @@ export async function exportMarcNow(params: MarcExportNowParams): Promise<Blob> 
   return res.blob()
 }
 
-/** Create a persistent MARC export job (asynchronous). */
 export function createMarcExportJob(payload: MarcExportJobPayload): Promise<MarcBatchJobResponse> {
   return fetchApi<MarcBatchJobResponse>('/marc-batch/export', {
     method: 'POST',
@@ -80,14 +75,12 @@ export function createMarcExportJob(payload: MarcExportJobPayload): Promise<Marc
   })
 }
 
-/** List recent MARC export jobs (paginated). */
 export function listMarcExportJobs(perPage = 10): Promise<MarcBatchJobList> {
   return fetchApi<MarcBatchJobList>(
     `/marc-batch/jobs?job_type=export_job&per_page=${perPage}`,
   )
 }
 
-/** Download the file produced by a completed MARC export job. */
 export async function downloadMarcExportJob(jobId: number): Promise<Blob> {
   const token = getAccessToken()
   const res = await fetch(`${API_BASE}/marc-batch/export/${jobId}/download`, {

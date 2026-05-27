@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Computer booking schemas for enhanced API validation."""
 
 from datetime import datetime
 from typing import Optional, List
@@ -11,7 +10,6 @@ from app.schemas._base import StrictInputSchema
 
 
 class StationResponse(BaseModel):
-    """Computer station with real-time status."""
     id: int
     name: str
     computer_number: str

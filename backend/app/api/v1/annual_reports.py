@@ -42,7 +42,6 @@ router = APIRouter(prefix="/annual-reports", tags=["annual-reports"])
 
 
 def _status_str(s) -> str:
-    """Safely extract status string whether it's an enum or plain str."""
     return s.value if hasattr(s, 'value') else str(s) if s else "draft"
 
 
@@ -51,7 +50,6 @@ def _status_str(s) -> str:
 # ==========================================
 
 class AnnualReportBase(BaseModel):
-    """Base response model for annual reports"""
 
     fiscal_year: int = Field(..., ge=2000, le=2099)
     state_code: str = Field(..., min_length=2, max_length=2)
@@ -60,12 +58,11 @@ class AnnualReportBase(BaseModel):
 
 
 class AnnualReportCreate(AnnualReportBase):
-    """Request model for creating an annual report"""
+    pass
 
 
 
 class AnnualReportResponse(AnnualReportBase):
-    """Response model for annual reports"""
 
     id: int
     status: str
@@ -78,7 +75,6 @@ class AnnualReportResponse(AnnualReportBase):
 
 
 class ReportListItem(BaseModel):
-    """Summary report item for list views."""
 
     id: int
     fiscal_year: int
@@ -91,7 +87,6 @@ class ReportListItem(BaseModel):
 
 
 class ReportListResponse(BaseModel):
-    """List response for annual reports."""
 
     reports: List[ReportListItem]
     count: int

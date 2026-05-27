@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Fair Scheduling System Models
-
-Extends the staff scheduling system with:
-- Constraint-based schedule generation tracking
-- Schedule transparency / explanation records
-- Staff preference learning from historical data
-- Exhaustion and fatigue monitoring
-- Call-out coverage tracking
-- Payroll integration records
-- Part-time / full-time desirable shift balance
-"""
 
 import enum
 from datetime import date, datetime, time
@@ -33,7 +21,6 @@ from app.core.database import Base
 # =============================================================================
 
 class ScheduleGenerationStatus(str, enum.Enum):
-    """Status of a constraint-solver schedule generation run."""
     PENDING = "pending"
     RUNNING = "running"
     OPTIMAL = "optimal"
@@ -44,7 +31,6 @@ class ScheduleGenerationStatus(str, enum.Enum):
 
 
 class ScheduleExplanationType(str, enum.Enum):
-    """Why a particular assignment was made."""
     PREFERENCE_HONORED = "preference_honored"
     COVERAGE_REQUIRED = "coverage_required"
     FAIRNESS_BALANCE = "fairness_balance"
@@ -57,7 +43,6 @@ class ScheduleExplanationType(str, enum.Enum):
 
 
 class FatigueLevel(str, enum.Enum):
-    """Staff fatigue/exhaustion level."""
     LOW = "low"
     MODERATE = "moderate"
     HIGH = "high"
@@ -65,7 +50,6 @@ class FatigueLevel(str, enum.Enum):
 
 
 class CalloutStatus(str, enum.Enum):
-    """Status of a call-out coverage request."""
     OPEN = "open"
     SEARCHING = "searching"
     COVERED = "covered"
@@ -75,7 +59,6 @@ class CalloutStatus(str, enum.Enum):
 
 
 class CalloutUrgency(str, enum.Enum):
-    """How urgently coverage is needed."""
     LOW = "low"           # >48 hours notice
     MEDIUM = "medium"     # 24-48 hours notice
     HIGH = "high"         # 4-24 hours notice
@@ -83,7 +66,6 @@ class CalloutUrgency(str, enum.Enum):
 
 
 class PayrollExportStatus(str, enum.Enum):
-    """Status of payroll data export."""
     PENDING = "pending"
     EXPORTED = "exported"
     CONFIRMED = "confirmed"
@@ -91,7 +73,6 @@ class PayrollExportStatus(str, enum.Enum):
 
 
 class EmploymentType(str, enum.Enum):
-    """Staff employment classification."""
     FULL_TIME = "full_time"
     PART_TIME = "part_time"
     TEMPORARY = "temporary"
@@ -103,11 +84,6 @@ class EmploymentType(str, enum.Enum):
 # =============================================================================
 
 class ScheduleGeneration(Base):
-    """
-    Tracks each run of the constraint solver that generates schedules.
-
-    Records solver parameters, objective values, and solution quality.
-    """
     __tablename__ = "schedule_generations"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -173,11 +149,6 @@ class ScheduleGeneration(Base):
 # =============================================================================
 
 class ScheduleExplanation(Base):
-    """
-    Records why each staff member received their specific schedule.
-
-    Provides transparency: every assignment has a traceable reason.
-    """
     __tablename__ = "schedule_explanations"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -217,15 +188,6 @@ class ScheduleExplanation(Base):
 # =============================================================================
 
 class LearnedPreference(Base):
-    """
-    Preferences inferred from historical scheduling data.
-
-    The system learns what staff actually prefer based on:
-    - Shift swap patterns (what they trade away vs seek)
-    - Call-out patterns (when they tend to call out)
-    - Satisfaction survey responses
-    - Historical preference consistency
-    """
     __tablename__ = "learned_preferences"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -275,16 +237,6 @@ class LearnedPreference(Base):
 # =============================================================================
 
 class StaffFatigueRecord(Base):
-    """
-    Tracks cumulative fatigue indicators for each staff member.
-
-    Monitors patterns that correlate with burnout:
-    - Consecutive days worked
-    - Hours in rolling windows
-    - Night/closing shift density
-    - Short turnarounds
-    - Overtime accumulation
-    """
     __tablename__ = "staff_fatigue_records"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -328,11 +280,6 @@ class StaffFatigueRecord(Base):
 # =============================================================================
 
 class CalloutCoverageRequest(Base):
-    """
-    When a staff member calls out, this tracks the coverage search.
-
-    Manages the rapid-response workflow to find replacement coverage.
-    """
     __tablename__ = "callout_coverage_requests"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -388,11 +335,6 @@ class CalloutCoverageRequest(Base):
 # =============================================================================
 
 class PayrollRecord(Base):
-    """
-    Links scheduled/actual hours to payroll for export.
-
-    Tracks regular, overtime, holiday, and differential pay hours.
-    """
     __tablename__ = "payroll_records"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -455,7 +397,6 @@ class PayrollRecord(Base):
 
 
 class PayrollExportBatch(Base):
-    """Tracks batches of payroll exports."""
     __tablename__ = "payroll_export_batches"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -491,12 +432,6 @@ class PayrollExportBatch(Base):
 # =============================================================================
 
 class StaffSchedulingProfile(Base):
-    """
-    Staff scheduling profile with employment type and constraints.
-
-    Used by the constraint solver to ensure fair distribution of
-    desirable shifts between part-time and full-time staff.
-    """
     __tablename__ = "staff_scheduling_profiles"
 
     id = Column(Integer, primary_key=True, index=True)

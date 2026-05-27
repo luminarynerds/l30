@@ -58,11 +58,6 @@ _TOKEN_PURPOSE = "calendar"
 
 
 def _signing_key() -> bytes:
-    """Return the HMAC signing key.
-
-    Prefers ``JWT_SECRET_KEY`` (the rotating signing key) and falls back to
-    ``SECRET_KEY``. Both are guaranteed present in any deployed environment.
-    """
     s = get_settings()
     key = (s.jwt_secret_key or s.secret_key or "").encode("utf-8")
     if not key:
@@ -77,16 +72,10 @@ def _sign(user_id: int) -> str:
 
 
 def mint_calendar_token(user_id: int) -> str:
-    """Public helper -- format: ``{user_id}.{hex_sig}``."""
     return f"{user_id}.{_sign(user_id)}"
 
 
 def verify_calendar_token(token: str) -> int:
-    """Return the ``user_id`` encoded in ``token`` or raise ``HTTPException``.
-
-    Constant-time comparison via ``hmac.compare_digest``. Any malformed input
-    or mismatch yields a 401 with no body details.
-    """
     if not token or "." not in token:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token")
     user_part, sig = token.split(".", 1)
@@ -121,21 +110,12 @@ def _ical_escape(value: str | None) -> str:
 
 
 def _fmt_utc(dt: datetime) -> str:
-    """``YYYYMMDDTHHMMSSZ`` -- DTSTAMP form (RFC 5545 section 3.3.5)."""
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=timezone.utc)
     return dt.astimezone(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
 
 
 def _fmt_date(dt: datetime) -> str:
-    """``YYYYMMDD`` -- local-date form for ``VALUE=DATE`` (RFC 5545 section 3.3.4).
-
-    Treats naive datetimes as UTC. All-day VEVENTs use the patron-local
-    calendar date; we approximate that as the UTC date of the due/ready
-    timestamp. Within the United States this is correct for due dates
-    set at end-of-day in the library's local timezone, since due_date
-    crosses midnight UTC well before midnight in any US zone.
-    """
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=timezone.utc)
     return dt.astimezone(timezone.utc).strftime("%Y%m%d")

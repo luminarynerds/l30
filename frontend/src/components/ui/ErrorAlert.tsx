@@ -264,9 +264,6 @@ export function ErrorAlert({
   )
 }
 
-/**
- * ErrorAlertCompact - Smaller version for inline use
- */
 export function ErrorAlertCompact({
   message,
   variant = 'error',

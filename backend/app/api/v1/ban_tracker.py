@@ -65,13 +65,6 @@ def _ensure_staff(current_user: User) -> None:
 async def _serialize_with_rationale(
     report: BanReport, rat_svc: RationaleService,
 ) -> BanReportResponse:
-    """Serialize a single ban report and enrich it with rationale fields.
-
-    Anticipation logic: the ban's ``reason_category`` must be present in
-    the rationale's ``anticipated_challenge_reasons`` array. If either
-    the catalog match is missing or there is no rationale on file, all
-    three rationale fields stay at their defaults (False / None).
-    """
     base = BanReportResponse.model_validate(report)
     if report.catalog_match_id is None:
         return base
@@ -221,12 +214,6 @@ async def _filtered_export_rows(
     source: str | None,
     search: str | None,
 ) -> tuple[list[BanReport], bool]:
-    """Run the same filter signature as /public/reports but return up to
-    EXPORT_ROW_CAP rows (no pagination). Returns (rows, truncated).
-
-    Skips `selectinload(catalog_match)` -- exports only need
-    `catalog_match_id is not None`, not the joined row.
-    """
     query = select(BanReport)
     if state:
         query = query.where(BanReport.state == state)
@@ -776,7 +763,6 @@ async def get_sync_status(
 async def lookup_reps(
     address: str = Query(..., description="Street address for representative lookup"),
 ):
-    """Look up elected representatives by address."""
     officials, not_configured = await CivicApiService.lookup_reps(address)
     return CivicLookupResponse(
         address=address,
@@ -789,7 +775,6 @@ async def lookup_reps(
 async def list_letter_templates(
     db: AsyncSession = Depends(get_db),
 ):
-    """List all active advocacy letter templates (public)."""
     stmt = (
         select(AdvocacyLetterTemplate)
         .where(AdvocacyLetterTemplate.is_active == True)  # noqa: E712
@@ -805,7 +790,6 @@ async def get_letter_template(
     template_id: int,
     db: AsyncSession = Depends(get_db),
 ):
-    """Get a single advocacy letter template."""
     stmt = select(AdvocacyLetterTemplate).where(AdvocacyLetterTemplate.id == template_id)
     result = await db.execute(stmt)
     template = result.scalar_one_or_none()
@@ -832,7 +816,6 @@ async def create_letter_template(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """Create a new advocacy letter template (staff only)."""
     _ensure_staff(current_user)
     template = AdvocacyLetterTemplate(**template_data.model_dump())
     db.add(template)
@@ -848,7 +831,6 @@ async def update_letter_template(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """Update an advocacy letter template (staff only)."""
     _ensure_staff(current_user)
     stmt = select(AdvocacyLetterTemplate).where(AdvocacyLetterTemplate.id == template_id)
     result = await db.execute(stmt)
@@ -871,7 +853,6 @@ async def delete_letter_template(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """Delete an advocacy letter template (staff only)."""
     _ensure_staff(current_user)
     stmt = select(AdvocacyLetterTemplate).where(AdvocacyLetterTemplate.id == template_id)
     result = await db.execute(stmt)

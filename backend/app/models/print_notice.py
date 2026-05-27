@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Print Notice Models
-
-Manages print notice queue, batches, costs, and history for patrons
-who prefer or require physical mail notices.
-"""
 from decimal import Decimal
 from enum import Enum
 
@@ -20,7 +14,6 @@ from ..core.database import Base
 
 
 class PrintNoticeType(str, Enum):
-    """Types of print notices"""
     OVERDUE = "overdue"
     FINE = "fine"
     HOLD_READY = "hold_ready"
@@ -37,7 +30,6 @@ class PrintNoticeType(str, Enum):
 
 
 class PrintNoticeStatus(str, Enum):
-    """Status of a print notice"""
     PENDING = "pending"          # Awaiting batch
     BATCHED = "batched"          # Added to batch for printing
     PRINTED = "printed"          # Batch has been printed
@@ -48,7 +40,6 @@ class PrintNoticeStatus(str, Enum):
 
 
 class PrintNoticeBatchStatus(str, Enum):
-    """Status of a print notice batch"""
     OPEN = "open"                # Accepting notices
     CLOSED = "closed"            # No longer accepting, awaiting print
     PRINTING = "printing"        # Currently being printed
@@ -58,7 +49,6 @@ class PrintNoticeBatchStatus(str, Enum):
 
 
 class PrintNotice(Base):
-    """Individual print notice for a patron"""
 
     __tablename__ = "print_notices"
 
@@ -163,12 +153,10 @@ class PrintNotice(Base):
 
     @property
     def total_cost(self) -> Decimal:
-        """Total cost of this notice (print + postage)"""
         return self.print_cost + self.postage_cost
 
     @property
     def full_address(self) -> str:
-        """Formatted full address for display"""
         lines = [self.recipient_name, self.address_line1]
         if self.address_line2:
             lines.append(self.address_line2)
@@ -179,7 +167,6 @@ class PrintNotice(Base):
 
 
 class PrintNoticeBatch(Base):
-    """Batch of print notices for bulk processing"""
 
     __tablename__ = "print_notice_batches"
 
@@ -248,12 +235,10 @@ class PrintNoticeBatch(Base):
 
     @property
     def total_cost(self) -> Decimal:
-        """Total cost of this batch"""
         return self.total_print_cost + self.total_postage_cost
 
 
 class PrintNoticeCostConfig(Base):
-    """Configuration for print notice costs"""
 
     __tablename__ = "print_notice_cost_config"
 
@@ -288,7 +273,6 @@ class PrintNoticeCostConfig(Base):
 
 
 class PrintNoticeHistory(Base):
-    """Historical record of all print notices sent"""
 
     __tablename__ = "print_notice_history"
 

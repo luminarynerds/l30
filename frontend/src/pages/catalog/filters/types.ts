@@ -9,17 +9,12 @@
 import { filterSchema, siblingBoolSchema } from './schema'
 import type { FilterSchema, FilterValueTypeMap, SiblingBoolSchema } from './schema'
 
-/**
- * Maps a `FilterSchema` (or any compatible tuple of `FilterDef`s) to the
- * object shape `{ [name]: value }` callers know as `CatalogFilters`.
- */
 export type SchemaToFilters<T extends FilterSchema> = {
   [F in T[number] as F['name']]: FilterValueTypeMap[F['valueType']]
 }
 
 export type CatalogFilters = SchemaToFilters<FilterSchema>
 
-/** Same idea for the sibling boolean registry. */
 export type SchemaToSiblingBools<T extends SiblingBoolSchema> = {
   [B in T[number] as B['name']]: boolean
 }

@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Pydantic schemas for author updates (mini-blog) and reactions."""
 from datetime import datetime
 from typing import Optional
 from pydantic import BaseModel, Field

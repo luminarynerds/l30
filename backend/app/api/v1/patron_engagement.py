@@ -27,7 +27,6 @@ router = APIRouter(prefix="/patron-engagement", tags=["patron-engagement"])
 async def require_staff_or_self(
     current_user: User = Depends(get_current_user),
 ) -> User:
-    """Dependency that allows staff/admin or the user themselves."""
     return current_user
 
 

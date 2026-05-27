@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""MetisLib platform API client with Redis caching."""
 import json
 import hashlib
 import asyncio
@@ -40,7 +39,6 @@ RETRYABLE_STATUS_CODES = {502, 503, 504}
 
 
 class MetisLibClient:
-    """Async client for MetisLib platform API."""
 
     def __init__(self):
         settings = get_settings()
@@ -102,14 +100,6 @@ class MetisLibClient:
         headers: dict | None = None,
         timeout: float | None = None,
     ) -> httpx.Response:
-        """Infra layer: single conceptual HTTP call with retry.
-
-        Raises `MetisLibUnavailable` / `MetisLibTimeout` / `MetisLibError`
-        (for 5xx) on failure so the circuit breaker wrapping this method
-        records them as breaker failures. Returns the raw `Response` for
-        1xx/2xx/3xx/4xx so the caller can inspect status — in particular
-        so a 404 is NOT counted as a breaker failure.
-        """
         client = await self._get_http_client()
         for attempt in range(MAX_RETRIES + 1):
             try:
@@ -159,9 +149,6 @@ class MetisLibClient:
         timeout: float | None = None,
         extra_headers: dict | None = None,
     ) -> dict:
-        """Translation layer: routes through the circuit breaker, then
-        maps 4xx responses to typed business exceptions. 4xx exceptions
-        are raised OUTSIDE the breaker so they never trip it."""
         headers: dict = {}
         if patron_hash:
             headers["X-Patron-Ref"] = patron_hash
@@ -247,7 +234,6 @@ class MetisLibClient:
         return hashlib.md5(raw.encode()).hexdigest()[:12]
 
     def _fix_cover_urls(self, data):
-        """Prefix relative cover URLs with MetisLib public URL."""
         if isinstance(data, dict):
             if "cover_url" in data and data["cover_url"] and data["cover_url"].startswith("/"):
                 data["cover_url"] = self._public_url + data["cover_url"]
@@ -357,12 +343,10 @@ class MetisLibClient:
     # ---- Indie Lending (L30 → MetisLib) ----
 
     async def get_preview(self, metislib_ebook_id: int) -> dict:
-        """Get book preview/sample from MetisLib."""
         key = f"metislib:preview:{metislib_ebook_id}"
         return await self._cached_get(key, f"/content/{metislib_ebook_id}/preview", ttl=CACHE_TTL_LONG)
 
     async def borrow_indie(self, metislib_ebook_id: int, patron_hash: str) -> dict:
-        """Notify MetisLib about an indie ebook borrow."""
         result = await self._request(
             "POST", f"/access/indie/{metislib_ebook_id}/borrow",
             patron_hash=patron_hash,
@@ -371,7 +355,6 @@ class MetisLibClient:
         return result
 
     async def return_indie(self, metislib_borrow_id: int, patron_hash: str) -> dict:
-        """Notify MetisLib about an indie ebook return."""
         result = await self._request(
             "POST", f"/access/indie/{metislib_borrow_id}/return",
             patron_hash=patron_hash,
@@ -382,7 +365,6 @@ class MetisLibClient:
     # ---- Indie Publish (L30 → MetisLib) ----
 
     async def register_or_get_author(self, pen_name: str, email: str, bio: str | None = None) -> dict:
-        """Register an indie author in MetisLib or get existing. Returns author data with token."""
         try:
             # Try to register
             data = await self._request("POST", "/author/register", json_body={
@@ -418,7 +400,6 @@ class MetisLibClient:
         content_warnings: list[str] | None = None,
         purchase_url: str | None = None,
     ) -> dict:
-        """Submit ebook metadata to MetisLib. Returns ebook data with id."""
         async with httpx.AsyncClient(timeout=self._timeout) as client:
             response = await client.post(
                 f"{self._base_url}/content/submit",
@@ -445,7 +426,6 @@ class MetisLibClient:
         file_content: bytes,
         filename: str,
     ) -> dict:
-        """Upload ebook file to MetisLib."""
         async with httpx.AsyncClient(timeout=max(self._timeout, 30)) as client:
             response = await client.post(
                 f"{self._base_url}/content/{metislib_ebook_id}/upload",
@@ -456,7 +436,6 @@ class MetisLibClient:
             return response.json()
 
     async def submit_for_review(self, author_token: str, metislib_ebook_id: int) -> dict:
-        """Submit ebook for review in MetisLib."""
         async with httpx.AsyncClient(timeout=self._timeout) as client:
             response = await client.post(
                 f"{self._base_url}/content/{metislib_ebook_id}/submit-for-review",
@@ -534,11 +513,6 @@ class MetisLibClient:
     # ---- Authority Records (MARC-A) ----
 
     async def get_authority(self, author_id: int) -> dict:
-        """Get MARC Authority record for an indie author.
-
-        Returns the authority fields, heading change history, and
-        pending overlay reviews for this library.
-        """
         return await self._cached_get(
             f"metislib:authority:{author_id}",
             f"/marc/authority/{author_id}",
@@ -546,7 +520,6 @@ class MetisLibClient:
         )
 
     async def get_authority_xml(self, author_id: int) -> bytes:
-        """Get MARCXML authority export for an author."""
         client = await self._get_http_client()
         response = await client.get(f"/marc/authority/{author_id}/export")
         if response.status_code == 404:
@@ -554,7 +527,6 @@ class MetisLibClient:
         return response.content
 
     async def get_authority_with_bibs_xml(self, author_id: int) -> bytes:
-        """Get combined authority + all bib records for an author as MARCXML."""
         client = await self._get_http_client()
         response = await client.get(f"/marc/authority/{author_id}/with-bibs")
         if response.status_code == 404:
@@ -564,7 +536,6 @@ class MetisLibClient:
     async def submit_overlay_decision(
         self, author_id: int, change_id: int, decision: str, notes: str | None = None,
     ) -> dict:
-        """Accept or reject a breaking heading change."""
         return await self._request(
             "POST",
             f"/marc/authority/{author_id}/overlay-decision",
@@ -572,14 +543,12 @@ class MetisLibClient:
         )
 
     async def get_overlay_history(self, author_id: int) -> dict:
-        """Get this library's overlay decisions for an author."""
         return await self._request("GET", f"/marc/authority/{author_id}/overlay-history")
 
     async def submit_correction(
         self, author_id: int, field_tag: str, reason: str,
         current_value: str | None = None, suggested_value: str | None = None,
     ) -> dict:
-        """Flag an issue on an authority record."""
         return await self._request(
             "POST",
             f"/marc/authority/{author_id}/corrections",
@@ -592,11 +561,9 @@ class MetisLibClient:
         )
 
     async def list_corrections(self, author_id: int) -> dict:
-        """Get correction requests this library has filed on an author."""
         return await self._request("GET", f"/marc/authority/{author_id}/corrections")
 
     async def get_marc_bib(self, ebook_id: int) -> dict:
-        """Get MARC bibliographic record for an ebook."""
         return await self._cached_get(
             f"metislib:marc:{ebook_id}",
             f"/marc/{ebook_id}",
@@ -606,13 +573,6 @@ class MetisLibClient:
     # ---- Liveness probe (for L30 /health/ready) ----
 
     async def ping(self, timeout: float = 2.0) -> dict:
-        """Cheap upstream liveness probe for health checks.
-
-        Hits metislib's /health endpoint with a tight timeout, bypassing
-        the shared `_request` path so a probe failure doesn't compete
-        with real traffic on the shared circuit breaker. Returns a dict
-        with `ok`, `latency_ms`, and breaker state. Never raises.
-        """
         import time as _time
         start = _time.perf_counter()
         try:
@@ -656,7 +616,6 @@ _mock_client = None
 
 
 def get_metislib_client():
-    """Return MetisLib client - mock or real based on config."""
     settings = get_settings()
     if settings.metislib_mock:
         global _mock_client

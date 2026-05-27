@@ -32,26 +32,6 @@ interface ResultCardProps {
 
 // ==================== Component ====================
 
-/**
- * ResultCard Component
- *
- * Displays a single federated search result with metadata,
- * ratings, and source information.
- *
- * Accessibility:
- * - Semantic article element
- * - Proper heading hierarchy
- * - ARIA labels for ratings and status
- * - Keyboard accessible
- * - Color not sole differentiator
- *
- * @example
- * <ResultCard
- *   result={searchResult}
- *   showAttribution={true}
- *   onClick={(result) => navigateToItem(result)}
- * />
- */
 export function ResultCard({
   result,
   onClick,
@@ -264,11 +244,6 @@ export function ResultCard({
 
 // ==================== Utility Functions ====================
 
-/**
- * Format language code to readable name
- *
- * @internal
- */
 function formatLanguage(code: string): string {
   const languages: Record<string, string> = {
     'en': 'English',

@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-SIP2 Service
-
-Handles SIP2 protocol business logic for self-checkout kiosk integration.
-Integrates with existing circulation services for checkout, checkin, and renewal operations.
-"""
 
 import hashlib
 import secrets
@@ -51,12 +45,6 @@ settings = get_settings()
 
 
 class SIP2FieldMapping:
-    """
-    Maps SIP2 fields to internal data model fields.
-
-    This class provides configuration for how SIP2 protocol fields
-    correspond to the library system's data model.
-    """
 
     # Patron field mappings
     PATRON_ID_FIELD = "library_card"  # Use library_card as SIP2 patron ID
@@ -95,7 +83,6 @@ class SIP2FieldMapping:
 
 
 class SIP2Session:
-    """Represents an authenticated SIP2 terminal session."""
 
     def __init__(
         self,
@@ -113,27 +100,13 @@ class SIP2Session:
         self.transaction_count = 0
 
     def update_activity(self) -> None:
-        """Update last activity timestamp."""
         self.last_activity = datetime.now(timezone.utc)
         self.transaction_count += 1
 
 
 class SIP2Service:
-    """
-    SIP2 protocol service for self-checkout kiosk integration.
-
-    Handles:
-    - Terminal authentication (Login 93/94)
-    - Patron validation (Patron Status 23/24)
-    - Checkout operations (11/12)
-    - Checkin operations (09/10)
-    - Renewal operations (29/30)
-    - Item information queries (17/18)
-    - Transaction logging
-    """
 
     def __init__(self):
-        """Initialize SIP2 service."""
         self.sessions: dict[str, SIP2Session] = {}
         self.field_mapping = SIP2FieldMapping()
         self.logger = logger
@@ -151,17 +124,6 @@ class SIP2Service:
         session: SIP2Session,
         db: AsyncSession,
     ) -> str:
-        """
-        Process an incoming SIP2 message and return the response.
-
-        Args:
-            raw_message: Raw SIP2 message from terminal
-            session: Current SIP2 session
-            db: Database session
-
-        Returns:
-            SIP2 response message string
-        """
         request_id = secrets.token_hex(8)
         start_time = datetime.now(timezone.utc)
 
@@ -269,7 +231,6 @@ class SIP2Service:
             return self._error_response("Internal error")
 
     def _get_handler(self, command: SIP2Command):
-        """Get handler method for a SIP2 command."""
         handlers = {
             SIP2Command.LOGIN_REQUEST: self._handle_login,
             SIP2Command.SC_STATUS_REQUEST: self._handle_sc_status,
@@ -290,11 +251,6 @@ class SIP2Service:
         return handlers.get(command)
 
     def _is_successful_response(self, response: SIP2Message) -> bool:
-        """
-        Determine if a SIP2 response indicates success.
-
-        Checks the 'ok' fixed field for response types that have it.
-        """
         # Commands with OK field in position 01
         if response.command in [
             SIP2Command.LOGIN_RESPONSE,
@@ -323,7 +279,6 @@ class SIP2Service:
         return True
 
     def _error_response(self, message: str) -> str:
-        """Generate a generic error response."""
         # SIP2 doesn't have a standard error response, so we use ACS status
         response = SIP2ResponseBuilder.acs_status_response(
             online=True,
@@ -344,11 +299,6 @@ class SIP2Service:
         db: AsyncSession,
         request_id: str,
     ) -> SIP2Message:
-        """
-        Handle Login Request (93).
-
-        Authenticates the SIP2 terminal.
-        """
         login_user_id = message.variable_fields.get(SIP2FieldID.LOGIN_USER_ID.value, "")
         login_password = message.variable_fields.get(SIP2FieldID.LOGIN_PWD.value, "")
 
@@ -379,7 +329,6 @@ class SIP2Service:
         return SIP2ResponseBuilder.login_response(ok=valid)
 
     def _validate_terminal_credentials(self, user_id: str, password: str) -> bool:
-        """Validate SIP2 terminal credentials."""
         if not self._terminal_password:
             logger.warning(
                 "SIP2 terminal password not configured — accepting all connections. "
@@ -396,11 +345,6 @@ class SIP2Service:
         db: AsyncSession,
         request_id: str,
     ) -> SIP2Message:
-        """
-        Handle SC Status Request (99).
-
-        Returns ACS capabilities and status.
-        """
         return SIP2ResponseBuilder.acs_status_response(
             online=True,
             checkin_ok=True,
@@ -421,11 +365,6 @@ class SIP2Service:
         db: AsyncSession,
         request_id: str,
     ) -> SIP2Message:
-        """
-        Handle Patron Status Request (23).
-
-        Returns patron status including blocks, fines, and validation.
-        """
         patron_id = message.variable_fields.get(SIP2FieldID.PATRON_ID.value, "")
         patron_pwd = message.variable_fields.get(SIP2FieldID.PATRON_PWD.value, "")
 
@@ -503,14 +442,6 @@ class SIP2Service:
         db: AsyncSession,
         request_id: str,
     ) -> SIP2Message:
-        """
-        Handle Patron Information Request (63).
-
-        Returns detailed patron information including item lists.
-        The 10-char summary field indicates which list(s) the SC wants:
-        Position 0: hold items, 1: overdue items, 2: charged items,
-        3: fine items, 4: recall items, 5: unavailable hold items
-        """
         patron_id = message.variable_fields.get(SIP2FieldID.PATRON_ID.value, "")
         patron_pwd = message.variable_fields.get(SIP2FieldID.PATRON_PWD.value, "")
         summary = message.fixed_fields.get("summary", "          ")
@@ -614,11 +545,6 @@ class SIP2Service:
         db: AsyncSession,
         request_id: str,
     ) -> SIP2Message:
-        """
-        Handle Checkout Request (11).
-
-        Process item checkout for a patron.
-        """
         patron_id = message.variable_fields.get(SIP2FieldID.PATRON_ID.value, "")
         item_id = message.variable_fields.get(SIP2FieldID.ITEM_ID.value, "")
 
@@ -722,11 +648,6 @@ class SIP2Service:
         db: AsyncSession,
         request_id: str,
     ) -> SIP2Message:
-        """
-        Handle Checkin Request (09).
-
-        Process item return.
-        """
         item_id = message.variable_fields.get(SIP2FieldID.ITEM_ID.value, "")
         message.variable_fields.get(SIP2FieldID.CURRENT_LOCATION.value, "")
 
@@ -845,11 +766,6 @@ class SIP2Service:
         db: AsyncSession,
         request_id: str,
     ) -> SIP2Message:
-        """
-        Handle Item Information Request (17).
-
-        Returns item status and details.
-        """
         item_id = message.variable_fields.get(SIP2FieldID.ITEM_ID.value, "")
 
         # Look up item
@@ -932,11 +848,6 @@ class SIP2Service:
         db: AsyncSession,
         request_id: str,
     ) -> SIP2Message:
-        """
-        Handle Renew Request (29).
-
-        Renew a checked out item.
-        """
         patron_id = message.variable_fields.get(SIP2FieldID.PATRON_ID.value, "")
         item_id = message.variable_fields.get(SIP2FieldID.ITEM_ID.value, "")
 
@@ -1049,11 +960,6 @@ class SIP2Service:
         db: AsyncSession,
         request_id: str,
     ) -> SIP2Message:
-        """
-        Handle End Patron Session Request (35).
-
-        Ends the patron's session on the self-check terminal.
-        """
         patron_id = message.variable_fields.get(SIP2FieldID.PATRON_ID.value, "")
 
         self.logger.info(
@@ -1079,11 +985,6 @@ class SIP2Service:
         db: AsyncSession,
         request_id: str,
     ) -> SIP2Message:
-        """
-        Handle Fee Paid Request (37).
-
-        Records a fee payment made at the self-check terminal.
-        """
         patron_id = message.variable_fields.get(SIP2FieldID.PATRON_ID.value, "")
         fee_amount_str = message.variable_fields.get(SIP2FieldID.FEE_AMOUNT.value, "0")
         message.fixed_fields.get("fee_type", "01")
@@ -1186,11 +1087,6 @@ class SIP2Service:
         db: AsyncSession,
         request_id: str,
     ) -> SIP2Message:
-        """
-        Handle Hold Request (15).
-
-        Place (+), cancel (-), or modify (*) a hold.
-        """
         hold_mode = message.fixed_fields.get("hold_mode", "+")
         patron_id = message.variable_fields.get(SIP2FieldID.PATRON_ID.value, "")
         item_id = message.variable_fields.get(SIP2FieldID.ITEM_ID.value, "")
@@ -1322,14 +1218,6 @@ class SIP2Service:
         db: AsyncSession,
         request_id: str,
     ) -> SIP2Message:
-        """
-        Handle Block Patron Request (01).
-
-        Sent when a self-check machine confiscates a card or detects misuse.
-        Block the patron account and log the event.
-        No SIP2 response is defined for this message (one-way).
-        We return an ACS status as acknowledgment.
-        """
         patron_id = message.variable_fields.get(SIP2FieldID.PATRON_ID.value, "")
         blocked_msg = message.variable_fields.get(SIP2FieldID.BLOCKED_CARD_MSG.value, "")
         card_retained = message.fixed_fields.get("card_retained", "N")
@@ -1379,11 +1267,6 @@ class SIP2Service:
         db: AsyncSession,
         request_id: str,
     ) -> SIP2Message:
-        """
-        Handle Patron Enable Request (25).
-
-        Re-enables a patron account that was previously blocked.
-        """
         patron_id = message.variable_fields.get(SIP2FieldID.PATRON_ID.value, "")
 
         patron = await self._get_patron(db, patron_id)
@@ -1433,11 +1316,6 @@ class SIP2Service:
         db: AsyncSession,
         request_id: str,
     ) -> SIP2Message:
-        """
-        Handle Item Status Update Request (19).
-
-        Allows SC to update item properties (e.g., security marker).
-        """
         item_id = message.variable_fields.get(SIP2FieldID.ITEM_ID.value, "")
         item_properties = message.variable_fields.get(SIP2FieldID.ITEM_PROPERTIES.value, "")
 
@@ -1474,11 +1352,6 @@ class SIP2Service:
         db: AsyncSession,
         request_id: str,
     ) -> SIP2Message:
-        """
-        Handle Renew All Request (65).
-
-        Renews all items currently checked out to the patron.
-        """
         patron_id = message.variable_fields.get(SIP2FieldID.PATRON_ID.value, "")
 
         patron = await self._get_patron(db, patron_id)
@@ -1557,16 +1430,6 @@ class SIP2Service:
     # Helper methods
 
     async def _get_patron(self, db: AsyncSession, patron_id: str) -> User | None:
-        """
-        Look up a patron by library card or ID.
-
-        Args:
-            db: Database session
-            patron_id: Patron identifier (library card number or user ID)
-
-        Returns:
-            User object or None
-        """
         # Try library card first
         result = await db.execute(
             select(User).where(User.library_card == patron_id, User.is_active == True)
@@ -1586,19 +1449,6 @@ class SIP2Service:
         return patron
 
     async def _get_item(self, db: AsyncSession, item_id: str) -> CatalogItem | None:
-        """
-        Look up an item by barcode, ID, or ISBN.
-
-        Self-check kiosks typically send item barcodes, so we check
-        barcode first, then fall back to numeric ID and ISBN.
-
-        Args:
-            db: Database session
-            item_id: Item identifier (barcode, ID, or ISBN)
-
-        Returns:
-            CatalogItem object or None
-        """
         # Try by barcode first (most common from kiosks)
         result = await db.execute(
             select(CatalogItem).where(CatalogItem.barcode == item_id)
@@ -1628,11 +1478,6 @@ class SIP2Service:
         password: str,
         db: AsyncSession,
     ) -> bool:
-        """
-        Validate patron password.
-
-        For SIP2, this could be a PIN or the full password.
-        """
         from ...core.security import verify_password_async
 
         # Try to verify against stored password hash
@@ -1642,28 +1487,6 @@ class SIP2Service:
             return False
 
     def _build_patron_status(self, patron: User) -> str:
-        """
-        Build 14-character patron status string.
-
-        Each position indicates a specific problem:
-        Y = problem exists, space = no problem
-
-        Positions:
-         0: charge privileges denied
-         1: renewal privileges denied
-         2: recall privileges denied
-         3: hold privileges denied
-         4: card reported lost
-         5: too many items charged
-         6: too many items overdue
-         7: too many renewals
-         8: too many claims of items returned
-         9: too many items lost
-        10: excessive outstanding fines
-        11: excessive outstanding fees
-        12: recall overdue
-        13: too many items billed
-        """
         status = list("              ")  # 14 spaces (no problems)
 
         # Position 0: charge privileges denied
@@ -1700,11 +1523,6 @@ class SIP2Service:
         transaction_data: dict | None = None,
         start_time: datetime | None = None,
     ) -> None:
-        """
-        Log SIP2 transaction to database.
-
-        Creates a record in the SIP2 transaction log for auditing.
-        """
         try:
             # Map SIP2Command to SIP2CommandType enum
             command_type = None
@@ -1769,7 +1587,6 @@ class SIP2Service:
             )
 
     def create_session(self, client_address: tuple[str, int]) -> SIP2Session:
-        """Create a new SIP2 session for a client connection."""
         session_id = secrets.token_hex(16)
         session = SIP2Session(
             session_id=session_id,
@@ -1790,7 +1607,6 @@ class SIP2Service:
         return session
 
     def close_session(self, session_id: str) -> None:
-        """Close and remove a SIP2 session."""
         if session_id in self.sessions:
             session = self.sessions.pop(session_id)
             self.logger.info(

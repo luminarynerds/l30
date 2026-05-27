@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Audit Log Model for tracking admin actions on users and system-wide events.
-
-This module provides comprehensive audit logging for:
-- Administrative actions on user accounts
-- Privacy setting changes
-- Circulation operations
-- Board and governance actions
-- Legal and compliance events
-- Content moderation
-"""
 
 from enum import Enum
 from typing import Optional
@@ -25,7 +14,6 @@ from ..core.database import Base
 
 
 class AuditAction(str, Enum):
-    """Types of actions that can be logged in the audit trail."""
     # User account management
     CREATE_USER = "create_user"
     UPDATE_USER = "update_user"
@@ -177,34 +165,6 @@ class AuditAction(str, Enum):
 
 
 class AuditLog(Base):
-    """
-    Comprehensive audit log for tracking administrative and system actions.
-
-    This model provides a complete audit trail of all significant actions in the system,
-    including:
-    - Who performed the action (admin_id)
-    - Who/what was affected (target_user_id)
-    - What action was performed (action)
-    - What changed (details JSON field)
-    - When it happened (created_at)
-    - Where it came from (ip_address, user_agent)
-
-    The details field is a flexible JSON structure that can contain:
-    - old_values: State before the action
-    - new_values: State after the action
-    - resource_type: Type of resource affected (reading_list, favorites, etc.)
-    - resource_id: ID of the affected resource
-    - bulk_ids: Array of IDs for bulk operations
-    - notes: Additional context or reasoning
-
-    Indexes:
-    - admin_id: For querying actions by staff member
-    - target_user_id: For querying actions affecting a specific user
-    - action: For filtering by action type
-    - created_at: For time-based queries and reporting
-    - Composite (admin_id, created_at): For staff activity reports
-    - Composite (target_user_id, created_at): For user history reports
-    """
     __tablename__ = "audit_logs"
 
     # Table arguments for composite indexes
@@ -295,7 +255,6 @@ class AuditLog(Base):
     )
 
     def __repr__(self) -> str:
-        """String representation of the audit log entry."""
         return (
             f"<AuditLog(id={self.id}, "
             f"action={self.action.value if self.action else None}, "
@@ -305,12 +264,6 @@ class AuditLog(Base):
         )
 
     def to_dict(self) -> dict:
-        """
-        Convert audit log entry to dictionary format.
-
-        Returns:
-            dict: Dictionary representation including related user emails
-        """
         return {
             "id": self.id,
             "admin_id": self.admin_id,

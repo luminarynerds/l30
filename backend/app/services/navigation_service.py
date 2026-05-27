@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Navigation service for role-based filtering.
-
-Provides role-aware navigation configuration and access control.
-"""
 
 from enum import Enum
 from typing import Optional
@@ -14,7 +9,6 @@ from app.schemas.navigation import NavigationItem, NavigationSection, Navigation
 
 
 class RoleHierarchy(Enum):
-    """Role hierarchy for permission checking."""
     PATRON = 0
     STAFF = 1
     ADMIN = 2
@@ -24,7 +18,6 @@ class RoleHierarchy(Enum):
 
 
 def get_role_level(role: UserRole) -> int:
-    """Get the hierarchy level of a role."""
     try:
         return RoleHierarchy[role.value].value
     except KeyError:
@@ -32,22 +25,18 @@ def get_role_level(role: UserRole) -> int:
 
 
 def can_access_staff_pages(user: User) -> bool:
-    """Check if user can access staff pages."""
     return user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR, UserRole.LEGAL]
 
 
 def can_access_admin_pages(user: User) -> bool:
-    """Check if user can access admin pages."""
     return user.role in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]
 
 
 def is_super_admin(user: User) -> bool:
-    """Check if user is a super admin."""
     return user.role == UserRole.SUPER_ADMIN
 
 
 def should_include_item(item: NavigationItem, user: User) -> bool:
-    """Check if a navigation item should be included for the user."""
     # If item has no role restrictions, include it
     if not item.roles:
         return not item.requiresAuth or user.id is not None
@@ -57,11 +46,6 @@ def should_include_item(item: NavigationItem, user: User) -> bool:
 
 
 def get_navigation_structure() -> dict[str, list[NavigationSection]]:
-    """
-    Get the complete navigation structure organized by role level.
-
-    Returns a dictionary mapping role names to their navigation sections.
-    """
     return {
         "STAFF": [
             NavigationSection(
@@ -236,11 +220,6 @@ def get_navigation_structure() -> dict[str, list[NavigationSection]]:
 
 
 def get_navigation_for_user(user: User) -> NavigationResponse:
-    """
-    Get filtered navigation based on user role.
-
-    Returns only navigation items that the user is authorized to see.
-    """
     structure = get_navigation_structure()
     sections: list[NavigationSection] = []
 
@@ -284,16 +263,6 @@ def get_navigation_for_user(user: User) -> NavigationResponse:
 
 
 def check_route_access(user: User, required_role: Optional[UserRole] = None) -> bool:
-    """
-    Check if user can access a route based on role.
-
-    Args:
-        user: The user to check
-        required_role: The minimum role required (uses hierarchy)
-
-    Returns:
-        True if user can access, False otherwise
-    """
     if required_role is None:
         return True
 

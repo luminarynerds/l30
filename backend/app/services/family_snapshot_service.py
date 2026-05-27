@@ -1,22 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Family-snapshot read service.
-
-Composes patron + household + family-group data into the
-``FamilySnapshotResponse`` shape and routes around the consent gate:
-
-  - consent missing/revoked -> redacted payload with no member data
-  - consent granted + ``reveal=False`` -> redacted payload with member
-    age ranges + initials
-  - consent granted + ``reveal=True`` -> full payload with first names
-    and full household notes
-
-The endpoint layer is responsible for the ``pii_access_log`` write
-after a successful call; this module stays side-effect-free so it's
-easy to unit-test.
-
-Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-session-family-snapshot.md
-"""
 
 from __future__ import annotations
 
@@ -73,12 +56,6 @@ def _language_label(code: Optional[str]) -> Optional[str]:
 
 
 def _redact_first_name(name: str) -> str:
-    """Return ``"A."`` for a first name. Empty input becomes ``"?."``.
-
-    Initials are part of the visible chip text per the spec's a11y
-    section; do not return an empty string here or the chip becomes a
-    contentless landmark.
-    """
     if not name:
         return "?."
     return f"{name[0].upper()}."
@@ -102,7 +79,6 @@ async def get_active_consent(
     patron_id: int,
     consent_type: str = CONSENT_TYPE_FAMILY_SNAPSHOT,
 ) -> Optional[PatronConsent]:
-    """Fetch the active (non-revoked) consent row, if any."""
     stmt = (
         select(PatronConsent)
         .where(
@@ -124,12 +100,6 @@ async def get_consent_status(
     patron_id: int,
     consent_type: str = CONSENT_TYPE_FAMILY_SNAPSHOT,
 ) -> PatronConsentStatusResponse:
-    """Derive a tri-state consent status response for the UI.
-
-    Returns ``"granted"`` if there is an active granted row,
-    ``"revoked"`` if there is at least one previously-active row that's
-    been revoked, and ``"not_requested"`` otherwise.
-    """
     active = await get_active_consent(db, patron_id, consent_type)
     if active is not None and active.granted:
         return PatronConsentStatusResponse(
@@ -176,13 +146,6 @@ async def record_consent(
     notes: Optional[str] = None,
     consent_type: str = CONSENT_TYPE_FAMILY_SNAPSHOT,
 ) -> PatronConsent:
-    """Create a new ``patron_consents`` row.
-
-    When ``granted`` is True any existing active row is revoked first
-    (the partial unique index forbids two active rows). When False, the
-    new row is written with ``revoked_at = now()`` so the audit history
-    still has the "we asked and they said no" event.
-    """
     now = datetime.now(timezone.utc)
 
     existing = await get_active_consent(db, patron_id, consent_type)
@@ -208,13 +171,6 @@ async def _load_patron_with_family(
     db: AsyncSession,
     patron_id: int,
 ) -> Optional[Tuple[User, Optional[ProgramFamilyGroup], List[HouseholdLink]]]:
-    """Load patron + family group (members eager) + household-link rows.
-
-    Per ``feedback_l30_async_property_landmine`` everything Pydantic
-    will touch is eager-loaded here; the endpoint hands the raw service
-    response into ``FamilySnapshotResponse.model_validate`` without
-    further attribute access on lazy relationships.
-    """
     patron_stmt = select(User).where(User.id == patron_id)
     patron = (await db.execute(patron_stmt)).scalar_one_or_none()
     if patron is None:
@@ -242,7 +198,6 @@ def _build_member_rows(
     family_group: Optional[ProgramFamilyGroup],
     reveal: bool,
 ) -> Tuple[List[FamilySnapshotMember], int]:
-    """Return (member rows for response, count of non-parent children)."""
     if family_group is None:
         return [], 0
     members = sorted(
@@ -271,15 +226,6 @@ def _household_size(
     family_group: Optional[ProgramFamilyGroup],
     household_link_count: int,
 ) -> int:
-    """Estimate total household size from group members + approved links.
-
-    The graph is intentionally noisy (some patrons store all their family
-    in the program-family group, others use household links, some use
-    both). We take the max of "explicit family-group rows + 1 for the
-    patron if not represented" and "approved household links + 1" so
-    coordinators always see a non-zero count when ANY family signal is
-    on file.
-    """
     fg_size = 0
     if family_group is not None:
         fg_rows = len(family_group.members)
@@ -297,12 +243,6 @@ async def build_family_snapshot(
     session: ParentOnboardingSession,
     reveal: bool = False,
 ) -> FamilySnapshotResponse:
-    """Compose the snapshot payload for a session.
-
-    Caller is responsible for fetching the session and writing the
-    ``pii_access_log`` row after this resolves. Returns a fully populated
-    Pydantic model so the route handler can pass it straight through.
-    """
     patron_id = session.patron_id
     loaded = await _load_patron_with_family(db, patron_id)
     if loaded is None:
@@ -355,5 +295,4 @@ async def build_family_snapshot(
 
 
 def to_consent_read(row: PatronConsent) -> PatronConsentRead:
-    """Lightweight ORM-to-schema converter for the consent-write response."""
     return PatronConsentRead.model_validate(row)

@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Panic Alert Statistics Service
-
-Provides analytics and statistics for panic alerts.
-"""
 
 from datetime import datetime, timedelta
 from typing import Optional
@@ -20,7 +15,6 @@ logger = get_logger(__name__)
 
 
 class PanicAlertStatsService:
-    """Service for panic alert statistics and analytics"""
 
     @staticmethod
     async def get_statistics(
@@ -29,18 +23,6 @@ class PanicAlertStatsService:
         end_date: Optional[datetime] = None,
         branch_id: Optional[int] = None,
     ) -> dict:
-        """
-        Get statistics for panic alerts.
-
-        Args:
-            session: Database session
-            start_date: Optional start date for filtering
-            end_date: Optional end date for filtering
-            branch_id: Optional branch to filter by
-
-        Returns:
-            Dictionary with statistics
-        """
         # Set default date range (last 30 days)
         if not start_date:
             start_date = utc_now() - timedelta(days=30)
@@ -137,16 +119,6 @@ class PanicAlertStatsService:
         session: AsyncSession,
         alert_id: int,
     ) -> dict:
-        """
-        Get the complete timeline/history for a panic alert.
-
-        Args:
-            session: Database session
-            alert_id: ID of the alert
-
-        Returns:
-            Dictionary with alert ID and history entries
-        """
         # Get all history entries for this alert
         query = (
             select(PanicAlertHistory)
@@ -168,17 +140,6 @@ class PanicAlertStatsService:
         alert_ids: list[int],
         acknowledged_by_user_id: int,
     ) -> dict:
-        """
-        Acknowledge multiple panic alerts at once.
-
-        Args:
-            session: Database session
-            alert_ids: List of alert IDs to acknowledge
-            acknowledged_by_user_id: ID of user acknowledging
-
-        Returns:
-            Dictionary with results
-        """
         acknowledged_count = 0
         failed_ids = []
         errors = {}

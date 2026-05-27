@@ -1,8 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Pydantic schemas for rubric API validation.
-"""
 
 from datetime import datetime
 from typing import Any, Dict, List, Optional
@@ -16,7 +13,6 @@ from app.schemas._base import StrictInputSchema
 
 
 class RubricCriterionBase(BaseModel):
-    """Base schema for rubric criteria."""
     name: str = Field(..., max_length=255, description="Name of the criterion (e.g., 'Fairness and Bias')")
     description: Optional[str] = Field(None, description="Expanded description of this criterion")
     levels: Dict[str, List[str]] = Field(
@@ -28,12 +24,10 @@ class RubricCriterionBase(BaseModel):
 
 
 class RubricCriterionCreate(StrictInputSchema, RubricCriterionBase):
-    """Schema for creating a criterion within a rubric."""
     pass
 
 
 class RubricCriterionUpdate(StrictInputSchema):
-    """Schema for updating a criterion."""
     name: Optional[str] = Field(None, max_length=255)
     description: Optional[str] = None
     levels: Optional[Dict[str, List[str]]] = None
@@ -42,7 +36,6 @@ class RubricCriterionUpdate(StrictInputSchema):
 
 
 class RubricCriterionResponse(RubricCriterionBase):
-    """Schema for criterion response."""
     id: int
     rubric_id: int
 
@@ -54,7 +47,6 @@ class RubricCriterionResponse(RubricCriterionBase):
 
 
 class RubricBase(BaseModel):
-    """Base schema for rubrics."""
     title: str = Field(..., max_length=255, description="Title of the rubric")
     description: Optional[str] = Field(None, description="Description of the rubric's purpose and usage")
     source_url: Optional[str] = Field(None, max_length=500, description="Original source URL")
@@ -71,7 +63,6 @@ class RubricBase(BaseModel):
 
 
 class RubricCreate(StrictInputSchema, RubricBase):
-    """Schema for creating a rubric."""
     criteria: List[RubricCriterionCreate] = Field(
         default_factory=list,
         description="Initial criteria to create with the rubric"
@@ -81,7 +72,6 @@ class RubricCreate(StrictInputSchema, RubricBase):
 
 
 class RubricUpdate(StrictInputSchema):
-    """Schema for updating a rubric."""
     title: Optional[str] = Field(None, max_length=255)
     description: Optional[str] = None
     source_url: Optional[str] = Field(None, max_length=500)
@@ -99,7 +89,6 @@ class RubricUpdate(StrictInputSchema):
 
 
 class RubricResponse(RubricBase):
-    """Schema for rubric response (without criteria)."""
     id: int
     is_published: bool
     is_featured: bool
@@ -114,12 +103,10 @@ class RubricResponse(RubricBase):
 
 
 class RubricWithCriteria(RubricResponse):
-    """Schema for rubric response with criteria included."""
     criteria: List[RubricCriterionResponse] = []
 
 
 class RubricListItem(RubricResponse):
-    """Schema for rubric list item with criteria count."""
     criteria_count: int = 0
 
 
@@ -127,7 +114,6 @@ class RubricListItem(RubricResponse):
 
 
 class RubricAssessmentBase(BaseModel):
-    """Base schema for rubric assessments."""
     target_identifier: str = Field(..., max_length=255, description="What is being assessed (e.g., 'ChatGPT', 'self')")
     target_description: Optional[str] = Field(None, description="Description of what's being assessed")
     scores: Dict[str, int] = Field(default_factory=dict, description="Criterion ID to score mapping")
@@ -136,12 +122,10 @@ class RubricAssessmentBase(BaseModel):
 
 
 class RubricAssessmentCreate(StrictInputSchema, RubricAssessmentBase):
-    """Schema for creating an assessment."""
     rubric_id: int
 
 
 class RubricAssessmentUpdate(StrictInputSchema):
-    """Schema for updating an assessment."""
     target_identifier: Optional[str] = Field(None, max_length=255)
     target_description: Optional[str] = None
     scores: Optional[Dict[str, int]] = None
@@ -151,7 +135,6 @@ class RubricAssessmentUpdate(StrictInputSchema):
 
 
 class RubricAssessmentResponse(RubricAssessmentBase):
-    """Schema for assessment response."""
     id: int
     rubric_id: int
     user_id: int
@@ -168,7 +151,6 @@ class RubricAssessmentResponse(RubricAssessmentBase):
 
 
 class RubricAssessmentWithRubric(RubricAssessmentResponse):
-    """Assessment response with rubric details."""
     rubric: RubricWithCriteria
 
 
@@ -176,12 +158,10 @@ class RubricAssessmentWithRubric(RubricAssessmentResponse):
 
 
 class RubricBulkCriteriaCreate(StrictInputSchema):
-    """Schema for adding multiple criteria at once."""
     criteria: List[RubricCriterionCreate]
 
 
 class RubricImport(BaseModel):
-    """Schema for importing a complete rubric with criteria."""
     rubric: RubricCreate
     criteria: List[RubricCriterionCreate]
 
@@ -190,7 +170,6 @@ class RubricImport(BaseModel):
 
 
 class RubricUsageStats(BaseModel):
-    """Statistics about rubric usage."""
     rubric_id: int
     rubric_title: str
     total_assessments: int = 0

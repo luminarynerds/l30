@@ -70,10 +70,6 @@ export interface Z3950SearchParams {
 
 // ==================== Z39.50 API Functions ====================
 
-/**
- * Search Z39.50 sources (Library of Congress, OCLC WorldCat) for MARC records.
- * Used for copy cataloging - retrieving bibliographic records from external sources.
- */
 export async function searchZ3950(params: Z3950SearchParams): Promise<Z3950SearchResponse> {
   const token = getAccessToken()
   const queryParams = {
@@ -104,9 +100,6 @@ export async function searchZ3950(params: Z3950SearchParams): Promise<Z3950Searc
   }
 }
 
-/**
- * Get available Z39.50 sources and their configuration.
- */
 export async function getZ3950Sources(): Promise<Z3950SourcesResponse> {
   const token = getAccessToken()
 
@@ -125,9 +118,6 @@ export async function getZ3950Sources(): Promise<Z3950SourcesResponse> {
   }
 }
 
-/**
- * Retrieve full MARC record details by control number.
- */
 export async function getZ3950Record(
   controlNumber: string,
   source: 'loc' | 'oclc' = 'loc'
@@ -156,10 +146,6 @@ export async function getZ3950Record(
 
 // ==================== Helper Functions ====================
 
-/**
- * Calculate a match confidence score based on the completeness of the record.
- * Returns a percentage (0-100) indicating how complete/reliable the record is.
- */
 export function calculateMatchConfidence(record: Z3950SearchResult): number {
   let score = 0
   const weights = {
@@ -187,9 +173,6 @@ export function calculateMatchConfidence(record: Z3950SearchResult): number {
   return score
 }
 
-/**
- * Get a quality label based on confidence score.
- */
 export function getMatchQualityLabel(confidence: number): {
   label: string
   color: 'green' | 'yellow' | 'orange' | 'red'

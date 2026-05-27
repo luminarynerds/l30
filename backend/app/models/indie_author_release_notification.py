@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Track which indie ebook releases each follower has already been emailed about."""
 
 from sqlalchemy import (
     Column,
@@ -16,11 +15,6 @@ from app.core.database import Base
 
 
 class IndieAuthorReleaseNotification(Base):
-    """One row per (follower, ebook) pair that's been digested already.
-
-    Dedupes the follower-digest job so the same ebook never appears in two emails
-    to the same patron.
-    """
 
     __tablename__ = "indie_author_release_notifications"
 

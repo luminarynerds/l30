@@ -43,11 +43,6 @@ router = APIRouter(
 async def _get_owned_or_404(
     db: AsyncSession, sub_id: int, user_id: int
 ) -> BanTrackerSubscription:
-    """Fetch a subscription the patron owns, or raise 404.
-
-    404 (not 403) when the row exists but belongs to someone else, so we
-    never leak the existence of another patron's row.
-    """
     result = await db.execute(
         select(BanTrackerSubscription).where(
             BanTrackerSubscription.id == sub_id,

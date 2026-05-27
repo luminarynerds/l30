@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Service layer for MARC macros.
-
-A macro is an ordered list of MARC field edits. Each step targets a
-``tag$subfield`` pair (e.g. ``650$a``) and one of four operations:
-
-  set            replace the field value with ``value``
-  clear          set the field to NULL / empty
-  find_replace   literal-string replace ``find`` with ``replace`` in the field
-  append         append ``value`` to a list-shaped field (e.g. subjects)
-
-Targets are translated to ``CatalogItem`` columns via ``SUPPORTED_TARGETS``.
-"""
 
 from __future__ import annotations
 
@@ -42,7 +30,7 @@ INT_FIELDS = {"publication_year", "page_count"}
 
 
 class MarcMacroError(Exception):
-    """Raised for caller-correctable macro errors (404, 403, 400)."""
+    pass
 
 
 class MarcMacroNotFound(MarcMacroError):
@@ -60,7 +48,6 @@ class MarcMacroService:
     # ----- CRUD --------------------------------------------------------
 
     async def list_macros(self, *, user: User) -> tuple[list[MarcMacro], int]:
-        """Return shared macros plus this user's private macros."""
         query = select(MarcMacro).where(
             (MarcMacro.visibility == MarcMacroVisibility.shared)
             | (
@@ -130,7 +117,6 @@ class MarcMacroService:
     async def run_macro(
         self, macro_id: int, catalog_item_ids: list[int], *, user: User,
     ) -> list[dict]:
-        """Apply the macro to each catalog item; return per-item results."""
         macro = await self.get_macro(macro_id, user=user)
         steps = [MarcMacroStep(**s) for s in (macro.steps or [])]
 

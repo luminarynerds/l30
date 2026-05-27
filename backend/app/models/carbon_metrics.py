@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Carbon footprint metrics aggregated from nginx access logs."""
 
 from sqlalchemy import Column, Integer, String, DateTime, Numeric, BigInteger, Index
 from sqlalchemy.sql import func
@@ -9,7 +8,6 @@ from app.core.database import Base
 
 
 class CarbonMetric(Base):
-    """Aggregated carbon metrics per time period and site section."""
 
     __tablename__ = "carbon_metrics"
 

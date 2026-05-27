@@ -17,11 +17,6 @@ interface TouchTargetProps {
   [key: string]: unknown
 }
 
-/**
- * TouchTarget component wrapper
- * Ensures minimum 44x44px touch target for better mobile usability
- * Use for small interactive elements like close buttons, badges, chips
- */
 export function TouchTarget({
   children,
   className,

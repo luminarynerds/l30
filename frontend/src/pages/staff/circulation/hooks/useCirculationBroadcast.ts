@@ -68,12 +68,6 @@ interface UseCirculationBroadcastReturn {
   broadcastClear: () => void
 }
 
-/**
- * Posts sanitized circulation events to the `l30-circ` BroadcastChannel so a
- * second-monitor patron display can mirror the desk's current activity.
- * The hook owns the channel lifecycle and the PII reduction (first name +
- * last initial only) — call sites just pass the staff-side state through.
- */
 export function useCirculationBroadcast(): UseCirculationBroadcastReturn {
   const channelRef = useRef<BroadcastChannel | null>(null)
 

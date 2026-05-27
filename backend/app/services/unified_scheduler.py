@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Unified Scheduling System
-
-Consolidates all background job scheduling across the application into a single,
-extensible system. Reduces code duplication and provides a consistent interface
-for registering, executing, and managing scheduled jobs.
-
-Design:
-- SchedulingService: Central service managing all scheduled jobs
-- ScheduleType enum: Categorizes all job types (FINE_CALCULATION, TECH_BOOKING, etc.)
-- JobRegistry: Registry of all available job types and their metadata
-- Strategy pattern: Domain-specific logic in strategy classes
-"""
 
 from __future__ import annotations
 
@@ -31,7 +18,6 @@ logger = get_logger(__name__)
 
 
 class ScheduleType(str, Enum):
-    """Enumeration of all schedule types in the system."""
 
     # Fine and circulation management
     FINE_CALCULATION = "fine_calculation"
@@ -89,7 +75,6 @@ class ScheduleType(str, Enum):
 
 @dataclass
 class ScheduleConfig:
-    """Configuration for a scheduled job."""
 
     job_id: str
     job_type: ScheduleType
@@ -106,7 +91,6 @@ class ScheduleConfig:
 
 @dataclass
 class JobExecutionResult:
-    """Result of a job execution."""
 
     job_id: str
     job_type: ScheduleType
@@ -119,35 +103,13 @@ class JobExecutionResult:
 
 
 class SchedulingService:
-    """
-    Central service for managing all scheduled jobs across the application.
-
-    Provides a unified interface for:
-    - Registering scheduled jobs with flexible triggers
-    - Executing jobs with consistent error handling
-    - Managing job lifecycle (start, pause, resume, stop)
-    - Tracking job execution history
-    """
 
     def __init__(self, scheduler: Optional[AsyncIOScheduler] = None):
-        """Initialize the scheduling service.
-
-        Args:
-            scheduler: Optional AsyncIOScheduler instance. If not provided,
-                      one will be created during init_scheduler().
-        """
         self.scheduler = scheduler
         self.job_registry: dict[str, ScheduleConfig] = {}
         self.execution_history: dict[str, list[JobExecutionResult]] = {}
 
     def register_job(self, config: ScheduleConfig) -> None:
-        """Register a scheduled job without adding it to the scheduler.
-
-        This stores job metadata in the registry for management purposes.
-
-        Args:
-            config: ScheduleConfig instance with job details
-        """
         self.job_registry[config.job_id] = config
         logger.debug(f"Registered job {config.job_id}: {config.name}")
 
@@ -162,24 +124,6 @@ class SchedulingService:
         max_instances: int = 1,
         replace_existing: bool = True,
     ) -> None:
-        """Add a job to the scheduler.
-
-        IMPORTANT: replace_existing=True is critical for idempotent job initialization.
-        When multiple workers start simultaneously (e.g., 8 gunicorn workers), each worker
-        independently tries to add the same 37 APScheduler jobs to the database. Without
-        replace_existing=True, this causes duplicate key errors. With it enabled, each
-        worker safely replaces any existing job with the same ID, preventing the errors.
-
-        Args:
-            func: Async function to execute
-            trigger: APScheduler trigger (CronTrigger, IntervalTrigger, etc.)
-            job_id: Unique job identifier
-            job_type: ScheduleType classification
-            name: Human-readable job name
-            misfire_grace_time: Grace period for misfires in seconds
-            max_instances: Maximum concurrent instances
-            replace_existing: Whether to replace existing job with same ID (default True for idempotency)
-        """
         if not self.scheduler:
             logger.error("Scheduler not initialized. Call init_scheduler() first.")
             return
@@ -210,14 +154,6 @@ class SchedulingService:
             logger.error(f"Failed to add job {job_id}: {e}", exc_info=True)
 
     def remove_job(self, job_id: str) -> bool:
-        """Remove a job from the scheduler.
-
-        Args:
-            job_id: ID of job to remove
-
-        Returns:
-            True if job was removed, False if not found
-        """
         if not self.scheduler:
             return False
 
@@ -232,14 +168,6 @@ class SchedulingService:
             return False
 
     def pause_job(self, job_id: str) -> bool:
-        """Pause a running job.
-
-        Args:
-            job_id: ID of job to pause
-
-        Returns:
-            True if successful
-        """
         if not self.scheduler:
             return False
 
@@ -255,14 +183,6 @@ class SchedulingService:
             return False
 
     def resume_job(self, job_id: str) -> bool:
-        """Resume a paused job.
-
-        Args:
-            job_id: ID of job to resume
-
-        Returns:
-            True if successful
-        """
         if not self.scheduler:
             return False
 
@@ -278,14 +198,6 @@ class SchedulingService:
             return False
 
     def get_job_status(self, job_id: str) -> Optional[dict[str, Any]]:
-        """Get the current status of a job.
-
-        Args:
-            job_id: ID of job to check
-
-        Returns:
-            Dictionary with job status info, or None if not found
-        """
         if not self.scheduler:
             return None
 
@@ -303,14 +215,6 @@ class SchedulingService:
         }
 
     def list_jobs(self, job_type: Optional[ScheduleType] = None) -> list[dict[str, Any]]:
-        """List all registered jobs, optionally filtered by type.
-
-        Args:
-            job_type: Optional ScheduleType to filter by
-
-        Returns:
-            List of job information dictionaries
-        """
         jobs = []
         for job_id, config in self.job_registry.items():
             if job_type and config.job_type != job_type:
@@ -324,11 +228,6 @@ class SchedulingService:
         return jobs
 
     def record_execution(self, result: JobExecutionResult) -> None:
-        """Record a job execution result in history.
-
-        Args:
-            result: JobExecutionResult instance
-        """
         job_id = result.job_id
         if job_id not in self.execution_history:
             self.execution_history[job_id] = []
@@ -344,15 +243,6 @@ class SchedulingService:
         job_id: str,
         limit: int = 50,
     ) -> list[JobExecutionResult]:
-        """Get execution history for a specific job.
-
-        Args:
-            job_id: ID of job
-            limit: Maximum number of results to return
-
-        Returns:
-            List of JobExecutionResult instances
-        """
         history = self.execution_history.get(job_id, [])
         return history[-limit:]
 
@@ -362,11 +252,6 @@ _scheduling_service: Optional[SchedulingService] = None
 
 
 def get_scheduling_service() -> SchedulingService:
-    """Get the global scheduling service instance.
-
-    Returns:
-        SchedulingService instance
-    """
     global _scheduling_service
     if _scheduling_service is None:
         _scheduling_service = SchedulingService()
@@ -374,10 +259,5 @@ def get_scheduling_service() -> SchedulingService:
 
 
 def set_scheduling_service(service: SchedulingService) -> None:
-    """Set the global scheduling service instance.
-
-    Args:
-        service: SchedulingService instance to use globally
-    """
     global _scheduling_service
     _scheduling_service = service

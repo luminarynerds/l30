@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Seed data for medium-complexity domains — strategic planning, staff scheduling, outreach, etc."""
 
 import random
 from datetime import datetime, timedelta, timezone, date, time
@@ -24,7 +23,6 @@ def _past_date(days_ago: int) -> date:
 
 
 async def seed_medium_domains(session: AsyncSession) -> bool:
-    """Seed medium-complexity domains. Idempotent."""
 
     users_r = await session.execute(text("SELECT id, role FROM users"))
     users = users_r.fetchall()

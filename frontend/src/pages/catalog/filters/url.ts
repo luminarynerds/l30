@@ -80,11 +80,6 @@ const defaultUrlReader = (valueType: FilterValueType, raw: string): unknown => {
   }
 }
 
-/**
- * Parse filter state out of a `URLSearchParams`. Returns a partial — only
- * filters whose URL value is present and valid are included. Callers spread
- * this over `EMPTY_FILTERS` (or the existing state) to populate.
- */
 export function parseFiltersFromUrl(params: URLSearchParams): Partial<CatalogFilters> {
   const result: Partial<Record<string, unknown>> = {}
   for (const def of filterSchema) {
@@ -121,11 +116,6 @@ export function parseFiltersFromUrl(params: URLSearchParams): Partial<CatalogFil
   return result as Partial<CatalogFilters>
 }
 
-/**
- * Parse sibling boolean state (showNewArrivals, showLargePrintOnly) out of a
- * `URLSearchParams`. Only `is_new=true` round-trips today; large-print stays
- * URL-absent per audit §3b until the unified-search backend gains the field.
- */
 export function parseSiblingBoolsFromUrl(params: URLSearchParams): Partial<CatalogSiblingBools> {
   const result: Partial<Record<string, boolean>> = {}
   for (const def of siblingBoolSchema) {
@@ -137,11 +127,6 @@ export function parseSiblingBoolsFromUrl(params: URLSearchParams): Partial<Catal
   return result as Partial<CatalogSiblingBools>
 }
 
-/**
- * True when any catalog-owned URL param is present. Mirrors the legacy
- * `hasUrlFilters` guard that prevents localStorage hydration from overwriting
- * a deep-link.
- */
 export function hasAnyFilterUrlParam(params: URLSearchParams): boolean {
   for (const def of filterSchema) {
     if (!def.url) continue
@@ -187,11 +172,6 @@ const defaultUrlWriter = (
   }
 }
 
-/**
- * Apply filter state to a `URLSearchParams`. Mutates `params` in place so the
- * caller can interleave non-filter params (`q`, `subject`, `sort`, etc.)
- * without an intermediate object copy.
- */
 export function serializeFiltersToUrl(filters: CatalogFilters, params: URLSearchParams): void {
   for (const def of filterSchema) {
     if (!def.url) continue
@@ -220,10 +200,6 @@ export function serializeFiltersToUrl(filters: CatalogFilters, params: URLSearch
   }
 }
 
-/**
- * Apply sibling-bool state to a `URLSearchParams`. Writes truthy values only;
- * false collapses to URL-absent for `is_new` (matches legacy behavior).
- */
 export function serializeSiblingBoolsToUrl(
   bools: CatalogSiblingBools,
   params: URLSearchParams,

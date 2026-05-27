@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""DMCA takedown workflow models — 17 U.S.C. § 512(c) compliance."""
 import enum
 from datetime import datetime, timezone
 
@@ -20,7 +19,6 @@ class DmcaNoticeStatus(str, enum.Enum):
 
 
 class DmcaNotice(Base):
-    """A DMCA takedown notice per § 512(c)(3)."""
     __tablename__ = "dmca_notices"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -52,7 +50,6 @@ class DmcaNotice(Base):
 
 
 class DmcaCounterNotice(Base):
-    """A DMCA counter-notice per § 512(g)."""
     __tablename__ = "dmca_counter_notices"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -75,7 +72,6 @@ class DmcaCounterNotice(Base):
 
 
 class DmcaStrike(Base):
-    """Repeat infringer tracking."""
     __tablename__ = "dmca_strikes"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -88,7 +84,6 @@ class DmcaStrike(Base):
 
 
 class DmcaAuditLog(Base):
-    """Immutable audit trail for all DMCA status transitions."""
     __tablename__ = "dmca_audit_logs"
 
     id = Column(Integer, primary_key=True, index=True)

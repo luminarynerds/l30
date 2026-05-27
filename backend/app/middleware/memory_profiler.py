@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Middleware for profiling memory allocations per request.
-
-Uses tracemalloc to capture memory deltas and peak increases per endpoint.
-"""
 
 import logging
 import random
@@ -29,7 +24,6 @@ SKIP_MONITORING_PATHS = {
 
 
 class MemoryProfilerMiddleware(BaseHTTPMiddleware):
-    """Track memory allocations per endpoint using tracemalloc."""
 
     def __init__(self, app, sample_rate: float = 1.0):
         super().__init__(app)
@@ -39,7 +33,6 @@ class MemoryProfilerMiddleware(BaseHTTPMiddleware):
             logger.info("Memory profiler initialized with tracemalloc.")
 
     async def dispatch(self, request: Request, call_next: Callable) -> Response:
-        """Process request and record memory delta."""
         if request.url.path in SKIP_MONITORING_PATHS:
             return await call_next(request)
 

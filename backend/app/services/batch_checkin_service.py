@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Batch Check-in Service for high-volume processing.
-
-This module provides:
-- Optimized batch processing of multiple items
-- Parallel processing capabilities
-- Aggregated results and statistics
-- Integration with SIP2 sorting systems
-- Exception queue management
-"""
 
 import asyncio
 import logging
@@ -44,7 +34,6 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class BatchProcessingResult:
-    """Result of batch processing operation"""
     session_id: int
     processed_count: int = 0
     successful_count: int = 0
@@ -62,12 +51,6 @@ class BatchProcessingResult:
 
 
 class BatchCheckInService:
-    """
-    Service for high-volume batch check-in processing.
-
-    Optimized for processing large numbers of items quickly,
-    such as when emptying a book drop or during busy periods.
-    """
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -82,22 +65,6 @@ class BatchCheckInService:
         skip_condition_check: bool = False,
         override_backdate: Optional[datetime] = None
     ) -> BatchProcessingResult:
-        """
-        Process a batch of items for check-in.
-
-        This method optimizes for throughput while ensuring
-        data consistency and proper exception handling.
-
-        Args:
-            session: Active check-in session
-            items: List of items to check in
-            staff: Staff user performing check-in
-            skip_condition_check: Skip condition prompts
-            override_backdate: Override session backdating
-
-        Returns:
-            BatchProcessingResult with all results and statistics
-        """
         start_time = datetime.now(timezone.utc)
 
         result = BatchProcessingResult(session_id=session.id)
@@ -191,21 +158,6 @@ class BatchCheckInService:
         apply_backdating: bool = True,
         calculate_backdate_from: Optional[datetime] = None
     ) -> BatchProcessingResult:
-        """
-        Process items from a specific book drop.
-
-        Automatically applies the book drop's backdating configuration.
-
-        Args:
-            book_drop: Book drop configuration
-            items: List of items to process
-            staff: Staff user performing processing
-            apply_backdating: Whether to apply backdating rules
-            calculate_backdate_from: Time to calculate backdate from
-
-        Returns:
-            BatchProcessingResult with results and waived fine info
-        """
         # Start session with book drop
         session = await self.book_drop_service.start_session(
             staff=staff,
@@ -242,20 +194,6 @@ class BatchCheckInService:
         staff: User,
         sip2_device: SIP2Device
     ) -> BatchProcessingResult:
-        """
-        Process batch with SIP2 sorting integration.
-
-        Sends sort instructions to the AMH system for each item.
-
-        Args:
-            session: Active check-in session
-            items: List of items to process
-            staff: Staff user
-            sip2_device: SIP2 device for sorting
-
-        Returns:
-            BatchProcessingResult with sort destinations
-        """
         result = await self.process_batch(session, items, staff)
 
         # Send sort instructions for each result
@@ -294,18 +232,6 @@ class BatchCheckInService:
         offset: int = 0,
         branch_id: Optional[int] = None,
     ) -> tuple[list[CheckInException], int]:
-        """
-        Get unresolved check-in exceptions.
-
-        Args:
-            branch_location: Filter by branch
-            exception_type: Filter by exception type
-            limit: Max results
-            offset: Pagination offset
-
-        Returns:
-            Tuple of (exceptions list, total count)
-        """
         query = (
             select(CheckInException)
             .join(CheckInResult)
@@ -359,17 +285,6 @@ class BatchCheckInService:
         staff: User,
         action_taken: str
     ) -> CheckInException:
-        """
-        Resolve a check-in exception.
-
-        Args:
-            exception_id: Exception to resolve
-            staff: Staff user resolving
-            action_taken: Description of action taken
-
-        Returns:
-            Updated exception record
-        """
         result = await self.db.execute(
             select(CheckInException)
             .where(CheckInException.id == exception_id)
@@ -413,15 +328,6 @@ class BatchCheckInService:
         self,
         session_id: int
     ) -> dict:
-        """
-        Get detailed summary of a check-in session.
-
-        Args:
-            session_id: Session to summarize
-
-        Returns:
-            Dictionary with session statistics and breakdown
-        """
         session = await self.book_drop_service.get_session(session_id)
         if not session:
             raise ValueError(f"Session {session_id} not found")
@@ -513,16 +419,6 @@ class BatchCheckInService:
         branch_location: Optional[str] = None,
         branch_id: Optional[int] = None,
     ) -> list[CheckInSession]:
-        """
-        List currently active check-in sessions.
-
-        Args:
-            branch_location: Filter by branch label (deprecated)
-            branch_id: Filter by branch id (preferred)
-
-        Returns:
-            List of active sessions
-        """
         if branch_id is None and branch_location:
             branch_id = label_to_branch_id(branch_location)
 
@@ -548,16 +444,6 @@ class BatchCheckInService:
         limit: int = 20,
         branch_id: Optional[int] = None,
     ) -> list[CheckInSession]:
-        """
-        Get recent check-in sessions.
-
-        Args:
-            branch_location: Filter by branch
-            limit: Max results
-
-        Returns:
-            List of recent sessions
-        """
         query = (
             select(CheckInSession)
             .options(

@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""SSL/TLS certificate expiration monitor.
-
-Checks domain and SIP2 certificates and returns a summary dict
-consumed by the ``check_certificate_expiration`` job in misc_jobs.py.
-"""
 
 from __future__ import annotations
 
@@ -35,12 +30,6 @@ class CertSummary(TypedDict):
 
 
 def _check_host_cert(hostname: str, port: int = 443, timeout: int = 10) -> dict:
-    """Connect to *hostname:port* via TLS and return cert expiry info.
-
-    Returns a dict with keys ``hostname``, ``port``, ``days_remaining``,
-    ``expires_at``, ``status`` (one of ``valid``, ``warning``,
-    ``critical``, ``expired``), and optionally ``error``.
-    """
     result: dict = {
         "hostname": hostname,
         "port": port,
@@ -87,10 +76,6 @@ def _check_host_cert(hostname: str, port: int = 443, timeout: int = 10) -> dict:
 
 
 def _check_sip2_cert(cert_path: str) -> dict:
-    """Read a local PEM certificate file and check its expiry.
-
-    Used for SIP2 TLS certificates stored on disk.
-    """
     result: dict = {
         "hostname": f"sip2:{cert_path}",
         "port": 0,
@@ -136,7 +121,6 @@ def _check_sip2_cert(cert_path: str) -> dict:
 
 
 def _gather_checks() -> list[dict]:
-    """Build the list of cert-check results (blocking I/O)."""
     settings = get_settings()
     results: list[dict] = []
 
@@ -160,11 +144,6 @@ def _gather_checks() -> list[dict]:
 
 
 async def run_certificate_check() -> CertSummary:
-    """Run all certificate checks and return an aggregate summary.
-
-    Blocking SSL/socket operations are offloaded to a thread via
-    ``asyncio.to_thread`` so the event loop stays responsive.
-    """
     results = await asyncio.to_thread(_gather_checks)
 
     summary: CertSummary = {

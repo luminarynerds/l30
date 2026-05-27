@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Indie ebook reading progress tracking."""
 
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, UniqueConstraint, func
 from sqlalchemy.orm import relationship
@@ -9,7 +8,6 @@ from app.core.database import Base
 
 
 class IndieReadingProgress(Base):
-    """Tracks reading position for a user in an indie ebook."""
     __tablename__ = "indie_reading_progress"
 
     id = Column(Integer, primary_key=True, index=True)

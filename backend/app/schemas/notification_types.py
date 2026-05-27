@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Notification type constants for PTO system
-
-These notification types are used throughout the application to categorize
-and route different types of notifications to users.
-"""
 
 # PTO Notification Types
 PTO_REQUEST_SUBMITTED = "pto_request_submitted"

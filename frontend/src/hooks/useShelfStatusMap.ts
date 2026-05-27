@@ -7,10 +7,6 @@ import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '@/contexts/AuthContext'
 import { getMyReadingStatuses, type ShelfStatus } from '@/api/domains/content/reading-status-api'
 
-/**
- * Returns a Map<catalogItemId, ShelfStatus> for all of the current user's shelved items.
- * Uses the same React Query cache key as useReadingStatus, so no extra API call.
- */
 export function useShelfStatusMap(): Map<number, ShelfStatus> {
   const { token } = useAuth()
 

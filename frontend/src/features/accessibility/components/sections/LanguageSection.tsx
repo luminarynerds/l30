@@ -14,14 +14,6 @@ interface LanguageSectionProps {
 
 const languageKeys = Object.keys(languages) as Language[];
 
-/**
- * Language selection section
- * Displays grid of language buttons with flags
- * Implements WCAG 2.2 radiogroup pattern with:
- * - Arrow key navigation (Up/Down, Left/Right)
- * - Home/End to jump to first/last option
- * - Roving tabindex for proper focus management
- */
 export default function LanguageSection({
   currentLanguage,
   onLanguageChange,

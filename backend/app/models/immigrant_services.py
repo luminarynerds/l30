@@ -1,20 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Immigrant Services and Community Integration Models
-
-Provides models for:
-- Citizenship resource collection
-- ESL class scheduling
-- Conversation circle management
-- Cultural program tracking
-- Translation service coordination
-- Community liaison contacts
-- Multilingual collection development
-- Welcome packet assembly
-- Partner organization directory
-- Impact storytelling
-"""
 from enum import Enum
 from typing import List, Optional
 
@@ -37,7 +22,6 @@ from .mixins import TimestampMixin
 # ============================================================================
 
 class ResourceCategory(str, Enum):
-    """Categories for citizenship and immigration resources."""
     citizenship = "citizenship"
     permanent_residence = "permanent_residence"
     family_immigration = "family_immigration"
@@ -51,7 +35,6 @@ class ResourceCategory(str, Enum):
 
 
 class ESLLevel(str, Enum):
-    """English as Second Language proficiency levels."""
     beginner = "beginner"
     elementary = "elementary"
     intermediate = "intermediate"
@@ -61,7 +44,6 @@ class ESLLevel(str, Enum):
 
 
 class ClassScheduleStatus(str, Enum):
-    """Status of ESL and other classes."""
     planned = "planned"
     active = "active"
     on_hold = "on_hold"
@@ -70,7 +52,6 @@ class ClassScheduleStatus(str, Enum):
 
 
 class CircleType(str, Enum):
-    """Type of conversation circle."""
     language_practice = "language_practice"
     cultural_exchange = "cultural_exchange"
     parenting_support = "parenting_support"
@@ -82,7 +63,6 @@ class CircleType(str, Enum):
 
 
 class ProgramType(str, Enum):
-    """Type of cultural program."""
     festival = "festival"
     workshop = "workshop"
     performance = "performance"
@@ -93,7 +73,6 @@ class ProgramType(str, Enum):
 
 
 class TranslationServiceType(str, Enum):
-    """Type of translation service."""
     interpretation = "interpretation"
     document_translation = "document_translation"
     phone_interpretation = "phone_interpretation"
@@ -103,7 +82,6 @@ class TranslationServiceType(str, Enum):
 
 
 class TranslationStatus(str, Enum):
-    """Status of translation request."""
     pending = "pending"
     assigned = "assigned"
     in_progress = "in_progress"
@@ -112,7 +90,6 @@ class TranslationStatus(str, Enum):
 
 
 class ContactRole(str, Enum):
-    """Role of community liaison or partner contact."""
     director = "director"
     coordinator = "coordinator"
     community_outreach = "community_outreach"
@@ -123,7 +100,6 @@ class ContactRole(str, Enum):
 
 
 class PacketType(str, Enum):
-    """Type of welcome packet assembly."""
     new_resident = "new_resident"
     family = "family"
     senior = "senior"
@@ -134,7 +110,6 @@ class PacketType(str, Enum):
 
 
 class ImpactStoryStatus(str, Enum):
-    """Status of impact story."""
     draft = "draft"
     submitted = "submitted"
     reviewed = "reviewed"
@@ -143,7 +118,6 @@ class ImpactStoryStatus(str, Enum):
 
 
 class PartnerStatus(str, Enum):
-    """Status of partner organization."""
     active = "active"
     inactive = "inactive"
     under_review = "under_review"
@@ -155,7 +129,6 @@ class PartnerStatus(str, Enum):
 # ============================================================================
 
 class CitizenshipResource(Base, TimestampMixin):
-    """Citizenship and immigration resource collection."""
     __tablename__ = "citizenship_resources"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -184,7 +157,6 @@ class CitizenshipResource(Base, TimestampMixin):
 
 
 class ESLClass(Base, TimestampMixin):
-    """English as Second Language class scheduling."""
     __tablename__ = "esl_classes"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -226,7 +198,6 @@ class ESLClass(Base, TimestampMixin):
 
 
 class ESLEnrollment(Base, TimestampMixin):
-    """Student enrollment in ESL classes."""
     __tablename__ = "esl_enrollments"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -249,7 +220,6 @@ class ESLEnrollment(Base, TimestampMixin):
 
 
 class ConversationCircle(Base, TimestampMixin):
-    """Conversation circle management for cultural exchange and language practice."""
     __tablename__ = "conversation_circles"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -286,7 +256,6 @@ class ConversationCircle(Base, TimestampMixin):
 
 
 class ConversationCircleSession(Base, TimestampMixin):
-    """Individual session of a conversation circle."""
     __tablename__ = "conversation_circle_sessions"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -306,7 +275,6 @@ class ConversationCircleSession(Base, TimestampMixin):
 
 
 class ConversationCircleParticipant(Base, TimestampMixin):
-    """Participant in conversation circles."""
     __tablename__ = "conversation_circle_participants"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -323,7 +291,6 @@ class ConversationCircleParticipant(Base, TimestampMixin):
 
 
 class CulturalProgram(Base, TimestampMixin):
-    """Cultural program tracking for celebrations and events."""
     __tablename__ = "cultural_programs"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -364,7 +331,6 @@ class CulturalProgram(Base, TimestampMixin):
 
 
 class CulturalProgramRegistration(Base, TimestampMixin):
-    """Registration for cultural programs."""
     __tablename__ = "cultural_program_registrations"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -388,7 +354,6 @@ class CulturalProgramRegistration(Base, TimestampMixin):
 
 
 class TranslationService(Base, TimestampMixin):
-    """Translation and interpretation service coordination."""
     __tablename__ = "translation_services"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -418,7 +383,6 @@ class TranslationService(Base, TimestampMixin):
 
 
 class TranslationRequest(Base, TimestampMixin):
-    """Request for translation services."""
     __tablename__ = "translation_requests"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -449,7 +413,6 @@ class TranslationRequest(Base, TimestampMixin):
 
 
 class CommunityLiaisonContact(Base, TimestampMixin):
-    """Community liaison and contact management."""
     __tablename__ = "community_liaison_contacts"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -480,7 +443,6 @@ class CommunityLiaisonContact(Base, TimestampMixin):
 
 
 class MultilingualResource(Base, TimestampMixin):
-    """Multilingual collection development tracking."""
     __tablename__ = "multilingual_resources"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -511,7 +473,6 @@ class MultilingualResource(Base, TimestampMixin):
 
 
 class WelcomePacket(Base, TimestampMixin):
-    """Welcome packet assembly and distribution tracking."""
     __tablename__ = "welcome_packets"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -539,7 +500,6 @@ class WelcomePacket(Base, TimestampMixin):
 
 
 class WelcomePacketAssembly(Base, TimestampMixin):
-    """Assembly of welcome packets."""
     __tablename__ = "welcome_packet_assemblies"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -558,7 +518,6 @@ class WelcomePacketAssembly(Base, TimestampMixin):
 
 
 class WelcomePacketDistribution(Base, TimestampMixin):
-    """Distribution of welcome packets."""
     __tablename__ = "welcome_packet_distributions"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -580,7 +539,6 @@ class WelcomePacketDistribution(Base, TimestampMixin):
 
 
 class PartnerOrganization(Base, TimestampMixin):
-    """Partner organization directory for immigrant services."""
     __tablename__ = "partner_organizations"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -625,7 +583,6 @@ class PartnerOrganization(Base, TimestampMixin):
 
 
 class ImpactStory(Base, TimestampMixin):
-    """Impact storytelling for immigration and community integration."""
     __tablename__ = "impact_stories"
 
     id = Column(Integer, primary_key=True, index=True)

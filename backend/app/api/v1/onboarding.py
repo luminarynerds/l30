@@ -717,13 +717,11 @@ async def create_feedback(
 from pydantic import BaseModel
 
 class CheckInPeriodOption(BaseModel):
-    """Check-in period option for form population."""
     key: str
     label: str
     days_offset: int | None = None
 
 class FeedbackTypeOption(BaseModel):
-    """Feedback type option for form population."""
     key: str
     label: str
 
@@ -765,13 +763,11 @@ async def get_feedback_types(
 
 
 class ChecklistCategoryOption(BaseModel):
-    """Checklist category option for form population."""
     key: str
     label: str
 
 
 class FollowUpPeriodOption(BaseModel):
-    """Follow-up period option for check-in meeting scheduling."""
     key: str
     label: str
     days_offset: int

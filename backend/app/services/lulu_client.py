@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Lulu Direct API client for print-on-demand."""
 import logging
 from typing import Optional
 
@@ -21,7 +20,6 @@ LULU_SANDBOX_AUTH_URL = "https://api.sandbox.lulu.com/auth/realms/glasstree/prot
 
 
 class LuluClient:
-    """Async client for Lulu Direct Print API."""
 
     def __init__(self):
         settings = get_settings()

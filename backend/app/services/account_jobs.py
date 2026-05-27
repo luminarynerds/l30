@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Background job handlers for account management.
-
-This module provides scheduled tasks for:
-- Child-to-adult account transitions
-- Patron suspension expiration processing
-"""
 
 from datetime import date, datetime, timezone
 
@@ -27,21 +21,6 @@ logger = get_logger(__name__)
 
 
 async def process_child_to_adult_transitions() -> None:
-    """Process automatic child-to-adult account transitions.
-
-    This job runs daily at 4 AM and:
-    1. Finds all users with role=CHILD who have reached the transition age threshold
-    2. Transitions them to PATRON role
-    3. Updates their RoleSettings appropriately
-    4. Clears parental consent requirements
-    5. Optionally forgives or converts reading minutes owed
-    6. Sends notification to the transitioned patron
-    7. Sends notification to parent/guardian
-    8. Creates audit log entry
-
-    Uses FOR UPDATE SKIP LOCKED to prevent duplicate processing when
-    multiple scheduler instances run concurrently.
-    """
     logger.info("Starting child-to-adult account transition job")
     transitions_completed = 0
     notifications_sent = 0
@@ -235,15 +214,6 @@ async def _send_account_transition_notification(
     user: User,
     reading_minutes_forgiven: int = 0,
 ) -> bool:
-    """Send notification to patron that their account has transitioned to adult.
-
-    Args:
-        user: User whose account was transitioned
-        reading_minutes_forgiven: Number of reading minutes that were forgiven
-
-    Returns:
-        True if email was sent successfully, False otherwise
-    """
     subject = "Welcome to Your Adult Library Account!"
 
     reading_minutes_message = ""
@@ -317,16 +287,6 @@ async def _send_parent_transition_notification(
     child_name: str,
     child_age: int,
 ) -> bool:
-    """Send notification to parent/guardian that their child's account has transitioned.
-
-    Args:
-        parent_email: Parent/guardian email address
-        child_name: Name of the child who transitioned
-        child_age: Age of the child at transition
-
-    Returns:
-        True if email was sent successfully, False otherwise
-    """
     subject = f"Library Account Update: {child_name}'s Account Has Transitioned"
 
     html_content = f"""
@@ -381,17 +341,6 @@ async def _send_parent_transition_notification(
 
 
 async def process_expired_suspensions() -> None:
-    """Process patron suspensions that have reached their expiry date.
-
-    This job runs hourly and:
-    1. Finds all suspended patrons whose suspended_until date has passed
-    2. Auto-lifts their suspension
-    3. Restores their account to active status
-    4. Logs the auto-lift for audit purposes
-
-    Uses FOR UPDATE SKIP LOCKED to prevent duplicate processing when
-    multiple scheduler instances run concurrently.
-    """
     logger.info("Starting expired suspension processing")
     suspensions_lifted = 0
 

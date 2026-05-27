@@ -1,13 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Notification Retry Job.
-
-Processes the failed_notification_records table, retrying email and SMS
-deliveries that previously failed. Uses exponential backoff.
-
-Addresses Monitoring Checklist Item #1 (email DLQ) and #2 (SMS DLQ).
-"""
 
 from datetime import datetime, timedelta, timezone
 
@@ -27,12 +19,6 @@ logger = get_logger(__name__)
 
 
 async def process_failed_notification_retries() -> None:
-    """
-    Retry failed email/SMS notifications that are due for retry.
-
-    Runs every 5 minutes. Processes up to 50 records per run to avoid
-    overwhelming external APIs.
-    """
     stats = {"processed": 0, "retried_ok": 0, "retried_fail": 0, "abandoned": 0}
     now = datetime.now(timezone.utc)
 

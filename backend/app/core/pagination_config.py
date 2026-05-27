@@ -1,15 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Pagination Configuration
-
-Centralized pagination defaults used across API endpoints.
-Import these constants instead of hardcoding page sizes.
-"""
 
 
 class PaginationDefaults:
-    """Default pagination values for API endpoints."""
 
     # Standard page size for most list endpoints (20 items)
     DEFAULT_PAGE_SIZE = 20

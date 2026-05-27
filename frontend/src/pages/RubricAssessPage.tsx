@@ -9,9 +9,6 @@ import { RubricAssessment } from '../components/rubrics/RubricAssessment';
 import { rubricsApi } from '../components/rubrics/api';
 import type { Rubric, RubricAssessment as RubricAssessmentType } from '../components/rubrics/types';
 
-/**
- * Page for performing an assessment using a rubric.
- */
 export default function RubricAssessPage() {
   const { rubricId, assessmentId } = useParams<{ rubricId: string; assessmentId?: string }>();
   const navigate = useNavigate();

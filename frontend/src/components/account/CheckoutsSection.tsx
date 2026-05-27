@@ -26,9 +26,6 @@ interface CheckoutsSectionProps {
   onRenew: (checkoutId: number) => void
 }
 
-/**
- * Checks if a checkout is overdue
- */
 function isOverdue(dueDate: string): boolean {
   return new Date(dueDate) < new Date()
 }

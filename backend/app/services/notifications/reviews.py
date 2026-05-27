@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Review Notification Service.
-
-Handles notifications for review responses across different content types:
-ebook reviews and event reviews.
-"""
 
 import logging
 from typing import Optional
@@ -21,17 +15,10 @@ logger = logging.getLogger(__name__)
 
 
 class ReviewNotificationService(BaseNotificationService):
-    """
-    Service for review response notifications.
-
-    Handles notifications when authors or staff respond to
-    ebook or event reviews.
-    """
     @staticmethod
     async def notify_event_response_created(
         db: AsyncSession, response, responder: User
     ) -> Optional[object]:
-        """Send notification when staff responds to an event review."""
         from ...models.event_review import EventReview
 
         try:

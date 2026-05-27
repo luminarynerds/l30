@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Service layer for LocalAuthority CRUD + linking.
-
-Per project convention, services use flush() and let get_db() control
-the transaction lifecycle.
-"""
 
 from typing import Optional
 

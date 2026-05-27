@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Catalog ingestion service for free ebook sources.
-
-Converts cached records from free ebook sources (Open Library, Standard Ebooks,
-LibriVox, Feedbooks, ManyBooks, Gutenberg) into CatalogItem records so they
-appear in the library's general catalog alongside physical holdings.
-"""
 
 import json
 import logging
@@ -42,28 +36,11 @@ SOURCE_LOCATIONS = {
 
 
 class FreeEbookIngestionService:
-    """Ingests free ebook records into the general CatalogItem table.
-
-    Each ingested record:
-    - Creates a CatalogItem with item_type=ebook (or audiobook for LibriVox)
-    - Sets status=available, cataloging_status=CATALOGED
-    - Sets location to the source name for filtering
-    - Links back via the source model's catalog_item_id FK
-    - Skips records that already have a catalog_item_id (idempotent)
-    """
 
     def __init__(self, db: AsyncSession):
         self.db = db
 
     async def ingest_all(self, *, limit_per_source: int | None = None) -> dict[str, Any]:
-        """Ingest records from all sources into the catalog.
-
-        Args:
-            limit_per_source: Max records to ingest per source (None for all)
-
-        Returns:
-            Summary dict with counts per source
-        """
         results = {}
         for source, method in [
             ("gutenberg", self._ingest_gutenberg),
@@ -85,7 +62,6 @@ class FreeEbookIngestionService:
         return results
 
     async def ingest_source(self, source: str, *, limit: int | None = None) -> dict[str, Any]:
-        """Ingest records from a single source."""
         method_map = {
             "gutenberg": self._ingest_gutenberg,
             "open_library": self._ingest_open_library,
@@ -107,7 +83,6 @@ class FreeEbookIngestionService:
     # -------------------------------------------------------------------------
 
     async def _ingest_gutenberg(self, *, limit: int | None = None) -> int:
-        """Ingest Project Gutenberg books into catalog."""
         stmt = (
             select(GutenbergBook)
             .where(GutenbergBook.catalog_item_id.is_(None))
@@ -163,7 +138,6 @@ class FreeEbookIngestionService:
         return count
 
     async def _ingest_open_library(self, *, limit: int | None = None) -> int:
-        """Ingest Open Library books into catalog."""
         stmt = (
             select(OpenLibraryBook)
             .where(OpenLibraryBook.catalog_item_id.is_(None))
@@ -216,7 +190,6 @@ class FreeEbookIngestionService:
         return count
 
     async def _ingest_standard_ebooks(self, *, limit: int | None = None) -> int:
-        """Ingest Standard Ebooks into catalog."""
         stmt = (
             select(StandardEbook)
             .where(StandardEbook.catalog_item_id.is_(None))
@@ -263,7 +236,6 @@ class FreeEbookIngestionService:
         return count
 
     async def _ingest_librivox(self, *, limit: int | None = None) -> int:
-        """Ingest LibriVox audiobooks into catalog."""
         stmt = (
             select(LibriVoxAudiobook)
             .where(LibriVoxAudiobook.catalog_item_id.is_(None))
@@ -317,7 +289,6 @@ class FreeEbookIngestionService:
         return count
 
     async def _ingest_feedbooks(self, *, limit: int | None = None) -> int:
-        """Ingest Feedbooks books into catalog."""
         stmt = (
             select(FeedbooksBook)
             .where(FeedbooksBook.catalog_item_id.is_(None))
@@ -364,7 +335,6 @@ class FreeEbookIngestionService:
         return count
 
     async def _ingest_manybooks(self, *, limit: int | None = None) -> int:
-        """Ingest ManyBooks books into catalog."""
         stmt = (
             select(ManyBooksBook)
             .where(ManyBooksBook.catalog_item_id.is_(None))
@@ -418,7 +388,6 @@ class FreeEbookIngestionService:
     # -------------------------------------------------------------------------
 
     async def get_ingestion_summary(self) -> dict[str, Any]:
-        """Get counts of ingested vs pending records per source."""
         summary = {}
 
         for source, model, id_col in [

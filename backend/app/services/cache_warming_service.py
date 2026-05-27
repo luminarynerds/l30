@@ -1,37 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Cache warming service for reducing cold-start latency.
-
-This service pre-populates critical caches on application startup
-and periodically refreshes them to ensure optimal performance.
-
-Includes a priority-based warming pipeline that:
-- Assigns priority levels to cache warming tasks (CRITICAL > HIGH > NORMAL > LOW)
-- Executes higher-priority warmers first during startup
-- Supports adding custom warmers at runtime
-- Runs with concurrency control to avoid overwhelming Redis/DB
-
-Key caches warmed:
-1. Redis connection - establishes connection pool
-2. Database connection pool - pre-warms connections
-3. Popular catalog items - frequently accessed items
-4. System settings - configuration that rarely changes
-5. Recommendation hot data - popular ebook recommendations
-
-Usage:
-    from app.services.cache_warming_service import warm_caches, get_cache_status
-
-    # On startup
-    await warm_caches()
-
-    # Check status
-    status = await get_cache_status()
-
-    # Register a custom warmer
-    from app.services.cache_warming_service import get_warming_pipeline
-    pipeline = get_warming_pipeline()
-    pipeline.register("my_warmer", my_warmer_func, priority=WarmingPriority.NORMAL)
-"""
 
 import asyncio
 import logging
@@ -56,10 +24,6 @@ settings = get_settings()
 # ---------------------------------------------------------------------------
 
 class WarmingPriority(IntEnum):
-    """Priority levels for cache warming tasks.
-
-    Lower numeric value = higher priority = executed first.
-    """
     CRITICAL = 0   # Infrastructure (Redis, DB pool) - must succeed
     HIGH = 10       # Frequently accessed data (popular items, settings)
     NORMAL = 20     # Regular data (authors, search suggestions)
@@ -68,7 +32,6 @@ class WarmingPriority(IntEnum):
 
 @dataclass
 class CacheWarmingResult:
-    """Result of a cache warming operation."""
     cache_name: str
     success: bool
     items_cached: int = 0
@@ -79,7 +42,6 @@ class CacheWarmingResult:
 
 @dataclass
 class CacheWarmingStatus:
-    """Overall cache warming status."""
     warmed_at: Optional[datetime] = None
     is_warm: bool = False
     results: List[CacheWarmingResult] = field(default_factory=list)
@@ -110,7 +72,6 @@ class CacheWarmingStatus:
 
 @dataclass
 class _WarmingTask:
-    """A registered cache warming task."""
     name: str
     func: Callable[[], Coroutine[Any, Any, CacheWarmingResult]]
     priority: WarmingPriority
@@ -118,17 +79,6 @@ class _WarmingTask:
 
 
 class CacheWarmingPipeline:
-    """Priority-based cache warming pipeline.
-
-    Manages a set of warming tasks ordered by priority. During execution:
-    - CRITICAL tasks run first, sequentially (infrastructure must be ready)
-    - HIGH/NORMAL/LOW tasks run in priority order with concurrency control
-
-    Usage:
-        pipeline = CacheWarmingPipeline()
-        pipeline.register("my_cache", my_warmer_func, WarmingPriority.NORMAL)
-        results = await pipeline.execute()
-    """
 
     def __init__(self, max_concurrency: int = 4):
         self._tasks: Dict[str, _WarmingTask] = {}
@@ -141,34 +91,22 @@ class CacheWarmingPipeline:
         priority: WarmingPriority = WarmingPriority.NORMAL,
         enabled: bool = True,
     ) -> None:
-        """Register a cache warming task.
-
-        Args:
-            name: Unique name for this warming task
-            func: Async function that returns a CacheWarmingResult
-            priority: Execution priority (CRITICAL runs first)
-            enabled: Whether this task is currently enabled
-        """
         self._tasks[name] = _WarmingTask(
             name=name, func=func, priority=priority, enabled=enabled,
         )
 
     def unregister(self, name: str) -> bool:
-        """Remove a warming task by name. Returns True if found."""
         return self._tasks.pop(name, None) is not None
 
     def enable(self, name: str) -> None:
-        """Enable a previously disabled warming task."""
         if name in self._tasks:
             self._tasks[name].enabled = True
 
     def disable(self, name: str) -> None:
-        """Disable a warming task without removing it."""
         if name in self._tasks:
             self._tasks[name].enabled = False
 
     def list_tasks(self) -> List[Dict[str, Any]]:
-        """List all registered tasks with their priority and status."""
         return [
             {
                 "name": t.name,
@@ -180,14 +118,6 @@ class CacheWarmingPipeline:
         ]
 
     async def execute(self) -> List[CacheWarmingResult]:
-        """Execute all enabled warming tasks in priority order.
-
-        CRITICAL tasks run sequentially first. Then remaining tasks
-        run concurrently with a semaphore controlling parallelism.
-
-        Returns:
-            List of CacheWarmingResult for each executed task
-        """
         enabled = [t for t in self._tasks.values() if t.enabled]
         enabled.sort(key=lambda t: t.priority)
 
@@ -226,7 +156,6 @@ class CacheWarmingPipeline:
         return results
 
     async def _run_task(self, task: _WarmingTask) -> CacheWarmingResult:
-        """Execute a single warming task with error handling."""
         try:
             result = await task.func()
             result.priority = task.priority
@@ -250,7 +179,6 @@ _warming_status = CacheWarmingStatus()
 
 
 def get_warming_pipeline() -> CacheWarmingPipeline:
-    """Get or create the global warming pipeline instance."""
     global _pipeline
     if _pipeline is None:
         _pipeline = _build_default_pipeline()
@@ -258,11 +186,6 @@ def get_warming_pipeline() -> CacheWarmingPipeline:
 
 
 def _build_default_pipeline() -> CacheWarmingPipeline:
-    """Construct the default warming pipeline with all built-in tasks.
-
-    Uses lambda wrappers for late binding so that module-level patches
-    (e.g., in tests) take effect at execution time.
-    """
     pipeline = CacheWarmingPipeline(max_concurrency=4)
 
     # CRITICAL - infrastructure
@@ -284,7 +207,6 @@ def _build_default_pipeline() -> CacheWarmingPipeline:
 
 
 async def _warm_redis_connection() -> CacheWarmingResult:
-    """Establish Redis connection to avoid cold-start latency on first request."""
     start = time.perf_counter()
     try:
         from ..core.cache import get_redis
@@ -313,7 +235,6 @@ async def _warm_redis_connection() -> CacheWarmingResult:
 
 
 async def _warm_database_pool() -> CacheWarmingResult:
-    """Pre-warm database connection pool by establishing initial connections."""
     start = time.perf_counter()
     try:
         if engine is None:
@@ -354,7 +275,6 @@ async def _warm_database_pool() -> CacheWarmingResult:
 
 
 async def _warm_popular_catalog_items() -> CacheWarmingResult:
-    """Cache frequently accessed catalog items."""
     start = time.perf_counter()
     try:
         from ..core.cache import set_cached
@@ -405,7 +325,6 @@ async def _warm_popular_catalog_items() -> CacheWarmingResult:
 
 
 async def _warm_system_settings() -> CacheWarmingResult:
-    """Cache system settings that rarely change."""
     start = time.perf_counter()
     try:
         from ..core.cache import set_cached
@@ -454,7 +373,6 @@ async def _warm_system_settings() -> CacheWarmingResult:
 
 
 async def _warm_branding_config() -> CacheWarmingResult:
-    """Pre-warm branding configuration cache."""
     start = time.perf_counter()
     try:
         from ..core.branding import get_branding
@@ -482,7 +400,6 @@ async def _warm_branding_config() -> CacheWarmingResult:
 
 
 async def _warm_popular_authors() -> CacheWarmingResult:
-    """Cache frequently accessed authors and their popular works."""
     start = time.perf_counter()
     try:
         from ..core.cache import set_cached
@@ -533,7 +450,6 @@ async def _warm_popular_authors() -> CacheWarmingResult:
 
 
 async def _warm_catalog_search_suggestions() -> CacheWarmingResult:
-    """Cache frequently searched terms and popular search results."""
     start = time.perf_counter()
     try:
         from ..core.cache import set_cached
@@ -596,22 +512,6 @@ async def warm_caches(
     include_recommendations: bool = True,
     include_catalog: bool = True,
 ) -> CacheWarmingStatus:
-    """
-    Warm all critical caches on application startup using the warming pipeline.
-
-    The pipeline executes tasks in priority order:
-    1. CRITICAL (sequential): Redis connection, DB pool
-    2. HIGH (concurrent): System settings, branding
-    3. NORMAL (concurrent): Catalog items, authors, search suggestions
-    4. LOW (concurrent): Recommendations
-
-    Args:
-        include_recommendations: Whether to warm recommendation caches (can be slow)
-        include_catalog: Whether to warm catalog item caches
-
-    Returns:
-        CacheWarmingStatus with details about each cache warmed
-    """
     global _warming_status
 
     logger.info("Starting cache warming via pipeline...")
@@ -659,17 +559,10 @@ async def warm_caches(
 
 
 async def get_cache_status() -> CacheWarmingStatus:
-    """Get the current cache warming status."""
     return _warming_status
 
 
 async def refresh_caches() -> CacheWarmingStatus:
-    """
-    Refresh all caches. Called periodically by scheduler.
-
-    This is less aggressive than initial warming - it updates
-    caches that might have gone stale.
-    """
     logger.info("Refreshing caches...")
     return await warm_caches(
         include_recommendations=True,
@@ -678,5 +571,4 @@ async def refresh_caches() -> CacheWarmingStatus:
 
 
 def is_cache_warm() -> bool:
-    """Check if caches have been warmed successfully."""
     return _warming_status.is_warm

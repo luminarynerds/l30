@@ -92,7 +92,6 @@ DEFAULT_FEATURES = {
 
 
 def _count_features(flags: dict) -> tuple[int, int]:
-    """Returns (active_count, total_count) across all tiers."""
     active = 0
     total = 0
     for tier in flags.values():
@@ -138,7 +137,6 @@ DEMO_TO_ORG_FEATURES: dict[str, list[str]] = {
 
 
 async def _sync_demo_to_org_features(feature_flags: dict, db: AsyncSession):
-    """Sync demo tier flags to organization_features table."""
     result = await db.execute(select(OrganizationFeatures).limit(1))
     org = result.scalar_one_or_none()
     if not org:
@@ -206,7 +204,6 @@ class DemoStatusResponse(BaseModel):
 # ── Helpers ────────────────────────────────────────────────────────
 
 def _notify_demo_signup(library_name: str, admin_name: str, admin_email: str, library_size: str, demo_token: str):
-    """Log demo signup for owner notification. Runs as background task."""
     logger.info(
         "🎉 NEW DEMO SIGNUP | Library: %s | Contact: %s <%s> | Size: %s | Token: %s",
         library_name, admin_name, admin_email, library_size, demo_token,

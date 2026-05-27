@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Print cost calculation service."""
 
 from decimal import Decimal
 from typing import Optional
@@ -12,7 +11,6 @@ from app.models.print import PrintPricing
 
 
 async def get_active_pricing(db: AsyncSession) -> PrintPricing:
-    """Get the active pricing configuration."""
     result = await db.execute(
         select(PrintPricing).where(PrintPricing.is_active == True).limit(1)
     )
@@ -38,7 +36,6 @@ async def calculate_cost(
     double_sided: bool = True,
     device_type: Optional[str] = None,
 ) -> dict:
-    """Calculate print job cost with breakdown."""
     pricing = await get_active_pricing(db)
 
     total_pages = pages * copies

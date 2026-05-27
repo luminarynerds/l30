@@ -109,7 +109,6 @@ export interface PaginatedBookChallenges {
   pages: number
 }
 
-/** Paginated response for the public Transparency Log endpoint. */
 export interface BookChallengePublicListResponse {
   items: BookChallengePublic[]
   total: number
@@ -241,21 +240,6 @@ export interface ReconsiderationResponse {
 
 // ==================== Public API Functions ====================
 
-/**
- * Fetch the public-facing Transparency Log of book challenges.
- *
- * Overloads preserve backwards compatibility:
- * - ``getPublicChallenges()`` / ``getPublicChallenges(limit)`` (legacy
- *   callers in catalog hooks that want a flat list of catalog_item_ids):
- *   returns ``BookChallengePublic[]`` and asks the server for a large
- *   page so the resulting set is parity-or-better with the prior
- *   ``limit=50`` array endpoint.
- * - ``getPublicChallenges(query)`` (new Transparency Log component):
- *   returns the full paginated envelope including ``total`` and ``pages``.
- *
- * The backend ``GET /book-challenges/public`` always returns a paginated
- * object now; this client peels ``.items`` for legacy callers.
- */
 export function getPublicChallenges(): Promise<BookChallengePublic[]>
 export function getPublicChallenges(limit: number): Promise<BookChallengePublic[]>
 export function getPublicChallenges(query: PublicChallengesQuery): Promise<BookChallengePublicListResponse>

@@ -46,7 +46,6 @@ class BulkAdvanceRequest(BaseModel):
 # ---------- Helpers ----------
 
 def _serialize_item(row) -> dict:
-    """Turn a joined row into the shape the frontend expects."""
     return {
         "copy_id": row.copy_id,
         "item_id": row.item_id,
@@ -67,7 +66,6 @@ async def _advance_single(
     copy_id: int,
     performed_by_id: int,
 ) -> dict:
-    """Advance one copy to its next step.  Returns serialised result dict."""
     result = await db.execute(
         select(
             ItemCopy.id.label("copy_id"),

@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Archival collection-level cataloging (DACS / EAD3 aligned).
-
-Models hierarchical archival description: a top-level ArchivalCollection
-(fonds / collection) with recursive ArchivalComponent children
-(series, subseries, file, item).
-
-Supports finding-aid generation (EAD3 export), single-record MARC
-crosswalk via 856 (finding-aid URL) and 773 (host-item entry on the
-component side), and optional linking of item-level components to
-CatalogItem records when a physical archival item is also circulated.
-"""
 from enum import Enum
 
 from sqlalchemy import (
@@ -32,7 +21,6 @@ class FindingAidStatus(str, Enum):
 
 
 class ArchivalLevel(str, Enum):
-    """DACS / EAD3 level designators for hierarchical archival description."""
     collection = "collection"
     fonds = "fonds"
     recordgrp = "recordgrp"
@@ -45,12 +33,6 @@ class ArchivalLevel(str, Enum):
 
 
 class ArchivalCollection(Base, TimestampMixin):
-    """Top-level archival collection (fonds / collection) with finding-aid metadata.
-
-    Field naming follows DACS (Describing Archives: A Content Standard) elements
-    so EAD3 export and MARC crosswalk are mechanical. Element references in
-    comments use DACS chapter/section numbers.
-    """
     __tablename__ = "archival_collections"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -135,11 +117,6 @@ class ArchivalCollection(Base, TimestampMixin):
 
 
 class ArchivalComponent(Base, TimestampMixin):
-    """Hierarchical archival component (series / subseries / file / item).
-
-    Modeled as a self-referential tree rooted at an ArchivalCollection. EAD3
-    <c> elements with @level map directly to the level enum.
-    """
     __tablename__ = "archival_components"
 
     id = Column(Integer, primary_key=True, index=True)

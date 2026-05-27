@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Standard Ebooks integration models.
-
-Standard Ebooks (standardebooks.org) produces high-quality, carefully formatted
-public domain ebooks. They offer ~800 beautifully typeset classics with
-professional cover art and modern editorial standards.
-"""
 
 from sqlalchemy import (
     Boolean,
@@ -25,10 +19,6 @@ from ..core.database import Base
 
 
 class StandardEbook(Base):
-    """Cached ebook from Standard Ebooks catalog.
-
-    Stores metadata fetched from the Standard Ebooks OPDS feed.
-    """
     __tablename__ = "standard_ebooks"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -93,7 +83,6 @@ class StandardEbook(Base):
 
 
 class StandardEbookDownload(Base):
-    """Track patron downloads of Standard Ebooks."""
     __tablename__ = "standard_ebook_downloads"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -114,7 +103,6 @@ class StandardEbookDownload(Base):
 
 
 class StandardEbookFavorite(Base):
-    """Track patron favorites of Standard Ebooks."""
     __tablename__ = "standard_ebook_favorites"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -134,7 +122,6 @@ class StandardEbookFavorite(Base):
 
 
 class StandardEbookSyncStatus(Base):
-    """Track catalog sync status with Standard Ebooks."""
     __tablename__ = "standard_ebook_sync_status"
 
     id = Column(Integer, primary_key=True, index=True)

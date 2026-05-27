@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Pydantic schemas for PTO management"""
 
 from datetime import date, datetime
 from typing import Optional, List, Dict, Any
@@ -12,7 +11,6 @@ from app.models.pto import PTOType, PTORequestStatus
 
 
 class PTORequestCreate(StrictInputSchema):
-    """Schema for creating a PTO request"""
     start_date: date
     end_date: date
     pto_type: PTOType = PTOType.VACATION
@@ -24,7 +22,6 @@ class PTORequestCreate(StrictInputSchema):
 
 
 class PTORequestUpdate(StrictInputSchema):
-    """Schema for updating a PTO request"""
     start_date: Optional[date] = None
     end_date: Optional[date] = None
     reason: Optional[str] = None
@@ -33,7 +30,6 @@ class PTORequestUpdate(StrictInputSchema):
 
 
 class PTORequestResponse(BaseModel):
-    """Schema for PTO request response"""
     id: int
     user_id: int
     start_date: date
@@ -58,7 +54,6 @@ class PTORequestResponse(BaseModel):
 
 
 class PTOBalanceResponse(BaseModel):
-    """Schema for PTO balance response"""
     id: int
     user_id: int
     pto_type: PTOType
@@ -77,13 +72,11 @@ class PTOBalanceResponse(BaseModel):
 
 
 class PTOApprovalRequest(StrictInputSchema):
-    """Schema for approving/denying PTO requests"""
     notes: Optional[str] = Field(None, description="Approval notes or denial reason")
     coverage_assessment: Optional[str] = Field(None, description="Coverage assessment or concerns")
 
 
 class PTOReminderResponse(BaseModel):
-    """Schema for PTO reminder response"""
     id: int
     user_id: int
     pto_type: PTOType
@@ -99,7 +92,6 @@ class PTOReminderResponse(BaseModel):
 
 
 class PTOVacationCelebrationResponse(BaseModel):
-    """Schema for vacation celebration response"""
     id: int
     pto_request_id: int
     celebration_message: str
@@ -113,7 +105,6 @@ class PTOVacationCelebrationResponse(BaseModel):
 
 
 class PTODelegationResponse(BaseModel):
-    """Schema for delegation handoff information"""
     pto_request_id: int
     user_id: int
     start_date: date
@@ -125,14 +116,12 @@ class PTODelegationResponse(BaseModel):
 
 
 class PTOInboxReturnResponse(BaseModel):
-    """Schema for gradual inbox return schedule"""
     enabled: bool
     return_date: Optional[date] = None
     phases: Optional[List[Dict[str, Any]]] = None
 
 
 class PTOStatsResponse(BaseModel):
-    """Schema for PTO statistics"""
     total_pto_requests: int
     approved_count: int
     pending_count: int
@@ -147,7 +136,6 @@ class PTOStatsResponse(BaseModel):
 
 
 class PTOPromotionBalanceItem(BaseModel):
-    """Item in promotion dashboard balance list"""
     pto_type: str
     available_days: float
     accrued_days: float
@@ -156,7 +144,6 @@ class PTOPromotionBalanceItem(BaseModel):
 
 
 class PTOPromotionUpcomingVacation(BaseModel):
-    """Upcoming vacation information"""
     start_date: date
     end_date: date
     days: int
@@ -164,7 +151,6 @@ class PTOPromotionUpcomingVacation(BaseModel):
 
 
 class PTOPromotionReminder(BaseModel):
-    """Recent reminder information"""
     type: str
     message: str
     sent_at: datetime
@@ -172,7 +158,6 @@ class PTOPromotionReminder(BaseModel):
 
 
 class PTOPromotionDashboardResponse(BaseModel):
-    """Response for PTO promotion dashboard"""
     user_id: int
     pto_balances: List[PTOPromotionBalanceItem]
     upcoming_vacation: Optional[PTOPromotionUpcomingVacation] = None
@@ -181,14 +166,12 @@ class PTOPromotionDashboardResponse(BaseModel):
 
 
 class PTOPromotionTriageItem(BaseModel):
-    """Item in pre-vacation triage checklist"""
     task: str
     priority: str
     description: str
 
 
 class PTOPromotionTriageResponse(BaseModel):
-    """Response for pre-vacation triage checklist"""
     pto_request_id: int
     user_id: int
     days_until_vacation: int
@@ -200,7 +183,6 @@ class PTOPromotionTriageResponse(BaseModel):
 
 
 class PTOPromotionPhase(BaseModel):
-    """Phase in gradual return plan"""
     phase: int
     date: date
     focus: str
@@ -209,7 +191,6 @@ class PTOPromotionPhase(BaseModel):
 
 
 class PTOPromotionGradualReturnResponse(BaseModel):
-    """Response for gradual return plan"""
     enabled: bool
     vacation_end: Optional[date] = None
     return_date: Optional[date] = None

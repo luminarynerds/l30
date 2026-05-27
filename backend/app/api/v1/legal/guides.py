@@ -494,7 +494,6 @@ async def _resolve_content_titles(
 # ============================================================================
 
 def _topic_to_response(topic) -> dict:
-    """Convert topic model to response dict."""
     return {
         "id": topic.id,
         "name": topic.name,
@@ -517,14 +516,12 @@ def _topic_to_response(topic) -> dict:
 
 
 def _topic_to_tree_response(topic) -> dict:
-    """Convert topic model to tree response dict."""
     response = _topic_to_response(topic)
     response["children"] = [_topic_to_tree_response(c) for c in topic.children]
     return response
 
 
 def _guide_to_summary(guide) -> dict:
-    """Convert guide model to summary response dict."""
     return {
         "id": guide.id,
         "title": guide.title,
@@ -539,7 +536,6 @@ def _guide_to_summary(guide) -> dict:
 
 
 def _guide_to_response(guide) -> dict:
-    """Convert guide model to full response dict."""
     return {
         "id": guide.id,
         "title": guide.title,
@@ -579,7 +575,6 @@ def _guide_to_response(guide) -> dict:
 
 
 def _kyr_to_summary(guide) -> dict:
-    """Convert KYR guide to summary response dict."""
     return {
         "id": guide.id,
         "title": guide.title,
@@ -592,7 +587,6 @@ def _kyr_to_summary(guide) -> dict:
 
 
 def _kyr_to_response(guide) -> dict:
-    """Convert KYR guide to full response dict."""
     return {
         "id": guide.id,
         "title": guide.title,
@@ -617,7 +611,6 @@ def _kyr_to_response(guide) -> dict:
 
 
 def _feedback_to_response(feedback) -> dict:
-    """Convert feedback to response dict."""
     return {
         "id": feedback.id,
         "content_type": feedback.content_type,
@@ -632,7 +625,6 @@ def _feedback_to_response(feedback) -> dict:
 
 
 def _guideline_to_response(guideline) -> dict:
-    """Convert staff guideline to response dict."""
     return {
         "id": guideline.id,
         "title": guideline.title,

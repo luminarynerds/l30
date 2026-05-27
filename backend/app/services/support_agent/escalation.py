@@ -1,27 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Escalation handling.
-
-Detects when the agent has decided to escalate, generates a draft ticket,
-returns it for staff review, and persists on confirmation.
-
-The agent itself does not write to the tickets table directly. It signals
-escalation intent in its response, the application code catches that signal,
-generates the draft, and shows it to the staff member for review.
-
-Two ways to detect escalation:
-
-1. Explicit signal: the agent response contains a marker like
-   <<ESCALATE: reason>>. The application strips this from the displayed
-   message and passes the reason to the ticket generator.
-
-2. Inferred from behavior: if confidence is low (RAG retrieval is weak)
-   or the staff member explicitly says "send this to support", the
-   application escalates without waiting for the agent.
-
-This module covers both paths.
-"""
 
 from __future__ import annotations
 
@@ -57,16 +35,11 @@ USER_ESCALATION_PHRASES = [
 
 @dataclass
 class EscalationSignal:
-    """Why we decided to escalate."""
     reason: str
     triggered_by: str   # "agent" | "user" | "low_confidence" | "manual"
 
 
 def detect_agent_escalation(agent_response: str) -> Optional[EscalationSignal]:
-    """
-    Look for the explicit escalation marker in the agent response.
-    Returns a signal if found, None otherwise.
-    """
     match = ESCALATE_PATTERN.search(agent_response)
     if not match:
         return None
@@ -77,14 +50,10 @@ def detect_agent_escalation(agent_response: str) -> Optional[EscalationSignal]:
 
 
 def strip_escalation_marker(agent_response: str) -> str:
-    """Remove the escalation marker from the response shown to the user."""
     return ESCALATE_PATTERN.sub("", agent_response).strip()
 
 
 def detect_user_escalation_request(user_message: str) -> Optional[EscalationSignal]:
-    """
-    Did the staff member ask to escalate? Pre-empts the agent response.
-    """
     lowered = user_message.lower()
     for phrase in USER_ESCALATION_PHRASES:
         if phrase in lowered:
@@ -99,10 +68,6 @@ def detect_low_confidence_escalation(
     retrieval_was_low_confidence: bool,
     turns_without_resolution: int,
 ) -> Optional[EscalationSignal]:
-    """
-    Heuristic escalation: if RAG retrieval came back weak and the
-    conversation has gone several turns without progress, escalate.
-    """
     if retrieval_was_low_confidence and turns_without_resolution >= 2:
         return EscalationSignal(
             reason=(
@@ -120,7 +85,6 @@ def detect_low_confidence_escalation(
 
 @dataclass
 class HandoffResult:
-    """What the application returns to the chat UI."""
     draft: TicketDraft
     signal: EscalationSignal
     review_message: str         # what the agent says to the user about the handoff
@@ -138,16 +102,6 @@ async def build_handoff(
     reporter_email: Optional[str] = None,
     reporter_role: Optional[str] = None,
 ) -> HandoffResult:
-    """
-    Run the full escalation flow: build context, generate the draft,
-    construct the review message that goes back to the staff member.
-
-    The chat UI takes the draft and shows it as an editable form.
-    Staff confirms/edits, then calls confirm_handoff() to persist.
-
-    Async because generate_draft() anonymizes PII before the external
-    API call, which requires the async AnonymizationService.
-    """
     ctx = TicketContext(
         library_id=library_id,
         library_name=library_name,
@@ -169,10 +123,6 @@ async def build_handoff(
 
 
 def _build_review_message(draft: TicketDraft, signal: EscalationSignal) -> str:
-    """
-    The natural-language message the agent shows to the staff member when
-    presenting the draft for review.
-    """
     destination_label = {
         "library_team": "your library team",
         "l30_support": "L30 support",
@@ -201,8 +151,4 @@ async def confirm_handoff(
     ctx: TicketContext,
     edited_draft: TicketDraft,
 ) -> str:
-    """
-    Persist the staff member confirmed (and possibly edited) draft.
-    Returns the public_id of the new ticket.
-    """
     return await submit_ticket(db, ctx, edited_draft)

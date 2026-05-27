@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Dual-write synchronization between catalog_items and BIBFRAME.
-
-When a catalog_item is created/updated/deleted, automatically sync to BIBFRAME
-Work/Instance/Item hierarchy to keep linked data current.
-"""
 
 from typing import Optional
 from sqlalchemy import or_, select, text
@@ -23,14 +18,6 @@ from .catalog_subjects import parse_subjects_field
 
 
 def _split_isbn(raw: Optional[str]) -> tuple[Optional[str], Optional[str]]:
-    """Normalize an ISBN and route it to (isbn_10, isbn_13).
-
-    The catalog stores a single ISBN string that may be either ISBN-10 or
-    ISBN-13. Hyphens and surrounding whitespace are stripped before length
-    detection. ISBN-10 may end in an uppercase ``X`` check digit; ISBN-13 is
-    digit-only. Anything that doesn't match either shape (including None,
-    empty string, or junk) returns ``(None, None)`` without raising.
-    """
     if not raw:
         return (None, None)
     value = raw.replace("-", "").replace(" ", "").strip()
@@ -47,11 +34,9 @@ def _split_isbn(raw: Optional[str]) -> tuple[Optional[str], Optional[str]]:
 
 
 class CatalogBibframeSync:
-    """Synchronize catalog_items to BIBFRAME Work/Instance/Item."""
 
     @staticmethod
     async def _get_work_type(item_type: ItemType) -> WorkType:
-        """Map catalog ItemType to BIBFRAME WorkType."""
         type_map = {
             ItemType.book: WorkType.text,
             ItemType.audiobook: WorkType.text,
@@ -71,7 +56,6 @@ class CatalogBibframeSync:
 
     @staticmethod
     async def _get_instance_type(item_type: ItemType) -> InstanceType:
-        """Map catalog ItemType to BIBFRAME InstanceType."""
         type_map = {
             ItemType.book: InstanceType.print,
             ItemType.audiobook: InstanceType.audio,
@@ -91,7 +75,6 @@ class CatalogBibframeSync:
 
     @staticmethod
     async def _get_carrier_type(item_type: ItemType) -> CarrierType:
-        """Map catalog ItemType to BIBFRAME CarrierType."""
         type_map = {
             ItemType.book: CarrierType.volume,
             ItemType.audiobook: CarrierType.audiocassette,
@@ -111,7 +94,6 @@ class CatalogBibframeSync:
 
     @staticmethod
     async def _get_media_type(item_type: ItemType) -> MediaType:
-        """Map catalog ItemType to BIBFRAME MediaType."""
         type_map = {
             ItemType.book: MediaType.unmediated,
             ItemType.audiobook: MediaType.audio,
@@ -131,7 +113,6 @@ class CatalogBibframeSync:
 
     @staticmethod
     async def _get_bibframe_item_status(catalog_status: ItemStatus) -> str:
-        """Map catalog ItemStatus to BIBFRAME item_status."""
         status_map = {
             ItemStatus.available: "available",
             ItemStatus.checked_out: "checked_out",
@@ -152,11 +133,6 @@ class CatalogBibframeSync:
         db: AsyncSession,
         catalog_item: CatalogItem,
     ) -> Optional[BibframeItem]:
-        """
-        Create BIBFRAME Work/Instance/Item from a catalog_item.
-
-        Handles deduplication: reuses existing Work if title matches.
-        """
         try:
             # Step 1: Get or create Work.
             #
@@ -285,10 +261,6 @@ class CatalogBibframeSync:
         db: AsyncSession,
         catalog_item: CatalogItem,
     ) -> Optional[BibframeItem]:
-        """
-        Update BIBFRAME Item from a catalog_item.
-        Creates if doesn't exist.
-        """
         try:
             # Find existing BIBFRAME item by matching barcode or title/item_type
             item_result = await db.execute(
@@ -345,10 +317,6 @@ class CatalogBibframeSync:
         db: AsyncSession,
         catalog_item: CatalogItem,
     ) -> None:
-        """
-        Soft-delete BIBFRAME item when catalog_item is deleted.
-        Does not delete Works/Instances to preserve linked data integrity.
-        """
         try:
             # Without a barcode there is no safe way to identify which
             # BibframeItem belongs to this catalog row -- the previous
@@ -389,7 +357,6 @@ class CatalogBibframeSync:
         work: BibframeWork,
         catalog_item: CatalogItem,
     ) -> None:
-        """Add/update contributors (author, director, artist) for work."""
         contributors_to_add = []
 
         if catalog_item.author:
@@ -435,14 +402,6 @@ class CatalogBibframeSync:
         work: BibframeWork,
         catalog_item: CatalogItem,
     ) -> None:
-        """Add/update subjects for work.
-
-        Uses the shared ``parse_subjects_field`` helper so the BIBFRAME
-        subject graph picks up semicolon-delimited rows and the legacy
-        array-literal shape, both of which the previous comma-only split
-        silently dropped (collapsing "Cooking; Italian" into one merged
-        label, ignoring ``['Fiction','Memoir']`` entirely).
-        """
         if not catalog_item.subjects:
             return
 

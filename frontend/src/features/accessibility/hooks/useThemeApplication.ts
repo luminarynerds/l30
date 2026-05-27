@@ -11,10 +11,6 @@ import { useEffect, useCallback } from 'react';
 import type { AccessibilitySettings } from '../types/accessibility.types';
 import { applyThemeClasses, clearThemeCache } from '../utils/cssApplicator';
 
-/**
- * Determine if dark mode should be active based on schedule settings.
- * Returns null if the schedule defers to OS preference (schedule === 'system').
- */
 function shouldBeDark(settings: AccessibilitySettings): boolean | null {
   const { autoThemeSchedule, autoThemeDarkStart, autoThemeLightStart } = settings;
 
@@ -38,10 +34,6 @@ function shouldBeDark(settings: AccessibilitySettings): boolean | null {
   return true;
 }
 
-/**
- * Apply the resolved theme to the DOM, overriding the system theme branch
- * in applyThemeClasses when a schedule dictates dark/light.
- */
 function applyScheduledTheme(settings: AccessibilitySettings): void {
   // First let the standard applicator run (handles all non-theme classes too)
   applyThemeClasses(settings);
@@ -62,18 +54,6 @@ function applyScheduledTheme(settings: AccessibilitySettings): void {
   }
 }
 
-/**
- * Hook to apply accessibility settings to the DOM
- * Manages CSS classes and custom properties
- *
- * This hook handles all side effects of changing accessibility settings:
- * - CSS class application
- * - Custom property updates
- * - Time-based auto theme switching (solar/custom schedules)
- *
- * Note: Language is managed independently by I18nContext and should not be overridden here.
- * The LanguageSwitcher component handles all language changes through I18nContext.
- */
 export function useThemeApplication(
   settings: AccessibilitySettings
 ): void {

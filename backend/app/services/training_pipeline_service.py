@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Training Pipeline Service - orchestrates formatting, scoring, and bucketing of training data."""
 
 import logging
 from datetime import datetime, timezone
@@ -20,14 +19,12 @@ SOURCE_DIVERSITY_CAP = 0.50  # No single source > 50% of approved pool
 
 
 class TrainingPipelineService:
-    """Orchestrates the training data pipeline: format → score → bucket → persist."""
 
     def __init__(self):
         self.scorer = QualityScoringService()
         self.formatter = TrainingDataFormatterService()
 
     async def process_entry(self, db: AsyncSession, knowledge_entry_id: int) -> list[TrainingExample]:
-        """Format, score, and bucket a knowledge entry into training examples."""
         result = await db.execute(
             select(KnowledgeEntry).where(KnowledgeEntry.id == knowledge_entry_id)
         )
@@ -80,7 +77,6 @@ class TrainingPipelineService:
     async def process_batch(
         self, db: AsyncSession, persona_domain: Optional[str] = None, limit: int = 100
     ) -> list[TrainingExample]:
-        """Batch-process unprocessed knowledge entries into training examples."""
         # Find entries that don't have training examples yet
         subq = select(TrainingExample.knowledge_entry_id).distinct()
         query = select(KnowledgeEntry).where(
@@ -105,7 +101,6 @@ class TrainingPipelineService:
         return all_examples
 
     async def reprocess_entry(self, db: AsyncSession, training_example_id: int) -> Optional[TrainingExample]:
-        """Re-score a training example (e.g., after staff edits the source entry)."""
         result = await db.execute(
             select(TrainingExample).where(TrainingExample.id == training_example_id)
         )
@@ -129,7 +124,6 @@ class TrainingPipelineService:
         return te
 
     async def check_source_diversity(self, db: AsyncSession, persona_domain: str) -> dict:
-        """Check source diversity for a persona's approved pool."""
         total = await db.scalar(
             select(func.count(TrainingExample.id)).where(
                 and_(
@@ -167,7 +161,6 @@ class TrainingPipelineService:
         }
 
     async def get_readiness(self, db: AsyncSession, persona_domain: str) -> dict:
-        """Check readiness for fine-tuning (progress toward 1,000 examples)."""
         THRESHOLD = 1000
         approved = await db.scalar(
             select(func.count(TrainingExample.id)).where(
@@ -200,7 +193,6 @@ class TrainingPipelineService:
         }
 
     async def get_stats(self, db: AsyncSession) -> dict:
-        """Dashboard statistics for the training data factory."""
         # Per-persona counts
         persona_rows = await db.execute(
             select(

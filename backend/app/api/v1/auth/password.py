@@ -355,11 +355,6 @@ async def verify_email(
 async def _send_verification_email_safe(
     email: str, token: str, first_name: str | None, user_id: int
 ) -> None:
-    """Background-task wrapper for send_verification_email.
-
-    Mirrors _send_password_reset_email_safe: logs and swallows so a slow
-    or failing SMTP send never affects the already-returned response.
-    """
     try:
         await send_verification_email(email, token, first_name)
     except Exception as e:

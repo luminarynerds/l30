@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""On-the-fly translation service using local Ollama LLM with Redis caching."""
 
 import hashlib
 import json
@@ -79,7 +78,6 @@ async def translate_batch(
     target_lang: str,
     ollama: Optional[OllamaService] = None,
 ) -> list[str]:
-    """Translate multiple texts in a single LLM call."""
     if not texts or target_lang not in SUPPORTED_LANGUAGES:
         return texts
 

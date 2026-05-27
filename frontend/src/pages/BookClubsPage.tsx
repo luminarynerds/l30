@@ -17,12 +17,6 @@ import { t } from '@/i18n'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { useBranding } from '@/contexts/BrandingContext'
 
-/**
- * Format a club's member-count summary.
- * - "{count} members · capacity {max}" when max_members is set
- * - "{count} members" otherwise
- * Exported for test coverage.
- */
 export function formatMemberSummary(memberCount: number, maxMembers: number | null | undefined): string {
   if (maxMembers != null) {
     return `${memberCount} members · capacity ${maxMembers}`
@@ -30,13 +24,6 @@ export function formatMemberSummary(memberCount: number, maxMembers: number | nu
   return `${memberCount} members`
 }
 
-/**
- * Derive the genre-filter pill list from the loaded clubs.
- * - Drops clubs without a genre
- * - Dedupes case-insensitively, preserving first-seen casing
- * - Stable order of first appearance
- * Exported for test coverage.
- */
 export function deriveGenres(clubs: ReadonlyArray<Pick<BookClubListItem, 'genre'>>): string[] {
   const seen = new Set<string>()
   const out: string[] = []

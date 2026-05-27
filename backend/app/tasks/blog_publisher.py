@@ -1,13 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Scheduled blog post publisher.
-
-Promotes blog posts in `scheduled` status to `published` when their
-`scheduled_at` has elapsed. Runs as a per-minute APScheduler job so a
-scheduled post fires on time even when there is no anonymous traffic — the
-prior inline-in-list_posts implementation depended on someone hitting the
-public blog for promotion to happen.
-"""
 import logging
 from datetime import datetime, timezone
 
@@ -23,11 +15,6 @@ logger = logging.getLogger(__name__)
 async def publish_scheduled_blog_posts(
     db: AsyncSession | None = None,
 ) -> dict:
-    """Promote any scheduled posts whose time has arrived.
-
-    Returns a small counters dict for logging. `db` is optional for tests; the
-    scheduler-wired wrapper opens its own session.
-    """
     if db is not None:
         return await _run(db)
 

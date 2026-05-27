@@ -12,9 +12,6 @@ import { API_BASE } from '@/api/types'
 // Helper Functions
 // ============================================================================
 
-/**
- * Builds a query string from an object of parameters
- */
 function buildQueryString(params?: Record<string, unknown>): string {
   if (!params) return '';
   const searchParams = new URLSearchParams();
@@ -492,13 +489,6 @@ export interface ParentOnboardingDashboard {
   upcoming_visits: ParentHomeVisit[];
 }
 
-/** Per-language override of an item's user-facing copy. Mirrors the
- * backend `ResourceGuideItemTranslation` schema. `eligibility` is
- * intentionally absent: the source-of-truth backend schema has no
- * `eligibility` column today.
- *
- * Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-resources-multilingual.md
- */
 export interface ResourceGuideItemTranslation {
   title?: string;
   description?: string;
@@ -1284,14 +1274,6 @@ export async function listEligibleSafetyBuddies(): Promise<EligibleSafetyBuddy[]
 // Resource Guide API
 // ============================================================================
 
-/** Fetch the resource guide. Pass `lang` (ISO 639-1, lowercase) to have
- * the backend substitute each item's title/description with the
- * matching translation when present. Untranslated items still come
- * back; the source-language copy is preserved so the UI can mark them
- * with a fallback indicator.
- *
- * Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-resources-multilingual.md
- */
 export async function getResourceGuide(
   opts: { lang?: string } = {},
 ): Promise<ResourceGuideSection[]> {
@@ -1303,13 +1285,6 @@ export async function getResourceGuideSection(id: number): Promise<ResourceGuide
   return api.get(`${API_BASE}/parent-onboarding/resource-guide/${id}`);
 }
 
-/**
- * Mark a resource guide item as freshly verified (staff-only).
- *
- * Sets last_verified_at = now() and verified_by_id = current user, and
- * auto-resolves any open flags on the item with resolution = verified_current.
- * Idempotent: re-verifying just advances the timestamp.
- */
 export async function verifyResourceGuideItem(
   itemId: number,
 ): Promise<ResourceGuideItem> {
@@ -1319,12 +1294,6 @@ export async function verifyResourceGuideItem(
   );
 }
 
-/**
- * File a flag against a resource guide item ("flag as out of date").
- *
- * Any authenticated user may flag. Backend sends a best-effort email to
- * the last verifier; failures there are not surfaced to the caller.
- */
 export async function flagResourceGuideItem(
   itemId: number,
   payload: { reason_code: ResourceGuideFlagReason; comment?: string },
@@ -1335,9 +1304,6 @@ export async function flagResourceGuideItem(
   );
 }
 
-/**
- * Staff queue: list resource guide flags ordered oldest first.
- */
 export async function listResourceGuideFlags(
   status?: ResourceGuideFlagStatus,
 ): Promise<ResourceGuideFlag[]> {
@@ -1347,9 +1313,6 @@ export async function listResourceGuideFlags(
   );
 }
 
-/**
- * Patch a flag's status (resolve / dismiss / reopen). Staff-only.
- */
 export async function patchResourceGuideFlag(
   flagId: number,
   payload: {
@@ -1392,18 +1355,6 @@ export interface WeeklySummaryDownload {
   filename: string
 }
 
-/**
- * Download the anonymized weekly-summary report.
- *
- * The backend returns a streaming CSV with a Content-Disposition header
- * carrying the filename. This helper resolves to the blob plus that
- * filename so the caller can decide how to surface the download (typically
- * a hidden `<a download>` click).
- *
- * The fetch is performed with `fetch` directly (not the shared api-client)
- * because the api-client always parses the response as JSON; the report
- * body is CSV bytes.
- */
 export async function downloadWeeklySummary(
   options: WeeklySummaryExportOptions,
 ): Promise<WeeklySummaryDownload> {
@@ -1445,10 +1396,6 @@ export async function downloadWeeklySummary(
   return { blob, filename }
 }
 
-/**
- * Convenience: download + click. Side-effecting; resolves once the
- * download has been triggered in the browser.
- */
 export async function triggerWeeklySummaryDownload(
   options: WeeklySummaryExportOptions,
 ): Promise<{ filename: string }> {

@@ -25,13 +25,6 @@ function schedulePatchFlush() {
   }, 1000)
 }
 
-/**
- * Persisted state hook. Uses localStorage for anonymous users,
- * syncs to DB via API for authenticated users.
- *
- * localStorage is kept as a synchronous read cache to avoid flicker.
- * API is source of truth for logged-in users.
- */
 export function usePersistedState<T>(
   key: string,
   defaultValue: T,
@@ -92,7 +85,6 @@ export function usePersistedState<T>(
   return [value, setValue]
 }
 
-/** Invalidate the in-memory cache (e.g., on logout) */
 export function clearUIStateCache() {
   uiStateCache = null
   pendingWrites.clear()

@@ -357,9 +357,6 @@ export const FocusTimeEmergencyOverride: React.FC<FocusTimeEmergencyOverrideProp
   )
 }
 
-/**
- * Override Resolution Component (for resolving completed overrides)
- */
 interface FocusTimeOverrideResolutionProps {
   override: FocusTimeOverride
   onSuccess?: () => void

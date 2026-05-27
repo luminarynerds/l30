@@ -19,7 +19,6 @@ from ..dependencies import require_staff
 
 
 async def require_training_modules_enabled(db: AsyncSession = Depends(get_db)) -> None:
-    """Require training modules feature to be enabled."""
     enabled = await OrganizationFeaturesService.is_feature_enabled(db, "training_modules_enabled")
     if not enabled:
         raise HTTPException(
@@ -41,7 +40,6 @@ router = APIRouter(
 
 
 class TrainingModuleResponse(BaseModel):
-    """Response schema for training module data."""
     id: int
     title: str
     duration_minutes: int
@@ -52,14 +50,12 @@ class TrainingModuleResponse(BaseModel):
 
 
 class RatingScaleOption(BaseModel):
-    """Response schema for training rating scale options."""
     key: str
     label: str
     description: str | None = None
 
 
 class LessonTypeOption(BaseModel):
-    """Response schema for lesson type options."""
     key: str
     label: str
     description: str | None = None

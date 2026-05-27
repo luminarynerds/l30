@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Background job handlers for fine and overdue management.
-
-This module provides scheduled tasks for:
-- Daily fine calculation for overdue checkouts
-- Daily overdue notifications to patrons
-- Outreach overdue checkout processing
-"""
 
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
@@ -30,34 +23,10 @@ logger = get_logger(__name__)
 
 
 def get_overdue_fine_per_day() -> Decimal:
-    """Get the overdue fine amount per day from settings."""
     return Decimal(settings.overdue_fine_per_day)
 
 
 async def calculate_daily_overdue_fines() -> None:
-    """Calculate fines for all overdue checkouts using FinePolicy system.
-
-    This job runs daily at 2 AM and:
-    1. Finds all checkouts that are past their due date
-    2. Updates their status to 'overdue' if not already
-    3. Creates or updates fines based on applicable fine policies
-    4. Handles special cases: reading minutes (children), fine-exempt users
-    5. Generates audit logs for all fine changes
-
-    The system uses a configurable FinePolicy system that supports:
-    - Daily rate fines (fixed per day)
-    - Progressive fines (increasing per day)
-    - Tiered fines (different rates for different day ranges)
-    - Maximum caps (ceiling on total fines)
-
-    Uses FOR UPDATE SKIP LOCKED to prevent duplicate processing when
-    multiple scheduler instances run concurrently.
-
-    Enhanced with JobExecutionContext for:
-    - Persistent execution tracking
-    - Dead letter queue for failed items
-    - Automatic alerting on error thresholds
-    """
     async with JobExecutionContext(
         job_id="daily_fine_calculation",
         job_name="Daily Overdue Fine Calculation",
@@ -156,14 +125,6 @@ async def calculate_daily_overdue_fines() -> None:
 
 
 async def send_overdue_notifications() -> None:
-    """Send email notifications for overdue items.
-
-    This job runs daily at 6 AM and:
-    1. Finds all overdue checkouts
-    2. Groups them by user
-    3. Sends consolidated notification emails
-    4. Respects the notification interval to avoid spamming
-    """
     logger.info("Starting overdue notification job")
     notifications_sent = 0
 
@@ -237,7 +198,6 @@ async def send_overdue_notifications() -> None:
 async def _send_overdue_notification_email(
     user: User, checkouts: list[Checkout]
 ) -> bool:
-    """Send consolidated overdue notification email."""
     item_count = len(checkouts)
     subject = f"Overdue Notice: {item_count} item{'s' if item_count > 1 else ''} overdue"
 
@@ -339,13 +299,6 @@ async def _send_overdue_notification_email(
 
 
 async def process_outreach_overdue_checkouts() -> None:
-    """Process bulk overdue notifications for outreach collections.
-
-    This job runs daily at 8 AM and:
-    1. Finds bulk checkout groups that have overdue items
-    2. Notifies the outreach coordinator of overdue items
-    3. Tracks notification history for auditing
-    """
     logger.info("Starting outreach overdue checkout processing")
     notifications_sent = 0
 

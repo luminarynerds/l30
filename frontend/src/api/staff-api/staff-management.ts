@@ -443,10 +443,6 @@ export async function bulkDeleteUsers(token: string, userIds: number[]): Promise
 
 // ==================== User Export Functions ====================
 
-/**
- * Export users to CSV file.
- * Triggers a file download in the browser.
- */
 export async function exportUsersCSV(
   token: string,
   options: ExportUsersOptions = {}
@@ -900,15 +896,6 @@ export async function deleteTraining(token: string, staffId: number, trainingId:
 
 // ==================== Teacher Card ====================
 
-/**
- * Issue or revoke a teacher card for a patron.
- *
- * Passing a non-null `schoolId` sets the user's role to `teacher` and links
- * them to the given OutreachPartner (school). Passing `null` revokes the
- * teacher card (role reverts to patron and school_id is cleared).
- *
- * Backed by PATCH /api/v1/staff/patrons/{patron_id}/teacher-card.
- */
 export async function setTeacherCard(
   token: string,
   patronId: number,
@@ -928,11 +915,6 @@ export async function setTeacherCard(
   }
 }
 
-/**
- * Minimal partner shape used by the teacher-card school picker. Mirrors the
- * subset of `OutreachPartner` we render in the dropdown. Kept here (not in
- * outreach-api) so the staff-management module stays self-contained.
- */
 export interface TeacherCardSchoolOption {
   id: number
   name: string
@@ -946,10 +928,6 @@ interface PartnersListEnvelope {
   offset: number
 }
 
-/**
- * List outreach partners suitable for the teacher-card school picker.
- * Filters to `partner_type=school` server-side.
- */
 export async function listSchoolPartnersForTeacherCard(
   token: string,
 ): Promise<TeacherCardSchoolOption[]> {

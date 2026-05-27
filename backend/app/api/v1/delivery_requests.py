@@ -372,7 +372,6 @@ async def mark_delivered(
 
 
 def _enrich_delivery_request(dr: DeliveryRequest) -> DeliveryRequestResponse:
-    """Enrich delivery request with item and patron details."""
     return DeliveryRequestResponse(
         id=dr.id,
         user_id=dr.user_id,
@@ -399,7 +398,6 @@ def _enrich_delivery_request(dr: DeliveryRequest) -> DeliveryRequestResponse:
 
 
 def _enrich_list_response(dr: DeliveryRequest) -> DeliveryRequestListResponse:
-    """Enrich list response with item and patron details."""
     return DeliveryRequestListResponse(
         id=dr.id,
         user_id=dr.user_id,

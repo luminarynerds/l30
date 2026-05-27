@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Serials management models for periodical subscriptions, issues, and claiming."""
 
 from enum import Enum
 from decimal import Decimal
@@ -67,7 +66,6 @@ class ClaimResolution(str, Enum):
 # -- Models -----------------------------------------------------------------
 
 class SerialTitle(Base, TimestampMixin):
-    """A periodical publication (magazine, journal, newspaper)."""
     __tablename__ = "serial_titles"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -112,7 +110,6 @@ class SerialTitle(Base, TimestampMixin):
 
 
 class SerialPredictionPattern(Base, TimestampMixin):
-    """Defines how to predict expected issues for a serial title."""
     __tablename__ = "serial_prediction_patterns"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -148,7 +145,6 @@ class SerialPredictionPattern(Base, TimestampMixin):
 
 
 class SerialSubscription(Base, TimestampMixin):
-    """An active subscription to a serial title from a vendor."""
     __tablename__ = "serial_subscriptions"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -196,7 +192,6 @@ class SerialSubscription(Base, TimestampMixin):
 
 
 class SerialIssue(Base, TimestampMixin):
-    """A single issue of a serial publication."""
     __tablename__ = "serial_issues"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -256,7 +251,6 @@ class SerialIssue(Base, TimestampMixin):
 
 
 class SerialClaimLog(Base, TimestampMixin):
-    """Log of claims made to vendors for missing/damaged serial issues."""
     __tablename__ = "serial_claim_logs"
 
     id = Column(Integer, primary_key=True, index=True)

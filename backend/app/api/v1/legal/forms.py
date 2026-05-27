@@ -211,7 +211,6 @@ async def update_form(
 # ============================================================================
 
 def _form_to_summary(form) -> dict:
-    """Convert form model to summary response dict."""
     return {
         "id": form.id,
         "title": form.title,
@@ -228,7 +227,6 @@ def _form_to_summary(form) -> dict:
 
 
 def _form_to_response(form) -> dict:
-    """Convert form model to full response dict."""
     return {
         "id": form.id,
         "title": form.title,

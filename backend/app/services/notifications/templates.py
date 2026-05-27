@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Notification template provider.
-
-Provides templates for all notification types across different domains.
-Contains all inline HTML email templates extracted from the unified service.
-
-Supports internationalization (i18n) for patron-facing email templates.
-Use the `lang` parameter on render functions to generate localized emails.
-"""
 
 import html
 from typing import Dict
@@ -28,7 +19,6 @@ settings = get_settings()
 
 
 def render_checkout_receipt_html(lang: str = "en") -> str:
-    """Render checkout receipt HTML template (template-variable version)."""
     tr = get_translator(lang)
     return f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
@@ -55,7 +45,6 @@ def render_checkout_receipt_html(lang: str = "en") -> str:
 
 
 def render_due_date_reminder_html(lang: str = "en") -> str:
-    """Render due date reminder HTML template (template-variable version)."""
     tr = get_translator(lang)
     return f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
@@ -72,7 +61,6 @@ def render_due_date_reminder_html(lang: str = "en") -> str:
 
 
 def render_overdue_notice_html(lang: str = "en") -> str:
-    """Render overdue notice HTML template (template-variable version)."""
     tr = get_translator(lang)
     return f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
@@ -89,7 +77,6 @@ def render_overdue_notice_html(lang: str = "en") -> str:
 
 
 def render_hold_ready_html(lang: str = "en") -> str:
-    """Render hold ready HTML template (template-variable version)."""
     tr = get_translator(lang)
     return f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
@@ -106,7 +93,6 @@ def render_hold_ready_html(lang: str = "en") -> str:
 
 
 def render_hold_expiring_html(lang: str = "en") -> str:
-    """Render hold expiring HTML template (template-variable version)."""
     tr = get_translator(lang)
     return f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
@@ -122,7 +108,6 @@ def render_hold_expiring_html(lang: str = "en") -> str:
 
 
 def render_panic_alert_html() -> str:
-    """Render urgent panic alert email with high priority styling."""
     return """
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background-color: #FFF5F5;">
         <div style="background-color: #C0392B; color: white; padding: 20px; text-align: center;">
@@ -187,7 +172,6 @@ def render_panic_alert_html() -> str:
 
 
 def render_claims_returned_html() -> str:
-    """Render claims returned staff notification email."""
     return """
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <div style="background-color: #E89B44; color: white; padding: 15px; text-align: center; border-radius: 8px 8px 0 0;">
@@ -255,7 +239,6 @@ def render_claims_returned_html() -> str:
 
 
 def render_checkout_receipt_email(user, item, checkout, lang: str = "en") -> tuple:
-    """Render checkout receipt email with actual object data."""
     tr = get_translator(lang)
     subject = tr("email.checkout_receipt.subject", item_title=item.title)
     due_date_str = checkout.due_date.strftime("%B %d, %Y")
@@ -312,7 +295,6 @@ def render_checkout_receipt_email(user, item, checkout, lang: str = "en") -> tup
 
 
 def render_due_date_reminder_email(user, item, checkout, days_until_due: int, lang: str = "en") -> tuple:
-    """Render due date reminder email with actual object data."""
     tr = get_translator(lang)
     subject = tr("email.due_date_reminder.subject", item_title=item.title)
     due_date_str = checkout.due_date.strftime("%B %d, %Y")
@@ -367,7 +349,6 @@ def render_due_date_reminder_email(user, item, checkout, days_until_due: int, la
 def render_overdue_notice_email(
     user, item, checkout, days_overdue: int, fine_amount=None, lang: str = "en"
 ) -> tuple:
-    """Render overdue notice email with actual object data."""
     tr = get_translator(lang)
     subject = tr("email.overdue_notice.subject", item_title=item.title)
     due_date_str = checkout.due_date.strftime("%B %d, %Y")
@@ -426,7 +407,6 @@ def render_overdue_notice_email(
 
 
 def render_hold_ready_email(user, item, hold, lang: str = "en") -> tuple:
-    """Render hold ready email with actual object data."""
     tr = get_translator(lang)
     subject = tr("email.hold_ready.subject", item_title=item.title)
     expires_at_str = hold.expires_at.strftime("%B %d, %Y") if hold.expires_at else tr("common.soon")
@@ -489,7 +469,6 @@ def render_hold_ready_email(user, item, hold, lang: str = "en") -> tuple:
 
 
 def render_hold_expiring_email(user, item, hold, days_until_expiry: int, lang: str = "en") -> tuple:
-    """Render hold expiring warning email with actual object data."""
     tr = get_translator(lang)
     subject = tr("email.hold_expiring.subject", item_title=item.title)
     expires_at_str = hold.expires_at.strftime("%B %d, %Y") if hold.expires_at else tr("common.soon")
@@ -550,7 +529,6 @@ def render_payout_notification_email(
     author_name: str, amount: float, transfer_id: str,
     ebook_count: int, checkout_count: int
 ) -> tuple:
-    """Render payout notification email."""
     from ...core.email import get_can_spam_footer
 
     subject = f"Royalty Payout Received - ${amount:.2f}"
@@ -596,7 +574,6 @@ def render_earnings_summary_email(
     author_name: str, period: str, total_checkouts: int,
     total_earnings: float, top_ebooks: list
 ) -> tuple:
-    """Render earnings summary email."""
     from ...core.email import get_can_spam_footer
 
     period_name = period.capitalize()
@@ -660,7 +637,6 @@ def render_earnings_summary_email(
 def render_payout_failed_email(
     author_name: str, amount: float, error_reason: str
 ) -> tuple:
-    """Render payout failed notification email."""
     from ...core.email import get_can_spam_footer
 
     subject = "Royalty Payout Issue - Action May Be Required"
@@ -707,11 +683,9 @@ def render_payout_failed_email(
 
 
 class DomainTemplateProvider:
-    """Provides notification templates for each domain."""
 
     @staticmethod
     def get_templates() -> Dict[NotificationType, NotificationTemplate]:
-        """Get all notification templates."""
         return {
             # ==================================================================
             # LIBRARY PATRON CIRCULATION
@@ -1053,7 +1027,6 @@ def render_staff_reply_email(
     chat_url: str,
     library_name: str,
 ) -> tuple:
-    """Render the staff-reply notification email for the patron."""
     pn = html.escape(patron_name)
     sn = html.escape(staff_name)
     pq = html.escape(patron_question)
@@ -1091,18 +1064,6 @@ def render_saved_search_alert_email(
     catalog_url: str,
     library_name: str,
 ) -> tuple:
-    """Render the new-arrival alert email for a patron's saved search.
-
-    ``items`` is a bounded list of CatalogItem objects (the notifier
-    caps preview at MAX_PREVIEW_ITEMS). ``new_count`` is the *total*
-    new matches -- the email body shows ``count`` and inlines the
-    first N titles.
-
-    Mirrors the i18n keys ``catalog.savedSearches.notification.subject``
-    and ``catalog.savedSearches.notification.body`` from ``en.json``;
-    this server-side copy is the source of truth for outbound email
-    (the React i18n powers the in-app card).
-    """
     pn = html.escape(patron_name)
     sn = html.escape(search_name)
     cu = html.escape(catalog_url, quote=True)

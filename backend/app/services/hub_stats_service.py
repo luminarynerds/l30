@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Hub stats dispatcher.
-
-Each hub registers an async function that returns a list of counters for its
-header chips. Unknown slugs return an empty list (frontend treats empty as
-\"no chips\"); we never 404 from the stats endpoint.
-
-Keep counter functions cheap (single COUNT queries) and use existing services
-rather than inventing new schema.
-"""
 
 from __future__ import annotations
 
@@ -25,7 +16,6 @@ from .organization_features_service import OrganizationFeaturesService
 
 
 async def front_desk_stats(db: AsyncSession) -> List[dict]:
-    """Holds ready for pickup, items overdue, panic alerts active."""
     from ..models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
     from ..models.panic_alert import PanicAlert, PanicAlertStatus
 
@@ -76,7 +66,6 @@ async def front_desk_stats(db: AsyncSession) -> List[dict]:
 
 
 async def report_hub_stats(db: AsyncSession) -> List[dict]:
-    """Scheduled reports overdue (next_run_at in the past on active schedules)."""
     from ..models.report_schedule import UnifiedReportSchedule
 
     now = datetime.now(timezone.utc)
@@ -101,12 +90,6 @@ async def report_hub_stats(db: AsyncSession) -> List[dict]:
 
 
 async def collection_hub_stats(db: AsyncSession) -> List[dict]:
-    """Items in processing queue. Gated by processing_queue_enabled feature flag.
-
-    Counts ItemCopy rows in any active processing step (RECEIVED, LABELING,
-    RFID_TAGGING, READY_TO_SHELVE) -- same active set as
-    /api/v1/processing/queue.
-    """
     if not await OrganizationFeaturesService.is_feature_enabled(
         db, "processing_queue_enabled"
     ):
@@ -139,7 +122,6 @@ async def collection_hub_stats(db: AsyncSession) -> List[dict]:
 
 
 async def library_hub_stats(db: AsyncSession) -> List[dict]:
-    """Emergency hubs active + advocacy stories awaiting moderation."""
     from ..models.emergency_operations import CommunityResourceHub
     from ..models.positivity import PositivityEntry
 
@@ -189,7 +171,6 @@ HUB_STATS_REGISTRY: Dict[str, HubStatsFn] = {
 
 
 async def get_hub_stats(db: AsyncSession, hub_slug: str) -> List[dict]:
-    """Dispatch to the per-hub stats function; unknown slugs -> empty list."""
     fn = HUB_STATS_REGISTRY.get(hub_slug)
     if fn is None:
         return []

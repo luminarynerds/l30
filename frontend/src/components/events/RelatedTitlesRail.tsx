@@ -34,13 +34,6 @@ const STOPWORDS = new Set([
   'club', 'storytime', 'talk', 'program', 'event', 'series', 'group', 'session',
 ])
 
-/**
- * Returns true if the event looks like a book-adjacent program where surfacing
- * related catalog titles is helpful. Matches on category OR any tag.
- *
- * Exported so other components (analytics tagging, similar rails) can reuse
- * the same heuristic.
- */
 export function isBookishEvent(event: Event): boolean {
   const haystack: string[] = []
   if (event.category) haystack.push(event.category)

@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Event Marketing Automation Models
-
-Handles:
-- Multi-channel event distribution (website, social media, calendars, email, print)
-- Social media platform configurations (Facebook, Instagram, Nextdoor)
-- Community calendar submissions
-- Print flyer generation with QR codes
-- Shareable graphics generation
-- Registration source tracking (UTM-style)
-- Post-event auto-archiving and feedback collection
-"""
 import secrets
 from enum import Enum
 
@@ -42,7 +30,6 @@ from .mixins import TimestampMixin
 
 
 class DistributionChannel(str, Enum):
-    """Channels where events can be posted."""
     WEBSITE = "website"
     FACEBOOK = "facebook"
     INSTAGRAM = "instagram"
@@ -53,7 +40,6 @@ class DistributionChannel(str, Enum):
 
 
 class DistributionStatus(str, Enum):
-    """Status of a distribution to a channel."""
     PENDING = "pending"
     SCHEDULED = "scheduled"
     POSTED = "posted"
@@ -62,7 +48,6 @@ class DistributionStatus(str, Enum):
 
 
 class CalendarProvider(str, Enum):
-    """Community calendar providers."""
     GOOGLE_CALENDAR = "google_calendar"
     LIBRARY_WEBSITE = "library_website"
     CITY_CALENDAR = "city_calendar"
@@ -74,7 +59,6 @@ class CalendarProvider(str, Enum):
 
 
 class FlyerSize(str, Enum):
-    """Print flyer sizes."""
     LETTER = "letter"          # 8.5 x 11
     HALF_LETTER = "half_letter"  # 5.5 x 8.5
     QUARTER_LETTER = "quarter_letter"  # 4.25 x 5.5
@@ -83,7 +67,6 @@ class FlyerSize(str, Enum):
 
 
 class GraphicFormat(str, Enum):
-    """Social media graphic formats."""
     FACEBOOK_POST = "facebook_post"        # 1200x630
     INSTAGRAM_SQUARE = "instagram_square"  # 1080x1080
     INSTAGRAM_STORY = "instagram_story"    # 1080x1920
@@ -93,7 +76,6 @@ class GraphicFormat(str, Enum):
 
 
 class ArchiveStatus(str, Enum):
-    """Post-event archive status."""
     ACTIVE = "active"
     ARCHIVED = "archived"
     FEEDBACK_PENDING = "feedback_pending"
@@ -106,13 +88,6 @@ class ArchiveStatus(str, Enum):
 
 
 class EventMarketingCampaign(Base, TimestampMixin):
-    """
-    Central marketing campaign for an event.
-
-    One event entry drives all marketing across channels.
-    Staff creates the event once, then this campaign orchestrates
-    distribution to website, social media, calendars, email, and print.
-    """
     __tablename__ = "event_marketing_campaigns"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -199,12 +174,6 @@ class EventMarketingCampaign(Base, TimestampMixin):
 
 
 class EventDistribution(Base, TimestampMixin):
-    """
-    Tracks distribution of an event to each channel.
-
-    Each row represents one posting attempt to one channel
-    (e.g., Facebook, Instagram, community calendar).
-    """
     __tablename__ = "event_distributions"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -268,12 +237,6 @@ class EventDistribution(Base, TimestampMixin):
 
 
 class SocialMediaConfig(Base, TimestampMixin):
-    """
-    Stores social media platform credentials and configuration.
-
-    Library staff configures API keys/tokens here. Supports
-    Facebook Pages, Instagram Business, and Nextdoor Agency.
-    """
     __tablename__ = "social_media_configs"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -314,12 +277,6 @@ class SocialMediaConfig(Base, TimestampMixin):
 
 
 class EventFlyer(Base, TimestampMixin):
-    """
-    Generated print flyers for an event.
-
-    Supports multiple sizes and includes QR codes for
-    registration tracking.
-    """
     __tablename__ = "event_flyers"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -371,12 +328,6 @@ class EventFlyer(Base, TimestampMixin):
 
 
 class EventGraphic(Base, TimestampMixin):
-    """
-    Auto-generated shareable graphics for social media and web.
-
-    Each graphic is tailored to a specific platform's dimensions
-    and formatting requirements.
-    """
     __tablename__ = "event_graphics"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -419,13 +370,6 @@ class EventGraphic(Base, TimestampMixin):
 
 
 class EventRegistrationSource(Base, TimestampMixin):
-    """
-    Tracks where each registration came from.
-
-    Uses UTM-style tracking to attribute registrations to
-    specific marketing channels (Facebook post, flyer QR code,
-    email link, etc.).
-    """
     __tablename__ = "event_registration_sources"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -484,12 +428,6 @@ class EventRegistrationSource(Base, TimestampMixin):
 
 
 class EventFeedback(Base, TimestampMixin):
-    """
-    Post-event feedback collection.
-
-    Automatically requested after event concludes. Helps
-    measure event success and improve future programming.
-    """
     __tablename__ = "event_feedback"
 
     id = Column(Integer, primary_key=True, index=True)

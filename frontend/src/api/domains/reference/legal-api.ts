@@ -206,16 +206,10 @@ export interface LegalDisclaimer {
 
 // ==================== API Functions ====================
 
-/**
- * Get the legal disclaimer
- */
 export async function getLegalDisclaimer(): Promise<LegalDisclaimer> {
   return fetchApi<LegalDisclaimer>('/legal/disclaimer')
 }
 
-/**
- * List legal topics
- */
 export async function getLegalTopics(params?: {
   parent_id?: number
   is_active?: boolean
@@ -234,16 +228,10 @@ export async function getLegalTopics(params?: {
   return fetchApi<LegalTopicListResponse>(`/legal/topics${query ? `?${query}` : ''}`)
 }
 
-/**
- * Get a single legal topic by ID
- */
 export async function getLegalTopic(topicId: number): Promise<LegalTopic> {
   return fetchApi<LegalTopic>(`/legal/topics/${topicId}`)
 }
 
-/**
- * List legal guides
- */
 export async function getLegalGuides(params?: {
   topic_id?: number
   is_featured?: boolean
@@ -262,23 +250,14 @@ export async function getLegalGuides(params?: {
   return fetchApi<LegalGuideListResponse>(`/legal/guides${query ? `?${query}` : ''}`)
 }
 
-/**
- * Get a single legal guide by ID
- */
 export async function getLegalGuide(guideId: number): Promise<LegalGuide> {
   return fetchApi<LegalGuide>(`/legal/guides/${guideId}`)
 }
 
-/**
- * Get a legal guide by slug
- */
 export async function getLegalGuideBySlug(slug: string): Promise<LegalGuide> {
   return fetchApi<LegalGuide>(`/legal/guides/slug/${slug}`)
 }
 
-/**
- * List legal forms
- */
 export async function getLegalForms(params?: {
   topic_id?: number
   jurisdiction?: string
@@ -303,16 +282,10 @@ export async function getLegalForms(params?: {
   return fetchApi<LegalFormListResponse>(`/legal/forms${query ? `?${query}` : ''}`)
 }
 
-/**
- * Get a single legal form by ID
- */
 export async function getLegalForm(formId: number): Promise<LegalForm> {
   return fetchApi<LegalForm>(`/legal/forms/${formId}`)
 }
 
-/**
- * List legal clinics
- */
 export async function getLegalClinics(params?: {
   topic_id?: number
   provider_id?: number
@@ -335,9 +308,6 @@ export async function getLegalClinics(params?: {
   return fetchApi<LegalClinicListResponse>(`/legal/clinics${query ? `?${query}` : ''}`)
 }
 
-/**
- * Get upcoming legal clinics
- */
 export async function getUpcomingLegalClinics(params?: {
   days?: number
   limit?: number
@@ -350,9 +320,6 @@ export async function getUpcomingLegalClinics(params?: {
   return fetchApi<LegalClinicSummary[]>(`/legal/clinics/upcoming${query ? `?${query}` : ''}`)
 }
 
-/**
- * Get a single legal clinic by ID
- */
 export async function getLegalClinic(clinicId: number): Promise<LegalClinic> {
   return fetchApi<LegalClinic>(`/legal/clinics/${clinicId}`)
 }
@@ -369,9 +336,6 @@ export async function geocodePreview(address: string): Promise<GeocodePreviewRes
   })
 }
 
-/**
- * List legal service providers
- */
 export async function getLegalProviders(params?: {
   provider_type?: string
   topic_id?: number
@@ -399,9 +363,6 @@ export async function getLegalProviders(params?: {
   return fetchApi<LegalProviderListResponse>(`/legal/providers${query ? `?${query}` : ''}`)
 }
 
-/**
- * Get a single legal provider by ID
- */
 export async function getLegalProvider(providerId: number): Promise<LegalProvider> {
   return fetchApi<LegalProvider>(`/legal/providers/${providerId}`)
 }
@@ -1013,9 +974,6 @@ export interface CourtLocation {
 
 // ==================== Non-GET API Functions ====================
 
-/**
- * Create a new legal topic
- */
 export async function createLegalTopic(data: LegalTopicCreateRequest): Promise<LegalTopic> {
   return fetchApi<LegalTopic>('/legal/topics', {
     method: 'POST',
@@ -1023,9 +981,6 @@ export async function createLegalTopic(data: LegalTopicCreateRequest): Promise<L
   })
 }
 
-/**
- * Update an existing legal topic
- */
 export async function updateLegalTopic(topicId: number, data: LegalTopicUpdateRequest): Promise<LegalTopic> {
   return fetchApi<LegalTopic>(`/legal/topics/${topicId}`, {
     method: 'PATCH',
@@ -1033,9 +988,6 @@ export async function updateLegalTopic(topicId: number, data: LegalTopicUpdateRe
   })
 }
 
-/**
- * Search legal forms with advanced filters
- */
 export async function searchLegalForms(
   searchRequest: LegalFormSearchRequest,
   params?: { offset?: number; limit?: number }
@@ -1051,18 +1003,12 @@ export async function searchLegalForms(
   })
 }
 
-/**
- * Track a form download for analytics
- */
 export async function trackFormDownload(formId: number): Promise<{ status: string }> {
   return fetchApi<{ status: string }>(`/legal/forms/${formId}/download`, {
     method: 'POST',
   })
 }
 
-/**
- * Create a new legal form
- */
 export async function createLegalForm(data: LegalFormCreateRequest): Promise<LegalForm> {
   return fetchApi<LegalForm>('/legal/forms', {
     method: 'POST',
@@ -1070,9 +1016,6 @@ export async function createLegalForm(data: LegalFormCreateRequest): Promise<Leg
   })
 }
 
-/**
- * Update an existing legal form
- */
 export async function updateLegalForm(formId: number, data: LegalFormUpdateRequest): Promise<LegalForm> {
   return fetchApi<LegalForm>(`/legal/forms/${formId}`, {
     method: 'PATCH',
@@ -1080,9 +1023,6 @@ export async function updateLegalForm(formId: number, data: LegalFormUpdateReque
   })
 }
 
-/**
- * Create a new form packet
- */
 export async function createFormPacket(data: LegalFormPacketCreateRequest): Promise<LegalFormPacket> {
   return fetchApi<LegalFormPacket>('/legal/packets', {
     method: 'POST',
@@ -1090,18 +1030,12 @@ export async function createFormPacket(data: LegalFormPacketCreateRequest): Prom
   })
 }
 
-/**
- * Record whether a guide was helpful
- */
 export async function recordGuideHelpful(guideId: number, wasHelpful: boolean): Promise<{ status: string }> {
   return fetchApi<{ status: string }>(`/legal/guides/${guideId}/helpful?was_helpful=${wasHelpful}`, {
     method: 'POST',
   })
 }
 
-/**
- * Create a new legal guide
- */
 export async function createLegalGuide(data: LegalGuideCreateRequest): Promise<LegalGuide> {
   return fetchApi<LegalGuide>('/legal/guides', {
     method: 'POST',
@@ -1109,9 +1043,6 @@ export async function createLegalGuide(data: LegalGuideCreateRequest): Promise<L
   })
 }
 
-/**
- * Update an existing legal guide
- */
 export async function updateLegalGuide(guideId: number, data: LegalGuideUpdateRequest): Promise<LegalGuide> {
   return fetchApi<LegalGuide>(`/legal/guides/${guideId}`, {
     method: 'PATCH',
@@ -1119,18 +1050,12 @@ export async function updateLegalGuide(guideId: number, data: LegalGuideUpdateRe
   })
 }
 
-/**
- * Publish a legal guide
- */
 export async function publishLegalGuide(guideId: number): Promise<LegalGuide> {
   return fetchApi<LegalGuide>(`/legal/guides/${guideId}/publish`, {
     method: 'POST',
   })
 }
 
-/**
- * Search legal service providers
- */
 export async function searchLegalProviders(
   searchRequest: LegalServiceProviderSearchRequest,
   params?: { offset?: number; limit?: number }
@@ -1146,9 +1071,6 @@ export async function searchLegalProviders(
   })
 }
 
-/**
- * Create a new legal service provider
- */
 export async function createLegalProvider(data: LegalServiceProviderCreateRequest): Promise<LegalProvider> {
   return fetchApi<LegalProvider>('/legal/providers', {
     method: 'POST',
@@ -1156,9 +1078,6 @@ export async function createLegalProvider(data: LegalServiceProviderCreateReques
   })
 }
 
-/**
- * Register for a legal clinic
- */
 export async function registerForClinic(
   clinicId: number,
   data: LegalClinicRegistrationCreateRequest
@@ -1169,18 +1088,12 @@ export async function registerForClinic(
   })
 }
 
-/**
- * Cancel a clinic registration
- */
 export async function cancelClinicRegistration(registrationId: number): Promise<void> {
   return fetchApi<void>(`/legal/clinics/registrations/${registrationId}`, {
     method: 'DELETE',
   })
 }
 
-/**
- * Create a new legal clinic
- */
 export async function createLegalClinic(data: LegalClinicCreateRequest): Promise<LegalClinic> {
   return fetchApi<LegalClinic>('/legal/clinics', {
     method: 'POST',
@@ -1188,9 +1101,6 @@ export async function createLegalClinic(data: LegalClinicCreateRequest): Promise
   })
 }
 
-/**
- * Create a new court location
- */
 export async function createCourt(data: CourtLocationCreateRequest): Promise<CourtLocation> {
   return fetchApi<CourtLocation>('/legal/courts', {
     method: 'POST',
@@ -1198,9 +1108,6 @@ export async function createCourt(data: CourtLocationCreateRequest): Promise<Cou
   })
 }
 
-/**
- * Start a form finder wizard session
- */
 export async function startFormFinderWizard(data?: FormFinderWizardStartRequest): Promise<FormFinderWizardResponse> {
   return fetchApi<FormFinderWizardResponse>('/legal/wizard/start', {
     method: 'POST',
@@ -1208,9 +1115,6 @@ export async function startFormFinderWizard(data?: FormFinderWizardStartRequest)
   })
 }
 
-/**
- * Submit an answer to a wizard question
- */
 export async function submitWizardAnswer(
   sessionToken: string,
   data: FormFinderAnswerSubmitRequest
@@ -1221,27 +1125,18 @@ export async function submitWizardAnswer(
   })
 }
 
-/**
- * Complete the wizard and get recommendations
- */
 export async function completeWizard(sessionToken: string): Promise<FormFinderResultsResponse> {
   return fetchApi<FormFinderResultsResponse>(`/legal/wizard/${sessionToken}/complete`, {
     method: 'POST',
   })
 }
 
-/**
- * Request human help from the wizard
- */
 export async function requestWizardHelp(sessionToken: string, reason: string): Promise<WizardHelpResponse> {
   return fetchApi<WizardHelpResponse>(`/legal/wizard/${sessionToken}/help?reason=${encodeURIComponent(reason)}`, {
     method: 'POST',
   })
 }
 
-/**
- * Create a new glossary term
- */
 export async function createGlossaryTerm(data: LegalGlossaryTermCreateRequest): Promise<LegalGlossaryTerm> {
   return fetchApi<LegalGlossaryTerm>('/legal/glossary', {
     method: 'POST',
@@ -1249,9 +1144,6 @@ export async function createGlossaryTerm(data: LegalGlossaryTermCreateRequest): 
   })
 }
 
-/**
- * Calculate a legal deadline
- */
 export async function calculateDeadline(data: DeadlineCalculationRequest): Promise<DeadlineCalculationResponse> {
   return fetchApi<DeadlineCalculationResponse>('/legal/deadlines/calculate', {
     method: 'POST',
@@ -1259,9 +1151,6 @@ export async function calculateDeadline(data: DeadlineCalculationRequest): Promi
   })
 }
 
-/**
- * Check fee waiver eligibility
- */
 export async function checkFeeWaiverEligibility(
   data: FeeWaiverEligibilityCheckRequest
 ): Promise<FeeWaiverEligibilityResponse> {
@@ -1271,9 +1160,6 @@ export async function checkFeeWaiverEligibility(
   })
 }
 
-/**
- * Check expungement eligibility
- */
 export async function checkExpungementEligibility(
   data: ExpungementEligibilityCheckRequest
 ): Promise<ExpungementEligibilityResponse> {
@@ -1331,9 +1217,6 @@ export interface LegalCollectionListResponse {
   offset: number
 }
 
-/**
- * Get all published legal collections
- */
 export async function getLegalCollections(params?: {
   situation?: string
   is_featured?: boolean
@@ -1350,23 +1233,14 @@ export async function getLegalCollections(params?: {
   return fetchApi<LegalCollectionListResponse>(`/legal/collections${query ? `?${query}` : ''}`)
 }
 
-/**
- * Get a specific legal collection by ID
- */
 export async function getLegalCollection(collectionId: number): Promise<LegalCollection> {
   return fetchApi<LegalCollection>(`/legal/collections/${collectionId}`)
 }
 
-/**
- * Get a specific legal collection by slug
- */
 export async function getLegalCollectionBySlug(slug: string): Promise<LegalCollection> {
   return fetchApi<LegalCollection>(`/legal/collections/slug/${slug}`)
 }
 
-/**
- * Record helpful/not helpful feedback for a collection
- */
 export async function recordCollectionFeedback(
   collectionId: number,
   wasHelpful: boolean
@@ -1386,9 +1260,6 @@ export interface LegalGlossaryListResponse {
   offset: number
 }
 
-/**
- * List legal glossary terms
- */
 export async function getLegalGlossaryTerms(params?: {
   query?: string
   letter?: string
@@ -1404,16 +1275,10 @@ export async function getLegalGlossaryTerms(params?: {
   return fetchApi<LegalGlossaryListResponse>(`/legal/glossary${query ? `?${query}` : ''}`)
 }
 
-/**
- * Get a glossary term by slug
- */
 export async function getLegalGlossaryTerm(slug: string): Promise<LegalGlossaryTerm> {
   return fetchApi<LegalGlossaryTerm>(`/legal/glossary/${slug}`)
 }
 
-/**
- * Update an existing glossary term
- */
 export async function updateGlossaryTerm(slug: string, data: Partial<LegalGlossaryTermCreateRequest>): Promise<LegalGlossaryTerm> {
   return fetchApi<LegalGlossaryTerm>(`/legal/glossary/${slug}`, {
     method: 'PATCH',
@@ -1430,9 +1295,6 @@ export interface CourtLocationListResponse {
   offset: number
 }
 
-/**
- * List court locations
- */
 export async function getLegalCourts(params?: {
   court_type?: string
   jurisdiction?: string
@@ -1456,16 +1318,10 @@ export async function getLegalCourts(params?: {
   return fetchApi<CourtLocationListResponse>(`/legal/courts${query ? `?${query}` : ''}`)
 }
 
-/**
- * Get a court location by ID
- */
 export async function getLegalCourt(courtId: number): Promise<CourtLocation> {
   return fetchApi<CourtLocation>(`/legal/courts/${courtId}`)
 }
 
-/**
- * Update an existing court location
- */
 export async function updateCourt(courtId: number, data: Partial<CourtLocationCreateRequest>): Promise<CourtLocation> {
   return fetchApi<CourtLocation>(`/legal/courts/${courtId}`, {
     method: 'PATCH',
@@ -1475,9 +1331,6 @@ export async function updateCourt(courtId: number, data: Partial<CourtLocationCr
 
 // ==================== Provider Update ====================
 
-/**
- * Update an existing legal service provider
- */
 export async function updateLegalProvider(
   providerId: number,
   data: Partial<LegalServiceProviderCreateRequest>
@@ -1490,9 +1343,6 @@ export async function updateLegalProvider(
 
 // ==================== Clinic Update ====================
 
-/**
- * Update an existing legal clinic
- */
 export async function updateLegalClinic(
   clinicId: number,
   data: Partial<LegalClinicCreateRequest>
@@ -1520,9 +1370,6 @@ export interface DeadlineRule {
   court_type: string | null
 }
 
-/**
- * List deadline calculation rules
- */
 export async function getDeadlineRules(params?: {
   deadline_type?: string
   jurisdiction?: string
@@ -1545,9 +1392,6 @@ export interface LegalFormPacketListResponse {
   offset: number
 }
 
-/**
- * List legal form packets
- */
 export async function getLegalFormPackets(params?: {
   topic_id?: number
   jurisdiction?: string
@@ -1565,17 +1409,11 @@ export async function getLegalFormPackets(params?: {
   return fetchApi<LegalFormPacketListResponse>(`/legal/packets${query ? `?${query}` : ''}`)
 }
 
-/**
- * Get a single form packet by ID
- */
 export async function getLegalFormPacket(packetId: number): Promise<LegalFormPacket> {
   return fetchApi<LegalFormPacket>(`/legal/packets/${packetId}`)
 }
 
 
-/**
- * Download a form packet as a PDF blob
- */
 export async function downloadPacketPdf(packetId: number): Promise<Blob> {
   const resp = await fetch(`/api/v1/legal/packets/${packetId}/pdf`)
   if (!resp.ok) throw new Error('Failed to download packet PDF')
@@ -1600,9 +1438,6 @@ export interface LegalReviewCycleListResponse {
   total: number
 }
 
-/**
- * List legal review cycles (staff/admin only)
- */
 export async function getLegalReviewCycles(params?: {
   status?: string
   overdue?: boolean

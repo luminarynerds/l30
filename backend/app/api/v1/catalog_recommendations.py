@@ -30,7 +30,6 @@ router = APIRouter(prefix="/catalog", tags=["catalog-recommendations"])
 
 
 def _is_visible_to(item: CatalogItem, user: User | None) -> bool:
-    """Same visibility predicate as ``GET /catalog/items/{id}``."""
     if item.cataloging_status != CatalogingStatus.CATALOGED and not (
         user is not None and is_staff_or_admin(user)
     ):

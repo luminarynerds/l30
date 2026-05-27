@@ -15,7 +15,6 @@ CONFLICT_THRESHOLD = 0.92
 class ConflictDetectionService:
 
     async def check_entry(self, db: AsyncSession, entry: KnowledgeEntry) -> list[dict]:
-        """Check a single entry for conflicts with existing approved entries."""
         if not entry.embedding_id:
             return []
 
@@ -74,7 +73,6 @@ class ConflictDetectionService:
         return conflicts
 
     async def scan_all(self, db: AsyncSession, persona_domain: str = None) -> list[dict]:
-        """Scan all approved entries for conflicts. Returns unique pairs."""
         query = select(KnowledgeEntry).where(KnowledgeEntry.review_status == "approved")
         if persona_domain:
             query = query.where(KnowledgeEntry.persona_domain == persona_domain)

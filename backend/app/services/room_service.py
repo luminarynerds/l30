@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Business logic service for room reservations."""
 
 import logging
 from datetime import datetime, timedelta, timezone
@@ -23,7 +22,6 @@ settings = get_settings()
 
 
 async def _get_library_timezone(db: AsyncSession) -> ZoneInfo:
-    """Get the library system's configured timezone (falls back to America/New_York)."""
     from ..models.multi_branch import LibrarySystem
     result = await db.execute(select(LibrarySystem.timezone).limit(1))
     tz_str = result.scalar_one_or_none()
@@ -38,10 +36,6 @@ REMINDER_HOURS_BEFORE = 24  # Hours before reservation to send reminder
 
 
 async def _get_room_buffers(db: AsyncSession, room_id: int) -> tuple[int, int]:
-    """Return (setup_buffer_minutes, teardown_buffer_minutes) for the room.
-
-    Defensively defaults to (0, 0) if either column is NULL (older rows).
-    """
     row = await db.execute(
         select(Room.setup_buffer_minutes, Room.teardown_buffer_minutes).where(Room.id == room_id)
     )
@@ -60,18 +54,6 @@ async def check_room_availability(
     end_time: datetime,
     exclude_reservation_id: int | None = None,
 ) -> bool:
-    """
-    Check if a room is available for the specified time range.
-
-    Returns True if available, False if there's a conflict.
-
-    When the room has setup_buffer_minutes or teardown_buffer_minutes > 0,
-    the overlap window is expanded so a new reservation [s, e] conflicts
-    with an existing [s', e'] in the same room when:
-        (s - setup) < (e' + teardown)  AND  (e + teardown) > (s' - setup)
-    The query window is therefore expanded by (setup + teardown) on each side.
-    Behavior is unchanged for rooms that don't opt in (both buffers == 0).
-    """
     setup, teardown = await _get_room_buffers(db, room_id)
 
     if setup > 0 or teardown > 0:
@@ -119,10 +101,6 @@ async def get_conflicting_reservations(
     end_time: datetime,
     exclude_reservation_id: int | None = None,
 ) -> list[RoomReservation]:
-    """Get all reservations that conflict with the specified time range.
-
-    Honors per-room setup/teardown buffers (see check_room_availability).
-    """
     setup, teardown = await _get_room_buffers(db, room_id)
     if setup > 0 or teardown > 0:
         # Expand query window to catch existing reservations whose buffered
@@ -164,8 +142,6 @@ async def count_patron_room_bookings_last_30_days(
     patron_id: int,
     room_id: int,
 ) -> int:
-    """Count active (pending/confirmed/checked_in) bookings by patron for a
-    given room within the last 30 days (rolling window from now)."""
     now = datetime.now(timezone.utc)
     cutoff = now - timedelta(days=30)
     result = await db.execute(
@@ -190,11 +166,6 @@ async def validate_reservation_rules(
     user: User | None = None,
     exclude_reservation_id: int | None = None,
 ) -> list[str]:
-    """
-    Validate reservation against room rules.
-
-    Returns a list of validation error messages. Empty list means valid.
-    """
     errors = []
     now = datetime.now(timezone.utc)
 
@@ -302,11 +273,6 @@ async def create_reservation(
     accommodation_details: str | None = None,
     policy_acknowledged: bool = False,
 ) -> RoomReservation:
-    """
-    Create a new room reservation.
-
-    Handles auto-approval for study rooms and pending status for meeting rooms.
-    """
     # Determine initial status based on room type
     if room.requires_approval or room.room_type in [RoomType.meeting_room, RoomType.event_space]:
         initial_status = ReservationStatus.pending
@@ -355,11 +321,6 @@ async def create_recurring_reservations(
     parent_reservation: RoomReservation,
     room: Room,
 ) -> list[RoomReservation]:
-    """
-    Create child reservations for a recurring booking.
-
-    Returns list of created child reservations.
-    """
     if not parent_reservation.is_recurring or not parent_reservation.recurrence_pattern:
         return []
 
@@ -422,7 +383,6 @@ async def approve_reservation(
     approver: User,
     internal_notes: str | None = None,
 ) -> RoomReservation:
-    """Approve a pending reservation."""
     reservation.status = ReservationStatus.confirmed
     reservation.approved_by = approver.id
     reservation.approved_at = datetime.now(timezone.utc)
@@ -456,11 +416,6 @@ async def reject_reservation(
     internal_notes: str | None = None,
     rejection_reason_code: str | None = None,
 ) -> RoomReservation:
-    """Reject a pending reservation.
-
-    rejection_reason_code is a structured (content-neutral) category from
-    RejectionReason; rejection_reason is supplementary free-text notes.
-    """
     from ..models.room import RejectionReason
     reservation.status = ReservationStatus.rejected
     reservation.approved_by = approver.id
@@ -499,12 +454,6 @@ async def cancel_reservation(
     reason: str | None = None,
     cancel_future_occurrences: bool = False,
 ) -> RoomReservation:
-    """
-    Cancel a reservation.
-
-    When a reservation is cancelled, notify any waitlisted patrons who may be interested
-    in the newly freed time slot.
-    """
     reservation.status = ReservationStatus.cancelled
     reservation.cancelled_at = datetime.now(timezone.utc)
     reservation.cancelled_by = cancelled_by.id if cancelled_by else None
@@ -552,7 +501,6 @@ async def check_in_reservation(
     db: AsyncSession,
     reservation: RoomReservation,
 ) -> RoomReservation:
-    """Check in a patron for their reservation."""
     if reservation.status != ReservationStatus.confirmed:
         raise ValueError("Only confirmed reservations can be checked in")
 
@@ -582,11 +530,6 @@ async def add_to_waitlist(
     desired_end_time: datetime,
     waitlist_duration_days: int = 7,
 ) -> RoomWaitlist:
-    """
-    Add a patron to the room waitlist for a specific time slot.
-
-    Returns the created waitlist entry.
-    """
     waitlist_entry = RoomWaitlist(
         room_id=room.id,
         patron_id=patron.id,
@@ -602,7 +545,6 @@ async def get_active_waitlist(
     db: AsyncSession,
     room_id: int,
 ) -> list[RoomWaitlist]:
-    """Get active waitlist entries for a room sorted by creation date (FIFO)."""
     result = await db.execute(
         select(RoomWaitlist)
         .where(RoomWaitlist.room_id == room_id)
@@ -617,12 +559,6 @@ async def get_waitlist_position(
     db: AsyncSession,
     waitlist_entry: RoomWaitlist,
 ) -> int:
-    """
-    Get the position of a waitlist entry in the queue (1-indexed).
-
-    Position is determined by creation date (FIFO) among active entries
-    for the same room.
-    """
     result = await db.execute(
         select(func.count(RoomWaitlist.id) + 1)
         .where(RoomWaitlist.room_id == waitlist_entry.room_id)
@@ -640,11 +576,6 @@ async def notify_waitlist_if_available(
     released_start_time: datetime,
     released_end_time: datetime,
 ) -> int:
-    """
-    Check waitlist for patrons who might be interested in the newly released slot.
-
-    Returns count of patrons notified.
-    """
     waitlist = await get_active_waitlist(db, room.id)
     notified_count = 0
 
@@ -680,11 +611,6 @@ async def notify_waitlist_if_available(
 
 
 async def expire_old_waitlist_entries(db: AsyncSession) -> int:
-    """
-    Mark expired waitlist entries as expired.
-
-    Returns the count of expired entries.
-    """
     now = datetime.now(timezone.utc)
     result = await db.execute(
         select(RoomWaitlist)
@@ -701,11 +627,6 @@ async def expire_old_waitlist_entries(db: AsyncSession) -> int:
 
 
 async def process_no_shows(db: AsyncSession) -> int:
-    """
-    Process reservations that have passed the no-show grace period.
-
-    Returns the count of reservations marked as no-show.
-    """
     now = datetime.now(timezone.utc)
     no_show_cutoff = now - timedelta(minutes=NO_SHOW_GRACE_MINUTES)
 
@@ -752,11 +673,6 @@ async def process_no_shows(db: AsyncSession) -> int:
 
 
 async def complete_finished_reservations(db: AsyncSession) -> int:
-    """
-    Mark checked-in reservations as completed when their end time passes.
-
-    Returns the count of reservations marked as completed.
-    """
     now = datetime.now(timezone.utc)
 
     result = await db.execute(
@@ -777,12 +693,6 @@ async def get_upcoming_reminders(
     db: AsyncSession,
     hours_ahead: int = REMINDER_HOURS_BEFORE,
 ) -> list[RoomReservation]:
-    """
-    Get reservations that need reminder emails.
-
-    Finds confirmed reservations starting within the next `hours_ahead` hours
-    that haven't received a reminder yet.
-    """
     now = datetime.now(timezone.utc)
     reminder_window = now + timedelta(hours=hours_ahead)
 
@@ -803,13 +713,6 @@ async def get_room_availability_slots(
     date: datetime,
     slot_duration_minutes: int = 30,
 ) -> list[dict[str, Any]]:
-    """
-    Get available time slots for a room on a specific date.
-
-    Returns list of available slots with start/end times.
-    Operating hours are interpreted in the library's local timezone,
-    then converted to UTC for DB queries and API responses.
-    """
     local_tz = await _get_library_timezone(db)
 
     # Get operating hours for this day
@@ -883,7 +786,6 @@ async def get_room_utilization_stats(
     start_date: datetime,
     end_date: datetime,
 ) -> dict[str, Any]:
-    """Calculate utilization statistics for a room."""
     # Count reservations by status
     result = await db.execute(
         select(
@@ -943,7 +845,6 @@ async def get_popular_times(
     start_date: datetime | None = None,
     end_date: datetime | None = None,
 ) -> dict[str, Any]:
-    """Analyze popular booking times."""
     query = select(
         func.extract("dow", RoomReservation.start_time).label("day_of_week"),
         func.extract("hour", RoomReservation.start_time).label("hour"),
@@ -998,7 +899,6 @@ async def send_waitlist_notification(
     available_start_time: datetime,
     available_end_time: datetime,
 ) -> bool:
-    """Send notification when a waitlisted time slot becomes available."""
     if not patron.email:
         return False
 
@@ -1054,7 +954,6 @@ async def send_reservation_confirmation(
     room: Room,
     patron: User | None = None,
 ) -> bool:
-    """Send confirmation email for a reservation."""
     email = reservation.contact_email or (patron.email if patron else None)
     if not email:
         return False
@@ -1145,7 +1044,6 @@ async def send_reservation_reminder(
     room: Room,
     patron: User | None = None,
 ) -> bool:
-    """Send reminder email 24 hours before reservation."""
     email = reservation.contact_email or (patron.email if patron else None)
     if not email:
         return False
@@ -1197,7 +1095,6 @@ async def send_approval_notification(
     reason: str | None = None,
     patron: User | None = None,
 ) -> bool:
-    """Send approval/rejection notification."""
     email = reservation.contact_email or (patron.email if patron else None)
     if not email:
         return False
@@ -1266,7 +1163,6 @@ async def send_cancellation_notification(
     reason: str | None = None,
     patron: User | None = None,
 ) -> bool:
-    """Send cancellation notification."""
     email = reservation.contact_email or (patron.email if patron else None)
     if not email:
         return False

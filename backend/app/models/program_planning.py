@@ -1,19 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Program Planning Tools Models for Library Program Management.
-
-Provides models for:
-- Program templates (reusable program definitions)
-- Copying successful programs from previous years
-- Budget tracking per program
-- Supply checklist management
-- Room and equipment auto-booking
-- Marketing timeline reminders
-- Volunteer assignment to programs
-- Post-program evaluation and feedback
-- Success metrics comparison across programs
-"""
 
 import enum
 from datetime import date, datetime, time
@@ -36,7 +22,6 @@ from app.models.mixins import TimestampMixin
 # ============================================================================
 
 class TemplateCategory(str, enum.Enum):
-    """Categories for program templates."""
     SUMMER_READING = "summer_reading"
     STORYTIME = "storytime"
     WORKSHOP = "workshop"
@@ -53,7 +38,6 @@ class TemplateCategory(str, enum.Enum):
 
 
 class BudgetItemCategory(str, enum.Enum):
-    """Categories for budget line items."""
     SUPPLIES = "supplies"
     FOOD_BEVERAGE = "food_beverage"
     SPEAKER_FEES = "speaker_fees"
@@ -69,7 +53,6 @@ class BudgetItemCategory(str, enum.Enum):
 
 
 class SupplyItemStatus(str, enum.Enum):
-    """Status of supply checklist items."""
     NEEDED = "needed"
     ORDERED = "ordered"
     RECEIVED = "received"
@@ -78,7 +61,6 @@ class SupplyItemStatus(str, enum.Enum):
 
 
 class VenueBookingStatus(str, enum.Enum):
-    """Status for room/equipment auto-booking."""
     PENDING = "pending"
     CONFIRMED = "confirmed"
     DECLINED = "declined"
@@ -86,7 +68,6 @@ class VenueBookingStatus(str, enum.Enum):
 
 
 class MarketingMilestoneType(str, enum.Enum):
-    """Types of marketing timeline milestones."""
     SOCIAL_MEDIA_POST = "social_media_post"
     FLYER_DESIGN = "flyer_design"
     FLYER_DISTRIBUTION = "flyer_distribution"
@@ -102,7 +83,6 @@ class MarketingMilestoneType(str, enum.Enum):
 
 
 class VolunteerAssignmentStatus(str, enum.Enum):
-    """Status of volunteer assignment to a program."""
     REQUESTED = "requested"
     CONFIRMED = "confirmed"
     DECLINED = "declined"
@@ -111,7 +91,6 @@ class VolunteerAssignmentStatus(str, enum.Enum):
 
 
 class EvaluationRating(str, enum.Enum):
-    """Rating scale for program evaluations."""
     EXCELLENT = "excellent"
     GOOD = "good"
     FAIR = "fair"
@@ -124,13 +103,6 @@ class EvaluationRating(str, enum.Enum):
 # ============================================================================
 
 class ProgramTemplate(Base, TimestampMixin):
-    """
-    Reusable program template for quickly planning new programs.
-
-    Templates can be created from scratch or cloned from successful
-    past programs. Includes all planning details: budget estimates,
-    supply lists, marketing timelines, room needs, and volunteer counts.
-    """
     __tablename__ = "program_templates"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -216,7 +188,6 @@ class ProgramTemplate(Base, TimestampMixin):
 
 
 class TemplateBudgetItem(Base):
-    """Default budget line items included in a program template."""
     __tablename__ = "template_budget_items"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -239,7 +210,6 @@ class TemplateBudgetItem(Base):
 
 
 class TemplateSupplyItem(Base):
-    """Default supply items included in a program template."""
     __tablename__ = "template_supply_items"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -261,7 +231,6 @@ class TemplateSupplyItem(Base):
 
 
 class TemplateMarketingMilestone(Base):
-    """Default marketing timeline milestones for a template."""
     __tablename__ = "template_marketing_milestones"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -288,13 +257,6 @@ class TemplateMarketingMilestone(Base):
 # ============================================================================
 
 class ProgramPlan(Base, TimestampMixin):
-    """
-    A planning instance for a specific program.
-
-    Links to an actual Program record and holds all planning details:
-    budget, supplies, room bookings, marketing timeline, volunteer
-    assignments, and post-program evaluation data.
-    """
     __tablename__ = "program_plans"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -390,7 +352,6 @@ class ProgramPlan(Base, TimestampMixin):
 # ============================================================================
 
 class ProgramBudgetItem(Base, TimestampMixin):
-    """Individual budget line item for a program plan."""
     __tablename__ = "program_budget_items"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -426,7 +387,6 @@ class ProgramBudgetItem(Base, TimestampMixin):
 # ============================================================================
 
 class ProgramSupplyItem(Base, TimestampMixin):
-    """Supply checklist item for a program plan."""
     __tablename__ = "program_supply_items"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -473,7 +433,6 @@ class ProgramSupplyItem(Base, TimestampMixin):
 # ============================================================================
 
 class ProgramRoomBooking(Base, TimestampMixin):
-    """Room booking request linked to a program plan."""
     __tablename__ = "program_room_bookings"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -512,7 +471,6 @@ class ProgramRoomBooking(Base, TimestampMixin):
 
 
 class ProgramEquipmentBooking(Base, TimestampMixin):
-    """Equipment booking request linked to a program plan."""
     __tablename__ = "program_equipment_bookings"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -550,7 +508,6 @@ class ProgramEquipmentBooking(Base, TimestampMixin):
 # ============================================================================
 
 class ProgramMarketingMilestone(Base, TimestampMixin):
-    """Marketing timeline milestone for a program plan."""
     __tablename__ = "program_marketing_milestones"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -596,7 +553,6 @@ class ProgramMarketingMilestone(Base, TimestampMixin):
 # ============================================================================
 
 class ProgramVolunteerAssignment(Base, TimestampMixin):
-    """Volunteer assignment to a program."""
     __tablename__ = "program_volunteer_assignments"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -643,12 +599,6 @@ class ProgramVolunteerAssignment(Base, TimestampMixin):
 # ============================================================================
 
 class ProgramEvaluation(Base, TimestampMixin):
-    """
-    Post-program evaluation and success metrics.
-
-    Captures staff assessment, attendee feedback summary, and
-    comparison metrics for year-over-year analysis.
-    """
     __tablename__ = "program_evaluations"
 
     id = Column(Integer, primary_key=True, index=True)

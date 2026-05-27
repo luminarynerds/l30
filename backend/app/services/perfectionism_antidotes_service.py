@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Perfectionism Antidotes Service
-
-Manages perfectionism antidotes, coaching sessions, and growth mindset development.
-"""
 
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional, Dict, Any
@@ -20,7 +15,6 @@ from app.models.user import User
 
 
 class PerfectionismAntidotesService:
-    """Service for perfectionism antidotes operations"""
 
     def __init__(self, db: Session):
         self.db = db
@@ -30,7 +24,6 @@ class PerfectionismAntidotesService:
     # ========================================================================
 
     def get_all_antidotes(self, include_inactive: bool = False) -> List[Dict]:
-        """Get all available antidotes"""
         query = self.db.query(PerfectionismAntidote)
 
         if not include_inactive:
@@ -41,7 +34,6 @@ class PerfectionismAntidotesService:
         return [self._antidote_to_dict(a) for a in antidotes]
 
     def get_antidote_by_type(self, antidote_type: AntidoteType) -> Optional[Dict]:
-        """Get specific antidote by type"""
         antidote = self.db.query(PerfectionismAntidote).filter(
             PerfectionismAntidote.antidote_type == antidote_type
         ).first()
@@ -50,7 +42,6 @@ class PerfectionismAntidotesService:
 
     async def create_antidote(self, antidote_type: AntidoteType, title: str, reminder_text: str,
                        description: str = None, advice: str = None, example: str = None) -> Dict:
-        """Create a new antidote"""
         # Check if already exists
         existing = self.db.query(PerfectionismAntidote).filter(
             PerfectionismAntidote.antidote_type == antidote_type
@@ -78,7 +69,6 @@ class PerfectionismAntidotesService:
     # ========================================================================
 
     def get_user_antidotes(self, user_id: int) -> List[Dict]:
-        """Get user's antidote progress"""
         user_antidotes = self.db.query(UserAntidote).filter(
             UserAntidote.user_id == user_id
         ).all()
@@ -102,7 +92,6 @@ class PerfectionismAntidotesService:
 
     async def track_antidote_application(self, user_id: int, antidote_id: int,
                                   action: str = "acknowledged") -> Dict:
-        """Track user engagement with an antidote (acknowledged or applied)"""
         user_antidote = self.db.query(UserAntidote).filter(
             and_(
                 UserAntidote.user_id == user_id,
@@ -145,7 +134,6 @@ class PerfectionismAntidotesService:
         }
 
     async def mark_favorite(self, user_id: int, antidote_id: int, is_favorite: bool = True) -> Dict:
-        """Mark antidote as favorite"""
         user_antidote = self.db.query(UserAntidote).filter(
             and_(
                 UserAntidote.user_id == user_id,
@@ -172,7 +160,6 @@ class PerfectionismAntidotesService:
 
     async def create_coaching_session(self, user_id: int, topic: str, challenge: str,
                                coach_id: int = None, antidote_id: int = None) -> Dict:
-        """Create a new coaching session"""
         session = CoachingSession(
             user_id=user_id,
             coach_id=coach_id,
@@ -189,7 +176,6 @@ class PerfectionismAntidotesService:
         return self._session_to_dict(session)
 
     def get_user_coaching_sessions(self, user_id: int, status: str = None) -> List[Dict]:
-        """Get user's coaching sessions"""
         query = self.db.query(CoachingSession).filter(
             CoachingSession.user_id == user_id
         )
@@ -201,7 +187,6 @@ class PerfectionismAntidotesService:
         return [self._session_to_dict(s) for s in sessions]
 
     async def update_coaching_session(self, session_id: int, updates: Dict) -> Dict:
-        """Update a coaching session"""
         session = self.db.query(CoachingSession).filter(
             CoachingSession.id == session_id
         ).first()
@@ -236,7 +221,6 @@ class PerfectionismAntidotesService:
     async def create_milestone(self, user_id: int, title: str, what_happened: str,
                         milestone_type: str, what_learned: str = None,
                         how_felt: str = None) -> Dict:
-        """Record a user milestone in overcoming perfectionism"""
         milestone = ProgressMilestone(
             user_id=user_id,
             title=title,
@@ -253,7 +237,6 @@ class PerfectionismAntidotesService:
         return self._milestone_to_dict(milestone)
 
     def get_user_milestones(self, user_id: int, only_celebrated: bool = False) -> List[Dict]:
-        """Get user's perfectionism journey milestones"""
         query = self.db.query(ProgressMilestone).filter(
             ProgressMilestone.user_id == user_id
         )
@@ -265,7 +248,6 @@ class PerfectionismAntidotesService:
         return [self._milestone_to_dict(m) for m in milestones]
 
     async def celebrate_milestone(self, milestone_id: int) -> Dict:
-        """Mark a milestone as celebrated"""
         milestone = self.db.query(ProgressMilestone).filter(
             ProgressMilestone.id == milestone_id
         ).first()
@@ -285,7 +267,6 @@ class PerfectionismAntidotesService:
     # ========================================================================
 
     async def send_daily_reminder(self, user_id: int, antidote_id: int, reminder_text: str) -> Dict:
-        """Send a daily reminder to user"""
         reminder = DailyReminder(
             user_id=user_id,
             antidote_id=antidote_id,
@@ -299,7 +280,6 @@ class PerfectionismAntidotesService:
         return self._reminder_to_dict(reminder)
 
     def get_pending_reminders(self, user_id: int) -> List[Dict]:
-        """Get unacknowledged reminders for user"""
         reminders = self.db.query(DailyReminder).filter(
             and_(
                 DailyReminder.user_id == user_id,
@@ -310,7 +290,6 @@ class PerfectionismAntidotesService:
         return [self._reminder_to_dict(r) for r in reminders]
 
     async def acknowledge_reminder(self, reminder_id: int, reflection: str = None) -> Dict:
-        """Mark reminder as acknowledged"""
         reminder = self.db.query(DailyReminder).filter(
             DailyReminder.id == reminder_id
         ).first()
@@ -334,7 +313,6 @@ class PerfectionismAntidotesService:
     async def create_manager_model(self, manager_id: int, commitment: str = None,
                            boundaries: str = None, mistake_sharing: str = None,
                            grace_examples: str = None) -> Dict:
-        """Record manager's balance modeling"""
         model = ManagerCoachingModel(
             manager_id=manager_id,
             personal_commitment=commitment,
@@ -349,7 +327,6 @@ class PerfectionismAntidotesService:
         return self._manager_model_to_dict(model)
 
     def get_manager_model(self, manager_id: int) -> Optional[Dict]:
-        """Get manager's balance modeling profile"""
         model = self.db.query(ManagerCoachingModel).filter(
             ManagerCoachingModel.manager_id == manager_id
         ).first()
@@ -357,7 +334,6 @@ class PerfectionismAntidotesService:
         return self._manager_model_to_dict(model) if model else None
 
     async def update_manager_model(self, manager_id: int, updates: Dict) -> Dict:
-        """Update manager's balance modeling"""
         model = self.db.query(ManagerCoachingModel).filter(
             ManagerCoachingModel.manager_id == manager_id
         ).first()
@@ -388,7 +364,6 @@ class PerfectionismAntidotesService:
     # ========================================================================
 
     def _antidote_to_dict(self, antidote: PerfectionismAntidote) -> Dict:
-        """Convert antidote to dictionary"""
         if not antidote:
             return None
 
@@ -409,7 +384,6 @@ class PerfectionismAntidotesService:
         }
 
     def _session_to_dict(self, session: CoachingSession) -> Dict:
-        """Convert session to dictionary"""
         if not session:
             return None
 
@@ -433,7 +407,6 @@ class PerfectionismAntidotesService:
         }
 
     def _milestone_to_dict(self, milestone: ProgressMilestone) -> Dict:
-        """Convert milestone to dictionary"""
         if not milestone:
             return None
 
@@ -452,7 +425,6 @@ class PerfectionismAntidotesService:
         }
 
     def _reminder_to_dict(self, reminder: DailyReminder) -> Dict:
-        """Convert reminder to dictionary"""
         if not reminder:
             return None
 
@@ -469,7 +441,6 @@ class PerfectionismAntidotesService:
         }
 
     def _manager_model_to_dict(self, model: ManagerCoachingModel) -> Dict:
-        """Convert manager model to dictionary"""
         if not model:
             return None
 

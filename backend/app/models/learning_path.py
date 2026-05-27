@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Learning Path models for curated course sequences."""
 
 from app.models.mixins import TimestampMixin
 from enum import Enum
@@ -27,7 +26,6 @@ class EnrollmentStatus(str, Enum):
 
 
 class LearningPath(Base, TimestampMixin):
-    """A curated sequence of courses forming a learning journey."""
 
     __tablename__ = "learning_paths"
 
@@ -64,7 +62,6 @@ class LearningPath(Base, TimestampMixin):
 
 
 class PathCourse(Base):
-    """Association table linking courses to learning paths with metadata."""
 
     __tablename__ = "path_courses"
 
@@ -93,7 +90,6 @@ class PathCourse(Base):
 
 
 class PathEnrollment(Base):
-    """Tracks user enrollment and progress in learning paths."""
 
     __tablename__ = "path_enrollments"
 

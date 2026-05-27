@@ -49,9 +49,6 @@ export const LANGUAGE_AUTONYMS: Readonly<Record<string, string>> = {
   ur: 'اردو',
 } as const
 
-/** Get an autonym for a language code, falling back to the uppercase
- * code so an untracked language still reads as a real label rather
- * than blank. */
 export function autonymOf(code: string): string {
   const trimmed = code.trim().toLowerCase()
   return LANGUAGE_AUTONYMS[trimmed] ?? trimmed.toUpperCase()

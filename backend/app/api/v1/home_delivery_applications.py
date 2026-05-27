@@ -847,7 +847,6 @@ def _build_enrollment_response(
     enrollment: HomeDeliveryEnrollment,
     patron: Optional[User] = None
 ) -> HomeDeliveryEnrollmentResponse:
-    """Build enrollment response with all related data."""
     patron = patron or enrollment.patron
 
     reading_prefs = None

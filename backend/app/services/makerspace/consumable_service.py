@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Consumable inventory service.
-
-Handles CRUD operations for consumable items, stock management,
-and usage tracking.
-"""
 
 import logging
 from decimal import Decimal
@@ -23,7 +17,6 @@ logger = logging.getLogger(__name__)
 
 
 class ConsumableService(BaseMakerspaceService[ConsumableItem]):
-    """Service for managing consumable inventory."""
 
     model = ConsumableItem
 
@@ -38,7 +31,6 @@ class ConsumableService(BaseMakerspaceService[ConsumableItem]):
         page: int = 1,
         per_page: int = 20
     ) -> tuple[list[ConsumableItem], int]:
-        """Get all consumables with filtering."""
         query = select(ConsumableItem)
         count_query = select(func.count(ConsumableItem.id))
 
@@ -78,7 +70,6 @@ class ConsumableService(BaseMakerspaceService[ConsumableItem]):
         db: AsyncSession,
         consumable_id: int
     ) -> ConsumableItem | None:
-        """Get a consumable by ID."""
         result = await db.execute(
             select(ConsumableItem).where(ConsumableItem.id == consumable_id)
         )
@@ -89,7 +80,6 @@ class ConsumableService(BaseMakerspaceService[ConsumableItem]):
         db: AsyncSession,
         data: dict
     ) -> ConsumableItem:
-        """Create a new consumable."""
         consumable = ConsumableItem(**data)
         db.add(consumable)
         await db.commit()
@@ -102,7 +92,6 @@ class ConsumableService(BaseMakerspaceService[ConsumableItem]):
         consumable: ConsumableItem,
         data: dict
     ) -> ConsumableItem:
-        """Update a consumable."""
         for key, value in data.items():
             if value is not None:
                 setattr(consumable, key, value)
@@ -117,7 +106,6 @@ class ConsumableService(BaseMakerspaceService[ConsumableItem]):
         quantity: Decimal,
         reason: str
     ) -> ConsumableItem:
-        """Adjust stock level (positive = add, negative = subtract)."""
         new_quantity = consumable.quantity_in_stock + quantity
         if new_quantity < 0:
             raise ValueError("Stock cannot be negative")
@@ -142,7 +130,6 @@ class ConsumableService(BaseMakerspaceService[ConsumableItem]):
         resource_id: int | None = None,
         recorded_by_id: int | None = None
     ) -> ConsumableUsage:
-        """Record consumable usage and update inventory."""
         consumable = await ConsumableService.get_by_id(db, consumable_id)
         if not consumable:
             raise ValueError("Consumable not found")
@@ -176,7 +163,6 @@ class ConsumableService(BaseMakerspaceService[ConsumableItem]):
     async def get_low_stock_items(
         db: AsyncSession
     ) -> list[ConsumableItem]:
-        """Get all items at or below reorder threshold."""
         result = await db.execute(
             select(ConsumableItem)
             .where(ConsumableItem.is_active == True)

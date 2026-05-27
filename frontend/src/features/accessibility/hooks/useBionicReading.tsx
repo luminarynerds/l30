@@ -34,9 +34,6 @@ const COMMON_SHORT_WORDS = new Set([
   'a', 'an', 'the', 'is', 'it', 'to', 'of', 'in', 'on', 'at', 'by', 'or', 'and', 'but', 'if', 'as', 'be', 'we', 'he', 'she', 'me', 'my', 'so', 'no', 'up', 'do'
 ]);
 
-/**
- * Calculate how many characters to bold based on word length
- */
 function calculateFixation(wordLength: number, strength: number): number {
   if (wordLength <= 1) return 1;
   if (wordLength <= 3) return 1;
@@ -45,9 +42,6 @@ function calculateFixation(wordLength: number, strength: number): number {
   return Math.ceil(wordLength * strength * 0.8);
 }
 
-/**
- * Process a single word into bionic format
- */
 function processWord(
   word: string,
   options: Required<BionicReadingOptions>
@@ -85,9 +79,6 @@ function processWord(
   };
 }
 
-/**
- * Hook for applying bionic reading transformation to text
- */
 export function useBionicReading(options: BionicReadingOptions = {}) {
   const { settings } = useAccessibility();
   const isEnabled = settings.bionicReading;
@@ -172,9 +163,6 @@ export function useBionicReading(options: BionicReadingOptions = {}) {
   };
 }
 
-/**
- * Escape HTML special characters
- */
 function escapeHtml(text: string): string {
   const htmlEscapes: Record<string, string> = {
     '&': '&amp;',

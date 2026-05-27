@@ -54,7 +54,6 @@ def _apply_lexile(payload: dict) -> dict:
 
 
 async def _fetch_cover_background(item_id: int, isbn: str | None, title: str, author: str | None, item_type: str):
-    """Background task: fetch cover for newly created catalog item."""
     from ....services.cover_service import get_cover_url, get_music_cover_url, get_movie_cover_url
     try:
         cover_url = None
@@ -78,7 +77,6 @@ async def _fetch_cover_background(item_id: int, isbn: str | None, title: str, au
 
 
 async def _sync_to_bibframe_background(item_id: int):
-    """Background task: sync catalog item to BIBFRAME linked data."""
     try:
         async with AsyncSessionLocal() as db:
             item = await get_or_404(db, CatalogItem, item_id, "Item not found")
@@ -90,7 +88,6 @@ async def _sync_to_bibframe_background(item_id: int):
 
 
 async def _update_bibframe_background(item_id: int):
-    """Background task: update BIBFRAME linked data for catalog item."""
     try:
         async with AsyncSessionLocal() as db:
             item = await get_or_404(db, CatalogItem, item_id, "Item not found")

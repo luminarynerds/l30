@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Circulation Reversal Service
-
-Thin facade that delegates to the unified reversal service.
-Maintains backward compatibility for all existing imports.
-
-Original functionality:
-- Undo accidental checkout within 5 minutes
-- Reverse mistaken return
-- Revert item status changes
-- Audit trail of all reversals
-"""
 
 from typing import Any, Dict, List, Optional
 
@@ -44,11 +32,6 @@ async def undo_checkout(
     db: AsyncSession,
     reason: str = "User error - accidental checkout",
 ) -> _UnifiedReversalResult:
-    """
-    Undo an accidental checkout within 5 minutes.
-
-    Delegates to UnifiedReversalService.undo_checkout.
-    """
     service = UnifiedReversalService(db)
     return await service.undo_checkout(checkout_id, performer, reason)
 
@@ -59,11 +42,6 @@ async def reverse_return(
     db: AsyncSession,
     reason: str = "User error - mistaken return",
 ) -> _UnifiedReversalResult:
-    """
-    Reverse a mistaken return, restoring checkout to active status.
-
-    Delegates to UnifiedReversalService.reverse_return.
-    """
     service = UnifiedReversalService(db)
     return await service.reverse_return(checkout_id, performer, reason)
 
@@ -75,10 +53,5 @@ async def revert_item_status_change(
     db: AsyncSession,
     reason: str = "Staff correction",
 ) -> _UnifiedReversalResult:
-    """
-    Revert an item status change to its previous state.
-
-    Delegates to UnifiedReversalService.revert_item_status_change.
-    """
     service = UnifiedReversalService(db)
     return await service.revert_item_status_change(item_id, previous_status, performer, reason)

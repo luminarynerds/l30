@@ -12,11 +12,6 @@ interface AutoSaveIndicatorProps {
   className?: string
 }
 
-/**
- * Visual indicator for auto-save status
- * Provides reassurance that work is being saved automatically
- * Especially helpful for neurodivergent users who may worry about data loss
- */
 export default function AutoSaveIndicator({
   status,
   lastSaved,

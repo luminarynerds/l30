@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Author Notification Service.
-
-Handles notifications for author royalty payouts:
-payout sent, earnings summary, payout failed.
-"""
 
 import logging
 from typing import List
@@ -22,12 +16,6 @@ logger = logging.getLogger(__name__)
 
 
 class AuthorNotificationService(BaseNotificationService):
-    """
-    Service for author royalty payout notifications.
-
-    Handles payout confirmations, earnings summaries,
-    and payout failure notifications.
-    """
 
     @staticmethod
     async def send_payout_notification(
@@ -38,7 +26,6 @@ class AuthorNotificationService(BaseNotificationService):
         ebook_count: int,
         checkout_count: int,
     ) -> bool:
-        """Send email notification that author has been paid."""
         subject, html_body = render_payout_notification_email(
             author_name, amount, transfer_id, ebook_count, checkout_count
         )
@@ -78,7 +65,6 @@ class AuthorNotificationService(BaseNotificationService):
         total_earnings: float,
         top_ebooks: List[dict],
     ) -> bool:
-        """Send monthly/weekly earnings summary to author."""
         subject, html_body = render_earnings_summary_email(
             author_name, period, total_checkouts, total_earnings, top_ebooks
         )
@@ -117,7 +103,6 @@ class AuthorNotificationService(BaseNotificationService):
         amount: float,
         error_reason: str,
     ) -> bool:
-        """Send notification that payout failed."""
         subject, html_body = render_payout_failed_email(
             author_name, amount, error_reason
         )

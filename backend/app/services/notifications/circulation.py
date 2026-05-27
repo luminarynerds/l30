@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Circulation Notification Service.
-
-Handles notifications for library patron circulation:
-checkout receipts, due date reminders, overdue notices, hold ready/expiring.
-"""
 
 import logging
 from typing import Optional
@@ -28,12 +22,6 @@ logger = logging.getLogger(__name__)
 
 
 class CirculationNotificationService(BaseNotificationService):
-    """
-    Service for library patron circulation notifications.
-
-    Handles checkout receipts, due date reminders, overdue notices,
-    and hold ready/expiring notifications.
-    """
 
     # =========================================================================
     # Patron circulation email rendering
@@ -41,29 +29,24 @@ class CirculationNotificationService(BaseNotificationService):
 
     @staticmethod
     def render_checkout_receipt_email(user, item, checkout) -> tuple:
-        """Render checkout receipt email."""
         return render_checkout_receipt_email(user, item, checkout)
 
     @staticmethod
     def render_due_date_reminder_email(user, item, checkout, days_until_due: int) -> tuple:
-        """Render due date reminder email."""
         return render_due_date_reminder_email(user, item, checkout, days_until_due)
 
     @staticmethod
     def render_overdue_notice_email(
         user, item, checkout, days_overdue: int, fine_amount: Optional[float] = None
     ) -> tuple:
-        """Render overdue notice email."""
         return render_overdue_notice_email(user, item, checkout, days_overdue, fine_amount)
 
     @staticmethod
     def render_hold_ready_email(user, item, hold) -> tuple:
-        """Render hold ready email."""
         return render_hold_ready_email(user, item, hold)
 
     @staticmethod
     def render_hold_expiring_email(user, item, hold, days_until_expiry: int) -> tuple:
-        """Render hold expiring warning email."""
         return render_hold_expiring_email(user, item, hold, days_until_expiry)
 
     async def send_hold_ready_sms(
@@ -73,7 +56,6 @@ class CirculationNotificationService(BaseNotificationService):
         expires_date: str,
         db: AsyncSession,
     ) -> bool:
-        """Send SMS notification when a hold is ready for pickup."""
         from ..sms_service import sms_service, SMSNotificationType, DEFAULT_TEMPLATES
 
         if not settings.sms_enabled:

@@ -50,7 +50,6 @@ async def list_emergency_resources(
 # ============================================================================
 
 def _emergency_to_response(resource) -> dict:
-    """Convert emergency resource to response dict."""
     return {
         "id": resource.id,
         "name": resource.name,

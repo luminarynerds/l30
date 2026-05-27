@@ -1,30 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Centralized Validation Service
-
-Consolidates validation functions scattered across the codebase into a single
-reusable service. Provides consistent validation for common operations like
-email, password, entity existence checks, and status transitions.
-
-Usage:
-    from services.validation_service import validation_service
-
-    # Basic field validation
-    validation_service.validate_email("user@example.com")
-    validation_service.validate_password("SecurePass123!")
-
-    # Entity existence checks
-    await validation_service.check_user_exists(user_id, db)
-    await validation_service.check_catalog_item_exists(item_id, db)
-
-    # Complex validations
-    await validation_service.validate_status_transition(
-        current_status="ACTIVE",
-        new_status="ARCHIVED",
-        status_enum=UserStatus
-    )
-"""
 
 import logging
 import re
@@ -39,7 +14,6 @@ logger = logging.getLogger(__name__)
 
 
 class ValidationService:
-    """Centralized validation service for API operations."""
 
     # Email validation pattern (RFC 5322 simplified)
     EMAIL_PATTERN = re.compile(
@@ -58,18 +32,6 @@ class ValidationService:
     SLUG_PATTERN = re.compile(r"^[a-z0-9_-]{1,100}$")
 
     def validate_email(self, email: str) -> str:
-        """
-        Validate email format.
-
-        Args:
-            email: Email address to validate
-
-        Returns:
-            Normalized email (lowercase)
-
-        Raises:
-            HTTPException: If email format is invalid
-        """
         email = email.strip().lower()
 
         if not email or len(email) > 254:
@@ -95,20 +57,6 @@ class ValidationService:
         require_digit: bool = True,
         require_special: bool = True,
     ) -> None:
-        """
-        Validate password strength.
-
-        Args:
-            password: Password to validate
-            min_length: Minimum password length
-            require_uppercase: Must contain uppercase letter
-            require_lowercase: Must contain lowercase letter
-            require_digit: Must contain digit
-            require_special: Must contain special character (@$!%*?&)
-
-        Raises:
-            HTTPException: If password doesn't meet requirements
-        """
         if not password or len(password) < min_length:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
@@ -140,19 +88,6 @@ class ValidationService:
             )
 
     def validate_name(self, name: str, field_name: str = "name") -> str:
-        """
-        Validate name format.
-
-        Args:
-            name: Name to validate
-            field_name: Name of the field (for error messages)
-
-        Returns:
-            Trimmed name
-
-        Raises:
-            HTTPException: If name format is invalid
-        """
         name = name.strip() if name else ""
 
         if not name or len(name) < 2 or len(name) > 100:
@@ -170,18 +105,6 @@ class ValidationService:
         return name
 
     def validate_slug(self, slug: str) -> str:
-        """
-        Validate slug format (URL-friendly identifier).
-
-        Args:
-            slug: Slug to validate
-
-        Returns:
-            Validated slug
-
-        Raises:
-            HTTPException: If slug format is invalid
-        """
         slug = slug.strip().lower() if slug else ""
 
         if not slug or len(slug) > 100:
@@ -199,19 +122,6 @@ class ValidationService:
         return slug
 
     def validate_url(self, url: str, field_name: str = "URL") -> str:
-        """
-        Validate URL format.
-
-        Args:
-            url: URL to validate
-            field_name: Name of the field (for error messages)
-
-        Returns:
-            Validated URL
-
-        Raises:
-            HTTPException: If URL format is invalid
-        """
         url = url.strip() if url else ""
 
         if not url:
@@ -241,21 +151,6 @@ class ValidationService:
         max_val: int,
         field_name: str = "value",
     ) -> int:
-        """
-        Validate numeric range.
-
-        Args:
-            value: Value to validate
-            min_val: Minimum allowed value
-            max_val: Maximum allowed value
-            field_name: Name of the field (for error messages)
-
-        Returns:
-            Validated value
-
-        Raises:
-            HTTPException: If value is outside valid range
-        """
         if value < min_val or value > max_val:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
@@ -270,20 +165,6 @@ class ValidationService:
         enum_class: Type[Enum],
         field_name: str = "value",
     ) -> Enum:
-        """
-        Validate enum value.
-
-        Args:
-            value: Value to validate
-            enum_class: Enum class to validate against
-            field_name: Name of the field (for error messages)
-
-        Returns:
-            Validated enum value
-
-        Raises:
-            HTTPException: If value is not in enum
-        """
         try:
             return enum_class(value)
         except ValueError:
@@ -299,20 +180,6 @@ class ValidationService:
         db: AsyncSession,
         raise_on_missing: bool = True,
     ) -> Optional[Any]:
-        """
-        Check if user exists by ID.
-
-        Args:
-            user_id: User ID to check
-            db: Database session
-            raise_on_missing: Raise HTTPException if user not found
-
-        Returns:
-            User object if found, None otherwise
-
-        Raises:
-            HTTPException: If user not found and raise_on_missing=True
-        """
         from ..models.user import User
 
         result = await db.execute(select(User).where(User.id == user_id))
@@ -332,20 +199,6 @@ class ValidationService:
         db: AsyncSession,
         raise_on_missing: bool = True,
     ) -> Optional[Any]:
-        """
-        Check if user exists by email.
-
-        Args:
-            email: User email to check
-            db: Database session
-            raise_on_missing: Raise HTTPException if user not found
-
-        Returns:
-            User object if found, None otherwise
-
-        Raises:
-            HTTPException: If user not found and raise_on_missing=True
-        """
         from ..models.user import User
 
         email = self.validate_email(email)
@@ -368,20 +221,6 @@ class ValidationService:
         db: AsyncSession,
         raise_on_missing: bool = True,
     ) -> Optional[Any]:
-        """
-        Check if catalog item exists by ID.
-
-        Args:
-            item_id: Catalog item ID to check
-            db: Database session
-            raise_on_missing: Raise HTTPException if item not found
-
-        Returns:
-            CatalogItem object if found, None otherwise
-
-        Raises:
-            HTTPException: If item not found and raise_on_missing=True
-        """
         from ..models.catalog import CatalogItem
 
         result = await db.execute(
@@ -405,22 +244,6 @@ class ValidationService:
         id_field: str = "id",
         entity_name: str = "resource",
     ) -> Optional[Any]:
-        """
-        Generic check if entity exists.
-
-        Args:
-            model: SQLAlchemy model class
-            entity_id: Entity ID to check
-            db: Database session
-            id_field: Name of the ID field (default: "id")
-            entity_name: Name of entity for error messages
-
-        Returns:
-            Entity object if found, None otherwise
-
-        Raises:
-            HTTPException: If entity not found
-        """
         id_attr = getattr(model, id_field)
         result = await db.execute(
             select(model).where(id_attr == entity_id)
@@ -442,18 +265,6 @@ class ValidationService:
         allowed_transitions: dict[str, list[str]],
         status_name: str = "status",
     ) -> None:
-        """
-        Validate status transition is allowed.
-
-        Args:
-            current_status: Current status value
-            new_status: New status value
-            allowed_transitions: Dict mapping current -> allowed new statuses
-            status_name: Name of status field (for error messages)
-
-        Raises:
-            HTTPException: If transition is not allowed
-        """
         if current_status not in allowed_transitions:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
@@ -474,21 +285,6 @@ class ValidationService:
         max_length: Optional[int] = None,
         min_length: int = 1,
     ) -> str:
-        """
-        Validate string is not empty.
-
-        Args:
-            value: String to validate
-            field_name: Name of field (for error messages)
-            max_length: Maximum string length
-            min_length: Minimum string length
-
-        Returns:
-            Trimmed value
-
-        Raises:
-            HTTPException: If validation fails
-        """
         value = value.strip() if value else ""
 
         if len(value) < min_length:
@@ -511,20 +307,6 @@ class ValidationService:
         field_name: str = "value",
         allow_zero: bool = False,
     ) -> int:
-        """
-        Validate integer is positive.
-
-        Args:
-            value: Integer to validate
-            field_name: Name of field (for error messages)
-            allow_zero: Allow zero as valid value
-
-        Returns:
-            Validated value
-
-        Raises:
-            HTTPException: If value is not positive
-        """
         min_val = 0 if allow_zero else 1
 
         if value < min_val:

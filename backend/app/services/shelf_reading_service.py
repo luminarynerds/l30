@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Shelf Reading Service.
-
-Provides business logic for shelf reading operations:
-- Starting and managing shelf reading sessions
-- Scanning items and detecting order/placement issues
-- Calculating accuracy and awarding gamification points
-- Generating reports and tracking historical trends
-"""
 
 from datetime import datetime, timedelta, timezone
 from typing import Optional
@@ -40,7 +31,6 @@ POINTS_PERFECT_ACCURACY_BONUS = 25
 
 
 class ShelfReadingService:
-    """Service for shelf reading operations."""
 
     @staticmethod
     async def create_session(
@@ -53,7 +43,6 @@ class ShelfReadingService:
         call_number_start: Optional[str] = None,
         call_number_end: Optional[str] = None,
     ) -> ShelfReadingSession:
-        """Create a new shelf reading session."""
         session = ShelfReadingSession(
             name=name,
             description=description,
@@ -72,7 +61,6 @@ class ShelfReadingService:
     async def get_session(
         db: AsyncSession, session_id: int
     ) -> Optional[ShelfReadingSession]:
-        """Get a shelf reading session by ID."""
         result = await db.execute(
             select(ShelfReadingSession)
             .where(ShelfReadingSession.id == session_id)
@@ -90,12 +78,6 @@ class ShelfReadingService:
         item_copy: ItemCopy,
         scanned_by_id: int,
     ) -> ShelfReadingScan:
-        """
-        Scan an item during shelf reading.
-
-        Determines if the item is in correct order relative to the previously
-        scanned item, on the wrong shelf, or out of order.
-        """
         # Get the item's call number from catalog
         catalog_result = await db.execute(
             select(CatalogItem).where(CatalogItem.id == item_copy.catalog_item_id)
@@ -184,7 +166,6 @@ class ShelfReadingService:
     async def complete_session(
         db: AsyncSession, session: ShelfReadingSession
     ) -> ShelfReadingSession:
-        """Complete a shelf reading session and award bonus points."""
         session.status = ShelfReadingStatus.COMPLETED
         session.completed_at = datetime.now(timezone.utc)
         session.updated_at = datetime.now(timezone.utc)
@@ -203,7 +184,6 @@ class ShelfReadingService:
     async def pause_session(
         db: AsyncSession, session: ShelfReadingSession
     ) -> ShelfReadingSession:
-        """Pause a shelf reading session."""
         session.status = ShelfReadingStatus.PAUSED
         session.paused_at = datetime.now(timezone.utc)
         session.updated_at = datetime.now(timezone.utc)
@@ -214,7 +194,6 @@ class ShelfReadingService:
     async def resume_session(
         db: AsyncSession, session: ShelfReadingSession
     ) -> ShelfReadingSession:
-        """Resume a paused shelf reading session."""
         session.status = ShelfReadingStatus.IN_PROGRESS
         session.paused_at = None
         session.updated_at = datetime.now(timezone.utc)
@@ -225,7 +204,6 @@ class ShelfReadingService:
     async def cancel_session(
         db: AsyncSession, session: ShelfReadingSession
     ) -> ShelfReadingSession:
-        """Cancel a shelf reading session."""
         session.status = ShelfReadingStatus.CANCELLED
         session.completed_at = datetime.now(timezone.utc)
         session.updated_at = datetime.now(timezone.utc)
@@ -236,7 +214,6 @@ class ShelfReadingService:
     async def get_session_scans(
         db: AsyncSession, session_id: int
     ) -> list[ShelfReadingScan]:
-        """Get all scans for a session, ordered by scan order."""
         result = await db.execute(
             select(ShelfReadingScan)
             .where(ShelfReadingScan.session_id == session_id)
@@ -255,7 +232,6 @@ class ShelfReadingService:
         period_start: datetime,
         period_end: datetime,
     ) -> dict:
-        """Generate a shelving accuracy report for a branch."""
         result = await db.execute(
             select(
                 func.count(ShelfReadingSession.id).label("total_sessions"),
@@ -299,7 +275,6 @@ class ShelfReadingService:
 
     @staticmethod
     async def get_branch_summaries(db: AsyncSession) -> list[dict]:
-        """Get accuracy summaries for all branches."""
         result = await db.execute(
             select(
                 ShelfReadingSession.branch_id,
@@ -338,7 +313,6 @@ class ShelfReadingService:
         branch_id: int,
         months: int = 12,
     ) -> list[dict]:
-        """Get historical accuracy trends by month for a branch."""
         cutoff = datetime.now(timezone.utc) - timedelta(days=months * 30)
 
         result = await db.execute(
@@ -381,7 +355,6 @@ class ShelfReadingService:
         period: str = "all_time",
         limit: int = 10,
     ) -> list[dict]:
-        """Get shelf reading leaderboard."""
         query = select(
             ShelfReadingSession.created_by_id,
             func.coalesce(func.sum(ShelfReadingSession.points_earned), 0).label("total_points"),
@@ -434,12 +407,6 @@ def _find_correct_position(
     session_id: int,
     call_number: str,
 ) -> Optional[str]:
-    """
-    Find the call number after which the given call number should be placed.
-
-    This is a synchronous helper - for display purposes we return a simple
-    string based on what we know from the service's call number comparison.
-    """
     # In a real implementation, we'd look at all previously scanned items
     # and find where this one should slot in. For now, return None and
     # let the API compute it from the scan list if needed.

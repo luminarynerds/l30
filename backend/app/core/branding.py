@@ -1,19 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Branding configuration for the library platform.
-
-Centralizes all library-specific branding, contact info, and visual identity
-so a fork can rebrand by editing one file (branding.json in the project root).
-
-System identifiers (card prefixes, cache namespaces, etc.) live alongside
-public-facing fields (name, email, colors) in a single config object.
-
-Override priority:
-  1. Environment variables (existing behavior, highest priority)
-  2. branding.json file (new, for fork-friendly overrides)
-  3. Defaults defined below (L30 values)
-"""
 
 import json
 from functools import lru_cache
@@ -24,7 +10,6 @@ from pydantic_settings import BaseSettings
 
 
 def _find_branding_json() -> dict:
-    """Load branding.json overrides if the file exists."""
     candidates = [
         Path("/opt/l30/branding.json"),
         Path("/app/branding.json"),
@@ -39,13 +24,6 @@ def _find_branding_json() -> dict:
 
 
 class BrandingSettings(BaseSettings):
-    """
-    Library branding and identity configuration.
-
-    Fork? Copy branding.json.example to branding.json in the project root
-    and edit to match your library. All fields are optional -- defaults
-    match L30.
-    """
 
     # --- Public-facing identity ---
     library_name: str = "l/30 Community Library"
@@ -122,7 +100,6 @@ class BrandingSettings(BaseSettings):
     @model_validator(mode="before")
     @classmethod
     def apply_json_overrides(cls, values):
-        """Merge branding.json values under env vars (env wins)."""
         json_data = _find_branding_json()
         if json_data:
             for key, val in json_data.items():
@@ -137,7 +114,6 @@ class BrandingSettings(BaseSettings):
 
 @lru_cache
 def get_branding() -> BrandingSettings:
-    """Get cached branding settings."""
     return BrandingSettings()
 
 

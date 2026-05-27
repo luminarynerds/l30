@@ -59,12 +59,6 @@ class LibrarySystemSummary(BaseModel):
 
 
 class LibrarySystemExport(BaseModel):
-    """Top-level JSON dump for a single library system.
-
-    This is the scaffold shape. Collection-heavy sections (items, patrons,
-    circulation) are returned as row counts with follow-up endpoints that
-    stream CSV/NDJSON — too large for one JSON response.
-    """
     generated_at: datetime
     schema_version: str
     library_system: LibrarySystemSummary
@@ -126,12 +120,6 @@ _known_tables_cache: Optional[frozenset[str]] = None
 
 
 async def _get_known_tables(db: AsyncSession) -> frozenset[str]:
-    """Return the set of real table names in the connected database.
-
-    Cached per process. The schema does not change at runtime, so a single
-    lookup is sufficient. Forcing a refresh requires a process restart, which
-    matches our deploy model.
-    """
     global _known_tables_cache
     if _known_tables_cache is None:
         names = await db.run_sync(
@@ -142,11 +130,6 @@ async def _get_known_tables(db: AsyncSession) -> frozenset[str]:
 
 
 async def _safe_table_identifier(db: AsyncSession, table: str) -> str:
-    """Validate ``table`` against the live schema and return a quoted identifier.
-
-    Raises HTTPException(400) if the value fails any check. The returned
-    string is safe to interpolate into a SQL statement.
-    """
     if not isinstance(table, str) or not _TABLE_NAME_PATTERN.match(table):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -318,14 +301,6 @@ async def trigger_retention_run_now(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_admin),
 ):
-    """Run the daily data-retention sweep synchronously and return its summary.
-
-    Restricted to admins. The job is idempotent — re-running won't
-    re-anonymize rows that already carry the @anonymized.invalid marker.
-
-    The retention sweep runs in its own database session so it can manage
-    its own commit/rollback lifecycle (each sub-job commits independently).
-    """
     from ...core.database import AsyncSessionLocal
     from ...services.data_retention_service import run_all_retention_jobs
 

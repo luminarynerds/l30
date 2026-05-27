@@ -12,9 +12,6 @@ import type { Rubric } from '../components/rubrics/types';
 import { clean } from '@/lib/utils';
 import { t } from '@/i18n'
 
-/**
- * Public page listing all available rubrics for assessment.
- */
 export default function RubricsPage() {
   const navigate = useNavigate();
   const [rubrics, setRubrics] = useState<Rubric[]>([]);

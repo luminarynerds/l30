@@ -16,9 +16,6 @@ export interface TrainingModule {
 
 // ==================== Training Service Functions ====================
 
-/**
- * Fetch all available training modules for form population
- */
 export async function getTrainingModules(token: string): Promise<TrainingModule[]> {
   try {
     return await fetchApi<TrainingModule[]>('/staff/training/modules', {

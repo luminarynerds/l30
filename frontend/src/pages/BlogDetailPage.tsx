@@ -16,10 +16,6 @@ import { usePageMeta } from "@/hooks/usePageMeta"
 import { useBranding } from '@/contexts/BrandingContext'
 import { useTranslation } from '@/i18n/I18nContext'
 
-/**
- * Slugify heading text for in-page anchors.
- * Lowercase, non-alphanumeric runs collapsed to `-`, trimmed, capped at 60 chars.
- */
 function slugify(text: string): string {
   return text
     .toLowerCase()
@@ -29,10 +25,6 @@ function slugify(text: string): string {
     .replace(/-+$/g, "")
 }
 
-/**
- * Resolve a (possibly relative) image path against the canonical site origin.
- * Returns absolute https URLs unchanged.
- */
 function absoluteImageUrl(path: string | null | undefined, origin: string): string | undefined {
   if (!path) return undefined
   if (/^https?:\/\//i.test(path)) return path
@@ -40,19 +32,10 @@ function absoluteImageUrl(path: string | null | undefined, origin: string): stri
   return `${origin}${path.startsWith("/") ? "" : "/"}${path}`
 }
 
-/**
- * JSON-stringify and escape `</` so a post title containing `</script>`
- * cannot break out of the surrounding <script type="application/ld+json"> tag.
- */
 function safeJsonLd(data: unknown): string {
   return JSON.stringify(data).replace(/</g, "\\u003c")
 }
 
-/**
- * Return `author_role` only when it isn't already a trailing suffix of
- * `author_name` (e.g. "Marlene W., Director" + "Director" -> dedupe).
- * Prevents "Marlene W., Director, Director" in bylines.
- */
 function displayRole(authorName: string, authorRole: string | null | undefined): string | null {
   if (!authorRole) return null
   const name = authorName.toLowerCase().trimEnd()

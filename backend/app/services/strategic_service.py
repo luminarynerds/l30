@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Service layer for strategic planning operations.
-
-Contains all business logic extracted from the strategic planning router
-endpoints.  Router files should remain thin: validate input, call a service
-function, and return its result.
-"""
 
 import logging
 import os
@@ -43,7 +37,6 @@ UPLOAD_DIR = os.environ.get("UPLOAD_DIR", "/tmp/uploads/strategic")
 
 
 async def get_active_plan(db: AsyncSession) -> Optional[StrategicPlan]:
-    """Return the most recent active strategic plan with goals loaded."""
     result = await db.execute(
         select(StrategicPlan)
         .where(StrategicPlan.status == PlanStatus.ACTIVE)
@@ -62,10 +55,6 @@ async def list_plans(
     page: int = 1,
     per_page: int = 20,
 ) -> Dict[str, Any]:
-    """Return a paginated list of plan summaries.
-
-    Non-staff users only see active plans.
-    """
     query = select(StrategicPlan).options(selectinload(StrategicPlan.goals))
     count_query = select(func.count(StrategicPlan.id))
 
@@ -88,7 +77,6 @@ async def list_plans(
 
 
 async def get_plan_by_id(db: AsyncSession, plan_id: int) -> StrategicPlan:
-    """Get a plan by ID with goals loaded, or raise 404."""
     result = await db.execute(
         select(StrategicPlan)
         .where(StrategicPlan.id == plan_id)
@@ -104,7 +92,6 @@ async def get_plan_by_id(db: AsyncSession, plan_id: int) -> StrategicPlan:
 
 
 async def create_plan(plan_data: dict, db: AsyncSession) -> StrategicPlan:
-    """Create a new strategic plan and return it with goals loaded."""
     db_plan = StrategicPlan(**plan_data)
     db.add(db_plan)
     await db.commit()
@@ -122,11 +109,6 @@ async def create_plan(plan_data: dict, db: AsyncSession) -> StrategicPlan:
 async def update_plan(
     plan_id: int, plan_data: dict, db: AsyncSession
 ) -> StrategicPlan:
-    """Update an existing strategic plan.
-
-    Raises:
-        ResourceNotFoundError: If plan not found.
-    """
     result = await db.execute(
         select(StrategicPlan).where(StrategicPlan.id == plan_id)
     )
@@ -153,10 +135,6 @@ async def update_plan(
 
 
 async def activate_plan(plan_id: int, db: AsyncSession) -> str:
-    """Activate a plan, archiving any currently active plans.
-
-    Returns the title of the activated plan.
-    """
     # Deactivate current active plans
     result = await db.execute(
         select(StrategicPlan).where(StrategicPlan.status == PlanStatus.ACTIVE)
@@ -182,12 +160,6 @@ async def activate_plan(plan_id: int, db: AsyncSession) -> str:
 
 
 async def delete_plan(plan_id: int, db: AsyncSession) -> None:
-    """Delete a plan. Active plans cannot be deleted.
-
-    Raises:
-        ResourceNotFoundError: If plan not found.
-        ValidationError: If plan is active.
-    """
     result = await db.execute(
         select(StrategicPlan).where(StrategicPlan.id == plan_id)
     )
@@ -207,7 +179,6 @@ async def delete_plan(plan_id: int, db: AsyncSession) -> None:
 
 
 async def export_plan(plan_id: int, db: AsyncSession) -> dict:
-    """Export a strategic plan with its goals and milestones as a dict."""
     result = await db.execute(
         select(StrategicPlan)
         .where(StrategicPlan.id == plan_id)
@@ -272,10 +243,6 @@ async def export_plan(plan_id: int, db: AsyncSession) -> dict:
 async def import_plan(
     plan_data: dict, user_id: int, db: AsyncSession
 ) -> Dict[str, Any]:
-    """Import a plan with goals and milestones from a data dict.
-
-    Returns summary info about the import.
-    """
     from dateutil.parser import parse as parse_date
 
     plan = StrategicPlan(
@@ -352,7 +319,6 @@ async def import_plan(
 
 
 async def get_import_info() -> dict:
-    """Return metadata about available import types."""
     return {
         "import_types": [
             {
@@ -383,11 +349,6 @@ async def get_import_info() -> dict:
 async def create_goal(
     goal_data: dict, plan_id: int, db: AsyncSession
 ) -> StrategicGoal:
-    """Create a new goal under a plan.
-
-    Raises:
-        ResourceNotFoundError: If plan not found.
-    """
     plan_result = await db.execute(
         select(StrategicPlan).where(StrategicPlan.id == plan_id)
     )
@@ -413,7 +374,6 @@ async def list_goals(
     goal_status: Optional[str] = None,
     category: Optional[str] = None,
 ) -> Dict[str, Any]:
-    """List goals for a plan with pagination and optional filters."""
     plan_result = await db.execute(
         select(StrategicPlan).where(StrategicPlan.id == plan_id)
     )
@@ -451,7 +411,6 @@ async def list_goals(
 
 
 async def get_goal_by_id(db: AsyncSession, goal_id: int) -> StrategicGoal:
-    """Get a goal by ID or raise 404."""
     result = await db.execute(
         select(StrategicGoal).where(StrategicGoal.id == goal_id)
     )
@@ -467,10 +426,6 @@ async def get_goal_by_id(db: AsyncSession, goal_id: int) -> StrategicGoal:
 async def update_goal(
     goal_id: int, goal_data: dict, db: AsyncSession
 ) -> StrategicGoal:
-    """Update an existing goal.
-
-    Handles auto-completion when status is set to completed.
-    """
     goal = await get_goal_by_id(db, goal_id)
 
     new_status = goal_data.get("status")
@@ -496,7 +451,6 @@ async def record_goal_progress(
     user_email: str,
     db: AsyncSession,
 ) -> StrategicGoal:
-    """Record a progress update for a goal, appending to the update history."""
     goal = await get_goal_by_id(db, goal_id)
 
     goal.progress = progress
@@ -528,7 +482,6 @@ async def record_goal_progress(
 async def get_goal_progress(
     goal_id: int, db: AsyncSession
 ) -> dict:
-    """Get progress information for a goal, including milestone stats."""
     goal = await get_goal_by_id(db, goal_id)
 
     milestones_result = await db.execute(
@@ -564,7 +517,6 @@ async def get_goal_progress(
 
 
 async def delete_goal(goal_id: int, db: AsyncSession) -> None:
-    """Delete a goal."""
     goal = await get_goal_by_id(db, goal_id)
     await db.delete(goal)
     await db.commit()
@@ -573,7 +525,6 @@ async def delete_goal(goal_id: int, db: AsyncSession) -> None:
 async def reorder_goals(
     plan_id: int, goal_ids: List[int], db: AsyncSession
 ) -> None:
-    """Reorder goals within a plan by setting display_order."""
     # Verify plan exists
     result = await db.execute(
         select(StrategicPlan).where(StrategicPlan.id == plan_id)
@@ -599,7 +550,6 @@ async def reorder_goals(
 
 
 async def get_staff_goals(db: AsyncSession) -> dict:
-    """Get goals relevant to staff from the active plan."""
     result = await db.execute(
         select(StrategicPlan)
         .where(StrategicPlan.status == "active")
@@ -639,7 +589,6 @@ async def get_staff_goals(db: AsyncSession) -> dict:
 async def update_goal_progress(
     goal_id: int, progress: int, db: AsyncSession
 ) -> StrategicGoal:
-    """Update goal progress percentage (standalone, without history entry)."""
     if not (0 <= progress <= 100):
         raise ValidationError(
             code=ErrorCode.INVALID_PARAMETER,
@@ -662,7 +611,6 @@ async def update_goal_progress(
 async def update_goal_status(
     goal_id: int, status: str, db: AsyncSession
 ) -> StrategicGoal:
-    """Update goal status."""
     goal = await get_goal_by_id(db, goal_id)
     goal.status = status
     goal.updated_at = datetime.now(timezone.utc)
@@ -689,7 +637,6 @@ async def list_milestones(
     include_private: bool = False,
     is_staff: bool = False,
 ) -> Dict[str, Any]:
-    """List milestones for a plan with pagination."""
     query = select(StrategicMilestone).where(StrategicMilestone.plan_id == plan_id)
     count_query = select(func.count(StrategicMilestone.id)).where(
         StrategicMilestone.plan_id == plan_id
@@ -723,7 +670,6 @@ async def create_milestone(
     user_id: int,
     db: AsyncSession,
 ) -> StrategicMilestone:
-    """Create a new milestone under a plan."""
     plan_result = await db.execute(
         select(StrategicPlan).where(StrategicPlan.id == plan_id)
     )
@@ -745,7 +691,6 @@ async def create_milestone(
 async def update_milestone(
     milestone_id: int, milestone_data: dict, db: AsyncSession
 ) -> StrategicMilestone:
-    """Update an existing milestone."""
     result = await db.execute(
         select(StrategicMilestone).where(StrategicMilestone.id == milestone_id)
     )
@@ -765,7 +710,6 @@ async def update_milestone(
 
 
 async def delete_milestone(milestone_id: int, db: AsyncSession) -> None:
-    """Delete a milestone."""
     result = await db.execute(
         select(StrategicMilestone).where(StrategicMilestone.id == milestone_id)
     )
@@ -787,7 +731,6 @@ async def delete_milestone(milestone_id: int, db: AsyncSession) -> None:
 async def list_templates(
     db: AsyncSession, *, category: Optional[str] = None
 ) -> List[StrategicGoalTemplate]:
-    """List goal templates, optionally filtered by category."""
     query = select(StrategicGoalTemplate)
     if category:
         query = query.where(StrategicGoalTemplate.category == category)
@@ -799,7 +742,6 @@ async def list_templates(
 async def get_template_by_id(
     db: AsyncSession, template_id: int
 ) -> StrategicGoalTemplate:
-    """Get a template by ID or raise 404."""
     result = await db.execute(
         select(StrategicGoalTemplate).where(
             StrategicGoalTemplate.id == template_id
@@ -817,7 +759,6 @@ async def get_template_by_id(
 async def create_template(
     template_data: dict, db: AsyncSession
 ) -> StrategicGoalTemplate:
-    """Create a new goal template."""
     template = StrategicGoalTemplate(**template_data)
     db.add(template)
     await db.commit()
@@ -828,7 +769,6 @@ async def create_template(
 async def update_template(
     template_id: int, template_data: dict, db: AsyncSession
 ) -> StrategicGoalTemplate:
-    """Update an existing goal template."""
     template = await get_template_by_id(db, template_id)
     for key, value in template_data.items():
         setattr(template, key, value)
@@ -838,17 +778,12 @@ async def update_template(
 
 
 async def delete_template(template_id: int, db: AsyncSession) -> None:
-    """Delete a goal template."""
     template = await get_template_by_id(db, template_id)
     await db.delete(template)
     await db.commit()
 
 
 async def seed_default_templates(db: AsyncSession) -> dict:
-    """Seed the default set of library goal templates.
-
-    Skips templates that already exist (matched by name).
-    """
     default_templates = [
         {
             "name": "Increase Library Card Registration",
@@ -944,11 +879,6 @@ async def create_comment(
     parent_id: Optional[int],
     db: AsyncSession,
 ) -> StrategicComment:
-    """Create a comment on a goal.
-
-    Validates the goal exists and that the parent comment (if any) belongs to
-    the same goal.
-    """
     await get_goal_by_id(db, goal_id)
 
     if parent_id:
@@ -979,10 +909,6 @@ async def create_comment(
 async def list_comments(
     goal_id: int, db: AsyncSession
 ) -> List[Dict[str, Any]]:
-    """List comments for a goal with nested replies.
-
-    Returns a tree of root comments with their replies attached.
-    """
     # Verify goal exists
     goal_result = await db.execute(
         select(StrategicGoal).where(StrategicGoal.id == goal_id)
@@ -1028,10 +954,6 @@ async def list_comments(
 async def get_comment_by_id(
     comment_id: int, db: AsyncSession
 ) -> Tuple[StrategicComment, List[StrategicComment]]:
-    """Get a comment with its replies.
-
-    Returns (comment, replies).
-    """
     result = await db.execute(
         select(StrategicComment)
         .where(StrategicComment.id == comment_id)
@@ -1057,7 +979,6 @@ async def get_comment_by_id(
 async def update_comment(
     comment_id: int, content: str, user_id: int, db: AsyncSession
 ) -> StrategicComment:
-    """Update a comment. Only the owner may update."""
     result = await db.execute(
         select(StrategicComment)
         .where(StrategicComment.id == comment_id)
@@ -1086,7 +1007,6 @@ async def update_comment(
 async def delete_comment(
     comment_id: int, user_id: int, is_admin: bool, db: AsyncSession
 ) -> None:
-    """Delete a comment. Owner or admin may delete."""
     result = await db.execute(
         select(StrategicComment).where(StrategicComment.id == comment_id)
     )
@@ -1120,7 +1040,6 @@ async def list_notifications(
     per_page: int = 20,
     unread_only: bool = False,
 ) -> List[StrategicNotification]:
-    """List notifications for a user with pagination."""
     query = select(StrategicNotification).where(
         StrategicNotification.user_id == user_id
     )
@@ -1140,7 +1059,6 @@ async def list_notifications(
 async def mark_notification_read(
     notification_id: int, user_id: int, db: AsyncSession
 ) -> None:
-    """Mark a single notification as read."""
     result = await db.execute(
         select(StrategicNotification).where(
             StrategicNotification.id == notification_id,
@@ -1160,7 +1078,6 @@ async def mark_notification_read(
 async def mark_all_notifications_read(
     user_id: int, db: AsyncSession
 ) -> int:
-    """Mark all unread notifications as read. Returns the count marked."""
     result = await db.execute(
         select(StrategicNotification).where(
             StrategicNotification.user_id == user_id,
@@ -1179,7 +1096,6 @@ async def mark_all_notifications_read(
 async def get_unread_notification_count(
     user_id: int, db: AsyncSession
 ) -> int:
-    """Get the count of unread notifications for a user."""
     result = await db.execute(
         select(func.count(StrategicNotification.id)).where(
             StrategicNotification.user_id == user_id,
@@ -1202,11 +1118,6 @@ async def upload_attachment(
     user_id: int,
     db: AsyncSession,
 ) -> StrategicAttachment:
-    """Upload an attachment to a goal.
-
-    Validates the goal exists, enforces 10 MB limit, saves file, and creates
-    the database record.
-    """
     # Verify goal exists
     goal_result = await db.execute(
         select(StrategicGoal).where(StrategicGoal.id == goal_id)
@@ -1249,7 +1160,6 @@ async def upload_attachment(
 async def list_attachments(
     goal_id: int, db: AsyncSession
 ) -> List[StrategicAttachment]:
-    """List attachments for a goal."""
     goal_result = await db.execute(
         select(StrategicGoal).where(StrategicGoal.id == goal_id)
     )
@@ -1270,7 +1180,6 @@ async def list_attachments(
 async def get_attachment_by_id(
     attachment_id: int, db: AsyncSession
 ) -> StrategicAttachment:
-    """Get an attachment by ID or raise 404."""
     result = await db.execute(
         select(StrategicAttachment).where(
             StrategicAttachment.id == attachment_id
@@ -1286,7 +1195,6 @@ async def get_attachment_by_id(
 
 
 async def delete_attachment(attachment_id: int, db: AsyncSession) -> None:
-    """Delete an attachment (file and database record)."""
     attachment = await get_attachment_by_id(attachment_id, db)
 
     try:
@@ -1306,7 +1214,6 @@ async def delete_attachment(attachment_id: int, db: AsyncSession) -> None:
 
 
 def _compute_status_breakdown(goals) -> Dict[str, int]:
-    """Compute goal status breakdown from a list of goals."""
     return {
         "not_started": sum(
             1 for g in goals if str(g.status) in ["not_started", "GoalStatus.NOT_STARTED"]
@@ -1327,7 +1234,6 @@ def _compute_status_breakdown(goals) -> Dict[str, int]:
 
 
 def _compute_goals_by_department(goals) -> List[Dict[str, Any]]:
-    """Compute department-level goal aggregations."""
     dept_map: Dict[str, Dict[str, int]] = {}
     for g in goals:
         dept = g.department or "Unassigned"
@@ -1346,7 +1252,6 @@ def _compute_goals_by_department(goals) -> List[Dict[str, Any]]:
 
 
 def _compute_goals_by_category(goals) -> List[Dict[str, Any]]:
-    """Compute category-level goal aggregations."""
     cat_map: Dict[str, Dict[str, int]] = {}
     for g in goals:
         cat = g.category or "Uncategorized"
@@ -1365,7 +1270,6 @@ def _compute_goals_by_category(goals) -> List[Dict[str, Any]]:
 
 
 def _compute_at_risk_goals(goals, now) -> List[Dict[str, Any]]:
-    """Identify at-risk and overdue goals."""
     at_risk: List[Dict[str, Any]] = []
     for g in goals:
         if str(g.status) in ["at_risk", "GoalStatus.AT_RISK"]:
@@ -1392,7 +1296,6 @@ def _compute_at_risk_goals(goals, now) -> List[Dict[str, Any]]:
 
 
 async def get_dashboard(db: AsyncSession) -> dict:
-    """Get the strategic planning dashboard summary."""
     result = await db.execute(
         select(StrategicPlan)
         .where(StrategicPlan.status == PlanStatus.ACTIVE)
@@ -1460,7 +1363,6 @@ async def get_dashboard(db: AsyncSession) -> dict:
 
 
 async def get_our_story(db: AsyncSession) -> dict:
-    """Get public-facing strategic plan content for the 'Our Story' page."""
     result = await db.execute(
         select(StrategicPlan)
         .where(StrategicPlan.status == "active")
@@ -1527,7 +1429,6 @@ async def get_our_story(db: AsyncSession) -> dict:
 
 
 async def get_analytics(db: AsyncSession) -> dict:
-    """Compute comprehensive strategic planning analytics."""
     result = await db.execute(
         select(StrategicPlan)
         .where(StrategicPlan.status == PlanStatus.ACTIVE)
@@ -1608,7 +1509,6 @@ async def get_analytics(db: AsyncSession) -> dict:
 
 
 async def get_board_report(plan_id: int, db: AsyncSession) -> dict:
-    """Generate a formatted board report for a strategic plan."""
     result = await db.execute(
         select(StrategicPlan)
         .where(StrategicPlan.id == plan_id)

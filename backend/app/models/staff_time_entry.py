@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Staff time entry log -- records every clock in/out and break transition."""
 from enum import Enum
 
 from sqlalchemy import Column, Date, DateTime, Float, ForeignKey, Index, Integer, String

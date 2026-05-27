@@ -58,7 +58,6 @@ class RoleCreateUpdate(BaseModel):
 
 
 def get_role_description(role: UserRole) -> str:
-    """Get a human-readable description for a role."""
     descriptions = {
         UserRole.SUPER_ADMIN: "Full system access with all permissions",
         UserRole.ADMIN: "Administrative access for managing library operations",
@@ -72,7 +71,6 @@ def get_role_description(role: UserRole) -> str:
 
 
 async def get_role_permissions(db: AsyncSession, role: UserRole) -> List[str]:
-    """Get all permission codes for a role."""
     result = await db.execute(
         select(Permission.code)
         .join(RolePermission, RolePermission.permission_id == Permission.id)
@@ -82,7 +80,6 @@ async def get_role_permissions(db: AsyncSession, role: UserRole) -> List[str]:
 
 
 async def get_all_role_permissions(db: AsyncSession) -> dict[UserRole, List[str]]:
-    """Get all permissions for all roles in a single query (fixes N+1)."""
     result = await db.execute(
         select(RolePermission.role, Permission.code)
         .join(Permission, RolePermission.permission_id == Permission.id)

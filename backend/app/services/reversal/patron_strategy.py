@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Patron Recovery Strategy
-
-Handles patron recovery operations:
-- Restore deactivated patron accounts
-- Unblock administratively blocked patrons
-- Unsuspend temporarily suspended patrons
-- List recoverable patrons
-"""
 
 import logging
 from typing import Any, Dict, List, Optional
@@ -24,12 +15,6 @@ logger = logging.getLogger(__name__)
 
 
 class PatronRecoveryStrategy:
-    """
-    Strategy for patron recovery operations.
-
-    Handles restoring deactivated, blocked, and suspended patron
-    accounts with appropriate validation and audit trails.
-    """
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -40,7 +25,6 @@ class PatronRecoveryStrategy:
         performer: User,
         reason: str = "Account restoration - error recovery",
     ) -> ReversalResult:
-        """Restore a deactivated patron account."""
         result = await self.db.execute(
             select(User)
             .where(User.id == patron_id)
@@ -109,7 +93,6 @@ class PatronRecoveryStrategy:
         performer: User,
         reason: str = "Block removal - error recovery",
     ) -> ReversalResult:
-        """Unblock an administratively blocked patron."""
         result = await self.db.execute(
             select(User)
             .where(User.id == patron_id)
@@ -183,7 +166,6 @@ class PatronRecoveryStrategy:
         performer: User,
         reason: str = "Suspension removal - error recovery",
     ) -> ReversalResult:
-        """Unsuspend a temporarily suspended patron."""
         result = await self.db.execute(
             select(User)
             .where(User.id == patron_id)
@@ -259,7 +241,6 @@ class PatronRecoveryStrategy:
         limit: int = 50,
         offset: int = 0,
     ) -> List[Dict[str, Any]]:
-        """List patrons that can be recovered (deactivated, suspended, blocked, or merged)."""
         result = await self.db.execute(
             select(User)
             .where(

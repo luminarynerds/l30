@@ -63,12 +63,6 @@ async def _umami_get(path: str, params: Optional[dict] = None) -> list:
 
 
 def _extract_qr_slug(query_string: str) -> Optional[str]:
-    """
-    Pull a single `qr=<slug>` value out of a query-string row.
-
-    Returns None for rows that don't carry the qr key (Umami includes the
-    full query distribution, so most rows are unrelated to our posters).
-    """
     if not query_string or len(query_string) > _MAX_QUERY_ROW_LEN:
         return None
     if "qr=" not in query_string:
@@ -85,7 +79,6 @@ def _extract_qr_slug(query_string: str) -> Optional[str]:
 
 
 def _aggregate_query_rows(rows: list) -> dict[str, int]:
-    """Group Umami `type=query` rows by qr slug and sum the counts."""
     totals: dict[str, int] = {}
     for row in rows:
         if not isinstance(row, dict):
@@ -108,8 +101,6 @@ def _ms(dt: datetime) -> int:
 
 
 async def _fetch_query_rows(website_id: str, start_ms: int, end_ms: int) -> list:
-    """One Umami metrics call for the given window. Limit kept large enough
-    to capture the full qr-slug fanout (we filter client-side)."""
     return await _umami_get(
         f"/websites/{website_id}/metrics",
         {
@@ -150,12 +141,6 @@ async def get_qr_analytics(
 
 
 def _month_windows(now: datetime, months: int) -> list[tuple[str, datetime, datetime]]:
-    """
-    Build `months` month windows ending in the current calendar month.
-
-    Returns oldest-first list of `(label, start, end)`. `label` is `YYYY-MM`
-    based on the window's start in UTC, which is what the dashboard sorts by.
-    """
     # Anchor to the first of the current month, UTC.
     anchor = datetime(now.year, now.month, 1, tzinfo=timezone.utc)
     windows: list[tuple[str, datetime, datetime]] = []

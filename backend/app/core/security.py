@@ -35,7 +35,6 @@ settings = get_settings()
 
 
 def generate_library_card() -> str:
-    """Generate a unique library card number."""
     import string
     from .branding import branding
 
@@ -100,11 +99,6 @@ _REDIS_WARNING_INTERVAL = 60.0  # seconds between Redis warning log messages
 
 
 def get_redis_client() -> Optional["redis.Redis"]:
-    """Get or create Redis client for token revocation list.
-
-    Returns:
-        redis.Redis: Redis client instance or None if Redis not available
-    """
     global _redis_client
     if not REDIS_AVAILABLE:
         return None
@@ -121,26 +115,15 @@ def get_redis_client() -> Optional["redis.Redis"]:
 
 
 def _token_revocation_key(token: str) -> str:
-    """Derive a Redis key for token revocation using SHA-256.
-
-    SECURITY: Using a hash instead of the raw JWT prevents leaking full tokens
-    in Redis key space and keeps keys a fixed, compact size.
-    """
     token_hash = hashlib.sha256(token.encode()).hexdigest()
     return f"token_revocation:{token_hash}"
 
 
 def _get_token_hash(token: str) -> str:
-    """Extract the hash portion used for cache keys.
-
-    Returns the SHA-256 hex digest of the token, which matches the hash
-    used in _token_revocation_key().
-    """
     return hashlib.sha256(token.encode()).hexdigest()
 
 
 def _cache_put(token_hash: str, timestamp: float) -> None:
-    """Add a verified token to the in-memory cache, evicting oldest if full."""
     # Move to end if already present (LRU behavior)
     if token_hash in _TOKEN_VERIFY_CACHE:
         _TOKEN_VERIFY_CACHE.move_to_end(token_hash)
@@ -151,12 +134,6 @@ def _cache_put(token_hash: str, timestamp: float) -> None:
 
 
 def _cache_check(token_hash: str) -> bool | None:
-    """Check if a token hash is in the in-memory cache and still valid.
-
-    Returns:
-        True if cached and still within TTL (token was recently verified as non-revoked).
-        None if not cached or cache entry has expired.
-    """
     if token_hash not in _TOKEN_VERIFY_CACHE:
         return None
     cached_time = _TOKEN_VERIFY_CACHE[token_hash]
@@ -168,26 +145,6 @@ def _cache_check(token_hash: str) -> bool | None:
 
 
 def is_token_revoked(token: str) -> bool:
-    """Check if token is in the revocation list.
-
-    Uses a circuit breaker pattern with an in-memory LRU cache for graceful
-    Redis degradation. When Redis is available, tokens are checked against
-    the revocation list and non-revoked tokens are cached. When Redis is
-    unavailable, recently-verified tokens are allowed through using the cache,
-    while unknown tokens are still rejected (fail-secure).
-
-    SECURITY: Fails CLOSED for tokens that were never verified — only tokens
-    that were recently confirmed as non-revoked get a grace period during
-    Redis outages. This balances availability (no mass logout) with security
-    (unknown tokens are still rejected).
-
-    Args:
-        token: JWT token to check
-
-    Returns:
-        True if token is revoked OR revocation status cannot be determined
-        for unknown tokens
-    """
     global _redis_available, _redis_last_check, _redis_last_warning
 
     token_hash = _get_token_hash(token)
@@ -236,21 +193,6 @@ def is_token_revoked(token: str) -> bool:
 
 
 def revoke_token(token: str, expiry_seconds: int) -> None:
-    """Add token to revocation list with expiry matching token expiry.
-
-    Args:
-        token: JWT token to revoke
-        expiry_seconds: Time in seconds until token expires
-
-    Raises:
-        Exception: If Redis is unavailable or revocation fails
-
-    Security Note:
-        This function raises exceptions on failure to ensure logout operations
-        fail visibly when Redis is unavailable. This prevents the security risk
-        of users believing they are logged out when their tokens are not actually
-        revoked.
-    """
     # Also remove from in-memory cache to ensure immediate logout
     token_hash = _get_token_hash(token)
     _TOKEN_VERIFY_CACHE.pop(token_hash, None)
@@ -273,14 +215,6 @@ def revoke_token(token: str, expiry_seconds: int) -> None:
 
 
 def get_token_cache_status() -> dict:
-    """Return token verification cache status for monitoring.
-
-    Provides visibility into the circuit breaker state, which is useful
-    for operational monitoring and alerting when Redis is degraded.
-
-    Returns:
-        dict with keys: redis_available, cached_tokens, cache_max_size, cache_ttl_seconds
-    """
     return {
         "redis_available": _redis_available,
         "cached_tokens": len(_TOKEN_VERIFY_CACHE),
@@ -290,16 +224,11 @@ def get_token_cache_status() -> dict:
 
 
 class PasswordValidationError(Exception):
-    """Raised when password doesn't meet requirements."""
 
     pass
 
 
 def validate_password(password: str) -> None:
-    """Validate password meets security requirements.
-
-    Raises PasswordValidationError if password is invalid.
-    """
     if len(password) < settings.password_min_length:
         raise PasswordValidationError(
             f"Password must be at least {settings.password_min_length} characters"
@@ -324,19 +253,6 @@ def validate_password(password: str) -> None:
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
-    """Verify a plain password against a hashed password.
-
-    Args:
-        plain_password: The plain text password to verify
-        hashed_password: The bcrypt hashed password to verify against
-
-    Returns:
-        bool: True if passwords match, False otherwise
-
-    Security:
-        - Catches bcrypt/passlib exceptions and returns False
-        - Does not expose implementation details in error messages
-    """
     try:
         return bcrypt.checkpw(plain_password.encode("utf-8"), hashed_password.encode("utf-8"))
     except Exception as e:
@@ -347,21 +263,6 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
 
 
 def hash_password(password: str) -> str:
-    """Hash a password using bcrypt.
-
-    Args:
-        password: The plain text password to hash
-
-    Returns:
-        str: The bcrypt hashed password
-
-    Raises:
-        PasswordValidationError: If password cannot be hashed
-
-    Security:
-        - Wraps bcrypt hashing in error handling to prevent crashes
-        - Gracefully handles edge case characters including null bytes
-    """
     try:
         # Bcrypt can handle most characters including null bytes via binary encoding
         return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
@@ -372,16 +273,10 @@ def hash_password(password: str) -> str:
 
 
 async def verify_password_async(plain_password: str, hashed_password: str) -> bool:
-    """Async version of verify_password — offloads bcrypt to a thread pool.
-
-    BCrypt verification is CPU-intensive (100-300ms). Running it on the event loop
-    blocks all concurrent requests. This wrapper runs it in a thread.
-    """
     return await asyncio.to_thread(verify_password, plain_password, hashed_password)
 
 
 async def hash_password_async(password: str) -> str:
-    """Async version of hash_password — offloads bcrypt to a thread pool."""
     return await asyncio.to_thread(hash_password, password)
 
 
@@ -392,32 +287,6 @@ def create_access_token(
     role: str | None = None,
     **kwargs,
 ) -> str:
-    """Create a JWT access token with required claims.
-
-    Args:
-        subject: User ID, unique identifier, or dictionary of claims.
-                 If dict with "sub" key, that becomes the subject.
-                 Otherwise will be converted to string.
-        expires_delta: Optional custom expiry duration. Defaults to configured access_token_expire_minutes
-        email: Optional email address. If not provided, a placeholder will be used
-        role: Optional user role (e.g., 'ADMIN', 'STAFF', 'PATRON')
-        **kwargs: Additional claims to include in the token (e.g., permissions)
-
-    Returns:
-        str: Encoded JWT token
-
-    Note:
-        The token will always include:
-        - sub: subject (user ID)
-        - exp: expiry timestamp
-        - email: user email (required by verify_token)
-        - type: "access" to indicate this is an access token
-        - role: user role (if provided)
-
-    Signing Key Selection:
-        - Uses JWT_SECRET_KEY if configured (primary key for key rotation)
-        - Falls back to SECRET_KEY for backwards compatibility
-    """
     if expires_delta:
         expire = datetime.now(timezone.utc) + expires_delta
     else:
@@ -462,68 +331,30 @@ def create_access_token(
 
 
 def create_refresh_token() -> str:
-    """Generate a secure random refresh token."""
     return secrets.token_urlsafe(32)
 
 
 def create_reset_token() -> str:
-    """Generate a secure random password reset token."""
     return secrets.token_urlsafe(32)
 
 
 def hash_reset_token(token: str) -> str:
-    """Hash a password reset token using SHA-256.
-
-    Args:
-        token: The plain text reset token to hash
-
-    Returns:
-        str: The SHA-256 hex digest of the token
-
-    Note:
-        SHA-256 is used instead of bcrypt because:
-        - Reset tokens are already cryptographically random (high entropy)
-        - Fast lookup is acceptable since tokens can't be brute-forced
-        - We need constant-time database lookups
-    """
     return hashlib.sha256(token.encode()).hexdigest()
 
 def hash_refresh_token(token: str) -> str:
-    """Hash a refresh token using SHA-256 for secure storage."""
     return hashlib.sha256(token.encode()).hexdigest()
 
 
 def verify_reset_token(plain_token: str, hashed_token: str) -> bool:
-    """Verify a plain reset token against a hashed token.
-
-    Args:
-        plain_token: The plain text token from the user
-        hashed_token: The hashed token stored in the database
-
-    Returns:
-        bool: True if tokens match, False otherwise
-
-    Security:
-        Uses constant-time comparison to reduce timing side channels.
-    """
     computed_hash = hash_reset_token(plain_token)
     return secrets.compare_digest(computed_hash, hashed_token)
 
 
 def create_verification_token() -> str:
-    """Generate a secure random email verification token."""
     return secrets.token_urlsafe(32)
 
 
 def decode_token(token: str) -> str | None:
-    """Legacy function for backward compatibility.
-
-    Decodes token and returns the 'sub' claim only.
-    Use verify_token() for comprehensive validation.
-
-    SECURITY: Enforces expiry validation to prevent accepting expired tokens.
-    Supports key rotation by trying primary key first, then previous key.
-    """
     try:
         payload = jwt.decode(
             token,
@@ -555,42 +386,6 @@ def decode_token(token: str) -> str | None:
 
 
 def verify_token(token: str, check_revocation: bool = True) -> dict[str, Any]:
-    """Verify and validate JWT token with comprehensive security checks.
-
-    This function performs strict validation of JWT tokens including:
-    - Token format and structure verification
-    - Signature validation with the correct key (tries primary, then previous key)
-    - Token expiry verification (exp claim)
-    - Required claims validation (sub, email)
-    - Algorithm allowlisting (HS256 only, rejects "none" algorithm)
-    - Token revocation check (if enabled)
-
-    Args:
-        token: The JWT token string to verify
-        check_revocation: Whether to check if token is revoked (default: True)
-
-    Returns:
-        dict: The decoded token payload containing all claims
-
-    Raises:
-        JWTError: If token format is invalid or signature is invalid
-        jwt.ExpiredSignatureError: If token has expired
-        jwt.JWTClaimsError: If required claims are missing
-
-    Security Notes:
-        - Only accepts HS256 algorithm to prevent algorithm confusion attacks
-        - Strictly validates token expiry using 'exp' claim
-        - Requires both 'sub' and 'email' claims to be present
-        - Rejects "none" algorithm and unsigned tokens
-        - Does not accept tokens without expiry
-        - Checks token revocation when check_revocation=True
-        - Supports JWT key rotation: tries primary key first, then previous key
-
-    Example:
-        >>> payload = verify_token(access_token)
-        >>> user_id = payload["sub"]
-        >>> user_email = payload["email"]
-    """
     if not token or not isinstance(token, str):
         raise JWTError("Token must be a non-empty string")
 
@@ -674,47 +469,33 @@ def verify_token(token: str, check_revocation: bool = True) -> dict[str, Any]:
 
 
 def get_refresh_token_expiry() -> datetime:
-    """Get the expiry datetime for a new refresh token."""
     return datetime.now(timezone.utc) + timedelta(
         days=settings.refresh_token_expire_days
     )
 
 
 def get_reset_token_expiry() -> datetime:
-    """Get the expiry datetime for a password reset token (1 hour)."""
     return datetime.now(timezone.utc) + timedelta(hours=1)
 
 
 def get_verification_token_expiry() -> datetime:
-    """Get the expiry datetime for an email verification token (24 hours)."""
     return datetime.now(timezone.utc) + timedelta(hours=24)
 
 
 def create_magic_link_token() -> str:
-    """Generate a secure random magic link token for passwordless login."""
     return secrets.token_urlsafe(32)
 
 
 def hash_magic_link_token(token: str) -> str:
-    """Hash a magic link token using SHA-256.
-
-    Uses the same approach as reset tokens — SHA-256 is appropriate because
-    magic link tokens are already cryptographically random (high entropy).
-    """
     return hashlib.sha256(token.encode()).hexdigest()
 
 
 def verify_magic_link_token(plain_token: str, hashed_token: str) -> bool:
-    """Verify a plain magic link token against a hashed token.
-
-    Uses constant-time comparison to prevent timing side channels.
-    """
     computed_hash = hash_magic_link_token(plain_token)
     return secrets.compare_digest(computed_hash, hashed_token)
 
 
 def get_magic_link_token_expiry() -> datetime:
-    """Get the expiry datetime for a magic link token (15 minutes)."""
     return datetime.now(timezone.utc) + timedelta(minutes=15)
 
 
@@ -730,7 +511,6 @@ _2fa_memory_cache: dict[str, tuple[str, float]] = {}
 
 
 def create_2fa_pending_token(user_id: int) -> str:
-    """Create a short-lived pending token for 2FA verification."""
     token = secrets.token_urlsafe(32)
     token_hash = hashlib.sha256(token.encode()).hexdigest()
 
@@ -764,7 +544,6 @@ def create_2fa_pending_token(user_id: int) -> str:
 
 
 def verify_2fa_pending_token(token: str) -> int | None:
-    """Verify a 2FA pending token. Returns user_id or None if invalid/expired."""
     token_hash = hashlib.sha256(token.encode()).hexdigest()
     key = f"{_TWO_FA_PENDING_PREFIX}{token_hash}"
 
@@ -796,7 +575,6 @@ def verify_2fa_pending_token(token: str) -> int | None:
 
 
 def increment_2fa_attempts(token: str) -> int:
-    """Increment and return attempt count for a 2FA pending token."""
     token_hash = hashlib.sha256(token.encode()).hexdigest()
     attempts_key = f"{_TWO_FA_ATTEMPTS_PREFIX}{token_hash}"
 
@@ -817,7 +595,6 @@ def increment_2fa_attempts(token: str) -> int:
 
 
 def consume_2fa_pending_token(token: str) -> int | None:
-    """Verify and consume (delete) a 2FA pending token. Returns user_id or None."""
     token_hash = hashlib.sha256(token.encode()).hexdigest()
     key = f"{_TWO_FA_PENDING_PREFIX}{token_hash}"
     attempts_key = f"{_TWO_FA_ATTEMPTS_PREFIX}{token_hash}"

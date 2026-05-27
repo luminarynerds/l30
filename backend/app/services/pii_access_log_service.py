@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Granular PII access log service.
-
-This is the per-record write path: one row per individual PII surface
-viewed/revealed/exported/printed. Designed to be called from the staff
-frontend hook (via the POST endpoint) and from any backend code that
-wants the same provenance shape.
-
-For the existing middleware-batched flow see
-:func:`app.core.pii_audit.log_pii_access`. Both flows write to the same
-``pii_access_log`` table -- the granular columns are nullable so old
-batched rows just leave them empty.
-"""
 
 from __future__ import annotations
 
@@ -34,7 +21,6 @@ PIIAccessAction = Literal["read", "reveal", "export", "print"]
 
 
 def _user_role_str(user_role: UserRole | str | None) -> str:
-    """Coerce a UserRole / str / None into the string we store."""
     if user_role is None:
         return "unknown"
     if isinstance(user_role, UserRole):
@@ -54,48 +40,6 @@ async def log_access(
     user_role: UserRole | str | None = None,
     ip_address: Optional[str] = None,
 ) -> PIIAccessLog:
-    """Write one granular PII-access row.
-
-    Idempotency is intentionally NOT required -- double-writes are fine,
-    so callers can fire-and-forget without coordinating retries.
-
-    Parameters
-    ----------
-    db : AsyncSession
-        Async session used to add the row. The caller is responsible for
-        committing; this function only ``flush``-es so the row's ``id`` is
-        populated before return.
-    user_id : int
-        Staff member who accessed the PII.
-    patron_id : int
-        Patron whose PII was accessed (FK users.id).
-    subject_type : str
-        Free-text resource label.
-    action : str
-        One of ``"read"``, ``"reveal"``, ``"export"``, ``"print"``.
-        Validated against :data:`ALLOWED_ACTIONS`; raises ``ValueError``
-        on anything else.
-    subject_id : int, optional
-        Resource row id when applicable.
-    reason : str, optional
-        Free-text reason; passed through unchanged.
-    user_role : UserRole or str, optional
-        Stored on the row for downstream filtering. If omitted, ``"unknown"``
-        is stored -- callers should pass the real role whenever it's known.
-    ip_address : str, optional
-        Client IP from the request. Capped at 45 chars (IPv6 max) by the
-        column type.
-
-    Returns
-    -------
-    PIIAccessLog
-        The newly persisted row (after flush, so ``id`` is populated).
-
-    Raises
-    ------
-    ValueError
-        If ``action`` is not in :data:`ALLOWED_ACTIONS`.
-    """
     if action not in ALLOWED_ACTIONS:
         raise ValueError(
             f"Unsupported PII access action {action!r}; "

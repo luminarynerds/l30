@@ -334,7 +334,6 @@ async def list_school_badges(
 
 
 class TeacherDashboardData(BaseModel):
-    """Teacher dashboard data model."""
     school_id: int
     school_name: str
     active_reading_programs: List[dict]

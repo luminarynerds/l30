@@ -26,9 +26,6 @@ import { useAccessibility } from '../hooks/useAccessibility';
 import { clsx } from '../../../utils/helpers';
 import { t } from '@/i18n'
 
-/**
- * Props for BlindersOverlay component
- */
 export interface BlindersOverlayProps {
   /** Whether blinders are enabled */
   enabled: boolean;
@@ -52,22 +49,6 @@ export interface BlindersOverlayProps {
   backgroundColor?: string;
 }
 
-/**
- * Blinders Overlay Component
- *
- * Creates a focused reading/work area by dimming or blurring peripheral content.
- * Particularly helpful for users with ADHD who are easily distracted by
- * visual elements outside their current focus area.
- *
- * @example
- * ```tsx
- * <BlindersOverlay
- *   enabled={settings.blinders}
- *   contentWidth={60}
- *   dimOpacity={70}
- * />
- * ```
- */
 export function BlindersOverlay({
   enabled,
   contentWidth = 60, // 60ch is a comfortable reading width
@@ -218,14 +199,6 @@ export function BlindersOverlay({
   );
 }
 
-/**
- * Hook for managing blinders state
- *
- * @example
- * ```tsx
- * const { isEnabled, toggle, enable, disable } = useBlinders();
- * ```
- */
 export function useBlinders() {
   const { settings, updateSetting } = useAccessibility();
   const [isEnabled, setIsEnabled] = useState(settings.blinders);

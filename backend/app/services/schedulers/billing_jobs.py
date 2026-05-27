@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Scheduled jobs for Consortium billing operations."""
 
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
@@ -41,23 +40,12 @@ logger = get_logger(__name__)
 
 
 def get_overdue_fine_per_day() -> Decimal:
-    """Get the overdue fine amount per day from settings."""
     return Decimal(settings.overdue_fine_per_day)
 
 
 
 
 async def generate_monthly_consortium_billing() -> None:
-    """Generate billing for all monthly-cycle consortiums.
-
-    This job runs on the 1st of each month at midnight and:
-    1. Finds all consortiums with monthly billing cycles
-    2. Generates billing records for transactions from the previous month
-    3. Creates invoices for all billing records
-    4. Logs results for audit and monitoring
-
-    Failures are logged but don't prevent the scheduler from continuing.
-    """
     logger.info("Starting monthly consortium billing generation")
 
     try:
@@ -107,14 +95,6 @@ async def generate_monthly_consortium_billing() -> None:
 
 
 async def generate_quarterly_consortium_billing() -> None:
-    """Generate billing for all quarterly-cycle consortiums.
-
-    This job runs quarterly (1st of months 1, 4, 7, 10) at midnight and:
-    1. Finds all consortiums with quarterly billing cycles
-    2. Generates billing records for transactions from the previous quarter
-    3. Creates invoices for all billing records
-    4. Logs results for audit and monitoring
-    """
     logger.info("Starting quarterly consortium billing generation")
 
     try:
@@ -179,15 +159,6 @@ async def generate_quarterly_consortium_billing() -> None:
 
 
 async def mark_overdue_consortium_invoices() -> None:
-    """Mark all unpaid consortium invoices past due date as overdue.
-
-    This job runs daily at 1 AM and:
-    1. Finds all invoiced consortium billings with past due dates
-    2. Updates their status to OVERDUE
-    3. Logs the count for monitoring
-
-    This helps track which consortiums are delinquent on payments.
-    """
     try:
         async with AsyncSessionLocal() as db:
             from ..consortium_billing_service import ConsortiumBillingService
@@ -206,16 +177,6 @@ async def mark_overdue_consortium_invoices() -> None:
 
 
 async def send_consortium_payment_reminders() -> None:
-    """Send payment reminder notifications for consortium invoices due within 7 days.
-
-    This job runs every Friday at 9 AM and:
-    1. Finds all invoiced consortium billings due within the next 7 days
-    2. Logs the count for informational purposes
-    3. Can be extended to send email notifications via SendGrid
-
-    Current implementation logs the reminders. Email integration can be added
-    by integrating with SendGrid API for member notifications.
-    """
     try:
         async with AsyncSessionLocal() as db:
             from ...models.multi_branch import BillingStatus

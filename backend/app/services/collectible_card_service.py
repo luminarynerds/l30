@@ -1,9 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Collectible Card Service
-Issues physical keepsake cards for digital purchases.
-"""
 import secrets
 from datetime import datetime, timezone
 

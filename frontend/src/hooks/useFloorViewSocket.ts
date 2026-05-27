@@ -40,15 +40,6 @@ function buildSocketUrl(token: string): string {
   return `${proto}//${window.location.host}${path}?token=${encodeURIComponent(token)}`
 }
 
-/**
- * Subscribe to live Floor View events for the staff dashboard.
- *
- * The hook opens a WebSocket and invokes `onEvent` whenever the server
- * pushes an update. On connection failures it backs off exponentially,
- * and after MAX_RETRIES gives up — at which point the consumer should
- * lean on its polling fallback. Status is exposed so the UI can show
- * a "Live" indicator or quietly switch to polling.
- */
 export function useFloorViewSocket(onEvent: (event: FloorEvent) => void) {
   const [status, setStatus] = useState<FloorSocketStatus>('connecting')
   const onEventRef = useRef(onEvent)

@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Community features - staff bios."""
 
 from sqlalchemy import (Boolean, Column, DateTime, ForeignKey, Integer,
                         String, Text)
@@ -11,17 +10,6 @@ from ..core.database import Base
 
 
 class StaffBio(Base, TimestampMixin):
-    """
-    Staff Biography - introduce library staff to the community.
-
-    Examples:
-    - Marlene (Director)
-    - Stevie (Assistant Director)
-    - Patty (Reference Librarian with 40 years experience)
-    - Thel (Circulation)
-    - Jasmine (Youth Services)
-    - Donna Fay (Elmdale Branch Manager)
-    """
 
     __tablename__ = "staff_bios"
 

@@ -1,24 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Bootstrap seed script for the library system.
-
-This script creates the initial library system structure with:
-- Main library system entry
-- Regions (geographic groupings)
-- Branches (individual library locations)
-- System settings with sensible defaults
-- Branch-specific hours and settings
-
-The script is idempotent and safe to run multiple times. It skips creation
-if the system already exists.
-
-Usage:
-    python -m app.seeds.bootstrap_library_system [--dry-run] [--verbose]
-
-Environment:
-    DATABASE_URL: Connection string for the database (required)
-"""
 
 import asyncio
 import logging
@@ -54,26 +35,8 @@ logger = logging.getLogger(__name__)
 
 
 class LibrarySystemBootstrap:
-    """
-    Bootstrap the library system with initial data.
-
-    This class handles the creation of:
-    - Library system record
-    - System-wide settings
-    - Regional groupings
-    - Individual branches with hours
-    - Branch-specific settings
-    """
 
     def __init__(self, session: AsyncSession, dry_run: bool = False, verbose: bool = False):
-        """
-        Initialize the bootstrap seeder.
-
-        Args:
-            session: AsyncSession for database operations
-            dry_run: If True, log what would be created but don't commit
-            verbose: If True, log detailed information about operations
-        """
         self.session = session
         self.dry_run = dry_run
         self.verbose = verbose
@@ -85,25 +48,10 @@ class LibrarySystemBootstrap:
         }
 
     async def system_exists(self) -> bool:
-        """Return True if ANY library_system row exists.
-
-        Bootstrap is a singleton seeder: only one library_system should ever
-        be created per database. Earlier versions matched on
-        `branding.CARD_PREFIX`, which silently produced a duplicate row
-        whenever a parallel backend container booted against a DB whose
-        existing system had been seeded under a different branding code.
-        Existence is the right invariant.
-        """
         result = await self.session.execute(select(LibrarySystem).limit(1))
         return result.scalar_one_or_none() is not None
 
     async def create_library_system(self) -> Optional[LibrarySystem]:
-        """
-        Create the main library system entry.
-
-        Returns:
-            LibrarySystem instance or None if already exists
-        """
         if await self.system_exists():
             logger.info(f"Library system {branding.library_name!r} already exists")
             result = await self.session.execute(
@@ -147,7 +95,6 @@ class LibrarySystemBootstrap:
         return system
 
     async def _create_system_settings(self, system: LibrarySystem) -> None:
-        """Create default system settings for the library system."""
         logger.info("Creating system-wide settings")
 
         settings = SystemSettings(
@@ -194,15 +141,6 @@ class LibrarySystemBootstrap:
             logger.debug("System settings created")
 
     async def create_regions(self, system: LibrarySystem) -> dict:
-        """
-        Create regional groupings within the library system.
-
-        Args:
-            system: The parent LibrarySystem
-
-        Returns:
-            Dictionary mapping region codes to Region instances
-        """
         regions_data = [
             {
                 "code": "MAIN",
@@ -259,16 +197,6 @@ class LibrarySystemBootstrap:
         return regions
 
     async def create_branches(self, system: LibrarySystem, regions: dict) -> dict:
-        """
-        Create individual library branches.
-
-        Args:
-            system: The parent LibrarySystem
-            regions: Dictionary of Region instances
-
-        Returns:
-            Dictionary mapping branch codes to Branch instances
-        """
         # Derive branch email domain from contact_email
         _email_domain = branding.contact_email.split("@")[-1]
 
@@ -462,13 +390,6 @@ class LibrarySystemBootstrap:
         return branches
 
     async def _create_branch_hours(self, branch: Branch, hours: dict) -> None:
-        """
-        Create operating hours for a branch.
-
-        Args:
-            branch: The Branch instance
-            hours: Dictionary mapping day names to (open_time, close_time) tuples
-        """
         day_mapping = {
             "monday": DayOfWeek.MONDAY,
             "tuesday": DayOfWeek.TUESDAY,
@@ -501,12 +422,6 @@ class LibrarySystemBootstrap:
             self.created_count["hours"] += 1
 
     async def _create_branch_settings(self, branch: Branch) -> None:
-        """
-        Create branch-specific settings.
-
-        Args:
-            branch: The Branch instance
-        """
         settings = BranchSettings(
             branch_id=branch.id,
             # Use system defaults (null values)
@@ -529,12 +444,6 @@ class LibrarySystemBootstrap:
         self.session.add(settings)
 
     async def run(self) -> bool:
-        """
-        Execute the bootstrap seeding.
-
-        Returns:
-            True if successful, False otherwise
-        """
         try:
             logger.info("=" * 60)
             logger.info(f"{branding.library_name} - Bootstrap Seeding")
@@ -580,23 +489,12 @@ class LibrarySystemBootstrap:
 
 
 async def bootstrap(dry_run: bool = False, verbose: bool = False) -> bool:
-    """
-    Run the bootstrap seed script.
-
-    Args:
-        dry_run: If True, log what would be created but don't commit
-        verbose: If True, log detailed information
-
-    Returns:
-        True if successful, False otherwise
-    """
     async with AsyncSessionLocal() as session:
         seeder = LibrarySystemBootstrap(session, dry_run=dry_run, verbose=verbose)
         return await seeder.run()
 
 
 async def main():
-    """Entry point when run as a script."""
     parser = ArgumentParser(
         description=f"Bootstrap the {branding.library_name} system"
     )

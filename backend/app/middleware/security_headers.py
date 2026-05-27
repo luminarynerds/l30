@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Security headers middleware for protecting against common web vulnerabilities."""
 
 import os
 import re
@@ -54,14 +53,6 @@ SENSITIVE_ENDPOINT_PATTERNS = [
 
 
 def _is_sensitive_endpoint(path: str) -> bool:
-    """Check if the request path matches a sensitive endpoint pattern.
-
-    Args:
-        path: The request URL path
-
-    Returns:
-        True if the endpoint handles sensitive data, False otherwise
-    """
     for pattern in SENSITIVE_ENDPOINT_PATTERNS:
         if pattern.match(path):
             return True
@@ -69,20 +60,11 @@ def _is_sensitive_endpoint(path: str) -> bool:
 
 
 class SecurityHeadersMiddleware(BaseHTTPMiddleware):
-    """Add security headers to all HTTP responses.
-
-    Headers included:
-    - Strict-Transport-Security (HSTS): Forces HTTPS connections for 1 year
-    - Permissions-Policy: Restricts browser features
-    - Content-Security-Policy: Restricts resource loading (enforcing mode)
-    - Cache-Control: Prevents caching of sensitive data (for PII, session, payment endpoints)
-
-    Note: X-Content-Type-Options, X-Frame-Options, X-XSS-Protection, and
-    Referrer-Policy are set at the nginx edge layer (see nginx.prod.conf).
-    """
+    """X-Content-Type-Options, X-Frame-Options, X-XSS-Protection, and Referrer-Policy
+    are set at the nginx/Cloudflare edge layer (see nginx.prod.conf and Cloudflare
+    Transform Rules) - this middleware only owns the headers nginx doesnt set."""
 
     async def dispatch(self, request: Request, call_next: Callable) -> Response:
-        """Process request and add security headers to response."""
         response = await call_next(request)
         request_path = request.url.path
 

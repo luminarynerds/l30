@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Binding and repair workflow models."""
 
 from enum import Enum
 from decimal import Decimal
@@ -44,7 +43,6 @@ VALID_REPAIR_TRANSITIONS = {
 
 
 class RepairRecord(Base, TimestampMixin):
-    """Tracks items sent for binding or repair."""
     __tablename__ = "repair_records"
 
     id = Column(Integer, primary_key=True, index=True)

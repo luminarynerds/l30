@@ -1,8 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Pydantic schemas for work relationships API
-"""
 
 from datetime import datetime
 from typing import Optional, List
@@ -16,7 +13,6 @@ from ..models.work_relationships import RelationshipType, RelationshipDirection
 
 
 class WorkRelationshipCreate(StrictInputSchema):
-    """Schema for creating a work relationship."""
     source_work_id: int = Field(..., description="Source work ID")
     target_work_id: int = Field(..., description="Target work ID")
     relationship_type: RelationshipType = Field(..., description="Type of relationship")
@@ -39,7 +35,6 @@ class WorkRelationshipCreate(StrictInputSchema):
 
 
 class WorkRelationshipUpdate(StrictInputSchema):
-    """Schema for updating a work relationship."""
     title: Optional[str] = None
     description: Optional[str] = None
     is_official: Optional[bool] = None
@@ -54,7 +49,6 @@ class WorkRelationshipUpdate(StrictInputSchema):
 
 
 class WorkRelationshipResponse(BaseModel):
-    """Schema for work relationship response."""
     id: int
     source_work_id: int
     target_work_id: int
@@ -78,7 +72,6 @@ class WorkRelationshipResponse(BaseModel):
 
 
 class FormatSuggestionCreate(StrictInputSchema):
-    """Schema for creating a format suggestion."""
     source_work_id: int = Field(..., description="Source work ID")
     target_work_id: int = Field(..., description="Target work ID")
     suggestion_text: str = Field(
@@ -90,7 +83,6 @@ class FormatSuggestionCreate(StrictInputSchema):
 
 
 class FormatSuggestionResponse(BaseModel):
-    """Schema for format suggestion response."""
     id: int
     source_work_id: int
     target_work_id: int
@@ -109,7 +101,6 @@ class FormatSuggestionResponse(BaseModel):
 
 
 class RelatedWorkItem(BaseModel):
-    """Schema for a related work item in discovery."""
     work_id: int
     title: str
     work_type: str
@@ -118,7 +109,6 @@ class RelatedWorkItem(BaseModel):
 
 
 class RelatedWorksResponse(BaseModel):
-    """Schema for related works response."""
     work_id: int
     related_as_source: List[RelatedWorkItem] = Field(
         description="Works that this work adapts/relates to"
@@ -129,7 +119,6 @@ class RelatedWorksResponse(BaseModel):
 
 
 class CrossFormatDiscoveryResponse(BaseModel):
-    """Schema for cross-format discovery response."""
     id: int
     primary_work_id: int
     series_name: str

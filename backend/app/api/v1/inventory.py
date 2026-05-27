@@ -80,10 +80,6 @@ REPAIR_TRANSITIONS: dict[ItemCondition, set[ItemCondition]] = {
 def validate_condition_transition(
     current: ItemCondition, new: ItemCondition, allow_repair: bool = False
 ) -> None:
-    """
-    Validate that a condition transition is allowed.
-    Raises HTTPException if the transition is invalid.
-    """
     if current == new:
         return  # No change is always valid
 
@@ -111,7 +107,6 @@ def validate_condition_transition(
 
 
 def generate_barcode() -> str:
-    """Generate a unique barcode"""
     return f"{branding.CARD_PREFIX}-{uuid.uuid4().hex[:8].upper()}"
 
 

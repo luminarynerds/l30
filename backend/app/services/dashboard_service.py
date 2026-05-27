@@ -1,9 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Dashboard metrics service for library operations.
-Calculates circulation metrics, collection health, and operational alerts.
-"""
 import asyncio
 import logging
 from datetime import datetime, timedelta, timezone
@@ -48,14 +44,12 @@ TTL_ALERTS = 60  # 1 minute
 
 
 class DashboardMetricsService:
-    """Service for calculating and caching dashboard metrics."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
         self.now = datetime.now(timezone.utc)
 
     async def get_complete_metrics(self) -> DashboardMetricsResponse:
-        """Get all dashboard metrics in a single optimized call."""
         cache_key = make_cache_key("dashboard:metrics:complete")
 
         async def _compute():
@@ -78,7 +72,6 @@ class DashboardMetricsService:
         )
 
     async def get_circulation_snapshot(self) -> CirculationSnapshot:
-        """Get current circulation snapshot."""
         cache_key = make_cache_key("dashboard:circulation:snapshot")
 
         async def _compute():
@@ -89,7 +82,6 @@ class DashboardMetricsService:
         )
 
     async def _get_circulation_snapshot_uncached(self) -> CirculationSnapshot:
-        """Calculate circulation metrics from database."""
         today = self.now.date()
 
         # Run sequentially — shared DB session cannot handle concurrent ops
@@ -130,7 +122,6 @@ class DashboardMetricsService:
     async def get_overdue_items(
         self, skip: int = 0, limit: int = 20
     ) -> OverdueItemsResponse:
-        """Get paginated overdue items."""
         cache_key = make_cache_key(f"dashboard:overdue:{skip}:{limit}")
 
         async def _compute():
@@ -200,14 +191,12 @@ class DashboardMetricsService:
         )
 
     async def _get_overdue_count_uncached(self) -> int:
-        """Get count of overdue items."""
         result = await self.db.execute(
             text("SELECT COUNT(*) FROM checkouts WHERE status = 'overdue'")
         )
         return result.scalar() or 0
 
     async def get_holds_queue_status(self) -> HoldQueueStatus:
-        """Get hold queue analytics."""
         cache_key = make_cache_key("dashboard:holds:queue")
 
         async def _compute():
@@ -218,7 +207,6 @@ class DashboardMetricsService:
         )
 
     async def _get_holds_queue_status_uncached(self) -> HoldQueueStatus:
-        """Calculate hold queue metrics from database."""
         thirty_days_ago = self.now - timedelta(days=30)
 
         # Run sequentially — shared DB session cannot handle concurrent ops
@@ -253,7 +241,6 @@ class DashboardMetricsService:
         )
 
     async def get_popular_items(self, days: int = 90, limit: int = 20) -> PopularItemsResponse:
-        """Get most popular items by checkout count."""
         cache_key = make_cache_key(f"dashboard:popular:{days}:{limit}")
 
         async def _compute():
@@ -311,7 +298,6 @@ class DashboardMetricsService:
         )
 
     async def get_theme_velocity(self, days: int = 90) -> ThemeVelocityResponse:
-        """Get circulation velocity by theme/subject."""
         cache_key = make_cache_key(f"dashboard:velocity:{days}")
 
         async def _compute():
@@ -376,7 +362,6 @@ class DashboardMetricsService:
         )
 
     async def calculate_collection_health(self) -> CollectionHealthResponse:
-        """Calculate overall collection health score (0-100)."""
         cache_key = make_cache_key("dashboard:health:overall")
 
         async def _compute():
@@ -387,7 +372,6 @@ class DashboardMetricsService:
         )
 
     async def _calculate_collection_health_uncached(self) -> CollectionHealthResponse:
-        """Compute health score from multiple components."""
         ninety_days_ago = self.now - timedelta(days=90)
         thirty_days_ago = self.now - timedelta(days=30)
 
@@ -459,7 +443,6 @@ class DashboardMetricsService:
         )
 
     async def get_system_alerts(self) -> SystemAlertsResponse:
-        """Generate operational alerts based on current state."""
         cache_key = make_cache_key("dashboard:alerts")
 
         async def _compute():
@@ -557,7 +540,6 @@ class DashboardMetricsService:
     async def execute_quick_action(
         self, action: QuickActionRequest, staff_user_id: int
     ) -> QuickActionResponse:
-        """Execute quick dashboard actions."""
         try:
             if action.action_type == "mark_returned":
                 await self.db.execute(

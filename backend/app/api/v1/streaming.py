@@ -58,7 +58,6 @@ router = APIRouter(prefix="/streaming", tags=["streaming"])
 
 
 async def require_streaming_enabled():
-    """Dependency that requires streaming services to be enabled."""
     settings = get_settings()
     if not settings.palace_enabled:
         raise HTTPException(
@@ -72,7 +71,6 @@ async def require_streaming_enabled():
 async def get_streaming_manager(
     db: AsyncSession = Depends(get_db),
 ) -> StreamingServiceManager:
-    """Provide a streaming service manager and ensure clients are closed."""
     manager = StreamingServiceManager(db)
     try:
         yield manager

@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Open Library API client.
-
-Open Library provides a free, open JSON API for book metadata and access
-to millions of scanned public domain texts via the Internet Archive.
-API documentation: https://openlibrary.org/developers/api
-"""
 
 import logging
 from dataclasses import dataclass, field
@@ -77,14 +71,6 @@ class OpenLibrarySearchResult:
 
 
 class OpenLibraryClient:
-    """Async client for the Open Library API.
-
-    Example usage:
-        async with OpenLibraryClient() as client:
-            results = await client.search("pride and prejudice")
-            for book in results.books:
-                print(f"{book.title} by {book.primary_author}")
-    """
 
     def __init__(
         self,
@@ -142,7 +128,6 @@ class OpenLibraryClient:
         return None
 
     def _parse_book(self, data: dict) -> OpenLibraryBookData:
-        """Parse book data from search API response."""
         authors = []
         for name in data.get("author_name", []):
             ol_ids = data.get("author_key", [])
@@ -186,20 +171,6 @@ class OpenLibraryClient:
         offset: int = 0,
         sort: str | None = None,
     ) -> OpenLibrarySearchResult:
-        """Search Open Library catalog.
-
-        Args:
-            query: General search query
-            author: Filter by author name
-            title: Filter by title
-            subject: Filter by subject
-            languages: Filter by language codes
-            has_fulltext: Only return books with full text available
-            ebook_access: Filter by access type ("public", "borrowable")
-            limit: Results per page (max 100)
-            offset: Pagination offset
-            sort: Sort order ("new", "editions", "old", "random", "rating")
-        """
         params: dict[str, Any] = {
             "limit": min(limit, 100),
             "offset": offset,
@@ -241,7 +212,6 @@ class OpenLibraryClient:
         limit: int = 20,
         offset: int = 0,
     ) -> OpenLibrarySearchResult:
-        """Search specifically for free public domain ebooks."""
         return await self.search(
             query=query,
             has_fulltext=True,
@@ -251,7 +221,6 @@ class OpenLibraryClient:
         )
 
     async def get_work(self, work_id: str) -> dict[str, Any] | None:
-        """Get a specific work by Open Library work ID."""
         try:
             return await self._make_request(f"{self.base_url}/works/{work_id}.json")
         except OpenLibraryClientError:
@@ -265,7 +234,6 @@ class OpenLibraryClient:
         limit: int = 20,
         offset: int = 0,
     ) -> OpenLibrarySearchResult:
-        """Get books by subject, optionally filtered to ebooks only."""
         params: dict[str, Any] = {"limit": limit, "offset": offset}
         if ebooks:
             params["ebooks"] = "true"
@@ -307,7 +275,6 @@ class OpenLibraryClient:
         batch_size: int = 50,
         max_batches: int | None = None,
     ):
-        """Iterate through free ebooks for catalog sync."""
         offset = 0
         batch_count = 0
 

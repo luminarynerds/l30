@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Smart hold shelf service for automated shelf management.
-
-Provides:
-- Optimal shelf slot assignment
-- Expiring holds sorted to front
-- No-show tracking by patron
-- QR code generation for self-pickup
-- Automatic re-queue after pickup window
-- Hold shelf capacity alerts
-- Patron on-way hold extension
-"""
 
 import hashlib
 import logging
@@ -37,7 +26,6 @@ ON_WAY_STALE_HOURS = 6
 
 
 def generate_qr_pickup_code() -> str:
-    """Generate a unique QR pickup code (URL-safe, 16 chars)."""
     return secrets.token_urlsafe(12)
 
 
@@ -45,13 +33,6 @@ async def assign_shelf_slot(
     hold: Hold,
     db: AsyncSession,
 ) -> str:
-    """Assign the optimal shelf slot for a hold at its pickup branch.
-
-    Strategy: find the lowest-numbered empty slot within the branch.
-    Slots follow pattern: A-01 .. A-20, B-01 .. B-20, etc.
-
-    If no branch settings exist, generates a compact label from the hold id.
-    """
     branch_id = hold.pickup_location_id
 
     # Get existing occupied slots for this branch
@@ -95,7 +76,6 @@ async def assign_shelf_slot(
 
 
 async def ensure_qr_code(hold: Hold, db: AsyncSession) -> str:
-    """Ensure a hold has a QR pickup code, generating one if needed."""
     if hold.qr_pickup_code:
         return hold.qr_pickup_code
 
@@ -109,16 +89,6 @@ async def get_expiring_holds_sorted(
     branch_id: int | None = None,
     hours_threshold: int = 48,
 ) -> list[Hold]:
-    """Get holds expiring within threshold, sorted soonest-first.
-
-    Args:
-        db: Database session
-        branch_id: Optional branch filter
-        hours_threshold: Hours from now to consider as "expiring"
-
-    Returns:
-        List of holds sorted by expiration (soonest first)
-    """
     now = utc_now()
     threshold = now + timedelta(hours=hours_threshold)
 
@@ -145,13 +115,6 @@ async def mark_patron_on_way(
     hold: Hold,
     db: AsyncSession,
 ) -> datetime | None:
-    """Mark that a patron is on their way to pick up a hold.
-
-    If the hold is expiring soon, extends the expiration by ON_WAY_EXTENSION_HOURS.
-
-    Returns:
-        The new expires_at if extended, None otherwise
-    """
     now = utc_now()
     hold.patron_on_way = True
     hold.patron_on_way_at = now
@@ -175,11 +138,6 @@ async def record_no_show(
     hold: Hold,
     db: AsyncSession,
 ) -> int:
-    """Record a no-show for a hold and return the updated count.
-
-    Increments the no_show_count on the hold. This tracks how many
-    times the patron didn't pick up THIS specific hold (after re-queues).
-    """
     hold.no_show_count = (hold.no_show_count or 0) + 1
     hold.patron_on_way = False
     hold.patron_on_way_at = None
@@ -190,14 +148,6 @@ async def requeue_hold_after_no_show(
     hold: Hold,
     db: AsyncSession,
 ) -> int:
-    """Re-queue a hold after the pickup window expires (no-show).
-
-    Moves the hold back to pending status, assigns a new queue position,
-    clears the shelf slot, and increments no-show count.
-
-    Returns:
-        New queue position
-    """
     # Record the no-show
     await record_no_show(hold, db)
 
@@ -261,10 +211,6 @@ async def get_shelf_capacity_with_expiring(
     branch_id: int,
     db: AsyncSession,
 ) -> dict:
-    """Get shelf capacity including counts of holds expiring today/tomorrow.
-
-    Returns enhanced capacity info for shelf management alerts.
-    """
     now = utc_now()
     end_of_today = now.replace(hour=23, minute=59, second=59)
     end_of_tomorrow = end_of_today + timedelta(days=1)
@@ -340,13 +286,6 @@ async def auto_assign_slot_and_qr(
     hold: Hold,
     db: AsyncSession,
 ) -> tuple[str, str]:
-    """Assign both shelf slot and QR code when a hold becomes ready.
-
-    Call this when promoting a hold to ready status for one-scan slip printing.
-
-    Returns:
-        Tuple of (shelf_slot, qr_pickup_code)
-    """
     slot = await assign_shelf_slot(hold, db)
     qr_code = await ensure_qr_code(hold, db)
     return slot, qr_code
@@ -356,10 +295,6 @@ async def generate_hold_shelf_slip_data(
     hold: Hold,
     db: AsyncSession,
 ) -> dict:
-    """Generate all data needed for a one-scan hold shelf slip.
-
-    Includes patron info, item info, shelf slot, QR code, and expiration.
-    """
     # Always query explicitly to avoid sync lazy-load in async context
     user_result = await db.execute(
         select(User).where(User.id == hold.user_id)

@@ -12,9 +12,6 @@ import { API_BASE } from '@/api/types'
 // Helper Functions
 // ============================================================================
 
-/**
- * Builds a query string from an object of parameters
- */
 function buildQueryString(params?: Record<string, unknown>): string {
   if (!params) return '';
   const searchParams = new URLSearchParams();

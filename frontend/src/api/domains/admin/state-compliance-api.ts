@@ -385,25 +385,14 @@ export interface InitializeDefaultsResponse {
 // API Functions - State Configuration
 // =============================================================================
 
-/**
- * List all configured states with their compliance summary
- */
 export async function listConfiguredStates(): Promise<ConfiguredState[]> {
   return fetchApi<ConfiguredState[]>('/state-compliance/states')
 }
 
-/**
- * Get complete compliance summary for a state
- */
 export async function getStateComplianceSummary(stateCode: string): Promise<StateComplianceSummary> {
   return fetchApi<StateComplianceSummary>(`/state-compliance/states/${stateCode.toUpperCase()}`)
 }
 
-/**
- * Initialize default state compliance configurations
- * Creates defaults for major states (CA, TX, NY, FL, IL)
- * Requires DIRECTOR or higher access
- */
 export async function initializeDefaultConfigurations(): Promise<InitializeDefaultsResponse> {
   return fetchApi<InitializeDefaultsResponse>('/state-compliance/initialize-defaults', {
     method: 'POST',
@@ -414,10 +403,6 @@ export async function initializeDefaultConfigurations(): Promise<InitializeDefau
 // API Functions - Disclosure Validation
 // =============================================================================
 
-/**
- * Validate whether a disclosure request meets state requirements
- * Requires DIRECTOR or higher access
- */
 export async function validateDisclosureRequest(
   request: DisclosureValidationRequest
 ): Promise<DisclosureValidationResponse> {
@@ -431,9 +416,6 @@ export async function validateDisclosureRequest(
 // API Functions - Retention Periods
 // =============================================================================
 
-/**
- * Get data retention periods for a state
- */
 export async function getRetentionPeriods(stateCode: string): Promise<RetentionPeriods> {
   return fetchApi<RetentionPeriods>(`/state-compliance/states/${stateCode.toUpperCase()}/retention`)
 }
@@ -442,10 +424,6 @@ export async function getRetentionPeriods(stateCode: string): Promise<RetentionP
 // API Functions - Law Enforcement
 // =============================================================================
 
-/**
- * Get law enforcement response requirements for a state
- * Requires DIRECTOR or higher access
- */
 export async function getLawEnforcementRequirements(
   stateCode: string
 ): Promise<LawEnforcementRequirements> {
@@ -454,10 +432,6 @@ export async function getLawEnforcementRequirements(
   )
 }
 
-/**
- * Get patron notification requirements for a state
- * Requires DIRECTOR or higher access
- */
 export async function getPatronNotificationRequirements(
   stateCode: string
 ): Promise<PatronNotificationRequirements> {
@@ -470,18 +444,12 @@ export async function getPatronNotificationRequirements(
 // API Functions - Reporting
 // =============================================================================
 
-/**
- * Get state library reporting requirements
- */
 export async function getReportingRequirements(stateCode: string): Promise<ReportingRequirements> {
   return fetchApi<ReportingRequirements>(
     `/state-compliance/states/${stateCode.toUpperCase()}/reporting`
   )
 }
 
-/**
- * Get upcoming state library report deadlines
- */
 export async function getUpcomingReportDeadlines(params?: {
   days_ahead?: number
 }): Promise<UpcomingDeadline[]> {
@@ -497,9 +465,6 @@ export async function getUpcomingReportDeadlines(params?: {
 // API Functions - ID Verification
 // =============================================================================
 
-/**
- * Get ID verification requirements for library card registration
- */
 export async function getIdVerificationRequirements(
   stateCode: string
 ): Promise<IdVerificationRequirements> {
@@ -508,9 +473,6 @@ export async function getIdVerificationRequirements(
   )
 }
 
-/**
- * Validate registration documents against state requirements
- */
 export async function validateRegistrationDocuments(
   request: RegistrationValidationRequest
 ): Promise<RegistrationValidationResponse> {
@@ -524,9 +486,6 @@ export async function validateRegistrationDocuments(
 // API Functions - Accessibility
 // =============================================================================
 
-/**
- * Get state-specific accessibility requirements beyond federal ADA
- */
 export async function getAccessibilityRequirements(
   stateCode: string
 ): Promise<AccessibilityRequirements> {
@@ -539,18 +498,10 @@ export async function getAccessibilityRequirements(
 // API Functions - Local Compliance
 // =============================================================================
 
-/**
- * List all local compliance configurations for a state
- * Returns county, city, and district-level compliance overrides
- */
 export async function listLocalConfigsForState(stateCode: string): Promise<LocalComplianceConfig[]> {
   return fetchApi<LocalComplianceConfig[]>(`/state-compliance/local/${stateCode.toUpperCase()}`)
 }
 
-/**
- * Get effective compliance requirements combining state and local
- * When a jurisdiction is specified, local requirements override state requirements
- */
 export async function getEffectiveCompliance(
   stateCode: string,
   jurisdiction?: string
@@ -569,9 +520,6 @@ export async function getEffectiveCompliance(
 // API Functions - Regulation Monitoring
 // =============================================================================
 
-/**
- * List tracked regulations with optional filters
- */
 export async function listRegulations(params?: {
   jurisdiction_type?: 'federal' | 'state' | 'local'
   jurisdiction_code?: string
@@ -591,17 +539,10 @@ export async function listRegulations(params?: {
   return fetchApi<Regulation[]>(`/state-compliance/regulations${query ? `?${query}` : ''}`)
 }
 
-/**
- * List regulations that require action
- * Requires DIRECTOR or higher access
- */
 export async function listRegulationsRequiringAction(): Promise<RegulationRequiringAction[]> {
   return fetchApi<RegulationRequiringAction[]>('/state-compliance/regulations/requiring-action')
 }
 
-/**
- * Get upcoming regulation action deadlines
- */
 export async function getRegulationDeadlines(params?: {
   days_ahead?: number
 }): Promise<RegulationDeadline[]> {
@@ -619,9 +560,6 @@ export async function getRegulationDeadlines(params?: {
 // API Functions - Alerts
 // =============================================================================
 
-/**
- * List unresolved regulation alerts
- */
 export async function listUnresolvedAlerts(params?: {
   priority?: 'critical' | 'high' | 'medium' | 'low'
 }): Promise<RegulationAlert[]> {
@@ -633,10 +571,6 @@ export async function listUnresolvedAlerts(params?: {
   return fetchApi<RegulationAlert[]>(`/state-compliance/alerts${query ? `?${query}` : ''}`)
 }
 
-/**
- * Mark a regulation alert as resolved
- * Requires DIRECTOR or higher access
- */
 export async function resolveRegulationAlert(
   alertId: number,
   resolutionNotes?: string
@@ -656,9 +590,6 @@ export async function resolveRegulationAlert(
 // API Functions - Compliance Dashboard
 // =============================================================================
 
-/**
- * Get compliance dashboard data
- */
 export async function getComplianceDashboard(params?: {
   state_code?: string
 }): Promise<ComplianceDashboard> {
@@ -670,9 +601,6 @@ export async function getComplianceDashboard(params?: {
   return fetchApi<ComplianceDashboard>(`/state-compliance/dashboard${query ? `?${query}` : ''}`)
 }
 
-/**
- * Update user's compliance dashboard configuration
- */
 export async function updateDashboardConfig(
   config: DashboardConfigUpdateRequest
 ): Promise<DashboardConfigUpdateResponse> {
@@ -686,24 +614,14 @@ export async function updateDashboardConfig(
 // API Functions - VPAT (Accessibility Conformance)
 // =============================================================================
 
-/**
- * Get the current VPAT report
- */
 export async function getCurrentVPAT(): Promise<VPATReport> {
   return fetchApi<VPATReport>('/state-compliance/vpat/current')
 }
 
-/**
- * Generate a complete VPAT document
- */
 export async function getVPATDocument(vpatId: number): Promise<VPATDocument> {
   return fetchApi<VPATDocument>(`/state-compliance/vpat/${vpatId}/document`)
 }
 
-/**
- * Create a new VPAT report
- * Requires DIRECTOR or higher access
- */
 export async function createVPATReport(request: CreateVPATRequest): Promise<CreateVPATResponse> {
   return fetchApi<CreateVPATResponse>('/state-compliance/vpat', {
     method: 'POST',
@@ -711,17 +629,10 @@ export async function createVPATReport(request: CreateVPATRequest): Promise<Crea
   })
 }
 
-/**
- * Get all criteria for a VPAT report
- */
 export async function getVPATCriteria(vpatId: number): Promise<VPATCriterion[]> {
   return fetchApi<VPATCriterion[]>(`/state-compliance/vpat/${vpatId}/criteria`)
 }
 
-/**
- * Update a VPAT criterion evaluation
- * Requires DIRECTOR or higher access
- */
 export async function updateVPATCriterion(
   criterionId: number,
   request: UpdateVPATCriterionRequest

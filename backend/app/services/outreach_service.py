@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Outreach Program Service.
-
-Handles business logic for outreach tracking including:
-- Statistics aggregation and integration with ProgramStatistics
-- Overdue bulk checkout notifications
-- Visit reminder emails
-- Deposit expiry warnings
-- Monthly statistics generation
-"""
 
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
@@ -44,22 +34,6 @@ async def generate_monthly_outreach_statistics(
     branch_id: Optional[int] = None,
     generated_by_id: Optional[int] = None
 ) -> OutreachStatistics:
-    """
-    Generate aggregated outreach statistics for a given period.
-
-    This creates a snapshot of outreach activity that can be used for
-    reporting and integration with the ProgramStatistics table.
-
-    Args:
-        db: Database session
-        period_start: Start of the reporting period
-        period_end: End of the reporting period
-        branch_id: Optional branch filter
-        generated_by_id: User ID who triggered generation
-
-    Returns:
-        OutreachStatistics record with aggregated data
-    """
     logger.info(f"Generating outreach statistics for {period_start} to {period_end}")
 
     # Partner statistics
@@ -267,18 +241,6 @@ async def sync_outreach_to_program_statistics(
     period_end: date,
     branch_location: Optional[str] = None
 ) -> None:
-    """
-    Synchronize outreach data to ProgramStatistics for IMLS reporting.
-
-    Updates the outreach_programs_count and outreach_program_attendance
-    fields in ProgramStatistics based on completed outreach visits.
-
-    Args:
-        db: Database session
-        period_start: Start of reporting period
-        period_end: End of reporting period
-        branch_location: Optional branch filter
-    """
     # Get outreach visit counts
     visits_query = select(func.count()).select_from(OutreachVisit).where(
         OutreachVisit.scheduled_date >= period_start,
@@ -329,12 +291,6 @@ async def sync_outreach_to_program_statistics(
 
 
 async def send_bulk_checkout_overdue_notifications(db: AsyncSession) -> int:
-    """
-    Send notifications for overdue bulk checkouts.
-
-    Returns:
-        Number of notifications sent
-    """
     today = date.today()
     notifications_sent = 0
 
@@ -384,7 +340,6 @@ async def send_bulk_checkout_overdue_notifications(db: AsyncSession) -> int:
 
 
 async def _send_bulk_checkout_overdue_email(checkout: BulkCheckout, days_overdue: int) -> bool:
-    """Send overdue notification email for bulk checkout."""
     subject = f"Overdue Library Materials: {checkout.checkout_name}"
 
     items_outstanding = checkout.total_items - checkout.items_returned - checkout.items_lost
@@ -416,15 +371,6 @@ async def _send_bulk_checkout_overdue_email(checkout: BulkCheckout, days_overdue
 
 
 async def send_visit_reminders(db: AsyncSession) -> int:
-    """
-    Send reminder emails for upcoming outreach visits.
-
-    Sends reminders 1 day before scheduled visits to both
-    library staff and partner contacts.
-
-    Returns:
-        Number of reminders sent
-    """
     tomorrow = date.today() + timedelta(days=1)
     reminders_sent = 0
 
@@ -491,7 +437,6 @@ async def _send_visit_reminder_email(
     recipient_name: str,
     is_staff: bool
 ) -> bool:
-    """Send visit reminder email."""
     subject = f"Reminder: Outreach Visit Tomorrow - {visit.title}"
 
     role_text = "you are scheduled to lead" if is_staff else "the library is scheduled to visit"
@@ -525,14 +470,6 @@ async def _send_visit_reminder_email(
 
 
 async def send_deposit_expiry_warnings(db: AsyncSession) -> int:
-    """
-    Send warning emails for deposits nearing expiry.
-
-    Sends warnings 7 days before deposit expiry date.
-
-    Returns:
-        Number of warnings sent
-    """
     warning_date = date.today() + timedelta(days=7)
     warnings_sent = 0
 
@@ -573,7 +510,6 @@ async def send_deposit_expiry_warnings(db: AsyncSession) -> int:
 
 
 async def _send_deposit_expiry_warning_email(deposit: OutreachDeposit) -> bool:
-    """Send deposit expiry warning email."""
     partner = deposit.partner
     subject = "Library Deposit Expiring Soon - Action Required"
 
@@ -608,14 +544,6 @@ async def _send_deposit_expiry_warning_email(deposit: OutreachDeposit) -> bool:
 
 
 async def process_expired_institutional_cards(db: AsyncSession) -> int:
-    """
-    Process institutional cards that have expired.
-
-    Updates status to 'expired' for cards past their expiry date.
-
-    Returns:
-        Number of cards expired
-    """
     today = date.today()
     cards_expired = 0
 

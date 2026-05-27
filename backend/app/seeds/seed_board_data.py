@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Seed data for the Board Governance module."""
 
 import random
 from datetime import datetime, timedelta, timezone
@@ -37,7 +36,6 @@ def _future(days_ahead: int) -> datetime:
 
 
 def _third_tuesday(year: int, month: int) -> datetime:
-    """Return the third Tuesday of a given month."""
     first_day = datetime(year, month, 1, 18, 0, tzinfo=utc)
     # Find first Tuesday (weekday 1)
     days_until_tuesday = (1 - first_day.weekday()) % 7
@@ -46,7 +44,6 @@ def _third_tuesday(year: int, month: int) -> datetime:
 
 
 def _at_time(date, hour: int, minute: int = 0) -> datetime:
-    """Create a datetime from a date and hour/minute."""
     if isinstance(date, datetime):
         return date.replace(hour=hour, minute=minute, second=0, microsecond=0)
     return datetime(date.year, date.month, date.day, hour, minute, tzinfo=utc)
@@ -252,7 +249,6 @@ PUBLIC_COMMENTS = [
 
 
 async def seed_board_data(session: AsyncSession) -> bool:
-    """Seed board governance data. Idempotent — skips if data exists."""
 
     r = await session.execute(text("SELECT COUNT(*) FROM board_members"))
     if r.scalar() > 0:

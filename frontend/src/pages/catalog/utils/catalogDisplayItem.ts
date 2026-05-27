@@ -5,10 +5,8 @@
 import { type CatalogItem } from '@/api/api'
 import { type UnifiedSearchResult } from '@/api/domains/catalog/unified-search-api'
 
-/** Shape returned by the adapter — a CatalogItem with an optional `source` tag. */
 export type CatalogDisplayItem = CatalogItem & { source?: string }
 
-/** Convert a UnifiedSearchResult into the CatalogItem shape consumed by card components. */
 export function toDisplayItem(r: UnifiedSearchResult): CatalogDisplayItem {
   return {
     id: Number(r.source_id) || 0,

@@ -27,9 +27,6 @@ interface ContextualHelpProps {
   ariaLive?: 'polite' | 'assertive'
 }
 
-/**
- * Helper function to get icon based on help type
- */
 function getHelpIcon(
   type: ContextualHelpType
 ): React.ReactNode {
@@ -49,9 +46,6 @@ function getHelpIcon(
   }
 }
 
-/**
- * Helper function to get styling based on help type
- */
 function getHelpStyles(type: ContextualHelpType): {
   container: string
   icon: string
@@ -101,9 +95,6 @@ function getHelpStyles(type: ContextualHelpType): {
   return styles[type] || styles.info
 }
 
-/**
- * Map help type to ARIA role
- */
 function getAriaRole(type: ContextualHelpType): string {
   switch (type) {
     case 'stuck':
@@ -115,10 +106,6 @@ function getAriaRole(type: ContextualHelpType): string {
   }
 }
 
-/**
- * ContextualHelp - Alert-style callout for contextual guidance
- * Used inline within steps or sections to provide just-in-time help
- */
 export function ContextualHelp({
   type = 'info',
   title,

@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Linked Data API Response Schemas
-
-This module provides typed response models for the linked data API endpoints,
-replacing generic dict responses with properly typed Pydantic models.
-"""
 
 from typing import List, Optional
 
@@ -18,19 +12,16 @@ from pydantic import BaseModel, Field
 
 
 class WorkListContributor(BaseModel):
-    """Contributor info embedded in work list items."""
     id: int
     name: str
 
 
 class WorkListSubject(BaseModel):
-    """Subject info embedded in work list items."""
     id: int
     label: str
 
 
 class WorkListItem(BaseModel):
-    """Work item in paginated list response."""
     id: int
     uri: str
     title: str
@@ -43,7 +34,6 @@ class WorkListItem(BaseModel):
 
 
 class WorksListResponse(BaseModel):
-    """Paginated response for GET /works endpoint."""
     items: List[WorkListItem]
     total: int
     page: int
@@ -80,7 +70,6 @@ class WorksListResponse(BaseModel):
 
 
 class InstanceListItem(BaseModel):
-    """Instance item in paginated list response."""
     id: int
     uri: str
     title: str
@@ -92,7 +81,6 @@ class InstanceListItem(BaseModel):
 
 
 class InstancesListResponse(BaseModel):
-    """Paginated response for GET /instances endpoint."""
     items: List[InstanceListItem]
     total: int
     page: int
@@ -128,7 +116,6 @@ class InstancesListResponse(BaseModel):
 
 
 class ItemListItem(BaseModel):
-    """Item in paginated list response."""
     id: int
     uri: str
     barcode: Optional[str] = None
@@ -141,7 +128,6 @@ class ItemListItem(BaseModel):
 
 
 class ItemsListResponse(BaseModel):
-    """Paginated response for GET /items endpoint."""
     items: List[ItemListItem]
     total: int
     page: int
@@ -178,21 +164,18 @@ class ItemsListResponse(BaseModel):
 
 
 class LocImportWorkInfo(BaseModel):
-    """Work info returned from LOC import."""
     id: int
     uri: Optional[str] = None
     title: str
 
 
 class LocImportInstanceInfo(BaseModel):
-    """Instance info returned from LOC import."""
     id: int
     title: str
     isbn: Optional[str] = None
 
 
 class LocImportResponse(BaseModel):
-    """Response from POST /import/loc endpoint."""
     work: LocImportWorkInfo
     instances: List[LocImportInstanceInfo] = Field(default_factory=list)
     contributors_count: int = 0

@@ -43,12 +43,10 @@ STAFF_ROLES = {UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DI
 
 
 class ConsentRequestBody(BaseModel):
-    """Staff requests parental consent for existing child account."""
     parent_email: EmailStr
 
 
 class ConsentVerifyBody(BaseModel):
-    """Parent verifies consent via token from email."""
     token: str
 
 

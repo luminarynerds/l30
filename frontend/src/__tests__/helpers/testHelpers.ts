@@ -19,10 +19,6 @@ import type {
 
 // ==================== Event Factories ====================
 
-/**
- * Creates a complete Event object with all required fields
- * Override any fields by passing them in the partial parameter
- */
 export function createMockEvent(overrides: Partial<Event> = {}): Event {
   return {
     id: 1,
@@ -50,9 +46,6 @@ export function createMockEvent(overrides: Partial<Event> = {}): Event {
   }
 }
 
-/**
- * Creates multiple mock events
- */
 export function createMockEvents(count: number, overrides: Partial<Event> = {}): Event[] {
   return Array.from({ length: count }, (_, index) =>
     createMockEvent({
@@ -65,9 +58,6 @@ export function createMockEvents(count: number, overrides: Partial<Event> = {}):
 
 // ==================== Patron Factories ====================
 
-/**
- * Creates a complete Patron object with all required fields
- */
 export function createMockPatron(overrides: Partial<Patron> = {}): Patron {
   return {
     id: 1,
@@ -97,9 +87,6 @@ export function createMockPatron(overrides: Partial<Patron> = {}): Patron {
   }
 }
 
-/**
- * Creates multiple mock patrons
- */
 export function createMockPatrons(count: number, overrides: Partial<Patron> = {}): Patron[] {
   return Array.from({ length: count }, (_, index) =>
     createMockPatron({
@@ -115,9 +102,6 @@ export function createMockPatrons(count: number, overrides: Partial<Patron> = {}
 
 // ==================== Item Factories ====================
 
-/**
- * Creates a mock LostItem
- */
 export function createMockLostItem(overrides: Partial<LostItem> = {}): LostItem {
   return {
     id: 1,
@@ -134,9 +118,6 @@ export function createMockLostItem(overrides: Partial<LostItem> = {}): LostItem 
   }
 }
 
-/**
- * Creates multiple mock lost items
- */
 export function createMockLostItems(count: number, overrides: Partial<LostItem> = {}): LostItem[] {
   return Array.from({ length: count }, (_, index) =>
     createMockLostItem({
@@ -150,9 +131,6 @@ export function createMockLostItems(count: number, overrides: Partial<LostItem> 
   )
 }
 
-/**
- * Creates a mock DamagedItem
- */
 export function createMockDamagedItem(overrides: Partial<DamagedItem> = {}): DamagedItem {
   return {
     id: 1,
@@ -169,9 +147,6 @@ export function createMockDamagedItem(overrides: Partial<DamagedItem> = {}): Dam
   }
 }
 
-/**
- * Creates multiple mock damaged items
- */
 export function createMockDamagedItems(
   count: number,
   overrides: Partial<DamagedItem> = {}
@@ -187,9 +162,6 @@ export function createMockDamagedItems(
   )
 }
 
-/**
- * Creates a mock MendingQueueItem
- */
 export function createMockMendingQueueItem(
   overrides: Partial<MendingQueueItem> = {}
 ): MendingQueueItem {
@@ -207,9 +179,6 @@ export function createMockMendingQueueItem(
   }
 }
 
-/**
- * Creates multiple mock mending queue items
- */
 export function createMockMendingQueueItems(
   count: number,
   overrides: Partial<MendingQueueItem> = {}
@@ -227,31 +196,19 @@ export function createMockMendingQueueItems(
 
 // ==================== Common Test Utilities ====================
 
-/**
- * Creates a mock auth token for testing
- */
 export function createMockToken(): string {
   return 'mock-test-token-12345'
 }
 
-/**
- * Creates a mock callback function (using vi.fn() from vitest)
- */
 export function createMockCallback<T extends (...args: unknown[]) => unknown>(): T {
   // @ts-expect-error - vitest global
   return vi.fn() as T
 }
 
-/**
- * Waits for async operations to complete (useful in tests)
- */
 export function waitForAsync(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, 0))
 }
 
-/**
- * Creates a mock HTMLElement for testing user interactions
- */
 export function createMockHTMLElement(
   tagName: string = 'div',
   overrides: Partial<HTMLElement> = {}
@@ -263,9 +220,6 @@ export function createMockHTMLElement(
 
 // ==================== Staff Member Factories ====================
 
-/**
- * Creates mock staff members for assignment operations
- */
 export function createMockStaffMembers(
   count: number
 ): Array<{ id: number; name: string }> {
@@ -277,23 +231,14 @@ export function createMockStaffMembers(
 
 // ==================== Type Guards ====================
 
-/**
- * Type guard to check if an item is a LostItem
- */
 export function isLostItem(item: unknown): item is LostItem {
   return item !== null && typeof item === 'object' && 'lost_type' in item
 }
 
-/**
- * Type guard to check if an item is a DamagedItem
- */
 export function isDamagedItem(item: unknown): item is DamagedItem {
   return item !== null && typeof item === 'object' && 'severity' in item && 'damage_types' in item
 }
 
-/**
- * Type guard to check if an item is a MendingQueueItem
- */
 export function isMendingQueueItem(item: unknown): item is MendingQueueItem {
   return item !== null && typeof item === 'object' && 'priority' in item && 'repair_type' in item
 }

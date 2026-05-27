@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Shelf Note model — patron-contributed informational annotations on catalog items."""
 
 from enum import Enum
 
@@ -13,7 +12,6 @@ from .mixins import TimestampMixin
 
 
 class ShelfNoteCategory(str, Enum):
-    """Categories for shelf notes."""
     content_warning = "content_warning"
     recommendation = "recommendation"
     context = "context"
@@ -22,7 +20,6 @@ class ShelfNoteCategory(str, Enum):
 
 
 class ShelfNote(Base, TimestampMixin):
-    """A short informational annotation on a catalog item, contributed by a patron."""
 
     __tablename__ = "shelf_notes"
 

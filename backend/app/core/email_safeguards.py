@@ -1,13 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Email safeguards to prevent notification storms.
-
-Provides:
-1. Daily send cap -- hard limit on outbound emails per day
-2. Per-patron deduplication -- prevents the same notification type
-   from being sent to the same patron within a configurable window
-3. Hourly rate alerting -- warns when send rate exceeds threshold
-"""
 import logging
 from datetime import datetime, timezone
 
@@ -22,10 +14,6 @@ logger = logging.getLogger(__name__)
 
 
 async def _get_redis_client():
-    """Get Redis client, returning None if unavailable.
-
-    All safeguard functions fail-open when Redis is down.
-    """
     try:
         from .cache import get_redis
         return await get_redis()
@@ -38,27 +26,14 @@ async def _get_redis_client():
 
 
 def _today_key() -> str:
-    """Return today's date string in YYYY-MM-DD format (UTC)."""
     return datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
 
 def _current_hour_key() -> str:
-    """Return current hour string in YYYY-MM-DD-HH format (UTC)."""
     return datetime.now(timezone.utc).strftime("%Y-%m-%d-%H")
 
 
 def _dedup_window_key(dedup_window_hours: int) -> str:
-    """Return time-bucketed key matching the dedup window granularity.
-
-    For windows < 24 hours, buckets by hour division.
-    For windows >= 24 hours, uses daily granularity.
-
-    Args:
-        dedup_window_hours: The configured dedup window in hours
-
-    Returns:
-        A time key with granularity matching the window (e.g., "2026-02-25-06h" for 6-hour window)
-    """
     now = datetime.now(timezone.utc)
 
     # For 24+ hour windows, use daily granularity
@@ -73,15 +48,6 @@ def _dedup_window_key(dedup_window_hours: int) -> str:
 
 
 async def check_daily_cap() -> bool:
-    """Check whether the daily email send cap has been reached.
-
-    Uses Redis to track daily email count with key
-    ``email:daily_count:{YYYY-MM-DD}``.
-
-    Returns:
-        True if under cap (OK to send), False if cap reached.
-        Returns True (fail-open) when Redis is unavailable.
-    """
     try:
         client = await _get_redis_client()
         if client is None:
@@ -116,14 +82,6 @@ async def check_daily_cap() -> bool:
 
 
 async def increment_daily_count() -> int:
-    """Increment the daily email counter and return the new count.
-
-    If the count crosses ``email_alert_threshold`` within the current
-    hour, a WARNING is logged.
-
-    Returns:
-        The new daily count, or -1 if Redis is unavailable.
-    """
     try:
         client = await _get_redis_client()
         if client is None:
@@ -168,15 +126,6 @@ async def increment_daily_count() -> int:
 
 
 async def increment_cap_skipped() -> int:
-    """Increment the daily cap-skipped counter and return the new count.
-
-    Tracks how many emails were suppressed by the daily cap today.
-    Surfaced in :func:`get_email_stats` and in the admin UI so cap-hits
-    are visible to operators (previously they were only in backend logs).
-
-    Returns:
-        The new cap-skipped count, or -1 if Redis is unavailable.
-    """
     try:
         client = await _get_redis_client()
         if client is None:
@@ -196,7 +145,6 @@ async def increment_cap_skipped() -> int:
 
 
 async def get_cap_skipped_today() -> int:
-    """Return today's cap-skipped count, or 0 if Redis unavailable / unset."""
     try:
         client = await _get_redis_client()
         if client is None:
@@ -209,20 +157,6 @@ async def get_cap_skipped_today() -> int:
 
 
 async def check_dedup(patron_id: int, notification_type: str) -> bool:
-    """Check whether a duplicate notification was recently sent.
-
-    Uses Redis key with time-bucketed granularity matching the configured
-    dedup window: ``email:dedup:{patron_id}:{notification_type}:{time_key}``.
-
-    Args:
-        patron_id: The patron's database ID.
-        notification_type: Type of notification (e.g. "hold_ready", "overdue").
-
-    Returns:
-        True if this notification has NOT been sent recently (OK to send).
-        False if duplicate (skip sending).
-        Returns True (fail-open) when Redis is unavailable.
-    """
     try:
         client = await _get_redis_client()
         if client is None:
@@ -260,15 +194,6 @@ async def check_dedup(patron_id: int, notification_type: str) -> bool:
 
 
 async def mark_sent(patron_id: int, notification_type: str) -> None:
-    """Mark a notification as sent for deduplication purposes.
-
-    Sets the dedup key with time-bucketed granularity matching the configured
-    window, with a TTL of ``email_dedup_window_hours * 3600`` seconds.
-
-    Args:
-        patron_id: The patron's database ID.
-        notification_type: Type of notification (e.g. "hold_ready", "overdue").
-    """
     try:
         client = await _get_redis_client()
         if client is None:
@@ -292,12 +217,6 @@ async def mark_sent(patron_id: int, notification_type: str) -> None:
 
 
 async def get_email_stats() -> dict:
-    """Return current email sending statistics for monitoring.
-
-    Returns:
-        Dictionary with daily count, cap, hourly count, and status.
-        Returns a safe default dict when Redis is unavailable.
-    """
     try:
         client = await _get_redis_client()
         if client is None:
@@ -361,18 +280,6 @@ async def get_email_stats() -> dict:
 
 
 async def email_cap_remaining() -> int:
-    """Return the remaining outbound-email budget for the current UTC day.
-
-    Wraps the Redis-backed daily counter that gates :func:`send_email`.
-    Used by jobs that decide whether to defer (versus partially-run and
-    have notifications silently dropped -- see
-    ``feedback_l30_email_safeguard_cap_masks_failure``).
-
-    Returns:
-        Remaining sends (``max(0, daily_cap - daily_count)``). Fails open
-        and returns the full ``daily_cap`` when Redis is unavailable, to
-        match :func:`check_daily_cap`'s fail-open semantics.
-    """
     try:
         stats = await get_email_stats()
         cap = int(stats.get("daily_cap") or 0)

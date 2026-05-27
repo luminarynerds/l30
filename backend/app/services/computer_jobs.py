@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Background jobs for public computer management system."""
 
 import logging
 from datetime import datetime, timedelta, timezone
@@ -21,7 +20,6 @@ settings = get_settings()
 
 
 async def send_session_warnings(db: AsyncSession) -> None:
-    """Send 5-minute warnings to users whose sessions are about to expire."""
     now = datetime.now(timezone.utc)
     warning_window_start = now + timedelta(minutes=4, seconds=30)
     warning_window_end = now + timedelta(minutes=5, seconds=30)
@@ -79,7 +77,6 @@ async def send_session_warnings(db: AsyncSession) -> None:
 
 
 async def auto_logout_expired_sessions(db: AsyncSession) -> None:
-    """Automatically log off users whose session time has expired."""
     now = datetime.now(timezone.utc)
 
     # Find expired sessions that haven't been logged off yet
@@ -116,7 +113,6 @@ async def auto_logout_expired_sessions(db: AsyncSession) -> None:
 
 
 async def process_completed_reservations(db: AsyncSession) -> None:
-    """Process completed reservations and update statistics."""
     now = datetime.now(timezone.utc)
 
     # Find reservations that have passed their end time
@@ -150,7 +146,6 @@ async def process_completed_reservations(db: AsyncSession) -> None:
 
 
 async def detect_no_shows(db: AsyncSession) -> None:
-    """Detect no-show reservations (not checked in within grace period)."""
     now = datetime.now(timezone.utc)
     grace_minutes = 15
     grace_window = now - timedelta(minutes=grace_minutes)
@@ -179,7 +174,6 @@ async def detect_no_shows(db: AsyncSession) -> None:
 
 
 async def cleanup_expired_waitlist_entries(db: AsyncSession) -> None:
-    """Remove expired waitlist entries."""
     now = datetime.now(timezone.utc)
 
     # Find expired pending waitlist entries
@@ -225,7 +219,6 @@ async def cleanup_expired_waitlist_entries(db: AsyncSession) -> None:
 
 
 async def cleanup_expired_guest_passes(db: AsyncSession) -> None:
-    """Deactivate expired guest passes."""
     from ..models.computer import GuestPass
 
     now = datetime.now(timezone.utc)
@@ -252,7 +245,6 @@ async def cleanup_expired_guest_passes(db: AsyncSession) -> None:
 
 
 async def notify_next_waitlist(db: AsyncSession) -> None:
-    """Notify the next person in line when a computer becomes available."""
     from ..models.computer import Computer, ComputerStatus
 
     # Find computers that just became available
@@ -278,7 +270,6 @@ async def notify_next_waitlist(db: AsyncSession) -> None:
 
 
 async def run_all_jobs(db: AsyncSession) -> None:
-    """Run all background jobs in sequence."""
     logger.info("Starting computer management background jobs")
 
     try:

@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Review model — staff reviews and patron star ratings."""
 
 from sqlalchemy import Boolean, Column, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import relationship
@@ -11,11 +10,6 @@ from .mixins import TimestampMixin
 
 
 class Review(Base, TimestampMixin):
-    """A review or rating on a catalog item.
-
-    Staff: can set rating, title, body, is_published.
-    Patrons: can set rating only (title/body enforced null at service layer).
-    """
 
     __tablename__ = "reviews"
 

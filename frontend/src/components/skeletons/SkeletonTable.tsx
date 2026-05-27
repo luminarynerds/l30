@@ -98,9 +98,6 @@ export function SkeletonTable({
   )
 }
 
-/**
- * Compact skeleton table for smaller UI sections
- */
 export function SkeletonTableCompact({
   rows = 3,
   columns = 3,

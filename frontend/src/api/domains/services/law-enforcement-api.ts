@@ -383,9 +383,6 @@ export interface LawEnforcementRequestFilters {
 
 const BASE_PATH = `${API_BASE}/law-enforcement`
 
-/**
- * Create a new law enforcement request
- */
 export async function createLawEnforcementRequest(
   data: LawEnforcementRequestCreate
 ): Promise<LawEnforcementRequest> {
@@ -395,9 +392,6 @@ export async function createLawEnforcementRequest(
   })
 }
 
-/**
- * List law enforcement requests with optional filters
- */
 export async function listLawEnforcementRequests(
   filters?: LawEnforcementRequestFilters
 ): Promise<LawEnforcementRequestListResponse> {
@@ -416,18 +410,12 @@ export async function listLawEnforcementRequests(
   )
 }
 
-/**
- * Get a specific law enforcement request by ID
- */
 export async function getLawEnforcementRequest(
   requestId: number
 ): Promise<LawEnforcementRequest> {
   return fetchApi<LawEnforcementRequest>(`${BASE_PATH}/requests/${requestId}`)
 }
 
-/**
- * Update a law enforcement request
- */
 export async function updateLawEnforcementRequest(
   requestId: number,
   data: LawEnforcementRequestUpdate
@@ -440,9 +428,6 @@ export async function updateLawEnforcementRequest(
 
 // ==================== Legal Review Functions ====================
 
-/**
- * Update the legal review status of a request
- */
 export async function updateLegalReview(
   requestId: number,
   data: LegalReviewUpdate
@@ -455,9 +440,6 @@ export async function updateLegalReview(
 
 // ==================== Workflow Functions ====================
 
-/**
- * Update the workflow status of a request
- */
 export async function updateWorkflowStatus(
   requestId: number,
   data: WorkflowStatusUpdate
@@ -468,18 +450,12 @@ export async function updateWorkflowStatus(
   })
 }
 
-/**
- * Get the workflow checklist for a request
- */
 export async function getChecklist(
   requestId: number
 ): Promise<ChecklistItemResponse[]> {
   return fetchApi<ChecklistItemResponse[]>(`${BASE_PATH}/requests/${requestId}/checklist`)
 }
 
-/**
- * Update a specific checklist item
- */
 export async function updateChecklistItem(
   requestId: number,
   itemType: ChecklistItemType,
@@ -496,9 +472,6 @@ export async function updateChecklistItem(
 
 // ==================== Response/Compliance Functions ====================
 
-/**
- * Record that a response was sent to the requesting agency
- */
 export async function recordResponse(
   requestId: number,
   data: ResponseUpdate
@@ -509,9 +482,6 @@ export async function recordResponse(
   })
 }
 
-/**
- * Record that the affected patron was notified (if legally permitted)
- */
 export async function recordPatronNotification(
   requestId: number,
   data: PatronNotificationRecord
@@ -527,9 +497,6 @@ export async function recordPatronNotification(
 
 // ==================== Data Export Functions ====================
 
-/**
- * Export patron data for a law enforcement request
- */
 export async function exportPatronData(
   requestId: number,
   data: PatronDataExportRequest
@@ -545,9 +512,6 @@ export async function exportPatronData(
 
 // ==================== Audit Log Functions ====================
 
-/**
- * Get the immutable audit log for a request
- */
 export async function getAuditLog(
   requestId: number,
   options?: { skip?: number; limit?: number }
@@ -562,9 +526,6 @@ export async function getAuditLog(
   )
 }
 
-/**
- * Add a note to a request's audit log
- */
 export async function addNote(
   requestId: number,
   data: AddNoteRequest
@@ -577,9 +538,6 @@ export async function addNote(
 
 // ==================== Transparency Report Functions ====================
 
-/**
- * Generate an annual transparency report
- */
 export async function generateTransparencyReport(
   data: TransparencyReportRequest
 ): Promise<TransparencyReport> {
@@ -589,9 +547,6 @@ export async function generateTransparencyReport(
   })
 }
 
-/**
- * Get the transparency report for a specific year
- */
 export async function getTransparencyReport(
   year: number,
   includeDetails?: boolean
@@ -607,9 +562,6 @@ export async function getTransparencyReport(
 
 // ==================== Template Functions ====================
 
-/**
- * List response templates
- */
 export async function listTemplates(params?: {
   template_type?: string
   active_only?: boolean
@@ -622,9 +574,6 @@ export async function listTemplates(params?: {
   return fetchApi<ResponseTemplateResponse[]>(`${BASE_PATH}/templates${query ? `?${query}` : ''}`)
 }
 
-/**
- * Create a new response template
- */
 export async function createTemplate(
   data: ResponseTemplateCreate
 ): Promise<ResponseTemplateResponse> {
@@ -634,9 +583,6 @@ export async function createTemplate(
   })
 }
 
-/**
- * Render a template with data from a specific request
- */
 export async function renderTemplate(
   templateId: number,
   requestId: number
@@ -648,9 +594,6 @@ export async function renderTemplate(
 
 // ==================== Statistics Functions ====================
 
-/**
- * Get summary statistics for law enforcement requests
- */
 export async function getLawEnforcementStats(): Promise<LawEnforcementStatsResponse> {
   return fetchApi<LawEnforcementStatsResponse>(`${BASE_PATH}/stats`)
 }

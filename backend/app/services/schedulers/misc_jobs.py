@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Scheduled jobs for Miscellaneous scheduled jobs."""
 
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
@@ -84,21 +83,9 @@ logger = get_logger(__name__)
 
 
 def get_overdue_fine_per_day() -> Decimal:
-    """Get the overdue fine amount per day from settings."""
     return Decimal(settings.overdue_fine_per_day)
 
 async def renew_annual_closures() -> None:
-    """Renew annual closures by creating next year's instances.
-
-    This job runs yearly on January 1st at 1 AM and:
-    1. Finds all closures where is_annual=True
-    2. For closures that occurred in the previous year (or earlier)
-    3. Creates a new closure with dates incremented by one year
-    4. Skips if a closure with the same reason already exists for the target dates
-
-    Annual closures like holidays (Christmas, Thanksgiving, etc.) are automatically
-    renewed to avoid manual re-entry each year.
-    """
     logger.info("Starting annual closure renewal job")
     closures_renewed = 0
     closures_skipped = 0
@@ -213,23 +200,6 @@ async def renew_annual_closures() -> None:
 
 
 async def send_daily_operational_alerts() -> None:
-    """Generate and send daily operational alerts to staff.
-
-    This job runs daily at 7 AM (configurable) and:
-    1. Generates comprehensive morning dashboard with all operational alerts
-    2. Queries for items due today, holds expiring, new patrons, events, etc.
-    3. Sends alerts to all staff members who have enabled daily alerts
-    4. Respects individual staff alert preferences (time, days of week)
-
-    Alerts include:
-    - Items due today (for phone call reminders)
-    - Holds ready for pickup (expiring soon)
-    - New patron registrations today
-    - Events happening today
-    - Staff birthdays/anniversaries
-    - Items in transit for 7+ days
-    - Overdue items by days overdue (1, 7, 14, 30 days)
-    """
     async with JobExecutionContext(
         job_id="daily_operational_alerts",
         job_name="Daily Operational Alerts for Staff",
@@ -309,7 +279,6 @@ async def send_daily_operational_alerts() -> None:
 
 
 def _render_daily_alerts_email(user: User, dashboard) -> str:
-    """Render HTML email for daily operational alerts"""
     from ...core.email import COLORS
 
     alerts_html = []
@@ -375,11 +344,6 @@ def _render_daily_alerts_email(user: User, dashboard) -> str:
 # =============================================================================
 
 async def process_eod_auto_logouts() -> None:
-    """Process end-of-day auto-logout scheduling.
-
-    Runs every minute to check for EOD sessions that have reached their
-    auto-logout time and mark them as eligible for logout.
-    """
     try:
         async with AsyncSessionLocal() as db:
             from ...models.end_of_day import EODSession, EODSessionStatus
@@ -437,16 +401,6 @@ async def process_eod_auto_logouts() -> None:
 
 
 def init_scheduler() -> None:
-    """Initialize and start the background job scheduler.
-
-    Supports two job store modes:
-    - memory: Default, jobs lost on restart (suitable for development)
-    - sqlalchemy: Persistent storage, survives restarts (recommended for production)
-
-    Configure via SCHEDULER_JOB_STORE environment variable.
-
-    Also initializes the unified scheduling service for job registry and metrics.
-    """
     global scheduler, unified_scheduling_service
 
     if not settings.scheduler_enabled:
@@ -495,7 +449,6 @@ def init_scheduler() -> None:
         name,
         misfire_grace_time=3600,
     ):
-        """Add job to both native and unified scheduler."""
         scheduler.add_job(
             func,
             trigger,
@@ -924,7 +877,6 @@ def init_scheduler() -> None:
 
 
 def shutdown_scheduler() -> None:
-    """Gracefully shutdown the background job scheduler."""
     global scheduler
 
     if scheduler and scheduler.running:
@@ -934,16 +886,10 @@ def shutdown_scheduler() -> None:
 
 
 def get_scheduler() -> Optional[AsyncIOScheduler]:
-    """Get the current scheduler instance (for testing/monitoring)."""
     return scheduler
 
 
 async def process_eod_auto_logouts() -> None:
-    """Process end-of-day auto-logout scheduling.
-
-    Runs every minute to check for EOD sessions that have reached their
-    auto-logout time and mark them as eligible for logout.
-    """
     try:
         async with AsyncSessionLocal() as db:
             from ...models.end_of_day import EODSession, EODSessionStatus
@@ -1002,18 +948,6 @@ async def process_eod_auto_logouts() -> None:
 
 
 async def check_certificate_expiration() -> None:
-    """Check SSL/TLS certificate expiration and log warnings.
-
-    This job runs daily at 6 AM and:
-    1. Checks Let's Encrypt certificate expiration
-    2. Checks SIP2 TLS certificate if configured
-    3. Validates external domain certificate
-    4. Logs warnings for certificates expiring within 14 days
-    5. Logs critical alerts for certificates expiring within 7 days
-
-    Certificate monitoring helps prevent outages due to expired certificates.
-    Alerts are logged and can be picked up by Prometheus via log metrics.
-    """
     async with JobExecutionContext(
         job_id="certificate_expiration_check",
         job_name="SSL Certificate Expiration Check",
@@ -1043,13 +977,6 @@ async def check_certificate_expiration() -> None:
 
 
 async def update_database_subscription_statuses() -> None:
-    """Update status of all database subscriptions based on dates.
-
-    This job runs daily at 1 AM and:
-    1. Marks expired subscriptions as EXPIRED
-    2. Marks soon-to-expire subscriptions as EXPIRING_SOON
-    3. Marks trial subscriptions appropriately
-    """
     async with JobExecutionContext(
         job_id="database_subscription_status_update",
         job_name="Database Subscription Status Update",

@@ -1,8 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Contract and legal clinic management services.
-"""
 
 import logging
 import secrets
@@ -34,7 +31,6 @@ async def get_clinic_by_id(
     db: AsyncSession,
     clinic_id: int
 ) -> Optional[LegalClinic]:
-    """Get a clinic by ID."""
     result = await db.execute(
         select(LegalClinic)
         .options(
@@ -58,7 +54,6 @@ async def list_clinics(
     skip: int = 0,
     limit: int = 100
 ) -> tuple[list[LegalClinic], int]:
-    """List legal clinics with filtering."""
     base_query = select(LegalClinic).options(
         selectinload(LegalClinic.topic),
         selectinload(LegalClinic.provider)
@@ -101,7 +96,6 @@ async def list_upcoming_clinics(
     days: int = 30,
     limit: int = 10
 ) -> list[LegalClinic]:
-    """List upcoming clinics with open registration."""
     today = date.today()
     end_date = today + timedelta(days=days)
 
@@ -127,7 +121,6 @@ async def create_clinic(
     clinic_data: dict,
     created_by_id: Optional[int] = None
 ) -> LegalClinic:
-    """Create a new legal clinic."""
     clinic = LegalClinic(**clinic_data, created_by_id=created_by_id)
     db.add(clinic)
     await db.commit()
@@ -140,7 +133,6 @@ async def update_clinic(
     clinic_id: int,
     clinic_data: dict
 ) -> LegalClinic:
-    """Update an existing clinic."""
     clinic = await get_clinic_by_id(db, clinic_id)
     if not clinic:
         raise ResourceNotFoundError(
@@ -163,7 +155,6 @@ async def register_for_clinic(
     registration_data: dict,
     patron_id: Optional[int] = None
 ) -> LegalClinicRegistration:
-    """Register for a legal clinic."""
     clinic = await get_clinic_by_id(db, clinic_id)
     if not clinic:
         raise ResourceNotFoundError(
@@ -214,7 +205,6 @@ async def cancel_clinic_registration(
     db: AsyncSession,
     registration_id: int
 ) -> LegalClinicRegistration:
-    """Cancel a clinic registration."""
     result = await db.execute(
         select(LegalClinicRegistration)
         .options(selectinload(LegalClinicRegistration.clinic))
@@ -250,7 +240,6 @@ async def _promote_from_waitlist(
     db: AsyncSession,
     clinic: LegalClinic
 ) -> None:
-    """Promote the next person from the waitlist."""
     if clinic.current_waitlist > 0:
         result = await db.execute(
             select(LegalClinicRegistration)
@@ -279,7 +268,6 @@ async def get_deadline_rule(
     rule_id: Optional[int] = None,
     slug: Optional[str] = None
 ) -> Optional[DeadlineRule]:
-    """Get a deadline rule by ID or slug."""
     if rule_id:
         result = await db.execute(
             select(DeadlineRule).where(DeadlineRule.id == rule_id)
@@ -300,7 +288,6 @@ async def list_deadline_rules(
     topic_id: Optional[int] = None,
     is_active: bool = True
 ) -> list[DeadlineRule]:
-    """List deadline rules."""
     query = select(DeadlineRule).where(DeadlineRule.is_active == is_active)
 
     if deadline_type:
@@ -325,7 +312,6 @@ async def calculate_deadline(
     enable_reminders: bool = False,
     user_notes: Optional[str] = None
 ) -> DeadlineCalculation:
-    """Calculate a deadline and optionally save it."""
     rule = await get_deadline_rule(db, rule_id, rule_slug)
     if not rule:
         raise ResourceNotFoundError(
@@ -368,7 +354,6 @@ def _calculate_deadline_date(
     use_business_days: bool,
     exclude_holidays: bool
 ) -> date:
-    """Calculate the deadline date based on rules."""
     if use_business_days:
         # Count business days (excluding weekends)
         current = start_date
@@ -393,7 +378,6 @@ async def start_form_session(
     patron_id: Optional[int] = None,
     anonymous_mode: bool = True
 ) -> FormCompletionSession:
-    """Start a form completion session."""
     session_token = secrets.token_urlsafe(32)
 
     session = FormCompletionSession(
@@ -414,7 +398,6 @@ async def complete_form_session(
     db: AsyncSession,
     session_token: str
 ) -> FormCompletionSession:
-    """Mark a form session as complete."""
     result = await db.execute(
         select(FormCompletionSession)
         .where(FormCompletionSession.session_token == session_token)

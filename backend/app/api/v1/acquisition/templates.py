@@ -55,7 +55,6 @@ def _is_admin(user: User) -> bool:
 
 
 def _parse_template_items(raw: str | None) -> list[dict]:
-    """Parse template_items JSON text to list of dicts."""
     if not raw:
         return []
     try:
@@ -66,7 +65,6 @@ def _parse_template_items(raw: str | None) -> list[dict]:
 
 
 def _serialize_template_items(items: list[TemplateItemBase] | None) -> str:
-    """Serialize template items to JSON text."""
     if not items:
         return "[]"
     return json.dumps(
@@ -75,7 +73,6 @@ def _serialize_template_items(items: list[TemplateItemBase] | None) -> str:
 
 
 def _build_response(template: OrderTemplate) -> OrderTemplateResponse:
-    """Build an OrderTemplateResponse from an ORM OrderTemplate."""
     items = _parse_template_items(template.template_items)
     return OrderTemplateResponse(
         id=template.id,

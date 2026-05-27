@@ -8,10 +8,6 @@ import { getFAQCategories } from '@/data/faq'
 import type { FAQCategory } from '@/data/faq'
 import { useBranding } from '@/contexts/BrandingContext'
 
-/**
- * Returns FAQ categories filtered by organization feature flags.
- * Categories without a featureFlag are always included.
- */
 export function useFilteredFAQCategories(): FAQCategory[] {
   const branding = useBranding()
   const { isFeatureEnabled } = useOrganizationFeatures()

@@ -46,9 +46,6 @@ interface ExampleQuery {
   query: string
 }
 
-/**
- * Interactive SPARQL query builder and executor
- */
 export default function SparqlQueryBuilder({
   initialQuery,
   className = '',

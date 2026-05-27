@@ -25,11 +25,6 @@ interface AdditionalTogglesProps {
   };
 }
 
-/**
- * Additional accessibility toggles section
- * Groups miscellaneous accessibility features
- * Includes high contrast, reduce motion, reading guide, focus mode, and dyslexia font
- */
 export default function AdditionalToggles({
   highContrast,
   reduceMotion,

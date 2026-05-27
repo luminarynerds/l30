@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Seed data for facilities, security, and emergency-related tables."""
 
 import json
 import random
@@ -21,7 +20,6 @@ def _past_date(days_ago: int) -> date:
 
 
 async def seed_batch_facilities(session: AsyncSession) -> bool:
-    """Seed all facilities/security/emergency tables. Idempotent — checks each table."""
 
     # Grab reusable IDs
     users_r = await session.execute(text("SELECT id, role FROM users"))

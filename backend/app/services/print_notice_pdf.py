@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Print Notice PDF Generation Service
-
-Generates PDF notices for mailing using ReportLab, with library branding
-and USPS-compliant address formatting.
-"""
 
 import os
 from datetime import datetime, timezone
@@ -59,7 +53,6 @@ LIBRARY_CONFIG = {
 
 
 class AddressBlock(Flowable):
-    """Custom flowable for address block with proper USPS formatting"""
 
     def __init__(self, lines: list[str], width: float = 3.5 * inch, height: float = 1 * inch):
         Flowable.__init__(self)
@@ -78,7 +71,6 @@ class AddressBlock(Flowable):
 
 
 def get_notice_styles() -> dict:
-    """Get paragraph styles for notices"""
     styles = getSampleStyleSheet()
 
     return {
@@ -153,7 +145,6 @@ def get_notice_styles() -> dict:
 
 
 def build_library_header(elements: list, styles: dict):
-    """Add library header to document"""
     # Library name
     elements.append(Paragraph(LIBRARY_CONFIG["name"], styles["title"]))
 
@@ -193,7 +184,6 @@ def build_patron_address_block(
     state: str,
     zip_code: str,
 ):
-    """Add patron address block for window envelope"""
     # Create address block positioned for #10 window envelope
     address_lines = [patron_name, address_line1]
     if address_line2:
@@ -214,7 +204,6 @@ def build_patron_address_block(
 
 
 def build_notice_date(elements: list, styles: dict, date: datetime):
-    """Add notice date right-aligned"""
     date_str = date.strftime("%B %d, %Y")
     date_para = Paragraph(f"Notice Date: {date_str}", styles["small"])
 
@@ -233,7 +222,6 @@ def build_items_table(
     col_widths: list[float],
     totals_row: Optional[list[str]] = None,
 ):
-    """Build a standard items table"""
     data = [headers] + rows
     if totals_row:
         data.append(totals_row)
@@ -267,7 +255,6 @@ def build_items_table(
 
 
 def build_action_box(elements: list, styles: dict, title: str, content: str, box_type: str = "warning"):
-    """Build a highlighted action box"""
     color_map = {
         "warning": (colors.HexColor("#FFF9E6"), LIBRARY_COLORS["warning"]),
         "danger": (colors.HexColor("#FFF5F5"), LIBRARY_COLORS["danger"]),
@@ -309,7 +296,6 @@ def build_action_box(elements: list, styles: dict, title: str, content: str, box
 
 
 def build_contact_info(elements: list, styles: dict):
-    """Add contact information footer"""
     elements.append(Spacer(1, 0.2 * inch))
 
     # Separator
@@ -333,7 +319,6 @@ def build_contact_info(elements: list, styles: dict):
 
 
 def build_footer(elements: list, styles: dict):
-    """Add document footer"""
     elements.append(Spacer(1, 0.3 * inch))
 
     footer_text = f"""
@@ -349,7 +334,6 @@ def generate_overdue_notice_pdf(
     items: list[dict],
     total_fine: Decimal = Decimal("0.00"),
 ) -> bytes:
-    """Generate PDF for overdue notice"""
     buffer = BytesIO()
     doc = SimpleDocTemplate(
         buffer,
@@ -446,7 +430,6 @@ def generate_fine_notice_pdf(
     total_balance: Decimal,
     account_blocked: bool = False,
 ) -> bytes:
-    """Generate PDF for fine notice"""
     buffer = BytesIO()
     doc = SimpleDocTemplate(
         buffer,
@@ -567,7 +550,6 @@ def generate_hold_ready_notice_pdf(
     pickup_hours: str,
     final_pickup_date: str,
 ) -> bytes:
-    """Generate PDF for hold ready notice"""
     buffer = BytesIO()
     doc = SimpleDocTemplate(
         buffer,
@@ -684,7 +666,6 @@ def generate_account_expiring_notice_pdf(
     items_checked_out: int = 0,
     holds_count: int = 0,
 ) -> bytes:
-    """Generate PDF for account expiring notice"""
     buffer = BytesIO()
     doc = SimpleDocTemplate(
         buffer,
@@ -817,16 +798,6 @@ def generate_merged_notices_pdf(
     library_card: str,
     notice_contents: list[dict],
 ) -> bytes:
-    """
-    Generate a single PDF containing multiple notices for the same patron.
-
-    Args:
-        notices: List of PrintNotice objects
-        patron_name: Patron's full name
-        address_*: Address components
-        library_card: Patron's library card number
-        notice_contents: List of dicts with 'type', 'title', and 'content' (rendered HTML)
-    """
     buffer = BytesIO()
     doc = SimpleDocTemplate(
         buffer,
@@ -915,7 +886,6 @@ def generate_batch_manifest_pdf(
     batch: PrintNoticeBatch,
     notices: list[PrintNotice],
 ) -> bytes:
-    """Generate a manifest PDF for a batch of notices (for staff use)"""
     buffer = BytesIO()
     doc = SimpleDocTemplate(
         buffer,

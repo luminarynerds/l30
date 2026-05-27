@@ -6,7 +6,6 @@ import { AlertCircle } from 'lucide-react'
 import { useTranslation } from '@/i18n'
 import { wrongnessLog, wrongnessLogReviewedDate } from '../data/wrongnessLog'
 
-/** Format an ISO date (YYYY-MM-DD) as a human-readable string, locale-agnostic. */
 function formatEntryDate(iso: string): string {
   // Construct in UTC so the YYYY-MM-DD never shifts a day in the user's locale.
   const [y, m, d] = iso.split('-').map(Number)

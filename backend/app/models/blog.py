@@ -93,7 +93,6 @@ class BlogPost(Base):
     )
 
     def calculate_read_time(self) -> int:
-        """Calculate read time from body word count. ~238 words per minute."""
         if not self.body:
             return 1
         text = re.sub(r"<[^>]+>", "", self.body)

@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""MARCA (MARC Author Record) generation and updates.
-
-Spec Section 2.2: Generate structured author identity records stored as JSON.
-MARCA fields follow MARC 21 Authority format:
-- 100: Authorized name heading
-- 024: OAID (Open Author ID)
-- 370: Associated place
-- 372: Field of activity (genres)
-- 400: See-also cross references (name changes)
-- 670: Source citation
-- 856: External profile links
-"""
 from __future__ import annotations
 
 import logging
@@ -30,10 +18,6 @@ def generate_marca(
     goodreads_url: str | None = None,
     amazon_author_url: str | None = None,
 ) -> dict:
-    """
-    Generate a new MARCA record for an approved indie author.
-    Returns a dict of MARC authority fields ready for JSON storage.
-    """
     marca: dict = {
         "100": {"a": pen_name},
         "024": {"a": oaid},
@@ -57,10 +41,6 @@ def generate_marca(
 
 
 def update_marca_name(marca: dict, old_name: str, new_name: str) -> dict:
-    """
-    Update MARCA for a pen name change.
-    Spec Section 2.3: old name → 400 cross-reference, new name → 100.
-    """
     updated = dict(marca)
 
     existing_400 = updated.get("400", [])

@@ -1,34 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Parent Onboarding Weekly Summary report service.
-
-Generates an anonymized 7-day rollup of parent-onboarding activity for
-board packets and grant funders. Patron names are redacted to
-first-initial + last-initial; coordinator names are left intact.
-
-Anonymization rules (do not soften):
-
-1. Patron ``first_name`` and ``last_name`` are reduced to ``F.L.``
-   initials. Missing first or last leaves an empty token in that slot
-   (``.S.`` or ``M.``). Missing both yields ``Unknown patron`` -- never
-   blank, because absence reveals deletion.
-2. Patron IDs must NEVER appear in the CSV/PDF body, headers, or
-   filenames.
-3. Activity log rows are sorted by date and within-date by record type,
-   not by patron. Patron-stable ordering across weekly reports would
-   make re-identification trivial.
-4. Records without an attached patron (placeholder rows) are excluded
-   from the activity log but still counted in aggregates.
-5. When ``coordinator_id`` is set AND that coordinator has fewer than
-   5 distinct patrons in the window, aggregate cells of count 1-5 are
-   suppressed to ``<=5``. Whole-team reports do not need
-   small-cell suppression -- the population is large enough.
-
-The report is the artifact that leaves the building. Treat the output
-as untrusted: redact at serialization time, never trust the caller to
-strip later.
-"""
 
 from __future__ import annotations
 
@@ -63,7 +34,6 @@ WINDOW_DAYS = 7
 
 @dataclass
 class ActivityRow:
-    """One row of the anonymized activity log."""
 
     row_date: date
     record_type: str  # "Session" | "Home visit" | "Check-in" | "Enrollment"
@@ -75,7 +45,6 @@ class ActivityRow:
 
 @dataclass
 class WeeklySummary:
-    """Computed report payload (pre-serialization)."""
 
     start_date: date
     end_date: date
@@ -101,17 +70,6 @@ class WeeklySummary:
 
 
 def redact_initials(first_name: Optional[str], last_name: Optional[str]) -> str:
-    """Reduce a patron name to ``F.L.`` initials.
-
-    Rules:
-      - Both present: ``M.G.``
-      - First missing: ``.G.`` (positional dot preserved)
-      - Last missing:  ``M.``
-      - Both missing:  ``Unknown patron``
-
-    Whitespace in the name is stripped from each token before initialing
-    so ``"  Mia  "`` still yields ``M.``.
-    """
     fn = (first_name or "").strip()
     ln = (last_name or "").strip()
     if not fn and not ln:
@@ -122,7 +80,6 @@ def redact_initials(first_name: Optional[str], last_name: Optional[str]) -> str:
 
 
 def _format_cell(value: int, suppress: bool) -> str:
-    """Apply small-cell suppression at serialization time."""
     if suppress and 1 <= value <= SMALL_CELL_THRESHOLD:
         return f"<={SMALL_CELL_THRESHOLD}"
     return str(value)
@@ -138,14 +95,12 @@ def _coordinator_label(coordinator: Optional[User]) -> str:
 
 
 def _coordinator_display_name(coordinator: Optional[User]) -> str:
-    """Coordinator name for an activity-log row. NOT redacted."""
     if coordinator is None:
         return "Unassigned"
     return _coordinator_label(coordinator)
 
 
 def _patron_initials_from_user(user: Optional[User]) -> Optional[str]:
-    """Returns initials for a patron user or None if patron is absent."""
     if user is None:
         return None
     return redact_initials(user.first_name, user.last_name)
@@ -156,21 +111,6 @@ async def compute_weekly_summary(
     end_date: date,
     coordinator: Optional[User] = None,
 ) -> WeeklySummary:
-    """Compute the windowed summary.
-
-    Window is ``[end_date - 7 days 00:00:00 UTC, end_date 00:00:00 UTC)``
-    -- a half-open 7-day interval. The lower bound is inclusive, the upper
-    bound is exclusive so passing ``end_date=today`` gives "the last 7
-    complete days, not counting today".
-
-    The window comparison is on the record's status-timestamp
-    (``completed_at`` for sessions, ``scheduled_date`` for visits and
-    check-ins, ``enrollment_date`` for enrollments). Records without
-    that timestamp are not in scope.
-
-    A coordinator scope restricts the query at the source: records
-    associated with this coordinator only.
-    """
     start_date = end_date - timedelta(days=WINDOW_DAYS)
     # Use UTC midnight bounds; the route normalizes incoming date to a
     # library-tz day boundary in the caller. Mixed datetime/date columns
@@ -399,7 +339,6 @@ async def compute_weekly_summary(
 
 
 def render_csv(summary: WeeklySummary) -> str:
-    """Render the summary as the section-and-table CSV layout from the spec."""
     suppress = summary.small_cell_suppress
     out = io.StringIO()
     writer = csv.writer(out)
@@ -484,7 +423,6 @@ def render_csv(summary: WeeklySummary) -> str:
 
 
 def filename_for(summary: WeeklySummary, fmt: str) -> str:
-    """Canonical filename. No patron ids, no coordinator ids."""
     return f"parent-onboarding-weekly-{summary.end_date.isoformat()}.{fmt}"
 
 
@@ -498,7 +436,6 @@ async def write_export_audit_log(
     coordinator_id: Optional[int],
     row_count: int,
 ) -> None:
-    """Persist one parent_onboarding_export_log row on a successful export."""
     db.add(
         ParentOnboardingExportLog(
             exported_by_id=user_id,

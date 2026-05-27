@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""OpenTelemetry tracing middleware for request span enrichment.
-
-Enriches the auto-instrumented FastAPI span with domain-specific attributes
-such as request ID, authenticated user, and business domain category.
-This provides richer context when diagnosing performance in tools like
-Jaeger, Grafana Tempo, or Honeycomb.
-"""
 
 import logging
 from typing import Callable
@@ -19,7 +12,6 @@ logger = logging.getLogger(__name__)
 
 
 class TracingEnrichmentMiddleware(BaseHTTPMiddleware):
-    """Enrich OpenTelemetry spans with domain-specific request context."""
 
     async def dispatch(self, request: Request, call_next: Callable) -> Response:
         # Skip health checks
@@ -71,7 +63,6 @@ class TracingEnrichmentMiddleware(BaseHTTPMiddleware):
 
 
 def _categorize_request(path: str) -> str:
-    """Map a URL path to a business domain for span tagging."""
     p = path.lower()
     if "/auth/" in p or "/login" in p or "/register" in p:
         return "auth"

@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Makerspace Notification Service.
-
-Handles notifications for makerspace operations:
-reservations, jobs, waitlists, workshops, and certifications.
-"""
 
 import logging
 from datetime import datetime, timedelta, timezone
@@ -22,13 +16,6 @@ logger = logging.getLogger(__name__)
 
 
 class MakerspaceNotificationService(BaseNotificationService):
-    """
-    Service for makerspace-related notifications.
-
-    Handles reservation confirmations/reminders, job status updates,
-    waitlist notifications, workshop registrations/reminders,
-    and certification expiry warnings.
-    """
 
     # =========================================================================
     # Reservation notifications
@@ -36,7 +23,6 @@ class MakerspaceNotificationService(BaseNotificationService):
 
     @staticmethod
     async def notify_reservation_created(db: AsyncSession, reservation) -> bool:
-        """Send confirmation when a makerspace reservation is created."""
         from ...models.makerspace import MakerspaceResource
 
         user = reservation.user or await db.get(User, reservation.user_id)
@@ -54,7 +40,6 @@ class MakerspaceNotificationService(BaseNotificationService):
 
     @staticmethod
     async def notify_reservation_reminder(db: AsyncSession, reservation) -> bool:
-        """Send a reminder 24 hours before the reservation."""
         from ...models.makerspace import MakerspaceResource
 
         user = reservation.user or await db.get(User, reservation.user_id)
@@ -82,7 +67,6 @@ class MakerspaceNotificationService(BaseNotificationService):
 
     @staticmethod
     async def notify_job_submitted(db: AsyncSession, job) -> bool:
-        """Notify user their job has been submitted."""
         email = job.contact_email or (job.user.email if job.user else None)
         if not email:
             return False
@@ -94,7 +78,6 @@ class MakerspaceNotificationService(BaseNotificationService):
 
     @staticmethod
     async def notify_job_approved(db: AsyncSession, job) -> bool:
-        """Notify user their job has been approved."""
         email = job.contact_email or (job.user.email if job.user else None)
         if not email:
             return False
@@ -106,7 +89,6 @@ class MakerspaceNotificationService(BaseNotificationService):
 
     @staticmethod
     async def notify_job_rejected(db: AsyncSession, job) -> bool:
-        """Notify user their job has been rejected."""
         email = job.contact_email or (job.user.email if job.user else None)
         if not email:
             return False
@@ -119,7 +101,6 @@ class MakerspaceNotificationService(BaseNotificationService):
 
     @staticmethod
     async def notify_job_ready_pickup(db: AsyncSession, job) -> bool:
-        """Notify user their job is ready for pickup."""
         email = job.contact_email or (job.user.email if job.user else None)
         if not email:
             return False
@@ -141,7 +122,6 @@ class MakerspaceNotificationService(BaseNotificationService):
 
     @staticmethod
     async def notify_waitlist_joined(db: AsyncSession, waitlist_entry) -> bool:
-        """Notify user they've been added to the waitlist."""
         from ...models.makerspace import MakerspaceResource
 
         user = waitlist_entry.user or await db.get(User, waitlist_entry.user_id)
@@ -160,7 +140,6 @@ class MakerspaceNotificationService(BaseNotificationService):
     async def notify_waitlist_slot_available(
         db: AsyncSession, waitlist_entry, expires_in_hours: int = 24
     ) -> bool:
-        """Notify user that a slot is available."""
         from ...models.makerspace import MakerspaceResource, MakerspaceWaitlistStatus
 
         user = waitlist_entry.user or await db.get(User, waitlist_entry.user_id)
@@ -191,7 +170,6 @@ class MakerspaceNotificationService(BaseNotificationService):
     async def notify_workshop_registration(
         db: AsyncSession, registration, is_waitlisted: bool = False
     ) -> bool:
-        """Notify user of workshop registration."""
         from ...models.makerspace import MakerspaceWorkshop
 
         user = registration.user or await db.get(User, registration.user_id)
@@ -217,7 +195,6 @@ class MakerspaceNotificationService(BaseNotificationService):
 
     @staticmethod
     async def notify_workshop_reminder(db: AsyncSession, registration) -> bool:
-        """Send workshop reminder 24 hours before."""
         from ...models.makerspace import MakerspaceWorkshop
 
         user = registration.user or await db.get(User, registration.user_id)
@@ -245,7 +222,6 @@ class MakerspaceNotificationService(BaseNotificationService):
     async def notify_certification_expiring(
         db: AsyncSession, certification, days_until_expiry: int
     ) -> bool:
-        """Notify user their certification is expiring soon."""
         user = certification.user or await db.get(User, certification.user_id)
         if not user or not user.email:
             return False
@@ -259,7 +235,6 @@ class MakerspaceNotificationService(BaseNotificationService):
 
     @staticmethod
     async def notify_certification_completed(db: AsyncSession, certification) -> bool:
-        """Notify user their certification is complete."""
         user = certification.user or await db.get(User, certification.user_id)
         if not user or not user.email:
             return False
@@ -277,7 +252,6 @@ class MakerspaceNotificationService(BaseNotificationService):
 
     @staticmethod
     async def send_reservation_reminders(db: AsyncSession) -> int:
-        """Send reminders for reservations happening tomorrow. Returns count sent."""
         from ...models.makerspace import MakerspaceReservation, MakerspaceResource, MakerspaceReservationStatus
 
         tomorrow_start = datetime.now(timezone.utc).replace(
@@ -311,7 +285,6 @@ class MakerspaceNotificationService(BaseNotificationService):
 
     @staticmethod
     async def send_workshop_reminders(db: AsyncSession) -> int:
-        """Send reminders for workshops happening tomorrow. Returns count sent."""
         from ...models.makerspace import (
             MakerspaceWorkshop, WorkshopRegistration,
             WorkshopStatus, RegistrationStatus,
@@ -356,7 +329,6 @@ class MakerspaceNotificationService(BaseNotificationService):
     async def send_certification_expiry_warnings(
         db: AsyncSession, days_before: int = 30
     ) -> int:
-        """Send warnings for certifications expiring soon. Returns count sent."""
         from ...models.makerspace import MakerspaceCertification, CertificationStatus
 
         warning_date = datetime.now(timezone.utc) + timedelta(days=days_before)

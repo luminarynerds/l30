@@ -238,10 +238,6 @@ export interface FeatureRegistryEntry {
 
 // ==================== Public Endpoints ====================
 
-/**
- * Get organization-wide feature settings.
- * Public endpoint - no authentication required.
- */
 export async function getOrganizationFeatures(): Promise<OrganizationFeatures> {
   try {
     return await fetchApi<OrganizationFeatures>('/organization-features')
@@ -253,10 +249,6 @@ export async function getOrganizationFeatures(): Promise<OrganizationFeatures> {
   }
 }
 
-/**
- * Get the catalog of toggleable features (key + human label).
- * Public endpoint - drives dynamic admin toggle rendering.
- */
 export async function getFeatureRegistry(): Promise<FeatureRegistryEntry[]> {
   try {
     return await fetchApi<FeatureRegistryEntry[]>('/organization-features/registry')
@@ -268,10 +260,6 @@ export async function getFeatureRegistry(): Promise<FeatureRegistryEntry[]> {
   }
 }
 
-/**
- * Check if a specific feature is enabled.
- * Public endpoint - no authentication required.
- */
 export async function checkFeatureEnabled(featureName: string): Promise<FeatureCheckResponse> {
   try {
     return await fetchApi<FeatureCheckResponse>(`/organization-features/check/${encodeURIComponent(featureName)}`)
@@ -285,14 +273,6 @@ export async function checkFeatureEnabled(featureName: string): Promise<FeatureC
 
 // ==================== Admin Endpoints ====================
 
-/**
- * Update organization-wide feature settings.
- * Admin-only endpoint - requires authentication.
- */
-/**
- * Apply a feature preset (bulk toggle).
- * Admin-only endpoint - requires authentication.
- */
 export async function applyFeaturePreset(
   preset: 'barebones' | 'full' | 'small_library'
 ): Promise<OrganizationFeatures> {
@@ -313,10 +293,6 @@ export async function applyFeaturePreset(
   }
 }
 
-/**
- * Update organization-wide feature settings.
- * Admin-only endpoint - requires authentication.
- */
 export async function updateOrganizationFeatures(
   data: OrganizationFeaturesUpdate
 ): Promise<OrganizationFeatures> {

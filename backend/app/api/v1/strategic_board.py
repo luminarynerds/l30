@@ -119,7 +119,6 @@ class BoardReportResponse(BaseModel):
 
 
 class DashboardResponse(BaseModel):
-    """Strategic planning dashboard summary."""
     has_active_plan: bool
     plan: Optional[dict] = None
     progress: Optional[dict] = None

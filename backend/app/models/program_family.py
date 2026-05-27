@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Family/Household registration models for reading programs.
-COPPA-compliant: children under 13 use parent's account,
-only first name + age range stored for minors.
-"""
 
 from enum import Enum
 

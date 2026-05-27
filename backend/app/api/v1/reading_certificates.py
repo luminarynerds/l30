@@ -27,7 +27,6 @@ from .dependencies import check_admin_access
 
 
 class CertificateStatus(str, Enum):
-    """Status of a certificate."""
 
     draft = "draft"  # Not yet generated
     generated = "generated"  # Created but not distributed
@@ -42,7 +41,6 @@ class CertificateStatus(str, Enum):
 
 
 class CertificateBase(BaseModel):
-    """Base schema for certificates."""
 
     title: str = Field(..., min_length=1, max_length=255)
     issued_to: str = Field(..., min_length=1, max_length=255)
@@ -51,14 +49,12 @@ class CertificateBase(BaseModel):
 
 
 class CertificateCreate(BaseModel):
-    """Schema for creating a certificate."""
 
     registration_id: int = Field(..., ge=1)
     custom_title: Optional[str] = Field(None, max_length=255)
 
 
 class CertificateResponse(BaseModel):
-    """Schema for certificate response."""
 
     id: int
     certificate_code: str
@@ -80,7 +76,6 @@ class CertificateResponse(BaseModel):
 
 
 class CertificateVerificationResponse(BaseModel):
-    """Schema for certificate verification."""
 
     is_valid: bool
     certificate_code: str
@@ -91,7 +86,6 @@ class CertificateVerificationResponse(BaseModel):
 
 
 class PaginatedCertificatesResponse(BaseModel):
-    """Paginated list of certificates."""
 
     items: List[CertificateResponse]
     total: int
@@ -100,13 +94,11 @@ class PaginatedCertificatesResponse(BaseModel):
 
 
 class CertificateVerificationRequest(BaseModel):
-    """Request to verify a certificate."""
 
     verification_date: Optional[datetime] = None
 
 
 class CertificateEmailRequest(BaseModel):
-    """Request to send certificate via email."""
 
     recipient_email: str = Field(..., max_length=255)
     include_pdf: bool = True

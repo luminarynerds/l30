@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Known Devices model for tracking recognized devices per user.
-
-Used for:
-- New device login detection (triggers security email alerts)
-- Trusted device status (skip 2FA for 30 days)
-"""
 
 from sqlalchemy import Column, DateTime, ForeignKey, Index, Integer, String
 from sqlalchemy.orm import relationship

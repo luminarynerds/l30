@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Closure management service for handling graceful branch closures.
-
-Handles:
-- One-click "close today" functionality
-- Patron notification (holds, checkouts)
-- Event cancellation with notifications
-- Program rescheduling
-- Staff notification cascade
-- External service updates (website, maps, social media)
-- Partner organization notifications
-- Reopening announcements
-"""
 
 from datetime import date, datetime, time, timedelta, timezone
 from zoneinfo import ZoneInfo
@@ -30,7 +17,6 @@ from app.core.timezone_utils import utc_to_local
 
 
 class ClosureManagementService:
-    """Service for managing branch closures with comprehensive notifications and integrations."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -52,24 +38,6 @@ class ClosureManagementService:
         notify_partner_organizations: bool = True,
         partner_list: list[str] | None = None,
     ) -> BranchClosure:
-        """
-        One-click action to close a branch immediately for today.
-
-        Args:
-            branch_id: The branch to close
-            reason: Brief reason for closure (e.g., "Emergency", "Equipment failure")
-            created_by_id: User ID of who initiated the closure
-            closure_documentation: Detailed documentation of the closure
-            send_notifications: Whether to notify patrons and staff
-            cancel_events: Whether to cancel today's events
-            reschedule_programs: Whether to reschedule affected programs
-            update_external_services: Whether to update website, maps, etc.
-            notify_partner_organizations: Whether to notify partner organizations
-            partner_list: Optional list of partner organizations to notify
-
-        Returns:
-            The created BranchClosure object
-        """
         # Get branch with timezone info
         result = await self.db.execute(
             select(Branch)
@@ -133,7 +101,6 @@ class ClosureManagementService:
         updated_by_id: int,
         **updates,
     ) -> BranchClosure:
-        """Update closure details and status."""
         result = await self.db.execute(
             select(BranchClosure).where(BranchClosure.id == closure_id)
         )
@@ -170,7 +137,6 @@ class ClosureManagementService:
         return closure
 
     async def get_closure_status(self, closure_id: int) -> dict[str, Any]:
-        """Get comprehensive status of a closure including all notifications and integrations."""
         result = await self.db.execute(
             select(BranchClosure)
             .options(
@@ -216,7 +182,6 @@ class ClosureManagementService:
     async def _handle_patron_notifications(
         self, closure: BranchClosure, branch: Branch
     ) -> None:
-        """Notify patrons with holds ready for pickup."""
         # Find all active holds at this branch
         result = await self.db.execute(
             select(Hold)
@@ -238,7 +203,6 @@ class ClosureManagementService:
         closure.patrons_with_holds_notified = True
 
     async def get_patrons_with_holds(self, closure_id: int) -> list[dict[str, Any]]:
-        """Get list of patrons with holds ready for pickup during closure."""
         result = await self.db.execute(
             select(BranchClosure).where(BranchClosure.id == closure_id)
         )
@@ -277,7 +241,6 @@ class ClosureManagementService:
     async def _handle_staff_notifications(
         self, closure: BranchClosure, branch: Branch, initiated_by_id: int
     ) -> None:
-        """Notify staff about the closure (cascade through management chain)."""
         # Find all staff assigned to this branch
         result = await self.db.execute(
             select(User)
@@ -294,7 +257,6 @@ class ClosureManagementService:
         closure.staff_notified = True
 
     async def get_staff_notification_list(self, closure_id: int) -> list[dict[str, Any]]:
-        """Get list of staff who need to be notified about the closure."""
         result = await self.db.execute(
             select(BranchClosure).where(BranchClosure.id == closure_id)
         )
@@ -333,13 +295,6 @@ class ClosureManagementService:
         branch: Branch,
         reschedule_programs: bool = True,
     ) -> None:
-        """Cancel events scheduled during closure period and notify registrants.
-
-        Each affected event has its confirmed/waitlisted registrations marked
-        CANCELLED for audit clarity, and an EVENT_CANCELLED email is dispatched
-        to every patron. We only mark ``closure.events_canceled = True`` after
-        the fan-out completes so a partial run is not silently treated as done.
-        """
         import logging
         logger = logging.getLogger(__name__)
 
@@ -424,7 +379,6 @@ class ClosureManagementService:
         closure.programs_rescheduled = reschedule_programs
 
     async def get_affected_events(self, closure_id: int) -> list[dict[str, Any]]:
-        """Get list of events that fall during the closure period."""
         result = await self.db.execute(
             select(BranchClosure).where(BranchClosure.id == closure_id)
         )
@@ -479,16 +433,6 @@ class ClosureManagementService:
         google_maps: bool = False,
         apple_maps: bool = False,
     ) -> BranchClosure:
-        """
-        Update external services to reflect the closure.
-
-        In production, this would trigger actual API calls to:
-        - Website CMS
-        - Phone system IVR
-        - Social media platforms
-        - Google Business Profile
-        - Apple Maps
-        """
         result = await self.db.execute(
             select(BranchClosure).where(BranchClosure.id == closure_id)
         )
@@ -525,15 +469,6 @@ class ClosureManagementService:
         updated_by_id: int,
         partner_list: list[str] | None = None,
     ) -> BranchClosure:
-        """
-        Notify partner organizations about the closure.
-
-        Args:
-            closure_id: Closure being announced
-            updated_by_id: Staff member making the update
-            partner_list: List of partner organization names/emails to notify
-                         If None, notifies all configured partners
-        """
         result = await self.db.execute(
             select(BranchClosure).where(BranchClosure.id == closure_id)
         )
@@ -557,7 +492,6 @@ class ClosureManagementService:
         closure: BranchClosure,
         partner_list: list[str] | None = None,
     ) -> None:
-        """Notify partner organizations about the closure."""
         # Production implementation would dispatch partner-specific notifications.
         _ = partner_list
         closure.partner_organizations_notified = True
@@ -572,14 +506,6 @@ class ClosureManagementService:
         reopening_announcement: str,
         updated_by_id: int,
     ) -> BranchClosure:
-        """
-        Schedule reopening with announcement message.
-
-        Args:
-            closure_id: Closure to reopen after
-            reopening_announcement: Message to announce when reopening
-            updated_by_id: Staff member scheduling the reopening
-        """
         result = await self.db.execute(
             select(BranchClosure).where(BranchClosure.id == closure_id)
         )
@@ -605,7 +531,6 @@ class ClosureManagementService:
     async def get_active_closures(
         self, branch_id: int | None = None
     ) -> list[BranchClosure]:
-        """Get all currently active closures."""
         today = datetime.now(timezone.utc).date()
 
         conditions = [
@@ -624,7 +549,6 @@ class ClosureManagementService:
     async def get_closure_completion_status(
         self, closure_id: int
     ) -> dict[str, bool]:
-        """Get a summary of what's been completed for a closure."""
         status = await self.get_closure_status(closure_id)
         closure = status["closure"]
 

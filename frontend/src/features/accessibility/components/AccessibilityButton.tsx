@@ -9,11 +9,6 @@ interface AccessibilityButtonProps {
   ariaLabel: string;
 }
 
-/**
- * Floating accessibility settings button
- * Fixed position bottom-right corner
- * High visibility with gradient background and hover effects
- */
 export default function AccessibilityButton({
   onClick,
   ariaLabel

@@ -46,20 +46,17 @@ router = APIRouter()
 # ============================================================================
 
 class BulkWriteOffRequest(BaseModel):
-    """Request to bulk write off lost items."""
     lost_record_ids: List[int] = Field(..., min_length=1, max_length=100)
     notes: Optional[str] = Field(None, description="Notes for all write-offs")
 
 
 class BulkWriteOffResponse(BaseModel):
-    """Response from bulk write-off operation."""
     success_count: int
     failure_count: int
     results: List[dict]
 
 
 class BulkMarkLostRequest(BaseModel):
-    """Request to bulk mark checkouts as lost."""
     checkout_ids: List[int] = Field(..., min_length=1, max_length=100)
     lost_type: str = Field("lost_by_patron", description="Type of loss")
     notes: Optional[str] = Field(None, description="Notes for all lost items")
@@ -68,7 +65,6 @@ class BulkMarkLostRequest(BaseModel):
 
 
 class BulkMarkLostResponse(BaseModel):
-    """Response from bulk mark lost operation."""
     success_count: int
     failure_count: int
     total_charges: Decimal
@@ -77,7 +73,6 @@ class BulkMarkLostResponse(BaseModel):
 
 
 class LostItemClassification(BaseModel):
-    """Lost item classification option for form population."""
     value: str
     label: str
     description: str

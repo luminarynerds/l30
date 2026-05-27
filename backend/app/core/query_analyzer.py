@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-PostgreSQL Query Analyzer for L30 Library System.
-
-Profiles slow queries affecting patron search, catalog browsing, and reporting.
-Provides EXPLAIN ANALYZE integration, query plan analysis, and actionable
-optimization recommendations.
-
-Measured Performance Targets:
-- Patron search: < 50ms (p95)
-- Catalog browsing: < 100ms (p95)
-- Report generation: < 2s (p95)
-- Hold queue lookup: < 30ms (p95)
-"""
 
 import logging
 import re
@@ -31,7 +18,6 @@ logger = logging.getLogger("app.query_analyzer")
 
 
 class QueryCategory(str, Enum):
-    """Categories of library queries for targeted optimization."""
     PATRON_SEARCH = "patron_search"
     CATALOG_BROWSE = "catalog_browse"
     CATALOG_SEARCH = "catalog_search"
@@ -84,7 +70,6 @@ TABLE_CATEGORY_MAP = {
 
 @dataclass
 class QueryPlan:
-    """Parsed EXPLAIN ANALYZE output."""
     raw_plan: str
     total_cost: float = 0.0
     actual_time_ms: float = 0.0
@@ -100,7 +85,6 @@ class QueryPlan:
 
 @dataclass
 class SlowQueryProfile:
-    """Detailed profile of a slow query with optimization suggestions."""
     query: str
     category: QueryCategory
     duration_ms: float
@@ -136,17 +120,6 @@ class SlowQueryProfile:
 
 
 class QueryAnalyzer:
-    """
-    Analyzes PostgreSQL queries for the L30 library system.
-
-    Provides:
-    - Automatic query categorization by library domain
-    - EXPLAIN ANALYZE integration for plan inspection
-    - Seq scan detection and missing index identification
-    - N+1 query pattern detection
-    - Category-specific performance thresholds
-    - Actionable optimization recommendations
-    """
 
     def __init__(self, max_profiles: int = 500):
         self._profiles: List[SlowQueryProfile] = []
@@ -157,7 +130,6 @@ class QueryAnalyzer:
         self._max_profiles = max_profiles
 
     def classify_query(self, sql: str, tables: List[str]) -> QueryCategory:
-        """Classify a query into a library domain category."""
         sql_lower = sql.lower()
 
         # Check for report patterns first (aggregations, GROUP BY)
@@ -187,11 +159,6 @@ class QueryAnalyzer:
         tables: List[str],
         endpoint: Optional[str] = None,
     ) -> Optional[SlowQueryProfile]:
-        """
-        Analyze a query and return a profile if it exceeds thresholds.
-
-        Only runs EXPLAIN ANALYZE on queries exceeding their category threshold.
-        """
         category = self.classify_query(sql, tables)
         threshold = CATEGORY_THRESHOLDS[category]
 
@@ -257,12 +224,6 @@ class QueryAnalyzer:
         return profile
 
     def _validate_sql_for_explain(self, sql: str) -> bool:
-        """
-        Validate SQL query before passing to EXPLAIN to prevent SQL injection.
-
-        SECURITY: Only SELECT statements are allowed. All DML/DDL keywords,
-        semicolons (statement chaining), and comment syntax are blocked.
-        """
         sql_upper = sql.strip().upper()
 
         if not sql_upper.startswith("SELECT"):
@@ -296,11 +257,6 @@ class QueryAnalyzer:
     async def _get_query_plan(
         self, db: AsyncSession, sql: str
     ) -> Optional[QueryPlan]:
-        """Run EXPLAIN ANALYZE on a query and parse the plan.
-
-        SECURITY: Uses SET TRANSACTION READ ONLY to prevent any data modification
-        even if validation is bypassed. Rolls back after EXPLAIN.
-        """
         try:
             if not self._validate_sql_for_explain(sql):
                 return None
@@ -323,7 +279,6 @@ class QueryAnalyzer:
             return None
 
     def _parse_plan(self, raw_plan: str) -> QueryPlan:
-        """Parse EXPLAIN ANALYZE text output into structured data."""
         plan = QueryPlan(raw_plan=raw_plan)
 
         for line in raw_plan.split("\n"):
@@ -398,7 +353,6 @@ class QueryAnalyzer:
         category: QueryCategory,
         plan: Optional[QueryPlan],
     ) -> List[str]:
-        """Generate optimization suggestions based on query analysis."""
         suggestions = []
         sql_lower = sql.lower()
 
@@ -473,7 +427,6 @@ class QueryAnalyzer:
         return suggestions
 
     def _normalize_query(self, sql: str) -> str:
-        """Normalize query for N+1 detection by stripping literal values."""
         normalized = re.sub(r"'[^']*'", "'?'", sql)
         normalized = re.sub(r"\b\d+\b", "?", normalized)
         return " ".join(normalized.split())[:300]
@@ -484,7 +437,6 @@ class QueryAnalyzer:
         hours: int = 24,
         limit: int = 20,
     ) -> Dict[str, Any]:
-        """Generate a slow query report for analysis."""
         cutoff = utc_now() - timedelta(hours=hours)
 
         profiles = [p for p in self._profiles if p.timestamp >= cutoff]
@@ -522,11 +474,6 @@ class QueryAnalyzer:
         }
 
     def get_performance_baseline(self) -> Dict[str, Any]:
-        """
-        Get current performance baseline measurements.
-
-        Returns target vs actual performance for each query category.
-        """
         baseline = {}
         for cat, threshold in CATEGORY_THRESHOLDS.items():
             stats = self._category_stats.get(cat, {})
@@ -618,7 +565,6 @@ _analyzer: Optional[QueryAnalyzer] = None
 
 
 def get_analyzer() -> QueryAnalyzer:
-    """Get or create the global query analyzer instance."""
     global _analyzer
     if _analyzer is None:
         _analyzer = QueryAnalyzer()

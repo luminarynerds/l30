@@ -8,9 +8,6 @@
 
 import { AUTH_CONFIG, COMMON_PASSWORDS, getCardConfig } from '../constants/authConfig'
 
-/**
- * Validate email format
- */
 export function validateEmail(email: string): { isValid: boolean; error?: string } {
   if (!email) {
     return { isValid: false, error: AUTH_CONFIG.VALIDATION_MESSAGES.EMAIL_REQUIRED }
@@ -25,15 +22,6 @@ export function validateEmail(email: string): { isValid: boolean; error?: string
   return { isValid: true }
 }
 
-/**
- * Validate password strength.
- *
- * `enforceComplexity` adds the full character-class rules (lowercase,
- * uppercase, special character) that the backend `validate_password`
- * enforces. It is opt-in: login validation must not reject a pre-existing
- * password on strength grounds, so it stays lenient; new-password flows
- * (registration) pass `enforceComplexity: true`.
- */
 export function validatePassword(
   password: string,
   options: { enforceComplexity?: boolean } = {}
@@ -71,9 +59,6 @@ export function validatePassword(
   return { isValid: true }
 }
 
-/**
- * Validate password confirmation matches
- */
 export function validatePasswordMatch(
   password: string,
   confirmPassword: string
@@ -85,9 +70,6 @@ export function validatePasswordMatch(
   return { isValid: true }
 }
 
-/**
- * Validate library card format
- */
 export function validateLibraryCard(card: string, cardPrefix?: string): { isValid: boolean; error?: string } {
   if (!card) {
     return { isValid: false, error: AUTH_CONFIG.VALIDATION_MESSAGES.CARD_REQUIRED }
@@ -102,9 +84,6 @@ export function validateLibraryCard(card: string, cardPrefix?: string): { isVali
 }
 
 
-/**
- * Validate PIN (4-6 digits)
- */
 export function validatePin(pin: string): { isValid: boolean; error?: string } {
   if (!pin) {
     return { isValid: false, error: AUTH_CONFIG.VALIDATION_MESSAGES.PIN_REQUIRED }
@@ -118,9 +97,6 @@ export function validatePin(pin: string): { isValid: boolean; error?: string } {
   return { isValid: true }
 }
 
-/**
- * Validate phone number (basic validation)
- */
 export function validatePhone(phone: string): { isValid: boolean; error?: string } {
   if (!phone) {
     // Phone is optional, so empty is valid
@@ -144,9 +120,6 @@ export function validatePhone(phone: string): { isValid: boolean; error?: string
   return { isValid: true }
 }
 
-/**
- * Validate required name field
- */
 export function validateName(name: string, fieldName: 'first' | 'last'): { isValid: boolean; error?: string } {
   if (!name || name.trim() === '') {
     const message =
@@ -159,9 +132,6 @@ export function validateName(name: string, fieldName: 'first' | 'last'): { isVal
   return { isValid: true }
 }
 
-/**
- * Validate login form data (email/password method)
- */
 export function validateEmailLogin(email: string, password: string): { isValid: boolean; errors: Record<string, string> } {
   const errors: Record<string, string> = {}
 
@@ -181,9 +151,6 @@ export function validateEmailLogin(email: string, password: string): { isValid: 
   }
 }
 
-/**
- * Validate login form data (card/PIN method)
- */
 export function validateCardLogin(card: string, pin: string, cardPrefix?: string): { isValid: boolean; errors: Record<string, string> } {
   const errors: Record<string, string> = {}
 
@@ -203,9 +170,6 @@ export function validateCardLogin(card: string, pin: string, cardPrefix?: string
   }
 }
 
-/**
- * Validate registration form data
- */
 export function validateRegistration(data: {
   first_name: string
   last_name: string

@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Scheduled jobs for the Book Ban Tracker feature."""
 
 from app.core.database import AsyncSessionLocal
 from app.core.logging import get_logger
@@ -9,11 +8,6 @@ logger = get_logger(__name__)
 
 
 async def pen_america_sync_job() -> None:
-    """Sync the latest PEN America book ban data nightly at 3 AM UTC.
-
-    Creates its own database session, calls PenAmericaSyncService.sync(),
-    logs the results, and handles any errors gracefully.
-    """
     logger.info("Starting PEN America data sync job")
     try:
         async with AsyncSessionLocal() as db:
@@ -33,11 +27,6 @@ async def pen_america_sync_job() -> None:
 
 
 async def ban_tracker_digest_job() -> None:
-    """Send the weekly Book Ban Tracker digest email to staff on Monday at 8 AM UTC.
-
-    Creates its own database session, calls BanTrackerDigestService.send_weekly_digest(),
-    logs the results, and handles any errors gracefully.
-    """
     logger.info("Starting ban tracker weekly digest job")
     try:
         async with AsyncSessionLocal() as db:

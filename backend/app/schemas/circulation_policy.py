@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Pydantic schemas for the circulation_policy admin API.
-
-Mirrors app.models.circulation_policy.CirculationPolicy plus a flattened
-ResolvedPolicy + per-field provenance shape consumed by the admin UI.
-"""
 from __future__ import annotations
 
 from datetime import datetime
@@ -35,7 +30,6 @@ _KNOB_FIELDS = (
 
 
 class _PolicyKnobs(BaseModel):
-    """Field-level knobs shared by create/update/response."""
 
     loan_period_days: Optional[int] = Field(default=None, ge=0, le=365)
     max_renewals: Optional[int] = Field(default=None, ge=0, le=20)
@@ -47,7 +41,6 @@ class _PolicyKnobs(BaseModel):
 
 
 class _PolicyScope(BaseModel):
-    """Sparse-matrix axes. NULL on any axis = wildcard."""
 
     role: Optional[UserRole] = None
     item_type: Optional[ItemType] = None
@@ -58,7 +51,6 @@ class _PolicyScope(BaseModel):
 def _validate_binding_against_item_type(
     item_type: Optional[ItemType], binding: Optional[BookBinding]
 ) -> None:
-    """binding is only meaningful when item_type is book or NULL."""
     if binding is not None and item_type is not None and item_type != ItemType.book:
         raise ValueError(
             "binding can only be set when item_type is 'book' or NULL "
@@ -67,7 +59,6 @@ def _validate_binding_against_item_type(
 
 
 class CirculationPolicyCreate(StrictInputSchema, _PolicyScope, _PolicyKnobs):
-    """Body for POST /staff/circulation-policies."""
 
     library_system_id: Optional[int] = Field(
         default=None,
@@ -91,11 +82,6 @@ class CirculationPolicyCreate(StrictInputSchema, _PolicyScope, _PolicyKnobs):
 
 
 class CirculationPolicyUpdate(StrictInputSchema, _PolicyKnobs):
-    """Body for PUT /staff/circulation-policies/{id}.
-
-    Scope fields (role/item_type/binding/collection_id) are allowed to change;
-    library_system_id is NOT (caller should DELETE + POST to move a row).
-    """
 
     role: Optional[UserRole] = None
     item_type: Optional[ItemType] = None
@@ -110,7 +96,6 @@ class CirculationPolicyUpdate(StrictInputSchema, _PolicyKnobs):
 
 
 class CirculationPolicyResponse(BaseModel):
-    """Row returned by GET /staff/circulation-policies/..."""
 
     id: int
     library_system_id: int
@@ -138,7 +123,6 @@ class CirculationPolicyResponse(BaseModel):
 
 
 class ProvenanceEntry(BaseModel):
-    """Where a single resolved field came from."""
 
     source: str = Field(description="'policy' | 'system_settings' | 'default'")
     policy_id: Optional[int] = Field(
@@ -154,7 +138,6 @@ class ProvenanceEntry(BaseModel):
 
 
 class ResolvedPolicyResponse(BaseModel):
-    """Flattened ResolvedPolicy + per-field provenance."""
 
     loan_period_days: int
     max_renewals: int

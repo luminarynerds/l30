@@ -147,7 +147,6 @@ async def create_packet(
 # ============================================================================
 
 def _packet_to_summary(packet) -> dict:
-    """Convert packet model to summary response dict."""
     return {
         "id": packet.id,
         "name": packet.name,
@@ -162,7 +161,6 @@ def _packet_to_summary(packet) -> dict:
 
 
 def _packet_to_response(packet) -> dict:
-    """Convert packet model to full response dict."""
     return {
         "id": packet.id,
         "name": packet.name,
@@ -193,7 +191,6 @@ def _packet_to_response(packet) -> dict:
 
 
 def _packet_item_to_response(item) -> dict:
-    """Convert packet item model to response dict."""
     return {
         "id": item.id,
         "packet_id": item.packet_id,

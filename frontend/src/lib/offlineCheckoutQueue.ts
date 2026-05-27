@@ -99,9 +99,6 @@ function generateId(): string {
 
 // ==================== Queue Operations ====================
 
-/**
- * Add a checkout operation to the offline queue
- */
 export async function enqueueCheckout(
   patronIdentifier: string,
   itemBarcode: string,
@@ -110,9 +107,6 @@ export async function enqueueCheckout(
   return enqueueOperation('checkout', patronIdentifier, itemBarcode, staffId)
 }
 
-/**
- * Add a checkin operation to the offline queue
- */
 export async function enqueueCheckin(
   itemBarcode: string,
   staffId: string,
@@ -120,9 +114,6 @@ export async function enqueueCheckin(
   return enqueueOperation('checkin', '', itemBarcode, staffId)
 }
 
-/**
- * Add a renewal operation to the offline queue
- */
 export async function enqueueRenewal(
   patronIdentifier: string,
   itemBarcode: string,
@@ -163,9 +154,6 @@ async function enqueueOperation(
   })
 }
 
-/**
- * Get all pending operations in queue order
- */
 export async function getPendingOperations(): Promise<OfflineOperation[]> {
   const db = await openDB()
   return new Promise((resolve, reject) => {
@@ -184,9 +172,6 @@ export async function getPendingOperations(): Promise<OfflineOperation[]> {
   })
 }
 
-/**
- * Get all operations (any status)
- */
 export async function getAllOperations(): Promise<OfflineOperation[]> {
   const db = await openDB()
   return new Promise((resolve, reject) => {
@@ -204,9 +189,6 @@ export async function getAllOperations(): Promise<OfflineOperation[]> {
   })
 }
 
-/**
- * Update an operation's status
- */
 async function updateOperation(operation: OfflineOperation): Promise<void> {
   const db = await openDB()
   return new Promise((resolve, reject) => {
@@ -220,9 +202,6 @@ async function updateOperation(operation: OfflineOperation): Promise<void> {
   })
 }
 
-/**
- * Remove synced operations older than the given age (ms)
- */
 export async function purgeCompleted(maxAgeMs: number = 24 * 60 * 60 * 1000): Promise<number> {
   const db = await openDB()
   const cutoff = new Date(Date.now() - maxAgeMs).toISOString()
@@ -253,9 +232,6 @@ export async function purgeCompleted(maxAgeMs: number = 24 * 60 * 60 * 1000): Pr
   })
 }
 
-/**
- * Get queue statistics
- */
 export async function getQueueStats(): Promise<QueueStats> {
   const operations = await getAllOperations()
   return {
@@ -270,9 +246,6 @@ export async function getQueueStats(): Promise<QueueStats> {
 
 // ==================== Sync Logic ====================
 
-/**
- * Sync a single operation to the server
- */
 async function syncOperation(
   operation: OfflineOperation,
   token: string,
@@ -365,10 +338,6 @@ async function syncOperation(
   }
 }
 
-/**
- * Sync all pending operations to the server
- * Processes operations in order (FIFO) to maintain consistency
- */
 export async function syncAllPending(token: string): Promise<SyncResult[]> {
   const pending = await getPendingOperations()
   const results: SyncResult[] = []
@@ -386,9 +355,6 @@ export async function syncAllPending(token: string): Promise<SyncResult[]> {
   return results
 }
 
-/**
- * Generate a local receipt for offline checkout (printed immediately)
- */
 export function generateOfflineReceipt(
   operations: OfflineOperation[],
   patronName: string,

@@ -1,9 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Inventory models.
-ItemCopy, ConditionChange
-"""
 
 import enum
 from datetime import date, datetime
@@ -57,7 +53,6 @@ class ProcessingStep(str, enum.Enum):
 
 
 class ItemCopy(Base):
-    """Physical copy of a catalog item"""
 
     __tablename__ = "item_copies"
     __table_args__ = (
@@ -152,7 +147,6 @@ class ItemCopy(Base):
 
 
 class ConditionChange(Base):
-    """Track condition changes for item copies"""
 
     __tablename__ = "condition_changes"
 
@@ -196,7 +190,6 @@ class ConditionChange(Base):
 
 
 class InventoryAudit(Base):
-    """Inventory audit sessions"""
 
     __tablename__ = "inventory_audits"
 
@@ -257,7 +250,6 @@ class InventoryAudit(Base):
 
 
 class AuditScan(Base):
-    """Individual scans during an inventory audit"""
 
     __tablename__ = "audit_scans"
     __table_args__ = (

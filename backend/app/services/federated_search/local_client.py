@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Local catalog client for federated search.
-
-Wraps the local L30 catalog search so it participates in federated search
-alongside external sources, with consistent NormalizedSearchResult output.
-"""
 
 import logging
 from typing import Any, List, Optional
@@ -39,7 +33,6 @@ LOCAL_CONFIG = ServerConfig(
 
 
 class LocalCatalogClient(BaseSearchClient):
-    """Client that searches the local L30 catalog."""
 
     def __init__(self, db: AsyncSession, config: Optional[ServerConfig] = None):
         super().__init__(config or LOCAL_CONFIG)
@@ -80,7 +73,6 @@ class LocalCatalogClient(BaseSearchClient):
         author: Optional[str] = None,
         max_results: int = 10,
     ) -> List[NormalizedSearchResult]:
-        """Search by structured fields."""
         try:
             items = await self._catalog_service.advanced_search(
                 title=title,
@@ -102,7 +94,6 @@ class LocalCatalogClient(BaseSearchClient):
         return [self._to_normalized(item) for item in response]
 
     def _to_normalized(self, item) -> NormalizedSearchResult:
-        """Convert a CatalogItem to NormalizedSearchResult."""
         return NormalizedSearchResult(
             source_id="local_catalog",
             source_name=self.config.name,
