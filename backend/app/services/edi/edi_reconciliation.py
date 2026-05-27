@@ -5,7 +5,7 @@ import json
 import logging
 from dataclasses import dataclass, field
 from datetime import datetime
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from typing import Any
 
 from sqlalchemy import select
@@ -299,7 +299,7 @@ class EDIReconciliation:
             return None
         try:
             return Decimal(str(value))
-        except Exception:
+        except (InvalidOperation, ValueError, TypeError):
             return None
 
     def _generate_recommendations(self, result: ReconciliationResult) -> list[str]:
