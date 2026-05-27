@@ -5,6 +5,7 @@ from datetime import date, datetime, timedelta, timezone
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.exc import SQLAlchemyError
 
 utc = timezone.utc
 
@@ -38,7 +39,7 @@ async def seed_batch_community(session: AsyncSession) -> bool:
         try:
             r = await session.execute(text(query))
             return [row[0] for row in r.fetchall()]
-        except Exception:
+        except SQLAlchemyError:
             return []
 
     catalog_item_ids = await _ids("SELECT id FROM catalog_items ORDER BY id LIMIT 20")
@@ -689,7 +690,7 @@ async def seed_batch_community(session: AsyncSession) -> bool:
                 await session.execute(text(
                     f"SELECT setval('{table}_id_seq', COALESCE((SELECT MAX(id) FROM {table}), 0) + 1, false)"
                 ))
-        except Exception:
+        except SQLAlchemyError:
             pass
 
     await session.flush()
