@@ -22,8 +22,8 @@ from sqlalchemy import select, func as sql_func
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from .auth.helpers import get_current_user
 from ...core.database import get_db
-from ...core.security import verify_token
 from ...models.patron_onboarding import (
     OnboardingAnalyticsEvent,
     PatronOnboardingProgress,
@@ -42,16 +42,6 @@ from ...schemas.patron_onboarding import (
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/patrons/me", tags=["patron-onboarding"])
-
-
-async def get_current_user(token: str = Depends(verify_token), db: AsyncSession = Depends(get_db)) -> User:
-    payload = token
-    user_id = payload.get("sub") if isinstance(payload, dict) else payload
-    result = await db.execute(select(User).where(User.id == int(user_id)))
-    user = result.scalar_one_or_none()
-    if not user:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
-    return user
 
 
 async def get_or_create_progress(
