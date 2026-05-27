@@ -6,7 +6,9 @@ from datetime import datetime, timedelta
 from typing import Optional
 
 import redis.asyncio as aioredis
+from redis.exceptions import RedisError
 from sqlalchemy import and_, select, text
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.config import get_settings
@@ -47,7 +49,7 @@ class SystemStatusService:
             await db.execute(text("SELECT 1"))
             db_latency = (time.monotonic() - start) * 1000
             metrics.db_query_latency_ms = round(db_latency, 2)
-        except Exception as e:
+        except SQLAlchemyError as e:
             logger.error(f"Database health check failed: {e}")
             metrics.db_query_latency_ms = -1
 
@@ -72,7 +74,7 @@ class SystemStatusService:
             misses = info.get("keyspace_misses", 0)
             total = hits + misses
             metrics.cache_hit_rate_percent = round((hits / total * 100) if total > 0 else 100, 2)
-        except Exception as e:
+        except RedisError as e:
             logger.error(f"Redis health check failed: {e}")
             metrics.cache_latency_ms = -1
         finally:
@@ -243,7 +245,7 @@ class SystemStatusService:
                 "status": "operational" if latency < 500 else "slow",
                 "latency_ms": round(latency, 2),
             }
-        except Exception:
+        except SQLAlchemyError:
             components["database"] = {"status": "down", "latency_ms": None}
 
         # Check Redis
@@ -263,7 +265,7 @@ class SystemStatusService:
                 "status": "operational" if latency < 200 else "slow",
                 "latency_ms": round(latency, 2),
             }
-        except Exception:
+        except RedisError:
             components["cache"] = {"status": "down", "latency_ms": None}
         finally:
             if redis_client:

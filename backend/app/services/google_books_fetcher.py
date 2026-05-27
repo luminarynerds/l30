@@ -56,7 +56,7 @@ class GoogleBooksFetcher:
         except httpx.RequestError as e:
             logger.warning(f"Google Books API request error: {e}")
             return []
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - defensive boundary: httpx narrows above cover network errors; this catches unexpected (e.g. JSON parse, KeyError) and returns empty list to keep caller working
             logger.error(f"Unexpected error searching Google Books authors: {e}")
             return []
 
@@ -107,7 +107,7 @@ class GoogleBooksFetcher:
         except httpx.RequestError as e:
             logger.warning(f"Google Books API request error: {e}")
             return []
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - defensive boundary: httpx narrows above cover network errors; this catches unexpected (e.g. JSON parse, KeyError) and returns empty list to keep caller working
             logger.error(f"Unexpected error fetching author books: {e}")
             return []
 
@@ -117,7 +117,7 @@ class GoogleBooksFetcher:
                 book = self._parse_volume(item)
                 if book:
                     books.append(book)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - per-iteration boundary: one bad volume payload must not crash the parse loop
                 logger.warning("Failed to parse Google Books volume: %s", e)
                 continue
 
@@ -161,7 +161,7 @@ class GoogleBooksFetcher:
         except httpx.RequestError as e:
             logger.warning(f"Google Books API request error: {e}")
             return []
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - defensive boundary: httpx narrows above cover network errors; this catches unexpected (e.g. JSON parse, KeyError) and returns empty list to keep caller working
             logger.error(f"Unexpected error searching books: {e}")
             return []
 
@@ -171,7 +171,7 @@ class GoogleBooksFetcher:
                 book = self._parse_volume(item)
                 if book:
                     books.append(book)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - per-iteration boundary: one bad volume payload must not crash the parse loop
                 logger.warning("Failed to parse Google Books volume: %s", e)
                 continue
 

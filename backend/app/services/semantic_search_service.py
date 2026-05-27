@@ -11,6 +11,7 @@ from typing import Optional, Any
 
 import httpx
 from sqlalchemy import select, func, and_, text, literal_column
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models.embeddings import (
@@ -66,7 +67,7 @@ class SemanticSearchService:
                 data = response.json()
                 return data["data"][0]["embedding"]
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - external embedding API boundary: catches httpx errors, JSON parse failures, and KeyError on malformed response shape; returns None so caller can skip this text
             logger.error(f"Failed to generate embedding: {e}")
             return None
 
@@ -92,7 +93,7 @@ class SemanticSearchService:
                     result[item["index"]] = item["embedding"]
                 return result
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - external embedding API boundary: catches httpx errors, JSON parse failures, and KeyError on malformed batch response; returns [None]*n so caller can skip failures item-by-item
             logger.error(f"Batch embedding generation failed: {e}")
             return [None] * len(texts)
 
@@ -432,7 +433,7 @@ class SemanticSearchService:
 
                         embedded_count += 1
 
-                    except Exception as e:
+                    except Exception as e:  # noqa: BLE001 - per-iteration boundary: one item's storage failure must not crash the batch (counted in failed_count for reporting)
                         logger.error(f"Failed to store embedding for item {item['id']}: {e}")
                         failed_count += 1
 
@@ -744,7 +745,7 @@ class SemanticSearchService:
         self.db.add(cache)
         try:
             await self.db.commit()
-        except Exception:
+        except SQLAlchemyError:
             await self.db.rollback()
 
     async def _get_or_create_metadata(self, entity_type: str) -> EmbeddingMetadata:
