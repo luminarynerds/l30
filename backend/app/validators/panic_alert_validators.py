@@ -56,18 +56,6 @@ COMPILED_XSS_PATTERNS = [re.compile(pattern, re.IGNORECASE) for pattern in XSS_P
 
 
 def sanitize_input(value: str) -> str:
-    """
-    Sanitize string input by removing potentially dangerous characters.
-
-    This is a defense-in-depth measure. The primary defense is parameterized
-    queries, but this adds an extra layer of protection.
-
-    Args:
-        value: The input string to sanitize
-
-    Returns:
-        Sanitized string with dangerous characters removed/escaped
-    """
     if not value:
         return value
 
@@ -81,15 +69,6 @@ def sanitize_input(value: str) -> str:
 
 
 def detect_sql_injection(value: str) -> bool:
-    """
-    Detect potential SQL injection attempts in input.
-
-    Args:
-        value: The input string to check
-
-    Returns:
-        True if potential SQL injection detected, False otherwise
-    """
     if not value:
         return False
 
@@ -101,15 +80,6 @@ def detect_sql_injection(value: str) -> bool:
 
 
 def detect_xss(value: str) -> bool:
-    """
-    Detect potential XSS (Cross-Site Scripting) attempts in input.
-
-    Args:
-        value: The input string to check
-
-    Returns:
-        True if potential XSS detected, False otherwise
-    """
     if not value:
         return False
 
@@ -121,24 +91,6 @@ def detect_xss(value: str) -> bool:
 
 
 def validate_situation_notes(notes: Optional[str]) -> Optional[str]:
-    """
-    Validate and sanitize situation notes from panic alert.
-
-    Security checks:
-    - Maximum length enforcement (500 chars)
-    - SQL injection pattern detection
-    - XSS pattern detection
-    - Input sanitization
-
-    Args:
-        notes: The situation notes to validate
-
-    Returns:
-        Sanitized notes if valid, None if notes were empty
-
-    Raises:
-        HTTPException: If validation fails due to security concerns
-    """
     if not notes:
         return None
 
@@ -196,25 +148,6 @@ def validate_situation_notes(notes: Optional[str]) -> Optional[str]:
 
 
 def validate_metadata(metadata: Optional[dict]) -> Optional[dict]:
-    """
-    Validate and sanitize metadata from panic alert.
-
-    Security checks:
-    - Maximum payload size (10KB)
-    - Maximum number of keys (20)
-    - String value length limits
-    - Nested object depth limits
-    - Type validation
-
-    Args:
-        metadata: The metadata dictionary to validate
-
-    Returns:
-        Validated metadata if valid, None if metadata was empty
-
-    Raises:
-        HTTPException: If validation fails due to security concerns
-    """
     if not metadata:
         return None
 
@@ -300,20 +233,6 @@ def validate_metadata(metadata: Optional[dict]) -> Optional[dict]:
 
 
 def _validate_metadata_value(key: str, value: Any, depth: int = 0) -> Any:
-    """
-    Validate a metadata value recursively.
-
-    Args:
-        key: The metadata key
-        value: The value to validate
-        depth: Current nesting depth (for recursion)
-
-    Returns:
-        Sanitized value
-
-    Raises:
-        HTTPException: If validation fails
-    """
     # Prevent excessive nesting (DOS protection)
     if depth > 5:
         raise HTTPException(
@@ -412,30 +331,12 @@ def _validate_metadata_value(key: str, value: Any, depth: int = 0) -> Any:
 
 
 class PanicAlertValidator:
-    """
-    Comprehensive validator for panic alert inputs.
-
-    Use as a dependency in FastAPI routes for input validation.
-    """
 
     @staticmethod
     def validate_alert_data(
         situation_notes: Optional[str] = None,
         metadata: Optional[dict] = None,
     ) -> tuple[Optional[str], Optional[dict]]:
-        """
-        Validate all panic alert input fields.
-
-        Args:
-            situation_notes: Optional situation notes
-            metadata: Optional metadata dictionary
-
-        Returns:
-            Tuple of (validated_notes, validated_metadata)
-
-        Raises:
-            HTTPException: If any validation fails
-        """
         validated_notes = validate_situation_notes(situation_notes)
         validated_metadata = validate_metadata(metadata)
 
