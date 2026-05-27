@@ -544,7 +544,7 @@ async def approve_reservation(
             await room_service.send_approval_notification(
                 reservation, room, approval.approved, approval.rejection_reason, patron
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # best-effort notification — main operation already committed
             logger.error(f"Failed to send approval notification: {e}")
 
     return ReservationResponse(
@@ -603,7 +603,7 @@ async def staff_cancel_reservation(
             await room_service.send_cancellation_notification(
                 reservation, room, cancelled_by_staff=True, reason=cancellation.reason, patron=patron
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # best-effort notification — main operation already committed
             logger.error(f"Failed to send cancellation notification: {e}")
 
     logger.info(
@@ -674,7 +674,7 @@ async def create_override_booking(
                 reason="Your reservation has been cancelled to accommodate a priority booking.",
                 patron=conflict_patron
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # best-effort notification — main operation already committed
             logger.error(f"Failed to send cancellation notification: {e}")
 
     # Create the override booking
@@ -1124,7 +1124,7 @@ async def deny_reservation(
                 rejection_reason=deny.rejection_reason or deny.rejection_reason_code,
                 patron=patron,
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # best-effort notification — main operation already committed
             logger.error(f"Failed to send rejection notification: {e}")
 
     logger.info(
