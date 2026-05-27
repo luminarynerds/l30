@@ -204,7 +204,7 @@ class FeedbooksClient:
         for entry in root.findall(f"{{{ATOM_NS}}}entry"):
             try:
                 books.append(self._parse_entry(entry))
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001  # skip malformed feed entries; continue parsing
                 logger.warning(f"Failed to parse Feedbooks entry: {e}")
 
         # Find next page link

@@ -68,7 +68,7 @@ async def check_and_acquire_session(
 
         return (admitted, active_count)
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 -- fail-open: Redis outage must not block patron sessions (audit only)
         logger.warning(
             "Redis error during concurrent session check, failing open",
             extra={
@@ -90,5 +90,5 @@ async def get_active_session_count(subscription_id: int) -> Optional[int]:
         now = time.time()
         await client.zremrangebyscore(key, "-inf", str(now))
         return await client.zcard(key)
-    except Exception:
+    except Exception:  # noqa: BLE001 -- fail-open: Redis outage returns None, caller handles
         return None

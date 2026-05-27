@@ -108,7 +108,7 @@ async def email_checkout_slip(
     try:
         from ....core.branding import branding
         library_name = branding.library_name
-    except Exception:
+    except Exception:  # noqa: BLE001  # branding lookup fallback — neutral label
         library_name = "Library"
 
     co_at = checkout.checked_out_at or datetime.now(timezone.utc)

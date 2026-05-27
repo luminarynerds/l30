@@ -375,7 +375,7 @@ async def create_reservation(
             from ...services.makerspace_notification_service import MakerspaceNotificationService
             reservation.user = current_user
             await MakerspaceNotificationService.notify_reservation_created(db, reservation)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # best-effort notification — reservation already created
             logger.warning(f"Failed to send reservation notification: {e}")
 
         return ReservationResponse.model_validate(reservation)
@@ -517,7 +517,7 @@ async def submit_job(
         from ...services.makerspace_notification_service import MakerspaceNotificationService
         job.user = current_user
         await MakerspaceNotificationService.notify_job_submitted(db, job)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # best-effort notification — job already submitted
         logger.warning(f"Failed to send job submission notification: {e}")
 
     return JobResponse.model_validate(job)

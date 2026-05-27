@@ -813,7 +813,7 @@ async def complete_training_module(
         )
         m_row = m_result.scalar_one_or_none()
         module_partner_id = getattr(m_row, "partner_id", None) if m_row else None
-    except Exception:
+    except Exception:  # noqa: BLE001  # module lookup fallback — use request body partnerId
         module_partner_id = body.partnerId
     await _notify_librarian_of_teacher_action(
         db,

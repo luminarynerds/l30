@@ -7,6 +7,7 @@ from datetime import date, datetime, time, timedelta, timezone
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.exc import SQLAlchemyError
 
 utc = timezone.utc
 
@@ -1440,7 +1441,7 @@ async def seed_batch_programs(session: AsyncSession) -> bool:
             try:
                 async with session.begin_nested():
                     await _fix_sequence(session, table)
-            except Exception:
+            except SQLAlchemyError:
                 pass  # Some tables may not have serial sequences
         await session.commit()
 
@@ -1467,14 +1468,14 @@ async def seed_batch_programs(session: AsyncSession) -> bool:
                 cnt = await _count(session, t)
                 if cnt > 0:
                     print(f"    {t}: {cnt}")
-        except Exception:
+        except SQLAlchemyError:
             print("  (summary skipped — session state unrecoverable)")
             await session.rollback()
 
         print("\n  Batch programs seed complete!")
         return True
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # CLI seed script — outer boundary reports any failure to operator
         print(f"ERROR: {e}")
         import traceback
         traceback.print_exc()

@@ -326,7 +326,7 @@ async def record_fine_assessed_in_app(
             action_url=routes.account_fines,
             action_label="Pay fine",
         )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 -- in-app notification staging must not block fine assessment commit
         logger.error(
             "Failed to stage in-app fine-assessed notification",
             extra={"fine_id": fine.id, "user_id": fine.user_id, "error": str(e)},

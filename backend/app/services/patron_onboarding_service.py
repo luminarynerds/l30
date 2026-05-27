@@ -103,7 +103,7 @@ async def validate_and_normalize_address(
         result["normalized"] = True
         return result
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - service-entrypoint boundary — must return graceful result on any validation failure
         logger.error(f"Address validation error: {e}")
         result["valid"] = False
         result["warnings"].append("Address validation failed due to an unexpected error")
@@ -144,7 +144,7 @@ async def get_address_suggestions(partial_address: str) -> list[dict]:
 
         return filtered[:5]  # Return max 5 suggestions
 
-    except Exception as e:
+    except (KeyError, AttributeError, TypeError) as e:
         logger.error(f"Failed to get address suggestions: {e}")
         return []
 
@@ -177,6 +177,6 @@ async def calculate_patron_type(
         else:
             return "adult"
 
-    except Exception as e:
+    except (ValueError, TypeError) as e:
         logger.error(f"Failed to calculate patron type: {e}")
         return "adult"

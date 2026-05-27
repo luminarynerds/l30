@@ -7,6 +7,7 @@ from decimal import Decimal
 from typing import List, Optional, Tuple, Literal
 
 from sqlalchemy import and_, or_, func, select, union_all, desc
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -387,7 +388,7 @@ class ItemIssuesUnifiedService:
 
             await self.db.commit()
             return True
-        except Exception:
+        except SQLAlchemyError:
             await self.db.rollback()
             return False
 
@@ -417,7 +418,7 @@ class ItemIssuesUnifiedService:
 
             await self.db.commit()
             return True
-        except Exception:
+        except SQLAlchemyError:
             await self.db.rollback()
             return False
 
@@ -447,7 +448,7 @@ class ItemIssuesUnifiedService:
 
             await self.db.commit()
             return True
-        except Exception:
+        except SQLAlchemyError:
             await self.db.rollback()
             return False
 
@@ -483,7 +484,7 @@ class ItemIssuesUnifiedService:
                     results["failed"] += 1
                     results["errors"].append(f"Failed to update {issue_type} issue {issue_id}")
 
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - per-iteration boundary — must not crash bulk update loop
                 results["failed"] += 1
                 results["errors"].append(str(e))
 

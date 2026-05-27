@@ -335,7 +335,7 @@ class BoardReportService:
                     for r in (countries or [])
                 ][:10],
             }
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 -- analytics fetch is optional: report continues without website metrics
             logger.warning(f"Website metrics unavailable: {e}")
             return None
 

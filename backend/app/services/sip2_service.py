@@ -223,7 +223,7 @@ class SIP2Service:
         except ConnectionRefusedError:
             await self._handle_connection_error(device, "Connection refused")
             return False
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - protocol boundary — must not drop SIP2 connection on unexpected error
             await self._handle_connection_error(device, str(e))
             return False
 
@@ -281,7 +281,7 @@ class SIP2Service:
         except asyncio.TimeoutError:
             await self._handle_connection_error(device, "Response timeout")
             return None
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - protocol boundary — must not drop SIP2 connection on send failure
             await self._handle_connection_error(device, str(e))
             return None
 
@@ -306,7 +306,7 @@ class SIP2Service:
 
         try:
             return SIP2CheckinResponse.from_message(response_msg)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - protocol boundary — malformed SIP2 response must not crash handler
             logger.error(f"Failed to parse SIP2 checkin response: {e}")
             return None
 

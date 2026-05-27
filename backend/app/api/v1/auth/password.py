@@ -357,7 +357,7 @@ async def _send_verification_email_safe(
 ) -> None:
     try:
         await send_verification_email(email, token, first_name)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # best-effort verification email
         logger.warning(
             f"Failed to resend verification email for user_id={user_id}: {e}"
         )

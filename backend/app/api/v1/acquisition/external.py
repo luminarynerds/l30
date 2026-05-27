@@ -221,7 +221,7 @@ async def search_external_catalogs(
                 logger.warning(f"Open Library API timeout for query: {q}")
             except httpx.RequestError as e:
                 logger.warning(f"Open Library API request error: {e}")
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001  # defensive catch-all after httpx-specific handlers — log and continue
                 logger.error(f"Unexpected error searching Open Library: {e}")
 
     elif source == SelectionSource.GOOGLE_BOOKS:
@@ -267,7 +267,7 @@ async def search_external_catalogs(
                 logger.warning(f"Google Books API timeout for query: {q}")
             except httpx.RequestError as e:
                 logger.warning(f"Google Books API request error: {e}")
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001  # defensive catch-all after httpx-specific handlers — log and continue
                 logger.error(f"Unexpected error searching Google Books: {e}")
 
     return ExternalSearchResponse(
@@ -369,7 +369,7 @@ async def lookup_isbn_open_library(isbn: str) -> dict | None:
             logger.warning(f"Open Library API timeout for ISBN: {isbn}")
         except httpx.RequestError as e:
             logger.warning(f"Open Library API request error: {e}")
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # defensive catch-all after httpx-specific handlers — log and continue
             logger.error(f"Unexpected error searching Open Library by ISBN: {e}")
 
     return None
@@ -464,7 +464,7 @@ async def lookup_isbn_google_books(isbn: str) -> dict | None:
             logger.warning(f"Google Books API timeout for ISBN: {isbn}")
         except httpx.RequestError as e:
             logger.warning(f"Google Books API request error: {e}")
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # defensive catch-all after httpx-specific handlers — log and continue
             logger.error(f"Unexpected error searching Google Books by ISBN: {e}")
 
     return None

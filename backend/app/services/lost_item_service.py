@@ -269,7 +269,7 @@ async def process_lost_items(
             elif send_notifications and patron.email:
                 notifications_failed += 1
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 -- per-iteration boundary: one checkout failure must not crash bulk lost-item job
             errors.append(f"Error processing checkout {checkout.id}: {str(e)}")
 
     if not dry_run:

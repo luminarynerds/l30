@@ -107,7 +107,7 @@ async def staff_initiate_deletion(
             deletion_date=deletion_date.strftime("%B %d, %Y"),
             reason=deletion_request.reason,
         )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # best-effort staff deletion notification email
         logger.warning(f"Failed to send staff deletion notification email: {e}")
 
     return {
@@ -178,7 +178,7 @@ async def staff_cancel_patron_deletion(
             to_email=patron.email,
             first_name=patron.first_name,
         )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # best-effort cancellation email
         logger.warning(f"Failed to send deletion cancellation email: {e}")
 
     return {

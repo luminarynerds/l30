@@ -360,7 +360,7 @@ class ClosureManagementService:
                         },
                         db=self.db,
                     )
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001 -- per-registration boundary: one email failure must not block other recipients
                     logger.warning(
                         "Failed to send closure cancellation email to %s for event %s: %s",
                         reg.patron_email,

@@ -198,5 +198,5 @@ async def _send_weeding_analysis_email(
     try:
         await send_email(email, subject, html_content)
         logger.info(f"Weeding analysis email sent to {email}")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # email dispatch boundary - log not raise
         logger.warning(f"Failed to send weeding analysis email: {e}")

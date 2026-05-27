@@ -88,7 +88,7 @@ class ContentReviewService:
 
         except OllamaError:
             raise  # Let pipeline retry logic handle Ollama failures
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # track-runner boundary - must return TrackResult.ERROR not raise
             logger.error("Content review unexpected error: %s", e)
             return TrackResult(
                 track="content",

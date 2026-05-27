@@ -134,7 +134,7 @@ class MarcBatchService:
                             if not item.publication_year and decision.get("year"):
                                 item.publication_year = self._extract_year(decision["year"])
                             updated += 1
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 -- per-record boundary: one MARC record failure must not crash batch import
                 errors.append({"index": decision.get("index", -1), "error": str(e)})
                 logger.warning(f"MARC import error at index {decision.get('index')}: {e}")
 

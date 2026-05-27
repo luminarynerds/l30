@@ -192,7 +192,7 @@ async def job_process_overdue_fines(
 
             if user.reading_minutes_owed > old_minutes:
                 reading_minutes_added += user.reading_minutes_owed - old_minutes
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # per-checkout fine processing — record failure and continue
             logger.error(
                 f"Failed to process overdue fine for checkout {checkout.id} "
                 f"(user {user.id}): {e}"

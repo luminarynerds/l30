@@ -10,6 +10,7 @@ from enum import Enum
 from typing import Any, Dict, Optional, Type
 
 import redis.asyncio as aioredis
+from redis.exceptions import RedisError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .base import (
@@ -297,7 +298,7 @@ class ReportFactory:
                 import base64
                 return base64.b64decode(data)
             return data
-        except Exception as exc:
+        except RedisError as exc:
             logger.warning("Redis cache get failed: %s", exc)
             return None
 
@@ -307,5 +308,5 @@ class ReportFactory:
             import base64
             encoded = base64.b64encode(value).decode("ascii")
             await self.redis.setex(key, ttl, encoded)
-        except Exception as exc:
+        except RedisError as exc:
             logger.warning("Redis cache set failed: %s", exc)

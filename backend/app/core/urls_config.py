@@ -390,7 +390,7 @@ class URLConfig:
             result = urlparse(url)
             # Check that we have at least a scheme and netloc
             return all([result.scheme, result.netloc])
-        except Exception as e:
+        except (ValueError, AttributeError, TypeError) as e:
             logger.warning("URL validation error for '%s': %s", url, e)
             return False
 

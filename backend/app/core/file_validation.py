@@ -97,7 +97,7 @@ def extract_pdf_page_count(file_bytes: bytes) -> Optional[int]:
         reader = PdfReader(BytesIO(file_bytes))
         count = len(reader.pages)
         return count if count > 0 else None
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # pypdf parse boundary — any failure on attacker-controlled bytes returns None
         logger.warning("Failed to extract PDF page count: %s", e)
         return None
 

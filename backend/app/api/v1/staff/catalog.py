@@ -505,7 +505,7 @@ async def bulk_enhance_catalog_from_google_books(
             else:
                 error_count += 1
                 errors.append({"item_id": item_id, "error": str(e.detail)})
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # per-item catalog enrich — record failure and continue
             error_count += 1
             errors.append({"item_id": item_id, "error": str(e)})
 
@@ -702,7 +702,7 @@ async def bulk_ai_enrich(
                     "generation_time_ms": result["generation_time_ms"],
                 })
             success_count += 1
-        except (OllamaError, Exception) as e:
+        except (OllamaError, Exception) as e:  # noqa: BLE001  # per-item subjects gen — record failure and continue
             error_count += 1
             results.append({
                 "item_id": item_id,

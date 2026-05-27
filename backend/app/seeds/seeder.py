@@ -129,7 +129,7 @@ class DatabaseSeeder:
                         logger.error(f"  {task.name} is required - stopping seed execution")
                         break
 
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001  # task orchestrator — any task failure must be captured and recorded, not crash the run
                 logger.error(f"  Status: ERROR - {e}")
                 self.results[task.name] = {"success": False, "error": str(e)}
                 failed += 1

@@ -813,7 +813,7 @@ async def mark_notices_bulk_returned(
                 update_patron_address=return_data.update_patron_addresses,
             )
             processed += 1
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # per-notice — record failure and continue
             failed.append({"notice_id": notice_id, "error": str(e)})
 
     return {

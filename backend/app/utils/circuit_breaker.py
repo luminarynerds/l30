@@ -66,9 +66,8 @@ class CircuitBreaker(Generic[T]):
             increment("circuit_breaker_state_change_total", {
                 "breaker": self.name, "from": from_state, "to": to_state,
             })
-        except Exception:
+        except Exception:  # noqa: BLE001  # observability metric emit must not break the breaker
             _cb_logger.debug("Failed to emit circuit breaker state change metric for %s", self.name)
-            # Metrics must never break the breaker
         _cb_logger.warning(
             f"Circuit breaker '{self.name}' state change: {from_state} -> {to_state}",
             extra={"breaker": self.name, "from_state": from_state, "to_state": to_state, "reason": reason},

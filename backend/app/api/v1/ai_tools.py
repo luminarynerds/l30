@@ -143,7 +143,7 @@ async def get_ollama_base_url(db: AsyncSession) -> str:
         config = result.scalar_one_or_none()
         if config and config.config_value:
             return config.config_value.get("base_url", get_settings().ollama_base_url)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # config lookup best-effort — fall back to default
         logger.warning("Failed to load Ollama base URL from config: %s", e)
 
     return get_settings().ollama_base_url
@@ -467,7 +467,7 @@ async def chat_with_ai_tool(  # noqa: role-check -- public chat with AI tool, op
             tool_id=tool_id,
             error="AI service unavailable - please try again later",
         )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # AI tool catch-all after httpx-specific handlers
         await log_ai_usage(
             db, current_user.id if current_user else None, tool_id, tool.model,
             request.message, None, None, success=False, error_message=str(e),

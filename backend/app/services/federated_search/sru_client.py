@@ -274,7 +274,7 @@ class SRUClient(BaseSearchClient):
                     result.source_name = self.config.name
                     result.protocol = self.config.protocol
                     results.append(result)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001  # per-record parse boundary - skip malformed external record not whole result
                 self.logger.warning(f"Error parsing record: {e}")
                 continue
 
@@ -297,7 +297,7 @@ class SRUClient(BaseSearchClient):
 
             return None
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # per-record parse boundary - skip malformed external record not whole result
             self.logger.warning(f"Error parsing record element: {e}")
             return None
 

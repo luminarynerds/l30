@@ -188,7 +188,7 @@ async def submit_teacher_application(
             to_email=current_user.email,
             first_name=current_user.first_name or "",
         )
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001  # best-effort confirmation email — application already saved
         logger.warning(
             "Failed to send teacher application received email",
             extra={"application_id": application.id, "error": str(exc)},
@@ -402,7 +402,7 @@ async def _review(
                 first_name=app.user.first_name or "",
                 denial_reason=app.denial_reason or "",
             )
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001  # best-effort review email — review already saved
         logger.warning(
             "Failed to send teacher application review email",
             extra={

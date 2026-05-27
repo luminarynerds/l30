@@ -182,7 +182,7 @@ class PanicAlertStatsService:
 
                 acknowledged_count += 1
 
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 -- per-iteration boundary: one alert ack failure must not crash bulk acknowledge
                 failed_ids.append(alert_id)
                 errors[alert_id] = str(e)
                 logger.error(

@@ -5,6 +5,7 @@ import logging
 from typing import Optional
 
 from sqlalchemy import select
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.cache_strategies import CacheTTL
@@ -52,7 +53,7 @@ async def _get_item_context(db: AsyncSession, item_id: int) -> Optional[dict]:
             "publisher": item.publisher if hasattr(item, "publisher") else None,
             "publication_year": item.publication_year if hasattr(item, "publication_year") else None,
         }
-    except Exception as e:
+    except SQLAlchemyError as e:
         logger.warning(f"Failed to fetch item context for id={item_id}: {e}")
         return None
 

@@ -100,7 +100,7 @@ This is an automated compliance deadline notification. Please take action to ens
                     alert.last_alert_sent = date.today()
                     alert.reminder_alerts_sent += 1
 
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001 - per-iteration boundary — single staff email failure must not block other recipients
                     logger.error(
                         f"Error sending alert email to {staff_member.email}: {e}",
                         extra={"alert_id": alert.id, "user_id": staff_member.id}
@@ -183,7 +183,7 @@ Please review and address these items immediately to maintain compliance.
                                 subject="ESCALATION: Overdue Compliance Items Require Immediate Action",
                                 html_content=escalation_summary,
                             )
-                        except Exception as e:
+                        except Exception as e:  # noqa: BLE001 - per-iteration boundary — single director email failure must not block other recipients
                             logger.error(
                                 f"Error sending escalation email to director: {e}",
                                 extra={"director_id": director.id}
@@ -226,7 +226,7 @@ def initialize_compliance_deadline_jobs(scheduler_instance) -> None:
                     name,
                     misfire_grace_time=3600,
                 )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - scheduler job boundary — registration failure must not crash scheduler
             logger.warning(f"Failed to register job {job_id} with unified scheduler: {e}")
 
     # Compliance deadline check at 8 AM

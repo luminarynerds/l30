@@ -365,7 +365,7 @@ async def admin_audit_logs(
                 for r in rows
             ],
         }
-    except Exception:
+    except Exception:  # noqa: BLE001  # audit table may not exist or have different schema
         # Table may not exist or have different schema
         return {"total": 0, "items": [], "note": "Audit log table not available"}
 

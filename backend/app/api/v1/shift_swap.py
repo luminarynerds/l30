@@ -617,7 +617,7 @@ async def get_dashboard(
         try:
             preferences = await service.get_or_create_preference_profile(current_user.id)
             pref_response = StaffPreferenceProfileResponse.model_validate(preferences)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # preference profile best-effort — degrade dashboard gracefully
             logger.warning(
                 f"Failed to load preference profile for user {current_user.id}: {e}",
                 exc_info=True,

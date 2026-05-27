@@ -11,6 +11,7 @@ from enum import Enum
 from typing import Any, Dict, List, Optional, Tuple
 
 from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.datetime_utils import utc_now
 
@@ -269,11 +270,11 @@ class QueryAnalyzer:
             await db.rollback()
 
             return self._parse_plan(raw_plan)
-        except Exception as e:
+        except SQLAlchemyError as e:
             logger.debug("Could not get query plan: %s", e)
             try:
                 await db.rollback()
-            except Exception as rollback_err:
+            except SQLAlchemyError as rollback_err:
                 logger.debug("Rollback after failed query plan also failed: %s", rollback_err)
             return None
 

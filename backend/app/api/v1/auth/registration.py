@@ -141,7 +141,7 @@ async def register(
     # Send the plain token to user via email (they need this to verify)
     try:
         await send_verification_email(user.email, verification_token, user.first_name)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # best-effort email — registration must not fail if email fails
         logger.warning(f"Failed to send verification email for user_id={user.id}: {e}")
 
     # Send welcome email
@@ -160,7 +160,7 @@ async def register(
             user_id=user.id,
             db=db,
         )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # best-effort welcome email — registration must not fail if email fails
         logger.warning(f"Failed to send welcome email for user_id={user.id}: {e}")
 
     return user
@@ -242,7 +242,7 @@ async def get_address_suggestions(
     try:
         suggestions = await get_address_suggestions(partial)
         return {"suggestions": suggestions}
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # best-effort address suggestion — return empty on failure
         logger.error(f"Failed to get address suggestions: {e}")
         return {"suggestions": []}
 
@@ -289,14 +289,14 @@ async def save_registration_preferences(
                 phone_number=current_user.phone,
             )
             custom_fields['card_delivery_result'] = delivery_result
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # best-effort card delivery — log and continue, prefs still saved
             logger.warning(f"Failed to process card delivery: {e}")
 
     # Auto-enroll in summer reading if requested
     if auto_enroll_summer_reading:
         try:
             await enroll_summer_reading(current_user.id, db)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # best-effort summer reading enroll — log and continue, prefs still saved
             logger.warning(f"Failed to auto-enroll in summer reading: {e}")
 
     custom_fields['auto_enroll_summer_reading'] = auto_enroll_summer_reading

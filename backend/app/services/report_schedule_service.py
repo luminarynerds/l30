@@ -56,14 +56,14 @@ class UnifiedReportScheduler:
                 for sched in schedules:
                     self._register(sched)
                 logger.info("Loaded %d active report schedules", len(schedules))
-        except Exception:
+        except Exception:  # noqa: BLE001 -- scheduler bootstrap boundary: missing schedules must not crash app startup
             logger.exception("Failed to load report schedules")
 
     def _register(self, sched: UnifiedReportSchedule) -> None:
         job_id = f"report_schedule_{sched.id}"
         try:
             self.scheduler.remove_job(job_id)
-        except Exception:
+        except Exception:  # noqa: BLE001 -- idempotent re-register: missing job is the desired end-state
             pass
 
         trigger = self._build_trigger(sched)
@@ -103,7 +103,7 @@ class UnifiedReportScheduler:
     async def remove_schedule(self, schedule_id: int) -> None:
         try:
             self.scheduler.remove_job(f"report_schedule_{schedule_id}")
-        except Exception:
+        except Exception:  # noqa: BLE001 -- idempotent removal: missing job is the desired end-state
             pass
 
     # ------------------------------------------------------------------

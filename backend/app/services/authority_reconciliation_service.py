@@ -32,7 +32,7 @@ async def _query_lc_suggest(
         resp = await client.get(url, params={"q": query})
         resp.raise_for_status()
         data = resp.json()
-    except Exception:
+    except (httpx.HTTPError, asyncio.TimeoutError, ValueError):
         logger.debug("LC suggest2 request failed for %r", query)
         return []
 

@@ -176,7 +176,7 @@ async def _build_manifest(db: AsyncSession, system: LibrarySystem) -> ExportMani
             # problem -- surface it in the manifest as -1 like other failures.
             logger.warning("manifest count refused unsafe table %s", table)
             counts.append(TableCount(table=label, rows=-1))
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001  # manifest count — record -1 on any failure
             logger.warning("manifest count failed for %s: %s", table, exc)
             counts.append(TableCount(table=label, rows=-1))
 
@@ -330,7 +330,7 @@ async def trigger_retention_run_now(
             staff=current_user,
         )
         await db.flush()
-    except Exception as exc:  # pragma: no cover - audit is best-effort here
+    except Exception as exc:  # pragma: no cover - audit is best-effort here  # noqa: BLE001  # audit log best-effort
         logger.warning("Manual retention audit log failed: %s", exc)
 
     return RetentionRunResponse(

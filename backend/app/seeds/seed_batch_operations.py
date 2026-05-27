@@ -5,6 +5,7 @@ from datetime import date, datetime, timedelta, timezone
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.exc import SQLAlchemyError
 
 utc = timezone.utc
 def _past(days_ago: int) -> datetime:
@@ -36,7 +37,7 @@ async def seed_batch_operations(session: AsyncSession) -> bool:
         try:
             r = await session.execute(text(query))
             return [row[0] for row in r.fetchall()]
-        except Exception:
+        except SQLAlchemyError:
             return []
 
     branch_ids = await _ids("SELECT id FROM branches ORDER BY id")
@@ -1011,7 +1012,7 @@ async def seed_batch_operations(session: AsyncSession) -> bool:
                 await session.execute(text(
                     f"SELECT setval('{table}_id_seq', COALESCE((SELECT MAX(id) FROM {table}), 0) + 1, false)"
                 ))
-        except Exception:
+        except SQLAlchemyError:
             pass
 
     await session.flush()

@@ -89,7 +89,7 @@ class MigrationWizardService:
             }
             job.status = MigrationJobStatus.READY
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — job-level boundary: record failure status across parser/IO/DB errors, never raise to caller
             job.status = MigrationJobStatus.FAILED
             job.error_log = {"analyze_error": str(e)}
 
@@ -161,7 +161,7 @@ class MigrationWizardService:
                 "validation_errors": validation_errors,
             }
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — job-level boundary: record failure status across parser/IO/DB errors, never raise to caller
             job.status = MigrationJobStatus.FAILED
             job.error_log = {"dry_run_error": str(e)}
 
@@ -269,7 +269,7 @@ class MigrationWizardService:
                     created += 1
                     job.processed_rows = i + 1
 
-                except Exception as row_err:
+                except Exception as row_err:  # noqa: BLE001 — per-iteration boundary: one bad row must not crash entire migration
                     failed += 1
                     job.failed_rows = failed
                     error_log[f"row_{i}"] = str(row_err)
@@ -297,7 +297,7 @@ class MigrationWizardService:
 
             await db.commit()
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — job-level boundary: record failure status across parser/IO/DB errors, rollback + persist
             await db.rollback()
             job.status = MigrationJobStatus.FAILED
             job.completed_at = datetime.utcnow()
@@ -364,7 +364,7 @@ class MigrationWizardService:
                 if obj is not None:
                     await db.delete(obj)
                 rolled_back += 1
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 — per-iteration boundary: one failed rollback must not block deleting remaining records
                 rollback_errors[f"{table_name}_{record_id}"] = str(e)
                 logger.warning(
                     "Rollback failed for %s id=%s: %s", table_name, record_id, e,

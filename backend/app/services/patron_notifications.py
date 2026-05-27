@@ -124,7 +124,7 @@ async def _sweep_hold_available(db: AsyncSession) -> int:
                     db, user.id, NotificationType.HOLD_READY,
                     user.email, subject, True,
                 )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — per-iteration boundary: one patron's send failure must not crash sweep loop
             logger.error(
                 "Failed to send hold-ready sweep email",
                 extra={"hold_id": hold.id, "user_id": user.id, "error": str(e)},
@@ -253,7 +253,7 @@ async def _sweep_courtesy_reminders(db: AsyncSession) -> int:
                     user.email, subject, True,
                 )
                 await _record_due_date_reminder_in_app(db, user_id, cos)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — per-iteration boundary: one patron's send failure must not crash sweep loop
             logger.error(
                 "Failed to send courtesy reminder",
                 extra={"user_id": user_id, "error": str(e)},
@@ -291,7 +291,7 @@ async def _record_due_date_reminder_in_app(
             action_url=routes.account_checkouts,
             action_label="View checkouts",
         )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 — per-item boundary: in-app reminder is best-effort, must not crash email sweep
         logger.error(
             "Failed to stage in-app due-date reminder",
             extra={"user_id": user_id, "error": str(e)},
@@ -391,7 +391,7 @@ async def _sweep_overdue_notices(db: AsyncSession) -> int:
                     user.email, subject, True,
                 )
                 await _record_overdue_notice_in_app(db, user_id, cos, fine_per_day, now)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — per-iteration boundary: one patron's send failure must not crash sweep loop
             logger.error(
                 "Failed to send overdue notice",
                 extra={"user_id": user_id, "error": str(e)},
@@ -446,7 +446,7 @@ async def _record_overdue_notice_in_app(
             action_url=routes.account_checkouts,
             action_label="View checkouts",
         )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 — per-item boundary: in-app reminder is best-effort, must not crash email sweep
         logger.error(
             "Failed to stage in-app overdue notice",
             extra={"user_id": user_id, "error": str(e)},

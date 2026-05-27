@@ -380,7 +380,7 @@ async def bulk_assign_mending(
                 "success": True,
                 "message": "Assignment updated"
             })
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # per-entry batch — record failure and continue
             failure_count += 1
             results.append({
                 "entry_id": entry_id,

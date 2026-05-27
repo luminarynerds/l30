@@ -419,7 +419,7 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
             # #21: Track oversized responses
             if content_length > 1_000_000:  # > 1MB
                 increment("http_oversized_response_total", {"path": path[:100]})
-        except Exception:
+        except Exception:  # noqa: BLE001  # observability metric emit must not break request
             logger.debug("Failed to emit HTTP metrics for %s", path)
 
         # Log response

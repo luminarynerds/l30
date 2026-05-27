@@ -16,6 +16,7 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.exc import SQLAlchemyError
 
 from ....core.database import get_db
 from ....models.board.meeting import BoardMeeting
@@ -167,7 +168,7 @@ async def get_attention_items(
                     action_url=f"/board/minutes/{mins.id}",
                 )
             )
-    except Exception:
+    except SQLAlchemyError:
         pass
 
     return AttentionItemsResponse(items=items)
@@ -248,7 +249,7 @@ async def get_board_status(
         areas.append(
             StatusArea(title="Administration", icon="clipboard", entries=admin_entries)
         )
-    except Exception:
+    except SQLAlchemyError:
         pass
 
     return BoardStatusResponse(areas=areas)
@@ -298,7 +299,7 @@ async def get_president_signoffs(
                     action_url=f"/board/minutes/{mins.id}",
                 )
             )
-    except Exception:
+    except SQLAlchemyError:
         pass
 
     return SignOffQueueResponse(items=items)
@@ -328,7 +329,7 @@ async def get_president_next_meeting(
             .limit(1)
         )
         meeting = result.scalar_one_or_none()
-    except Exception:
+    except SQLAlchemyError:
         meeting = None
 
     if not meeting:
@@ -355,7 +356,7 @@ async def get_president_next_meeting(
             )
         )
         is_chairing = chair_result.scalar_one_or_none() is not None
-    except Exception:
+    except SQLAlchemyError:
         pass
 
     # Build preparation checklist
@@ -418,7 +419,7 @@ async def get_president_upcoming(
                         note=f"{member.position or 'member'} -- {days_left} days remaining",
                     )
                 )
-    except Exception:
+    except SQLAlchemyError:
         pass
 
     try:
@@ -440,7 +441,7 @@ async def get_president_upcoming(
                     note=mtg.meeting_type or "regular",
                 )
             )
-    except Exception:
+    except SQLAlchemyError:
         pass
 
     items.sort(key=lambda x: x.date)

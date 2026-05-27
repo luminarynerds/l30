@@ -5,6 +5,7 @@ import logging
 from typing import Optional
 
 from sqlalchemy import select
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .ollama_service import OllamaService, OllamaError, get_ollama_service
@@ -66,7 +67,7 @@ async def _get_program_context(db: AsyncSession, program_id: int) -> Optional[di
                 "reading_goal_value": program.reading_goal_value,
                 "is_active": program.is_active,
             }
-    except Exception as e:
+    except SQLAlchemyError as e:
         logger.warning(f"Failed to fetch program context: {e}")
     return None
 
@@ -86,7 +87,7 @@ async def _get_event_context(db: AsyncSession, event_id: int) -> Optional[dict]:
                 "end_time": str(event.end_time) if event.end_time else None,
                 "location": event.location,
             }
-    except Exception as e:
+    except SQLAlchemyError as e:
         logger.warning(f"Failed to fetch event context: {e}")
     return None
 

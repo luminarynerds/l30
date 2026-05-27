@@ -2,6 +2,7 @@
 import asyncio
 import logging
 from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 from app.core.database import AsyncSessionLocal
 
 logger = logging.getLogger(__name__)
@@ -35,7 +36,7 @@ async def fix_sequences():
                 ), {"seq": seq_name})
                 new_val = r.scalar()
                 fixed += 1
-            except Exception:
+            except SQLAlchemyError:
                 skipped += 1
 
         await db.commit()

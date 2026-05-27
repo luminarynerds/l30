@@ -5,7 +5,7 @@ import re
 import secrets
 from datetime import datetime, time, timedelta, timezone
 from typing import Optional
-from zoneinfo import ZoneInfo
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import httpx
 
@@ -163,7 +163,7 @@ def is_within_dnd_hours(
 ) -> bool:
     try:
         tz = ZoneInfo(tz_name)
-    except Exception:
+    except (ZoneInfoNotFoundError, ValueError):
         tz = ZoneInfo("America/New_York")
 
     if check_time is None:
@@ -189,7 +189,7 @@ def get_next_available_time(
 ) -> datetime:
     try:
         tz = ZoneInfo(tz_name)
-    except Exception:
+    except (ZoneInfoNotFoundError, ValueError):
         tz = ZoneInfo("America/New_York")
 
     now = datetime.now(tz)
@@ -348,7 +348,7 @@ async def _track_sms(template: str, recipient: str, *, success: bool, **kwargs) 
     try:
         from .notification_tracker import track_notification
         await track_notification("sms", template, recipient, success=success, **kwargs)
-    except Exception:
+    except Exception:  # noqa: BLE001  # tracking boundary — must never break SMS sending
         pass  # Tracking must never break SMS sending
 
 

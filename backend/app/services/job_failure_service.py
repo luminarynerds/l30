@@ -211,7 +211,7 @@ class JobExecutionContext:
             increment("job_items_processed_total", {"job": self.job_id}, self.items_processed)
             increment("job_items_failed_total", {"job": self.job_id}, self.items_failed)
             set_gauge("job_duration_seconds", duration, {"job": self.job_id})
-        except Exception:
+        except Exception:  # noqa: BLE001 -- metrics emission must not break job completion tracking
             logger.debug("Failed to emit job execution metrics for %s", self.job_id)
 
         # #3: Alert if item-level failure rate exceeds 5%

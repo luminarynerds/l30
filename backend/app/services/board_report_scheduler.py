@@ -76,7 +76,7 @@ class BoardReportScheduler:
             # Remove existing job if present
             try:
                 self.scheduler.remove_job(job_id)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - scheduler job boundary — non-existent job removal must not crash registration
                 logger.debug("Could not remove existing scheduler job %s: %s", job_id, e)
 
             # Build cron trigger based on frequency
@@ -251,7 +251,7 @@ class BoardReportScheduler:
             job_id = f"board_report_{schedule_id}"
             self.scheduler.remove_job(job_id)
             logger.info(f"Removed schedule {schedule_id} from scheduler")
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - scheduler job boundary — non-existent job removal must not crash caller
             logger.warning(f"Schedule {schedule_id} not found in scheduler: {e}")
 
     def register_with_unified_scheduler(self) -> None:
@@ -260,7 +260,7 @@ class BoardReportScheduler:
             try:
                 unified_scheduler.scheduler = self.scheduler
                 logger.info("Registered board report scheduler with unified scheduler")
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - scheduler job boundary — unified scheduler integration failure must not crash registration
                 logger.warning(f"Failed to register with unified scheduler: {e}")
 
 

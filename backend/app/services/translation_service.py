@@ -67,7 +67,7 @@ async def translate_text(
         if translated:
             await set_cached(cache_key, translated, ttl_seconds=TRANSLATION_CACHE_TTL)
             return translated
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 -- LLM translation fallback: any Ollama failure returns original text, never crash route
         logger.error(f"Translation failed: {e}")
 
     return text
@@ -155,7 +155,7 @@ async def translate_batch(
             else:
                 results[idx] = texts[idx]
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 -- LLM batch fallback: any Ollama failure returns originals, never crash route
         logger.error(f"Batch translation failed: {e}")
         for idx in uncached_indices:
             results[idx] = texts[idx]

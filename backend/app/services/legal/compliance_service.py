@@ -591,6 +591,7 @@ async def check_form_links(
     db: AsyncSession,
     form_id: int
 ) -> list[LegalFormLinkCheck]:
+    import asyncio
     import aiohttp
     from .document_service import get_form_by_id
 
@@ -618,7 +619,7 @@ async def check_form_links(
                         is_valid=response.status < 400,
                         http_status=response.status
                     )
-            except Exception as e:
+            except (aiohttp.ClientError, asyncio.TimeoutError) as e:
                 check = LegalFormLinkCheck(
                     form_id=form_id,
                     link_type=link_type,

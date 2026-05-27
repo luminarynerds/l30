@@ -1594,7 +1594,7 @@ async def staff_floor_ws(websocket: WebSocket, token: str = Query(...)) -> None:
             await websocket.close(code=1008, reason="invalid_token")
             return
         user_id = int(user_id_raw)
-    except Exception:
+    except Exception:  # noqa: BLE001  # WebSocket auth — close with invalid_token on any decode failure
         await websocket.close(code=1008, reason="invalid_token")
         return
 

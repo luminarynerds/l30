@@ -77,7 +77,7 @@ async def federated_search(
                     "Consortium %d: searching %d member systems",
                     consortium_id, len(searchable_systems),
                 )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # consortium lookup best-effort — proceed without consortium scope
             logger.warning("Consortium lookup failed: %s", e)
 
     service = FederatedSearchService(

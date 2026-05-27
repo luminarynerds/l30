@@ -71,7 +71,7 @@ async def db():
     finally:
         try:
             await session.rollback()
-        except Exception:
+        except Exception:  # noqa: BLE001  # best-effort fixture cleanup
             pass
         try:
             from sqlalchemy import text
@@ -79,15 +79,15 @@ async def db():
             for table in reversed(Base.metadata.sorted_tables):
                 try:
                     await session.execute(text(f'DELETE FROM "{table.name}"'))
-                except Exception:
+                except Exception:  # noqa: BLE001  # best-effort fixture cleanup
                     pass
             await session.commit()
-        except Exception:
+        except Exception:  # noqa: BLE001  # best-effort fixture cleanup
             try:
                 await session.rollback()
-            except Exception:
+            except Exception:  # noqa: BLE001  # best-effort fixture cleanup
                 pass
         try:
             await session.close()
-        except Exception:
+        except Exception:  # noqa: BLE001  # best-effort fixture cleanup
             pass

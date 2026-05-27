@@ -156,7 +156,7 @@ async def process_child_to_adult_transitions() -> None:
                             )
                             if notification_sent:
                                 notifications_sent += 1
-                        except Exception as e:
+                        except Exception as e:  # noqa: BLE001 -- per-item boundary: notification failure must not block transition pipeline
                             logger.warning(
                                 f"Failed to send transition notification to user {user.id}: {e}"
                             )
@@ -171,7 +171,7 @@ async def process_child_to_adult_transitions() -> None:
                             )
                             if parent_notification_sent:
                                 parent_notifications_sent += 1
-                        except Exception as e:
+                        except Exception as e:  # noqa: BLE001 -- per-item boundary: notification failure must not block transition pipeline
                             logger.warning(
                                 f"Failed to send parent notification for user {user.id}: {e}"
                             )

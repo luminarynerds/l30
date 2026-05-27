@@ -1341,7 +1341,7 @@ async def acquisition_dashboard(
         )
         high_demand_rows = high_demand_result.all()
         release_summary.high_demand_count = len(high_demand_rows)
-    except Exception:
+    except Exception:  # noqa: BLE001  # release tracker models optional — degrade gracefully
         logger.debug("Release tracker models not available for dashboard")
 
     # ---- Bottlenecks ----

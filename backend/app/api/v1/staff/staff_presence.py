@@ -128,7 +128,7 @@ async def update_my_status(
         try:
             await record_transition(db, staff_user.id, old_status, payload.status, now)
             await db.flush()
-        except Exception:
+        except Exception:  # noqa: BLE001  # best-effort time entry — presence already updated
             logger.warning("Failed to record time entry for user %s", staff_user.id, exc_info=True)
 
         return _presence_to_response(presence)

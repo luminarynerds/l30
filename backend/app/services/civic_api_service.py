@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+import asyncio
 import logging
 import re
 from datetime import datetime, timedelta, timezone
@@ -165,7 +166,7 @@ class CivicApiService:
                 response = await client.get(_CENSUS_GEOCODER_URL, params=params)
                 response.raise_for_status()
                 data = response.json()
-        except Exception as exc:
+        except (httpx.HTTPError, asyncio.TimeoutError) as exc:
             logger.error("Census address geocoder error: %s", exc)
             return None
 
@@ -198,7 +199,7 @@ class CivicApiService:
                 )
                 response.raise_for_status()
                 results = response.json()
-        except Exception as exc:
+        except (httpx.HTTPError, asyncio.TimeoutError) as exc:
             logger.error("Nominatim error: %s", exc)
             return None
 
@@ -226,7 +227,7 @@ class CivicApiService:
                 )
                 response.raise_for_status()
                 data = response.json()
-        except Exception as exc:
+        except (httpx.HTTPError, asyncio.TimeoutError) as exc:
             logger.error("Census coordinate geocoder error: %s", exc)
             return None
 
@@ -305,7 +306,7 @@ class CivicApiService:
                 response = await client.get(_LEGISLATORS_URL)
                 response.raise_for_status()
                 data = yaml.safe_load(response.text)
-        except Exception as exc:
+        except (httpx.HTTPError, asyncio.TimeoutError, yaml.YAMLError) as exc:
             logger.error("Failed to fetch legislators data: %s", exc)
             # Return stale cache if available
             if cached is not None:

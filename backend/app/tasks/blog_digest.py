@@ -155,7 +155,7 @@ async def send_blog_digests(db: AsyncSession) -> dict:
             # the next iteration starts clean.
             try:
                 await db.rollback()
-            except Exception:
+            except Exception:  # noqa: BLE001  # best-effort rollback in batch loop
                 pass
 
     logger.info("Blog digest run finished: %s", counters)

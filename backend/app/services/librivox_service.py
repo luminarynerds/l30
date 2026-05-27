@@ -329,7 +329,7 @@ class LibriVoxService:
                 ingested = await ingestion._ingest_librivox()
                 await self.db.commit()
                 logger.info(f"Auto-ingested {ingested} LibriVox audiobooks into catalog")
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 -- auto-ingestion non-fatal: sync success not blocked by catalog ingest failure
                 logger.warning(f"Auto-ingestion failed (non-fatal): {e}")
 
             return {"success": True, "audiobooks_synced": synced_count, "catalog_ingested": ingested}

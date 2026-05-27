@@ -40,7 +40,7 @@ async def reset_monthly_borrows(db: AsyncSession) -> dict:
             "cards_reset": count,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - scheduler job boundary — must not crash scheduler
         logger.error(f"Failed to reset monthly borrows: {str(e)}")
         await db.rollback()
         return {
@@ -124,7 +124,7 @@ async def expire_and_notify_cards(db: AsyncSession) -> dict:
             "reminders_sent": reminded_count,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - scheduler job boundary — must not crash scheduler
         logger.error(f"Failed to expire and notify cards: {str(e)}")
         await db.rollback()
         return {
@@ -210,7 +210,7 @@ async def send_monthly_digest(db: AsyncSession) -> dict:
             "digests_sent": sent_count,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - scheduler job boundary — must not crash scheduler
         logger.error(f"Failed to send monthly digests: {str(e)}")
         return {
             "status": "error",

@@ -72,7 +72,7 @@ def init_scheduler() -> None:
                 tablename="apscheduler_jobs",
             )
             logger.info("Using SQLAlchemy job store for persistent job tracking")
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 -- scheduler bootstrap boundary: fall back to memory jobstore on any DB init failure
             logger.warning(
                 f"Failed to initialize SQLAlchemy job store, falling back to memory: {e}"
             )

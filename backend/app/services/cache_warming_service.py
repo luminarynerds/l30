@@ -223,7 +223,7 @@ async def _warm_redis_connection() -> CacheWarmingResult:
             items_cached=1,
             duration_ms=duration,
         )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 — per-task warming boundary: failure must not abort pipeline
         duration = (time.perf_counter() - start) * 1000
         logger.warning(f"Redis warming failed: {e}")
         return CacheWarmingResult(
@@ -263,7 +263,7 @@ async def _warm_database_pool() -> CacheWarmingResult:
             items_cached=pool_size,
             duration_ms=duration,
         )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 — per-task warming boundary: failure must not abort pipeline
         duration = (time.perf_counter() - start) * 1000
         logger.warning(f"Database pool warming failed: {e}")
         return CacheWarmingResult(
@@ -313,7 +313,7 @@ async def _warm_popular_catalog_items() -> CacheWarmingResult:
             items_cached=len(items),
             duration_ms=duration,
         )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 — per-task warming boundary: failure must not abort pipeline
         duration = (time.perf_counter() - start) * 1000
         logger.warning(f"Catalog items warming failed: {e}")
         return CacheWarmingResult(
@@ -360,7 +360,7 @@ async def _warm_system_settings() -> CacheWarmingResult:
             items_cached=len(system_settings),
             duration_ms=duration,
         )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 — per-task warming boundary: failure must not abort pipeline
         duration = (time.perf_counter() - start) * 1000
         logger.warning(f"System settings warming failed: {e}")
         return CacheWarmingResult(
@@ -388,7 +388,7 @@ async def _warm_branding_config() -> CacheWarmingResult:
             items_cached=1,
             duration_ms=duration,
         )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 — per-task warming boundary: failure must not abort pipeline
         duration = (time.perf_counter() - start) * 1000
         logger.warning(f"Branding config warming failed: {e}")
         return CacheWarmingResult(
@@ -438,7 +438,7 @@ async def _warm_popular_authors() -> CacheWarmingResult:
             items_cached=len(authors),
             duration_ms=duration,
         )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 — per-task warming boundary: failure must not abort pipeline
         duration = (time.perf_counter() - start) * 1000
         logger.warning(f"Popular authors warming failed: {e}")
         return CacheWarmingResult(
@@ -497,7 +497,7 @@ async def _warm_catalog_search_suggestions() -> CacheWarmingResult:
             items_cached=len(popular_terms),
             duration_ms=duration,
         )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 — per-task warming boundary: failure must not abort pipeline
         duration = (time.perf_counter() - start) * 1000
         logger.warning(f"Search suggestions warming failed: {e}")
         return CacheWarmingResult(

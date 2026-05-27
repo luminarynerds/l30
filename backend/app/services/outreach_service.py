@@ -365,7 +365,7 @@ async def _send_bulk_checkout_overdue_email(checkout: BulkCheckout, days_overdue
 
     try:
         return await send_email(checkout.requestor_email, subject, html_content)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - notification boundary — email failure must not crash outreach flow
         logger.error(f"Failed to send bulk checkout overdue email: {e}")
         return False
 
@@ -464,7 +464,7 @@ async def _send_visit_reminder_email(
 
     try:
         return await send_email(email, subject, html_content)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - notification boundary — email failure must not crash visit reminder flow
         logger.error(f"Failed to send visit reminder email: {e}")
         return False
 
@@ -538,7 +538,7 @@ async def _send_deposit_expiry_warning_email(deposit: OutreachDeposit) -> bool:
 
     try:
         return await send_email(partner.primary_contact_email, subject, html_content)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - notification boundary — email failure must not crash deposit expiry flow
         logger.error(f"Failed to send deposit expiry warning email: {e}")
         return False
 

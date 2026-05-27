@@ -164,7 +164,7 @@ class PostgresSearchService:
                     offset = (page - 1) * per_page
                     results = results[offset:offset + per_page]
                     strategy = "hybrid"
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001  # search fallback - semantic failure must not break hybrid mode
                 logger.warning(f"Semantic search failed in hybrid mode: {e}")
 
         # Compute facets

@@ -9,16 +9,17 @@ from sqlalchemy.orm import selectinload
 
 from ...core.config import get_settings
 from ...core.database import AsyncSessionLocal
-from ...core.email import send_email, COLORS
+from ...core.email import COLORS, send_email
 from ...core.frontend_routes import routes
 from ...core.logging import get_logger
 from ...models.indie_author import IndieAuthor
 from ...models.indie_author_follow import IndieAuthorFollow
 from ...models.indie_author_release_notification import IndieAuthorReleaseNotification
-from ...models.indie_ebook_borrow import IndieEbookBorrow, BorrowStatus
+from ...models.indie_ebook_borrow import BorrowStatus, IndieEbookBorrow
 from ...models.job_failure import JobSeverity
 from ...models.notification_preference import UserNotificationPreference
 from ...models.user import User
+from ...services.metislib_errors import MetisLibError
 from ..job_failure_service import JobExecutionContext
 
 settings = get_settings()
@@ -239,7 +240,7 @@ async def send_indie_author_release_digests() -> None:
                     page=1,
                     per_page=200,
                 )
-            except Exception as e:
+            except MetisLibError as e:
                 logger.warning("Indie release digest: catalog fetch failed: %s", e)
                 ctx.add_metric("users_notified", 0)
                 return

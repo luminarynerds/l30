@@ -7,6 +7,7 @@ import logging
 from datetime import datetime, timezone
 from typing import List, Optional
 
+from redis.exceptions import RedisError
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -42,26 +43,26 @@ HOME_PAGE_CACHE_TTL = 60  # seconds
 async def _cache_get() -> Optional[HomePageRead]:
     try:
         redis = await get_redis()
-    except Exception:  # pragma: no cover - degrades gracefully
+    except Exception:  # noqa: BLE001 — fail-open: home page must render even if Redis bootstrap raises
         return None
     if redis is None:
         return None
     try:
         raw = await redis.get(HOME_PAGE_CACHE_KEY)
-    except Exception:  # pragma: no cover
+    except RedisError:
         return None
     if not raw:
         return None
     try:
         return HomePageRead.model_validate_json(raw)
-    except Exception:
+    except (ValueError, TypeError):
         return None
 
 
 async def _cache_set(payload: HomePageRead) -> None:
     try:
         redis = await get_redis()
-    except Exception:  # pragma: no cover
+    except Exception:  # noqa: BLE001 — fail-open: cache write must never break home page response
         return
     if redis is None:
         return
@@ -71,20 +72,20 @@ async def _cache_set(payload: HomePageRead) -> None:
             payload.model_dump_json(),
             ex=HOME_PAGE_CACHE_TTL,
         )
-    except Exception:  # pragma: no cover
+    except RedisError:
         logger.debug("home page cache set failed", exc_info=True)
 
 
 async def bust_home_page_cache() -> None:
     try:
         redis = await get_redis()
-    except Exception:  # pragma: no cover
+    except Exception:  # noqa: BLE001 — fail-open: cache bust is best-effort, must not raise to callers
         return
     if redis is None:
         return
     try:
         await redis.delete(HOME_PAGE_CACHE_KEY)
-    except Exception:  # pragma: no cover
+    except RedisError:
         logger.debug("home page cache delete failed", exc_info=True)
 
 

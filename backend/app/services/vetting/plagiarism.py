@@ -53,7 +53,7 @@ class PlagiarismService:
         try:
             results = await self._submit_and_poll(full_text)
             return self._parse_results(results)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # track-runner boundary - must return TrackResult.ERROR not raise
             logger.error("Plagiarism check failed: %s", e)
             return TrackResult(
                 track="plagiarism",

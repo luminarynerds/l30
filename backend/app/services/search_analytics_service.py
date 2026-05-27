@@ -7,6 +7,7 @@ import logging
 from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models.search_analytics import SearchClickLog, SearchQueryLog
@@ -38,7 +39,7 @@ async def log_query(
             )
         )
         await db.flush()
-    except Exception:
+    except SQLAlchemyError:
         logger.debug("Failed to log search query", exc_info=True)
 
 
@@ -65,7 +66,7 @@ async def log_click(
             )
         )
         await db.flush()
-    except Exception:
+    except SQLAlchemyError:
         logger.debug("Failed to log search click", exc_info=True)
 
 
@@ -93,7 +94,7 @@ async def trending_queries(
         )
         rows = (await db.execute(stmt, {"since": since, "limit": limit})).all()
         return [{"query": r.q, "count": int(r.n), "avg_results": int(r.avg_results or 0)} for r in rows]
-    except Exception:
+    except SQLAlchemyError:
         logger.debug("trending_queries failed", exc_info=True)
         return []
 
@@ -119,7 +120,7 @@ async def did_you_mean(db: AsyncSession, query: str, *, threshold: float = 0.4) 
         )
         row = (await db.execute(stmt, {"q": normalized, "threshold": threshold})).first()
         return row.q if row else None
-    except Exception:
+    except SQLAlchemyError:
         logger.debug("did_you_mean failed (likely non-postgres or pg_trgm missing)", exc_info=True)
         return None
 
@@ -145,7 +146,7 @@ async def ctr_boosts_for_query(
             """
         )
         rows = (await db.execute(stmt, {"q": normalized, "limit": limit})).all()
-    except Exception:
+    except SQLAlchemyError:
         logger.debug("ctr_boosts_for_query failed", exc_info=True)
         return {}
 

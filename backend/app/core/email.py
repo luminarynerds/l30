@@ -174,7 +174,7 @@ async def send_email(
                     error_type="daily_cap_exceeded",
                     subject=subject,
                 )
-            except Exception:
+            except Exception:  # noqa: BLE001  # tracking boundary — DLQ recording must never block email return path
                 # Tracking must never block the caller's return path.
                 logger.warning(
                     "Failed to record daily-cap suppression in DLQ",
@@ -196,7 +196,7 @@ async def send_email(
                     },
                 )
                 return True  # Return True so callers don't retry a deduped send
-    except Exception:
+    except Exception:  # noqa: BLE001  # fail-open boundary — safeguards must not block email sending
         # Safeguards must never block email sending
         logger.warning(
             "Email safeguard checks failed, proceeding with send",
@@ -274,7 +274,7 @@ async def send_email(
             if sent_ok:
                 try:
                     body = response.json()
-                except Exception:
+                except ValueError:  # json.JSONDecodeError subclasses ValueError
                     body = None
                 if isinstance(body, dict):
                     if body.get('errors'):
@@ -287,7 +287,7 @@ async def send_email(
                 error_detail = ""
                 try:
                     error_detail = response.text[:500]
-                except Exception:
+                except (AttributeError, UnicodeDecodeError):
                     pass
                 logger.error(
                     "resend API error",
@@ -305,7 +305,7 @@ async def send_email(
                     await increment_daily_count()
                     if patron_id is not None and notification_type is not None:
                         await mark_sent(patron_id, notification_type)
-                except Exception:
+                except Exception:  # noqa: BLE001  # tracking boundary — post-send safeguard updates must not affect return
                     logger.warning(
                         "Email safeguard post-send tracking failed",
                         extra={"to_email": to_email, "subject": subject},
@@ -361,7 +361,7 @@ async def _track_email(template: str, recipient: str, *, success: bool, subject:
     try:
         from .notification_tracker import track_notification
         await track_notification("email", template, recipient, success=success, subject=subject, **kwargs)
-    except Exception:
+    except Exception:  # noqa: BLE001  # tracking boundary — must never break email sending
         pass  # Tracking must never break email sending
 
 
@@ -1457,7 +1457,7 @@ def _connection_group_url(group_id: int) -> str:
 def _format_date_friendly(d) -> str:
     try:
         return d.strftime("%a, %b %-d, %Y")
-    except Exception:
+    except (AttributeError, ValueError, TypeError):
         return str(d)
 
 
@@ -1470,7 +1470,7 @@ def _format_time_friendly(t: str | None) -> str:
         suffix = "AM" if h < 12 else "PM"
         h12 = h % 12 or 12
         return f"{h12}:{mm} {suffix}"
-    except Exception:
+    except (ValueError, AttributeError):
         return t
 
 

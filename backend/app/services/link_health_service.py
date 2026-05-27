@@ -227,7 +227,7 @@ class LinkHealthService:
 
             return {"valid": True}
 
-        except Exception as e:
+        except (ssl.SSLError, OSError, ValueError) as e:
             logger.debug(f"SSL check failed for {url}: {e}")
             return {"valid": False, "error": str(e)}
 
@@ -238,7 +238,7 @@ class LinkHealthService:
             with socket.create_connection((hostname, port), timeout=10) as sock:
                 with context.wrap_socket(sock, server_hostname=hostname) as ssock:
                     return ssock.getpeercert()
-        except Exception:
+        except (ssl.SSLError, socket.error, OSError):
             return None
 
     # =========================================================================
@@ -433,7 +433,7 @@ class LinkHealthService:
                 # Rate limiting
                 await asyncio.sleep(config.delay_between_checks_ms / 1000)
 
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - per-item boundary: link sweep must continue past individual failures
                 logger.error(f"Error checking resource {resource.id}: {e}")
                 stats["errors"] += 1
 
@@ -469,7 +469,7 @@ class LinkHealthService:
 
                 await asyncio.sleep(config.delay_between_checks_ms / 1000)
 
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - per-item boundary: lesson-resource sweep must continue past individual failures
                 logger.error(f"Error checking lesson resource {resource.id}: {e}")
                 stats["errors"] += 1
 
@@ -497,7 +497,7 @@ class LinkHealthService:
                     "response_time_ms": check.response_time_ms,
                     "http_status": check.http_status_code,
                 }
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - per-endpoint boundary: digital-platform sweep must continue past individual failures
                 results[endpoint["name"]] = {
                     "status": "error",
                     "error": str(e),

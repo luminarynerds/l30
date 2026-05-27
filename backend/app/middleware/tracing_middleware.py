@@ -37,7 +37,7 @@ class TracingEnrichmentMiddleware(BaseHTTPMiddleware):
                     span.set_attribute("net.peer.ip", request.client[0])
         except ImportError:
             logger.debug("OpenTelemetry not installed, skipping request tracing enrichment")
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # tracing enrichment must not break request
             logger.debug("Tracing enrichment error: %s", e)
 
         response = await call_next(request)
@@ -53,7 +53,7 @@ class TracingEnrichmentMiddleware(BaseHTTPMiddleware):
                     span.set_attribute("http.response_content_length", int(content_length))
         except ImportError:
             logger.debug("OpenTelemetry not installed, skipping response tracing enrichment")
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # tracing enrichment must not break request
             logger.debug("Response tracing enrichment error: %s", e)
 
         return response

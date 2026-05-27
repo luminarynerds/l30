@@ -495,7 +495,7 @@ async def _send_hold_expired_notification(
                         "item_id": item.id,
                     },
                 )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # SMS dispatch boundary - must not fail email-side success
             # SMS failure should not affect email notification success
             logger.warning(
                 "Failed to queue SMS for hold expired notification",
@@ -589,7 +589,7 @@ async def _send_hold_ready_notification(
                         "item_id": item.id,
                     },
                 )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # SMS dispatch boundary - must not fail email-side success
             # SMS failure should not affect email notification success
             logger.warning(
                 "Failed to queue SMS for hold ready notification",

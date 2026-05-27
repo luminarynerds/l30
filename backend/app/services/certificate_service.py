@@ -198,7 +198,7 @@ class CertificateService:
             output.seek(0)
             return output
 
-        except Exception:
+        except Exception:  # noqa: BLE001 -- PDF render fallback boundary: any reportlab failure degrades to plain-text certificate
             # Fallback to text-based PDF
             return BytesIO(f"Certificate of Completion\n{user_name}\n{course_title}\n{certificate_number}".encode())
 
@@ -290,7 +290,7 @@ class CertificateService:
             output.seek(0)
             return output
 
-        except Exception:
+        except Exception:  # noqa: BLE001 -- PDF render fallback boundary: any reportlab failure degrades to plain-text certificate
             # If reportlab fails, return simple text
             output = BytesIO()
             output.write(

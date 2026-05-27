@@ -50,7 +50,7 @@ class DashboardWebSocketManager:
         try:
             websocket = self.active_connections[connection_id]
             await websocket.send_json(message)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 -- protocol boundary: any send failure means client disconnected, clean up
             logger.warning(f"Failed to send personal message: {e}")
             await self.disconnect(connection_id)
 

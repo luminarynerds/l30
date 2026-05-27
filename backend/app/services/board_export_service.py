@@ -184,7 +184,7 @@ class BoardExportService:
                         f"meetings/meeting-{mid}-agenda.pdf",
                         agenda_pdf,
                     )
-                except Exception:
+                except Exception:  # noqa: BLE001 -- per-iteration boundary: PDF gen failure must not crash export loop
                     logger.debug(
                         "Could not generate agenda PDF for meeting %d", mid
                     )
@@ -203,7 +203,7 @@ class BoardExportService:
                             f"meetings/meeting-{mid}-minutes.pdf",
                             minutes_pdf,
                         )
-                    except Exception:
+                    except Exception:  # noqa: BLE001 -- per-iteration boundary: PDF gen failure must not crash export loop
                         logger.debug(
                             "Could not generate minutes PDF for meeting %d",
                             mid,

@@ -557,7 +557,7 @@ async def main():
     try:
         success = await seed_computers()
         return 0 if success else 1
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # CLI seed script — outer boundary reports any failure to operator
         print(f"Error: {e}")
         import traceback
         traceback.print_exc()

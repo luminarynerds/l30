@@ -47,7 +47,7 @@ async def patron_websocket_endpoint(
             await websocket.close(code=4001, reason="Invalid token: missing subject")
             return
         user_id = int(user_id_str)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # WebSocket auth — close on any token decode failure
         logger.warning(
             "WebSocket auth failed for %s (%s)",
             redact_websocket_url(str(websocket.url)),

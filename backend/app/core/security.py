@@ -107,7 +107,7 @@ def get_redis_client() -> Optional["redis.Redis"]:
         try:
             _redis_client = redis_module.from_url(settings.redis_url, decode_responses=True)
             _redis_client.ping()
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # Redis client init boundary — connection/auth/network errors all degrade to None
             logger.warning("Failed to connect to Redis for token revocation list: %s", e)
             _redis_client = None
 
@@ -171,7 +171,7 @@ def is_token_revoked(token: str) -> bool:
 
             return is_revoked
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # Redis boundary — any failure must degrade to in-memory cache, not 500
             # Redis failed — enter degraded mode
             _redis_last_check = now
             if _redis_available or (now - _redis_last_warning >= _REDIS_WARNING_INTERVAL):
@@ -255,7 +255,7 @@ def validate_password(password: str) -> None:
 def verify_password(plain_password: str, hashed_password: str) -> bool:
     try:
         return bcrypt.checkpw(plain_password.encode("utf-8"), hashed_password.encode("utf-8"))
-    except Exception as e:
+    except (ValueError, TypeError) as e:
         # Log the real error for debugging but don't expose to caller
         logger.warning("Password verification error: %s: %s", type(e).__name__, e)
         # Return False instead of raising - treats verification errors same as invalid password
@@ -528,7 +528,7 @@ def create_2fa_pending_token(user_id: int) -> str:
                 "0",
             )
             return token
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # Redis boundary — fall back to in-memory cache, never block 2FA setup
             logger.warning("Redis error storing 2FA pending token: %s", e)
 
     # Fallback to in-memory
@@ -561,7 +561,7 @@ def verify_2fa_pending_token(token: str) -> int | None:
             if user_id:
                 return int(user_id)
             return None
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # Redis boundary — fall back to in-memory cache for 2FA verification
             logger.warning("Redis error verifying 2FA pending token: %s", e)
 
     # Fallback to memory
@@ -582,7 +582,7 @@ def increment_2fa_attempts(token: str) -> int:
     if redis_client:
         try:
             return int(redis_client.incr(attempts_key))
-        except Exception:
+        except Exception:  # noqa: BLE001  # Redis boundary — attempt tracking falls back to in-memory cache
             logger.debug("Redis 2FA attempt tracking failed, using memory fallback", exc_info=True)
 
     # Fallback
@@ -608,7 +608,7 @@ def consume_2fa_pending_token(token: str) -> int | None:
                 redis_client.delete(attempts_key)
                 return int(user_id)
             return None
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # Redis boundary — fall back to in-memory cache for 2FA token consumption
             logger.warning("Redis error consuming 2FA pending token: %s", e)
 
     # Fallback

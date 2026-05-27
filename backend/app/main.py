@@ -153,13 +153,13 @@ async def startup_event():
 
     try:
         init_scheduler()
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # startup must not crash on scheduler failure
         logger.error(f"Failed to start scheduler: {e}")
 
     try:
         from .services import floor_view_bus
         floor_view_bus.start_subscriber()
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # startup must not crash on subscriber failure
         logger.error(f"Failed to start floor-view bus subscriber: {e}")
 
 
@@ -200,7 +200,7 @@ async def shutdown_event():
     try:
         from .services import floor_view_bus
         await floor_view_bus.stop_subscriber()
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # shutdown must not crash on subscriber failure
         logger.error(f"Failed to stop floor-view bus subscriber: {e}")
 
 

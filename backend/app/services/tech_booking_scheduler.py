@@ -43,13 +43,13 @@ async def send_tech_booking_reminders() -> None:
                         logger.info(f"Sent reminder for booking {booking.id}")
                     else:
                         logger.warning(f"Failed to send reminder for booking {booking.id}")
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001 — per-iteration boundary — must not crash loop
                     logger.error(f"Error sending reminder for booking {booking.id}: {e}")
                     continue
 
             logger.info("Completed tech booking reminders job")
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 — scheduler-job boundary — must not propagate to apscheduler runtime
         logger.error(f"Fatal error in send_tech_booking_reminders: {e}")
 
 
@@ -65,7 +65,7 @@ async def check_tech_booking_no_shows() -> None:
             else:
                 logger.debug("No no-shows detected at this time")
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 — scheduler-job boundary — must not propagate to apscheduler runtime
         logger.error(f"Fatal error in check_tech_booking_no_shows: {e}")
 
 
@@ -131,13 +131,13 @@ async def suggest_follow_ups() -> None:
                                 f"(comprehension: {avg_comprehension})"
                             )
 
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001 — per-iteration boundary — must not crash loop
                     logger.error(f"Error processing follow-up for booking {booking.id}: {e}")
                     continue
 
             logger.info(f"Completed follow-up suggestions: {follow_up_count} suggested")
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 — scheduler-job boundary — must not propagate to apscheduler runtime
         logger.error(f"Fatal error in suggest_follow_ups: {e}")
 
 
@@ -185,13 +185,13 @@ async def send_auto_handouts() -> None:
                     else:
                         logger.warning(f"Failed to send handouts for booking {booking.id}")
 
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001 — per-iteration boundary — must not crash loop
                     logger.error(f"Error sending handouts for booking {booking.id}: {e}")
                     continue
 
             logger.info(f"Completed auto-handout job: {handout_count} sent")
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 — scheduler-job boundary — must not propagate to apscheduler runtime
         logger.error(f"Fatal error in send_auto_handouts: {e}")
 
 
@@ -220,7 +220,7 @@ def initialize_tech_booking_jobs(scheduler_instance: AsyncIOScheduler) -> None:
                     trigger=trigger,
                     max_instances=max_instances,
                 ))
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — secondary-registry boundary — failed registration must not block primary apscheduler.add_job
             logger.warning(f"Failed to register job {job_id} with unified scheduler: {e}")
 
     # Send reminders every hour

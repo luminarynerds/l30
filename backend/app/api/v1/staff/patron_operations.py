@@ -2004,7 +2004,7 @@ async def staff_create_patron(
 
     try:
         await invalidate_patron_reports()
-    except Exception:
+    except Exception:  # noqa: BLE001  # best-effort cache invalidation
         pass
 
     return StaffCreatePatronResponse(
@@ -2322,7 +2322,7 @@ async def upload_patron_photo(
         photo_url = f"data:{photo_data.content_type};base64,{photo_str}"
     except HTTPException:
         raise
-    except Exception:
+    except Exception:  # noqa: BLE001  # photo decode — translates to HTTP 400
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid photo data") from None
 
     patron.photo_url = photo_url
@@ -2505,7 +2505,7 @@ async def renew_all_eligible_for_patron(
                     checkout.status = CheckoutStatus.active
                     await db.commit()
                     successful_renewals.append(renewal)
-                except Exception:
+                except Exception:  # noqa: BLE001  # per-renewal — record failure and continue
                     await db.rollback()
                     failures.append({
                         "item_id": renewal.item_id,

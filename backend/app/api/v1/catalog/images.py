@@ -122,7 +122,7 @@ async def populate_covers_batch(
                 if cover_url:
                     return {"id": item.id, "title": item.title, "status": "updated", "cover_url": cover_url}
                 return {"id": item.id, "title": item.title, "status": "no_cover_found"}
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001  # external cover fetch per item — record failure
                 logger.error("Failed to fetch cover for item %s: %s", item.id, e)
                 return {"id": item.id, "title": item.title, "status": "error", "error": str(e)}
 
@@ -429,7 +429,7 @@ async def delete_catalog_image(
     storage = get_storage()
     try:
         await storage.delete_file(image.image_key)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # storage delete best-effort — DB row still removed
         logger.warning(f"Failed to delete image file {image.image_key}: {e}")
 
     await db.delete(image)

@@ -57,12 +57,12 @@ async def _safe_add(db: AsyncSession, record: Any) -> bool:
         db.add(record)
         await db.flush()
         return True
-    except Exception:
+    except Exception:  # noqa: BLE001 -- audit logging must not fail caller's transaction: swallow and report
         logger.exception("Failed to write operations audit log entry")
         # Expunge the failed record to avoid polluting the session
         try:
             db.expunge(record)
-        except Exception:
+        except Exception:  # noqa: BLE001 -- best-effort session cleanup after audit log failure
             logger.debug("Failed to expunge audit record from session", exc_info=True)
         return False
 

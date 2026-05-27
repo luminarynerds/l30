@@ -213,7 +213,7 @@ class StandardEbooksClient:
             try:
                 book = self._parse_atom_entry(entry)
                 books.append(book)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001  # skip malformed feed entries; continue parsing
                 logger.warning(f"Failed to parse Standard Ebooks entry: {e}")
                 continue
 
@@ -229,7 +229,7 @@ class StandardEbooksClient:
                 try:
                     book = self._parse_atom_entry(entry)
                     books.append(book)
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001  # skip malformed feed entries; continue parsing
                     logger.warning(f"Failed to parse Standard Ebooks entry: {e}")
                     continue
 
