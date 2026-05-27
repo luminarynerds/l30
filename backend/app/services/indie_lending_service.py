@@ -74,7 +74,7 @@ class IndieLendingService:
                 metislib_borrow_id = result.get("borrow_id")
                 if metislib_borrow_id:
                     borrow.metislib_borrow_id = metislib_borrow_id
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - external integration boundary — MetisLib failure must not block local borrow
                 logger.warning("Failed to notify MetisLib of indie borrow: %s", e)
 
         await db.commit()
@@ -108,7 +108,7 @@ class IndieLendingService:
                 from ..utils.patron_hash import generate_patron_hash
                 client = get_metislib_client()
                 await client.return_indie(borrow.metislib_borrow_id, generate_patron_hash(borrow.user_id))
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - external integration boundary — MetisLib failure must not block local return
                 logger.warning("Failed to notify MetisLib of indie return: %s", e)
 
         await db.commit()
@@ -188,7 +188,7 @@ class IndieLendingService:
                 for mid, res in zip(tasks.keys(), results):
                     if isinstance(res, dict):
                         metadata_map[mid] = res
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - external integration boundary — MetisLib metadata failure must not block borrow listing
                 logger.warning("Failed to fetch MetisLib metadata for borrows: %s", e)
 
         # Build response

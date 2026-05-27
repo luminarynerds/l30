@@ -342,7 +342,7 @@ class PanicAlertService:
                         recipient_user_id=user.id,
                         send_duration_seconds=send_duration,
                     )
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001 - panic-alert channel failure must not block other channels (SMS, in-app)
                     # Log email send failure
                     panic_logger.log_email_send_failure(
                         alert_id=alert.id,
@@ -394,7 +394,7 @@ class PanicAlertService:
                             "location": location
                         }
                     )
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001 - panic-alert channel failure must not block other channels (email, in-app)
                     logger.error(
                         f"Failed to queue panic alert SMS: {e}",
                         extra={"alert_id": alert.id, "user_id": user.id}
@@ -431,7 +431,7 @@ class PanicAlertService:
                         f"In-app panic alert notification for user {user.id}",
                         extra={"alert_id": alert.id, "alert_number": alert_number}
                     )
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001 - panic-alert channel failure must not block other channels (email, SMS)
                     logger.error(
                         f"Failed to create in-app panic alert notification: {e}",
                         extra={"alert_id": alert.id, "user_id": user.id}
