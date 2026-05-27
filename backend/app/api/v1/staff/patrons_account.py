@@ -154,7 +154,7 @@ async def reset_patron_password(
                 subject=subject,
                 html_content=html_content,
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # best-effort password reset email
             logger.error(f"Failed to send password reset email: {e}")
 
     if reset_request.generate_temp_code:
@@ -1251,7 +1251,7 @@ async def mark_patron_deceased(
                 subject=subject,
                 html_content=html_content,
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # best-effort estate notification email
             logger.error(f"Failed to send estate notification: {e}")
 
     await db.commit()

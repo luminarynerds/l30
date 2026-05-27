@@ -48,7 +48,7 @@ async def _emit_rationale_to_kb(
             return
         client = LibrarianAgentClient(get_settings())
         await client.emit_rationale_aku(catalog_item=catalog_item, rationale=rat)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # librarian-agent emit best-effort — rationale already saved
         logger.warning(
             "librarian-agent emit failed for rationale %s: %s",
             getattr(rat, "id", "?"), e,

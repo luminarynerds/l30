@@ -632,7 +632,7 @@ async def review_job(
                 await MakerspaceNotificationService.notify_job_approved(db, job)
             else:
                 await MakerspaceNotificationService.notify_job_rejected(db, job)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # best-effort job review notification
             logger.warning(f"Failed to send job review notification: {e}")
 
         return JobResponse.model_validate(job)
@@ -715,7 +715,7 @@ async def mark_ready_pickup(
         try:
             from ...services.makerspace_notification_service import MakerspaceNotificationService
             await MakerspaceNotificationService.notify_job_ready_pickup(db, job)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # best-effort pickup notification
             logger.warning(f"Failed to send ready-for-pickup notification: {e}")
 
         return JobResponse.model_validate(job)

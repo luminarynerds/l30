@@ -253,7 +253,7 @@ async def bulk_send_patron_message(
                 # from generic delivery failure in the response.
                 try:
                     cap_ok = await check_daily_cap()
-                except Exception:
+                except Exception:  # noqa: BLE001  # safeguards fail-open — proceed if cap check unavailable
                     cap_ok = True  # Safeguards fail-open
                 if not cap_ok:
                     logger.warning(
