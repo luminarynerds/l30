@@ -94,7 +94,7 @@ class TestSendEmail:
     async def test_send_email_without_api_key_configured(self):
         """Test that send_email returns True when no API key is configured."""
         with patch("app.core.email.settings") as mock_settings:
-            mock_settings.sendgrid_api_key = None
+            mock_settings.resend_api_key = None
             result = await send_email(
                 to_email="test@example.com",
                 subject="Test",
@@ -107,7 +107,8 @@ class TestSendEmail:
         """Test that email payload is correctly constructed."""
         with patch("app.core.email.settings") as mock_settings, \
              patch("httpx.AsyncClient.post", new_callable=AsyncMock) as mock_post:
-            mock_settings.sendgrid_api_key = "test-key"
+            mock_settings.resend_api_key = "test-key"
+            mock_settings.resend_min_interval_s = 0
             mock_settings.from_email = "noreply@library.local"
             mock_settings.app_name = "Test Library"
             mock_post.return_value.status_code = 202
@@ -123,16 +124,17 @@ class TestSendEmail:
             call_args = mock_post.call_args
             payload = call_args.kwargs["json"]
 
-            assert payload["personalizations"][0]["to"][0]["email"] == "test@example.com"
+            assert payload["to"][0] == "test@example.com"
             assert payload["subject"] == "Test Subject"
-            assert payload["content"][0]["value"] == "<p>Test Content</p>"
+            assert payload["html"] == "<p>Test Content</p>"
 
     @pytest.mark.asyncio
     async def test_send_email_includes_authorization_header(self):
         """Test that API key is included in Authorization header."""
         with patch("app.core.email.settings") as mock_settings, \
              patch("httpx.AsyncClient.post", new_callable=AsyncMock) as mock_post:
-            mock_settings.sendgrid_api_key = "test-key-123"
+            mock_settings.resend_api_key = "test-key-123"
+            mock_settings.resend_min_interval_s = 0
             mock_settings.from_email = "noreply@library.local"
             mock_settings.app_name = "Test Library"
             mock_post.return_value.status_code = 202
@@ -153,7 +155,8 @@ class TestSendEmail:
         """Test that send_email handles httpx timeout gracefully."""
         with patch("app.core.email.settings") as mock_settings, \
              patch("httpx.AsyncClient.post", new_callable=AsyncMock) as mock_post:
-            mock_settings.sendgrid_api_key = "test-key"
+            mock_settings.resend_api_key = "test-key"
+            mock_settings.resend_min_interval_s = 0
             mock_settings.from_email = "noreply@library.local"
             mock_settings.app_name = "Test Library"
             mock_post.side_effect = httpx.TimeoutException("Timeout")
@@ -171,7 +174,8 @@ class TestSendEmail:
         """Test that send_email handles network errors gracefully."""
         with patch("app.core.email.settings") as mock_settings, \
              patch("httpx.AsyncClient.post", new_callable=AsyncMock) as mock_post:
-            mock_settings.sendgrid_api_key = "test-key"
+            mock_settings.resend_api_key = "test-key"
+            mock_settings.resend_min_interval_s = 0
             mock_settings.from_email = "noreply@library.local"
             mock_settings.app_name = "Test Library"
             mock_post.side_effect = httpx.RequestError("Network error")
@@ -189,7 +193,8 @@ class TestSendEmail:
         """Test that email attachments are correctly encoded and included."""
         with patch("app.core.email.settings") as mock_settings, \
              patch("httpx.AsyncClient.post", new_callable=AsyncMock) as mock_post:
-            mock_settings.sendgrid_api_key = "test-key"
+            mock_settings.resend_api_key = "test-key"
+            mock_settings.resend_min_interval_s = 0
             mock_settings.from_email = "noreply@library.local"
             mock_settings.app_name = "Test Library"
             mock_post.return_value.status_code = 202
@@ -209,7 +214,7 @@ class TestSendEmail:
 
             assert "attachments" in payload
             assert payload["attachments"][0]["filename"] == "document.pdf"
-            assert payload["attachments"][0]["type"] == "application/pdf"
+            assert payload["attachments"][0]["content_type"] == "application/pdf"
             assert "content" in payload["attachments"][0]  # Base64 encoded
 
     @pytest.mark.asyncio
@@ -217,7 +222,8 @@ class TestSendEmail:
         """Test that List-Unsubscribe header is included."""
         with patch("app.core.email.settings") as mock_settings, \
              patch("httpx.AsyncClient.post", new_callable=AsyncMock) as mock_post:
-            mock_settings.sendgrid_api_key = "test-key"
+            mock_settings.resend_api_key = "test-key"
+            mock_settings.resend_min_interval_s = 0
             mock_settings.from_email = "noreply@library.local"
             mock_settings.app_name = "Test Library"
             mock_post.return_value.status_code = 202
@@ -244,7 +250,8 @@ class TestSendEmail:
         """Test that categories are included for analytics."""
         with patch("app.core.email.settings") as mock_settings, \
              patch("httpx.AsyncClient.post", new_callable=AsyncMock) as mock_post:
-            mock_settings.sendgrid_api_key = "test-key"
+            mock_settings.resend_api_key = "test-key"
+            mock_settings.resend_min_interval_s = 0
             mock_settings.from_email = "noreply@library.local"
             mock_settings.app_name = "Test Library"
             mock_post.return_value.status_code = 202
@@ -261,7 +268,7 @@ class TestSendEmail:
             call_args = mock_post.call_args
             payload = call_args.kwargs["json"]
 
-            assert payload["categories"] == categories
+            assert payload["tags"] == [{"name": c, "value": "1"} for c in categories]
 
     @pytest.mark.asyncio
     async def test_send_email_success_codes(self):
@@ -269,7 +276,8 @@ class TestSendEmail:
         for status_code in [200, 201, 202]:
             with patch("app.core.email.settings") as mock_settings, \
                  patch("httpx.AsyncClient.post", new_callable=AsyncMock) as mock_post:
-                mock_settings.sendgrid_api_key = "test-key"
+                mock_settings.resend_api_key = "test-key"
+                mock_settings.resend_min_interval_s = 0
                 mock_settings.from_email = "noreply@library.local"
                 mock_settings.app_name = "Test Library"
                 mock_post.return_value.status_code = status_code
@@ -288,7 +296,8 @@ class TestSendEmail:
         for status_code in [400, 401, 403, 429, 500, 503]:
             with patch("app.core.email.settings") as mock_settings, \
                  patch("httpx.AsyncClient.post", new_callable=AsyncMock) as mock_post:
-                mock_settings.sendgrid_api_key = "test-key"
+                mock_settings.resend_api_key = "test-key"
+                mock_settings.resend_min_interval_s = 0
                 mock_settings.from_email = "noreply@library.local"
                 mock_settings.app_name = "Test Library"
                 mock_post.return_value.status_code = status_code
@@ -582,7 +591,8 @@ class TestEmailSecurityAndCompliance:
         """Test that send_email handles encoding errors gracefully."""
         with patch("app.core.email.settings") as mock_settings, \
              patch("httpx.AsyncClient.post", new_callable=AsyncMock) as mock_post:
-            mock_settings.sendgrid_api_key = "test-key"
+            mock_settings.resend_api_key = "test-key"
+            mock_settings.resend_min_interval_s = 0
             mock_settings.from_email = "noreply@library.local"
             mock_settings.app_name = "Test Library"
             mock_post.side_effect = ValueError("Encoding error")
@@ -600,7 +610,8 @@ class TestEmailSecurityAndCompliance:
         """Test that recipient email addresses are properly handled."""
         with patch("app.core.email.settings") as mock_settings, \
              patch("httpx.AsyncClient.post", new_callable=AsyncMock) as mock_post:
-            mock_settings.sendgrid_api_key = "test-key"
+            mock_settings.resend_api_key = "test-key"
+            mock_settings.resend_min_interval_s = 0
             mock_settings.from_email = "noreply@library.local"
             mock_settings.app_name = "Test Library"
             mock_post.return_value.status_code = 202
@@ -615,7 +626,7 @@ class TestEmailSecurityAndCompliance:
 
             call_args = mock_post.call_args
             payload = call_args.kwargs["json"]
-            assert payload["personalizations"][0]["to"][0]["email"] == recipient
+            assert payload["to"][0] == recipient
 
 
 @pytest.mark.unit
@@ -633,7 +644,8 @@ class TestSendEmailBodyInspection:
         with patch("app.core.email.settings") as mock_settings, \
              patch("httpx.AsyncClient.post", new_callable=AsyncMock) as mock_post:
             mock_settings.resend_api_key = None
-            mock_settings.sendgrid_api_key = "sg-test"
+            mock_settings.resend_api_key = "sg-test"
+            mock_settings.resend_min_interval_s = 0
             mock_settings.from_email = "noreply@library.local"
             mock_settings.app_name = "Test Library"
             mock_settings.environment = "production"
@@ -657,7 +669,7 @@ class TestSendEmailBodyInspection:
         with patch("app.core.email.settings") as mock_settings, \
              patch("httpx.AsyncClient.post", new_callable=AsyncMock) as mock_post:
             mock_settings.resend_api_key = "re-test"
-            mock_settings.sendgrid_api_key = None
+            mock_settings.resend_min_interval_s = 0
             mock_settings.from_email = "noreply@library.local"
             mock_settings.app_name = "Test Library"
             mock_settings.environment = "production"
@@ -687,7 +699,7 @@ class TestSendEmailBodyInspection:
         with patch("app.core.email.settings") as mock_settings, \
              patch("httpx.AsyncClient.post", new_callable=AsyncMock) as mock_post:
             mock_settings.resend_api_key = "re-test"
-            mock_settings.sendgrid_api_key = None
+            mock_settings.resend_min_interval_s = 0
             mock_settings.from_email = "noreply@library.local"
             mock_settings.app_name = "Test Library"
             mock_settings.environment = "production"
@@ -711,7 +723,8 @@ class TestSendEmailBodyInspection:
         with patch("app.core.email.settings") as mock_settings, \
              patch("httpx.AsyncClient.post", new_callable=AsyncMock) as mock_post:
             mock_settings.resend_api_key = None
-            mock_settings.sendgrid_api_key = "sg-test"
+            mock_settings.resend_api_key = "sg-test"
+            mock_settings.resend_min_interval_s = 0
             mock_settings.from_email = "noreply@library.local"
             mock_settings.app_name = "Test Library"
             mock_settings.environment = "production"
