@@ -21,9 +21,9 @@ from app.models.legal_compliance import (
     DocumentReviewCycle, DocumentReview, ComplianceAlert,
     RegulatoryChange, PolicyEnforcementTracking,
     ComplianceDashboardMetric, DocumentAuditLog,
-    DocumentType, DocumentCategory, DocumentStatus,
+    LegalDocumentType, DocumentCategory, LegalDocumentStatus,
     RequirementType, ComplianceStatus, ReviewFrequency, ReviewStatus,
-    AlertSeverity, AlertStatus, ChangeType
+    LegalAlertSeverity, AlertStatus, LegalChangeType
 )
 from app.models.user import User
 
@@ -64,18 +64,18 @@ async def test_list_documents(client: AsyncClient, staff_token: str, db: AsyncSe
     doc1 = LegalDocument(
         title="Policy A",
         document_number="DOC-TEST-001",
-        document_type=DocumentType.policy,
+        document_type=LegalDocumentType.policy,
         category=DocumentCategory.privacy_data,
-        status=DocumentStatus.active,
+        status=LegalDocumentStatus.active,
         owner_id=user.id,
         created_by_id=user.id
     )
     doc2 = LegalDocument(
         title="Policy B",
         document_number="DOC-TEST-002",
-        document_type=DocumentType.guideline,
+        document_type=LegalDocumentType.guideline,
         category=DocumentCategory.accessibility,
-        status=DocumentStatus.draft,
+        status=LegalDocumentStatus.draft,
         owner_id=user.id,
         created_by_id=user.id
     )
@@ -110,10 +110,10 @@ async def test_get_document_details(client: AsyncClient, staff_token: str, db: A
     doc = LegalDocument(
         title="Detailed Policy",
         document_number="DOC-DETAIL-001",
-        document_type=DocumentType.policy,
+        document_type=LegalDocumentType.policy,
         category=DocumentCategory.governance,
         description="Detailed test policy",
-        status=DocumentStatus.active,
+        status=LegalDocumentStatus.active,
         owner_id=user.id,
         created_by_id=user.id
     )
@@ -141,9 +141,9 @@ async def test_update_document(client: AsyncClient, staff_token: str, db: AsyncS
     doc = LegalDocument(
         title="Original Title",
         document_number="DOC-UPDATE-001",
-        document_type=DocumentType.policy,
+        document_type=LegalDocumentType.policy,
         category=DocumentCategory.hr_employment,
-        status=DocumentStatus.draft,
+        status=LegalDocumentStatus.draft,
         owner_id=user.id,
         created_by_id=user.id
     )
@@ -173,9 +173,9 @@ async def test_create_document_version(client: AsyncClient, staff_token: str, db
     doc = LegalDocument(
         title="Versioned Policy",
         document_number="DOC-VER-001",
-        document_type=DocumentType.policy,
+        document_type=LegalDocumentType.policy,
         category=DocumentCategory.technology,
-        status=DocumentStatus.active,
+        status=LegalDocumentStatus.active,
         owner_id=user.id,
         created_by_id=user.id
     )
@@ -207,9 +207,9 @@ async def test_approve_document(client: AsyncClient, staff_token: str, db: Async
     doc = LegalDocument(
         title="Approval Test",
         document_number="DOC-APPROVE-001",
-        document_type=DocumentType.policy,
+        document_type=LegalDocumentType.policy,
         category=DocumentCategory.finance,
-        status=DocumentStatus.draft,
+        status=LegalDocumentStatus.draft,
         owner_id=user.id,
         created_by_id=user.id
     )
@@ -323,9 +323,9 @@ async def test_link_document_to_requirement(client: AsyncClient, staff_token: st
     doc = LegalDocument(
         title="Link Test Doc",
         document_number="DOC-LINK-001",
-        document_type=DocumentType.policy,
+        document_type=LegalDocumentType.policy,
         category=DocumentCategory.privacy_data,
-        status=DocumentStatus.active,
+        status=LegalDocumentStatus.active,
         owner_id=user.id,
         created_by_id=user.id
     )
@@ -440,9 +440,9 @@ async def test_create_review_cycle(client: AsyncClient, staff_token: str, db: As
     doc = LegalDocument(
         title="Review Cycle Test",
         document_number="DOC-REVIEW-001",
-        document_type=DocumentType.policy,
+        document_type=LegalDocumentType.policy,
         category=DocumentCategory.collections,
-        status=DocumentStatus.active,
+        status=LegalDocumentStatus.active,
         owner_id=user.id,
         created_by_id=user.id
     )
@@ -475,9 +475,9 @@ async def test_start_review_cycle(client: AsyncClient, staff_token: str, db: Asy
     doc = LegalDocument(
         title="Start Review Test",
         document_number="DOC-START-001",
-        document_type=DocumentType.procedure,
+        document_type=LegalDocumentType.procedure,
         category=DocumentCategory.safety_security,
-        status=DocumentStatus.active,
+        status=LegalDocumentStatus.active,
         owner_id=user.id,
         created_by_id=user.id
     )
@@ -515,9 +515,9 @@ async def test_add_review_to_cycle(client: AsyncClient, staff_token: str, db: As
     doc = LegalDocument(
         title="Add Review Test",
         document_number="DOC-ADDREV-001",
-        document_type=DocumentType.guideline,
+        document_type=LegalDocumentType.guideline,
         category=DocumentCategory.youth_services,
-        status=DocumentStatus.active,
+        status=LegalDocumentStatus.active,
         owner_id=user.id,
         created_by_id=user.id
     )
@@ -563,9 +563,9 @@ async def test_complete_review_cycle(client: AsyncClient, staff_token: str, db: 
     doc = LegalDocument(
         title="Complete Review Test",
         document_number="DOC-COMPREV-001",
-        document_type=DocumentType.policy,
+        document_type=LegalDocumentType.policy,
         category=DocumentCategory.facilities,
-        status=DocumentStatus.active,
+        status=LegalDocumentStatus.active,
         owner_id=user.id,
         created_by_id=user.id
     )
@@ -606,9 +606,9 @@ async def test_get_audit_log(client: AsyncClient, staff_token: str, db: AsyncSes
     doc = LegalDocument(
         title="Audit Test",
         document_number="DOC-AUDIT-001",
-        document_type=DocumentType.policy,
+        document_type=LegalDocumentType.policy,
         category=DocumentCategory.governance,
-        status=DocumentStatus.active,
+        status=LegalDocumentStatus.active,
         owner_id=user.id,
         created_by_id=user.id
     )
@@ -683,7 +683,7 @@ async def test_acknowledge_alert(client: AsyncClient, staff_token: str, db: Asyn
     alert = ComplianceAlert(
         title="Acknowledge Test",
         message="Test alert to acknowledge",
-        severity=AlertSeverity.medium,
+        severity=LegalAlertSeverity.medium,
         alert_type="test",
         status=AlertStatus.active
     )
@@ -706,7 +706,7 @@ async def test_resolve_alert(client: AsyncClient, staff_token: str, db: AsyncSes
     alert = ComplianceAlert(
         title="Resolve Test",
         message="Test alert to resolve",
-        severity=AlertSeverity.low,
+        severity=LegalAlertSeverity.low,
         alert_type="test",
         status=AlertStatus.acknowledged
     )
@@ -753,7 +753,7 @@ async def test_list_regulatory_changes(client: AsyncClient, staff_token: str, db
 
     change = RegulatoryChange(
         title="Test Change",
-        change_type=ChangeType.new_regulation,
+        change_type=LegalChangeType.new_regulation,
         description="Test regulatory change",
         announcement_date=date.today(),
         jurisdiction="State",
@@ -826,9 +826,9 @@ async def test_document_health_score(db: AsyncSession):
     doc = LegalDocument(
         title="Health Score Test",
         document_number="DOC-HEALTH-001",
-        document_type=DocumentType.policy,
+        document_type=LegalDocumentType.policy,
         category=DocumentCategory.privacy_data,
-        status=DocumentStatus.active,
+        status=LegalDocumentStatus.active,
         owner_id=user.id,
         created_by_id=user.id,
         next_review_date=date.today() + timedelta(days=60)

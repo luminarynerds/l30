@@ -14,7 +14,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 from fastapi import HTTPException
 
-from app.models.computer import ComputerWaitlist, WaitlistStatus
+from app.models.computer import ComputerWaitlist, ComputerWaitlistStatus
 from app.services import waitlist_service
 
 
@@ -28,7 +28,7 @@ def _make_waitlist_entry(
     computer_id: int = 1,
     patron_id: int = 1,
     queue_position: int = 1,
-    status: WaitlistStatus = WaitlistStatus.pending,
+    status: ComputerWaitlistStatus = ComputerWaitlistStatus.pending,
 ) -> MagicMock:
     now = datetime.now(timezone.utc)
     entry = MagicMock(spec=ComputerWaitlist)
@@ -86,7 +86,7 @@ class TestJoinWaitlist:
         assert added.computer_id == 5
         assert added.patron_id == 1
         assert added.queue_position == 4  # max(3) + 1
-        assert added.status == WaitlistStatus.pending
+        assert added.status == ComputerWaitlistStatus.pending
         assert added.desired_duration_minutes == 60
 
         db.commit.assert_awaited_once()
@@ -206,7 +206,7 @@ class TestAdvanceWaitlist:
         result = await waitlist_service.advance_waitlist(db, computer_id=5)
 
         assert result is entry
-        assert entry.status == WaitlistStatus.notified
+        assert entry.status == ComputerWaitlistStatus.notified
         assert entry.notified_at is not None
         assert entry.notification_method == "in_person"
 

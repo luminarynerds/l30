@@ -27,7 +27,7 @@ from app.models.unified_compliance_audit import (
     StaffAccessLog,
     RegulationType, RequirementStatus, VerificationMethod,
     ViolationSeverity, ViolationStatus,
-    IncidentCategory, IncidentSeverity, IncidentStatus,
+    IncidentCategory, ComplianceIncidentSeverity, IncidentStatus,
     DataCategory, AccessType, RetentionAction,
     ReportType, ReportStatus,
 )
@@ -92,7 +92,7 @@ async def compliance_incident(test_db, test_admin):
         organization_id=test_admin.organization_id or 1,
         incident_number="INC-20260207-TEST01",
         category=IncidentCategory.unauthorized_access,
-        severity=IncidentSeverity.major,
+        severity=ComplianceIncidentSeverity.major,
         status=IncidentStatus.reported,
         title="Unauthorized patron record access",
         description="Staff accessed patron records outside scope of duties",

@@ -19,7 +19,7 @@ from datetime import date, time, timedelta
 from unittest.mock import MagicMock
 
 from app.models.staff_schedule_fairness import (
-    ShiftType, PreferenceType,
+    FairnessShiftType, PreferenceType,
 )
 from app.models.fair_scheduling import (
     ScheduleExplanationType, EmploymentType,
@@ -53,7 +53,7 @@ def default_slot():
     """Create a default midday shift slot for testing."""
     return ShiftSlot(
         slot_id=1, branch_id=1, shift_date=date(2024, 3, 8),
-        shift_type=ShiftType.MIDDAY, start_time=time(10, 0),
+        shift_type=FairnessShiftType.MIDDAY, start_time=time(10, 0),
         end_time=time(15, 0), hours=5.0, is_weekend=False, is_holiday=False,
     )
 
@@ -110,7 +110,7 @@ class TestShiftSlotGeneration:
         slots = solver._generate_shift_slots(1, date(2024, 3, 4), date(2024, 3, 4), config)
 
         # Verify desirable marking: the shift_type string "opening" in config
-        # determines is_desirable, regardless of the ShiftType enum mapping
+        # determines is_desirable, regardless of the FairnessShiftType enum mapping
         desirable = [s for s in slots if s.is_desirable]
         not_desirable = [s for s in slots if not s.is_desirable]
 
@@ -158,7 +158,7 @@ class TestHardConstraints:
         # Morning shift after a late night
         slot = ShiftSlot(
             slot_id=1, branch_id=1, shift_date=date(2024, 3, 8),
-            shift_type=ShiftType.OPENING, start_time=time(7, 0),
+            shift_type=FairnessShiftType.OPENING, start_time=time(7, 0),
             end_time=time(12, 0), hours=5.0, is_weekend=False, is_holiday=False,
         )
 
@@ -178,7 +178,7 @@ class TestHardConstraints:
         """Staff marked unavailable should not be assigned."""
         slot = ShiftSlot(
             slot_id=1, branch_id=1, shift_date=date(2024, 3, 9),  # Saturday
-            shift_type=ShiftType.MIDDAY, start_time=time(10, 0),
+            shift_type=FairnessShiftType.MIDDAY, start_time=time(10, 0),
             end_time=time(15, 0), hours=5.0, is_weekend=True, is_holiday=False,
         )
 
@@ -210,7 +210,7 @@ class TestHardConstraints:
         )
         slot = ShiftSlot(
             slot_id=1, branch_id=1, shift_date=date(2024, 3, 8),
-            shift_type=ShiftType.OPENING, start_time=time(8, 0),
+            shift_type=FairnessShiftType.OPENING, start_time=time(8, 0),
             end_time=time(13, 0), hours=5.0, is_weekend=False, is_holiday=False,
             required_skills=["opening_procedures", "alarm_codes"],
         )
@@ -247,12 +247,12 @@ class TestScoringFunctions:
         """Preferred shifts should get high score."""
         slot = ShiftSlot(
             slot_id=1, branch_id=1, shift_date=date(2024, 3, 4),
-            shift_type=ShiftType.OPENING, start_time=time(8, 0),
+            shift_type=FairnessShiftType.OPENING, start_time=time(8, 0),
             end_time=time(13, 0), hours=5.0, is_weekend=False, is_holiday=False,
         )
 
         avail = [StaffAvailability(
-            staff_id=1, day_of_week=None, shift_type=ShiftType.OPENING,
+            staff_id=1, day_of_week=None, shift_type=FairnessShiftType.OPENING,
             preference=PreferenceType.PREFERRED,
         )]
 
@@ -301,7 +301,7 @@ class TestScoringFunctions:
         )
         slot = ShiftSlot(
             slot_id=1, branch_id=1, shift_date=date(2024, 3, 8),
-            shift_type=ShiftType.OPENING, start_time=time(8, 0),
+            shift_type=FairnessShiftType.OPENING, start_time=time(8, 0),
             end_time=time(13, 0), hours=5.0, is_weekend=False, is_holiday=False,
             required_skills=["cash_register", "opening_procedures"],
         )
@@ -383,7 +383,7 @@ class TestExplanationGeneration:
         """Test that explanation text includes top contributing factors."""
         slot = ShiftSlot(
             slot_id=1, branch_id=1, shift_date=date(2024, 3, 8),
-            shift_type=ShiftType.OPENING, start_time=time(8, 0),
+            shift_type=FairnessShiftType.OPENING, start_time=time(8, 0),
             end_time=time(13, 0), hours=5.0, is_weekend=False, is_holiday=False,
         )
 
@@ -426,7 +426,7 @@ class TestUtilityMethods:
         )
         slot = ShiftSlot(
             slot_id=1, branch_id=1, shift_date=date(2024, 3, 4),  # Monday
-            shift_type=ShiftType.MIDDAY, start_time=time(10, 0),
+            shift_type=FairnessShiftType.MIDDAY, start_time=time(10, 0),
             end_time=time(15, 0), hours=5.0, is_weekend=False, is_holiday=False,
         )
         assert solver._availability_matches_slot(avail, slot) is True
@@ -438,24 +438,24 @@ class TestUtilityMethods:
         )
         slot = ShiftSlot(
             slot_id=1, branch_id=1, shift_date=date(2024, 3, 4),  # Monday
-            shift_type=ShiftType.MIDDAY, start_time=time(10, 0),
+            shift_type=FairnessShiftType.MIDDAY, start_time=time(10, 0),
             end_time=time(15, 0), hours=5.0, is_weekend=False, is_holiday=False,
         )
         assert solver._availability_matches_slot(avail, slot) is False
 
     def test_availability_matches_shift_type(self, solver):
         avail = StaffAvailability(
-            staff_id=1, day_of_week=None, shift_type=ShiftType.OPENING,
+            staff_id=1, day_of_week=None, shift_type=FairnessShiftType.OPENING,
             preference=PreferenceType.PREFERRED,
         )
         opening_slot = ShiftSlot(
             slot_id=1, branch_id=1, shift_date=date(2024, 3, 4),
-            shift_type=ShiftType.OPENING, start_time=time(8, 0),
+            shift_type=FairnessShiftType.OPENING, start_time=time(8, 0),
             end_time=time(13, 0), hours=5.0, is_weekend=False, is_holiday=False,
         )
         closing_slot = ShiftSlot(
             slot_id=2, branch_id=1, shift_date=date(2024, 3, 4),
-            shift_type=ShiftType.CLOSING, start_time=time(14, 0),
+            shift_type=FairnessShiftType.CLOSING, start_time=time(14, 0),
             end_time=time(20, 0), hours=6.0, is_weekend=False, is_holiday=False,
         )
         assert solver._availability_matches_slot(avail, opening_slot) is True

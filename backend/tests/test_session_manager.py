@@ -20,7 +20,7 @@ from app.models.computer import (
     Computer,
     ComputerReservation,
     ComputerStatus,
-    ReservationStatus,
+    ComputerReservationStatus,
 )
 from app.services import session_manager
 
@@ -52,7 +52,7 @@ def _make_reservation(
     reservation_id: int = 1,
     computer_id: int = 1,
     patron_id: int = 1,
-    status: ReservationStatus = ReservationStatus.in_session,
+    status: ComputerReservationStatus = ComputerReservationStatus.in_session,
     extensions_used: int = 0,
     start_offset_minutes: int = -30,
     end_offset_minutes: int = 30,
@@ -106,7 +106,7 @@ class TestStartSession:
         assert isinstance(added, ComputerReservation)
         assert added.computer_id == 5
         assert added.patron_id == 1
-        assert added.status == ReservationStatus.in_session
+        assert added.status == ComputerReservationStatus.in_session
         assert added.session_duration_minutes == 60
 
         db.commit.assert_awaited_once()
@@ -306,7 +306,7 @@ class TestEndSession:
 
             _ = await session_manager.end_session(db, patron_id=1)
 
-        assert reservation.status == ReservationStatus.completed
+        assert reservation.status == ComputerReservationStatus.completed
         assert reservation.actual_end_time is not None
         assert computer.status == ComputerStatus.available
 
@@ -344,13 +344,13 @@ class TestExpireSessions:
         r1 = _make_reservation(
             reservation_id=1,
             computer_id=1,
-            status=ReservationStatus.in_session,
+            status=ComputerReservationStatus.in_session,
             end_offset_minutes=-10,  # ended 10 min ago
         )
         r2 = _make_reservation(
             reservation_id=2,
             computer_id=2,
-            status=ReservationStatus.in_session,
+            status=ComputerReservationStatus.in_session,
             end_offset_minutes=-5,  # ended 5 min ago
         )
 
@@ -367,8 +367,8 @@ class TestExpireSessions:
         count = await session_manager.expire_sessions(db)
 
         assert count == 2
-        assert r1.status == ReservationStatus.completed
-        assert r2.status == ReservationStatus.completed
+        assert r1.status == ComputerReservationStatus.completed
+        assert r2.status == ComputerReservationStatus.completed
         assert comp1.status == ComputerStatus.available
         assert comp2.status == ComputerStatus.available
 

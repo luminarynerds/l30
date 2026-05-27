@@ -21,7 +21,7 @@ from app.models.lost_damaged import (
     ClaimsReturnedDispute, ClaimDisputeStatus,
 )
 from app.models.outreach import (
-    OutreachPartner, PartnerStatus, OutreachVisit, VisitStatus,
+    OutreachPartner, OutreachPartnerStatus, OutreachVisit, VisitStatus,
     BulkCheckout, BulkCheckoutStatus, OutreachDeposit, DepositStatus
 )
 

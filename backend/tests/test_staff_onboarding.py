@@ -25,7 +25,7 @@ from app.models.onboarding import (
     StaffOnboarding,
     OnboardingStatus,
     PreArrivalChecklistItem,
-    ChecklistItemStatus,
+    OnboardingChecklistItemStatus,
     TrainingModule,
     TrainingModuleAssignment,
     TrainingModuleStatus,
@@ -190,7 +190,7 @@ class TestPreArrivalChecklist:
 
         assert item.title == "Set up workspace"
         assert item.category == "office"
-        assert item.status == ChecklistItemStatus.not_started
+        assert item.status == OnboardingChecklistItemStatus.not_started
 
     async def test_update_checklist_item_status(self, db_session: AsyncSession):
         """Test updating checklist item status."""
@@ -223,11 +223,11 @@ class TestPreArrivalChecklist:
         updated = await PreArrivalChecklistService.update_item(
             db=db_session,
             item_id=item.id,
-            status=ChecklistItemStatus.completed,
+            status=OnboardingChecklistItemStatus.completed,
             notes="All equipment ordered",
         )
 
-        assert updated.status == ChecklistItemStatus.completed
+        assert updated.status == OnboardingChecklistItemStatus.completed
         assert updated.completed_at is not None
 
 
