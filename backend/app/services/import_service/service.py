@@ -372,7 +372,7 @@ class ImportService:
             increment("import_records_total", {"format": fmt, "status": "updated"}, job.updated_rows)
             increment("import_records_total", {"format": fmt, "status": "skipped"}, job.skipped_rows)
             increment("import_records_total", {"format": fmt, "status": "error"}, job.error_rows)
-        except Exception:
+        except Exception:  # noqa: BLE001  # metrics emission must not break import completion
             logger.warning("Failed to emit import metrics", exc_info=True)
 
         logger.info(
@@ -896,10 +896,10 @@ class ImportService:
                 )
                 patron_id = patron_result.scalar_one_or_none()
                 if patron_id:
-                    from decimal import Decimal
+                    from decimal import Decimal, InvalidOperation
                     try:
                         amt = Decimal(amount)
-                    except Exception:
+                    except (InvalidOperation, ValueError, TypeError):
                         amt = None
                     if amt is not None:
                         fine_result = await db.execute(
@@ -1285,7 +1285,7 @@ class ImportService:
 
     @staticmethod
     async def _create_fine(db: AsyncSession, data: dict) -> tuple[int, str]:
-        from decimal import Decimal
+        from decimal import Decimal, InvalidOperation
 
         # Resolve patron by barcode
         patron_barcode = data.get("patron_barcode", "").strip()
@@ -1299,7 +1299,7 @@ class ImportService:
         # Parse amount
         try:
             amount = Decimal(data.get("amount", "0").strip())
-        except Exception:
+        except (InvalidOperation, ValueError, TypeError):
             raise ValueError(f"Invalid amount: '{data.get('amount')}'") from None
 
         # Resolve fine type from reason
