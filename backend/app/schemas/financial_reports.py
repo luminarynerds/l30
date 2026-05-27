@@ -91,6 +91,7 @@ class WaivedFinesSummary(BaseModel):
     total_waived_amount: float = Field(..., description="Total amount waived")
 
 
+# TODO(destyle): consolidate with backend/app/schemas/common.py:PaginationInfo when WaivedFinesResponse callers can migrate from {limit,offset,total} to {page,per_page,total,total_pages,has_next,has_previous} shape
 class PaginationInfo(BaseModel):
     limit: int = Field(..., description="Records per page")
     offset: int = Field(..., description="Offset for current page")

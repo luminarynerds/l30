@@ -486,23 +486,6 @@ class LeaderboardResponse(LeaderboardBase):
 # ============================================================================
 
 
-class PaginationParams(StrictInputSchema):
-
-    skip: int = Field(
-        default=0, ge=0, description="Number of items to skip"
-    )
-    limit: int = Field(
-        default=50, ge=1, le=1000, description="Maximum items to return"
-    )
-
-    @field_validator("limit")
-    @classmethod
-    def validate_limit(cls, v):
-        if v > 1000:
-            raise ValueError("Limit cannot exceed 1000")
-        return v
-
-
 class PrizeListResponse(BaseModel):
 
     total: int = Field(..., ge=0, description="Total number of prizes")
