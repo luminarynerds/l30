@@ -15,8 +15,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
 from ...models.user import User, UserRole
-from ...services.audit_reversal_service import (
-    AuditReversalService,
+from ...services.unified_reversal_service import (
+    UnifiedReversalService,
     REVERSIBLE_ACTIONS,
     NON_REVERSIBLE_ACTIONS,
 )
@@ -124,7 +124,7 @@ async def check_if_reversible(
         403: If user doesn't have admin privileges
         404: If audit log entry not found
     """
-    service = AuditReversalService(db)
+    service = UnifiedReversalService(db)
 
     # Check if the audit log exists
     audit_log = await service.get_audit_log(audit_log_id)
@@ -222,7 +222,7 @@ async def revert_audit_action(
         403: If user doesn't have admin privileges
         404: If audit log entry not found
     """
-    service = AuditReversalService(db)
+    service = UnifiedReversalService(db)
 
     # First check if the audit log exists
     audit_log = await service.get_audit_log(audit_log_id)
@@ -311,7 +311,7 @@ async def preview_reversal(
         403: If user doesn't have admin privileges
         404: If audit log entry not found
     """
-    service = AuditReversalService(db)
+    service = UnifiedReversalService(db)
 
     audit_log = await service.get_audit_log(audit_log_id)
     if not audit_log:
