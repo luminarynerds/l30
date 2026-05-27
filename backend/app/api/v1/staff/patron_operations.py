@@ -900,7 +900,7 @@ async def bulk_block_patrons(
     try:
         validate_bulk_request(block_data.patron_ids)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
     result = await svc_bulk_block(
         db=db,
@@ -923,7 +923,7 @@ async def bulk_waive_fines(
     try:
         validate_bulk_request(waive_data.patron_ids)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
     result = await svc_bulk_waive(
         db=db,
@@ -946,7 +946,7 @@ async def bulk_send_notification(
     try:
         validate_bulk_request(notify_data.patron_ids)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
     if not notify_data.subject or not notify_data.message:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Subject and message are required")
@@ -986,7 +986,7 @@ async def export_patrons(
             if ids:
                 query = query.where(User.id.in_(ids))
         except ValueError:
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid patron IDs format")
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid patron IDs format") from None
 
     if status_filter == "active":
         query = query.where(User.is_active == True)
@@ -2059,7 +2059,7 @@ async def block_unblock_patron(
         await db.refresh(patron)
         return patron
     except Exception as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.post("/{patron_id}/status", response_model=UserResponse)
@@ -2133,7 +2133,7 @@ async def update_patron_status(
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.get("/{patron_id}/activity", response_model=PatronActivityListResponse)
@@ -2323,7 +2323,7 @@ async def upload_patron_photo(
     except HTTPException:
         raise
     except Exception:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid photo data")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid photo data") from None
 
     patron.photo_url = photo_url
     await db.commit()

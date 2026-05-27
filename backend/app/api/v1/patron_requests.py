@@ -54,7 +54,7 @@ async def search_libraries(q: str = Query(min_length=2)):
         return response
     except MetisLibError as e:
         logger.error(f"Library search failed: {e}")
-        raise HTTPException(status_code=502, detail="Library search unavailable")
+        raise HTTPException(status_code=502, detail="Library search unavailable") from e
 
 
 @router.post("/", response_model=PatronRequestResponse)
@@ -65,12 +65,12 @@ async def submit_patron_request(data: PatronRequestCreate):
         response = await client._request("POST", "/requests/", json_body=data.model_dump())
         return response
     except MetisLibNotFound as e:
-        raise HTTPException(status_code=404, detail=str(e))
+        raise HTTPException(status_code=404, detail=str(e)) from e
     except MetisLibValidationError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
     except MetisLibError as e:
         logger.error(f"Request submission failed: {e}")
-        raise HTTPException(status_code=502, detail="Request submission unavailable")
+        raise HTTPException(status_code=502, detail="Request submission unavailable") from e
 
 
 @router.get("/stats/{library_directory_id}")
@@ -81,10 +81,10 @@ async def get_request_stats(library_directory_id: int):
         response = await client._request("GET", f"/requests/stats/{library_directory_id}")
         return response
     except MetisLibNotFound as e:
-        raise HTTPException(status_code=404, detail=str(e))
+        raise HTTPException(status_code=404, detail=str(e)) from e
     except MetisLibError as e:
         logger.error(f"Stats fetch failed: {e}")
-        raise HTTPException(status_code=502, detail="Stats unavailable")
+        raise HTTPException(status_code=502, detail="Stats unavailable") from e
 
 
 @router.post("/libraries/add")
@@ -95,7 +95,7 @@ async def add_library(data: LibraryDirectoryAdd):
         response = await client._request("POST", "/requests/libraries/add", json_body=data.model_dump())
         return response
     except MetisLibValidationError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
     except MetisLibError as e:
         logger.error(f"Library add failed: {e}")
-        raise HTTPException(status_code=502, detail="Could not add library")
+        raise HTTPException(status_code=502, detail="Could not add library") from e

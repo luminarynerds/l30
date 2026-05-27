@@ -395,7 +395,7 @@ async def ingest_to_catalog(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Ebook ingestion failed",
-        )
+        ) from e
 
 
 @router.get("/ingestion-status")

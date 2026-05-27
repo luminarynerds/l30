@@ -92,7 +92,7 @@ async def create_onboarding(
         )
         return onboarding
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.get("/me", response_model=StaffOnboardingProgressResponse)
@@ -258,7 +258,7 @@ async def create_checklist_item(
         )
         return item
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.patch("/{onboarding_id}/pre-arrival-checklist/{item_id}", response_model=PreArrivalChecklistItemResponse)
@@ -281,7 +281,7 @@ async def update_checklist_item(
         await StaffOnboardingService.update_progress(db, onboarding_id)
         return item
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 # ============================================================================
@@ -309,7 +309,7 @@ async def create_orientation_item(
         )
         return schedule
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.patch("/{onboarding_id}/orientation/{item_id}", response_model=OrientationScheduleResponse)
@@ -331,7 +331,7 @@ async def update_orientation_item(
         await StaffOnboardingService.update_progress(db, onboarding_id)
         return item
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 # ============================================================================
@@ -360,7 +360,7 @@ async def create_training_module(
         )
         return module
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.post("/{onboarding_id}/training-assignments", status_code=status.HTTP_201_CREATED, response_model=TrainingModuleAssignmentResponse)
@@ -380,7 +380,7 @@ async def assign_training_module(
         )
         return assignment
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.patch("/{onboarding_id}/training-assignments/{assignment_id}", response_model=TrainingModuleAssignmentResponse)
@@ -403,7 +403,7 @@ async def update_training_assignment(
         await StaffOnboardingService.update_progress(db, onboarding_id)
         return assignment
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 # ============================================================================
@@ -430,7 +430,7 @@ async def create_policy(
         )
         return policy
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.get("/policies", response_model=List[PolicyResponse])
@@ -469,7 +469,7 @@ async def acknowledge_policy(
         )
         return acknowledgment
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 # ============================================================================
@@ -494,7 +494,7 @@ async def create_system_access(
         )
         return system
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.get("/systems", response_model=List[SystemAccessResponse])
@@ -528,7 +528,7 @@ async def request_system_access(
         )
         return provisioning
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.patch("/{onboarding_id}/system-access/{provisioning_id}", response_model=SystemAccessProvisioningResponse)
@@ -549,7 +549,7 @@ async def update_system_access(
         await StaffOnboardingService.update_progress(db, onboarding_id)
         return provisioning
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 # ============================================================================
@@ -575,7 +575,7 @@ async def schedule_check_in_meeting(
         )
         return meeting
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.patch("/{onboarding_id}/check-in-meetings/{meeting_id}", response_model=CheckInMeetingResponse)
@@ -599,7 +599,7 @@ async def complete_check_in_meeting(
         await StaffOnboardingService.update_progress(db, onboarding_id)
         return meeting
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 # ============================================================================
@@ -707,7 +707,7 @@ async def create_feedback(
         )
         return feedback
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 # ============================================================================

@@ -427,7 +427,7 @@ class Settings(BaseSettings):
             except Exception as e:
                 raise ValueError(
                     f"PII_ENCRYPTION_KEY_PREVIOUS is not a valid Fernet key: {e}"
-                )
+                ) from e
 
         # Validate that current key (if set) is a valid Fernet key
         if self.pii_encryption_enabled and self.pii_encryption_key:
@@ -437,7 +437,7 @@ class Settings(BaseSettings):
             except Exception as e:
                 raise ValueError(
                     f"PII_ENCRYPTION_KEY is not a valid Fernet key: {e}"
-                )
+                ) from e
 
 
         # Validate security salts are not defaults in production

@@ -858,7 +858,7 @@ async def get_utilization_report(
         start = datetime.strptime(start_date, "%Y-%m-%d").replace(tzinfo=timezone.utc)
         end = datetime.strptime(end_date, "%Y-%m-%d").replace(tzinfo=timezone.utc) + timedelta(days=1)
     except ValueError:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid date format. Use YYYY-MM-DD")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid date format. Use YYYY-MM-DD") from None
 
     # Get rooms
     room_query = select(Room).where(Room.is_active == True)
@@ -914,7 +914,7 @@ async def get_popular_times_report(
         start = datetime.strptime(start_date, "%Y-%m-%d").replace(tzinfo=timezone.utc)
         end = datetime.strptime(end_date, "%Y-%m-%d").replace(tzinfo=timezone.utc) + timedelta(days=1)
     except ValueError:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid date format. Use YYYY-MM-DD")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid date format. Use YYYY-MM-DD") from None
 
     stats = await room_service.get_popular_times(db, room_id, start, end)
 
@@ -949,7 +949,7 @@ async def get_no_show_report(
         start = datetime.strptime(start_date, "%Y-%m-%d").replace(tzinfo=timezone.utc)
         end = datetime.strptime(end_date, "%Y-%m-%d").replace(tzinfo=timezone.utc) + timedelta(days=1)
     except ValueError:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid date format. Use YYYY-MM-DD")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid date format. Use YYYY-MM-DD") from None
 
     # Get total reservations and no-shows
     total_result = await db.execute(

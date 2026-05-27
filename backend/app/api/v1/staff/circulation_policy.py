@@ -279,7 +279,7 @@ async def create_policy(
                 "(library_system_id, role, item_type, binding, collection_id). "
                 "Edit the existing row instead."
             ),
-        )
+        ) from None
     await db.refresh(policy)
     return policy
 
@@ -319,7 +319,7 @@ async def update_policy(
                 "Update would collide with an existing policy for "
                 "(library_system_id, role, item_type, binding, collection_id)."
             ),
-        )
+        ) from None
     await db.refresh(policy)
     return policy
 

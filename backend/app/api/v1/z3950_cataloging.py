@@ -95,7 +95,7 @@ async def search_z3950(
         raise HTTPException(
             status_code=500,
             detail="Z39.50 search failed",
-        )
+        ) from e
 
 
 @router.post("/import-to-bibframe")
@@ -202,7 +202,7 @@ async def import_z3950_to_bibframe(
         raise
     except Exception as e:
         logger.error("BIBFRAME import error: %s", e, exc_info=True)
-        raise HTTPException(status_code=500, detail="BIBFRAME import failed")
+        raise HTTPException(status_code=500, detail="BIBFRAME import failed") from e
 
 
 @router.get("/sources")
@@ -289,4 +289,4 @@ async def get_z3950_record(
         raise HTTPException(
             status_code=500,
             detail="Failed to retrieve record",
-        )
+        ) from e

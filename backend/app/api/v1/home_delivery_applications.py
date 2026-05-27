@@ -99,7 +99,7 @@ async def create_application(
             patron_library_card=application.patron.library_card if application.patron else None
         )
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.get("/applications/my", response_model=list[HomeDeliveryApplicationResponse])
@@ -271,7 +271,7 @@ async def review_application(
             reviewed_by_name=application.reviewer.full_name if application.reviewer else None
         )
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 # ============================================================================
@@ -319,7 +319,7 @@ async def create_enrollment(
 
         return _build_enrollment_response(enrollment)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.get("/staff/enrollments", response_model=HomeDeliveryEnrollmentListResponse)
@@ -484,7 +484,7 @@ async def update_enrollment_status(
 
         return _build_enrollment_response(enrollment)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 # ============================================================================
@@ -745,7 +745,7 @@ async def pause_my_enrollment(
 
         return _build_enrollment_response(enrollment, current_user)
     except Exception as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.post("/enrollment/my/resume", response_model=HomeDeliveryEnrollmentResponse)

@@ -94,7 +94,7 @@ async def withdraw_consent(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Invalid consent type. Valid types: {[t.value for t in ConsentType]}"
-        )
+        ) from None
 
     # Record the withdrawal
     withdrawal = ConsentRecord(
@@ -219,13 +219,13 @@ async def staff_record_data_sharing(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Invalid purpose. Valid purposes: {[p.value for p in DataSharingPurpose]}"
-        )
+        ) from None
 
     # Parse data_categories
     try:
         categories = json.loads(data_categories) if isinstance(data_categories, str) else data_categories
     except json.JSONDecodeError:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="data_categories must be valid JSON array")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="data_categories must be valid JSON array") from None
 
     now = datetime.now(timezone.utc)
 

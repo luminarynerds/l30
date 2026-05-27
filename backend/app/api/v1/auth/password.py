@@ -170,7 +170,7 @@ async def reset_password(
             severity="WARNING",
             details={"reason": str(e)},
         )
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
     # Check against current password
     if await verify_password_async(reset_request.new_password, user.password_hash):
@@ -258,7 +258,7 @@ async def change_password(
     try:
         validate_password(change_request.new_password)
     except PasswordValidationError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
     # Check against current password
     if await verify_password_async(change_request.new_password, current_user.password_hash):

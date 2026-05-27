@@ -114,7 +114,7 @@ class GutenbergService:
 
         except GutenbergClientError as e:
             logger.error(f"Gutenberg API search failed: {e}")
-            raise GutenbergServiceError(f"Search failed: {e.message}")
+            raise GutenbergServiceError(f"Search failed: {e.message}") from e
 
     async def search_local(
         self,
@@ -765,7 +765,7 @@ class GutenbergService:
             status.updated_at = utc_now()
             await self.db.commit()
 
-            raise GutenbergServiceError(f"Sync failed: {e}")
+            raise GutenbergServiceError(f"Sync failed: {e}") from e
 
     # =========================================================================
     # Statistics Methods

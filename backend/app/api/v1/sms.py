@@ -138,10 +138,10 @@ async def initiate_phone_verification(
         }
 
     except SMSValidationError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
     except Exception:
         logger.exception("Phone verification error")
-        raise InternalServerError(code=ErrorCode.EXTERNAL_SERVICE_ERROR)
+        raise InternalServerError(code=ErrorCode.EXTERNAL_SERVICE_ERROR) from None
 
 
 @router.post("/verify/confirm")
@@ -176,7 +176,7 @@ async def confirm_phone_verification(
             )
 
     except SMSValidationError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.post("/verify/resend")
@@ -613,7 +613,7 @@ async def staff_send_sms(
 
     except Exception:
         logger.exception("Staff SMS send error")
-        raise InternalServerError(code=ErrorCode.EXTERNAL_SERVICE_ERROR)
+        raise InternalServerError(code=ErrorCode.EXTERNAL_SERVICE_ERROR) from None
 
 
 @router.post("/staff/bulk")
@@ -697,14 +697,14 @@ async def get_sms_queue(
             status_enum = SMSDeliveryStatus(status)
             query = query.where(SMSQueue.status == status_enum)
         except ValueError:
-            raise HTTPException(status_code=400, detail="Invalid status")
+            raise HTTPException(status_code=400, detail="Invalid status") from None
 
     if notification_type:
         try:
             type_enum = SMSNotificationType(notification_type)
             query = query.where(SMSQueue.notification_type == type_enum)
         except ValueError:
-            raise HTTPException(status_code=400, detail="Invalid notification type")
+            raise HTTPException(status_code=400, detail="Invalid notification type") from None
 
     query = query.order_by(SMSQueue.created_at.desc()).offset(skip).limit(limit)
 

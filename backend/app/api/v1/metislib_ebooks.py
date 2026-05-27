@@ -132,10 +132,10 @@ async def browse_ebooks(
 
         result = await client.search_catalog(query=q, filters=filters, page=page, per_page=effective_limit)
     except MetisLibUnavailable:
-        raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable")
+        raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable") from None
     except MetisLibError as e:
         logger.error(f"MetisLib catalog error: {e}")
-        raise HTTPException(status_code=502, detail="Error fetching ebooks")
+        raise HTTPException(status_code=502, detail="Error fetching ebooks") from e
 
     # Apply local sort as fallback (MetisLib may not support sort param)
     if sort and isinstance(result, dict) and "items" in result:
@@ -201,10 +201,10 @@ async def get_popular_ebooks(
     try:
         return await client.get_popular_ebooks(limit=limit)
     except MetisLibUnavailable:
-        raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable")
+        raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable") from None
     except MetisLibError as e:
         logger.error(f"MetisLib popular error: {e}")
-        raise HTTPException(status_code=502, detail="Error fetching popular ebooks")
+        raise HTTPException(status_code=502, detail="Error fetching popular ebooks") from e
 
 
 @router.get("/collections")
@@ -293,10 +293,10 @@ async def get_genre_list():
         )
         return result
     except MetisLibUnavailable:
-        raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable")
+        raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable") from None
     except MetisLibError as e:
         logger.error(f"MetisLib genre aggregation error: {e}")
-        raise HTTPException(status_code=502, detail="Error fetching genres")
+        raise HTTPException(status_code=502, detail="Error fetching genres") from e
 
 
 @router.get("/staff-picks")
@@ -349,10 +349,10 @@ async def get_my_checkouts(
     try:
         return await client.get_patron_checkouts(patron_hash)
     except MetisLibUnavailable:
-        raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable")
+        raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable") from None
     except MetisLibError as e:
         logger.error(f"MetisLib checkouts error: {e}")
-        raise HTTPException(status_code=502, detail="Error fetching checkouts")
+        raise HTTPException(status_code=502, detail="Error fetching checkouts") from e
 
 
 @router.get("/featured-author")
@@ -409,12 +409,12 @@ async def get_ebook_detail(
     try:
         return await client.get_ebook(ebook_id, entry_type=entry_type)
     except MetisLibNotFound:
-        raise HTTPException(status_code=404, detail="Ebook not found")
+        raise HTTPException(status_code=404, detail="Ebook not found") from None
     except MetisLibUnavailable:
-        raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable")
+        raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable") from None
     except MetisLibError as e:
         logger.error(f"MetisLib detail error: {e}")
-        raise HTTPException(status_code=502, detail="Error fetching ebook")
+        raise HTTPException(status_code=502, detail="Error fetching ebook") from e
 
 
 @router.post("/{ebook_id}/borrow")
@@ -434,12 +434,12 @@ async def borrow_ebook(
         await db.commit()
         return result
     except MetisLibNotFound:
-        raise HTTPException(status_code=404, detail="Ebook not found")
+        raise HTTPException(status_code=404, detail="Ebook not found") from None
     except MetisLibUnavailable:
-        raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable")
+        raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable") from None
     except MetisLibError as e:
         logger.error(f"MetisLib borrow error: {e}")
-        raise HTTPException(status_code=502, detail="Error borrowing ebook")
+        raise HTTPException(status_code=502, detail="Error borrowing ebook") from e
 
 
 @router.post("/{ebook_id}/hold")
@@ -453,12 +453,12 @@ async def place_hold_on_ebook(
     try:
         return await client.place_hold(ebook_id, patron_hash)
     except MetisLibNotFound:
-        raise HTTPException(status_code=404, detail="Ebook not found")
+        raise HTTPException(status_code=404, detail="Ebook not found") from None
     except MetisLibUnavailable:
-        raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable")
+        raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable") from None
     except MetisLibError as e:
         logger.error(f"MetisLib hold error: {e}")
-        raise HTTPException(status_code=502, detail="Error placing hold")
+        raise HTTPException(status_code=502, detail="Error placing hold") from e
 @router.post("/{ebook_id}/buy")
 async def overflow_purchase(
     ebook_id: int,
@@ -498,12 +498,12 @@ async def get_download_url(
         await db.commit()
         return result
     except MetisLibNotFound:
-        raise HTTPException(status_code=404, detail="Checkout not found")
+        raise HTTPException(status_code=404, detail="Checkout not found") from None
     except MetisLibUnavailable:
-        raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable")
+        raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable") from None
     except MetisLibError as e:
         logger.error(f"MetisLib download error: {e}")
-        raise HTTPException(status_code=502, detail="Error getting download URL")
+        raise HTTPException(status_code=502, detail="Error getting download URL") from e
 
 
 @router.post("/{access_id}/return")
@@ -539,9 +539,9 @@ async def return_ebook(
         await db.commit()
         return result
     except MetisLibNotFound:
-        raise HTTPException(status_code=404, detail="Checkout not found")
+        raise HTTPException(status_code=404, detail="Checkout not found") from None
     except MetisLibUnavailable:
-        raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable")
+        raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable") from None
     except MetisLibError as e:
         logger.error(f"MetisLib return error: {e}")
-        raise HTTPException(status_code=502, detail="Error returning ebook")
+        raise HTTPException(status_code=502, detail="Error returning ebook") from e

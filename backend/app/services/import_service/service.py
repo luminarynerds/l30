@@ -1300,7 +1300,7 @@ class ImportService:
         try:
             amount = Decimal(data.get("amount", "0").strip())
         except Exception:
-            raise ValueError(f"Invalid amount: '{data.get('amount')}'")
+            raise ValueError(f"Invalid amount: '{data.get('amount')}'") from None
 
         # Resolve fine type from reason
         reason = data.get("reason", "other").strip()

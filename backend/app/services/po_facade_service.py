@@ -794,7 +794,7 @@ class POFacadeService:
             raise InternalServerError(
                 code=ErrorCode.INTERNAL_ERROR,
                 message=f"Failed to receive order: {str(e)}"
-            )
+            ) from e
 
     async def receive_order_from_edi(
         self,
@@ -1043,4 +1043,4 @@ class POFacadeService:
             raise InternalServerError(
                 code=ErrorCode.INTERNAL_ERROR,
                 message=f"Failed to receive all items: {str(e)}"
-            )
+            ) from e

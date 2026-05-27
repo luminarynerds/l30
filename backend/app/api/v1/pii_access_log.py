@@ -84,6 +84,6 @@ async def create_pii_access_log_entry(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to record PII access event",
-        )
+        ) from None
 
     return PIIAccessLogRead.model_validate(record)

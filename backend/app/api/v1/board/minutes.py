@@ -194,7 +194,7 @@ async def approve_minutes(
     except Exception:
         await db.rollback()
         logger.exception("Failed to approve minutes")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
 
 # ============ Minutes Amendments ============

@@ -40,7 +40,7 @@ async def upsert_review(
         )
         return review
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.delete("/reviews/{catalog_item_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -120,7 +120,7 @@ async def publish_review(
     try:
         return await ReviewService.publish_review(db, review_id, current_user.id)
     except ValueError as e:
-        raise HTTPException(status_code=404, detail=str(e))
+        raise HTTPException(status_code=404, detail=str(e)) from e
 
 
 @router.post("/reviews/{review_id}/unpublish", response_model=ReviewResponse)
@@ -135,4 +135,4 @@ async def unpublish_review(
     try:
         return await ReviewService.unpublish_review(db, review_id, current_user.id)
     except ValueError as e:
-        raise HTTPException(status_code=404, detail=str(e))
+        raise HTTPException(status_code=404, detail=str(e)) from e

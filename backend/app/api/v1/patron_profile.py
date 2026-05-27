@@ -278,7 +278,7 @@ async def get_my_fines(
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=f"Invalid status filter. Use: unpaid, paid, waived, partial",
-            )
+            ) from None
 
     # Compute totals via SQL instead of loading all fines into memory
     totals_query = select(

@@ -783,8 +783,8 @@ async def update_childcare_session(
         # as ValueError; map to the appropriate HTTP status.
         msg = str(e)
         if "not found" in msg.lower():
-            raise HTTPException(status_code=404, detail=msg)
-        raise HTTPException(status_code=422, detail=msg)
+            raise HTTPException(status_code=404, detail=msg) from e
+        raise HTTPException(status_code=422, detail=msg) from e
 
     return ChildcareSessionResponse(
         **{k: v for k, v in session.__dict__.items() if not k.startswith("_") and k != "registrations"},
@@ -809,7 +809,7 @@ async def register_for_childcare(
         )
         return ChildcareRegistrationResponse.model_validate(registration)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.patch("/childcare/registrations/{registration_id}", response_model=ChildcareRegistrationResponse)
@@ -973,7 +973,7 @@ async def checkout_childcare_registration(
                 "message": exc.detail,
                 "has_authorized_list": exc.has_authorized_list,
             },
-        )
+        ) from exc
 
     if matched is not None:
         # Audit columns from the matched entry (authoritative).
@@ -1361,8 +1361,8 @@ async def staff_enroll_connection_group(
     except ValueError as e:
         msg = str(e)
         if "not found" in msg.lower():
-            raise HTTPException(status_code=404, detail=msg)
-        raise HTTPException(status_code=400, detail=msg)
+            raise HTTPException(status_code=404, detail=msg) from e
+        raise HTTPException(status_code=400, detail=msg) from e
 
 
 @router.get(
@@ -1522,8 +1522,8 @@ async def request_to_join_confidential_group(
     except ValueError as e:
         msg = str(e)
         if "not found" in msg.lower():
-            raise HTTPException(status_code=404, detail=msg)
-        raise HTTPException(status_code=400, detail=msg)
+            raise HTTPException(status_code=404, detail=msg) from e
+        raise HTTPException(status_code=400, detail=msg) from e
 
     group = await ConnectionGroupService.get_group(db, group_id)
     email_partial = await _notify_request_received_and_pending(
@@ -1565,7 +1565,7 @@ async def get_approval_queue(
     try:
         result = await ConnectionGroupService.list_approval_queue(db, group_id)
     except ValueError as e:
-        raise HTTPException(status_code=404, detail=str(e))
+        raise HTTPException(status_code=404, detail=str(e)) from e
     # Spec property #7: decision audit visible to library_admin only, not
     # general facilitators. Hide the log for non-admin facilitator callers.
     if current_user.role not in _ADMIN_ROLES:
@@ -1606,8 +1606,8 @@ async def decide_request(
     except ValueError as e:
         msg = str(e)
         if "not found" in msg.lower():
-            raise HTTPException(status_code=404, detail=msg)
-        raise HTTPException(status_code=400, detail=msg)
+            raise HTTPException(status_code=404, detail=msg) from e
+        raise HTTPException(status_code=400, detail=msg) from e
 
     if payload.get("already_decided"):
         # 409 with the current state body, per spec.
@@ -1665,7 +1665,7 @@ async def remove_connection_group_member(
             reason=reason,
         )
     except ValueError as e:
-        raise HTTPException(status_code=404, detail=str(e))
+        raise HTTPException(status_code=404, detail=str(e)) from e
 
 
 # ============================================================================
@@ -3594,7 +3594,7 @@ async def get_weekly_summary_report(
                 raise HTTPException(
                     status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                     detail="coordinator_id must be an integer or 'me'",
-                )
+                ) from None
             coord_row = (
                 await db.execute(select(User).where(User.id == coord_int))
             ).scalar_one_or_none()

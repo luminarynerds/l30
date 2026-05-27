@@ -117,10 +117,10 @@ class OpenLibraryClient:
             return response.json()
         except httpx.TimeoutException as e:
             logger.error(f"Timeout calling Open Library API: {e}")
-            raise OpenLibraryClientError(f"Request timeout: {e}")
+            raise OpenLibraryClientError(f"Request timeout: {e}") from e
         except httpx.RequestError as e:
             logger.error(f"Error calling Open Library API: {e}")
-            raise OpenLibraryClientError(f"Request failed: {e}")
+            raise OpenLibraryClientError(f"Request failed: {e}") from e
 
     def _get_cover_url(self, cover_id: int | None, size: str = "M") -> str | None:
         if cover_id:

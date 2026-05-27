@@ -247,7 +247,7 @@ async def track_share(
     except Exception:
         await db.rollback()
         logger.exception("Failed to track share event")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
 
 @router.get("/stats/{resource_type}/{resource_id}")

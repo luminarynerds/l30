@@ -95,7 +95,7 @@ async def create_payment_plan(
     except Exception:
         await db.rollback()
         logger.exception("Failed to create payment plan")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
     return PaymentPlanResponse(
         id=payment_plan.id,
@@ -226,7 +226,7 @@ async def update_payment_plan(
     except Exception:
         await db.rollback()
         logger.exception("Failed to update payment plan")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
     # Get creator info
     creator = None
@@ -315,7 +315,7 @@ async def record_payment_plan_payment(
     except Exception:
         await db.rollback()
         logger.exception("Failed to record payment")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
     # Get creator info
     creator = None

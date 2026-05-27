@@ -96,4 +96,4 @@ async def create_fine_audit_log(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to record audit trail for this operation",
-        )
+        ) from e

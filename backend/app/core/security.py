@@ -211,7 +211,7 @@ def revoke_token(token: str, expiry_seconds: int) -> None:
         logger.error("Error revoking token: %s", e)
         # SECURITY: Raise exception to ensure logout fails visibly
         # Better to fail logout than silently allow continued access
-        raise Exception(f"Token revocation failed: {str(e)}")
+        raise Exception(f"Token revocation failed: {str(e)}") from e
 
 
 def get_token_cache_status() -> dict:
@@ -269,7 +269,7 @@ def hash_password(password: str) -> str:
     except Exception as e:
         # Catch any hashing errors and convert to validation error
         logger.warning("Password hashing error: %s: %s", type(e).__name__, e)
-        raise PasswordValidationError("Password cannot be hashed: invalid characters")
+        raise PasswordValidationError("Password cannot be hashed: invalid characters") from e
 
 
 async def verify_password_async(plain_password: str, hashed_password: str) -> bool:

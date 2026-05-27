@@ -239,7 +239,7 @@ async def browse_public_reading_lists(
 
     except Exception:
         logger.exception("Failed to fetch public reading lists")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
 
 @router.get("/public/search/creators")
@@ -285,7 +285,7 @@ async def search_creators(
 
     except Exception:
         logger.exception("Failed to search creators")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
 
 @router.get("/public/{list_id}/preview")
@@ -376,7 +376,7 @@ async def get_public_list_preview(
         raise
     except Exception:
         logger.exception("Failed to fetch public reading list preview")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
 
 @router.get("/public/stats/trending")
@@ -438,7 +438,7 @@ async def get_trending_lists(
 
     except Exception:
         logger.exception("Failed to fetch trending lists")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
 
 async def _get_creator_public_list_count(db: AsyncSession, user_id: int) -> int:

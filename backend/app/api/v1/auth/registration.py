@@ -64,7 +64,7 @@ async def register(
     try:
         validate_password(user_in.password)
     except PasswordValidationError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
     # Generate verification token -- store hashed, send plain (like reset tokens)
     verification_token = create_verification_token()

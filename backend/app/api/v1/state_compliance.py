@@ -465,7 +465,7 @@ async def list_regulations(
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=f"Invalid status: {status_filter}"
-            )
+            ) from None
 
     service = StateComplianceService(db)
     regulations = await service.get_active_regulations(
@@ -595,7 +595,7 @@ async def resolve_regulation_alert(
             "resolved_at": alert.resolved_at.isoformat(),
         }
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e)) from e
 
 
 # =============================================================================
@@ -717,7 +717,7 @@ async def get_vpat_document(
     try:
         return await service.generate_vpat_document(vpat_id)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e)) from e
 
 
 class CreateVPATRequest(BaseModel):
@@ -832,7 +832,7 @@ async def update_vpat_criterion(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Invalid conformance level: {request.conformance_level}"
-        )
+        ) from None
 
     result = await db.execute(
         select(VPATCriterion).where(VPATCriterion.id == criterion_id)

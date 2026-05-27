@@ -291,7 +291,7 @@ async def mark_check_bounced(
         }
     except Exception as e:
         await db.rollback()
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.post("/payments/{payment_id}/check-cleared", status_code=status.HTTP_200_OK)
@@ -331,7 +331,7 @@ async def mark_check_cleared(
         }
     except Exception as e:
         await db.rollback()
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.get("/payments/pending-checks", status_code=status.HTTP_200_OK)

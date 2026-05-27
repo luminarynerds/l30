@@ -353,7 +353,7 @@ async def create_document_version(
         major_version = int(parts[0])
         minor_version = int(parts[1]) if len(parts) > 1 else 0
     except (ValueError, IndexError):
-        raise HTTPException(status_code=400, detail="Invalid version number format")
+        raise HTTPException(status_code=400, detail="Invalid version number format") from None
 
     # Mark previous versions as not current
     await db.execute(

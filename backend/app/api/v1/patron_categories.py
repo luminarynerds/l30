@@ -71,7 +71,7 @@ async def create_patron_category(
         raise HTTPException(
             status_code=409,
             detail=f"PatronCategory with code '{category.code}' already exists",
-        )
+        ) from None
     await db.refresh(category)
     return category
 
@@ -101,7 +101,7 @@ async def update_patron_category(
         raise HTTPException(
             status_code=409,
             detail=f"PatronCategory with code '{category.code}' already exists",
-        )
+        ) from None
     await db.refresh(category)
     return category
 

@@ -728,7 +728,7 @@ async def check_privacy_alerts(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Alert check failed"
-        )
+        ) from e
 
 
 @router.post(
@@ -765,7 +765,7 @@ async def check_moderation_alerts(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Alert check failed"
-        )
+        ) from e
 
 
 @router.post(
@@ -795,7 +795,7 @@ async def send_daily_digest(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Digest send failed"
-        )
+        ) from e
 
 
 # ============================================================================

@@ -182,7 +182,7 @@ async def import_book_club_members(
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail="CSV must be UTF-8 encoded.",
-        )
+        ) from None
 
     reader = csv.DictReader(io.StringIO(text))
     # Header validation: must include email OR patron_id (role optional).

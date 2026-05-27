@@ -110,7 +110,7 @@ class OpenLibraryService:
             )
         except OpenLibraryClientError as e:
             logger.error(f"Open Library API search failed: {e}")
-            raise OpenLibraryServiceError(f"Search failed: {e.message}")
+            raise OpenLibraryServiceError(f"Search failed: {e.message}") from e
 
     async def search_local(
         self,
@@ -416,7 +416,7 @@ class OpenLibraryService:
             status.is_syncing = False
             status.sync_error = str(e)
             await self.db.commit()
-            raise OpenLibraryServiceError(f"Sync failed: {e}")
+            raise OpenLibraryServiceError(f"Sync failed: {e}") from e
 
     async def get_sync_status(self) -> OpenLibrarySyncStatusResponse | None:
         result = await self.db.execute(select(OpenLibrarySyncStatus).limit(1))

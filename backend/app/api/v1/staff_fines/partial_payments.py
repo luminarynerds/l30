@@ -262,7 +262,7 @@ async def make_partial_payment(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to process payment due to database error"
-        )
+        ) from e
 
     # Build response with updated fine and payment record
     fine_response = FineResponse(

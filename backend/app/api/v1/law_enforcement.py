@@ -583,7 +583,7 @@ async def record_patron_notification(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(e),
-        )
+        ) from e
 
     if not le_request:
         raise HTTPException(
@@ -640,7 +640,7 @@ async def export_patron_data(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(e),
-        )
+        ) from e
 
     return export
 
@@ -867,7 +867,7 @@ async def render_template(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=str(e),
-        )
+        ) from e
 
     return RenderedTemplate(
         subject=rendered["subject"],

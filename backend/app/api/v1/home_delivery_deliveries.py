@@ -82,7 +82,7 @@ async def create_delivery(
 
         return _build_delivery_response(delivery)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.get("/staff/deliveries", response_model=DeliveryListResponse)
@@ -272,7 +272,7 @@ async def update_delivery_status(
 
         return _build_delivery_response(delivery)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 # ============================================================================
@@ -300,7 +300,7 @@ async def add_item_to_delivery(
 
         return DeliveryItemResponse.model_validate(item)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.get("/staff/deliveries/{delivery_id}/items", response_model=list[DeliveryItemResponse])
@@ -596,7 +596,7 @@ async def assign_deliveries_to_route(
 
         return _build_route_response(route)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.post("/staff/routes/{route_id}/optimize", response_model=DeliveryRouteResponse)
@@ -624,7 +624,7 @@ async def optimize_route(
 
         return _build_route_response(route)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.post("/staff/routes/{route_id}/status", response_model=DeliveryRouteResponse)
@@ -673,7 +673,7 @@ async def update_route_status(
 
         return _build_route_response(route)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 # ============================================================================
@@ -1138,7 +1138,7 @@ async def submit_feedback(
 
         return DeliveryFeedbackResponse.model_validate(feedback)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.get("/staff/feedback/requiring-followup", response_model=list[DeliveryFeedbackResponse])
@@ -1188,7 +1188,7 @@ async def complete_feedback_followup(
             follow_up_by_name=staff_user.full_name
         )
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 # ============================================================================

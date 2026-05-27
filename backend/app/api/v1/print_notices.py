@@ -208,7 +208,7 @@ async def create_overdue_notice(
         )
         return PrintNoticeResponse.model_validate(notice)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.post("/notices/fine", response_model=PrintNoticeResponse, status_code=status.HTTP_201_CREATED)
@@ -230,7 +230,7 @@ async def create_fine_notice(
         )
         return PrintNoticeResponse.model_validate(notice)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.post("/notices/hold-ready", response_model=PrintNoticeResponse, status_code=status.HTTP_201_CREATED)
@@ -252,7 +252,7 @@ async def create_hold_ready_notice(
         )
         return PrintNoticeResponse.model_validate(notice)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.post("/notices/account-expiring", response_model=PrintNoticeResponse, status_code=status.HTTP_201_CREATED)
@@ -274,7 +274,7 @@ async def create_account_expiring_notice(
         )
         return PrintNoticeResponse.model_validate(notice)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.get("/notices", response_model=PrintNoticeListResponse)
@@ -487,7 +487,7 @@ async def add_notices_to_batch(
         batch = await service.add_notices_to_batch(batch_id, add_data.notice_ids)
         return PrintNoticeBatchResponse.model_validate(batch)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.get("/batches/{batch_id}/add-pending")
@@ -536,7 +536,7 @@ async def add_all_pending_to_batch(
             "batch": PrintNoticeBatchResponse.model_validate(batch),
         }
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.get("/batches/{batch_id}/merge")
@@ -577,7 +577,7 @@ async def merge_batch_notices(
             total_savings=result["total_savings"],
         )
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.get("/batches/{batch_id}/close", response_model=PrintNoticeBatchResponse)
@@ -609,7 +609,7 @@ async def close_batch(
         batch = await service.close_batch(batch_id, closed_by_id=staff_user.id)
         return PrintNoticeBatchResponse.model_validate(batch)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.get("/batches/{batch_id}/generate-pdfs")
@@ -649,7 +649,7 @@ async def generate_batch_pdfs(
             manifest_path=result["manifest_path"],
         )
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.get("/batches/{batch_id}/manifest")
@@ -721,7 +721,7 @@ async def mark_batch_printed(
         batch = await service.mark_batch_printed(batch_id, printed_by_id=staff_user.id)
         return PrintNoticeBatchResponse.model_validate(batch)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.get("/batches/{batch_id}/mark-mailed", response_model=PrintNoticeBatchResponse)
@@ -757,7 +757,7 @@ async def mark_batch_mailed(
         batch = await service.mark_batch_mailed(batch_id, mailed_by_id=staff_user.id)
         return PrintNoticeBatchResponse.model_validate(batch)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 # =============================================================================
@@ -788,7 +788,7 @@ async def mark_notice_returned(
         )
         return PrintNoticeResponse.model_validate(notice)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.post("/notices/bulk-returned")

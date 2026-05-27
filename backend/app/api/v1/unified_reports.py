@@ -145,7 +145,7 @@ async def generate_report(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Invalid date format. Use ISO format (YYYY-MM-DD or YYYY-MM-DDTHH:MM:SS).",
-        )
+        ) from None
 
     filters = ReportFilters(
         start_date=start,
@@ -171,7 +171,7 @@ async def generate_report(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to generate {report_type.value} report",
-        )
+        ) from e
     duration_ms = int((time.monotonic() - t0) * 1000)
 
     record_count = _extract_record_count(result_bytes, format)
@@ -240,7 +240,7 @@ async def generate_report_async(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Invalid date format.",
-        )
+        ) from None
 
     filters = ReportFilters(
         start_date=start,
@@ -408,7 +408,7 @@ async def get_report_audit_log(
         try:
             dt = _parse_date(start_date)
         except ValueError:
-            raise HTTPException(status_code=400, detail="Invalid start_date")
+            raise HTTPException(status_code=400, detail="Invalid start_date") from None
         base = base.where(ReportGenerationLog.generated_at >= dt)
         count_base = count_base.where(ReportGenerationLog.generated_at >= dt)
 
@@ -416,7 +416,7 @@ async def get_report_audit_log(
         try:
             dt = _parse_date(end_date)
         except ValueError:
-            raise HTTPException(status_code=400, detail="Invalid end_date")
+            raise HTTPException(status_code=400, detail="Invalid end_date") from None
         base = base.where(ReportGenerationLog.generated_at <= dt)
         count_base = count_base.where(ReportGenerationLog.generated_at <= dt)
 

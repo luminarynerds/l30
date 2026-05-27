@@ -88,7 +88,7 @@ async def search_books(
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail=str(e),
-        )
+        ) from e
     finally:
         await service.close()
 
@@ -117,7 +117,7 @@ async def search_books_post(  # noqa: role-check -- public Gutenberg search via 
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail=str(e),
-        )
+        ) from e
     finally:
         await service.close()
 
@@ -182,7 +182,7 @@ async def get_book_by_gutenberg_id(
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail=str(e),
-        )
+        ) from e
     finally:
         await service.close()
 
@@ -239,7 +239,7 @@ async def record_download(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(e),
-        )
+        ) from e
     finally:
         await service.close()
 
@@ -310,7 +310,7 @@ async def add_favorite(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(e),
-        )
+        ) from e
     finally:
         await service.close()
 
@@ -451,7 +451,7 @@ async def trigger_sync(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=str(e),
-        )
+        ) from e
     finally:
         await service.close()
 

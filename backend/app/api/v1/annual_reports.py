@@ -164,7 +164,7 @@ async def generate_annual_report(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to generate annual report",
-        )
+        ) from e
 
 
 # ==========================================
@@ -276,7 +276,7 @@ async def get_annual_report(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to retrieve annual report",
-        )
+        ) from e
 
 
 # ==========================================
@@ -337,7 +337,7 @@ async def list_annual_reports(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to list annual reports",
-        )
+        ) from e
 
 
 # ==========================================
@@ -381,7 +381,7 @@ async def validate_annual_report(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to validate annual report",
-        )
+        ) from e
 
 
 # ==========================================
@@ -517,7 +517,7 @@ async def export_annual_report_excel(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to export annual report",
-        )
+        ) from e
 
 
 @router.get(
@@ -652,7 +652,7 @@ async def export_annual_report_pdf(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to export annual report",
-        )
+        ) from e
 
 
 @router.get(
@@ -742,7 +742,7 @@ async def export_annual_report_xml(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to export annual report",
-        )
+        ) from e
 
 
 # ==========================================
@@ -809,4 +809,4 @@ async def get_yoy_comparison(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to get year-over-year comparison",
-        )
+        ) from e

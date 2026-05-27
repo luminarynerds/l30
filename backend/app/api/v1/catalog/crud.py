@@ -47,7 +47,7 @@ def _apply_lexile(payload: dict) -> dict:
             raise HTTPException(
                 status_code=422,
                 detail=[{"loc": ["body", "lexile_measure"], "msg": str(e), "type": "value_error"}],
-            )
+            ) from e
         payload["lexile_measure"] = canonical
         payload["lexile_number"] = numeric
     return payload
@@ -189,7 +189,7 @@ async def bulk_update_catalog_items(
             raise HTTPException(
                 status_code=400,
                 detail=f"Invalid status: {bulk_request.updates['status']}"
-            )
+            ) from None
 
     success_count = 0
     failure_count = 0
@@ -262,7 +262,7 @@ async def create_catalog_item(
         await db.rollback()
         raise_for_barcode_conflict(exc)
         logger.exception("Failed to create catalog item")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from exc
 
     # Sync to BIBFRAME linked data in background
     background_tasks.add_task(_sync_to_bibframe_background, item.id)

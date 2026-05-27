@@ -128,7 +128,7 @@ async def list_templates(
         raise
     except Exception:
         logger.exception("Failed to list order templates")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
 
 @router.get("/order-templates/{template_id}", response_model=OrderTemplateResponse)
@@ -162,7 +162,7 @@ async def get_template(
         raise
     except Exception:
         logger.exception("Failed to get order template")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
 
 @router.post("/order-templates", response_model=OrderTemplateResponse, status_code=status.HTTP_201_CREATED)
@@ -204,7 +204,7 @@ async def create_template(
         raise
     except Exception:
         logger.exception("Failed to create order template")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
 
 @router.patch("/order-templates/{template_id}", response_model=OrderTemplateResponse)
@@ -262,7 +262,7 @@ async def update_template(
         raise
     except Exception:
         logger.exception("Failed to update order template")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
 
 @router.delete("/order-templates/{template_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -295,7 +295,7 @@ async def delete_template(
         raise
     except Exception:
         logger.exception("Failed to delete order template")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
 
 # ============ Template <-> PO Operations ============
@@ -392,7 +392,7 @@ async def create_po_from_template(
         raise
     except Exception:
         logger.exception("Failed to create PO from template")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
 
 @router.post("/purchase-orders/{po_id}/save-as-template", response_model=OrderTemplateResponse)
@@ -458,4 +458,4 @@ async def save_po_as_template(
         raise
     except Exception:
         logger.exception("Failed to save PO as template")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None

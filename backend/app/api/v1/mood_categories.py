@@ -71,7 +71,7 @@ async def create_mood_category(
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail=f"Slug '{data.slug}' is already in use",
-        )
+        ) from None
     await db.refresh(obj)
     return obj
 
@@ -125,7 +125,7 @@ async def update_mood_category(
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Slug is already in use",
-        )
+        ) from None
     await db.refresh(obj)
     return obj
 

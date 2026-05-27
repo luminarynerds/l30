@@ -111,7 +111,7 @@ def _verify_preview_token(token: str) -> int:
         payload = _b64url_decode(payload_b64)
         provided_sig = _b64url_decode(sig_b64)
     except (ValueError, base64.binascii.Error):
-        raise PreviewTokenInvalid("malformed token")
+        raise PreviewTokenInvalid("malformed token") from None
     expected_sig = hmac.new(
         settings.secret_key.encode("utf-8"),
         _PREVIEW_TOKEN_PURPOSE + b"|" + payload,
@@ -124,7 +124,7 @@ def _verify_preview_token(token: str) -> int:
         post_id = int(post_id_str)
         exp_unix = int(exp_str)
     except (ValueError, UnicodeDecodeError):
-        raise PreviewTokenInvalid("malformed payload")
+        raise PreviewTokenInvalid("malformed payload") from None
     if datetime.now(timezone.utc).timestamp() > exp_unix:
         raise PreviewTokenExpired("token expired")
     return post_id
@@ -535,7 +535,7 @@ async def list_posts_admin(
         try:
             status_enum = BlogPostStatus(status_filter)
         except ValueError:
-            raise HTTPException(status_code=400, detail=f"Invalid status: {status_filter}")
+            raise HTTPException(status_code=400, detail=f"Invalid status: {status_filter}") from None
         base_query = base_query.where(
             BlogPost.status == status_enum, BlogPost.deleted_at.is_(None)
         )
@@ -647,9 +647,9 @@ async def preview_post(
         try:
             signed_post_id = _verify_preview_token(sig)
         except PreviewTokenExpired:
-            raise HTTPException(status_code=410, detail="Preview link expired")
+            raise HTTPException(status_code=410, detail="Preview link expired") from None
         except PreviewTokenInvalid:
-            raise HTTPException(status_code=401, detail="Invalid preview link")
+            raise HTTPException(status_code=401, detail="Invalid preview link") from None
         if not post or signed_post_id != post.id:
             # Don't leak whether post exists when sig doesn't match it.
             raise HTTPException(status_code=401, detail="Invalid preview link")

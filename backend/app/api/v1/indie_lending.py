@@ -97,7 +97,7 @@ async def borrow_ebook(
     try:
         borrow = await service.borrow_ebook(ebook_id, current_user.id, db)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
     # Hydrate title from MetisLib for response
     ebook = await db.get(IndieEbook, ebook_id)
@@ -147,7 +147,7 @@ async def return_ebook(
     try:
         borrow = await service.return_ebook(borrow, body.rating, db, review_text=body.review_text)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
     # Hydrate metadata
     meta = {}
@@ -185,7 +185,7 @@ async def join_waitlist(
     try:
         entry = await service.join_waitlist(ebook_id, current_user.id, db)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
     # Hydrate title
     ebook = await db.get(IndieEbook, ebook_id)
@@ -252,7 +252,7 @@ async def download_ebook(
         raise
     except Exception as e:
         logger.error("Failed to get download URL from MetisLib: %s", e)
-        raise HTTPException(status_code=502, detail="Download service unavailable")
+        raise HTTPException(status_code=502, detail="Download service unavailable") from e
 
     # Increment download count
     borrow.download_count += 1
@@ -337,7 +337,7 @@ async def submit_review(
     try:
         borrow = await service.submit_review(borrow, body.rating, body.review_text, db)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
     name = "A Reader"
     if borrow.user:

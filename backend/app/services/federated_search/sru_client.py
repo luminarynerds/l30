@@ -128,7 +128,7 @@ class SRUClient(BaseSearchClient):
             self._connection = self.session
             self.logger.debug(f"Connected to SRU server: {self.base_url}")
         except Exception as e:
-            raise ConnectionError(f"Failed to connect to {self.config.id}: {e}")
+            raise ConnectionError(f"Failed to connect to {self.config.id}: {e}") from e
 
     async def disconnect(self) -> None:
         if self.session:
@@ -216,9 +216,9 @@ class SRUClient(BaseSearchClient):
                 return await response.text()
 
         except asyncio.TimeoutError:
-            raise TimeoutError(f"SRU request to {self.config.id} timed out")
+            raise TimeoutError(f"SRU request to {self.config.id} timed out") from None
         except aiohttp.ClientError as e:
-            raise ConnectionError(f"HTTP error contacting {self.config.id}: {e}")
+            raise ConnectionError(f"HTTP error contacting {self.config.id}: {e}") from e
 
     async def _execute_soap_request(self, query: str, max_results: int) -> str:
         if not self.session:
@@ -243,9 +243,9 @@ class SRUClient(BaseSearchClient):
                 return await response.text()
 
         except asyncio.TimeoutError:
-            raise TimeoutError(f"SRU SOAP request to {self.config.id} timed out")
+            raise TimeoutError(f"SRU SOAP request to {self.config.id} timed out") from None
         except aiohttp.ClientError as e:
-            raise ConnectionError(f"HTTP error in SOAP request to {self.config.id}: {e}")
+            raise ConnectionError(f"HTTP error in SOAP request to {self.config.id}: {e}") from e
 
     # =========================================================================
     # Response Parsing
@@ -255,7 +255,7 @@ class SRUClient(BaseSearchClient):
         try:
             root = ET.fromstring(response)
         except ET.ParseError as e:
-            raise ParsingError(f"Failed to parse SRU XML response: {e}")
+            raise ParsingError(f"Failed to parse SRU XML response: {e}") from e
 
         # Check for SRU diagnostic/error response
         self._check_for_sru_errors(root)

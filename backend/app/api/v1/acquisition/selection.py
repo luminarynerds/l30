@@ -523,7 +523,7 @@ async def convert_to_purchase_order(
         logger.exception("Failed to convert to purchase order")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to convert to purchase order"
-        )
+        ) from None
 
 
 @router.patch("/selection-list/{item_id}/approve")

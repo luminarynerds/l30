@@ -228,7 +228,7 @@ async def extend_reservation_endpoint(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(e),
-        )
+        ) from e
 
 
 @router.post("/rooms/{room_id}/auto-release", response_model=dict)

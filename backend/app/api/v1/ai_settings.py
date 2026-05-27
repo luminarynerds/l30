@@ -309,7 +309,7 @@ async def pull_ollama_model(
                     detail=f"Failed to pull model: {response.text}",
                 )
     except httpx.ConnectError:
-        raise HTTPException(status_code=503, detail="Ollama server not reachable")
+        raise HTTPException(status_code=503, detail="Ollama server not reachable") from None
     except httpx.TimeoutException:
         return {
             "message": f"Model {model_name} pull initiated - this may take several minutes"

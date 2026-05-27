@@ -366,9 +366,9 @@ async def extract_policies(file: UploadFile = File(...)):
         result = await extract_policies_from_document(content, file.filename or "doc.txt")
         return result
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
     except Exception as e:
-        raise HTTPException(status_code=502, detail=f"AI extraction failed: {str(e)}")
+        raise HTTPException(status_code=502, detail=f"AI extraction failed: {str(e)}") from e
 
 
 @router.get('/update-status')

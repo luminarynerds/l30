@@ -62,7 +62,7 @@ async def upload_migration_file(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Invalid source_system. Must be one of: {', '.join([s.value for s in MigrationSourceSystem])}",
-        )
+        ) from None
 
     # Validate file
     from pathlib import Path as _FilePath

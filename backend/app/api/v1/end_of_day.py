@@ -187,7 +187,7 @@ async def create_closing_session(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to create EOD session"
-        )
+        ) from e
 
 
 @router.get("/sessions/{session_id}", response_model=EODSessionResponse)
@@ -266,7 +266,7 @@ async def complete_session(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to complete EOD session"
-        )
+        ) from e
 
 
 # =============================================================================
@@ -304,7 +304,7 @@ async def execute_task(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to execute task"
-        )
+        ) from e
 
 
 @router.get("/tasks/{task_id}", response_model=EODTaskResponse)
@@ -369,13 +369,13 @@ async def retry_task(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(e)
-        )
+        ) from e
     except Exception as e:
         logger.error(f"Failed to retry task: {e}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to retry task"
-        )
+        ) from e
 
 
 # =============================================================================
@@ -415,7 +415,7 @@ async def schedule_auto_logout(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to schedule auto-logout"
-        )
+        ) from e
 
 
 # =============================================================================
@@ -436,7 +436,7 @@ async def get_statistics(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Invalid date format (use YYYY-MM-DD)"
-        )
+        ) from None
 
     result = await db.execute(
         select(EODStatistics).where(
@@ -566,4 +566,4 @@ async def quick_close(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Quick-close failed"
-        )
+        ) from e

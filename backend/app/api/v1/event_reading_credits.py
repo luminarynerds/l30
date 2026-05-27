@@ -95,7 +95,7 @@ async def create_event_credit(
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="This event already grants credit for that program.",
-        )
+        ) from None
     await db.refresh(credit)
     return EventReadingProgramCreditResponse.model_validate(credit)
 

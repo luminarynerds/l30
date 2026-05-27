@@ -420,7 +420,7 @@ async def startup_check(db: AsyncSession = Depends(get_db)) -> Dict[str, Any]:
                 "error": str(e),
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
-        )
+        ) from e
 
 
 @router.get("/health/detailed", tags=["health"], summary="Detailed health information")

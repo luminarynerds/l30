@@ -31,7 +31,7 @@ def handle_enum_validation(enum_class, value: str, field_name: str):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Invalid {field_name}: {value}",
-        )
+        ) from None
 
 
 def handle_service_error(result):

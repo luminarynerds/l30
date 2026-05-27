@@ -61,7 +61,7 @@ def _parse_output_format(format_str: str) -> OutputFormat:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Invalid format '{format_str}'. Valid formats: {valid}",
-        )
+        ) from None
 
 
 def _parse_report_type(type_str: str) -> ReportType:
@@ -73,7 +73,7 @@ def _parse_report_type(type_str: str) -> ReportType:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Invalid report type '{type_str}'. Valid types: {valid}",
-        )
+        ) from None
 
 
 @router.get("/{report_type}")
@@ -131,7 +131,7 @@ async def export_report(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Report generation failed. Please try again.",
-        )
+        ) from None
 
     meta = _FORMAT_METADATA[output]
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")

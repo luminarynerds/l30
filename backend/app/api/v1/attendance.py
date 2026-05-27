@@ -141,7 +141,7 @@ async def create_session(
     except Exception as e:
         await db.rollback()
         logger.exception("Failed to create attendance session")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e)) from e
 
 
 @router.get("/sessions")
@@ -237,7 +237,7 @@ async def close_session(
         logger.info(f"Attendance session {session_id} closed by user_id={current_user.id}")
         return _session_to_response(session)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.post("/sessions/{session_id}/finalize")
@@ -255,7 +255,7 @@ async def finalize_session(
         logger.info(f"Attendance session {session_id} finalized by user_id={current_user.id}")
         return _session_to_response(session)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 # ============================================================================
@@ -287,7 +287,7 @@ async def check_in_qr(  # noqa: role-check -- public QR self-check-in, rate-limi
         await db.commit()
         return _checkin_to_response(check_in)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.post("/check-in/library-card")
@@ -324,7 +324,7 @@ async def check_in_library_card(
 
         return _checkin_to_response(check_in, patron_name=patron_name)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.post("/check-in/walk-in")
@@ -350,7 +350,7 @@ async def check_in_walk_in(
         await db.commit()
         return _checkin_to_response(check_in)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.post("/check-in/head-count")
@@ -372,7 +372,7 @@ async def update_head_count(
         await db.commit()
         return _session_to_response(session)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.get("/sessions/{session_id}/check-ins")
@@ -435,7 +435,7 @@ async def send_surveys(
         logger.info(f"Surveys sent for session {session_id}: {result['total_sent']} sent")
         return result
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 # ============================================================================
