@@ -19,44 +19,9 @@ from typing import Optional, Tuple
 
 
 class IdentifierNormalizer:
-    """
-    Central authority for identifier normalization across all BIBFRAME services.
-
-    This class consolidates all identifier handling logic that was previously
-    scattered across multiple services, providing:
-    - Consistent normalization rules
-    - Validation with error reporting
-    - Bidirectional ISBN conversion
-    """
 
     @staticmethod
     def normalize_isbn(isbn: str) -> Tuple[Optional[str], Optional[str]]:
-        """
-        Normalize ISBN and return both ISBN-10 and ISBN-13 if possible.
-
-        Handles various input formats including:
-        - ISBN-10: 0-306-40615-X or 030640615X
-        - ISBN-13: 978-0-306-40615-2 or 9780306406152
-        - ISBNs with hyphens, spaces, or no formatting
-
-        Args:
-            isbn: ISBN string in any standard format
-
-        Returns:
-            Tuple of (isbn_10, isbn_13). Either value may be None if:
-            - Only one format is valid for the input
-            - The ISBN fails validation
-
-        Examples:
-            >>> IdentifierNormalizer.normalize_isbn("0-306-40615-X")
-            ('030640615X', '9780306406152')
-
-            >>> IdentifierNormalizer.normalize_isbn("978-0-306-40615-2")
-            (None, '9780306406152')
-
-            >>> IdentifierNormalizer.normalize_isbn("invalid")
-            (None, None)
-        """
         if not isbn:
             return None, None
 
@@ -87,25 +52,6 @@ class IdentifierNormalizer:
 
     @staticmethod
     def validate_isbn_checksum(isbn: str) -> bool:
-        """
-        Validate ISBN checksum for both ISBN-10 and ISBN-13.
-
-        Args:
-            isbn: ISBN string (10 or 13 digits, with optional X check digit for 10)
-
-        Returns:
-            True if checksum is valid, False otherwise
-
-        Examples:
-            >>> IdentifierNormalizer.validate_isbn_checksum("030640615X")
-            True
-
-            >>> IdentifierNormalizer.validate_isbn_checksum("9780306406152")
-            True
-
-            >>> IdentifierNormalizer.validate_isbn_checksum("0000000000")
-            False
-        """
         isbn = str(isbn).strip().upper()
 
         if len(isbn) == 10:
@@ -150,17 +96,6 @@ class IdentifierNormalizer:
 
     @staticmethod
     def _isbn10_to_isbn13(isbn10: str) -> Optional[str]:
-        """
-        Convert ISBN-10 to ISBN-13.
-
-        ISBN-13 format: 978 + first 9 digits of ISBN-10 + new check digit
-
-        Args:
-            isbn10: Valid ISBN-10 string (10 characters)
-
-        Returns:
-            ISBN-13 string if valid, None otherwise
-        """
         if len(isbn10) != 10:
             return None
 
@@ -179,15 +114,6 @@ class IdentifierNormalizer:
 
     @staticmethod
     def _isbn13_to_isbn10(isbn13: str) -> Optional[str]:
-        """
-        Convert ISBN-13 back to ISBN-10 if the ISBN-13 uses the 978 prefix.
-
-        Args:
-            isbn13: Valid ISBN-13 string (13 digits)
-
-        Returns:
-            ISBN-10 string if conversion is possible, None otherwise
-        """
         if not isbn13.startswith("978"):
             return None
 
@@ -207,53 +133,12 @@ class IdentifierNormalizer:
 
     @staticmethod
     def normalize_lccn(lccn: str) -> str:
-        """
-        Normalize Library of Congress Control Number.
-
-        LCCN format: [2 letter prefix or space][6 digits] [check digit] [3 digits]
-        This function removes all whitespace to create a compact form.
-
-        Args:
-            lccn: LCCN string in any format
-
-        Returns:
-            Normalized LCCN with whitespace removed
-
-        Examples:
-            >>> IdentifierNormalizer.normalize_lccn("  2004 3271")
-            '200432711'
-
-            >>> IdentifierNormalizer.normalize_lccn("n  79-007567")
-            'n79007567'
-        """
         if not lccn:
             return ""
         return re.sub(r"\s+", "", str(lccn))
 
     @staticmethod
     def normalize_issn(issn: str) -> str:
-        """
-        Normalize International Standard Serial Number.
-
-        ISSN format: XXXX-XXXX (8 digits with hyphen after 4th digit)
-        This function accepts various input formats and returns the standard hyphenated form.
-
-        Args:
-            issn: ISSN string in any format
-
-        Returns:
-            ISSN in standard XXXX-XXXX format, empty string if invalid
-
-        Examples:
-            >>> IdentifierNormalizer.normalize_issn("03781895")
-            '0378-1895'
-
-            >>> IdentifierNormalizer.normalize_issn("0378-1895")
-            '0378-1895'
-
-            >>> IdentifierNormalizer.normalize_issn("03 78 18 95")
-            '0378-1895'
-        """
         if not issn:
             return ""
 
@@ -273,28 +158,6 @@ class IdentifierNormalizer:
 
     @staticmethod
     def normalize_oclc(oclc: str) -> Optional[str]:
-        """
-        Normalize OCLC control number.
-
-        OCLC numbers are numeric identifiers, optionally prefixed with
-        "(OCoLC)" or starting with "ocm", "ocn", "on".
-
-        Args:
-            oclc: OCLC string in various formats
-
-        Returns:
-            Normalized numeric OCLC number, None if invalid
-
-        Examples:
-            >>> IdentifierNormalizer.normalize_oclc("(OCoLC)ocm12345678")
-            '12345678'
-
-            >>> IdentifierNormalizer.normalize_oclc("ocn12345678")
-            '12345678'
-
-            >>> IdentifierNormalizer.normalize_oclc("12345678")
-            '12345678'
-        """
         if not oclc:
             return None
 
@@ -315,20 +178,16 @@ class IdentifierNormalizer:
 
 # Singleton convenience functions for import
 def normalize_isbn(isbn: str) -> Tuple[Optional[str], Optional[str]]:
-    """Convenience function for normalizing ISBN."""
     return IdentifierNormalizer.normalize_isbn(isbn)
 
 
 def normalize_lccn(lccn: str) -> str:
-    """Convenience function for normalizing LCCN."""
     return IdentifierNormalizer.normalize_lccn(lccn)
 
 
 def normalize_issn(issn: str) -> str:
-    """Convenience function for normalizing ISSN."""
     return IdentifierNormalizer.normalize_issn(issn)
 
 
 def validate_isbn_checksum(isbn: str) -> bool:
-    """Convenience function for validating ISBN checksum."""
     return IdentifierNormalizer.validate_isbn_checksum(isbn)

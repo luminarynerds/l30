@@ -61,36 +61,19 @@ MAX_RANGES = 10
 
 @dataclass
 class ByteRange:
-    """
-    Represents a single byte range from a Range header.
-
-    Attributes:
-        start: Start byte position (inclusive)
-        end: End byte position (inclusive)
-    """
     start: int
     end: int
 
     @property
     def length(self) -> int:
-        """Calculate the length of this range."""
         return self.end - self.start + 1
 
     def content_range_header(self, total_size: int) -> str:
-        """Generate Content-Range header value for this range."""
         return f"bytes {self.start}-{self.end}/{total_size}"
 
 
 @dataclass
 class RangeRequest:
-    """
-    Parsed Range request header information.
-
-    Attributes:
-        ranges: List of byte ranges requested
-        is_satisfiable: Whether the ranges can be satisfied
-        error_message: Error message if ranges are not satisfiable
-    """
     ranges: List[ByteRange]
     is_satisfiable: bool = True
     error_message: Optional[str] = None
@@ -104,23 +87,6 @@ def parse_range_header(
     range_header: Optional[str],
     file_size: int
 ) -> RangeRequest:
-    """
-    Parse an HTTP Range header into byte ranges.
-
-    Supports the following formats:
-    - bytes=0-499 (first 500 bytes)
-    - bytes=500-999 (second 500 bytes)
-    - bytes=-500 (last 500 bytes)
-    - bytes=500- (from byte 500 to end)
-    - bytes=0-499, 500-999 (multiple ranges)
-
-    Args:
-        range_header: The Range header value (e.g., "bytes=0-499")
-        file_size: Total size of the file in bytes
-
-    Returns:
-        RangeRequest with parsed ranges or error information
-    """
     if not range_header:
         return RangeRequest(ranges=[], is_satisfiable=True)
 
@@ -173,16 +139,6 @@ def parse_range_header(
 
 
 def _parse_single_range(range_spec: str, file_size: int) -> Optional[ByteRange]:
-    """
-    Parse a single range specification.
-
-    Args:
-        range_spec: Single range spec (e.g., "0-499", "-500", "500-")
-        file_size: Total file size for calculating suffix ranges
-
-    Returns:
-        ByteRange if valid, None if invalid
-    """
     # Match patterns: "start-end", "start-", "-suffix"
     match = re.match(r'^(\d*)-(\d*)$', range_spec.strip())
 
@@ -220,15 +176,6 @@ def _parse_single_range(range_spec: str, file_size: int) -> Optional[ByteRange]:
 
 
 def _coalesce_ranges(ranges: List[ByteRange]) -> List[ByteRange]:
-    """
-    Coalesce overlapping or adjacent ranges.
-
-    Args:
-        ranges: List of byte ranges
-
-    Returns:
-        Coalesced list of non-overlapping ranges
-    """
     if not ranges:
         return []
 
@@ -258,19 +205,6 @@ def _coalesce_ranges(ranges: List[ByteRange]) -> List[ByteRange]:
 # ============================================================================
 
 def generate_etag(file_path: Union[str, Path], file_size: int, mtime: float) -> str:
-    """
-    Generate an ETag for a file based on its path, size, and modification time.
-
-    The ETag is a weak validator that changes when the file is modified.
-
-    Args:
-        file_path: Path to the file
-        file_size: Size of the file in bytes
-        mtime: File modification timestamp
-
-    Returns:
-        ETag string in format W/"hash"
-    """
     # Create a hash from path, size, and mtime
     etag_data = f"{file_path}:{file_size}:{mtime}"
     etag_hash = hashlib.md5(etag_data.encode()).hexdigest()[:16]
@@ -281,16 +215,6 @@ def check_etag_match(
     request: Request,
     etag: str
 ) -> Tuple[bool, bool]:
-    """
-    Check If-Match and If-None-Match headers against the ETag.
-
-    Args:
-        request: FastAPI request object
-        etag: Current ETag value
-
-    Returns:
-        Tuple of (matches_if_match, matches_if_none_match)
-    """
     # Check If-Match (for conditional requests)
     if_match = request.headers.get("if-match")
     if if_match:
@@ -318,18 +242,6 @@ async def stream_file_range(
     end: int,
     chunk_size: int = DEFAULT_CHUNK_SIZE
 ) -> AsyncGenerator[bytes, None]:
-    """
-    Stream a range of bytes from a file.
-
-    Args:
-        file_path: Path to the file
-        start: Start byte position (inclusive)
-        end: End byte position (inclusive)
-        chunk_size: Size of chunks to yield
-
-    Yields:
-        Chunks of bytes from the file
-    """
     import aiofiles
 
     async with aiofiles.open(file_path, "rb") as f:
@@ -354,21 +266,6 @@ async def stream_multipart_ranges(
     media_type: str,
     chunk_size: int = DEFAULT_CHUNK_SIZE
 ) -> AsyncGenerator[bytes, None]:
-    """
-    Stream multiple ranges as a multipart response.
-
-    Follows RFC 7233 multipart/byteranges format.
-
-    Args:
-        file_path: Path to the file
-        ranges: List of byte ranges to include
-        file_size: Total file size
-        media_type: MIME type of the content
-        chunk_size: Size of chunks to yield
-
-    Yields:
-        Multipart response body chunks
-    """
     import aiofiles
 
     boundary = MULTIPART_BOUNDARY.encode()
@@ -409,17 +306,6 @@ def calculate_multipart_content_length(
     file_size: int,
     media_type: str
 ) -> int:
-    """
-    Calculate the total content length for a multipart response.
-
-    Args:
-        ranges: List of byte ranges
-        file_size: Total file size
-        media_type: MIME type of the content
-
-    Returns:
-        Total content length in bytes
-    """
     boundary_length = len(MULTIPART_BOUNDARY)
     total = 0
 
@@ -458,29 +344,6 @@ async def create_range_response(
     chunk_size: int = DEFAULT_CHUNK_SIZE,
     include_etag: bool = True
 ) -> Response:
-    """
-    Create an HTTP response supporting Range requests.
-
-    Returns either:
-    - 200 OK with full content (no Range header)
-    - 206 Partial Content with requested range(s)
-    - 304 Not Modified (if ETag matches If-None-Match)
-    - 416 Range Not Satisfiable (invalid range)
-
-    Args:
-        request: FastAPI Request object
-        file_path: Path to the file to serve
-        media_type: MIME type (auto-detected if not provided)
-        filename: Filename for Content-Disposition header
-        chunk_size: Chunk size for streaming
-        include_etag: Whether to include ETag header
-
-    Returns:
-        Appropriate Response object
-
-    Raises:
-        HTTPException: 404 if file not found, 416 if range not satisfiable
-    """
     file_path = Path(file_path)
 
     # Verify file exists
@@ -595,15 +458,6 @@ async def create_range_response(
 
 
 def _format_http_date(timestamp: float) -> str:
-    """
-    Format a timestamp as an HTTP date string.
-
-    Args:
-        timestamp: Unix timestamp
-
-    Returns:
-        HTTP date string (RFC 7231 format)
-    """
     from datetime import datetime, timezone
 
     dt = datetime.fromtimestamp(timestamp, tz=timezone.utc)
@@ -616,31 +470,10 @@ def _format_http_date(timestamp: float) -> str:
 # ============================================================================
 
 def supports_range_requests(request: Request) -> bool:
-    """
-    Check if the client supports range requests.
-
-    Args:
-        request: FastAPI Request object
-
-    Returns:
-        True if client appears to support ranges
-    """
     return "range" in request.headers
 
 
 def get_if_range_header(request: Request) -> Optional[str]:
-    """
-    Get the If-Range header value.
-
-    The If-Range header allows a client to request a range only if
-    the resource hasn't changed (indicated by ETag or Last-Modified).
-
-    Args:
-        request: FastAPI Request object
-
-    Returns:
-        If-Range header value or None
-    """
     return request.headers.get("if-range")
 
 
@@ -651,21 +484,6 @@ async def create_range_response_for_bytes(
     filename: Optional[str] = None,
     etag: Optional[str] = None
 ) -> Response:
-    """
-    Create a range response for in-memory bytes data.
-
-    Useful when the file content is already loaded or generated.
-
-    Args:
-        request: FastAPI Request object
-        data: Bytes content to serve
-        media_type: MIME type of the content
-        filename: Filename for Content-Disposition
-        etag: Optional ETag value
-
-    Returns:
-        Appropriate Response object
-    """
     file_size = len(data)
 
     # Build headers

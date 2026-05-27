@@ -19,20 +19,17 @@ from enum import Enum
 
 
 class NameOrder(str, Enum):
-    """Japanese name ordering conventions."""
     FAMILY_GIVEN = "family_given"  # Japanese standard: 手塚 治虫
     GIVEN_FAMILY = "given_family"  # Western standard: Osamu Tezuka
 
 
 class RomanizationSystem(str, Enum):
-    """Romanization systems for Japanese names."""
     HEPBURN = "hepburn"  # Modified Hepburn: Tezuka Osamu
     NIHON = "nihon"  # Nihon-shiki: Tezuka Osamu (similar for names)
     KUNREI = "kunrei"  # Kunrei-shiki: Tezuka Osamu (similar for names)
 
 
 class JapaneseName:
-    """Represents a Japanese personal name with flexible formatting."""
 
     def __init__(
         self,
@@ -45,19 +42,6 @@ class JapaneseName:
         preferred_order: NameOrder = NameOrder.FAMILY_GIVEN,
         preferred_romanization: RomanizationSystem = RomanizationSystem.HEPBURN,
     ):
-        """
-        Initialize a Japanese name with all its variations.
-
-        Args:
-            family_name_kanji: Family name in kanji (e.g., "手塚")
-            given_name_kanji: Given name in kanji (e.g., "治虫")
-            family_name_hiragana: Family name in hiragana
-            given_name_hiragana: Given name in hiragana
-            family_name_romaji: Family name in roman characters (e.g., "Tezuka")
-            given_name_romaji: Given name in roman characters (e.g., "Osamu")
-            preferred_order: Whether to display family-given or given-family
-            preferred_romanization: Which romanization system to use
-        """
         self.family_name_kanji = family_name_kanji
         self.given_name_kanji = given_name_kanji
         self.family_name_hiragana = family_name_hiragana
@@ -73,14 +57,6 @@ class JapaneseName:
         display_name: str,
         current_order: NameOrder = NameOrder.FAMILY_GIVEN,
     ) -> 'JapaneseName':
-        """
-        Parse a display name and create a JapaneseName instance.
-        Handles both family-given and given-family orders.
-
-        Args:
-            display_name: Name string (e.g., "Tezuka Osamu" or "手塚 治虫")
-            current_order: Current name order of the display_name
-        """
         instance = cls()
         parts = display_name.strip().split()
 
@@ -103,13 +79,6 @@ class JapaneseName:
         order: Optional[NameOrder] = None,
         include_kanji: bool = False,
     ) -> str:
-        """
-        Get formatted display name in specified order.
-
-        Args:
-            order: Name order (uses preferred if not specified)
-            include_kanji: Whether to include kanji after romaji
-        """
         order = order or self.preferred_order
         family = self.family_name_romaji or ""
         given = self.given_name_romaji or ""
@@ -136,7 +105,6 @@ class JapaneseName:
         return name
 
     def get_inverted_name(self, include_kanji: bool = False) -> str:
-        """Get name in 'Family, Given' format."""
         family = self.family_name_romaji or ""
         given = self.given_name_romaji or ""
 
@@ -157,15 +125,9 @@ class JapaneseName:
         return name
 
     def get_sort_name(self) -> str:
-        """Get name in sortable format (family, given)."""
         return self.get_inverted_name(include_kanji=False)
 
     def get_all_variations(self) -> List[str]:
-        """
-        Get all possible name variations for search.
-
-        Returns a list of all name formats that should match this person.
-        """
         variations = set()
 
         # Romaji versions
@@ -203,7 +165,6 @@ class JapaneseName:
         return list(variations)
 
     def to_dict(self) -> Dict[str, Any]:
-        """Serialize to dictionary for storage."""
         return {
             "family_name_kanji": self.family_name_kanji,
             "given_name_kanji": self.given_name_kanji,
@@ -217,7 +178,6 @@ class JapaneseName:
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> 'JapaneseName':
-        """Deserialize from dictionary."""
         return cls(
             family_name_kanji=data.get("family_name_kanji"),
             given_name_kanji=data.get("given_name_kanji"),
@@ -231,7 +191,6 @@ class JapaneseName:
 
 
 class JapaneseNameHandler:
-    """Service for handling Japanese names in the catalog."""
 
     # Common Japanese kanji characters for last names
     COMMON_FAMILY_KANJI = {
@@ -242,7 +201,6 @@ class JapaneseNameHandler:
 
     @staticmethod
     def is_likely_kanji(text: str) -> bool:
-        """Check if text contains Japanese kanji characters."""
         if not text:
             return False
 
@@ -252,7 +210,6 @@ class JapaneseNameHandler:
 
     @staticmethod
     def is_hiragana(text: str) -> bool:
-        """Check if text is hiragana."""
         if not text:
             return False
         hiragana_pattern = re.compile(r'^[\u3040-\u309F]+$')
@@ -260,7 +217,6 @@ class JapaneseNameHandler:
 
     @staticmethod
     def is_katakana(text: str) -> bool:
-        """Check if text is katakana."""
         if not text:
             return False
         katakana_pattern = re.compile(r'^[\u30A0-\u30FF]+$')
@@ -268,7 +224,6 @@ class JapaneseNameHandler:
 
     @staticmethod
     def hiragana_to_katakana(text: str) -> str:
-        """Convert hiragana to katakana."""
         if not text:
             return text
 
@@ -280,7 +235,6 @@ class JapaneseNameHandler:
 
     @staticmethod
     def katakana_to_hiragana(text: str) -> str:
-        """Convert katakana to hiragana."""
         if not text:
             return text
 
@@ -295,15 +249,6 @@ class JapaneseNameHandler:
         cls,
         display_name: str,
     ) -> JapaneseName:
-        """
-        Parse a name that may contain Japanese characters.
-
-        Supports:
-        - "手塚 治虫" (kanji, family-given)
-        - "Tezuka Osamu" (romaji, family-given)
-        - "Osamu Tezuka" (romaji, given-family)
-        - "Tezuka, Osamu" (inverted)
-        """
         name_obj = JapaneseName()
         display_name = display_name.strip()
 
@@ -343,13 +288,6 @@ class JapaneseNameHandler:
 
     @staticmethod
     def normalize_for_search(text: str) -> str:
-        """
-        Normalize text for searching across name variations.
-
-        - Removes spaces and hyphens
-        - Converts to lowercase
-        - Removes diacritics
-        """
         if not text:
             return ""
 
@@ -377,11 +315,6 @@ class JapaneseNameHandler:
         search_term: str,
         japanese_names: List[JapaneseName],
     ) -> List[Tuple[JapaneseName, float]]:
-        """
-        Find names matching search term with relevance scores.
-
-        Returns list of (name, score) tuples sorted by score descending.
-        """
         normalized_search = JapaneseNameHandler.normalize_for_search(search_term)
         results = []
 
@@ -412,7 +345,6 @@ class JapaneseNameHandler:
 
 # Pseudonym/pen name mapping
 class PenNameRecord:
-    """Record linking pen names and real names."""
 
     def __init__(
         self,
@@ -422,16 +354,6 @@ class PenNameRecord:
         viaf_id: Optional[str] = None,
         lcnaf_id: Optional[str] = None,
     ):
-        """
-        Initialize a pen name record.
-
-        Args:
-            primary_name: The name to use as primary display
-            pen_names: List of pen names used
-            real_names: List of real names
-            viaf_id: VIAF authority ID
-            lcnaf_id: LCNAF authority ID
-        """
         self.primary_name = primary_name
         self.pen_names = pen_names or []
         self.real_names = real_names or []
@@ -439,11 +361,9 @@ class PenNameRecord:
         self.lcnaf_id = lcnaf_id
 
     def get_all_names(self) -> List[JapaneseName]:
-        """Get all names associated with this record."""
         return [self.primary_name] + self.pen_names + self.real_names
 
     def to_dict(self) -> Dict[str, Any]:
-        """Serialize to dictionary."""
         return {
             "primary_name": self.primary_name.to_dict(),
             "pen_names": [name.to_dict() for name in self.pen_names],
@@ -454,7 +374,6 @@ class PenNameRecord:
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> 'PenNameRecord':
-        """Deserialize from dictionary."""
         return cls(
             primary_name=JapaneseName.from_dict(data["primary_name"]),
             pen_names=[JapaneseName.from_dict(n) for n in data.get("pen_names", [])],

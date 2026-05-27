@@ -18,11 +18,6 @@ async def log_ebook_event(
     source_ref_id: int | None = None,
     metadata: dict | None = None,
 ) -> None:
-    """Append a single ebook circulation event to the log.
-
-    This is fire-and-forget — callers should not await the commit,
-    the log entry piggybacks on the caller's transaction.
-    """
     entry = EbookCheckoutLog(
         user_id=user_id,
         source=source,
