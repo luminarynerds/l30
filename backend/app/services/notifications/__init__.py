@@ -18,8 +18,6 @@ The package is organized into specialized modules:
 - author.py: Author royalty payout notifications
 - reviews.py: Review response notifications
 - email_sender.py: Email delivery service
-- sms_sender.py: SMS delivery service
-- push_sender.py: Push notification service
 - preferences.py: User preference management
 - batching.py: Batch sending logic
 """
@@ -60,8 +58,6 @@ from .templates import DomainTemplateProvider
 # Infrastructure services
 from .preferences import PreferencesManager
 from .email_sender import EmailSenderService
-from .sms_sender import SMSSenderService
-from .push_sender import PushSenderService
 from .batching import BatchNotificationService
 
 
@@ -370,8 +366,6 @@ __all__ = [
     # Infrastructure services
     "PreferencesManager",
     "EmailSenderService",
-    "SMSSenderService",
-    "PushSenderService",
     "BatchNotificationService",
     # Facade and factory (backward compatibility)
     "UnifiedNotificationService",
